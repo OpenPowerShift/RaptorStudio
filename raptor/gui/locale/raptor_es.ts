@@ -895,7 +895,7 @@
     </message>
     <message>
       <source>Run to time…</source>
-      <translation>Ejecutar hasta el instante…</translation>
+      <translation>Ejecutar hasta un tiempo…</translation>
     </message>
     <message>
       <source>Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)</source>
@@ -979,7 +979,7 @@
     </message>
     <message>
       <source>The cheapest spare stock that meets an availability target with 95 % confidence, or the whole cost/availability trade-off, found with paired runs. Runs on copies; Apply writes the stock in.</source>
-      <translation>Las existencias de repuestos más baratas que cumplen un objetivo de disponibilidad con un 95 % de confianza, o todo el equilibrio entre coste y disponibilidad, hallados con ejecuciones pareadas. Trabaja con copias; Aplicar escribe las existencias.</translation>
+      <translation>Las existencias de repuestos más baratas que cumplen un objetivo de disponibilidad con un 95 % de confianza, o toda la curva de compromiso entre coste y disponibilidad, halladas con ejecuciones pareadas. Trabaja con copias; Aplicar escribe las existencias.</translation>
     </message>
     <message>
       <source>Maintenance…</source>
@@ -3634,7 +3634,7 @@ Al final de cada instante: esperar a que termine todo lo que ocurre en el mismo 
     </message>
     <message>
       <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
-      <translation>Continuar, Paso, Instante siguiente, Varios y Ejecutar hasta el instante se detienen en cualquier punto de interrupción activado. Añada otro para otra condición.</translation>
+      <translation>Continuar, Paso, Instante siguiente, Múltiple y Ejecutar hasta un tiempo se detienen en cualquier punto de interrupción activado. Añada otro para otra condición.</translation>
     </message>
     <message>
       <source>Paused/Matched</source>
@@ -4018,7 +4018,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Compare: top 4</source>
-      <translation>Comparar: 4 primeras</translation>
+      <translation>Comparar: 4 mayores</translation>
     </message>
     <message>
       <source>Pick hierarchies to compare: two or more, up to six for the overlay, twelve for the small multiples and run-by-run charts, four for the Sankey. With none picked, the ones with the most downtime are compared (set how many with Show).</source>
@@ -4206,7 +4206,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>The interim cost report is recorded as each run finishes; this chart fills in during the batch.</source>
-      <translation>El informe de costes provisional se registra al terminar cada ejecución; este gráfico se completa durante el lote.</translation>
+      <translation>El informe de coste intermedio se registra al terminar cada ejecución; este gráfico se completa durante el lote.</translation>
     </message>
     <message>
       <source>The capacity analysis runs with the batch; this chart fills in as runs finish.</source>
@@ -4426,7 +4426,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Failure Std Dev</source>
-      <translation>Desv. típica de fallo</translation>
+      <translation>Desv. estándar de fallo</translation>
     </message>
     <message>
       <source>Repair Mean</source>
@@ -4434,7 +4434,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Repair Std Dev</source>
-      <translation>Desv. típica de reparación</translation>
+      <translation>Desv. estándar de reparación</translation>
     </message>
     <message>
       <source>Sparing Type</source>
@@ -4558,15 +4558,15 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Reorder level</source>
-      <translation>Nivel de reposición</translation>
+      <translation>Nivel de pedido</translation>
     </message>
     <message>
       <source>Reorder quantity</source>
-      <translation>Cantidad de reposición</translation>
+      <translation>Cantidad de pedido</translation>
     </message>
     <message>
       <source>Reorder arrival time</source>
-      <translation>Plazo de llegada de la reposición</translation>
+      <translation>Plazo de llegada del pedido</translation>
     </message>
     <message>
       <source>Units</source>
@@ -5178,7 +5178,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Mean + StDev</source>
-      <translation>Media + desv. típica</translation>
+      <translation>Media + desv. estándar</translation>
     </message>
     <message>
       <source>Mu + Sigma (normal space)</source>
@@ -5194,7 +5194,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>How you TYPE lognormal distributions. Always stored canonically as mean + standard deviation.</source>
-      <translation>Cómo ESCRIBE usted las distribuciones lognormales. Siempre se guardan como media + desviación típica.</translation>
+      <translation>Cómo ESCRIBE usted las distribuciones lognormales. Siempre se guardan como media + desviación estándar.</translation>
     </message>
     <message>
       <source> digits</source>
@@ -5346,7 +5346,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Revert to the factory settings (Exponential/Lognormal/Infinite spares)</source>
-      <translation>Volver a los valores de fábrica (Exponencial/Lognormal/repuestos infinitos)</translation>
+      <translation>Volver a los valores de fábrica (Exponencial/Lognormal/repuestos ilimitados)</translation>
     </message>
     <message>
       <source>System</source>
@@ -5389,8 +5389,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Distribución de reparación:</translation>
     </message>
     <message>
-      <source>System stream (F &amp; R):</source>
-      <translation>Secuencia del sistema (F &amp; R):</translation>
+      <source>System stream (F &amp;&amp; R):</source>
+      <translation>Secuencia del sistema (F &amp;&amp; R):</translation>
     </message>
     <message>
       <source>(none)</source>
@@ -5475,6 +5475,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>Preference sections</source>
       <translation>Secciones de preferencias</translation>
+    </message>
+    <message>
+      <source>Unlimited</source>
+      <translation>Sin límite</translation>
     </message>
     <message>
       <source>Preferences saved — restart RAPTOR Studio to apply the interface scale and language</source>
@@ -6042,7 +6046,7 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     </message>
     <message>
       <source>Waiting</source>
-      <translation>En espera</translation>
+      <translation>Esperando</translation>
     </message>
     <message>
       <source>Emergency orders</source>
@@ -7630,7 +7634,7 @@ Con la renovación por MP marcada, un MP siempre deja el bloque como nuevo.</tra
     </message>
     <message>
       <source>Share of the block's age a repair or PM removes. 0 = none: the block is as worn as just before it failed (as bad as old). 1 = all: as good as new. 0.7 removes 70% and leaves 30%. Used only when Restoration is Type I or Type II.</source>
-      <translation>Parte de la edad del bloque que quita una reparación o un MP. 0 = nada: el bloque queda tan gastado como justo antes de fallar (tan malo como viejo). 1 = todo: como nuevo. 0.7 quita el 70% y deja el 30%. Solo se usa cuando Restauración es Tipo I o Tipo II.</translation>
+      <translation>Parte de la edad del bloque que quita una reparación o un MP. 0 = nada: el bloque queda tan gastado como justo antes de fallar (tan malo como antes del fallo). 1 = todo: como nuevo. 0.7 quita el 70% y deja el 30%. Solo se usa cuando Restauración es Tipo I o Tipo II.</translation>
     </message>
     <message>
       <source>Restoration factor:</source>
@@ -7642,7 +7646,7 @@ Con la renovación por MP marcada, un MP siempre deja el bloque como nuevo.</tra
     </message>
     <message>
       <source>Replacement strategy: none (no spare: the block stays failed from its first failure; for a repair that needs no spare, choose Infinite spares), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
-      <translation>Estrategia de reemplazo: ninguna (sin repuesto: el bloque queda fallado desde su primer fallo; para una reparación que no necesita repuesto, elija Repuestos infinitos), una reserva de repuestos (tomar de una reserva), infinitos (siempre hay un repuesto disponible), personalizada (existencias y llegadas propias de este bloque)</translation>
+      <translation>Estrategia de reemplazo: ninguna (sin repuesto: el bloque queda fallado desde su primer fallo; para una reparación que no necesita repuesto, elija Repuestos ilimitados), una reserva de repuestos (tomar de una reserva), ilimitado (siempre hay un repuesto disponible), propio (existencias y llegadas propias de este bloque)</translation>
     </message>
     <message>
       <source>Spare pool this block draws from</source>
@@ -7772,7 +7776,7 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     </message>
     <message>
       <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
-      <translation>Solo se usa cuando el bloque hace mantenimiento preventivo -- active primero «Este bloque realiza mantenimiento preventivo» en la pestaña MP.</translation>
+      <translation>Solo se usa cuando el bloque hace mantenimiento preventivo -- active primero «Este bloque recibe mantenimiento preventivo» en la pestaña MP.</translation>
     </message>
     <message>
       <source>k-out-of-n: this node needs at least k of its n input paths working for it to count as up (k=1 is a simple OR, k=n is a simple AND).</source>
@@ -8032,7 +8036,7 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     </message>
     <message>
       <source>Locate missing library…</source>
-      <translation>Localizar biblioteca ausente…</translation>
+      <translation>Localizar biblioteca que falta…</translation>
     </message>
     <message>
       <source>Reload attached libraries</source>
@@ -8400,7 +8404,7 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     </message>
     <message>
       <source>PM stagger must be less than PM frequency</source>
-      <translation>El desfase del MP debe ser menor que el intervalo de MP</translation>
+      <translation>El escalonamiento de MP debe ser menor que el intervalo de MP</translation>
     </message>
     <message>
       <source>Stepped run discarded — model changed</source>
@@ -8440,7 +8444,7 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     </message>
     <message>
       <source>Stopping Continue — pausing before close…</source>
-      <translation>Deteniendo Continuar; se pausa antes de cerrar…</translation>
+      <translation>Deteniendo la continuación; se pausa antes de cerrar…</translation>
     </message>
     <message>
       <source>Simulation running</source>
@@ -8548,7 +8552,7 @@ Continue?</source>
     </message>
     <message>
       <source>Show the trade-off curve</source>
-      <translation>Mostrar la curva de equilibrio</translation>
+      <translation>Mostrar la curva de compromiso</translation>
     </message>
     <message>
       <source>Most stock levels to simulate</source>
@@ -8572,7 +8576,7 @@ Continue?</source>
     </message>
     <message>
       <source>The trade-off appears here</source>
-      <translation>El equilibrio entre opciones aparece aquí</translation>
+      <translation>La curva de compromiso aparece aquí</translation>
     </message>
     <message>
       <source>Choose an overlay first: Spread applies to Weak Links or Cost</source>
@@ -9344,11 +9348,11 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     </message>
     <message>
       <source>stop: {what} at {value}</source>
-      <translation>parada: {what} en {value}</translation>
+      <translation>fin: {what} en {value}</translation>
     </message>
     <message>
       <source>stop: {what}</source>
-      <translation>parada: {what}</translation>
+      <translation>fin: {what}</translation>
     </message>
     <message>
       <source>recorded: {what}</source>
@@ -9568,7 +9572,7 @@ Los nodos frontera de flujo completo muestran N/A en uso/grado de capacidad.</tr
     </message>
     <message>
       <source>Estimated by re-simulation: the model is run once with each block unable to fail and once with it dead. These are Monte Carlo estimates, not analytical derivatives -- the standard error says how much of the ranking is sampling noise. Definitions and equations: Help ▸ Formulas.</source>
-      <translation>Estimadas volviendo a simular: el modelo se ejecuta una vez con cada bloque sin poder fallar y otra con el bloque muerto. Son estimaciones de Monte Carlo, no derivadas analíticas -- el error estándar indica cuánto de la clasificación es ruido de muestreo. Definiciones y ecuaciones: Ayuda ▸ Fórmulas.</translation>
+      <translation>Estimadas volviendo a simular: el modelo se ejecuta una vez con cada bloque sin poder fallar y otra con el bloque fallado. Son estimaciones de Monte Carlo, no derivadas analíticas -- el error estándar indica cuánto de la clasificación es ruido de muestreo. Definiciones y ecuaciones: Ayuda ▸ Fórmulas.</translation>
     </message>
     <message>
       <source>Node state breakdown — % of total time in each state, averaged across runs.</source>
@@ -9736,7 +9740,7 @@ El coste se simula cuando Coste está activado en la sección Análisis del pane
     </message>
     <message>
       <source>Save Raw Report</source>
-      <translation>Guardar informe en bruto</translation>
+      <translation>Guardar informe sin procesar</translation>
     </message>
     <message>
       <source>Run the simulation first — these files are built from this run's own per-trial results.</source>
@@ -9852,31 +9856,31 @@ El coste se simula cuando Coste está activado en la sección Análisis del pane
     </message>
     <message>
       <source>Layout direction</source>
-      <translation>Dirección del diseño</translation>
+      <translation>Dirección de la disposición</translation>
     </message>
     <message>
       <source>Auto Layout flow: left-to-right (default), right-to-left, top-to-bottom or bottom-to-top.</source>
-      <translation>Flujo del diseño automático: de izquierda a derecha (predeterminado), de derecha a izquierda, de arriba abajo o de abajo arriba.</translation>
+      <translation>Flujo de la disposición automática: de izquierda a derecha (predeterminado), de derecha a izquierda, de arriba abajo o de abajo arriba.</translation>
     </message>
     <message>
       <source>Layout max series elements per band</source>
-      <translation>Máximo de elementos en serie por banda del diseño</translation>
+      <translation>Máximo de elementos en serie por banda de la disposición</translation>
     </message>
     <message>
       <source>Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: choose a band width that keeps the diagram readable instead of one very wide row.</source>
-      <translation>Banda máx.: el mayor número de elementos, uno tras otro a lo largo del flujo, que el diseño automático pone en una banda antes de empezar otra. Las ramas paralelas comparten un lugar; los marcadores de inicio y fin no cuentan. Auto: elige un ancho de banda que mantiene legible el diagrama en lugar de una sola fila muy ancha.</translation>
+      <translation>Banda máx.: el mayor número de elementos, uno tras otro a lo largo del flujo, que la disposición automática pone en una banda antes de empezar otra. Las ramas paralelas comparten un lugar; los marcadores de inicio y fin no cuentan. Auto: elige un ancho de banda que mantiene legible el diagrama en lugar de una sola fila muy ancha.</translation>
     </message>
     <message>
       <source>Auto Layout spacing</source>
-      <translation>Separación del diseño automático</translation>
+      <translation>Separación de la disposición automática</translation>
     </message>
     <message>
       <source>Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.</source>
-      <translation>Separación: un multiplicador de todos los espacios que deja el diseño automático, entre elementos y entre bandas (sin unidad). 1.00 × es el mínimo de la cuadrícula fija; un valor menor no reduce el paso de 2.5 unidades, uno mayor lo abre.</translation>
+      <translation>Separación: un multiplicador de todos los espacios que deja la disposición automática, entre elementos y entre bandas (sin unidad). 1.00 × es el mínimo de la cuadrícula fija; un valor menor no reduce el paso de 2.5 unidades, uno mayor lo abre.</translation>
     </message>
     <message>
       <source>Auto Layout label side</source>
-      <translation>Lado de los rótulos en el diseño automático</translation>
+      <translation>Lado de los rótulos en la disposición automática</translation>
     </message>
     <message>
       <source>Where above/below labels go when the flow is top-to-bottom: Auto (right for TB, left for BT), Left or Right.</source>
@@ -9961,6 +9965,10 @@ El coste se simula cuando Coste está activado en la sección Análisis del pane
     <message>
       <source>Links</source>
       <translation>Enlaces</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Automático</translation>
     </message>
     <message>
       <source>Layout</source>
@@ -10566,19 +10574,19 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Continue Failed</source>
-      <translation>Continuar falló</translation>
+      <translation>La continuación falló</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
-      <translation>Continuar descartado: el modelo cambió</translation>
+      <translation>Continuación descartada: el modelo cambió</translation>
     </message>
     <message>
       <source>Continue failed — see the message above</source>
-      <translation>Continuar falló; vea el mensaje de arriba</translation>
+      <translation>La continuación falló; vea el mensaje de arriba</translation>
     </message>
     <message>
       <source>Continue failed — no result</source>
-      <translation>Continuar falló; no hay resultado</translation>
+      <translation>La continuación falló; no hay resultado</translation>
     </message>
     <message>
       <source>Run to time must be later than the current time</source>
@@ -10678,7 +10686,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Continue stopped at the time limit</source>
-      <translation>Continuar se detuvo en el límite de tiempo</translation>
+      <translation>Continuación detenida en el límite de tiempo</translation>
     </message>
     <message>
       <source>Stopped at entry limit — t = {time:.3f}</source>
@@ -10819,6 +10827,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>Open the folder when done</source>
       <translation>Abrir la carpeta al terminar</translation>
+    </message>
+    <message>
+      <source>File format</source>
+      <translation>Formato de archivo</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>
@@ -11097,6 +11109,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Ctrl+Z / Ctrl+Y mueven un paso (Ctrl+Shift+Z rehace); Ctrl+Home / Ctrl+End saltan a un extremo. La lista de pasos pertenece al modelo abierto.</translation>
     </message>
     <message>
+      <source>saved</source>
+      <translation>guardado</translation>
+    </message>
+    <message>
       <source>Click an issue to locate the element (when named).</source>
       <translation>Haga clic en un problema para localizar el elemento (cuando tenga nombre).</translation>
     </message>
@@ -11362,7 +11378,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Repair</source>
-      <translation>Reparar</translation>
+      <translation>Reparación</translation>
     </message>
     <message>
       <source>PM</source>
@@ -11638,11 +11654,11 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
     </message>
     <message>
       <source>Hands-on maintenance, fixed cost</source>
-      <translation>Mantenimiento directo, coste fijo</translation>
+      <translation>Mantenimiento activo, coste fijo</translation>
     </message>
     <message>
       <source>Hands-on maintenance (/⁠time)</source>
-      <translation>Mantenimiento directo (/⁠tiempo)</translation>
+      <translation>Mantenimiento activo (/⁠tiempo)</translation>
     </message>
     <message>
       <source>Logistical hold (/⁠time)</source>
@@ -11778,7 +11794,7 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
     </message>
     <message>
       <source>Nothing %</source>
-      <translation>Nada %</translation>
+      <translation>Sin efecto %</translation>
     </message>
     <message>
       <source>Idle %</source>
@@ -13184,7 +13200,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>Necesita una ejecución de al menos un año entero (8,760 horas); esta dura %1 horas.</translation>
+      <translation>Necesita una ejecución de al menos un año entero (8760 horas); esta dura %1 horas.</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -14268,7 +14284,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>The charts over time use all %1 recorded rows, from %2; each run is reduced to about %3 points for drawing, keeping its highs, lows and ends. Export ▸ Save the recorded plot rows keeps every row.</source>
-      <translation>Los gráficos a lo largo del tiempo usan las %1 filas grabadas, desde %2; para dibujar, cada ejecución se reduce a unos %3 puntos, conservando sus máximos, mínimos y extremos. Exportar ▸ Guardar las filas grabadas del gráfico conserva todas las filas.</translation>
+      <translation>Los gráficos a lo largo del tiempo usan las %1 filas registradas, desde %2; para dibujar, cada ejecución se reduce a unos %3 puntos, conservando sus máximos, mínimos y extremos. Exportar ▸ Guardar las filas registradas del gráfico conserva todas las filas.</translation>
     </message>
     <message>
       <source>Inherent (repair only)</source>
@@ -15124,7 +15140,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>Necesita una ejecución de al menos un año entero (8,760 horas).</translation>
+      <translation>Necesita una ejecución de al menos un año entero (8760 horas).</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>
@@ -16144,7 +16160,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>logistics delay</source>
-      <translation>demora logística</translation>
+      <translation>retraso logístico</translation>
     </message>
     <message>
       <source>waiting to start maintenance</source>
@@ -16453,6 +16469,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Needs the Cost analysis, under Results to calculate. Off: the cost-over-time chart (Charts) will be empty.</source>
       <translation>Necesita el análisis de Coste, en Resultados que calcular. Desactivado: el gráfico de coste a lo largo del tiempo (Gráficos) quedará vacío.</translation>
+    </message>
+    <message>
+      <source>System Settings</source>
+      <translation>Configuración del sistema</translation>
+    </message>
+    <message>
+      <source>Blocks (file columns)</source>
+      <translation>Bloques (columnas del archivo)</translation>
     </message>
     <message>
       <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
@@ -17696,7 +17720,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Run to time…</source>
-      <translation>Ejecutar hasta el instante…</translation>
+      <translation>Ejecutar hasta un tiempo…</translation>
     </message>
     <message>
       <source>Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)</source>
@@ -17760,7 +17784,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>The cheapest spare stock that meets an availability target with 95 % confidence, or the whole cost/availability trade-off, found with paired runs. Runs on copies; Apply writes the stock in.</source>
-      <translation>Las existencias de repuestos más baratas que cumplen un objetivo de disponibilidad con un 95 % de confianza, o todo el equilibrio entre coste y disponibilidad, hallados con ejecuciones pareadas. Trabaja con copias; Aplicar escribe las existencias.</translation>
+      <translation>Las existencias de repuestos más baratas que cumplen un objetivo de disponibilidad con un 95 % de confianza, o toda la curva de compromiso entre coste y disponibilidad, halladas con ejecuciones pareadas. Trabaja con copias; Aplicar escribe las existencias.</translation>
     </message>
     <message>
       <source>Is planned maintenance worthwhile on each block, and how often? A formula screens each block, then no PM and several intervals are run with paired runs. Runs on copies; Apply writes the best interval in.</source>
@@ -18240,7 +18264,7 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
-      <translation>Pausar detiene un Continuar; no hay nada continuando</translation>
+      <translation>Pausar detiene una continuación; no hay ninguna en curso</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>
@@ -18894,7 +18918,7 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     </message>
     <message>
       <source>Simple presets need a model</source>
-      <translation>Los ajustes sencillos necesitan un modelo</translation>
+      <translation>Las condiciones predefinidas simples necesitan un modelo</translation>
     </message>
     <message>
       <source>Enter a valid condition</source>
@@ -18930,7 +18954,7 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     </message>
     <message>
       <source>Simple presets need a loaded model</source>
-      <translation>Los ajustes sencillos necesitan un modelo cargado</translation>
+      <translation>Las condiciones predefinidas simples necesitan un modelo cargado</translation>
     </message>
     <message>
       <source>This target is already true at the paused position. Under the rising-edge seed rule it cannot fire until it becomes false and true again.</source>
@@ -19300,7 +19324,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Computed standard deviation of the Failure Dist as currently parameterized (read-only)</source>
-      <translation>Desviación típica calculada de la distribución de fallo con sus parámetros actuales (solo lectura)</translation>
+      <translation>Desviación estándar calculada de la distribución de fallo con sus parámetros actuales (solo lectura)</translation>
     </message>
     <message>
       <source>Computed mean of the Repair Dist as currently parameterized (read-only)</source>
@@ -19308,7 +19332,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Computed standard deviation of the Repair Dist as currently parameterized (read-only)</source>
-      <translation>Desviación típica calculada de la distribución de reparación con sus parámetros actuales (solo lectura)</translation>
+      <translation>Desviación estándar calculada de la distribución de reparación con sus parámetros actuales (solo lectura)</translation>
     </message>
     <message>
       <source>Regular (k-out-of-n) / Start / End / Hierarchy In-Out</source>
@@ -19408,7 +19432,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Permanently done, cost per unit of model time</source>
-      <translation>Fuera de servicio definitivo, coste por unidad de tiempo del modelo</translation>
+      <translation>Agotado definitivamente, coste por unidad de tiempo del modelo</translation>
     </message>
     <message>
       <source>Recurring spare cost</source>
@@ -19588,7 +19612,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Pooled</source>
-      <translation>De reserva</translation>
+      <translation>Desde reserva</translation>
     </message>
     <message>
       <source>Set new spares</source>
@@ -19648,7 +19672,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
-      <translation>Nodo colocado: basta un camino de entrada en buen estado (k = 1). Para k de n, conecte sus caminos y establezca Requeridos en buen estado (k) en el Inspector.</translation>
+      <translation>Nodo colocado: basta un camino de entrada en buen estado (k = 1). Para k de n, conecte sus caminos y establezca Buenos necesarios (k) en el Inspector.</translation>
     </message>
     <message>
       <source>Click an element or another annotation to anchor to it (Esc to cancel)</source>
@@ -20237,10 +20261,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>Join</source>
       <translation>Unión</translation>
-    </message>
-    <message>
-      <source>Unlimited</source>
-      <translation>Sin límite</translation>
     </message>
     <message>
       <source>Mass edit</source>
@@ -20892,7 +20912,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Continue stopped — model edited</source>
-      <translation>Continuar detenido; modelo editado</translation>
+      <translation>Continuación detenida: modelo editado</translation>
     </message>
     <message>
       <source>Run Without Saving</source>
@@ -21172,7 +21192,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Phases cancelled</source>
-      <translation>Fases cancelado</translation>
+      <translation>Fases: cambios cancelados</translation>
     </message>
     <message>
       <source>Active — normal stress</source>
@@ -21436,7 +21456,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Story, charts and model checks</source>
-      <translation>Informe, gráficos y comprobaciones del modelo</translation>
+      <translation>Relato, gráficos y comprobaciones del modelo</translation>
     </message>
     <message>
       <source>Results (summary, logistics, sparing, cost, ...)</source>
@@ -21456,7 +21476,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
-      <translation>Informes sin procesar (Fin de ejecución, Resultados finales, Coste provisional; largo)</translation>
+      <translation>Informes sin procesar (Fin de ejecución, Resultados finales, Coste intermedio; largo)</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -21600,7 +21620,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Capability</source>
-      <translation>Capacidad funcional</translation>
+      <translation>Grado de capacidad</translation>
     </message>
     <message>
       <source>Green — fully working.</source>
@@ -21668,7 +21688,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Sample standard deviation — how much the per-run values spread out.</source>
-      <translation>Desviación típica muestral: cuánto se dispersan los valores de cada ejecución.</translation>
+      <translation>Desviación estándar muestral: cuánto se dispersan los valores de cada ejecución.</translation>
     </message>
     <message>
       <source>Number of runs that contributed a value to this measure.</source>
@@ -21787,10 +21807,6 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Registro</translation>
     </message>
     <message>
-      <source>Auto</source>
-      <translation>Automático</translation>
-    </message>
-    <message>
       <source>Spare Pools — stock levels, arrival cadence, emergency shipping</source>
       <translation>Reservas de repuestos: niveles de existencias, ritmo de llegada, envío urgente</translation>
     </message>
@@ -21876,7 +21892,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Collect interim cost data (the rpt_interim_cost file). Requires Cost Analysis.</source>
-      <translation>Recopilar los datos de coste provisional (el archivo rpt_interim_cost). Requiere el análisis de costes.</translation>
+      <translation>Recopilar los datos de coste intermedio (el archivo rpt_interim_cost). Requiere el análisis de costes.</translation>
     </message>
     <message>
       <source>A run is using these cores.</source>
@@ -21920,7 +21936,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>. Lengthen a sample interval or untick a recording to reduce it.</source>
-      <translation>. Alargue un intervalo de muestreo o desmarque un registro para reducirlo.</translation>
+      <translation>. Alargue un intervalo de muestreo o desmarque una grabación para reducirlo.</translation>
     </message>
     <message>
       <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
@@ -21976,7 +21992,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Continue stopped</source>
-      <translation>Continuar detenido</translation>
+      <translation>Continuación detenida</translation>
     </message>
     <message>
       <source>(Early Terminate)</source>
@@ -22450,7 +22466,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>A pool only matters when a block's sparing is set to Pooled and names it.</source>
-      <translation>Una reserva solo importa cuando el suministro de repuestos de un bloque está en De reserva y la nombra.</translation>
+      <translation>Una reserva solo importa cuando el suministro de repuestos de un bloque es «Desde reserva» y la nombra.</translation>
     </message>
     <message>
       <source>Backup depends on the unit it backs up</source>
@@ -22538,7 +22554,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Logistics delay costs availability</source>
-      <translation>La demora logística cuesta disponibilidad</translation>
+      <translation>El retraso logístico cuesta disponibilidad</translation>
     </message>
     <message>
       <source>Some demand is not delivered</source>
@@ -22582,7 +22598,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>The time of each outage is split by what the system was waiting for at each moment: the repair itself, a spare, a crew, a logistics delay, planned maintenance, or another element.</source>
-      <translation>El tiempo de cada parada se reparte según lo que esperaba el sistema en cada momento: la propia reparación, un repuesto, un equipo de reparación, una demora logística, mantenimiento planificado u otro elemento.</translation>
+      <translation>El tiempo de cada parada se reparte según lo que esperaba el sistema en cada momento: la propia reparación, un repuesto, un equipo de reparación, un retraso logístico, mantenimiento planificado u otro elemento.</translation>
     </message>
     <message>
       <source>An hour down counts the same in availability whether the element is one of a hundred parallel units or the single point of connection. Ranking by lost capacity answers the energy question; ranking by downtime answers the up/down question.</source>
@@ -22594,7 +22610,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Too few system failures to time them</source>
-      <translation>Muy pocos fallos del sistema para medir su duración</translation>
+      <translation>Muy pocos fallos del sistema para estimar sus tiempos</translation>
     </message>
     <message>
       <source>No system failure in any run</source>
@@ -22690,7 +22706,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
-      <translation>Los valores censurados son límites inferiores (marcados con &gt; en el informe); no se muestran su desviación típica ni su error estándar.</translation>
+      <translation>Los valores censurados son límites inferiores (marcados con &gt; en el informe); no se muestran su desviación estándar ni su error estándar.</translation>
     </message>
     <message>
       <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and capacity-weighted availability instead.</source>
@@ -23380,7 +23396,7 @@ Keep going with %2?</source>
     </message>
     <message>
       <source>Time reaches must be later than the current time (t = %1 %2).</source>
-      <translation>«El tiempo alcanza» debe ser posterior al tiempo actual (t = %1 %2).</translation>
+      <translation>«El tiempo llega a» debe ser posterior al tiempo actual (t = %1 %2).</translation>
     </message>
     <message>
       <source>%1 cannot occur for block %2; it is not enabled on this block.</source>
@@ -23404,7 +23420,7 @@ Keep going with %2?</source>
     </message>
     <message>
       <source>Run starts must be later than the current run (run %1).</source>
-      <translation>«La ejecución empieza» debe ser posterior a la ejecución actual (ejecución %1).</translation>
+      <translation>«Empieza la ejecución» debe ser posterior a la ejecución actual (ejecución %1).</translation>
     </message>
     <message>
       <source>%1 is condition-terminated, so the run may end before t = %2 %3.</source>
@@ -23416,15 +23432,15 @@ Keep going with %2?</source>
     </message>
     <message>
       <source>Run starts must be no later than the configured run count (%1).</source>
-      <translation>«La ejecución empieza» no puede ser posterior al número de ejecuciones configurado (%1).</translation>
+      <translation>«Empieza la ejecución» no puede ser posterior al número de ejecuciones configurado (%1).</translation>
     </message>
     <message>
       <source>Time reaches is beyond the run end (%1 %2).</source>
-      <translation>«El tiempo alcanza» queda después del final de la ejecución (%1 %2).</translation>
+      <translation>«El tiempo llega a» queda después del final de la ejecución (%1 %2).</translation>
     </message>
     <message>
       <source>Time reaches is beyond the simulation safety horizon (%1 %2).</source>
-      <translation>«El tiempo alcanza» supera el límite de seguridad de la simulación (%1 %2).</translation>
+      <translation>«El tiempo llega a» supera el límite de seguridad de la simulación (%1 %2).</translation>
     </message>
     <message>
       <source>time %1 %2 is beyond the run end (%3 %4); it can never be true.</source>
@@ -23460,11 +23476,11 @@ Keep going with %2?</source>
     </message>
     <message>
       <source>%1 breakpoint/logpoint(s), %2 watch expression(s), %3 group(s); %4 invalid</source>
-      <translation>%1 punto(s) de interrupción/registro, %2 expresión(es) de inspección, %3 grupo(s); %4 no válido(s)</translation>
+      <translation>%1 punto(s) de interrupción/registro, %2 expresión(es) vigilada(s), %3 grupo(s); %4 no válido(s)</translation>
     </message>
     <message>
       <source>%1 breakpoint/logpoint(s), %2 watch expression(s), %3 group(s)</source>
-      <translation>%1 punto(s) de interrupción/registro, %2 expresión(es) de inspección, %3 grupo(s)</translation>
+      <translation>%1 punto(s) de interrupción/registro, %2 expresión(es) vigilada(s), %3 grupo(s)</translation>
     </message>
     <message>
       <source>
@@ -23582,15 +23598,15 @@ Fuera del alcance de parada actual</translation>
     </message>
     <message>
       <source>Needs the interim cost report. %1</source>
-      <translation>Necesita el informe de coste provisional. %1</translation>
+      <translation>Necesita el informe de coste intermedio. %1</translation>
     </message>
     <message>
       <source>The quadrant needs RAW and RRW, so importance mode Both. %1</source>
-      <translation>El cuadrante necesita RAW y RRW, es decir, el modo de importancia Ambos. %1</translation>
+      <translation>El cuadrante necesita RAW y RRW, es decir, el modo de importancia Ambas. %1</translation>
     </message>
     <message>
       <source>Needs importance measures (mode Both). %1</source>
-      <translation>Necesita medidas de importancia (modo Ambos). %1</translation>
+      <translation>Necesita medidas de importancia (modo Ambas). %1</translation>
     </message>
     <message>
       <source>%1: %2
@@ -23704,7 +23720,7 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
       <source>Compare: top %1</source>
-      <translation>Comparar: los %1 primeros</translation>
+      <translation>Comparar: %1 mayores</translation>
     </message>
     <message>
       <source>Target: %1 %</source>
@@ -24218,7 +24234,7 @@ Abra el Advisor (Ver ▸ Advisor) para ver los motivos y las soluciones.</transl
     </message>
     <message>
       <source>Running — under-stress (stress=%1)</source>
-      <translation>En funcionamiento — subestresado (estrés=%1)</translation>
+      <translation>En funcionamiento — estrés reducido (estrés=%1)</translation>
     </message>
     <message>
       <source>Standby — UP: reserved (standby stress %1, over 1)</source>
@@ -24238,7 +24254,7 @@ Abra el Advisor (Ver ▸ Advisor) para ver los motivos y las soluciones.</transl
     </message>
     <message>
       <source>Running — over-stress (stress=%1)</source>
-      <translation>En funcionamiento — sobreestresado (estrés=%1)</translation>
+      <translation>En funcionamiento — estrés excesivo (estrés=%1)</translation>
     </message>
     <message>
       <source>Running — nominal (stress=%1)</source>
@@ -24398,7 +24414,7 @@ Incluya el nodo donde se separan los caminos y el nodo donde se unen para poder 
     </message>
     <message>
       <source>Std Dev%1:</source>
-      <translation>Desv. típ.%1:</translation>
+      <translation>Desv. est.%1:</translation>
     </message>
     <message>
       <source>New blocks will use %1 failure / %2 repair / %3 sparing</source>
@@ -24602,7 +24618,7 @@ Haga clic para seleccionarlo en el diagrama</translation>
     </message>
     <message>
       <source>%1 points · Mean %2 · Std Dev %3</source>
-      <translation>%1 puntos · Media %2 · Desv. típ. %3</translation>
+      <translation>%1 puntos · Media %2 · Desv. est. %3</translation>
     </message>
     <message>
       <source>%1 is outside 0 to 999,999,999.999999; nothing was loaded.</source>
@@ -25950,7 +25966,7 @@ Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conser
     </message>
     <message>
       <source>The full event log was kept for the first %1 runs; %2 later runs were not stored. Every run still drove the downtime analysis. Raise Run ▸ Recording ▸ Keep full log for first to keep more.</source>
-      <translation>El registro de eventos completo se conservó para las primeras %1 ejecuciones; %2 ejecuciones posteriores no se almacenaron. Todas contaron para el análisis de inactividad. Aumente Ejecutar ▸ Grabación ▸ Conservar el registro completo de las primeras para guardar más.</translation>
+      <translation>El registro de eventos completo se conservó para las primeras %1 ejecuciones; %2 ejecuciones posteriores no se almacenaron. Todas contaron para el análisis de inactividad. Aumente Ejecutar ▸ Grabación ▸ Registro de eventos detallado ▸ Primeras para guardar más.</translation>
     </message>
     <message>
       <source>Isolated run of %1</source>
@@ -26096,11 +26112,11 @@ Umbrales: Verde ≥ %3, Amarillo ≥ %4, Rojo por debajo.</translation>
     </message>
     <message>
       <source>Multi (%1 events)…</source>
-      <translation>Varios (%1 eventos)…</translation>
+      <translation>Múltiple (%1 eventos)…</translation>
     </message>
     <message>
       <source>Multi (%1 event)…</source>
-      <translation>Varios (%1 evento)…</translation>
+      <translation>Múltiple (%1 evento)…</translation>
     </message>
     <message>
       <source>Run to %1 %2…</source>
@@ -26392,7 +26408,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <source>The Continue worker could not start:
 
 %1</source>
-      <translation>No se pudo iniciar el proceso de Continuar:
+      <translation>No se pudo iniciar el proceso de continuación:
 
 %1</translation>
     </message>
@@ -26830,7 +26846,7 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     </message>
     <message>
       <source>The runs delivered %1 of the flow asked for; %2 loses the most capacity (%3 of the loss).</source>
-      <translation>Las ejecuciones entregaron %1 del flujo solicitado; %2 pierde la mayor capacidad (%3 de la pérdida).</translation>
+      <translation>Las ejecuciones entregaron %1 del flujo solicitado; %2 es el que más capacidad pierde (%3 de la pérdida).</translation>
     </message>
     <message>
       <source>Availability is %1 but only %2 of the capacity is delivered; %3 loses the most.</source>
@@ -27106,7 +27122,7 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     </message>
     <message>
       <source>The runs delivered %1 of demand; %2 loses the most capacity.</source>
-      <translation>Las ejecuciones entregaron %1 de la demanda; %2 pierde la mayor capacidad.</translation>
+      <translation>Las ejecuciones entregaron %1 de la demanda; %2 es el que más capacidad pierde.</translation>
     </message>
     <message>
       <source>The runs delivered %1 of demand.</source>
@@ -27150,7 +27166,7 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     </message>
     <message>
       <source> Exponential takes the mean life, not a failure rate: for one failure per 1,000 %1 enter 1000.</source>
-      <translation> La exponencial toma la vida media, no una tasa de fallos: para un fallo cada 1,000 %1 introduzca 1000.</translation>
+      <translation> La exponencial toma la vida media, no una tasa de fallos: para un fallo cada 1000 %1 introduzca 1000.</translation>
     </message>
     <message>
       <source>mean life (%1 %2) is shorter than mean repair time (%3 %4), so it will be down most of the time. Check the failure parameters.%5</source>

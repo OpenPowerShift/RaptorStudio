@@ -173,21 +173,41 @@ catalogue entry for a numerus message needs `<numerusform>` children.
   way the extractor cannot follow, or one split across variables. Run the
   GUI in the language to find them.
 - Values the engine writes into tables (event-log states and descriptions,
-  `Start`/`End`), manifest keys such as `event_log`, the units in Project
-  Settings, and expression keywords stay English by design. So do model
+  `Start`/`End`), the units in Project Settings, and expression keywords stay English by design. So do model
   data and command-line, API and MCP names.
 - Dynamic data displayed in a label that exactly matches a UI source string
   can be translated by the tree pass (for example a block named "Model");
   this is rare and harmless, but it is why the pass only runs once per
   window.
-- Documentation and MCP strings remain English by design.
+- Documentation, including the Keyboard Shortcuts window that shows a page
+  of it, and MCP strings remain English by design.
 - Do not machine-translate engineering terms without a reviewer: `MTBDE`,
   `spares`, `repair hold` and `duty cycle` have precise meanings in this
   domain. The `pt_BR` glossary uses *sobressalentes* for spares,
   *ciclo de trabalho* for duty cycle, and keeps acronyms such as MTBDE,
   BDD and RBD unchanged. The `zh_CN` glossary uses 备件, 工作系数 and keeps
   the same acronyms in Latin script. The `ja` glossary uses 予備品,
-  デューティ比, ディペンダビリティ and the same Latin acronyms.
+  負荷率, ディペンダビリティ and the same Latin acronyms.
+
+## Questions for a native reviewer
+
+An AI review of every string raised these. Each is a choice between terms in
+use, so a reliability engineer who works in the language should settle it.
+Changing one means changing it throughout the catalogue.
+
+| Language | English | Now | Alternative |
+| --- | --- | --- | --- |
+| es | dependability | confiabilidad | means *reliability* in Latin America |
+| es | down / crew | inactivo / equipo | indisponible / cuadrilla |
+| de | down, downtime | ausgefallen (in places), Ausfallzeit | nicht funktionsfähig, Nichtverfügbarkeitszeit |
+| de | trial | Versuch | Replikation |
+| pt_BR | trial | ensaio | replicação (*ensaio* is a physical test) |
+| pt_BR | downtime / standby | inatividade / em espera | indisponibilidade / reserva |
+| zh_CN | availability, reliability as a number | 可用性, 可靠性 | 可用度, 可靠度 |
+| zh_CN | standby / hazard rate | 待机 / 失效率 | 备用 / 风险率 |
+| ja | reliability as a number | 信頼性 | 信頼度 (JIS Z 8115) |
+| ja | availability | 可用性 | アベイラビリティ |
+| all | number format | 1,385.5 | the language's own separators |
 
 ## pt_BR glossary and reviewer notes
 
@@ -202,9 +222,9 @@ data row). Regeneration preserves those overrides.
 | block / node / event / hierarchy | bloco / nó / evento / hierarquia | fixed domain nouns |
 | run (noun) / to run | execução / executar | the results table's *Run* column is a noun; the catalogue has one entry, so it reads *Executar* |
 | trial | ensaio | Monte Carlo replication, not *teste* |
-| failure / repair | falha / reparo | the FEV command is *Reparar*; the engine state *Repairing* stays English |
+| failure / repair | falha / reparo | the FEV command is *Reparar*; the element state is *Em reparo* |
 | spare / sparing / spare pool | sobressalente / provisão de sobressalentes / pool de sobressalentes | *pool* is kept as the usual industry loanword |
-| downtime | tempo de inatividade | the *down times* data file lists *instantes de inatividade* |
+| downtime | inatividade | *tempo de inatividade* where the duration needs saying; the *down times* data file lists *instantes de inatividade* |
 | dependability | dependabilidade | ABNT NBR 5462 term; distinct from *confiabilidade* (reliability) |
 | PM | MP | *manutenção preventiva*; the acronym is kept |
 | availability / target | disponibilidade / meta | |
@@ -213,9 +233,9 @@ data row). Regeneration preserves those overrides.
 | model / template | modelo / modelo | ambiguous in English too; *modelo de bloco* and *modelos da biblioteca* disambiguate |
 | stream (random) | fluxo | capacity *flow* is also *fluxo*; prefer *fluxo aleatório* when space allows |
 
-Engine state names (`Running`, `Repairing`, `Idle`, `Done`) and the
-`Start`/`End` node names stay English because the results, FEV and data
-tables show them verbatim. Ribbon key tips are fixed letters in
+Engine state names (`Running`, `Repairing`, `Idle`, `Done`) stay English in
+the event log, which shows the engine's own words; the interface around it
+translates them. Ribbon key tips are fixed letters in
 `raptor/gui/key_tips.py` and are not translated; the File button is `F`,
 so its tooltip says *Alt e depois F* even though the English source still
 says *then E*.
@@ -248,6 +268,11 @@ standard button vocabulary.
 | model / template | 模型 / 模板 | |
 | stream (random) | 流 / 随机流 | capacity *flow* is 流量 |
 | link / weak link | 连接 / 薄弱环节 | the feature is 薄弱环节 |
+| cut / linked / armed / done | 切断 / 直连 / 已就绪 / 已耗尽 | element states |
+| component / part | 部件 / 零件 | |
+| reorder level | 再订货点 | |
+| emergency / routine order | 紧急 / 定期 | |
+| standard error | 标准误 | |
 | importance measures | 重要度度量 | Vesely–Fussell and Birnbaum stay Latin |
 
 The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
@@ -293,6 +318,9 @@ engineering tool; commands are imperative and explanations use です・ます.
 | stream (random) | ストリーム / 乱数ストリーム | capacity *flow* is フロー |
 | link / weak link | リンク / 弱点 | the feature is 弱点 |
 | importance measures | 重要度指標 | Vesely–Fussell and Birnbaum stay Latin |
+| cut / linked | カット / 直結 | element states |
+| cold / warm standby | コールドスタンバイ / ウォームスタンバイ | |
+| antithetic / voting | 対称変量 / 多数決冗長 | |
 | armed (event state) | 準備完了 | standby-ready; distinct from 待機 (standby) |
 
 The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
@@ -326,6 +354,10 @@ explanations address the reader as *Sie*, and quotation marks are „…“.
 | canvas | Zeichenfläche | |
 | cut / linked / armed / done | Getrennt / Verbunden / Bereit / Verbraucht | element states |
 | finding | Befund | Advisor |
+| down (state) | nicht funktionsfähig | not *ausgefallen* where PM, idle or a hold is included |
+| random stream | Zufallsstrom | never *Strom* alone |
+| duty cycle | Einschaltdauer | |
+| sweep / run length | Parametervariation / Lauflänge | |
 
 ## es glossary and reviewer notes
 

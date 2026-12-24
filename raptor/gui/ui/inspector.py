@@ -312,7 +312,13 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         self._lock_banner = QFrame()
         self._lock_banner.setObjectName("InspectorLockBanner")
         self._lock_banner.setHidden(True)
-        bl = QHBoxLayout(self._lock_banner)
+        # The button on its own line: beside it the text got a few letters
+        # per line in a narrow dock, and the button was cut.
+        banner = QVBoxLayout(self._lock_banner)
+        banner.setContentsMargins(0, 0, 0, 0)
+        banner.setSpacing(0)
+        bl = QHBoxLayout()
+        banner.addLayout(bl)
         bl.setContentsMargins(SPACING["sm"], SPACING["xs"], SPACING["sm"],
                               SPACING["xs"])
         bl.setSpacing(SPACING["sm"])
@@ -328,7 +334,12 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         self._lock_btn.setToolTip("Discard the results on screen so the model can be edited without a prompt")
         self._lock_btn.clicked.connect(self.clear_results_requested)
         self._lock_btn.setVisible(False)
-        bl.addWidget(self._lock_btn)
+        button_row = QHBoxLayout()
+        button_row.setContentsMargins(SPACING["sm"], 0, SPACING["sm"],
+                                      SPACING["xs"])
+        button_row.addStretch(1)
+        button_row.addWidget(self._lock_btn)
+        banner.addLayout(button_row)
 
         # Empty state: what to do, and what this model holds, instead of
         # eight empty property tabs above a blank form.

@@ -140,3 +140,34 @@ def test_ribbon_labels_widen_together_for_longer_words(language, qapp):
     assert labels[1].width() == labels[0].width()
     labels[0].setText("Links")
     assert {label.width() for label in labels} == {76}
+
+
+def test_a_reason_joins_a_translated_tip_in_the_same_language(language, qapp):
+    from PySide6.QtGui import QAction
+    from raptor.gui.commands import CommandRegistry
+    language("de")
+    action = QAction()
+    action.setToolTip("Speichern (Ctrl+S)")
+    for _again in range(2):
+        CommandRegistry._explain(action, False, "open or create a model first")
+        assert "Unavailable" not in action.toolTip()
+        assert action.toolTip().count("Nicht verfügbar") == 1
+    CommandRegistry._explain(action, True, "")
+    assert action.toolTip() == "Speichern (Ctrl+S)"
+
+
+def test_a_numbered_name_is_not_the_start_of_a_longer_word(language):
+    """ "Param%1" once read the translated "Parameter" as itself."""
+    language("de")
+    assert i18n.translate_source("Param2") == "Param. 2"
+    assert i18n.translate_source("Parametervariation…") == "Parametervariation…"
+
+
+@pytest.mark.parametrize("locale", ["ja", "zh_CN"])
+def test_latin_text_keeps_its_font_in_cjk_languages(language, locale, qapp):
+    """A family that is not installed is drawn by its first substitute."""
+    from PySide6.QtGui import QFont, QFontInfo
+    language("en")
+    before = QFontInfo(QFont("sans-serif")).family()
+    language(locale)
+    assert QFontInfo(QFont("sans-serif")).family() == before

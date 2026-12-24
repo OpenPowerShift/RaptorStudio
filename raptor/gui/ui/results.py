@@ -104,6 +104,15 @@ def _measure_label(text: str) -> str:
     return f"{i18n.translate_source(match[1])} ({inner})"
 
 
+#: How a run's stop rule is named in its manifest line.
+_STOP_WORDS = {"TimeSim": "Time", "FailSim": "System failures",
+               "CycleSim": "Phase cycles"}
+
+
+def _stop_word(code: Any) -> str:
+    return i18n.tr(_STOP_WORDS.get(str(code), str(code)))
+
+
 def _how_often_down(per_run: float) -> str:
     """How often the system went fully down, from the mean count per run.
 
@@ -2553,13 +2562,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             cond = m.get("term_condition")
             if isinstance(cond, (int, float)):
                 bits.append(i18n.tr("stop: {what} at {value}").format(
-                    what=m["termination_type"], value=f"{cond:g}"))
+                    what=_stop_word(m["termination_type"]), value=f"{cond:g}"))
             else:
                 bits.append(i18n.tr("stop: {what}").format(
-                    what=m["termination_type"]))
+                    what=_stop_word(m["termination_type"])))
         if m.get("analyses"):
             bits.append(i18n.tr("analyses: {what}").format(
-                what=", ".join(m["analyses"])))
+                what=", ".join(
+                    i18n.translate_source(str(a).replace("_", " "))
+                    for a in m["analyses"])))
         if m.get("streams"):
             # one core and several give different, equally valid numbers;
             # the manifest stores "sequential"/"independent" instead.
@@ -2577,8 +2588,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             on = [k for k in ("event_log", "ao_plot", "capacity_plot",
                               "cost_plot") if record.get(k)]
             if on:
+                from raptor.core.run_experiment import RECORDING_FIELDS
+                names = {row[0]: row[1] for row in RECORDING_FIELDS}
                 bits.append(i18n.tr("recorded: {what}").format(
-                    what=", ".join(on)))
+                    what=", ".join(
+                        i18n.tr(names.get(str(k), str(k))) for k in on)))
         line = "  ·  ".join(bits) if bits else i18n.tr("run settings recorded")
         if m.get("model_hash"):
             if m.get("digest"):
@@ -3018,7 +3032,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             parts.append(i18n.tr(
                 "Runs with no system failure (reliability): {percent}%."
             ).format(percent=f"{rel * 100:.1f}"))
-        self._summary_sentence.setText(" ".join(parts))
+        self._summary_sentence.setText(i18n.sentence_gap().join(parts))
 
         for d in data:
             mtbde = _fmt(d.mtbde) + (time_u if d.mtbde is not None else "")

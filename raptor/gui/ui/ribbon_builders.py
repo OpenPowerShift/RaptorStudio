@@ -36,8 +36,9 @@ class _FieldLabel(QLabel):
     one the layout asks for, or the longest label where that is wider (a
     translation, or "Run to (cycles)")."""
 
-    def __init__(self, text: str, floor: int) -> None:
+    def __init__(self, text: str, floor: int, column: int = 0) -> None:
         super().__init__(text)
+        self.setProperty("ribbonLabelColumn", column)
         self.setProperty("ribbonLabelFloor", floor)
         self.setFixedWidth(floor)
 
@@ -48,7 +49,9 @@ class _FieldLabel(QLabel):
         floor = self.property("ribbonLabelFloor")
         peers = [self] if group is None else [
             peer for peer in group.findChildren(_FieldLabel)
-            if peer.property("ribbonLabelFloor") == floor]
+            if peer.property("ribbonLabelFloor") == floor
+            and peer.property("ribbonLabelColumn")
+            == self.property("ribbonLabelColumn")]
         for peer in peers:
             peer.ensurePolished()
             peer.setMinimumWidth(0)      # or the size hint is never narrower
@@ -64,16 +67,18 @@ def _fit_combo(combo: QComboBox, floor: int) -> None:
     combo.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
 
-def _labeled_box(text: str, widget: QWidget, label_width: int = 0) -> QWidget:
+def _labeled_box(text: str, widget: QWidget, label_width: int = 0,
+                 column: int = 0) -> QWidget:
     """A ribbon input with its label in front ("Trials: [10]"), sized to
-    one small row. `label_width` lines up a stack of them."""
+    one small row. `label_width` lines up a stack of them; *column* tells
+    one stack of a group from the next."""
     box = QWidget()
     box.setObjectName("RibbonField")
     box.setFixedHeight(RIBBON["small_height"])
     lay = QHBoxLayout(box)
     lay.setContentsMargins(4, 0, 2, 0)
     lay.setSpacing(4)
-    lbl = _FieldLabel(text, label_width) if label_width else QLabel(text)
+    lbl = _FieldLabel(text, label_width, column) if label_width else QLabel(text)
     lbl.setObjectName("RibbonFieldLabel")
     # The control's explanation on its label as well: "Max band" and
     # "Spacing" were hovered, found silent, and read as unexplained.
@@ -722,10 +727,11 @@ class RibbonBuilders(_Base):
             "do not count. Auto: choose a band width that keeps the diagram "
             "readable instead of one very wide row.")
         self._layout_columns_spin.setRange(0, 64)
-        self._layout_columns_spin.setSpecialValueText("Auto")
+        self._layout_columns_spin.setSpecialValueText(i18n.tr("Auto"))
         self._layout_columns_spin.setValue(int(
             app_settings.get("layout/max_columns", 0) or 0))
-        self._layout_columns_spin.setFixedWidth(_scaled(72))
+        self._layout_columns_spin.setFixedWidth(max(      # "Automatisch"
+            _scaled(72), self._layout_columns_spin.sizeHint().width()))
         self._layout_columns_spin.valueChanged.connect(
             lambda value: app_settings.set_value("layout/max_columns",
                                                  int(value)))
@@ -773,7 +779,7 @@ class RibbonBuilders(_Base):
                 self._layout_label_side_combo.currentData()))
         group.add_widget(_labeled_box("Label side",
                                       self._layout_label_side_combo,
-                                      label_width=76))
+                                      label_width=76, column=1))
 
     def _build_block_labels_settings(self, group) -> None:
         """View > Appearance: what the canvas writes under a block name,

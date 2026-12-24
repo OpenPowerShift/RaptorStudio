@@ -335,7 +335,7 @@
     </message>
     <message>
       <source>Export Tables…</source>
-      <translation>导出表…</translation>
+      <translation>导出表格…</translation>
     </message>
     <message>
       <source>Choose which tables to write, the model's and a run's results, as CSV files, text or one spreadsheet with a tab per table</source>
@@ -539,7 +539,7 @@
     </message>
     <message>
       <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“所有层级”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -547,7 +547,7 @@
     </message>
     <message>
       <source>Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out</source>
-      <translation>将现有模型文件合并为一个层级：其 Start/End 标记成为新层级的 入/出标记</translation>
+      <translation>将现有模型文件合并为一个层级：其 Start/End 标记成为新层级的入口/出口标记</translation>
     </message>
     <message>
       <source>Select</source>
@@ -563,7 +563,7 @@
     </message>
     <message>
       <source>Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)</source>
-      <translation>按图流重新排列当前层级。方向和换列设置在“布局”组中。(Ctrl+L)</translation>
+      <translation>按图的流向重新排列当前层级。方向和换列设置在“布局”组中。(Ctrl+L)</translation>
     </message>
     <message>
       <source>Up</source>
@@ -571,7 +571,7 @@
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
-      <translation>上升一个层级（或双击 Out 标记）</translation>
+      <translation>上升一个层级（或双击出口标记）</translation>
     </message>
     <message>
       <source>Home</source>
@@ -627,7 +627,7 @@
     </message>
     <message>
       <source>Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
-      <translation>单击画布放置新层级（含 入/出标记）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
+      <translation>单击画布放置新层级（含入口/出口标记）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
     </message>
     <message>
       <source>Connect</source>
@@ -811,7 +811,7 @@
     </message>
     <message>
       <source>Component tags — coloured labels on elements that may span hierarchies. Opens the Tags panel beside the canvas; filter the Explorer or a chart by one. They never change the simulation</source>
-      <translation>组件标签 — 可跨层级显示在元素上的彩色标签。在画布旁打开“标签”面板；可用标签筛选浏览器或图表。标签绝不会改变仿真</translation>
+      <translation>部件标签 — 可跨层级显示在元素上的彩色标签。在画布旁打开“标签”面板；可用标签筛选模型浏览器或图表。标签绝不会改变仿真</translation>
     </message>
     <message>
       <source>Import Table…</source>
@@ -987,7 +987,7 @@
     </message>
     <message>
       <source>Is planned maintenance worthwhile on each block, and how often? A formula screens each block, then no PM and several intervals are run with paired runs. Runs on copies; Apply writes the best interval in.</source>
-      <translation>对每个块而言，计划维修是否值得，频率应为多少？先用公式筛选每个块，然后通过配对运行测试不进行 PM 以及多个间隔。在副本上运行；“应用”会写入最佳间隔。</translation>
+      <translation>对每个块而言，计划维修是否值得，间隔应为多长？先用公式筛选每个块，然后通过配对运行测试不进行 PM 以及多个间隔。在副本上运行；“应用”会写入最佳间隔。</translation>
     </message>
     <message>
       <source>Crews…</source>
@@ -995,7 +995,7 @@
     </message>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
-      <translation>为达到 95% 置信度的可用性目标，每个维修班组或工具需要多少套，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
+      <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -1039,7 +1039,7 @@
     </message>
     <message>
       <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>动画：可观看的干净运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。跨会话记忆；不属于模型的一部分。</translation>
+      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -1143,7 +1143,7 @@
     </message>
     <message>
       <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>显示故障影响：故障组件、诱发故障、停机和降级节点以及系统状态</translation>
+      <translation>显示故障影响：故障部件、诱发故障、停机和降级节点以及系统状态</translation>
     </message>
     <message>
       <source>Clear Results</source>
@@ -1167,7 +1167,7 @@
     </message>
     <message>
       <source>List every component that alone can fail the system — series elements; export as a text file</source>
-      <translation>列出所有单独即可使系统故障的组件 — 串联元素；导出为文本文件</translation>
+      <translation>列出所有单独即可使系统故障的部件 — 串联元素；导出为文本文件</translation>
     </message>
     <message>
       <source>Domains…</source>
@@ -1223,7 +1223,7 @@
     </message>
     <message>
       <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（定义后使用 Vesely–Fussell，因为 Birnbaum 在串联系统中会饱和）。红色 = 最高杠杆（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康度读数：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启 运行 ▸ 分析 ▸ 重要度度量并重新运行。</translation>
+      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行 ▸ 分析 ▸ 重要度度量”并重新运行。</translation>
     </message>
     <message>
       <source>Share of downtime</source>
@@ -1287,7 +1287,7 @@
     </message>
     <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
-      <translation>将拖动/放置的项目对齐到网格（仅限新工作 — 打开的文件绝不会被重新排列）</translation>
+      <translation>将拖动/放置的项目对齐到网格（仅适用于新的拖放操作 — 打开的文件绝不会被重新排列）</translation>
     </message>
     <message>
       <source>Lock Positions</source>
@@ -1339,7 +1339,7 @@
     </message>
     <message>
       <source>Explorer</source>
-      <translation>浏览器</translation>
+      <translation>模型浏览器</translation>
     </message>
     <message>
       <source>Inspector</source>
@@ -1399,7 +1399,7 @@
     </message>
     <message>
       <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>显示标签面板 — 在画布上选择时命名、着色并应用组件标签</translation>
+      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签</translation>
     </message>
     <message>
       <source>Reset Layout</source>
@@ -1407,7 +1407,7 @@
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
-      <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被遗忘</translation>
+      <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被清除</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1570,11 +1570,11 @@
     </message>
     <message>
       <source>The advance stops at the first breakpoint or limit, or at the chosen run boundary. A time limit stops at the first scheduler entry at or past the target, so the actual stop time can be later than the target. Time limits apply per run and reset at a run boundary.</source>
-      <translation>推进会在第一个断点或限制处停止，或在所选的运行边界停止。时间限制在达到或超过目标的第一个调度器条目处停止，因此实际停止时间可能晚于目标。时间限制按每次运行生效，并在运行边界重置。</translation>
+      <translation>推进会在第一个断点或限制处停止，或在所选的运行边界停止。时间限制在达到或超过目标的第一个调度条目处停止，因此实际停止时间可能晚于目标。时间限制按每次运行生效，并在运行边界重置。</translation>
     </message>
     <message>
       <source>Run boundary:</source>
-      <translation>运行边界:</translation>
+      <translation>运行边界：</translation>
     </message>
     <message>
       <source>Stop at the end of the current run</source>
@@ -1882,7 +1882,7 @@
     </message>
     <message>
       <source>Cold-standby paths are normally refused. Choose to treat them as fully in service, or as if they did not exist. Switching time and switch failures are ignored either way.</source>
-      <translation>通常不接受冷待机路径。可选择将其视为完全投入使用，或视为不存在。无论哪种方式，都会忽略切换时间和开关故障。</translation>
+      <translation>通常不接受冷待机路径。可选择将其视为完全投入使用，或视为不存在。无论哪种方式，都会忽略切换时间和切换失败。</translation>
     </message>
     <message>
       <source>Not chosen (the model is refused)</source>
@@ -1906,7 +1906,7 @@
     </message>
     <message>
       <source>A dependent element is normally refused. Choose whether every dependency is up (analyse the dependent element's own law as independent) or down (remove it from the success path).</source>
-      <translation>通常不接受有依赖的元素。请选择将所有依赖视为正常（将依赖元素自身的规律按独立元素分析），或视为故障（将其从成功路径中移除）。</translation>
+      <translation>通常不接受有依赖的元素。请选择将所有依赖视为正常（将依赖元素视为独立元素，按其自身的分布分析），或视为故障（将其从成功路径中移除）。</translation>
     </message>
     <message>
       <source>Treat as up</source>
@@ -1926,7 +1926,7 @@
     </message>
     <message>
       <source>Analyse the whole model, or one hierarchy on its own. The hierarchy's In node is treated as the system Start and its Out node as the End, so its input is assumed always available; everything outside the hierarchy is left out.</source>
-      <translation>分析整个模型，或单独分析某个层级。该层级的输入节点视为系统的 Start，输出节点视为 End，因此假定其输入始终可用；层级之外的所有内容都不予考虑。</translation>
+      <translation>分析整个模型，或单独分析某个层级。该层级的入口节点视为系统的 Start，出口节点视为 End，因此假定其输入始终可用；层级之外的所有内容都不予考虑。</translation>
     </message>
     <message>
       <source>Hierarchy:</source>
@@ -2098,7 +2098,7 @@
     </message>
     <message>
       <source>Preferences ▸ Working ▸ Show all confirmations again brings it back</source>
-      <translation>首选项 ▸ 工作 ▸ 再次显示所有确认，可将其找回</translation>
+      <translation>可通过“首选项 ▸ 工作方式 ▸ 重新显示所有确认”恢复</translation>
     </message>
     <message>
       <source>Recovery Copy Found</source>
@@ -2606,7 +2606,7 @@
     </message>
     <message>
       <source>Message:</source>
-      <translation>消息:</translation>
+      <translation>消息：</translation>
     </message>
     <message>
       <source>Pump_A entered {block("Pump_A").state} at t={time}</source>
@@ -2730,7 +2730,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Preset:</source>
-      <translation>预设:</translation>
+      <translation>预设：</translation>
     </message>
     <message>
       <source>Choose an element…</source>
@@ -2770,7 +2770,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Time reaches:</source>
-      <translation>时间达到:</translation>
+      <translation>时间达到：</translation>
     </message>
     <message>
       <source>Run number</source>
@@ -2778,7 +2778,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Run starts:</source>
-      <translation>运行开始:</translation>
+      <translation>运行开始：</translation>
     </message>
     <message>
       <source>Resource pool</source>
@@ -2786,7 +2786,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Resource:</source>
-      <translation>资源:</translation>
+      <translation>资源：</translation>
     </message>
     <message>
       <source>Spare pool</source>
@@ -2802,7 +2802,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Spare pool:</source>
-      <translation>备件池:</translation>
+      <translation>备件池：</translation>
     </message>
     <message>
       <source>Phase</source>
@@ -2826,7 +2826,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Capacity:</source>
-      <translation>容量:</translation>
+      <translation>容量：</translation>
     </message>
     <message>
       <source>Insert reference…</source>
@@ -2874,11 +2874,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Condition:</source>
-      <translation>条件:</translation>
+      <translation>条件：</translation>
     </message>
     <message>
       <source>When matched:</source>
-      <translation>匹配时:</translation>
+      <translation>匹配时：</translation>
     </message>
     <message>
       <source>Insert value</source>
@@ -2886,19 +2886,19 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Trigger:</source>
-      <translation>触发方式:</translation>
+      <translation>触发方式：</translation>
     </message>
     <message>
       <source>Runs:</source>
-      <translation>运行:</translation>
+      <translation>运行：</translation>
     </message>
     <message>
       <source>Hit policy:</source>
-      <translation>命中策略:</translation>
+      <translation>命中策略：</translation>
     </message>
     <message>
       <source>Check timing:</source>
-      <translation>检查时机:</translation>
+      <translation>检查时机：</translation>
     </message>
     <message>
       <source>Breakpoint element</source>
@@ -2978,11 +2978,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Matched at t={time} in run {run}</source>
-      <translation>在运行 {run} 的 t={time} 时匹配</translation>
+      <translation>在第 {run} 次运行的 t={time} 匹配</translation>
     </message>
     <message>
       <source>References:</source>
-      <translation>引用:</translation>
+      <translation>引用：</translation>
     </message>
     <message>
       <source>Expression validation error</source>
@@ -3226,7 +3226,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
-      <translation>简单模式无法表示此手写表达式，因此保持在高级模式。它仍然有效：单击确定即可保存。清空它即可开始一个简单条件。</translation>
+      <translation>简单模式无法表示此手写表达式，因此保持在高级模式。它仍然有效：单击“确定”即可保存。清空它即可开始一个简单条件。</translation>
     </message>
     <message>
       <source>{verb} on entry {target}, then every entry while this stays true.</source>
@@ -3278,7 +3278,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>{names} changes state</source>
-      <translation>{names} 发生变化</translation>
+      <translation>{names} 状态发生变化</translation>
     </message>
     <message>
       <source>{name} is {state}</source>
@@ -3338,11 +3338,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>All of {names} are in {state}</source>
-      <translation>{names} 中全部处于 {state}</translation>
+      <translation>{names} 全部处于 {state}</translation>
     </message>
     <message>
       <source>Any of {names} changes state</source>
-      <translation>{names} 中任一发生变化</translation>
+      <translation>{names} 中任一状态发生变化</translation>
     </message>
     <message>
       <source>{name} changed from {before} to {after}</source>
@@ -3546,7 +3546,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source> ({count} invalid)</source>
-      <translation> ({count} 个无效)</translation>
+      <translation>（{count} 个无效）</translation>
     </message>
     <message>
       <source>More breakpoint actions</source>
@@ -3582,7 +3582,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Scope:</source>
-      <translation>范围:</translation>
+      <translation>范围：</translation>
     </message>
     <message>
       <source>Only breakpoints whose elements are inside this scope can pause. The simulation still processes every event. Conditions with only global fields (time, run, system, resources, spare pools, phases, capacity) are not filtered.</source>
@@ -3610,7 +3610,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>In:</source>
-      <translation>包含:</translation>
+      <translation>所在层级：</translation>
     </message>
     <message>
       <source>Scope hierarchy</source>
@@ -3634,7 +3634,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
-      <translation>“继续”、“单步”、“下一时刻”、“多个”和“运行到指定时刻”会在任何启用的断点处停止。要监视另一个条件，请添加另一个断点。</translation>
+      <translation>“继续”、“单步”、“下一时刻”、“多步”和“运行到指定时刻”会在任何启用的断点处停止。要监视另一个条件，请添加另一个断点。</translation>
     </message>
     <message>
       <source>Paused/Matched</source>
@@ -4018,7 +4018,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Compare: top 4</source>
-      <translation>比较：前 4 个</translation>
+      <translation>比较：前 4</translation>
     </message>
     <message>
       <source>Pick hierarchies to compare: two or more, up to six for the overlay, twelve for the small multiples and run-by-run charts, four for the Sankey. With none picked, the ones with the most downtime are compared (set how many with Show).</source>
@@ -4158,7 +4158,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
-      <translation>此处显示目前已完成的所有运行。较快的运行（通常故障较少）先完成，因此在批次结束之前，可用度可能略微偏高。最终结果使用所有运行。</translation>
+      <translation>此处显示目前已完成的所有运行。较快的运行（通常故障较少）先完成，因此在批次结束之前，可用性可能略微偏高。最终结果使用所有运行。</translation>
     </message>
     <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
@@ -4170,7 +4170,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Perfection is not easy to achieve but you have done it!</source>
-      <translation>完美并非易事，但已经做到了！</translation>
+      <translation>完美并非易事，但你做到了！</translation>
     </message>
     <message>
       <source>No chart matches the search.</source>
@@ -4338,7 +4338,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Export Tables…</source>
-      <translation>导出表…</translation>
+      <translation>导出表格…</translation>
     </message>
     <message>
       <source>Write all the model's tables (and a run's results) as CSV, text or one spreadsheet with a tab per table</source>
@@ -4530,7 +4530,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Routine ordering</source>
-      <translation>常规订购</translation>
+      <translation>定期订购</translation>
     </message>
     <message>
       <source>Initial stock</source>
@@ -4542,7 +4542,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Routine order interval</source>
-      <translation>常规订购间隔</translation>
+      <translation>定期订购间隔</translation>
     </message>
     <message>
       <source>Emergency ordering</source>
@@ -4986,7 +4986,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Writes the open file to a SEPARATE recovery copy on a timer, never over your own file. A crash-recovery net, not a backup.</source>
-      <translation>按计时器将打开的文件写入单独的恢复副本，绝不覆盖你自己的文件。这是崩溃恢复网，而不是备份。</translation>
+      <translation>按计时器将打开的文件写入单独的恢复副本，绝不覆盖你自己的文件。它用于崩溃后恢复，不能代替备份。</translation>
     </message>
     <message>
       <source>How often the recovery copy is written</source>
@@ -5126,7 +5126,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>开：添加、粘贴或创建副本的块会获得没有其他块使用的故障和修复随机流（49 个块后复用），而不是 Raptor 7 为每个块提供的共享流。更改一个块不会影响其他块的抽样。模型中已有的块保留其流：数据 ▸ 批量编辑 ▸ 独立流 可更改这些块。</translation>
+      <translation>开：添加、粘贴或创建副本的块会获得没有其他块使用的故障和修复随机流（49 个块后复用），而不是 Raptor 7 为每个块提供的共享流。更改一个块不会影响其他块的抽样。模型中已有的块保留其流：“数据 ▸ 批量编辑 ▸ 分离流”可更改这些块。</translation>
     </message>
     <message>
       <source>Working</source>
@@ -5146,7 +5146,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
-      <translation>新模型的实验以哪个起点作为种子</translation>
+      <translation>新模型的实验设置以哪个起点作为初始值</translation>
     </message>
     <message>
       <source>Starting experiment:</source>
@@ -5154,7 +5154,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
-      <translation>为新模型的运行设置提供种子：试验次数、运行长度、分析和记录。之后可在运行面板中更改其中的任何内容。</translation>
+      <translation>设定新模型运行设置的初始值：试验次数、运行长度、分析和记录。之后可在运行面板中更改其中的任何内容。</translation>
     </message>
     <message>
       <source>Mean</source>
@@ -5389,8 +5389,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>修复分布：</translation>
     </message>
     <message>
-      <source>System stream (F &amp; R):</source>
-      <translation>系统流 (F &amp; R)：</translation>
+      <source>System stream (F &amp;&amp; R):</source>
+      <translation>系统流 (F &amp;&amp; R)：</translation>
     </message>
     <message>
       <source>(none)</source>
@@ -5422,7 +5422,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Locally dependent</source>
-      <translation>本地依赖</translation>
+      <translation>局部依赖</translation>
     </message>
     <message>
       <source>System dependent</source>
@@ -5475,6 +5475,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Preference sections</source>
       <translation>首选项分区</translation>
+    </message>
+    <message>
+      <source>Unlimited</source>
+      <translation>不限</translation>
     </message>
     <message>
       <source>Preferences saved — restart RAPTOR Studio to apply the interface scale and language</source>
@@ -5534,7 +5538,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Codes: A=Active stress / L=Linked / C=Cut / K=k paths (nodes). Applies to ALL selected elements.</source>
-      <translation>代码：A=工作应力 / L=直连 / C=切断 / K=k 条路径（节点）。应用于所有选定元素。</translation>
+      <translation>代码：A=活动应力 / L=直连 / C=切断 / K=k 条路径（节点）。应用于所有选定元素。</translation>
     </message>
     <message>
       <source>Phasing</source>
@@ -5702,7 +5706,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Who loses the capacity, not just the uptime</source>
-      <translation>谁损失了容量，而不仅仅是运行时间</translation>
+      <translation>谁损失了容量，而不仅仅是工作时间</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5982,15 +5986,15 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Field:</source>
-      <translation>字段:</translation>
+      <translation>字段：</translation>
     </message>
     <message>
       <source>Compare:</source>
-      <translation>比较:</translation>
+      <translation>比较：</translation>
     </message>
     <message>
       <source>Join:</source>
-      <translation>连接:</translation>
+      <translation>组合方式：</translation>
     </message>
     <message>
       <source>time</source>
@@ -6182,7 +6186,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Search:</source>
-      <translation>搜索:</translation>
+      <translation>搜索：</translation>
     </message>
     <message>
       <source>No matches for “{text}”.</source>
@@ -6402,7 +6406,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>The component tags cannot be stored in the .rbd format and will be DROPPED. They are navigation metadata only; the model and its results are unaffected. Save as .rbds or .rbdz to keep them.</source>
-      <translation>组件标签无法存储在 .rbd 格式中，将会被丢弃。它们只是导航元数据；模型及其结果不受影响。另存为 .rbds 或 .rbdz 以保留它们。</translation>
+      <translation>部件标签无法存储在 .rbd 格式中，将会被丢弃。它们只是导航元数据；模型及其结果不受影响。另存为 .rbds 或 .rbdz 以保留它们。</translation>
     </message>
     <message>
       <source>Display unit not supported in the .rbd format</source>
@@ -6698,7 +6702,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Match:</source>
-      <translation>匹配:</translation>
+      <translation>匹配：</translation>
     </message>
     <message>
       <source>Group trigger</source>
@@ -7250,7 +7254,7 @@ Save them?</source>
     </message>
     <message>
       <source>Open now</source>
-      <translation>当前打开</translation>
+      <translation>当前打开的模型</translation>
     </message>
     <message>
       <source>Over {size}.</source>
@@ -7586,7 +7590,7 @@ The model file is not changed.</source>
     </message>
     <message>
       <source>How hard the block works, as a share of its rated duty; it sets how fast the block uses up its life in calendar time. 1 = working all the time (the default). 0.3 = working 30% of the time, so each life lasts 1/0.3 = 3.3 times as long. 1.5 = run 50% harder than rated. It multiplies any phase stress, and the standby stress while the block is in standby.</source>
-      <translation>块的工作强度，以其额定工作负荷的占比表示；它决定块在日历时间中消耗寿命的速度。1 = 一直工作（默认值）。0.3 = 30% 的时间工作，因此每个寿命持续 1/0.3 = 3.3 倍长。1.5 = 以比额定高 50% 的强度运行。它会乘以任何阶段应力，以及块处于待机状态时的待机应力。</translation>
+      <translation>块的工作强度，以其额定工作负荷的占比表示；它决定块在日历时间中消耗寿命的速度。1 = 一直工作（默认值）。0.3 = 30% 的时间工作，因此每次寿命延长到 1/0.3 = 3.3 倍。1.5 = 以比额定高 50% 的强度运行。它会乘以任何阶段应力，以及块处于待机状态时的待机应力。</translation>
     </message>
     <message>
       <source>Duty cycle:</source>
@@ -7615,7 +7619,7 @@ Type I (Kijima I): removes the restoration factor's share of the wear added sinc
 Type II (Kijima II): removes that share of the block's whole age.
 With PM refresh ticked, a PM is always as good as new.</source>
       <translation>修复，或在未启用 PM 恢复如新时进行的 PM，对块役龄的影响。
-关闭：Raptor 自身的行为。每次修复都如同新的一样；PM 会根据 PM 恢复如新设置续新寿命或继续原有寿命。
+关闭：Raptor 自身的行为。每次修复都如同新的一样；PM 会根据 PM 恢复如新设置更新寿命或继续原有寿命。
 类型 I（Kijima I）：移除自上次修复或 PM 以来新增磨损中恢复因子所占的份额。
 类型 II（Kijima II）：移除块全部役龄中的该份额。
 勾选 PM 恢复如新后，PM 始终如同新的一样。</translation>
@@ -7686,7 +7690,7 @@ With PM refresh ticked, a PM is always as good as new.</source>
     </message>
     <message>
       <source>PM = Preventive Maintenance: scheduled servicing performed on a healthy block, separate from repairing a failure.</source>
-      <translation>PM = 预防性维修：对健康块按计划进行的维修，与故障修复分开。</translation>
+      <translation>PM = 预防性维修：对正常的块按计划进行的维修，与故障修复分开。</translation>
     </message>
     <message>
       <source>Trigger name:</source>
@@ -8240,7 +8244,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Show:</source>
-      <translation>显示:</translation>
+      <translation>显示：</translation>
     </message>
     <message>
       <source> (finished)</source>
@@ -8412,7 +8416,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Preferences ▸ Working ▸ Unsaved changes before running changes it back</source>
-      <translation>首选项 ▸ 工作方式 ▸“运行前未保存的更改”会将其改回</translation>
+      <translation>可在“首选项 ▸ 工作方式 ▸ 运行前的未保存更改”中改回</translation>
     </message>
     <message>
       <source>Open or create a model before using history</source>
@@ -8552,7 +8556,7 @@ Continue?</source>
     </message>
     <message>
       <source>Most stock levels to simulate</source>
-      <translation>可仿真的最大库存水平数</translation>
+      <translation>最多仿真多少个库存水平</translation>
     </message>
     <message>
       <source>Cost</source>
@@ -8560,7 +8564,7 @@ Continue?</source>
     </message>
     <message>
       <source>How many sizes above the offered load to try</source>
-      <translation>尝试多少个高于提供负载的规模</translation>
+      <translation>尝试多少个高于负载量的规模</translation>
     </message>
     <message>
       <source>spares holding cost</source>
@@ -8936,7 +8940,7 @@ Continue?</source>
     </message>
     <message>
       <source>Save every item, with its value, share and cumulative share, as a CSV file. Shares are fractions (1 = 100 %).</source>
-      <translation>将所有条目及其值、占比和累计占比保存为 CSV 文件。占比为分数（1 = 100%）。</translation>
+      <translation>将所有条目及其值、占比和累计占比保存为 CSV 文件。占比以小数表示（1 = 100%）。</translation>
     </message>
     <message>
       <source>%1 items in “%2”. Click a heading to sort.</source>
@@ -9036,7 +9040,7 @@ Continue?</source>
     </message>
     <message>
       <source>Top drivers</source>
-      <translation>主要停机主因</translation>
+      <translation>首要停机主因</translation>
     </message>
     <message>
       <source>Material gain</source>
@@ -9123,7 +9127,7 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>How the MISSION-time portion of the run was split between the system states (phased logistics -- averaged across runs):
 Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
-      <translation>运行中任务时间部分如何在系统状态之间分配（分阶段后勤——对所有运行取平均）：
+      <translation>运行中任务时间部分如何在系统状态之间分配（分阶段后勤保障——对所有运行取平均）：
 绿色 = 完全正常 · 黄色 = 降级，仍部分正常 · 红色 = 完全停机。</translation>
     </message>
     <message>
@@ -9148,7 +9152,7 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     </message>
     <message>
       <source>Show only results for elements with this tag (a tagged hierarchy counts everything inside it). The Explorer and the canvas show the same tag.</source>
-      <translation>仅显示带有此标签的元素的结果（带标签的层级会计入其中的所有内容）。浏览器和画布显示相同的标签。</translation>
+      <translation>仅显示带有此标签的元素的结果（带标签的层级会计入其中的所有内容）。模型浏览器和画布显示相同的标签。</translation>
     </message>
     <message>
       <source>Capacity</source>
@@ -9600,7 +9604,7 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     </message>
     <message>
       <source>Operating</source>
-      <translation>运行中</translation>
+      <translation>运营</translation>
     </message>
     <message>
       <source>Disposal</source>
@@ -9812,7 +9816,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>The sim time More Steps ▸ Run to time advances to, in the model's display unit</source>
-      <translation>“更多单步 ▸ 运行到时间”前进到的仿真时间，以模型的显示单位表示</translation>
+      <translation>“更多单步 ▸ 运行到指定时刻”前进到的仿真时间，以模型的显示单位表示</translation>
     </message>
     <message>
       <source>Run-to target time</source>
@@ -9908,7 +9912,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Green/Yellow band: elements at or above this metric are Green</source>
-      <translation>绿色/黄色带：达到或超过此指标的元素为绿色</translation>
+      <translation>绿色/黄色分界：达到或超过此值的元素为绿色</translation>
     </message>
     <message>
       <source>Yellow/Red threshold</source>
@@ -9916,7 +9920,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Yellow/Red band: elements below this metric are Red</source>
-      <translation>黄色/红色带：低于此指标的元素为红色</translation>
+      <translation>黄色/红色分界：低于此值的元素为红色</translation>
     </message>
     <message>
       <source>Colour by</source>
@@ -9924,7 +9928,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Which metric the Weak link overlay colours each element by, against the Green ≥ / Red &lt; bands: dependability excludes standby/PM/dependency time</source>
-      <translation>“薄弱环节”叠加层依据哪个指标为每个元素着色，对照绿色 ≥ / 红色 &lt; 的带：可信性排除待机/PM/依赖时间</translation>
+      <translation>“薄弱环节”叠加层依据哪个指标为每个元素着色，对照绿色 ≥ / 红色 &lt; 的分级：可信性排除待机/PM/依赖时间</translation>
     </message>
     <message>
       <source>Find item…  (name or id)</source>
@@ -9961,6 +9965,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Links</source>
       <translation>连接</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
     </message>
     <message>
       <source>Layout</source>
@@ -10566,7 +10574,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Continue Failed</source>
-      <translation>继续失败</translation>
+      <translation>“继续”失败</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -10574,15 +10582,15 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Continue failed — see the message above</source>
-      <translation>继续失败 — 请查看上方的消息</translation>
+      <translation>“继续”失败 — 请查看上方的消息</translation>
     </message>
     <message>
       <source>Continue failed — no result</source>
-      <translation>继续失败 — 无结果</translation>
+      <translation>“继续”失败 — 无结果</translation>
     </message>
     <message>
       <source>Run to time must be later than the current time</source>
-      <translation>运行到时刻必须晚于当前时刻</translation>
+      <translation>“运行到指定时刻”的时间必须晚于当前时刻</translation>
     </message>
     <message>
       <source>Jump Failed</source>
@@ -10606,7 +10614,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run to time</source>
-      <translation>运行到时间</translation>
+      <translation>运行到指定时刻</translation>
     </message>
     <message>
       <source>Multi</source>
@@ -10626,7 +10634,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>运行 {run} 已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
+      <translation>第 {run} 次运行已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -10646,7 +10654,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
-      <translation>运行到时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
+      <translation>“运行到指定时刻”的时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
     </message>
     <message>
       <source>Skipped to run {run}</source>
@@ -10722,7 +10730,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Terminating after the current event…</source>
-      <translation>将在当前事件之后终止……</translation>
+      <translation>将在当前事件之后终止…</translation>
     </message>
     <message>
       <source>Terminate Failed</source>
@@ -10819,6 +10827,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Open the folder when done</source>
       <translation>完成后打开文件夹</translation>
+    </message>
+    <message>
+      <source>File format</source>
+      <translation>文件格式</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>
@@ -11095,6 +11107,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Ctrl+Z / Ctrl+Y step one (Ctrl+Shift+Z redoes); Ctrl+Home / Ctrl+End jump to an end. The step list belongs to the model that is open.</source>
       <translation>Ctrl+Z / Ctrl+Y 前进或后退一步（Ctrl+Shift+Z 重做）；Ctrl+Home / Ctrl+End 跳到一端。步骤列表属于当前打开的模型。</translation>
+    </message>
+    <message>
+      <source>saved</source>
+      <translation>已保存</translation>
     </message>
     <message>
       <source>Click an issue to locate the element (when named).</source>
@@ -11386,11 +11402,11 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>In node</source>
-      <translation>输入节点</translation>
+      <translation>入口节点</translation>
     </message>
     <message>
       <source>Out node</source>
-      <translation>输出节点</translation>
+      <translation>出口节点</translation>
     </message>
     <message>
       <source>Identity</source>
@@ -11478,7 +11494,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Name, nesting, and In/Out markers</source>
-      <translation>名称、嵌套和入/出标记</translation>
+      <translation>名称、嵌套和入口/出口标记</translation>
     </message>
     <message>
       <source>Colours and font for this canvas annotation</source>
@@ -11634,15 +11650,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Idle downtime (/⁠time)</source>
-      <translation>空闲时间 (/⁠时间)</translation>
+      <translation>空闲停机 (/⁠时间)</translation>
     </message>
     <message>
       <source>Hands-on maintenance, fixed cost</source>
-      <translation>直接维修，固定成本</translation>
+      <translation>实际维修，固定成本</translation>
     </message>
     <message>
       <source>Hands-on maintenance (/⁠time)</source>
-      <translation>直接维修 (/⁠时间)</translation>
+      <translation>实际维修 (/⁠时间)</translation>
     </message>
     <message>
       <source>Logistical hold (/⁠time)</source>
@@ -11674,7 +11690,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Emergency spare additional cost</source>
-      <translation>应急备件附加成本</translation>
+      <translation>紧急备件附加成本</translation>
     </message>
     <message>
       <source>Costs (edit all, then Apply)</source>
@@ -11718,27 +11734,27 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Routine (RSO)</source>
-      <translation>常规 (RSO)</translation>
+      <translation>定期 (RSO)</translation>
     </message>
     <message>
       <source>Routine Spare Ordering (RSO): new spares arrive on a fixed schedule, whether or not the stock has run out.</source>
-      <translation>常规备件订购 (RSO)：新备件按固定计划到达，无论库存是否已用完。</translation>
+      <translation>定期备件订购 (RSO)：新备件按固定计划到达，无论库存是否已用完。</translation>
     </message>
     <message>
       <source>Emergency (ESO)</source>
-      <translation>应急 (ESO)</translation>
+      <translation>紧急 (ESO)</translation>
     </message>
     <message>
       <source>Emergency Spare Ordering (ESO): rush-order a spare (usually faster but costlier) when the pool runs out and a block needs one now.</source>
-      <translation>应急备件订购 (ESO)：当备件池用尽且某个块急需备件时，加急订购一个备件（通常更快但成本更高）。</translation>
+      <translation>紧急备件订购 (ESO)：当备件池用尽且某个块急需备件时，加急订购一个备件（通常更快但成本更高）。</translation>
     </message>
     <message>
       <source>Emergency time</source>
-      <translation>应急时间</translation>
+      <translation>紧急时间</translation>
     </message>
     <message>
       <source>How long an emergency (ESO) spare takes to arrive.</source>
-      <translation>应急 (ESO) 备件需要多长时间到达。</translation>
+      <translation>紧急 (ESO) 备件需要多长时间到达。</translation>
     </message>
     <message>
       <source>Stock level (SLO)</source>
@@ -11746,7 +11762,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Stock-Level Ordering (SLO): automatically reorder once the pool's stock drops to a threshold level.</source>
-      <translation>库存水平订购 (SLO)：一旦备件池库存降至阈值水平，就自动重新订购。</translation>
+      <translation>库存水平订购 (SLO)：一旦备件池库存降至阈值水平，就自动再订购。</translation>
     </message>
     <message>
       <source>Needs a spare to conduct PM</source>
@@ -11806,7 +11822,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Stock level that triggers an SLO reorder.</source>
-      <translation>触发 SLO 重新订购的库存水平。</translation>
+      <translation>触发 SLO 再订购的库存水平。</translation>
     </message>
     <message>
       <source>SLO quantity</source>
@@ -11814,7 +11830,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How many spares an SLO reorder brings in.</source>
-      <translation>一次 SLO 重新订购会补入多少备件。</translation>
+      <translation>一次 SLO 再订购会补入多少备件。</translation>
     </message>
     <message>
       <source>SLO time</source>
@@ -11822,7 +11838,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How long an SLO reorder takes to arrive.</source>
-      <translation>一次 SLO 重新订购需要多长时间到达。</translation>
+      <translation>一次 SLO 再订购需要多长时间到达。</translation>
     </message>
     <message>
       <source>Start</source>
@@ -11838,11 +11854,11 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Hierarchy In</source>
-      <translation>层级输入</translation>
+      <translation>层级入口</translation>
     </message>
     <message>
       <source>Hierarchy Out</source>
-      <translation>层级输出</translation>
+      <translation>层级出口</translation>
     </message>
     <message>
       <source>K-out-of-N Logic</source>
@@ -12378,7 +12394,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>some runs had no downing event — the system stayed up for the whole run — so the true value is at least this large.</source>
-      <translation>有些运行没有发生停运事件——系统在整个运行期间保持运行——因此真实值至少为此值。</translation>
+      <translation>有些运行没有发生停机事件——系统在整个运行期间保持工作——因此真实值至少为此值。</translation>
     </message>
     <message>
       <source>some runs had no maintenance event, so the true value is at least this large.</source>
@@ -13172,11 +13188,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>%1 component failure</source>
-      <translation>%1 次组件故障</translation>
+      <translation>%1 次部件故障</translation>
     </message>
     <message>
       <source>%1 component failures</source>
-      <translation>%1 次组件故障</translation>
+      <translation>%1 次部件故障</translation>
     </message>
     <message>
       <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
@@ -13408,7 +13424,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Which components fail most often?</source>
-      <translation>哪些组件故障最频繁？</translation>
+      <translation>哪些部件故障最频繁？</translation>
     </message>
     <message>
       <source>Availability year by year</source>
@@ -13612,7 +13628,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>all component failures, including those that did not down the system</source>
-      <translation>所有组件故障，包括未导致系统停机的故障</translation>
+      <translation>所有部件故障，包括未导致系统停机的故障</translation>
     </message>
     <message>
       <source>each outage charged to the element that started it, stacked by what that element was doing</source>
@@ -13948,7 +13964,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Held by another element</source>
-      <translation>被其他元素占用</translation>
+      <translation>受其他元素制约</translation>
     </message>
     <message>
       <source>Still down when the run ended</source>
@@ -14048,7 +14064,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>component failures a run</source>
-      <translation>每次运行组件故障次数</translation>
+      <translation>每次运行部件故障次数</translation>
     </message>
     <message>
       <source>system outages started per run</source>
@@ -14188,7 +14204,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>logistics, spares, crews</source>
-      <translation>后勤、备件、班组</translation>
+      <translation>后勤保障、备件、班组</translation>
     </message>
     <message>
       <source>flow generated</source>
@@ -14268,7 +14284,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>The charts over time use all %1 recorded rows, from %2; each run is reduced to about %3 points for drawing, keeping its highs, lows and ends. Export ▸ Save the recorded plot rows keeps every row.</source>
-      <translation>随时间变化的图表使用全部 %1 个记录行，起始于 %2；每次运行在绘制时缩减为约 %3 个点，同时保留其高点、低点和端点。导出 ▸ “保存记录的绘图行”会保留每一行。</translation>
+      <translation>随时间变化的图表使用全部 %1 个记录行，起始于 %2；每次运行在绘制时缩减为约 %3 个点，同时保留其高点、低点和端点。“导出 ▸ 保存已记录的绘图行”会保留每一行。</translation>
     </message>
     <message>
       <source>Inherent (repair only)</source>
@@ -14480,11 +14496,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its downtime).</source>
-      <translation>%1 的层级停机时间最多；全部位于 %2（占其停机时间的 %3）。</translation>
+      <translation>各层级中 %1 的停机时间最多；全部位于 %2（占其停机时间的 %3）。</translation>
     </message>
     <message>
       <source>%1 holds the most hierarchy downtime; most of it is in %2 (%3 of its downtime).</source>
-      <translation>%1 的层级停机时间最多；大部分位于 %2（占其停机时间的 %3）。</translation>
+      <translation>各层级中 %1 的停机时间最多；大部分位于 %2（占其停机时间的 %3）。</translation>
     </message>
     <message>
       <source>No hierarchy with downtime in this run has a per-phase breakdown; rerun with phases and attribution on.</source>
@@ -14624,11 +14640,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Run %1 delivered %2 of its %3; it ran below full %4 of the time, lowest flow %5 of %6.</source>
-      <translation>运行 %1 交付了其%3的 %2；有 %4 的时间低于满容量运行，最低流量为 %5（满值 %6）。</translation>
+      <translation>第 %1 次运行交付了其%3的 %2；有 %4 的时间低于满容量运行，最低流量为 %5（满值 %6）。</translation>
     </message>
     <message>
       <source>Run %1: lowest flow %2.</source>
-      <translation>运行 %1：最低流量 %2。</translation>
+      <translation>第 %1 次运行：最低流量 %2。</translation>
     </message>
     <message>
       <source>%1 delivered %2 of their %3; the mean flow fell as low as %4 of %5.</source>
@@ -14708,7 +14724,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Points above the diagonal are understated by availability alone.</source>
-      <translation>对角线上方的点仅凭可用性会被低估。</translation>
+      <translation>只看可用性会低估对角线上方各点的损失。</translation>
     </message>
     <message>
       <source>Half of the outages end by %1; one in ten lasts over %2.</source>
@@ -14720,7 +14736,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Low right, frequent short outages: improve reliability. High left, rare long ones: repair and logistics.</source>
-      <translation>右下：频繁的短时停运，应改善可靠性。左上：罕见的长时停运，应关注修复与后勤。</translation>
+      <translation>右下：频繁的短时停运，应改善可靠性。左上：罕见的长时停运，应关注修复与后勤保障。</translation>
     </message>
     <message>
       <source>All %1 carry the same share (%2 each).</source>
@@ -14772,7 +14788,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>%1 fails most often: %2 failures a run on average (%3 of all component failures). The runs average %4 component failures each.</source>
-      <translation>%1 最常发生故障：平均每次运行 %2 次故障（占所有组件故障的 %3）。各次运行平均每次有 %4 次组件故障。</translation>
+      <translation>%1 最常发生故障：平均每次运行 %2 次故障（占所有部件故障的 %3）。各次运行平均每次有 %4 次部件故障。</translation>
     </message>
     <message>
       <source>Only 1 year, too few to show a trend; median %1.</source>
@@ -14828,7 +14844,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Each step down is a cost: planned maintenance, then spares and logistics. Shows what to fix.</source>
-      <translation>每一级下降都是一项损失：计划维修，然后是备件和后勤。可显示需要改进的内容。</translation>
+      <translation>每一级下降都是一项损失：计划维修，然后是备件和后勤保障。可显示需要改进的内容。</translation>
     </message>
     <message>
       <source>A flat line means more runs will not move the average. Still moving? Run more.</source>
@@ -14900,7 +14916,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>A long top bar is one weak component. Consider spares, redundancy or a better part.</source>
-      <translation>顶部一根长条形代表一个薄弱组件。可考虑备件、冗余或更好的零件。</translation>
+      <translation>顶部一根长条形代表一个薄弱部件。可考虑备件、冗余或更好的零件。</translation>
     </message>
     <message>
       <source>Bars show downtime each element caused. A few long bars mean fixing a few things pays most.</source>
@@ -14908,7 +14924,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Each bar is a loss: repair, maintenance, then logistics. The biggest drop is where to act.</source>
-      <translation>每个条形都是一项损失：修复、维修，然后是后勤。降幅最大处就是应着手的地方。</translation>
+      <translation>每个条形都是一项损失：修复、维修，然后是后勤保障。降幅最大处就是应着手的地方。</translation>
     </message>
     <message>
       <source>Bigger area means more downtime. Handy when there are too many elements for a bar chart.</source>
@@ -15104,7 +15120,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>This result has no per-component failure counts.</source>
-      <translation>此结果没有按组件统计的故障次数。</translation>
+      <translation>此结果没有按部件统计的故障次数。</translation>
     </message>
     <message>
       <source>Rerun with phases and attribution on to split each phase's downtime by cause.</source>
@@ -15436,7 +15452,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>uptime / (uptime + repair + PM)</source>
-      <translation>运行时间 / (运行时间 + 修复 + PM)</translation>
+      <translation>工作时间 / (工作时间 + 修复 + PM)</translation>
     </message>
     <message>
       <source>system up time, repair and PM</source>
@@ -15532,7 +15548,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>uptime / downing events</source>
-      <translation>运行时间 / 停机事件数</translation>
+      <translation>工作时间 / 停机事件数</translation>
     </message>
     <message>
       <source>system up time after statistics start</source>
@@ -15784,7 +15800,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>component failures</source>
-      <translation>组件故障数</translation>
+      <translation>部件故障数</translation>
     </message>
     <message>
       <source>Not the system's MTBDE: it counts part failures, not downings.</source>
@@ -16068,7 +16084,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>uptime / total time</source>
-      <translation>运行时间 / 总时间</translation>
+      <translation>工作时间 / 总时间</translation>
     </message>
     <message>
       <source>total simulated time</source>
@@ -16368,11 +16384,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>For the Weak Link results and the canvas weak-link bands.</source>
-      <translation>用于薄弱环节结果和画布上的薄弱环节带。</translation>
+      <translation>用于薄弱环节结果和画布上的薄弱环节分级着色。</translation>
     </message>
     <message>
       <source>Off: the Weak Link results and the canvas weak-link bands will be empty.</source>
-      <translation>关闭时：薄弱环节结果和画布上的薄弱环节带将为空。</translation>
+      <translation>关闭时：薄弱环节结果和画布上的薄弱环节分级着色将为空。</translation>
     </message>
     <message>
       <source>For the Cost results and the cost charts.</source>
@@ -16455,6 +16471,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>需要“要计算的结果”中的成本分析。关闭时：随时间变化的成本图表（图表）将为空。</translation>
     </message>
     <message>
+      <source>System Settings</source>
+      <translation>系统设置</translation>
+    </message>
+    <message>
+      <source>Blocks (file columns)</source>
+      <translation>块（文件列）</translation>
+    </message>
+    <message>
       <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
       <translation>按 {shortcut} 并输入你想做的事：按名称查找功能区中的每个命令，用方向键选择。</translation>
     </message>
@@ -16476,7 +16500,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Recommend tries a tested change for each block that drives downtime and tells you what each one would gain.</source>
-      <translation>“推荐”会为每个导致停机时间的块尝试一项经过验证的更改，并告诉你每项更改能带来多少收益。</translation>
+      <translation>“推荐”会针对每个造成停机的块测试一项更改，并告诉你每项更改能带来多少收益。</translation>
     </message>
     <message>
       <source>Sensitivity shows which inputs move the answer most, so you know which numbers are worth getting right.</source>
@@ -16500,7 +16524,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Right-click a block ▸ Duplicate ▸ Duplicate in Parallel adds a redundant copy, with the split and join nodes it needs.</source>
-      <translation>右键单击块 ▸ 创建副本 ▸ 并联创建副本可添加冗余副本，并附带所需的分流和汇合节点。</translation>
+      <translation>右键单击块 ▸ 创建副本 ▸ 并联创建副本可添加冗余副本，并附带所需的分支和汇合节点。</translation>
     </message>
     <message>
       <source>Select a block and press Space: Quick Add repeats it in series, or in parallel as 1 of 2, 2 of 3 or 1 of 3, wired in where it is.</source>
@@ -16584,7 +16608,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>瞬态：威布尔磨损和统计开始时间</translation>
+      <translation>瞬态：威布尔耗损与统计开始时间</translation>
     </message>
     <message>
       <source>Spares and resource limits in a long series line</source>
@@ -16604,11 +16628,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Distributions: constant failure rate, wide spread</source>
-      <translation>分布：恒定失效率，离散度较大</translation>
+      <translation>分布：恒定故障率，离散度较大</translation>
     </message>
     <message>
       <source>Distributions: wear-out with shape and scale</source>
-      <translation>分布：带形状和尺度的磨损</translation>
+      <translation>分布：带形状和尺度参数的耗损型寿命</translation>
     </message>
     <message>
       <source>Hierarchies: subsystems inside the vehicle</source>
@@ -17404,7 +17428,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“所有层级”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -17412,7 +17436,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out</source>
-      <translation>将现有模型文件合并为一个层级：其 Start/End 标记成为新层级的 入/出标记</translation>
+      <translation>将现有模型文件合并为一个层级：其 Start/End 标记成为新层级的入口/出口标记</translation>
     </message>
     <message>
       <source>Select</source>
@@ -17428,7 +17452,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)</source>
-      <translation>按图流重新排列当前层级。方向和换列设置在“布局”组中。(Ctrl+L)</translation>
+      <translation>按图的流向重新排列当前层级。方向和换列设置在“布局”组中。(Ctrl+L)</translation>
     </message>
     <message>
       <source>Up</source>
@@ -17436,7 +17460,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
-      <translation>上升一个层级（或双击 Out 标记）</translation>
+      <translation>上升一个层级（或双击出口标记）</translation>
     </message>
     <message>
       <source>Return to the home level</source>
@@ -17480,7 +17504,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
-      <translation>单击画布放置新层级（含 入/出标记）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
+      <translation>单击画布放置新层级（含入口/出口标记）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
     </message>
     <message>
       <source>Connect</source>
@@ -17632,7 +17656,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Component tags — coloured labels on elements that may span hierarchies. Opens the Tags panel beside the canvas; filter the Explorer or a chart by one. They never change the simulation</source>
-      <translation>组件标签 — 可跨层级显示在元素上的彩色标签。在画布旁打开“标签”面板；可用标签筛选浏览器或图表。标签绝不会改变仿真</translation>
+      <translation>部件标签 — 可跨层级显示在元素上的彩色标签。在画布旁打开“标签”面板；可用标签筛选模型浏览器或图表。标签绝不会改变仿真</translation>
     </message>
     <message>
       <source>Import Table…</source>
@@ -17764,11 +17788,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Is planned maintenance worthwhile on each block, and how often? A formula screens each block, then no PM and several intervals are run with paired runs. Runs on copies; Apply writes the best interval in.</source>
-      <translation>对每个块而言，计划维修是否值得，频率应为多少？先用公式筛选每个块，然后通过配对运行测试不进行 PM 以及多个间隔。在副本上运行；“应用”会写入最佳间隔。</translation>
+      <translation>对每个块而言，计划维修是否值得，间隔应为多长？先用公式筛选每个块，然后通过配对运行测试不进行 PM 以及多个间隔。在副本上运行；“应用”会写入最佳间隔。</translation>
     </message>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
-      <translation>为达到 95% 置信度的可用性目标，每个维修班组或工具需要多少套，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
+      <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -17808,7 +17832,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>动画：可观看的干净运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。跨会话记忆；不属于模型的一部分。</translation>
+      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -17892,7 +17916,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>显示故障影响：故障组件、诱发故障、停机和降级节点以及系统状态</translation>
+      <translation>显示故障影响：故障部件、诱发故障、停机和降级节点以及系统状态</translation>
     </message>
     <message>
       <source>Empty every results tab and return to the placeholder</source>
@@ -17908,7 +17932,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>List every component that alone can fail the system — series elements; export as a text file</source>
-      <translation>列出所有单独即可使系统故障的组件 — 串联元素；导出为文本文件</translation>
+      <translation>列出所有单独即可使系统故障的部件 — 串联元素；导出为文本文件</translation>
     </message>
     <message>
       <source>Domain of each node — which elements' failures can propagate to it</source>
@@ -17940,7 +17964,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（定义后使用 Vesely–Fussell，因为 Birnbaum 在串联系统中会饱和）。红色 = 最高杠杆（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康度读数：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启 运行 ▸ 分析 ▸ 重要度度量并重新运行。</translation>
+      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行 ▸ 分析 ▸ 重要度度量”并重新运行。</translation>
     </message>
     <message>
       <source>Colour each block and event by its share of system downtime (Red from ⅔ of the largest share, Yellow from ⅓), print the share under it, mark the cause that dominates it with a letter in the corner, and ring the letter when the runs disagree on the share. Works out the drivers from the event log when the Drivers tab has not.</source>
@@ -17980,7 +18004,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
-      <translation>将拖动/放置的项目对齐到网格（仅限新工作 — 打开的文件绝不会被重新排列）</translation>
+      <translation>将拖动/放置的项目对齐到网格（仅适用于新的拖放操作 — 打开的文件绝不会被重新排列）</translation>
     </message>
     <message>
       <source>Lock Positions</source>
@@ -18020,7 +18044,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Explorer</source>
-      <translation>浏览器</translation>
+      <translation>模型浏览器</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -18052,11 +18076,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>显示标签面板 — 在画布上选择时命名、着色并应用组件标签</translation>
+      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
-      <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被遗忘</translation>
+      <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被清除</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -18730,7 +18754,7 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     </message>
     <message>
       <source>Mean time to first system failure: the integral of R(t).</source>
-      <translation>系统首次故障的平均时间：R(t) 的积分。</translation>
+      <translation>系统平均首次故障前时间：R(t) 的积分。</translation>
     </message>
     <message>
       <source>System failure rate at the mission time: density divided by reliability.</source>
@@ -18938,15 +18962,15 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     </message>
     <message>
       <source>Out status</source>
-      <translation>输出状态</translation>
+      <translation>出口状态</translation>
     </message>
     <message>
       <source>In status</source>
-      <translation>输入状态</translation>
+      <translation>入口状态</translation>
     </message>
     <message>
       <source>Out node status</source>
-      <translation>输出节点状态</translation>
+      <translation>出口节点状态</translation>
     </message>
     <message>
       <source>Failed block count</source>
@@ -19372,7 +19396,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>A failure resets the time to the next PM activity</source>
-      <translation>故障会重置到下一次 PM 的时间</translation>
+      <translation>故障会重置距下次 PM 活动的时间</translation>
     </message>
     <message>
       <source>Initial acquisition cost</source>
@@ -19408,7 +19432,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Permanently done, cost per unit of model time</source>
-      <translation>永久停用，每单位模型时间的成本</translation>
+      <translation>永久耗尽，每单位模型时间的成本</translation>
     </message>
     <message>
       <source>Recurring spare cost</source>
@@ -19568,7 +19592,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>The element's id, as the Explorer, the Inspector and exported tables show it in brackets (read-only)</source>
-      <translation>元素的 ID，即浏览器、检查器和导出表中括号内显示的编号（只读）</translation>
+      <translation>元素的 ID，即模型浏览器、检查器和导出表中括号内显示的编号（只读）</translation>
     </message>
     <message>
       <source>The hierarchy level this element is on (Whole model only; read-only)</source>
@@ -19608,7 +19632,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>could not re-place anchored notes</source>
-      <translation>无法重新放置已锚定的注释</translation>
+      <translation>无法重新放置已锚定的标注</translation>
     </message>
     <message>
       <source>Text annotation added — type your text, drag to move, corner handle to resize, right-click for colours/font. Click the Text tool again for another box.</source>
@@ -19648,7 +19672,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
-      <translation>节点已放置：只需一条良好的输入路径 (k = 1)。如需 n 中取 k，请连接其路径，然后在检查器中设置“所需良好数 (k)”。</translation>
+      <translation>节点已放置：只需一条良好的输入路径 (k = 1)。如需 n 中取 k，请连接其路径，然后在检查器中设置“所需正常数 (k)”。</translation>
     </message>
     <message>
       <source>Click an element or another annotation to anchor to it (Esc to cancel)</source>
@@ -19796,11 +19820,11 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Cut — this hierarchy's output is cut in Failure Effects View (X marks on its links).</source>
-      <translation>已切断 — 此层级的输出在故障影响视图中被切断（连线上的 X 标记）。</translation>
+      <translation>切断 — 此层级的输出在故障影响视图中被切断（连线上的 X 标记）。</translation>
     </message>
     <message>
       <source>Cut — this event's paths are cut in Failure Effects View (X marks on its links).</source>
-      <translation>已切断 — 此事件的路径在故障影响视图中被切断（连线上的 X 标记）。</translation>
+      <translation>切断 — 此事件的路径在故障影响视图中被切断（连线上的 X 标记）。</translation>
     </message>
     <message>
       <source>the hierarchies inside it are up, and none of them is degraded</source>
@@ -19904,7 +19928,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Cut — this block's paths are cut in Failure Effects View (X marks on its links).</source>
-      <translation>已切断 — 此块的路径在故障影响视图中被切断（连线上的 X 标记）。</translation>
+      <translation>切断 — 此块的路径在故障影响视图中被切断（连线上的 X 标记）。</translation>
     </message>
     <message>
       <source>Over-stress — shown by the upper-edge marker.</source>
@@ -19984,7 +20008,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Success — fired: random draw ≤ the event's p-value</source>
-      <translation>成功 — 已触发：随机抽样值 ≤ 事件的 p 值</translation>
+      <translation>成功 — 已触发：随机抽样值 ≤ 事件的概率 p</translation>
     </message>
     <message>
       <source>Armed — phased, not yet fired</source>
@@ -19992,7 +20016,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Failed — fired: random draw &gt; the event's p-value</source>
-      <translation>失败 — 已触发：随机抽样值 &gt; 事件的 p 值</translation>
+      <translation>失败 — 已触发：随机抽样值 &gt; 事件的概率 p</translation>
     </message>
     <message>
       <source>Up — functional (the normal, resting colour)</source>
@@ -20116,11 +20140,11 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Out of service: CUT — down for the whole run, its path is broken. Right-click ▸ Out of Service to put it back.</source>
-      <translation>停用：切断 — 整个运行期间停机，其路径中断。右键单击 ▸ 停用 可恢复。</translation>
+      <translation>停用：切断 — 整个运行期间停机，其路径中断。可通过“右键单击 ▸ 停用”恢复。</translation>
     </message>
     <message>
       <source>Out of service: LINKED — never fails, as good as a wire. Right-click ▸ Out of Service to put it back.</source>
-      <translation>停用：直连 — 永不故障，等同于导线。右键单击 ▸ 停用 可恢复。</translation>
+      <translation>停用：直连 — 永不故障，等同于导线。可通过“右键单击 ▸ 停用”恢复。</translation>
     </message>
     <message>
       <source>In Service</source>
@@ -20216,7 +20240,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Duplicate in Parallel needs exactly one selected block</source>
-      <translation>“并联复制”需要恰好选择一个块</translation>
+      <translation>“并联创建副本”需要恰好选择一个块</translation>
     </message>
     <message>
       <source>the dropped element is gone</source>
@@ -20237,10 +20261,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Join</source>
       <translation>汇合</translation>
-    </message>
-    <message>
-      <source>Unlimited</source>
-      <translation>不限</translation>
     </message>
     <message>
       <source>Mass edit</source>
@@ -20372,7 +20392,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Weibull: lives that wear out</source>
-      <translation>威布尔：会磨损的寿命</translation>
+      <translation>威布尔：耗损型寿命</translation>
     </message>
     <message>
       <source>Lognormal: repair times, a long tail</source>
@@ -20796,7 +20816,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Notes</source>
-      <translation>注释</translation>
+      <translation>标注</translation>
     </message>
     <message>
       <source>Data — measured on our own equipment</source>
@@ -21252,7 +21272,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Stock-level ordering (SLO): order more when the stock falls to the order level, in batches of the order quantity.</source>
-      <translation>按库存水平订购 (SLO)：库存降至订购水平时补货，每批为订购数量。</translation>
+      <translation>按库存水平订购 (SLO)：库存降至再订货点时补货，每批为订购数量。</translation>
     </message>
     <message>
       <source>Cost to purchase one spare (regular ordering).</source>
@@ -21312,7 +21332,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Order level</source>
-      <translation>订购水平</translation>
+      <translation>再订货点</translation>
     </message>
     <message>
       <source>Order quantity</source>
@@ -21436,7 +21456,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Story, charts and model checks</source>
-      <translation>结果解读、图表和模型检查</translation>
+      <translation>叙述、图表和模型检查</translation>
     </message>
     <message>
       <source>Results (summary, logistics, sparing, cost, ...)</source>
@@ -21456,7 +21476,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
-      <translation>原始报告（运行结束、最终结果、阶段成本；较长）</translation>
+      <translation>原始报告（运行结束、最终结果、中间成本；较长）</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -21536,7 +21556,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
-      <translation>完整报告：结果 ▸ 原始 ▸ 保存，或 文件 ▸ 导出 ▸ 导出表。</translation>
+      <translation>完整报告：“结果 ▸ 原始 ▸ 保存”，或“文件 ▸ 导出 ▸ 导出表格”。</translation>
     </message>
     <message>
       <source>Event log</source>
@@ -21680,7 +21700,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Standard Error of the Mean — how much this average would wobble if the simulation were repeated. Smaller = more precise estimate.</source>
-      <translation>均值标准误差 — 若重复仿真，该平均值的波动程度。越小表示估计越精确。</translation>
+      <translation>均值标准误 — 若重复仿真，该平均值的波动程度。越小表示估计越精确。</translation>
     </message>
     <message>
       <source>Lowest flow in the worst run — the envelope across runs, useful for capacity planning.</source>
@@ -21716,7 +21736,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>The block's name. Hover it for this block's own numbers: the system with the block unable to fail, with it dead, and the standard error of the difference.</source>
-      <translation>块的名称。悬停可查看该块的数值：该块不会故障时的系统、该块已故障时的系统，以及差值的标准误差。</translation>
+      <translation>块的名称。悬停可查看该块的数值：该块不会故障时的系统、该块已故障时的系统，以及差值的标准误。</translation>
     </message>
     <message>
       <source>Birnbaum: how far the SYSTEM would move if this block's own availability moved — system with the block unable to fail, minus system with it dead. Highest value = the block the system is most sensitive to. Saturates near 1 in a series model, so it is not what the list is ranked by.</source>
@@ -21748,7 +21768,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Purchase + Operating + Sparing + Disposal = Total</source>
-      <translation>购置 + 运行 + 备件 + 处置 = 总计</translation>
+      <translation>采购 + 运营 + 备件配置 + 处置 = 合计</translation>
     </message>
     <message>
       <source>Spare</source>
@@ -21780,15 +21800,11 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>More Steps</source>
-      <translation>更多步骤</translation>
+      <translation>更多单步</translation>
     </message>
     <message>
       <source>Log</source>
       <translation>日志</translation>
-    </message>
-    <message>
-      <source>Auto</source>
-      <translation>自动</translation>
     </message>
     <message>
       <source>Spare Pools — stock levels, arrival cadence, emergency shipping</source>
@@ -21876,7 +21892,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Collect interim cost data (the rpt_interim_cost file). Requires Cost Analysis.</source>
-      <translation>收集阶段成本数据（rpt_interim_cost 文件）。需要成本分析。</translation>
+      <translation>收集中间成本数据（rpt_interim_cost 文件）。需要成本分析。</translation>
     </message>
     <message>
       <source>A run is using these cores.</source>
@@ -22190,11 +22206,11 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>可用性减去基准值，以百分点表示并附标准误差：+0.40 个百分点 ± 0.05 即从 99.35 % 升至 99.75 %</translation>
+      <translation>可用性减去基准值，以百分点表示并附标准误：+0.40 个百分点 ± 0.05 即从 99.35 % 升至 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
-      <translation>根据配对差值得出的方案确实优于基准的概率（单侧 t 检验）：50 % 表示试验无法区分两者；97.5 % 约为两个标准误差</translation>
+      <translation>根据配对差值得出的方案确实优于基准的概率（单侧 t 检验）：50 % 表示试验无法区分两者；97.5 % 约为两个标准误</translation>
     </message>
     <message>
       <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
@@ -22414,7 +22430,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Reorder level at or above the starting stock</source>
-      <translation>补货水平等于或高于初始库存</translation>
+      <translation>再订货点等于或高于初始库存</translation>
     </message>
     <message>
       <source>Spare pool not used</source>
@@ -22438,7 +22454,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>The two ordering paths run independently: an emergency delivery does not lower the reorder level, and a stock-level order is not cancelled by an emergency arrival. The shelf can therefore hold more than the level that is meant to cover the lead time, and emergency shipping is paid for spares that routine reordering could have supplied.</source>
-      <translation>两种订购途径相互独立：紧急交付不会降低补货水平，按库存水平的订单也不会因紧急到货而取消。因此库存可能超过覆盖交货期所需的水平，而且为常规补货本可供应的备件支付了紧急运费。</translation>
+      <translation>两种订购途径相互独立：紧急交付不会降低再订货点，按库存水平的订单也不会因紧急到货而取消。因此库存可能超过覆盖交货期所需的水平，而且为常规补货本可供应的备件支付了紧急运费。</translation>
     </message>
     <message>
       <source>An emergency order is meant to arrive sooner than waiting for the next routine delivery. Here it does not, so it only adds cost.</source>
@@ -22446,7 +22462,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>A stock-level order is placed when the shelf falls to the reorder level. A level at or above the starting stock triggers an order immediately.</source>
-      <translation>当库存降至补货水平时下达按库存水平的订单。水平等于或高于初始库存时会立即触发订单。</translation>
+      <translation>当库存降至再订货点时下达按库存水平的订单。水平等于或高于初始库存时会立即触发订单。</translation>
     </message>
     <message>
       <source>A pool only matters when a block's sparing is set to Pooled and names it.</source>
@@ -22690,7 +22706,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
-      <translation>删失值为下限（在报告中以 &gt; 标记）；不显示其标准差和标准误差。</translation>
+      <translation>删失值为下限（在报告中以 &gt; 标记）；不显示其标准差和标准误。</translation>
     </message>
     <message>
       <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and capacity-weighted availability instead.</source>
@@ -23482,7 +23498,7 @@ Disable the invalid rules now? You can fix or delete them in the Breakpoints doc
 
 %3
 
-现在禁用无效规则吗？您可以在“断点”停靠面板中修复或删除它们。</translation>
+现在禁用无效规则吗？你可以在“断点”停靠面板中修复或删除它们。</translation>
     </message>
     <message>
       <source>%1 breakpoint condition(s) reference %2: %3. Click to open the Breakpoints dock.</source>
@@ -23582,7 +23598,7 @@ Outside the current stop scope</source>
     </message>
     <message>
       <source>Needs the interim cost report. %1</source>
-      <translation>需要阶段成本报告。%1</translation>
+      <translation>需要中间成本报告。%1</translation>
     </message>
     <message>
       <source>The quadrant needs RAW and RRW, so importance mode Both. %1</source>
@@ -23966,7 +23982,7 @@ Full text: %1</source>
 They will be RESET TO INDEPENDENT when the deletion is made.
 
 Delete anyway?</source>
-      <translation>至少有一个其他元素依赖于您要删除的内容：
+      <translation>至少有一个其他元素依赖于你要删除的内容：
 
 %1
 
@@ -23982,7 +23998,7 @@ Delete anyway?</source>
 It will be RESET TO INDEPENDENT when the deletion is made.
 
 Delete anyway?</source>
-      <translation>至少有一个其他元素依赖于您要删除的内容：
+      <translation>至少有一个其他元素依赖于你要删除的内容：
 
 %1
 
@@ -24218,7 +24234,7 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     </message>
     <message>
       <source>Running — under-stress (stress=%1)</source>
-      <translation>运行 — 低应力（应力=%1）</translation>
+      <translation>运行 — 应力偏低（应力=%1）</translation>
     </message>
     <message>
       <source>Standby — UP: reserved (standby stress %1, over 1)</source>
@@ -24238,7 +24254,7 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     </message>
     <message>
       <source>Running — over-stress (stress=%1)</source>
-      <translation>运行 — 过应力（应力=%1）</translation>
+      <translation>运行 — 应力偏高（应力=%1）</translation>
     </message>
     <message>
       <source>Running — nominal (stress=%1)</source>
@@ -24630,11 +24646,11 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source>age%1: the line is the fitted chance of having failed by then, the dots your answers</source>
-      <translation>使用时间%1：线条为到该时刻已发生故障的拟合概率，圆点为您的回答</translation>
+      <translation>使用时间%1：线条为到该时刻已发生故障的拟合概率，圆点为你的回答</translation>
     </message>
     <message>
       <source>time%1: the line is the fitted chance the repair is finished by then, the dots your answers</source>
-      <translation>时间%1：线条为到该时刻已完成修复的拟合概率，圆点为您的回答</translation>
+      <translation>时间%1：线条为到该时刻已完成修复的拟合概率，圆点为你的回答</translation>
     </message>
     <message>
       <source>Estimate %1 law from experience</source>
@@ -24822,7 +24838,7 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source> — Criticality = %1</source>
-      <translation> — 关键度 = %1</translation>
+      <translation> — 关键重要度 = %1</translation>
     </message>
     <message>
       <source>%1 armed — click a block on the canvas (Esc to cancel)</source>
@@ -24884,7 +24900,7 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
-      <translation>%1 个块使用了占空比、起始年龄或恢复设置。.rbd 格式没有对应的列，它们将会丢失。由此得出的仿真值在本次会话中不受影响；请另存为 .rbds 以保留这些设置。</translation>
+      <translation>%1 个块使用了工作系数、起始役龄或恢复设置。.rbd 格式没有对应的列，它们将会丢失。由此得出的仿真值在本次会话中不受影响；请另存为 .rbds 以保留这些设置。</translation>
     </message>
     <message>
       <source>The .rbd format has no place for these run settings, so they will be DROPPED: %1. Reopening the .rbd gives the defaults. Save as .rbds to keep them.</source>
@@ -24984,7 +25000,7 @@ Restoring replaces those changes. A copy of the file as it is now is recorded in
 Continue?</source>
       <translation>磁盘上的 %1 与“历史记录”中的最新版本不同：已被其他程序或先前的会话更改。
 
-恢复会替换这些更改。系统会先将该文件的当前副本记录到“历史记录”中，以便您从此列表中找回。
+恢复会替换这些更改。系统会先将该文件的当前副本记录到“历史记录”中，以便你从此列表中找回。
 
 是否继续？</translation>
     </message>
@@ -26046,7 +26062,7 @@ Combined standard error of the difference: %5</source>
 
 此块不会故障时的系统%2：%3
 此块已故障时：%4
-差值的合并标准误差：%5</translation>
+差值的合并标准误：%5</translation>
     </message>
     <message>
       <source>%1 band: %2
@@ -26096,11 +26112,11 @@ Thresholds: Green ≥ %3, Yellow ≥ %4, Red below.</source>
     </message>
     <message>
       <source>Multi (%1 events)…</source>
-      <translation>多个（%1 个事件）…</translation>
+      <translation>多步（%1 个事件）…</translation>
     </message>
     <message>
       <source>Multi (%1 event)…</source>
-      <translation>多个（%1 个事件）…</translation>
+      <translation>多步（%1 个事件）…</translation>
     </message>
     <message>
       <source>Run to %1 %2…</source>
@@ -26108,7 +26124,7 @@ Thresholds: Green ≥ %3, Yellow ≥ %4, Red below.</source>
     </message>
     <message>
       <source>Run to time %1…</source>
-      <translation>运行到时间 %1…</translation>
+      <translation>运行到时刻 %1…</translation>
     </message>
     <message>
       <source>Approximately %1 left</source>
@@ -26730,7 +26746,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>A stock-level order is placed when the shelf falls to the reorder level, so only that many spares cover the lead time. A reorder level of %1 keeps the chance at or below %2.</source>
-      <translation>库存降至补货水平时才下达订单，因此只有这么多备件可覆盖交货期。将补货水平设为 %1 可使该概率不超过 %2。</translation>
+      <translation>库存降至再订货点时才下达订单，因此只有这么多备件可覆盖交货期。将再订货点设为 %1 可使该概率不超过 %2。</translation>
     </message>
     <message>
       <source>Pool %1</source>
@@ -26754,7 +26770,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>%1 uses emergency orders and stock-level reordering together: an emergency spare can lift the stock above the reorder level of %2, and the routine order placed at the level adds %3 on top.</source>
-      <translation>%1 同时使用紧急订单和按库存水平补货：紧急备件可能使库存高于补货水平 %2，而在该水平下达的常规订单又会再增加 %3。</translation>
+      <translation>%1 同时使用紧急订单和按库存水平补货：紧急备件可能使库存高于再订货点 %2，而在该水平下达的常规订单又会再增加 %3。</translation>
     </message>
     <message>
       <source>%1: an emergency order takes %2, no faster than the routine delivery every %3.</source>
@@ -26990,11 +27006,11 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>run %1 has no downtime attribution: %2</source>
-      <translation>运行 %1 没有停机归因：%2</translation>
+      <translation>第 %1 次运行没有停机归因：%2</translation>
     </message>
     <message>
       <source>run %1 kept no outage intervals (too many to store); use fewer runs</source>
-      <translation>运行 %1 未保留停运区间（数量过多无法存储）；请减少运行次数</translation>
+      <translation>第 %1 次运行未保留停运区间（数量过多无法存储）；请减少运行次数</translation>
     </message>
     <message>
       <source> %1's outages are mostly %2 (%3 of its own downtime).</source>

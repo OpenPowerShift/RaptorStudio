@@ -571,7 +571,7 @@
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
-      <translation>1 つ上の階層レベルに移動します（または出マーカーをダブルクリック）</translation>
+      <translation>1 つ上の階層レベルに移動します（または出口マーカーをダブルクリック）</translation>
     </message>
     <message>
       <source>Home</source>
@@ -887,11 +887,11 @@
     </message>
     <message>
       <source>Finish</source>
-      <translation>完了</translation>
+      <translation>最後まで実行</translation>
     </message>
     <message>
       <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
-      <translation>ステップ実行とバッチの残りのすべての実行を全速で完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
+      <translation>ステップ実行とバッチの残りのすべての実行をフルスピードで完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -907,7 +907,7 @@
     </message>
     <message>
       <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
-      <translation>早期終了: 現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「完了」中は既に終わった実行を保持します</translation>
+      <translation>早期終了：現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「最後まで実行」中は既に終わった実行を保持します</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -955,11 +955,11 @@
     </message>
     <message>
       <source>Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.</source>
-      <translation>ダウンタイムを最も多く引き起こすブロックを見つけ、それぞれに 1 つの変更（修復の高速化、予備品の追加、班の追加など）を提案し、ペア実行でこのモデルに対して各変更をテストします。変更内容、測定可能な効果、コストを表示します。コピー上で実行し、「適用」で変更を 1 つの元に戻すステップとして書き込みます。</translation>
+      <translation>ダウンタイムを最も多く引き起こすブロックを見つけ、それぞれに 1 つの変更（修復の高速化、予備品の追加、修復班の追加など）を提案し、ペア実行でこのモデルに対して各変更をテストします。変更内容、測定可能な効果、コストを表示します。コピー上で実行し、「適用」で変更を 1 つの元に戻すステップとして書き込みます。</translation>
     </message>
     <message>
       <source>What If…</source>
-      <translation>What If 分析…</translation>
+      <translation>What-If 分析…</translation>
     </message>
     <message>
       <source>Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.</source>
@@ -971,7 +971,7 @@
     </message>
     <message>
       <source>Which inputs the result is most sensitive to: each block's life and repair, PM intervals, spare stock and crews moved low and high one at a time with paired runs, drawn as a tornado, widest swing first. Runs on copies.</source>
-      <translation>結果がどの入力に最も敏感かを調べます。各ブロックの寿命と修復、PM 間隔、予備品在庫、班を 1 つずつ低い値と高い値に動かし、ペア実行して、トルネード図として描画します。変動幅の大きい順に表示します。コピー上で実行します。</translation>
+      <translation>結果がどの入力に最も敏感かを調べます。各ブロックの寿命と修復、PM 間隔、予備品在庫、修復班を 1 つずつ低い値と高い値に動かし、ペア実行して、トルネード図として描画します。変動幅の大きい順に表示します。コピー上で実行します。</translation>
     </message>
     <message>
       <source>Spares…</source>
@@ -995,7 +995,7 @@
     </message>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
-      <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールを何ユニット必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
+      <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールが何単位必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -1574,7 +1574,7 @@
     </message>
     <message>
       <source>Run boundary:</source>
-      <translation>実行境界:</translation>
+      <translation>実行境界：</translation>
     </message>
     <message>
       <source>Stop at the end of the current run</source>
@@ -1594,7 +1594,7 @@
     </message>
     <message>
       <source>Crosses one run boundary: time limits restart in the next run and the advance stops at its end unless a breakpoint or limit stops earlier</source>
-      <translation>実行境界を 1 つ越えます: 時間制限は次の実行でリセットされ、ブレークポイントまたは制限で先に停止しない限りその実行の終わりで停止します</translation>
+      <translation>実行境界を 1 つ越えます：時間制限は次の実行でリセットされ、ブレークポイントまたは制限で先に停止しない限りその実行の終わりで停止します</translation>
     </message>
     <message>
       <source>⚠ Stop time is after the run end ({end:g} {unit}); the run will end first.</source>
@@ -1770,7 +1770,7 @@
     </message>
     <message>
       <source>The time at which R(t), density and hazard are evaluated. Defaults to the model's run length.</source>
-      <translation>R(t)、密度、ハザードを評価する時点。既定値はモデルの実行長です。</translation>
+      <translation>R(t)、密度、ハザードを評価する時点。既定値はモデルの実行時間です。</translation>
     </message>
     <message>
       <source>Mission time:</source>
@@ -1906,7 +1906,7 @@
     </message>
     <message>
       <source>A dependent element is normally refused. Choose whether every dependency is up (analyse the dependent element's own law as independent) or down (remove it from the success path).</source>
-      <translation>依存要素は通常は拒否されます。すべての依存関係を正常として扱う（依存要素自身の法則を独立として分析する）か、ダウンとして扱う（成功経路から除去する）かを選択してください。</translation>
+      <translation>依存要素は通常は拒否されます。すべての依存関係を正常として扱う（依存要素自身の故障分布を独立とみなして解析する）か、ダウンとして扱う（成功経路から除去する）かを選択してください。</translation>
     </message>
     <message>
       <source>Treat as up</source>
@@ -1946,7 +1946,7 @@
     </message>
     <message>
       <source>The most nodes the solver's diagram may grow to before it gives up. The default suits almost every model. A higher limit needs more memory (shown alongside) and makes the solve, importance measures and curve slower. The largest limit offered is half of the memory free on this machine.</source>
-      <translation>ソルバの図が断念するまでに成長できる最大ノード数。既定値はほとんどのモデルに適しています。上限を高くすると、より多くのメモリが必要になり（横に表示されます）、求解、重要度指標、曲線の計算が遅くなります。提示される最大上限は、このマシンの空きメモリの半分です。</translation>
+      <translation>ソルバが計算を断念するまでに図が成長できる最大ノード数。既定値はほとんどのモデルに適しています。上限を高くすると、より多くのメモリが必要になり（横に表示されます）、求解、重要度指標、曲線の計算が遅くなります。提示される最大上限は、このマシンの空きメモリの半分です。</translation>
     </message>
     <message>
       <source>Show advanced settings</source>
@@ -2414,7 +2414,7 @@
     </message>
     <message>
       <source>From:</source>
-      <translation>開始：</translation>
+      <translation>始点：</translation>
     </message>
     <message>
       <source>Trials each:</source>
@@ -2566,7 +2566,7 @@
     </message>
     <message>
       <source>Type the condition as an expression, for example system.color == "Red"</source>
-      <translation>条件を式として入力します。例: system.color == "Red"</translation>
+      <translation>条件を式として入力します。例：system.color == "Red"</translation>
     </message>
     <message>
       <source>Evaluate now</source>
@@ -2606,7 +2606,7 @@
     </message>
     <message>
       <source>Message:</source>
-      <translation>メッセージ:</translation>
+      <translation>メッセージ：</translation>
     </message>
     <message>
       <source>Pump_A entered {block("Pump_A").state} at t={time}</source>
@@ -2618,11 +2618,11 @@
     </message>
     <message>
       <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Left empty, the grey example is used; Tab puts it in the box to edit</source>
-      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例: {time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。空のままなら灰色の例が使われます。Tab で例をボックスに入れて編集できます</translation>
+      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例：{time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。空のままなら灰色の例が使われます。Tab で例をボックスに入れて編集できます</translation>
     </message>
     <message>
       <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
-      <translation>メッセージに値を挿入します: 時刻、実行、要素の状態、システムの色、フェーズ、容量 …</translation>
+      <translation>メッセージに値を挿入します：時刻、実行、要素の状態、システムの色、フェーズ、容量 …</translation>
     </message>
     <message>
       <source>Log message validation</source>
@@ -2643,8 +2643,8 @@
     <message>
       <source>When it becomes true: act once each time the condition changes from false to true.
 Every entry while it stays true: act again at every step for as long as it is true.</source>
-      <translation>真になったとき: 条件が偽から真に変わるたびに 1 回動作します。
-真の間は毎エントリ: 真である間、ステップごとに再度動作します。</translation>
+      <translation>真になったとき：条件が偽から真に変わるたびに 1 回動作します。
+真の間は毎エントリ：真である間、ステップごとに再度動作します。</translation>
     </message>
     <message>
       <source>All runs</source>
@@ -2721,8 +2721,8 @@ Every entry while it stays true: act again at every step for as long as it is tr
     <message>
       <source>After every scheduler entry: check after each batch of events.
 End of each time instant: wait until everything that happens at the same simulated time has finished.</source>
-      <translation>スケジューラの各エントリ後: イベントのまとまりごとに確認します。
-各時刻の終わり: 同じシミュレーション時刻に起こることがすべて終わるまで待ちます。</translation>
+      <translation>スケジューラの各エントリ後：イベントのまとまりごとに確認します。
+各時刻の終わり：同じシミュレーション時刻に起こることがすべて終わるまで待ちます。</translation>
     </message>
     <message>
       <source>Condition preset</source>
@@ -2730,7 +2730,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Preset:</source>
-      <translation>プリセット:</translation>
+      <translation>プリセット：</translation>
     </message>
     <message>
       <source>Choose an element…</source>
@@ -2742,15 +2742,15 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Element:</source>
-      <translation>要素:</translation>
+      <translation>要素：</translation>
     </message>
     <message>
       <source>Selected:</source>
-      <translation>選択:</translation>
+      <translation>選択：</translation>
     </message>
     <message>
       <source>When:</source>
-      <translation>条件:</translation>
+      <translation>条件：</translation>
     </message>
     <message>
       <source>States:</source>
@@ -2762,7 +2762,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>System is:</source>
-      <translation>システム状態:</translation>
+      <translation>システム状態：</translation>
     </message>
     <message>
       <source>Time target</source>
@@ -2770,7 +2770,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Time reaches:</source>
-      <translation>時間到達:</translation>
+      <translation>時間到達：</translation>
     </message>
     <message>
       <source>Run number</source>
@@ -2778,7 +2778,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Run starts:</source>
-      <translation>実行開始:</translation>
+      <translation>実行開始：</translation>
     </message>
     <message>
       <source>Resource pool</source>
@@ -2786,7 +2786,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Resource:</source>
-      <translation>リソース:</translation>
+      <translation>リソース：</translation>
     </message>
     <message>
       <source>Spare pool</source>
@@ -2802,7 +2802,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Spare pool:</source>
-      <translation>予備品プール:</translation>
+      <translation>予備品プール：</translation>
     </message>
     <message>
       <source>Phase</source>
@@ -2810,7 +2810,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Current phase is:</source>
-      <translation>現在のフェーズ:</translation>
+      <translation>現在のフェーズ：</translation>
     </message>
     <message>
       <source>Hierarchy</source>
@@ -2818,15 +2818,15 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Hierarchy failed count:</source>
-      <translation>階層故障数:</translation>
+      <translation>階層故障数：</translation>
     </message>
     <message>
       <source>Hierarchy active state:</source>
-      <translation>階層のアクティブ状態:</translation>
+      <translation>階層のアクティブ状態：</translation>
     </message>
     <message>
       <source>Capacity:</source>
-      <translation>容量:</translation>
+      <translation>容量：</translation>
     </message>
     <message>
       <source>Insert reference…</source>
@@ -2874,11 +2874,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Condition:</source>
-      <translation>条件:</translation>
+      <translation>条件：</translation>
     </message>
     <message>
       <source>When matched:</source>
-      <translation>一致時:</translation>
+      <translation>一致時：</translation>
     </message>
     <message>
       <source>Insert value</source>
@@ -2886,19 +2886,19 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Trigger:</source>
-      <translation>トリガー:</translation>
+      <translation>トリガー：</translation>
     </message>
     <message>
       <source>Runs:</source>
-      <translation>実行:</translation>
+      <translation>実行：</translation>
     </message>
     <message>
       <source>Hit policy:</source>
-      <translation>ヒットポリシー:</translation>
+      <translation>ヒットポリシー：</translation>
     </message>
     <message>
       <source>Check timing:</source>
-      <translation>チェックタイミング:</translation>
+      <translation>チェックタイミング：</translation>
     </message>
     <message>
       <source>Breakpoint element</source>
@@ -2982,7 +2982,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>References:</source>
-      <translation>参照:</translation>
+      <translation>参照：</translation>
     </message>
     <message>
       <source>Expression validation error</source>
@@ -3038,7 +3038,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Choose a reference:</source>
-      <translation>参照を選択:</translation>
+      <translation>参照を選択：</translation>
     </message>
     <message>
       <source>Event count</source>
@@ -3090,7 +3090,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Choose a block, node, event, hierarchy, link, resource, spare pool or phase to insert at the caret:</source>
-      <translation>カーソル位置に挿入するブロック、ノード、イベント、階層、リンク、リソース、予備品プール、またはフェーズを選択:</translation>
+      <translation>カーソル位置に挿入するブロック、ノード、イベント、階層、リンク、リソース、予備品プール、またはフェーズを選択：</translation>
     </message>
     <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
@@ -3138,15 +3138,15 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Capacity: flow lost</source>
-      <translation>容量: 損失フロー</translation>
+      <translation>容量：損失フロー</translation>
     </message>
     <message>
       <source>Capacity: flow</source>
-      <translation>容量: フロー</translation>
+      <translation>容量：フロー</translation>
     </message>
     <message>
       <source>Capacity: capacity</source>
-      <translation>容量: 容量</translation>
+      <translation>容量：容量</translation>
     </message>
     <message>
       <source>This model has no phases</source>
@@ -3158,7 +3158,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
-      <translation>複数要素のブレークポイントでは「選択した要素のいずれかが状態に入る」を使用します</translation>
+      <translation>複数要素のブレークポイントでは「選択した要素のいずれかが指定した状態に入る」を使用します</translation>
     </message>
     <message>
       <source>Mixed element kinds can only use “any selected element changes”</source>
@@ -3250,11 +3250,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>all selected elements are in a state</source>
-      <translation>選択したすべての要素が状態にある</translation>
+      <translation>選択したすべての要素が指定した状態にある</translation>
     </message>
     <message>
       <source>one element enters a state</source>
-      <translation>1つの要素が状態に入る</translation>
+      <translation>1 つの要素が指定した状態に入る</translation>
     </message>
     <message>
       <source>any selected element changes</source>
@@ -3262,11 +3262,11 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>any selected element enters a state</source>
-      <translation>選択した要素のいずれかが状態に入る</translation>
+      <translation>選択した要素のいずれかが指定した状態に入る</translation>
     </message>
     <message>
       <source>any selected element is in a state</source>
-      <translation>選択した要素のいずれかが状態にある</translation>
+      <translation>選択した要素のいずれかが指定した状態にある</translation>
     </message>
     <message>
       <source>No element</source>
@@ -3470,7 +3470,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>The chosen hierarchy no longer exists; stop scope is all levels</source>
-      <translation>選択した階層は存在しません。停止範囲はすべてのレベルです</translation>
+      <translation>選択した階層はもう存在しません。停止範囲はすべてのレベルです</translation>
     </message>
     <message>
       <source>{count} breakpoint(s) are invalid and will be skipped</source>
@@ -3486,7 +3486,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>The saved stop scope no longer exists; using all levels</source>
-      <translation>保存された停止範囲は存在しません。すべてのレベルを使用します</translation>
+      <translation>保存された停止範囲はもう存在しません。すべてのレベルを使用します</translation>
     </message>
     <message>
       <source>The breakpoint change applies when the run pauses</source>
@@ -3502,7 +3502,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back</source>
-      <translation>ブレークポイントを削除しました: {name} — 元に戻す（Ctrl+Z）で復元できます</translation>
+      <translation>ブレークポイントを削除しました：{name} — 元に戻す（Ctrl+Z）で復元できます</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3526,7 +3526,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
-      <translation>グループ“{name}”を削除しますか？メンバーのブレークポイントは単独に戻ります。</translation>
+      <translation>グループ「{name}」を削除しますか？メンバーのブレークポイントは単独に戻ります。</translation>
     </message>
     <message>
       <source>Remove {count} breakpoint(s) that reference {name}? You can undo this with Undo.</source>
@@ -3534,7 +3534,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Shown on canvas: {name}</source>
-      <translation>キャンバスに表示: {name}</translation>
+      <translation>キャンバスに表示：{name}</translation>
     </message>
     <message>
       <source>{name} is not a canvas element</source>
@@ -3582,7 +3582,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Scope:</source>
-      <translation>スコープ:</translation>
+      <translation>スコープ：</translation>
     </message>
     <message>
       <source>Only breakpoints whose elements are inside this scope can pause. The simulation still processes every event. Conditions with only global fields (time, run, system, resources, spare pools, phases, capacity) are not filtered.</source>
@@ -3610,7 +3610,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>In:</source>
-      <translation>対象:</translation>
+      <translation>対象：</translation>
     </message>
     <message>
       <source>Scope hierarchy</source>
@@ -3622,7 +3622,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>Levels:</source>
-      <translation>レベル:</translation>
+      <translation>レベル：</translation>
     </message>
     <message>
       <source>Scope depth</source>
@@ -3666,7 +3666,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>e.g. time or block("&lt;name&gt;").state</source>
-      <translation>例: time または block("&lt;name&gt;").state</translation>
+      <translation>例：time または block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3682,7 +3682,7 @@ End of each time instant: wait until everything that happens at the same simulat
     </message>
     <message>
       <source>e.g. capacity.lost or block("&lt;name&gt;").state</source>
-      <translation>例: capacity.lost または block("&lt;name&gt;").state</translation>
+      <translation>例：capacity.lost または block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New…</source>
@@ -3720,21 +3720,21 @@ End of each time instant: wait until everything that happens at the same simulat
       <source>Matched: how often the condition was met in this stepped session.
 Paused: how many of those stopped the run (Hit policy can skip some).
 A logpoint shows Logged/Matched.</source>
-      <translation>一致: このステップ実行セッションで条件が満たされた回数。
-一時停止: そのうち実行を停止した回数（ヒットポリシーで一部を飛ばせます）。
+      <translation>一致：このステップ実行セッションで条件が満たされた回数。
+一時停止：そのうち実行を停止した回数（ヒットポリシーで一部を飛ばせます）。
 ログポイントは 記録/一致 を表示します。</translation>
     </message>
     <message>
       <source>A value to show at each pause: Ctrl+Space for suggestions, Enter adds it</source>
-      <translation>一時停止ごとに表示する値: Ctrl+Space で候補、Enter で追加</translation>
+      <translation>一時停止ごとに表示する値：Ctrl+Space で候補、Enter で追加</translation>
     </message>
     <message>
       <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
-      <translation>ウォッチ式をフルエディターで書きます: 複数行、整形、折り返し、式のヘルプ</translation>
+      <translation>ウォッチ式をフルエディターで書きます：複数行、整形、折り返し、式のヘルプ</translation>
     </message>
     <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
-      <translation>上に式を入力して追加を選択してください（例: time または block("Pump_A").state）。</translation>
+      <translation>上に式を入力して追加を選択してください（例：time または block("Pump_A").state）。</translation>
     </message>
     <message>
       <source>Add to Watch</source>
@@ -3750,7 +3750,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Paused: how often this breakpoint stopped an advance. Logged: how often a logpoint wrote a message. Matched: how often its condition became true, including ignored matches.</source>
-      <translation>停止: このブレークポイントが進行を停止した回数。記録: ログポイントがメッセージを書き込んだ回数。一致: 無視された一致を含め条件が真になった回数。</translation>
+      <translation>停止：このブレークポイントが進行を停止した回数。記録：ログポイントがメッセージを書き込んだ回数。一致：無視された一致を含め条件が真になった回数。</translation>
     </message>
     <message>
       <source>A watch expression cannot be empty.</source>
@@ -3830,7 +3830,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>This condition could not be evaluated, so it cannot stop the run:</source>
-      <translation>この条件は評価できないため、実行を停止できません:</translation>
+      <translation>この条件は評価できないため、実行を停止できません：</translation>
     </message>
     <message>
       <source>Outside scope</source>
@@ -3854,7 +3854,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>scope: %1</source>
-      <translation>範囲: %1</translation>
+      <translation>範囲：%1</translation>
     </message>
     <message>
       <source>Copy image</source>
@@ -4462,7 +4462,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Defer (non-mission)</source>
-      <translation>延期（非ミッション）</translation>
+      <translation>延期（ミッション外）</translation>
     </message>
     <message>
       <source>Defer (unavailable)</source>
@@ -4506,11 +4506,11 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>PM cost per time</source>
-      <translation>単位時間当たりのPM コスト</translation>
+      <translation>単位時間当たりの PM コスト</translation>
     </message>
     <message>
       <source>PM hold cost per time</source>
-      <translation>単位時間当たりのPM 待ちコスト</translation>
+      <translation>単位時間当たりの PM 待ちコスト</translation>
     </message>
     <message>
       <source>Done fixed cost</source>
@@ -4554,7 +4554,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Stock-level ordering</source>
-      <translation>在庫レベル発注</translation>
+      <translation>在庫水準発注</translation>
     </message>
     <message>
       <source>Reorder level</source>
@@ -4630,7 +4630,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Paste Here (at pointer)</source>
-      <translation>ここに貼り付け（ポインタ位置）</translation>
+      <translation>ここに貼り付け（ポインター位置）</translation>
     </message>
     <message>
       <source>Select All</source>
@@ -4754,7 +4754,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Dissolve hierarchy (keep contents)</source>
-      <translation>階層を解散（内容を保持）</translation>
+      <translation>階層を解除（内容を保持）</translation>
     </message>
     <message>
       <source>Delete hierarchy and contents</source>
@@ -4898,7 +4898,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Enlarges text, spacing and controls together for a high-DPI or low-vision display. 100% is the design size; takes effect after you restart RAPTOR Studio.</source>
-      <translation>高DPI や弱視向けの表示のために、テキスト、間隔、コントロールをまとめて拡大します。100% が設計サイズです。RAPTOR Studio の再起動後に有効になります。</translation>
+      <translation>高 DPI や弱視向けの表示のために、テキスト、間隔、コントロールをまとめて拡大します。100% が設計サイズです。RAPTOR Studio の再起動後に有効になります。</translation>
     </message>
     <message>
       <source>High-contrast colours</source>
@@ -5102,7 +5102,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
-      <translation>オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。</translation>
+      <translation>オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピュータでは実行により多くの時間を使えます。どちらでも最終結果は同じです。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5154,7 +5154,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
-      <translation>新しいモデルの実行設定（試行数、実行長、分析、記録）を初期化します。後から実行パネルで自由に変更できます。</translation>
+      <translation>新しいモデルの実行設定（試行数、実行時間、分析、記録）を初期化します。後から実行パネルで自由に変更できます。</translation>
     </message>
     <message>
       <source>Mean</source>
@@ -5242,7 +5242,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Set in the Run panel, the only editor of run length and trials.</source>
-      <translation>実行パネルで設定します。実行長と試行を編集できる唯一の場所です。</translation>
+      <translation>実行パネルで設定します。実行時間と試行を編集できる唯一の場所です。</translation>
     </message>
     <message>
       <source>Open Run Panel</source>
@@ -5318,7 +5318,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Shared random-number streams. Each letter's number picks which of Raptor 7's seeded streams it uses; every element set to that letter draws from it in turn, so they share one sequence (not the same values). Antithetic draws 1 − u in place of u (the mirror of each draw), for pairing runs to reduce variance.</source>
-      <translation>共有の乱数ストリームです。各文字は、Raptor 7 のシード付きストリームのどれを使用するかを選択します。その文字に設定されたすべての要素が順番にこのストリームから抽出するため、1 つのシーケンスを共有します（同じ値ではありません）。反対変数は各 u の代わりに 1 − u を抽出し（各抽出の鏡像）、実行をペアにして分散を減らします。</translation>
+      <translation>共有の乱数ストリームです。各文字は、Raptor 7 のシード付きストリームのどれを使用するかを選択します。その文字に設定されたすべての要素が順番にこのストリームから抽出するため、1 つのシーケンスを共有します（同じ値ではありません）。対称変量は各 u の代わりに 1 − u を抽出し（各抽出の鏡像）、実行をペアにして分散を減らします。</translation>
     </message>
     <message>
       <source>New block: failure, repair and sparing</source>
@@ -5358,7 +5358,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Anti</source>
-      <translation>反対変数</translation>
+      <translation>対称変量</translation>
     </message>
     <message>
       <source>Add as suffix</source>
@@ -5389,8 +5389,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>修復分布：</translation>
     </message>
     <message>
-      <source>System stream (F &amp; R):</source>
-      <translation>システムストリーム（F &amp; R）：</translation>
+      <source>System stream (F &amp;&amp; R):</source>
+      <translation>システムストリーム（F &amp;&amp; R）：</translation>
     </message>
     <message>
       <source>(none)</source>
@@ -5414,7 +5414,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Required good paths (k):</source>
-      <translation>必要な正常パス（k）：</translation>
+      <translation>必要な正常パス数 (k)：</translation>
     </message>
     <message>
       <source>Dependency</source>
@@ -5477,16 +5477,20 @@ A logpoint shows Logged/Matched.</source>
       <translation>環境設定のセクション</translation>
     </message>
     <message>
+      <source>Unlimited</source>
+      <translation>無制限</translation>
+    </message>
+    <message>
       <source>Preferences saved — restart RAPTOR Studio to apply the interface scale and language</source>
       <translation>環境設定を保存しました — インターフェースの拡大率と言語を適用するには RAPTOR Studio を再起動してください</translation>
     </message>
     <message>
       <source>antithetic</source>
-      <translation>反対変数</translation>
+      <translation>対称変量</translation>
     </message>
     <message>
       <source>Antithetic: draw 1 − u in place of each u (the mirror of the normal draw), for pairing runs to reduce variance. Stored as a negative stream number.</source>
-      <translation>反対変数：各 u の代わりに 1 − u を抽出します（通常の抽出の鏡像）。実行をペアにして分散を減らすためです。負のストリーム番号として保存されます。</translation>
+      <translation>対称変量：各 u の代わりに 1 − u を抽出します（通常の抽出の鏡像）。実行をペアにして分散を減らすためです。負のストリーム番号として保存されます。</translation>
     </message>
     <message>
       <source>Project settings updated</source>
@@ -5702,7 +5706,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Who loses the capacity, not just the uptime</source>
-      <translation>稼働時間だけでなく、容量を失うのは誰か</translation>
+      <translation>稼働時間だけでなく、容量を失わせているのはどれか</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5834,7 +5838,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Law</source>
-      <translation>分布則</translation>
+      <translation>分布</translation>
     </message>
     <message>
       <source>The fitted law appears here once two answers are in</source>
@@ -5922,7 +5926,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Workbook export failed</source>
-      <translation>ワークブックのエクスポートに失敗しました</translation>
+      <translation>ブックのエクスポートに失敗しました</translation>
     </message>
     <message>
       <source>AND</source>
@@ -5982,15 +5986,15 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Field:</source>
-      <translation>フィールド:</translation>
+      <translation>フィールド：</translation>
     </message>
     <message>
       <source>Compare:</source>
-      <translation>比較:</translation>
+      <translation>比較：</translation>
     </message>
     <message>
       <source>Join:</source>
-      <translation>結合:</translation>
+      <translation>結合：</translation>
     </message>
     <message>
       <source>time</source>
@@ -6090,7 +6094,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>e.g. entered(block("Pump_A"), Repairing) — press ? for options, Ctrl+Space for suggestions</source>
-      <translation>例: entered(block("Pump_A"), Repairing) — ? でオプション、Ctrl+Space で候補</translation>
+      <translation>例：entered(block("Pump_A"), Repairing) — ? でオプション、Ctrl+Space で候補</translation>
     </message>
     <message>
       <source>Breakpoint expression</source>
@@ -6130,7 +6134,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Lay the expression out to read: one condition per line, nested groups indented (Ctrl+Shift+F)</source>
-      <translation>式を読みやすく整えます: 1 行に 1 条件、入れ子のグループはインデント（Ctrl+Shift+F）</translation>
+      <translation>式を読みやすく整えます：1 行に 1 条件、入れ子のグループはインデント（Ctrl+Shift+F）</translation>
     </message>
     <message>
       <source>Valid</source>
@@ -6182,11 +6186,11 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Search:</source>
-      <translation>検索:</translation>
+      <translation>検索：</translation>
     </message>
     <message>
       <source>No matches for “{text}”.</source>
-      <translation>“{text}”に一致する項目はありません。</translation>
+      <translation>「{text}」に一致する項目はありません。</translation>
     </message>
     <message>
       <source>Link not opened</source>
@@ -6210,15 +6214,15 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     </message>
     <message>
       <source>Host:</source>
-      <translation>ホスト:</translation>
+      <translation>ホスト：</translation>
     </message>
     <message>
       <source>Could not open:</source>
-      <translation>開けませんでした:</translation>
+      <translation>開けませんでした：</translation>
     </message>
     <message>
       <source>This description links to:</source>
-      <translation>この説明のリンク先:</translation>
+      <translation>この説明のリンク先：</translation>
     </message>
     <message>
       <source>Overall system status</source>
@@ -6682,7 +6686,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Optional; e.g. Power fault while pumping</source>
-      <translation>任意。例: ポンプ送水中の電源故障</translation>
+      <translation>任意。例：ポンプ送水中の電源故障</translation>
     </message>
     <message>
       <source>Group match</source>
@@ -6698,7 +6702,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Match:</source>
-      <translation>一致:</translation>
+      <translation>一致：</translation>
     </message>
     <message>
       <source>Group trigger</source>
@@ -6714,7 +6718,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Ignore first:</source>
-      <translation>最初の N 回を無視:</translation>
+      <translation>最初の N 回を無視：</translation>
     </message>
     <message>
       <source>Group every Nth match</source>
@@ -6722,7 +6726,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Act on every Nth match:</source>
-      <translation>N 回目の一致ごとに実行:</translation>
+      <translation>N 回目の一致ごとに実行：</translation>
     </message>
     <message>
       <source>Group run scope</source>
@@ -6742,7 +6746,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Members (tick the breakpoints to include):</source>
-      <translation>メンバー（含めるブレークポイントにチェック）:</translation>
+      <translation>メンバー（含めるブレークポイントにチェック）：</translation>
     </message>
     <message>
       <source>Group members</source>
@@ -7118,7 +7122,7 @@ Save them?</source>
     </message>
     <message>
       <source>Delete the version {name} from {name_file}? Its model and any results kept with it are removed; the file gets about {size} smaller.</source>
-      <translation>{name_file} からバージョン {name} を削除しますか？そのモデルと共に保持されている結果は削除され、ファイルは約 {size} 小さくなります。</translation>
+      <translation>{name_file} からバージョン {name} を削除しますか？そのモデルと、共に保持されている結果が削除され、ファイルは約 {size} 小さくなります。</translation>
     </message>
     <message>
       <source>blocks</source>
@@ -7178,7 +7182,7 @@ Save them?</source>
     </message>
     <message>
       <source>That version no longer exists; the description was not saved.</source>
-      <translation>そのバージョンは存在しません。説明は保存されませんでした。</translation>
+      <translation>そのバージョンはもう存在しません。説明は保存されませんでした。</translation>
     </message>
     <message>
       <source>Saving — the dialog can be closed when it finishes.</source>
@@ -7574,7 +7578,7 @@ The model file is not changed.</source>
     </message>
     <message>
       <source>How fast the block ages while it waits in standby, as a multiple of its normal rate. 0 = cold standby (no ageing while waiting), between 0 and 1 = warm, 1 or more = hot (ages at the normal rate, or faster, even while waiting).</source>
-      <translation>待機中にブロックがどれだけ速く経年するかを、通常の率に対する倍数で指定します。0 = コールド待機（待機中は経年しない）、0 から 1 の間 = ウォーム、1 以上 = ホット（待機中でも通常の率かそれ以上で経年する）。</translation>
+      <translation>待機中にブロックがどれだけ速く経年するかを、通常の率に対する倍数で指定します。0 = コールドスタンバイ（待機中は経年しない）、0 から 1 の間 = ウォーム、1 以上 = ホット（待機中でも通常の率かそれ以上で経年する）。</translation>
     </message>
     <message>
       <source>Standby stress:</source>
@@ -7792,7 +7796,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Per incoming link: cold-standby switchover priority, automatic switchover probability and time, and the manual switchover time.</source>
-      <translation>入力リンクごと：コールド待機の切替優先度、自動切替の確率と時間、手動切替の時間。</translation>
+      <translation>入力リンクごと：コールドスタンバイの切替優先度、自動切替の確率と時間、手動切替の時間。</translation>
     </message>
     <message>
       <source>Standby switchover by incoming link</source>
@@ -7852,11 +7856,11 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Antithetic draws (stored as a negative stream number)</source>
-      <translation>反対変数サンプル（負のストリーム番号として保存）</translation>
+      <translation>対称変量サンプル（負のストリーム番号として保存）</translation>
     </message>
     <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
-      <translation>モデルとともに保存される自由記述のコメント（部品番号、データソースなど）。Markdown に対応しており、コメントをキャンバスの注釈として表示するときにレンダリングされます。一時停止するかボックスから離れると確定します。</translation>
+      <translation>モデルとともに保存される自由記述のコメント（部品番号、データソースなど）。Markdown に対応しており、コメントをキャンバスの注釈として表示するときにレンダリングされます。入力を止めるか入力欄から離れると確定します。</translation>
     </message>
     <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
@@ -7920,7 +7924,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Share by the fraction of users inside</source>
-      <translation>内部のユーザー数に応じて共有</translation>
+      <translation>内部の使用要素の割合で配分</translation>
     </message>
     <message>
       <source>Keep the random streams</source>
@@ -8060,7 +8064,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Part source filter</source>
-      <translation>部品ソースフィルター</translation>
+      <translation>部品ソースフィルタ</translation>
     </message>
     <message>
       <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
@@ -8152,7 +8156,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Choose a library part, or a library in the source filter, first.</source>
-      <translation>先にライブラリの部品、またはソースフィルターのライブラリを選択してください。</translation>
+      <translation>先にライブラリの部品、またはソースフィルタのライブラリを選択してください。</translation>
     </message>
     <message>
       <source>The model holds no parts to export.</source>
@@ -8220,7 +8224,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Live log row filter</source>
-      <translation>ライブログ行フィルター</translation>
+      <translation>ライブログ行フィルタ</translation>
     </message>
     <message>
       <source>Filter the Live Log to logpoint messages or ordinary events</source>
@@ -8240,7 +8244,7 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     </message>
     <message>
       <source>Show:</source>
-      <translation>表示:</translation>
+      <translation>表示：</translation>
     </message>
     <message>
       <source> (finished)</source>
@@ -8524,7 +8528,7 @@ Continue?</source>
     </message>
     <message>
       <source>Logpoint: {name} — {condition}</source>
-      <translation>ログポイント: {name} — {condition}</translation>
+      <translation>ログポイント：{name} — {condition}</translation>
     </message>
     <message>
       <source>{stem} (copy of {version}, not saved)</source>
@@ -8552,7 +8556,7 @@ Continue?</source>
     </message>
     <message>
       <source>Most stock levels to simulate</source>
-      <translation>シミュレーションする在庫レベルの最大数</translation>
+      <translation>シミュレーションする在庫水準の最大数</translation>
     </message>
     <message>
       <source>Cost</source>
@@ -8568,7 +8572,7 @@ Continue?</source>
     </message>
     <message>
       <source>No block has a life law PM could act on.</source>
-      <translation>PM が作用できる寿命則を持つブロックがありません。</translation>
+      <translation>PM が作用できる寿命分布を持つブロックがありません。</translation>
     </message>
     <message>
       <source>The trade-off appears here</source>
@@ -8648,7 +8652,7 @@ Continue?</source>
     </message>
     <message>
       <source>The Advisor has nothing to say about any element on the diagram.</source>
-      <translation>Advisor は図上のどの要素についても指摘はありません。</translation>
+      <translation>Advisor には、図上のどの要素に関する指摘もありません。</translation>
     </message>
     <message>
       <source>No SYSTEM_DATA row — cannot read weak-link settings</source>
@@ -9164,7 +9168,7 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     </message>
     <message>
       <source>Event log type filter</source>
-      <translation>イベントログの種類フィルター</translation>
+      <translation>イベントログの種類フィルタ</translation>
     </message>
     <message>
       <source>e.g. Failed, a block name…</source>
@@ -9316,7 +9320,7 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     </message>
     <message>
       <source> — roughly once every {every}{unit} of working time</source>
-      <translation> — 稼働時間でおよそ {every}{unit} に 1 回</translation>
+      <translation> — 稼働時間でおよそ {every}{unit}に 1 回</translation>
     </message>
     <message>
       <source>It went fully down {how}{between}.</source>
@@ -9376,7 +9380,7 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     </message>
     <message>
       <source>Save the model as .rbdz with "Save results in this file" to keep these results.</source>
-      <translation>これらの結果を保持するには、「このファイルに結果を保存」を有効にしてモデルを .rbdz として保存してください。</translation>
+      <translation>これらの結果を保持するには、「結果をこのファイルに保存」を有効にしてモデルを .rbdz として保存してください。</translation>
     </message>
     <message>
       <source>Results: not saved in file</source>
@@ -9764,7 +9768,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
-      <translation>選択した要素と注釈を整列または均等に分布します（整列には 2 つ以上、分布には 3 つ以上を選択）</translation>
+      <translation>選択した要素と注釈を整列または等間隔に配置します（整列には 2 つ以上、等間隔配置には 3 つ以上を選択）</translation>
     </message>
     <message>
       <source>Trials the next run will use. Edit them in the Run panel (Simulate ▸ Run Settings), which owns every run setting.</source>
@@ -9796,7 +9800,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>その他の進め方: 次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行</translation>
+      <translation>その他の進め方：次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -9963,6 +9967,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>リンク</translation>
     </message>
     <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
       <source>Layout</source>
       <translation>レイアウト</translation>
     </message>
@@ -10084,7 +10092,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Run scope: one hierarchy — results will be scoped to it</source>
-      <translation>実行スコープ: 1 つの階層 — 結果はその階層のみを対象とします</translation>
+      <translation>実行範囲：1 つの階層 — 結果はその階層のみを対象とします</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -10104,7 +10112,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Run cancelled — fix the model problems listed, or Run Anyway</source>
-      <translation>実行はキャンセルされました — 一覧表示されたモデルの問題を修正するか、「そのまま実行」を選択してください</translation>
+      <translation>実行はキャンセルされました — 一覧表示されたモデルの問題を修正するか、「それでも実行」を選択してください</translation>
     </message>
     <message>
       <source>Left Failure Effects View to start the run</source>
@@ -10476,7 +10484,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Invalid stream — independent 1..110, system A..J (antithetic stored as negative)</source>
-      <translation>無効なストリーム — 独立 1..110、システム A..J（反対変数は負の値で保存）</translation>
+      <translation>無効なストリーム — 独立 1..110、システム A..J（対称変量は負の値で保存）</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -10582,7 +10590,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run to time must be later than the current time</source>
-      <translation>指定時刻まで実行は現在時刻より後である必要があります</translation>
+      <translation>「指定時刻まで実行」の時刻は現在時刻より後である必要があります</translation>
     </message>
     <message>
       <source>Jump Failed</source>
@@ -10602,7 +10610,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
-      <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
+      <translation>{count} 個のブレークポイントターゲットは実行範囲外のため発生しません</translation>
     </message>
     <message>
       <source>Run to time</source>
@@ -10626,7 +10634,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「完了」で残りを止めずに実行）</translation>
+      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「最後まで実行」で残りを止めずに実行）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -10646,7 +10654,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
-      <translation>指定時刻まで実行は実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
+      <translation>「指定時刻まで実行」の時刻が実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
     </message>
     <message>
       <source>Skipped to run {run}</source>
@@ -10702,19 +10710,19 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Stop requested — ending Finish after the current event…</source>
-      <translation>停止が要求されました — 現在のイベントの後に完了処理を終了します…</translation>
+      <translation>停止が要求されました — 現在のイベントの後に「最後まで実行」を終了します…</translation>
     </message>
     <message>
       <source>Finishing · breakpoints off</source>
-      <translation>完了中 · ブレークポイントはオフ</translation>
+      <translation>最後まで実行中 · ブレークポイントはオフ</translation>
     </message>
     <message>
       <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
-      <translation>1 回の実行も完了しないうちに完了処理が停止しました — 結果はありません。ステップセッションは終了しました</translation>
+      <translation>1 回の実行も完了しないうちに「最後まで実行」が停止しました — 結果はありません。ステップセッションは終了しました</translation>
     </message>
     <message>
       <source>Finishing: the remaining runs go to the end at full speed. Breakpoints and logpoints are off until the next debug run.</source>
-      <translation>完了中: 残りの実行は全速で終わりまで進みます。ブレークポイントとログポイントは次のデバッグ実行までオフです。</translation>
+      <translation>最後まで実行中：残りの実行はフルスピードで終わりまで進みます。ブレークポイントとログポイントは次のデバッグ実行までオフです。</translation>
     </message>
     <message>
       <source>Results Failed</source>
@@ -10819,6 +10827,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Open the folder when done</source>
       <translation>完了時にフォルダを開く</translation>
+    </message>
+    <message>
+      <source>File format</source>
+      <translation>ファイル形式</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>
@@ -11097,6 +11109,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>Ctrl+Z / Ctrl+Y で 1 ステップ移動します（Ctrl+Shift+Z はやり直し）。Ctrl+Home / Ctrl+End で先頭または末尾へジャンプします。ステップ一覧は、開いているモデルのものです。</translation>
     </message>
     <message>
+      <source>saved</source>
+      <translation>保存済み</translation>
+    </message>
+    <message>
       <source>Click an issue to locate the element (when named).</source>
       <translation>問題をクリックすると、その要素に移動します（名前がある場合）。</translation>
     </message>
@@ -11222,7 +11238,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>A seed you choose, saved with the model: the same number repeats a run. The CLI (raptor run --seed N) and the AI Assistant (seed=N) give the same numbers on the same number of cores.</source>
-      <translation>任意に指定するシード。モデルとともに保存され、同じ数値なら同じ実行を再現できます。CLI（raptor run --seed N）と AI Assistant（seed=N）は、同じコア数で同じ数値を返します。</translation>
+      <translation>任意に指定するシード。モデルとともに保存され、同じ数値なら同じ実行を再現できます。CLI（raptor run --seed N）と AI アシスタント（seed=N）は、同じコア数で同じ数値を返します。</translation>
     </message>
     <message>
       <source>As in the model</source>
@@ -11398,7 +11414,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Firing</source>
-      <translation>発火</translation>
+      <translation>発生</translation>
     </message>
     <message>
       <source>Random Stream</source>
@@ -11466,7 +11482,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Name, comment, and firing probability</source>
-      <translation>名前、コメント、発火確率</translation>
+      <translation>名前、コメント、発生確率</translation>
     </message>
     <message>
       <source>Cost per initial/success/failure</source>
@@ -11638,11 +11654,11 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Hands-on maintenance, fixed cost</source>
-      <translation>直接保全、固定コスト</translation>
+      <translation>実保全作業、固定コスト</translation>
     </message>
     <message>
       <source>Hands-on maintenance (/⁠time)</source>
-      <translation>直接保全 (/⁠時間)</translation>
+      <translation>実保全作業 (/⁠時間)</translation>
     </message>
     <message>
       <source>Logistical hold (/⁠time)</source>
@@ -11742,11 +11758,11 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Stock level (SLO)</source>
-      <translation>在庫レベル (SLO)</translation>
+      <translation>在庫水準 (SLO)</translation>
     </message>
     <message>
       <source>Stock-Level Ordering (SLO): automatically reorder once the pool's stock drops to a threshold level.</source>
-      <translation>在庫レベル発注 (SLO)：プールの在庫がしきい値まで下がると自動的に再発注します。</translation>
+      <translation>在庫水準発注 (SLO)：プールの在庫がしきい値まで下がると自動的に再発注します。</translation>
     </message>
     <message>
       <source>Needs a spare to conduct PM</source>
@@ -11778,7 +11794,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Nothing %</source>
-      <translation>なし %</translation>
+      <translation>影響なし %</translation>
     </message>
     <message>
       <source>Idle %</source>
@@ -11806,7 +11822,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Stock level that triggers an SLO reorder.</source>
-      <translation>SLO の再発注をトリガーする在庫レベル。</translation>
+      <translation>SLO の再発注をトリガーする在庫水準。</translation>
     </message>
     <message>
       <source>SLO quantity</source>
@@ -12262,7 +12278,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Every confirmation is shown. A "Don't ask again" box on one switches it off; this button brings them back.</source>
-      <translation>すべての確認を表示します。確認の「今後表示しない」をオンにすると、その確認は表示されなくなります。このボタンを押すと再び表示されます。</translation>
+      <translation>すべての確認を表示します。確認の「今後確認しない」をオンにすると、その確認は表示されなくなります。このボタンを押すと再び表示されます。</translation>
     </message>
     <message>
       <source>View and enter time values in a different unit than this model's own native one — years instead of hours, say. Pick a listed unit (minutes to years) to convert, or type any other name (miles, flight hours...) to relabel the unit without converting. It never changes a stored number or the model's native unit, only how fields show and accept values.</source>
@@ -12440,23 +12456,23 @@ Colours: green = working · amber = degraded/standby · red = failed/down.</sour
     </message>
     <message>
       <source>Block: %1  (ID %2)</source>
-      <translation>ブロック: %1  (ID %2)</translation>
+      <translation>ブロック：%1  (ID %2)</translation>
     </message>
     <message>
       <source>Node: %1  (ID %2)</source>
-      <translation>ノード: %1  (ID %2)</translation>
+      <translation>ノード：%1  (ID %2)</translation>
     </message>
     <message>
       <source>Hierarchy: %1  (ID %2)</source>
-      <translation>階層: %1  (ID %2)</translation>
+      <translation>階層：%1  (ID %2)</translation>
     </message>
     <message>
       <source>Event: %1  (ID %2)</source>
-      <translation>イベント: %1  (ID %2)</translation>
+      <translation>イベント：%1  (ID %2)</translation>
     </message>
     <message>
       <source>Annotation: %1  (ID %2)</source>
-      <translation>注釈: %1  (ID %2)</translation>
+      <translation>注釈：%1  (ID %2)</translation>
     </message>
     <message>
       <source>Block %1 — not found</source>
@@ -12536,7 +12552,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Stream %1 antithetic</source>
-      <translation>ストリーム %1（反対変数）</translation>
+      <translation>ストリーム %1（対称変量）</translation>
     </message>
     <message>
       <source>Stream %1</source>
@@ -12704,7 +12720,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>All of %1's downtime is %2.</source>
-      <translation>%1 のダウンタイムはすべて %2 です。</translation>
+      <translation>%1 のダウンタイムはすべて%2です。</translation>
     </message>
     <message>
       <source>%1's outages are mostly %2 (%3 of its own downtime).</source>
@@ -12948,7 +12964,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>%1 of the %2 runs, evenly through the ranking, sorted by downtime</source>
-      <translation>%2 実行のうち %1 件（ランキング全体から均等に選択、ダウンタイム順）</translation>
+      <translation>%2 回の実行のうち %1 件（ランキング全体から均等に選択、ダウンタイム順）</translation>
     </message>
     <message>
       <source>Outage paths inside %1</source>
@@ -13188,7 +13204,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
-      <translation>「ミッションのみ」は「ダウンタイムを引き起こすのは誰か」「どこで可用性が失われるか」「停止事象は頻繁か、長時間か？」、およびダウンタイムのツリーマップでのみ機能します。このグラフはフェーズ別に分割されていないデータを読み取ります。</translation>
+      <translation>「ミッションのみ」は「ダウンタイムを引き起こしているのはどれか」「どこで可用性が失われるか」「停止事象は頻繁か、長時間か？」、およびダウンタイムのツリーマップでのみ機能します。このグラフはフェーズ別に分割されていないデータを読み取ります。</translation>
     </message>
     <message>
       <source>Baseline: none</source>
@@ -13456,7 +13472,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Who causes the downtime</source>
-      <translation>ダウンタイムを引き起こすのは誰か</translation>
+      <translation>ダウンタイムを引き起こしているのはどれか</translation>
     </message>
     <message>
       <source>Where availability is lost</source>
@@ -13504,7 +13520,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Who loses the capacity</source>
-      <translation>容量を失うのは誰か</translation>
+      <translation>容量を失わせているのはどれか</translation>
     </message>
     <message>
       <source>Downtime against lost capacity</source>
@@ -14188,7 +14204,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>logistics, spares, crews</source>
-      <translation>ロジスティクス、予備品、班</translation>
+      <translation>ロジスティクス、予備品、修復班</translation>
     </message>
     <message>
       <source>flow generated</source>
@@ -14268,7 +14284,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>The charts over time use all %1 recorded rows, from %2; each run is reduced to about %3 points for drawing, keeping its highs, lows and ends. Export ▸ Save the recorded plot rows keeps every row.</source>
-      <translation>時系列グラフは、%2 以降の記録された %1 行すべてを使用します。描画のため、各実行は約 %3 点に削減されますが、最高値、最低値、端点は保持されます。「エクスポート ▸ 記録したプロット行を保存」ではすべての行が保持されます。</translation>
+      <translation>時系列グラフは、%2 以降の記録された %1 行すべてを使用します。描画のため、各実行は約 %3 点に削減されますが、最高値、最低値、端点は保持されます。「エクスポート ▸ 記録されたグラフ行を保存」ではすべての行が保持されます。</translation>
     </message>
     <message>
       <source>Inherent (repair only)</source>
@@ -14688,7 +14704,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Showing the lost flow only: it is %1 of the generated flow (%2 was delivered). Press Delivered to draw the whole flow.</source>
-      <translation>損失フローのみを表示しています。損失は生成フローの %1 です（%2 は供給されました）。「供給」を押すとフロー全体を描画します。</translation>
+      <translation>損失フローのみを表示しています。損失は生成フローの %1 です（%2 は供給されました）。「供給済み」を押すとフロー全体を描画します。</translation>
     </message>
     <message>
       <source>No capacity limit applies while the system is up (Raptor records it as unlimited).</source>
@@ -14924,7 +14940,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Follows one typical outage through failure, waiting and repair. Long waits mean spares or crews.</source>
-      <translation>典型的な 1 回の停止事象を、故障、待機、修復の順に追跡します。待機が長い場合は予備品または班が不足しています。</translation>
+      <translation>典型的な 1 回の停止事象を、故障、待機、修復の順に追跡します。待機が長い場合は予備品または修復班が不足しています。</translation>
     </message>
     <message>
       <source>Each row is a run: green up, amber partly down, red fully down. Lines of colour in the same place mean a common time.</source>
@@ -16044,7 +16060,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Share of the generated flow that was delivered over the run</source>
-      <translation>発生したフローのうち、実行中に供給された割合</translation>
+      <translation>生成されたフローのうち、実行中に供給された割合</translation>
     </message>
     <message>
       <source>How much of what the plant could make did it deliver?</source>
@@ -16052,7 +16068,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>mean delivered flow / generated flow</source>
-      <translation>平均供給フロー / 発生フロー</translation>
+      <translation>平均供給フロー / 生成フロー</translation>
     </message>
     <message>
       <source>it falls below availability when the system is up but running at reduced capacity.</source>
@@ -16088,7 +16104,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>flow generated - mean flow</source>
-      <translation>発生フロー - 平均フロー</translation>
+      <translation>フロー生成量 - 平均フロー</translation>
     </message>
     <message>
       <source>Lost capacity per element</source>
@@ -16152,7 +16168,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>held by another element</source>
-      <translation>他の要素による制約</translation>
+      <translation>他の要素による拘束</translation>
     </message>
     <message>
       <source>still down when the run ended</source>
@@ -16455,6 +16471,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>「計算する結果」のコスト分析が必要です。オフ：時系列のコストグラフ（グラフページ）は空になります。</translation>
     </message>
     <message>
+      <source>System Settings</source>
+      <translation>システム設定</translation>
+    </message>
+    <message>
+      <source>Blocks (file columns)</source>
+      <translation>ブロック（ファイルの列）</translation>
+    </message>
+    <message>
       <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
       <translation>{shortcut} を押してやりたいことを入力してください。リボンのすべてのコマンドを名前で検索でき、矢印キーで選択できます。</translation>
     </message>
@@ -16500,7 +16524,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Right-click a block ▸ Duplicate ▸ Duplicate in Parallel adds a redundant copy, with the split and join nodes it needs.</source>
-      <translation>ブロックを右クリック ▸ 複製 ▸ 並列に複製を選ぶと、必要な分流ノードと合流ノードを備えた冗長コピーが追加されます。</translation>
+      <translation>ブロックを右クリック ▸ 複製 ▸ 並列に複製を選ぶと、必要な分岐ノードと合流ノードを備えた冗長コピーが追加されます。</translation>
     </message>
     <message>
       <source>Select a block and press Space: Quick Add repeats it in series, or in parallel as 1 of 2, 2 of 3 or 1 of 3, wired in where it is.</source>
@@ -16528,7 +16552,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Voting: survive losing motors</source>
-      <translation>投票：モーターが故障しても飛行を続ける</translation>
+      <translation>多数決冗長：モーターが故障しても飛行を続ける</translation>
     </message>
     <message>
       <source>Cold standby: the second oven</source>
@@ -16544,7 +16568,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
-      <translation>4 段階、投票式ポンプ、共有の予備モーター</translation>
+      <translation>4 段階、多数決冗長のポンプ、共有の予備モーター</translation>
     </message>
     <message>
       <source>Power, cooling and IT halls with pooled CRAC spares</source>
@@ -16620,7 +16644,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Repair laws: different repair distributions by failure</source>
-      <translation>修復法則：故障ごとに異なる修復分布</translation>
+      <translation>修復分布：故障ごとに異なる分布</translation>
     </message>
     <message>
       <source>Cost analysis: purchase, repair, downtime and lost flow</source>
@@ -17436,7 +17460,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
-      <translation>1 つ上の階層レベルに移動します（または出マーカーをダブルクリック）</translation>
+      <translation>1 つ上の階層レベルに移動します（または出口マーカーをダブルクリック）</translation>
     </message>
     <message>
       <source>Return to the home level</source>
@@ -17688,11 +17712,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Finish</source>
-      <translation>完了</translation>
+      <translation>最後まで実行</translation>
     </message>
     <message>
       <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
-      <translation>ステップ実行とバッチの残りのすべての実行を全速で完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
+      <translation>ステップ実行とバッチの残りのすべての実行をフルスピードで完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -17708,7 +17732,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
-      <translation>早期終了: 現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「完了」中は既に終わった実行を保持します</translation>
+      <translation>早期終了：現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「最後まで実行」中は既に終わった実行を保持します</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -17744,11 +17768,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.</source>
-      <translation>ダウンタイムを最も多く引き起こすブロックを見つけ、それぞれに 1 つの変更（修復の高速化、予備品の追加、班の追加など）を提案し、ペア実行でこのモデルに対して各変更をテストします。変更内容、測定可能な効果、コストを表示します。コピー上で実行し、「適用」で変更を 1 つの元に戻すステップとして書き込みます。</translation>
+      <translation>ダウンタイムを最も多く引き起こすブロックを見つけ、それぞれに 1 つの変更（修復の高速化、予備品の追加、修復班の追加など）を提案し、ペア実行でこのモデルに対して各変更をテストします。変更内容、測定可能な効果、コストを表示します。コピー上で実行し、「適用」で変更を 1 つの元に戻すステップとして書き込みます。</translation>
     </message>
     <message>
       <source>What If…</source>
-      <translation>What If 分析…</translation>
+      <translation>What-If 分析…</translation>
     </message>
     <message>
       <source>Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.</source>
@@ -17756,7 +17780,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Which inputs the result is most sensitive to: each block's life and repair, PM intervals, spare stock and crews moved low and high one at a time with paired runs, drawn as a tornado, widest swing first. Runs on copies.</source>
-      <translation>結果がどの入力に最も敏感かを調べます。各ブロックの寿命と修復、PM 間隔、予備品在庫、班を 1 つずつ低い値と高い値に動かし、ペア実行して、トルネード図として描画します。変動幅の大きい順に表示します。コピー上で実行します。</translation>
+      <translation>結果がどの入力に最も敏感かを調べます。各ブロックの寿命と修復、PM 間隔、予備品在庫、修復班を 1 つずつ低い値と高い値に動かし、ペア実行して、トルネード図として描画します。変動幅の大きい順に表示します。コピー上で実行します。</translation>
     </message>
     <message>
       <source>The cheapest spare stock that meets an availability target with 95 % confidence, or the whole cost/availability trade-off, found with paired runs. Runs on copies; Apply writes the stock in.</source>
@@ -17768,7 +17792,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
-      <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールを何ユニット必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
+      <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールが何単位必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -18256,7 +18280,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>a stepped session is open — Finish, Terminate or Restart it first</source>
-      <translation>ステップセッションが開いています — 先に完了、終了、または再開始してください</translation>
+      <translation>ステップセッションが開いています — 先に「最後まで実行」「終了」「再開始」のいずれかを実行してください</translation>
     </message>
     <message>
       <source>the model has no phases</source>
@@ -18734,7 +18758,7 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     </message>
     <message>
       <source>System failure rate at the mission time: density divided by reliability.</source>
-      <translation>ミッション時間におけるシステムのハザード率：密度を信頼性で割った値。</translation>
+      <translation>ミッション時間におけるシステムの故障率（ハザード率）：密度を信頼性で割った値。</translation>
     </message>
     <message>
       <source>System failure density f(t) at the mission time.</source>
@@ -18766,11 +18790,11 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     </message>
     <message>
       <source>Open recovery copies</source>
-      <translation>復元用コピーを開く</translation>
+      <translation>リカバリコピーを開く</translation>
     </message>
     <message>
       <source>Open recovery copy</source>
-      <translation>復元用コピーを開く</translation>
+      <translation>リカバリコピーを開く</translation>
     </message>
     <message>
       <source>Not now</source>
@@ -19364,7 +19388,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>PM waits for a non-mission phase (only meaningful when this model has phases defined)</source>
-      <translation>PM は非ミッションフェーズまで待ちます（モデルにフェーズが定義されている場合のみ意味があります）</translation>
+      <translation>PM はミッション外のフェーズまで待ちます（モデルにフェーズが定義されている場合のみ意味があります）</translation>
     </message>
     <message>
       <source>PM waits until a spare or resources are available</source>
@@ -19380,7 +19404,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Running cost per unit of model time</source>
-      <translation>モデル時間単位あたりの運転コスト</translation>
+      <translation>モデル時間単位あたりの稼働コスト</translation>
     </message>
     <message>
       <source>Standby cost per unit of model time</source>
@@ -19500,7 +19524,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Whether this phase counts toward mission time (vs. a non-mission phase like standby/storage)</source>
-      <translation>このフェーズをミッション時間に含めるかどうか（待機・保管などの非ミッションフェーズと区別）</translation>
+      <translation>このフェーズをミッション時間に含めるかどうか（待機・保管などのミッション外のフェーズと区別）</translation>
     </message>
     <message>
       <source>Export CSV</source>
@@ -19796,11 +19820,11 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Cut — this hierarchy's output is cut in Failure Effects View (X marks on its links).</source>
-      <translation>カット済み — この階層の出力は故障影響ビューでカットされています（リンク上の X 印）。</translation>
+      <translation>カット — この階層の出力は故障影響ビューでカットされています（リンク上の X 印）。</translation>
     </message>
     <message>
       <source>Cut — this event's paths are cut in Failure Effects View (X marks on its links).</source>
-      <translation>カット済み — このイベントのパスは故障影響ビューでカットされます（リンク上の X 印）。</translation>
+      <translation>カット — このイベントのパスは故障影響ビューでカットされています（リンク上の X 印）。</translation>
     </message>
     <message>
       <source>the hierarchies inside it are up, and none of them is degraded</source>
@@ -19904,7 +19928,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Cut — this block's paths are cut in Failure Effects View (X marks on its links).</source>
-      <translation>カット済み — このブロックのパスは故障影響ビューでカットされます（リンク上の X 印）。</translation>
+      <translation>カット — このブロックのパスは故障影響ビューでカットされています（リンク上の X 印）。</translation>
     </message>
     <message>
       <source>Over-stress — shown by the upper-edge marker.</source>
@@ -19948,7 +19972,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Standby — UP: reserved (warm standby)</source>
-      <translation>待機 — 稼働：予備として確保（温待機）</translation>
+      <translation>待機 — 稼働：予備として確保（ウォームスタンバイ）</translation>
     </message>
     <message>
       <source>PM — DOWN: scheduled preventive maintenance</source>
@@ -20176,7 +20200,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Cold</source>
-      <translation>冷待機</translation>
+      <translation>コールドスタンバイ</translation>
     </message>
     <message>
       <source>the connector row is gone</source>
@@ -20237,10 +20261,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Join</source>
       <translation>合流</translation>
-    </message>
-    <message>
-      <source>Unlimited</source>
-      <translation>無制限</translation>
     </message>
     <message>
       <source>Mass edit</source>
@@ -20328,7 +20348,7 @@ Stop measuring to edit the model; the baseline results stay.</source>
 The edit was reverted, so the parameters on screen stay the ones this run uses. Finish or Terminate the stepped run first, then edit the model. Progress already recorded is kept.</source>
       <translation>この実行は、開始時点のモデルを使用しています。実行パネルには実験設定（試行数、停止時間、範囲、シード）が表示されます。モデルのパラメータは当時のままです。
 
-画面のパラメータがこの実行のものと一致するよう、編集を元に戻しました。先にステップ実行を完了または終了してから、モデルを編集してください。記録済みの進捗は保持されます。</translation>
+画面のパラメータがこの実行のものと一致するよう、編集を元に戻しました。先に「最後まで実行」または「終了」でステップ実行を終えてから、モデルを編集してください。記録済みの進捗は保持されます。</translation>
     </message>
     <message>
       <source>This run is using the model as it was when this run started. The Run panel shows its experiment settings (trials, stop time, scope and seed); model parameters stay as they were then.
@@ -20472,7 +20492,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Reduced AWB model export</source>
-      <translation>簡略化した AWB モデルのエクスポート</translation>
+      <translation>縮小 AWB モデルのエクスポート</translation>
     </message>
     <message>
       <source>RAPTOR Studio diagram</source>
@@ -20676,7 +20696,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Classic RAPTOR (*.rbd)</source>
-      <translation>従来の RAPTOR (*.rbd)</translation>
+      <translation>クラシック RAPTOR (*.rbd)</translation>
     </message>
     <message>
       <source>Creating model…</source>
@@ -21008,7 +21028,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>Best for</source>
-      <translation>最適な対象</translation>
+      <translation>最適化の対象</translation>
     </message>
     <message>
       <source>Formula screen</source>
@@ -21787,10 +21807,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>ログ</translation>
     </message>
     <message>
-      <source>Auto</source>
-      <translation>自動</translation>
-    </message>
-    <message>
       <source>Spare Pools — stock levels, arrival cadence, emergency shipping</source>
       <translation>予備品プール — 在庫量、到着間隔、緊急配送</translation>
     </message>
@@ -21912,7 +21928,7 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     </message>
     <message>
       <source>■ Step session in progress — Finish or Terminate to run again.</source>
-      <translation>■ ステップセッション中 — 再度実行するには完了または終了してください。</translation>
+      <translation>■ ステップセッション中 — 再度実行するには「最後まで実行」または「終了」を押してください。</translation>
     </message>
     <message>
       <source>Run Anyway</source>
@@ -22210,7 +22226,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Add a scenario first: pick a block and a change, or Add blank and type one.</source>
-      <translation>先にシナリオを追加してください：ブロックと変更を選ぶか、「空白を追加」を選んで入力します。</translation>
+      <translation>先にシナリオを追加してください：ブロックと変更を選ぶか、「空で追加」を選んで入力します。</translation>
     </message>
     <message>
       <source>Base</source>
@@ -22330,7 +22346,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Preventive maintenance counts operating time. A cold-standby block at zero stress waits without using its PM clock, so the interval is never reached unless the unit runs. Give it a small standby stress (for example 0.001) if the maintenance is meant to happen while it waits.</source>
-      <translation>予防保全は稼働時間を数えます。ストレスがゼロの冷待機ブロックは PM の時計を進めずに待つため、そのユニットが動作しない限り間隔に達しません。待機中に保全を行う想定であれば、小さな待機ストレス（例：0.001）を設定してください。</translation>
+      <translation>予防保全は稼働時間を数えます。ストレスがゼロのコールドスタンバイブロックは PM の時計を進めずに待つため、そのユニットが動作しない限り間隔に達しません。待機中に保全を行う想定であれば、小さな待機ストレス（例：0.001）を設定してください。</translation>
     </message>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
@@ -22570,7 +22586,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Capacity-weighted availability is mean delivered flow divided by the flow generated. Availability alone only says whether any flow got through.</source>
-      <translation>容量加重可用性は、平均供給フローを発生フローで割った値です。可用性だけでは、フローが少しでも通ったかどうかしか分かりません。</translation>
+      <translation>容量加重可用性は、平均供給フローを生成フローで割った値です。可用性だけでは、フローが少しでも通ったかどうかしか分かりません。</translation>
     </message>
     <message>
       <source>A system can be 'up' while delivering less than the demand: capacity analysis measures the flow that actually arrives, not just whether any path is open.</source>
@@ -22702,7 +22718,7 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>(non-mission phase)</source>
-      <translation>（非ミッションフェーズ）</translation>
+      <translation>（ミッション外のフェーズ）</translation>
     </message>
     <message>
       <source>By hierarchy (everything inside it, at any depth):</source>
@@ -22726,11 +22742,11 @@ The command line's `raptor set` takes the same text.</source>
     </message>
     <message>
       <source>Capacity-weighted availability (energy delivered / flow generated), same periods:</source>
-      <translation>容量加重可用性（供給エネルギー / 発生フロー）、同じ期間：</translation>
+      <translation>容量加重可用性（供給エネルギー / 生成フロー）、同じ期間：</translation>
     </message>
     <message>
       <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>
-      <translation>scope='mission' には、非ミッションフェーズを含むフェーズ付きモデルが必要です：この実行のすべてのフェーズは、すでにミッションに含まれています</translation>
+      <translation>scope='mission' には、ミッション外のフェーズを含むフェーズ付きモデルが必要です：この実行のすべてのフェーズは、すでにミッションに含まれています</translation>
     </message>
     <message>
       <source>Time between outages (average of each run's)</source>
@@ -23056,7 +23072,7 @@ Simulation handles all of them. To analyse the model anyway, ignore them all (th
     </message>
     <message>
       <source>Analytical Analysis — %1</source>
-      <translation>解析的分析 — %1</translation>
+      <translation>解析計算 — %1</translation>
     </message>
     <message>
       <source>%1  Shown from earlier: these settings were already solved for this model.</source>
@@ -23096,7 +23112,7 @@ To analyse the model anyway, %1.</source>
     </message>
     <message>
       <source>(needs %1 at most; this machine allows up to %2)</source>
-      <translation>（最大 %1 必要。このコンピューターでは %2 まで可能）</translation>
+      <translation>（最大 %1 必要。このコンピュータでは %2 まで可能）</translation>
     </message>
     <message>
       <source>%1
@@ -23160,7 +23176,7 @@ Not defined for this model at this time (for example an infinite mean or a point
 Open them now?
 
 %2</source>
-      <translation>前回のセッションで自動保存された復元用コピーが %1 個あります。
+      <translation>前回のセッションで自動保存されたリカバリコピーが %1 個あります。
 
 今すぐ開きますか？
 
@@ -23172,7 +23188,7 @@ Open them now?
 Open it now?
 
 %1</source>
-      <translation>前回のセッションで自動保存された復元用コピーがあります。
+      <translation>前回のセッションで自動保存されたリカバリコピーがあります。
 
 今すぐ開きますか？
 
@@ -23180,7 +23196,7 @@ Open it now?
     </message>
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
-      <translation>自動保存された復元用コピー — %1（クラッシュ後に自動的に復元）</translation>
+      <translation>自動保存されたリカバリコピー — %1（クラッシュ後に自動的に復元）</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -23420,7 +23436,7 @@ Keep going with %2?</source>
     </message>
     <message>
       <source>Time reaches is beyond the run end (%1 %2).</source>
-      <translation>「時刻に到達」が実行の終了 (%1 %2) を超えています。</translation>
+      <translation>「時間到達」が実行の終了 (%1 %2) を超えています。</translation>
     </message>
     <message>
       <source>Time reaches is beyond the simulation safety horizon (%1 %2).</source>
@@ -23478,11 +23494,11 @@ Keep going with %2?</source>
 %3
 
 Disable the invalid rules now? You can fix or delete them in the Breakpoints dock.</source>
-      <translation>%1 個のブレークポイントルールが無効なため、%2を開始できません：
+      <translation>%1 個のブレークポイント規則が無効なため、%2を開始できません：
 
 %3
 
-無効なルールを今すぐオフにしますか？「ブレークポイント」ドックで修正または削除できます。</translation>
+無効な規則を今すぐオフにしますか？「ブレークポイント」ドックで修正または削除できます。</translation>
     </message>
     <message>
       <source>%1 breakpoint condition(s) reference %2: %3. Click to open the Breakpoints dock.</source>
@@ -23694,7 +23710,7 @@ Outside the current stop scope</source>
     </message>
     <message>
       <source> Showing the lost flow only: it is %1 of the generated flow (%2 was delivered). Press Delivered to draw the whole flow.</source>
-      <translation> 損失フローのみを表示しています：発生フローの %1 に当たります（%2 は供給済み）。全体のフローを描画するには「供給済み」を押してください。</translation>
+      <translation> 損失フローのみを表示しています：生成フローの %1 に当たります（%2 は供給済み）。全体のフローを描画するには「供給済み」を押してください。</translation>
     </message>
     <message>
       <source>Target %1, in % (0 = no target).
@@ -24238,7 +24254,7 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     </message>
     <message>
       <source>Running — over-stress (stress=%1)</source>
-      <translation>稼働中 — 過ストレス（ストレス=%1）</translation>
+      <translation>稼働中 — 高ストレス（ストレス=%1）</translation>
     </message>
     <message>
       <source>Running — nominal (stress=%1)</source>
@@ -24278,11 +24294,11 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     </message>
     <message>
       <source>%1 %2 element(s) into service</source>
-      <translation>%2 個の要素を使用中にしました</translation>
+      <translation>%1：%2 個の要素を使用中に戻す</translation>
     </message>
     <message>
       <source>%1 %2 element(s) out of service</source>
-      <translation>%2 個の要素を使用停止にしました</translation>
+      <translation>%1：%2 個の要素を使用停止</translation>
     </message>
     <message>
       <source>Edit flow %1</source>
@@ -24442,7 +24458,7 @@ Include the node where the paths split and the node where they join so the bound
     </message>
     <message>
       <source>Switched off with "Don't ask again": %1.</source>
-      <translation>「今後は確認しない」でオフにした項目：%1。</translation>
+      <translation>「今後確認しない」でオフにした項目：%1。</translation>
     </message>
     <message>
       <source>Stream %1:</source>
@@ -24722,7 +24738,7 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source>Reduced AWB pair saved: %1</source>
-      <translation>簡略化した AWB ファイルの組を保存しました：%1</translation>
+      <translation>縮小 AWB ファイルの組を保存しました：%1</translation>
     </message>
     <message>
       <source>Diagram SVG saved: %1</source>
@@ -24772,7 +24788,7 @@ Click to select it on the diagram</source>
       <source>Could not write the reduced AWB pair:
 
 %1</source>
-      <translation>簡略化した AWB ファイルの組を書き込めませんでした：
+      <translation>縮小 AWB ファイルの組を書き込めませんでした：
 
 %1</translation>
     </message>
@@ -24830,7 +24846,7 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source>Interactive Log open: %1</source>
-      <translation>対話型ログを開いています：%1</translation>
+      <translation>インタラクティブログを開いています：%1</translation>
     </message>
     <message>
       <source>Wrote to %1</source>
@@ -24884,7 +24900,7 @@ Click to select it on the diagram</source>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
-      <translation>%1 個のブロックが、デューティサイクル、開始時の経過時間、または復元の設定を使用しています。.rbd 形式には対応する列がないため、失われます。それに基づくシミュレーション値は、このセッションでは変わりません。設定を残すには .rbds で保存してください。</translation>
+      <translation>%1 個のブロックが、負荷率、開始時経過寿命、または回復の設定を使用しています。.rbd 形式には対応する列がないため、失われます。それに基づくシミュレーション値は、このセッションでは変わりません。設定を残すには .rbds で保存してください。</translation>
     </message>
     <message>
       <source>The .rbd format has no place for these run settings, so they will be DROPPED: %1. Reopening the .rbd gives the defaults. Save as .rbds to keep them.</source>
@@ -25866,7 +25882,7 @@ Deleting it replaces each link with its current value; the fields keep their num
     </message>
     <message>
       <source>%1 pts ± %2  (P better %3 %)</source>
-      <translation>%1 pt ± %2  （優れている確率 %3 %）</translation>
+      <translation>%1 ポイント ± %2  （優れている確率 %3 %）</translation>
     </message>
     <message>
       <source>Applied %1 (Edit ▸ Undo takes it back). The other results were measured against the model before this change: run again to test them against the new one.</source>
@@ -25978,11 +25994,11 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
     </message>
     <message>
       <source>Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (capacity-weighted availability %4)   ·   Flow loss (min · avg · max): %5</source>
-      <translation>発生フロー：%1   ·   生産数量：%2   ·   平均フロー：%3（容量加重可用性 %4）   ·   フロー損失（最小 · 平均 · 最大）：%5</translation>
+      <translation>生成フロー：%1   ·   生産数量：%2   ·   平均フロー：%3（容量加重可用性 %4）   ·   フロー損失（最小 · 平均 · 最大）：%5</translation>
     </message>
     <message>
       <source>Flow generated: %1   ·   Units produced: %2   ·   Flow loss (min · avg · max): %3</source>
-      <translation>発生フロー：%1   ·   生産数量：%2   ·   フロー損失（最小 · 平均 · 最大）：%3</translation>
+      <translation>生成フロー：%1   ·   生産数量：%2   ·   フロー損失（最小 · 平均 · 最大）：%3</translation>
     </message>
     <message>
       <source>   ·   Mean flow: %1 (capacity-weighted availability %2)</source>
@@ -26092,7 +26108,7 @@ Thresholds: Green ≥ %3, Yellow ≥ %4, Red below.</source>
     </message>
     <message>
       <source>Lower this to give cores back to the machine while the run goes on: it takes effect within a run or two and the results do not change. Raise it again up to the %1 the run started with. It is also your setting for the next run.</source>
-      <translation>値を下げると、実行を続けながらコンピューターにコアを戻せます：1 ～ 2 回の実行のうちに反映され、結果は変わりません。開始時の %1 までなら再び上げられます。次の実行の設定にもなります。</translation>
+      <translation>値を下げると、実行を続けながらコンピュータにコアを戻せます：1 ～ 2 回の実行のうちに反映され、結果は変わりません。開始時の %1 までなら再び上げられます。次の実行の設定にもなります。</translation>
     </message>
     <message>
       <source>Multi (%1 events)…</source>
@@ -26548,7 +26564,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>No problems stop a run, %1. Click for the list (F7)</source>
-      <translation>実行を妨げる問題はありません、%1。クリックすると一覧を表示します (F7)</translation>
+      <translation>実行を妨げる問題はありません（%1）。クリックすると一覧を表示します (F7)</translation>
     </message>
     <message>
       <source>%1 stops a run, %2. Click for the list (F7)</source>
@@ -26930,7 +26946,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
-      <translation>ミッションフェーズのみ：%1を除外しています。これらの非ミッションフェーズが全ダウンタイムの %2 を占めます。</translation>
+      <translation>ミッションフェーズのみ：%1を除外しています。これらのミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
     </message>
     <message>
       <source>%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).</source>
@@ -26938,7 +26954,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
-      <translation>ミッションフェーズのみ：%1を除外しています。この非ミッションフェーズが全ダウンタイムの %2 を占めます。</translation>
+      <translation>ミッションフェーズのみ：%1を除外しています。このミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
     </message>
     <message>
       <source>%1 and %2 in turn, about %3 hand-overs</source>
@@ -26958,7 +26974,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>%1 of system downtime is time in a non-mission phase (%2), counted as down by design, not a failure.</source>
-      <translation>システムダウンタイムの %1 は非ミッションフェーズ (%2) の時間です。故障ではなく、設計上ダウンとして数えています。</translation>
+      <translation>システムダウンタイムの %1 はミッション外のフェーズ (%2) の時間です。故障ではなく、設計上ダウンとして数えています。</translation>
     </message>
     <message>
       <source> All of %1's downtime is %2.</source>
@@ -27170,7 +27186,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>preventive maintenance needs a spare, but %1 hold no stock and receive no new spares, %2. Add stock or new spares, or untick 'PM needs a spare' on this block</source>
-      <translation>予防保全には予備品が必要ですが、%1には在庫がなく、新しい予備品も届きません、%2。在庫または新しい予備品を追加するか、このブロックの「PM に予備品が必要」のチェックを外してください</translation>
+      <translation>予防保全には予備品が必要ですが、%1には在庫がなく、新しい予備品も届きません。%2。在庫または新しい予備品を追加するか、このブロックの「PM に予備品が必要」のチェックを外してください</translation>
     </message>
     <message>
       <source>Node %1 '%2'</source>

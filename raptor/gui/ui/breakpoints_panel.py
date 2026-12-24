@@ -215,8 +215,7 @@ class BreakpointsPanel(QWidget):
         lay.setSpacing(4)
 
         # Contextual debug transport (same commands as the Debug ribbon).
-        transport = QHBoxLayout()
-        transport.setContentsMargins(0, 0, 0, 0)
+        transport = FlowLayout()
         transport.setSpacing(2)
         self.transport_buttons: dict[str, QToolButton] = {}
         for key, symbol, label, tip in (

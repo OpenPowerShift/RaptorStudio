@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from raptor.gui.resources.design_tokens import px
 from raptor.api.health import HealthReport
 from raptor.gui.plural import plural
 from raptor.gui.ui import filedialogs
@@ -148,7 +149,7 @@ class ShareSafeDialog(QDialog):
         self.path: str | None = None
         self.report: Any = None   # a RedactReport once written
         self.setWindowTitle("Share-safe Copy")
-        self.setMinimumWidth(560)
+        self.setMinimumWidth(px(560))
         self._build()
 
     def _build(self) -> None:

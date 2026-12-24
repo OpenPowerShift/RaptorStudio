@@ -141,10 +141,19 @@ class DriversChart(QWidget):
     def cells(self) -> list[Cell]:
         return list(self._cells)
 
+    @property
+    def _line_h(self) -> int:
+        """A line of text: taller at a larger interface scale."""
+        return max(18, QFontMetrics(self.font()).height() + 1)
+
+    @property
+    def _row_h(self) -> int:
+        return max(ROW_H, self._line_h + 4)
+
     def sizeHint(self):  # noqa: N802 - Qt name
         from PySide6.QtCore import QSize
-        legend_rows = 2
-        h = 26 + 18 + legend_rows * 18 + 16 + 22 + len(self._rows) * ROW_H + 16
+        legend_rows, line = 2, self._line_h
+        h = 26 + 18 + legend_rows * line + 16 + line + 4 + len(self._rows) * self._row_h + 16
         if self._cells:
             h += 26 + ANATOMY_H + 8
         if self._periods:
@@ -152,7 +161,7 @@ class DriversChart(QWidget):
         if self._capacity:
             rows = min(CAPACITY_ROWS, len(self._capacity.get("elements") or []))
             # heading, key line, rows, gap, scatter
-            h += 22 + 18 + rows * ROW_H + 18 + CAPACITY_SCATTER_H + 8
+            h += line + 4 + line + rows * self._row_h + 18 + CAPACITY_SCATTER_H + 8
         return QSize(640, h)
 
     # ---- painting --------------------------------------------------------
@@ -183,9 +192,9 @@ class DriversChart(QWidget):
         bold.setBold(True)
         p.setFont(bold)
         p.setPen(self._text)
-        p.drawText(QRectF(self._x0, y, self._w, 18), Qt.AlignmentFlag.AlignLeft, label)
+        p.drawText(QRectF(self._x0, y, self._w, self._line_h), Qt.AlignmentFlag.AlignLeft, label)
         p.setFont(self.font())
-        return y + 22
+        return y + self._line_h + 4
 
     def _paint_causes(self, p: QPainter, y: float) -> float:
         """One bar: all downtime split by cause, with its legend."""
@@ -206,12 +215,12 @@ class DriversChart(QWidget):
         per_row = max(1, int(w // col_w))
         for i, cause in enumerate(shown):
             lx = x0 + (i % per_row) * col_w
-            ly = y + (i // per_row) * 18
+            ly = y + (i // per_row) * self._line_h
             _fill(p, QRectF(lx, ly + 3, 12, 12), cause)
             p.setPen(self._muted)
-            p.drawText(QRectF(lx + 17, ly, col_w - 20, 18), Qt.AlignmentFlag.AlignLeft,
+            p.drawText(QRectF(lx + 17, ly, col_w - 20, self._line_h), Qt.AlignmentFlag.AlignLeft,
                        f"{i18n.tr(CAUSE_LABELS[cause])} {_pct(causes[cause], 2)}")
-        return y + 18 * (1 + (len(shown) - 1) // per_row if shown else 1) + 14
+        return y + self._line_h * (1 + (len(shown) - 1) // per_row if shown else 1) + 14
 
     def _paint_rows(self, p: QPainter, y: float) -> float:
         """The elements that start the outages, each bar split by cause."""
@@ -231,30 +240,30 @@ class DriversChart(QWidget):
             if self._highlight == (row.get("kind"), int(row.get("id", 0))):
                 wash = QColor(active_colour()["accent"])
                 wash.setAlpha(28)
-                p.fillRect(QRectF(x0 - 4, y - 1, w + 8, ROW_H - 2), wash)
-            self._hit.append((QRectF(x0, y, w, ROW_H), row))
+                p.fillRect(QRectF(x0 - 4, y - 1, w + 8, self._row_h - 2), wash)
+            self._hit.append((QRectF(x0, y, w, self._row_h), row))
             p.setPen(self._text)
-            p.drawText(QRectF(x0, y, name_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0, y, name_w - 6, self._row_h - 4), centre,
                        fm.elidedText(row["name"], Qt.TextElideMode.ElideRight, int(name_w - 6)))
             bx, full = x0 + name_w, bar_w * share / biggest
             for cause in CAUSES:
                 part = row["causes"].get(cause, 0.0)
                 if part > 0:
-                    _fill(p, QRectF(bx, y + 3, full * part, ROW_H - 8), cause)
+                    _fill(p, QRectF(bx, y + 3, full * part, self._row_h - 8), cause)
                     bx += full * part
             sem = row["dtci"]["sem"]
             if sem:
                 p.setPen(QPen(self._text, 1))
                 lo = int(x0 + name_w + bar_w * max(0.0, share - 2 * sem) / biggest)
                 hi = int(x0 + name_w + bar_w * (share + 2 * sem) / biggest)
-                mid = int(y + ROW_H / 2 - 1)
+                mid = int(y + self._row_h / 2 - 1)
                 p.drawLine(lo, mid, hi, mid)
                 p.drawLine(lo, mid - 3, lo, mid + 3)
                 p.drawLine(hi, mid - 3, hi, mid + 3)
             p.setPen(self._text)
-            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, self._row_h - 4), centre,
                        _pct(share) + (f"  ± {_pct(sem, 2)}" if sem else ""))
-            y += ROW_H
+            y += self._row_h
         return y + 16
 
     def _paint_years(self, p: QPainter, y: float) -> float:
@@ -340,9 +349,9 @@ class DriversChart(QWidget):
             if key == "warn" and not via:
                 continue
             p.fillRect(QRectF(x, y + 3, 12, 12), QColor(active_colour()[key]))
-            p.drawText(QRectF(x + 17, y, self._w, 18), Qt.AlignmentFlag.AlignLeft, label)
+            p.drawText(QRectF(x + 17, y, self._w, self._line_h), Qt.AlignmentFlag.AlignLeft, label)
             x += 17 + self._fm.horizontalAdvance(label) + 18
-        y = self._paint_capacity_rows(p, y + 18, rows)
+        y = self._paint_capacity_rows(p, y + self._line_h, rows)
         return self._paint_capacity_scatter(p, y, capacity, rows)
 
     def _paint_capacity_rows(self, p: QPainter, y: float,
@@ -356,19 +365,19 @@ class DriversChart(QWidget):
         bar_w = max(40.0, w - name_w - value_w)
         for row in rows:
             share = row["share"]["mean"] or 0.0
-            self._capacity_hit.append((QRectF(x0, y, w, ROW_H), row))
+            self._capacity_hit.append((QRectF(x0, y, w, self._row_h), row))
             p.setPen(self._text)
-            p.drawText(QRectF(x0, y, name_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0, y, name_w - 6, self._row_h - 4), centre,
                        fm.elidedText(row["name"], Qt.TextElideMode.ElideRight, int(name_w - 6)))
             colour = QColor(active_colour()["accent"])
             if (row.get("through_dependents") or {}).get("mean"):
                 colour = QColor(active_colour()["warn"])
             p.fillRect(QRectF(x0 + name_w, y + 3, bar_w * share / biggest,
-                              ROW_H - 8), colour)
+                              self._row_h - 8), colour)
             p.setPen(self._text)
-            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, ROW_H - 4),
+            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, self._row_h - 4),
                        centre, _pct(share, 3))
-            y += ROW_H
+            y += self._row_h
         return y + 18
 
     def _paint_capacity_scatter(self, p: QPainter, y: float,

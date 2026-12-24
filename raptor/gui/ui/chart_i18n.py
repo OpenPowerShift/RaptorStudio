@@ -288,7 +288,7 @@ def _answer_head(text: str) -> tuple[str, int] | None:
         k, n, share = _split(r"^; (\d+) of (\d+) \((.+?)\) met the target$",
                              match["met"])
         out += fmt("; %1 of %2 (%3) met the target", k, n, share)
-    return out + ".", match.end()
+    return out + i18n.full_stop(), match.end()
 
 
 _LADDER_ITEM = re.compile(r"^(?P<label>Inherent \(repair only\)|Achieved "

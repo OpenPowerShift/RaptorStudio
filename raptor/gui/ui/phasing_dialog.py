@@ -186,6 +186,9 @@ class PhasingDialog(QDialog):
         self._define.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Interactive)
         self._define.horizontalHeader().setStretchLastSection(True)
+        for column in range(3):          # as wide as a longer heading needs
+            self._define.horizontalHeader().setSectionResizeMode(
+                column, QHeaderView.ResizeMode.ResizeToContents)
         self._populate_define()
         # Dist/Params editing: double-click opens the reusable standard
         # distribution entry dialog, with the same fields, validation

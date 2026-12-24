@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSizePolicy, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
     QGroupBox, QWidget, QListWidget, QAbstractItemView, QTabWidget, QMessageBox, QScrollArea, QFrame,
 )
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import px as _scaled
 from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.ui import settings
@@ -409,6 +410,7 @@ def _pref_row(form, label, widget, why, scope, reset=None, builtins=()):
     if reset is not None:
         btn = QPushButton("Reset")
         btn.setToolTip(f"Restore the default ({', '.join(builtins) or 'default'})")
+        btn.setAutoDefault(False)           # Enter means OK, not Reset
         btn.setMinimumWidth(_scaled(56))    # wider where "Reset" is longer
         btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         btn.clicked.connect(lambda _=False, w=widget, r=reset: r(w))
@@ -842,7 +844,7 @@ def show_preferences(win):
 
     undo_limit = QSpinBox()
     undo_limit.setRange(0, 10_000)
-    undo_limit.setSpecialValueText("Unlimited")
+    undo_limit.setSpecialValueText(i18n.tr("Unlimited"))
     undo_limit.setValue(int(_settings.get_int("editing/undo_limit", 200)))
     undo_limit.setToolTip(
         "How many editing steps Undo/Redo keeps for the model")
@@ -901,7 +903,8 @@ def show_preferences(win):
     from raptor.gui import cores as _cores
     workers = QSpinBox()
     workers.setRange(0, _cores.available())
-    workers.setSpecialValueText(f"Automatic ({_cores.automatic()})")
+    workers.setSpecialValueText(
+        i18n.tr(f"Automatic ({_cores.automatic()})"))
     workers.setSuffix(f" of {_cores.available()}")
     workers.setValue(_settings.get_int(_cores.KEY, 0))
     # One editor: the Run panel. This is a read-only readout so a
@@ -1944,7 +1947,7 @@ def on_mass_edit(win):
     _add_stats_rows(block_form, win, combo, params, to_canonical=_to_canonical)
     _add_stats_rows(block_form, win, repair_combo, repair_params, to_canonical=_to_canonical)
     b_stream_w, b_stream_get = _mass_edit_stream_picker()
-    change_block_stream = QCheckBox("System stream (F & R):")
+    change_block_stream = QCheckBox("System stream (F && R):")
     block_form.addRow(change_block_stream, b_stream_w)
     spare_combo = QComboBox()
     # Only the 4 sparing types a file can carry (ColdPool/Resource load

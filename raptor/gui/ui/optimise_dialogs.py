@@ -286,6 +286,8 @@ class PmDialog(AnalysisDialog):
         self._objective = QComboBox()
         self._objective.addItem("Availability", "availability")
         self._objective.addItem("Cost", "cost")
+        self._objective.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToContents)
         self._trials = trials_box(self._win, "Trials for every option (paired)")
         row = QHBoxLayout()
         for label, widget in (("Best for", self._objective), ("Trials", self._trials)):

@@ -674,9 +674,10 @@ class RunPanel(QWidget):
         stop_row.setSpacing(SPACING["xs"])
         stop_row.addWidget(self._cap(self._term_type, 150))
         after = QLabel("after")
-        stop_row.addWidget(after)
         stop_row.addWidget(self._cap(self._term_value, 120))
         stop_row.addWidget(self._term_label)
+        # "after 720 hours", but "720 hours after" in Japanese and Chinese.
+        stop_row.insertWidget(3 if i18n.cjk() else 1, after)
         stop_row.addStretch(1)
         form.addRow("Stop at:", stop_row)
 

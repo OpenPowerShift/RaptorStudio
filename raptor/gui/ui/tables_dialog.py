@@ -139,7 +139,7 @@ class ExportTablesDialog(QDialog):
         self._update_preview()
 
     def _build_formats(self) -> QGroupBox:
-        box = QGroupBox("Format")
+        box = QGroupBox("File format")
         layout = QVBoxLayout(box)
         self.format_boxes: dict[str, QCheckBox] = {}
         for key, label, tip in FORMATS:

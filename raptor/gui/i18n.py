@@ -31,7 +31,7 @@ from PySide6.QtCore import (
     QCoreApplication, QLibraryInfo, QLocale, QModelIndex, QTranslator, Qt,
     Signal,
 )
-from PySide6.QtGui import QAction, QFont
+from PySide6.QtGui import QAction, QFont, QFontInfo
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QApplication,
     QComboBox, QDoubleSpinBox, QGroupBox, QLabel, QLineEdit, QMenu,
@@ -206,6 +206,10 @@ _FONTS: dict[str, tuple[str, ...]] = {
 }
 
 
+#: The font a family name really gives, read before it had a substitute.
+_RESOLVED: dict[str, str] = {}
+
+
 def _prefer_fonts(app: QApplication, chosen: str) -> None:
     """Name the fonts for *chosen* behind the interface's own, so Latin text
     and figures keep their look and only the rest is drawn with these."""
@@ -217,6 +221,12 @@ def _prefer_fonts(app: QApplication, chosen: str) -> None:
     for family in filter(None, families):
         others = [n for n in QFont.substitutes(family) if n not in ours]
         wanted = list(_FONTS.get(chosen, ()))
+        # "sans-serif" is no installed family, so its first substitute draws
+        # everything: that has to be the font it stood for until now.
+        real = _RESOLVED.setdefault(family, QFontInfo(QFont(family)).family())
+        others = [n for n in others if n != real]
+        if wanted and real != family:
+            others.insert(0, real)
         if others + wanted != QFont.substitutes(family):
             QFont.removeSubstitutions(family)
             QFont.insertSubstitutions(family, others + wanted)
@@ -568,6 +578,8 @@ def dynamic_sources() -> list[str]:
                    for lab in labs if lab})
     out += ["Rate", "Mu", "Sigma", "None (unrepairable)"]
     out += run_panel_sources()
+    # Titles and labels kept in the API package, or shown only in part.
+    out += ["System Settings", "Blocks (file columns)", "saved"]
     # The Start page's tips and the example cards' one-line ideas are
     # data, not widget literals: the scan cannot see them, so a language
     # would leave the most-read page half English.
@@ -625,7 +637,10 @@ def _template_patterns() -> tuple[
     for template, translated in {**_extracted_templates(),
                                  **TEMPLATES}.items():
         pieces = re.split(r"(%\d)", template)
-        body = "".join("(.+?)" if re.fullmatch(r"%\d", piece)
+        # "Param%1" numbers something; it is not the start of "Parameter".
+        glued = re.fullmatch(r"[A-Za-z]+%1", template) is not None
+        body = "".join(("(\\d+)" if glued else "(.+?)")
+                       if re.fullmatch(r"%\d", piece)
                        else re.escape(piece) for piece in pieces)
         literal = sum(len(p) for p in pieces if not re.fullmatch(r"%\d", p))
         longest = max((p for p in pieces if not re.fullmatch(r"%\d", p)),
@@ -663,9 +678,23 @@ def _unit(context: str, unit: str) -> str:
     return unit
 
 
+def cjk() -> bool:
+    """Whether the current language is written with full-width punctuation."""
+    return _CURRENT in ("ja", "zh_CN")
+
+
 def full_stop() -> str:
     """What ends a sentence in the current language."""
-    return "\u3002" if _CURRENT in ("ja", "zh_CN") else "."
+    return "\u3002" if cjk() else "."
+
+
+def sentence_gap() -> str:
+    """What stands between two sentences in the current language."""
+    return "" if cjk() else " "
+
+
+def _colon() -> str:
+    return "\uff1a" if cjk() else ":"
 
 
 def _words(context: str, piece: str) -> str:
@@ -768,7 +797,7 @@ def _lookup(context: str, source: str, locale: str) -> str:  # noqa: C901
     if source.endswith(":") and len(source) > 1:
         head = _lookup(context, source[:-1], _CURRENT)
         if head != source[:-1]:
-            return head + ":"
+            return head + _colon()
     elif not source.endswith((":", ".", "!", "?", "\u2026")):
         # ... and a screen reader's name is the label without it.
         head = QCoreApplication.translate(context, source + ":")
@@ -791,7 +820,10 @@ def _lookup(context: str, source: str, locale: str) -> str:  # noqa: C901
         stem, unit, tail = match["stem"], match["unit"], match["tail"]
         head = _lookup(context, stem, _CURRENT)
         if head != stem or _is_number(stem):
-            return f"{head} ({_unit(context, unit)}){tail}"
+            inner = _unit(context, unit)
+            if cjk() and head != stem:
+                return f"{head}\uff08{inner}\uff09{_colon() if tail else ''}"
+            return f"{head} ({inner}){tail}"
     filled = _from_template(context, source)
     return source if filled is None else filled
 

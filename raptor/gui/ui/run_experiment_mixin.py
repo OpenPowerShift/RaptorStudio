@@ -771,9 +771,9 @@ class RunExperimentMixin:
         if size:
             text += " · " + i18n.tr("about %1").replace(
                 "%1", format_bytes(size))
-        text += "."
+        text += i18n.full_stop()
         if warn:
-            text += " " + i18n.tr("Warning: %1").replace("%1", i18n.tr(warn))
+            text += i18n.sentence_gap() + i18n.tr("Warning: %1").replace("%1", i18n.tr(warn))
         panel.set_readiness(not (warn and stats_start_is_blocking()), text)
 
     def _term_words(self, experiment: dict) -> str:
