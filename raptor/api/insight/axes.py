@@ -13,6 +13,7 @@ import math
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import Any
 
 
 def nice_ticks(low: float, high: float, count: int = 5) -> list[float]:
@@ -279,6 +280,39 @@ def format_value(value: float, fmt: str = "", digits: int = 4) -> str:
         return f"{value:,.0f}" if abs(value - round(value)) < 1e-9 \
             else f"{value:,.3g}"
     return f"{value:,.{max(digits, 4)}g}"
+
+
+def ribbon_coverage(intervals: Any, n: int, t0: float, t1: float) -> list[float]:
+    """Time share of each of `n` pixel columns covered by `intervals`.
+
+    Sub-pixel outages contribute their true fraction instead of being
+    widened to a pixel, and overlapping slivers in one column add up (a
+    column can never be more than fully covered). The window and the saved
+    drawing both colour their ribbons with it."""
+    cov = [0.0] * n
+    span = t1 - t0
+    if span <= 0:
+        return cov
+    for pair in intervals or []:
+        try:
+            a, b = float(pair[0]), float(pair[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        a, b = max(a, t0), min(b, t1)
+        if b <= a:
+            continue
+        lo = (a - t0) / span * n
+        hi = (b - t0) / span * n
+        i0 = max(0, min(n - 1, int(lo)))
+        i1 = max(0, min(n - 1, math.ceil(hi) - 1))
+        if i0 == i1:
+            cov[i0] = min(1.0, cov[i0] + hi - lo)
+            continue
+        cov[i0] = min(1.0, cov[i0] + (i0 + 1 - lo))
+        for j in range(i0 + 1, i1):
+            cov[j] = 1.0
+        cov[i1] = min(1.0, cov[i1] + (hi - i1))
+    return cov
 
 
 def stack_dots(xs: Sequence[float], diameter: float) -> list[tuple[float, int]]:

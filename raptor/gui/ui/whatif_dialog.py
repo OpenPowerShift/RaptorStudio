@@ -10,6 +10,7 @@ downtime. Apply writes the selected scenario into the model as one undo step.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from PySide6.QtCore import Qt
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from raptor.api.insight.change_story import Change
 from raptor.gui import cores
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
@@ -67,6 +69,8 @@ _ERROR_CHARS = 90
 
 class WhatIfDialog(AnalysisDialog):
     TITLE = "What If"
+    #: the last study's changes, one for each scenario, for the story
+    _changes: Sequence[Change | None] = ()
     INTRO = ("Compare changes with this model. Pick a block and a ready-made "
              "change, or type your own, such as <code>block:Pump_A.stock=3</code> "
              "(what to change, then = and the new value). Base and every "
@@ -261,11 +265,41 @@ class WhatIfDialog(AnalysisDialog):
         trials, workers = self._trials.value(), cores.chosen()
 
         seed = study_seed(self._win)
+        tested: list[Change | None] = []
+        self._changes = tested
+
         def work(ws, mid, progress, abort):
+            from raptor.api.insight.change_story import read_changes
             from raptor.api.scenarios import compare
-            return compare(ws, mid, scenarios, trials=trials, workers=workers, seed=seed,
-                           timeout_s=24 * 3600.0, progress=progress, abort=abort)
+            result = compare(ws, mid, scenarios, trials=trials, workers=workers, seed=seed,
+                             timeout_s=24 * 3600.0, progress=progress, abort=abort)
+            # the runs go with the private workspace: keep what a story needs
+            tested.extend(read_changes(ws, result))
+            return result
         return work
+
+    def _build_buttons(self) -> QHBoxLayout:
+        from raptor.gui.ui.story_player import play_button
+        buttons = super()._build_buttons()
+        self._play_btn = play_button(self, self.play_selected)
+        buttons.insertWidget(buttons.indexOf(self._copy_btn) + 1, self._play_btn)
+        return buttons
+
+    def _selected_change(self) -> Change | None:
+        index = self.table.currentRow() - 1          # row 0 is Base
+        if (self.result is None or self.running() or getattr(self, "_partial", False)
+                or not 0 <= index < len(self._changes)):
+            return None
+        return self._changes[index]
+
+    def sync_buttons(self) -> None:
+        super().sync_buttons()
+        self._play_btn.setEnabled(self._selected_change() is not None)
+
+    def play_selected(self) -> Any:
+        from raptor.gui.ui.story_player import play_change
+        change = self._selected_change()
+        return play_change(self, change, self._win) if change is not None else None
 
     def show_result(self, result: Any) -> None:
         base = (result.base.get("metrics") or {}).get("availability") or {}
