@@ -538,8 +538,8 @@
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。その場合、結果は Raptor 7 と一致しなくなります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>次の時刻</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを 1 回のクリックで処理します (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>実行が正常に終了しませんでした</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>停止中 — 現在の実行を完了しています…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>停止中 — 完了した実行は保持されます…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>そのライブラリにはテンプレートがありません。</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>フェーズのないモデルでは、Raptor 7 と同様にイベントは一覧に表示されません。故障影響ビューで 1 つずつ確認してください。</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>単一故障点ファイルをエクスポート</translation>
     </message>
@@ -6555,6 +6559,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 形式では通貨はサポートされません</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>.rbd 形式では使用停止はサポートされません</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -18123,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。その場合、結果は Raptor 7 と一致しなくなります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを 1 回のクリックで処理します (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>停止を要求しました — 実行終了時の計算をキャンセルしています…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>停止を要求しました — 現在の実行を完了しています…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>停止を要求しました — 完了した実行は保持されます…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>cut in this phase</source>
       <translation>このフェーズではカット</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>このフェーズでは直結</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>スケジューラエントリを 1 つ進めます</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>シミュレーション時刻が進むまで進めます</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを処理します</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -24051,14 +24063,6 @@ Keep going with %2?</source>
       <translation>%1 とこのモデルの比較</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>故障率 %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>修復率 %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>フェーズ別：%1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>%1：クリックして反対側の角を指定します（Esc でキャンセル）</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>%1 からリンク中 — 対象の要素をクリックしてください（左右どちらでも可）</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>%1 からリンク中 — 対象の要素をクリックしてください（右クリックで取り消し）</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Delete anyway?</source>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>%1 個の注釈を削除</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>選択した他の要素を削除しました。%1 個の階層は残っています。階層を削除するには、階層だけを選択してください</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
       <translation>%1 個のブロックを追加</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 個の要素を %2 に折りたたみました。境界を閉じるため %3 も含めました</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 個の要素を %2 に折りたたみました</translation>
     </message>
@@ -25019,10 +25031,6 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>%1 を階層としてインポート</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>折りたたみ：境界を閉じるために %1 を含めました</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Click to select it on the diagram</source>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>通貨 (%1) は .rbd 形式に保存できず、失われます。ファイルを開き直すと金額は $ で表示されます。コストそのものは変わりません。残すには .rbds で保存してください。</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 個の要素が使用停止（カットまたは直結）です。.rbd 形式はこれを保存できないため失われます。開き直したモデルではこれらが使用中になり、結果が変わります。使用停止のままにするには .rbds で保存してください。</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>

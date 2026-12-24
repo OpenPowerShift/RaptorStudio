@@ -174,7 +174,8 @@ def optimise_resources(  # noqa: C901, PLR0912
                                 "changes": [f"resource:{spec.name}.units={best['units']}"],
                                 "mean": best["mean"], "lower": best["lower"],
                                 "cost": best.get("cost"),
-                                "why": why, "curve": sorted(
+                                "why": why, "target_met": bool(meeting),
+                                "curve": sorted(
                                     group, key=lambda row: row["units"])})
     from raptor.api.batch import discard_runs
     discard_runs(workspace, results)

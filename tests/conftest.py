@@ -564,6 +564,13 @@ def pytest_configure(config):
     _session_temp = tempfile.mkdtemp(prefix="raptor-tests-", dir=original)
     os.environ["RAPTOR_TEST_TEMP"] = os.environ["TMPDIR"] = _session_temp
     tempfile.tempdir = _session_temp
+    # A developer's own command-line defaults must not reach the tests.
+    settings = os.path.join(_session_temp, "config.toml")
+    with open(settings, "w", encoding="utf-8"):
+        pass
+    os.environ["RAPTOR_CONFIG"] = settings
+    for name in ("RAPTOR_SEED", "RAPTOR_WORKSPACE"):
+        os.environ.pop(name, None)
 
 
 def _remove_session_temp() -> None:

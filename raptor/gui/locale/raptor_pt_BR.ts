@@ -538,8 +538,8 @@
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados então deixam de coincidir com os do Raptor 7. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>Próximo instante</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avançar até o próximo instante DISTINTO da simulação (Shift+F6) — percorre todos os eventos do instante atual em um clique</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avançar até o próximo instante da simulação e concluir em um clique tudo o que está previsto para ele (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>A execução não terminou normalmente</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>Parando — concluindo a execução atual…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>Parando — as execuções concluídas são mantidas…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Essa biblioteca não tem modelos.</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>Em um modelo sem fases, os eventos não são listados, como no Raptor 7. Teste cada um na Visualização de efeitos de falha.</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>Exportar arquivo de falhas de ponto único</translation>
     </message>
@@ -6555,6 +6559,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>Moeda não suportada no formato .rbd</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>Fora de serviço não suportado no formato .rbd</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -18123,8 +18131,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados então deixam de coincidir com os do Raptor 7. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Continuar em velocidade máxima até um ponto de interrupção ativo disparar (ou a execução terminar)</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avançar até o próximo instante DISTINTO da simulação (Shift+F6) — percorre todos os eventos do instante atual em um clique</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avançar até o próximo instante da simulação e concluir em um clique tudo o que está previsto para ele (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Parada solicitada — cancelando os cálculos de fim de execução…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>Parada solicitada — concluindo a execução atual…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>Parada solicitada — as execuções concluídas são mantidas…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>cut in this phase</source>
       <translation>cortado nesta fase</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>ligado direto nesta fase</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Avançar uma entrada do agendador</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>Avançar até que o tempo de simulação progrida</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>Avançar até o próximo instante da simulação e concluir tudo o que está previsto para ele</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -24051,14 +24063,6 @@ Continuar com %2?</translation>
       <translation>%1 em comparação com este modelo</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>Taxa de falha %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>Taxa de reparo %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>Por fase: %1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>%1: clique para definir o canto oposto (Esc para cancelar)</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>Ligando a partir de %1 — clique (esquerdo ou direito) no elemento de destino</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>Ligando a partir de %1 — clique no elemento de destino; o clique direito cancela</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Excluir mesmo assim?</translation>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>Excluir %1 anotação(ões)</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>Os outros elementos selecionados foram excluídos; %1 hierarquia(s) permaneceram. Para excluir uma hierarquia, selecione apenas hierarquias</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Abra o Advisor (Exibir ▸ Advisor) para ver os motivos e as correções.</trans
       <translation>Adicionar %1 blocos</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 elemento(s) recolhido(s) em %2; %3 incluído(s) para fechar o limite</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 elemento(s) recolhido(s) em %2</translation>
     </message>
@@ -25019,10 +25031,6 @@ Abra o Advisor (Exibir ▸ Advisor) para ver os motivos e as correções.</trans
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>Importar %1 como hierarquia</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>Recolher: %1 incluído para fechar a fronteira</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Clique para selecioná-lo no diagrama</translation>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>A moeda (%1) não pode ser armazenada no formato .rbd e será PERDIDA; os valores aparecem em $ quando o arquivo é reaberto. Os custos em si não são afetados. Salve como .rbds para mantê-la.</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 elemento(s) estão fora de serviço (cortados ou ligados direto). O formato .rbd não pode armazenar isso, que será PERDIDO: ao reabrir o modelo eles estarão em serviço e os resultados serão DIFERENTES. Salve como .rbds para mantê-los fora de serviço.</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>

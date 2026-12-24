@@ -19,7 +19,9 @@ estimates Birnbaum, risk achievement worth (RAW), risk reduction worth (RRW), an
 shows them in **Results ▸ Tables ▸ Importance**. It costs one extra
 batch per block (two with Birnbaum), so it is off unless selected. The
 definitions and equations are on the Formulas page (Help ▸ Formulas) and
-are deliberately not repeated in the tab. The User Guide appendix carries
+are deliberately not repeated in the tab.
+
+The User Guide appendix carries
 the in-app clause comparison, and xref:analytical:iec61078.adoc[IEC 61078:2016 in RAPTOR Studio]
 records the full table. Neither is an application control.
 
@@ -57,6 +59,7 @@ numbers drawn (where Raptor 7's draw log was captured), the Single Point
 Failure file, and the Failure Effects View log. It also covered the points at
 which Step and Jump stop, the input checks that Raptor 7 refuses to run, and
 the start-up trace and developer hover text of its `/d` and `/dev` switches.
+
 Every comparison made matches, apart from two models whose draw logs
 could not be compared. The models were chosen to exercise every
 feature: standby and cold standby, spares and repair resources, preventive
@@ -65,7 +68,9 @@ maintenance, dependencies, phases, events and hierarchies.
 **What is not proven.** When several things become ready at the same
 simulated instant, the original's runtime decides which goes first, and its
 rules are not published. This engine uses rules worked out from the source
-and from captures, and they reproduce every captured model exactly. They are
+and from captures, and they reproduce every captured model exactly.
+
+They are
 fitted rules: they have not been shown to be the original's rules, so a
 model with a tie shape no captured model has could in principle order such
 events differently. This can only change the order of lines in the event log

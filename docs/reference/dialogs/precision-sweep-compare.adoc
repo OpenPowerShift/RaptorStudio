@@ -62,7 +62,9 @@ undo.
 Opening the dialog shows `Ready to compute`. If the model is not
 time-terminated, the dialog asks for a mission time instead. Changing a typed
 setting leaves the result on screen and adds `Settings changed — press Compute
-to update the results.` Choosing a different mode, phase, or treatment, or
+to update the results.`
+
+Choosing a different mode, phase, or treatment, or
 changing a tick box, resets the result to `Ready to compute`; earlier results
 are kept and return marked `Shown from earlier` when you switch back. An edit to
 the model adds `The model has changed since this result — press Compute to
@@ -230,13 +232,16 @@ modeless.
 |===
 
 The rows are availability, reliability, dependability, system failures, and
-red time percentage (the share of time spent fully down). They also include
+red time percentage (the share of time spent fully down).
+
+They also include
 mean time between downing events (MTBDE), mean down time (MDT), mean time
 between maintenance (MTBM), and mean maintenance time (MMT).
 Capacity rows (units produced, mean
 flow, mean capacity, delivered capacity fraction, lost flow) and cost rows
 (grand total, system down cost, system lost flow cost) appear only when at
 least one run has that analysis on; a model without it has blank cells.
+
 Cost headings carry the model's currency. When the models disagree about
 capacity analysis, the grand total row is marked not comparable in its tooltip
 and no value is picked as best.
@@ -248,7 +253,9 @@ run in hand and keeps the columns that finished.
 
 Until a run there is no table: the dialog reads `The results appear here after
 Run, one column per model.` With one model it reads `Add at least one more
-model to compare with this one.` and *Run* is disabled. Adding this model's own
+model to compare with this one.` and *Run* is disabled.
+
+Adding this model's own
 file is refused with `<file> is this model, already in the comparison.` A file
 that cannot be read stops the run with `Couldn't open <file>: it is not a model
 this program can read (<error>). Remove it from the list to compare the

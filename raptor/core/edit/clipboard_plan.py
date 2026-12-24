@@ -309,17 +309,26 @@ def plan_paste(rbd: Any, buffer: Buffer, live: Mapping[str, Collection[int]],
     return plan
 
 
-#: A dependency's `DepType` -> the kind of element it names. DepNum 0 is
-#: independent, -1 follows the element's own node and -2 the whole system;
-#: only a positive DepNum names another element (by that kind's id).
+#: A dependency's `DepType` -> the kind of element whose id DepNum holds.
+#: DepNum 0 is independent, -1 follows the element's own node and -2 the whole
+#: system; only a positive DepNum names another element. A dependency on a
+#: hierarchy holds its Out *node's* id, as Raptor 7 stores it.
 _DEP_KIND = {"RBDBlock": "block", "RBDNode": "node", "RBDEvent": "event",
-             "RBDHier": "hier"}
+             "RBDHier": "node"}
 _DEP_COLUMNS = {"block": ("DepNum", "DepType"), "node": ("depNum", "depType"),
                 "event": ("depNum", "depType")}
 
 
 def remap_dependencies(plan: PastePlan, *, keep_external: bool) -> int:
-    """Point each pasted element's dependency at the pasted copy of what it
+    """`remap_dependency_rows` for a paste."""
+    return remap_dependency_rows(plan.new_rows, plan.id_maps,
+                                 keep_external=keep_external)
+
+
+def remap_dependency_rows(rows: dict[str, list[dict]],
+                          id_maps: dict[str, dict[int, int]],
+                          *, keep_external: bool) -> int:
+    """Point each copied element's dependency at the copy of what it
     depended on, when that was copied too. A dependency on something that
     was not copied is kept when `keep_external` (a paste into the model it
     came from: the original is still there) and otherwise dropped to
@@ -327,12 +336,12 @@ def remap_dependencies(plan: PastePlan, *, keep_external: bool) -> int:
     Returns how many dependencies were dropped."""
     dropped = 0
     for kind, (num_col, type_col) in _DEP_COLUMNS.items():
-        for row in plan.new_rows.get(kind, []):
+        for row in rows.get(kind, []):
             num = _int(row.get(num_col, 0))
             if num <= 0:
                 continue
             target = _DEP_KIND.get(str(row.get(type_col, "")))
-            new = plan.id_maps.get(target or "", {}).get(num)
+            new = id_maps.get(target or "", {}).get(num)
             if new is not None:
                 row[num_col] = str(new)
             elif not keep_external:

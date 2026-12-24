@@ -204,7 +204,7 @@ NOTE: The query also matches the words in a command's identifier. For example, `
 |Control |Kind |What it does
 
 |Note line |read-only |`Click an issue to locate the element (when named).`
-|Issue list |list |One entry per problem, then one per warning. Warning entries start with `Warning — `. Long messages wrap instead of being cut off.
+|Issue list |list |One entry per problem, then one per warning. Warning entries start with "Warning — ". Long messages wrap instead of being cut off.
 |*Close* |button |Closes the dialog.
 |*Help* |button |Opens this section.
 |===
@@ -256,6 +256,7 @@ status bar gives one of these reasons: `select one hierarchy oval first`,
 `there are no hierarchies at this level`, `a run is in progress — stop it
 first`, or `open or create a model first`. With no model open, the command is
 disabled.
+
 If you set a crossing to *Refuse (stop if any)* and that crossing occurs, an
 *Extract Hierarchy* warning names the problem and nothing is saved. If the
 file cannot be written, a *Could not save:* message gives the error.

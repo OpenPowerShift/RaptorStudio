@@ -36,7 +36,13 @@ After a run every tab is complete:
 |Drivers |Which elements, and which kind of waiting, caused the system's
 downtime (and, with capacity analysis, its lost capacity), calculated from the
 event log. See <<panel-drivers>>.
-|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost. The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy. Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
+|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled.
+
+*Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
+
+The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy.
+
+Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
 |Charts |Every result chart, grouped by the question it answers. See
 <<panel-charts>>.
 |Event Log |The per-trial story, one coloured row per event. Filter by text
@@ -140,7 +146,9 @@ When each run covers at least two years, one bar for each year shows the share
 of runs with that much downtime in it: under a day, 1 to 7 days, 1 to 4 weeks,
 or longer. The space above a bar is the runs that had no downtime. If the
 Charts tab has an availability target, a line shows the share of runs that
-missed it. Point at a bar to read the numbers. A model that does not count time
+missed it. Point at a bar to read the numbers.
+
+A model that does not count time
 (miles or cycles, for example) has no years: its runs are cut into equal round
 lengths, such as 1,000 miles, and the bars count downtime in that unit.
 
@@ -180,42 +188,25 @@ The *Results* tab also has these commands:
   (Availability, Dependability or Reliability); with another colouring
   showing it is greyed and says so. Each is offered only when the run produced its data. A run
   does not turn on a colouring.
-** **Share of downtime** — each block and event by its share of system
-   downtime (the Drivers tab's numbers, worked out from the event log if
-   that tab has not yet), banded against the largest share (Red at
-   two-thirds of it or more, Yellow at a third or more). The share is
-   printed under the element; the letter in its corner is the cause that
-   dominates it, in that cause's colour (R hands-on repair, S waiting for
-   a spare, P waiting for people or equipment, L logistics delay, M
-   planned maintenance, W waiting to start maintenance, H held by another
-   element, X still down when the run ended, O other). A dashed ring round the letter,
-   and a ± after the share, mean the runs disagree: the ±2 standard-error
-   range is wider than the share itself, so read the colour as rough and
-   run more trials. A hierarchy shows Σ, the total of everything inside
-   it (shares add up, since each outage counts once against the element
-   that started it). Hover for the full cause mix and the hierarchy's
-   own ±2 standard-error range, worked out from its downtime in each run
-   (adding up the ranges of the elements inside would overstate it).
-   Under the Σ, a thin bar splits the total among the three elements
-   inside that contribute most, each coloured by its main cause; hover
-   the bar for their names and shares. The SVG drawing shows the same bar.
-   `raptor explain` lists the same roll-up under *By hierarchy*.
+** *Share of downtime*: each block and event by its share of the system's
+   downtime, as in the *Drivers* tab. Red means two-thirds or more of the largest
+   share, and Yellow a third or more. <<share-of-downtime-marks>> explains the
+   marks on it.
 ** **Lost capacity** — the same, for each element's share of the lost
    flow, and each link into a capacity node drawn as wide as the
    average flow through that node (relative to the busiest; links into
    anything else are drawn thin). Flow is recorded per node, not per
    link, so every link into one node has that node's width. Needs
    Capacity analysis and the event log.
-** **Advisor findings** — marks every block, node, event and hierarchy
-   the Advisor has something to say about: filled by the worst severity
-   (Red for an error, Yellow for a warning, blue for advice or a note),
-   labelled ⚠ or ⓘ with how many findings concern it, and a tooltip
-   listing them. A hierarchy shows Σ and the total for what is inside
-   it. Needs no run, and follows edits as the Advisor re-checks the
-   model. Findings about a setting (a pool, a resource, the experiment)
-   have no element to mark and stay in the Advisor panel. Focus keeps
-   the marked elements. `raptor advise` and the MCP tool `advise` give
-   the same findings with their targets.
+** *Advisor findings*: every block, node, event and hierarchy that the Advisor has
+   something to say about. The colour is that of the worst finding: Red for an
+   error, Yellow for a warning, blue for advice or a note. ⚠ or ⓘ gives the number
+   of findings, and the tooltip lists them. A hierarchy shows Σ and the total
+   inside it. This needs no run, and follows your edits.
++
+A finding about a setting, such as a pool or a resource, has no element to mark. It
+stays in the Advisor panel. *Focus* keeps the marked elements. `raptor advise` and
+the MCP tool `advise` give the same findings.
 +
 All three layers can be drawn without RAPTOR Studio, as an SVG with a legend:
 `raptor render MODEL -o layer.svg --layer downtime-share` (or
@@ -258,18 +249,15 @@ Without a layer, Focus dims everything but the selection.
    value printed under it. Red here means *most leverage — fix this
    first*, not *this is failing*: it is a ranking, not a health reading.
    Needs Importance measures enabled for the run.
-* **Spread** — bands the **active** colouring by this result set's own
-  values: the best quarter Green, the worst quarter Red, the middle half
-  Yellow (the quartiles). It applies to Weak Links or Cost; Capacity and
-  Spares are fixed/flag bands, so Spread says so and changes nothing.
-  With Weak Links it sets the two thresholds;
-  fixed bands such as 0.95 / 0.90 paint every block of a highly
-  available model Green, which says nothing about which is weakest. The
-  thresholds are ordinary model settings afterwards (shown to six
-  decimals), and changing them never discards the results on screen —
-  they only change the colours. With Cost showing, Spread bands the
-  blocks by cost quartile instead of by thirds of the dearest one, so a
-  single very expensive block no longer leaves all the others Green.
+* *Spread*: colours by this result's own values. The best quarter is Green, the
+  worst quarter Red and the middle half Yellow. Use it when fixed limits such as
+  0.95 and 0.90 paint every block Green and so do not show which is weakest.
+** With *Weak Links* it sets the two thresholds. They are ordinary model settings,
+   and changing them changes only the colours, never the results.
+** With *Cost* it uses quartiles instead of thirds of the dearest block, so that
+   one very expensive block does not leave the others Green.
+** *Capacity* and *Spares* have fixed colours, so *Spread* changes nothing and says
+   so.
 * **Float Window** — the Results in a window of their own, with the
   usual title bar: move it to another screen, maximize it, find it in
   the taskbar. Closing that window puts the Results back in the main
@@ -279,6 +267,38 @@ Without a layer, Focus dims everything but the selection.
   text.
 * **Domains…** — for each node, which elements' failures can
   propagate to it.
+
+[[share-of-downtime-marks]]
+=== The marks of Share of downtime
+
+The share is printed under the element. The letter in its corner, in the cause's
+colour, is the cause of most of its downtime:
+
+[cols="1,4,1,4",options="header"]
+|===
+|Mark |Cause |Mark |Cause
+
+|R |Hands-on repair |W |Waiting to start maintenance
+|S |Waiting for a spare |H |Held by another element
+|P |Waiting for people or equipment |X |Still down when the run ended
+|L |Logistics delay |O |Other
+|M |Planned maintenance | |
+|===
+
+* A dashed ring round the letter, and a ± after the share, mean that the runs
+  disagree: the range of ±2 standard errors is wider than the share itself. Treat
+  the colour as rough, and run more trials.
+* A hierarchy shows Σ, the total of everything inside it. The shares add up, because
+  each outage counts once, against the element that started it.
+* The thin bar under the Σ splits the total among the three elements inside that
+  add most, in the colours of their main causes. Hover over it for their names and
+  shares.
+* Hover over an element for all its causes. A hierarchy also gives its own ±2
+  standard-error range, calculated from its downtime in each run. Adding up the
+  ranges of the elements inside would overstate it.
+
+If the *Drivers* tab has not worked out the shares yet, this colouring does so from
+the event log. `raptor explain` lists the same totals under *By hierarchy*.
 
 [[run-manifest]]
 == What a result set records about itself

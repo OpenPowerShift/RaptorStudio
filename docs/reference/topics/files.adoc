@@ -13,7 +13,9 @@ survives a conversion.
   it keeps them too.
 * `.rbdz` — a **model archive**: the model plus the run's result files in
   one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
-  to minutes, so Save writes it on a background thread. A progress bar
+  to minutes, so Save writes it on a background thread.
++
+A progress bar
   appears only if the save takes longer than 0.3 seconds, so a small file
   never flashes one. While it runs the window keeps repainting, but
   editing, running, another save and opening or closing wait for it, so the
@@ -21,40 +23,8 @@ survives a conversion.
   window during a save waits, then closes. The archive is written to a
   temporary file in the same folder and then replaced over the target, so a
   failed save never leaves a half-written archive.
-* **Save Results in File** (Results ▸ Keep, and the results disk icon
-  in the status bar) — whether this file saves the
-  results on screen. Results are stored only in model files you save,
-  never on the computer beside them. An `.rbdz` keeps them compressed. An
-  `.rbds` keeps the model only: the setting is greyed for it (its tooltip
-  says to Save As `.rbdz`), and a save says "model only". An old `.rbds` that already holds
-  results still opens with them and keeps them when saved until *Remove
-  Results from File*. A `.rbd` cannot hold results. The setting is
-  off for a new model and for a file without results, on for a file that
-  already holds results, and RAPTOR Studio saves the setting in the file; Save As shows it as
-  *Save results in this file*. While it is on, a new run (or clearing the
-  results) marks the file as having unsaved changes. The status bar
-  shows a small disk icon while there is something to know about the
-  file's results; hover it for the full sentence, and click it for the
-  setting and *Remove Results from File*. A tick on the disk means
-  *Results: saved in file (size)*; a dot means *Results: not yet saved*
-  (the next Save writes them). The icon turns amber when a Save will not
-  keep what you might expect: a minus means *Results: removed on next
-  Save*, and an exclamation mark means *Results: file keeps its earlier
-  results*, which an old `.rbds` that holds earlier results shows after a
-  new run (Save As `.rbdz` keeps the new ones, and Save As from an
-  `.rbds` ticks the setting by default). With nothing to act on (the
-  setting is off, or the file is an `.rbds` with no saved results, or an `.rbd`) there is no icon;
-  the Save message says "model only". **File ▸ Remove Results from File…**
-  deletes the saved results and turns the setting off; the model and the
-  results on screen stay. This cannot be undone. If there are other unsaved
-  changes, the removal waits for the next Save.
-  *Clear Results* only empties the screen. Versions of an `.rbds`
-  keep the model only, while an `.rbdz` keeps results with each version.
-  The window title names the version the model on screen is based on,
-  such as *plant.rbdz — Baseline (2026-12-02 14:03:21)*. Once you edit it,
-  or save a model that matches no version, it reads *plant.rbdz — based on
-  Baseline (…)* until you reopen the file. A version opened as a copy is
-  titled *plant (copy of Baseline (…), not saved)*.
+* *Save Results in File* (*Results ▸ Keep*, and the disk icon in the status bar):
+  whether this file keeps the results on screen. <<saved-results>> explains it.
 * **File ▸ Save Version Now…** and **File ▸ Version History…** — a *version*
   is a checkpoint you save on purpose; an ordinary Save records none.
   An `.rbds` keeps model-only versions inside the document; an `.rbdz` keeps
@@ -91,7 +61,9 @@ survives a conversion.
   information and the key figures; a contents page; each hierarchy
   level's diagram; the model data; the results, grouped as on screen;
   Weak Link analysis; the graph; and, if ticked, the event log and the
-  raw reports. Wide tables, diagrams and report text get landscape pages;
+  raw reports.
++
+Wide tables, diagrams and report text get landscape pages;
   a long chain of blocks is cut into strips that are stacked down the
   page in reading order (each strip repeats a little of the one before, so
   no block is split), and a branching diagram is fitted to its page. The
@@ -101,6 +73,80 @@ survives a conversion.
   results, as CSV, text or one spreadsheet (see <<dialog-export-tables,Export Tables>>).
 * Diagram as SVG — the current hierarchy level as a scalable vector file.
 * Diagram as PNG / Copy View — PNG of the diagram, file or clipboard.
+
+[[saved-results]]
+== Results saved with a model
+
+Results are kept only in model files that you save, never elsewhere on the
+computer. What a file can keep depends on its type.
+
+[cols="1,5",options="header"]
+|===
+|File |What it keeps
+
+|`.rbdz`
+|The model and its results, compressed. Each saved version can keep results too.
+
+|`.rbds`
+|The model only. *Save Results in File* is greyed, and its tooltip says to use
+*Save As* with `.rbdz`. An old `.rbds` that already holds results still opens with
+them, and keeps them until you select *Remove Results from File*.
+
+|`.rbd`
+|The model only.
+|===
+
+*Save Results in File* is off for a new model and for a file without results, and
+on for a file that holds some. The file remembers the setting. *Save As* shows it as
+*Save results in this file*, and ticks it by default when you save from an `.rbds`.
+While it is on, a new run, or clearing the results, counts as an unsaved change.
+
+=== What the disk icon means
+
+The status bar has a small disk icon while there is something to know about the
+file's results. Hover over it for the full sentence. Click it for the setting and
+for *Remove Results from File*.
+
+[cols="1,3,4",options="header"]
+|===
+|Mark |It says |What happens at the next save
+
+|Tick
+|*Results: saved in file (size)*
+|Nothing changes.
+
+|Dot
+|*Results: not yet saved*
+|The results are written.
+
+|Minus, amber
+|*Results: removed on next Save*
+|The results in the file are removed.
+
+|Exclamation mark, amber
+|*Results: file keeps its earlier results*
+|An old `.rbds` keeps the results it had, not the new ones. *Save As* an `.rbdz` to
+keep the new ones.
+|===
+
+There is no icon when there is nothing to act on, and the message after a save then
+says "model only".
+
+=== Remove or clear results
+
+*File ▸ Remove Results from File…* deletes the saved results and turns the setting
+off. The model and the results on screen stay. You cannot undo this. If there are
+other unsaved changes, the removal waits for the next save.
+
+*Clear Results* only empties the screen.
+
+=== Which version is on screen
+
+The window's title names the version that the model is based on, such as
+*plant.rbdz — Baseline (2026-12-02 14:03:21)*. After you edit it, or save a model
+that matches no version, the title reads *plant.rbdz — based on Baseline (…)* until
+you open the file again. A version opened as a copy is titled *plant (copy of
+Baseline (…), not saved)*.
 
 [[spreadsheets]]
 == How the spreadsheets are laid out
@@ -178,11 +224,15 @@ In short:
 AWB projects can carry more than an RBD. The converter reads and writes
 the AvSim RBD part; it does not transfer an AWB RCMCost study, fault tree,
 capacity network or life-cycle-cost model. The summary names each of these
-with a count, so nothing is lost silently.  **File ▸ Check Availability
+with a count, so nothing is lost silently.
+
+**File ▸ Check Availability
 Workbench Export…** is the preview: it reports substitutions, partial
 mappings and drops without writing.  **File ▸ Export Reduced AWB Model…**
 writes a matched reduced RAPTOR model and its `.awb`.  The command line adds
-`--dry-run`, `--no-sidecar` and `--normalize-out`. AWB may renumber pages and
+`--dry-run`, `--no-sidecar` and `--normalize-out`.
+
+AWB may renumber pages and
 element IDs on a round trip, and it uses the source x/y positions rather
 than auto-layout; use AWB's Auto Layout after opening a model whose blocks
 overlap.

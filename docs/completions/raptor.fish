@@ -138,6 +138,7 @@ complete -c raptor -n '__fish_seen_subcommand_from explain' -l story
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l target
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l timeout
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l top
+complete -c raptor -n '__fish_seen_subcommand_from explain' -l workspace
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l y-floor
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l year-length
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l year-offset
@@ -219,6 +220,7 @@ complete -c raptor -n '__fish_seen_subcommand_from recommend' -l seed
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l timeout
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l top
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l trials
+complete -c raptor -n '__fish_seen_subcommand_from recommend' -l workspace
 complete -c raptor -n '__fish_use_subcommand' -a register-file-types
 complete -c raptor -n '__fish_seen_subcommand_from register-file-types' -l dry-run
 complete -c raptor -n '__fish_seen_subcommand_from register-file-types' -l force
@@ -346,6 +348,7 @@ complete -c raptor -n '__fish_seen_subcommand_from step' -l fine
 complete -c raptor -n '__fish_seen_subcommand_from step' -l format
 complete -c raptor -n '__fish_seen_subcommand_from step' -l help
 complete -c raptor -n '__fish_seen_subcommand_from step' -l run
+complete -c raptor -n '__fish_seen_subcommand_from step' -l seed
 complete -c raptor -n '__fish_seen_subcommand_from step' -l until
 complete -c raptor -n '__fish_use_subcommand' -a sweep
 complete -c raptor -n '__fish_seen_subcommand_from sweep' -l analysis

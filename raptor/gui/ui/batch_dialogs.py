@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
 
@@ -959,6 +960,7 @@ class SweepDialog(_BatchDialog):
         self._table.setColumnCount(1 + len(self._table_metrics))
         self._table.setHorizontalHeaderLabels(
             ["Value"] + [_LABEL[m] for m in self._table_metrics])
+        align_number_columns(self._table, range(self._table.columnCount()))
 
     def _toggle_table_metric(self, metric: str, on: bool) -> None:
         """Add or remove one measure column; keep METRICS order."""
@@ -1355,6 +1357,7 @@ class CompareDialog(_BatchDialog):
         mixed_capacity = _capacity_settings_differ(entries)
         self._table.setColumnCount(len(labels))
         self._table.setHorizontalHeaderLabels(labels)
+        align_number_columns(self._table, range(len(labels)))
         self._table.setRowCount(len(rows))
         from raptor.api.money import heading, model_currency
         currency = model_currency(getattr(getattr(self, "_win", None), "_rbd", None))
