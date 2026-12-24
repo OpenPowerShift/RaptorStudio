@@ -1033,10 +1033,15 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                 # The Explorer was raised over the Part Library while both
                 # were hidden, which Qt ignores: the first show then put the
                 # library, the last dock of the tab group, in front.
+                # (A window closed before this turn of the event loop has
+                # already lost its docks.)
                 if not getattr(self, "_saved_layout_pending", False):
                     explorer = getattr(self, "_explorer_dock", None)
                     if explorer is not None:
-                        explorer.raise_()
+                        try:
+                            explorer.raise_()
+                        except RuntimeError:
+                            pass
                 # Snapshot after the policy's layout pass so it is not
                 # mistaken for a user resizing a side dock.
                 QTimer.singleShot(0, self._snapshot_startup_dock_sizes)
