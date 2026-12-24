@@ -418,5 +418,6 @@ story that plays itself. In the JSON of the last command,
 * *All charts* and search on the *Charts* tab find the chart you need.
 * *File → Print and Export → Export* sends the answer as a PDF report.
 
-Next chapter: an element with no life and no repair. An *event* works
-or fails at the one moment that the system needs it (<<ch-events>>).
+Next chapter: the board has money for one more project, and three
+proposals. You test each one in the model before anyone pays for it
+(<<ch-testing-fixes>>).
