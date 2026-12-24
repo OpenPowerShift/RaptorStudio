@@ -5738,7 +5738,7 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
-      <translation>Die gesamte Ausfallzeit des Systems, danach aufgeteilt, wofür die Zeit verging.</translation>
+      <translation>Die gesamte Ausfallzeit des Systems, aufgeteilt nach ihrer Ursache.</translation>
     </message>
     <message>
       <source>What starts the outages</source>
@@ -10176,7 +10176,7 @@ Kosten werden simuliert, wenn „Kosten“ im Abschnitt „Analyse“ des Ausfü
     </message>
     <message>
       <source>Importance {percent}</source>
-      <translation>Wichtigkeit {percent}</translation>
+      <translation>Importanz {percent}</translation>
     </message>
     <message>
       <source>Preparing results</source>
@@ -13972,15 +13972,15 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     </message>
     <message>
       <source>Note: all %1 trials ran before %2. It reached ± %3 %.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2. Erreicht wurden ± %3 %.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2. Erreicht wurden ± %3 %.</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2. It reached ± %3 %. The target needs about %4 trials.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2. Erreicht wurden ± %3 %. Das Ziel braucht etwa %4 Versuche.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2. Erreicht wurden ± %3 %. Das Ziel braucht etwa %4 Versuche.</translation>
     </message>
     <message>
       <source>%1 was within ± %2 % at %3 % confidence</source>
-      <translation>%1 innerhalb von ± %2 % bei %3 % Konfidenz lag</translation>
+      <translation>%1 innerhalb von ± %2 % bei %3 % Konfidenz</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -25278,11 +25278,11 @@ Klicken, um es im Diagramm auszuwählen</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2.</translation>
     </message>
     <message>
       <source>Note: the run ended early, after %1 of %2 trials: %3.</source>
-      <translation>Hinweis: Der Lauf endete vorzeitig nach %1 von %2 Versuchen, weil %3.</translation>
+      <translation>Hinweis: Der Lauf endete vorzeitig nach %1 von %2 Versuchen: %3.</translation>
     </message>
     <message>
       <source> It reached ± %1 %.</source>

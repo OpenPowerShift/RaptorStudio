@@ -10934,7 +10934,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Play the story</source>
-      <translation>Reproduzir a história</translation>
+      <translation>Reproduzir o relato</translation>
     </message>
     <message>
       <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
@@ -11002,7 +11002,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
-      <translation>Mostra a alteração selecionada como uma breve história: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
+      <translation>Mostra a alteração selecionada como um breve relato: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -11018,11 +11018,11 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Recommend changes…</source>
-      <translation>Recomendar mudanças…</translation>
+      <translation>Recomendar alterações…</translation>
     </message>
     <message>
       <source>Propose a change for each of the largest causes and test it with paired runs</source>
-      <translation>Propor uma mudança para cada uma das maiores causas e testá-la com execuções pareadas</translation>
+      <translation>Propor uma alteração para cada uma das maiores causas e testá-la com execuções pareadas</translation>
     </message>
     <message>
       <source>Save as web page…</source>
@@ -11030,7 +11030,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>One HTML file that plays this story in any web browser</source>
-      <translation>Um arquivo HTML que reproduz esta história em qualquer navegador</translation>
+      <translation>Um arquivo HTML que reproduz este relato em qualquer navegador</translation>
     </message>
     <message>
       <source>Save as web page</source>
@@ -11506,7 +11506,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>{measure}: not enough outages yet to say how precise it is.</source>
-      <translation>{measure}: ainda não há paradas suficientes para dizer a precisão.</translation>
+      <translation>{measure}: ainda não há interrupções suficientes para dizer a precisão.</translation>
     </message>
     <message>
       <source>About {more} more runs to reach {target}.</source>
@@ -12594,7 +12594,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
-      <translation>Custo inicial, cobrado uma vez em cada execução. É 0 quando o início das estatísticas é posterior ao começo.</translation>
+      <translation>Custo inicial, cobrado uma vez em cada execução. É 0 quando "Estatísticas a partir de" é posterior ao início.</translation>
     </message>
     <message>
       <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
@@ -12674,7 +12674,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
-      <translation>Quantas vezes em uma execução um sobressalente foi necessário e não havia nenhum em estoque, e o trabalho teve de esperar. É uma contagem, não um tempo: 0,81 significa cerca de 0,81 espera por execução, para o pool inteiro. O tempo de espera está na página Causas.</translation>
+      <translation>Quantas vezes em uma execução um sobressalente foi necessário e não havia nenhum em estoque, e o trabalho teve de esperar. É uma contagem, não um tempo: 0.81 significa cerca de 0.81 espera por execução, para o pool inteiro. O tempo de espera está na página Causas.</translation>
     </message>
     <message>
       <source>The fewest units free at once in a run.</source>
@@ -12698,7 +12698,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>Todos os custos dos estados do bloco: operação, reparo, ocioso, esperas, reserva, manutenção planejada e concluído.</translation>
+      <translation>Todos os custos dos estados do bloco: operação, reparo, ocioso, esperas, em espera, manutenção planejada e esgotado.</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
@@ -12706,7 +12706,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>O custo fixo quando um bloco é concluído: falhou de vez ou não é mais necessário.</translation>
+      <translation>O custo fixo quando um bloco fica esgotado: falhou de vez ou não é mais necessário.</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12738,11 +12738,11 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
-      <translation>Custo do tempo em que o bloco ficou em reserva.</translation>
+      <translation>Custo do tempo em que o bloco ficou em espera.</translation>
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>Custo do tempo depois que o bloco foi concluído: falhou de vez ou não é mais necessário.</translation>
+      <translation>Custo do tempo depois que o bloco ficou esgotado: falhou de vez ou não era mais necessário.</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12790,7 +12790,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>A parcela do bloco na soma do tempo parado de todos os blocos: reparo, manutenção planejada, esperas, ocioso e concluído. Um bloco pode estar parado com o sistema funcionando.</translation>
+      <translation>A parcela do bloco na soma do tempo parado de todos os blocos: reparo, manutenção planejada, esperas, ocioso e esgotado. Um bloco pode estar parado com o sistema funcionando.</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
@@ -22668,7 +22668,7 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     </message>
     <message>
       <source>Results Story</source>
-      <translation>História dos resultados</translation>
+      <translation>Relato dos resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>

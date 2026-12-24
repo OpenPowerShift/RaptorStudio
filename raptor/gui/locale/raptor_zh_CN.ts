@@ -4950,7 +4950,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
-      <translation>批量运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
+      <translation>批次运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
     </message>
     <message>
       <source>Live figures:</source>
@@ -4958,7 +4958,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
-      <translation>关闭：批量运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
+      <translation>关闭：批次运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
     </message>
     <message>
       <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
@@ -10172,7 +10172,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Availability {value}</source>
-      <translation>可用度 {value}</translation>
+      <translation>可用性 {value}</translation>
     </message>
     <message>
       <source>Importance {percent}</source>
@@ -11038,7 +11038,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
-      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“上一步”和“下一步”浏览完成的图表。</translation>
+      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“后退”和“下一步”浏览完成的图表。</translation>
     </message>
     <message>
       <source>Replay</source>
@@ -11474,7 +11474,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
-      <translation>置信区间的半宽，以占数值的比例表示。对于可用度、可靠度和交付容量比例，则为占损失部分的比例。</translation>
+      <translation>置信区间的半宽，以占数值的比例表示。对于可用性、可靠性和交付容量比例，则为占损失部分的比例。</translation>
     </message>
     <message>
       <source>Confidence</source>
@@ -11506,7 +11506,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>{measure}: not enough outages yet to say how precise it is.</source>
-      <translation>{measure}：停机次数还不够，无法判断精度。</translation>
+      <translation>{measure}：停运次数还不够，无法判断精度。</translation>
     </message>
     <message>
       <source>About {more} more runs to reach {target}.</source>
@@ -12450,7 +12450,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's name in the model.</source>
-      <translation>模型中的模块名称。</translation>
+      <translation>模型中的块名称。</translation>
     </message>
     <message>
       <source>The element's name in the model.</source>
@@ -12502,15 +12502,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
-      <translation>模块的备件来源：自有库存（自定义）、备件池或无限供应。</translation>
+      <translation>块的备件来源：自有库存（自定义）、备件池或无限供应。</translation>
     </message>
     <message>
       <source>The fewest spares the block used in any one run.</source>
-      <translation>任一次运行中该模块使用备件的最少数量。</translation>
+      <translation>任一次运行中该块使用备件的最少数量。</translation>
     </message>
     <message>
       <source>The most spares the block used in any one run.</source>
-      <translation>任一次运行中该模块使用备件的最多数量。</translation>
+      <translation>任一次运行中该块使用备件的最多数量。</translation>
     </message>
     <message>
       <source>Spares in stock when a run starts.</source>
@@ -12586,7 +12586,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The hierarchy the block is in.</source>
-      <translation>模块所在的层级。</translation>
+      <translation>块所在的层级。</translation>
     </message>
     <message>
       <source>The hierarchy's number in the model.</source>
@@ -12654,7 +12654,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Spares the block used in a run.</source>
-      <translation>一次运行中该模块使用的备件数。</translation>
+      <translation>一次运行中该块使用的备件数。</translation>
     </message>
     <message>
       <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
@@ -12674,7 +12674,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
-      <translation>一次运行中需要备件而库存为零、工作不得不等待的次数。这是次数，不是时间：0.81 表示整个备件池每次运行约等待 0.81 次。等待的时间见“驱动因素”页。</translation>
+      <translation>一次运行中需要备件而库存为零、工作不得不等待的次数。这是次数，不是时间：0.81 表示整个备件池每次运行约等待 0.81 次。等待的时间见“停机主因”页。</translation>
     </message>
     <message>
       <source>The fewest units free at once in a run.</source>
@@ -12690,7 +12690,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
-      <translation>一次运行中工作需要此资源而空闲单位不足、不得不等待的次数。这是次数，不是时间。与 Raptor 7 相同，计划维护的一次等待计为两次。等待的时间见“驱动因素”页。</translation>
+      <translation>一次运行中工作需要此资源而空闲单位不足、不得不等待的次数。这是次数，不是时间。与 Raptor 7 相同，计划维修的一次等待计为两次。等待的时间见“停机主因”页。</translation>
     </message>
     <message>
       <source>Cost of a run.</source>
@@ -12698,15 +12698,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>模块各状态的全部成本：运行、修理、空闲、等待、备用、计划维护和完成。</translation>
+      <translation>块各状态的全部成本：运行、修复、空闲、等待、待机、计划维修和已耗尽。</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
-      <translation>模块自有库存的初始备件、新备件和紧急运输。使用备件池的模块，其备件计入备件池。</translation>
+      <translation>块自有库存的初始备件、新备件和紧急运输。使用备件池的块，其备件计入备件池。</translation>
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>模块完成时的固定成本：永久失效或不再需要。</translation>
+      <translation>块耗尽时的固定成本：永久故障或不再需要。</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12714,35 +12714,35 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Running cost: the time the block was running.</source>
-      <translation>运行成本：模块运行的时间。</translation>
+      <translation>运行成本：块运行的时间。</translation>
     </message>
     <message>
       <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
-      <translation>修理成本：每次修理的固定成本和所用时间。</translation>
+      <translation>修复成本：每次修复的固定成本和所用时间。</translation>
     </message>
     <message>
       <source>Cost of the time the block was good but idle.</source>
-      <translation>模块完好但空闲的时间的成本。</translation>
+      <translation>块完好但空闲的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
-      <translation>修理等待备件、资源或后勤延迟的时间的成本。</translation>
+      <translation>修复等待备件、资源或后勤保障延迟的时间的成本。</translation>
     </message>
     <message>
       <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
-      <translation>计划维护成本：每次维护的固定成本和所用时间。</translation>
+      <translation>计划维修成本：每次维修的固定成本和所用时间。</translation>
     </message>
     <message>
       <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
-      <translation>计划维护等待备件、资源或后勤延迟的时间的成本。</translation>
+      <translation>计划维修等待备件、资源或后勤保障延迟的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
-      <translation>模块处于备用状态的时间的成本。</translation>
+      <translation>块处于待机状态的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>模块完成之后的时间的成本：永久失效或不再需要。</translation>
+      <translation>块耗尽之后的时间的成本：永久故障或不再需要。</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12786,15 +12786,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's share of all block failures in a run.</source>
-      <translation>一次运行中该模块占全部模块失效的比例。</translation>
+      <translation>一次运行中该块占全部块故障的比例。</translation>
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>该模块占所有模块不工作时间总和的比例：修理、计划维护、等待、空闲和完成。系统正常时模块也可能停机。</translation>
+      <translation>该块占所有块不工作时间总和的比例：修复、计划维修、等待、空闲和已耗尽。系统正常时块也可能停机。</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
-      <translation>该模块占全部模块成本的比例。</translation>
+      <translation>该块占全部块成本的比例。</translation>
     </message>
     <message>
       <source>The share of the time the element was good. The lowest are the weakest.</source>
@@ -13110,7 +13110,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>of 1 − reliability</source>
-      <translation>（占 1 − 可靠度）</translation>
+      <translation>（占 1 − 可靠性）</translation>
     </message>
     <message>
       <source>of the lost flow</source>

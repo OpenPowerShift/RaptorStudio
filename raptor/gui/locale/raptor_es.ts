@@ -5838,7 +5838,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Downtime in each {length} {unit}</source>
-      <translation>Inactividad cada {length} {unit}</translation>
+      <translation>Inactividad en cada {length} {unit}</translation>
     </message>
     <message>
       <source>{period}: {runs} runs</source>
@@ -10934,7 +10934,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Play the story</source>
-      <translation>Reproducir la historia</translation>
+      <translation>Reproducir el relato</translation>
     </message>
     <message>
       <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
@@ -11002,7 +11002,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
-      <translation>Mostrar el cambio seleccionado como una historia breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
+      <translation>Mostrar el cambio seleccionado como un relato breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -11030,7 +11030,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>One HTML file that plays this story in any web browser</source>
-      <translation>Un archivo HTML que reproduce esta historia en cualquier navegador web</translation>
+      <translation>Un archivo HTML que reproduce este relato en cualquier navegador web</translation>
     </message>
     <message>
       <source>Save as web page</source>
@@ -22668,7 +22668,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Results Story</source>
-      <translation>Historia de los resultados</translation>
+      <translation>Relato de los resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
