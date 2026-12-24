@@ -342,6 +342,13 @@ def show_spof_dialog(win):
         f"dependencies and standby count).")
     head.setWordWrap(True)
     lay.addWidget(head)
+    from raptor.core.engine.spf_fev import leaves_out_events
+    if leaves_out_events(win._rbd):
+        events = QLabel(
+            "Events are not listed for a model without phases, as in "
+            "Raptor 7. Test each one in Failure Effects View.")
+        events.setWordWrap(True)
+        lay.addWidget(events)
     items = QListWidget()
     for d in rows:
         where = f"{d['phase']}: " if d.get("phase") else ""

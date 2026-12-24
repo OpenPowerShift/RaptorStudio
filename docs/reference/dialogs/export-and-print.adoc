@@ -182,6 +182,7 @@ dependencies and standby count. On a large model this can take seconds.
 |Control |Kind |What it does
 
 |Summary |read-only |`N failures take the system down on their own`, with the singular form for one. It adds that the list was found by failing each component in Failure Effects View, so dependencies and standby count.
+|Events note |read-only |Only for a model that has events and no phases: events are not listed, so test each one in Failure Effects View.
 |Failure list |table |One row per component: `<phase>: <name>  (<kind> #<id>)`. The phase prefix appears only for a phased model.
 |*Export…* |button |Writes the list as a text file. The default name is `single_point_failures.txt` and the filter is `Text files (*.txt)`.
 |*Close* |button |Closes the dialog.

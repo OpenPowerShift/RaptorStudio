@@ -126,8 +126,14 @@ def test_resources_text_json_and_apply(capsys, model):
     assert data["schema"] == "raptor-optimise-resources/1"
     assert data["recommendations"][0]["resource"] == "Crew"
     code, _, err = run_cli(capsys, "optimise", "resources", model, "--target",
-                           "system.ao>=0.5", "--extra", "0", *FAST, "--apply")
+                           "system.ao>=0.01", "--extra", "0", "-n", "30", "--apply")
     assert code == X.OK and "wrote the recommended sizes" in err
+    # a target nothing meets leaves the model alone
+    before = Path(model).read_bytes()
+    code, _, err = run_cli(capsys, "optimise", "resources", model, "--target",
+                           "system.ao>=1", "--extra", "0", *FAST, "--apply")
+    assert "met the target, so it was not changed" in err
+    assert Path(model).read_bytes() == before
 
 
 def test_apply_reports_an_unwritable_model(capsys, model, monkeypatch):

@@ -42,9 +42,9 @@ Where:: *Debug ▸ Step*
 Shortcut:: *Shift+F6*
 Available:: When the model has no errors and no run is in progress.
 
-Finishes everything due at the current time, then processes the first entry at the next time and pauses there. It starts a stepped run if none is open.
+Goes to the next moment of simulation time, finishes everything due then, and pauses. If *Step* left the current moment part-way, it finishes that one on the way. It starts a stepped run if none is open.
 
-Other entries at that new time may still be waiting, so a block can show as failed before its repair has started. To see only the outcome of an instant, use *Step to next change* (*F10*).
+Many entries can share one time: a block fails, its crew is called and its repair starts. *Step* shows them one at a time; *Next Time* shows only the outcome.
 
 *See also:* <<cmd-sim-step>>.
 
@@ -98,11 +98,9 @@ A menu with the other ways to advance.
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Step ▸ More Steps*
-Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Available:: When the model has no errors and no run is in progress.
 
-Starts a stepped run and advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit. A breakpoint, or the end of the run, stops it earlier. It pauses at the first event at or after the target, so the clock may read a little later. The menu shows the time, as *Run to _T_…*.
-
-Once a stepped run is open, use *Continue with limits…* and its *Stop at time* instead.
+Advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit. A breakpoint, or the end of the run, stops it earlier. It pauses at the first event at or after the target, so the clock may read a little later. The menu shows the time, as *Run to _T_…*. It starts a stepped run if none is open. A time that has already passed gives a message, and nothing moves.
 
 *See also:* <<ctl-more-steps>>.
 

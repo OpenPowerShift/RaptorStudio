@@ -116,7 +116,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-multi-step-events,Multi-step events>> |*Debug ▸ Step Settings* |How many calendar entries *More Steps ▸ Multi* advances at once, from 1 to 100,000.
 |<<cmd-file-new,New>> |*File ▸ File* |Creates a model with a Start node, one block and an End node, already linked.
 |<<cmd-analyse-fev-phase-next,Next Phase>> |*Debug ▸ Phase* |Goes to the phase after the current one, or from the last to the first.
-|<<cmd-sim-step-next-time,Next Time>> |*Debug ▸ Step* |Finishes everything due at the current time, then processes the first entry at the next time and pauses there.
+|<<cmd-sim-step-next-time,Next Time>> |*Debug ▸ Step* |Goes to the next moment of simulation time, finishes everything due then, and pauses.
 |<<cmd-file-open,Open>> |*File ▸ File* |Opens a model file: `.rbds` (the native format), `.rbdz` (a model with its results) or `.rbd` (Raptor 7).
 |<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
 |<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
@@ -149,7 +149,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-view-run-toggle,Run Panel>> |*View ▸ Panels* |Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
 |<<cmd-sim-run-settings,Run Settings…>> |*Simulate ▸ Run* |Brings the <<panel-run,Run panel>> to the front.
 |<<ctl-run-to-time,Run to>> |*Debug ▸ Step Settings* |The simulated time that *More Steps ▸ Run to* advances to.
-|<<cmd-sim-run-to,Run to time…>> |*Debug ▸ Step ▸ More Steps* |Starts a stepped run and advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit.
+|<<cmd-sim-run-to,Run to time…>> |*Debug ▸ Step ▸ More Steps* |Advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit.
 |<<cmd-file-save,Save>> |*File ▸ File* |Writes the model to its own file, in the file's own format.
 |<<cmd-file-save-as,Save As>> |*File ▸ File* |Writes the model to a new name, folder or format, and continues with the new file.
 |<<cmd-file-export-png,Save Bitmap>> |<<cmd-view-command-search,Run a Command>> |Writes the hierarchy level on screen, all of it, to a PNG image without the grid.

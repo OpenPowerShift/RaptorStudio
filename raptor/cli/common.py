@@ -11,7 +11,7 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
-from raptor.cli.exitcodes import INVALID, REFUSED, USAGE, CliError
+from raptor.cli.exitcodes import INVALID, OUTPUT, REFUSED, USAGE, CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
 
 #: Formats a command can write its summary in.
@@ -80,7 +80,7 @@ def job_count(text: str) -> int:
 
 def eprint(*parts: object) -> None:
     """Status, progress and warnings go to stderr, never stdout."""
-    print(*parts, file=sys.stderr)
+    print(painted(" ".join(str(p) for p in parts)), file=sys.stderr)
 
 
 @contextlib.contextmanager
@@ -183,12 +183,36 @@ def out(stream: TextIO | None = None) -> TextIO:
     return stream or sys.stdout
 
 
-def color_enabled(when: str) -> bool:
+#: `--color`, set once by `main`.
+_color_mode = "auto"
+
+#: The word a message opens with -> its terminal colour.
+_COLOURS = {"error": "31", "warning": "33", "note": "36"}
+
+
+def set_color(when: str) -> None:
+    global _color_mode                              # noqa: PLW0603
+    _color_mode = when
+
+
+def color_enabled(when: str, stream: TextIO | None = None) -> bool:
     if when == "always":
         return True
     if when == "never" or os.environ.get("NO_COLOR"):
         return False
-    return sys.stdout.isatty()
+    return (stream or sys.stderr).isatty()
+
+
+def painted(message: str, kind: str | None = None) -> str:
+    """`message` with its opening "error", "warning" or "note" coloured, or
+    all of it as `kind`; unchanged when colour is off. Messages only: the
+    results on stdout stay plain, so a script reads the same text."""
+    word = kind or message.partition(":")[0].partition(" ")[0]
+    colour = _COLOURS.get(word)
+    if colour is None or not color_enabled(_color_mode):
+        return message
+    length = len(message) if kind else len(word)
+    return f"\x1b[{colour}m{message[:length]}\x1b[0m{message[length:]}"
 
 
 def add_run_options(p: Any) -> None:
@@ -226,7 +250,8 @@ def add_run_options(p: Any) -> None:
     g.add_argument("--precision", metavar="P",
                    help="run until the watched metric's relative half-width "
                         "is P, e.g. 10%% or 0.1 (implies growing batches; "
-                        "ignores --runs)")
+                        "ignores --runs). Only 'raptor run' has it; the other "
+                        "commands refuse it")
     g.add_argument("--precision-metric", default="system.ao", metavar="NAME",
                    help="metric watched by --precision (default system.ao; a "
                         "probability is watched as 1 - value, a time as itself)")
@@ -314,26 +339,66 @@ def _toml_value(v: Any) -> str:
     return str(v)
 
 
+def refuse_archive(path: str) -> None:
+    """An `.rbdz` holds saved results that belong to the model as it was, so
+    the commands that change a model do not write one. Call this before any
+    work: `optimise --apply` found out only after the whole study."""
+    if Path(path).suffix.lower() == ".rbdz":
+        raise CliError(
+            f"cannot write {path}: an .rbdz cannot be changed here; convert "
+            "it first (raptor convert MODEL.rbdz MODEL.rbds)", USAGE)
+
+
+def warn_cut_short(results: list[dict[str, Any]], timeout: str) -> bool:
+    """Say on stderr that `--timeout` cut a batch short; True when it did."""
+    short = [r for r in results if r.get("truncated")]
+    skipped = [r for r in results if r.get("skipped")]
+    if not short and not skipped:
+        return False
+    parts = [f"{r['label'] or 'the model'} ran {r.get('num_runs')} of "
+             f"{r.get('requested_runs')} trials" for r in short]
+    if skipped:
+        parts.append(f"{len(skipped)} of {len(results)} did not run")
+    eprint(f"warning: partial results: --timeout {timeout} ran out; "
+           + ", ".join(parts))
+    return True
+
+
+def refuse_precision(args: Any, command: str) -> None:
+    """`--precision` sizes one batch, so only `raptor run` has it. The other
+    commands that share the run options took it and ignored it."""
+    if getattr(args, "precision", None):
+        raise CliError(
+            f"--precision works with 'raptor run' only; give 'raptor "
+            f"{command}' a number of trials with --runs", USAGE)
+
+
 def save_model_back(ws: Any, model_id: str, path: str, *,
                     in_place: bool) -> None:
     """Write an edited model back to the file the user named.
 
-    Shared by `edit`, `groups` and `import-table` so the temp-then-replace
-    rule (and the archive refusal) cannot drift between them. The target is
-    resolved first: replacing a symlink's path would leave its real target
-    stale.
+    The one way a command writes over a model, so the temp-then-replace rule,
+    the archive refusal and the versions kept inside an .rbds cannot drift
+    between commands: five of them had their own copy, and each deleted the
+    versions. The target is resolved first: replacing a symlink's path would
+    leave its real target stale.
     """
     if not in_place:
         return
+    refuse_archive(path)
     source = Path(path).expanduser()
-    suffix = source.suffix.lower()
-    if suffix == ".rbdz":
-        raise CliError(
-            "cannot write an .rbdz here; save the model as .rbds first",
-            USAGE)
-    fmt = "rbd" if suffix == ".rbd" else "rbds"
+    fmt = "rbd" if source.suffix.lower() == ".rbd" else "rbds"
     target = source.resolve()
     temp = target.with_name(target.stem + ".raptor-tmp" + target.suffix)
+    try:
+        _replace_model(ws, model_id, target, temp, fmt)
+    except OSError as exc:
+        temp.unlink(missing_ok=True)
+        raise CliError(f"cannot write {path}: {exc}", OUTPUT) from exc
+
+
+def _replace_model(ws: Any, model_id: str, target: Path, temp: Path,
+                   fmt: str) -> None:
     result = ws.save_model_as(model_id, str(temp), fmt=fmt)
     if fmt == "rbds":
         # An ordinary save keeps the versions inside the file. The export
