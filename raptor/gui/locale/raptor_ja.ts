@@ -11437,8 +11437,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>改善確率</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>平均ダウンタイムの変化</translation>
+      <source>Change in time down per outage</source>
+      <translation>停止事象 1 回のダウン時間の変化</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -22877,16 +22877,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>試行の平均可用性。例：0.9935 は 99.35 % の時間稼働</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>可用性からベースの値を引いた差（パーセントポイント）と標準誤差：+0.40 pt ± 0.05 は 99.35 % から 99.75 % への変化です</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>指標からベースの値を引いた差（パーセントポイント）、± 標準誤差の 2 倍（約 95 %）：+0.40 pt ± 0.10 は 99.35 % から 99.75 % への変化です</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>対応のある差から求めた、シナリオが本当にベースより優れている確率（片側 t 検定）：50 % は試行では両者を区別できないこと、97.5 % は標準誤差約 2 つ分を意味します</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>試行あたりの平均ダウンタイムからベースの値を引いた差（負はダウンタイムが少ない）</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>停止事象 1 回の平均ダウン時間（MDT）からベースの値を引いた差：負は停止が短いことを示します</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>

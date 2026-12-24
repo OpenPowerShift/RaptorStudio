@@ -11437,8 +11437,8 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Prob. de mejora</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>Cambio de la inactividad media</translation>
+      <source>Change in time down per outage</source>
+      <translation>Cambio de la inactividad por parada</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -22877,16 +22877,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Disponibilidad media de los ensayos; p. ej., 0.9935 es operativo el 99.35 % del tiempo</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>Disponibilidad menos la de Base, en puntos porcentuales, con su error estándar: +0.40 pts ± 0.05 pasa de 99.35 % a 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>La medida menos la de Base, en puntos porcentuales, ± 2 errores estándar (alrededor del 95 %): +0.40 pts ± 0.10 pasa de 99.35 % a 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>La probabilidad de que el escenario sea realmente mejor que Base, a partir de las diferencias pareadas (prueba t unilateral): 50 % significa que los ensayos no los distinguen; 97.5 % equivale a unos dos errores estándar</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>Inactividad media por ensayo menos la de Base (negativo es menos inactividad)</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>La inactividad media por parada (MDT) menos la de Base: negativo es paradas más cortas</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>

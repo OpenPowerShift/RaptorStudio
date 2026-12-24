@@ -11437,8 +11437,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>改善概率</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>平均停机时间变化</translation>
+      <source>Change in time down per outage</source>
+      <translation>每次停运的停机时间变化</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -22877,16 +22877,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>各次试验的平均可用性，例如 0.9935 表示 99.35 % 的时间处于工作状态</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>可用性减去基准值，以百分点表示并附标准误：+0.40 个百分点 ± 0.05 即从 99.35 % 升至 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>该指标减去基准值，以百分点表示，± 2 个标准误（约 95 %）：+0.40 个百分点 ± 0.10 即从 99.35 % 升至 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>根据配对差值得出的方案确实优于基准的概率（单侧 t 检验）：50 % 表示试验无法区分两者；97.5 % 约为两个标准误</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>每次试验的平均停机时间减去基准值（负值表示停机更少）</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>每次停运的平均停机时间（MDT）减去基准值：负值表示停运更短</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>

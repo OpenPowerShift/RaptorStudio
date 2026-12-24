@@ -142,3 +142,21 @@ def test_the_caption_says_why_nothing_ran():
     assert text.startswith("No scenario ran: 1 could not be applied or run")
     assert "Pmp" in text
     assert _caption([]).startswith("No scenario to compare")
+
+
+def test_a_capacity_model_is_judged_on_its_delivered_capacity_fraction():
+    """A faster crew response barely moves availability on a wind farm (the
+    farm rarely stops) but gives back 37 SE of delivered capacity: the
+    caption called it noise, as it read availability alone."""
+    from raptor.api.scenarios.runner import _caption, lead_metric
+    assert lead_metric({"availability": {"mean": 0.995},
+                        "capacity_weighted_availability": {"mean": None}}) == "availability"
+    assert lead_metric({"availability": {"mean": 0.995},
+                        "capacity_weighted_availability": {"mean": 0.973}}) == \
+        "capacity_weighted_availability"
+    row = {"name": "Call-out", "metrics": {
+        "availability": {"delta": {"mean": 0.00001, "sem": 0.00007}},
+        "capacity_weighted_availability": {"delta": {"mean": 0.00451, "sem": 0.000123}}}}
+    assert "noise" in _caption([row])
+    text = _caption([row], "capacity_weighted_availability")
+    assert text.startswith("Call-out gives the largest gain in delivered capacity fraction")
