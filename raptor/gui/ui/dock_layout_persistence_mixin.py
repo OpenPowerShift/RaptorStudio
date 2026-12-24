@@ -90,6 +90,9 @@ class DockLayoutPersistenceMixin(_Base):
         # The dock layout comes back once the window is shown and laid out: a stub or a minimized slot pins its size
         # from the dock's current size, which is meaningless before the first layout pass.
         raw = settings.get("layout/docks")
+        # The first show puts the Model Explorer in front of the Part
+        # Library unless a saved layout says which tab was in front.
+        self._saved_layout_pending = bool(raw)
         if raw:
             import json
             try:
@@ -311,6 +314,7 @@ class DockLayoutPersistenceMixin(_Base):
             self._update_dock_max_heights()
             self._results_dock.show()
             self._results_dock.raise_()
+            self._explorer_dock.raise_()
             self._give_canvas_room(force=True)
             self._sync_all_dock_edges()
             self._remember_visible_side_widths()
