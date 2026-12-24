@@ -112,6 +112,8 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
     rates, formulas = plan["rates"], plan["formulas"]
     if not edits and rates is None and formulas is None:
         return "it is already in the model"
+    # before the cell edits: they drop the links whose numbers they change
+    links = dict(rbd.formulas or {})
     stack = view._stack
     stack.beginMacro(f"Apply: {label}")
     try:
@@ -125,7 +127,7 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
                 view, rbd, list(rbd.rates or []),
                 rates if rates is not None else list(rbd.rates or []),
                 dict(rbd.formulas or {}),
-                formulas if formulas is not None else dict(rbd.formulas or {})))
+                formulas if formulas is not None else links))
     finally:
         stack.endMacro()
     win._statusbar.showMessage(f"Applied: {label}", 5000)

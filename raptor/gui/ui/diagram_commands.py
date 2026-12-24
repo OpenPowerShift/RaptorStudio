@@ -15,6 +15,7 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
     _PARENT_COLS,
     _safe_int,
 )
+from raptor.core import rate_links
 from raptor.core.fileio import out_of_service
 from raptor.core.fileio.comments import is_legacy_comment_row, names_agree
 from raptor.gui.ui.diagram_items import links_affected_by_moving, routing_batch
@@ -92,6 +93,38 @@ class _ViewCmd(QUndoCommand):
             return
         v._set_level(level)
 
+    #: the model's rate links before this command dropped some, else None
+    _links_before: dict | None = None
+
+    def _edit_linked(self, apply: Any, oid: Any = None) -> None:
+        """Run `apply()` (a redo's cell writes) and drop each rate link whose
+        cell now holds another number; `_relink` puts them back on undo.
+        Only element `oid`'s links are looked at when it is given."""
+        rbd = getattr(self._v, "_rbd_ref", None)
+        formulas = getattr(rbd, "formulas", None)
+        self._links_before = None
+        keys = (rate_links.keys_of(rbd, oid) if oid is not None
+                else list(formulas or ()))
+        cells = rate_links.link_cells(rbd, keys) if keys else {}
+        before = {key: row[col] for key, (row, col) in cells.items()}
+        apply()
+        if not cells or not formulas:
+            return
+        # read again: the edit may have replaced a row object
+        stale = [key for key, (row, col)
+                 in rate_links.link_cells(rbd, cells).items()
+                 if rate_links.is_stale(formulas[key], before[key], row[col])]
+        if stale:
+            self._links_before = dict(formulas)
+            rate_links.drop_links(rbd, stale)
+
+    def _relink(self) -> None:
+        if self._links_before is not None:
+            formulas = self._v._rbd_ref.formulas
+            formulas.clear()
+            formulas.update(self._links_before)
+            self._links_before = None
+
     def _done(self):
         if self._v._loading:
             return
@@ -141,13 +174,15 @@ class RowEditCmd(_ViewCmd):
                 "event": v.events}[self.kind]
         if self.oid in live and not getattr(v, "_loading", False):
             v._set_level(v._current_parent)   # re-read the open level
-        self._done()
 
     def redo(self):
-        self._put(self.new)
+        self._edit_linked(lambda: self._put(self.new), self.oid)
+        self._done()
 
     def undo(self):
+        self._relink()
         self._put(self.old)
+        self._done()
 
 
 class RenameCmd(_ViewCmd):
@@ -171,10 +206,13 @@ class ParamsCmd(_ViewCmd):
         self.what, self.oid, self.old, self.new = what, oid, old, new
 
     def redo(self):
-        self._v._apply_value(self.what, self.oid, self.new)
+        self._edit_linked(
+            lambda: self._v._apply_value(self.what, self.oid, self.new),
+            self.oid)
         self._done()
 
     def undo(self):
+        self._relink()
         self._v._apply_value(self.what, self.oid, self.old)
         self._done()
 
@@ -194,11 +232,13 @@ class BlockCostCmd(_ViewCmd):
         self.new = new
 
     def redo(self):
-        self._v._apply_block_cost(
-            self.bid, self.attr, self.col, self.new, f"{self.new:.6f}")
+        self._edit_linked(lambda: self._v._apply_block_cost(
+            self.bid, self.attr, self.col, self.new, f"{self.new:.6f}"),
+            self.bid)
         self._done()
 
     def undo(self):
+        self._relink()
         self._v._apply_block_cost(
             self.bid, self.attr, self.col, self.old, self.old_text)
         self._done()
@@ -235,10 +275,11 @@ class LibUpdateCmd(_ViewCmd):
         self.entries = entries
 
     def redo(self):
-        self._apply(new=True)
+        self._edit_linked(lambda: self._apply(new=True))
         self._done()
 
     def undo(self):
+        self._relink()
         self._apply(new=False)
         self._done()
 
@@ -799,6 +840,8 @@ class DeleteCmd(_ViewCmd):
             from raptor.core import tags
             tags.prune(rbd, tags.valid_refs_from_model(rbd))
             out_of_service.prune(rbd)
+            self._links_before = dict(rbd.formulas or {})
+            rate_links.prune_missing(rbd)
         self._done()
 
     def undo(self):
@@ -807,6 +850,7 @@ class DeleteCmd(_ViewCmd):
         if rbd is not None:
             rbd.tags = copy.deepcopy(self._tags_before)
             rbd.out_of_service = dict(self._oos_before)
+            self._relink()
         self._restore_comments()
         at = getattr(self, "_at", {})
         for section, saved in (("HIERARCHY_DATA", self.hier_rows),
@@ -1254,9 +1298,10 @@ class IdCellCmd(_ViewCmd):
         self._done()
 
     def redo(self):
-        self._set(self.new)
+        self._edit_linked(lambda: self._set(self.new))
 
     def undo(self):
+        self._relink()
         self._set(self.old)
 
 class ModelDisplayCmd(_ViewCmd):
@@ -1325,9 +1370,10 @@ class RowCellCmd(_ViewCmd):
         self._done()
 
     def redo(self):
-        self._set(self.new)
+        self._edit_linked(lambda: self._set(self.new))
 
     def undo(self):
+        self._relink()
         self._set(self.old)
 
 class TableRowCmd(_ViewCmd):
@@ -1824,9 +1870,14 @@ class BlockCellsCmd(_ViewCmd):
         self._done()
 
     def redo(self) -> None:
+        rbd = getattr(self._v, "_rbd_ref", None)
+        broken = rate_links.keys_broken_by_cells(rbd, self._changes)
+        self._links_before = dict(rbd.formulas) if broken else None
+        rate_links.drop_links(rbd, broken)
         self._apply(True)
 
     def undo(self) -> None:
+        self._relink()
         self._apply(False)
 
 
