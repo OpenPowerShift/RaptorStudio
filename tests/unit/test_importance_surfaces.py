@@ -54,7 +54,8 @@ def test_run_panel_checkbox_sets_both_by_default(qapp):
     assert p.experiment()["importance"] == "both"
     # The cost line has to state the actual work before the user commits.
     note = p.importance_note()
-    assert "6 blocks" in note and "13 batches" in note
+    # The ordinary run is the baseline: 6 blocks x 2 variants = 12 added.
+    assert "6 blocks" in note and "12 batches" in note
     p._importance_check.setChecked(False)
     assert p.experiment()["importance"] == "none"
 
@@ -68,7 +69,7 @@ def test_run_panel_mode_picker_changes_the_family(qapp):
     idx = p._importance_mode.findData("improvement")
     p._importance_mode.setCurrentIndex(idx)
     assert p.experiment()["importance"] == "improvement"
-    assert "5 batches" in p.importance_note()
+    assert "4 batches" in p.importance_note()   # the baseline is the ordinary run
 
 
 # ------------------------------------------------------------ Results tab
@@ -533,3 +534,31 @@ def test_importance_markers_survive_entering_and_leaving_a_hierarchy(qapp):
     assert all(it.toolTip().startswith("Importance") for it in outside), (
         "markers did not come back when leaving the hierarchy")
     assert v._last_result_visuals["measure"] == "Vesely-Fussell"
+
+
+def test_a_capacity_run_ranks_on_capacity_weighted_availability_by_default():
+    """On plain availability a farm of parallel turbines reads every turbine
+    part as unimportant; a capacity run opens on the energy measure."""
+    from raptor.api.importance import CAPACITY_METRIC, DEFAULT_METRIC, default_metric
+
+    assert default_metric({"Availability": {}, CAPACITY_METRIC: {}}) == CAPACITY_METRIC
+    assert default_metric({"Availability": {}}) == DEFAULT_METRIC
+    assert default_metric(None) == DEFAULT_METRIC
+
+
+def test_the_results_tab_opens_a_capacity_run_on_energy_until_the_reader_picks(qapp):
+    from raptor.api.importance import CAPACITY_METRIC
+    from raptor.gui.ui.results import ResultsDock
+
+    dock = ResultsDock()
+    metrics = {"Availability": {"baseline": 1.0, "rows": []},
+               CAPACITY_METRIC: {"baseline": 0.97, "rows": []}}
+    dock.clear()
+    dock.set_importance({"metrics": metrics})
+    assert dock._importance_metric == CAPACITY_METRIC
+    dock._set_importance_metric("Availability")
+    dock.set_importance({"metrics": metrics})
+    assert dock._importance_metric == "Availability"
+    dock.clear()
+    dock.set_importance({"metrics": metrics})
+    assert dock._importance_metric == CAPACITY_METRIC

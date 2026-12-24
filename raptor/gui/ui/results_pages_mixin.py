@@ -73,6 +73,7 @@ class ResultsPagesMixin(_Base):
         _details_tabs: PySide6.QtWidgets.QTabWidget
         _importance: Any  # really Any | None
         _importance_metric: str
+        _importance_metric_chosen: bool
         def _make_table(self, headers: list[str], rows: list[list[Any]], first_col_label: str = ...) -> Any: ...
         def _populate_details(self, lines: list[str]) -> Any: ...
         _report_data: list[Any]
@@ -1608,6 +1609,7 @@ class ResultsPagesMixin(_Base):
         if label == self._importance_metric:
             return
         self._importance_metric = label
+        self._importance_metric_chosen = True
         self._populate_details(getattr(self, "_final_lines", []) or [])
         self.importance_metric_changed.emit(label)
 

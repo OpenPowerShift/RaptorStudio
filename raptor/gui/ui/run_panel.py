@@ -60,13 +60,17 @@ def _importance_estimate(blocks: int, mode: str,
     """(batches, simulated runs) the importance measures add, or None when
     the block count is unknown or the estimate fails. It is display-only:
     a failing estimate must not break the panel, and the run itself
-    reports any real failure."""
+    reports any real failure.
+
+    The baseline is the ordinary run, which costs nothing extra, so it is
+    not counted: `batch_count` includes it, and the note read "89 batches"
+    for an 88-block model."""
     if not blocks:
         return None
     from raptor.api import importance as imp
     try:
-        return (int(imp.batch_count(blocks, mode)),
-                int(imp.estimate_runs(blocks, mode, trials)))
+        added = max(0, int(imp.batch_count(blocks, mode)) - 1)
+        return (added, added * int(trials))
     except Exception:  # noqa: BLE001 - display-only estimate
         return None
 
@@ -902,7 +906,7 @@ class RunPanel(QWidget):
                     f"plots.")
         elif estimate:
             batches = estimate[0]
-            cost = (f"Adds about {batches:,} batches here (one per block, "
+            cost = (f"Would add {batches:,} batches here (one per block, "
                     f"two with Birnbaum), on top of the ordinary run.")
         else:
             cost = ("Adds one batch per block (two with Birnbaum), on top "
