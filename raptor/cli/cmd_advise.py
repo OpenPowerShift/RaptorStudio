@@ -57,7 +57,7 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
     a.add_argument("--restore", action="append", metavar="RULE[@TARGET]",
                    help="bring back a dismissed finding (written back); repeatable")
     a.add_argument("--reason", metavar="TEXT", default="",
-                   help="why the --ignore'd findings do not apply (kept in the model)")
+                   help="why the findings that --ignore names do not apply (kept in the model)")
     a.set_defaults(func=advise_command)
 
     e = sub.add_parser(

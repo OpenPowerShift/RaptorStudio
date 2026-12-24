@@ -350,6 +350,7 @@ def test_page_check_accepts_a_sound_manual() -> None:
     ("+ Radios: one minus the product of them", "continuation"),
     ("Version {manual-version} of the manual", "attribute"),
     ("|===", "table delimiter"),
+    ("two `PDU`s in one rack of the hall", "code mark"),
 ])
 def test_page_check_finds_markup_on_a_page(text: str, fault: str) -> None:
     check = _load("check_manual_pdf")

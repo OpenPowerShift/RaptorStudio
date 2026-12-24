@@ -29,6 +29,7 @@ MARKUP = {
     "an unresolved attribute": r"\{(?:manual|empty|doc)[\w-]*\}",
     "a stray list continuation":
         r"(?m)^\s*\+\s*$|(?:^\s*|[.:;] )\+ [A-Z][a-z]+[ :,]",
+    "a stray code mark": r"`[^`\n]{0,30}",
     "a cross-reference with no page": r"\(p\.\s*\)",
 }
 

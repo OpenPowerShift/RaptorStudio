@@ -35,6 +35,19 @@ module RaptorStudioManual
   end
   Asciidoctor::PDF::FormattedText::InlineDestinationMarker.singleton_class.prepend PageReferenceMarker
 
+  # Asciidoctor PDF draws space round a piece of code, but leaves it out when it
+  # decides where a line breaks.  A line with several pieces then ran past the
+  # margin, or out of its table cell.
+  module CountCodePadding
+    def add_fragment_to_line fragment
+      if !fragment.empty? && fragment != ?\n && (offset = @arranger.current_format_state[:border_offset])
+        @accumulated_width += offset * 2
+      end
+      super
+    end
+  end
+  Prawn::Text::Formatted::LineWrap.prepend CountCodePadding
+
   class Converter < (Asciidoctor::Converter.for 'pdf')
     register_for 'pdf'
 
@@ -191,7 +204,7 @@ module RaptorStudioManual
     def arrange_heading node, title, opts
       first = node.context == :section && node.blocks[0]
       if first && first.context == :dlist && first.style == 'horizontal' && (facts? first)
-        lines = first.items.size + 9
+        lines = first.items.size + 10
         advance_page if !at_page_top? && cursor < lines * @font_size * @base_line_height
       end
       super
