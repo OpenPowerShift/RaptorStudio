@@ -37,6 +37,7 @@ from raptor.gui.model_edit import (
     BLOCK_COST_DECIMALS, BLOCK_COST_LIMIT,
     POOLED_COST_TIP)
 from raptor.gui.ui.distro_combo import distro_display_name, fill_distro_combo
+from raptor.gui.ui.export_files import replacing
 from raptor.gui.ui.table_export import RAW_VALUE_ROLE
 from raptor.gui.ui.table_filter_bar import FilterBar
 from raptor.gui.ui import param_entry
@@ -1668,7 +1669,8 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         headers, rows = table_to_grid(table, raw=True, cell_widgets=True)
 
         try:
-            with open(path, "w", newline="", encoding="utf-8") as f:
+            with replacing(path) as part, \
+                    open(part, "w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(headers)
                 writer.writerows(rows)

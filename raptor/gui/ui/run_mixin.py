@@ -315,7 +315,7 @@ class RunMixin(_Base):
         dlg = getattr(self, attr, None)
         key = (id(self._rbd), self._undo_stack.index(), self._current_file)
         running = dlg is not None and dlg._job is not None \
-            and dlg._job.is_running()
+            and not dlg._job.done
         if dlg is not None and not running and dlg._model_key != key:
             dlg.close()
             dlg.deleteLater()
