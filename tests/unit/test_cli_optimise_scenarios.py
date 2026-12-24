@@ -215,3 +215,35 @@ def test_sensitivity_refuses_a_model_with_nothing_to_vary(capsys, tmp_path):
         "links": [{"from": "Start", "to": "End"}]}), str(path))
     code, _, err = run_cli(capsys, "sensitivity", str(path), *FAST)
     assert code in (X.REFUSED, X.INVALID) and err
+
+
+# ---- --play -----------------------------------------------------------------
+
+def test_play_writes_the_before_and_after_page(capsys, model, tmp_path):
+    page = tmp_path / "story.html"
+    code, out, err = run_cli(capsys, "whatif", model, "--change", CHANGE, "--name",
+                             "Faster repair", "-n", "12", "--seed", "2",
+                             "--play", str(page))
+    assert code == X.OK and "Faster repair" in out and f"story: {page}" in err
+    assert "12 runs of each design" in page.read_text(encoding="utf-8")
+
+
+def test_play_refuses_a_bad_name_before_running_and_skips_an_idle_change(
+        capsys, model, tmp_path):
+    for command in (["whatif", model, "--change", CHANGE], ["recommend", model]):
+        code, _, err = run_cli(capsys, *command, *FAST, "--play", "story.pdf")
+        assert code == X.USAGE and ".html" in err
+    page = tmp_path / "idle.html"
+    code, _, err = run_cli(capsys, "whatif", model, "--change", "block:Pump.pm_cost=1",
+                           *FAST, "--play", str(page))
+    assert code == X.OK and "no story written" in err and not page.exists()
+
+
+def test_recommend_plays_its_best_change(capsys, model, tmp_path):
+    page = tmp_path / "best.html"
+    code, _, err = run_cli(capsys, "recommend", model, "-n", "12", "--seed", "2",
+                           "--top", "1", "--play", str(page))
+    assert code == X.OK
+    assert page.exists() == (f"story: {page}" in err)
+    if page.exists():
+        assert "With the change" in page.read_text(encoding="utf-8")

@@ -107,6 +107,9 @@
     "streams": {
      "type": "string"
     },
+    "stop_when": {
+     "type": "object"
+    },
     "recording": {
      "type": "object"
     }

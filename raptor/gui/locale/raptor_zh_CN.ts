@@ -2129,6 +2129,10 @@
       <translation>正在完成单步运行 — 请等待其结果</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>有一次运行未正常结束</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>继续</translation>
     </message>
@@ -4101,6 +4105,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>将尾部合并为一个“N 个其他项”行或单元格：保留前 10 或 20 项、保留一个四分位，或取最小的项，直到它们仅占总量的最后 5%。屏幕显示和保存内容均如此；标题会注明被合并的项</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>动画</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>以动画演示此图表</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>保存图表数据 (CSV)…</translation>
     </message>
@@ -4933,6 +4945,34 @@ A logpoint shows Logged/Matched.</source>
       <translation>开启此项时，可动画的图表（逐次运行的层级图）绝不会播放；改为显示静态摘要。动画始终需要主动开启。</translation>
     </message>
     <message>
+      <source>Roll the figures to their new values</source>
+      <translation>让数字滚动到新值</translation>
+    </message>
+    <message>
+      <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
+      <translation>批量运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
+    </message>
+    <message>
+      <source>Live figures:</source>
+      <translation>实时数字：</translation>
+    </message>
+    <message>
+      <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
+      <translation>关闭：批量运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
+    </message>
+    <message>
+      <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
+      <translation>批次运行时，为结果表格中上次更新所改变的数字着色</translation>
+    </message>
+    <message>
+      <source>Highlight changes:</source>
+      <translation>突出显示变化：</translation>
+    </message>
+    <message>
+      <source>The tint fades in about a second. Choose a percentage to see only the numbers that are still moving. Reduce motion turns it off.</source>
+      <translation>着色约一秒后消失。选择百分比可只显示仍在变化的数字。“减少动态效果”会将其关闭。</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>显示状态颜色图例</translation>
     </message>
@@ -5103,6 +5143,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>运行结束时通知我</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>通知:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>开启：运行时间超过 10 秒的任务在结束、失败或需要您回答时，如果您正在使用其他程序，则显示桌面通知。无论是否开启，窗口标题和任务栏按钮都会显示进度。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5677,20 +5729,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>布局已重置</translation>
     </message>
     <message>
-      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
-      <translation>离对角线越远，说明停机时间高估或低估了它造成的能量损失。</translation>
+      <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
+      <translation>虚线上两个占比相等。位于虚线上方的元素损失的流量比其停机时间所显示的更多，下方的则更少。</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
       <translation>停机时间去向</translation>
     </message>
     <message>
-      <source>What starts the outages (share of system downtime)</source>
-      <translation>停运的起因（占系统停机时间的比例）</translation>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>系统的全部停机时间，按时间花在什么上划分。</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>逐期观察：糟糕时期的样子（线 = 典型值，带 = 80% 和 90% 区间，点 = 最差值）</translation>
+      <source>What starts the outages</source>
+      <translation>停运的起因</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>由各元素引发的停运占系统停机时间的比例。线条表示 ± 2 个标准误差。</translation>
+    </message>
+    <message>
+      <source>Downtime year by year</source>
+      <translation>逐年停机时间</translation>
+    </message>
+    <message>
+      <source>The share of runs with this much downtime. The space above a bar is the runs with none.</source>
+      <translation>具有相应停机时间的运行所占比例。柱形上方的空白是没有停机的运行。</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>年</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>容量损失</translation>
+    </message>
+    <message>
+      <source>Downtime against lost capacity</source>
+      <translation>停机时间与容量损失对比</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5701,12 +5777,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>容量损失占比 →</translation>
     </message>
     <message>
-      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
-      <translation>停运的形态（起始于 → 然后 → 然后；高度 = 停机时间占比）</translation>
+      <source>How the outages unfold</source>
+      <translation>停运的发展过程</translation>
     </message>
     <message>
-      <source>Who loses the capacity, not just the uptime</source>
-      <translation>谁损失了容量，而不仅仅是工作时间</translation>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>从左到右：先是引发停运的原因，然后是使系统持续停机的原因。高度为停机时间占比。</translation>
+    </message>
+    <message>
+      <source>Drivers</source>
+      <translation>停机主因</translation>
+    </message>
+    <message>
+      <source>Under a day</source>
+      <translation>不到 1 天</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1 至 7 天</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1 至 4 周</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>超过 4 周</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least} 至 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>无停机</translation>
+    </message>
+    <message>
+      <source>Which elements cost the most flow, not just the most uptime.</source>
+      <translation>哪些元素损失的流量最多，而不仅仅是损失的运行时间最多。</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5715,6 +5823,26 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>其中一部分通过依赖它的块损失</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>不到 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>超过 {least} {unit}</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>第 {number} 年</translation>
+    </message>
+    <message>
+      <source>Downtime in each {length} {unit}</source>
+      <translation>每 {length} {unit}的停机时间</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}：{runs} 次运行</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5733,8 +5861,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>批次仍在运行：停机主因会在每次运行完成时计算，并在运行期间填入此处。</translation>
     </message>
     <message>
-      <source> ({how})</source>
-      <translation>（{how}）</translation>
+      <source>Below the {target} target</source>
+      <translation>低于目标 {target}</translation>
+    </message>
+    <message>
+      <source>Loss is {how}.</source>
+      <translation>损失的分摊方式：{how}。</translation>
     </message>
     <message>
       <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
@@ -5781,12 +5913,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>仅显示某个层级内部的内容（以及其中的层级）</translation>
     </message>
     <message>
-      <source>Top level only</source>
-      <translation>仅顶层</translation>
-    </message>
-    <message>
       <source>Clear the text</source>
       <translation>清除文本</translation>
+    </message>
+    <message>
+      <source>Top level only</source>
+      <translation>仅顶层</translation>
     </message>
     <message>
       <source>Empirical Data</source>
@@ -9075,10 +9207,6 @@ Continue?</source>
       <translation>概览</translation>
     </message>
     <message>
-      <source>Drivers</source>
-      <translation>停机主因</translation>
-    </message>
-    <message>
       <source>Tables</source>
       <translation>表格</translation>
     </message>
@@ -9243,8 +9371,16 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>归档文件包含其生成时所用的模型和运行设置。</translation>
     </message>
     <message>
+      <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
+      <translation>尚无任何运行的日志就绪。日志从运行 1 开始按运行顺序到达，每次几个运行。</translation>
+    </message>
+    <message>
       <source>No events to show for this run.</source>
       <translation>本次运行没有可显示的事件。</translation>
+    </message>
+    <message>
+      <source>Target not reached.</source>
+      <translation>未达到目标。</translation>
     </message>
     <message>
       <source>sequential streams</source>
@@ -9275,12 +9411,20 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>已完成 {count}/{total} 次运行</translation>
     </message>
     <message>
+      <source>The logs of {done} of {total} runs so far. A finished run's log does not change.</source>
+      <translation>目前为 {total} 次运行中 {done} 次的日志。已完成运行的日志不会改变。</translation>
+    </message>
+    <message>
       <source>{runs} of {time}{unit} each</source>
       <translation>{runs}，每次 {time}{unit}</translation>
     </message>
     <message>
       <source>Run {number}</source>
       <translation>第 {number} 次运行</translation>
+    </message>
+    <message>
+      <source>ended early after {n}</source>
+      <translation>在 {n} 次后提前结束</translation>
     </message>
     <message>
       <source>analyses: {what}</source>
@@ -9339,6 +9483,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>{runs}，平均每次 {time}{unit}</translation>
     </message>
     <message>
+      <source>Ended early: {runs} of {asked} trials were enough.</source>
+      <translation>提前结束：{asked} 次试验中 {runs} 次已足够。</translation>
+    </message>
+    <message>
+      <source>It needs about {n} runs in all.</source>
+      <translation>总共约需 {n} 次运行。</translation>
+    </message>
+    <message>
       <source>{n:,} trial</source>
       <translation>{n:,} 次试验</translation>
     </message>
@@ -9369,6 +9521,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
       <translation>在各次单独运行中观察到的最低值和最高值。</translation>
+    </message>
+    <message>
+      <source>Total of the rows shown</source>
+      <translation>所示各行合计</translation>
     </message>
     <message>
       <source>Results in the model file</source>
@@ -9513,15 +9669,15 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Flow Generated: supply fed into the Start node each trial.
 Units Produced: total flow that made it through the system.
-Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the
-capacity-weighted availability, the share of the flow delivered (Ao only asks whether
+Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is
+the delivered capacity fraction, the share of the flow delivered (Ao only asks whether
 any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>生成流量：每次试验供给 Start 节点的流量。
 产出量：通过系统的总流量。
 平均流量：Start 节点的时间平均流量；除以生成流量即为
-容量加权可用性，即所交付流量的份额（Ao 只判断是否
+交付容量比例，即所交付流量的份额（Ao 只判断是否
 有任何流量通过）。
 流量损失：生成流量减去已通过的流量，与“最终结果”报告的输出
 一致（所有运行中的最小值、平均值和最大值）。</translation>
@@ -9645,6 +9801,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>此模型没有成本分析。
 
 当在运行面板的“分析”部分启用“成本”时（且块定义了成本），将对成本进行仿真。</translation>
+    </message>
+    <message>
+      <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
+      <translation>每个层级内所含内容的值，因此位于另一层级内的层级会计入两行，但在合计中只计一次。</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -9943,10 +10103,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>在图上绘制哪个结果</translation>
     </message>
     <message>
-      <source>Go to hierarchy…</source>
-      <translation>转到层级…</translation>
-    </message>
-    <message>
       <source>Cores</source>
       <translation>核心</translation>
     </message>
@@ -9997,6 +10153,38 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Not allowed</source>
       <translation>不允许</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>运行正在等待您的回答。</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}：{runs} 次运行已完成</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}：运行失败</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>正在停止</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>可用度 {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>重要度 {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>正在准备结果</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>已在 {percent} 暂停</translation>
     </message>
     <message>
       <source>t =</source>
@@ -10745,6 +10933,14 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>运行模型以查看其叙述。</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>播放结果故事</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>让结果逐图自行说明：各次运行依次落下、平均值趋于稳定、损失由谁造成。可保存为网页以便分享。</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>Advisor 对本次运行没有发现项。</translation>
     </message>
@@ -10791,6 +10987,70 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>{share} down</source>
       <translation>停机 {share}</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>位置</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>网页 (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>播放更改前后对比</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>以简短故事展示所选更改：当前的运行、更改后的运行，以及增益是否真实</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>拖动以浏览此图表的绘制过程</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>后退</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>下一步</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>推荐更改…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>针对每个最大原因提出更改，并用配对运行加以检验</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>另存为网页…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>一个可在任何浏览器中播放此故事的 HTML 文件</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>另存为网页</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“上一步”和“下一步”浏览完成的图表。</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>重播</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>第 {at} 个，共 {count} 个</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>无法保存网页：{error}</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -11199,6 +11459,70 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Open, save, print, export and recent files (Alt, then E)</source>
       <translation>打开、保存、打印、导出和最近使用的文件 (Alt，然后 F)</translation>
+    </message>
+    <message>
+      <source>Stop early when</source>
+      <translation>提前结束条件：</translation>
+    </message>
+    <message>
+      <source>Measure to watch</source>
+      <translation>要观察的指标</translation>
+    </message>
+    <message>
+      <source>Precision to reach</source>
+      <translation>要达到的精度</translation>
+    </message>
+    <message>
+      <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
+      <translation>置信区间的半宽，以占数值的比例表示。对于可用度、可靠度和交付容量比例，则为占损失部分的比例。</translation>
+    </message>
+    <message>
+      <source>Confidence</source>
+      <translation>置信度</translation>
+    </message>
+    <message>
+      <source>How sure to be that the true value is inside the interval. The ± on the Overview cards uses it too.</source>
+      <translation>真实值落在区间内的把握程度。概览卡片上的 ± 也使用它。</translation>
+    </message>
+    <message>
+      <source>Use these trials</source>
+      <translation>使用这些试验数</translation>
+    </message>
+    <message>
+      <source>{measure} is within ± {share} {part} after {runs} runs.</source>
+      <translation>{runs} 次运行后，{measure}的误差在{part} ± {share} 以内。</translation>
+    </message>
+    <message>
+      <source>That is precise enough.</source>
+      <translation>精度已足够。</translation>
+    </message>
+    <message>
+      <source>is within</source>
+      <translation>误差在</translation>
+    </message>
+    <message>
+      <source>at</source>
+      <translation>，</translation>
+    </message>
+    <message>
+      <source>{measure}: not enough outages yet to say how precise it is.</source>
+      <translation>{measure}：停机次数还不够，无法判断精度。</translation>
+    </message>
+    <message>
+      <source>About {more} more runs to reach {target}.</source>
+      <translation>约再运行 {more} 次可达到 {target}。</translation>
+    </message>
+    <message>
+      <source>{target} needs about {needed} runs in all, more than the trials set.</source>
+      <translation>{target} 总共约需 {needed} 次运行，超过所设的试验次数。</translation>
+    </message>
+    <message>
+      <source>{n} % confidence</source>
+      <translation>置信度 {n} %</translation>
+    </message>
+    <message>
+      <source>Raise trials to {n}</source>
+      <translation>将试验次数提高到 {n}</translation>
     </message>
     <message>
       <source>System red cost</source>
@@ -12105,6 +12429,418 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>编辑公式依据</translation>
     </message>
     <message>
+      <source>Average over the runs.</source>
+      <translation>各次运行的平均值。</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>度量</translation>
+    </message>
+    <message>
+      <source>St. dev.</source>
+      <translation>标准差</translation>
+    </message>
+    <message>
+      <source>What is measured. Point at a name for its meaning.</source>
+      <translation>测量的内容。将指针移到名称上可查看其含义。</translation>
+    </message>
+    <message>
+      <source>Sample standard deviation: how much the per-run values spread out.</source>
+      <translation>样本标准差：各次运行的数值的离散程度。</translation>
+    </message>
+    <message>
+      <source>The block's name in the model.</source>
+      <translation>模型中的模块名称。</translation>
+    </message>
+    <message>
+      <source>The element's name in the model.</source>
+      <translation>模型中的元素名称。</translation>
+    </message>
+    <message>
+      <source>Pool</source>
+      <translation>备件池</translation>
+    </message>
+    <message>
+      <source>Spare source</source>
+      <translation>备件来源</translation>
+    </message>
+    <message>
+      <source>Min used</source>
+      <translation>最小使用</translation>
+    </message>
+    <message>
+      <source>Avg used</source>
+      <translation>平均使用</translation>
+    </message>
+    <message>
+      <source>Max used</source>
+      <translation>最大使用</translation>
+    </message>
+    <message>
+      <source>Min stock</source>
+      <translation>最小库存</translation>
+    </message>
+    <message>
+      <source>Avg stock</source>
+      <translation>平均库存</translation>
+    </message>
+    <message>
+      <source>Max stock</source>
+      <translation>最大库存</translation>
+    </message>
+    <message>
+      <source>End stock</source>
+      <translation>期末库存</translation>
+    </message>
+    <message>
+      <source>Delays</source>
+      <translation>延迟</translation>
+    </message>
+    <message>
+      <source>The spare pool's name in the model.</source>
+      <translation>模型中的备件池名称。</translation>
+    </message>
+    <message>
+      <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
+      <translation>模块的备件来源：自有库存（自定义）、备件池或无限供应。</translation>
+    </message>
+    <message>
+      <source>The fewest spares the block used in any one run.</source>
+      <translation>任一次运行中该模块使用备件的最少数量。</translation>
+    </message>
+    <message>
+      <source>The most spares the block used in any one run.</source>
+      <translation>任一次运行中该模块使用备件的最多数量。</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run starts.</source>
+      <translation>运行开始时的备件库存。</translation>
+    </message>
+    <message>
+      <source>The stock held, averaged over the time of a run and then over the runs.</source>
+      <translation>持有的库存，先按一次运行的时间平均，再对各次运行平均。</translation>
+    </message>
+    <message>
+      <source>Min available</source>
+      <translation>最小可用</translation>
+    </message>
+    <message>
+      <source>Avg available</source>
+      <translation>平均可用</translation>
+    </message>
+    <message>
+      <source>Max available</source>
+      <translation>最大可用</translation>
+    </message>
+    <message>
+      <source>End available</source>
+      <translation>期末可用</translation>
+    </message>
+    <message>
+      <source>The resource's name in the model.</source>
+      <translation>模型中的资源名称。</translation>
+    </message>
+    <message>
+      <source>Units free when a run starts.</source>
+      <translation>运行开始时空闲的单位数。</translation>
+    </message>
+    <message>
+      <source>The units free, averaged over the time of a run and then over the runs.</source>
+      <translation>空闲的单位数，先按一次运行的时间平均，再对各次运行平均。</translation>
+    </message>
+    <message>
+      <source>Item</source>
+      <translation>项目</translation>
+    </message>
+    <message>
+      <source>PM hold</source>
+      <translation>PM 等待</translation>
+    </message>
+    <message>
+      <source>Initial spares</source>
+      <translation>初始备件</translation>
+    </message>
+    <message>
+      <source>Emergency shipping</source>
+      <translation>紧急运输</translation>
+    </message>
+    <message>
+      <source>Per use</source>
+      <translation>每次使用</translation>
+    </message>
+    <message>
+      <source>Cost per use</source>
+      <translation>每次使用成本</translation>
+    </message>
+    <message>
+      <source>Per time cost</source>
+      <translation>单位时间成本</translation>
+    </message>
+    <message>
+      <source>Per use cost</source>
+      <translation>每次使用成本</translation>
+    </message>
+    <message>
+      <source>What the money was spent on.</source>
+      <translation>花费的用途。</translation>
+    </message>
+    <message>
+      <source>The hierarchy the block is in.</source>
+      <translation>模块所在的层级。</translation>
+    </message>
+    <message>
+      <source>The hierarchy's number in the model.</source>
+      <translation>模型中的层级编号。</translation>
+    </message>
+    <message>
+      <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
+      <translation>初始成本，每次运行计一次。当统计起点晚于开始时刻时为 0。</translation>
+    </message>
+    <message>
+      <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
+      <translation>运行开始时的成本：初始库存、资源单位或事件的初始成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the spares in stock when a run starts.</source>
+      <translation>运行开始时库存备件的成本。</translation>
+    </message>
+    <message>
+      <source>Ave Flow</source>
+      <translation>平均流量</translation>
+    </message>
+    <message>
+      <source>Ave Cap</source>
+      <translation>平均容量</translation>
+    </message>
+    <message>
+      <source>Usage</source>
+      <translation>使用情况</translation>
+    </message>
+    <message>
+      <source>Capability</source>
+      <translation>能力</translation>
+    </message>
+    <message>
+      <source>The node's name in the model. SystemCapacity is the whole system.</source>
+      <translation>模型中的节点名称。SystemCapacity 表示整个系统。</translation>
+    </message>
+    <message>
+      <source>Flow through the node, averaged over the time of a run and then over the runs.</source>
+      <translation>通过节点的流量，先按一次运行的时间平均，再对各次运行平均。</translation>
+    </message>
+    <message>
+      <source>Flow the node could have passed, averaged over the time of a run and then over the runs.</source>
+      <translation>节点本可通过的流量，先按一次运行的时间平均，再对各次运行平均。</translation>
+    </message>
+    <message>
+      <source>Failures %</source>
+      <translation>故障 %</translation>
+    </message>
+    <message>
+      <source>Downtime %</source>
+      <translation>停机时间 %</translation>
+    </message>
+    <message>
+      <source>Cost %</source>
+      <translation>成本 %</translation>
+    </message>
+    <message>
+      <source>Extended results</source>
+      <translation>扩展结果</translation>
+    </message>
+    <message>
+      <source>The other columns added up.</source>
+      <translation>其他各列之和。</translation>
+    </message>
+    <message>
+      <source>Spares the block used in a run.</source>
+      <translation>一次运行中该模块使用的备件数。</translation>
+    </message>
+    <message>
+      <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
+      <translation>一次运行中到货的备件数，包括常规、按库存水平和紧急订购。</translation>
+    </message>
+    <message>
+      <source>The lowest stock reached in a run.</source>
+      <translation>一次运行中达到的最低库存。</translation>
+    </message>
+    <message>
+      <source>The highest stock reached in a run.</source>
+      <translation>一次运行中达到的最高库存。</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run ends.</source>
+      <translation>运行结束时的备件库存。</translation>
+    </message>
+    <message>
+      <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
+      <translation>一次运行中需要备件而库存为零、工作不得不等待的次数。这是次数，不是时间：0.81 表示整个备件池每次运行约等待 0.81 次。等待的时间见“驱动因素”页。</translation>
+    </message>
+    <message>
+      <source>The fewest units free at once in a run.</source>
+      <translation>一次运行中同时空闲的最少单位数。</translation>
+    </message>
+    <message>
+      <source>The most units free at once in a run.</source>
+      <translation>一次运行中同时空闲的最多单位数。</translation>
+    </message>
+    <message>
+      <source>Units free when a run ends.</source>
+      <translation>运行结束时空闲的单位数。</translation>
+    </message>
+    <message>
+      <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
+      <translation>一次运行中工作需要此资源而空闲单位不足、不得不等待的次数。这是次数，不是时间。与 Raptor 7 相同，计划维护的一次等待计为两次。等待的时间见“驱动因素”页。</translation>
+    </message>
+    <message>
+      <source>Cost of a run.</source>
+      <translation>一次运行的成本。</translation>
+    </message>
+    <message>
+      <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
+      <translation>模块各状态的全部成本：运行、修理、空闲、等待、备用、计划维护和完成。</translation>
+    </message>
+    <message>
+      <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
+      <translation>模块自有库存的初始备件、新备件和紧急运输。使用备件池的模块，其备件计入备件池。</translation>
+    </message>
+    <message>
+      <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
+      <translation>模块完成时的固定成本：永久失效或不再需要。</translation>
+    </message>
+    <message>
+      <source>Cost of the events in the hierarchy.</source>
+      <translation>该层级中事件的成本。</translation>
+    </message>
+    <message>
+      <source>Running cost: the time the block was running.</source>
+      <translation>运行成本：模块运行的时间。</translation>
+    </message>
+    <message>
+      <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
+      <translation>修理成本：每次修理的固定成本和所用时间。</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was good but idle.</source>
+      <translation>模块完好但空闲的时间的成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
+      <translation>修理等待备件、资源或后勤延迟的时间的成本。</translation>
+    </message>
+    <message>
+      <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
+      <translation>计划维护成本：每次维护的固定成本和所用时间。</translation>
+    </message>
+    <message>
+      <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
+      <translation>计划维护等待备件、资源或后勤延迟的时间的成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was on standby.</source>
+      <translation>模块处于备用状态的时间的成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
+      <translation>模块完成之后的时间的成本：永久失效或不再需要。</translation>
+    </message>
+    <message>
+      <source>Cost of the spares bought during a run.</source>
+      <translation>运行期间购买备件的成本。</translation>
+    </message>
+    <message>
+      <source>Extra shipping paid for emergency spares in a run.</source>
+      <translation>一次运行中为紧急备件支付的额外运输费。</translation>
+    </message>
+    <message>
+      <source>Cost charged each time the resource was used.</source>
+      <translation>每次使用资源时收取的成本。</translation>
+    </message>
+    <message>
+      <source>Cost for all the time the resource was used; not a rate.</source>
+      <translation>资源全部使用时间的成本；不是费率。</translation>
+    </message>
+    <message>
+      <source>For a spare pool, the cost of spares bought during a run. For a resource, the cost for all the time it was used; not a rate.</source>
+      <translation>对于备件池，为运行期间购买备件的成本。对于资源，为其全部使用时间的成本；不是费率。</translation>
+    </message>
+    <message>
+      <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
+      <translation>对于备件池，为紧急备件的额外运输费。对于资源，为每次使用时收取的成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event succeeded.</source>
+      <translation>事件成功时的成本。</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event failed.</source>
+      <translation>事件失败时的成本。</translation>
+    </message>
+    <message>
+      <source>Average flow divided by average capacity: how much of what the node could pass was used.</source>
+      <translation>平均流量除以平均容量：节点可通过的量中实际使用的比例。</translation>
+    </message>
+    <message>
+      <source>Average capacity divided by the highest capacity: how much of the node's best was there to use.</source>
+      <translation>平均容量除以最高容量：节点最佳能力中可供使用的比例。</translation>
+    </message>
+    <message>
+      <source>The block's share of all block failures in a run.</source>
+      <translation>一次运行中该模块占全部模块失效的比例。</translation>
+    </message>
+    <message>
+      <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
+      <translation>该模块占所有模块不工作时间总和的比例：修理、计划维护、等待、空闲和完成。系统正常时模块也可能停机。</translation>
+    </message>
+    <message>
+      <source>The block's share of the cost of all the blocks.</source>
+      <translation>该模块占全部模块成本的比例。</translation>
+    </message>
+    <message>
+      <source>The share of the time the element was good. The lowest are the weakest.</source>
+      <translation>元素完好的时间比例。最低的即最薄弱。</translation>
+    </message>
+    <message>
+      <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
+      <translation>将试验次数设为实际所用的运行次数并关闭此选项，可一步撤销。多核运行时，总数不同则试验的划分也不同，因此下次结果精度相同，但数字不会逐位一致。</translation>
+    </message>
+    <message>
+      <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
+      <translation>将试验次数设为目标大约所需的次数，可一步撤销，并保持此选项开启：下次运行从头开始，一旦精度足够即结束。</translation>
+    </message>
+    <message>
+      <source>Delivered capacity fraction</source>
+      <translation>交付容量比例</translation>
+    </message>
+    <message>
+      <source>Time between outages</source>
+      <translation>停运间隔时间</translation>
+    </message>
+    <message>
+      <source>Mean downtime</source>
+      <translation>平均停机时间</translation>
+    </message>
+    <message>
+      <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
+      <translation>结果精度足够时，在最后一次试验之前结束运行。试验次数即为最多运行的次数。运行期间可随时开启、关闭或更改。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Any visible change</source>
+      <translation>任何可见变化</translation>
+    </message>
+    <message>
+      <source>Changes over 1%</source>
+      <translation>超过 1% 的变化</translation>
+    </message>
+    <message>
+      <source>Changes over 5%</source>
+      <translation>超过 5% 的变化</translation>
+    </message>
+    <message>
       <source>Green ≥</source>
       <translation>绿色 ≥</translation>
     </message>
@@ -12135,10 +12871,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Share of downtime</source>
       <translation>停机时间占比</translation>
-    </message>
-    <message>
-      <source>Lost capacity</source>
-      <translation>容量损失</translation>
     </message>
     <message>
       <source>Weak link (own metric)</source>
@@ -12373,8 +13105,36 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>每次运行的完全故障数</translation>
     </message>
     <message>
-      <source>Delivered fraction</source>
-      <translation>交付比例</translation>
+      <source>of the unavailability</source>
+      <translation>（占不可用度）</translation>
+    </message>
+    <message>
+      <source>of 1 − reliability</source>
+      <translation>（占 1 − 可靠度）</translation>
+    </message>
+    <message>
+      <source>of the lost flow</source>
+      <translation>（占损失流量）</translation>
+    </message>
+    <message>
+      <source>of its value</source>
+      <translation>（占其数值）</translation>
+    </message>
+    <message>
+      <source>time between outages</source>
+      <translation>停运间隔时间</translation>
+    </message>
+    <message>
+      <source>mean downtime</source>
+      <translation>平均停机时间</translation>
+    </message>
+    <message>
+      <source>missed</source>
+      <translation>未达成</translation>
+    </message>
+    <message>
+      <source>on the line</source>
+      <translation>处于临界</translation>
     </message>
     <message>
       <source>share of the generated flow delivered</source>
@@ -13195,12 +13955,32 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1 次部件故障</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>年度图表要求模型的时间单位为小时；此模型以 %1 计量。</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>年度图表需要以时间计量的模型；此模型以 %1 计量。</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>需要至少整年长度的运行（8,760 小时）；此次运行为 %1 小时。</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>年度成本需要以时间计量的模型；此模型以 %1 计量。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>需要至少整年长度的运行（%1 %2）；此次运行为 %3 %4。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>需要至少整一年的运行（%1 %2）。</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2. It reached ± %3 %.</source>
+      <translation>注：全部 %1 次试验均已运行，仍未达到目标：%2。实际达到 ± %3 %。</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2. It reached ± %3 %. The target needs about %4 trials.</source>
+      <translation>注：全部 %1 次试验均已运行，仍未达到目标：%2。实际达到 ± %3 %。达到目标约需 %4 次试验。</translation>
+    </message>
+    <message>
+      <source>%1 was within ± %2 % at %3 % confidence</source>
+      <translation>%1的误差在 ± %2 % 以内（置信度 %3 %）</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -13521,10 +14301,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Who loses the capacity</source>
       <translation>谁损失了容量</translation>
-    </message>
-    <message>
-      <source>Downtime against lost capacity</source>
-      <translation>停机时间与容量损失对比</translation>
     </message>
     <message>
       <source>Downtime share against lost capacity</source>
@@ -14099,6 +14875,26 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>占总量比例</translation>
     </message>
     <message>
+      <source>average gain (points)</source>
+      <translation>平均增益（百分点）</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>更改后</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>当前</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>当前平均值</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>无变化</translation>
+    </message>
+    <message>
       <source>availability (axis zoomed)</source>
       <translation>可用性（坐标轴已放大）</translation>
     </message>
@@ -14255,8 +15051,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>能量损失占比</translation>
     </message>
     <message>
-      <source>capacity-weighted availability</source>
-      <translation>容量加权可用性</translation>
+      <source>delivered capacity fraction</source>
+      <translation>交付容量比例</translation>
     </message>
     <message>
       <source>the lost flow</source>
@@ -15137,10 +15933,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>未记录到停运，因此每年都完全可用：没有可逐年绘制的内容。</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>需要至少整一年的运行 (8,760 小时)。</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>
@@ -16819,10 +17611,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>事件状态</translation>
     </message>
     <message>
-      <source>Extended results</source>
-      <translation>扩展结果</translation>
-    </message>
-    <message>
       <source>Hierarchy availability</source>
       <translation>层级可用性</translation>
     </message>
@@ -16907,10 +17695,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>就绪 %</translation>
     </message>
     <message>
-      <source>Avg available</source>
-      <translation>平均可用</translation>
-    </message>
-    <message>
       <source>Avg capacity</source>
       <translation>平均容量</translation>
     </message>
@@ -16921,14 +17705,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Avg lost flow</source>
       <translation>平均损失流量</translation>
-    </message>
-    <message>
-      <source>Avg stock</source>
-      <translation>平均库存</translation>
-    </message>
-    <message>
-      <source>Avg used</source>
-      <translation>平均使用</translation>
     </message>
     <message>
       <source>Blue %</source>
@@ -16943,36 +17719,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>容量能力比</translation>
     </message>
     <message>
-      <source>Cost %</source>
-      <translation>成本 %</translation>
-    </message>
-    <message>
-      <source>Delays</source>
-      <translation>延迟</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>已耗尽 %</translation>
-    </message>
-    <message>
-      <source>Downtime %</source>
-      <translation>停机时间 %</translation>
-    </message>
-    <message>
-      <source>Emergency shipping</source>
-      <translation>紧急运输</translation>
-    </message>
-    <message>
-      <source>End available</source>
-      <translation>期末可用</translation>
-    </message>
-    <message>
-      <source>End stock</source>
-      <translation>期末库存</translation>
-    </message>
-    <message>
-      <source>Failures %</source>
-      <translation>故障 %</translation>
     </message>
     <message>
       <source>Flow loss</source>
@@ -16981,18 +17729,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Green %</source>
       <translation>绿色 %</translation>
-    </message>
-    <message>
-      <source>Initial spares</source>
-      <translation>初始备件</translation>
-    </message>
-    <message>
-      <source>Item</source>
-      <translation>项目</translation>
-    </message>
-    <message>
-      <source>Max available</source>
-      <translation>最大可用</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -17007,24 +17743,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最大损失流量</translation>
     </message>
     <message>
-      <source>Max stock</source>
-      <translation>最大库存</translation>
-    </message>
-    <message>
-      <source>Max used</source>
-      <translation>最大使用</translation>
-    </message>
-    <message>
       <source>Maximum</source>
       <translation>最大值</translation>
-    </message>
-    <message>
-      <source>Measure</source>
-      <translation>度量</translation>
-    </message>
-    <message>
-      <source>Min available</source>
-      <translation>最小可用</translation>
     </message>
     <message>
       <source>Min capacity</source>
@@ -17039,14 +17759,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最小损失流量</translation>
     </message>
     <message>
-      <source>Min stock</source>
-      <translation>最小库存</translation>
-    </message>
-    <message>
-      <source>Min used</source>
-      <translation>最小使用</translation>
-    </message>
-    <message>
       <source>Minimum</source>
       <translation>最小值</translation>
     </message>
@@ -17055,24 +17767,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>橙色 %</translation>
     </message>
     <message>
-      <source>PM hold</source>
-      <translation>PM 等待</translation>
-    </message>
-    <message>
       <source>PM hold %</source>
       <translation>PM 等待 %</translation>
-    </message>
-    <message>
-      <source>Per time cost</source>
-      <translation>单位时间成本</translation>
-    </message>
-    <message>
-      <source>Per use cost</source>
-      <translation>每次使用成本</translation>
-    </message>
-    <message>
-      <source>Pool</source>
-      <translation>备件池</translation>
     </message>
     <message>
       <source>Red %</source>
@@ -17089,14 +17785,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Running %</source>
       <translation>运行中 %</translation>
-    </message>
-    <message>
-      <source>Spare source</source>
-      <translation>备件来源</translation>
-    </message>
-    <message>
-      <source>St. dev.</source>
-      <translation>标准差</translation>
     </message>
     <message>
       <source>Standby %</source>
@@ -17825,10 +18513,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
       <translation>单步执行时：让本次运行完成，并在下一次运行的第一个变化处停止。后台批次中：放弃当前运行并开始下一次运行</translation>
-    </message>
-    <message>
-      <source>Animate</source>
-      <translation>动画</translation>
     </message>
     <message>
       <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
@@ -18849,10 +19533,6 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>平均容量</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability</source>
-      <translation>容量加权可用性</translation>
-    </message>
-    <message>
       <source>System down cost</source>
       <translation>系统停机成本</translation>
     </message>
@@ -18879,10 +19559,6 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>Failure rate</source>
       <translation>故障率</translation>
-    </message>
-    <message>
-      <source>Off</source>
-      <translation>关闭</translation>
     </message>
     <message>
       <source>cut in this phase</source>
@@ -19129,10 +19805,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>容量目标</translation>
     </message>
     <message>
-      <source>Target capacity-weighted availability, in % (0 = none).
+      <source>Target delivered capacity fraction, in % (0 = none).
 Saved in the model; the simulation does not change.</source>
-      <translation>容量加权可用性目标，以 % 表示（0 = 无）。
-保存在模型中；不影响仿真。</translation>
+      <translation>交付容量比例目标，以 % 表示（0 = 无）。
+保存在模型中；仿真不变。</translation>
     </message>
     <message>
       <source>Target line</source>
@@ -19145,6 +19821,14 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Start the axis at, in % (0 = fit to the data):</source>
       <translation>坐标轴起点，以 % 表示（0 = 适应数据）：</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off.</source>
+      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：动画已关闭。</translation>
+    </message>
+    <message>
+      <source>Draw this chart step by step, in the order the simulation produced it</source>
+      <translation>按仿真产生的顺序逐步绘制此图表</translation>
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off. Use Step to go through the runs one at a time.</source>
@@ -20727,10 +21411,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>可靠性公式速查 — 以方程形式列出每项报告指标，共一页</translation>
     </message>
     <message>
-      <source>Back</source>
-      <translation>后退</translation>
-    </message>
-    <message>
       <source>Forward</source>
       <translation>前进</translation>
     </message>
@@ -21399,28 +22079,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>正在运行第一批</translation>
     </message>
     <message>
-      <source>Time between outages</source>
-      <translation>停运间隔时间</translation>
-    </message>
-    <message>
-      <source>Mean downtime</source>
-      <translation>平均停机时间</translation>
-    </message>
-    <message>
-      <source>Use these trials</source>
-      <translation>使用这些试验数</translation>
-    </message>
-    <message>
       <source>the model already runs this many trials</source>
       <translation>模型已按此试验数运行</translation>
     </message>
     <message>
       <source>Within</source>
       <translation>误差范围</translation>
-    </message>
-    <message>
-      <source>Confidence</source>
-      <translation>置信度</translation>
     </message>
     <message>
       <source>At most</source>
@@ -21583,20 +22247,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>最小流量（各运行平均）</translation>
     </message>
     <message>
-      <source>Ave Flow</source>
-      <translation>平均流量</translation>
-    </message>
-    <message>
       <source>Max Flow (avg runs)</source>
       <translation>最大流量（各运行平均）</translation>
     </message>
     <message>
       <source>Max Flow (best)</source>
       <translation>最大流量（最佳）</translation>
-    </message>
-    <message>
-      <source>Usage</source>
-      <translation>使用情况</translation>
     </message>
     <message>
       <source>Min Cap (worst)</source>
@@ -21607,20 +22263,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>最小容量（各运行平均）</translation>
     </message>
     <message>
-      <source>Ave Cap</source>
-      <translation>平均容量</translation>
-    </message>
-    <message>
       <source>Max Cap (avg runs)</source>
       <translation>最大容量（各运行平均）</translation>
     </message>
     <message>
       <source>Max Cap (best)</source>
       <translation>最大容量（最佳）</translation>
-    </message>
-    <message>
-      <source>Capability</source>
-      <translation>能力</translation>
     </message>
     <message>
       <source>Green — fully working.</source>
@@ -21661,6 +22309,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>fraction of MISSION time working (full precision)</source>
       <translation>任务时间内处于工作状态的比例（完整精度）</translation>
+    </message>
+    <message>
+      <source>End of Run</source>
+      <translation>运行结束</translation>
+    </message>
+    <message>
+      <source>Final Results</source>
+      <translation>最终结果</translation>
     </message>
     <message>
       <source>target set on the Charts page and saved with the model</source>
@@ -21787,12 +22443,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>节点 — 分级相同；可信性不包括蓝色/棕色/橙色</translation>
     </message>
     <message>
-      <source>End of Run</source>
-      <translation>运行结束</translation>
-    </message>
-    <message>
-      <source>Final Results</source>
-      <translation>最终结果</translation>
+      <source>Totals</source>
+      <translation>合计</translation>
     </message>
     <message>
       <source>One file per dataset, from this run's own results.</source>
@@ -21805,6 +22457,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Log</source>
       <translation>日志</translation>
+    </message>
+    <message>
+      <source>Go to hierarchy…</source>
+      <translation>转到层级…</translation>
     </message>
     <message>
       <source>Spare Pools — stock levels, arrival cadence, emergency shipping</source>
@@ -22005,6 +22661,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>No system outage in these runs.</source>
       <translation>这些运行中没有系统停运。</translation>
+    </message>
+    <message>
+      <source>Before and After</source>
+      <translation>更改前后</translation>
+    </message>
+    <message>
+      <source>Results Story</source>
+      <translation>结果故事</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
@@ -22585,8 +23249,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>两者占比之差小于其抽样误差的两倍，因此另一批运行可能使顺序颠倒。如果确有差异，更多的运行可将它们区分开。</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability is mean delivered flow divided by the flow generated. Availability alone only says whether any flow got through.</source>
-      <translation>容量加权可用性是平均交付流量除以产生的流量。可用性本身只说明是否有流量通过。</translation>
+      <source>Delivered capacity fraction is mean delivered flow divided by the flow generated. Availability alone only says whether any flow got through.</source>
+      <translation>交付容量比例是平均交付流量除以产生的流量。可用性本身只说明是否有流量通过。</translation>
     </message>
     <message>
       <source>A system can be 'up' while delivering less than the demand: capacity analysis measures the flow that actually arrives, not just whether any path is open.</source>
@@ -22703,6 +23367,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Component PMs</source>
       <translation>部件 PM 数</translation>
+    </message>
+    <message>
+      <source>Capacity-weighted availability</source>
+      <translation>容量加权可用性</translation>
     </message>
     <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
@@ -22917,8 +23585,20 @@ The command line's `raptor set` takes the same text.</source>
       <translation>未命名（窗口 %1）</translation>
     </message>
     <message>
+      <source>Precise enough after %1 of %2 runs — results ready</source>
+      <translation>%2 次运行中完成 %1 次后精度已足够 — 结果已就绪</translation>
+    </message>
+    <message>
+      <source>Completed %1 runs, not precise enough yet</source>
+      <translation>已完成 %1 次运行，精度仍不足</translation>
+    </message>
+    <message>
       <source>Stopped after %1, %2 event-log lines</source>
       <translation>在 %1 后停止，%2 行事件日志</translation>
+    </message>
+    <message>
+      <source>Completed %1 runs, not precise enough yet — it needs about %2</source>
+      <translation>已完成 %1 次运行，精度仍不足 — 约需 %2 次</translation>
     </message>
     <message>
       <source> (%1 GB free there now)</source>
@@ -23235,20 +23915,20 @@ Keep going with %2?</source>
 %1</translation>
     </message>
     <message>
-      <source>Completed %1 successfully — results ready (importance measures included)</source>
-      <translation>已成功完成 %1 — 结果已就绪（含重要度度量）</translation>
-    </message>
-    <message>
-      <source>Completed %1 successfully — results ready</source>
-      <translation>已成功完成 %1 — 结果已就绪</translation>
-    </message>
-    <message>
       <source>Speed: %1 ev/s (%2s/ev)</source>
       <translation>速度：%1 事件/秒（%2 秒/事件）</translation>
     </message>
     <message>
       <source>Stopped after %1 — results ready</source>
       <translation>在 %1 后停止 — 结果就绪</translation>
+    </message>
+    <message>
+      <source>Completed %1 successfully — results ready (importance measures included)</source>
+      <translation>已成功完成 %1 — 结果已就绪（含重要度度量）</translation>
+    </message>
+    <message>
+      <source>Completed %1 successfully — results ready</source>
+      <translation>已成功完成 %1 — 结果已就绪</translation>
     </message>
     <message>
       <source>downtime attribution was not calculated: %1</source>
@@ -23667,10 +24347,6 @@ Outside the current stop scope</source>
     <message>
       <source>Show %1 items in “%2”…</source>
       <translation>显示“%2”中的 %1 个项目…</translation>
-    </message>
-    <message>
-      <source>%1 of runs reached %2 %3</source>
-      <translation>%1 的运行达到 %2 %3</translation>
     </message>
     <message>
       <source>%1: %2 of %3, mostly %4</source>
@@ -24579,10 +25255,6 @@ Click to select it on the diagram</source>
 停机时间的 %3 经过此步骤（%4 次停运）</translation>
     </message>
     <message>
-      <source>Period %1: median %2, 5-95 % %3-%4, worst %5 in %6 run(s)</source>
-      <translation>周期 %1：中位数 %2，5-95 % %3-%4，最差 %5，共 %6 次运行</translation>
-    </message>
-    <message>
       <source>%1
 Share of lost capacity: %2
 Lost energy: %3 (flow x time)
@@ -24607,6 +25279,22 @@ Click to select it on the diagram</source>
 损失能量：%3（流量 x 时间）
 占停机时间：%4
 单击可在图上选择</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2.</source>
+      <translation>注：全部 %1 次试验均已运行，仍未达到目标：%2。</translation>
+    </message>
+    <message>
+      <source>Note: the run ended early, after %1 of %2 trials: %3.</source>
+      <translation>注：运行在 %2 次试验中的第 %1 次后提前结束：%3。</translation>
+    </message>
+    <message>
+      <source> It reached ± %1 %.</source>
+      <translation>实际达到 ± %1 %。</translation>
+    </message>
+    <message>
+      <source> The target needs about %1 trials.</source>
+      <translation>达到目标约需 %1 次试验。</translation>
     </message>
     <message>
       <source>%1 results discarded — model edited</source>
@@ -25993,16 +26681,16 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
       <translation>未收集绘图数据：%1</translation>
     </message>
     <message>
-      <source>Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (capacity-weighted availability %4)   ·   Flow loss (min · avg · max): %5</source>
-      <translation>产生的流量：%1   ·   产出单位数：%2   ·   平均流量：%3（容量加权可用性 %4）   ·   流量损失（最小 · 平均 · 最大）：%5</translation>
+      <source>Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (delivered capacity fraction %4)   ·   Flow loss (min · avg · max): %5</source>
+      <translation>产生的流量：%1   ·   产出单位数：%2   ·   平均流量：%3（交付容量比例 %4）   ·   流量损失（最小 · 平均 · 最大）：%5</translation>
     </message>
     <message>
       <source>Flow generated: %1   ·   Units produced: %2   ·   Flow loss (min · avg · max): %3</source>
       <translation>产生的流量：%1   ·   产出单位数：%2   ·   流量损失（最小 · 平均 · 最大）：%3</translation>
     </message>
     <message>
-      <source>   ·   Mean flow: %1 (capacity-weighted availability %2)</source>
-      <translation>   ·   平均流量：%1（容量加权可用性 %2）</translation>
+      <source>   ·   Mean flow: %1 (delivered capacity fraction %2)</source>
+      <translation>   ·   平均流量：%1（交付容量比例 %2）</translation>
     </message>
     <message>
       <source>Weak Link Analysis — %1 run(s). Colour bands and metric come from Results ▸ Bands; hover any cell or chip for details.</source>
@@ -26617,10 +27305,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>未运行：%1</translation>
     </message>
     <message>
-      <source>Hierarchy: %1</source>
-      <translation>层级：%1</translation>
-    </message>
-    <message>
       <source>Opens the %1 group of ribbon commands</source>
       <translation>打开功能区的“%1”命令组</translation>
     </message>
@@ -27029,8 +27713,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>最差：%1</translation>
     </message>
     <message>
-      <source>the model's time unit is %1: give the period length in that unit</source>
-      <translation>模型的时间单位为%1：请以该单位给出周期长度</translation>
+      <source>the model's unit is %1, which has no years: give the period length in that unit</source>
+      <translation>模型的单位是%1，没有年的概念：请以该单位给出周期长度</translation>
     </message>
     <message>
       <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
@@ -27041,8 +27725,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>系统每次运行停机 %1 %2，共 %3 次停运（%4 次运行）</translation>
     </message>
     <message>
+      <source>on the line: %1 above the target, but these runs only resolve ± %2</source>
+      <translation>处于临界：比目标高 %1，但这些运行只能分辨 ± %2</translation>
+    </message>
+    <message>
       <source>Capacity delivered %1 against the capacity target %2: %3; %4.</source>
       <translation>交付容量 %1，容量目标 %2：%3；%4。</translation>
+    </message>
+    <message>
+      <source>on the line: %1 below the target, but these runs only resolve ± %2</source>
+      <translation>处于临界：比目标低 %1，但这些运行只能分辨 ± %2</translation>
     </message>
     <message>
       <source>missed by %1 points</source>
@@ -27089,12 +27781,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>%1 次运行 · 模型 %2 · 运行 %3</translation>
     </message>
     <message>
-      <source>%1 is %2; the target is %3 %4 (met).</source>
-      <translation>%1为 %2；目标为 %3 %4（达成）。</translation>
-    </message>
-    <message>
-      <source>%1 is %2; the target is %3 %4 (missed).</source>
-      <translation>%1为 %2；目标为 %3 %4（未达成）。</translation>
+      <source>%1 is %2; the target is %3 %4 (%5).</source>
+      <translation>%1为 %2；目标为 %3 %4（%5）。</translation>
     </message>
     <message>
       <source>%1 (from %2 outages: a rough figure)</source>
@@ -27129,16 +27817,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>各次运行交付了 %1 的需求。</translation>
     </message>
     <message>
-      <source>; missed by %1</source>
-      <translation>；未达成，相差 %1</translation>
-    </message>
-    <message>
       <source>%1 inside, %2 started an outage</source>
       <translation>内部 %1 个，%2 个引发了停运</translation>
     </message>
     <message>
       <source>A run costs %1 on average.</source>
       <translation>每次运行平均成本为 %1。</translation>
+    </message>
+    <message>
+      <source>; missed by %1</source>
+      <translation>；未达成，相差 %1</translation>
     </message>
     <message>
       <source>  %1not entered</source>

@@ -15,6 +15,9 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QCompleter, QListView
 
+from raptor.gui import i18n
+from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+
 from raptor.core.fileio.element_size import NAME_COLUMNS
 
 
@@ -132,7 +135,7 @@ def parent_of(rbd: Any, kind: str, oid: int) -> int:
     return 0
 
 
-class ScopeBox(QComboBox):
+class ScopeBox(HierarchyTreePicker):
     """*Whole model* or one hierarchy: hides `combo`'s entries outside it.
 
     `homes[i]` is the hierarchy entry i sits in directly (0 for the top
@@ -141,17 +144,17 @@ class ScopeBox(QComboBox):
 
     def __init__(self, rbd: Any, combo: QComboBox, homes: list[int | None]) -> None:
         super().__init__()
-        # Hierarchy names are model data, not chrome.
-        self.setProperty("raptor_ignore_i18n", True)
         self._combo = combo
         self._homes = list(homes)
         self._paths = hierarchy_paths(rbd)
         self.setToolTip("Show only what is inside one hierarchy (and the "
                         "hierarchies inside it)")
-        self.addItem("Whole model", None)
-        self.addItem("Top level only", 0)
-        for hid, (path, _parent) in sorted(self._paths.items(), key=lambda kv: kv[1][0].lower()):
-            self.addItem(path, hid)
+        self.set_hierarchies([
+            {"id": -1, "name": i18n.tr("Top level only"), "data": 0},
+            *({"id": hid, "name": path.split(" ▸ ")[-1], "label": path,
+               "path": path.split(" ▸ "), "parent": parent}
+              for hid, (path, parent) in sorted(
+                  self._paths.items(), key=lambda kv: kv[1][0].lower()))])
         self.setVisible(bool(self._paths))
         self.currentIndexChanged.connect(self._apply)
 

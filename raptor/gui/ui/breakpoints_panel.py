@@ -25,7 +25,7 @@ from raptor.core.debug.refs import ElementKind, ElementRef
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.breakpoint_labels import name_label, summary_label
-from raptor.gui.ui.element_picker import searchable
+from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
 from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
 from raptor.gui.ui.flow_layout import FlowLayout
 
@@ -301,7 +301,7 @@ class BreakpointsPanel(QWidget):
         scope_extra.setContentsMargins(0, 0, 0, 0)
         self.scope_in_label = QLabel("In:")
         scope_extra.addWidget(self.scope_in_label)
-        self.scope_target_combo = searchable(QComboBox())
+        self.scope_target_combo = HierarchyTreePicker(home_text="")
         self.scope_target_combo.setAccessibleName("Scope hierarchy")
         self.scope_target_combo.setToolTip("Hierarchy whose subtree is in scope")
         scope_extra.addWidget(self.scope_target_combo, 1)

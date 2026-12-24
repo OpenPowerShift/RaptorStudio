@@ -28,6 +28,7 @@ import itertools
 import json
 import os
 import re
+import time
 import weakref
 
 from raptor.api import run_needs
@@ -42,7 +43,7 @@ from PySide6.QtWidgets import QAbstractItemView
 
 from typing import Any, cast
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QApplication,
@@ -64,6 +65,8 @@ from raptor.gui.ui.results_graphs_mixin import ResultsGraphsMixin
 from raptor.gui.ui.results_raw_mixin import ResultsRawMixin
 
 
+from raptor.gui.widgets import change_flash
+from raptor.gui.widgets.sticky_headers import keep_headers
 from raptor.gui.ui.results_common import (  # noqa: F401  (names tests and callers import from here)
     _mono_font,
     _pct_short,
@@ -86,7 +89,7 @@ from raptor.gui.ui.results_common import (  # noqa: F401  (names tests and calle
     _StatefulTable,
     _ViewportContextMenuFilter,
     _TableActionStrip,
-    _FitTable,
+    _FitTable, mark_total,
     _sort_key,
     _SortItem,
     _MetricCard,
@@ -165,9 +168,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     #: have changed). The window uses it to tell the Inspector whether an
     #: edit will cost the user their results.
     contents_changed = Signal()
+    #: *Stop early when…* was changed on the Overview.
+    stop_when_changed = Signal(dict)
+    #: *Use these trials*: the number of runs an early stop took.
+    use_trials = Signal(int)
     #: a chart or the Drivers tab asked to switch run options on (run_needs
     #: keys) and run again
     enable_requested = Signal(list)
+    #: the story player's last scene asked for tested changes
+    recommend_requested = Signal()
     #: User switched Raptor 7 Analysis Type in the Weak Link tab.
     weak_analysis_type_changed = Signal(str)
     #: The metric the Importance tab is measured on changed. The canvas
@@ -330,6 +339,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         lay.setContentsMargins(SPACING["lg"], SPACING["md"], SPACING["lg"], SPACING["md"])
         lay.setSpacing(SPACING["md"])
 
+        from raptor.gui.ui.preview_note import PreviewNote
+        self._overview_note = PreviewNote()
+        lay.addWidget(self._overview_note)
         self._summary_sentence = QLabel("")
         self._summary_sentence.setWordWrap(True)
         self._summary_sentence.setObjectName("SummarySentence")
@@ -346,6 +358,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._manifest_label.setVisible(False)
         lay.addWidget(self._manifest_label)
 
+        from raptor.gui.widgets.stop_when import StopWhen
+        self._stop_when = StopWhen()
+        self._stop_when.changed.connect(self.stop_when_changed)
+        self._stop_when.use_trials.connect(self.use_trials)
+        lay.addWidget(self._stop_when)
+
         cards = QGridLayout()
         cards.setHorizontalSpacing(SPACING["sm"])
         cards.setVerticalSpacing(SPACING["sm"])
@@ -353,7 +371,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             ("Availability", "fraction of time working (full precision)"),
             # capacity analysis only (#646): a farm can be available 0.995
             # of the time yet deliver 0.970 of its energy
-            ("Delivered fraction", "share of the generated flow delivered"),
+            ("Delivered capacity fraction", "share of the generated flow delivered"),
             # plain words: a model with no phases has no "missions", and
             # "downings" was jargon; MTBDE is each run's own figure averaged
             # (the summary line below gives the pooled rate)
@@ -508,6 +526,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._story_page.measure_clicked.connect(self._explain_measure)
         self._story_page.drivers_requested.connect(
             lambda: self._tabs.setCurrentWidget(self._drivers_page))
+        self._story_page.play_requested.connect(self.play_story)
         lay.addWidget(self._story_page)
 
         self._runs_table = QTreeWidget()
@@ -521,6 +540,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # stretch it makes the scroll-body layout oscillate under
         # re-polish. The table's stretch fills the body.
         lay.addWidget(self._runs_table, 1)
+        # Spare height goes below: with the run list hidden (a batch still
+        # running) it stretched the lines above instead.
+        lay.addStretch(0)
         body.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self._overview_page = page
 
@@ -542,6 +564,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # from the engine's structured capacity snapshot.
         self._details_tabs = QTabWidget()
         self._details_tabs.setDocumentMode(True)
+        # The list down the left chooses the page, as on Charts; the tab
+        # row it replaces ran off the edge of a narrow dock.
+        self._details_tabs.tabBar().hide()
         self._detail_tables: dict[str, QTableWidget] = {}
         self._details_tabs.currentChanged.connect(self._remember_details_tab)
 
@@ -557,13 +582,14 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # level-filter path as canvas navigation via a signal MainWindow
         # subscribes to.
         self._hier_filter_label = QLabel("Hierarchy:")
+        from raptor.gui.ui.preview_note import PreviewNote
+        self._tables_note = PreviewNote()
+        bar.addWidget(self._tables_note, 1)
         bar.addWidget(self._hier_filter_label)
         from PySide6.QtWidgets import QComboBox
-        from raptor.gui.ui.element_picker import searchable
-        self._hier_filter_combo = searchable(QComboBox())
-        # Model names, not chrome: never run them through the catalogue.
-        self._hier_filter_combo.setProperty("raptor_i18n_data_items", True)
-        self._hier_filter_combo.addItem("All", 0)
+        from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+        self._hier_filter_combo = HierarchyTreePicker(home_data=0)
+        self._hier_filter_combo.setMinimumWidth(180)
         self._hier_filter_combo.setToolTip(
             "Show only results for elements inside the chosen "
             "hierarchy")
@@ -594,19 +620,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         bar.addWidget(self._tag_filter_combo)
         self._tag_filter_label.setVisible(False)
         self._tag_filter_combo.setVisible(False)
-        bar.addStretch(1)
+        self._keep_place(True, self._tables_note)
         holder = QWidget()
         hv = QVBoxLayout(holder)
         hv.setContentsMargins(0, 0, 0, 0)
         hv.setSpacing(SPACING["xs"])
-        from raptor.gui.ui.preview_note import PreviewNote
-        self._tables_note = PreviewNote()
-        note_row = QHBoxLayout()
-        note_row.setContentsMargins(SPACING["md"], SPACING["xs"], SPACING["md"], 0)
-        note_row.addWidget(self._tables_note)
-        hv.addLayout(note_row)
         hv.addLayout(bar)
-        hv.addWidget(self._details_tabs, 1)
+        from raptor.gui.widgets.side_nav import SideNav
+        self._tables_nav = SideNav(self._details_tabs, i18n.tr("Tables"))
+        self._tables_nav.chosen.connect(self._on_table_chosen)
+        #: The tables on each page, for the list: kept while a running batch
+        #: builds only the page on screen, so the list does not come and go.
+        self._nav_tables: dict[str, list[str]] = {}
+        hv.addWidget(self._tables_nav, 1)
         self._details_holder = holder
 
     def _remember_details_tab(self, idx: int):
@@ -622,6 +648,67 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # Summary/Logistics are system-wide; showing the hierarchy
             # selector above them implied they were filtered.
             self._update_hier_filter_visibility()
+            self._sync_tables_nav()
+
+    def _table_titles(self, page: QWidget | None) -> list[QLabel]:
+        """The headings of the tables on `page`, top to bottom."""
+        if page is None:
+            return []
+        return [label for label in page.findChildren(QLabel, "TableTitle")
+                if not label.isHidden()]
+
+    @staticmethod
+    def _table_name(title: str) -> str:
+        """"Blocks (12) -- life-cycle costs" is "Blocks" in the list."""
+        return re.split(r"\s+(?:--|\()", title, maxsplit=1)[0].strip()
+
+    def _sync_tables_nav(self) -> None:
+        """Bring the list in step with the pages and the one on screen."""
+        from raptor.gui.widgets.side_nav import NavItem
+        tabs = self._details_tabs
+        items: list[NavItem] = []
+        for i in range(tabs.count()):
+            title = tabs.tabText(i)
+            names = [self._table_name(label.text())
+                     for label in self._table_titles(tabs.widget(i))]
+            if names or self._details_built in (None, title):
+                self._nav_tables[title] = names
+            items.append(NavItem(title, i18n.translate_source(title)))
+            names = self._nav_tables.get(title, [])
+            if len(names) > 1:
+                items += [NavItem(f"{title}\n{name}",
+                                  i18n.translate_source(name), child=True)
+                          for name in names]
+        index = tabs.currentIndex()
+        here = tabs.tabText(index) if index >= 0 else ""
+        now = self._tables_nav.current()
+        self._tables_nav.set_items(
+            items, now if now.split("\n")[0] == here else here)
+
+    def _on_table_chosen(self, key: str) -> None:
+        """A page, or one table on it, was picked in the list."""
+        title, _, name = key.partition("\n")
+        tabs = self._details_tabs
+        index = next((i for i in range(tabs.count())
+                      if tabs.tabText(i) == title), -1)
+        if index < 0:
+            return
+        tabs.setCurrentIndex(index)
+        # Later: a page a running batch has yet to build is built first.
+        QTimer.singleShot(0, lambda: self._scroll_to_table(name))
+
+    def _scroll_to_table(self, name: str) -> None:
+        page = self._details_tabs.currentWidget()
+        if not isinstance(page, QScrollArea):
+            return
+        top = 0
+        if name:
+            for label in self._table_titles(page):
+                if self._table_name(label.text()) == name:
+                    body = req(page.widget())
+                    top = label.mapTo(body, QPoint(0, 0)).y() - SPACING["sm"]
+                    break
+        page.verticalScrollBar().setValue(max(0, top))
 
     def _restore_details_view(self, title: str | None,
                               scroll: int = 0) -> None:
@@ -686,12 +773,13 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         narrows the list)."""
         combo = self._hier_filter_combo
         combo.blockSignals(True)
-        combo.clear()
-        combo.addItem("All", 0)
-        for hid in sorted(hiers, key=lambda h: hiers[h].lower()):
-            combo.addItem(hiers[hid], hid)
-        ci = combo.findData(current)
-        combo.setCurrentIndex(max(ci, 0))
+        ids = {path: hid for hid, path in hiers.items()}
+        combo.set_hierarchies([
+            {"id": hid, "name": path.split(" ▸ ")[-1],
+             "path": path.split(" ▸ "), "label": path,
+             "parent": ids.get(" ▸ ".join(path.split(" ▸ ")[:-1]), 0)}
+            for hid, path in sorted(hiers.items(), key=lambda e: e[1].lower())])
+        combo.setCurrentIndex(max(combo.findData(current), 0))
         combo.blockSignals(False)
         self._update_hier_filter_visibility()
 
@@ -710,6 +798,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         title = self._details_tabs.tabText(idx) if idx >= 0 else ""
         has = (title not in ("Summary", "Logistics", "Advanced")
                and combo.count() > 1 and self._has_per_hier_results())
+        self._keep_place(combo.count() > 1, combo, self._hier_filter_label)
         combo.setEnabled(has)
         combo.setVisible(has)
         self._hier_filter_label.setVisible(has)
@@ -770,6 +859,18 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _on_tag_filter_chosen(self, index: int) -> None:
         self.tag_filter_changed.emit(str(self._tag_filter_combo.itemData(index) or ""))
 
+    @staticmethod
+    def _keep_place(keep: bool, *widgets: QWidget) -> None:
+        """Whether a hidden widget's place in the row stays. The selectors sit
+        at the right of the row the Preliminary chip is in, and the tables
+        under it must not move as the reader goes from a page they filter to
+        one they do not, or as the run ends."""
+        for widget in widgets:
+            policy = widget.sizePolicy()
+            if policy.retainSizeWhenHidden() != keep:
+                policy.setRetainSizeWhenHidden(keep)
+                widget.setSizePolicy(policy)
+
     def _update_tag_filter_visibility(self) -> None:
         combo = getattr(self, "_tag_filter_combo", None)
         if combo is None:
@@ -778,11 +879,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         title = self._details_tabs.tabText(idx) if idx >= 0 else ""
         has = (title not in ("Summary", "Logistics", "Advanced")
                and combo.count() > 1 and self._has_per_hier_results())
+        self._keep_place(combo.count() > 1, combo, self._tag_filter_label)
         combo.setVisible(has)
         self._tag_filter_label.setVisible(has)
 
     def _on_hier_filter_changed(self, index: int):
-        hid = self._hier_filter_combo.itemData(index)
+        hid = self._hier_filter_combo.currentData()
         self.hierarchy_filter_changed.emit(int(hid or 0))
 
     @staticmethod
@@ -801,7 +903,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             name, STAT_COLUMN_TOOLTIPS.get(name.rstrip("1234"), ""))
 
     @staticmethod
-    def _scroll_wrap(widget: QWidget) -> QScrollArea:
+    def _scroll_wrap(widget: QWidget, page: str = "") -> QScrollArea:
         """Let `widget` (and any table inside it) grow to its full
         natural height and have this scroll area handle overflow, instead
         of a table's own small internal scrollbar."""
@@ -814,6 +916,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # drag the Results strip shorter. This way the page scrolls.
         scroll.setMinimumHeight(0)
         scroll.setWidget(widget)
+        keep_headers(scroll)
+        from raptor.gui.ui.column_tips import add_tips
+        for table in widget.findChildren(QTableWidget):
+            add_tips(page, table)
         return scroll
 
     #: Display elision threshold. The full name stays in the item's data
@@ -1125,7 +1231,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 pages[group].addStretch(1)
             # The table shows all its rows; this scroll area handles
             # overflow when the dock is short.
-            self._details_tabs.addTab(self._scroll_wrap(page), group)
+            self._details_tabs.addTab(self._scroll_wrap(page, group), group)
 
         # The dedicated Capacity tab, built from the engine's structured
         # per-run capacity snapshots. The Final_Results text only puts
@@ -1134,11 +1240,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return build() if only in (None, title) else QWidget()
 
         cap_page = page_of("Capacity", self._build_capacity_page)
-        self._details_tabs.addTab(self._scroll_wrap(cap_page), "Capacity")
+        self._details_tabs.addTab(self._scroll_wrap(cap_page, "Capacity"), "Capacity")
         cost_page = page_of("Cost", self._build_cost_page)
-        self._details_tabs.addTab(self._scroll_wrap(cost_page), "Cost")
+        self._details_tabs.addTab(self._scroll_wrap(cost_page, "Cost"), "Cost")
         weak_page = page_of("Weak Link", self._build_weak_page)
-        self._details_tabs.addTab(self._scroll_wrap(weak_page), "Weak Link")
+        self._details_tabs.addTab(self._scroll_wrap(weak_page, "Weak Link"), "Weak Link")
         if getattr(self, "_importance", None):
             imp_page = self._build_importance_page()
             self._details_tabs.addTab(self._scroll_wrap(imp_page),
@@ -1161,6 +1267,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # have run at model-load time when there were none yet --
         # re-evaluate now that the tables are built.
         self._update_hier_filter_visibility()
+        self._sync_tables_nav()
+
     def _section_widget(self, title: str, columns: list[str],
                         rows, *, sort_key: str | None = None,
                         default_sort: tuple[int, Qt.SortOrder] | None = None,
@@ -1233,6 +1341,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # Element-level sections read best alphabetically. Summary and
         # Logistics are ordered by the report itself (measures have a
         # meaningful sequence) and only sort once the user asks.
+        if measures:
+            table.setProperty("whole_system", True)    # no element's rows
+        for r_i, full in enumerate(full_names):
+            if not measures and (full == "Totals" or full.endswith("_Totals")):
+                # Costs add up, so their total follows the rows shown; an
+                # average or a count of stock may not.
+                mark_total(table, r_i,
+                           (lambda x: with_currency(_pfmt(str(x), "cost"),
+                                                    currency))
+                           if section_of(title) == "Cost" else None)
+                break
         report_order = (keep_report_order if keep_report_order is not None
                         else title.split(" - ", 1)[0]
                         in ("SUMMARY", "LOGISTICS"))
@@ -1251,11 +1370,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                      if ln.startswith("Results from")), "").strip()
         if not line:
             return
+        unit_text = f" {i18n.translate_unit(self._units)}" if self._units else ""
         m = re.match(r"Results from (\d+) runs? of sim time ([\d.]+)", line)
         if m:
             runs = int(m.group(1))
-            unit = (f" {i18n.translate_unit(self._units)}"
-                    if self._units else "")
+            unit = unit_text
             # The report line quotes the CONFIGURED term condition. A run
             # terminated early (Step ▸ Terminate) simulated less, so use
             # the per-run ending time when the run data carries it.
@@ -1285,6 +1404,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         hdr.setObjectName("SectionTitle")
         hdr.setWordWrap(True)
         v.addWidget(hdr)
+        from raptor.api.tables import stats_note
+        started = re.match(r"(Stats started at time) ([\d.,]+)$",
+                           stats_note(self._final_lines))
+        note = (f"{started.group(1)} {_pfmt(started.group(2).replace(',', ''), 'num')}"
+                f"{unit_text}" if started else stats_note(self._final_lines))
+        if note:
+            label = QLabel(note)
+            label.setObjectName("SectionNote")
+            v.addWidget(label)
 
     def _extended_notes(self) -> list[str]:
         """The Extended results section's own notes (an MTTFF that is a
@@ -2029,12 +2157,13 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         i18n.translate_widgets(self._drivers_page)
 
     def _yearly(self, outages: dict | None) -> dict | None:
-        """Year-by-year availability (and, with capacity analysis,
-        capacity-weighted availability) when the model's unit is hours;
-        None otherwise.  Built by the same function the API uses."""
-        if not outages or not self._units.lower().startswith("hour"):
+        """Availability (and, with capacity analysis, capacity-weighted
+        availability) year by year, or by equal lengths of the run when the
+        model's unit is not time.  Built by the same function the API uses."""
+        from raptor.api.insight.periods import default_spec, period_summary
+        spec = default_spec(self._units, outages) if outages else None
+        if outages is None or spec is None:
             return None
-        from raptor.api.insight.periods import HOURS_PER_YEAR, PeriodSpec, period_summary
         from raptor.api.series import parse_capacity_runs
         attribution = (self._drivers_page.attribution()
                        if hasattr(self, "_drivers_page") else None) or {}
@@ -2043,7 +2172,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if generated > 0:
             lines = list(self._stream_lines(getattr(self, "_cap_lines", None)))
             sinks = parse_capacity_runs("\n".join(lines)) if lines else None
-        return period_summary(outages, PeriodSpec(HOURS_PER_YEAR),
+        return period_summary(outages, spec,
                               capacity_runs=sinks, generated=generated,
                               rows=True, units=self._units)
 
@@ -2073,6 +2202,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._target = value if value and 0.0 < value <= 1.0 else None
         if hasattr(self, "_charts_page"):
             self._charts_page.set_target(self._target)
+        self._drivers_page.set_target(self._target)
         self._refresh_story()
         self.targets_changed.emit(self._target, self._capacity_target)
 
@@ -2098,6 +2228,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if hasattr(self, "_charts_page"):
             self._charts_page.set_target(self._target)
             self._charts_page.set_capacity_target(self._capacity_target)
+        self._drivers_page.set_target(self._target)
         self._refresh_story()
 
     @property
@@ -2109,6 +2240,57 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if self._capacity_target is not None:
             out["capacity"] = float(self._capacity_target)
         return out
+
+    def set_stop_when(self, setting: dict) -> None:
+        """The model's *Stop early when*, wherever it was changed."""
+        if setting == self._stop_when.setting():
+            return
+        self._stop_when.show_setting(setting)
+        self._show_margins()
+        self._show_precision()
+
+    #: per card: its key, its mean and standard error, how to write them
+    _margins: list[tuple[str, Any, Any]] = []
+
+    def _show_margins(self) -> None:
+        """"± 0.0004 (95 %)" on each card: half the confidence interval of
+        the mean. None where every run gave the same or too few gave any."""
+        from raptor.api.scenarios.stopping import t_critical
+        level = self._stop_when.setting()["confidence"]
+        for key, found, write in self._margins:
+            half = (t_critical(found.runs - 1, level) * found.sem
+                    if found is not None and found.runs > 1 else 0.0)
+            self._cards[key].set_margin(
+                f"± {write(half)} ({100 * level:.0f} %)" if half else "")
+
+    #: the runs whose precision the Overview shows, and the runs asked for
+    _precision_rows: tuple[Any, int] = ((), 0)
+
+    def _show_precision(self) -> None:
+        """How precise the figures on the page are, by the measure and the
+        confidence chosen."""
+        from raptor.api.scenarios import reached
+        from raptor.gui.widgets.stop_when import (
+            more_trials, precision_of, precision_words)
+        rows, total = self._precision_rows
+        if len(rows) < 2:
+            self._stop_when.show_status("")
+            return
+        setting = self._stop_when.setting()
+        now = reached(rows, precision_of(setting))
+        text = precision_words(now, setting, total)
+        ended = {} if total else (self._manifest or {}).get("ended_early") or {}
+        if ended:
+            text = i18n.tr("Ended early: {runs} of {asked} trials were enough.").format(
+                runs=f"{ended['runs']:,}", asked=f"{ended['asked']:,}") + " " + text
+        more = 0
+        if not (total or ended or now.met) and setting["on"]:
+            text = i18n.tr("Target not reached.") + " " + text
+            more = more_trials(now.runs_needed or 0)
+            if more:
+                text += " " + i18n.tr("It needs about {n} runs in all.").format(
+                    n=f"{more:,}")
+        self._stop_when.show_status(text, int(ended.get("runs", 0)), more)
 
     def set_requested_runs(self, requested: int | None, why: str = "") -> None:
         """A batch stopped before its end: how many runs were asked for and
@@ -2153,6 +2335,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._ao_lines = []
         self._cap_lines = []
         self._cost_lines = []
+        self._forget_live_text()
+        self._live_overview_next = 0.0
+        self._live_overview_runs = -1
+        self._precision_rows = ((), 0)
+        self._show_precision()
         self._run_selector.clear()
         self._log_model.clear()
         if hasattr(self, "_log_disabled_label"):
@@ -2265,6 +2452,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # A live run is "now"; an archive passes the time it was run, so the
         # Story, Charts and Run Info say when that run happened.
         self._run_at = run_at or datetime.now()
+        self._forget_live_text()
         self._event_logs = event_logs
         # Keep a RunBatch as it is: `list(...)` would load every run's
         # spooled per-element detail, the memory this dock is built to avoid.
@@ -2463,6 +2651,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if importance:
             page = self._build_importance_page()
             self._details_tabs.addTab(self._scroll_wrap(page), "Importance")
+        self._sync_tables_nav()
         self._update_hier_filter_visibility()
         self._refresh_theme()
         # the Charts page's importance quadrant reads the same measures: it
@@ -2571,6 +2760,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 bits.append(i18n.tr("{n:,} trial").format(n=trials))
             else:
                 bits.append(i18n.tr("{n:,} trials").format(n=trials))
+        if m.get("ended_early"):
+            bits.append(i18n.tr("ended early after {n}").format(
+                n=f"{m['ended_early']['runs']:,}"))
         if m.get("termination_type"):
             cond = m.get("term_condition")
             if isinstance(cond, (int, float)):
@@ -2812,17 +3004,46 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             logging.getLogger(__name__).exception("could not build the Story")
             page.set_story(None)
 
+    def play_story(self) -> Any:
+        """Open the story player on the results on screen."""
+        from raptor.api.insight import playback
+        from raptor.api.insight.axes import currency
+        from raptor.api.run import _rd_to_dict
+        from raptor.gui.ui.story_player import StoryPlayer
+        story = self._story_page.story()
+        attribution = (self._drivers_page.attribution()
+                       if hasattr(self, "_drivers_page") else None)
+        if attribution is not None and getattr(self, "_outages", None):
+            attribution = {**attribution, "outages": self._outages}
+        if attribution is not None and self._units and not attribution.get("units"):
+            attribution = {**attribution, "units": self._units}
+        with currency(getattr(getattr(self, "_rbd", None), "currency", None)):
+            found = playback.scenes(
+                story, [_rd_to_dict(rd) for rd in self._compact_report_rows()],
+                attribution)
+        if story is None or not found:
+            return None
+        old = getattr(self, "_story_player", None)
+        if old is not None:
+            old.close()
+        player = StoryPlayer(story, found, self)
+        player.recommend_requested.connect(self.recommend_requested)
+        self._story_player = player
+        player.show()
+        player.start()
+        return player
+
     def _place_cards(self, *, capacity: bool) -> None:
-        """Lay the cards out three to a row, the Delivered fraction card
+        """Lay the cards out three to a row, the Delivered capacity fraction card
         next to Availability only when the run made capacity analysis."""
         grid = getattr(self, "_card_grid", None)
         if grid is None:
             return
         shown = [key for key in self._cards
-                 if capacity or key != "Delivered fraction"]
+                 if capacity or key != "Delivered capacity fraction"]
         for card in self._cards.values():
             grid.removeWidget(card)
-        self._cards["Delivered fraction"].setVisible(capacity)
+        self._cards["Delivered capacity fraction"].setVisible(capacity)
         for i, key in enumerate(shown):
             grid.addWidget(self._cards[key], i // 3, i % 3)
 
@@ -2836,7 +3057,56 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._summary_sentence.setText(
                 "Run the simulation to see the summary.")
             return
+        self._show_figures(data)
+        self._precision_rows = (data, 0)
+        self._show_precision()
+        self._fill_runs_table(data)
 
+    #: A live update of the Overview waits this long after the last one, and
+    #: this many times what that one cost.
+    _LIVE_OVERVIEW_SECONDS = 1.0
+    _LIVE_OVERVIEW_FACTOR = 20.0
+    _live_overview_next = 0.0
+    _live_overview_runs = -1
+
+    def show_live_overview(self, batch: Any, total: int,
+                           units: str | None) -> None:
+        """The Overview's figures from the runs finished so far, as the
+        status bar has them; only while the page is the one on screen."""
+        if (self._run_options is None or not self._overview_page.isVisible()
+                or len(batch) == self._live_overview_runs
+                or time.monotonic() < self._live_overview_next):
+            return
+        rows = (batch.compact_rows() if hasattr(batch, "compact_rows")
+                else list(batch))
+        if not rows:
+            return
+        began = time.monotonic()
+        self._live_overview_runs = len(batch)
+        held, self._units = self._units, (units or "").strip()
+        try:
+            self._show_figures(rows, live=True)
+            self._precision_rows = (rows, total)
+            self._show_precision()
+            self._runs_table.setVisible(False)      # one row a run: at the end
+        except Exception:  # noqa: BLE001 - a live view must not end the batch
+            import logging
+            logging.getLogger(__name__).exception("live overview failed")
+        finally:
+            self._units = held
+        self._overview_note.show_text(
+            i18n.tr("Approximate preview: {done} of {total} runs so far")
+            .format(done=f"{len(rows):,}", total=f"{total:,}"),
+            self._charts_page.partial_line()[1])
+        now = time.monotonic()
+        self._live_overview_next = now + max(
+            self._LIVE_OVERVIEW_SECONDS,
+            self._LIVE_OVERVIEW_FACTOR * (now - began))
+
+    def _show_figures(self, data: list, *, live: bool = False) -> None:
+        """The cards, the health bars and the sentence, from the run rows.
+        `live`: of a running batch, so the cards roll to them and are not
+        compared with the run before."""
         u = self._units
         time_u = f" {i18n.translate_unit(u)}" if u else ""
 
@@ -2901,17 +3171,21 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # Availability/Dependability as a decimal with at least four places
         # and up to the report's nine (0.998884325); rounding to a percent
         # would hide the digits reliability work turns on.
+        # Nine digits say nothing about how many of them the runs support,
+        # so each card carries its interval too (`_show_margins`).
         self._cards["Availability"].set_value(
             probability_text(avail_m),
             _min_max_text(probability_text(avail_lo),
-                          probability_text(avail_hi)))
+                          probability_text(avail_hi)),
+                roll=live)
         # Reliability card: same full-precision treatment as the
         # Availability card.
         if rel_m is not None:
             self._cards["Reliability"].set_value(
                 probability_text(rel_m),
                 _min_max_text(probability_text(rel_lo),
-                              probability_text(rel_hi)))
+                              probability_text(rel_hi)),
+                roll=live)
         # the qualifier, and why when planned maintenance took most of it
         self._cards["Reliability"].set_title(
             "Reliability", reliability_note(data, u))
@@ -2927,22 +3201,27 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                           f"{_fmt_si(mtbde_hi)}{time_u}")
             if mtbde_lo is not None else "N/A",
             censored=bool(mtbde_m is not None and censored(
-                lambda d: d.mtbde, "mtbde_suspected")))
+                lambda d: d.mtbde, "mtbde_suspected")),
+                roll=live)
         self._cards["MDT"].set_value(
             (_fmt_si(mdt_m) + time_u) if mdt_m is not None else "N/A",
             _min_max_text(f"{_fmt_si(mdt_lo)}{time_u}",
                           f"{_fmt_si(mdt_hi)}{time_u}")
             if mdt_lo is not None else "N/A",
-            censored=bool(mdt_m is not None and censored(lambda d: d.mdt)))
+            censored=bool(mdt_m is not None and censored(lambda d: d.mdt)),
+                roll=live)
         self._cards["MTBM"].set_value(
             (_fmt_si(mtbm_m) + time_u) if mtbm_m is not None else "N/A",
             censored=bool(mtbm_m is not None and censored(
-                lambda d: d.mtbm, "mtbm_suspected")))
+                lambda d: d.mtbm, "mtbm_suspected")),
+                roll=live)
         self._cards["MMT"].set_value(
-            (_fmt_si(mmt_m) + time_u) if mmt_m is not None else "N/A")
+            (_fmt_si(mmt_m) + time_u) if mmt_m is not None else "N/A",
+                roll=live)
         self._cards["System_Failures"].set_value(
             _fmt_count(fails_m),
-            _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}"))
+            _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}"),
+                roll=live)
         from raptor.api.results import capacity_values
 
         def delivered(d) -> float | None:
@@ -2953,10 +3232,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         cwa_m, cwa_lo, cwa_hi = stat(delivered)
         self._place_cards(capacity=cwa_m is not None)
         if cwa_m is not None:
-            self._cards["Delivered fraction"].set_value(
+            self._cards["Delivered capacity fraction"].set_value(
                 probability_text(cwa_m),
                 _min_max_text(probability_text(cwa_lo),
-                              probability_text(cwa_hi)))
+                              probability_text(cwa_hi)),
+                roll=live)
 
         from raptor.gui.ui.result_change import figure
         avail_key = "Dependability" if use_dependability else "Availability"
@@ -2972,13 +3252,33 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
         def time_text(v: float) -> str:
             return _fmt_si(v) + time_u
-        self._show_changes(figures, {
-            "Availability": (avail_key, probability_text),
-            "Reliability": ("Reliability", probability_text),
-            "MTBDE": ("MTBDE", time_text),
-            "MDT": ("MDT", time_text),
-            "System_Failures": ("System_Failures", _fmt_count),
-        })
+
+        def digits(v: float) -> str:
+            return f"{v:.2g}"
+        self._margins = [
+            (card, figure(values), text) for card, values, text in (
+                ("Availability", (d.dependability if use_dependability
+                                  else d.availability for d in data), digits),
+                ("Delivered capacity fraction", (delivered(d) for d in data), digits),
+                ("Reliability", (d.reliability for d in data), digits),
+                ("MTBDE", (d.mtbde for d in data), time_text),
+                ("MDT", (d.mdt for d in data), time_text),
+                ("MTBM", (d.mtbm for d in data), time_text),
+                ("MMT", (d.mmt for d in data), time_text),
+                ("System_Failures", (float(d.num_system_failures)
+                                     for d in data), digits))]
+        self._show_margins()
+        if live:
+            for card in self._cards.values():
+                card.set_change()
+        else:
+            self._show_changes(figures, {
+                "Availability": (avail_key, probability_text),
+                "Reliability": ("Reliability", probability_text),
+                "MTBDE": ("MTBDE", time_text),
+                "MDT": ("MDT", time_text),
+                "System_Failures": ("System_Failures", _fmt_count),
+            })
 
         g = _mean([d.green_percent for d in data]) or 0.0
         y = _mean([d.yellow_percent for d in data]) or 0.0
@@ -3007,7 +3307,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         sim_time = _mean([d.ending_sim_time for d in data])
         time_phrase = (
             i18n.tr("Each run simulated {time}{unit}.").format(
-                time=_fmt(sim_time), unit=time_u) if sim_time else "")
+                # a sentence for people: 175,200, not 1.752e+05
+                time=(f"{sim_time:,.0f}" if 1000 <= sim_time < 1e12
+                      else _fmt(sim_time)),
+                unit=time_u) if sim_time else "")
         runs = (i18n.tr("{count} run").format(count=len(data))
                 if len(data) == 1 else
                 i18n.tr("{count} runs").format(count=len(data)))
@@ -3047,6 +3350,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             ).format(percent=f"{rel * 100:.1f}"))
         self._summary_sentence.setText(i18n.sentence_gap().join(parts))
 
+    def _fill_runs_table(self, data: list) -> None:
+        self._runs_table.setVisible(True)
+        time_u = f" {i18n.translate_unit(self._units)}" if self._units else ""
         for d in data:
             mtbde = _fmt(d.mtbde) + (time_u if d.mtbde is not None else "")
             if d.num_system_failures == 0 and d.mtbde is not None:
@@ -3196,7 +3502,75 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # the earlier ones reachable.
         self._log_model.set_lines(logs_so_far[-1] if logs_so_far else [])
 
+    #: The event logs a running batch has stored so far, None without one.
+    _live_logs: Any = None
+    _live_text_next = 0.0
+    _live_text_page: Any = None
+
+    def show_live_text(self, logs: Any, end_of_run: Any, total: int) -> None:
+        """The Event Log and Report Text of a running batch, on demand: the
+        page on screen only, one run's log at a time and the head of each
+        report, so what a long batch has written so far costs nothing."""
+        from raptor.gui.ui.partial_results import PARTIAL_REFRESH
+        page = self._tabs.currentWidget()
+        now = time.monotonic()
+        if (page not in (self._event_page, self._raw_page)
+                or not page.isVisible()
+                or (page is self._live_text_page
+                    and now < self._live_text_next)):
+            return
+        self._live_text_page = page
+        self._live_text_next = now + PARTIAL_REFRESH
+        if page is self._event_page:
+            self._show_live_event_log(logs, total)
+        else:
+            self._show_live_report(end_of_run)
+
+    def _show_live_event_log(self, logs: Any, total: int) -> None:
+        count = len(logs) if logs is not None else 0
+        if logs is None:
+            return                      # not recorded: the final page says so
+        if not getattr(logs, "has_lines", False):
+            self._log_kept_note.setText(i18n.tr(
+                "No run's log is ready yet. The logs come in run order, a "
+                "few runs at a time, starting with run 1."))
+            self._log_kept_note.setVisible(True)
+            self._live_text_next = time.monotonic() + 1.0
+            return
+        first, self._live_logs = self._live_logs is None, logs
+        self._run_selector.blockSignals(True)
+        if first:
+            self._run_selector.clear()
+        self._run_selector.addItems(
+            [i18n.tr("Run {number}").format(number=i + 1)
+             for i in range(self._run_selector.count(), count)])
+        self._run_selector.blockSignals(False)
+        self._log_kept_note.setText(i18n.tr(
+            "The logs of {done} of {total} runs so far. A finished run's log "
+            "does not change.").format(done=f"{count:,}", total=f"{total:,}"))
+        self._log_kept_note.setVisible(True)
+        if first:
+            self._run_selector.setCurrentIndex(0)
+            self._show_selected_run(0)
+
+    def _show_live_report(self, end_of_run: Any) -> None:
+        snap = self._live_report
+        for name, source in (
+                ("End of Run", end_of_run),
+                ("Final Results", snap.final_lines if snap is not None else None)):
+            view = self._raw_views[name]
+            text = self._raw_preview(source)[0] if source else ""
+            if text and text != view.toPlainText():
+                at = view.verticalScrollBar().value()
+                view.setPlainText(text)
+                view.verticalScrollBar().setValue(at)
+
     def _show_selected_run(self, index: int):
+        if self._live_logs is not None:
+            if 0 <= index < len(self._live_logs):
+                self._log_model.set_lines(self._live_logs[index])
+                self._update_log_empty_state()
+            return
         if not (0 <= index < len(self._event_logs)):
             # The trailing "…N more" entry is a placeholder, not a run.
             # Selecting it used to blank the whole log; keep the newest
@@ -3317,12 +3691,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
     def _sync_preview_notes(self) -> None:
         """Drivers and Tables carry the Charts page's note on a running
-        batch, word for word; no batch, no note."""
+        batch, word for word; no batch, no note. The Overview counts its
+        own runs: it moves on between two sets of charts."""
         text, tip = self._charts_page.partial_line()
+        if self._run_options is None:
+            self._overview_note.show_text("")
         self._drivers_page.preview_note.show_text(
             text if self._drivers_page.attribution() is not None else "", tip)
+        self._raw_note.show_text(text, tip)
         self._tables_note.show_text(
             text if self._details_tabs.count() else "", tip)
+
+    #: ... the one with the latest report text.
+    _live_report: Any = None
 
     #: The running batch's snapshot whose tables are still to be built.
     _live_tables_due: Any = None
@@ -3349,6 +3730,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # ends there is none: every other reader must go on finding it empty.
         held = (self._report_data, self._final_lines, self._notes,
                 self._units, getattr(self, "_importance", None))
+        before = self._figures_shown_on(page)
         self._details_holder.setUpdatesEnabled(False)
         try:
             self._report_data = snap.report_data
@@ -3368,6 +3750,20 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._restore_details_view(title, scroll)
         i18n.translate_widgets(self._details_holder)
         self._sync_preview_notes()
+        # by place: a page's tables do not change order during a batch
+        for table, shown in zip(self._tables_on(self._details_tabs.currentWidget()),
+                                before):
+            change_flash.flash(table, shown)
+
+    @staticmethod
+    def _tables_on(page: QWidget | None) -> list[QTableWidget]:
+        return page.findChildren(QTableWidget) if page is not None else []
+
+    def _figures_shown_on(self, page: QWidget | None) -> list[change_flash.Shown]:
+        """What the tables on `page` show, to tell what an update changes."""
+        if change_flash.least_change() is None:
+            return []
+        return [change_flash.note(t) for t in self._tables_on(page)]
 
     def set_waiting(self, text: str) -> None:
         """What a running batch with nothing to show yet is waiting for."""
@@ -3444,7 +3840,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._placeholder.hide()
             self._tabs.show()
         if drawn and getattr(snap, "final_lines", None):
-            self._live_tables_due = snap
+            self._live_tables_due = self._live_report = snap
             self._show_live_tables()
         self._sync_preview_notes()
         self._live_autoswitch(cap=cap, ao=ao)
@@ -3489,7 +3885,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             page.end_partial()
             self._sync_preview_notes()
         self._live_tables_due = self._live_tables = None
+        self._forget_live_text()
         self.set_running(None)
+
+    def _forget_live_text(self) -> None:
+        self._live_logs = self._live_report = self._live_text_page = None
+        self._log_kept_note.setVisible(False)
 
     def update_live_ao(self, ao_lines) -> None:
         """Availability-plot rows received so far during a batch run.

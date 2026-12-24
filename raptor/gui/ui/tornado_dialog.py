@@ -24,7 +24,7 @@ from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, tria
 
 METRICS = (("availability", "Availability", True), ("mdt", "Mean downtime", False),
            ("mtbde", "Time between outages", False),
-           ("capacity_weighted_availability", "Delivered fraction", True))
+           ("capacity_weighted_availability", "Delivered capacity fraction", True))
 LOWER_IS_BETTER = {"mdt", "lost_flow", "grand_total"}
 
 

@@ -12,6 +12,8 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
+from raptor.gui.run_text import ended_early_text, precision_missed_text
+from raptor.gui.ui.early_stop import EarlyStop
 import math
 import threading
 import time
@@ -111,6 +113,7 @@ class BackgroundRunMixin(_Base):
         def _push_weak_settings(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
+        _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
         def _run_eta_short(self, done: Any, total: Any) -> str: ...
         def _reenable_run_panel(self) -> None: ...
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
@@ -138,6 +141,8 @@ class BackgroundRunMixin(_Base):
         _speed_slower: Any
         _speed_state: Any  # really dict[str, None]
         def _start_run_eta(self) -> None: ...
+        def _tell_beacon(self, what: str, *args: Any) -> None: ...
+        def _beacon_completed(self, runs: int) -> None: ...
         def _stop_step_finalize(self) -> bool: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
@@ -196,6 +201,7 @@ class BackgroundRunMixin(_Base):
         report_choices = self._report_choices()
         run_options = self._batch_run_options(report_choices)
         event_delay = self._effective_event_delay()
+        stop_when = self._current_experiment()["stop_when"]
         state: dict = {"done": False, "progress": (0, num_runs),
                        "snapshot": None, "paused": False,
                        # Explicit worker phase. The poll uses it to stop
@@ -203,6 +209,8 @@ class BackgroundRunMixin(_Base):
                        # the ordinary batch is over, and to present the
                        # baseline exactly once while importance runs.
                        "phase": "baseline", "baseline_ready": False}
+        early_stop = EarlyStop(stop_when, num_runs)
+        self._early_stop: Any = early_stop
         # `resume_ev` cleared = paused (Event.wait blocks while clear);
         # Resume sets it, Pause clears it again.
         resume_ev = threading.Event()
@@ -296,6 +304,7 @@ class BackgroundRunMixin(_Base):
                 # run was launched, not as it is when the worker gets
                 # scheduled.
                 run_metadata["manifest"] = main_manifest
+                state["facts"] = run_metadata     # what the engine says so far
                 # Same "only plain data crosses the thread boundary" rule
                 # as `state["snapshot"]`/`state["progress"]` below --
                 # `report_sink` is appended to in place by the engine as
@@ -305,6 +314,7 @@ class BackgroundRunMixin(_Base):
                 # `list.append()` is GIL-atomic; a poll landing mid-append
                 # just reads one run behind, same as `progress` already can.
                 state["report_data"] = report_data
+                early_stop.watch(report_data)
                 scratch.append(report_data)
                 state["cap_lines"] = cap_lines
                 state["ao_lines"] = ao_lines
@@ -514,6 +524,7 @@ class BackgroundRunMixin(_Base):
                     worker_limit=lambda: state["workers_now"],
                     stop_check=stop_check,
                     skip_check=skip_check,
+                    enough_check=early_stop.check,
                     ao_plot_interval=self._effective_run_interval(
                         "ao_interval"),
                     cost_plot_interval=self._effective_run_interval(
@@ -524,6 +535,7 @@ class BackgroundRunMixin(_Base):
                     on_early=(publisher.on_early if feed == "early"
                               else publisher.on_series),
                     logs_store=streams.get("event_log"))
+                early_stop.record(run_metadata, report_notes)
                 attribution = None
                 from raptor.core.event_log_store import has_lines
                 if has_lines(logs):
@@ -659,6 +671,7 @@ class BackgroundRunMixin(_Base):
         """A run ended on the anti-runaway bound: the model's termination condition may never be met, and every
         later run will take as long. True to go on with the remaining runs."""
         from raptor.gui.ui.dialogs import question_box
+        self._tell_beacon("needs_answer", i18n.tr("a run did not finish normally"))
         # On several cores a worker reports the run-away run before the runs
         # around it are merged, so "run 0 of 40" is all `done` can say.
         which = (f"Run {done} of {total}" if done >= 1
@@ -827,7 +840,13 @@ class BackgroundRunMixin(_Base):
             # Only repaint when the count (or paused state) actually
             # changed -- the poll runs at 10 Hz and would otherwise
             # rewrite the same status text many times per batch.
-            key = (done, total, paused, stopping)
+            merge = (state.get("facts") or {}).get("merge_progress")
+            if merge and getattr(self, "_run_eta", None) is not None:
+                self._run_eta.note_merged(*merge)
+            # The time left moves on between runs too, and after the last
+            # one while the results are put together.
+            key = (done, total, paused, stopping,
+                   self._run_eta_short(done, total))
             if live:
                 # Live time advances every tick, so this one still
                 # refreshes each poll.
@@ -875,6 +894,16 @@ class BackgroundRunMixin(_Base):
             self._bg_summary_due = time.monotonic() + self._SUMMARY_REFRESH
             self._bg_last_report_count = len(finished)
             self._update_status_summary(finished, self._current_units())
+        if finished and not importance_phase and not state.get("done"):
+            # Asked at every poll: the page may only now have been opened.
+            self._results.show_live_overview(
+                finished, int((state.get("progress") or (0, 0))[1]),
+                self._current_units())
+        if not state.get("done") and not importance_phase:
+            streams = state.get("open_streams") or {}
+            self._results.show_live_text(
+                streams.get("event_log"), streams.get("end_of_run"),
+                int((state.get("progress") or (0, 0))[1]))
         snap = state.get("partial")
         pending = (snap is not None and snap is not self._bg_partial_shown
                    and not importance_phase and not state.get("done"))
@@ -910,6 +939,7 @@ class BackgroundRunMixin(_Base):
             err = state.get("error")
             if err:
                 self._results.end_partial()
+                self._tell_beacon("failed")
                 if state.get("error_is_disk_full"):
                     msgbox.critical(self, "Out of Disk Space", err)
                     self._statusbar.showMessage("Run failed — out of disk space")
@@ -1011,11 +1041,18 @@ class BackgroundRunMixin(_Base):
                 else:
                     self._statusbar.showMessage(
                         f"Stopped after {plural(len(logs), 'run')} — results ready")
+            elif ended := (state.get("run_metadata") or {}).get("ended_early"):
+                self._statusbar.showMessage(ended_early_text(ended))
+                self._beacon_completed(len(report_data))
+            elif missed := (state.get("run_metadata") or {}).get("precision_missed"):
+                self._statusbar.showMessage(precision_missed_text(missed))
+                self._beacon_completed(len(report_data))
             else:
                 self._statusbar.showMessage(
                     f"Completed {plural(len(logs), 'run')} successfully — results "
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))
+                self._beacon_completed(len(report_data))
         finally:
             # Unlock only now: the run is over whether it succeeded, failed
             # or was stopped. Every flag a later run could inherit is reset
@@ -1029,6 +1066,7 @@ class BackgroundRunMixin(_Base):
             self._pause_action.setText("Pause")
             self._bg_baseline_presented = False
             self._bg_baseline_presenting = False
+            self._early_stop = None
 
     def _toggle_bg_pause(self):
         # Pre-arm: Pause before any Run kicks off a stepped session

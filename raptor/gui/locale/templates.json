@@ -11,7 +11,7 @@
 "\n%1 existing file(s) will be replaced.": [],
 "\n… and %1 more": [],
 "\n… click for all %1": [],
-"   ·   Mean flow: %1 (capacity-weighted availability %2)": [],
+"   ·   Mean flow: %1 (delivered capacity fraction %2)": [],
 "  %1 warning(s) on the Assumptions tab.": [],
 "  %1not entered": [],
 "  Not found: %1. %2": [],
@@ -33,7 +33,9 @@
 " Exponential takes the mean life, not a failure rate: for one failure per 1,000 %1 enter 1000.": [
 -1
 ],
+" It reached ± %1 %.": [],
 " Showing the lost flow only: it is %1 of the generated flow (%2 was delivered). Press Delivered to draw the whole flow.": [],
+" The target needs about %1 trials.": [],
 " and %1 more": [],
 " and takes about %1 of maintenance time over the run": [
 -1
@@ -224,15 +226,11 @@
 202
 ],
 "%1 inside, %2 started an outage": [],
-"%1 is %2; the target is %3 %4 (met).": [
+"%1 is %2; the target is %3 %4 (%5).": [
 201,
 -2,
--4
-],
-"%1 is %2; the target is %3 %4 (missed).": [
-201,
--2,
--4
+-4,
+205
 ],
 "%1 is a fraction: give the target as 0 to 1 (0.99), not %2": [
 201
@@ -295,9 +293,6 @@
 "%1 of %2 — running %3": [],
 "%1 of %2 — running %3 · %4": [],
 "%1 of all downtime came from the worst %2 of %3 runs: rare long outages drive the average. %4": [],
-"%1 of runs reached %2 %3": [
-202
-],
 "%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).": [],
 "%1 of system downtime is time in a non-mission phase (%2), counted as down by design, not a failure.": [],
 "%1 of the %2 runs had no downtime at all.": [],
@@ -670,6 +665,8 @@
 ],
 "Compare: top %1": [],
 "Compared with %1: %2; connections: %3. Double-click an element to find it on the canvas.": [],
+"Completed %1 runs, not precise enough yet": [],
+"Completed %1 runs, not precise enough yet — it needs about %2": [],
 "Completed %1 successfully — results ready": [],
 "Completed %1 successfully — results ready (importance measures included)": [],
 "Completed %1 successfully, %2 event-log lines": [],
@@ -834,7 +831,7 @@
 "Flow generated: %1   ·   Units produced: %2   ·   Flow loss (min · avg · max): %3": [
 -2
 ],
-"Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (capacity-weighted availability %4)   ·   Flow loss (min · avg · max): %5": [
+"Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (delivered capacity fraction %4)   ·   Flow loss (min · avg · max): %5": [
 -2
 ],
 "Flow=%1": [],
@@ -869,7 +866,6 @@
 202,
 204
 ],
-"Hierarchy: %1": [],
 "History jump failed: %1": [],
 "History: step %1 of %2": [
 201,
@@ -1017,9 +1013,11 @@
 "Not found: %1. %2": [],
 "Not used by this row's %1 distribution": [],
 "Note: %1": [],
+"Note: all %1 trials ran before %2.": [],
 "Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same": [
 201
 ],
+"Note: the run ended early, after %1 of %2 trials: %3.": [],
 "Nothing to set: %1 selected, none can take a %2.": [
 202
 ],
@@ -1056,7 +1054,6 @@
 "Pearson5 shape %1 <= 1.0 - the failure mean is undefined, but the block's dependency sends %2% of outages to PM, which needs that mean as its threshold; set dep_pm: 0 or use a distribution with a defined mean": [],
 "Pearson6 shape %1 <= 1.0 - the failure mean is undefined, but the block's dependency sends %2% of outages to PM, which needs that mean as its threshold; set dep_pm: 0 or use a distribution with a defined mean": [],
 "Per-phase: %1": [],
-"Period %1: median %2, 5-95 % %3-%4, worst %5 in %6 run(s)": [],
 "Phase %1 distribution": [],
 "Phase %1/%2": [],
 "Phase %1/%2 · %3": [],
@@ -1073,6 +1070,7 @@
 "Pool %1": [],
 "Pool %1 is defined but no block draws from it.": [],
 "Pooled:  %1": [],
+"Precise enough after %1 of %2 runs — results ready": [],
 "Preview for %1; nothing was written.": [],
 "Processing results — %1 %2/%3": [
 201
@@ -1419,6 +1417,8 @@
 "none in %1 (more than %2)": [
 -2
 ],
+"on the line: %1 above the target, but these runs only resolve ± %2": [],
+"on the line: %1 below the target, but these runs only resolve ± %2": [],
 "only in %1": [],
 "partly down from %1 to %2, for %3": [],
 "phasing on %1": [],
@@ -1440,7 +1440,7 @@
 "spare pool '%1'": [],
 "spare stock %1": [],
 "step %1: %2 (%3), %4 of downtime": [],
-"the model's time unit is %1: give the period length in that unit": [
+"the model's unit is %1, which has no years: give the period length in that unit": [
 -1
 ],
 "the other %1": [],

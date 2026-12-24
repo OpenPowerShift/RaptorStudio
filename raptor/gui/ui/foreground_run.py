@@ -145,6 +145,7 @@ class ForegroundRun:
         # Cross-run averages (AvailMon.Mean semantics): refresh the permanent readouts
         # from every completed run's data, independent of any toggle.
         w._update_status_summary(self.report_data, self.units)
+        w._results.show_live_overview(self.report_data, total, self.units)
         if self.live_view and self.live_logs:
             self._show_results_dock()
             w._results.show_live_logs(self.live_logs, total)

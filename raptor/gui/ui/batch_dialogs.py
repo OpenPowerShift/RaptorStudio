@@ -51,7 +51,7 @@ CAPACITY_METRICS: tuple[tuple[str, str, bool], ...] = (
     ("Units_Produced", "Units produced", True),
     ("Mean_Flow", "Mean flow", True),
     ("Mean_Capacity", "Mean capacity", True),
-    ("Capacity_Weighted_Availability", "Capacity-weighted availability", True),
+    ("Capacity_Weighted_Availability", "Delivered capacity fraction", True),
     ("Lost_Flow", "Lost flow", False),
 )
 #: Cost-analysis rows for Compare, in Cost_Summary order. Every cost is

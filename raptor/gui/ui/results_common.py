@@ -7,10 +7,10 @@ import weakref
 from PySide6.QtWidgets import QAbstractItemView
 
 
-from typing import Protocol, cast
+from typing import Any, Protocol, cast
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer, Signal
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel,
     QFrame, QSizePolicy, QScrollArea, QTableWidget, QTableWidgetItem,
@@ -20,6 +20,7 @@ from raptor.api.insight import measures
 from raptor.api.insight.charts import RELIABILITY_QUALIFIER
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
+from raptor.gui.ui.table_filter_bar import TOTAL_ROLE
 
 
 def _mono_font() -> QFont:
@@ -390,6 +391,74 @@ class _FitTable(_ReadOnlyTable):
         return hint
 
 
+#: On a row that is part of another row of the same table: that row's key.
+PARENT_ROLE = Qt.ItemDataRole.UserRole + 42
+KEY_ROLE = Qt.ItemDataRole.UserRole + 43
+
+
+def is_total_row(table: QTableWidget, row: int) -> bool:
+    """A total stays last in every sort and under every filter, and follows
+    the rows shown (`refresh_total`)."""
+    item = table.item(row, 0)
+    return bool(item is not None and item.data(TOTAL_ROLE))
+
+
+def mark_total(table: Any, row: int, money: Any = None) -> None:
+    """Make `row` the table's total. With `money` (a value as text) the total
+    is a sum, worked out again for the rows a filter leaves; without it, the
+    total is the whole table's and hides while rows are missing."""
+    whole = []
+    for column in range(table.columnCount()):
+        item = table.item(row, column)
+        if item is None:
+            item = _SortItem("")
+            table.setItem(row, column, item)
+        item.setData(TOTAL_ROLE, True)
+        font = item.font()
+        font.setBold(True)
+        item.setFont(font)
+        whole.append((item.text(), item.data(RAW_VALUE_ROLE)))
+        item.setBackground(QColor(128, 128, 128, 45))     # on either theme
+    table._total = (whole, money)
+    bar = getattr(table, "_filter_bar", None)
+    if bar is not None:
+        ref = weakref.ref(table)
+        bar.changed.connect(
+            lambda *_a: refresh_total(ref()) if ref() is not None else None)
+
+
+def refresh_total(table: Any) -> None:
+    """Bring the total row in step with the rows a scope or filter shows."""
+    whole, money = getattr(table, "_total", None) or (None, None)
+    if whole is None:
+        return
+    last = next((r for r in range(table.rowCount()) if is_total_row(table, r)), -1)
+    if last < 0:
+        return
+    rows = [r for r in range(table.rowCount()) if r != last]
+    shown = [r for r in rows if not table.isRowHidden(r)]
+    everything = len(shown) == len(rows)
+    table.setRowHidden(last, not everything and (money is None or not shown))
+    cells = whole
+    if not everything and money is not None:
+        # A row inside another shown row is already counted in it.
+        keys = {table.item(r, 0).data(KEY_ROLE) for r in shown} - {None}
+        counted = [r for r in shown
+                   if table.item(r, 0).data(PARENT_ROLE) not in keys]
+        cells = [(i18n.tr("Total of the rows shown"), None)]
+        for column, (_text, raw) in enumerate(whole[1:], start=1):
+            values = [table.item(r, column).data(RAW_VALUE_ROLE) for r in counted
+                      if table.item(r, column) is not None] if raw is not None else []
+            total = sum(v for v in values if isinstance(v, (int, float)))
+            cells.append((money(total), total) if raw is not None else ("", None))
+    for column, (text, raw) in enumerate(cells):
+        item = table.item(last, column)
+        if item.text() != text:
+            item.setText(text)
+        if item.data(RAW_VALUE_ROLE) != raw:
+            item.setData(RAW_VALUE_ROLE, raw)
+
+
 def _sort_key(item: QTableWidgetItem) -> tuple[str, object]:
     """The value a results cell sorts by: its raw number, not its text.
 
@@ -431,6 +500,13 @@ class _SortItem(QTableWidgetItem):
     def __lt__(self, other):  # noqa: D105 (Qt protocol method)
         if not isinstance(other, QTableWidgetItem):
             return super().__lt__(other)
+        if self.data(TOTAL_ROLE) or other.data(TOTAL_ROLE):
+            # Last in both directions, by the same rule as N/A below.
+            table = self.tableWidget()
+            down = (table is not None
+                    and table.horizontalHeader().sortIndicatorOrder()
+                    == Qt.SortOrder.DescendingOrder)
+            return down if self.data(TOTAL_ROLE) else not down
         a_kind, a_val = _sort_key(self)
         b_kind, b_val = _sort_key(other)
         a_bad, b_bad = a_kind == "bad", b_kind == "bad"
@@ -481,7 +557,8 @@ class _MetricCard(QFrame):
         self._title = QLabel(i18n.translate_source(acronym.replace("_", " ")))
         self._title.setObjectName("MetricTitle")
         lay.addWidget(self._title)
-        self._value = QLabel("—")
+        from raptor.gui.widgets.rolling_number import RollingNumber
+        self._value = RollingNumber("—")
         self._value.setObjectName("MetricValue")
         lay.addWidget(self._value)
         self._range = QLabel("")
@@ -510,18 +587,20 @@ class _MetricCard(QFrame):
         super().mouseReleaseEvent(event)
 
     def set_value(self, text: str, range_text: str = "",
-                  censored: bool = False):
-        """Set the metric value (and optional range) text.
+                  censored: bool = False, *, roll: bool = False):
+        """Set the metric value (and optional range) text; `roll` moves its
+        digits there (a running batch's figure).
 
         `censored`: the cross-run estimate was `>`-censored by the report
         builder (some runs never had a downing event), so the card shows
         the mean with the greater-than prefix, coloured red, and the
         explanatory note on hover."""
         if censored:
-            self._value.setTextFormat(Qt.TextFormat.RichText)
-            self._value.setText(
-                f"<span style='color: {active_colour()['result_red']}; "
-                f"font-weight: 700;'>&gt;</span>&nbsp; {text}")
+            red = active_colour()["result_red"]
+            self._value.show_value(
+                text, f"<span style='color: {red}; "
+                f"font-weight: 700;'>&gt;</span>&nbsp; {text}",
+                roll=roll, mark=">\u00a0 ", mark_colour=red)
             self._value.setToolTip(i18n.translate_source(_GT_EXPLAINED))
             # Said on the card, not only on hover: a red ">" alone read
             # as a mistake.
@@ -529,10 +608,22 @@ class _MetricCard(QFrame):
                 i18n.translate_source(
                     "> rough estimate: not every run gave a value")
         else:
-            self._value.setTextFormat(Qt.TextFormat.PlainText)
-            self._value.setText(text)
+            self._value.show_value(text, roll=roll)
             self._value.setToolTip("")
+        self._spread = range_text
+        self._rough = censored
         self._range.setText(range_text)
+
+    #: the range line without a margin before it
+    _spread = ""
+    #: the value is a `>` lower bound
+    _rough = False
+
+    def set_margin(self, text: str = "") -> None:
+        """How far the mean may be off, before the range on the same line."""
+        if self._rough:         # a lower bound has no such interval
+            text = ""
+        self._range.setText(" · ".join(t for t in (text, self._spread) if t))
 
     def set_change(self, text: str = "", verdict: str = "same",
                    tooltip: str = "") -> None:

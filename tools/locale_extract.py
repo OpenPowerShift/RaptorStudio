@@ -33,7 +33,9 @@ API_PROSE = ("raptor/api/advisor", "raptor/api/insight/measures.py",
 
 #: Not user-facing: developer tools and the start-up/logging module.
 SKIP_FILES = {"dev_inspector.py", "design_tokens.py", "icons.py",
-              "i18n.py", "expr_style.py", "chart_strings.py"}
+              "i18n.py", "expr_style.py", "chart_strings.py",
+              "taskbar.py",             # its messages go to the log
+              "column_tips.py"}         # the catalogue sweep lists its texts
 
 #: Calls whose string arguments are keys, patterns or diagnostics.
 SKIP_CALLS = {

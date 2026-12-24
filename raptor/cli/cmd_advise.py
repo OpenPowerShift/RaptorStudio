@@ -6,7 +6,7 @@ import sys
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import check_play_path, emit_json, eprint, open_model, workspace_for, seed_arg, job_count
 from raptor.cli.exitcodes import CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
 
@@ -98,7 +98,7 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="how many elements to list (default 10)")
     e.add_argument("--yearly", action="store_true",
                    help="also slice availability by period (a year when the model's "
-                        "unit is hours) and give percentiles: what a bad year looks like")
+                        "unit measures time) and give percentiles: what a bad year looks like")
     e.add_argument("--year-length", type=float, metavar="T",
                    help="period length in the model's time unit (implies --yearly)")
     e.add_argument("--year-offset", type=float, default=0.0, metavar="T",
@@ -119,6 +119,10 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="report sections, comma separated, from diagram, "
                         "story, results (every result table) and data_tables "
                         "(default diagram,story)")
+    e.add_argument("--play", metavar="PATH.html",
+                   help="also write the results as a story that plays itself: one "
+                        "self-contained web page, the charts drawn one at a time "
+                        "with a sentence each (the GUI's Play the story)")
     e.add_argument("--story", action="store_true",
                    help="print the Story: headline against target, distribution, "
                         "drivers, findings and key numbers")
@@ -354,6 +358,7 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
         raise CliError("explain needs a MODEL (or use --list-charts)", X.USAGE)
     chart_name = args.chart or ("downtime-pareto" if args.chart_svg else None)
     _warn_unused_chart_options(args, chart_name)
+    check_play_path(args.play)
     targets = _targets(args.target)
     from raptor.cli.cmd_run import progress_options
     with workspace_for() as ws:
@@ -422,10 +427,36 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
                                          offset=args.year_offset, below=args.below)
             except ValueError as exc:
                 raise CliError(str(exc), X.USAGE) from exc
-        if args.report:
-            _write_report(ws, result.run_id, args)
+        _write_pages(ws, mid, result.run_id, targets, args)
     _explain_output(attribution, story, yearly, chart, args)
     return X.OK
+
+
+def _write_pages(ws: Any, mid: str, run_id: str, targets: list[dict],
+                 args: Any) -> None:
+    """The web pages asked for: --report and --play."""
+    if args.report:
+        _write_report(ws, run_id, args)
+    if args.play:
+        _write_playback(ws, mid, run_id, targets, args.play)
+
+
+def _write_playback(ws: Any, mid: str, run_id: str, targets: list[dict],
+                    path: str) -> None:
+    from raptor.api.insight import playback
+    from raptor.api.insight.axes import currency
+    from raptor.render import story_html
+    with currency(getattr(ws.get(mid).rbd, "currency", None)):
+        story, scenes = playback.from_run(
+            ws, run_id, requirements=targets,
+            capacity_target=_capacity_target(targets))
+    if not scenes:
+        raise CliError("these runs have no result to play", X.RUNTIME)
+    try:
+        story_html.write(story, scenes, path)
+    except OSError as exc:
+        raise CliError(f"cannot write {path}: {exc}", X.RUNTIME) from exc
+    print(f"story: {path}", file=sys.stderr)
 
 
 def _write_report(ws: Any, run_id: str, args: Any) -> None:

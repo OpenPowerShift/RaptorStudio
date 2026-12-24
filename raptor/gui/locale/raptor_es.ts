@@ -2129,6 +2129,10 @@
       <translation>Finalizando la ejecución paso a paso; espere sus resultados</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>una ejecución no terminó normalmente</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>Reanudar</translation>
     </message>
@@ -4101,6 +4105,14 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Reunir la cola en una fila o celda «N más»: conservar los 10 o 20 primeros, conservar un cuartil o tomar los elementos más pequeños hasta que sean el último 5 % del total. En pantalla y en lo que guarde; la leyenda nombra los elementos agrupados</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>Animar</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>Animar este gráfico</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>Guardar datos del gráfico (CSV)…</translation>
     </message>
@@ -4933,6 +4945,34 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Los gráficos que se pueden animar (el de jerarquías ejecución a ejecución) nunca se reproducen con esta opción activada; se muestra el resumen estático. La animación es siempre opcional.</translation>
     </message>
     <message>
+      <source>Roll the figures to their new values</source>
+      <translation>Deslizar las cifras hasta sus nuevos valores</translation>
+    </message>
+    <message>
+      <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
+      <translation>Mientras se ejecuta un lote, los dígitos de las tarjetas de Vista general se deslizan hacia arriba o hacia abajo cuando cambian las cifras</translation>
+    </message>
+    <message>
+      <source>Live figures:</source>
+      <translation>Cifras en vivo:</translation>
+    </message>
+    <message>
+      <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
+      <translation>Desactivado: las tarjetas se siguen actualizando mientras se ejecuta un lote, pero cada número cambia de golpe. Reducir movimiento también desactiva el deslizamiento.</translation>
+    </message>
+    <message>
+      <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
+      <translation>Mientras se ejecuta un lote, colorear en las tablas de Resultados los números que cambió la última actualización</translation>
+    </message>
+    <message>
+      <source>Highlight changes:</source>
+      <translation>Resaltar cambios:</translation>
+    </message>
+    <message>
+      <source>The tint fades in about a second. Choose a percentage to see only the numbers that are still moving. Reduce motion turns it off.</source>
+      <translation>El color se desvanece en un segundo aproximadamente. Elija un porcentaje para ver solo los números que aún se mueven. Reducir movimiento lo desactiva.</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>Mostrar la leyenda de colores de estado</translation>
     </message>
@@ -5103,6 +5143,18 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>Activado: los gráficos muestran las ejecuciones terminadas hasta ahora, como máximo cada 10 segundos y con menor frecuencia si dibujarlos es lento. Desactivado: esperan a los resultados finales, lo que deja a un equipo lento más tiempo para las ejecuciones. Los resultados finales son los mismos en ambos casos.</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>Avisarme cuando termine una ejecución</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>Notificaciones:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>Activado: una ejecución de más de 10 segundos muestra una notificación de escritorio cuando termina, falla o necesita una respuesta, si usted está usando otro programa. El título de la ventana y su botón en la barra de tareas muestran el progreso en ambos casos.</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5677,20 +5729,44 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Disposición restablecida</translation>
     </message>
     <message>
-      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
-      <translation>Lejos de la diagonal: la inactividad sobrestima o subestima la energía que cuesta.</translation>
+      <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
+      <translation>En la línea discontinua las dos partes son iguales. Por encima, un elemento cuesta más flujo de lo que sugiere su inactividad; por debajo, menos.</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
       <translation>Dónde se produce la inactividad</translation>
     </message>
     <message>
-      <source>What starts the outages (share of system downtime)</source>
-      <translation>Qué inicia las paradas (parte de la inactividad del sistema)</translation>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>Toda la inactividad del sistema, según en qué se fue el tiempo.</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>Periodo a periodo: cómo es uno malo (línea = típico, bandas = 8 de cada 10 y 9 de cada 10, puntos = el peor)</translation>
+      <source>What starts the outages</source>
+      <translation>Qué inicia las paradas</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad del sistema en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
+      <source>Downtime year by year</source>
+      <translation>Inactividad año por año</translation>
+    </message>
+    <message>
+      <source>The share of runs with this much downtime. The space above a bar is the runs with none.</source>
+      <translation>La parte de las ejecuciones con esta inactividad. El espacio sobre una barra son las ejecuciones sin inactividad.</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>Año</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>Capacidad perdida</translation>
+    </message>
+    <message>
+      <source>Downtime against lost capacity</source>
+      <translation>Inactividad frente a capacidad perdida</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5701,12 +5777,44 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>parte de la capacidad perdida →</translation>
     </message>
     <message>
-      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
-      <translation>Cómo son las paradas (iniciadas por → después → después; altura = parte de la inactividad)</translation>
+      <source>How the outages unfold</source>
+      <translation>Cómo se desarrollan las paradas</translation>
     </message>
     <message>
-      <source>Who loses the capacity, not just the uptime</source>
-      <translation>Quién pierde capacidad, no solo tiempo operativo</translation>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>De izquierda a derecha: qué inició una parada y luego qué mantuvo inactivo el sistema. La altura es la parte de la inactividad.</translation>
+    </message>
+    <message>
+      <source>Drivers</source>
+      <translation>Causas</translation>
+    </message>
+    <message>
+      <source>Under a day</source>
+      <translation>Menos de un día</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>De 1 a 7 días</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>De 1 a 4 semanas</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>Más de 4 semanas</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>De {least} a {most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>Sin inactividad</translation>
+    </message>
+    <message>
+      <source>Which elements cost the most flow, not just the most uptime.</source>
+      <translation>Qué elementos cuestan más flujo, no solo más tiempo en servicio.</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5715,6 +5823,26 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>parte se pierde a través de bloques que dependen de él</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>Menos de {most} {unit}</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>Más de {least} {unit}</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>Año {number}</translation>
+    </message>
+    <message>
+      <source>Downtime in each {length} {unit}</source>
+      <translation>Inactividad cada {length} {unit}</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}: {runs} ejecuciones</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5733,8 +5861,12 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>El lote sigue en curso: las causas de la inactividad se calculan al terminar cada ejecución y van apareciendo aquí.</translation>
     </message>
     <message>
-      <source> ({how})</source>
-      <translation> ({how})</translation>
+      <source>Below the {target} target</source>
+      <translation>Por debajo del objetivo de {target}</translation>
+    </message>
+    <message>
+      <source>Loss is {how}.</source>
+      <translation>Reparto de la pérdida: {how}.</translation>
     </message>
     <message>
       <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
@@ -5781,12 +5913,12 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Mostrar solo lo que hay dentro de una jerarquía (y de las jerarquías que contiene)</translation>
     </message>
     <message>
-      <source>Top level only</source>
-      <translation>Solo el nivel superior</translation>
-    </message>
-    <message>
       <source>Clear the text</source>
       <translation>Borrar el texto</translation>
+    </message>
+    <message>
+      <source>Top level only</source>
+      <translation>Solo el nivel superior</translation>
     </message>
     <message>
       <source>Empirical Data</source>
@@ -9075,10 +9207,6 @@ Continue?</source>
       <translation>Vista general</translation>
     </message>
     <message>
-      <source>Drivers</source>
-      <translation>Causas</translation>
-    </message>
-    <message>
       <source>Tables</source>
       <translation>Tablas</translation>
     </message>
@@ -9243,8 +9371,16 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>El archivo contiene el modelo y los ajustes de ejecución con los que se creó.</translation>
     </message>
     <message>
+      <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
+      <translation>Aún no hay ningún registro de ejecución listo. Los registros llegan en el orden de las ejecuciones, unas pocas a la vez, empezando por la ejecución 1.</translation>
+    </message>
+    <message>
       <source>No events to show for this run.</source>
       <translation>No hay eventos que mostrar de esta ejecución.</translation>
+    </message>
+    <message>
+      <source>Target not reached.</source>
+      <translation>Objetivo no alcanzado.</translation>
     </message>
     <message>
       <source>sequential streams</source>
@@ -9275,12 +9411,20 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>{count} de {total} ejecuciones completadas</translation>
     </message>
     <message>
+      <source>The logs of {done} of {total} runs so far. A finished run's log does not change.</source>
+      <translation>Los registros de {done} de {total} ejecuciones hasta ahora. El registro de una ejecución terminada no cambia.</translation>
+    </message>
+    <message>
       <source>{runs} of {time}{unit} each</source>
       <translation>{runs} de {time}{unit} cada una</translation>
     </message>
     <message>
       <source>Run {number}</source>
       <translation>Ejecución {number}</translation>
+    </message>
+    <message>
+      <source>ended early after {n}</source>
+      <translation>terminada antes, tras {n}</translation>
     </message>
     <message>
       <source>analyses: {what}</source>
@@ -9339,6 +9483,14 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>{runs}, de {time}{unit} en promedio cada una</translation>
     </message>
     <message>
+      <source>Ended early: {runs} of {asked} trials were enough.</source>
+      <translation>Terminada antes: bastaron {runs} de {asked} ensayos.</translation>
+    </message>
+    <message>
+      <source>It needs about {n} runs in all.</source>
+      <translation>Se necesitan unas {n} ejecuciones en total.</translation>
+    </message>
+    <message>
       <source>{n:,} trial</source>
       <translation>{n:,} ensayo</translation>
     </message>
@@ -9369,6 +9521,10 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
       <translation>Valor más bajo y más alto observados en las distintas ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Total of the rows shown</source>
+      <translation>Total de las filas mostradas</translation>
     </message>
     <message>
       <source>Results in the model file</source>
@@ -9513,15 +9669,15 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>Flow Generated: supply fed into the Start node each trial.
 Units Produced: total flow that made it through the system.
-Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the
-capacity-weighted availability, the share of the flow delivered (Ao only asks whether
+Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is
+the delivered capacity fraction, the share of the flow delivered (Ao only asks whether
 any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>Flujo generado: suministro que entra en el nodo Start en cada ensayo.
 Unidades producidas: flujo total que atravesó el sistema.
 Flujo medio: el flujo del nodo Start promediado en el tiempo; dividido por el flujo generado es la
-disponibilidad ponderada por capacidad, la parte del flujo entregada (Ao solo pregunta si
+fracción de capacidad entregada, la parte del flujo entregada (Ao solo pregunta si
 pasó algún flujo).
 Pérdida de flujo: flujo generado menos el que pasó, tal como lo imprime el informe Resultados finales
 (mínimo, promedio y máximo de las ejecuciones).</translation>
@@ -9645,6 +9801,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>Este modelo no tiene análisis de costes.
 
 El coste se simula cuando Coste está activado en la sección Análisis del panel Ejecutar (y los bloques definen costes).</translation>
+    </message>
+    <message>
+      <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
+      <translation>Lo que contiene cada jerarquía; por eso, una jerarquía dentro de otra se cuenta en ambas filas y una sola vez en el total.</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -9943,10 +10103,6 @@ El coste se simula cuando Coste está activado en la sección Análisis del pane
       <translation>Qué resultado se pinta en el diagrama</translation>
     </message>
     <message>
-      <source>Go to hierarchy…</source>
-      <translation>Ir a jerarquía…</translation>
-    </message>
-    <message>
       <source>Cores</source>
       <translation>Núcleos</translation>
     </message>
@@ -9997,6 +10153,38 @@ El coste se simula cuando Coste está activado en la sección Análisis del pane
     <message>
       <source>Not allowed</source>
       <translation>No permitido</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>La ejecución espera su respuesta.</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}: {runs} ejecuciones terminadas</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}: la ejecución falló</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>Deteniendo</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>Disponibilidad {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>Importancia {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>Preparando resultados</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>En pausa al {percent}</translation>
     </message>
     <message>
       <source>t =</source>
@@ -10745,6 +10933,14 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Ejecute el modelo para ver su relato.</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>Reproducir la historia</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>Vea cómo los resultados se explican solos, gráfico a gráfico: la llegada de las ejecuciones, la media que se estabiliza, quién causa la pérdida. Se puede guardar como página web para compartir.</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>El Advisor no tiene hallazgos para esta ejecución.</translation>
     </message>
@@ -10791,6 +10987,70 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>{share} down</source>
       <translation>{share} inactivo</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Posición</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Página web (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>Reproducir antes y después</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>Mostrar el cambio seleccionado como una historia breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>Arrastre para recorrer el dibujo de este gráfico</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>Atrás</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>Siguiente</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>Recomendar cambios…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>Proponer un cambio para cada una de las causas principales y probarlo con ejecuciones pareadas</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>Guardar como página web…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>Un archivo HTML que reproduce esta historia en cualquier navegador web</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>Guardar como página web</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>Reducir movimiento está activado (Preferencias &gt; Apariencia): use Atrás y Siguiente para recorrer los gráficos terminados.</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>Repetir</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>{at} de {count}</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>No se pudo guardar la página web: {error}</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -11199,6 +11459,70 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>Open, save, print, export and recent files (Alt, then E)</source>
       <translation>Abrir, guardar, imprimir, exportar y archivos recientes (Alt y después E)</translation>
+    </message>
+    <message>
+      <source>Stop early when</source>
+      <translation>Terminar antes cuando</translation>
+    </message>
+    <message>
+      <source>Measure to watch</source>
+      <translation>Medida que se vigila</translation>
+    </message>
+    <message>
+      <source>Precision to reach</source>
+      <translation>Precisión que se debe alcanzar</translation>
+    </message>
+    <message>
+      <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
+      <translation>La mitad del ancho del intervalo de confianza, como parte del valor. En disponibilidad, fiabilidad y fracción de capacidad entregada es una parte de lo que se pierde.</translation>
+    </message>
+    <message>
+      <source>Confidence</source>
+      <translation>Confianza</translation>
+    </message>
+    <message>
+      <source>How sure to be that the true value is inside the interval. The ± on the Overview cards uses it too.</source>
+      <translation>Con qué seguridad debe estar el valor verdadero dentro del intervalo. El ± de las tarjetas de Vista general también lo usa.</translation>
+    </message>
+    <message>
+      <source>Use these trials</source>
+      <translation>Usar estos ensayos</translation>
+    </message>
+    <message>
+      <source>{measure} is within ± {share} {part} after {runs} runs.</source>
+      <translation>{measure}: dentro de ± {share} {part} tras {runs} ejecuciones.</translation>
+    </message>
+    <message>
+      <source>That is precise enough.</source>
+      <translation>Es una precisión suficiente.</translation>
+    </message>
+    <message>
+      <source>is within</source>
+      <translation>está dentro de</translation>
+    </message>
+    <message>
+      <source>at</source>
+      <translation>con</translation>
+    </message>
+    <message>
+      <source>{measure}: not enough outages yet to say how precise it is.</source>
+      <translation>{measure}: aún no hay suficientes paradas para indicar la precisión.</translation>
+    </message>
+    <message>
+      <source>About {more} more runs to reach {target}.</source>
+      <translation>Faltan unas {more} ejecuciones para llegar a {target}.</translation>
+    </message>
+    <message>
+      <source>{target} needs about {needed} runs in all, more than the trials set.</source>
+      <translation>{target} necesita unas {needed} ejecuciones en total, más que los ensayos fijados.</translation>
+    </message>
+    <message>
+      <source>{n} % confidence</source>
+      <translation>{n} % de confianza</translation>
+    </message>
+    <message>
+      <source>Raise trials to {n}</source>
+      <translation>Aumentar los ensayos a {n}</translation>
     </message>
     <message>
       <source>System red cost</source>
@@ -12105,6 +12429,418 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>Editar la base de la fórmula</translation>
     </message>
     <message>
+      <source>Average over the runs.</source>
+      <translation>Media de las ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Medida</translation>
+    </message>
+    <message>
+      <source>St. dev.</source>
+      <translation>Desv. est.</translation>
+    </message>
+    <message>
+      <source>What is measured. Point at a name for its meaning.</source>
+      <translation>Qué se mide. Señale un nombre para ver su significado.</translation>
+    </message>
+    <message>
+      <source>Sample standard deviation: how much the per-run values spread out.</source>
+      <translation>Desviación estándar muestral: cuánto se dispersan los valores de cada ejecución.</translation>
+    </message>
+    <message>
+      <source>The block's name in the model.</source>
+      <translation>El nombre del bloque en el modelo.</translation>
+    </message>
+    <message>
+      <source>The element's name in the model.</source>
+      <translation>El nombre del elemento en el modelo.</translation>
+    </message>
+    <message>
+      <source>Pool</source>
+      <translation>Reserva</translation>
+    </message>
+    <message>
+      <source>Spare source</source>
+      <translation>Origen del repuesto</translation>
+    </message>
+    <message>
+      <source>Min used</source>
+      <translation>Mín. usado</translation>
+    </message>
+    <message>
+      <source>Avg used</source>
+      <translation>Media usada</translation>
+    </message>
+    <message>
+      <source>Max used</source>
+      <translation>Máx. usado</translation>
+    </message>
+    <message>
+      <source>Min stock</source>
+      <translation>Existencias mín.</translation>
+    </message>
+    <message>
+      <source>Avg stock</source>
+      <translation>Existencias medias</translation>
+    </message>
+    <message>
+      <source>Max stock</source>
+      <translation>Existencias máx.</translation>
+    </message>
+    <message>
+      <source>End stock</source>
+      <translation>Existencias finales</translation>
+    </message>
+    <message>
+      <source>Delays</source>
+      <translation>Retrasos</translation>
+    </message>
+    <message>
+      <source>The spare pool's name in the model.</source>
+      <translation>El nombre de la reserva de repuestos en el modelo.</translation>
+    </message>
+    <message>
+      <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
+      <translation>De dónde obtiene el bloque sus repuestos: de sus propias existencias (propio), de una reserva de repuestos o de un suministro ilimitado.</translation>
+    </message>
+    <message>
+      <source>The fewest spares the block used in any one run.</source>
+      <translation>La menor cantidad de repuestos que usó el bloque en una sola ejecución.</translation>
+    </message>
+    <message>
+      <source>The most spares the block used in any one run.</source>
+      <translation>La mayor cantidad de repuestos que usó el bloque en una sola ejecución.</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run starts.</source>
+      <translation>Repuestos en existencias al empezar una ejecución.</translation>
+    </message>
+    <message>
+      <source>The stock held, averaged over the time of a run and then over the runs.</source>
+      <translation>Las existencias, promediadas en el tiempo de una ejecución y luego entre las ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Min available</source>
+      <translation>Mín. disponible</translation>
+    </message>
+    <message>
+      <source>Avg available</source>
+      <translation>Media disponible</translation>
+    </message>
+    <message>
+      <source>Max available</source>
+      <translation>Máx. disponible</translation>
+    </message>
+    <message>
+      <source>End available</source>
+      <translation>Disponible al final</translation>
+    </message>
+    <message>
+      <source>The resource's name in the model.</source>
+      <translation>El nombre del recurso en el modelo.</translation>
+    </message>
+    <message>
+      <source>Units free when a run starts.</source>
+      <translation>Unidades libres al empezar una ejecución.</translation>
+    </message>
+    <message>
+      <source>The units free, averaged over the time of a run and then over the runs.</source>
+      <translation>Las unidades libres, promediadas en el tiempo de una ejecución y luego entre las ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Item</source>
+      <translation>Elemento</translation>
+    </message>
+    <message>
+      <source>PM hold</source>
+      <translation>Espera de MP</translation>
+    </message>
+    <message>
+      <source>Initial spares</source>
+      <translation>Repuestos iniciales</translation>
+    </message>
+    <message>
+      <source>Emergency shipping</source>
+      <translation>Envío urgente</translation>
+    </message>
+    <message>
+      <source>Per use</source>
+      <translation>Por uso</translation>
+    </message>
+    <message>
+      <source>Cost per use</source>
+      <translation>Coste por uso</translation>
+    </message>
+    <message>
+      <source>Per time cost</source>
+      <translation>Coste por tiempo</translation>
+    </message>
+    <message>
+      <source>Per use cost</source>
+      <translation>Coste por uso</translation>
+    </message>
+    <message>
+      <source>What the money was spent on.</source>
+      <translation>En qué se gastó el dinero.</translation>
+    </message>
+    <message>
+      <source>The hierarchy the block is in.</source>
+      <translation>La jerarquía en la que está el bloque.</translation>
+    </message>
+    <message>
+      <source>The hierarchy's number in the model.</source>
+      <translation>El número de la jerarquía en el modelo.</translation>
+    </message>
+    <message>
+      <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
+      <translation>Coste inicial, que se cobra una vez en cada ejecución. Es 0 cuando Estadísticas desde es posterior al inicio.</translation>
+    </message>
+    <message>
+      <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
+      <translation>Coste al empezar una ejecución: las existencias iniciales, las unidades del recurso o el coste inicial del evento.</translation>
+    </message>
+    <message>
+      <source>Cost of the spares in stock when a run starts.</source>
+      <translation>Coste de los repuestos en existencias al empezar una ejecución.</translation>
+    </message>
+    <message>
+      <source>Ave Flow</source>
+      <translation>Flujo medio</translation>
+    </message>
+    <message>
+      <source>Ave Cap</source>
+      <translation>Cap. media</translation>
+    </message>
+    <message>
+      <source>Usage</source>
+      <translation>Uso</translation>
+    </message>
+    <message>
+      <source>Capability</source>
+      <translation>Grado de capacidad</translation>
+    </message>
+    <message>
+      <source>The node's name in the model. SystemCapacity is the whole system.</source>
+      <translation>El nombre del nodo en el modelo. SystemCapacity es el sistema completo.</translation>
+    </message>
+    <message>
+      <source>Flow through the node, averaged over the time of a run and then over the runs.</source>
+      <translation>Flujo a través del nodo, promediado en el tiempo de una ejecución y luego entre las ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Flow the node could have passed, averaged over the time of a run and then over the runs.</source>
+      <translation>Flujo que el nodo podría haber dejado pasar, promediado en el tiempo de una ejecución y luego entre las ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Failures %</source>
+      <translation>Fallos %</translation>
+    </message>
+    <message>
+      <source>Downtime %</source>
+      <translation>Inactividad %</translation>
+    </message>
+    <message>
+      <source>Cost %</source>
+      <translation>Coste %</translation>
+    </message>
+    <message>
+      <source>Extended results</source>
+      <translation>Resultados ampliados</translation>
+    </message>
+    <message>
+      <source>The other columns added up.</source>
+      <translation>La suma de las demás columnas.</translation>
+    </message>
+    <message>
+      <source>Spares the block used in a run.</source>
+      <translation>Repuestos que usó el bloque en una ejecución.</translation>
+    </message>
+    <message>
+      <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
+      <translation>Repuestos que llegaron en una ejecución, de pedidos rutinarios, por nivel de existencias y urgentes.</translation>
+    </message>
+    <message>
+      <source>The lowest stock reached in a run.</source>
+      <translation>Las existencias más bajas alcanzadas en una ejecución.</translation>
+    </message>
+    <message>
+      <source>The highest stock reached in a run.</source>
+      <translation>Las existencias más altas alcanzadas en una ejecución.</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run ends.</source>
+      <translation>Repuestos en existencias al terminar una ejecución.</translation>
+    </message>
+    <message>
+      <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
+      <translation>Cuántas veces en una ejecución hizo falta un repuesto y no había ninguno en existencias, de modo que el trabajo tuvo que esperar. Es un recuento, no un tiempo: 0.81 significa unas 0.81 esperas por ejecución, para toda la reserva. El tiempo de espera está en la página Causas.</translation>
+    </message>
+    <message>
+      <source>The fewest units free at once in a run.</source>
+      <translation>La menor cantidad de unidades libres a la vez en una ejecución.</translation>
+    </message>
+    <message>
+      <source>The most units free at once in a run.</source>
+      <translation>La mayor cantidad de unidades libres a la vez en una ejecución.</translation>
+    </message>
+    <message>
+      <source>Units free when a run ends.</source>
+      <translation>Unidades libres al terminar una ejecución.</translation>
+    </message>
+    <message>
+      <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
+      <translation>Cuántas veces en una ejecución un trabajo necesitó este recurso y había muy pocas unidades libres, de modo que tuvo que esperar. Es un recuento, no un tiempo. Una espera del mantenimiento planificado cuenta dos veces, como en Raptor 7. El tiempo de espera está en la página Causas.</translation>
+    </message>
+    <message>
+      <source>Cost of a run.</source>
+      <translation>Coste de una ejecución.</translation>
+    </message>
+    <message>
+      <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
+      <translation>Todos los costes de los estados del bloque: funcionamiento, reparación, ocioso, esperas, en espera, mantenimiento planificado y agotado.</translation>
+    </message>
+    <message>
+      <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
+      <translation>Repuestos iniciales, repuestos nuevos y envío urgente para las existencias propias del bloque. Si un bloque usa una reserva de repuestos, sus repuestos figuran en la reserva.</translation>
+    </message>
+    <message>
+      <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
+      <translation>El coste fijo cuando un bloque queda agotado: ha fallado definitivamente o ya no se necesita.</translation>
+    </message>
+    <message>
+      <source>Cost of the events in the hierarchy.</source>
+      <translation>Coste de los eventos de la jerarquía.</translation>
+    </message>
+    <message>
+      <source>Running cost: the time the block was running.</source>
+      <translation>Coste de funcionamiento: el tiempo que el bloque estuvo en marcha.</translation>
+    </message>
+    <message>
+      <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
+      <translation>Coste de reparación: el coste fijo de cada reparación y el tiempo dedicado a ella.</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was good but idle.</source>
+      <translation>Coste del tiempo que el bloque estuvo en buen estado pero ocioso.</translation>
+    </message>
+    <message>
+      <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
+      <translation>Coste del tiempo que una reparación esperó por un repuesto, un recurso o un retraso logístico.</translation>
+    </message>
+    <message>
+      <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
+      <translation>Coste del mantenimiento planificado: el coste fijo de cada uno y el tiempo dedicado a él.</translation>
+    </message>
+    <message>
+      <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
+      <translation>Coste del tiempo que el mantenimiento planificado esperó por un repuesto, un recurso o un retraso logístico.</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was on standby.</source>
+      <translation>Coste del tiempo que el bloque estuvo en espera.</translation>
+    </message>
+    <message>
+      <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
+      <translation>Coste del tiempo posterior a que el bloque quedara agotado: falló definitivamente o ya no se necesitaba.</translation>
+    </message>
+    <message>
+      <source>Cost of the spares bought during a run.</source>
+      <translation>Coste de los repuestos comprados durante una ejecución.</translation>
+    </message>
+    <message>
+      <source>Extra shipping paid for emergency spares in a run.</source>
+      <translation>Coste adicional de envío pagado por repuestos urgentes en una ejecución.</translation>
+    </message>
+    <message>
+      <source>Cost charged each time the resource was used.</source>
+      <translation>Coste que se cobra cada vez que se usa el recurso.</translation>
+    </message>
+    <message>
+      <source>Cost for all the time the resource was used; not a rate.</source>
+      <translation>Coste de todo el tiempo que se usó el recurso; no es una tasa.</translation>
+    </message>
+    <message>
+      <source>For a spare pool, the cost of spares bought during a run. For a resource, the cost for all the time it was used; not a rate.</source>
+      <translation>En una reserva de repuestos, el coste de los repuestos comprados durante una ejecución. En un recurso, el coste de todo el tiempo que se usó; no es una tasa.</translation>
+    </message>
+    <message>
+      <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
+      <translation>En una reserva de repuestos, el coste adicional de envío de los repuestos urgentes. En un recurso, el coste que se cobra en cada uso.</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event succeeded.</source>
+      <translation>Coste de las veces que el evento tuvo éxito.</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event failed.</source>
+      <translation>Coste de las veces que el evento falló.</translation>
+    </message>
+    <message>
+      <source>Average flow divided by average capacity: how much of what the node could pass was used.</source>
+      <translation>Flujo medio dividido por la capacidad media: cuánto se usó de lo que el nodo podía dejar pasar.</translation>
+    </message>
+    <message>
+      <source>Average capacity divided by the highest capacity: how much of the node's best was there to use.</source>
+      <translation>Capacidad media dividida por la capacidad más alta: cuánto de lo mejor del nodo estaba disponible.</translation>
+    </message>
+    <message>
+      <source>The block's share of all block failures in a run.</source>
+      <translation>La parte del bloque en todos los fallos de bloques de una ejecución.</translation>
+    </message>
+    <message>
+      <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
+      <translation>La parte del bloque en la suma del tiempo sin trabajar de todos los bloques: reparación, mantenimiento planificado, esperas, ocioso y agotado. Un bloque puede estar inactivo mientras el sistema está operativo.</translation>
+    </message>
+    <message>
+      <source>The block's share of the cost of all the blocks.</source>
+      <translation>La parte del bloque en el coste de todos los bloques.</translation>
+    </message>
+    <message>
+      <source>The share of the time the element was good. The lowest are the weakest.</source>
+      <translation>La parte del tiempo que el elemento estuvo en buen estado. Los valores más bajos son los más débiles.</translation>
+    </message>
+    <message>
+      <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
+      <translation>Fija los ensayos en el número de ejecuciones que hizo falta y desactiva esta opción, en un solo paso de deshacer. Una ejecución en varios núcleos reparte sus ensayos de otra forma si cambia el total, así que el próximo resultado será igual de preciso, pero no idéntico cifra por cifra.</translation>
+    </message>
+    <message>
+      <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
+      <translation>Fija los ensayos en aproximadamente lo que necesita el objetivo, en un solo paso de deshacer, y deja esta opción activada: la próxima ejecución empieza de nuevo y termina en cuanto es lo bastante precisa.</translation>
+    </message>
+    <message>
+      <source>Delivered capacity fraction</source>
+      <translation>Fracción de capacidad entregada</translation>
+    </message>
+    <message>
+      <source>Time between outages</source>
+      <translation>Tiempo entre paradas</translation>
+    </message>
+    <message>
+      <source>Mean downtime</source>
+      <translation>Tiempo medio de inactividad</translation>
+    </message>
+    <message>
+      <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
+      <translation>Termina la ejecución antes del último ensayo cuando la respuesta es lo bastante precisa. Ensayos pasa a ser el máximo. Puede activar, desactivar o cambiar esta opción durante una ejecución.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desactivado</translation>
+    </message>
+    <message>
+      <source>Any visible change</source>
+      <translation>Cualquier cambio visible</translation>
+    </message>
+    <message>
+      <source>Changes over 1%</source>
+      <translation>Cambios de más del 1%</translation>
+    </message>
+    <message>
+      <source>Changes over 5%</source>
+      <translation>Cambios de más del 5%</translation>
+    </message>
+    <message>
       <source>Green ≥</source>
       <translation>Verde ≥</translation>
     </message>
@@ -12135,10 +12871,6 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
     <message>
       <source>Share of downtime</source>
       <translation>Parte de la inactividad</translation>
-    </message>
-    <message>
-      <source>Lost capacity</source>
-      <translation>Capacidad perdida</translation>
     </message>
     <message>
       <source>Weak link (own metric)</source>
@@ -12373,8 +13105,36 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>fallos completos por ejecución</translation>
     </message>
     <message>
-      <source>Delivered fraction</source>
-      <translation>Fracción entregada</translation>
+      <source>of the unavailability</source>
+      <translation>de la indisponibilidad</translation>
+    </message>
+    <message>
+      <source>of 1 − reliability</source>
+      <translation>de 1 − fiabilidad</translation>
+    </message>
+    <message>
+      <source>of the lost flow</source>
+      <translation>del flujo perdido</translation>
+    </message>
+    <message>
+      <source>of its value</source>
+      <translation>de su valor</translation>
+    </message>
+    <message>
+      <source>time between outages</source>
+      <translation>tiempo entre paradas</translation>
+    </message>
+    <message>
+      <source>mean downtime</source>
+      <translation>tiempo medio de inactividad</translation>
+    </message>
+    <message>
+      <source>missed</source>
+      <translation>incumplido</translation>
+    </message>
+    <message>
+      <source>on the line</source>
+      <translation>en el límite</translation>
     </message>
     <message>
       <source>share of the generated flow delivered</source>
@@ -13195,12 +13955,32 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 fallos de componentes</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>Los gráficos anuales necesitan que la unidad de tiempo del modelo sea la hora; este modelo cuenta en %1.</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>Los gráficos anuales necesitan un modelo que cuente tiempo; este modelo cuenta %1.</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>Necesita una ejecución de al menos un año entero (8760 horas); esta dura %1 horas.</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>El coste por año necesita un modelo que cuente tiempo; este modelo cuenta %1.</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>Necesita una ejecución de al menos un año entero (%1 %2); esta es de %3 %4.</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>Necesita una ejecución de al menos un año entero (%1 %2).</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2. It reached ± %3 %.</source>
+      <translation>Nota: los %1 ensayos se ejecutaron sin llegar a este objetivo: %2. Se alcanzó ± %3 %.</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2. It reached ± %3 %. The target needs about %4 trials.</source>
+      <translation>Nota: los %1 ensayos se ejecutaron sin llegar a este objetivo: %2. Se alcanzó ± %3 %. El objetivo necesita unos %4 ensayos.</translation>
+    </message>
+    <message>
+      <source>%1 was within ± %2 % at %3 % confidence</source>
+      <translation>%1 dentro de ± %2 % con un %3 % de confianza</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -13521,10 +14301,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Who loses the capacity</source>
       <translation>Quién pierde la capacidad</translation>
-    </message>
-    <message>
-      <source>Downtime against lost capacity</source>
-      <translation>Inactividad frente a capacidad perdida</translation>
     </message>
     <message>
       <source>Downtime share against lost capacity</source>
@@ -14099,6 +14875,26 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>parte del total</translation>
     </message>
     <message>
+      <source>average gain (points)</source>
+      <translation>mejora media (puntos)</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>con el cambio</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>hoy</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>media actual</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>sin cambios</translation>
+    </message>
+    <message>
       <source>availability (axis zoomed)</source>
       <translation>disponibilidad (eje ampliado)</translation>
     </message>
@@ -14255,8 +15051,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>parte de la energía perdida</translation>
     </message>
     <message>
-      <source>capacity-weighted availability</source>
-      <translation>disponibilidad ponderada por capacidad</translation>
+      <source>delivered capacity fraction</source>
+      <translation>fracción de capacidad entregada</translation>
     </message>
     <message>
       <source>the lost flow</source>
@@ -15137,10 +15933,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>No se registró ninguna parada, así que todos los años estuvieron totalmente disponibles: no hay nada que dibujar año a año.</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>Necesita una ejecución de al menos un año entero (8760 horas).</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>
@@ -16819,10 +17611,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Estados de eventos</translation>
     </message>
     <message>
-      <source>Extended results</source>
-      <translation>Resultados ampliados</translation>
-    </message>
-    <message>
       <source>Hierarchy availability</source>
       <translation>Disponibilidad de jerarquías</translation>
     </message>
@@ -16907,10 +17695,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Armado %</translation>
     </message>
     <message>
-      <source>Avg available</source>
-      <translation>Media disponible</translation>
-    </message>
-    <message>
       <source>Avg capacity</source>
       <translation>Capacidad media</translation>
     </message>
@@ -16921,14 +17705,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Avg lost flow</source>
       <translation>Flujo perdido medio</translation>
-    </message>
-    <message>
-      <source>Avg stock</source>
-      <translation>Existencias medias</translation>
-    </message>
-    <message>
-      <source>Avg used</source>
-      <translation>Media usada</translation>
     </message>
     <message>
       <source>Blue %</source>
@@ -16943,36 +17719,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Grado de capacidad</translation>
     </message>
     <message>
-      <source>Cost %</source>
-      <translation>Coste %</translation>
-    </message>
-    <message>
-      <source>Delays</source>
-      <translation>Retrasos</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>Agotado %</translation>
-    </message>
-    <message>
-      <source>Downtime %</source>
-      <translation>Inactividad %</translation>
-    </message>
-    <message>
-      <source>Emergency shipping</source>
-      <translation>Envío urgente</translation>
-    </message>
-    <message>
-      <source>End available</source>
-      <translation>Disponible al final</translation>
-    </message>
-    <message>
-      <source>End stock</source>
-      <translation>Existencias finales</translation>
-    </message>
-    <message>
-      <source>Failures %</source>
-      <translation>Fallos %</translation>
     </message>
     <message>
       <source>Flow loss</source>
@@ -16981,18 +17729,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
-    </message>
-    <message>
-      <source>Initial spares</source>
-      <translation>Repuestos iniciales</translation>
-    </message>
-    <message>
-      <source>Item</source>
-      <translation>Elemento</translation>
-    </message>
-    <message>
-      <source>Max available</source>
-      <translation>Máx. disponible</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -17007,24 +17743,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Flujo perdido máx.</translation>
     </message>
     <message>
-      <source>Max stock</source>
-      <translation>Existencias máx.</translation>
-    </message>
-    <message>
-      <source>Max used</source>
-      <translation>Máx. usado</translation>
-    </message>
-    <message>
       <source>Maximum</source>
       <translation>Máximo</translation>
-    </message>
-    <message>
-      <source>Measure</source>
-      <translation>Medida</translation>
-    </message>
-    <message>
-      <source>Min available</source>
-      <translation>Mín. disponible</translation>
     </message>
     <message>
       <source>Min capacity</source>
@@ -17039,14 +17759,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Flujo perdido mín.</translation>
     </message>
     <message>
-      <source>Min stock</source>
-      <translation>Existencias mín.</translation>
-    </message>
-    <message>
-      <source>Min used</source>
-      <translation>Mín. usado</translation>
-    </message>
-    <message>
       <source>Minimum</source>
       <translation>Mínimo</translation>
     </message>
@@ -17055,24 +17767,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Naranja %</translation>
     </message>
     <message>
-      <source>PM hold</source>
-      <translation>Espera de MP</translation>
-    </message>
-    <message>
       <source>PM hold %</source>
       <translation>Espera de MP %</translation>
-    </message>
-    <message>
-      <source>Per time cost</source>
-      <translation>Coste por tiempo</translation>
-    </message>
-    <message>
-      <source>Per use cost</source>
-      <translation>Coste por uso</translation>
-    </message>
-    <message>
-      <source>Pool</source>
-      <translation>Reserva</translation>
     </message>
     <message>
       <source>Red %</source>
@@ -17089,14 +17785,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Running %</source>
       <translation>En funcionamiento %</translation>
-    </message>
-    <message>
-      <source>Spare source</source>
-      <translation>Origen del repuesto</translation>
-    </message>
-    <message>
-      <source>St. dev.</source>
-      <translation>Desv. est.</translation>
     </message>
     <message>
       <source>Standby %</source>
@@ -17825,10 +18513,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
       <translation>En el paso a paso: dejar terminar esta ejecución y detenerse en el primer cambio de la siguiente. En un lote en segundo plano: abandonar la ejecución actual e iniciar la siguiente</translation>
-    </message>
-    <message>
-      <source>Animate</source>
-      <translation>Animar</translation>
     </message>
     <message>
       <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
@@ -18849,10 +19533,6 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Capacidad media</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability</source>
-      <translation>Disponibilidad ponderada por capacidad</translation>
-    </message>
-    <message>
       <source>System down cost</source>
       <translation>Coste de inactividad del sistema</translation>
     </message>
@@ -18879,10 +19559,6 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>Failure rate</source>
       <translation>Tasa de fallos</translation>
-    </message>
-    <message>
-      <source>Off</source>
-      <translation>Desactivado</translation>
     </message>
     <message>
       <source>cut in this phase</source>
@@ -19129,9 +19805,9 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Objetivo de capacidad</translation>
     </message>
     <message>
-      <source>Target capacity-weighted availability, in % (0 = none).
+      <source>Target delivered capacity fraction, in % (0 = none).
 Saved in the model; the simulation does not change.</source>
-      <translation>Objetivo de disponibilidad ponderada por capacidad, en % (0 = ninguno).
+      <translation>Objetivo de fracción de capacidad entregada, en % (0 = ninguno).
 Se guarda en el modelo; la simulación no cambia.</translation>
     </message>
     <message>
@@ -19145,6 +19821,14 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>Start the axis at, in % (0 = fit to the data):</source>
       <translation>Iniciar el eje en, en % (0 = ajustar a los datos):</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off.</source>
+      <translation>Reducir movimiento está activado (Preferencias &gt; Apariencia): la animación está desactivada.</translation>
+    </message>
+    <message>
+      <source>Draw this chart step by step, in the order the simulation produced it</source>
+      <translation>Dibujar este gráfico paso a paso, en el orden en que lo produjo la simulación</translation>
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off. Use Step to go through the runs one at a time.</source>
@@ -20727,10 +21411,6 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Referencia rápida de fórmulas de fiabilidad: cada métrica como ecuación, en una página</translation>
     </message>
     <message>
-      <source>Back</source>
-      <translation>Atrás</translation>
-    </message>
-    <message>
       <source>Forward</source>
       <translation>Adelante</translation>
     </message>
@@ -21399,28 +22079,12 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Ejecutando el primer lote</translation>
     </message>
     <message>
-      <source>Time between outages</source>
-      <translation>Tiempo entre paradas</translation>
-    </message>
-    <message>
-      <source>Mean downtime</source>
-      <translation>Tiempo medio de inactividad</translation>
-    </message>
-    <message>
-      <source>Use these trials</source>
-      <translation>Usar estos ensayos</translation>
-    </message>
-    <message>
       <source>the model already runs this many trials</source>
       <translation>el modelo ya ejecuta este número de ensayos</translation>
     </message>
     <message>
       <source>Within</source>
       <translation>Dentro de</translation>
-    </message>
-    <message>
-      <source>Confidence</source>
-      <translation>Confianza</translation>
     </message>
     <message>
       <source>At most</source>
@@ -21583,20 +22247,12 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Flujo mín. (media ejec.)</translation>
     </message>
     <message>
-      <source>Ave Flow</source>
-      <translation>Flujo medio</translation>
-    </message>
-    <message>
       <source>Max Flow (avg runs)</source>
       <translation>Flujo máx. (media ejec.)</translation>
     </message>
     <message>
       <source>Max Flow (best)</source>
       <translation>Flujo máx. (mejor)</translation>
-    </message>
-    <message>
-      <source>Usage</source>
-      <translation>Uso</translation>
     </message>
     <message>
       <source>Min Cap (worst)</source>
@@ -21607,20 +22263,12 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Cap. mín. (media ejec.)</translation>
     </message>
     <message>
-      <source>Ave Cap</source>
-      <translation>Cap. media</translation>
-    </message>
-    <message>
       <source>Max Cap (avg runs)</source>
       <translation>Cap. máx. (media ejec.)</translation>
     </message>
     <message>
       <source>Max Cap (best)</source>
       <translation>Cap. máx. (mejor)</translation>
-    </message>
-    <message>
-      <source>Capability</source>
-      <translation>Grado de capacidad</translation>
     </message>
     <message>
       <source>Green — fully working.</source>
@@ -21661,6 +22309,14 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>fraction of MISSION time working (full precision)</source>
       <translation>fracción del tiempo de MISIÓN en funcionamiento (precisión completa)</translation>
+    </message>
+    <message>
+      <source>End of Run</source>
+      <translation>Fin de ejecución</translation>
+    </message>
+    <message>
+      <source>Final Results</source>
+      <translation>Resultados finales</translation>
     </message>
     <message>
       <source>target set on the Charts page and saved with the model</source>
@@ -21787,12 +22443,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Nodos — mismas bandas; la confiabilidad excluye azul/marrón/naranja</translation>
     </message>
     <message>
-      <source>End of Run</source>
-      <translation>Fin de ejecución</translation>
-    </message>
-    <message>
-      <source>Final Results</source>
-      <translation>Resultados finales</translation>
+      <source>Totals</source>
+      <translation>Totales</translation>
     </message>
     <message>
       <source>One file per dataset, from this run's own results.</source>
@@ -21805,6 +22457,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>Log</source>
       <translation>Registro</translation>
+    </message>
+    <message>
+      <source>Go to hierarchy…</source>
+      <translation>Ir a jerarquía…</translation>
     </message>
     <message>
       <source>Spare Pools — stock levels, arrival cadence, emergency shipping</source>
@@ -22005,6 +22661,14 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>No system outage in these runs.</source>
       <translation>Ninguna parada del sistema en estas ejecuciones.</translation>
+    </message>
+    <message>
+      <source>Before and After</source>
+      <translation>Antes y después</translation>
+    </message>
+    <message>
+      <source>Results Story</source>
+      <translation>Historia de los resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
@@ -22585,8 +23249,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>La diferencia entre sus cuotas es menor que el doble de su error de muestreo, así que otro lote podría invertir el orden. Más ejecuciones los separarán si de verdad difieren.</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability is mean delivered flow divided by the flow generated. Availability alone only says whether any flow got through.</source>
-      <translation>La disponibilidad ponderada por capacidad es el flujo medio entregado dividido entre el flujo generado. La disponibilidad por sí sola solo dice si pasó algo de flujo.</translation>
+      <source>Delivered capacity fraction is mean delivered flow divided by the flow generated. Availability alone only says whether any flow got through.</source>
+      <translation>La fracción de capacidad entregada es el flujo medio entregado dividido por el flujo generado. La disponibilidad por sí sola solo indica si pasó algún flujo.</translation>
     </message>
     <message>
       <source>A system can be 'up' while delivering less than the demand: capacity analysis measures the flow that actually arrives, not just whether any path is open.</source>
@@ -22703,6 +23367,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Component PMs</source>
       <translation>MP de componentes</translation>
+    </message>
+    <message>
+      <source>Capacity-weighted availability</source>
+      <translation>Disponibilidad ponderada por capacidad</translation>
     </message>
     <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
@@ -22917,8 +23585,20 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Sin título (ventana %1)</translation>
     </message>
     <message>
+      <source>Precise enough after %1 of %2 runs — results ready</source>
+      <translation>Precisión suficiente tras %1 de %2 ejecuciones — resultados listos</translation>
+    </message>
+    <message>
+      <source>Completed %1 runs, not precise enough yet</source>
+      <translation>%1 ejecuciones completadas, aún sin precisión suficiente</translation>
+    </message>
+    <message>
       <source>Stopped after %1, %2 event-log lines</source>
       <translation>Detenido después de %1, %2 líneas del registro de eventos</translation>
+    </message>
+    <message>
+      <source>Completed %1 runs, not precise enough yet — it needs about %2</source>
+      <translation>%1 ejecuciones completadas, aún sin precisión suficiente — se necesitan unas %2</translation>
     </message>
     <message>
       <source> (%1 GB free there now)</source>
@@ -23235,20 +23915,20 @@ Keep going with %2?</source>
 %1</translation>
     </message>
     <message>
-      <source>Completed %1 successfully — results ready (importance measures included)</source>
-      <translation>Completado correctamente: %1 — resultados listos (medidas de importancia incluidas)</translation>
-    </message>
-    <message>
-      <source>Completed %1 successfully — results ready</source>
-      <translation>Completado correctamente: %1 — resultados listos</translation>
-    </message>
-    <message>
       <source>Speed: %1 ev/s (%2s/ev)</source>
       <translation>Velocidad: %1 ev/s (%2 s/ev)</translation>
     </message>
     <message>
       <source>Stopped after %1 — results ready</source>
       <translation>Detenido después de %1; resultados listos</translation>
+    </message>
+    <message>
+      <source>Completed %1 successfully — results ready (importance measures included)</source>
+      <translation>Completado correctamente: %1 — resultados listos (medidas de importancia incluidas)</translation>
+    </message>
+    <message>
+      <source>Completed %1 successfully — results ready</source>
+      <translation>Completado correctamente: %1 — resultados listos</translation>
     </message>
     <message>
       <source>downtime attribution was not calculated: %1</source>
@@ -23667,10 +24347,6 @@ Fuera del alcance de parada actual</translation>
     <message>
       <source>Show %1 items in “%2”…</source>
       <translation>Mostrar %1 elementos de «%2»…</translation>
-    </message>
-    <message>
-      <source>%1 of runs reached %2 %3</source>
-      <translation>%1 de las ejecuciones alcanzaron %2 %3</translation>
     </message>
     <message>
       <source>%1: %2 of %3, mostly %4</source>
@@ -24579,10 +25255,6 @@ Haga clic para seleccionarlo en el diagrama</translation>
 %3 de la inactividad pasa por este paso (%4 paradas)</translation>
     </message>
     <message>
-      <source>Period %1: median %2, 5-95 % %3-%4, worst %5 in %6 run(s)</source>
-      <translation>Periodo %1: mediana %2, 5-95 % %3-%4, peor %5 en %6 ejecución(es)</translation>
-    </message>
-    <message>
       <source>%1
 Share of lost capacity: %2
 Lost energy: %3 (flow x time)
@@ -24607,6 +25279,22 @@ Parte de la capacidad perdida: %2
 Energía perdida: %3 (flujo x tiempo)
 Parte de la inactividad: %4
 Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>Note: all %1 trials ran before %2.</source>
+      <translation>Nota: los %1 ensayos se ejecutaron sin llegar a este objetivo: %2.</translation>
+    </message>
+    <message>
+      <source>Note: the run ended early, after %1 of %2 trials: %3.</source>
+      <translation>Nota: la ejecución terminó antes, tras %1 de %2 ensayos: %3.</translation>
+    </message>
+    <message>
+      <source> It reached ± %1 %.</source>
+      <translation> Se alcanzó ± %1 %.</translation>
+    </message>
+    <message>
+      <source> The target needs about %1 trials.</source>
+      <translation> El objetivo necesita unos %1 ensayos.</translation>
     </message>
     <message>
       <source>%1 results discarded — model edited</source>
@@ -25993,16 +26681,16 @@ Basado solo en %2 de las ejecuciones; las demás no tuvieron ningún evento de c
       <translation>No se recopilaron datos de gráficos: %1</translation>
     </message>
     <message>
-      <source>Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (capacity-weighted availability %4)   ·   Flow loss (min · avg · max): %5</source>
-      <translation>Flujo generado: %1   ·   Unidades producidas: %2   ·   Flujo medio: %3 (disponibilidad ponderada por capacidad %4)   ·   Pérdida de flujo (mín. · media · máx.): %5</translation>
+      <source>Flow generated: %1   ·   Units produced: %2   ·   Mean flow: %3 (delivered capacity fraction %4)   ·   Flow loss (min · avg · max): %5</source>
+      <translation>Flujo generado: %1   ·   Unidades producidas: %2   ·   Flujo medio: %3 (fracción de capacidad entregada %4)   ·   Pérdida de flujo (mín. · media · máx.): %5</translation>
     </message>
     <message>
       <source>Flow generated: %1   ·   Units produced: %2   ·   Flow loss (min · avg · max): %3</source>
       <translation>Flujo generado: %1   ·   Unidades producidas: %2   ·   Pérdida de flujo (mín. · media · máx.): %3</translation>
     </message>
     <message>
-      <source>   ·   Mean flow: %1 (capacity-weighted availability %2)</source>
-      <translation>   ·   Flujo medio: %1 (disponibilidad ponderada por capacidad %2)</translation>
+      <source>   ·   Mean flow: %1 (delivered capacity fraction %2)</source>
+      <translation>   ·   Flujo medio: %1 (fracción de capacidad entregada %2)</translation>
     </message>
     <message>
       <source>Weak Link Analysis — %1 run(s). Colour bands and metric come from Results ▸ Bands; hover any cell or chip for details.</source>
@@ -26617,10 +27305,6 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>no se ejecutó: %1</translation>
     </message>
     <message>
-      <source>Hierarchy: %1</source>
-      <translation>Jerarquía: %1</translation>
-    </message>
-    <message>
       <source>Opens the %1 group of ribbon commands</source>
       <translation>Abre el grupo %1 de comandos de la cinta</translation>
     </message>
@@ -27029,8 +27713,8 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>Peores: %1</translation>
     </message>
     <message>
-      <source>the model's time unit is %1: give the period length in that unit</source>
-      <translation>la unidad de tiempo del modelo es %1: indique la duración del periodo en esa unidad</translation>
+      <source>the model's unit is %1, which has no years: give the period length in that unit</source>
+      <translation>la unidad del modelo es %1, que no tiene años: indique la duración del periodo en esa unidad</translation>
     </message>
     <message>
       <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
@@ -27041,8 +27725,16 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecución)</translation>
     </message>
     <message>
+      <source>on the line: %1 above the target, but these runs only resolve ± %2</source>
+      <translation>en el límite: %1 por encima del objetivo, pero estas ejecuciones solo distinguen ± %2</translation>
+    </message>
+    <message>
       <source>Capacity delivered %1 against the capacity target %2: %3; %4.</source>
       <translation>Capacidad entregada %1 frente al objetivo de capacidad %2: %3; %4.</translation>
+    </message>
+    <message>
+      <source>on the line: %1 below the target, but these runs only resolve ± %2</source>
+      <translation>en el límite: %1 por debajo del objetivo, pero estas ejecuciones solo distinguen ± %2</translation>
     </message>
     <message>
       <source>missed by %1 points</source>
@@ -27089,12 +27781,8 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>%1 ejecución · modelo %2 · ejecución %3</translation>
     </message>
     <message>
-      <source>%1 is %2; the target is %3 %4 (met).</source>
-      <translation>%1: %2; el objetivo es %3 %4 (cumplido).</translation>
-    </message>
-    <message>
-      <source>%1 is %2; the target is %3 %4 (missed).</source>
-      <translation>%1: %2; el objetivo es %3 %4 (incumplido).</translation>
+      <source>%1 is %2; the target is %3 %4 (%5).</source>
+      <translation>%1: %2; el objetivo es %3 %4 (%5).</translation>
     </message>
     <message>
       <source>%1 (from %2 outages: a rough figure)</source>
@@ -27129,16 +27817,16 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>Las ejecuciones entregaron %1 de la demanda.</translation>
     </message>
     <message>
-      <source>; missed by %1</source>
-      <translation>; incumplido por %1</translation>
-    </message>
-    <message>
       <source>%1 inside, %2 started an outage</source>
       <translation>%1 dentro, %2 iniciaron una parada</translation>
     </message>
     <message>
       <source>A run costs %1 on average.</source>
       <translation>Una ejecución cuesta %1 de media.</translation>
+    </message>
+    <message>
+      <source>; missed by %1</source>
+      <translation>; incumplido por %1</translation>
     </message>
     <message>
       <source>  %1not entered</source>

@@ -12,20 +12,63 @@ Percentiles use the nearest-rank method. The chance of falling below a
 threshold is a proportion, so it carries a Wilson interval.
 """
 from __future__ import annotations
-from raptor.api.insight.axes import pct
 
 import math
+from bisect import bisect_left
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
+
+from raptor.api.insight.axes import pct
+from raptor.core.units_conv import HOURS_PER_UNIT
 
 #: P25 and P75 are the year-by-year chart's inner band; before they were
 #: here the band was drawn only from hand-made data, never from a run.
 PERCENTILES = (1, 5, 10, 25, 50, 75, 90, 95, 99)
 #: How many equal-share dots stand for the pooled run-years.
 DOTS = 20
-#: Hours in a year, used when the model's time unit is hours.
+#: Hours in a year, converted to the model's unit when it is another.
 HOURS_PER_YEAR = 8760.0
+#: Hours in each unit that measures time, by the names a model may carry.
+#: Any other unit (miles, cycles, a name of the user's own) is not time, and
+#: a run counted in it has no years.
+_TIME_UNITS = {**HOURS_PER_UNIT, "seconds": 1 / 3600, "hrs": 1.0,
+               "kilo-hrs": 1e3, "mega-hrs": 1e6, "giga-hrs": 1e9, "tera-hrs": 1e12}
+#: Units whose name takes an "s" for more than one.
+_PLURAL_UNITS = {*_TIME_UNITS, "cycles", "units", "miles", "kilometers",
+                 "kilometres", "operations", "rounds"}
+#: A run that is not counted in time is cut into at most this many periods.
+MAX_SLICES = 15
+#: Where the downtime bands end: hours for a year, and shares of the period
+#: for a run that is not counted in time (about what a day, a week and a
+#: month are of a year).
+YEAR_BANDS = (24.0, 7 * 24.0, 28 * 24.0)
+SLICE_BANDS = (0.002, 0.02, 0.1)
+
+
+def hours_per_unit(units: str | None) -> float | None:
+    """Hours in one of the model's units, or None when it is not time."""
+    name = (units or "").strip().lower()
+    if name.startswith("hour"):                 # "hours", "Hours (op)"
+        return 1.0
+    return _TIME_UNITS.get(name) or _TIME_UNITS.get(name + "s")
+
+
+def year_length(units: str | None) -> float | None:
+    """A year in the model's units, or None when they do not measure time."""
+    hours = hours_per_unit(units)
+    return HOURS_PER_YEAR / hours if hours else None
+
+
+def singular(units: str) -> str:
+    """"miles" -> "mile", for "a 1,000-mile period"; other names stay."""
+    return units[:-1] if units.strip().lower() in _PLURAL_UNITS else units
+
+
+def _round_up(value: float) -> float:
+    """The next 1, 2 or 5 times a power of ten."""
+    scale = 10.0 ** math.floor(math.log10(value))
+    return next(m * scale for m in (1, 2, 5, 10) if m * scale >= value * (1 - 1e-9))
 
 
 @dataclass(frozen=True)
@@ -39,6 +82,48 @@ class PeriodSpec:
             raise ValueError("the period length must be positive")
         if self.offset < 0:
             raise ValueError("the period offset cannot be negative")
+
+
+def default_spec(units: str | None, outages: dict[str, Any] | None) -> PeriodSpec | None:
+    """The periods to cut a run into when nobody chose: years when the model
+    counts time, otherwise equal round lengths of whatever it does count
+    (1,000 miles). None when there is nothing to cut."""
+    if not (units or "").strip():
+        return None
+    year = year_length(units)
+    if year is not None:
+        return PeriodSpec(year)
+    # Runs that stop on a count or a failure differ in length: the middle
+    # one sets the scale, so that one very long run cannot.
+    spans = sorted(float(r["end"]) - float(r["start"])
+                   for r in (outages or {}).get("runs", []))
+    middle = spans[len(spans) // 2] if spans else 0.0
+    return PeriodSpec(_round_up(middle / MAX_SLICES)) if middle > 0 else None
+
+
+def downtime_bands(per_run: Sequence[Sequence[float]], spec: PeriodSpec,
+                   units: str) -> dict[str, Any]:
+    """How much downtime each period had, as the share of runs in each band.
+
+    `edges` are where the bands end, in the model's units. Each row's
+    `shares` has one entry for no downtime at all, then one per band, the
+    last being everything over the final edge; they add up to 1."""
+    hours = hours_per_unit(units)
+    edges = ([h / hours for h in YEAR_BANDS] if hours
+             else [share * spec.length for share in SLICE_BANDS])
+    counts: list[list[int]] = []
+    for run in per_run:
+        for i, value in enumerate(run):
+            if i == len(counts):
+                counts.append([0] * (len(edges) + 2))
+            down = (1.0 - value) * spec.length
+            band = 0 if down <= 1e-9 * spec.length else 1 + bisect_left(
+                edges, down * (1 - 1e-9))
+            counts[i][band] += 1
+    return {"edges": edges,
+            "by_index": [{"index": i + 1, "n": sum(row),
+                          "shares": [c / sum(row) for c in row]}
+                         for i, row in enumerate(counts)]}
 
 
 def period_availability(red: Sequence[tuple[float, float]], start: float, end: float,
@@ -295,6 +380,9 @@ def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
     if rows:
         summary["rows"] = run_rows(availability, weighted or None)
     summary["units"] = units
+    year = year_length(units)
+    summary["yearly"] = year is not None and math.isclose(spec.length, year, rel_tol=1e-4)
+    summary["downtime"] = downtime_bands(availability, spec, units)
     summary["sentence"] = sentence(summary, units)
     return summary
 
@@ -305,8 +393,9 @@ def sentence(summary: dict[str, Any], units: str = "") -> str:
     if not pooled.get("n"):
         return "The runs are shorter than one period, so there is nothing to slice."
     length = summary["length"]
-    period = "year" if units.lower().startswith("hour") and abs(length - HOURS_PER_YEAR) < 1 \
-        else f"{length:,.6g}-{units or 'unit'} period"
+    year = year_length(units)
+    period = "year" if year is not None and math.isclose(length, year, rel_tol=1e-4) \
+        else f"{length:,.6g}-{singular(units) or 'unit'} period"
     lead = (f"A typical {period} has availability {100 * pooled['p50']:.4g} %; "
             f"one in twenty is below {100 * pooled['p5']:.4g} % and the worst seen was "
             f"{100 * pooled['min']:.4g} %")

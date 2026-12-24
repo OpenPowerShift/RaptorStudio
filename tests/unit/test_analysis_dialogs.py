@@ -402,3 +402,31 @@ def test_a_study_says_how_long_is_left(win):
     assert dlg.caption.text().startswith("Scenario 2 of 8…")
     assert "Approximately 3 minutes left" in dlg.caption.text()
     dlg._job = None
+
+
+def test_what_if_plays_the_selected_scenario_before_and_after(win, tmp_path):
+    from raptor.gui.ui.whatif_dialog import open_whatif
+    dlg = open_whatif(win)
+    dlg.add_scenario("Pump: faster repair", ["block:Pump.repair_params=1,0,0"])
+    dlg.add_scenario("Nothing", ["block:Pump.pm_cost=1"])
+    dlg._trials.setValue(12)
+    assert not dlg._play_btn.isEnabled() and dlg.play_selected() is None
+    _run(dlg)
+    dlg.table.selectRow(0)
+    assert not dlg._play_btn.isEnabled(), "Base has no before and after"
+    dlg.table.selectRow(2)
+    assert not dlg._play_btn.isEnabled(), "a scenario without effect has nothing to play"
+    dlg.table.selectRow(1)
+    assert dlg._play_btn.isEnabled()
+    player = dlg.play_selected()
+    assert player.windowTitle() == "Before and After"
+    assert player.recommend_button.isHidden()
+    assert player._scenes[0].key == "today" and player._scenes[1].key == "after"
+    assert "Pump: faster repair" in player._scenes[1].say
+    page = tmp_path / "change.html"
+    player.save_web_page(str(page))
+    assert "12 runs of each design" in page.read_text(encoding="utf-8")
+    # a second press replaces the window instead of stacking another
+    assert dlg.play_selected() is not player and not player.isVisible()
+    dlg._change_player.close()
+    dlg.close()

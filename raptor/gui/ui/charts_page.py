@@ -47,16 +47,20 @@ from raptor.api.insight import (
     charts, cost_series, hierarchy as hier, ranking, timecharts,
 )
 from raptor.api.insight.axes import pct
+from raptor.api.insight.periods import year_length
+from raptor.api.insight.playback import draw_seconds, motion
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
 from raptor.gui.ui.chart_jobs import ChartJobs
 from raptor.gui.ui.chart_group_overview import (
     ASPECT, CardData, ChartGroupOverview, Section,
 )
+from raptor.gui.ui.chart_motion import RevealClock
 from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
 from raptor.gui.ui.partial_results import PARTIAL_REFRESH
+from raptor.gui.ui.preview_note import PreviewNote
 
 _KEY = Qt.ItemDataRole.UserRole
 _GROUP = Qt.ItemDataRole.UserRole + 1
@@ -301,7 +305,8 @@ class ChartsPage(QWidget):
         self._combo_rows: list[tuple[bool, str]] = []
         self.nav_combo.activated.connect(self._on_combo_activated)
         rlay.addWidget(self.nav_combo)
-        rlay.addLayout(self._build_bar())
+        self._bar = self._build_bar()
+        rlay.addLayout(self._bar)
         self.chip_row = QWidget()
         self.chip_row.setObjectName("CompareChips")
         self._chip_lay = QHBoxLayout(self.chip_row)
@@ -317,6 +322,7 @@ class ChartsPage(QWidget):
         self.stack = QStackedWidget()
         self.chart = ChartWidget()
         self.chart.locate_requested.connect(self.locate_requested)
+        self._clock = RevealClock(self.chart)
         self._jobs = ChartJobs(self)
         self._jobs.ready.connect(self._on_chart_built)
         #: the token of the chart being built for the pane, if one is
@@ -348,11 +354,15 @@ class ChartsPage(QWidget):
         self.stack.addWidget(self.overview)
         rlay.addWidget(self.stack, 1)
         #: "Partial: 120 of 500 runs" while a batch is still running
-        self.partial_label = QLabel("")
-        self.partial_label.setObjectName("SectionNote")
+        self.partial_note = PreviewNote()
+        # The chip stands at the top, in the bar, where it moves nothing as
+        # it comes and goes; the words under the chart say how many runs.
+        self.partial_chip = self.partial_note.chip
+        self._bar.addWidget(self.partial_chip)
+        self.partial_chip.hide()
+        self.partial_label = self.partial_note.text
         self.partial_label.setWordWrap(True)
-        self.partial_label.hide()
-        rlay.addWidget(self.partial_label)
+        rlay.addWidget(self.partial_note)
         self.note = QLabel("")
         self.note.setObjectName("SectionNote")
         self.note.setWordWrap(True)
@@ -560,6 +570,13 @@ class ChartsPage(QWidget):
         bar.addWidget(self.capacity_target_button)
         bar.addWidget(self.capacity_axis_button)
         bar.addWidget(self.floor_button)
+        self.animate_button = QToolButton()
+        self.animate_button.setText("Animate")
+        self.animate_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.animate_button.setAccessibleName("Animate this chart")
+        self.animate_button.clicked.connect(self.animate_chart)
+        self.animate_button.hide()
+        bar.addWidget(self.animate_button)
         self.export_button = QToolButton()
         self.export_button.setText("Export")
         self.export_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -1274,7 +1291,9 @@ class ChartsPage(QWidget):
             "the ones with fewer failures, finish first, so availability can "
             "read slightly high until the batch ends. The final results use "
             "every run.") if self._preview and self._partial else "")
-        self.partial_label.setVisible(self._partial is not None)
+        self.partial_note.setVisible(self._partial is not None)
+        self.partial_chip.setVisible(self._partial is not None)
+        self.partial_chip.setToolTip(self.partial_label.toolTip())
 
     def partial_line(self) -> tuple[str, str]:
         """(note, tooltip) of the partial results on screen, "" when final."""
@@ -1650,6 +1669,9 @@ class ChartsPage(QWidget):
         attribution = i.get("attribution")
         importance = i.get("importance")
         periods = i.get("periods")
+        if periods and not periods.get("yearly", True):
+            periods = None          # equal lengths of a run that has no years
+        year = year_length(str(i.get("units") or "hours"))
         report_data = i.get("report_data") or []
         # Catalogue decisions read only system-level scalars. A live batch
         # hands in `RunRows`, whose iteration decodes each run's spooled
@@ -1992,16 +2014,17 @@ class ChartsPage(QWidget):
             no_years = ""
         elif drivers_missing():
             no_years = drivers_missing()
-        elif not str(i.get("units") or "hours").lower().startswith("hour"):
-            # "this run is 480 hours" was said of a 480-minute run
-            no_years = ("The year charts need the model's time unit to be "
-                        f"hours; this model counts {str(i.get('units')).lower()}.")
-        elif length is not None and length >= 8760:
+        elif year is None:
+            no_years = ("The year charts need a model that counts time; this "
+                        f"model counts {i.get('units')}.")
+        elif length is not None and length >= year * (1 - 1e-9):
             no_years = ("No outage was recorded, so every year was fully "
                         "available: there is nothing to draw year by year.")
         else:
-            no_years = ("Needs a run at least one whole year long (8,760 hours)"
-                        + (f"; this run is {length:,.0f} hours." if length else "."))
+            # "this run is 480 hours" was said of a 480-minute run
+            unit = str(i.get("units") or "hours")
+            no_years = (f"Needs a run at least one whole year long ({year:,.6g} {unit})"
+                        + (f"; this run is {length:,.6g} {unit}." if length else "."))
         years_needs: tuple[str, ...] = (
             ("attribution",) if not attribution and not action else ())
         p = periods or {}
@@ -2072,8 +2095,11 @@ class ChartsPage(QWidget):
                 ("cost-cumulative", "Cumulative operating cost over time",
                  lambda: charts.cost_cumulative(self._cost_runs)),
                 ("cost-annual", "Operating cost per year",
-                 lambda: charts.cost_annual(self._cost_runs))):
-            add(key, title, "Cost", build, no_cost_runs,
+                 lambda: charts.cost_annual(self._cost_runs, year=year or 1.0))):
+            add(key, title, "Cost", build,
+                no_cost_runs or ("" if year is not None or key != "cost-annual" else
+                                 "The cost per year needs a model that counts "
+                                 f"time; this model counts {i.get('units')}."),
                 needs=(() if self._cost_runs else
                        ("cost_plot",) if has_cost else ("cost", "cost_plot")))
         # the quadrant plots RAW against RRW: only mode "both" has the two
@@ -2447,7 +2473,10 @@ class ChartsPage(QWidget):
         # keep the reader's zoomed window rather than snapping back.
         same = key == self._shown_key
         self._shown_key = key
+        if spec is not self.chart.spec():
+            self._clock.finish()
         self.chart.set_spec(spec, keep_view=same)
+        self._sync_animate()
         # The caption is already printed under the chart. Repeating it as the
         # widget tooltip made it fight the per-mark tooltips (the bubble map's
         # "Low right..." advice appeared over points whose own tooltip names
@@ -2899,8 +2928,27 @@ class ChartsPage(QWidget):
         return int((self._inputs.get("attribution") or {}).get("runs") or 0) \
             if entry is not None else 0
 
+    def animate_chart(self) -> None:
+        """Draw the chart on screen from the start, as the story does."""
+        if not self.motion_reduced():
+            self._clock.start(draw_seconds(self.chart.spec()))
+
+    def _sync_animate(self) -> None:
+        """Animate is offered for a chart on screen that has a motion."""
+        reduced = self.motion_reduced()
+        self.animate_button.setVisible(
+            bool(self.selected_key()) and bool(motion(self.chart.spec())))
+        self.animate_button.setEnabled(not reduced)
+        self.animate_button.setToolTip(
+            "Reduce motion is on (Preferences > Appearance): the animation is off."
+            if reduced else
+            "Draw this chart step by step, in the order the simulation "
+            "produced it")
+
     def sync_motion_setting(self) -> None:
         """Apply a changed Reduce motion setting: stop and disable Play."""
+        self._clock.finish()
+        self._sync_animate()
         if self.motion_reduced():
             self.stop_hops(reset=True)
         else:
@@ -2964,6 +3012,7 @@ class ChartsPage(QWidget):
 
     def hideEvent(self, event) -> None:  # noqa: N802 - Qt override
         self.stop_hops()
+        self._clock.finish()
         super().hideEvent(event)
 
     def _show_missing(self, title: str, text: str, action: str) -> None:
@@ -3341,7 +3390,7 @@ class ChartsPage(QWidget):
         from PySide6.QtWidgets import QInputDialog
         value, ok = QInputDialog.getDouble(
             self, "Capacity target",
-            "Target capacity-weighted availability, in % (0 = none).\n"
+            "Target delivered capacity fraction, in % (0 = none).\n"
             "Saved in the model; the simulation does not change.",
             round(100 * (self._capacity_target or 0.0), 6), 0.0, 100.0, 6)
         if ok:

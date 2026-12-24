@@ -1497,6 +1497,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results_dock.raise_()
         self._setup_dock_toggle(self._run_toggle_action, self._run_dock)
         self._run_panel.experiment_changed.connect(self._on_panel_experiment)
+        self._run_panel.stop_when_changed.connect(self._set_stop_when)
+        self._results.stop_when_changed.connect(self._set_stop_when)
+        self._results.use_trials.connect(self._use_trials)
         self._init_own_streams_toggle()
         self._run_panel.system_config_changed.connect(
             self._on_system_config_changed)
@@ -2201,6 +2204,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._run_progress.setObjectName("RunProgress")
         self._run_progress.setVisible(False)
         self._statusbar.addPermanentWidget(self._run_progress)
+        # ... and the same progress for a minimized window.
+        from raptor.gui.ui.run_beacon import RunBeacon
+        self._run_beacon = RunBeacon(self, self._run_progress)
         # % complete, right by the progress line. The bar itself is only
         # 6px tall (too thin for legible overlaid text), hence a separate
         # label instead of QProgressBar's own setTextVisible/setFormat.
@@ -2540,6 +2546,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results.contents_changed.connect(self._sync_results_notice)
         self._results.contents_changed.connect(self._archive_results_diverged)
         self._results.enable_requested.connect(self._turn_on_and_run)
+        self._results.recommend_requested.connect(self._open_recommend_dialog)
         self._results.chart_compare_changed.connect(self._on_chart_compare_changed)
         # A run finishing, or its results being cleared, changes what the
         # Advisor can say (precision, what drives the downtime).
@@ -3415,6 +3422,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         elif finalizing:
             self._statusbar.showMessage(
                 f"{label} results discarded — model changed", 6000)
+
+    def setWindowTitle(self, title: str) -> None:  # noqa: N802 - Qt name
+        """While a batch runs its progress leads the title."""
+        beacon = getattr(self, "_run_beacon", None)
+        super().setWindowTitle(title if beacon is None else beacon.title(title))
 
     def _update_title(self):
         star = "*" if self._has_unsaved_changes() else ""

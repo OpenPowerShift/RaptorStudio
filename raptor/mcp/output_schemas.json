@@ -273,6 +273,9 @@
    "by_index": {
     "type": "array"
    },
+   "downtime": {
+    "type": "object"
+   },
    "dropped_partial_periods": {
     "type": "integer"
    },
@@ -314,10 +317,14 @@
    },
    "worst": {
     "type": "array"
+   },
+   "yearly": {
+    "type": "boolean"
    }
   },
   "required": [
    "by_index",
+   "downtime",
    "dropped_partial_periods",
    "length",
    "offset",
@@ -330,7 +337,8 @@
    "sentence",
    "threshold",
    "units",
-   "worst"
+   "worst",
+   "yearly"
   ],
   "type": "object"
  },

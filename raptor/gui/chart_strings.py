@@ -160,6 +160,9 @@ SOURCES: tuple[str, ...] = (
     "component failures a run", "system outages started per run", "kind of availability",
     "mean outage length", "run-years", "operating cost a year",
     "operating cost", "running mean", "share of the total",
+    # a tested change's story
+    "average gain (points)", "with the change", "today", "today's average",
+    "no change",
     "availability (axis zoomed)",
     # marks and key words drawn inside the chart
     "Q1", "Q3", "median", "1 in 4", "3 in 4", "half", "Q1, median, Q3",
@@ -174,7 +177,7 @@ SOURCES: tuple[str, ...] = (
     "capacity lost", "flow delivered", "capacity available",
     "every run (lowest to highest)", "8 runs in 10", "mean flow",
     "capacity target", "flow", "share of lost capacity", "share of lost energy",
-    "capacity-weighted availability", "the lost flow", "the cost",
+    "delivered capacity fraction", "the lost flow", "the cost",
     "system downtime", "flow \u00d7 time", "failures a run",
     # a heatmap's colour key
     "share of the row's downtime",

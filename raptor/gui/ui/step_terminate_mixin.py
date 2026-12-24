@@ -59,6 +59,8 @@ class StepTerminateMixin(_Base):
                             t: float | None = ..., eta: str | None = ...,
                             eta_short: str | None = ...) -> None: ...
         def _start_run_eta(self) -> None: ...
+        def _tell_beacon(self, what: str, *args: Any) -> None: ...
+        def _beacon_completed(self, runs: int) -> None: ...
         _step_isolation: Any
         def _end_step_session(self, *, clear_sink: bool = ...) -> bool: ...
         def _ensure_step_session(self, *, show_debug: bool = ...) -> Any: ...
@@ -427,6 +429,7 @@ class StepTerminateMixin(_Base):
                     # A normal run's failure, as the synchronous Finish
                     # reported it.
                     self._clear_failed_step()
+                    self._tell_beacon("failed")
                     msgbox.critical(self, "Simulation Failed",
                                     f"The run failed:\n\n{err}")
                     self._statusbar.showMessage("Run failed")
@@ -519,3 +522,5 @@ class StepTerminateMixin(_Base):
             self._statusbar.showMessage(
                 f"Stopped after {len(report_data):,} of {plural(total, 'run')} — "
                 "results ready; the stepped session has ended", 10000)
+        else:
+            self._beacon_completed(len(report_data))

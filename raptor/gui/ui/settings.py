@@ -73,6 +73,8 @@ DEFAULTS: dict[str, Any] = {
     # Reduced motion: chart animations (the run-by-run hierarchy plot) stay
     # off and their Play control is disabled.
     "appearance/reduce_motion": False,
+    "appearance/rolling_numbers": True,
+    "appearance/highlight_changes": "any",
     # UI language: "system" or a locale code with a shipped catalogue.
     "appearance/language": "system",
     # Chart palette: the cause fills on every chart, report and saved image.
@@ -118,6 +120,8 @@ DEFAULTS: dict[str, Any] = {
     "execution/default_animate": False,
     # The Charts page follows a running batch (see `partial_results`).
     "execution/live_previews": True,
+    # A run that ends while another program is in use says so.
+    "execution/notify_when_done": True,
     # confirm/ -- the confirmations a "Don't ask again" box can switch
     # off (see `raptor.gui.ui.ask_again`). True = ask.
     "confirm/results_on_screen": True,

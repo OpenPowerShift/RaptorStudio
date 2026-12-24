@@ -7,7 +7,7 @@ half-width is within the target fraction of the watched value, and lists
 each pass. “Use these trials” writes the trial count it reached into the experiment, as
 one undo step, for the next Run.
 
-For availability, reliability and delivered fraction the rule watches the
+For availability, reliability and delivered capacity fraction the rule watches the
 complement (unavailability): a 10 % precision on 99.9 % availability is
 then a tenth of the 0.1 % that is lost, not of the 99.9 %.
 """
@@ -27,7 +27,7 @@ from raptor.gui.ui.analysis_dialog import AnalysisDialog, Work
 
 #: (metric, label, watch the complement?)
 METRICS = (("system.ao", "Availability", True), ("system.r", "Reliability", True),
-           ("system.capacity", "Delivered fraction", True),
+           ("system.capacity", "Delivered capacity fraction", True),
            ("system.mtbde", "Time between outages", False),
            ("system.mdt", "Mean downtime", False))
 COLUMNS = ("Trials", "Estimate", "± half-width", "Relative width")

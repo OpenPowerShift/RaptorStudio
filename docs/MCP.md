@@ -717,7 +717,7 @@ matching report section:
 
 Capacity has two different questions. `Availability` means *some* flow got
 through; `Capacity_Weighted_Availability` (mean flow / flow generated) is the
-delivered fraction, and `Lost_Flow` is what did not arrive. Capacity caps
+delivered capacity fraction, and `Lost_Flow` is what did not arrive. Capacity caps
 only bind on links entering a node with `full_flow: false`.
 
 Importance reruns the model with each block unable to fail and with it dead,

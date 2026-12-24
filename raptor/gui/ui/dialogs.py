@@ -771,6 +771,33 @@ def show_preferences(win):
         "while this is on; the static summary is shown instead. Animation "
         "is always opt-in.", "app")
 
+    rolling_numbers = QCheckBox("Roll the figures to their new values")
+    rolling_numbers.setChecked(_settings.get_bool(
+        "appearance/rolling_numbers", True))
+    rolling_numbers.setToolTip(
+        "While a batch runs, the digits on the Overview cards roll up or down "
+        "as the figures change")
+    _pref_row(
+        app_form, "Live figures:", rolling_numbers,
+        "Off: the cards still update while a batch runs, but each number "
+        "changes at once. Reduce motion turns the rolling off too.", "app")
+
+    from raptor.gui.widgets import change_flash
+    highlight = QComboBox()
+    for key, words in change_flash.CHOICES:
+        highlight.addItem(words, key)
+    highlight.setCurrentIndex(max(0, highlight.findData(
+        str(_settings.get(change_flash.SETTING, "any")))))
+    highlight.setToolTip(
+        "While a batch runs, tint the numbers in the Results tables that the "
+        "last update changed")
+    _pref_row(
+        app_form, "Highlight changes:", highlight,
+        "The tint fades in about a second. Choose a percentage to see only the "
+        "numbers that are still moving. Reduce motion turns it off.", "app",
+        reset=lambda w: w.setCurrentIndex(max(0, w.findData("any"))),
+        builtins=("Any visible change",))
+
     state_legend = QCheckBox("Show the state colour legend")
     state_legend.setChecked(_settings.get_bool(
         "appearance/state_legend", True))
@@ -939,6 +966,16 @@ def show_preferences(win):
         "wait for the final results, which leaves a slow computer more "
         "time for the runs. The final results are the same either way.",
         "app", reset=lambda w: w.setChecked(True), builtins=("On",))
+    from raptor.gui.ui.run_beacon import SETTING as _NOTIFY
+    notify = QCheckBox("Notify me when a run ends")
+    notify.setChecked(_settings.get_bool(_NOTIFY, True))
+    _pref_row(
+        work_form, "Notifications:", notify,
+        "On: a run that took more than 10 seconds shows a desktop "
+        "notification when it ends, fails or needs an answer, if you are "
+        "using another program. The window's title and its taskbar button "
+        "show the progress either way.", "app",
+        reset=lambda w: w.setChecked(True), builtins=("On",))
     from raptor.gui.ui import result_change as _change
     show_change = QCheckBox("Compare with the previous run")
     show_change.setChecked(_settings.get_bool(_change.SETTING, True))
@@ -1118,6 +1155,7 @@ def show_preferences(win):
         sync_cores()
     _settings.set_value("execution/default_animate", animate.isChecked())
     _settings.set_value("execution/live_previews", previews.isChecked())
+    _settings.set_value(_NOTIFY, notify.isChecked())
     set_new_streams = getattr(win, "_set_own_streams_for_new_blocks", None)
     if set_new_streams is not None:
         set_new_streams(new_streams.isChecked())
@@ -1147,6 +1185,8 @@ def show_preferences(win):
     _settings.set_value("appearance/ui_scale", scale.currentData())
     _settings.set_value("appearance/high_contrast", contrast.isChecked())
     _settings.set_value("appearance/reduce_motion", reduce_motion.isChecked())
+    _settings.set_value("appearance/rolling_numbers", rolling_numbers.isChecked())
+    _settings.set_value(change_flash.SETTING, highlight.currentData())
     legend_action = getattr(win, "_state_legend_action", None)
     if legend_action is not None:   # runs the handler: shows/hides at once
         legend_action.setChecked(state_legend.isChecked())

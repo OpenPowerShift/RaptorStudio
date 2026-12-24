@@ -36,7 +36,7 @@ LABELS = {
     "reliability": "Reliability",
     "mtbde": "Time between outages",
     "mdt": "Time down per outage",
-    "capacity_weighted_availability": "Delivered fraction",
+    "capacity_weighted_availability": "Delivered capacity fraction",
     "lost_flow": "Lost flow",
     "grand_total": "Grand total",
 }
@@ -357,7 +357,7 @@ TEXT_METRICS = (("availability", "Availability", True),
                 ("reliability", "Reliability", True),
                 ("mtbde", "MTBDE", False),
                 ("mdt", "MDT", False),
-                ("capacity_weighted_availability", "Delivered fraction", True),
+                ("capacity_weighted_availability", "Delivered capacity fraction", True),
                 ("lost_flow", "Lost flow", False),
                 ("grand_total", "Grand total", False))
 

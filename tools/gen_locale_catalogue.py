@@ -328,7 +328,9 @@ def presentation_labels() -> list[str]:
 #: drops identifiers, section keys and style sheets.
 SWEEP_FILES = ("ui/run_panel.py", "ui/inspector.py", "ui/inspector_block_mixin.py",
                "ui/inspector_node_mixin.py", "ui/inspector_rows_mixin.py",
-               "ui/inspector_annotation_mixin.py", "ui/inspector_common.py")
+               "ui/inspector_annotation_mixin.py", "ui/inspector_common.py",
+               "ui/column_tips.py", "widgets/stop_when.py",
+               "widgets/change_flash.py")
 
 #: Literals the sweep keeps out: file-format keys and codes that read like
 #: words (a combo's item data, a section name, a column).
@@ -419,7 +421,11 @@ SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
                "avg. maintenance duration",
                "full failures per run",
                "System Failures",
-               "Delivered fraction", "share of the generated flow delivered",
+               "Delivered capacity fraction",
+               "of the unavailability", "of 1 \u2212 reliability",
+               "of the lost flow", "of its value",      # Stop early when
+               "time between outages", "mean downtime", "missed", "on the line",
+               "share of the generated flow delivered",
                "> rough estimate: not every run gave a value",
                "Note: Parameters marked with a greater than sign are likely "
                "to be poor estimators.",

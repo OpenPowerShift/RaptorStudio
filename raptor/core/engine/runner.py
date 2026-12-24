@@ -15,6 +15,7 @@ import shutil as _shutil
 import tempfile as _tempfile
 import time
 from collections.abc import Callable
+from itertools import accumulate
 from typing import Any, NamedTuple
 
 from raptor.core.engine.load import load_model, resolve_defer_trigger
@@ -301,7 +302,7 @@ def _set_concurrency(permits, held: int, pool_size: int, wanted) -> int:
 def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
                         progress=None, stop_check=None, pause_check=None,
                         metadata_sink=None, worker_limit=None,
-                        on_early=None) -> None:
+                        on_early=None, enough_check=None) -> None:
     """Run the chunks on `workers` processes, merging results in chunk
     order (the order decides the numbers, so it never depends on which
     worker finished first).
@@ -327,6 +328,11 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
 
     `on_early(summary)` hears of each run as its worker finishes it, in no
     particular order (`_EarlyRuns`).
+
+    `enough_check(done)` is asked after each chunk is merged. Once it is true
+    the batch ends at the next whole round of `workers` chunks: those are
+    already being worked on, so their runs count too. Where it ends thus
+    depends on the chunks and `workers`, never on which chunk was quickest.
     """
     flag = mp_ctx.Event()
     early = mp_ctx.Queue() if on_early is not None else None
@@ -345,7 +351,9 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     nxt = merged = 0
     done = 0
     stopped = False
+    last = len(payloads)            # the chunks to do: fewer once it is enough
     flagged = False
+    merging = 0.0
 
     def _hear_early() -> None:
         # For a short while at a time: merging must not wait on a view.
@@ -369,13 +377,13 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
             stopped = True
 
     try:
-        while merged < len(payloads) and not stopped:
+        while merged < last and not stopped:
             if stop_check is not None and stop_check():
                 stopped = True
                 break
             if pause_check is not None:
                 pause_check()
-            while nxt < len(payloads) and len(pending) < workers:
+            while nxt < last and len(pending) < workers:
                 pending[nxt] = pool.apply_async(_run_chunk_worker,
                                                 (payloads[nxt],))
                 nxt += 1
@@ -385,9 +393,18 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
             _hear_early()
             for i in [i for i, r in pending.items() if r.ready()]:
                 finished[i] = pending.pop(i).get()
-            while merged in finished:
+            while merged in finished and merged < last:
+                began = time.monotonic()
                 done = merge(finished.pop(merged))
                 merged += 1
+                merging += time.monotonic() - began
+                if metadata_sink is not None:
+                    # Runs in the results and the time they took, for a
+                    # caller's "time left"; gone when the batch ends.
+                    metadata_sink["merge_progress"] = (done, merging)
+                if (enough_check is not None and last == len(payloads)
+                        and merged < last and enough_check(done)):
+                    last = min(last, -(-merged // workers) * workers)
             live = max(done, min(runs_done.value, runs))
             if live != shown:
                 shown = live
@@ -406,6 +423,10 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
         if stopped:
             stop_flag.set()
         deadline = time.monotonic() + _STOP_GRACE_SECONDS
+        enough = merged == last < len(payloads)
+        if enough:
+            pending.clear()         # begun after the last round: not counted
+            finished.clear()
         for i in sorted(pending):
             r = pending[i]
             while stopped and not r.ready() and time.monotonic() < deadline:
@@ -417,13 +438,24 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
         for i in sorted(finished):
             done = merge(finished.pop(i))
     finally:
+        if metadata_sink is not None:
+            metadata_sink.pop("merge_progress", None)
         if stopped and metadata_sink is not None:
             metadata_sink["stopped"] = True
+        if merged == last < len(payloads) and metadata_sink is not None:
+            metadata_sink["enough_after"] = done
         if pending or stopped or merged < len(payloads):
             pool.terminate()
         else:
             pool.close()
         pool.join()
+
+
+def _chunk_sizes(runs: int) -> list[int]:
+    """How a batch is divided: the same for any number of workers."""
+    count = max(1, min(runs, _PARALLEL_CHUNKS))
+    base, extra = divmod(runs, count)
+    return [base + (1 if w < extra else 0) for w in range(count)]
 
 
 def _take_run_permit() -> bool:
@@ -477,6 +509,12 @@ def _run_chunk_worker(payload):
     want_cost = payload[13] if len(payload) > 13 else True
     # Optional fifteenth: how to summarise a run for `_EarlyRuns`.
     early_factory = payload[14] if len(payload) > 14 else None
+    # Optional sixteenth: whether the parent asked for availability-plot
+    # rows. A chunk samples the plot every interval of every run only then
+    # (or for a live view): on a long horizon with a 10 h interval that is
+    # 17,520 formatted rows a run, which doubled the cost of a run that
+    # records nothing (each importance variant batch, for one).
+    want_ao = payload[15] if len(payload) > 15 else True
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -522,6 +560,8 @@ def _run_chunk_worker(payload):
             # A view alone never asks for cost rows (`want_cost` above).
             if cost_lines is not None:
                 cost_sink = _RowTee(cost_lines)
+    if not want_ao and ao_stream is None and early is None:
+        ao_sink = None
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
         ao_sink=ao_sink, cost_sink=cost_sink,
@@ -614,7 +654,7 @@ def run_simulation(
     on_event=None,
     _cost_sink: list[str] | None = None, cost_plot_interval: float = 720.0,
     _ao_sink: list[str] | None = None, ao_plot_interval: float = 10.0,
-    stop_check=None, pause_check=None, skip_check=None,
+    stop_check=None, pause_check=None, skip_check=None, enough_check=None,
     num_workers: int = 1,
     worker_limit=None,
     metadata_sink: dict | None = None,
@@ -753,12 +793,11 @@ def run_simulation(
                                else None)
         if ao_stream_sink is not None:
             ao_spool_dir = _os.path.dirname(ao_stream_sink.path)
-        n_chunks = min(runs, _PARALLEL_CHUNKS)
+        chunks = _chunk_sizes(runs)
+        n_chunks = len(chunks)
         stride = max(RNG_M - 1, 1) // max(n_chunks, 1)
-        base, extra = divmod(runs, n_chunks)
         payloads: list[tuple[Any, ...]] = []
-        for w in range(n_chunks):
-            chunk = base + (1 if w < extra else 0)
+        for w, chunk in enumerate(chunks):
             if chunk:
                 payloads.append((rbd_text, chunk,
                                  (w + 1) * stride, ao_plot_interval,
@@ -801,10 +840,12 @@ def run_simulation(
             cost_spool = cost_spool and (parts,)
         # Fixed positions: log spool is field 10, report spool field 11,
         # capacity spool field 12, cost spool field 13, the interim-cost
-        # request field 14, run summaries field 15.
+        # request field 14, run summaries field 15, the availability-plot
+        # request field 16.
         payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool,
                      _cost_sink is not None,
-                     early_factory if on_early is not None else None)
+                     early_factory if on_early is not None else None,
+                     _ao_sink is not None)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
@@ -929,7 +970,8 @@ def run_simulation(
                 progress=progress, stop_check=stop_check,
                 pause_check=pause_check, metadata_sink=metadata_sink,
                 worker_limit=worker_limit,
-                on_early=on_early if early_factory is not None else None)
+                on_early=on_early if early_factory is not None else None,
+                enough_check=enough_check)
         finally:
             if parts is not None:
                 _shutil.rmtree(parts, ignore_errors=True)
@@ -1067,6 +1109,9 @@ def run_simulation(
         from raptor.core.engine.cumulative import CumulativeByTime
         ctx.cum_time = CumulativeByTime(model.run_length, cumulative_time_mesh, runs)
     hit_bound = False
+    # Asked at the same runs as a parallel batch asks (not the last one).
+    ask_after = (set(accumulate(_chunk_sizes(runs))) - {runs}
+                 if enough_check is not None else set())
     negative_by_run: list[int] = []
     _neg_before = [0]
     for run_index in range(runs):
@@ -1171,6 +1216,10 @@ def run_simulation(
                 if metadata_sink is not None:
                     metadata_sink["stopped"] = True
                 break
+        if run_index + 1 in ask_after and enough_check(run_index + 1):
+            if metadata_sink is not None:
+                metadata_sink["enough_after"] = run_index + 1
+            break
 
     _write_cumulative_by_trial()
     if ctx.cum_time is not None and cumulative_time_path is not None:
@@ -1208,6 +1257,7 @@ def run_simulation_with_reports(
     stop_check=None,
     pause_check=None,
     skip_check=None,
+    enough_check=None,
     metadata_sink: dict | None = None,
     collect_logs: bool = True,
     ao_plot_interval: float = 10.0,
@@ -1267,6 +1317,10 @@ def run_simulation_with_reports(
     `logs_store`: where the event logs go (see `run_simulation`); returned in
     place of the in-memory list.
 
+    `enough_check(done)`: asked now and then (after each of the 64 parts a
+    batch is divided into, in run order, whatever the number of workers); true
+    ends the batch there, with `metadata_sink["enough_after"]` the runs kept.
+
     `early_factory`, `on_early`: forwarded to `run_simulation`."""
     if count_draws and metadata_sink is None:
         metadata_sink = {}
@@ -1302,7 +1356,7 @@ def run_simulation_with_reports(
                               on_event=on_event, logs_store=logs_store,
                               _ao_sink=ao_sink, _cost_sink=cost_sink,
                               stop_check=stop_check, pause_check=pause_check,
-                              skip_check=skip_check,
+                              skip_check=skip_check, enough_check=enough_check,
                               metadata_sink=metadata_sink,
                               collect_logs=collect_logs,
                               ao_plot_interval=ao_plot_interval,

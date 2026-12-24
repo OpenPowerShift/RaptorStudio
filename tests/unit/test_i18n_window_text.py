@@ -129,7 +129,7 @@ def test_a_note_assembled_from_two_sentences_translates_whole(pt_window):
     note = ("Off: the Cost results and the cost charts will be empty.\n\n"
             "Cost totals over time.")
     got = i18n.translate_source(note)
-    assert "Desligado" in got and "Totais de custo" in got
+    assert "Desativado" in got and "Totais de custo" in got
     # one sentence without an entry leaves the whole text alone
     odd = "Off: the Cost results and the cost charts will be empty. Nonsense."
     assert i18n.translate_source(odd) == odd

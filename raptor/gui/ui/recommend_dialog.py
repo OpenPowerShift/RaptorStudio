@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from raptor.api.insight.change_story import Change
 from raptor.gui import cores, i18n
 from raptor.gui.ui.analysis_dialog import study_seed
 
@@ -36,6 +37,7 @@ class RecommendJob:
         self.min_gain = min_gain
         self.top, self.trials, self.workers = top, trials, workers
         self.result: Any = None
+        self.changes: list[Change | None] = []
         self.error: str | None = None
         self.done_count, self.total, self.label = 0, 1, "Finding the downtime drivers"
         self.done = False
@@ -58,15 +60,19 @@ class RecommendJob:
             self.label = label
 
     def _work(self) -> None:
+        from raptor.api.insight.change_story import read_changes
         from raptor.api.scenarios.recommend import recommend
         from raptor.api.workspace import Workspace
         try:
             ws = Workspace(self._tmp.name)
             mid = ws.register_model(self._rbd, name="recommend")["model_id"]
-            self.result = recommend(
+            result = recommend(
                 ws, mid, top=self.top, trials=self.trials, seed=self.seed,
                 workers=self.workers, timeout_s=24 * 3600.0, min_gain=self.min_gain,
                 progress=self._progress, abort=self.abort)
+            # the runs go with the private workspace: keep what a story needs
+            self.changes = read_changes(ws, result)
+            self.result = result
         except Exception as exc:                          # noqa: BLE001
             from raptor.api.batch import plain_error
             self.error = (plain_error(exc) if not self.abort.is_set() else "Stopped.")
@@ -217,6 +223,8 @@ class RecommendDialog(QDialog):
         self._copy_btn.setToolTip("Copy the results as text")
         self._copy_btn.setEnabled(False)
         self._copy_btn.clicked.connect(self._copy)
+        from raptor.gui.ui.story_player import play_button
+        self._play_btn = play_button(self, self.play_selected)
         close = QPushButton("Close")
         close.clicked.connect(self.close)
         buttons = QHBoxLayout()
@@ -224,6 +232,7 @@ class RecommendDialog(QDialog):
         add_help_button(self, buttons)
         buttons.addWidget(self._apply_btn)
         buttons.addWidget(self._copy_btn)
+        buttons.addWidget(self._play_btn)
         buttons.addStretch(1)
         buttons.addWidget(self._run_btn)
         buttons.addWidget(self._stop_btn)
@@ -335,6 +344,19 @@ class RecommendDialog(QDialog):
                   and not (self._job is not None and not self._job.done))
         self._apply_btn.setEnabled(bool(usable))
         self._copy_btn.setEnabled(result is not None and bool(result.rows))
+        self._play_btn.setEnabled(self._selected_change() is not None)
+
+    def _selected_change(self) -> Change | None:
+        job, index = self._job, self.table.currentRow()
+        if (job is None or not job.done or job.result is None or job.result.cut_short
+                or not 0 <= index < len(job.changes)):
+            return None
+        return job.changes[index]
+
+    def play_selected(self) -> Any:
+        from raptor.gui.ui.story_player import play_change
+        change = self._selected_change()
+        return play_change(self, change, self._win) if change is not None else None
 
     # ---- acting on a result -----------------------------------------------------
 

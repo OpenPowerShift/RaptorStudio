@@ -207,9 +207,9 @@ MEASURES: tuple[Measure, ...] = (
     _m("capacity_delivered", "Delivered flow", "F",
        "Mean flow delivered over the run", "How much product arrived?",
        "time-weighted delivered flow", "capacity sink", units="flow"),
-    # the Story's "Delivered fraction" headline, which "How to read this
+    # the Story's "Delivered capacity fraction" headline, which "How to read this
     # report" did not define (C16)
-    _m("capacity_weighted_availability", "Delivered fraction",
+    _m("capacity_weighted_availability", "Delivered capacity fraction",
        "Capacity_Weighted_Availability",
        "Share of the generated flow that was delivered over the run",
        "How much of what the plant could make did it deliver?",
@@ -320,7 +320,8 @@ LABEL_TO_ID: dict[str, str] = {
     "Fussell-Vesely": "vesely_fussell",
     "Vesely-Fussell": "vesely_fussell",
     "Capacity-weighted availability": "capacity_weighted_availability",
-    "Delivered fraction": "capacity_weighted_availability",
+    "Delivered capacity fraction": "capacity_weighted_availability",
+    "Delivered fraction": "capacity_weighted_availability",       # its old name
     "Lost flow": "lost_flow",
     "Lost capacity per element": "lost_capacity",
     "Total Cost": "cost_total",

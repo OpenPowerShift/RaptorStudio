@@ -32,6 +32,9 @@ from PySide6.QtWidgets import (
 
 from raptor.gui.table_filter import SYNTAX_HELP, CompiledFilter, compile_filter
 
+#: Marks the cells of a table's total row, which no filter hides.
+TOTAL_ROLE = Qt.ItemDataRole.UserRole + 41
+
 #: A table with this many rows or fewer is small enough to read: no filter.
 MIN_FILTER_ROWS = 10
 DEBOUNCE_MS = 150
@@ -319,12 +322,15 @@ class FilterBar(QObject):
         try:
             shown = 0
             for r in range(n):
+                if self._is_total(r):
+                    continue            # never filtered, not one of the rows
                 keep = self._base_allows(r) and (
                     (not self._filters) or self._row_matches(r)
                     or self._pinned(r))
                 if table.isRowHidden(r) == keep:
                     table.setRowHidden(r, not keep)
                 shown += keep
+            n -= sum(self._is_total(r) for r in range(n))
         finally:
             table.setUpdatesEnabled(True)
         self._update_badge(shown, n)
@@ -335,6 +341,10 @@ class FilterBar(QObject):
         if self._base_visible is None:
             return True
         return bool(self._base_visible(row))
+
+    def _is_total(self, row: int) -> bool:
+        first = self._table.item(row, 0)
+        return bool(first is not None and first.data(TOTAL_ROLE))
 
     def _pinned(self, row: int) -> bool:
         return bool(self.keep_visible and self._row_key is not None
@@ -397,6 +407,8 @@ class FilterBar(QObject):
                     t.setRowHidden(r, hidden)
         finally:
             t.setUpdatesEnabled(True)
+        shown = len(self.visible_rows())
+        self.changed.emit(shown, t.rowCount())
 
     # ----------------------------------------------------------------- badge
     def _update_badge(self, shown: int, total: int) -> None:

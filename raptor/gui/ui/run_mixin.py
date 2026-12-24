@@ -135,6 +135,8 @@ class RunMixin(_Base):
         def _batch_run_options(self, report_choices: dict) -> dict[str, bool]: ...
         def _report_choices(self) -> dict[str, Any]: ...
         def _start_run_eta(self) -> None: ...
+        def _tell_beacon(self, what: str, *args: Any) -> None: ...
+        def _beacon_completed(self, runs: int) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
         def _sync_overlay_actions(self, report_data: Any) -> None: ...
@@ -688,6 +690,9 @@ class RunMixin(_Base):
             hooks.publish, total=num_runs, fold=fold, units=units,
             rbd=run_model, run_options=run_options, batch=report_data,
             stop_check=lambda: bool(getattr(self, "_sync_stop", False)))
+        from raptor.gui.ui.early_stop import EarlyStop
+        early_stop = self._early_stop = EarlyStop(
+            self._current_experiment()["stop_when"], num_runs, report_data)
         try:
             event_logs, end_of_run_lines, final_results_lines = run_simulation_with_reports(
                 run_model, num_runs=num_runs, report_sink=report_data,
@@ -718,6 +723,7 @@ class RunMixin(_Base):
                 cumulative_time_mesh=self._dev_options().cumulative_by_time,
                 seed=run_seed or None,
                 keep_partial_logs=True,
+                enough_check=early_stop.check,
                 # Feeds the fold as well (`PartialPublisher.on_run`).
                 on_run=publisher.on_run,
                 logs_store=streams.get("event_log"),
@@ -860,6 +866,7 @@ class RunMixin(_Base):
         # the "Running" placeholder.
         self._results.end_partial()
         self._unlock_after_run()
+        self._tell_beacon("failed")
         self._clear_run_eta()
         self._hide_phase_labels()
         self._discard_report_streams(streams)
@@ -1002,6 +1009,11 @@ class RunMixin(_Base):
                 self._results.note_drivers_cancelled()
             self._show_run_outcome(event_logs, len(report_data),
                                    stopped=stopped)
+            from raptor.gui.run_text import ended_early_text, precision_missed_text
+            if ended := run_metadata.get("ended_early"):
+                self._statusbar.showMessage(ended_early_text(ended))
+            elif missed := run_metadata.get("precision_missed"):
+                self._statusbar.showMessage(precision_missed_text(missed))
         finally:
             # The run is over whether or not presenting its results raised:
             # leaving Run disabled (or `_sync_stop` latched) is the stranding
@@ -1031,6 +1043,8 @@ class RunMixin(_Base):
             logs=len(event_logs),
             event_log_lines=total_lines(event_logs))
         self._statusbar.showMessage(text, timeout)
+        if not stopped:
+            self._beacon_completed(completed)
 
     def _current_units(self):
         return _system_units(req(self._rbd))
