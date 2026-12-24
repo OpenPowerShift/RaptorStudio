@@ -542,6 +542,11 @@ def _split_row(row: dict, field_map: ColumnMap, start: dict | None = None, *,
         if all(_rebuilt_exactly(row[c], fk, v, start.get(c)) for c, v in pairs):
             friendly[fk] = value
             taken.update(cols)
+        elif all(c.startswith("_") for c in cols):
+            # Not a Raptor 7 column, so `legacy` never holds it: "0.5" for
+            # 0.500000 was dropped, and the setting with it (#628).
+            friendly[fk] = value
+            taken.update(cols)
         # else: the columns stay in legacy only, so the value is not stored twice
     legacy = {k: v for k, v in row.items()
               if k not in taken and k not in same and not k.startswith("_")}

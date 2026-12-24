@@ -647,3 +647,21 @@ def test_a_row_update_keeps_experiment_only_settings():
     assert back.experiment["recording"]["ao_plot"] is True
     assert back.experiment["recording"]["ao_interval"] == 500.0
     assert back.experiment["recording"]["cost_interval"] == 60.0
+
+
+@pytest.mark.parametrize("column,cell", [
+    ("_RestoreFactor", "0.5"), ("_RestoreFactor", 0.5),
+    ("_DutyCycle", "0.9"), ("_StartAge", "100")])
+def test_a_studio_only_column_survives_whatever_its_spelling(
+        tmp_path, column, cell):
+    """#628: a script's "0.5" was dropped on save; "0.500000" was kept."""
+    from raptor.core.fileio.rbds import load_rbds, save_rbds
+    rbd = load_rbds("new_docs/models/Turbine2.rbds")
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if r["blockName"] == "Gearbox")
+    row[column] = cell
+    save_rbds(rbd, str(tmp_path / "m.rbds"))
+    again = load_rbds(str(tmp_path / "m.rbds"))
+    back = next(r for r in again.sections["BLOCK_DATA"].rows
+                if r["blockName"] == "Gearbox")
+    assert float(back[column]) == float(cell)
