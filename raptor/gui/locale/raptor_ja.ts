@@ -5150,11 +5150,11 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Notifications:</source>
-      <translation>通知:</translation>
+      <translation>通知：</translation>
     </message>
     <message>
       <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
-      <translation>オン: 10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
+      <translation>オン：10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5734,7 +5734,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
-      <translation>破線上では2つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上に流量を失わせ、下の要素はそれより少なくなります。</translation>
+      <translation>破線上では 2 つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上にフローを失わせ、下の要素はそれより少なくなります。</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
@@ -5818,7 +5818,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Which elements cost the most flow, not just the most uptime.</source>
-      <translation>稼働時間だけでなく、流量を最も失わせる要素です。</translation>
+      <translation>稼働時間だけでなく、フローを最も失わせる要素です。</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -9683,7 +9683,7 @@ any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>フロー生成量：各試行で Start ノードに供給される量。
-生産量：システムを通過したフローの合計。
+生産数量：システムを通過したフローの合計。
 平均フロー：Start ノードの時間平均フロー。フロー生成量で割った値は
 供給容量割合、つまり供給フローのうち届けられた割合です（Ao は
 フローが通過したかどうかだけを問います）。
@@ -9812,7 +9812,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
-      <translation>各階層に含まれるものの値です。別の階層の中にある階層は両方の行で数えられ、合計では1回だけ数えられます。</translation>
+      <translation>各階層に含まれるものの値です。別の階層の中にある階層は両方の行で数えられ、合計では 1 回だけ数えられます。</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -10168,11 +10168,11 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>{model}: {runs} runs finished</source>
-      <translation>{model}: {runs} 回の実行が完了しました</translation>
+      <translation>{model}：{runs} 回の実行が完了しました</translation>
     </message>
     <message>
       <source>{model}: the run failed</source>
-      <translation>{model}: 実行に失敗しました</translation>
+      <translation>{model}：実行に失敗しました</translation>
     </message>
     <message>
       <source>Stopping</source>
@@ -10180,7 +10180,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Availability {value}</source>
-      <translation>アベイラビリティ {value}</translation>
+      <translation>可用性 {value}</translation>
     </message>
     <message>
       <source>Importance {percent}</source>
@@ -11026,11 +11026,11 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Recommend changes…</source>
-      <translation>変更を提案…</translation>
+      <translation>変更を推奨…</translation>
     </message>
     <message>
       <source>Propose a change for each of the largest causes and test it with paired runs</source>
-      <translation>大きな原因ごとに変更を提案し、対にした試行で検証します</translation>
+      <translation>大きな原因ごとに変更を提案し、ペア実行で検証します</translation>
     </message>
     <message>
       <source>Save as web page…</source>
@@ -11046,7 +11046,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
-      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
+      <translation>「モーションを減らす」がオンです（環境設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
     </message>
     <message>
       <source>Replay</source>
@@ -11482,7 +11482,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
-      <translation>信頼区間の半分の幅を、値に対する割合で示します。可用性、信頼度、供給容量割合では、失われた部分に対する割合です。</translation>
+      <translation>信頼区間の半分の幅を、値に対する割合で示します。可用性、信頼性、供給容量割合では、失われた部分に対する割合です。</translation>
     </message>
     <message>
       <source>Confidence</source>
@@ -11522,7 +11522,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>{target} needs about {needed} runs in all, more than the trials set.</source>
-      <translation>{target} には合計で約 {needed} 回の実行が必要で、設定した試行回数を超えます。</translation>
+      <translation>{target} には合計で約 {needed} 回の実行が必要で、設定した試行数を超えます。</translation>
     </message>
     <message>
       <source>{n} % confidence</source>
@@ -11530,7 +11530,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Raise trials to {n}</source>
-      <translation>試行回数を {n} に増やす</translation>
+      <translation>試行数を {n} に増やす</translation>
     </message>
     <message>
       <source>System red cost</source>
@@ -12602,7 +12602,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
-      <translation>初期コスト。各実行で 1 回計上されます。「統計の開始」が開始時より後の場合は 0 です。</translation>
+      <translation>初期コスト。各実行で 1 回計上されます。「統計開始」が開始時より後の場合は 0 です。</translation>
     </message>
     <message>
       <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
@@ -12706,15 +12706,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>ブロックの各状態のコストの合計：稼働、修理、アイドル、保留、待機、計画保全、完了。</translation>
+      <translation>ブロックの各状態のコストの合計：稼働、修復、アイドル、保留、待機、計画保全、使用終了。</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
-      <translation>ブロック自身の在庫の初期予備品、新規予備品、緊急輸送。予備品プールを使うブロックの予備品は、プールに計上されます。</translation>
+      <translation>ブロック自身の在庫の初期予備品、新規予備品、緊急配送。予備品プールを使うブロックの予備品は、プールに計上されます。</translation>
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>ブロックが完了したときの固定費：恒久的に故障した、または不要になった場合。</translation>
+      <translation>ブロックが使用終了になったときの固定コスト：恒久的に故障した、または不要になった場合。</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12726,7 +12726,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
-      <translation>修理コスト：各修理の固定費と、修理にかかった時間。</translation>
+      <translation>修復コスト：各修復の固定コストと、修復にかかった時間。</translation>
     </message>
     <message>
       <source>Cost of the time the block was good but idle.</source>
@@ -12734,15 +12734,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
-      <translation>修理が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+      <translation>修復が予備品、リソース、またはロジスティクス遅延を待った時間のコスト。</translation>
     </message>
     <message>
       <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
-      <translation>計画保全コスト：各保全の固定費と、保全にかかった時間。</translation>
+      <translation>計画保全コスト：各保全の固定コストと、保全にかかった時間。</translation>
     </message>
     <message>
       <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
-      <translation>計画保全が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+      <translation>計画保全が予備品、リソース、またはロジスティクス遅延を待った時間のコスト。</translation>
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
@@ -12750,7 +12750,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>ブロックが完了した後の時間のコスト：恒久的に故障した、または不要になった場合。</translation>
+      <translation>ブロックが使用終了になった後の時間のコスト：恒久的に故障した、または不要になった場合。</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12758,7 +12758,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Extra shipping paid for emergency spares in a run.</source>
-      <translation>1 回の実行で緊急予備品に支払った追加輸送費。</translation>
+      <translation>1 回の実行で緊急予備品に支払った追加配送コスト。</translation>
     </message>
     <message>
       <source>Cost charged each time the resource was used.</source>
@@ -12774,7 +12774,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
-      <translation>予備品プールでは、緊急予備品の追加輸送費。リソースでは、使用するたびにかかるコスト。</translation>
+      <translation>予備品プールでは、緊急予備品の追加配送コスト。リソースでは、使用するたびにかかるコスト。</translation>
     </message>
     <message>
       <source>Cost of the times the event succeeded.</source>
@@ -12798,7 +12798,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>全ブロックの非稼働時間（修理、計画保全、保留、アイドル、完了）の合計に占めるこのブロックの割合。システムが稼働中でもブロックが停止していることがあります。</translation>
+      <translation>全ブロックの非稼働時間（修復、計画保全、保留、アイドル、使用終了）の合計に占めるこのブロックの割合。システムが稼働中でもブロックが停止していることがあります。</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
@@ -12810,11 +12810,11 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
-      <translation>試行回数を実際にかかった実行回数に設定し、このオプションをオフにします（元に戻す 1 回分）。複数コアの実行では、合計が変わると試行の分け方も変わるため、次の結果は同じ精度でも数値は完全には一致しません。</translation>
+      <translation>試行数を実際にかかった実行回数に設定し、このオプションをオフにします（元に戻す 1 回分）。複数コアの実行では、合計が変わると試行の分け方も変わるため、次の結果は同じ精度でも数値は完全には一致しません。</translation>
     </message>
     <message>
       <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
-      <translation>試行回数を目標に必要なおよその回数に設定し（元に戻す 1 回分）、このオプションはオンのままにします。次の実行は最初から始まり、十分な精度になった時点で終了します。</translation>
+      <translation>試行数を目標に必要なおよその回数に設定し（元に戻す 1 回分）、このオプションはオンのままにします。次の実行は最初から始まり、十分な精度になった時点で終了します。</translation>
     </message>
     <message>
       <source>Delivered capacity fraction</source>
@@ -12830,7 +12830,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
-      <translation>結果が十分な精度になったら、最後の試行を待たずに実行を終了します。試行回数は実行する上限になります。実行中でも、オン・オフや設定を変更できます。</translation>
+      <translation>結果が十分な精度になったら、最後の試行を待たずに実行を終了します。試行数は実行する上限になります。実行中でも、オン・オフや設定を変更できます。</translation>
     </message>
     <message>
       <source>Off</source>
@@ -13118,7 +13118,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>of 1 − reliability</source>
-      <translation>（1 − 信頼度に対して）</translation>
+      <translation>（1 − 信頼性に対して）</translation>
     </message>
     <message>
       <source>of the lost flow</source>
@@ -19844,7 +19844,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off.</source>
-      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。アニメーションはオフです。</translation>
+      <translation>「モーションを減らす」がオンです（環境設定 &gt; 外観）。アニメーションはオフです。</translation>
     </message>
     <message>
       <source>Draw this chart step by step, in the order the simulation produced it</source>

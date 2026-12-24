@@ -188,22 +188,39 @@ def test_switching_language_at_runtime_and_back_restores_english_exactly(
 
 
 @pytest.mark.perf
-def test_a_rebuild_adds_little_time(qapp, dock):
-    """The pass runs on every click; it must stay cheap."""
-    def run(locale: str) -> float:
-        i18n.install(qapp, locale)
-        try:
-            _show_block(dock)
-            dock._user_tab_index = 1
-            samples = []
-            for _ in range(8):
-                start = time.perf_counter()
-                dock.show_block(_block_id(dock), None)
-                samples.append(time.perf_counter() - start)
-            return sorted(samples)[len(samples) // 2]
-        finally:
-            i18n.install(qapp, "en")
-    assert run("pt_BR") - run("en") < 0.05      # measured: about 1 ms
+def test_a_rebuild_adds_little_time(qapp, dock, monkeypatch):
+    """The pass runs on every click; it must stay cheap.
+
+    Measured as a share of the rebuild it follows, in this thread's own
+    processor time: a limit in milliseconds failed by chance on a slow or
+    busy machine.
+    """
+    spent = 0.0
+    translate = i18n.translate_widgets
+
+    def timed(root) -> None:
+        nonlocal spent
+        start = time.thread_time()
+        translate(root)
+        spent += time.thread_time() - start
+
+    i18n.install(qapp, "pt_BR")
+    try:
+        _show_block(dock)
+        dock._user_tab_index = 1
+        dock.show_block(_block_id(dock), None)      # fills the lookup cache
+        monkeypatch.setattr(i18n, "translate_widgets", timed)
+        shares = []
+        for _ in range(15):
+            spent = 0.0
+            start = time.thread_time()
+            dock.show_block(_block_id(dock), None)
+            shares.append(spent / (time.thread_time() - start - spent))
+    finally:
+        i18n.install(qapp, "en")
+    share = sorted(shares)[len(shares) // 2]        # one slow rebuild is no trend
+    # measured: 0.26 to 0.35, idle or loaded; over 0.6 without the lookup cache
+    assert 0 < share < 0.5
 
 
 @pytest.mark.parametrize("source, expected", [

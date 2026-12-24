@@ -5842,7 +5842,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Downtime in each {length} {unit}</source>
-      <translation>Inactividad cada {length} {unit}</translation>
+      <translation>Inactividad en cada {length} {unit}</translation>
     </message>
     <message>
       <source>{period}: {runs} runs</source>
@@ -10942,7 +10942,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Play the story</source>
-      <translation>Reproducir la historia</translation>
+      <translation>Reproducir el relato</translation>
     </message>
     <message>
       <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
@@ -11010,7 +11010,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
-      <translation>Mostrar el cambio seleccionado como una historia breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
+      <translation>Mostrar el cambio seleccionado como un relato breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -11038,7 +11038,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>One HTML file that plays this story in any web browser</source>
-      <translation>Un archivo HTML que reproduce esta historia en cualquier navegador web</translation>
+      <translation>Un archivo HTML que reproduce este relato en cualquier navegador web</translation>
     </message>
     <message>
       <source>Save as web page</source>
@@ -15484,11 +15484,11 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por encima, pero estas ejecuciones solo resuelven ± %4 puntos.</translation>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por encima, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por debajo, pero estas ejecuciones solo resuelven ± %4 puntos.</translation>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por debajo, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
     </message>
     <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
@@ -22688,7 +22688,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Results Story</source>
-      <translation>Historia de los resultados</translation>
+      <translation>Relato de los resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
@@ -27506,7 +27506,7 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
-      <translation>%1: los %2 de inactividad del sistema que inicia en una ejecución media son %3. %4</translation>
+      <translation>%1: la inactividad del sistema que inicia en una ejecución media (%2) es %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>
