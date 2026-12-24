@@ -66,6 +66,11 @@ SHARE_TOPS = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.
 MIN_PERIODS = 2
 
 
+def _cause(cause: str) -> str:
+    """A cause inside a line of text, in the GUI language."""
+    return i18n.tr(CAUSE_LABELS[cause].lower())
+
+
 def _pct(x: float | None, digits: int = 3) -> str:
     if x is None:
         return ""
@@ -164,6 +169,15 @@ class DriversChart(QWidget):
 
     def cells(self) -> list[Cell]:
         return list(self._cells)
+
+    @property
+    def _line_h(self) -> int:
+        """A line of text: taller at a larger interface scale."""
+        return max(18, QFontMetrics(self.font()).height() + 1)
+
+    @property
+    def _row_h(self) -> int:
+        return max(ROW_H, self._line_h + 4)
 
     def sizeHint(self):  # noqa: N802 - Qt name
         from PySide6.QtCore import QSize
@@ -275,12 +289,12 @@ class DriversChart(QWidget):
         per_row = max(1, int(w // col_w))
         for i, cause in enumerate(shown):
             lx = x0 + (i % per_row) * col_w
-            ly = y + (i // per_row) * 18
+            ly = y + (i // per_row) * self._line_h
             _fill(p, QRectF(lx, ly + 3, 12, 12), cause)
             p.setPen(self._muted)
-            p.drawText(QRectF(lx + 17, ly, col_w - 20, 18), Qt.AlignmentFlag.AlignLeft,
-                       f"{CAUSE_LABELS[cause]} {_pct(causes[cause], 2)}")
-        return y + 18 * (1 + (len(shown) - 1) // per_row if shown else 1)
+            p.drawText(QRectF(lx + 17, ly, col_w - 20, self._line_h), Qt.AlignmentFlag.AlignLeft,
+                       f"{i18n.tr(CAUSE_LABELS[cause])} {_pct(causes[cause], 2)}")
+        return y + self._line_h * (1 + (len(shown) - 1) // per_row if shown else 1)
 
     def _paint_rows(self, p: QPainter, y: float) -> float:
         """The elements that start the outages, each bar split by cause."""
@@ -302,31 +316,31 @@ class DriversChart(QWidget):
             if self._highlight == (row.get("kind"), int(row.get("id", 0))):
                 wash = QColor(active_colour()["accent"])
                 wash.setAlpha(28)
-                p.fillRect(QRectF(x0 - 4, y - 1, w + 8, ROW_H - 2), wash)
-            self._hit.append((QRectF(x0, y, w, ROW_H), row))
+                p.fillRect(QRectF(x0 - 4, y - 1, w + 8, self._row_h - 2), wash)
+            self._hit.append((QRectF(x0, y, w, self._row_h), row))
             p.setPen(self._text)
-            p.drawText(QRectF(x0, y, name_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0, y, name_w - 6, self._row_h - 4), centre,
                        fm.elidedText(row["name"], Qt.TextElideMode.ElideRight, int(name_w - 6)))
             bx, full = x0 + name_w, bar_w * share / biggest
             for cause in CAUSES:
                 part = row["causes"].get(cause, 0.0)
                 if part > 0:
-                    _fill(p, QRectF(bx, y + 3, full * part, ROW_H - 8), cause)
+                    _fill(p, QRectF(bx, y + 3, full * part, self._row_h - 8), cause)
                     bx += full * part
             sem = row["dtci"]["sem"]
             if sem:
                 p.setPen(QPen(self._text, 1))
                 lo = int(x0 + name_w + bar_w * max(0.0, share - 2 * sem) / biggest)
                 hi = int(x0 + name_w + bar_w * (share + 2 * sem) / biggest)
-                mid = int(y + ROW_H / 2 - 1)
+                mid = int(y + self._row_h / 2 - 1)
                 p.drawLine(lo, mid, hi, mid)
                 p.drawLine(lo, mid - 3, lo, mid + 3)
                 p.drawLine(hi, mid - 3, hi, mid + 3)
             p.setPen(self._text)
-            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, self._row_h - 4), centre,
                        # ± 2 SE, as the whiskers and the footer say
                        _pct(share) + (f"  ± {_pct(2 * sem, 2)}" if sem else ""))
-            y += ROW_H
+            y += self._row_h
         return y
 
     def _band_labels(self) -> list[str]:
@@ -431,7 +445,7 @@ class DriversChart(QWidget):
             p.drawText(QRectF(self._x0, base - YEARS_H * share / top - 8, 46, 16),
                        right, _pct(share, 3))
         self._paint_period_ticks(p, x0, base + 3, slot, len(bars))
-        return base + 20
+        return base + self._line_h + 2
 
     def _paint_period_ticks(self, p: QPainter, x0: float, y: float,
                             slot: float, count: int) -> None:
@@ -450,10 +464,10 @@ class DriversChart(QWidget):
             # a length is reached at the bar's right edge; a year is the bar
             at = x0 + slot * (i - (0.5 if yearly else 0.0))
             at = min(at, self._x0 + self._w - need / 2 + 6)     # not cut off
-            p.drawText(QRectF(at - need / 2, y, need, 16), centre, text(i))
+            p.drawText(QRectF(at - need / 2, y, need, self._line_h), centre, text(i))
         name = (i18n.tr("Year") if yearly
                 else i18n.translate_unit(str(summary.get("units") or "")))
-        p.drawText(QRectF(self._x0, y, 46, 16), Qt.AlignmentFlag.AlignRight,
+        p.drawText(QRectF(self._x0, y, 46, self._line_h), Qt.AlignmentFlag.AlignRight,
                    self._fm.elidedText(name, Qt.TextElideMode.ElideRight, 46))
 
     def _key_entries(self) -> list[str]:
@@ -469,15 +483,15 @@ class DriversChart(QWidget):
         for i, label in enumerate(self._key_entries()):
             width = 17 + self._fm.horizontalAdvance(label) + 16
             if x > self._x0 and x + width > self._x0 + self._w:
-                x, y = self._x0, y + 18
+                x, y = self._x0, y + self._line_h
             if i < len(ramp):
                 p.fillRect(QRectF(x, y + 3, 12, 12), ramp[i])
             else:
                 p.fillRect(QRectF(x, y + 8, 12, 2), accent)
             p.setPen(self._muted)
-            p.drawText(QRectF(x + 17, y, width, 18), Qt.AlignmentFlag.AlignLeft, label)
+            p.drawText(QRectF(x + 17, y, width, self._line_h), Qt.AlignmentFlag.AlignLeft, label)
             x += width
-        return y + 26
+        return y + self._line_h + 8
 
     def period_tip(self, row: dict[str, Any]) -> str:
         """Every number behind one bar."""
@@ -517,9 +531,9 @@ class DriversChart(QWidget):
             if key == "warn" and not via:
                 continue
             p.fillRect(QRectF(x, y + 3, 12, 12), QColor(active_colour()[key]))
-            p.drawText(QRectF(x + 17, y, self._w, 18), Qt.AlignmentFlag.AlignLeft, label)
+            p.drawText(QRectF(x + 17, y, self._w, self._line_h), Qt.AlignmentFlag.AlignLeft, label)
             x += 17 + self._fm.horizontalAdvance(label) + 18
-        y = self._paint_capacity_rows(p, y + 24, rows)
+        y = self._paint_capacity_rows(p, y + self._line_h + 6, rows)
         return self._paint_capacity_scatter(p, y, capacity, rows)
 
     def _paint_capacity_rows(self, p: QPainter, y: float,
@@ -533,19 +547,19 @@ class DriversChart(QWidget):
         bar_w = max(40.0, w - name_w - value_w)
         for row in rows:
             share = row["share"]["mean"] or 0.0
-            self._capacity_hit.append((QRectF(x0, y, w, ROW_H), row))
+            self._capacity_hit.append((QRectF(x0, y, w, self._row_h), row))
             p.setPen(self._text)
-            p.drawText(QRectF(x0, y, name_w - 6, ROW_H - 4), centre,
+            p.drawText(QRectF(x0, y, name_w - 6, self._row_h - 4), centre,
                        fm.elidedText(row["name"], Qt.TextElideMode.ElideRight, int(name_w - 6)))
             colour = QColor(active_colour()["accent"])
             if (row.get("through_dependents") or {}).get("mean"):
                 colour = QColor(active_colour()["warn"])
             p.fillRect(QRectF(x0 + name_w, y + 3, bar_w * share / biggest,
-                              ROW_H - 8), colour)
+                              self._row_h - 8), colour)
             p.setPen(self._text)
-            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, ROW_H - 4),
+            p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, self._row_h - 4),
                        centre, _pct(share, 3))
-            y += ROW_H
+            y += self._row_h
         return y
 
     def _paint_capacity_scatter(self, p: QPainter, y: float,
@@ -633,7 +647,8 @@ class DriversChart(QWidget):
             self._cell_hit.append((rect, cell))
             if rect.height() < 15:
                 continue
-            label = f"{cell.element} · {CAUSE_LABELS[cell.cause].lower()} · {_pct(cell.height, 2)}"
+            label = (f"{cell.element} · {_cause(cell.cause)} · "
+                     f"{_pct(cell.height, 2)}")
             plate = QRectF(rect.x() + 3, rect.y() + 1,
                            min(rect.width() - 6, fm.horizontalAdvance(label) + 8), 15)
             p.fillRect(plate, self._surface)
@@ -647,7 +662,7 @@ class DriversChart(QWidget):
         pos = event.position()
         for rect, row in self._hit:
             if rect.contains(pos):
-                parts = ", ".join(f"{CAUSE_LABELS[c].lower()} {_pct(v, 2)}"
+                parts = ", ".join(f"{_cause(c)} {_pct(v, 2)}"
                                   for c, v in sorted(row["causes"].items(), key=lambda kv: -kv[1]))
                 self.setToolTip(
                     f"{row['name']}\nShare of system downtime: {_pct(row['dtci']['mean'])}\n"
@@ -658,7 +673,7 @@ class DriversChart(QWidget):
         for rect, cell in self._cell_hit:
             if rect.contains(pos):
                 self.setToolTip(
-                    f"{cell.element}: {CAUSE_LABELS[cell.cause].lower()}\n"
+                    f"{cell.element}: {_cause(cell.cause)}\n"
                     f"{_pct(cell.height)} of downtime passes through this step "
                     f"({cell.outages:,} outages)")
                 return

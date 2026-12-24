@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from raptor.gui.ui.qtcompat import req
+from raptor.gui import i18n
 from raptor.gui.plural import plural
 
 from PySide6.QtWidgets import QFrame
@@ -543,7 +544,7 @@ class _EntityDialog(QDialog):
                 except (TypeError, ValueError):
                     pass
                 if shown_units:
-                    e.setSuffix(f" {shown_units}")
+                    e.setSuffix(f" {i18n.translate_unit(shown_units)}")
                 if col in self.spec.get("money_fields", ()):
                     e.setPrefix(self.money_prefix)
                 e.valueChanged.connect(self._on_editor_changed)

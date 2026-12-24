@@ -56,7 +56,7 @@ class EarlyStop:
                                     "stop_when": dict(rule)}
         notes.append(
             f"Note: the run ended early, after {runs:,} of {self._asked:,} trials: "
-            f"{_target(rule, 'was')}.")
+            f"{_target(rule)}.")
 
     def _record_missed(self, metadata: dict, notes: list[str]) -> None:
         """The whole batch ran and the target was still not met: say so, and
@@ -72,7 +72,7 @@ class EarlyStop:
         metadata["precision_missed"] = {"runs": now.runs,
                                         "needed": now.runs_needed or 0}
         text = (f"Note: all {now.runs:,} trials ran before "
-                f"{_target(rule, 'was')}.")
+                f"{_target(rule)}.")
         if now.relative is not None:
             text += f" It reached ± {100 * now.relative:.3g} %."
         if now.runs_needed:
@@ -80,8 +80,8 @@ class EarlyStop:
         notes.append(text)
 
 
-def _target(rule: dict, verb: str) -> str:
+def _target(rule: dict) -> str:
     from raptor.gui.widgets.stop_when import METRICS
-    return (f"{dict(METRICS)[rule['metric']].lower()} {verb} within "
+    return (f"{dict(METRICS)[rule['metric']].lower()} was within "
             f"± {100 * rule['within']:g} % at {100 * rule['confidence']:.0f} % "
             "confidence")

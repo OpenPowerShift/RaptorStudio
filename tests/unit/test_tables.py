@@ -491,7 +491,7 @@ class TestResultTables:
         t = next(t for t in result_tables(bundle)
                  if t.key == "results.per_run")
         assert t.headers == ["Run", "Availability", "Units Produced",
-                             "Capacity-Weighted Availability", "Lost Flow",
+                             "Delivered Capacity Fraction", "Lost Flow",
                              "MTBDE Censored", "Some New Measure"]
         kinds, _ = table_kinds(t)
         assert kinds[2:5] == ["flow", "prob", "flow"]

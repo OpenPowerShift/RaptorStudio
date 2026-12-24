@@ -31,7 +31,7 @@ from shiboken6 import isValid
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 
-from raptor.gui.i18n import tr
+from raptor.gui.i18n import full_stop, tr, translate_source
 
 # ---------------------------------------------------------------------------
 # State and predicates
@@ -387,7 +387,7 @@ _UNMET_MARK = "\n\nUnavailable: "
 def _sentence(text: str) -> str:
     """*text* ending in a full stop (or its own ? ! or …)."""
     text = str(text).rstrip()
-    return text if not text or text[-1] in ".?!…" else text + "."
+    return text if not text or text[-1] in ".?!…。" else text + "."
 
 
 def base_tooltip(obj: Any) -> str:
@@ -701,10 +701,14 @@ class CommandRegistry:
         prev = obj.property("unmetSuffix") or ""
         if prev and tip.endswith(prev):
             tip = tip[:-len(prev)]
-        suffix = "" if available else f"{_UNMET_MARK}{_sentence(unmet)}"
-        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…":
+        # The tip is translated already, so the reason is before it joins it:
+        # nothing looks up a text that is half in each language.
+        mark, _, word = _UNMET_MARK.rpartition("\n")
+        suffix = "" if available else (
+            f"{mark}\n{translate_source(word + _sentence(unmet))}")
+        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…。）：":
             # The tooltip's own sentence ends before the reason starts.
-            suffix = "." + suffix
+            suffix = full_stop() + suffix
         obj.setProperty("unmetSuffix", suffix)
         obj.setToolTip(tip + suffix)
 

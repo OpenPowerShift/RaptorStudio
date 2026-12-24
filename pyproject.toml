@@ -311,7 +311,7 @@ include = ["raptor*"]
 "raptor.gui.resources" = ["*.png", "examples/*.png"]
 "raptor.mcp" = ["output_schemas.json"]
 "raptor.core.fileio" = ["awb_tables.json"]
-"raptor.gui.locale" = ["*.qm", "*.ts"]
+"raptor.gui.locale" = ["*.qm", "*.ts", "templates.json"]
 
 # The documentation sources, the tutorial models and the offline Antora Help
 # bundle are part of the app (MCP read_doc/search_docs, examples and the

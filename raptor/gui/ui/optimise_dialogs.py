@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.insight.axes import with_currency
-from raptor.gui import cores
+from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
@@ -108,7 +108,7 @@ class TradeOffChart(QWidget):
         points = [pt for pt in (self.result or {}).get("points") or [] if pt.get("mean") is not None]
         if not points:
             p.setPen(QColor(c["muted"]))
-            p.drawText(plot, Qt.AlignmentFlag.AlignCenter, "The trade-off appears here")
+            p.drawText(plot, Qt.AlignmentFlag.AlignCenter, i18n.tr("The trade-off appears here"))
             p.end()
             return
         result = self.result or {}
@@ -140,7 +140,7 @@ class TradeOffChart(QWidget):
                        Qt.AlignmentFlag.AlignHCenter,
                        with_currency(f"{v:,.4g}", self.currency))
         p.drawText(QRectF(plot.left(), plot.bottom() + 16, plot.width(), 16),
-                   Qt.AlignmentFlag.AlignHCenter, "spares holding cost")
+                   Qt.AlignmentFlag.AlignHCenter, i18n.tr("spares holding cost"))
         if isinstance(target, (int, float)):
             p.setPen(QPen(QColor(c["result_yellow"]), 1.2, Qt.PenStyle.DashLine))
             p.drawLine(QPointF(plot.left(), Y(target)), QPointF(plot.right(), Y(target)))
@@ -286,6 +286,8 @@ class PmDialog(AnalysisDialog):
         self._objective = QComboBox()
         self._objective.addItem("Availability", "availability")
         self._objective.addItem("Cost", "cost")
+        self._objective.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToContents)
         self._trials = trials_box(self._win, "Trials for every option (paired)")
         row = QHBoxLayout()
         for label, widget in (("Best for", self._objective), ("Trials", self._trials)):

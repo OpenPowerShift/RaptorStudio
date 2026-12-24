@@ -56,7 +56,7 @@ def periods(workspace: Any, run_id: str, length: float | None = None, *,
     `length` defaults to a year when the model's unit measures time.
 
     With capacity analysis the summary also has ``capacity``: the same
-    statistics for capacity-weighted availability (energy delivered /
+    statistics for delivered capacity fraction (energy delivered /
     flow generated x period), from the run's capacity sink.  `rows` adds
     ``rows``, one entry per (run, period), for an export."""
     from raptor.api.insight.periods import PeriodSpec, period_summary, year_length
@@ -464,7 +464,7 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
     capacity = summary.get("capacity")
     if capacity and (capacity.get("pooled") or {}).get("n"):
         cp = capacity["pooled"]
-        lines += ["", "Capacity-weighted availability (energy delivered / flow "
+        lines += ["", "Delivered capacity fraction (energy delivered / flow "
                       "generated), same periods:",
                   "Pooled:  " + "  ".join(f"P{p} {_avail(cp[f'p{p}'])}"
                                           for p in (1, 5, 10, 50, 90, 95, 99))]

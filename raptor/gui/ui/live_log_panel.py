@@ -642,7 +642,7 @@ class LiveLogPanel(QWidget):
         else:
             shown = self.tree.topLevelItemCount()
             parts.append(f"showing {shown:,} of {total_lines:,} rows")
-        text = " · ".join(parts)
+        text = " · ".join(i18n.translate_source(p) for p in parts)
         if self._cut:
             text += (f" — showing the newest {total_lines - self._cut:,}; "
                      "the full log is in the Results Event Log when the runs end")

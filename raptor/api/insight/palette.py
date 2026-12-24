@@ -117,6 +117,11 @@ def label(name: str) -> str:
     return str(PALETTES.get(name, PALETTES[DEFAULT])["label"])
 
 
+def gui_texts() -> list[str]:
+    """Every palette's label and reason, for the GUI's catalogue."""
+    return [str(p[key]) for p in PALETTES.values() for key in ("label", "why")]
+
+
 def why(name: str) -> str:
     return str(PALETTES.get(name, PALETTES[DEFAULT])["why"])
 

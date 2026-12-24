@@ -1701,7 +1701,7 @@ def capacity_waterfall(attribution: dict[str, Any],
 
 def annual_capacity_fan(periods: dict[str, Any],
                         target: float | None = None) -> ChartSpec:
-    """K6b: capacity-weighted availability year by year (energy delivered /
+    """K6b: delivered capacity fraction year by year (energy delivered /
     flow generated), beside the plain availability fan: with many parallel
     units a year can look fully available and still lose output."""
     capacity = periods.get("capacity") or {}

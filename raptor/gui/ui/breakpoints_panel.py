@@ -27,6 +27,7 @@ from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.breakpoint_labels import name_label, summary_label
 from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
 from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
+from raptor.gui.ui.flow_layout import FlowLayout
 
 #: What `_watch_values` returns for a watch with no paused position to be
 #: evaluated at; the panel shows it as "N/A" with a tooltip.
@@ -214,8 +215,7 @@ class BreakpointsPanel(QWidget):
         lay.setSpacing(4)
 
         # Contextual debug transport (same commands as the Debug ribbon).
-        transport = QHBoxLayout()
-        transport.setContentsMargins(0, 0, 0, 0)
+        transport = FlowLayout()
         transport.setSpacing(2)
         self.transport_buttons: dict[str, QToolButton] = {}
         for key, symbol, label, tip in (
@@ -229,7 +229,7 @@ class BreakpointsPanel(QWidget):
                  "Advance until simulation time moves forward")):
             btn = QToolButton()
             btn.setText(symbol)
-            btn.setToolTip(f"{label} — {tip}")
+            btn.setToolTip(f"{tr(label)} — {tr(tip)}")
             btn.setAccessibleName(label)
             btn.setAutoRaise(True)
             btn.setMinimumHeight(px(26))
@@ -651,9 +651,8 @@ class BreakpointsPanel(QWidget):
             self.watch_make_breakpoint.emit(
                 str(item.data(0, Qt.ItemDataRole.UserRole)))
 
-    def _build_buttons(self) -> QHBoxLayout:
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(0, 0, 0, 0)
+    def _build_buttons(self) -> FlowLayout:
+        buttons = FlowLayout()      # a second row where the words are longer
         self.add_button = QPushButton("New…")
         self.edit_button = QPushButton("Edit…")
         self.delete_button = QPushButton("Delete")

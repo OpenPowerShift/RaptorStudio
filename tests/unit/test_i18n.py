@@ -123,7 +123,7 @@ def test_the_japanese_catalogue_is_shipped_and_translates_key_strings(
         "green": "Totalmente em operação",
         "run": "Execução",
         "failures": "Falhas do sistema",
-        "failures_caption": "falhas do sistema por execução",
+        "failures_caption": "falhas completas por execução",
         "rough": "estimativa aproximada",
     }),
     ("zh_CN", {
@@ -137,7 +137,7 @@ def test_the_japanese_catalogue_is_shipped_and_translates_key_strings(
         "green": "完全运行",
         "run": "运行",
         "failures": "系统故障",
-        "failures_caption": "每次运行的系统故障数",
+        "failures_caption": "每次运行的完全故障数",
         "rough": "粗略估计",
     }),
     ("ja", {
@@ -152,7 +152,7 @@ def test_the_japanese_catalogue_is_shipped_and_translates_key_strings(
         "green": "完全稼働",
         "run": "実行",
         "failures": "システム故障",
-        "failures_caption": "1 回の実行あたりのシステム故障数",
+        "failures_caption": "1 回の実行あたりの完全故障数",
         "rough": "概算",
     }),
 ])
@@ -238,14 +238,11 @@ def test_distribution_choices_follow_the_language_in_japanese(qapp, ja):
 
 def test_french_is_gone_and_only_catalogues_with_sources_are_offered():
     assert not list(LOCALE.glob("raptor_fr.*"))
-    assert (LOCALE / "raptor_pt_BR.ts").is_file()
-    assert (LOCALE / "raptor_pt_BR.qm").is_file()
-    assert (LOCALE / "raptor_zh_CN.ts").is_file()
-    assert (LOCALE / "raptor_zh_CN.qm").is_file()
-    assert (LOCALE / "raptor_ja.ts").is_file()
-    assert (LOCALE / "raptor_ja.qm").is_file()
+    for code in ("de", "es", "ja", "pt_BR", "zh_CN"):
+        assert (LOCALE / f"raptor_{code}.ts").is_file()
+        assert (LOCALE / f"raptor_{code}.qm").is_file()
     codes = [code for code, _name in i18n.available_locales()]
-    assert codes == ["en", "ja", "pt_BR", "zh_CN"]
+    assert codes == ["en", "de", "es", "ja", "pt_BR", "zh_CN"]
 
 
 def test_a_bare_portuguese_locale_uses_the_brazilian_catalogue(qapp):
@@ -448,7 +445,7 @@ def test_the_command_palette_finds_translated_names_and_keywords(qapp):
         i18n.install(qapp, "en")
 
 
-@pytest.mark.parametrize("locale", ["pt_BR", "zh_CN", "ja"])
+@pytest.mark.parametrize("locale", ["de", "es", "ja", "pt_BR", "zh_CN"])
 def test_the_catalogue_is_generated_from_data_and_source_and_fresh(locale):
     import subprocess
     import sys
@@ -482,12 +479,10 @@ def test_coverage_is_reported_and_never_claims_a_partial_file_is_complete(
     assert report["pt_BR"]["total"] > 1000
     assert report["pt_BR"]["complete"] is True
     assert report["pt_BR"]["percent"] == 100.0
-    assert report["zh_CN"]["total"] == report["pt_BR"]["total"]
-    assert report["zh_CN"]["complete"] is True
-    assert report["zh_CN"]["percent"] == 100.0
-    assert report["ja"]["total"] == report["pt_BR"]["total"]
-    assert report["ja"]["complete"] is True
-    assert report["ja"]["percent"] == 100.0
+    for code in ("de", "es", "ja", "zh_CN"):
+        assert report[code]["total"] == report["pt_BR"]["total"]
+        assert report[code]["complete"] is True
+        assert report[code]["percent"] == 100.0
 
     # The label says how much is covered when a catalogue is partial.
     monkeypatch.setattr(i18n, "coverage_report", lambda: [{
@@ -507,6 +502,8 @@ def test_the_installer_bundles_both_catalogues():
     ("pt_BR", "Cancelar"),
     ("zh_CN", "取消"),
     ("ja", "キャンセル"),
+    ("de", "Abbrechen"),
+    ("es", "Cancelar"),
 ])
 def test_qt_standard_buttons_follow_the_language(qapp, locale, cancel):
     from PySide6.QtWidgets import QDialogButtonBox

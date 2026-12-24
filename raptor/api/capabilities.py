@@ -160,7 +160,7 @@ CAPABILITIES: tuple[Capability, ...] = (
         gui="widget:raptor.gui.ui.library_dock.LibraryDock"),
     Capability(
         "insight.capacity_periods",
-        "Capacity-weighted availability year by year (flow delivered / flow possible)",
+        "Delivered capacity fraction year by year (flow delivered / flow possible)",
         api="raptor.api.insight.periods.period_summary", cli="explain --yearly",
         mcp="annual_availability",
         gui="widget:raptor.gui.ui.drivers_page.DriversPage"),

@@ -21,6 +21,8 @@ import re
 
 from typing import Any
 
+from raptor.gui.i18n import translate_source
+
 
 def preflight_issues(rbd, view, elem_name, api_issues=None) -> list[str]:
     """Statically flag model features the engine will reject with
@@ -54,7 +56,7 @@ def preflight_issues(rbd, view, elem_name, api_issues=None) -> list[str]:
         from raptor.api.validate import _check_gd_types, _check_sim_start_types
         for issue in _check_sim_start_types(rbd) + _check_gd_types(rbd):
             if issue.severity == "error":
-                issues.append(f"{issue.element}: {issue.message}")
+                issues.append(f"{issue.element}: {translate_source(issue.message)}")
 
         # The dependency's percentage-based PM trigger needs the block's own
         # failure mean (`dependency.fail_mean`), reached only via the OBPM path
@@ -72,7 +74,7 @@ def preflight_issues(rbd, view, elem_name, api_issues=None) -> list[str]:
         from raptor.api.validate import _check_fail_mean_undefined
         fail_mean_issues: list[Any] = []
         _check_fail_mean_undefined(rbd, fail_mean_issues)
-        issues.extend(f"{i.element}: {i.message}" for i in fail_mean_issues)
+        issues.extend(f"{i.element}: {translate_source(i.message)}" for i in fail_mean_issues)
 
         # Element connectivity: Raptor 7 refuses to simulate unless
         # every block/event connects from something and to something
@@ -89,14 +91,14 @@ def preflight_issues(rbd, view, elem_name, api_issues=None) -> list[str]:
         # dependency-cycle WARNINGS do not stop a run.
         from raptor.api.validate import _check_unrunnable_model
         from raptor.core.input_rules import check
-        issues.extend(f"{i.element}: {i.message}"
+        issues.extend(f"{i.element}: {translate_source(i.message)}"
                       for i in _check_unrunnable_model(rbd)
                       if i.severity == "error")
         # Raptor 7's own pre-run refusals (`ValidateRBD`/`SendToEngine`), the
         # same rules `validate()` reports as errors, so the GUI, the API and
         # MCP agree on what will not run. Link-shape and dialog rules are
         # warnings there: Raptor 7 runs such a file.
-        issues.extend(f"{v.element}: {v.message}"
+        issues.extend(f"{v.element}: {translate_source(v.message)}"
                       for v in check(rbd) if v.severity == "error")
     # `view` is optional. The rules above read the model's rows and need no
     # view. What follows DOES need
@@ -322,7 +324,8 @@ def for_user(issues: list) -> list:
 def issue_line(element: str, message: str) -> str:
     """"<element>: <message>", or the message alone when it names no
     element."""
-    return f"{element}: {message}" if element else message
+    shown = translate_source(message)
+    return f"{element}: {shown}" if element else shown
 
 
 def preflight_warnings(rbd) -> list[str]:

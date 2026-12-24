@@ -211,7 +211,7 @@ capacity", which is not the same question as "who is down":
   element's main downtime cause;
 * **Lost capacity by hierarchy and cause** (Sankey): the flow from what
   could be delivered, through each hierarchy, to the causes that lost it;
-* **Capacity delivered year by year**: capacity-weighted availability for
+* **Capacity delivered year by year**: the delivered capacity fraction for
   each year, with the spread across runs. A year can be 100 % available and
   still deliver only 96 % of the flow.
 
@@ -229,16 +229,16 @@ a flow change can land a millionth of an hour from the event that caused it;
 such a sliver is charged to the elements of the neighbouring outage rather
 than left unexplained.
 
-Capacity-weighted availability for one period is the flow delivered in it
+The delivered capacity fraction for one period is the flow delivered in it
 divided by the flow the model could deliver over the same time:
 
 ....
-capacity-weighted availability = flow delivered in the period
+delivered capacity fraction = flow delivered in the period
                                  / (flow generated x period length)
 ....
 
 When the run is a whole number of years, the average of the yearly values
-equals the engine's own capacity-weighted availability for the run.
+equals the engine's own delivered capacity fraction for the run.
 
 Two canvas controls tie the views together. **Show on Canvas** chooses one
 result measure (weak link, capacity, cost, spares or importance) and paints

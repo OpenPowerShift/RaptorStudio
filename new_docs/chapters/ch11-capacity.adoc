@@ -3,15 +3,15 @@
 
 *Time: about 50 minutes, with four runs.*
 *New ideas: flow through the network (how much gets through, not only
-whether a path exists), and lost flow: the capacity-weighted
-availability.*
+whether a path exists), and lost flow: the delivered
+capacity fraction.*
 
 === You will learn
 
 * Give the model a flow: a *Flow generated* at Start, and a *Max Flow* on
   the links into a node.
-* Read the capacity measures: mean flow, lost flow and capacity-weighted
-  availability.
+* Read the capacity measures: mean flow, lost flow and the
+  delivered capacity fraction.
 * Explain why a farm can be up 99.5 % of the time and still lose 3 % of
   its energy.
 * Price an upgrade by the energy that it saves, not by the outages that it
@@ -63,7 +63,7 @@ Each feeder takes the output of six turbines, 21.6 MW. As in
 
 Write down three guesses.
 
-. The capacity-weighted availability of the farm (the share of its
+. The delivered capacity fraction of the farm (the share of its
   energy that gets to the grid): above the turbines' 0.976, about the
   same, or below it?
 . What share of the lost energy comes from the two feeders: about 5 %,
@@ -141,14 +141,14 @@ k = 9, a feeder fault makes the farm Red, so the six turbines that still
 export would count as lost. With k = 1, Red means that no turbine can
 export.
 
-=== New idea: lost flow and capacity-weighted availability
+=== New idea: lost flow and the delivered capacity fraction
 
 As in <<ch-voting>>, the time is split into Green (every part works),
 Yellow (a part has failed, but the farm still exports) and Red (nothing
 gets to the grid). The time-based *Availability* is Green plus Yellow. A
 Yellow hour counts as a full hour up, whether 11 turbines export or 1.
 
-The *capacity-weighted availability* counts each kW instead. It is the
+The *delivered capacity fraction* counts each kW instead. It is the
 mean flow divided by the flow generated: the share of the energy that
 gets to the grid.
 
@@ -165,14 +165,14 @@ results count only that time.
   completely down about 0.5 %.
 . Select the *Tables* tab, then its *Capacity* tab. The line at
   the top gives *Flow generated* 43,200, *Mean flow* about 41,900
-  (*capacity-weighted availability* about 97.0 %) and the average *Flow
+  (*delivered capacity fraction* about 97.0 %) and the average *Flow
   loss*, about 1,300.
 +
 [[fig-windfarm5-capacity]]
 .The capacity results after 1,000 trials
-image::windfarm5-capacity.png["The Capacity tab of Tables after 1,000 trials: Flow generated 43,200; Units produced 3,670,842,722; Mean flow 41,904.60 (capacity-weighted availability 97.00 %); Flow loss (min, avg, max) 0.00, 1,295.40 and 43,200.00. The Capacity by node table below shows SystemCapacity, end and Farm_Export, each with Ave Flow 41,904.6. The status bar shows 74.5 % green, 25.0 % yellow and 0.5 % red"]
+image::windfarm5-capacity.png["The Capacity tab of Tables after 1,000 trials: Flow generated 43,200; Units produced 3,670,842,722; Mean flow 41,904.60 (delivered capacity fraction 97.00 %); Flow loss (min, avg, max) 0.00, 1,295.40 and 43,200.00. The Capacity by node table below shows SystemCapacity, end and Farm_Export, each with Ave Flow 41,904.6. The status bar shows 74.5 % green, 25.0 % yellow and 0.5 % red"]
 . Select the *Summary* tab. *Mean flow* has an SEM of about 10 kW, so the
-  capacity-weighted availability has an SE of about 0.02 %.
+  delivered capacity fraction has an SE of about 0.02 %.
 
 [cols="5,2,5",options="header"]
 |===
@@ -185,7 +185,7 @@ export
 export
 |Time in Green · Yellow · Red |74 % · 25 % · 0.5 % |Full output · some
 output · none
-|*Capacity-weighted availability* |*0.970* |The share of the energy that
+|*Delivered capacity fraction* |*0.970* |The share of the energy that
 gets to the grid
 |Lost flow |1,300 kW |About 4,000 MWh, *$238,000 a year*
 |===
@@ -214,7 +214,7 @@ The energy gets through only if the turbine, its feeder, the transformer
 and the grid connection all work:
 
 ****
-Capacity-weighted availability ≈ turbines × feeder × transformer × grid
+Delivered capacity fraction ≈ turbines × feeder × transformer × grid
 
 = 0.9762 × (1 − 48 ÷ 35,048) × (1 − 1,000 ÷ 261,000) × (1 − 4 ÷ 4,404)
 
@@ -296,7 +296,7 @@ blocks), so each difference is paired:
 [cols="4,2,2,2,2",options="header"]
 |===
 |Design |Farm availability, k = 9 (the contractor's figure)
-|Capacity-weighted availability |Energy saved, MWh a year |Saved, $ a year
+|Delivered capacity fraction |Energy saved, MWh a year |Saved, $ a year
 |Today (WindFarm5) |0.992 |0.9700 |— |—
 |Ring, cables 25.2 MW |0.995 |0.9703 |34 |2,100
 |Ring, cables 43.2 MW |0.995 |0.9713 |175 |10,500
@@ -347,7 +347,7 @@ not.
 .Limits of this model
 [NOTE]
 ====
-* *Constant wind.* The capacity-weighted availability weights each hour
+* *Constant wind.* The delivered capacity fraction weights each hour
   by rated output. IEC 61400-26-1:2019's production-based availability
   (formerly TS 61400-26-2) weights it by what the wind could have
   produced at that time. Faults are more
@@ -380,7 +380,7 @@ not.
 === Check your understanding
 
 . When you set k from 9 to 1, the *Availability* card went from about
-  0.992 to about 0.995. The capacity-weighted availability did not rise
+  0.992 to about 0.995. The delivered capacity fraction did not rise
   by the same amount. Why not?
 . One feeder fault lasts 48 hours. By hand, how many MWh and dollars does
   it cost without the ring, and with the ring and today's cables?
@@ -388,8 +388,8 @@ not.
   normal service, and when Feeder_A has failed?
 . The lender asks why the farm lost about 263 whole-farm hours of energy
   when it was Red for only about 44 hours. What do you tell her?
-. *In the tool:* predict what k = 9 does to the capacity-weighted
-  availability of MyWindFarm5. Then:
+. *In the tool:* predict what k = 9 does to the delivered
+  capacity fraction of MyWindFarm5. Then:
 .. Open `MyWindFarm5.rbds`.
 .. In the *Run* panel, double-click the value in *Trials*, type **200**
    and press kbd:[Enter].
@@ -485,7 +485,7 @@ do the rest (<<ch-mcp>>).
 * Capacity analysis sends a *Flow generated* from Start through the paths
   that work. A node with *Unrestricted flow* off limits each link into it
   to its *Max Flow*. *Nominal Flow* is the normal load of the link.
-* *Capacity-weighted availability* (mean flow ÷ flow generated) counts
+* *Delivered capacity fraction* (mean flow ÷ flow generated) counts
   energy. *Availability* counts Green plus Yellow time. Hillside is up
   99.5 % of the time and delivers 97.0 % of its energy.
 * Set k so that Red means no output: a Red system delivers no flow.

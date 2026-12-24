@@ -805,8 +805,16 @@ def run_simulation(
                                  stream_seed, defer_trigger, ao_spool_dir))
         log_spool = None
         if logs_store is not None and collect_logs:
-            log_spool = (getattr(logs_store, "directory", None),
-                         getattr(logs_store, "keep", None))
+            # A store that keeps the first N logs only still hands every
+            # run's log to `_on_run` (the downtime attribution replays each
+            # one). So a chunk must send back all of its logs, and only the
+            # parent applies the limit: with the limit in the workers, each
+            # of the 64 chunks kept just its first N and the drivers of a
+            # 1,000-trial batch came from 64 trials. A chunk's file is read
+            # and deleted as it is merged.
+            keep = (None if _on_run is not None
+                    else getattr(logs_store, "keep", None))
+            log_spool = (getattr(logs_store, "directory", None), keep)
         report_spool = None
         if _report_sink is not None and hasattr(_report_sink, "adopt"):
             # The parent's `RunBatch` spools each run; a worker does the

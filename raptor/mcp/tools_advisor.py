@@ -302,7 +302,7 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
     band of downtime; `edges` are where the bands end, in the model's unit.
 
     With capacity analysis there is also `capacity`: the same statistics
-    for capacity-weighted availability (energy delivered / flow generated x
+    for delivered capacity fraction (energy delivered / flow generated x
     period), which shows a year that stays "available" but loses output.
     `include_runs=True` adds `rows`, one entry per (run, period) with
     `availability` and, with capacity, `capacity_weighted`; it can be long

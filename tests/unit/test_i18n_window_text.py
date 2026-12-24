@@ -120,7 +120,7 @@ def test_status_and_template_sentences_translate(pt_window):
     pt_window._statusbar.showMessage(
         "Loaded: Plant.rbds — 12 blocks, 3 nodes, 0 events, 15 links")
     assert pt_window._statusbar.currentMessage() == (
-        "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 vínculos")
+        "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 ligações")
     assert i18n.translate_source("8/8 cores") == "8/8 núcleos"
     assert i18n.translate_source("Minimise Advisor") == "Minimizar Advisor"
 
@@ -129,7 +129,7 @@ def test_a_note_assembled_from_two_sentences_translates_whole(pt_window):
     note = ("Off: the Cost results and the cost charts will be empty.\n\n"
             "Cost totals over time.")
     got = i18n.translate_source(note)
-    assert "Desligado" in got and "Totais de custo" in got
+    assert "Desativado" in got and "Totais de custo" in got
     # one sentence without an entry leaves the whole text alone
     odd = "Off: the Cost results and the cost charts will be empty. Nonsense."
     assert i18n.translate_source(odd) == odd

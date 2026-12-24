@@ -665,7 +665,7 @@ class SweepChart(QWidget):
         p.setPen(QColor(c["muted"]))
         if not self.points:
             p.drawText(plot, Qt.AlignmentFlag.AlignCenter,
-                       "Results appear here as each run finishes")
+                       i18n.tr("Results appear here as each run finishes"))
             p.end()
             return
         lows, highs = self._bands()
@@ -695,12 +695,12 @@ class SweepChart(QWidget):
             p.drawText(QRectF(X(v) - 50, plot.bottom() + 2, 100, 16),
                        Qt.AlignmentFlag.AlignHCenter, fmt(v))
         p.drawText(QRectF(plot.left(), plot.bottom() + 20, plot.width(), 18),
-                   Qt.AlignmentFlag.AlignHCenter, self.x_label)
+                   Qt.AlignmentFlag.AlignHCenter, i18n.translate_source(self.x_label))
         p.save()
         p.translate(12, plot.center().y())
         p.rotate(-90)
         p.drawText(QRectF(-plot.height() / 2, -8, plot.height(), 16),
-                   Qt.AlignmentFlag.AlignHCenter, self.y_label)
+                   Qt.AlignmentFlag.AlignHCenter, i18n.translate_source(self.y_label))
         p.restore()
         if self.current_x is not None:
             x = X(self.current_x)
@@ -710,7 +710,7 @@ class SweepChart(QWidget):
             p.drawText(QRectF(x - 44 if right else x + 4, plot.top() + 2,
                               40, 16),
                        Qt.AlignmentFlag.AlignRight if right
-                       else Qt.AlignmentFlag.AlignLeft, "now")
+                       else Qt.AlignmentFlag.AlignLeft, i18n.tr("now"))
 
     def _draw_series(self, p, c, plot, X, Y, lows, highs):  # noqa: N803
         accent = QColor(c["accent"])

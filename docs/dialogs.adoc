@@ -2423,7 +2423,7 @@ red time percentage (the share of time spent fully down). They also include
 mean time between downing events (MTBDE), mean down time (MDT), mean time
 between maintenance (MTBM), and mean maintenance time (MMT).
 Capacity rows (units produced, mean
-flow, mean capacity, capacity-weighted availability, lost flow) and cost rows
+flow, mean capacity, delivered capacity fraction, lost flow) and cost rows
 (grand total, system down cost, system lost flow cost) appear only when at
 least one run has that analysis on; a model without it has blank cells.
 Cost headings carry the model's currency. When the models disagree about

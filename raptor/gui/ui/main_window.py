@@ -506,6 +506,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 only={"stepping", "jump_available", "live_session",
                       "can_terminate", "continuing"})
 
+    def _translate_undo_actions(self) -> None:
+        """Undo/Redo follow the language: Qt writes "Undo <command>" on them
+        itself, in C++, where no translation pass or setter hook sees it."""
+        stack = self._undo_stack
+        for word, changed, action in (
+                ("Undo", stack.undoTextChanged, self._undo_action),
+                ("Redo", stack.redoTextChanged, self._redo_action)):
+            changed.connect(lambda text, w=word, a=action:
+                            a.setText(f"{w} {text}".strip()))
+
     def _show_key_tips(self) -> None:
         """Alt: put a letter over the File button and every ribbon tab, and
         arm the keyboard. That letter opens the tab and shows a letter over
@@ -704,6 +714,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 win, spec.text),
         })
         self._commands.create_all()
+        self._translate_undo_actions()
         self._sync_link_routing()
         self._undo_stack.cleanChanged.connect(self._on_undo_clean_changed)
         # The Part Library lists the model's own parts and counts the
@@ -3467,7 +3478,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return ""
         parent = getattr(view, "_current_parent", 0) or 0
         if not parent:
-            return " — Home"
+            return f" — {i18n.tr('Home')}"
         hier = view.hiers.get(parent)
         name = str(getattr(hier, "name", "") or "")
         if len(name) > self._TITLE_LEVEL_CHARS:
@@ -3733,10 +3744,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         tree.setAlternatingRowColors(True)
         for nid in sorted(self._results._domains_data or {}):
             info = self._results._domains_data[nid]
-            role = "End" if info.get("end") else "Regular"
+            role = i18n.tr("End" if info.get("end") else "Regular")
             root = QTreeWidgetItem(
-                [f"{info['name']} ({role}) — "
-                 f"{plural(len(info['sources']), 'source')}, path via: {', '.join(info['paths'])}"])
+                [f"{info['name']} ({role}) — " + i18n.translate_source(
+                    f"{plural(len(info['sources']), 'source')}, path via: "
+                    f"{', '.join(info['paths']) or '—'}")])
             for kind, name in info["sources"]:
                 QTreeWidgetItem(root, [f"{name}  ({kind})"])
             tree.addTopLevelItem(root)

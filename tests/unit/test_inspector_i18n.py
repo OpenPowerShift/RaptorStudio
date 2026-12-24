@@ -284,7 +284,7 @@ def _costs_texts(dock):
 def test_costs_tab_is_fully_translated_and_keeps_units_together(qapp, pt, dock):
     _show_block(dock)
     labels, boxes = _costs_texts(dock)
-    assert "Sempre adicionar custo de conclusão ao final da execução" in boxes
+    assert "Sempre adicionar o custo do estado Esgotado ao final da execução" in boxes
     assert not any("Done" in b for b in boxes)
     units = [t for t in labels if "(/" in t]
     assert units

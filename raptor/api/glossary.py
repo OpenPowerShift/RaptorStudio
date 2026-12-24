@@ -45,7 +45,7 @@ _MEASURE_LABELS = (
     "Operational availability", "Inherent availability",
     "Achieved availability", "Dependability", "Conditional reliability",
     "Units produced", "Mean flow", "Mean capacity",
-    "Capacity-weighted availability", "Lost flow",
+    "Delivered capacity fraction", "Lost flow",
     "Birnbaum", "RAW", "RRW", "Fussell-Vesely",
 )
 
