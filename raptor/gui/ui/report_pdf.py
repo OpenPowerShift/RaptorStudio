@@ -185,14 +185,24 @@ def _insight(win) -> Any:
     per_run = [_rd_to_dict(rd) for rd in res._report_data]
     attribution = (res._drivers_page.attribution()
                    if hasattr(res, "_drivers_page") else None)
-    # The charts the reader has drawn, or (none drawn yet, as straight
-    # after a run) None, so the section builds the Story's own set: an
-    # empty list read as "the caller chose no charts" and printed none.
-    specs = (list(res._charts_page._specs.values())
-             if hasattr(res, "_charts_page") else None) or None
+    page = getattr(res, "_charts_page", None)
     try:
-        return report_section.from_parts(
-            story, per_run, attribution=attribution, charts_in=specs)
+        # The Story's own charts, as the CLI's report has them, then any
+        # other chart the reader opened. Taking only the opened charts
+        # printed one chart, or none straight after a run.
+        section = report_section.from_parts(
+            story, per_run, attribution=attribution,
+            cost_runs=list(getattr(page, "_cost_runs", None) or []) or None,
+            currency=getattr(win._rbd, "currency", None))
+        if page is not None:
+            from raptor.api.insight import charts as chart_data
+            from raptor.api.insight.axes import currency as _currency
+            have = {getattr(spec, "title", "") for spec in section.charts}
+            with _currency(getattr(win._rbd, "currency", None)):
+                section.charts += [chart_data.with_currency_stamp(spec)
+                                   for spec in page._specs.values()
+                                   if getattr(spec, "title", "") not in have]
+        return section
     except Exception:  # noqa: BLE001 - the report must still print
         import logging
         logging.getLogger(__name__).exception("could not build the report story")
