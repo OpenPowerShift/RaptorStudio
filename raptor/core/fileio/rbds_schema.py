@@ -23,6 +23,7 @@ analysis the file asked for (issue #73). Case and the friendly spellings
 from __future__ import annotations
 
 import difflib
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -508,7 +509,54 @@ def _message(error: Any) -> str:
     return error.message
 
 
-def check_document(doc: Any) -> list[Finding]:
+#: Top-level keys that are not the model: saved results may hold a NaN (an
+#: undefined statistic), and each kept version is checked when it is opened.
+_NOT_MODEL = ("results", "save_results", "versions")
+
+#: Top-level keys whose numbers become cells of the model's tables.
+_CELL_KEYS = frozenset({*rbds._SECTION_KEY, "elements", "defaults", "system"})
+
+
+def _readable(value: int | float, cell: bool) -> bool:
+    try:
+        return math.isfinite(value) or cell
+    except OverflowError:                  # an integer no float can hold
+        return False
+
+
+def _non_finite_findings(doc: Any) -> list[Finding]:
+    """An error for every NaN or infinity that no later check would report.
+    JSON has neither, but Python's reader accepts the tokens `NaN` and
+    `Infinity` and reads `1e999` as an infinity, and the schema's `number`
+    admits all three.
+
+    One in an element, table or system field is NOT refused here: it is read
+    into its cell, as a `.rbd`'s is, and `input_rules` reports it as an error
+    that stops a run, so the file still opens and can be put right. The rest
+    (run settings, annotations, the view) has no cell to report, and an
+    integer beyond any float cannot be held at all."""
+    if not isinstance(doc, dict):
+        return []
+    out: list[Finding] = []
+    stack: list[tuple[tuple, Any]] = [
+        ((), {k: v for k, v in doc.items()
+              if k not in _NOT_MODEL and not k.startswith(_EXTENSION.lstrip("^"))})]
+    while stack:
+        parts, node = stack.pop()
+        items = node.items() if isinstance(node, dict) else enumerate(node)
+        nested = []
+        for key, value in items:
+            if isinstance(value, (dict, list)):
+                nested.append(((*parts, key), value))
+            elif isinstance(value, (int, float)) and not _readable(
+                    value, cell=str((*parts, key)[0]) in _CELL_KEYS):
+                out.append(Finding("error", _path(doc, (*parts, key)),
+                                   f"must be a finite number; got {_show(value)}"))
+        stack.extend(reversed(nested))
+    return out
+
+
+def check_document(doc: Any) -> list[Finding]:  # noqa: C901
     """Every schema finding for a parsed `.rbds` document, plus the checks a
     schema cannot express: a distribution name that does not exist, and an
     analysis name no spelling of which names a real analysis.
@@ -516,7 +564,9 @@ def check_document(doc: Any) -> list[Finding]:
     An `additionalProperties` failure is a warning per unknown key (the
     reader keeps and rewrites it, but nothing uses it), naming the nearest
     real field; everything else is an error."""
-    out: list[Finding] = []
+    out = _non_finite_findings(doc)
+    if out:                 # the checks below compare and round the numbers
+        return out
     for error in sorted(_validator().iter_errors(doc), key=lambda e: list(map(str, e.absolute_path))):
         where = _path(doc, error.absolute_path)
         if error.validator == "additionalProperties":
@@ -553,8 +603,6 @@ def _experiment_findings(doc: Any) -> list[Finding]:
     """Values `run_experiment.normalise` would quietly clamp or drop: a file
     asking for -3 trials ran one, and a termination type of "Bogus" ran
     as a time-limited run, with nothing said."""
-    import math
-
     experiment = doc.get("experiment")
     if not isinstance(experiment, dict):
         return []

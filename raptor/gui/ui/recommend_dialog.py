@@ -23,6 +23,7 @@ from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.ui.analysis_dialog import study_seed
+from raptor.gui.ui.window_support import WorkerThread
 
 COLUMNS = ("Change", "Measured effect", "Availability gain", "Downtime a run", "Cost")
 
@@ -44,7 +45,7 @@ class RecommendJob:
         self.done = False
         self.abort = threading.Event()
         self._tmp = tempfile.TemporaryDirectory(prefix="raptor-recommend-")
-        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread = WorkerThread(target=self._work, daemon=True)
 
     def start(self) -> None:
         self._thread.start()

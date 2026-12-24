@@ -24,7 +24,8 @@ permissions:
 
 concurrency:
   group: gui-coverage-${{ github.ref }}
-  cancel-in-progress: true
+  # Runs on main finish, as in tests.yml.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   changes:
@@ -43,6 +44,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
@@ -58,7 +60,9 @@ jobs:
             floor_base="origin/main"
           elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] \
                && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            scope_base="$BEFORE"
+            # Everything since main last passed: see tools/last_tested_sha.sh.
+            scope_base=$(tools/last_tested_sha.sh gui-coverage.yml)
+            if [ -z "$scope_base" ]; then scope_base="$BEFORE"; force=true; fi
             floor_base="$BEFORE"
           else
             scope_base="origin/main"

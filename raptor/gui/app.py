@@ -402,6 +402,12 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     sigint_pump.timeout.connect(lambda: None)
     sigint_pump.start(200)
 
+    # Workers run with cyclic GC off; the GUI thread collects for them.
+    from raptor.gui.ui.window_support import collect_for_workers
+    gc_timer = QTimer()
+    gc_timer.timeout.connect(collect_for_workers)
+    gc_timer.start(1000)
+
     from raptor.gui.ui.splash import app_icon, show_splash, run_splash_then
     app.setWindowIcon(app_icon())
     splash = show_splash()

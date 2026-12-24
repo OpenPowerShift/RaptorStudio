@@ -400,13 +400,14 @@ def test_a_run_carries_the_dependants_part_to_the_aggregate_and_text(tmp_path):
 
 
 def test_an_event_that_holds_a_dependant_owns_its_part_too(tmp_path):
-    # an event that always fails (failVal 0) cuts A's 50 branch, and B (30)
+    # an event that all but always fails (failVal is P Success, at its least)
+    # cuts A's 50 branch, and B (30)
     # depends on the event so it sits Idle: over 40 time units the event
     # owns (50 + 30) x 40 = 3200 a run, 30 x 40 = 1200 of it via B
     spec = parallel_spec([fixed("A", 1, 1000, 1),
                           fixed("B", 2, 1000, 1, dep_type="RBDEvent", dep_num=7),
                           fixed("C", 3, 1000, 1)], [50, 30, 20], length=40.0)
-    spec["events"] = [{"name": "Ev", "id": 7, "failVal": 0.0}]
+    spec["events"] = [{"name": "Ev", "id": 7, "failVal": 0.000001}]
     spec["links"] = [link for link in spec["links"]
                      if not (link["from"] == "S" and link["to"] == "A")]
     spec["links"] += [{"from": "S", "to": "Ev"}, {"from": "Ev", "to": "A"}]

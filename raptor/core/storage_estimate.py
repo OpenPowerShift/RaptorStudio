@@ -149,8 +149,8 @@ def cycles_per_time(rbd: Any) -> tuple[float, int]:
         try:
             f_code = int(_number(row.get("FDist"), 0))
             r_code = int(_number(row.get("RDist"), 0))
-            f_n = int(_number(row.get("#FParam"), 0))
-            r_n = int(_number(row.get("#RParam"), 0))
+            f_n = min(3, int(_number(row.get("#FParam"), 0)))
+            r_n = min(3, int(_number(row.get("#RParam"), 0)))
             f_params = [_number(row.get(f"FParam{i}")) for i in range(1, f_n + 1)]
             r_params = [_number(row.get(f"RParam{i}")) for i in range(1, r_n + 1)]
             life = dist_mean(f_code, f_params)

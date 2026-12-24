@@ -348,7 +348,7 @@ def sweep_command(args: Any) -> int:
         res = batch.run_variants(
             ws, mid, variants, num_runs=None, workers=args.jobs,
             timeout_s=parse_duration(args.timeout), seed=args.seed,
-            progress=_progress("sweep"))
+            progress=_progress("sweep"), validated=True)
     names = [p for p, _ in varies]
     rows: list[dict[str, Any]] = []
     for combo, r in zip(combos, res):
@@ -438,7 +438,8 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
             r = batch.run_variants(
                 ws, mid, [{"label": path, "assignments": []}],
                 workers=args.jobs, timeout_s=parse_duration(args.timeout),
-                seed=args.seed, attribution=args.by_hierarchy)[0]
+                seed=args.seed, attribution=args.by_hierarchy,
+                validated=True)[0]
             entries.append(r)
         if args.by_hierarchy:
             from raptor.api.insight import drivers, hierarchy as hier
@@ -655,7 +656,7 @@ def tables_command(args: Any) -> int:
             require_runnable(ws, mid)
             res = api_run(ws, mid, workers=args.jobs,
                           timeout_s=parse_duration(args.timeout),
-                          confirm_long_run=True, seed=args.seed,
+                          confirm_long_run=True, validated=True, seed=args.seed,
                           attribution=bool(getattr(args, "drivers", False)),
                           capacity_rule=getattr(args, "capacity_rule",
                                                 "proportional"))

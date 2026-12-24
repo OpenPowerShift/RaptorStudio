@@ -99,7 +99,7 @@ def test_an_unknown_metric_is_an_error_not_a_blank_table(tmp_path):
     from raptor.api import build
     from raptor.api.scenarios.sensitivity import default_inputs, tornado
     from raptor.api.workspace import Workspace
-    spec = {"blocks": [{"name": "A", "fail_params": [100, 0, 0], "repair_params": [5, 0, 0]}],
+    spec = {"blocks": [{"name": "A", "fail_params": [100, 0, 0], "repair_params": [5, 1, 0]}],
             "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
             "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
             "experiment": {"trials": 2, "termination_type": "TimeSim", "term_condition": 500}}

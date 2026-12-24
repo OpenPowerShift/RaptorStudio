@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import gc
 import threading
+from collections.abc import Callable
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, QRunnable, QThread
 from PySide6.QtWidgets import QWidget
 
 
-#: Cyclic-GC suppression shared by the background-run and Terminate
-#: finalize workers. A worker thread must not collect Qt wrappers owned by
+#: Cyclic-GC suppression shared by every worker thread of the GUI (see
+#: `WorkerThread`). A worker thread must not collect Qt wrappers owned by
 #: the GUI thread. Disable/enable is reference-counted so one worker's
 #: exit cannot re-enable collection while another is still running.
 _GC_SUPPRESS_LOCK = threading.Lock()
@@ -37,6 +38,70 @@ def _resume_cyclic_gc() -> None:
         _GC_SUPPRESS_USERS -= 1
         if _GC_SUPPRESS_USERS == 0 and _GC_SUPPRESS_RESTORE:
             gc.enable()
+
+
+#: New container objects that make a GUI-thread collection worth its pause
+#: (about 60 MB of a finished study's runs).
+_GC_COLLECT_AFTER = 200_000
+
+
+def collect_for_workers() -> bool:
+    """Collect cyclic garbage on the GUI thread while workers hold GC off;
+    True if it did.
+
+    A study run inside the program leaves cycles behind every run, and with
+    GC off nothing else would free them until it ends. The GUI thread owns
+    the Qt wrappers, so a collection here is safe. `gui.app` calls this from
+    a timer."""
+    if _GC_SUPPRESS_USERS == 0 or gc.get_count()[0] < _GC_COLLECT_AFTER:
+        return False
+    gc.collect()
+    return True
+
+
+def _run_guarded(work: Callable[[], object]) -> None:
+    """Run a worker thread's whole body with cyclic GC off.
+
+    A collection walks every Python object in the process, the GUI thread's
+    PySide wrappers included; clearing a Qt cycle on a worker while the GUI
+    thread uses its C++ object is a use-after-free (#652, #726). A worker's
+    own objects are reference-counted. Turning GC back on is the last thing
+    the thread does, so the pass that is then due runs on the GUI thread."""
+    _suppress_cyclic_gc()
+    try:
+        work()
+    finally:
+        _resume_cyclic_gc()
+
+
+class WorkerThread(threading.Thread):
+    """`threading.Thread` for the GUI: the only kind `raptor.gui` may start
+    (its test forbids the bare one). Runs with cyclic GC off."""
+
+    def run(self) -> None:
+        _run_guarded(super().run)
+
+
+class WorkerQThread(QThread):
+    """`QThread` for the GUI; override `work`, not `run`."""
+
+    def run(self) -> None:
+        _run_guarded(self.work)
+
+    def work(self) -> None:
+        """The thread's body, run with cyclic GC off."""
+        raise NotImplementedError
+
+
+class WorkerRunnable(QRunnable):
+    """`QRunnable` for the GUI; override `work`, not `run`."""
+
+    def run(self) -> None:
+        _run_guarded(self.work)
+
+    def work(self) -> None:
+        """The job's body, run with cyclic GC off."""
+        raise NotImplementedError
 
 
 class _NoMinimumWidth(QWidget):

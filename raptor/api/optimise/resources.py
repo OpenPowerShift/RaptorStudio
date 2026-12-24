@@ -96,8 +96,11 @@ def optimise_resources(  # noqa: C901, PLR0912
     from raptor.api.run import run_dir
     from raptor.api.run_needs import how
     from raptor.api.run_tables import read_per_run
+    from raptor.api.preflight import require_valid
 
-    specs = resources_from_model(workspace.get(model_id).rbd, resources)
+    rbd = workspace.get(model_id).rbd
+    require_valid(rbd)
+    specs = resources_from_model(rbd, resources)
     if not specs:
         raise ValueError("no repair resource in this model")
     variants = [{"label": "Base", "assignments": []}]
@@ -112,7 +115,8 @@ def optimise_resources(  # noqa: C901, PLR0912
             plan.append((spec.name, units, f"resource:{spec.name}.units={units}"))
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
-        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort)
+        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort,
+        validated=True)
     short = cut_short(results, timeout_s)
 
     def rows_for(result: dict) -> list[dict]:

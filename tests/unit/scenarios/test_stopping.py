@@ -96,7 +96,7 @@ def test_the_report_states_the_interval_and_the_target(tmp_path):
 
 def test_a_model_that_never_fails_grows_the_count_geometrically(tmp_path):
     spec = {**SPEC, "blocks": [dict(SPEC["blocks"][0],
-                                    fail_params=[1e12, 0.0])]}
+                                    fail_params=[9e8, 0.0])]}
     ws = Workspace(tmp_path)
     mid = ws.register_model(build.build_from_spec(spec), name="m")["model_id"]
     result = run_to_precision(ws, mid, Precision(min_trials=4, max_trials=64,
