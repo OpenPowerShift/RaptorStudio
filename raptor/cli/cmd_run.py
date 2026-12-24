@@ -73,7 +73,7 @@ def add_parser(sub: Any) -> None:
         "run", aliases=["simulate"], help="simulate a model",
         description="Simulate MODEL and print or write the results. The "
                     "model file is never modified.")
-    p.add_argument("model", metavar="MODEL", help=".rbd or .rbds file")
+    p.add_argument("model", metavar="MODEL", help="model file (.rbds, .rbdz or .rbd)")
     add_run_options(p)
     o = p.add_argument_group("output")
     o.add_argument("-o", "--output", metavar="DIR",
@@ -108,8 +108,7 @@ def add_parser(sub: Any) -> None:
 
 
 def add_isolation_options(p: Any, *, hierarchy: bool = True) -> None:
-    """`--hierarchy` and the treatment options (a port extension; see
-    `raptor help isolation`)."""
+    """`--hierarchy` and the treatment options (a port extension)."""
     g = p.add_argument_group(
         "isolated hierarchy (a port extension, not a Raptor feature)")
     if hierarchy:

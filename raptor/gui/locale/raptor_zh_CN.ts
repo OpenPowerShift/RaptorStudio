@@ -26621,10 +26621,6 @@ Deleting it replaces each link with its current value; the fields keep their num
       <translation>随机流：%1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>运行过程中的%1</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>

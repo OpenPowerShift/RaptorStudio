@@ -26621,10 +26621,6 @@ Beim Löschen wird jede Verknüpfung durch ihren aktuellen Wert ersetzt; die Fel
       <translation>Zufallsströme: %1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>%1 über den Lauf</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>

@@ -232,7 +232,7 @@ command or an item, you *click* a point on the canvas and you *press* a key.
 
 TIP: When *Add Block* is on, you can point at a link. The link lights up,
 and a click puts a new block on the link, in series. The
-xref:reference:manual.adoc#canvas-editing[Reference Manual] gives the
+xref:reference-topics:building-diagrams.adoc#canvas-editing[Reference Manual] gives the
 details.
 
 You did not add a *node*. A block has one link in and one link out, so a

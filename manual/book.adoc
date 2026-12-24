@@ -84,10 +84,11 @@ What every control does, field by field. Use this part when you know what
 you want to do and need the exact name, value, side effect or validation
 rule. F1 in the application opens the matching section.
 
-* The workflow reference: run settings, results, analyses, files and formats.
-* Every dialog, every field, its buttons and validation.
-* Every panel, every ribbon control and every shortcut.
-* The Advisor's rule catalogue.
+* Every command in the window, one chapter for each ribbon tab.
+* Every panel and every dialog, field by field.
+* How the parts work together: diagrams, runs, results, analyses and files.
+* Every `raptor` command, with its options and examples.
+* The Advisor's rule catalogue, every ribbon control and an index of commands.
 
 TIP: A few reference topics are maintained as separate pages on the
 documentation site (file formats, the MCP server, the analytical solver and

@@ -436,7 +436,6 @@
   "%1's own stock": "%1 自身の在庫",
   "%1, summed over the hierarchy's contents": "%1（階層の中身の合計）",
   "%1, the dots your answers": "%1、点は入力した回答",
-  "%1-through-run": "実行全体の%1",
   "%1. Change it in the Run panel.": "%1。実行パネルで変更できます。",
   "%1. Not applied until the other fields make it valid.": "%1。他のフィールドが有効になるまで適用されません。",
   "%1. Not applied until this is fixed.": "%1。修正されるまで適用されません。",

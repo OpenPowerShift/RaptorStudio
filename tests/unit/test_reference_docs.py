@@ -42,10 +42,7 @@ DOC_SOURCES: dict[str, tuple[Path, ...]] = {
     help_targets.HELP: (REPO / "docs" / "help.adoc",),
     help_targets.DIALOGS: (REPO / "docs" / "dialogs.adoc",),
     help_targets.PANELS: (REPO / "docs" / "panels.adoc",),
-    help_targets.MANUAL: (
-        REPO / "docs" / "manual.adoc",
-        REPO / "docs" / "manual-reference.adoc",
-    ),
+    help_targets.MANUAL: (REPO / "docs" / "manual.adoc",),
     help_targets.UI_REFERENCE: (
         REPO / "docs" / "ui-reference.adoc",
         REPO / "docs" / "manual-reference.adoc",
@@ -61,6 +58,13 @@ DOC_SOURCES: dict[str, tuple[Path, ...]] = {
     help_targets.PHASING: (
         REPO / "new_docs" / "chapters" / "ch-phasing.adoc",),
 }
+#: The Reference Manual's chapters: reference-dialogs/studies.html is
+#: written in docs/reference/dialogs/studies.adoc.
+DOC_SOURCES.update({
+    page: (REPO / "docs" / "reference" / part / f"{stem}.adoc",)
+    for page in vars(help_targets).values() if isinstance(page, str)
+    for part, stem in re.findall(r"/reference-([\w-]+)/([\w-]+)\.html$", page)
+})
 
 ANCHOR_RE = re.compile(r"^\[\[([\w.\-]+)\]\]\s*$")
 HEADING_RE = re.compile(r"^(=+)\s+(.+)$")
@@ -249,13 +253,13 @@ def test_a_dialog_help_button_opens_the_registry_target():
 
 def test_prefix_titles_with_a_detail_still_resolve():
     assert context_help.resolve_title("Rates — Use a Saved Rate") == (
-        help_targets.DIALOGS, "dialog-rates")
+        help_targets.DIALOG_DISTRIBUTIONS, "dialog-rates")
     assert context_help.resolve_title("Version History — plant.rbds") == (
-        help_targets.DIALOGS, "dialog-version-history")
+        help_targets.DIALOG_FILES, "dialog-version-history")
     assert context_help.resolve_title("Results — plant.rbds") == (
-        help_targets.PANELS, "panel-results")
+        help_targets.PANEL_RESULTS, "panel-results")
     assert context_help.resolve_title("Advisor (3)") == (
-        help_targets.PANELS, "panel-advisor")
+        help_targets.PANEL_ADVISOR, "panel-advisor")
 
 
 def test_f1_in_a_modeless_dialog_opens_its_section():
@@ -278,7 +282,7 @@ def test_f1_in_a_modeless_dialog_opens_its_section():
     ensure_context_help_shortcut(dialog)
     QTest.keyClick(dialog, Qt.Key.Key_F1)
     app.processEvents()
-    assert opened == [(help_targets.DIALOGS, "dialog-preferences")]
+    assert opened == [(help_targets.DIALOG_SETTINGS, "dialog-preferences")]
     dialog.close()
     window._dirty = False
     window.close()
@@ -293,7 +297,7 @@ def test_new_reference_pages_are_in_the_navigation():
 
 
 def test_anchors_are_unique_within_each_reference_page():
-    for doc in (help_targets.HELP, help_targets.DIALOGS, help_targets.PANELS):
+    for doc in DOC_SOURCES:
         seen: set[str] = set()
         duplicates: list[str] = []
         for path in DOC_SOURCES[doc]:
@@ -311,7 +315,7 @@ def test_resolve_title_handles_empty_casefold_and_unknown_titles():
     assert context_help.resolve_title("") is None
     assert context_help.resolve_title("  ") is None
     assert context_help.resolve_title("PREFERENCES") == (
-        help_targets.DIALOGS, "dialog-preferences")
+        help_targets.DIALOG_SETTINGS, "dialog-preferences")
     assert context_help.resolve_title("not a surface") is None
 
 

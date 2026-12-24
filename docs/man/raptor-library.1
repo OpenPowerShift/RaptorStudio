@@ -74,7 +74,7 @@ group the part is listed under
 where the numbers came from: a handbook, a test report, a person
 .TP
 \fB\-\-basis\fR \fI{data|handbook|experience}\fR
-where the numbers came from (judgement is read as experience)
+the kind of evidence (judgement is read as experience)
 .SH RAPTOR LIBRARY INSERT
 \fBraptor library insert\fR [\-h] \-\-library FILE \-\-part PART [\-\-at X,Y] [\-\-in\-place] [\-f {text,json}] MODEL
 .SS Options
@@ -107,7 +107,7 @@ part type name or id
 comma list of block names or ids
 .TP
 \fB\-\-override\fR \fIFIELDS\fR
-comma list of fields to leave as they are
+comma list of fields that keep the block's own value
 .TP
 \fB\-\-in\-place\fR
 write the changes back to MODEL
@@ -119,7 +119,7 @@ write the changes back to MODEL
 the .rbdlib to compare with
 .TP
 \fB\-\-apply\fR
-write the pending changes (default: report only)
+make the pending changes (default: report only); saved only with \-\-in\-place
 .TP
 \fB\-\-in\-place\fR
 with \-\-apply, write back to MODEL
@@ -140,7 +140,7 @@ write the change back to MODEL
 Save a hierarchy, with everything inside it, as an assembly.
 .RS
 .nf
-\fBraptor library add parts.rbdlib plant.rbds \-\-assembly "Gen bank" \-\-name "Generator bank"\fR
+\fBraptor library add parts.rbdlib plant.rbds \-\-assembly Generators \-\-name "Generator bank"\fR
 .fi
 .RE
 .PP

@@ -1,0 +1,151 @@
+= Analyse tab
+
+Each command on the *Analyse* tab answers a question about the model. *Analytical…* calculates an exact answer. The others run the model many times, on copies, so the open model changes only when you select *Apply*. If you are not sure which to use, start with <<analysis-tools>>.
+
+[[group-analyse-exact]]
+== Exact
+
+[[cmd-results-analytical]]
+=== Analytical…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Exact*
+Available:: When a model is open.
+Terminal:: `raptor analytic MODEL`
+
+Opens <<dialog-analytical,Analytical Analysis>>, which calculates reliability or steady-state availability exactly, with no trials and no sampling error.
+
+* *Reliability* is the chance of reaching the mission time with no system failure, with no repairs.
+* *Availability* is the long-run share of time the system is up, with every element repaired independently.
+
+It handles series, parallel, k-of-n and hierarchies. It cannot represent queues, dependencies or standby. For a model that has them, it stops until you choose a simplification, such as ignoring the queues. *Reliability* also stops at a block that has a repair time, until you tell it to ignore repairs. The answer is then exact for the simplified model, not for yours.
+
+Use it to check a simulation of a simple system, or to answer when failures are so rare that a simulation would need too many trials.
+
+*See also:* <<dialog-analytical>>, <<standards>>.
+
+[[group-analyse-what-if]]
+== What If
+
+[[cmd-analyse-whatif]]
+=== What If…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ What If*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply* is one undo step.
+Terminal:: `raptor whatif MODEL --change PATH=VALUE`
+
+Opens <<dialog-what-if,What If>>, which measures changes you name, such as one more spare or half the repair time, against the model as it is. Every scenario runs with the same seed, and the result is the difference with its standard error.
+
+Use it when you already know which options you are choosing between. Read *Chance better* before you act: a gain smaller than about two standard errors may be luck.
+
+*See also:* <<cmd-sim-recommend>>, <<analysis-words>>.
+
+[[cmd-sim-recommend]]
+=== Recommend…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ What If*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply* is one undo step.
+Terminal:: `raptor recommend MODEL`
+
+Opens <<dialog-recommend,Recommend changes>>. It finds the blocks that cause the most downtime, proposes one change for each from the cause of its outages, and tests every change.
+
+Use it when you do not yet know what to change. It measures the gain and shows the cost, but it does not decide whether the change is worth the price.
+
+*See also:* <<cmd-analyse-whatif>>, <<cmd-results-downtime-overlay>>.
+
+[[group-analyse-sensitivity]]
+== Sensitivity
+
+[[cmd-analyse-sensitivity]]
+=== Sensitivity…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Sensitivity*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply the better end* is one undo step.
+Terminal:: `raptor sensitivity MODEL`
+
+Opens <<dialog-sensitivity,Sensitivity>>, which moves each input to a low and a high value, one at a time, and ranks the inputs by how far the result moves.
+
+Use it to decide which data is worth improving. An input with a wide bar needs a well-founded value. A hollow bar means that this many trials cannot tell the effect from chance, not that the input does not matter: add trials before you dismiss it. Inputs that were not screened are not in the list, and two inputs that matter only together will not show up.
+
+*See also:* <<cmd-sim-sweep>>, <<cmd-analyse-whatif>>.
+
+[[cmd-sim-sweep]]
+=== Sweep…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Sensitivity*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Terminal:: `raptor sweep MODEL --vary PATH=START:STOP:STEP`
+
+Opens <<dialog-sweep,Sweep>>, which runs the model at a range of values of one number and draws the result against it. Use it to find where a curve flattens or a target is crossed: how reliable a pump must be, or how many of a group of pumps the system can require.
+
+*See also:* <<cmd-analyse-sensitivity>>, <<ctl-rates>>.
+
+[[group-analyse-optimise]]
+== Optimise
+
+[[cmd-analyse-optimise-spares]]
+=== Spares…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Optimise*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply* is one undo step.
+Terminal:: `raptor optimise spares MODEL --target 'system.ao>=0.995'`
+
+Opens <<dialog-optimise-spares,Optimise spares>>, which looks for the cheapest stock of spares that meets an availability target, among the stock levels it simulates, or shows the whole trade-off between cost and availability. A stock level meets the target only when the lower end of its confidence interval does.
+
+The model needs at least one spare pool with a limited stock, and a purchase cost for each spare if "cheapest" is to mean anything.
+
+*See also:* <<ctl-spare-pools>>, <<target-missed>>.
+
+[[cmd-analyse-optimise-pm]]
+=== Maintenance…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Optimise*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply* is one undo step.
+Terminal:: `raptor optimise pm MODEL`
+
+Opens <<dialog-optimise-maintenance,Optimise maintenance>>, which asks, for each block, whether planned maintenance is worth doing and how often.
+
+Planned replacement can help only when a part wears out, so that an old part is more likely to fail than a new one, and when the planned job is shorter or cheaper than a failure. For a part with a constant failure rate it adds downtime and prevents nothing. Before it simulates, a formula removes those blocks. The best interval is chosen on the same trials that measure it, so its gain is a little optimistic: confirm it in <<cmd-analyse-whatif>>.
+
+*See also:* <<ctl-triggers>>, <<analysis-words>>.
+
+[[cmd-analyse-optimise-crews]]
+=== Crews…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Optimise*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Apply* is one undo step.
+Terminal:: `raptor optimise resources MODEL`
+
+Opens <<dialog-optimise-crews,Optimise crews>>, which finds how many of each crew or tool you need to meet an availability target. If no number meets it, it reports the best it measured. The model needs at least one resource pool that repairs use.
+
+*See also:* <<ctl-resource-pools>>, <<target-missed>>.
+
+[[group-analyse-compare]]
+== Compare
+
+[[cmd-sim-compare]]
+=== Compare…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Analyse ▸ Compare*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Terminal:: `raptor compare MODEL MODEL…`
+
+Opens <<dialog-compare,Compare>>, which runs this model and others with the same number of trials and shows the results side by side. The others can be files, saved versions, or models open in other windows.
+
+The best value in each row is in bold, whether or not the difference is larger than the sampling error. For two versions that are close, increase the trials, or express the difference as a scenario in *What If…*, which gives a standard error for it.
+
+*See also:* <<cmd-home-diff>>, <<cmd-analyse-whatif>>.

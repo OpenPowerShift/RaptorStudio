@@ -213,12 +213,12 @@ raptor run model.rbd -n 200 -j 4     # 200 runs on 4 processes, summary on scree
 raptor run model.rbds --precision 5%    # keep running until the answer is within 5 %
 raptor explain model.rbds --story    # what drives the downtime, in words
 raptor recommend model.rbds -n 200   # a tested change for each top downtime driver
-raptor whatif model.rbds --change "block:Pump A.repair_params=6,1,0" -n 200   # one change against Base, paired
+raptor whatif model.rbds --change "block:Pump_A.repair_params=6,1,0" -n 200   # one change against Base, paired
 raptor sensitivity model.rbds --top 8 -n 100   # which inputs the answer is most sensitive to
 raptor optimise spares model.rbds --target "system.ao>=0.995"   # the least spare stock that meets a target
 raptor run model.rbd -n 500 --importance both   # rank the blocks by importance
 raptor run model.rbd -r events -r end-of-run -o results/   # also write Raptor 7-format report files
-raptor sweep model.rbd --vary "block:Pump A.repair_params[0]=12,24,48" --metric Availability
+raptor sweep model.rbd --vary "block:Pump_A.repair_params[0]=12,24,48" --metric Availability
 raptor diff before.rbds after.rbds   # what changed between two versions
 ```
 

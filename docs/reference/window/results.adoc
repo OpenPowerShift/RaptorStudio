@@ -1,0 +1,317 @@
+= Results panel
+
+The Results panel shows what a run produced. How to read the figures and the
+charts is in <<results>>.
+
+[[panel-results]]
+== The Results panel and its tabs
+
+*View ▸ Panels ▸ Results* (*Ctrl+Shift+R*), or *Results ▸ Show Results*, opens
+the results of the last run. The Results panel is tabbed at the bottom of the window
+and can be floated with *Results ▸ Float Window*.
+
+Before any run the panel says *No results yet — click Run (F5).* While a batch
+runs it says *Running — results appear here as the first runs finish.* Every
+tab then fills in from the runs finished so far, with *Animate* on or off:
+
+* *Overview*, *Drivers*, *Tables* and *Charts* carry a *Preliminary* chip and
+say how many runs their figures are from. The *Overview* cards follow the
+status bar, and each digit rolls up or down to its new value. (To have
+the numbers change at once, turn off *Live figures* in Preferences ▸ Appearance.) The other tabs are redrawn at most
+every 10 seconds, and a chart keeps its picture on screen while it is redrawn.
+* In *Tables*, a number that the last update changed is tinted for about a
+second. *Highlight changes* in Preferences ▸ Appearance limits this to bigger
+changes, or turns it off.
+* *Event Log* lists the runs whose logs are ready, in run order. A finished
+run's log does not change.
+* *Report Text* shows the start of each report so far, marked *Preliminary*.
+
+After a run every tab is complete:
+
+[cols="2,5",options="header"]
+|===
+|Tab |What it shows
+
+|Overview |The *System health* bar, which shows the share of simulated time spent up, degraded, and down, averaged across runs. A *Mission health* bar for a phased model. The run-settings line and the headline cards: Availability, Reliability, mean time between downing events (MTBDE), mean down time (MDT), mean time between maintenance (MTBM), mean maintenance time (MMT), and System Failures. Each card shows the value before the last run, the change, and whether the change is larger than the run-to-run spread. *Clear comparison* forgets the previous run. *Play the story* opens <<dialog-results-story,Results Story>>.
+|Drivers |Which elements, and which kind of waiting, caused the system's
+downtime (and, with capacity analysis, its lost capacity), calculated from the
+event log. See <<panel-drivers>>.
+|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost. The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy. Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
+|Charts |Every result chart, grouped by the question it answers. See
+<<panel-charts>>.
+|Event Log |The per-trial story, one coloured row per event. Filter by text
+(“Failed”, a block name). During a stepped session it fills line by line.
+|Report Text |The report text exactly as produced, with sub-tabs for End of
+Run, Final Results and Interim Cost. *Save As…* and *Export Data Files…* are
+on this tab.
+|===
+
+On the averaged *Overview* cards, *±* is half the confidence interval of the
+mean: `0.9942`, `± 0.0016 (95 %)` says the true mean is probably between 0.9926
+and 0.9958. It narrows as runs finish. A card marked *>* has none, because its
+value is only a lower bound.
+
+In *Tables*, point at a column heading to see what it counts. The headings stay
+in sight as you scroll. *Delays* under *Spare pools*, for example, is the
+average number of times per run that a spare was needed and none was in stock;
+it is a count, not a time.
+
+[[stop-early]]
+=== Stop early when the result is precise enough
+
+*Stop early when* is on the *Overview* and under *Trials* in the Run panel. It
+is one setting shown in two places. Tick it and choose the measure, how precise
+it must be, and the confidence. *Trials* is then the most the run will do. For
+availability, reliability and delivered capacity fraction, the precision is a
+share of the part that is lost, as in
+<<dialog-precision,Trials to Precision>>.
+
+* You can turn it on or off, or change it, during a run.
+* The run is checked at set points, after at least 50 runs. Once the target is
+met, it finishes the runs already started on the other cores and ends.
+* It never ends early while no run has had an outage: there is nothing yet to
+judge the precision by.
+* The line under it says how precise the runs so far are, and about how many
+more the target needs.
+
+When a run ends early, *Use these trials* sets *Trials* to the number of runs
+it took and turns the option off, as one undo step. When all the trials ran and
+the target was *not* reached, the *Overview*, the status bar and the report say
+so, and *Raise trials to…* sets *Trials* to about what the target needs. The
+next run starts again from the first trial.
+
+The same model, seed, cores and settings end after the same number of runs with
+the same results. If you change the setting during a run, the run records the
+one it ended by. Studies that compare options (Scenarios, Sensitivity and
+the others) always run all their trials, so that the options stay paired.
+
+Each result table has its own *Copy* and *CSV* (comma-separated values) icon buttons in its header. A table that a run did not produce keeps a tab that explains what to turn on. Where it can, the tab also offers a button that turns the setting on and runs again.
+
+[[panel-charts]]
+=== The Charts tab
+
+The chart list groups charts by the question they answer. *The answer* holds the run-to-run outcome, the chance of reaching a value, reliability over time, the availability ladder, and whether the run has settled. *Over time* holds availability through a run, interval by interval and across all runs, and capacity through a run and across all runs. The other groups are *By hierarchy*, *Why it goes down*, *Lost capacity*, *Year by year*, *Cost*, and *What matters most*.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search charts |Filters the list by title or group. *Esc* clears it.
+|Group heading |Expands or collapses the group. Opening it shows one card per
+chart; click a card, or press *Enter* or *Space* on it, to open the chart.
+|*Scope* |Pins one hierarchy. *Follow canvas* is a separate toggle that keeps
+the charts on the level shown in the diagram.
+|*Depth* |Top level, one numbered level, or every level for the nested
+charts.
+|*Show* |Top 5, 10, 20, 50 or all items for the ranking charts.
+|*Compare* |Up to six hierarchies for the overlay, twelve for the small
+multiples and run-by-run charts, and four for the Sankey diagram. A parent and
+its child cannot be compared with each other.
+|*Baseline* |Stores this run's hierarchy table so the next run can show what
+moved.
+|*Phases* |Mission only or all phases, for a phased model.
+|*Animate* |Draws the chart step by step, or from left to right, in the order the simulation produced it. Shown for the charts that support it.
+|*Export* |*Copy*, portable network graphics (PNG), scalable vector graphics (SVG), portable document format (PDF), the chart's data as CSV, and, for a chart over time, every recorded plot row. *Page size* chooses Screen, Slide, A4, or A3.
+|===
+
+A chart the run cannot draw because a switch is off stays in the list,
+greyed. When you choose it, the panel names the tick box to tick and where it
+is, and offers *Turn on … and run*. A chart the model cannot support at all,
+such as a hierarchy roll-up in a flat model, is not listed.
+
+The full description of every chart, its axes and its controls is in
+<<results,Reading results>> in the Reference Manual.
+
+[[panel-drivers]]
+=== The Drivers tab
+
+The Drivers tab is one page of charts, and the list on the left goes to each of
+them: *Where the downtime goes*, *What starts the outages*, *How the outages
+unfold*, *Downtime year by year*, and, with capacity analysis, *Lost capacity*
+and *Downtime against lost capacity*. A chart the run has no data for is left
+out.
+
+*What starts the outages* ranks the elements by their share of system downtime. Each
+row can be expanded to show the causes behind that share: hands-on repair,
+waiting for a spare, waiting for people or equipment, logistics delay, planned
+maintenance, and other delays.
+
+When each run covers at least two years, one bar for each year shows the share
+of runs with that much downtime in it: under a day, 1 to 7 days, 1 to 4 weeks,
+or longer. The space above a bar is the runs that had no downtime. If the
+Charts tab has an availability target, a line shows the share of runs that
+missed it. Point at a bar to read the numbers. A model that does not count time
+(miles or cycles, for example) has no years: its runs are cut into equal round
+lengths, such as 1,000 miles, and the bars count downtime in that unit.
+
+RAPTOR Studio calculates the drivers automatically when the tab is shown, with
+a progress dialog that can be cancelled. If the run has no detailed event log,
+the tab says which recording to turn on and offers to turn it on and run
+again.
+
+== Editing while results are showing
+
+Every tab stays editable. Results, though, describe the model as it was
+when the run finished, so the first edit that could change a simulated
+number (a distribution, a link, a dependency, a new or deleted element)
+asks you to choose:
+
+* **Discard results & edit** clears the results and applies the edit. This
+  cannot be undone.
+* **Keep results (undo this edit)** reverses the edit; nothing
+  changes.
+
+Moving elements, panning, zooming, selecting and changing the run settings
+(trials, run length, analyses) never ask, because they cannot change a
+result. While results are showing, the Inspector shows a notice at its
+top. That line has a **Clear results** button, which discards the results
+and makes the whole model editable without waiting for the question.
+
+[[results-canvas]]
+=== Colours on the diagram
+
+The *Results* tab also has these commands:
+
+* **Show on Canvas** — two boxes. **Show** is one list of colourings of
+  the diagram from the last run (Share of downtime, Lost capacity, Weak
+  link (own metric), Capacity, Cost, Spares, Importance, Advisor
+  findings); one shows at a time, and choosing one clears the others.
+  **Colour by** is the metric the Weak Link colouring uses
+  (Availability, Dependability or Reliability); with another colouring
+  showing it is greyed and says so. Each is offered only when the run produced its data. A run
+  does not turn on a colouring.
+** **Share of downtime** — each block and event by its share of system
+   downtime (the Drivers tab's numbers, worked out from the event log if
+   that tab has not yet), banded against the largest share (Red at
+   two-thirds of it or more, Yellow at a third or more). The share is
+   printed under the element; the letter in its corner is the cause that
+   dominates it, in that cause's colour (R hands-on repair, S waiting for
+   a spare, P waiting for people or equipment, L logistics delay, M
+   planned maintenance, W waiting to start maintenance, H held by another
+   element, X still down when the run ended, O other). A dashed ring round the letter,
+   and a ± after the share, mean the runs disagree: the ±2 standard-error
+   range is wider than the share itself, so read the colour as rough and
+   run more trials. A hierarchy shows Σ, the total of everything inside
+   it (shares add up, since each outage counts once against the element
+   that started it). Hover for the full cause mix and the hierarchy's
+   own ±2 standard-error range, worked out from its downtime in each run
+   (adding up the ranges of the elements inside would overstate it).
+   Under the Σ, a thin bar splits the total among the three elements
+   inside that contribute most, each coloured by its main cause; hover
+   the bar for their names and shares. The SVG drawing shows the same bar.
+   `raptor explain` lists the same roll-up under *By hierarchy*.
+** **Lost capacity** — the same, for each element's share of the lost
+   flow, and each link into a capacity node drawn as wide as the
+   average flow through that node (relative to the busiest; links into
+   anything else are drawn thin). Flow is recorded per node, not per
+   link, so every link into one node has that node's width. Needs
+   Capacity analysis and the event log.
+** **Advisor findings** — marks every block, node, event and hierarchy
+   the Advisor has something to say about: filled by the worst severity
+   (Red for an error, Yellow for a warning, blue for advice or a note),
+   labelled ⚠ or ⓘ with how many findings concern it, and a tooltip
+   listing them. A hierarchy shows Σ and the total for what is inside
+   it. Needs no run, and follows edits as the Advisor re-checks the
+   model. Findings about a setting (a pool, a resource, the experiment)
+   have no element to mark and stay in the Advisor panel. Focus keeps
+   the marked elements. `raptor advise` and the MCP tool `advise` give
+   the same findings with their targets.
++
+All three layers can be drawn without RAPTOR Studio, as an SVG with a legend:
+`raptor render MODEL -o layer.svg --layer downtime-share` (or
+`lost-capacity`) runs the model with attribution and draws it, and the MCP
+tool `render_diagram_svg` takes `layer` with a run's `run_id`.
+`--layer advisor` draws the model's findings without a run; add `-n N`
+to run it as well and include the run's findings (in MCP, pass a
+`run_id`).
++
+With either layer on, *View ▸ Focus* keeps the elements that matter: any
+whose share is at least a set fraction of the largest stays at full
+strength, and the rest (with their labels) are dimmed to a quarter, links
+and topology unchanged. A slider beside the overlay name in the status bar
+sets the fraction (a third of the largest, the Yellow band's edge, to
+start) and says how many elements it keeps. Selected elements always stay.
+Without a layer, Focus dims everything but the selection.
+** **Weak Links** — paints every block, node, event and hierarchy by
+   its availability, dependability or reliability against the model's
+   Green/Yellow and Yellow/Red thresholds (needs Weak Link analysis on).
+   The metric value is printed under each element, with 3 decimal places
+   by default; change that under *Preferences ▸ Advanced ▸ Weak Link
+   value digits*. Text on a coloured fill switches to black or white to
+   keep readable contrast on both themes. *Colour by* picks the metric;
+   the *Bands* group beside it holds the two thresholds.
+** **Capacity** — each capacity node by its average utilization
+   (Green < 70 %, Yellow < 90 %, Red ≥ 90 %). A node with unrestricted
+   flow has no utilization and stays plain.
+** **Cost** — each block by its total life-cycle cost, relative to the
+   most expensive block (Red at two-thirds of it or more, Yellow at a
+   third or more). A hierarchy is coloured by what all the blocks inside
+   it cost together, against the dearest hierarchy on the same level;
+   hover for the total.
+** **Spares** — a block Red if it ever ran out of spares or reached
+   end of life; the share of run time and the sparing cost are on hover.
+   A hierarchy is Red when any block inside it ran out, and says how many.
+** **Importance** — each block by the importance measure the Importance tab
+   ranks by (Vesely–Fussell, since Birnbaum saturates in a series model), banded
+   against the largest value in this run (Red at two-thirds or more,
+   Yellow at a third or more), with its rank badged on the block and the
+   value printed under it. Red here means *most leverage — fix this
+   first*, not *this is failing*: it is a ranking, not a health reading.
+   Needs Importance measures enabled for the run.
+* **Spread** — bands the **active** colouring by this result set's own
+  values: the best quarter Green, the worst quarter Red, the middle half
+  Yellow (the quartiles). It applies to Weak Links or Cost; Capacity and
+  Spares are fixed/flag bands, so Spread says so and changes nothing.
+  With Weak Links it sets the two thresholds;
+  fixed bands such as 0.95 / 0.90 paint every block of a highly
+  available model Green, which says nothing about which is weakest. The
+  thresholds are ordinary model settings afterwards (shown to six
+  decimals), and changing them never discards the results on screen —
+  they only change the colours. With Cost showing, Spread bands the
+  blocks by cost quartile instead of by thirds of the dearest one, so a
+  single very expensive block no longer leaves all the others Green.
+* **Float Window** — the Results in a window of their own, with the
+  usual title bar: move it to another screen, maximize it, find it in
+  the taskbar. Closing that window puts the Results back in the main
+  window.
+* **Single-Point Failures** — lists every component whose failure
+  alone brings the system down (the series elements), exportable as
+  text.
+* **Domains…** — for each node, which elements' failures can
+  propagate to it.
+
+[[run-manifest]]
+== What a result set records about itself
+
+The Results ▸ Overview tab opens with one line describing the run
+these numbers came from: trials, stop condition, analyses, what was
+recorded, the model's content hash and a short run ID. The full
+manifest is in the line's tooltip.
+
+That is deliberate. Simulation is an experiment, not an animation, and
+a number you cannot trace to the settings that produced it is an
+animation with figures attached. The model hash covers the
+**engineering** content only — distributions, topology, dependencies,
+phases — so changing the trial count for a convergence sweep does not
+retroactively invalidate results already on screen, while changing a
+failure distribution does.
+
+[[change-from-last-run]]
+== What changed since the last run
+
+Run, change something, and run again: each headline card on the
+Overview (Availability, Reliability, MTBDE, MDT, System Failures) then
+says what it was before, for example *was 0.912 · up 0.051*. The line
+is green when the change is for the better and red when it is for the
+worse, but only when the difference is bigger than the run-to-run
+spread (95 %). A smaller difference reads *no clear change* in grey:
+the random draws alone move the numbers that much, so it may not be
+your edit at all. More trials narrow the spread.
+
+The comparison is with the run before on the same model; opening
+another model or changing the run scope starts afresh. *Clear
+comparison*, under the cards, forgets the run before for now: the cards
+show only the latest run, and the next run is compared with it. To turn
+the comparison off altogether, untick Preferences ▸ Working ▸ Results ▸
+*Compare with the previous run*; the cards change as soon as you select
+OK.

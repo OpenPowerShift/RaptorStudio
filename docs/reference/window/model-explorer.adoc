@@ -1,0 +1,32 @@
+= Model Explorer
+
+The Model Explorer shows where you are in the model and takes you to any
+element in it.
+
+[[panel-model-explorer]]
+== The Model Explorer panel
+
+*View ▸ Panels ▸ Explorer* (*Ctrl+Shift+E*) shows the whole model as a tree
+under the bold *Model* root. The root's first child is *Project Settings*; the
+rest of the tree holds the home level, every hierarchy inside it, and the
+blocks, nodes and events on each level.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Find |Filters the tree as you type. Press *Enter* to jump to the matching
+element.
+|*Expand all*, *Collapse all* |Open or close every level.
+|*Select elements* |Select elements by kind, tag or name pattern. The
+matching elements are selected on the canvas when they share a level.
+|Tag filter |Shows only elements that carry the chosen tag. *Here only*
+limits the tree to the level on screen.
+|A row |Click to select the element and show its level. Double-click a
+hierarchy to open it.
+|===
+
+The level that is open on the canvas is highlighted; the window title also
+names it. A search that matches nothing says *No elements match* or *No
+elements tagged* rather than showing an empty tree. With no model open the
+tree is blank; open or create a model first.

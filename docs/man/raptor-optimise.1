@@ -20,7 +20,7 @@ how many crews or tools are needed
 .SS Options
 .TP
 \fB\-\-target\fR \fIEXPR\fR
-e.g. system.ao>=0.995 (default)
+the requirement (default system.ao>=0.995)
 .TP
 \fB\-\-pools\fR \fINAMES\fR
 comma list of pool names (default: every finite pool)
@@ -29,7 +29,7 @@ comma list of pool names (default: every finite pool)
 cheapest that meets (default) or the trade\-off curve
 .TP
 \fB\-\-budget\fR \fIN\fR
-most simulation points to evaluate (default 40)
+most stock combinations to simulate, not money (default 40)
 .TP
 \fB\-n\fR, \fB\-\-trials\fR \fIN\fR
 runs per point (default: the model's own)
@@ -89,10 +89,10 @@ output format (default text)
 comma list of resource names (default: all)
 .TP
 \fB\-\-target\fR \fIEXPR\fR
-e.g. system.ao>=0.995 (default)
+the requirement (default system.ao>=0.995)
 .TP
 \fB\-\-extra\fR \fIN\fR
-sizes above the seed to try (default 3)
+how many sizes to try above the first estimate (default 3)
 .TP
 \fB\-n\fR, \fB\-\-trials\fR \fIN\fR
 runs per point (default: the model's own)
@@ -133,7 +133,7 @@ Every stock level evaluated, for a trade\-off chart.
 Whether planned maintenance pays on two pumps, and how often.
 .RS
 .nf
-\fBraptor optimise pm plant.rbds \-\-blocks 'Pump A,Pump B'\fR
+\fBraptor optimise pm plant.rbds \-\-blocks 'Pump_A,Pump_B'\fR
 .fi
 .RE
 .PP
