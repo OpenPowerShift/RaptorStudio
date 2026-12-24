@@ -538,8 +538,8 @@
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。第 49 个之后的块使用公共流。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -5177,8 +5177,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>新块：</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>开：添加、粘贴或创建副本的块会获得没有其他块使用的故障和修复随机流（49 个块后复用），而不是 Raptor 7 为每个块提供的共享流。更改一个块不会影响其他块的抽样。模型中已有的块保留其流：“数据 ▸ 批量编辑 ▸ 分离流”可更改这些块。</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>开：添加、粘贴或创建副本的块会获得没有其他块使用的故障和修复随机流（最多 49 个块），而不是 Raptor 7 为每个块提供的共享流。更改一个块不会影响其他块的抽样。模型中已有的块保留其流：“数据 ▸ 批量编辑 ▸ 分离流”可更改这些块。</translation>
     </message>
     <message>
       <source>Working</source>
@@ -18131,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。第 49 个之后的块使用公共流。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -22615,8 +22615,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>。请延长采样间隔或取消勾选某项记录以减少占用。</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>在此次运行中，每个共用随机流的块都会获得自己的故障流和修复流（超过 49 个块后重复使用），因此更改一个块不会影响其他块的抽样。不会编辑模型。结果不再与 Raptor 7 一致。raptor run --block-streams separate 和 AI 助手 (block_streams) 会给出相同的数字。</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>在此次运行中，每个共用随机流的块都会获得自己的故障流和修复流（最多 49 个块），因此更改一个块不会影响其他块的抽样。不会编辑模型。结果不再与 Raptor 7 一致。raptor run --block-streams separate 和 AI 助手 (block_streams) 会给出相同的数字。</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -26345,28 +26345,28 @@ Wait for the export to finish.</source>
       <translation>%1：此次运行中没有元素占有份额（没有系统停运）。</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 个块与其他块共用随机流对（共有 %2 对）</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 个块使用公共随机流（共有 %2 对）</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1：更改 %2 个块%3。</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>，%1 个共用一对</translation>
+      <source>, %1 on the common stream</source>
+      <translation>，%1 个使用公共流</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>无法进一步分离；仍有 %1 个块共用随机流对</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>无法进一步分离；仍有 %1 个块使用公共流</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>此模型有 %1 个块，分布在 %2 个层级级别；共有 %3 个随机流对。</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>，因此 %1 个块将与其他块共用一对</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>，因此 %1 个块将使用公共流</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26381,8 +26381,8 @@ Wait for the export to finish.</source>
       <translation>%1 个块现在使用各自独立的随机流</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>新块的随机流已循环回到起点：%1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>没有剩余的随机流对：%1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>

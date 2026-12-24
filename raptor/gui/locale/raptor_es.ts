@@ -538,8 +538,8 @@
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. Los bloques posteriores al 49.º usan la secuencia común. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -5177,8 +5177,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Bloques nuevos:</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>Activado: un bloque que se añade, pega o duplica recibe secuencias aleatorias de fallo y reparación que no usa ningún otro (se reutilizan después de 49 bloques), en lugar de la secuencia compartida que Raptor 7 da a todos los bloques. Así, cambiar un bloque no desplaza los sorteos de los demás. Los bloques que ya están en el modelo conservan las suyas: Datos ▸ Edición masiva ▸ Separar secuencias las cambia.</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>Activado: un bloque que se añade, pega o duplica recibe secuencias aleatorias de fallo y reparación que no usa ningún otro (para un máximo de 49 bloques), en lugar de la secuencia compartida que Raptor 7 da a todos los bloques. Así, cambiar un bloque no desplaza los sorteos de los demás. Los bloques que ya están en el modelo conservan las suyas: Datos ▸ Edición masiva ▸ Separar secuencias las cambia.</translation>
     </message>
     <message>
       <source>Working</source>
@@ -18131,8 +18131,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. Los bloques posteriores al 49.º usan la secuencia común. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -22615,8 +22615,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>. Alargue un intervalo de muestreo o desmarque una grabación para reducirlo.</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>En esta ejecución, cada bloque que comparte una secuencia recibe sus propias secuencias de fallo y de reparación (se reutilizan a partir de 49 bloques), de modo que cambiar un bloque no desplaza los sorteos de los demás. El modelo no se edita. Los resultados dejan de coincidir con los de Raptor 7. raptor run --block-streams separate y el asistente de IA (block_streams) dan las mismas cifras.</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>En esta ejecución, cada bloque que comparte una secuencia recibe sus propias secuencias de fallo y de reparación (para un máximo de 49 bloques), de modo que cambiar un bloque no desplaza los sorteos de los demás. El modelo no se edita. Los resultados dejan de coincidir con los de Raptor 7. raptor run --block-streams separate y el asistente de IA (block_streams) dan las mismas cifras.</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -26345,28 +26345,28 @@ Espere a que termine la exportación.</translation>
       <translation>%1: ningún elemento tiene cuota en esta ejecución (ninguna parada del sistema).</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 bloque(s) comparten un par de secuencias con otro bloque (hay %2 pares)</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 bloque(s) usan la secuencia común (hay %2 pares)</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1: cambian %2 bloque(s)%3.</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>, %1 comparten un par</translation>
+      <source>, %1 on the common stream</source>
+      <translation>, %1 en la secuencia común</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>No es posible separar más; %1 bloque(s) siguen compartiendo un par de secuencias</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>No es posible separar más; %1 bloque(s) siguen usando la secuencia común</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>Este modelo tiene %1 bloque(s) en %2 nivel(es) de jerarquía; hay %3 pares de secuencias.</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>, así que %1 compartirán un par con otro bloque</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>, así que %1 usarán la secuencia común</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26381,8 +26381,8 @@ Espere a que termine la exportación.</translation>
       <translation>%1 bloque(s) tienen ahora secuencias aleatorias separadas</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>Las secuencias de los bloques nuevos han vuelto a empezar: %1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>No quedan pares de secuencias: %1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>

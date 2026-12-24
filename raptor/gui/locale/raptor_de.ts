@@ -538,8 +538,8 @@
       <translation>Zufallsströme trennen</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Blöcke nach dem 49. verwenden den gemeinsamen Strom. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -5177,8 +5177,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Neue Blöcke:</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>Ein: Ein hinzugefügter, eingefügter oder duplizierter Block erhält Ausfall- und Reparaturströme, die kein anderer Block nutzt (nach 49 Blöcken wiederverwendet), statt des gemeinsamen Stroms, den Raptor 7 jedem Block gibt. Die Änderung eines Blocks verschiebt dann nicht die Ziehungen anderer Blöcke. Bereits vorhandene Blöcke behalten ihre Ströme: Daten ▸ Massenbearbeitung ▸ Ströme trennen ändert diese.</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>Ein: Ein hinzugefügter, eingefügter oder duplizierter Block erhält Ausfall- und Reparaturströme, die kein anderer Block nutzt (für bis zu 49 Blöcke), statt des gemeinsamen Stroms, den Raptor 7 jedem Block gibt. Die Änderung eines Blocks verschiebt dann nicht die Ziehungen anderer Blöcke. Bereits vorhandene Blöcke behalten ihre Ströme: Daten ▸ Massenbearbeitung ▸ Ströme trennen ändert diese.</translation>
     </message>
     <message>
       <source>Working</source>
@@ -18131,8 +18131,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Zufallsströme trennen</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Blöcke nach dem 49. verwenden den gemeinsamen Strom. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -22615,8 +22615,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>. Verlängern Sie ein Abtastintervall oder deaktivieren Sie eine Aufzeichnung, um dies zu verringern.</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>Für diesen Lauf erhält jeder Block, der einen Strom teilt, einen eigenen Ausfall- und Reparaturstrom (nach 49 Blöcken wiederverwendet), sodass die Änderung eines Blocks die Ziehungen der anderen nicht verschiebt. Das Modell wird nicht bearbeitet. Die Ergebnisse stimmen nicht mehr mit Raptor 7 überein. raptor run --block-streams separate und der KI-Assistent (block_streams) liefern dieselben Zahlen.</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>Für diesen Lauf erhält jeder Block, der einen Strom teilt, einen eigenen Ausfall- und Reparaturstrom (für bis zu 49 Blöcke), sodass die Änderung eines Blocks die Ziehungen der anderen nicht verschiebt. Das Modell wird nicht bearbeitet. Die Ergebnisse stimmen nicht mehr mit Raptor 7 überein. raptor run --block-streams separate und der KI-Assistent (block_streams) liefern dieselben Zahlen.</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -26345,28 +26345,28 @@ Warten Sie, bis der Export beendet ist.</translation>
       <translation>%1: Kein Element hat in diesem Lauf einen Anteil (kein Systemstillstand).</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 Block/Blöcke teilen ein Zufallsstrompaar mit einem anderen Block (es gibt %2 Paare)</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 Block/Blöcke verwenden den gemeinsamen Strom (es gibt %2 Paare)</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1: %2 Block/Blöcke werden geändert%3.</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>, %1 teilen ein Paar</translation>
+      <source>, %1 on the common stream</source>
+      <translation>, %1 auf dem gemeinsamen Strom</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>Keine weitere Trennung möglich; %1 Block/Blöcke teilen noch ein Zufallsstrompaar</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>Keine weitere Trennung möglich; %1 Block/Blöcke verwenden weiterhin den gemeinsamen Strom</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>Dieses Modell hat %1 Block/Blöcke auf %2 Hierarchieebene(n); es gibt %3 Zufallsstrompaare.</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>, daher teilen %1 ein Paar mit einem anderen Block</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>, daher verwenden %1 den gemeinsamen Strom</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26381,8 +26381,8 @@ Warten Sie, bis der Export beendet ist.</translation>
       <translation>%1 Block/Blöcke haben jetzt getrennte Zufallsströme</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>Ströme für neue Blöcke beginnen wieder von vorn: %1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>Keine Strompaare mehr frei: %1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>

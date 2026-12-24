@@ -160,8 +160,8 @@
 "%1 band: %2\nThresholds: Green ≥ %3, Yellow ≥ %4, Red below.": [],
 "%1 block(s) now have separate random streams": [],
 "%1 block(s) now have separate random streams; %2": [],
-"%1 block(s) share a stream pair with another block (there are %2 pairs)": [],
 "%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.": [],
+"%1 block(s) use the common stream (there are %2 pairs)": [],
 "%1 block(s) will change; there are %2 stream pairs%3.": [],
 "%1 breakpoint condition(s) reference %2: %3. Click to open the Breakpoints dock.": [
 202
@@ -496,11 +496,11 @@
 -1
 ],
 ", %1 failed (hover the row for why)": [],
-", %1 sharing a pair": [],
+", %1 on the common stream": [],
 ", %1 sparing cost": [],
 ", 90 % between %1 and %2": [],
 ", on standby %1": [],
-", so %1 will share a pair with another block": [],
+", so %1 will use the common stream": [],
 "; %1 nodes added": [],
 "; %1 pooled rows take it from their pool": [],
 "; %1 read-only rows on other levels skipped": [],
@@ -965,7 +965,6 @@
 "New %1 will use this style": [
 201
 ],
-"New block streams rolled over: %1": [],
 "New blocks will use %1 failure / %2 repair / %3 sparing": [],
 "No %1 to copy — save the model first": [
 201
@@ -987,7 +986,7 @@
 ],
 "No event log is available for this result set — either Detailed event log was off, or the run stopped before any event was recorded.<br><br>%1 For long simulations the event log may use significant disk space.": [],
 "No events match “%1”. Clear the filter to see the whole log.": [],
-"No further separation is possible; %1 block(s) still share a stream pair": [],
+"No further separation is possible; %1 block(s) still use the common stream": [],
 "No key tip %1": [],
 "No key tip %1 on %2 — Backspace goes back": [],
 "No model open. %1 part(s) in %2 library file(s); open or create a model to use them.": [],
@@ -997,6 +996,7 @@
 "No problems stop a run, %1. Click for the list (F7)": [],
 "No recent file matches “%1”.": [],
 "No rows match the selected filter/search for this run (%1 total events). Clear the search or choose All rows to see them.": [],
+"No stream pairs left: %1": [],
 "No system downtime in the mission phases in %1 runs. %2": [],
 "No system failure occurred in %1 runs. With 95 % confidence the chance of a failure in one run is below %2.": [],
 "No system outage occurred in %1 runs.": [],

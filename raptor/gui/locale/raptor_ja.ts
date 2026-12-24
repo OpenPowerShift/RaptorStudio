@@ -538,8 +538,8 @@
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。50 個目以降のブロックは共通のストリームを使用します。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -5177,8 +5177,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>新しいブロック：</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>オン：追加、貼り付け、複製したブロックには、Raptor 7 がすべてのブロックに与える共有ストリームではなく、他のどのブロックも使用しない故障用と修復用の乱数ストリームが割り当てられます（49 ブロック後に再利用）。これにより、1 つのブロックを変更しても他のブロックの抽出値は変わりません。既にモデルにあるブロックは現在のストリームを維持します。それらを変更するには、データ ▸ 一括編集 ▸ ストリームの分離を使用します。</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>オン：追加、貼り付け、複製したブロックには、Raptor 7 がすべてのブロックに与える共有ストリームではなく、他のどのブロックも使用しない故障用と修復用の乱数ストリームが割り当てられます（最大 49 ブロック）。これにより、1 つのブロックを変更しても他のブロックの抽出値は変わりません。既にモデルにあるブロックは現在のストリームを維持します。それらを変更するには、データ ▸ 一括編集 ▸ ストリームの分離を使用します。</translation>
     </message>
     <message>
       <source>Working</source>
@@ -18131,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。50 個目以降のブロックは共通のストリームを使用します。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -22615,8 +22615,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>。減らすには、サンプル間隔を長くするか、記録のチェックを外してください。</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>この実行では、ストリームを共有している各ブロックに専用の故障ストリームと修復ストリームを割り当てるため（49 ブロックを超えると再利用）、1 つのブロックを変更しても他のブロックの乱数はずれません。モデルは編集されません。結果は Raptor 7 と一致しなくなります。raptor run --block-streams separate と AI アシスタント (block_streams) でも同じ数値になります。</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>この実行では、ストリームを共有している各ブロックに専用の故障ストリームと修復ストリームを割り当てるため（最大 49 ブロック）、1 つのブロックを変更しても他のブロックの乱数はずれません。モデルは編集されません。結果は Raptor 7 と一致しなくなります。raptor run --block-streams separate と AI アシスタント (block_streams) でも同じ数値になります。</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -26345,28 +26345,28 @@ Wait for the export to finish.</source>
       <translation>%1：この実行では割合を持つ要素がありません（システムの停止事象なし）。</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 個のブロックが他のブロックとストリームの組を共有しています（組は %2 個）</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 個のブロックが共通のストリームを使用しています（組は %2 個）</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1：%2 個のブロックが変わります%3。</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>、%1 個は組を共有</translation>
+      <source>, %1 on the common stream</source>
+      <translation>、%1 個は共通のストリーム</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>これ以上は分離できません。%1 個のブロックがまだストリームの組を共有しています</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>これ以上は分離できません。%1 個のブロックがまだ共通のストリームを使用しています</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>このモデルには %2 階層レベルに %1 個のブロックがあります。ストリームの組は %3 個です。</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>、そのため %1 個は他のブロックと組を共有します</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>、そのため %1 個は共通のストリームを使用します</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26381,8 +26381,8 @@ Wait for the export to finish.</source>
       <translation>%1 個のブロックの乱数ストリームを分離しました</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>新しいブロックのストリームが一巡しました：%1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>ストリームの組が残っていません：%1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>
