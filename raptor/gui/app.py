@@ -13,7 +13,7 @@ import os
 import signal
 import subprocess
 import sys
-from typing import cast
+from typing import NoReturn, cast
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QTimer
@@ -302,10 +302,54 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def leave(code: int) -> NoReturn:
+    """End the process now, with everything that has to happen on the way out
+    but without freeing its memory object by object.
+
+    A long batch's results are millions of objects. Freeing them only for the
+    system to take the memory back a moment later took seconds, and minutes
+    once part of it had been swapped out: every page was read back first.
+    """
+    import atexit
+    import threading
+
+    from PySide6.QtCore import QSettings
+    try:
+        QSettings().sync()
+        # What the interpreter does before it frees anything: wait for the
+        # working threads (a file being written), then the exit functions
+        # (temporary files, worker processes).
+        threading._shutdown()                           # type: ignore[attr-defined]
+        atexit._run_exitfuncs()
+        for stream in (sys.stdout, sys.stderr):
+            if stream is not None:
+                stream.flush()
+    except Exception:  # noqa: BLE001 - said, and the process still ends
+        import traceback
+        traceback.print_exc()
+        code = code or 1
+    finally:
+        os._exit(code)
+
+
+def _run(app: QApplication) -> int:
+    """The program, until its last window closes."""
+    try:
+        return app.exec()
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        from raptor.gui.ui.help_service import close_help_viewer
+        close_help_viewer()
+
+
 def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
-        splash_fade_ms: int | None = None) -> int:
-    if argv is None:
-        argv = sys.argv
+        splash_fade_ms: int | None = None, *,
+        leave_at_end: bool = False) -> int:
+    """`leave_at_end`: end the process with the window instead of returning;
+    always when run as the program itself (no `argv`)."""
+    leave_at_end = leave_at_end or argv is None
+    argv = sys.argv if argv is None else argv
     parser = _build_parser()
     args, qt_argv = parser.parse_known_args(argv[1:])
 
@@ -383,13 +427,10 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     else:
         show_window()
 
-    try:
-        return app.exec()
-    except KeyboardInterrupt:
-        return 0
-    finally:
-        from raptor.gui.ui.help_service import close_help_viewer
-        close_help_viewer()
+    code = _run(app)
+    if leave_at_end:
+        leave(code)         # here, while `window` still holds the results
+    return code
 
 
 if __name__ == "__main__":
