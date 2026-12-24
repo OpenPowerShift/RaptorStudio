@@ -84,7 +84,9 @@ def test_shows_the_drivers_and_the_anatomy(page, logs, qapp):
     assert page.chart.cells() and page.chart.cells()[0].element == "Pump"
     assert "20 runs" in page.footer.text() and "hours" in page.footer.text()
     image = page.chart.grab().toImage()
-    assert len({image.pixel(x, 40) for x in range(10, image.width() - 10, 7)}) > 1
+    # Bars are painted, wherever this platform's font puts the first row.
+    assert any(len({image.pixel(x, y) for x in range(10, image.width() - 10, 7)}) > 2
+               for y in range(4, image.height(), 4))
 
 
 def test_clicking_a_row_names_the_element(page, logs, qapp):
