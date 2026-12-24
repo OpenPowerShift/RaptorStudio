@@ -476,7 +476,7 @@
 "%1: running again (Edit ▸ Undo takes the setting back)": [
 201
 ],
-"%1: the %2 of system downtime it starts each run is %3. %4": [
+"%1: the %2 of system downtime it starts in an average run is %3. %4": [
 -2
 ],
 "%1: unknown predicate %2": [],
