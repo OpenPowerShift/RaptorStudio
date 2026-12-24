@@ -727,7 +727,9 @@ def test_the_tool_row_wraps_instead_of_clipping_at_a_narrow_width(pt, qapp):
     tops = {w.geometry().top() for w in visible}
     assert len(tops) > 1                               # more than one row
     assert page.compare_button.text() == "Comparar: 4 principais"
-    page.resize(1300, 700)
+    # Wide enough for the whole row in any platform's font: with "All items…",
+    # which comes when the chart is drawn, it needs more than 1,086 px in some.
+    page.resize(1800, 700)
     qapp.processEvents()
     assert len({w.geometry().top() for w in visible}) == 1
     pane = page.export_button.parentWidget()
