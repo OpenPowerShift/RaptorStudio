@@ -10,11 +10,14 @@ which spreads the blocks over several runners.
 
 A *group* is a block plus the blocks after it that open no model of their
 own (block 7 works on the Turbine1 that block 6 loaded): the smallest
-unit that can run without the blocks before it. One call builds one
-script: the preamble, the opening group (the start page and the empty
-window, which set the docks and tabs every later block expects), then
-each chosen group with the functions and imports defined before it, in
-script order, then the epilogue. `--lint` checks that no group reads a
+unit that can run without the blocks before it. Each group runs in a
+window of its own: the preamble, the opening group (the start page and
+the empty window, which set the docks and tabs every later block
+expects), the functions and imports defined before the group, the
+group, the epilogue. So a group's pictures are the same whatever else
+runs, here or on another runner; a full capture_screens.py run, one
+window for all 40 blocks, can differ (a block's Advisor tab stays for
+the blocks after it). `--lint` checks that no group reads a
 variable that only an earlier group sets.
 
 With --check the pictures go to $RAPTOR_CAPTURE_OUT (or a temporary
@@ -196,6 +199,37 @@ def _label(group: list[Block]) -> str:
     return "+".join(b.name for b in group)
 
 
+def run_groups(lines: list[str], all_groups: list[list[Block]], chosen: list[list[Block]],
+               preamble_end: int, epilogue: int, check: bool) -> int:
+    """Run each chosen group in a window of its own; 1 if any failed."""
+    # Each group runs in a window of its own, after the opening group (the
+    # start page, then the empty window), which sets the docks and tabs
+    # every later block takes for granted. Not one window for the shard:
+    # a block leaves things behind (ch-dependency's Advisor tab stays
+    # beside the Inspector), so a picture would depend on which groups
+    # shared its runner.
+    opening = all_groups[0]
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen",
+           "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    failed = []
+    for group in chosen:
+        run = [group] if group is opening else [opening, group]
+        script = build_many(lines, run, preamble_end, epilogue, check)
+        with tempfile.TemporaryDirectory(prefix="raptor-capture-block-") as folder:
+            path = os.path.join(folder, "capture_group.py")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(script)
+            print(f"== {_label(group)}: {group[0].title[:70]}", flush=True)
+            if subprocess.run([sys.executable, path], cwd=ROOT, env=env,
+                              check=False).returncode:
+                failed.append(_label(group))
+    if failed:
+        # with --check, a group whose pictures differ fails too
+        print(f"capture_blocks.py: failed or changed: {', '.join(failed)}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("blocks", nargs="*", help="block numbers, or all")
@@ -243,25 +277,7 @@ def main(argv: list[str] | None = None) -> int:
         k, n = (int(part) for part in args.shard.split("/"))
         chosen = shard(chosen, k, n)
 
-    if not chosen:
-        print("capture_blocks.py: nothing to run in this shard")
-        return 0
-    # The opening group (the start page, then the empty window) sets the
-    # docks and tabs that every later block takes for granted: run it
-    # first, and run the groups in script order in one window, as the
-    # full script does.
-    if all_groups[0] not in chosen:
-        chosen = [all_groups[0]] + chosen
-    script = build_many(lines, chosen, preamble_end, epilogue, args.check)
-    with tempfile.TemporaryDirectory(prefix="raptor-capture-block-") as folder:
-        path = os.path.join(folder, "capture_group.py")
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(script)
-        print("capture_blocks.py: " + ", ".join(_label(g) for g in chosen), flush=True)
-        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen",
-               "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", "")}
-        return subprocess.run([sys.executable, path], cwd=ROOT, env=env,
-                              check=False).returncode
+    return run_groups(lines, all_groups, chosen, preamble_end, epilogue, args.check)
 
 
 if __name__ == "__main__":

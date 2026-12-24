@@ -14,15 +14,17 @@ name: Screenshots
 # several runners, every n-th group to each, so a chapter's 1,000-trial
 # runs land on different machines.
 #
-# Fonts: the runners' default sans-serif is DejaVu; the pictures were
-# taken in Noto Sans. The job installs Noto and makes it the default, so
-# the text looks the same, but a different FreeType still moves pixels:
-# pictures from this job and from a desktop do not match byte for byte.
-# Take a chapter's pictures from one source.
+# Each block group runs in a window of its own, so its pictures do not
+# depend on which groups share its runner.
+#
+# Fonts: the runners' default sans-serif is DejaVu; the pictures are taken
+# in Noto Sans. The job installs Noto and makes it the default. Measured on
+# blocks 0-4 and 33: the start pages are byte-identical to a desktop
+# capture, and the others differ only in anti-aliasing (a few thousand
+# pixels in a spin box and the search field's "..."), so a chapter's
+# pictures can come from either.
 
 on:
-  push:                       # TEMPORARY: trial run before merge
-    branches: [ci/screenshots-on-demand]
   workflow_dispatch:
     inputs:
       blocks:
@@ -60,8 +62,8 @@ jobs:
           python-version: "3.13"
       - id: plan
         env:
-          BLOCKS: ${{ inputs.blocks || '4 33' }}
-          SHARDS: ${{ inputs.shards || '2' }}
+          BLOCKS: ${{ inputs.blocks }}
+          SHARDS: ${{ inputs.shards }}
         # the planner reads the script's text only: no Qt, no install
         run: |
           # shellcheck disable=SC2086
@@ -139,7 +141,7 @@ jobs:
           retention-days: 14
 
       - name: Summary
-        if: inputs.mode != 'capture'
+        if: inputs.mode == 'check'
         env:
           SHOTS: ${{ runner.temp }}/screenshots
         run: |
