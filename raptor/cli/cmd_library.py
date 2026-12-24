@@ -53,7 +53,8 @@ def add_parser(sub: Any) -> None:
     p.add_argument("--blocks", required=True, metavar="NAMES",
                    help="comma list of block names or ids")
     p.add_argument("--override", default="", metavar="FIELDS",
-                   help="comma list of fields to leave as they are")
+                   help="comma list of fields that keep the block's own "
+                        "value")
     p.add_argument("--in-place", action="store_true",
                    help="write the changes back to MODEL")
     p.set_defaults(func=apply_command)
@@ -62,7 +63,8 @@ def add_parser(sub: Any) -> None:
     p.add_argument("model", metavar="MODEL")
     p.add_argument("--library", required=True, metavar="FILE", help="the .rbdlib to compare with")
     p.add_argument("--apply", action="store_true",
-                   help="write the pending changes (default: report only)")
+                   help="make the pending changes (default: report only); "
+                        "saved only with --in-place")
     p.add_argument("--in-place", action="store_true",
                    help="with --apply, write back to MODEL")
     p.add_argument("-f", "--format", choices=("text", "json"), default="text")
@@ -99,7 +101,7 @@ def _add_save_and_insert(s: Any) -> None:
                    help="where the numbers came from: a handbook, a test report, a person")
     p.add_argument("--basis", choices=BASES, default="experience",
                    type=normalise_basis,
-                   help="where the numbers came from (judgement is read as "
+                   help="the kind of evidence (judgement is read as "
                         "experience)")
     p.set_defaults(func=add_command)
 

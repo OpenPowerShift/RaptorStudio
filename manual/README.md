@@ -4,8 +4,8 @@
 
 * Part I — the tutorial book (`new_docs/chapters/`, in the order in
   `new_docs/book.adoc`);
-* Part II — the reference (`docs/manual.adoc`, plus the dialog, panel,
-  ribbon and Advisor pages that exist in the checkout);
+* Part II — the reference (`docs/manual.adoc`, the chapters in
+  `docs/reference/`, and the ribbon and Advisor pages);
 * Part III — keyboard shortcuts (`docs/KEYBOARD_SHORTCUTS.md`);
 * Part IV — formulas (`docs/formulas.adoc`);
 * appendices — glossary, IEC 61078, developer options, colophon.

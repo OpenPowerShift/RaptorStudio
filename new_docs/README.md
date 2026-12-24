@@ -93,11 +93,13 @@ the canonical `.adoc`/`.md` sources directly.
 
 ## Application reference manual (separate from the book)
 
-`docs/manual.adoc` is the field-by-field *reference* (what every
-control does), while this book is the *tutorial* (why and when).
-Its "UI Reference" section is generated from the live GUI:
+`docs/manual.adoc` opens the *reference* (what every control does), whose
+chapters are in `docs/reference/`. This book is the *tutorial* (why and when).
+Parts of the reference are generated from the program:
 
-    .venv/bin/python new_docs/tools/gen_help_reference.py   # regenerate the UI tables
+    .venv/bin/python new_docs/tools/gen_help_reference.py    # every ribbon control
+    .venv/bin/python new_docs/tools/gen_cli_reference.py     # the options of each raptor command
+    .venv/bin/python new_docs/tools/gen_reference_index.py   # the command index and dialog list
 
 The app's **Help** ribbon tab opens the Antora User Guide, Reference
 Manual, Formulas and MCP pages **inside the app** (QtWebEngine viewer:

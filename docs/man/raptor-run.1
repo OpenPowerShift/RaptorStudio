@@ -138,7 +138,7 @@ Simulate with the model's own settings and print a summary table.
 Try a different failure distribution without editing the model.
 .RS
 .nf
-\fBraptor run pump.rbd \-\-set 'block:Pump A.fail_dist=weibull' \-\-set 'block:Pump A.fail_params=1.5,500'\fR
+\fBraptor run pump.rbd \-\-set 'block:Pump_A.fail_dist=weibull' \-\-set 'block:Pump_A.fail_params=1.5,500'\fR
 .fi
 .RE
 .PP
@@ -172,7 +172,7 @@ usage error
 model invalid (validation errors)
 .TP
 \fB4\fR
-model refused: a shape that cannot be run
+model refused: it is valid, but has a feature the command cannot handle
 .TP
 \fB5\fR
 timed out or aborted; partial results written
@@ -181,7 +181,7 @@ timed out or aborted; partial results written
 output could not be written
 .TP
 \fB130\fR
-interrupted (Ctrl\-C); partial results written
+interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
 .TP
 \fBRAPTOR_DEBUG\fR
@@ -190,24 +190,9 @@ same as \-\-debug
 \fBRAPTOR_DEV_FEATURES\fR
 same as \-\-dev\-features
 .TP
-\fBRAPTOR_CONFIG\fR
-path of the settings file (same as \-\-config)
-.TP
-\fBRAPTOR_WORKSPACE\fR
-default for \-\-workspace
-.TP
-\fBRAPTOR_SEED\fR
-salt for every random stream (same as \-\-seed)
-.TP
-\fBNO_COLOR\fR
-disable colour output
-.TP
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories
 .SH FILES
-.TP
-\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
-settings file (see raptor\-config(5))
 .TP
 \fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
 default MCP server workspace

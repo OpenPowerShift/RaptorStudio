@@ -1,0 +1,709 @@
+= Editing models
+
+These commands read and change model files. The ones that change a model write it only when you use `--in-place`, or, for `set`, name an output file. Without it, `edit`, `tags`, `import-table` and `library` report what they would do and change nothing. `library import` and `library add` write the library file at once.
+
+CAUTION: `set` and `library` remove the versions kept inside the `.rbds` file they write. Copy the file first. See <<cli-safe>>.
+
+[[cli-get]]
+== raptor get
+
+Prints the value of one or more fields.
+
+// BEGIN GENERATED get
+[source,console]
+----
+raptor get [options] MODEL PATH...
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|`PATH` |The field to read, as a set path. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED get
+
+[source,console]
+----
+raptor get plant.rbds system.runs block:Pump_A.fail_params
+----
+
+*Field names:* <<cli-set-paths>>.
+
+[[cli-set]]
+== raptor set
+
+Changes one or more fields and saves the model.
+
+// BEGIN GENERATED set
+[source,console]
+----
+raptor set [options] MODEL [PATH=VALUE...]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|`PATH=VALUE` |The field to change and its new value, as a set path. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--set-file` `FILE` |More PATH=VALUE lines from a file, one per line.
+|`-o`, `--output` `OUT` |Save to a new file.
+|`--in-place` |Overwrite MODEL.
+|`--backup` |With `--in-place`, keep MODEL.bak.
+|===
+// END GENERATED set
+
+[source,console]
+----
+raptor set plant.rbds system.runs=200 -o plant200.rbds
+raptor set plant.rbds block:Pump_A.stock=2 --in-place --backup
+----
+
+Without `--output` or `--in-place`, it stops with exit code 2 and writes nothing. `--in-place` cannot write an `.rbdz` file. `--backup` keeps the old file, with its versions, as a `.bak` copy. To try a value for one run only, use `raptor run --set`.
+
+[[cli-edit]]
+== raptor edit
+
+Makes the structural edits that the canvas offers. The model name comes before the action: `raptor edit MODEL ACTION`.
+
+[[cli-edit-duplicate]]
+=== raptor edit duplicate
+
+Copies elements, with new ids and free names, and the links between them.
+
+// BEGIN GENERATED edit duplicate
+[source,console]
+----
+raptor edit MODEL duplicate [options] ELEMENT...
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`ELEMENT` |The element's name, or a selector such as `Block:3`. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--copies` `N` |How many copies (default 1).
+|`--dx` `T` |Each copy's offset to the right, in diagram units (default 40).
+|`--dy` `T` |Each copy's offset downward (default 40).
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED edit duplicate
+
+[source,console]
+----
+raptor edit plant.rbds duplicate Pump_A --copies 2 --in-place
+----
+
+The copies are not linked to the rest of the diagram. *In the window:* <<cmd-home-duplicate>>.
+
+[[cli-edit-paste-data]]
+=== raptor edit paste-data
+
+Copies chosen groups of data from one element to others: failure, repair, spares, maintenance, costs, tags or comment.
+
+// BEGIN GENERATED edit paste-data
+[source,console]
+----
+raptor edit MODEL paste-data --source ELEMENT --targets NAMES [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--source` `ELEMENT` |Required. The element to copy from.
+|`--targets` `NAMES` |Required. Comma list of elements (blocks, unless only Tags or Comment are pasted).
+|`--groups` `NAMES` |Comma list (default Failure,Repair): Failure, Repair, Logistics delays, Repair crews, Spares, PM, Costs, Dependency, Phasing, Tags, Comment.
+|`--tag-mode` `add\|replace` |Tags: add to the targets' tags (default) or replace them.
+|`--comment-mode` `replace\|append\|empty` |Comment: replace (default), append, or fill only where the target has none (empty).
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED edit paste-data
+
+[source,console]
+----
+raptor edit plant.rbds paste-data --source Pump_A --targets Pump_B,Pump_C --groups Failure,Repair,Spares --in-place
+----
+
+*In the window:* <<cmd-home-paste-data>>.
+
+[[cli-edit-out-of-service]]
+=== raptor edit out-of-service
+
+Takes elements out of service, or puts them back, without touching their data. With no elements named, it lists what is out of service.
+
+// BEGIN GENERATED edit out-of-service
+[source,console]
+----
+raptor edit MODEL out-of-service [options] [ELEMENT...]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`ELEMENT` |Names or Kind:id selectors; none lists what is out of service. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--state` `cut\|linked\|in-service` |Cut (default), linked or in-service.
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED edit out-of-service
+
+[source,console]
+----
+raptor edit plant.rbds out-of-service Pump_B --state cut --in-place
+raptor edit plant.rbds out-of-service Pump_B --state in-service --in-place
+----
+
+`cut` means down for the whole run; `linked` means it never fails. The state is saved in `.rbds` and `.rbdz` files. *In the window:* <<menu-out-of-service>>.
+
+[[cli-tags]]
+== raptor tags
+
+Works with tags, the coloured labels that group elements. Tags never change a simulation. They are lost when a model is saved as `.rbd`. The model name comes before the action: `raptor tags MODEL ACTION`.
+
+[[cli-tags-list]]
+=== raptor tags list
+
+Lists the tags with the number of elements that carry each one.
+
+// BEGIN GENERATED tags list
+[source,console]
+----
+raptor tags MODEL list [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--within` `HIER_ID` |Count only elements inside this hierarchy.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags list
+
+[source,console]
+----
+raptor tags plant.rbds list
+----
+
+[[cli-tags-apply]]
+=== raptor tags apply
+
+Puts tags on elements, or takes them off.
+
+// BEGIN GENERATED tags apply
+[source,console]
+----
+raptor tags MODEL apply --tags NAMES [options] ELEMENT...
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`ELEMENT` |Block:3 / Node:1 / Event:2 / Hier:900 selectors. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--tags` `NAMES` |Required. Comma list of tags.
+|`--mode` `replace\|add\|remove` |Replace (default), add or remove.
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags apply
+
+[source,console]
+----
+raptor tags plant.rbds apply Block:3 Block:4 --tags critical --mode add --in-place
+----
+
+Name each element by its kind and number, such as `Block:3`; a name alone is not accepted here. `raptor info MODEL` lists the numbers.
+
+CAUTION: The default mode, `replace`, removes any other tags the elements have. Use `--mode add` to keep them.
+
+[[cli-tags-describe]]
+=== raptor tags describe
+
+Sets a tag's colour or description, and creates the tag if it does not exist.
+
+// BEGIN GENERATED tags describe
+[source,console]
+----
+raptor tags MODEL describe [options] TAG
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`TAG` |The tag's name.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--colour` `HEX` |#RRGGBB; empty resets.
+|`--description` `TEXT` |Empty clears.
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags describe
+
+[source,console]
+----
+raptor tags plant.rbds describe critical --colour '#CC3311' --description 'Stops production' --in-place
+----
+
+[[cli-tags-rename]]
+=== raptor tags rename
+
+Renames a tag everywhere. If the new name is already a tag, the two are merged, and you cannot separate them afterwards.
+
+// BEGIN GENERATED tags rename
+[source,console]
+----
+raptor tags MODEL rename [options] TAG NEW
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`TAG` |The tag's name.
+|`NEW` |The new name.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags rename
+
+[source,console]
+----
+raptor tags plant.rbds rename critical vital --in-place
+----
+
+[[cli-tags-delete]]
+=== raptor tags delete
+
+Removes a tag from every element.
+
+// BEGIN GENERATED tags delete
+[source,console]
+----
+raptor tags MODEL delete [options] TAG
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`TAG` |The tag's name.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags delete
+
+[source,console]
+----
+raptor tags plant.rbds delete vital --in-place
+----
+
+[[cli-tags-show]]
+=== raptor tags show
+
+Shows the tags of one element.
+
+// BEGIN GENERATED tags show
+[source,console]
+----
+raptor tags MODEL show [options] ELEMENT
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`ELEMENT` |A selector such as Block:3; a name alone is not accepted.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED tags show
+
+[source,console]
+----
+raptor tags plant.rbds show Block:3
+----
+
+*In the window:* <<cmd-data-tags>>.
+
+[[cli-import-table]]
+== raptor import-table
+
+Reads failure, repair, maintenance or stock values from an `.xlsx` or `.ods` sheet and writes them to the blocks it names.
+
+// BEGIN GENERATED import-table
+[source,console]
+----
+raptor import-table [options] MODEL WORKBOOK
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|`WORKBOOK` |.xlsx or .ods file.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--sheet` `NAME` |Worksheet to read (default: active/first).
+|`--in-place` |Write the changes to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED import-table
+
+[source,console]
+----
+raptor import-table plant.rbds data.xlsx
+raptor import-table plant.rbds data.xlsx --in-place
+----
+
+The first form checks the sheet and reports what would change; the second writes it. If any row has an error, nothing is imported.
+
+*In the window:* <<cmd-data-import-table>>. *Columns:* xref:reference:spreadsheet-import.adoc[Spreadsheet import].
+
+[[cli-library]]
+== raptor library
+
+Works with part libraries (`.rbdlib`). A *part type* is one element's data, ready to use again. An *assembly* is a saved group of elements with the links between them.
+
+[[cli-library-list]]
+=== raptor library list
+
+Lists the parts in a library.
+
+// BEGIN GENERATED library list
+[source,console]
+----
+raptor library list [options] FILE
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`FILE` |The library file.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED library list
+
+[source,console]
+----
+raptor library list parts.rbdlib
+----
+
+[[cli-library-show]]
+=== raptor library show
+
+Shows one part type with its values.
+
+// BEGIN GENERATED library show
+[source,console]
+----
+raptor library show [options] FILE PART
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`FILE` |The library file.
+|`PART` |The part's name or id.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED library show
+
+[source,console]
+----
+raptor library show parts.rbdlib 'Feed pump'
+----
+
+[[cli-library-import]]
+=== raptor library import
+
+Makes a part library from a block library of the older kind (`.rbl` or JSON). The new library comes first on the line, and the old file second.
+
+// BEGIN GENERATED library import
+[source,console]
+----
+raptor library import [options] FILE SOURCE
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`FILE` |New .rbdlib to write.
+|`SOURCE` |.rbl or legacy JSON.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--name` `N` |Name of the new library.
+|`--force` |Replace an existing library file.
+|===
+// END GENERATED library import
+
+[source,console]
+----
+raptor library import parts.rbdlib old-parts.rbl --name 'Plant parts'
+----
+
+[[cli-library-add]]
+=== raptor library add
+
+Saves an element of a model as a part type, or a group of elements as an assembly.
+
+// BEGIN GENERATED library add
+[source,console]
+----
+raptor library add [options] FILE MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`FILE` |The library file.
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--block` `NAME\|ID` |The element whose values become a part type.
+|`--assembly` `NAMES` |Comma list of elements saved as an assembly (a hierarchy brings everything inside it).
+|`--kind` `block\|node\|event\|hierarchy\|annotation` |What `--block` names (default block).
+|`--name` `N` |Part name (default: the element's).
+|`--category` `TEXT` |Group the part is listed under.
+|`--source` `TEXT` |Where the numbers came from: a handbook, a test report, a person.
+|`--basis` `data\|handbook\|experience` |The kind of evidence (judgement is read as experience).
+|===
+// END GENERATED library add
+
+[source,console]
+----
+raptor library add parts.rbdlib plant.rbds --block Pump_A --name 'Feed pump' --basis data --source 'Work orders 2021 to 2025'
+raptor library add parts.rbdlib plant.rbds --assembly Generators
+----
+
+CAUTION: A part with the same name is replaced without a message.
+
+Fill in `--source` and `--basis`. A failure rate with no origin cannot be defended later.
+
+[[cli-library-insert]]
+=== raptor library insert
+
+Adds a fresh copy of an assembly to a model. The copy is not linked to the rest of the diagram.
+
+// BEGIN GENERATED library insert
+[source,console]
+----
+raptor library insert --library FILE --part PART [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--library` `FILE` |Required. The .rbdlib to read.
+|`--part` `PART` |Required. Assembly name or id.
+|`--at` `X,Y` |Model position of the copy's top-left (default: right of the model).
+|`--in-place` |Write the change back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED library insert
+
+[source,console]
+----
+raptor library insert plant.rbds --library parts.rbdlib --part Generators --in-place
+----
+
+[[cli-library-apply]]
+=== raptor library apply
+
+Copies a part type's values to blocks and records the link, so that a later change to the part can be found.
+
+// BEGIN GENERATED library apply
+[source,console]
+----
+raptor library apply --library FILE --part PART --blocks NAMES [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--library` `FILE` |Required. The .rbdlib to read.
+|`--part` `PART` |Required. Part type name or id.
+|`--blocks` `NAMES` |Required. Comma list of block names or ids.
+|`--override` `FIELDS` |Comma list of fields that keep the block's own value.
+|`--in-place` |Write the changes back to MODEL.
+|===
+// END GENERATED library apply
+
+[source,console]
+----
+raptor library apply plant.rbds --library parts.rbdlib --part 'Feed pump' --blocks Pump_A,Pump_B --in-place
+----
+
+[[cli-library-sync]]
+=== raptor library sync
+
+Reports which linked blocks no longer match the library. With `--apply --in-place`, it updates them; `--apply` alone changes no file.
+
+// BEGIN GENERATED library sync
+[source,console]
+----
+raptor library sync --library FILE [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--library` `FILE` |Required. The .rbdlib to compare with.
+|`--apply` |Make the pending changes (default: report only); saved only with `--in-place`.
+|`--in-place` |With `--apply`, write back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED library sync
+
+[source,console]
+----
+raptor library sync plant.rbds --library parts.rbdlib
+raptor library sync plant.rbds --library parts.rbdlib --apply --in-place
+----
+
+[[cli-library-detach]]
+=== raptor library detach
+
+Removes a block's link to its part type and keeps its values.
+
+// BEGIN GENERATED library detach
+[source,console]
+----
+raptor library detach --block NAME|ID [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--block` `NAME\|ID` |Required. The linked block.
+|`--in-place` |Write the change back to MODEL.
+|===
+// END GENERATED library detach
+
+[source,console]
+----
+raptor library detach plant.rbds --block Pump_A --in-place
+----
+
+*In the window:* <<panel-part-library>>.

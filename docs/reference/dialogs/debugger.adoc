@@ -1,0 +1,136 @@
+= Debugger dialogs
+
+Dialogs that define where a stepped run stops.
+
+[[dialog-breakpoint]]
+== New breakpoint and Edit breakpoint
+
+*New breakpoint* creates one named condition for the stepping debugger;
+*Edit breakpoint* changes the selected definition. Open either from *Debug
+▸ Breakpoints…*, the dock's *New…* or *Edit…* button, the dock's element
+*Show* action, or right-click an element on the canvas and choose
+*Breakpoints ▸ Breakpoint…*. Breakpoints are saved with the model in its
+`debug` section.
+
+The editor has two condition modes, chosen at the top:
+
+* *Simple* builds a condition from pickers. The *Preset* list offers
+  *Element condition* (block, node, event, hierarchy or link), *System colour
+  becomes*, *Time reaches*, *Run starts*, *Resource condition*, *Spare pool
+  condition*, *Phase becomes*, *Hierarchy failed blocks reaches*, *Hierarchy
+  active state becomes* and *Capacity lost above* (only when Capacity
+  Analysis is on; lost flow is the flow generated minus the flow delivered).
+  *Phase becomes* is offered only on a phased model, and the run fields stop
+  at the model's trial count. State choices follow the canvas legend; impossible states
+  for a block are hidden. *Any selected element changes* includes startup
+  transitions at t = 0, so use *Ignore first* to skip them. A preset that
+  cannot fire is refused with a reason: *Run starts* must be later than the
+  current run and no later than the configured run count (the last run has no
+  next start); *Time reaches* must be later than the current time and, on a
+  time-terminated model, no later than the run length (on FailSim/CycleSim a
+  future time inside the safety horizon is allowed with a warning that the
+  run may end first, and one beyond the horizon is refused); a target already
+  true at the paused position is refused because the rising-edge seed rule
+  cannot fire it until it becomes false and true again.
+* *Advanced* is a token-aware expression editor. Readable expressions such as
+  `entered(block("Pump_A"), "Repairing")`, `system.color == "Red"`,
+  `hier("Line_A").out.status == "Bad"`, `resource("Crew").waiting > 0`,
+  `spare_pool("Pumps").stock == 0` and `capacity.lost > 0` are accepted. See
+  <<dialog-expression-help>> for the language.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Name |text |The row label and the name in the pause report. A new rule is named *Breakpoint N* (*Logpoint N* for a logpoint), one more than the highest number in use; type over it to change it. Empty uses the condition text or the element/mode/state wording when available.
+|Enabled |tick box |Whether Continue, Step, Next Time, Multi and Run to time may stop on this definition. A disabled definition stays in the model and the dock.
+|Condition |radio buttons |Switches between *Simple* and *Advanced*. Advanced text that the simple builder cannot represent keeps Advanced selected with an explanation instead of rewriting the text. Switching a representable expression to Simple asks for confirmation because the generated Simple expression replaces the text. Clicking *OK* with an invalid expression is refused and shows the line and column, and moves the caret to the error.
+|Preset |list |Simple mode only. Chooses the condition type; its pickers change with the preset. Impossible targets are refused with a reason in the note below the pickers.
+|Element / Selected |list |Simple element condition: the watched element (type to search; links show *A → B (#1)*) and an optional multi-target selection. *Use several…* adds targets and selects the multi-element modes.
+|States |check boxes |Type-aware states in the canvas vocabulary; point at one to read what it means. *Failed (any failure)* covers Failed, in repair, Repair hold, and Done after an unfixable failure; the ordinary run-end Done does not match.
+|When |list |Simple element condition shape: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
+|Insert reference… |button |Advanced mode: inserts a block, node, event, hierarchy, link, resource, spare pool or phase reference at the caret.
+|Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text. *Run* and *Runs* start at 1 rather than an impossible 0, and the note under the controls says why insertion is unavailable (for example no selectable resource pool or Capacity Analysis off).
+|? Options |button |Advanced mode: shows valid choices at the caret (the same as pressing *?* in the editor). `Ctrl+Space` opens suggestions while typing.
+|Help |button |Opens Expression help (also F1). It works without the bundled documentation tree.
+|Expression area |editor |Advanced mode: syntax highlighting uses accessible tints of the canvas state colours for state values (at least 7:1 text contrast in every theme). Click a highlighted reference, property or state to change it with a picker, including a check mark on the current choice and only states the selected block can reach; text can still be typed and edited normally. State choices are type-aware. Every error is underlined, not only the first, and the line under the editor lists them with line and column; point at an underline to read its error. The row above the text shows a mark (valid or not), *Wrap* (on by default) and *Format* (Ctrl+Shift+F), which puts one *and* / *or* condition on each line, indents nested groups and breaks long calls and lists; *Edit ▸ Undo* takes it back. States need no quotes, and a list `[Repairing, RepHold]` matches any of them; clicking a state in a list offers check boxes. With Capacity Analysis on, `capacity.lost > 50%` compares with half the flow the model generates. Using a numeric internal id such as `block(12)` shows a warning that readable names are preferred. `?` shows options at the caret, Ctrl+Space opens suggestions, Tab accepts while the suggestion popup is open, and Esc closes the popup first. Press kbd:[↓] in the list, then type, to filter it by name or description. Inside `link(`, the list offers only elements that have links, then the places the first element links to, then that pair's link numbers.
+|References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas.
+|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing; *Write a message and pause* does both. Messages use `{expression}` placeholders: any value an expression can give, for example `Pump_A entered {block("Pump_A").state} at t={time}`, `{system.color}`, `{phase.name}` or, with Capacity Analysis, `{capacity.lost}`. *Insert value* lists the common ones, including each element the rule reads. The grey example follows the rule's element; Tab in an empty message takes it as the text so you can edit it. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
+|Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
+|Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
+|Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.
+|Check timing |list |*After every scheduler entry* (default) or *End of each time instant*: finish all entries at the same simulation time first; transitions are the net change across that instant.
+|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The note follows the rule's trigger: a condition already true pauses on the next rising edge, or at the next entry with *Every entry while it stays true*. A transition condition such as `entered(...)` or `changed(...)` is evaluated against the states before the paused entry, so the transition that paused the run reads True. For an element no breakpoint or watch uses, the debugger has no record of the previous state and says it cannot tell.
+|OK / Cancel |buttons |*OK* validates, saves the definition in the model and marks it dirty. *Cancel* changes nothing. *Help* and *F1* open Expression help.
+|===
+
+Advanced expressions support transitions (`changed`, `entered`, `left`,
+`changed_any`, `entered_any`, `any_in`, `all_in`), context fields (`time`,
+`run`, `runs`, `event_count`, `system`, `phase`, `capacity`), element and
+pool references, state aliases and safe arithmetic/boolean operators.
+References resolve by stable identity; a missing element or changed parallel
+link group is reported invalid and never silently retargeted. Deleting or
+renaming elements refreshes readable names, and invalid rules are shown in
+the dock.
+
+*See also:* <<panel-breakpoints,Breakpoints panel>>,
+<<dialog-expression-help>>, <<stepping,Debug tab: stepping>>.
+
+[[dialog-expression-help]]
+== Expression help
+
+*Expression help* is the searchable reference for building Advanced
+conditions and log messages. Open it from the editor's *Help* button (or the
+standard dialog *Help* button) or press *F1* inside the editor; it does not
+depend on the bundled documentation tree being built. It explains rising-edge firing, per-entry and
+per-instant timing, state aliases and colours, every function and context
+field, operator and literal rules, capacity requirements, duplicate-name id
+fallbacks, and worked examples. The Search box finds text and scrolls to the
+first match.
+
+[[dialog-breakpoint-group]]
+== New group and Edit group
+
+*New group…* in the Breakpoints dock more menu creates an AND/OR group over
+existing breakpoint conditions; double-click a group row (or select it and
+press Enter) to edit it. The group has a name, an enabled box, a *Match*
+choice (*All conditions are true (AND)* or *Any condition is true (OR)*), a
+member checklist, and the group's trigger, check timing, hit policy and run
+scope (a reversed run range is refused; *to* labels the range's end; errors clear as soon as a field changes). Editing a group's name or enabled state keeps its counters; changing policy or membership resets only the edge state. Grouped breakpoints become condition-only: the group owns triggering, hit policy, run scope and check timing, and members do not pause on their own. Removing a group returns its
+members to standalone breakpoints. A group with no enabled member conditions
+does not run.
+
+[[dialog-continue-limits]]
+== Continue with limits
+
+*Continue with limits* runs a stepped session at full speed with an optional
+bound, so you can stop after a number of scheduler entries or at a simulation
+time even when no breakpoint fires. Open it from *Debug ▸ More Steps ▸
+Continue with limits…*. It is available whenever a valid model can be
+simulated, including when the model has no breakpoints.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Stop after scheduler entries |tick box and number |Stop once this many scheduler entries have been processed, counted from the current position. Off means no entry bound.
+|Stop at time |tick box and number |Stop at the first scheduler entry at or past this displayed simulation time. The label names the model's display unit. Off means no time bound. Time limits apply per run and reset at a run boundary; the actual stop time can be later than the target when the next entry jumps ahead, and the stop report shows both the requested target and the actual time.
+|Run boundary |radio buttons |*Stop at the end of the current run*, or *Continue into the next run, then stop at its end*. The second choice crosses one run boundary and is disabled on the last configured run.
+|===
+
+*OK* starts Continue and closes the dialog. Continue stops at the first
+enabled breakpoint, at whichever limit is reached first, at the chosen run
+boundary, or when you select *Pause*. With no breakpoints and no limit it
+runs to the run end. *Cancel* starts nothing. *Help* opens this section.
+
+[[dialog-import-breakpoints]]
+== Import breakpoints
+
+*Import breakpoints…* in the Breakpoints dock more menu reads a JSON file
+exported by *Export breakpoints…*. A summary shows the number of
+breakpoints/logpoints, watch expressions and groups and how many are
+invalid. *Replace current* swaps the debug set; *Add to current* merges
+definitions (new ids for collisions; watch expressions and groups added
+without duplicates). A malformed file changes nothing. Valid files with
+missing references or bad expressions import those rows as invalid, with
+their reasons; nothing is silently retargeted. Import marks the model dirty.

@@ -3,9 +3,9 @@
 One grammar, shared by the command line (`raptor run --set`, `raptor get`,
 `raptor set`), and anything else that wants to name a field in a string::
 
-    block:Pump A.fail_dist=lognormal
+    block:Pump_A.fail_dist=lognormal
     block:12.fail_params=4,0.5
-    block:Pump A.repair_params[0]=36
+    block:Pump_A.repair_params[0]=36
     node:N3.k=2
     event:Gate.prob=0.9
     hier:Landing.name=Gear
@@ -510,8 +510,8 @@ def help_text() -> str:
         "after the last dot",
         "",
         "EXAMPLES",
-        "  --set 'block:Pump A.fail_dist=weibull' --set "
-        "'block:Pump A.fail_params=1.5,500'",
+        "  --set 'block:Pump_A.fail_dist=weibull' --set "
+        "'block:Pump_A.fail_params=1.5,500'",
         "  --set 'block:12.repair_params[0]=36'",
         "  --set node:N3.k=2",
         "  --set system.runs=200 --set system.length=8760",

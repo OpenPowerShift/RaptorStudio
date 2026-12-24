@@ -1,0 +1,317 @@
+= Checking and explaining a model
+
+These commands tell you about a model: what is in it, whether it can run, what looks doubtful, and what causes its downtime.
+
+[[cli-info]]
+== raptor info
+
+Describes a model: its elements, settings and pools. `describe` is another name for it.
+
+// BEGIN GENERATED info
+[source,console]
+----
+raptor info [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json\|markdown` |Output format (default text).
+|`--element` `SELECTOR` |One element, by name or Kind:N, in full.
+|===
+// END GENERATED info
+
+[source,console]
+----
+raptor info plant.rbds
+raptor info plant.rbds --element Pump_A
+----
+
+Start here with a model you have not seen before. It also shows the model's time unit, which you need before you give any time or length to another command.
+
+[[cli-validate]]
+== raptor validate
+
+Checks each model as a run would, without running it. An `.rbds` file is also checked against the format's schema.
+
+// BEGIN GENERATED validate
+[source,console]
+----
+raptor validate [options] MODEL...
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`). You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|`--strict` |Warnings are failures too.
+|===
+// END GENERATED validate
+
+[source,console]
+----
+raptor validate models/*.rbds
+raptor validate plant.rbds --strict -f json
+----
+
+The Windows Command Prompt and PowerShell do not expand `*`: name each file there.
+
+It exits with code 3 when any model has an error, or a warning with `--strict`, and with code 2 when a file cannot be read and no other model has an error. A model that passes can run; that does not make it right. Follow with <<cli-advise>>.
+
+*In the window:* <<cmd-home-validate>>.
+
+[[cli-advise]]
+== raptor advise
+
+Looks for things a reliability engineer would question: redundancy that cannot work, placeholder data, spares or crews that cannot keep up, maintenance that cannot pay, too few trials.
+
+// BEGIN GENERATED advise
+[source,console]
+----
+raptor advise [options] [MODEL...]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`). You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json\|md` |Output format (default text).
+|`--min-severity` `error\|warning\|advice\|info` |Hide findings below this level (default: show all).
+|`--only` `IDS` |Comma list of rule ids or prefixes to run, e.g. M-SPR,M-PM-003.
+|`--skip` `IDS` |Comma list of rule ids or prefixes to leave out.
+|`--why` |Print the reasoning under each finding (text format).
+|`--strict` |Exit 3 on warnings as well as errors.
+|`--simulate` |Also run each model with its own settings and say how far to trust the results.
+|`--target` `EXPR` |A requirement to judge the run against, e.g. 'system.ao>=0.995' (implies `--simulate`; repeatable).
+|`-j`, `--jobs` `N` |Worker processes for `--simulate` (default 1).
+|`--progress` `auto\|bar\|json\|none` |Progress of `--simulate` on stderr (json: one object per line).
+|`--list-rules` |List every rule and exit.
+|`--ignore` `RULE[@TARGET]` |Dismiss a finding in the model file (written back): RULE for every finding of it, RULE@block:3 for one; repeatable.
+|`--restore` `RULE[@TARGET]` |Bring back a dismissed finding (written back); repeatable.
+|`--reason` `TEXT` |Why the `--ignore`d findings do not apply (kept in the model).
+|===
+// END GENERATED advise
+
+[source,console]
+----
+raptor advise plant.rbds --why
+raptor advise plant.rbds --target 'system.ao>=0.995'
+raptor advise plant.rbds --ignore M-SPR-001@block:3 --reason 'Spare held by the supplier'
+----
+
+By default nothing is run. `--simulate`, or `--target`, also runs the model and judges how far to trust the results. A target can be met, missed or too close to call; the last means the trials are too few to decide. A missed target is a warning, so the exit code is 0 unless you add `--strict`. See <<cli-targets>>.
+
+CAUTION: `--ignore` and `--restore` change the model file, and remove the versions kept inside it (see <<cli-safe>>).
+
+*In the window:* <<panel-advisor>>. *Rules:* xref:reference:advisor.adoc[Advisor rules].
+
+[[cli-health]]
+== raptor health
+
+Summarises a model's size and tidiness: element counts, errors and warnings, unnamed elements, repeated block names and pools nothing uses. It exits with code 3 when the model has an error. For the full messages use <<cli-validate>>, and for the contents <<cli-info>>.
+
+// BEGIN GENERATED health
+[source,console]
+----
+raptor health [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED health
+
+[source,console]
+----
+raptor health plant.rbds
+----
+
+*In the window:* <<cmd-home-health>>.
+
+[[cli-explain]]
+== raptor explain
+
+Runs a model and traces every system outage to the element that started it and to a cause: repair, waiting for a spare, waiting for people, a logistics delay, planned maintenance or a dependency.
+
+// BEGIN GENERATED explain
+[source,console]
+----
+raptor explain [options] [MODEL]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-n`, `--runs` `N` |Number of runs (default: the model's own).
+|`-j`, `--jobs` `N` |Worker processes (default 1; more is reproducible but gives different numbers from `-j` 1).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); the runs finished by then are kept and the Story says so.
+|`--target` `EXPR` |A requirement for the Story's headline, e.g. 'system.ao>=0.995' or 'mdt&lt;=5' (repeatable; the first is the headline); 'system.capacity>=0.95' is the capacity target, drawn on the capacity charts.
+|`--analysis` `LIST` |weak,cost,capacity for this run (replaces the model's setting; the file is untouched): the cost and lost-capacity charts need them.
+|`--importance` `MODE` |Also estimate importance measures: improvement, risk or both (importance-quadrant needs both); one extra batch per block, two for both. One of: none, improvement, risk, both.
+|`--top` `N` |How many elements to list (default 10).
+|`--yearly` |Also slice availability by period (a year when the model's unit measures time) and give percentiles: what a bad year looks like.
+|`--year-length` `T` |Period length in the model's time unit (implies `--yearly`).
+|`--year-offset` `T` |Where the first period starts (default 0).
+|`--below` `A` |Report the share of periods with availability below A, e.g. 0.97 (implies `--yearly`).
+|`--capacity-rule` `proportional\|marginal\|first_failed` |How to share a capacity-analysis run's lost flow among the elements that were down (default proportional).
+|`--report` `PATH` |Also write the report for a reader who wants the answer: PATH.pdf or one self-contained PATH.html (the GUI's File > Export PDF).
+|`--report-include` `LIST` |Report sections, comma separated, from diagram, story, results (every result table) and data_tables (default diagram,story).
+|`--play` `PATH.html` |Also write the results as a story that plays itself: one self-contained web page, the charts drawn one at a time with a sentence each (the GUI's Play the story).
+|`--story` |Print the Story: headline against target, distribution, drivers, findings and key numbers.
+|`--chart` `NAME` |Also build one chart from this run, e.g. downtime-pareto or availability-ladder (see `--list-charts`).
+|`--chart-svg` `PATH` |Write the chart as SVG (implies `--chart` when it is missing).
+|`--chart-page` `screen\|slide\|a4\|a3` |Page the SVG is drawn for: a bigger page gives long names more room; slide, a4 and a3 also set the physical size (default screen, 760 x 400).
+|`--chart-min-share` `S` |Fold the items below this share of the whole (0 to 1, e.g. 0.01) into one 'N others' row or cell; rankings and treemaps only.
+|`--chart-fold` `MODE` |The Charts tab's Others control: top:10, top:20, fraction:0.25 (top quartile) or tail:0.05 (fold the smallest items making up the last 5 % of the total); replaces `--chart-min-share`.
+|`--sankey` `hierarchy\|cause` |Capacity-sankey grouping: lost flow by hierarchy then cause (default), or straight to the causes.
+|`--no-delivered` |capacity-sankey: leave out the delivered branch so a small loss fills the figure.
+|`--chart-run` `N` |The run a one-run chart over time shows (availability-through-run, interval-availability, capacity-through-run; default 1).
+|`--y-floor` `F` |Lower limit of an availability chart over time, 0 to 1 (default: fitted to the data).
+|`--hierarchy` `NAME\|ID` |Scope an element chart to one hierarchy (name, id or path like 'Intake > Pump house').
+|`--hierarchies` `LIST` |Two to six hierarchies for the overlay, comma separated (name, id or path).
+|`--compare-to` `RUN-ID` |Reserved; it cannot find a stored run yet, so leave it out.
+|`--depth` `N` |Hierarchy level for the ranking charts and the maximum rings for the sunburst (default: all, or top level for rankings).
+|`--list-charts` |List the chart names and exit.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr: set-up, replications and the attribution replay (json: one object per line).
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED explain
+
+[source,console]
+----
+raptor explain plant.rbds -n 500 -j 4 --top 5
+raptor explain plant.rbds --yearly --below 0.97
+raptor explain plant.rbds --report plant.html
+raptor explain plant.rbds --chart downtime-pareto --chart-svg drivers.svg
+----
+
+*Reading the result.* Each share of downtime has a standard error. If two elements' shares differ by less than about two standard errors, do not rank one above the other. A large share for *waiting for a spare* points to stock, not to a better component.
+
+*The Story* is a short written summary of the run: whether it met the target, and what held it back. `--story` prints it, and `--target` gives it the requirement to judge.
+
+*If it is cut short.* When `--timeout` stops the runs early, the causes are not worked out. Without `--story` or `--target` you then get an error, with exit code 1.
+
+*Charts and reports.* `--list-charts` names the charts. Cost and lost-capacity charts also need `--analysis cost` or `--analysis capacity`. `--report` writes a page for a reader who wants the answer rather than the data.
+
+*In the window:* <<panel-drivers>>, <<cmd-results-downtime-overlay>>.
+
+[[cli-spf]]
+== raptor spf
+
+Lists the single points of failure (SPF): every block whose failure, alone, brings the system down. Nothing is simulated. Events are listed only for a model with phases, as in Raptor 7. In a model without phases, test each event with <<cli-fev>>.
+
+// BEGIN GENERATED spf
+[source,console]
+----
+raptor spf [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-o`, `--output` `FILE` |Write the legacy-format text file to FILE.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|`--criticality` |Add the criticality column to the file (a developer option).
+|===
+// END GENERATED spf
+
+[source,console]
+----
+raptor spf plant.rbds
+----
+
+An empty list does not prove that the system is safe: two failures together, or a common cause that is not in the model, can still bring it down.
+
+*In the window:* <<cmd-results-spof>>.
+
+[[cli-diff]]
+== raptor diff
+
+Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings. It compares models, not results.
+
+// BEGIN GENERATED diff
+[source,console]
+----
+raptor diff [options] A B
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`A` |The reference model.
+|`B` |The model to compare with it.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json\|md\|csv` |Output format (default text).
+|`--ignore` `CATS` |Comma-separated categories to leave out (default layout,derived; categories: layout, derived, identity, failure, repair, streams, sparing, maintenance, logistics, dependency, cost, phasing, capacity, structure, system, project, other).
+|`--all` |Ignore nothing (same as `--ignore` '').
+|`--match` `auto\|name\|id` |How elements are paired: name then id (auto), name only, or id only (default auto).
+|`--only` `GROUPS` |Print only these comma-separated groups: elements, links, structure, system, rates, spare_pools, resources, triggers, phases, project.
+|`--exit-code` |Exit 1 when the models differ and 0 when they do not (like git diff `--exit-code`).
+|===
+// END GENERATED diff
+
+[source,console]
+----
+raptor diff old.rbds new.rbds
+raptor diff old.rbds new.rbds --only elements,links --exit-code
+----
+
+Moved elements and calculated columns are left out unless you use `--all`. With `--exit-code` it returns 1 when the models differ, which suits a script or a continuous-integration check.
+
+*In the window:* <<cmd-home-diff>>.

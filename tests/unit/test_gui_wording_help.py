@@ -28,10 +28,7 @@ RBD = REPO / "tests" / "data" / "models"
 # canonical AsciiDoc sources; the test matrix does not install Node/Pandoc and
 # no rendered HTML is committed.
 DOC_SOURCES = {
-    help_targets.MANUAL: (
-        REPO / "docs" / "manual.adoc",
-        REPO / "docs" / "manual-reference.adoc",
-    ),
+    help_targets.MANUAL: (REPO / "docs" / "manual.adoc",),
     help_targets.DIALOGS: (REPO / "docs" / "dialogs.adoc",),
     help_targets.PANELS: (REPO / "docs" / "panels.adoc",),
     help_targets.HELP: (REPO / "docs" / "help.adoc",),
@@ -45,6 +42,13 @@ DOC_SOURCES = {
     help_targets.PREVENTIVE: (REPO / "new_docs" / "chapters" / "ch09-preventive.adoc",),
     help_targets.PHASING: (REPO / "new_docs" / "chapters" / "ch-phasing.adoc",),
 }
+#: The Reference Manual's chapters: reference-dialogs/studies.html is
+#: written in docs/reference/dialogs/studies.adoc.
+DOC_SOURCES.update({
+    page: (REPO / "docs" / "reference" / part / f"{stem}.adoc",)
+    for page in vars(help_targets).values() if isinstance(page, str)
+    for part, stem in re.findall(r"/reference-([\w-]+)/([\w-]+)\.html$", page)
+})
 
 
 @pytest.fixture(scope="module")
@@ -129,9 +133,9 @@ def test_block_defaults_and_preferences_open_their_own_sections():
     from raptor.gui.ui import context_help
     assert context_help.resolve_title(
         "New block: failure, repair and sparing") == (
-            help_targets.DIALOGS, "dialog-new-block")
+            help_targets.DIALOG_SETTINGS, "dialog-new-block")
     assert context_help.resolve_title("Preferences") == (
-        help_targets.DIALOGS, "dialog-preferences")
+        help_targets.DIALOG_SETTINGS, "dialog-preferences")
     # a title with a detail after the dash is looked up by its name
     assert context_help.resolve_title("Rates — Use a Saved Rate") == (
         context_help.resolve_title("Rates"))

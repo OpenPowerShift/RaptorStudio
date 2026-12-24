@@ -1,0 +1,244 @@
+= The main window
+
+The main window is a canvas with a ribbon above it, panels around it and a
+status bar below it. This chapter covers the parts that belong to no single
+panel.
+
+[[panel-window]]
+== The window and the ribbon
+
+The ribbon is the command strip along the top. Each tab groups related
+commands, and each group has a label. The complete control-by-control list,
+with tooltips and shortcuts, is on xref:reference:ui-reference.adoc[Every
+ribbon control].
+
+The title bar names the file and the hierarchy level on screen, for example
+*plant.rbds — Pump house (ID 20)*. An asterisk after the name means the model
+has unsaved changes. A model that has been saved as a version also names the
+version it is based on.
+
+One window holds one model. Opening another model when this window already
+holds a model worth keeping (one with a file or one you have edited) opens a
+second window; each window has its own undo history and results. See
+<<several-models,Several models at once>> in the
+Reference Manual.
+
+[[panel-canvas]]
+== The canvas
+
+The canvas is the diagram. It shows one hierarchy level at a time: the home
+level, or a level you have opened by double-clicking a hierarchy oval.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Select* tool (Q) |Select, move and edit elements. A plain click replaces the
+selection; *Ctrl*+click and *Shift*+click add to it.
+|*Connect* (*Ctrl+6*) |Click the source element, then the target, to draw a
+link.
+|*Add Block* (*Ctrl+2*), *Add Node* (*Ctrl+3*), *Add Event* (*Ctrl+4*), *Add
+Hierarchy* (*Ctrl+5*) |Click empty canvas to place the element, click a link to
+insert it in series, or click a block, event or hierarchy to add it in
+parallel.
+|*Quick Add* (*Space* or /) |Repeat the selected block in series or parallel,
+or add a copy or a part type.
+|Pan |Drag with the middle mouse button.
+|Zoom |*Ctrl*+wheel, the zoom control in *View*, or the minimap.
+|Context menu |Right-click an element or the canvas for the actions that
+apply there: *Copy*, *Cut*, *Paste Here (at pointer)*, *Duplicate*,
+*Duplicate in Parallel…*, *Array…*, *Paste Special*, *Move to parent level*,
+*Out of Service*, *Remove Links*, *Delete*, *Tags…*, *Properties* and *Focus
+on Dependency*.
+|Minimap |A small overview in the corner of the canvas. Drag its viewport to
+move around a large diagram; click to jump.
+|===
+
+The status bar names what a click will do while an Add tool is active: an
+accent halo means the element can be placed, a red halo means it cannot be
+placed, and the status bar says why.
+
+The canvas also carries the result overlays: *Share of downtime*, *Lost
+capacity*, *Weak links*, *Capacity*, *Cost*, *Spares*, *Importance* and
+*Advisor findings*. They are chosen on the *Results* tab under *Show on
+Canvas*. Only one overlay is shown at a time; *View ▸ Focus* dims the
+elements that do not matter for it.
+
+While a debug session, an animated run, or Failure Effects View colours the
+elements, the state colour legend runs along the bottom edge of the canvas,
+starting at the left. It keys every live state colour, including the
+under-stress and over-stress shades of Running and Standby, and shows a
+diagonal-hatch swatch for phased elements. In Failure Effects View it also
+adds a cross-hatch swatch for a state induced by a dependency. When the
+legend would reach the minimap, the minimap moves up to stay clear of it.
+
+The canvas stays blank until you open or create a model. A model with no
+elements shows an empty level, not an error.
+
+The full canvas behaviour — inserting on a link, adding in parallel,
+dragging an unconnected element onto a link or a block, copy and paste, routing points and Auto Layout — is in
+<<canvas-editing,Building on the canvas>> and
+<<overlapping-elements,Elements on top of each other>>.
+
+[[panel-status-bar]]
+== Status bar
+
+The status bar runs along the bottom of the window. It narrates the
+application and carries the run's live numbers.
+
+[cols="2,5",options="header"]
+|===
+|Part |What it shows
+
+|Message area |What just happened, what a hovered control does, or why a
+control is disabled. Messages that matter stay longer.
+|Run clock |*Run 3 of 10*, the simulated time while *Animate* is on, the run
+mode (*Running (8 cores)*, *Paused*, *Stopping (8 cores)*) and the time left.
+Hover for the full sentence and the expected completion time. The time left
+appears after about 5 seconds. RAPTOR Studio works it out again every 5 seconds
+from the speed of the last 30 seconds, and counts the time it takes to add the
+finished runs to the results.
+|Progress |The run's percentage and, during a save or export, the same kind of
+progress.
+|Live readouts |During *Animate*: the system-status square, the active phase
+chip (*Phase n/N · name*, with *MISSION* or *Nonmission*) directly beside it
+for phased runs, Ao, MTBDE, MDT, tracked average R and the
+green/yellow/red time split.
+|Validation badge |The model's state: *✓ Model OK*, *✓ Model OK · N warnings*,
+or *✗ Invalid: N problems · M warnings*. Click for the Issues list (*F7*).
+|Overlay chip |The active canvas overlay and, for Focus, the slider that sets
+how much is dimmed.
+|Units chip |The model's display unit.
+|Results-in-file chip |Whether the file holds results: a tick, a dot, a minus
+or an exclamation mark. Hover for the full sentence; click for the setting
+and *Remove Results from File*.
+|Cores chip |How many cores the next run will use and how many the computer
+has. Click to change it.
+|===
+
+A message that is passing never pushes the run's numbers off the bar: the
+readouts step aside until the message clears. On a narrow window, RAPTOR Studio
+removes the run mode first, then the *Run* and *t =* captions.
+
+[[run-progress-minimized]]
+=== Following a run with the window minimised
+
+You do not have to open RAPTOR Studio to see how a run is going:
+
+* *The window title* leads with the progress, for example *43% · ≈ 12 min left ·
+WindFarm7.rbds — RAPTOR Studio*. Most desktops show the title when you point at
+the taskbar button. After the last run it reads *Preparing results*.
+* *The taskbar button* shows the same progress. On Windows the button fills up,
+and turns yellow while the run is paused and red if it fails. On macOS the Dock
+icon carries the percentage. KDE's task manager and Ubuntu's dock draw a small
+bar when RAPTOR Studio's launcher is installed: the Linux packages install it,
+and `raptor register-file-types` does so for a pip install. Other desktops,
+plain GNOME included, show no bar.
+* *A notification* says when the run finishes, fails or needs an answer, if you
+are using another program and the run took more than 10 seconds. It gives the
+number of runs and the availability. Switch it off with
+*Preferences ▸ Working ▸ Notifications*.
+
+[[panel-file-view]]
+== File view
+
+The *File* button at the start of the ribbon opens the File view. *Alt, F*
+does the same.
+
+[cols="2,5",options="header"]
+|===
+|Section |What it does
+
+|*File* |The navigation column for the current model: *New*, *Open*, *Save*,
+*Save As*, *Remove Results from File…*, *Save Version Now…*, *Version
+History…*, *Preferences…*, *About*, *Close*, *Quit*, *Differences…*, and the AI
+Assistant link. The page also holds the recent files, *More examples*, *All
+recent files*, the *Learn* buttons, the *Did you know?* tip card, and *Show this
+page when RAPTOR Studio starts*.
+|*New* |Starting examples in *Basics*, *Advanced*, and *Tutorial Examples*.
+Each card names the feature it exercises.
+|*Recent* |The recent files, with a search field and *Browse…*. Right-click a
+file to remove it, or to clear the whole list.
+|*Import* |*Import Availability Workbench…*, *Import Table…*, and *Data Table
+Template…*.
+|*Print and Export* |*Print…*, *Export…* (*Ctrl+E*), *Export to Availability
+Workbench…*, *Check Availability Workbench Export…*, *Export Reduced AWB
+Model…*, *Export Tables…*, *Copy View*, and *Share-safe Copy…*.
+|===
+
+The File view closes with *Esc* or by choosing a command. A command that
+needs a model is disabled when none is open; its tooltip gives the reason.
+
+When the recent list is empty it says *Files you open or save will appear
+here.* A search that matches nothing says so.
+
+[[panel-layout]]
+== Panel layout
+
+* Side panels (Model Explorer, Part Library, Inspector, Breakpoints, Live
+Log, Advisor, Tags and the Failure Effects inspector) dock on the left or the
+right. Drag a panel by its title bar, or right-click the title bar and choose
+*Move to Left Dock* or *Move to Right Dock*, to move it between the sides.
+Each side is one full-height tabbed slot: moving a panel there joins that
+side's tabs and brings the panel to the front.
+* Bottom panels (Results, Data Tables and Run) dock only along the bottom.
+* Each title bar has a minimise arrow (◂ or ▸ on a side panel, ▾ on a bottom one), which
+collapses the panel to its title bar; click it again to restore the panel.
+* Drag any panel's title bar off the window, click its float button, or
+right-click the title bar and choose *Float Window*, to put it in its own
+window. To dock it again, click *Redock* in its title bar or double-click the
+title bar; right-clicking a floating bottom panel also offers *Dock at
+Bottom*. Where the desktop lets RAPTOR Studio see the drop (Windows, macOS,
+Linux on X11), dropping the window on the main window also docks it: a side
+panel goes to the nearer side, a bottom panel to the bottom. On a Linux
+Wayland desktop the window manager moves the window, so use *Redock* instead.
+* A floating window can be made as small or as large as you like; the
+minimum sizes a panel keeps while docked return when it docks again.
+* Right-click any title bar for *Reset Layout*.
+* Drag the splitter at the edge of the canvas to widen or narrow a side dock.
+Side docks compress freely to a small floor, and the chosen width is remembered
+per side.
+* *Arrange ▸ Layout ▸ Reset Layout* puts every panel back where it starts,
+docked and open, and forgets the saved layout (also in *Run a Command…*,
+*Ctrl+Shift+P*).
+* A side panel closed with its title-bar ✕ collapses to a rotated label;
+click the label, or the panel's ribbon button, to open it again.
+* RAPTOR Studio saves the layout when the window closes and restores it next
+time.
+
+The Results panel can be floated with *Results ▸ Float Window*. Closing that
+window returns the Results panel to the main window.
+
+[[several-models]]
+== Several models at once
+
+A second model opens in a **second window**. *Open*, *New* and the
+examples do this whenever the window you are in holds a model worth
+keeping, meaning one with a file or one you have edited. A window with
+nothing in it, or with a new model you have not touched, is reused
+instead. If the file you choose is already open, that window is brought
+forward rather than opening it twice.
+
+Each window is a whole RAPTOR Studio window with its own model, undo
+history and results. To keep the older behaviour, where opening a model
+replaces the one in the window, set *Preferences ▸ Working ▸ Open another
+model in* to *this window*.
+
+Two places list the models open in other windows: Compare's *Add models*
+menu and Differences' *An open or recent model* list (see
+<<dialog-differences,Differences>>). Crash recovery keeps one
+copy per window; the first window you open after a crash offers all of
+them.
+
+[[keyboard-alt-tips]]
+== Keyboard: Alt key tips
+
+Press and release *Alt* to put a letter over *File* and each ribbon tab.
+Press a tab's letter (for example *R* for Results) to open it and show a
+letter over each of its buttons, then press a button's letter to run it:
+*Alt, R, S* is Results ▸ Show Results. *Alt+R* held together goes straight
+to the Results letters. *F* opens the File view. *Backspace* goes back one
+step; *Alt* again, *Esc* or any other key hides the tips. Controls that are
+not plain buttons (combo boxes, spin boxes) have no letter and are reached
+with *Tab* or the mouse. The complete list of shortcuts is in the
+Keyboard Shortcuts page (Help tab).

@@ -44,13 +44,14 @@ def add_parser(sub: Any) -> None:
     p = s.add_parser("spares", help="spare stock levels")
     p.add_argument("model", metavar="MODEL")
     p.add_argument("--target", metavar="EXPR", default="system.ao>=0.995",
-                   help="e.g. system.ao>=0.995 (default)")
+                   help="the requirement (default system.ao>=0.995)")
     p.add_argument("--pools", metavar="NAMES",
                    help="comma list of pool names (default: every finite pool)")
     p.add_argument("--mode", choices=("meet", "curve"), default="meet",
                    help="cheapest that meets (default) or the trade-off curve")
     p.add_argument("--budget", type=int, default=40, metavar="N",
-                   help="most simulation points to evaluate (default 40)")
+                   help="most stock combinations to simulate, not money "
+                        "(default 40)")
     p.add_argument("-n", "--trials", type=int, metavar="N",
                    help="runs per point (default: the model's own)")
     p.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
@@ -83,9 +84,10 @@ def add_parser(sub: Any) -> None:
     r.add_argument("--resources", metavar="NAMES",
                    help="comma list of resource names (default: all)")
     r.add_argument("--target", metavar="EXPR", default="system.ao>=0.995",
-                   help="e.g. system.ao>=0.995 (default)")
+                   help="the requirement (default system.ao>=0.995)")
     r.add_argument("--extra", type=int, default=3, metavar="N",
-                   help="sizes above the seed to try (default 3)")
+                   help="how many sizes to try above the first estimate "
+                        "(default 3)")
     r.add_argument("-n", "--trials", type=int, metavar="N")
     r.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
     r.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")

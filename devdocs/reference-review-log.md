@@ -15,6 +15,27 @@ when both reviewers have seen the final text.
 | `docs/ui-reference.adoc` | approved 2026-12-12 | approved 2026-12-12 | Wrapper page; generated partial drift-tested |
 | `docs/manual-reference.adoc` | generated | n/a | Generated from the live GUI; drift test |
 
+## Reference Manual in chapters (2026-12-24)
+
+The long pages were split into the chapters in `docs/reference/`. Every entry
+in the command and command-line chapters was new, and each one was reviewed by
+a reliability expert, against the code, and by a junior engineer, who read only
+the page. Each returned a verdict for every entry, and read the corrected text
+in a second round.
+
+| Chapters | Entries | Reliability expert | Junior engineer |
+| --- | --- | --- | --- |
+| File, Model, Help | 66 | 28 with findings, 15 blocking points | 28 with findings |
+| Arrange, Data, View, canvas menus | 64 | 22 with findings, 8 blocking points | 40 with findings |
+| Analyse, Simulate, Debug, Results | 66 | 23 with findings, 14 blocking points | 36 with findings, stepping topic included |
+| Command line | 70 | 33 with findings, 27 blocking points | 41 with findings |
+
+The last corrections, from the second round, were applied by the author and
+checked by the tests; the reviewers gave their exact wording. The window,
+dialog and topic chapters hold text that was reviewed before (see above) and
+moved. They were corrected where an entry's review showed a fault, but were not
+reviewed again line by line.
+
 ## How the reviews ran
 
 Each page was read by a technical reference reviewer against the source code

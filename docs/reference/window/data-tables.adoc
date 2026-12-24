@@ -1,0 +1,256 @@
+= Data Tables
+
+Data Tables show the model as rows and columns, so you can check, filter and
+change many elements at once.
+
+[[panel-data-tables]]
+== The Data Tables panel
+
+*View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*) edits the model as
+spreadsheets, one tab per element type or per section of the `.rbds` file.
+Only some cells are editable; invalid values are put back when you leave the cell.
+
+Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
+hierarchy level currently on the canvas; the header says “current level: 8 of
+17 blocks…” when the model has nested levels. Tick *Whole model* to see every
+level at once, or use Model Explorer to reach the others.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Tab bar |Blocks, Costs, Nodes, Events, Spare Pools, Resources, Triggers,
+Phases, Sparing, Preventive Maintenance.
+|*Whole model* |Shows every level in the same grids, with an extra *Level*
+column. Rows of the level that is open on the canvas stay editable; other
+levels are read-only unless *Edit all levels* is ticked.
+|*Edit all levels* |Allows edits on rows of any level. Each edit is checked by
+the same rules and is one undo step.
+|*Add Row*, *Remove Row* |Add or remove a row on the tabs that support it.
+|*Export CSV…* |Writes the visible rows of the current table.
+|*Export Tables…* |Opens the Export Tables dialog.
+|*Fit columns* |Sizes every column to its widest visible value.
+|*Refresh* |Re-reads the model into the tables.
+|Filter row |*Ctrl+F*, or right-click the column headings and choose *Filter
+rows*.
+|===
+
+Selecting several rows and editing one cell applies the change to that column
+on every selected row, in one undo step. A message above the table says “N
+rows selected. Editing a cell will change all N.” Rows hidden by a filter are
+not changed. With *Whole model* ticked, only rows of the open level change
+unless *Edit all levels* is ticked. The first time in a session, RAPTOR Studio
+asks you to confirm the change.
+
+The Blocks tab is a table. The filter row accepts text, phrases
+(`"main pump"`), wildcards (`Pump*`, `?`), comparisons (`>0.9`, `5..10`),
+`blank` and `nonblank`. Separate terms with a space for AND, or with `|` or `,`
+for OR. A filter that RAPTOR Studio cannot parse turns red, and the table
+stays unfiltered.
+
+An empty table says what it is empty of, for example *No blocks on this
+level* or *No triggers in this model*. With no model open, the grids are empty
+and each tab shows its own empty-state note.
+
+[[data-tables]]
+== Columns and editing rules
+
+Open Data Tables from *View ▸ Panels ▸ Data Tables*. It shows the model as
+spreadsheets, one tab per element type or per section of the `.rbds` file.
+<<panel-data-tables>> lists every control. This section lists the columns and
+explains the editing rules.
+Only some cells are editable; invalid values revert on entry.
+Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
+hierarchy level currently on the canvas; the header says "current level:
+8 of 17 blocks…" when the model has nested levels. Tick **Whole model**
+to see every level at once (see <<data-tables-whole-model>>), or use Model Explorer to reach
+the others.
+Model Explorer highlights the level on screen (Home, or the hierarchy you
+are inside) and the window title ends with its name and ID, for example
+"— Pump_Hierarchy (ID 20)".
+
+**Select elements** above the tree chooses elements by kind (blocks, nodes, events
+or hierarchies), by tag, and by a name pattern where `*` matches any text
+and `?` one character. The matching rows are selected together. When they
+share a level, the canvas selection follows, so Inspector, Mass Edit,
+Tags and locate work as on any other selection; a selection that spans
+levels keeps every match for Data ▸ Tags and shows the first one.
+
+Selecting several blocks (or nodes, or events) shows only the fields
+they have in common in the Inspector. A field whose values differ is
+empty and marked *Mixed*; leaving it empty changes nothing. *Apply* runs
+the edit on every selected element as one undo step. A selection that
+mixes element kinds is listed, with a pointer to Data ▸ Mass Edit.
+
+**Fit columns** sizes every column to its widest visible value, with
+extra room for the first column.
+
+[cols="2,6",options="header"]
+|===
+|Tab |Columns
+
+|Blocks
+|Name, ID, Failure Dist, Failure Param 1–3, # Failure Params, Repair
+Dist, Repair Param 1–3, # Repair Params, PM Frequency, plus read-only
+Failure/Repair Mean and Std Dev computed from the current parameters
+
+|Costs
+|Name, ID, Initial cost, Running cost, Standby cost, Idle cost, Repair
+fixed cost, Repair cost per time, Repair hold cost per time, PM fixed
+cost, PM cost per time, PM hold cost per time, Done fixed cost, Done
+cost per time, Spare cost, Emergency shipping cost — one row per block.
+A Pooled block's spare and emergency-shipping cells are read-only: its
+pool owns those costs. A cell edit changes that one cost on every
+selected row in one undo step
+
+|Nodes
+|Name, ID, Type (Regular / Start / End / Hierarchy In-Out), Required
+good (k), Out
+
+|Events
+|Name, ID, Distro, Param, Stream
+
+|Spare Pools
+|Pool Name, Routine ordering, Initial stock, New spares, Routine order
+interval, Emergency ordering, Emergency arrival time, Stock-level
+ordering, Reorder level, Reorder quantity, Reorder arrival time — see
+<<dialog-spare-pools,Spare Pools>> and
+xref:user-guide-operations:ch07-sparing.adoc[Sparing]
+
+|Resources
+|Pool Name, Units, Cost to acquire each, Fixed cost per use, Cost per
+time unit
+
+|Triggers
+|Trigger Name, ID, Repeats, First use offset, Distribution, Param 1–3 —
+schedules Preventive Maintenance
+
+|Phases
+|Phase Name, Number, Mission phase, Distribution, Param 1–3 —
+mission-phase durations and sequencing
+
+|Sparing
+|Name, ID, Sparing Type, Pool Name, Resource, New Spares, Order
+Interval — one row per block, cross-referencing the Spare Pools and Resources
+tabs
+
+|Preventive Maintenance
+|Name, ID, Frequency, Needs spare, Refresh, Defer (non-mission), Defer
+(unavailable), Failure resets — lists only blocks with PM enabled
+|===
+
+In **Whole model** mode each table also shows a **Level** column. The
+**Phases** column of a resource row is kept in the file for Raptor 7
+compatibility but is not shown or simulated.
+
+[[data-tables-whole-model]]
+== Whole model
+
+The **Whole model** box at the top of the Data Tables panel shows the blocks,
+their costs, nodes and events of *every* level in the same grids, with an
+extra **Level** column (`Home`, `Pump Bank`, `Pump Bank / Stage 2`). The
+header reads
+"Whole model (14 blocks across 4 levels)". Nothing is drawn on the canvas
+for the other levels, so it stays quick on large models. Rows on the level
+that is open on the canvas stay editable; rows of other levels are
+read-only (greyed, with a tooltip) unless **Edit all levels**, next to the **Whole model** box,
+is ticked. With it, a row of any level takes the same edits, checked by
+the same rules, each one undo step (Undo works from any level). Without
+it, right-click such a row and choose **Go to level** to open its level
+and select it on the canvas. Both settings last for the session and are
+not saved in the model. Sorting, filtering and CSV
+export work in both modes, and the Level column is exported only while it
+is shown.
+
+[[table-filters]]
+== Filtering a table
+
+Tables with more than 10 rows have a filter row under the column headings.
+It is hidden until you ask for it: press *Ctrl+F* while the table has the
+focus, or right-click the column headings and choose **Filter**. The
+Results tables (Capacity, Weak Link, Cost, Importance, the per-element
+table of the analytical results) and the Data Tables (Blocks, Costs,
+Nodes, Events, Sparing, Preventive Maintenance) have it. Short tables and
+the event log (which has its own filter box) do not.
+
+Enter a filter term in the column's filter box to keep only the rows that match that
+column; boxes in several columns must all match. Filtering hides rows
+rather than copying data, so it is fast on large tables, and it waits a
+moment (about 0.15 s) after you stop typing before it runs. A badge shows
+"Showing N of M". A box that cannot be understood turns red and the table
+is left unfiltered. *Clear* empties every box, and closing the filter row
+clears the filter.
+
+[cols="2,5",options="header"]
+|===
+|Type |Matches
+
+|`pump`
+|cells containing "pump", ignoring case
+
+|`"main pump"`
+|a phrase, spaces included
+
+|`Pump*`, `*_B`, `P?mp`
+|wildcards: `*` is any run of characters, `?` is one character. With a
+wildcard the whole cell must match, so `Pump*` means "starts with Pump"
+and `*pump*` means "contains"
+
+|`=Pump_A`
+|the whole cell equals the text (`=5` compares numerically)
+
+|`!pump`
+|does not match: cells that do not contain "pump"
+
+|`>0.9`, `>=5`, `<100`, `<=2`, `=3`, `!=0`
+|number comparisons
+
+|`5..10`
+|a number from 5 to 10, inclusive
+
+|`blank`, `nonblank`
+|empty, or non-empty, cells
+|===
+
+Separate terms with a space for AND (all must match) and with `|` or `,`
+for OR, which binds loosest: `>5 <10 | blank` means "(more than 5 and less
+than 10) or empty". A number term compares the cell's raw value; where a
+cell only has text, the number is read from it, ignoring thousands commas,
+a `%`, a leading `>` (a censored result) and a trailing unit such as
+"hours". A cell with no number never matches a number term.
+
+In the Data Tables the filter reads the model's own values (names,
+distribution names, parameters, means, full-precision costs), not the
+cell editors, so rows that are filtered out never build their editors. In
+the Sparing table only Name, ID and Sparing Type can be filtered. Export
+CSV writes only the rows the filter shows (the dialog says "only N of M
+rows"). Editing a cell so that its row stops matching does not hide the
+row from under your cursor; it goes at the next filter pass.
+
+[[data-tables-multi-edit]]
+== Changing several rows at once
+
+Select several rows (click row headings with *Ctrl* or *Shift*, or select
+a filtered set), then edit one cell in a selected row: the change is
+applied to that column on *every* selected row, in one undo step. While
+more than one row is selected the bar says "N rows selected. Editing a
+cell will change all N." and the status bar reports "Set <column> to
+<value> on N rows" afterwards. Editing a cell in a row that is not selected
+changes that row only. The first time in a session you are asked "Apply to
+N rows?" (with a Don't ask again box, which lasts until you quit).
+
+* Only rows that are shown are changed: rows hidden by a filter are never
+  touched, and in Whole model only rows of the open level are, unless Edit
+  all levels is ticked (others are skipped and counted).
+* Changing a distribution gives each row that distribution, re-seeding the
+  parameters where the old ones no longer fit; a Param *k* edit skips rows
+  whose distribution has no *k*-th parameter and says so.
+* Read-only and computed columns (means, standard deviations, # Params)
+  and names are never multi-edited.
+* All the rows are checked together by the input rules (see
+  <<input-rules>>): if one value is refused the whole change is refused
+  and every row reverts.
+* *Ctrl+D* (Fill Down) copies the top selected row's value in the current
+  column to the other selected rows. Pasting a single value with *Ctrl+V*
+  while the grid (not a cell editor) has the focus fills that column of
+  all selected rows. In a cell editor Ctrl+V pastes text as usual.

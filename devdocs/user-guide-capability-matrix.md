@@ -8,7 +8,7 @@ main path.
 
 Sources: `raptor --help` (39 commands), `raptor/gui/command_table.py`
 (about 200 commands), `docs/rbds.schema.json` (engine fields),
-`docs/manual.adoc`, `docs/MCP-reference.md`, and the README "What is new"
+`docs/manual.adoc`, `docs/reference/`, `docs/MCP-reference.md`, and the README "What is new"
 table.
 
 ## Modelling structure

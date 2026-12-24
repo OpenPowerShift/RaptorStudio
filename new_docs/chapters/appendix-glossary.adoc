@@ -70,7 +70,9 @@ every 10 outages.
 
 |Dependability
 |Like availability, but scoped to one mission's phases rather than
-the whole run. Only ever reported for a phased model.
+the whole run. For the whole system, it is only reported for a phased model.
+An element's own dependability needs no phases: it leaves out time spent on
+standby, in planned maintenance or held by a dependency.
 
 |Dependency
 |One element watching another and reacting to it: when the

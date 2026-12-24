@@ -1,0 +1,369 @@
+= Settings and block data
+
+Dialogs that set up the model, the application and many blocks at once.
+
+[[dialog-project-settings]]
+== Project Settings
+
+*Model ▸ Model ▸ Project Settings* opens the settings that belong to the
+whole model. The Model Explorer's *Project Settings* entry opens the same
+dialog. It owns the model's native time units, display unit and currency as
+well as its system streams. The stop condition, run length, statistics start,
+and trials are shown read-only, because the Run panel is their only editor.
+
+=== Run settings
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Stop at* |read-only |The stop condition, for example "Time simulation — finish at the run length". Set in the Run panel.
+|*Run length* |read-only |The run length in the shown unit. The row is labelled *Count* for a failure or cycle simulation.
+|*Statistics start* |read-only |The time at which statistics gathering starts, in the shown unit.
+|*Trials* |read-only |The number of trials, with thousands separators.
+|*Open Run Panel* |button |Applies the changes made in this dialog, closes it, and opens the Run panel.
+|===
+
+=== Model
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Time units* |choice |The time-unit label for this model: seconds, minutes, hours, kilo-hrs, mega-hrs, giga-hrs, tera-hrs, days, months, years, cycles, units, miles, kilometers, parts per million (PPM), or parts per billion (PPB). You can type your own. It relabels values and never converts a stored number.
+|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number. Saved in the model file.
+|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost. Saved in the model file.
+|*System comment* |text |A free-text note stored in the model's `COMMENTS` section with `Type` set to `System`.
+|*Ignore start failures* |tick box |Stores the model's `IgnoreStartFail` flag. Off by default.
+|*Ignore negative-value warning* |tick box |Stores the model's `ShowNegErrMsg` flag. Off by default.
+|===
+
+=== System streams
+
+The streams are shared random-number sequences. Each letter's number picks
+which of Raptor 7's seeded streams it uses. Every element set to that letter
+draws from the stream in turn, so the elements share one sequence rather than
+the same values.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Stream A* |number and tick box |A stream number from 0 to 10,000, and an *antithetic* box.
+|*Stream B* |number and tick box |As *Stream A*.
+|*Stream C* |number and tick box |As *Stream A*.
+|*Stream D* |number and tick box |As *Stream A*.
+|*Stream E* |number and tick box |As *Stream A*.
+|*Stream F* |number and tick box |As *Stream A*.
+|*Stream G* |number and tick box |As *Stream A*.
+|*Stream H* |number and tick box |As *Stream A*.
+|*Stream I* |number and tick box |As *Stream A*.
+|*Stream J* |number and tick box |As *Stream A*.
+|*Stream Anc* |number and tick box |The ancillary stream, with the same number range and antithetic box.
+|===
+
+An *antithetic* stream draws 1 − u in place of each draw u, which mirrors
+each draw. It is stored as a negative stream number. Antithetic draws pair
+runs to reduce variance.
+
+*OK* applies every change as one undo step named `System settings`. *Cancel*
+discards the edits. *Help* opens this section.
+A comment-only edit is part of the same step, and *OK* with no change adds no
+undo step. The dialog reports `Project settings updated` in the status bar.
+
+With no model open, the command is disabled. If the model has no
+`SYSTEM_DATA` row, the dialog does not open. A blank *Time units* value keeps
+the current label. The stream numbers are limited to the spin-box range, and
+the antithetic box stores the sign.
+
+[NOTE]
+====
+The dialog reads and writes the model's `SYSTEM_DATA` row and the `System`
+row of `COMMENTS`. There is no *Apply*: *OK* is the only commit, and
+*Cancel* keeps nothing.
+====
+
+*See also:* <<dialog-preferences>>, <<panel-run,Run panel>>.
+
+[[dialog-preferences]]
+== Preferences
+
+*View ▸ Appearance ▸ Preferences…* (*Ctrl+,*) changes settings that apply to
+RAPTOR Studio. Settings stored in a model file (display unit and currency)
+belong in *Model ▸ Project Settings*, not here. The dialog is one scrolling
+page: the list on the left jumps to a section, and the filter hides settings
+that do not match.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Filter settings…* |text |Hides every setting whose label and explanation do not match, and hides a section that has no match left. It never reveals the *Developer* section.
+|Preference sections |list |*Appearance*, *Working*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
+|*Show developer options* |tick box |Beside *Help* at the bottom. Shows the *Developer* section. Off by default; the choice is remembered, and the section also shows while one of its options is on.
+|===
+
+=== Appearance
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Theme* |tick box |*Dark theme*, off by default. Switches the window, canvas and chart surfaces. The View menu has the same switch. Applied when you press *OK*.
+|*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
+|*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
+|*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
+|*Live figures* |tick box |*Roll the figures to their new values*, on by default. While a batch runs, the digits on the Results *Overview* cards roll up or down as the figures change. When it is off, or *Reduce motion* is on, each number changes at once.
+|*Highlight changes* |choice |*Off*, *Any visible change* (the default), *Changes over 1%* or *Changes over 5%*. While a batch runs, the numbers in the Results *Tables* that the last update changed are tinted for about a second. *Reduce motion* turns it off.
+|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
+|*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
+|*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
+|===
+
+=== Working
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Auto-save* |tick box |*Auto-save the current file periodically*, off by default. Writes a separate recovery copy on a timer and never overwrites your own file.
+|*Auto-save every* |number |Minutes between recovery copies, from 1 to 120. The default is 5. Disabled while *Auto-save* is off.
+|*History steps* |number |The maximum undo and redo steps kept for a model, from 0 to 10,000. 0 shows as *Unlimited*. The default is 200. A change applies when the current model is closed or the next one is loaded.
+|*Unsaved changes before running* |choice |*Don't save automatically*, *Ask before running* (the default) or *Always save silently before running*. It decides what happens to unsaved changes when you press *Run*.
+|*Confirmations* |button |*Show all confirmations again*. Enabled when a *Don't ask again* box has switched a confirmation off. It lists them in its explanation and applies on *OK*.
+|*Open another model in* |choice |*A new window* (the default) or *This window (closing the open model)*. A window that holds nothing, or only an untouched new model, is always reused.
+|*Cores for full-speed runs* |read-only |The cores a full-speed run uses, shown as `Automatic (N)` or a number. It is a read-out: change the value in the Run panel or the Cores box beside *Run*.
+|*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
+|*Notifications* |tick box |*Notify me when a run ends*, on by default. A run that took more than 10 seconds shows a desktop notification when it finishes, fails or needs an answer, if you are using another program at the time.
+|*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
+|*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
+|===
+
+=== Advanced
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Time units for new models* |choice |The native time unit a new model starts with: hours (the default), days, weeks or cycles. You can type another unit. It never changes an existing model.
+|*Starting experiment* |choice |The run settings a new model is seeded from: *Quick check* (the default), *Steady state*, *Endurance / convergence* or *Endgame*.
+|*Exponential entered as* |choice |*Mean* (the default) or *Failure rate (1/mean)*. It changes the entry form only; the value is always stored as a mean.
+|*Lognormal entered as* |choice |*Mean + StDev* (the default) or *Mu + Sigma (normal space)*. The value is always stored as mean and standard deviation.
+|*Weak Link value digits* |number |Decimal places under blocks, nodes, events and hierarchies while Weak Links is on, from 0 to 6. The default is 3.
+|===
+
+=== Developer
+
+The section is hidden until *Show developer options* is ticked. Its options
+change which files a run writes or what a report contains; they never change
+the simulation.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Event log: categories* |tick box |Four boxes: *Block*, *Node*, *System* and *Phase*. Writes only those categories to the detailed event log. With none ticked, everything is written.
+|*Event log: one component* |text |Also writes every event of the named component, whatever the category filter says.
+|*Domain Tree file* |tick box |Writes `DomainTree.TXT`, the upstream tree of the End node.
+|*Core ('Kings and Serfs') file* |tick box |Writes `CoreFile.TXT`.
+|*Cumulative parameters by trial* |number |Every N runs, appends cumulative statistics to a file. 0 is off.
+|*Cumulative parameters by time* |number |Every T time units, writes cumulative statistics across runs. 0 is off.
+|*Defer trigger* |text |The trigger that defers maintenance after a failure. Enter `file` to use the model's own trigger; leave the field empty to turn deferral off.
+|*Random draw count in Final Results* |tick box |Adds a `Random draws: N` line to the Final Results report.
+|*Show criticality* |tick box |Shows criticality in Failure Effects View, the single-point-failure file and the status bar.
+|*Show internal ids* |tick box |Shows ids, parents and counts when you hover an element.
+|*Diagnostics log* |tick box |Writes a timestamped diagnostics trace.
+|*Random draw log (simDetails)* |tick box |Writes `simDetails.TXT`, every random draw. It appends across launches.
+|*Mission file* |tick box |Writes a mission file with each block's id, time and system state at every block failure.
+|===
+
+Rows with a *Reset* button restore that setting's default without closing the
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Notifications*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
+
+*OK* saves every change. *Cancel* discards them. *Help* opens this section.
+Most settings apply at once, but *Interface scale* and *Language* need a
+restart; the status bar says so after you press *OK*. The *History steps*
+value applies when the current model is closed or the next is loaded.
+
+Application settings are not model edits, so *Ctrl+Z* does not undo them.
+Display unit and currency are model settings in *Project Settings*; changing
+them marks the model as changed and is part of the Project Settings undo step.
+
+With no model open, *Display unit* and *Currency* are unavailable in
+*Project Settings*. A filter that matches nothing hides every section. A
+switched-off confirmation makes *Show all confirmations again* available;
+when all are on, the button is disabled and its explanation says so.
+
+[NOTE]
+====
+Each setting has one home. Model-scoped display unit and currency are in
+*Project Settings*. Defaults for a new model, including its native time unit,
+are under *Advanced*. Everything in Preferences is remembered between
+sessions in the application settings.
+====
+
+*See also:* <<dialog-project-settings>>, <<panel-data-tables,Data Tables>>.
+
+[[dialog-new-block]]
+== New block: failure, repair and sparing
+
+*Data ▸ Bulk Edit ▸ Block Defaults…* opens the dialog titled *New block:
+failure, repair and sparing*. It sets the failure law, repair law and sparing
+type that every block you add to a model starts with.
+
+The dialog covers only those three things. A new block's preventive
+maintenance (PM), dependency, cost, and random-stream values come from the model's
+own template block row, not from here.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Block template* |choice |Starts from *Default* or from a block in the library imported with *Data ▸ Library ▸ Import Library*. Disabled, with the reason in its tooltip, until a library is imported. Choosing a template fills the failure and repair laws and parameters and leaves *Sparing* as it is.
+|*Failure distribution* |choice |The failure law for a new block. The list offers Raptor 7's laws and relabels the parameter rows for the chosen law.
+|*Failure Mean* |number |Parameter 1, labelled for the law: for example *Mean* for Exponential, *Shape* for Weibull or *N Trials* for Binomial.
+|*Failure Location* |number |Parameter 2, labelled for the law. Hidden when the law has no second parameter.
+|*Failure third parameter* |number |Parameter 3, labelled for the law. Hidden when the law has no third parameter.
+|*Failure Mean* read-out |read-only |The mean of the chosen failure law, in the model's unit. Shows `—` when the parameters have no mean.
+|*Failure Std Dev* read-out |read-only |The standard deviation of the chosen failure law. Shows `—` when it is undefined.
+|*Repair distribution* |choice |The repair law for a new block.
+|*Repair Mean* |number |Parameter 1, labelled for the repair law.
+|*Repair Location* |number |Parameter 2, labelled for the repair law. Hidden when the law has no second parameter.
+|*Repair third parameter* |number |Parameter 3, labelled for the repair law. Hidden when the law has no third parameter.
+|*Repair Mean* read-out |read-only |The mean of the chosen repair law.
+|*Repair Std Dev* read-out |read-only |The standard deviation of the chosen repair law.
+|*Sparing* |choice |The sparing type for a new block: *None*, *Infinite*, *Custom* or *Pooled*.
+|*Reset Defaults* |button |Returns every field to the factory values: Exponential failure with mean 100, Lognormal repair with mean 10 and standard deviation 2, and Infinite sparing. It also sets *Block template* back to *Default*.
+|*OK* |button |Saves the values and applies them to the next block you place.
+|*Cancel* |button |Closes the dialog and keeps the previous defaults.
+|*Help* |button |Opens this section.
+|===
+
+The factory values appear the first time you open the dialog. After you press
+*OK*, RAPTOR Studio remembers your values between sessions.
+
+*OK* is disabled while the failure or repair parameters are refused. The
+message above the buttons names the first problem. Changing a distribution
+re-seeds the parameter values with valid ones, keeping the old mean where the
+law allows it.
+
+*OK* stores the values in the application settings under
+`editing/block_defaults`, not in the model. The next block you place uses them
+immediately. The status bar confirms the choice, for example
+`New blocks will use Exponential failure / Lognormal repair / Infinite
+sparing`. If the parameters are still invalid, the dialog stays open and the
+status bar reports `Block defaults not changed: …`.
+
+*Cancel* changes nothing. These are not model edits, so *Ctrl+Z* does not
+revert them. The imported library is held for the session only and is not
+saved with the model.
+
+[NOTE]
+====
+*Block template* is unavailable until you import a block library. The list
+then holds *Default* plus every template in that library. The template fills
+the failure and repair fields only; it never overwrites your sparing choice.
+====
+
+*See also:* <<dialog-mass-edit>>, <<panel-inspector,Inspector>>.
+
+[[dialog-mass-edit]]
+== Mass Edit
+
+Select two or more elements, then choose *Data ▸ Bulk Edit ▸ Mass Edit…*.
+The dialog is titled *Mass Edit — N blocks, N nodes, N events, N
+hierarchies*. It has one tab for each kind of element in the selection. Only
+the ticked fields change, on every selected element.
+
+=== Blocks tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Failure distribution:* |tick box and choice |Tick to give every selected block the failure law in the list. Editing the list ticks the box.
+|*Failure parameters* |number |Three parameter fields, labelled for the chosen law. Editing a field ticks *Failure distribution:*.
+|*Failure Mean* |read-only |The mean of the chosen failure law.
+|*Failure Std Dev* |read-only |The standard deviation of the chosen failure law.
+|*Repair distribution:* |tick box and choice |Tick to give every selected block the repair law in the list. Editing the list ticks the box.
+|*Repair parameters* |number |Three parameter fields, labelled for the chosen law.
+|*Repair Mean* |read-only |The mean of the chosen repair law.
+|*Repair Std Dev* |read-only |The standard deviation of the chosen repair law.
+|*System stream (F & R):* |tick box and choice |Tick to set the failure and repair stream. Choose *System* and a letter A to J, or *Independent* and a number. The *Anti* box makes the independent stream antithetic.
+|*Sparing:* |tick box and choice |Tick to set the sparing type: *None*, *Spare Pool*, *Infinite* or *Custom*.
+|*Pool* |choice |The spare pool for a pooled block: `(none)` or a pool name from the model. Applied with *Sparing:*.
+|*Rename* |choice and text |*Add as suffix* (the default), *Add as prefix* or *Replace name*, plus the text. Blank text keeps each name. *Replace name* gives every selected block the same name.
+|===
+
+=== Events tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Success probability (Param):* |tick box and number |Tick to set the event probability on every selected event. The value runs from 0 to 1 in steps of 0.05, and the default is 0.5.
+|*System stream:* |tick box and choice |Tick to set the event stream, as on the Blocks tab.
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+=== Nodes tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Required good paths (k):* |tick box and number |Tick to set the required working paths on every selected node, from 1 to 999.
+|*Change the dependency* |tick box |Tick to apply the dependency choice below to every selected node.
+|*Independent* |choice |The node has no dependency. This is the default.
+|*Locally dependent* |choice |The node is locally dependent.
+|*System dependent* |choice |The node is system dependent.
+|*Dependent on:* |choice |The node depends on the block chosen in the list. The *Dependent on:* choice is disabled when the model has no named blocks, with the tooltip `No blocks in this model`; the block list below it stays empty.
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+=== Hierarchies tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+Dependency is not simulated for hierarchies, so the tab offers rename only.
+
+=== Phasing tab
+
+The tab appears only when the model has phases and the selection is not
+empty.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Apply phasing to all selected* |tick box |Tick to write the phase settings below onto every selected element.
+|*Phase name* columns |choice and number |For each phase, a mode: *Active stress*, *Linked*, *Cut* or *k paths*. The value box beside it holds the stress multiplier or the required paths. It defaults to 1.0.
+|===
+
+*Apply* changes only the ticked fields, on every selected element, as one
+undo step named `Mass edit`. *Cancel* changes nothing. *Help* opens this
+section. Editing a field ticks its box, so you can start from the first
+selected block's own values.
+
+With fewer than two elements selected, the dialog does not open and the
+status bar says `Mass Edit: select at least two elements first`. Tabs for
+kinds that are not selected are hidden. The Phasing tab is absent when the
+model defines no phases. When nothing is ticked, the status bar reports
+`Mass edit: nothing was ticked, so nothing changed`.
+
+If a ticked distribution has invalid parameters, *Apply* is disabled and the
+message above the buttons names the problem. The dialog never writes an
+invalid parameter set.
+
+[NOTE]
+====
+The rename row is applied even when no other field on its tab is ticked. A
+blank rename text leaves every name unchanged.
+====
+
+*See also:* <<dialog-new-block>>, <<panel-data-tables,Data Tables>>.

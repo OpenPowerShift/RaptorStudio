@@ -1,0 +1,78 @@
+= Advisor and Tags
+
+The Advisor panel lists what looks wrong or unwise in the model. The Tags
+panel labels elements so you can find and group them.
+
+[[panel-advisor]]
+== The Advisor panel
+
+*View ▸ Panels ▸ Advisor* shows what the Advisor finds in the model and in
+the last run. It opens automatically once per installation, after the first run
+that produces findings.
+
+Each finding card carries a severity, a plain-words explanation, and, where one
+exists, a fix. The rule ID is in the card title's tooltip and at the end of
+*Why?*. The controls are:
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Severity glyph |Problem, warning, suggestion, or note. Hover for that word.
+|Basis tag |`estimate` or `statistical`, with its tooltip; an exact finding
+has no tag.
+|Fix button |Each fix uses its own label. If the fix can be made here, it
+applies in one undo step; otherwise it opens the tool that can make the change.
+|*Why?* |Opens the explanation, including the numbers behind the finding and
+the rule ID.
+|*Show* |Locates the element the finding is about. It is absent for a finding
+about a setting; the status bar then says the finding is about a setting, not
+an element on the diagram.
+|*Ignore* |Hides the finding and keeps your reason with the model.
+|*Show n more* |Expands the list when more findings exist.
+|*Show N ignored* / *Hide N ignored* |Lists or hides what you ignored, with
+the reason and a *Restore* button.
+|===
+
+With no model open the panel says *Open or create a model*. With nothing to
+report it says *Nothing to report*.
+
+The rule catalogue is xref:reference:advisor.adoc[The Advisor].
+
+[[panel-tags]]
+== The Tags panel
+
+*Data ▸ Tags…* opens the Tags panel. A tag is a name, a colour, and an
+optional description. You can apply it to any element. Tags are model data:
+they travel with the model and are not a view filter.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search |Filters the tag list.
+|*New* |Creates a tag with an unused name (`tag`, `tag 2`, …) and an unused
+colour, and applies it to the canvas selection. Renaming a tag onto an existing
+name merges the two tags.
+|*Delete* |Removes the selected tag from the model and from every element
+that carries it. The elements themselves are not deleted. This is one undo
+step.
+|Name, Colour, Description |Edits the selected tag. Changes apply to every
+element that carries it.
+|Selection count |Says how many elements are selected on the canvas.
+|*Add to selection (n)*, *Remove from selection (n)* |Applies the tag to the
+elements selected on the canvas, or removes it from them. The number is how
+many of the selected elements would gain or lose the tag.
+|Member filter |Filters the member table by name.
+|Member table |Name, kind, ID, and level for every element that carries the
+tag. The table shows the first 1,000 rows.
+|===
+
+With no tag selected, the tag fields and *Delete* are disabled; the first tag is
+selected automatically when the model has any. A tag with no members says *No
+elements carry this tag yet*; a filter that matches nothing says *No element
+matches the filter*.
+
+Tags can also be applied from *Data ▸ Bulk Edit* and from the Inspector's
+*Tags* row. See xref:reference:tags.adoc[Component tags] for the command line
+and MCP forms.
