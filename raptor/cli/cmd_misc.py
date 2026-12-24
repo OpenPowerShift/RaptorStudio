@@ -159,8 +159,6 @@ def _description_text(args: Any) -> str:
 
 def _history_describe(model: Path, args: Any) -> int:
     from raptor.api import history
-    if not model.is_file():
-        raise CliError(f"file not found: {model}", X.USAGE)
     text = _description_text(args)
     if not history.set_description(model, args.describe, text):
         raise CliError(f"no version {args.describe!r} for {model}", X.USAGE)
@@ -172,8 +170,6 @@ def _history_describe(model: Path, args: Any) -> int:
 def _history_snapshot(model: Path, label: str, description: str = "") -> int:
     from raptor.api import history
     from raptor.core.history import HistoryError
-    if not model.is_file():
-        raise CliError(f"file not found: {model}", X.USAGE)
     try:
         shot = history.record(model, reason="manual", label=label,
                               description=description)
@@ -210,10 +206,19 @@ def _history_restore(model: Path, args: Any) -> int:
     return X.OK
 
 
-def _history_list(model: Path, fmt: str) -> int:
+def _check_versions_readable(model: Path) -> None:
+    """A missing or corrupt model file is exit 2, as for every command."""
     from raptor.api import history
     if not model.is_file():
         raise CliError(f"file not found: {model}", X.USAGE)
+    try:
+        history.snapshots(model)
+    except Exception as exc:  # noqa: BLE001 - unreadable, whatever the reason
+        raise CliError(f"cannot read {model}: {exc}", X.USAGE) from exc
+
+
+def _history_list(model: Path, fmt: str) -> int:
+    from raptor.api import history
     from raptor.core.history import format_bytes
     shots = history.snapshots(model)
     total, limit = history.usage(model), history.soft_limit(model)
@@ -255,6 +260,7 @@ def _history_list(model: Path, fmt: str) -> int:
 def history_command(args: Any) -> int:
     _history_check_options(args)
     model = Path(args.model)
+    _check_versions_readable(model)
     if args.snapshot:
         return _history_snapshot(model, args.label or "",
                                  _description_text(args))

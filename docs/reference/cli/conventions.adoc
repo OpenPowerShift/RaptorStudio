@@ -152,7 +152,7 @@ Some commands differ:
 |`-t`, `--length` `T` |Run length for a time-terminated run.
 |`--stop` `KIND[=VALUE]` |time \| failures=N \| cycles=N (default: the model's).
 |`--stats-start` `T` |Start statistics at T.
-|`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table).
+|`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table; a model saved with a new seed each run gets one from 'raptor run', and the other commands keep the fixed table so that they can be repeated).
 |`--block-streams` `model\|separate` |separate: every block that shares a random stream gets its own for this run, as the GUI's Run panel Streams option (the model file is not changed); model: the blocks' own (default: the model's saved choice).
 |`-j`, `--jobs` `N` |Parallel workers (default 1; N>1 is reproducible but not draw-identical to 1).
 |`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept.

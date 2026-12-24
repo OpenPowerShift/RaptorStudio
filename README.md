@@ -38,9 +38,11 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
   `raptor estimate` times a few runs and tells you how long a full batch will take before you start it, and
   **Trials to Precision** keeps running until the answer is as tight as you ask.
 - **Runs anywhere.** One installer or `pip install`, on Windows, macOS and Linux.
-- **Scriptable.** Everything the application does is also a command (`raptor run`, `advise`, `explain`, `whatif`,
-  `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more) with machine-readable
-  results. It fits in a continuous-integration job, a Jupyter notebook or a shell loop.
+- **Scriptable.** Running, checking, comparing, explaining and exporting a model are all commands (`raptor run`,
+  `advise`, `explain`, `whatif`, `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more)
+  with machine-readable results. They fit in a continuous-integration job, a Jupyter notebook or a shell loop. The
+  command line changes values in a model but cannot create a new one or add and connect elements: use the
+  application, the Python API or the MCP server for that.
 - **Usable from an AI assistant.** An MCP server with **111 tools** (110 when `--no-render` hides the PNG diagram tool)
   lets an assistant build, edit, validate, simulate, explain and improve models, run long batches in the background,
   and draw the diagram. The [MCP server guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md)

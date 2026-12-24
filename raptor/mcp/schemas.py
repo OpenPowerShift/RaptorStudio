@@ -226,7 +226,7 @@ class ValidateModelInput(BaseModel):
 
 class EstimateRuntimeInput(BaseModel):
     model_id: str
-    num_runs: int = Field(default=10)
+    num_runs: int | None = None
     run_length: float | None = None
     workers: int = Field(default=1)
     importance: str | None = Field(
@@ -247,7 +247,7 @@ class SimulateInput(BaseModel):
     confirm_long_run: bool = Field(default=False)
     seed: int | None = Field(
         default=None,
-        description="Optional non-negative seed; None = engine's fixed seeds",
+        description="Optional non-negative seed; None = the model's saved seed",
     )
 
 
@@ -278,8 +278,11 @@ class FailureEffectsInput(BaseModel):
 
 class CompareModelsInput(BaseModel):
     models: list[str] = Field(description="2-5 model_ids or run_ids")
-    num_runs: int = Field(default=5)
+    num_runs: int | None = None
     metrics: list[str] | None = None
+    seed: int | None = None
+    workers: int | None = None
+    timeout_s: float = Field(default=1800.0)
 
 
 # ── What-if ──────────────────────────────────────────────────
@@ -289,10 +292,13 @@ class SweepParameterInput(BaseModel):
     selector: str = Field(description="Element name or id")
     field: str = Field(description="Field to sweep, e.g. 'repair_params[0]'")
     values: list[Any] = Field(description="Values to test (≤12)")
-    num_runs: int = Field(default=5)
+    num_runs: int | None = None
     metrics: list[str] | None = Field(
         default=None, description="Metrics to report; None = every metric"
     )
+    seed: int | None = None
+    workers: int | None = None
+    timeout_s: float = Field(default=1800.0)
 
 
 # ── Annotations (.rbds drawing overlays) ─────────────────────

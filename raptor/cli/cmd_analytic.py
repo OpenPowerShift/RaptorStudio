@@ -10,7 +10,7 @@ from typing import Any
 from raptor.api.analytical_text import summary_text
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    eprint, emit_json, open_model, workspace_for)
+    eprint, emit_json, open_model, staged_output, workspace_for)
 from raptor.cli.exitcodes import CliError
 
 
@@ -281,8 +281,6 @@ def _write_workbook(target: str, name: str, results: list[dict[str, Any]],
         path = path / export_file_name(name, results, ext)
     elif path.suffix.lower() != f".{ext}":
         path = path.with_name(path.name + f".{ext}")
-    try:
-        path = export_workbook(results, path)
-    except OSError as exc:
-        raise CliError(f"cannot write {path}: {exc}", X.OUTPUT) from exc
+    with staged_output(path) as staged:
+        export_workbook(results, staged)
     eprint(f"wrote {path}")
