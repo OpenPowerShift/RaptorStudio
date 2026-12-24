@@ -21,6 +21,8 @@ name: Screenshots
 # Take a chapter's pictures from one source.
 
 on:
+  push:                       # TEMPORARY: trial run before merge
+    branches: [ci/screenshots-on-demand]
   workflow_dispatch:
     inputs:
       blocks:
@@ -58,8 +60,8 @@ jobs:
           python-version: "3.13"
       - id: plan
         env:
-          BLOCKS: ${{ inputs.blocks }}
-          SHARDS: ${{ inputs.shards }}
+          BLOCKS: ${{ inputs.blocks || '4 33' }}
+          SHARDS: ${{ inputs.shards || '2' }}
         # the planner reads the script's text only: no Qt, no install
         run: |
           # shellcheck disable=SC2086
@@ -137,7 +139,7 @@ jobs:
           retention-days: 14
 
       - name: Summary
-        if: inputs.mode == 'check'
+        if: inputs.mode != 'capture'
         env:
           SHOTS: ${{ runner.temp }}/screenshots
         run: |
