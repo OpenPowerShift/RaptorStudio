@@ -302,3 +302,24 @@ def test_the_story_section_keeps_its_charts_when_none_were_drawn(w, tmp_path):
                                     "name": "T"}, tmp_path)
     assert content.insight is not None
     assert content.insight.charts, "the Story section lost its charts"
+
+
+def test_the_story_section_has_its_own_charts_and_the_ones_opened(w, tmp_path):
+    """The report printed only the charts the reader had opened: one chart
+    after opening one. It now has the Story's own set, as the CLI's report
+    does, and adds an opened chart that the set lacks."""
+    import copy
+    w._results._charts_page._specs = {}
+    base = report_pdf.gather(w, {"story": True, "name": "T"}, tmp_path)
+    titles = [c.title for c in base.insight.charts]
+    assert len(titles) >= 3
+    opened = base.insight.charts[0]
+    extra = copy.copy(opened)
+    extra.title = "A chart the reader opened"
+    extra.provenance = dict(opened.provenance)
+    w._results._charts_page._specs = {opened.title: opened, extra.title: extra}
+    content = report_pdf.gather(w, {"story": True, "name": "T"}, tmp_path)
+    got = [c.title for c in content.insight.charts]
+    assert got[:len(titles)] == titles
+    assert got.count(opened.title) == 1
+    assert got[-1] == "A chart the reader opened"
