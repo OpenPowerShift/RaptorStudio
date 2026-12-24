@@ -60,7 +60,9 @@ def add_parser(sub: Any) -> None:
     p.set_defaults(func=delete_command)
 
     p = s.add_parser("show", help="show one element's tags")
-    p.add_argument("element", metavar="ELEMENT")
+    p.add_argument("element", metavar="ELEMENT",
+                   help="a selector such as Block:3; a name alone is not "
+                        "accepted")
     p.add_argument("-f", "--format", choices=("text", "json"), default="text")
     p.set_defaults(func=show_command)
 

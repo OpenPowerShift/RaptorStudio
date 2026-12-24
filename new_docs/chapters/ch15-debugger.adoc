@@ -158,7 +158,7 @@ in the Results Event Log.
 The dock's *Watch* tab shows the value of any expression at each pause.
 The other options (*Trigger*, *Runs*, *Hit policy*, *Check timing*,
 groups and *Scope*) are described in the
-xref:reference:dialogs.adoc#dialog-breakpoint[Dialog reference].
+xref:reference-dialogs:debugger.adoc#dialog-breakpoint[Dialog reference].
 ****
 
 === Sabotage: Failure Effects View

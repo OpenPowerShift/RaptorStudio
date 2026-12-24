@@ -1,0 +1,202 @@
+= Simulate tab
+
+The *Simulate* tab runs the model. Its settings are in the <<panel-run,Run panel>>, which opens with the tab.
+
+[[group-simulate-run]]
+== Run
+
+[[cmd-sim-run]]
+=== Run
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Shortcut:: *F5*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: Not needed: a run does not change the model. It replaces the results on screen.
+Terminal:: `raptor run MODEL`
+
+Runs the model for the number of trials in the Run panel and shows the results.
+
+* With *Animate* off, the run uses all the cores you have allowed, in the background. Partial results appear as it goes.
+* With *Animate* on, it uses one core and draws every event.
+* The same model, seed and trials give the same results each time. Results on one core differ from those on several, by sampling error only.
+
+<<cmd-home-validate>> lists the errors that stop a run. Look at the standard errors before you quote a result, and add trials if they are too wide.
+
+*See also:* <<panel-run>>, <<cmd-sim-precision>>, <<cores>>.
+
+[[cmd-sim-live-sim]]
+=== Animate
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Undo:: Not needed: it is a display setting and is remembered between sessions.
+
+Chooses how *Run* behaves. On: one core, with the diagram recoloured at every event, so that you can watch the system fail and recover. Off: full speed.
+
+Use it to check that a model behaves as you expect, then turn it off for the run you will quote.
+
+*See also:* <<ctl-speed>>, <<cmd-sim-step>>.
+
+[[ctl-trials]]
+=== Trials
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Available:: Read-only.
+
+Shows how many trials the next run will use. With *Stop early when* on, it is the most the run will use. Change it in the Run panel. More trials narrow the confidence interval, but slowly: four times as many trials halve it.
+
+*See also:* <<cmd-sim-run-settings>>, <<cmd-sim-precision>>.
+
+[[ctl-cores]]
+=== Cores
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Available:: Read-only.
+
+Shows how many processor cores a full-speed run will use. Change it in the Run panel. Any number from two up gives identical results. One core uses a different sequence of random numbers and gives an equally valid answer.
+
+*See also:* <<cores>>, <<cmd-sim-run-settings>>.
+
+[[cmd-sim-run-settings]]
+=== Run Settings…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Available:: When a model is open and the *Simulate* tab is not showing.
+
+Brings the <<panel-run,Run panel>> to the front. It holds the trials, the stop condition, the statistics start, the analyses, the recording, the seed and the cores. While the *Simulate* tab is open the panel is already showing, so use this command from another tab with <<cmd-view-command-search,Run a Command>>.
+
+*See also:* <<panel-run>>, <<run-panel>>.
+
+[[cmd-sim-precision]]
+=== Trials to Precision…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+Undo:: *Use these trials* is one undo step.
+Terminal:: `raptor run MODEL --precision 10%`
+
+Opens <<dialog-precision,Trials to Precision>>. You say how precise the answer must be, and it runs growing batches until the confidence interval is that narrow, then offers the number of trials it needed. It gives up at *At most* (20,000 at the start); the number offered then does not reach the precision you asked for.
+
+For availability, the precision applies to the *unavailability*. "Within 10 %" of 99.9 % availability means within a tenth of the 0.1 % that is lost.
+
+*See also:* <<dialog-precision>>, <<ctl-trials>>.
+
+[[group-simulate-control]]
+== Control
+
+[[cmd-sim-pause]]
+=== Pause
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Control*
+Shortcut:: *F9*
+Available:: While a run with *Animate* off is in progress.
+
+Pauses a background run after the event in hand, and frees the processor. Select it again, now named *Resume*, to carry on. Pausing does not change the results.
+
+*Esc* also pauses, and *Esc* again stops the run. For a stepped run, use <<cmd-sim-step-pause,Pause on the *Debug* tab>>.
+
+*See also:* <<cmd-sim-stop-run>>.
+
+[[cmd-sim-stop-run]]
+=== Stop
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Control*
+Available:: While a run is in progress.
+
+Stops the run and keeps the trials that have finished. They are complete trials, so the results are valid but have fewer trials behind them than you asked for, and wider confidence intervals. On several cores, the trials in progress finish first; any that take more than about 15 seconds are dropped. On one core, or with *Animate* on, the trial in progress is abandoned and does not count.
+
+While a stepped run is continuing, *Stop* pauses it instead.
+
+*See also:* <<stop-early>>, <<cmd-sim-end-now>>.
+
+[[cmd-sim-end-now]]
+=== End Now
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Control ▸ Stop*, in the drop-down
+Available:: While a run with *Animate* off is in progress.
+Undo:: Not undoable. Run again to get the results.
+
+Ends the run at once and discards every trial, finished or not. If the trials are complete and only the importance measures are still being calculated, it stops those and keeps the results. Use it when the run was a mistake and you do not want to wait. *Stop* keeps what has finished.
+
+*See also:* <<cmd-sim-stop-run>>.
+
+[[cmd-sim-jump]]
+=== Skip to Next Run
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Control*
+Available:: While stepping, when a later run is left, or during a background run on one core.
+
+*While stepping:* completes the current run at full speed, counts it, and pauses at the first change in the next one. Breakpoints are not checked in the part it skips. The debugger's *More Steps* menu has it too.
+
+*During a background run on one core:* drops the trial in hand from the results and starts the next. On several cores the trials go in batches, so a single one cannot be skipped.
+
+CAUTION: Dropping trials because they look bad biases the result. Do not quote numbers from a background run with trials you skipped. Skipping while stepping is safe.
+
+*See also:* <<ctl-more-steps>>, <<cmd-sim-stop-run>>.
+
+[[group-simulate-animation]]
+== Animation
+
+[[ctl-speed]]
+=== Speed
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Animation*
+Available:: When *Animate* is on.
+
+A menu that sets how fast an animated run is drawn. The speeds go from one event every two seconds to 1000 events a second, in steps of about ten times, and *Max*. The current speed is shown under the menu. It never changes the results.
+
+*See also:* <<cmd-sim-live-sim>>.
+
+[[cmd-sim-speed-slower]]
+=== Slower
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Animation ▸ Speed*
+Available:: When *Animate* is on.
+
+Goes to the next slower speed. The slowest is one event every two seconds. From *Max*, the first press goes to ten events a second.
+
+*See also:* <<ctl-speed>>.
+
+[[cmd-sim-speed-reset-1]]
+=== 1x
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Animation ▸ Speed*
+Available:: When *Animate* is on.
+
+Sets the animation to one event a second, slow enough to follow what each event does.
+
+*See also:* <<ctl-speed>>.
+
+[[cmd-sim-speed-faster]]
+=== Faster
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Animation ▸ Speed*
+Available:: When *Animate* is on.
+
+Goes to the next faster speed, up to 1000 events a second. At *Max* it has no effect.
+
+*See also:* <<ctl-speed>>.
+
+[[cmd-sim-speed-reset-max]]
+=== Max
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Animation ▸ Speed*
+Available:: When *Animate* is on.
+
+Draws the animation as fast as the computer can. It is still slower than a run with *Animate* off.
+
+*See also:* <<ctl-speed>>.

@@ -1,0 +1,341 @@
+= Debug tab
+
+The *Debug* tab has two tools for finding out why a system behaves as it does. *Stepping* moves through one simulated run, event by event. *Failure Effects View* lets you fail things by hand and see the effect, with nothing simulated. How they fit together is in <<stepping>>.
+
+[[group-debug-step]]
+== Step
+
+[[cmd-sim-step]]
+=== Step
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *F6*
+Available:: When the model has no errors and no run is in progress.
+Undo:: Not needed: stepping does not change the model.
+Terminal:: `raptor step MODEL --fine`
+
+Starts a stepped run and advances to its first event. Each further click advances one entry in the simulation's calendar: the list of things due to happen, such as a failure or the end of a repair. The diagram recolours and the status bar says what changed.
+
+To run on to the end of the next instant at which any element changed state, however many entries that takes, use *Step to next change* (*F10*).
+
+*See also:* <<cmd-sim-step-next-time>>, <<ctl-more-steps>>.
+
+[[cmd-sim-step-continue]]
+=== Continue
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Available:: When the model has no errors, no run is in progress and at least one breakpoint is enabled.
+
+Starts a stepped run if none is open, then runs it at full speed until a breakpoint fires or the run ends. It stops at the end of the current run; select it again to go on into the next.
+
+It needs at least one enabled breakpoint. To run on without one, use *Continue with limits…* in *More Steps*, or *Finish*.
+
+*See also:* <<cmd-view-breakpoints-toggle>>, <<cmd-sim-step-pause>>.
+
+[[cmd-sim-step-next-time]]
+=== Next Time
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *Shift+F6*
+Available:: When the model has no errors and no run is in progress.
+
+Finishes everything due at the current time, then processes the first entry at the next time and pauses there. It starts a stepped run if none is open.
+
+Other entries at that new time may still be waiting, so a block can show as failed before its repair has started. To see only the outcome of an instant, use *Step to next change* (*F10*).
+
+*See also:* <<cmd-sim-step>>.
+
+[[cmd-sim-step-continue-all]]
+=== Continue Runs
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Available:: When the model has no errors, no run is in progress and at least one breakpoint is enabled.
+
+Like *Continue*, but goes on through every remaining run until a breakpoint fires or the last run ends. Use it to hunt for something rare, such as the first run in which two generators are down together.
+
+*See also:* <<cmd-sim-step-continue>>, <<cmd-view-breakpoints-toggle>>.
+
+[[cmd-sim-step-finish]]
+=== Finish
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *F8*
+Available:: While a stepped run is open and paused.
+
+Completes this run and every remaining run at full speed, then shows the results as a normal run would. Breakpoints no longer stop it. *Terminate* ends it early and keeps the runs already done.
+
+*See also:* <<cmd-sim-terminate>>, <<cmd-sim-run>>.
+
+[[ctl-more-steps]]
+=== More Steps
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Available:: When the model has no errors and no run is in progress.
+Terminal:: `raptor step MODEL --events N`, `--until T` or `--break CONDITION`
+
+A menu with the other ways to advance.
+
+[cols="2,4",options="header"]
+|===
+|Menu item |What it does
+|*Step to next change* (*F10*) |Runs on to the end of the next instant at which any element changed state, then pauses.
+|*Multi (_N_ events)…* |Advances the number of calendar entries set in *Multi-step events*. A breakpoint stops it early.
+|*Run to _T_…* |Starts a stepped run and advances to the time set in *Run to*. Unavailable once a stepped run is open: use *Continue with limits…* then.
+|*Skip to Next Run* |Completes this run and pauses at the first change in the next. See <<cmd-sim-jump>>.
+|*Continue with limits…* |Continues to a breakpoint, a number of calendar entries or a time, whichever is first. See <<dialog-continue-limits>>.
+|===
+
+*See also:* <<ctl-multi-step-events>>, <<ctl-run-to-time>>.
+
+[[cmd-sim-run-to]]
+=== Run to time…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step ▸ More Steps*
+Available:: When the model has no errors, no run is in progress and no stepped run is open.
+
+Starts a stepped run and advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit. A breakpoint, or the end of the run, stops it earlier. It pauses at the first event at or after the target, so the clock may read a little later. The menu shows the time, as *Run to _T_…*.
+
+Once a stepped run is open, use *Continue with limits…* and its *Stop at time* instead.
+
+*See also:* <<ctl-more-steps>>.
+
+[[cmd-sim-restart-step]]
+=== Restart
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *Ctrl+Shift+F5*
+Available:: While a stepped run is open and paused.
+Undo:: Not undoable: the stepped run is discarded.
+Terminal:: `raptor step MODEL`
+
+Throws the stepped run away and starts it again at time 0. The random numbers start from the same place, so the same events happen again. Use it when you have stepped past the moment you wanted to see.
+
+*See also:* <<cmd-sim-terminate>>.
+
+[[cmd-sim-step-pause]]
+=== Pause
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *Esc*
+Available:: While *Continue* or *Continue Runs* is running.
+
+Pauses *Continue* or *Continue Runs* after the event in hand. The run stays open: step on, or continue. For a run started with *Run*, use <<cmd-sim-pause,Pause on the *Simulate* tab>>.
+
+*See also:* <<cmd-sim-step-continue>>.
+
+[[cmd-sim-terminate]]
+=== Terminate
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+Shortcut:: *Shift+F5*
+Available:: While a stepped run is open.
+Undo:: Not undoable: the stepped run ends.
+
+Ends the stepped run at the current time and shows results for what has happened so far. During *Continue* it pauses first; during *Finish* it keeps the runs already done.
+
+A run cut short covers less time than you asked for, so its averages are not those of a full run. Use them to understand the run, not as a result.
+
+*See also:* <<cmd-sim-step-finish>>, <<cmd-sim-restart-step>>.
+
+[[cmd-view-focus-event]]
+=== Focus Event
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step*
+
+Makes the canvas follow each step: it opens the hierarchy level where the change happened, centres the element and keeps the Live Log on the newest row. It is on by default. Turn it off to keep watching one part of the diagram.
+
+*See also:* <<panel-live-log>>.
+
+[[group-debug-breakpoints]]
+== Breakpoints
+
+[[cmd-view-breakpoints-toggle]]
+=== Breakpoints…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Breakpoints*
+Available:: When a model is open.
+Terminal:: `raptor step MODEL --break CONDITION`
+
+Opens or closes the <<panel-breakpoints,Breakpoints>> panel, which lists the conditions that stop a stepped run, such as "Pump_A enters repair" or "the system goes red". Breakpoints also stop *Step*, *Next Time*, *Multi* and *Run to time*. They have no effect on an ordinary run, and they are saved with the model.
+
+To add the first one, select *New…* in the panel, or right-click an element and choose *Breakpoints*.
+
+*See also:* <<panel-breakpoints>>, <<dialog-breakpoint>>.
+
+[[group-debug-step-settings]]
+== Step Settings
+
+[[ctl-multi-step-events]]
+=== Multi-step events
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step Settings*
+Available:: Always.
+
+How many calendar entries *More Steps ▸ Multi* advances at once, from 1 to 100,000. The starting value is 10.
+
+*See also:* <<ctl-more-steps>>.
+
+[[ctl-run-to-time]]
+=== Run to
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Step Settings*
+Available:: Always.
+
+The simulated time that *More Steps ▸ Run to* advances to. The label shows the model's display unit, for example *Run to (hours)*. The starting value is 100.
+
+*See also:* <<cmd-sim-run-to>>.
+
+[[group-debug-failure-effects]]
+== Failure Effects
+
+[[cmd-analyse-fev-view]]
+=== Failure Effects
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: When the model has no errors and no run is in progress.
+Undo:: Not needed: nothing in the model changes.
+Terminal:: `raptor fev MODEL --fail NAME`
+
+Opens Failure Effects View. Everything starts in working order. Click a block to fail it and see what happens to the system; click it again to repair it. No time passes and no random numbers are drawn. Select the command again to leave.
+
+Use it to check that the diagram behaves as the real system does, before you trust any numbers: fail each redundant item in turn, then pairs of them. It answers "what if this failed?", not "how likely is it?".
+
+If a stepped run is open, RAPTOR Studio asks before it discards it. Editing the model, or starting a run, closes the view.
+
+*See also:* <<panel-failure-effects>>, <<cmd-results-spof>>.
+
+[[cmd-analyse-fev-fail]]
+=== Fail
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: While Failure Effects View is open.
+Undo:: *Repair* reverses it.
+Terminal:: `raptor fev MODEL --fail NAME`
+
+Fails the selected block or event element (a hexagon). With nothing selected, it waits for you to click one; *Esc* cancels. Anything that depends on it reacts at once, and an element forced down by a dependency is drawn hatched.
+
+*See also:* <<cmd-analyse-fev-repair>>.
+
+[[cmd-analyse-fev-repair]]
+=== Repair
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: While Failure Effects View is open.
+Undo:: *Fail* reverses it.
+Terminal:: `raptor fev MODEL --fail NAME --repair NAME`
+
+Puts the selected failed block or event back to working. With nothing selected, it waits for you to click one.
+
+*See also:* <<cmd-analyse-fev-fail>>.
+
+[[cmd-analyse-fev-status]]
+=== Status
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: While Failure Effects View is open.
+Terminal:: `raptor fev MODEL --fail NAME` prints the same text.
+
+Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour. The window stays open and follows each change.
+
+*See also:* <<panel-failure-effects>>, <<ctl-fev-log>>.
+
+[[cmd-analyse-fev-erase-phase]]
+=== Clear Failures
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: While Failure Effects View is open on a model with phases.
+Undo:: Not undoable: fail the elements again.
+
+Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase. A block held idle stays idle. For a model with no phases, use *Reset All*.
+
+*See also:* <<cmd-analyse-fev-erase-all>>.
+
+[[cmd-analyse-fev-erase-all]]
+=== Reset All
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: While Failure Effects View is open.
+Undo:: Not undoable: fail the elements again.
+
+Puts everything back to working order and, in a model with phases, returns to the first phase.
+
+*See also:* <<cmd-analyse-fev-erase-phase>>.
+
+[[ctl-fev-log]]
+=== Log
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Failure Effects*
+Available:: When Failure Effects View is open.
+Terminal:: `raptor fev MODEL --script FILE --log LOGFILE`
+
+A menu that records the system's state in a text file as you work.
+
+[cols="2,4",options="header"]
+|===
+|Menu item |What it does
+|*Open Interactive Log…* |Asks for a file and creates it. An existing file is replaced.
+|*Write to Log* |Adds the current state to the file. Use it after each failure you want on record.
+|*Close Interactive Log* |Closes the file. Leaving Failure Effects View closes it too.
+|===
+
+The file is plain text, in the layout of Raptor 7's Failure Effects log. It is a quick way to collect evidence for a failure modes and effects analysis.
+
+*See also:* <<cmd-analyse-fev-status>>.
+
+[[group-debug-phase]]
+== Phase
+
+[[cmd-analyse-fev-phase-prev]]
+=== Prev Phase
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Phase*
+Available:: While Failure Effects View is open on a model with phases.
+
+Goes to the phase before the current one, or from the first to the last, and applies what that phase says about each element: cut (its path is broken), linked (treated as always working), or under more or less stress. The failures you have made stay.
+
+*See also:* <<cmd-analyse-fev-goto-phase>>, <<cmd-data-phases>>.
+
+[[cmd-analyse-fev-phase-next]]
+=== Next Phase
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Phase*
+Available:: While Failure Effects View is open on a model with phases.
+
+Goes to the phase after the current one, or from the last to the first. Step through the phases with one element failed to find the phase in which that failure matters.
+
+*See also:* <<cmd-analyse-fev-goto-phase>>, <<cmd-data-phases>>.
+
+[[cmd-analyse-fev-goto-phase]]
+=== Go To Phase…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Debug ▸ Phase*
+Available:: While Failure Effects View is open on a model with phases.
+Terminal:: `raptor fev MODEL --phase N`
+
+Lists the phases and goes straight to the one you choose.
+
+*See also:* <<cmd-analyse-fev-phase-next>>.

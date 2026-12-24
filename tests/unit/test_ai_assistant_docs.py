@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _manual_section() -> str:
-    text = (ROOT / "docs" / "manual.adoc").read_text(encoding="utf-8")
-    return text.split("[[ai-assistant]]", 1)[1].split(
-        "[[files-and-reports]]", 1)[0]
+    text = (ROOT / "docs" / "reference" / "topics"
+            / "standards-and-fidelity.adoc").read_text(encoding="utf-8")
+    return text.split("[[ai-assistant]]", 1)[1].split("\n[[", 1)[0]
 
 
 def test_the_file_view_link_opens_a_documentation_section():

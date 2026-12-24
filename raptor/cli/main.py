@@ -55,12 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="debug tracing and a native-crash backtrace "
                         "(same as RAPTOR_DEBUG=1)")
     g.add_argument("--config", metavar="PATH",
-                   help="settings file (default "
-                        "$XDG_CONFIG_HOME/raptor-studio/config.toml)")
+                   help="reserved for a settings file; it has no effect yet")
     g.add_argument("--no-config", action="store_true",
-                   help="ignore the settings file and RAPTOR_* defaults")
+                   help="reserved for a settings file; it has no effect yet")
     g.add_argument("--color", choices=("auto", "always", "never"),
-                   default="auto", help="colour output (honours NO_COLOR)")
+                   default="auto", help="reserved for coloured output; it has no effect yet")
     g.add_argument("--dev-features", metavar="LIST",
                    help="enable developer options: comma list, 'all' or "
                         "'none' (same as RAPTOR_DEV_FEATURES)")

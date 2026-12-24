@@ -42,7 +42,7 @@ stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by 
 progress on stderr (auto: only on a terminal; json: one object per line; none, or \-q, for silence)
 .TP
 \fB\-\-save\fR \fIFILE\fR
-write the scenario definition(s) as JSON
+write the scenario definition(s) as JSON; with \-\-change, stop there without running
 .TP
 \fB\-\-play\fR \fIPATH.html\fR
 also write a web page that plays the model before and after each change, and whether the gain is real
@@ -54,7 +54,7 @@ output format (default text)
 Compare one change with the model on 500 paired runs.
 .RS
 .nf
-\fBraptor whatif pump.rbds \-\-name 'Faster repair' \-\-change 'block:Pump A.repair_params=2.5' \-n 500\fR
+\fBraptor whatif pump.rbds \-\-name 'Faster repair' \-\-change 'block:Pump_A.repair_params=2.5' \-n 500\fR
 .fi
 .RE
 .PP

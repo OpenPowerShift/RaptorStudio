@@ -44,7 +44,7 @@ def add_parser(sub: Any) -> None:
                     "metric by metric.")
     c.add_argument("models", nargs="+", metavar="MODEL")
     c.add_argument("--metric", action="append", metavar="NAME",
-                   help="compare only this metric (repeatable; default all)")
+                   help="compare this metric (repeatable; default Availability)")
     c.add_argument("--by-hierarchy", action="store_true",
                    help="also compare each top-level hierarchy's share of "
                         "downtime (runs attribution, so it is slower)")
@@ -93,12 +93,12 @@ def add_parser(sub: Any) -> None:
                     "N runs.")
     e.add_argument("model", metavar="MODEL")
     e.add_argument("-n", "--runs", type=int, default=100, metavar="N",
-                   help="pilot runs to time (default 100)")
+                   help="how many runs to estimate the time for (default 100)")
     e.add_argument("-t", "--length", type=float, metavar="T",
                    help="run length (default: the model's own)")
     e.add_argument("--events", action="store_true",
                    help="include the event log in the pilot, as "
-                        "`raptor run --events` will")
+                        "'raptor run -r events' will")
     e.add_argument("-f", "--format", choices=("text", "json"), default="text")
     e.set_defaults(func=estimate_command)
 

@@ -14,7 +14,7 @@ def add_parser(sub: Any) -> None:
         description="Open the desktop application, optionally with MODEL. "
                     "This is also what 'raptor' with no command does.")
     p.add_argument("model", nargs="?", metavar="MODEL",
-                   help=".rbd or .rbds model to open")
+                   help="model to open (.rbds, .rbdz or .rbd)")
     p.add_argument("--new", action="store_true",
                    help="start with a new blank model")
     p.add_argument("--theme", choices=("light", "dark"),

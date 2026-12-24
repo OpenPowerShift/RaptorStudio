@@ -1,0 +1,368 @@
+= Studies: change, sensitivity and optimisation
+
+Dialogs that change a copy of the model and measure the difference.
+
+[[dialog-what-if]]
+== What If
+
+*Analyse ▸ What If…* compares named changes with the open model. A scenario is
+a name and a list of changes, such as `block:Pump_A.stock=3`. Base and every
+scenario run with the same seed, so the difference is measured trial by trial.
+The dialog is modeless: it stays open while you work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Scope* |choice |Limits *Block* to one hierarchy and the blocks inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
+|*Block* |choice |The block that a ready-made change applies to. Type part of a name to find it. Opens on the block selected on the canvas, when there is one.
+|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more crew, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
+|*Add scenario* |button |Adds a scenario named `<block>: <change>`, with that change filled in.
+|*Add blank* |button |Adds an empty scenario called `Scenario` to type changes into.
+|*Remove* |button |Removes the selected scenario from the list. The model is not changed.
+|*Scenario* |text |In the list you edit: the scenario's name, shown in the results. An empty name becomes `Scenario N` when you press *Run*.
+|*Changes (separate with ;)* |text |What to change and its new value, as `kind:name.setting=value`. The same text `raptor set` takes: `block:Pump_A.stock=3`, `pool:Seals.stock=6`, `resource:Fitters.units=2`. Separate several changes with `;`. Hover a heading for examples.
+|*Trials* |number |Trials for Base and for every scenario, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
+|*Scenario* |read-only |In the results table: `Base` first, then each scenario in list order.
+|*Availability* |read-only |Mean availability over the trials, as a percentage.
+|*Change vs Base* |read-only |The scenario's availability minus Base's availability, in percentage points, with its standard error. `+0.40 pts ± 0.05` takes 99.35 % to 99.75 %.
+|*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors.
+|*Mean downtime change* |read-only |Mean downtime per trial minus Base's. The heading adds the model's time unit when it has one. A negative value is less downtime.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the whole comparison on the clipboard as text. Disabled until a run finishes.
+|*Play before and after* |button |Plays the selected scenario as a story. See <<dialog-before-and-after,Before and After>>. Disabled for Base, for a scenario that did not run or made no difference, and for a stopped study.
+|*Run* |button |Runs Base and every scenario on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
+|*Apply* |button |Writes the selected scenario's changes into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* takes a copy of the model and runs Base, then each scenario, in a worker
+thread. The progress bar counts the steps and the caption names the step and
+the time left. *Stop* ends the study early: the rows that finished stay
+visible, the bar reads `Stopped: partial results`, and the caption starts
+`Stopped before the end`.
+
+*Apply* writes only the selected row. It is disabled for Base, for a row that
+did not run, for a row whose change made no difference, and for every row of a
+stopped study. The status bar confirms the write, and the caption adds that
+*Edit ▸ Undo* takes it back and that the other rows were measured before this
+change.
+
+No model open: the caption reads `Open a model first.` No scenario: it reads
+`Add a scenario first: pick a block and a change, or Add blank and type one.`
+A scenario with an empty *Changes* cell stops the run with `<name> has no
+change: type one such as block:Pump_A.stock=3, or remove it.` A scenario that
+failed shows `did not run:` and the reason in *Change vs Base*; hover the row
+for the whole message. A scenario whose change altered nothing shows
+`no effect: identical to Base`.
+
+[NOTE]
+====
+The pairing is exact only until the change first moves an event. From there the
+random streams run on from one trial to the next, as in Raptor 7, so pairing
+usually removes little noise — a few per cent of the variance, often none — and
+the standard error barely falls. The dialog keeps its results until the model
+changes. After an edit, the next *What If…* opens a fresh dialog, unless you
+applied a change in this one.
+====
+
+*See also:* <<analysis-words,Words the analysis tools use>>,
+<<panel-results,Results>>.
+
+[[dialog-recommend]]
+== Recommend changes
+
+*Analyse ▸ Recommend…* finds the blocks that cause the most system downtime.
+For each block, it proposes one change that acts on the cause of that block's
+outages, and it tests every change against the model with paired trials. The
+dialog is modeless and its title reads `Recommend changes`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Top drivers* |number |How many of the largest downtime drivers get a change, 1 to 20, default 3.
+|*Trials* |number |Trials for Base and for every change, paired. Starts at the model's run count, at least 2.
+|*Material gain* |number |The smallest gain in availability that the dialog calls `clearly helps`, 0 to 100 %, to three decimals, in steps of 0.05. The default, shown as `5 % of downtime`, means a change that removes 5 % of the model's downtime. A gain below this threshold is reported as `helps a little`.
+|*Change* |read-only |The proposed change, named after what it does to the cause, for example `Pump: halve the repair time`. Hover the row for the exact `PATH=VALUE` change and why it was tried.
+|*Measured effect* |read-only |The verdict from the paired comparison: `clearly helps`, `helps a little`, `may help; run more trials`, `no measurable gain`, `makes it worse`, `no data`, or `error`.
+|*Availability gain* |read-only |The paired gain in availability, in percentage points, plus or minus its standard error, with the chance that the change is really better in brackets.
+|*Downtime a run* |read-only |Downtime saved per run, for example `2.19 hours less a run`, or `unchanged`.
+|*Cost* |read-only |The unit cost, stored in the model as `<amount> a unit`, and any change in run cost as `run cost +<amount>`. When the model has no price for the change, the cell names the missing price, for example `no spare cost in the model`.
+|*Apply* |button |Writes the selected change into the model as one undo step.
+|*Copy* |button |Puts the whole result on the clipboard as text.
+|*Play before and after* |button |Plays the selected change as a story. See <<dialog-before-and-after,Before and After>>.
+|*Run* |button |Runs the drivers and every change on a copy of the model.
+|*Stop* |button |Stops the study at its next progress check.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+*Run* copies the model and measures Base with attribution first, then every
+proposed change. The progress bar names the step, and the caption counts the
+changes tested and the trials behind each one. *Apply* writes one change as one
+undo step; *Edit ▸ Undo* takes it back. A row that has been applied cannot be
+applied again until you run the study again. The caption says that the other
+rows were measured against the model before this change.
+
+No model open: the caption reads `Open a model first.` If a study fails, the
+caption shows its message and the table stays empty. Stopping a run leaves
+the table empty: this dialog has no partial results to apply. A change with an
+error cannot be applied.
+
+[NOTE]
+====
+No verdict weighs cost. `clearly helps` means the gain is real at 95 %
+confidence across the changes tested together, and removes at least the
+material share of downtime. It does not mean the change is worth its price, so
+weigh each gain against the cost column yourself. The best measured effect is
+also a little optimistic: a rerun often shows slightly less.
+====
+
+*See also:* <<dialog-what-if>>,
+<<analysis-words,Words the analysis tools use>>.
+
+[[dialog-sensitivity]]
+== Sensitivity
+
+*Analyse ▸ Sensitivity…* shows which inputs the result is most sensitive to.
+Each input is moved to a low value and a high value, one at a time, and run
+against the model with paired trials. The chart is a tornado: one row per
+input, widest swing first. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Metric* |choice |The value the bars measure: *Availability* (the default), *Mean downtime*, *Time between outages*, or *Delivered capacity fraction*. It also decides which end of a bar is better.
+|*Inputs* |number |How many inputs to vary, 1 to 60, default 10. The likeliest downtime causes come first. They are ranked by the downtime in the last run when the model has results, and otherwise by each block's own failure and repair data.
+|*Trials* |number |Trials for Base and for each end of every input, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
+|*Bar row* |chart |One input per row, named at the left. Select a row to choose the input that *Apply the better end* writes. The bar starts at the base result in the middle of the chart.
+|*low* and *high* |read-only |Each bar is tagged with the end it shows. The light bar is the input at its low value; the dark bar at its high value. The shade says which end, not whether it is good.
+|*swing* |read-only |The size of that input's effect, at the right of its row.
+|*◄ worse* and *better ►* |read-only |The two headings above the chart: which side of the base result is the worse outcome for the chosen metric.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the whole result on the clipboard as text. Disabled until a run finishes.
+|*Run* |button |Runs Base and every input's two ends on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
+|*Apply the better end* |button |Writes the selected input's better end into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+A solid bar shows an effect larger than the noise. A hollow bar does not: its
+swing is within the noise at this many trials. The caption below the chart
+explains the difference, and
+*Apply the better end* stays disabled with a tooltip that asks for more
+trials. The button is also disabled when neither end improves
+the metric, and when no row is selected.
+
+*Run* works on a copy of the model and changes nothing. *Apply the better end*
+writes one value: for example, a repair mean at its halved or doubled value.
+*Edit ▸ Undo* takes it back. A stopped study leaves its finished rows on
+screen, but none of them can be applied.
+
+Before the first run the chart reads `Each input's effect appears here, widest
+first`. With nothing to vary, the run stops with `This model has no input that
+can be varied.` No model open: the caption reads `Open a model first.` If you
+ask for more inputs than the model offers, the caption says how many there
+are.
+
+[NOTE]
+====
+One input at a time shows each input alone. It cannot show two inputs that
+matter only together. A change that looks small here can still matter when it
+is combined with another.
+====
+
+*See also:* <<dialog-what-if>>,
+<<analysis-words,Words the analysis tools use>>.
+
+[[dialog-optimise-spares]]
+== Optimise spares
+
+*Analyse ▸ Spares…* finds the cheapest spare stock that meets an availability
+target. A backorder model proposes stock levels one unit at a time, where one
+more unit removes the most expected shortage per unit of cost. Each level is
+simulated with paired trials. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Goal* |choice |*Cheapest that meets the target* (the default) searches for the lowest-cost stock that meets *Availability*. *Show the trade-off curve* evaluates a range of stock levels and reports the best one it measured; it does not stop at the target, but the caption still quotes the target.
+|*Availability* |number |The target, 0 to 100 %, default 99.5 %, to three decimals. A level meets the target only when its lower confidence bound reaches it. Used by the first goal.
+|*Up to* |number |The most stock levels to simulate, 1 to 500, default 40.
+|*Trials* |number |Trials for every stock level, paired. Starts at the model's run count, at least 2.
+|*Chart* |chart |Availability against spares holding cost. Each evaluated level is a dot with a vertical bar for its confidence interval. The target is a dashed line, today's stock is a ring, and the recommendation is the large dot.
+|*Stock* |read-only |The stock at that level, pool by pool. Row 0 reads `Today:` and the stock the model holds now.
+|*Holding cost* |read-only |The cost of that stock: each pool's stock times its *Spare purchase cost*, in the model's currency.
+|*Availability* |read-only |Mean availability at that level, as a percentage.
+|*Lower bound* |read-only |The bottom of that level's confidence interval. This is the value the target is tested against.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table, the warnings and the caption on the clipboard as text.
+|*Run* |button |Runs the study on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected level's stock into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and simulates Base, then each stock level, in a worker
+thread. The caption gives the recommendation, any warning about the model, and
+a note that a level meets the target only when its lower bound does. *Apply*
+writes the whole stock level, every pool at once, as one undo step; *Edit ▸
+Undo* takes it back. The `Today:` row cannot be applied.
+
+With no finite spare pool that has demand, the run stops with `This model has no
+finite spare pool with demand to optimise.` No model open: the caption reads
+`Open a model first.` A stopped study keeps the levels it finished, but none
+of them can be applied.
+
+When no level reaches the target, the caption says so and the table still
+shows the best level found. You can apply it: the shortfall is then in the rest
+of the model, not in the stock.
+
+[NOTE]
+====
+The study keeps the best level it measured, and that level's measured gain is
+usually optimistic. A rerun often shows slightly less. The lower-bound rule
+keeps a lucky run from passing the target, but it does not remove the effect
+from the numbers themselves.
+====
+
+*See also:* <<dialog-optimise-maintenance>>,
+<<target-missed,When the target is not met>>.
+
+[[dialog-optimise-maintenance]]
+== Optimise maintenance
+
+*Analyse ▸ Maintenance…* asks whether planned maintenance is worthwhile on each
+block, and how often it should be done. A formula screens each block first;
+then no maintenance and a range of intervals are simulated with paired trials.
+The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Best for* |choice |*Availability* (the default) or *Cost*. The choice sets the metric the simulation compares and the heading of the result column.
+|*Trials* |number |Trials for every option, paired. Starts at the model's run count, at least 2.
+|*Block* |read-only |One row per block. A block whose life law has no closed-form optimum is still listed, with `PM cannot pay` or `not enough data`.
+|*Formula screen* |read-only |What the formula says before any simulation: `PM may pay`, `PM cannot pay`, or `not enough data`. Hover the row for the reason.
+|*Best simulated option* |read-only |The option the simulation measured best, for example `No PM` or an interval. `—` when nothing was simulated.
+|*Its availability* |read-only |Mean availability of that option. The heading becomes *Its mean cost* when *Best for* is *Cost*.
+|*Recommendation* |read-only |`change to <option>` when the change is worthwhile, `keep as is` when it is not, `keep as is (formula)` when the formula settled it without a simulation, and `not simulated`.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table and the caption on the clipboard as text.
+|*Run* |button |Runs the screen and the simulation on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected block's recommended interval into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model, screens every block, then simulates each block's
+options. *Apply* writes the selected row's change, for example a new PM
+interval, as one undo step; *Edit ▸ Undo* takes it back. A row whose
+*Recommendation* is `keep as is`, or that was not simulated, has nothing to
+write, so *Apply* stays disabled for it. The dialog selects the first row that
+is worth changing, when there is one.
+
+With no blocks, the dialog shows `No block has a life law PM could act on.` and
+leaves the table empty. A model whose blocks all lack a PM option still lists
+them, with `PM cannot pay` or `not enough data`. The *Cost* objective needs cost analysis in
+the model; without it the run stops with `the cost objective needs cost
+analysis: turn it on (raptor set MODEL system.cost=true) or use the
+availability objective`. No model open: the caption reads `Open a model
+first.` A stopped study keeps the finished rows and cannot apply them.
+
+[NOTE]
+====
+The formula and the simulation answer different questions. The formula asks
+whether planned maintenance can pay in principle: the part must wear out, and
+the planned job must be cheaper than a failure. The simulation asks whether it
+pays in this model, with these trials. A block can pass the screen and still
+come back `keep as is`.
+====
+
+*See also:* <<dialog-optimise-spares,Optimise>>,
+<<analysis-words,Words the analysis tools use>>.
+
+[[dialog-optimise-crews]]
+== Optimise crews
+
+*Analyse ▸ Crews…* finds how many units of each repair crew or tool the model
+needs. Sizes from one below the offered load to a few above it are simulated
+with paired trials. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Availability* |number |The target, 0 to 100 %, default 99.5 %, to three decimals. A size meets the target only when its lower confidence bound reaches it.
+|*Sizes above the load* |number |How many sizes above the offered load to try, 0 to 20, default 3.
+|*Trials* |number |Trials for every size, paired. Starts at the model's run count, at least 2.
+|*Resource* |read-only |One row per crew or tool pool that has demand.
+|*Recommended units* |read-only |The size the study recommends, in units.
+|*Availability* |read-only |Mean availability at that size, as a percentage.
+|*Lower bound* |read-only |The bottom of that size's confidence interval.
+|*Mean cost* |read-only |The mean run cost at that size, in the model's currency. `—` when the model has no cost analysis.
+|*Why* |read-only |`smallest size whose lower bound meets the target`, or `no size met the target; the best measured size is shown`.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table and the caption on the clipboard as text.
+|*Run* |button |Runs the study on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected resource's size into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and simulates every size of every resource. Hover a row
+to see each size that was tried, with its availability, its lower bound and its
+cost. *Apply* writes the size as one undo step; *Edit ▸ Undo* takes it back.
+
+With no repair resource to size, the run stops with `This model has no repair
+resource to size.` No model open: the caption reads `Open a model first.` When
+no size reaches the target, the *Why* column says so, the best measured size is
+recommended, and you can still apply it. A stopped study keeps the rows it
+finished and cannot apply them.
+
+[NOTE]
+====
+A crew smaller than its offered load can never keep up, so the study starts
+one below it. The offered load is the mean number of units busy if there were
+always enough: the repair demand per unit time times the mean repair time.
+====
+
+*See also:* <<dialog-optimise-spares,Optimise>>,
+<<target-missed,When the target is not met>>.
+
+[[dialog-before-and-after]]
+== Before and After
+
+*Play before and after*, in <<dialog-what-if,What If>>
+and <<dialog-recommend,Recommend changes>>, plays one
+tested change as a sequence of charts:
+
+. *Today*: runs of the model as it is, with their average marked.
+. *With the change*: runs of the changed model on the same axis, against
+today's average.
+. *The gain*: the average gain as the runs add up, with its 95 % band. A band
+clear of the *no change* line means the change made a real difference. The
+title says `The gain is real`, `It makes things worse`, or `Too close to call`.
+. *What you could promise*: the value that each share of the runs reached,
+before and after. Left out below 10 runs.
+
+The measure is the delivered capacity fraction when the run includes capacity analysis,
+and availability otherwise. The verdict allows for the number of changes tested
+together, because the more you test, the more likely one looks good by luck.
+A cost is quoted only when the model has one.
+
+The story compares averages and spreads. It does not match one run of today's
+model with the same run of the changed model, because the two share their
+random numbers only until the change first moves an event.
+
+The controls are those of the
+<<dialog-results-story,Results Story>>, without
+*Recommend changes…*. `raptor whatif MODEL --change PATH=VALUE --play
+story.html` and `raptor recommend MODEL --play story.html` write the same web
+page from the command line: `whatif` plays every scenario, `recommend` the one
+at the top of its list.

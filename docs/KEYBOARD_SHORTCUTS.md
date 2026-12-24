@@ -143,7 +143,7 @@ sessions.
 | Ctrl+Space | In the Advanced expression field: open expression suggestions |
 | Ctrl+Shift+drag | Drag selected canvas elements onto the Breakpoints dock to create a breakpoint prefilled with them |
 | F6 | Step one event |
-| Shift+F6 | Next Time — step through every event at the current sim time in one click, stop when time advances |
+| Shift+F6 | Next Time — finish everything due at the current time, then stop after the first event at the next time |
 | F10 | Step to next change — run on until something changes state, then pause |
 | F8 | Finish — run the stepped simulation to completion and produce reports |
 | Shift+F5 | Terminate — end the stepped run at the current sim time, keeping partial results |

@@ -295,7 +295,7 @@ def load_set_file(path: str) -> list[str]:
         raise CliError(f"cannot parse {path}: {exc}", USAGE) from exc
     if not isinstance(data, dict):
         raise CliError(f"{path} must be a table of PATH = VALUE", USAGE)
-    # Top-level keys are paths ("block:Pump A.fail_dist" = "weibull"); a
+    # Top-level keys are paths ("block:Pump_A.fail_dist" = "weibull"); a
     # table such as [system] contributes "system.<key>".
     flat: list[str] = []
     for key, val in data.items():

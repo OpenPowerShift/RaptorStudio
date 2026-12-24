@@ -99,7 +99,8 @@ def add_parser(sub: Any) -> None:
     c.add_argument("--report", metavar="FILE",
                    help="AWB only: also write the summary as Markdown to FILE")
     c.add_argument("--dry-run", action="store_true",
-                   help="AWB only: print the summary and write nothing")
+                   help="when writing .awb: print the summary and write "
+                        "nothing (no effect on other conversions)")
     c.add_argument("--no-sidecar", action="store_true",
                    help="AWB only: do not write the .raptor.json sidecar of "
                         "RAPTOR-only metadata")
