@@ -480,6 +480,8 @@ def recommend(
     import time
 
     from raptor.api.batch import Deadline
+    from raptor.api.preflight import require_valid
+    require_valid(workspace.get(model_id).rbd)
     started = time.monotonic()
     limit = Deadline(abort, timeout_s)
     rbd = workspace.get(model_id).rbd
@@ -495,7 +497,7 @@ def recommend(
             result = run_model(workspace, model_id, num_runs=trials, seed=seed,
                                workers=workers, timeout_s=timeout_s,
                                attribution=True, abort=limit,
-                               confirm_long_run=True)
+                               confirm_long_run=True, validated=True)
         except RunCancelledError:
             if limit.cancelled():
                 raise
@@ -520,7 +522,7 @@ def recommend(
         trials=trials, seed=seed, workers=workers,
         timeout_s=max(1e-3, timeout_s - (time.monotonic() - started)),
         progress=(lambda done, total, label: progress(done, total, label))
-        if progress else None, abort=limit)
+        if progress else None, abort=limit, validated=True)
     base_rows = _per_run(workspace, comparison.base.get("run_id"))
     base_availability = (comparison.base.get("metrics") or {}).get("availability") or {}
     base_mean = base_availability.get("mean")

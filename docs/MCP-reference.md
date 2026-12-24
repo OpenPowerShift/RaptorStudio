@@ -5181,7 +5181,11 @@ cut short by `timeout_s`, `runs` is below the requested count and
 `precision` runs in growing batches until the watched metric is
 precise enough, instead of a fixed count: `{relative: 0.1, metric:
 "system.ao", on: "auto" | "unavailability" | "value", confidence:
-0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `on` "auto" (the
+0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `max_trials` left
+out is lowered to the server's `--max-runs` when that is less
+(`max_trials_capped` in the result says so); one given above it is
+refused. A run length or date given beside it applies to every batch; a
+run count is ignored, with a warning, since the target decides it. `on` "auto" (the
 default) watches 1 - value for a probability (system.ao, system.r,
 system.capacity) and the value for a time (system.mtbde, system.mdt).
 The result carries a `precision` object with the reached interval
@@ -5466,7 +5470,8 @@ open model is never modified.
 
 `trials` sets the fixed count; `precision` (`{relative: 0.1,
 min_trials: 50, max_trials: 20000}`) sizes Base first with
-run-to-precision. `requirements` are `{metric, op, value, label}` rows
+run-to-precision; `max_trials` left out is lowered to the server's
+`--max-runs` when that is less (`max_trials_capped` says so). `requirements` are `{metric, op, value, label}` rows
 judged for Base and the scenario. Long runs report progress and can be
 cancelled by the client.
 
@@ -5488,11 +5493,11 @@ Parameter notes:
 
 - `changes` — `changes` are PATH=VALUE edits (the grammar of `raptor set`), e.g. `["block:Pump.repair_params=8,0,0"]`.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `precision` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision.
+- `precision` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision; `max_trials` left out is lowered to the server's `--max-runs` when that is less (`max_trials_capped` says so).
 - `requirements` — `requirements` are `{metric, op, value, label}` rows judged for Base and the scenario.
 - `seed` — Non-negative seed that re-rolls the batch reproducibly.
 - `timeout_s` — Wall-clock limit for the call, in seconds.
-- `trials` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision.
+- `trials` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision; `max_trials` left out is lowered to the server's `--max-runs` when that is less (`max_trials_capped` says so).
 - `workers` — Worker processes. Leave out for the server default (several cores for a large model); 1 gives the sequential numbers.
 
 **Returns**

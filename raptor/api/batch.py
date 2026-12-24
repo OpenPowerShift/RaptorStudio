@@ -15,6 +15,7 @@ from collections.abc import Callable
 from typing import Any
 
 from raptor.api import paths
+from raptor.api.preflight import require_valid
 from raptor.api.results import metrics_to_dict
 from raptor.api.run import run as api_run
 from raptor.api.workspace import Workspace
@@ -95,7 +96,7 @@ def run_variants(
     num_runs: int | None = None, workers: int = 1, timeout_s: float = 600.0,
     seed: int | None = None,
     progress: Callable[[int, int, str], None] | None = None,
-    abort: Any = None, attribution: bool = False,
+    abort: Any = None, attribution: bool = False, validated: bool = False,
 ) -> list[dict[str, Any]]:
     """Run each variant `{"label": str, "assignments": [PATH=VALUE, ...]}`.
 
@@ -108,8 +109,13 @@ def run_variants(
     `truncated`; once it has passed, or once `abort` (a `threading.Event`)
     is set, the variants not yet started come back with `skipped` ("time"
     or "cancelled") and an `error` saying so. `cut_short(results)` words it.
+
+    A source model with validation errors is refused before anything runs
+    (`raptor.api.preflight`); `validated` says the caller has checked it.
     """
     source = ws.get(model_id).rbd
+    if not validated:
+        require_valid(source)
     deadline = time.monotonic() + timeout_s
     out: list[dict[str, Any]] = []
     stopped: str | None = None
@@ -164,7 +170,8 @@ def _run_one(ws: Workspace, source: Any, i: int, entry: dict[str, Any],
         requested = num_runs or model_num_runs(ws.get(vid).rbd)
         res = api_run(ws, vid, num_runs=num_runs, workers=workers,
                       timeout_s=timeout_s, confirm_long_run=True,
-                      seed=seed, abort=own, attribution=attribution)
+                      seed=seed, abort=own, attribution=attribution,
+                      validated=True)
         entry.update(run_id=res.run_id, num_runs=res.num_runs,
                      requested_runs=requested,
                      summary=metrics_to_dict(res.metrics),
