@@ -376,14 +376,6 @@ def help_command(args: Any) -> int:
 
 # ---- config ---------------------------------------------------------------
 
-def config_path() -> Path:
-    env = os.environ.get("RAPTOR_CONFIG")
-    if env:
-        return Path(env)
-    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return Path(base) / "raptor-studio" / "config.toml"
-
-
 def config_command(args: Any) -> int:  # noqa: C901
     from PySide6.QtCore import QCoreApplication, QSettings
     # The GUI writes QSettings under this identity; a bare QSettings in

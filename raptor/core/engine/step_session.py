@@ -35,16 +35,19 @@ class StepSession:
     `num_runs` (default 1) lets the session go on to later replications with `jump_to_next_run_start()`; the
     random streams carry over from run to run exactly as in a batch.
 
+    `seed` salts the streams as a batch on one core does (0 = Raptor 7's own seeds).
+
     Not thread-safe, single-use: build a fresh session per debugging session."""
 
     def __init__(self, rbd_file: RbdFile, *, on_event=None, report_sink=None,
-                 ao_sink=None, num_runs: int = 1):
+                 ao_sink=None, num_runs: int = 1, seed: int = 0):
         self._observer = _TransitionObserver()
         self.transition_comments = self._observer.comments
         with observing(self._observer):
             _, ctx = build_engine_ctx(
                 rbd_file, num_runs=num_runs, on_event=on_event,
-                report_sink=report_sink, ao_sink=ao_sink)
+                report_sink=report_sink, ao_sink=ao_sink,
+                stream_seed=seed)
         self.ctx = ctx
         self.model = ctx.model
         self.rbd_file = rbd_file

@@ -196,8 +196,12 @@ class ClipboardMixin(_Base):
         # Copies must land on the storage grid so a later drag snaps them
         # where they already are; a sub-grid step left them between lines.
         from raptor.core.fileio.legacy_layout import GRID
-        dx = max(GRID, round(step_x / self._scale / GRID) * GRID)
-        dy = -max(GRID, round(step_y / self._scale / GRID) * GRID)
+        # A step of 0 stays 0: rounding it up to one grid step made a row of
+        # copies slope.
+        dx = (max(GRID, round(step_x / self._scale / GRID) * GRID)
+              if step_x else 0)
+        dy = (-max(GRID, round(step_y / self._scale / GRID) * GRID)
+              if step_y else 0)
         plan = plan_paste(
             self._rbd_ref, buffer,
             {"block": self.blocks, "node": self.nodes,
@@ -901,6 +905,12 @@ class ClipboardMixin(_Base):
                 self,
                 f"Hierarchy deleted — {len(dead_hiers)} {hier_word} and "
                 f"{removed} {item_word} removed; Undo restores them")
+        elif sel_hiers and not cascade:
+            _view_status(
+                self,
+                f"Deleted the other selected elements; {len(sel_hiers)} "
+                "hierarchy(ies) stayed. To delete a hierarchy, select only "
+                "hierarchies")
         elif n_annos:
             _view_status(self, f"Deleted {n_annos} annotation(s)"
                          + (" and the selected elements" if has_elements

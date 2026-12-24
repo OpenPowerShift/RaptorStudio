@@ -131,6 +131,8 @@ def _label_lines(block, mode: str, phase: int, units: str,
     unit = f" {units}" if units else ""
     if entry is not None and entry[0] == _CUT:
         return ["cut in this phase"]
+    if entry is not None and entry[0] == _LINK:
+        return ["linked in this phase"]     # it cannot fail: no MTTF here
     shown_fail_mean = fail_mean
     shown_fail_sigma = fail_sigma
     if entry is not None and entry[1] > 0.0:
@@ -146,7 +148,7 @@ def _label_lines(block, mode: str, phase: int, units: str,
         return _spread_lines(shown_fail_mean, shown_fail_sigma,
                              repair_mean, repair_sigma, unit)
     if mode == "rate":
-        return _rate_lines(shown_fail_mean, repair_mean)
+        return _rate_lines(shown_fail_mean, repair_mean, _per(units))
     return []
 
 
@@ -160,16 +162,17 @@ def _tooltip_text(block, phase: int, units: str, stats: tuple) -> str:
            + (f" ± {engineering(repair_sigma)}{unit}"
               if repair_sigma is not None else "")]
     if fail_mean:
-        out.append(f"Failure rate {engineering(1.0 / fail_mean)}/h")
+        out.append(f"Failure rate {engineering(1.0 / fail_mean)}{_per(units)}")
     if repair_mean:
-        out.append(f"Repair rate {engineering(1.0 / repair_mean)}/h")
+        out.append(f"Repair rate {engineering(1.0 / repair_mean)}{_per(units)}")
     if getattr(block, "uses_phasing", False):
         types = list(getattr(block, "phase_type", []) or [])
         values = list(getattr(block, "phase_value", []) or [])
         if types:
             shown = ", ".join(
                 f"P{i + 1} {t}"
-                + (f" stress {engineering(v)}" if t != _CUT else " (cut)")
+                + (" (cut)" if t == _CUT else " (linked)" if t == _LINK
+                   else f" stress {engineering(v)}")
                 for i, (t, v) in enumerate(zip(types, values)))
             out.append(f"Per-phase: {shown}")
             if phase >= 0 and phase < len(types):
@@ -212,12 +215,26 @@ def _spread_lines(fail_mean, fail_sigma, repair_mean, repair_sigma,
     return lines
 
 
-def _rate_lines(fail_mean, repair_mean) -> list[str]:
+#: Units with a short form a reader knows; any other is written out.
+_SHORT_UNITS = {"hour": "h", "day": "d", "minute": "min", "second": "s",
+                "year": "yr"}
+
+
+def _per(units: str) -> str:
+    """What a rate is per, in the model's own unit: "/h", "/cycles". A run
+    is not always measured in time, so "/h" cannot be assumed."""
+    text = units.strip()
+    if not text:
+        return ""
+    return "/" + _SHORT_UNITS.get(text.lower().removesuffix("s"), text)
+
+
+def _rate_lines(fail_mean, repair_mean, per: str) -> list[str]:
     lines: list[str] = []
     if fail_mean is not None and fail_mean > 0.0:
-        lines.append(f"λ {engineering(1.0 / fail_mean)}/h")
+        lines.append(f"λ {engineering(1.0 / fail_mean)}{per}")
     if repair_mean is not None and repair_mean > 0.0:
-        lines.append(f"μ {engineering(1.0 / repair_mean)}/h")
+        lines.append(f"μ {engineering(1.0 / repair_mean)}{per}")
     return lines
 
 

@@ -959,6 +959,15 @@ class FileIoMixin(_Base):
                 "be stored in the .rbd format and will be DROPPED; money "
                 "shows as $ when the file is reopened. The costs themselves "
                 "are unaffected. Save as .rbds to keep it.")
+        from raptor.core.fileio.out_of_service import states
+        n_out = len(states(self._rbd))
+        if n_out:
+            msgbox.warning(
+                self, "Out of service not supported in the .rbd format",
+                f"{n_out} element(s) are out of service (cut or linked). The "
+                ".rbd format cannot store that, so it will be DROPPED: the "
+                "reopened model has them in service and gives DIFFERENT "
+                "results. Save as .rbds to keep them out of service.")
         lost_debug = _debug_items_lost_in_rbd(
             getattr(self._rbd, "debug", None))
         if lost_debug:

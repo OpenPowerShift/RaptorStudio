@@ -179,10 +179,16 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
 }
 
 FILES = [
+    ("$XDG_CONFIG_HOME/raptor-studio/config.toml",
+     "settings file (see raptor-config(5))"),
     ("$XDG_DATA_HOME/raptor-studio/mcp", "default MCP server workspace"),
 ]
 
 ENVIRONMENT = [
+    ("RAPTOR_CONFIG", "path of the settings file (same as --config)"),
+    ("RAPTOR_WORKSPACE", "default for --workspace"),
+    ("RAPTOR_SEED", "default for --seed"),
+    ("NO_COLOR", "do not colour errors and warnings"),
     ("RAPTOR_DEBUG", "same as --debug"),
     ("RAPTOR_DEV_FEATURES", "same as --dev-features"),
     ("XDG_CONFIG_HOME, XDG_DATA_HOME", "base directories"),
@@ -403,11 +409,17 @@ def _config_page() -> str:
            ".SH NAME", "raptor\\-config \\- the settings of the raptor command",
            ".SH DESCRIPTION",
            _esc("Settings are looked up in this order, highest first: the "
-                "command line, the model's own settings, the built-in "
-                "default. There is no settings file for the command line "
-                "yet: --config and --no-config are accepted and have no "
-                "effect. raptor config reads and changes the settings of "
-                "the desktop application.")]
+                "command line, the environment, the settings file, the "
+                "model's own settings, the built-in default. The settings "
+                "file is TOML. A table is named after a command and gives "
+                "its options by their long name without the leading dashes; "
+                "[defaults] is for every command that has the option. "
+                "Options that write to a model or choose an output cannot "
+                "be set. raptor config is about the settings of the desktop "
+                "application instead."),
+           ".SH EXAMPLE", ".nf",
+           "[defaults]\njobs = 4\n\n[run]\nruns = 200\n\n"
+           "[mcp]\nport = 8765", ".fi"]
     return "\n".join(out) + "\n" + _tail(["raptor(1)", "raptor-run(1)"])
 
 

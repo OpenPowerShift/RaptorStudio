@@ -193,9 +193,9 @@ def add_command(args: Any) -> int:
         part = part_from_element(args.kind, row, name=args.name,
                                  category=args.category, source=args.source,
                                  basis=args.basis)
-        library.parts[part.id] = part
+        done = _put(library, part)
         write_library(library, args.library)
-    eprint(f"added {part.id} ({part.kind}) to {args.library}")
+    eprint(f"{done} {part.id} ({part.kind}) in {args.library}")
     return X.OK
 
 
@@ -211,10 +211,17 @@ def _add_assembly(args: Any, library: Any) -> int:
                 category=args.category, source=args.source)
         except (KeyError, ValueError) as exc:
             raise CliError(str(exc), X.USAGE) from exc
-    library.parts[part.id] = part
+    done = _put(library, part)
     write_library(library, args.library)
-    eprint(f"added assembly {part.id} ({describe(part)}) to {args.library}")
+    eprint(f"{done} assembly {part.id} ({describe(part)}) in {args.library}")
     return X.OK
+
+
+def _put(library: Any, part: Any) -> str:
+    """Add `part`, and say when that replaced one with the same id."""
+    done = "replaced" if part.id in library.parts else "added"
+    library.parts[part.id] = part
+    return done
 
 
 def insert_command(args: Any) -> int:
@@ -345,10 +352,5 @@ def _block(rbd: Any, selector: str) -> dict[str, Any]:
 
 def _save_back(ws: Any, model_id: str, path: str, in_place: bool) -> None:
     """Write the edited model back over its file, atomically."""
-    if not in_place:
-        return
-    source = Path(path)
-    fmt = "rbd" if source.suffix.lower() == ".rbd" else "rbds"
-    temp = source.with_name(source.stem + ".raptor-tmp" + source.suffix)
-    result = ws.save_model_as(model_id, str(temp), fmt=fmt)
-    Path(result["path"]).replace(source)
+    from raptor.cli.common import save_model_back
+    save_model_back(ws, model_id, path, in_place=in_place)

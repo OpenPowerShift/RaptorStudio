@@ -118,7 +118,7 @@ raptor config get appearance/dark_mode
 raptor config path
 ----
 
-`get` fails for a setting that has never been changed from its default. `unset` returns a setting to its default. `path` says where the settings are stored. The list includes recent file names, so read it before you send it to anyone. These settings do not change what the other commands do: see <<cli-config-file>>.
+`get` fails for a setting that has never been changed from its default. `unset` returns a setting to its default. `path` says where the settings are stored. The list includes recent file names, so read it before you send it to anyone. These are the settings of the window. The defaults of the other commands are in a different file: see <<cli-config-file>>.
 
 *In the window:* <<cmd-view-prefs>>.
 

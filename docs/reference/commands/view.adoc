@@ -298,7 +298,7 @@ Available:: Always.
 
 What the small lines under each block's name show: the mean of its failure and repair times (the default), the mean and standard deviation, the failure and repair rates, or nothing. The choice is saved with the model.
 
-A rate here is 1 divided by the mean. It is the true failure rate only for an exponential law; for any other law the real rate changes with age. The rate is always printed as "per hour" (`/h`), even when the model's time unit is something else: read it as "per unit".
+A rate here is 1 divided by the mean. It is the true failure rate only for an exponential law; for any other law the real rate changes with age. The rate is per unit of the model's own time, for example `/h` or `/cycles`.
 
 *See also:* <<ctl-show-phase>>.
 
@@ -309,7 +309,7 @@ A rate here is 1 divided by the mean. It is the true failure rate only for an ex
 Where:: *View ▸ Appearance*
 Available:: When the model has phases.
 
-Which phase the block labels describe. *Model (no phase)* shows the block's own data. A phase shows the failure time after that phase's stress. If the block is cut in that phase, the label says so. A block that is linked in the phase still shows a failure time, although it cannot fail then.
+Which phase the block labels describe. *Model (no phase)* shows the block's own data. A phase shows the failure time after that phase's stress. If the block is cut or linked in that phase, the label says so.
 
 *See also:* <<cmd-data-phases>>, <<ctl-block-labels>>.
 

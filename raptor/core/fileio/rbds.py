@@ -1363,6 +1363,8 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
     # A group or tag that names an element the file no longer has cannot
     # select anything; drop it rather than let a deleted id linger.
     _tags.prune(out, _tags.valid_refs_from_model(out))
+    from raptor.core.fileio import out_of_service as _oos
+    _oos.prune(out)
     if out.rates or out.formulas:
         # Rate values from their expressions, linked fields from their
         # rates: the file stores neither number.

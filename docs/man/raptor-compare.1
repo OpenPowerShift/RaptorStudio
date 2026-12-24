@@ -46,7 +46,7 @@ give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept
 weak,cost,capacity (replaces the model's setting); 'none' clears all
 .TP
 \fB\-\-precision\fR \fIP\fR
-run until the watched metric's relative half\-width is P, e.g. 10%% or 0.1 (implies growing batches; ignores \-\-runs)
+run until the watched metric's relative half\-width is P, e.g. 10%% or 0.1 (implies growing batches; ignores \-\-runs). Only 'raptor run' has it; the other commands refuse it
 .TP
 \fB\-\-precision\-metric\fR \fINAME\fR
 metric watched by \-\-precision (default system.ao; a probability is watched as 1 \- value, a time as itself)
