@@ -961,6 +961,8 @@
   "Delete version…": "Excluir versão…",
   "Deleted all breakpoints ({count})": "Todos os pontos de interrupção foram excluídos ({count})",
   "Delivered": "Entregue",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.": "Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos acima dela, mas estas execuções só resolvem ± %4 pontos.",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.": "Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos abaixo dela, mas estas execuções só resolvem ± %4 pontos.",
   "Delivered %1 of the generated flow: it met the capacity target %2.": "Entregou %1 do fluxo gerado: atingiu a meta de capacidade %2.",
   "Delivered %1 of the generated flow: it missed the capacity target %2 by %3 points (loss allowed %4, lost %5).": "Entregou %1 do fluxo gerado: não atingiu a meta de capacidade %2 por %3 pontos (perda admitida %4, perdida %5).",
   "Delivered capacity across the length of one run.": "A capacidade entregue ao longo de uma execução.",

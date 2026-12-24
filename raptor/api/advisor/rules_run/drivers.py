@@ -175,7 +175,7 @@ def main_cause(ctx: RunContext) -> Iterable[Finding]:
             cause_text = (f"all {CAUSE_LABELS[cause].lower()}" if part >= 0.995
                           else f"{text.fmt_pct(part)} {CAUSE_LABELS[cause].lower()}")
         message = (f"{row['name']}: the {text.fmt_time(hours, units)} of system downtime "
-                   f"it starts each run is {cause_text}. {_lever(ctx, row, cause)}")
+                   f"it starts in an average run is {cause_text}. {_lever(ctx, row, cause)}")
         held = _held_after(ctx, row)
         if held is not None:
             part_held, other, how = held

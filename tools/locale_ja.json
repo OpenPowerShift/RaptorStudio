@@ -901,6 +901,8 @@
   "Delete the version {name} from {name_file}? Its model and any results kept with it are removed; the file gets about {size} smaller.": "{name_file} からバージョン {name} を削除しますか？そのモデルと共に保持されている結果は削除され、ファイルは約 {size} 小さくなります。",
   "Deleted all breakpoints ({count})": "すべてのブレークポイントを削除しました（{count}）",
   "Delivered": "供給済み",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.": "生成フローの %1 を供給しました。容量目標 %2 とは境界線上です。目標より %3 ポイント上ですが、これらの実行の分解能は ± %4 ポイントです。",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.": "生成フローの %1 を供給しました。容量目標 %2 とは境界線上です。目標より %3 ポイント下ですが、これらの実行の分解能は ± %4 ポイントです。",
   "Delivered %1 of the generated flow: it met the capacity target %2.": "生成フローの %1 を供給しました。目標容量を %2 満たしました。",
   "Delivered %1 of the generated flow: it missed the capacity target %2 by %3 points (loss allowed %4, lost %5).": "生成フローの %1 を供給しました。容量目標 %2 を %3 ポイント下回りました（許容損失 %4、損失 %5）。",
   "Delivered capacity fraction": "供給容量割合",

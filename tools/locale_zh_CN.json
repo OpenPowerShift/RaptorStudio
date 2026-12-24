@@ -901,6 +901,8 @@
   "Delete the version {name} from {name_file}? Its model and any results kept with it are removed; the file gets about {size} smaller.": "从 {name_file} 中删除版本 {name}？其模型以及随它保留的任何结果都将被移除；文件将缩小约 {size}。",
   "Deleted all breakpoints ({count})": "已删除所有断点（{count}）",
   "Delivered": "已交付",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.": "交付了生成流量的 %1：与容量目标 %2 处于临界：高出 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。",
+  "Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.": "交付了生成流量的 %1：与容量目标 %2 处于临界：低于 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。",
   "Delivered %1 of the generated flow: it met the capacity target %2.": "交付了生成流量的 %1：达到了容量目标 %2。",
   "Delivered %1 of the generated flow: it missed the capacity target %2 by %3 points (loss allowed %4, lost %5).": "交付了生成流量的 %1：未达到容量目标 %2，差 %3 个百分点（允许损失 %4，实际损失 %5）。",
   "Delivered capacity fraction": "交付容量比例",

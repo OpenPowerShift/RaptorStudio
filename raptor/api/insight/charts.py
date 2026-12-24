@@ -1655,8 +1655,10 @@ def capacity_vs_downtime(attribution: dict[str, Any],
 def _capacity_verdict(capacity: dict[str, Any], target: float | None) -> str:
     """" Delivered 97 % ...: it met the capacity target" (or ""), for a
     caption that has no axis to draw the target on."""
-    from raptor.api.insight.capacity_attribution import delivered_share, target_sentence
-    text = target_sentence(delivered_share(capacity), target)
+    from raptor.api.insight.capacity_attribution import (
+        delivered_margin, delivered_share, target_sentence)
+    text = target_sentence(delivered_share(capacity), target,
+                           delivered_margin(capacity))
     return f" {text}" if text else ""
 
 

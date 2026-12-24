@@ -324,7 +324,8 @@ class DriversChart(QWidget):
                 p.drawLine(hi, mid - 3, hi, mid + 3)
             p.setPen(self._text)
             p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, ROW_H - 4), centre,
-                       _pct(share) + (f"  ± {_pct(sem, 2)}" if sem else ""))
+                       # ± 2 SE, as the whiskers and the footer say
+                       _pct(share) + (f"  ± {_pct(2 * sem, 2)}" if sem else ""))
             y += ROW_H
         return y
 

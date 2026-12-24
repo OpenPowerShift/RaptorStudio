@@ -15025,6 +15025,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>交付了生成流量的 %1：达到了容量目标 %2。</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：高出 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：低于 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>损失流量按每次运行 %1 的流量 × 时间计；最大的层级是 %2。</translation>
     </message>
