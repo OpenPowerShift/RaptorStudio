@@ -4081,6 +4081,14 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Reúna a cauda em uma linha ou célula "N outros": mantenha os 10 ou 20 principais, mantenha um quartil, ou pegue os menores itens até que sejam os últimos 5 % do total. Na tela e no que você salva; a legenda nomeia os itens agrupados</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>Animar</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>Animar este gráfico</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>Salvar dados do gráfico (CSV)…</translation>
     </message>
@@ -10861,8 +10869,80 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Execute o modelo para ver sua história.</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>Reproduzir a história</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>Veja os resultados se explicarem, um gráfico de cada vez: as execuções chegando, a média se estabilizando, quem causa a perda. Pode ser salvo como página da web para compartilhar.</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>O Advisor não tem constatações para esta execução.</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Posição</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Página da web (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>Reproduzir antes e depois</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>Mostra a alteração selecionada como uma breve história: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>Arraste para percorrer o desenho deste gráfico</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>Voltar</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>Avançar</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>Recomendar mudanças…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>Propor uma mudança para cada uma das maiores causas e testá-la com execuções pareadas</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>Salvar como página da web…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>Um arquivo HTML que reproduz esta história em qualquer navegador</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>Salvar como página da web</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>Reduzir movimento está ativado (Preferências &gt; Aparência): use Voltar e Avançar para percorrer os gráficos prontos.</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>Repetir</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>{at} de {count}</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>Não foi possível salvar a página da web: {error}</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -14329,6 +14409,26 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>share of the total</source>
       <translation>parcela do total</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>ganho médio (pontos)</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>com a alteração</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>hoje</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>média de hoje</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>sem alteração</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>

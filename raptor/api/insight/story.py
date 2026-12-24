@@ -61,6 +61,12 @@ class StoryHeadline:
     value_text: str
     units: str
     sentence: str = ""
+    #: half the 95 % interval of `value` (2 standard errors); None when the
+    #: runs cannot say (one run)
+    margin: float | None = None
+    #: the target lies inside that interval: `met` is this batch's answer,
+    #: and another seed could give the other one
+    close: bool = False
 
 
 @dataclass(frozen=True)
@@ -222,6 +228,31 @@ def _meets(value: float | None, op: str | None, target: float | None) -> bool | 
     }.get(op)
 
 
+def _margin(values: list[float]) -> float | None:
+    """2 standard errors of the mean; None when one run cannot say."""
+    if len(values) < 2:
+        return None
+    mean = sum(values) / len(values)
+    var = sum((v - mean) ** 2 for v in values) / (len(values) - 1)
+    return 2.0 * math.sqrt(var / len(values))
+
+
+def _on_the_line(value: float | None, target: float | None,
+                 margin: float | None) -> bool:
+    """The target is within the sampling error of the mean."""
+    return (value is not None and target is not None and bool(margin)
+            and abs(value - target) <= (margin or 0.0))
+
+
+def _line_text(value: float, target: float, margin: float,
+               show: Any) -> str:
+    """"on the line: 0.19 points below the target, and the runs only
+    resolve ± 0.28 points; run more"."""
+    side = "below" if value < target else "above"
+    return (f"on the line: {show(abs(value - target))} {side} the target, but "
+            f"these runs only resolve ± {show(margin)}")
+
+
 def _capacity_verdict(per_run: list[dict], units: str,
                       target: float | None) -> str:
     """"Capacity delivered 97.8 % against the capacity target 95 %: met;
@@ -235,8 +266,12 @@ def _capacity_verdict(per_run: list[dict], units: str,
         return ""
     field_name = "capacity_weighted_availability"
     met = value >= target
+    margin = _margin(values)
     gap = ("met" if met else
            f"missed by {100.0 * (target - value):.3g} points")
+    if _on_the_line(value, target, margin):
+        gap = _line_text(value, target, margin or 0.0,
+                         lambda v: f"{100 * v:.3g} points")
     done, total = split_at(values, target, ">=")
     return (f"Capacity delivered {_fmt(value, field_name, units)} against the "
             f"capacity target {_fmt(target, field_name, units)}: {gap}; "
@@ -277,6 +312,10 @@ def _headline_for(per_run: list[dict], units: str, field_name: str,
     value = _mean(values)
     label = custom_label or REQUIREMENT_LABELS.get(field_name, field_name)
     met = _meets(value, op, target)
+    margin = _margin(values)
+    # a verdict the next seed could reverse is not a verdict (#675)
+    close = _on_the_line(value, target, margin)
+    word = "on the line" if close else "met" if met else "missed"
     target_text = ""
     gap_text = ""
     if target is not None:
@@ -295,14 +334,21 @@ def _headline_for(per_run: list[dict], units: str, field_name: str,
                 gap_text = _fmt(abs(value - target), field_name, units)
             gap_text = ("met" if met else "missed by") + (
                 "" if met else f" {gap_text}")
+            if close:
+                gap_text = _line_text(
+                    value, target, margin or 0.0,
+                    (lambda v: f"{100 * v:.3g} points")
+                    if field_name in FRACTION_FIELDS
+                    else (lambda v: _fmt(v, field_name, units)))
     gap = (value - target) if value is not None and target is not None else None
     return StoryHeadline(
         field=field_name, label=label, value=value, target=target, op=op,
         met=met, target_text=target_text, gap=gap, gap_text=gap_text,
         value_text=_fmt(value, field_name, units), units=units,
+        margin=margin, close=close,
         sentence=(f"{label} is {_fmt(value, field_name, units)}"
                   + (f"; the target is {op or '>='} {_fmt(target, field_name, units)}"
-                     f" ({'met' if met else 'missed'})" if target is not None else "")
+                     f" ({word})" if target is not None else "")
                   + "."))
 
 
@@ -543,7 +589,9 @@ def _caption(headline: StoryHeadline | None, drivers: list[DriverLine],
         line = f"{headline.label} {headline.value_text}"
         if headline.target_text:
             line += f" against {headline.target_text}"
-            if headline.met is False:
+            if headline.close:
+                line += f"; {headline.gap_text}"
+            elif headline.met is False:
                 line += f"; missed by {headline.gap_text.removeprefix('missed by ')}"
             elif headline.met:
                 line += "; met"

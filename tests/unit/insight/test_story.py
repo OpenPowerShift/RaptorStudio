@@ -209,17 +209,41 @@ def test_caption_uses_the_measure_that_ranked_the_drivers():
 
 def test_a_capacity_target_gets_its_own_verdict_beside_the_headline():
     rows = [{"availability": 0.99, "capacity_weighted_availability": value,
-             "total_time": 8760.0} for value in (0.96, 0.97, 0.90, 0.99)]
+             "total_time": 8760.0} for value in (0.955, 0.96, 0.949, 0.96)]
     story = build(rows, capacity_target=0.95)
     assert story.capacity_target == 0.95
     assert story.capacity_verdict == (
-        "Capacity delivered 95.5 % against the capacity target 95 %: met; "
+        "Capacity delivered 95.6 % against the capacity target 95 %: met; "
         "3 of 4 runs (75 %) met the capacity target.")
     from raptor.api.insight.story import text_lines
     assert story.capacity_verdict in text_lines(story)
     missed = build(rows, capacity_target=0.99).capacity_verdict
-    assert "missed by 3.5 points" in missed
+    assert "missed by 3.4 points" in missed
     assert story.to_dict()["capacity_verdict"] == story.capacity_verdict
+
+
+def test_a_target_inside_the_sampling_error_is_on_the_line_not_met_or_missed():
+    """#675: the mean sat 0.06 standard errors above its target and the
+    Story said "met"; another seed would have said "missed"."""
+    from raptor.api.insight.story import text_lines
+    values = (0.96, 0.97, 0.90, 0.99)
+    rows = [{"availability": 0.99, "capacity_weighted_availability": value,
+             "total_time": 8760.0} for value in values]
+    need = [{"metric": "system.capacity", "op": ">=", "value": 0.95}]
+    story = build(rows, requirements=need, capacity_target=0.95)
+    head = story.headline
+    assert head.met is True and head.close is True
+    assert head.gap_text == ("on the line: 0.5 points above the target, but these "
+                             "runs only resolve ± 3.87 points")
+    assert "(on the line)" in head.sentence
+    assert "on the line" in story.capacity_verdict
+    assert "on the line" in story.caption
+    assert head.gap_text in text_lines(story)
+    # far enough away, or a run count that cannot say, is a plain verdict
+    clear = build(rows, requirements=[{**need[0], "value": 0.80}]).headline
+    assert clear.close is False and clear.gap_text == "met"
+    single = build(rows[:1], requirements=need).headline
+    assert single.margin is None and single.close is False
 
 
 def test_no_capacity_verdict_without_a_target_or_capacity_results():
@@ -298,3 +322,15 @@ def test_explain_hierarchy_table_gives_lost_capacity_in_a_parallel_farm():
     assert text[-1].startswith("(No hierarchy takes the system down")
     plain = hierarchy_lines({"hierarchies": att["hierarchies"]})
     assert "Lost cap." not in plain[1] and len(plain) == 3
+
+
+def test_the_stats_reset_note_is_a_note_not_a_table_row():
+    """The Summary table had a measure "Stats": started / at / time / 87,600."""
+    from raptor.api.tables import parse_final_sections, stats_note
+    lines = ["***SUMMARY***", "", "Minimum Mean Maximum St.Dev SEM",
+             "Availability 0.97 0.99 1.0 0.01 0.001", "",
+             "Stats started at time 87600.000000", "", "***LOGISTICS***"]
+    [(_title, _columns, rows)] = parse_final_sections(lines)
+    assert [label for label, _values in rows] == ["Availability"]
+    assert stats_note(lines) == "Stats started at time 87600.000000"
+    assert stats_note(lines[:4]) == ""

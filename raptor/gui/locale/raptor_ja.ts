@@ -4081,6 +4081,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>裾を「その他 N 件」の 1 行または 1 セルにまとめます。上位 10 件か 20 件を残す、四分位を残す、または小さい項目を合計の最後の 5% になるまでまとめます。画面にも保存内容にも適用され、キャプションにまとめた項目が示されます。</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>アニメーション</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>このグラフをアニメーション表示</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>グラフデータを保存 (CSV)…</translation>
     </message>
@@ -10861,8 +10869,80 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>モデルを実行すると、そのストーリーが表示されます。</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>ストーリーを再生</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>結果をグラフ 1 枚ずつで説明します。各試行の結果、平均が落ち着く様子、損失の原因を順に示します。Web ページとして保存して共有できます。</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>Advisor にはこの実行に関する所見がありません。</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>位置</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Web ページ (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>変更前後を再生</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>選択した変更を短いストーリーで表示します。現在の実行、変更後の実行、改善が本物かどうかを示します</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>ドラッグしてこのグラフの描画を前後に動かします</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>戻る</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>次へ</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>変更を提案…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>大きな原因ごとに変更を提案し、対にした試行で検証します</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>Web ページとして保存…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>このストーリーを任意のブラウザーで再生できる HTML ファイル 1 つ</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>Web ページとして保存</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>もう一度再生</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>{at} / {count}</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>Web ページを保存できませんでした: {error}</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -14329,6 +14409,26 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>share of the total</source>
       <translation>合計に対する割合</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>平均改善量（ポイント）</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>変更後</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>現在</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>現在の平均</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>変化なし</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>

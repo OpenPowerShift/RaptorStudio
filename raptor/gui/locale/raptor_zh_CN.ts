@@ -4081,6 +4081,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>将尾部合并为一个“N 个其他项”行或单元格：保留前 10 或 20 项、保留一个四分位，或取最小的项，直到它们仅占总量的最后 5%。屏幕显示和保存内容均如此；标题会注明被合并的项</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>动画</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>以动画演示此图表</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>保存图表数据 (CSV)…</translation>
     </message>
@@ -10859,8 +10867,80 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>运行模型以查看其叙述。</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>播放结果故事</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>让结果逐图自行说明：各次运行依次落下、平均值趋于稳定、损失由谁造成。可保存为网页以便分享。</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>Advisor 对本次运行没有发现项。</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>位置</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>网页 (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>播放更改前后对比</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>以简短故事展示所选更改：当前的运行、更改后的运行，以及增益是否真实</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>拖动以浏览此图表的绘制过程</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>上一步</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>下一步</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>推荐更改…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>针对每个最大原因提出更改，并用配对运行加以检验</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>另存为网页…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>一个可在任何浏览器中播放此故事的 HTML 文件</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>另存为网页</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“上一步”和“下一步”浏览完成的图表。</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>重播</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>第 {at} 个，共 {count} 个</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>无法保存网页：{error}</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -14327,6 +14407,26 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>share of the total</source>
       <translation>占总量比例</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>平均增益（百分点）</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>更改后</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>当前</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>当前平均值</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>无变化</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>

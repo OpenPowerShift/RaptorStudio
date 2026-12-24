@@ -19,7 +19,7 @@ _raptor() {
     doctor) opts="--format --help" ;;
     edit) opts="--help" ;;
     estimate) opts="--events --format --help --length --runs" ;;
-    explain) opts="--analysis --below --capacity-rule --chart --chart-fold --chart-min-share --chart-page --chart-run --chart-svg --compare-to --depth --format --help --hierarchies --hierarchy --importance --jobs --list-charts --no-delivered --progress --report --report-include --runs --sankey --seed --story --target --timeout --top --y-floor --year-length --year-offset --yearly" ;;
+    explain) opts="--analysis --below --capacity-rule --chart --chart-fold --chart-min-share --chart-page --chart-run --chart-svg --compare-to --depth --format --help --hierarchies --hierarchy --importance --jobs --list-charts --no-delivered --play --progress --report --report-include --runs --sankey --seed --story --target --timeout --top --y-floor --year-length --year-offset --yearly" ;;
     extract) opts="--deps --format --help --hierarchy --output --pools --report-hazards --streams --treat" ;;
     fev) opts="--capacity --criticality --cycle --fail --format --help --log --phase --repair --script" ;;
     fit) opts="--block --format --help --law --quantile --repair" ;;
@@ -33,7 +33,7 @@ _raptor() {
     library) opts="--help" ;;
     mcp) opts="" ;;
     optimise) opts="--help" ;;
-    recommend) opts="--format --help --jobs --min-gain --progress --run --seed --timeout --top --trials" ;;
+    recommend) opts="--format --help --jobs --min-gain --play --progress --run --seed --timeout --top --trials" ;;
     register-file-types) opts="--dry-run --force --help --unregister" ;;
     render) opts="--capacity-rule --help --highlight --jobs --layer --level --max-px --no-annotations --output --seed --theme --trials --zoom-to" ;;
     report) opts="--format --help --report --workspace" ;;
@@ -48,7 +48,7 @@ _raptor() {
     tables) opts="--analysis --block-streams --capacity-rule --case-sensitive --column --drivers --find --format --help --importance --in-place --jobs --length --list --max-trials --min-trials --output --precision --precision-batch --precision-confidence --precision-metric --replace --run --runs --save-model --seed --set --set-file --stats-start --stop --table --timeout --weak-type --whole" ;;
     tags) opts="--help" ;;
     validate) opts="--format --help --strict" ;;
-    whatif) opts="--change --change-file --format --help --jobs --name --note --precision --progress --requirement --save --seed --timeout --trials" ;;
+    whatif) opts="--change --change-file --format --help --jobs --name --note --play --precision --progress --requirement --save --seed --timeout --trials" ;;
   esac
   COMPREPLY=( $(compgen -f -W "$opts" -- "$cur") )
 }

@@ -160,6 +160,9 @@ SOURCES: tuple[str, ...] = (
     "component failures a run", "system outages started per run", "kind of availability",
     "mean outage length", "run-years", "operating cost a year",
     "operating cost", "running mean", "share of the total",
+    # a tested change's story
+    "average gain (points)", "with the change", "today", "today's average",
+    "no change",
     "availability (axis zoomed)",
     # marks and key words drawn inside the chart
     "Q1", "Q3", "median", "1 in 4", "3 in 4", "half", "Q1, median, Q3",
