@@ -512,10 +512,11 @@ async def simulate(  # noqa: PLR0912, PLR0915
     if other:
         md += "\n\n" + "\n".join(f"- {w}" for w in other)
     if getattr(result, "importance", None):
-        from raptor.api.importance import DEFAULT_METRIC, table_lines
+        from raptor.api.importance import default_metric, table_lines
         md += ("\n\n**Importance measures** (IEC 61078 Annex D, estimated by "
                "re-simulation):\n\n```\n"
-               + "\n".join(table_lines(result.importance, DEFAULT_METRIC,
+               + "\n".join(table_lines(result.importance,
+                                      default_metric(result.importance.get("metrics")),
                                       limit=20))
                + "\n```")
     return ok(data, markdown=md)

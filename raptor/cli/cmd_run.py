@@ -468,9 +468,9 @@ def summary_text(doc: dict, metrics: list[str] | None) -> str:
         lines.append(f"warning: {wmsg}")
     imp = doc.get("importance")
     if imp:
-        from raptor.api.importance import DEFAULT_METRIC, table_lines
+        from raptor.api.importance import default_metric, table_lines
         lines.append("")
-        lines.extend(table_lines(imp, DEFAULT_METRIC, limit=15))
+        lines.extend(table_lines(imp, default_metric(imp.get("metrics")), limit=15))
     return "\n".join(lines)
 
 
