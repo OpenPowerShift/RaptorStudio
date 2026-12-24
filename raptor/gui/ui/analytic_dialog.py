@@ -44,6 +44,7 @@ from raptor.core.analytical.network import MAX_VARIABLES
 from raptor.gui.ui.table_filter_bar import FilterBar
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
+from raptor.gui.ui.window_support import WorkerThread
 from raptor.gui.resources.design_tokens import (
     RADIUS, SPACING, TYPE, ThemeManager, active_colour, px)
 
@@ -435,7 +436,7 @@ class AnalyticDialog(QDialog):
         self._busy = False
         self._rerun = False     # settings changed while a solve was running
         self._cancel_ev = threading.Event()
-        self._worker: threading.Thread | None = None
+        self._worker: WorkerThread | None = None
         self._has_standby = False   # the open model has cold-standby nodes
         self._has_dependencies = False
         #: The model the page shows: a weak reference (an id() can be
@@ -1503,7 +1504,7 @@ class AnalyticDialog(QDialog):
                 "Progress and the time left are shown beside the Compute "
                 "button. Cancel, or closing this window, stops the solve.")
         self._set_busy(True)
-        self._worker = threading.Thread(
+        self._worker = WorkerThread(
             target=_solve, daemon=True,
             args=(self._token, copy.deepcopy(self._win._rbd),
                   self._model_name(), options, self._inbox,

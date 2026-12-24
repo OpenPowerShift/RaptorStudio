@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
+from raptor.gui.ui.window_support import WorkerThread
 
 from raptor.gui.ui.qtcompat import req
 
@@ -269,15 +269,6 @@ class BackgroundRunMixin(_Base):
             # now opens an End-of-Run stream, even with no Files & Reports
             # boxes ticked).
             streams: dict = {}
-            # A cyclic-GC pass here walks every Python object in the
-            # process, including PySide wrappers owned by the GUI thread.
-            # Clearing a Qt cycle on this thread while the canvas paints
-            # its C++ object is a use-after-free (seen as a segfault in
-            # `Garbage-collecting` on a large model). The run's own objects
-            # are reference-counted; defer only the cyclic collector and
-            # restore it when the worker exits. Reference-counted because
-            # a Terminate finalize worker may overlap this one.
-            _suppress_cyclic_gc()
             # The window shares this process's interpreter lock: hand it over
             # sooner than Python's 5 ms, or painting a log or a table (many
             # small calls into Python) waits that long at each of them.
@@ -636,14 +627,13 @@ class BackgroundRunMixin(_Base):
                     + "\n" + traceback.format_exc(limit=8))
             finally:
                 end_fast_handoff()
-                _resume_cyclic_gc()
                 if state.get("abandoned"):
                     self._discard_report_streams(state.get("open_streams"))
                     for spool in scratch:
                         spool.close()
                 state.update({"phase": "done", "done": True})
 
-        self._bg_thread = threading.Thread(target=worker, daemon=True)
+        self._bg_thread = WorkerThread(target=worker, daemon=True)
         self._bg_thread.start()
         self._bg_poll.start()
         self._run_in_progress = True

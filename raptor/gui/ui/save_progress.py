@@ -25,13 +25,14 @@ from pathlib import Path
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread, QTimer, Signal
+from PySide6.QtCore import QEvent, QEventLoop, QObject, QTimer, Signal
 from PySide6.QtGui import QAction, QShortcut
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QComboBox, QLabel, QProgressBar,
     QScrollBar, QSlider, QWidget)
 
 from raptor.gui import i18n
+from raptor.gui.ui.window_support import WorkerQThread
 
 # A save quicker than this never shows a bar: no flicker for small files.
 SHOW_AFTER_MS = 300
@@ -50,7 +51,7 @@ _BLOCKED = (
 _WHEEL_EDITABLE = (QAbstractSpinBox, QComboBox, QSlider)
 
 
-class WorkerJob(QThread):
+class WorkerJob(WorkerQThread):
     """Runs ``fn(progress)`` on a worker thread; ``progress(done, total)``
     is throttled and re-emitted as :attr:`progressed` on the GUI thread."""
 
@@ -76,7 +77,7 @@ class WorkerJob(QThread):
             self._sent_final = self._sent_final or finished
             self.progressed.emit(done, total)
 
-    def run(self) -> None:                    # worker thread
+    def work(self) -> None:                   # worker thread
         try:
             self.result = self._fn(self.progress)
         except BaseException as exc:          # noqa: BLE001 - handed to the GUI

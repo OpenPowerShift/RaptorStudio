@@ -335,18 +335,18 @@ class _Stub:
 
 def test_recovery_path_differs_by_window(original_recovery_path, monkeypatch,
                                          tmp_path):
-    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
-    names = {n: Path(original_recovery_path(_Stub(n))).name
-             for n in (1, 2, 3)}
-    assert names == {1: "unsaved_recovery.rbds",
-                     2: "unsaved_recovery-2.rbds",
-                     3: "unsaved_recovery-3.rbds"}
-    assert Path(original_recovery_path(_Stub())).name == \
-        "unsaved_recovery.rbds", "no serial reads as the first window"
-    assert Path(original_recovery_path(_Stub(0))).name == \
-        "unsaved_recovery.rbds"
-    p = Path(original_recovery_path(_Stub(2)))
-    assert p.parent == tmp_path / "raptor-studio" / "recovery"
+    folder = tmp_path / "recovery"
+    monkeypatch.setattr("raptor.gui.state_dir.state_dir", lambda *_: folder)
+    folder.mkdir()
+    paths = {n: Path(original_recovery_path(_Stub(n))) for n in (1, 2, 3)}
+    session = paths[1].name.split("-")[1]
+    assert len(session) == 32, "named after this process, not only the window"
+    assert {n: p.name for n, p in paths.items()} == {
+        n: f"unsaved_recovery-{session}-{n}.rbds" for n in (1, 2, 3)}
+    for stub in (_Stub(), _Stub(0)):
+        assert Path(original_recovery_path(stub)) == paths[1], \
+            "no serial reads as the first window"
+    assert paths[2].parent == folder
 
 
 def _use_real_recovery_paths(monkeypatch, original, w):
