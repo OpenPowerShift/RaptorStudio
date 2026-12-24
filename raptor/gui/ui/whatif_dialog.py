@@ -22,10 +22,11 @@ from PySide6.QtWidgets import (
 from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores
+from raptor.gui.i18n import tr
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
 RESULT_COLUMNS = ("Scenario", "Availability", "Change vs Base", "Chance better",
-                  "Mean downtime change")
+                  "Change in time down per outage")
 
 #: Header tooltips, each with examples (U24).
 SCENARIO_TIPS = (
@@ -40,12 +41,13 @@ SCENARIO_TIPS = (
 RESULT_TIPS = (
     "The scenario; Base is the model as it is",
     "Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time",
-    "Availability minus Base's, in percentage points, with its standard error: "
-    "+0.40 pts ± 0.05 takes 99.35 % to 99.75 %",
+    "The measure minus Base's, in percentage points, ± 2 standard errors "
+    "(about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %",
     "The chance that the scenario is really better than Base, from the paired "
     "differences (one-sided t test): 50 % means the trials cannot tell the two "
     "apart; 97.5 % is about two standard errors",
-    "Mean downtime per trial minus Base's (negative is less downtime)")
+    "The mean time down per outage (MDT) minus Base's: negative is shorter "
+    "outages")
 
 
 def _plain(value: float, digits: int = 3, sign: bool = True) -> str:
@@ -61,7 +63,8 @@ def _pts(value: float | None, sem: float | None = None) -> str:
     if value is None:
         return "—"
     text = f"{_plain(100 * value)} pts"
-    return text + (f" ± {_plain(100 * sem, 2, sign=False)}" if sem else "")
+    # ± 2 SE, as the caption above the table says it
+    return text + (f" ± {_plain(200 * sem, 2, sign=False)}" if sem else "")
 
 
 #: Longest error shown in the table; the whole text is in the tooltip.
@@ -304,11 +307,18 @@ class WhatIfDialog(AnalysisDialog):
         return play_change(self, change, self._win) if change is not None else None
 
     def show_result(self, result: Any) -> None:
-        base = (result.base.get("metrics") or {}).get("availability") or {}
+        # a capacity model leads with the delivered capacity fraction: it
+        # loses most of its energy without stopping, which availability misses
+        lead = getattr(result, "metric", "availability") or "availability"
+        from raptor.api.scenarios.runner import LABELS
+        lead_header = self.table.horizontalHeaderItem(1)
+        if lead_header is not None:
+            lead_header.setText(tr(LABELS.get(lead, "Availability")))
+        base = (result.base.get("metrics") or {}).get(lead) or {}
         rows: list[tuple[Any, ...]] = [("Base", base.get("mean"), None, None, None, None,
                                         False)]
         for row in result.rows:
-            metric = (row.get("metrics") or {}).get("availability") or {}
+            metric = (row.get("metrics") or {}).get(lead) or {}
             mdt = (row.get("metrics") or {}).get("mdt") or {}
             delta = metric.get("delta") or {}
             rows.append((row["name"], (metric.get("value") or {}).get("mean"),

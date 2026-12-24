@@ -3270,6 +3270,9 @@
     "type": "string"
    },
    "cut_short": {},
+   "metric": {
+    "type": "string"
+   },
    "note": {
     "type": "string"
    },
@@ -3299,6 +3302,7 @@
    "base",
    "caption",
    "cut_short",
+   "metric",
    "note",
    "requirements",
    "rows",

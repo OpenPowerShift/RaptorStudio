@@ -11445,8 +11445,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Wahrsch. besser</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>Änderung der mittleren Ausfallzeit</translation>
+      <source>Change in time down per outage</source>
+      <translation>Änderung der Ausfallzeit je Stillstand</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -22889,16 +22889,16 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Mittlere Verfügbarkeit über die Versuche; z. B. bedeutet 0.9935: 99.35 % der Zeit funktionsfähig</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>Verfügbarkeit minus die der Basis, in Prozentpunkten, mit Standardfehler: +0.40 Pkt. ± 0.05 führt von 99.35 % auf 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>Die Kennzahl minus die der Basis, in Prozentpunkten, ± 2 Standardfehler (etwa 95 %): +0.40 Pkt. ± 0.10 führt von 99.35 % auf 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>Die Wahrscheinlichkeit, dass das Szenario wirklich besser als die Basis ist, aus den gepaarten Differenzen (einseitiger t-Test): 50 % heißt, die Versuche können beide nicht unterscheiden; 97.5 % entspricht etwa zwei Standardfehlern</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>Mittlere Ausfallzeit je Versuch minus die der Basis (negativ bedeutet weniger Ausfallzeit)</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>Die mittlere Ausfallzeit je Stillstand (MDT) minus die der Basis: negativ bedeutet kürzere Stillstände</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
