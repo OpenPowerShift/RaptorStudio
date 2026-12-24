@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 
@@ -169,6 +170,7 @@ class ExperienceDialog(QDialog):
         self.table.setHorizontalHeaderLabels(
             ("Share failed (%)" if use == "fail" else "Share repaired (%)",
              f"By this age{unit}" if use == "fail" else f"Within{unit}"))
+        align_number_columns(self.table, (0, 1))
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setMaximumHeight(150)
