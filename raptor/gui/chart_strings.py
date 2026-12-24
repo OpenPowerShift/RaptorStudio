@@ -381,6 +381,12 @@ CAPTIONS: dict[str, str] = {
     "The largest loss is %1 (%2 of lost energy).": "wd",
     "The largest loss is %1 (%2 of the summed contributions).": "wd",
     "Delivered %1 of the generated flow: it met the capacity target %2.": "dd",
+    "Delivered %1 of the generated flow: it is on the line against the "
+    "capacity target %2: %3 points above it, but these runs only resolve "
+    "\u00b1 %4 points.": "dddd",
+    "Delivered %1 of the generated flow: it is on the line against the "
+    "capacity target %2: %3 points below it, but these runs only resolve "
+    "\u00b1 %4 points.": "dddd",
     # the lost-capacity Sankey
     "Lost flow is %1 flow \u00d7 time a run; the largest hierarchy is %2.": "dd",
     "Lost flow is %1 flow \u00d7 time a run; the largest cause is %2.": "dw",

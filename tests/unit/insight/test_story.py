@@ -334,3 +334,36 @@ def test_the_stats_reset_note_is_a_note_not_a_table_row():
     assert [label for label, _values in rows] == ["Availability"]
     assert stats_note(lines) == "Stats started at time 87600.000000"
     assert stats_note(lines[:4]) == ""
+
+
+def test_pooled_down_time_counts_the_statistics_window_not_the_whole_run():
+    """With statistics from year 10 of 20, the red share is of the 87,600 h
+    window; multiplying it by the 175,200 h run doubled the "time down per
+    outage" chip (41.7 h against the 20.8 h of the line beside it)."""
+    from raptor.api.insight.story import pooled_times
+
+    row = {"num_system_failures": 20, "ending_sim_time": 175200.0,
+           "total_time": 87600.0, "red_percent": 0.5,
+           "uptime": 87162.0, "downtime": 438.0}
+    assert pooled_times([row]) == (20, 87162.0, 438.0)
+    # an older per-run row without uptime/downtime still uses the window
+    old = {"num_system_failures": 20, "ending_sim_time": 175200.0,
+           "total_time": 87600.0, "red_percent": 0.5}
+    outages, _up, down = pooled_times([old])
+    assert (outages, round(down, 6)) == (20, 438.0)
+
+
+def test_the_capacity_caption_says_on_the_line_as_the_story_does():
+    from raptor.api.insight.capacity_attribution import (
+        delivered_margin, target_sentence)
+
+    capacity = {"delivered_energy": {"mean": 3671.1e6},
+                "lost_energy": {"mean": 113.2e6, "sem": 0.857e6}}
+    margin = delivered_margin(capacity)
+    assert abs(margin - 2 * 0.857e6 / 3784.3e6) < 1e-12
+    text = target_sentence(0.970082, 0.97, margin)
+    assert "is on the line against the capacity target 97 %" in text
+    assert "above it" in text and "\u00b1 0.045 points" in text
+    # far from the target, the mean decides as before
+    assert "met the capacity target" in target_sentence(0.99, 0.97, margin)
+    assert "met the capacity target" in target_sentence(0.970082, 0.97)

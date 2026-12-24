@@ -15483,6 +15483,14 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Entregou %1 do fluxo gerado: atingiu a meta de capacidade %2.</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos acima dela, mas estas execuções só resolvem ± %4 pontos.</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos abaixo dela, mas estas execuções só resolvem ± %4 pontos.</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>O fluxo perdido é de %1 fluxo × tempo por execução; a maior hierarquia é %2.</translation>
     </message>
@@ -27501,8 +27509,8 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
       <translation> no pool %1</translation>
     </message>
     <message>
-      <source>%1: the %2 of system downtime it starts each run is %3. %4</source>
-      <translation>%1: %2 de inatividade do sistema que ele inicia em cada execução são %3. %4</translation>
+      <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
+      <translation>%1: %2 de inatividade do sistema que ele inicia em uma execução média são %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

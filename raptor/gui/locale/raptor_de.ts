@@ -15483,6 +15483,14 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>%1 des erzeugten Flusses geliefert: Das Kapazitätsziel %2 wurde erreicht.</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>%1 des erzeugten Flusses geliefert: Das liegt auf der Grenze zum Kapazitätsziel %2: %3 Punkte darüber, aber diese Läufe lösen nur ± %4 Punkte auf.</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>%1 des erzeugten Flusses geliefert: Das liegt auf der Grenze zum Kapazitätsziel %2: %3 Punkte darunter, aber diese Läufe lösen nur ± %4 Punkte auf.</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>Der entgangene Fluss beträgt %1 Fluss × Zeit je Lauf; die größte Hierarchie ist %2.</translation>
     </message>
@@ -27501,8 +27509,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation> im Pool %1</translation>
     </message>
     <message>
-      <source>%1: the %2 of system downtime it starts each run is %3. %4</source>
-      <translation>%1: Die %2 Systemausfallzeit, die es je Lauf auslöst, sind %3. %4</translation>
+      <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
+      <translation>%1: Die %2 Systemausfallzeit, die es in einem durchschnittlichen Lauf auslöst, sind %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>
