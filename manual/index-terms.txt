@@ -1,0 +1,98 @@
+# Extra index entries for the PDF manual.
+#
+#   anchor: term; term > subterm
+#
+# The anchor is that of a heading.  Every command, control, dialog, panel and
+# `raptor` command is in the index already, under its own name: add only the
+# words that a reader would look for instead.
+
+# User Guide
+ch-first-model: reliability > first model; exponential distribution > first use; series system
+ch-redundancy: redundancy; parallel system; event log > reading
+ch-dependency: dependency; common cause failure
+ch-voting: voting; k-out-of-n; nodes > k-out-of-n
+ch-hierarchy: hierarchies > first use; Part Library > worked example
+ch-distributions: distributions > choosing; Weibull distribution; wear-out
+ch-trials: trials > how many; standard error of the mean (SEM); confidence interval
+ch-exact: exact answer > checking a simulation; analytical solver > worked example
+ch-repair: availability > first model; repair; MTBDE; MDT
+ch-transients: transients; warm-up time
+ch-sparing: spare parts; logistic delay; lead time
+ch-crews: crews; resources > worked example
+ch-standby: standby > cold; events > start of a standby unit
+ch-pm: preventive maintenance; maintenance > planned; PM (preventive maintenance)
+ch-big-models: big models; hierarchies > in big models
+ch-capacity: capacity > worked example; flow; lost capacity
+ch-cost: cost > worked example; life-cycle cost
+ch-weaklink: weak links; Pareto > failures
+ch-events: events > worked example
+ch-phasing: phases > worked example; mission profile
+ch-capstone: target > designing to; data centre example
+ch-debugger: stepping > worked example; debugger > worked example
+ch-mcp: AI assistant > setting up; MCP server > setting up
+ch-advisor: Advisor > worked example; model > checking
+ch-what-if: downtime > what drives it; what-if studies > worked example
+
+# How it works
+canvas-editing: canvas > building a diagram; links > drawing; elements > adding
+annotations: comments; annotations; notes on the canvas
+layout-and-appearance: diagram > layout; align elements
+overlapping-elements: elements > overlapping
+nesting: hierarchies > nesting; levels, limit on
+extract-hierarchy: hierarchies > running on its own
+cores: cores; parallel runs; repeatable results
+seeds-and-streams: seed; random numbers; streams; common random numbers
+out-of-service: out of service; cut an element; linked element
+results: results > reading
+charts-find: charts > finding
+charts-unavailable: charts > greyed; event log > turning on
+charts-controls: charts > controls; Compare > hierarchies in a chart
+charts-targets: target > on a chart
+charts-answer: reliability > over time
+charts-time: availability > over time; capacity > over time
+charts-cost: cost > charts
+charts-hierarchy: hierarchies > charts; Sankey diagram; treemap; sunburst
+charts-phases: phases > charts for the mission only
+charts-story: story of the results
+charts-export: charts > saving; figures for a report; PNG, SVG and PDF charts
+analysis-tools: analysis > choosing; studies > choosing
+analysis-words: paired trials; elasticity; chance better
+target-missed: target > not met
+stepping: stepping; debugger; logpoints
+files: file formats; .rbds files; .rbdz files; .rbd files
+spreadsheets: spreadsheets; Excel files; CSV files
+awb-interchange: Availability Workbench; .awb files
+standards: IEC 61078 > alignment with; standards
+fidelity: Raptor 7 > differences from; limits of the software
+ai-assistant: AI assistant; MCP server
+
+# Panels and command line
+stop-early: runs > stopping early; precision > stopping at
+table-filters: filters in tables
+data-tables-multi-edit: tables > editing many cells
+input-rules: numbers > how to type them; expressions in fields
+panel-layout: panels > moving and docking
+keyboard-alt-tips: Alt key tips
+run-manifest: runs > record of settings
+change-from-last-run: results > comparing with the last run
+recording: recording > what a run keeps; interim cost
+cli-start: command line > starting; terminal, using a
+cli-exit-codes: exit codes
+cli-set-paths: parameters > setting from a terminal
+cli-targets: target > on the command line
+cli-isolated: confidential models > running in isolation
+
+# Formulas
+formulas: MTBDE > formula; MDT > formula; availability > formula; reliability > formula; dependability; SEM > formula
+importance: importance measures; Birnbaum importance; Vesely–Fussell; RAW; RRW
+hazard: hazard function; bathtub curve; infant mortality; failure rate
+dist-means: distributions > formulas; Weibull distribution > mean; lognormal distribution; normal distribution; empirical distribution
+rare-events: rare events; trials > for a rare event
+data-honesty: field data; censoring; empirical distribution > limits
+age-features: duty cycle; start age; restoration factor; Kijima models
+analytical-solver: analytical solver > method; BX life; MTTF > exact
+iec61078: IEC 61078 > formulas; k-out-of-n > formula
+attribution: DTCI, DECI and FCI; downtime > attribution; percentiles
+availability-ladder: availability > inherent, achieved and operational
+appendix-iec61078: IEC 61078
+appendix-glossary: definitions; glossary

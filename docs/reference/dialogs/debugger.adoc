@@ -14,24 +14,26 @@ Dialogs that define where a stepped run stops.
 
 The editor has two condition modes, chosen at the top:
 
-* *Simple* builds a condition from pickers. The *Preset* list offers
-  *Element condition* (block, node, event, hierarchy or link), *System colour
-  becomes*, *Time reaches*, *Run starts*, *Resource condition*, *Spare pool
-  condition*, *Phase becomes*, *Hierarchy failed blocks reaches*, *Hierarchy
-  active state becomes* and *Capacity lost above* (only when Capacity
-  Analysis is on; lost flow is the flow generated minus the flow delivered).
-  *Phase becomes* is offered only on a phased model, and the run fields stop
-  at the model's trial count. State choices follow the canvas legend; impossible states
-  for a block are hidden. *Any selected element changes* includes startup
-  transitions at t = 0, so use *Ignore first* to skip them. A preset that
-  cannot fire is refused with a reason: *Run starts* must be later than the
-  current run and no later than the configured run count (the last run has no
-  next start); *Time reaches* must be later than the current time and, on a
-  time-terminated model, no later than the run length (on FailSim/CycleSim a
-  future time inside the safety horizon is allowed with a warning that the
-  run may end first, and one beyond the horizon is refused); a target already
-  true at the paused position is refused because the rising-edge seed rule
-  cannot fire it until it becomes false and true again.
+* *Simple* builds a condition from pickers. *Preset* offers *Element condition*
+  (block, node, event, hierarchy or link), *System colour becomes*, *Time reaches*,
+  *Run starts*, *Resource condition*, *Spare pool condition*, *Phase becomes*,
+  *Hierarchy failed blocks reaches*, *Hierarchy active state becomes* and *Capacity
+  lost above*.
+** *Phase becomes* is there only for a phased model, and *Capacity lost above* only
+   with Capacity Analysis on. Lost flow is the flow generated less the flow
+   delivered.
+** The states offered are those that the element can reach, in the colours of the
+   canvas legend.
+** *Any selected element changes* includes the changes at t = 0. Use *Ignore first*
+   to skip them.
+** A preset that can never fire is refused, with the reason:
+*** *Run starts* must be later than the current run, and no later than the last run.
+*** *Time reaches* must be later than the current time. If the model stops at a time,
+    it must be no later than that. If it stops at a number of failures or cycles, a
+    time that the run may not reach is allowed with a warning, up to the safety
+    limit.
+*** A condition that is already true where the run is paused is refused, because the
+    rule fires only when the condition becomes true.
 * *Advanced* is a token-aware expression editor. Readable expressions such as
   `entered(block("Pump_A"), "Repairing")`, `system.color == "Red"`,
   `hier("Line_A").out.status == "Bad"`, `resource("Crew").waiting > 0`,
@@ -53,7 +55,9 @@ The editor has two condition modes, chosen at the top:
 |Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text. *Run* and *Runs* start at 1 rather than an impossible 0, and the note under the controls says why insertion is unavailable (for example no selectable resource pool or Capacity Analysis off).
 |? Options |button |Advanced mode: shows valid choices at the caret (the same as pressing *?* in the editor). `Ctrl+Space` opens suggestions while typing.
 |Help |button |Opens Expression help (also F1). It works without the bundled documentation tree.
-|Expression area |editor |Advanced mode: syntax highlighting uses accessible tints of the canvas state colours for state values (at least 7:1 text contrast in every theme). Click a highlighted reference, property or state to change it with a picker, including a check mark on the current choice and only states the selected block can reach; text can still be typed and edited normally. State choices are type-aware. Every error is underlined, not only the first, and the line under the editor lists them with line and column; point at an underline to read its error. The row above the text shows a mark (valid or not), *Wrap* (on by default) and *Format* (Ctrl+Shift+F), which puts one *and* / *or* condition on each line, indents nested groups and breaks long calls and lists; *Edit ▸ Undo* takes it back. States need no quotes, and a list `[Repairing, RepHold]` matches any of them; clicking a state in a list offers check boxes. With Capacity Analysis on, `capacity.lost > 50%` compares with half the flow the model generates. Using a numeric internal id such as `block(12)` shows a warning that readable names are preferred. `?` shows options at the caret, Ctrl+Space opens suggestions, Tab accepts while the suggestion popup is open, and Esc closes the popup first. Press kbd:[↓] in the list, then type, to filter it by name or description. Inside `link(`, the list offers only elements that have links, then the places the first element links to, then that pair's link numbers.
+|Expression area |editor |The condition as text, in *Advanced* mode. Point at an
+underlined error to read it. The line under the editor lists every error with its
+line and column. <<breakpoint-expression-editor>> describes the editor.
 |References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas.
 |When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing; *Write a message and pause* does both. Messages use `{expression}` placeholders: any value an expression can give, for example `Pump_A entered {block("Pump_A").state} at t={time}`, `{system.color}`, `{phase.name}` or, with Capacity Analysis, `{capacity.lost}`. *Insert value* lists the common ones, including each element the rule reads. The grey example follows the rule's element; Tab in an empty message takes it as the text so you can edit it. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
 |Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
@@ -76,6 +80,43 @@ the dock.
 *See also:* <<panel-breakpoints,Breakpoints panel>>,
 <<dialog-expression-help>>, <<stepping,Debug tab: stepping>>.
 
+[[breakpoint-expression-editor]]
+=== The expression editor
+
+[cols="2,5",options="header"]
+|===
+|To |Do this
+
+|Change a name, property or state
+|Click it where it is highlighted, and pick another. The current choice has a check
+mark, and only the states that the block can reach are offered. You can also type.
+
+|Get suggestions
+|Press *Ctrl+Space*, or `?` for the options at the cursor. *Tab* accepts one, and
+*Esc* closes the list. Press kbd:[↓] in the list, then type, to filter it by name or
+description.
+
+|Match one of several states
+|Write a list: `[Repairing, RepHold]`. States need no quotes. Click a state in the
+list for check boxes.
+
+|Name a link
+|Start with `link(`. The list offers the elements that have links, then the places
+that the first one links to, then the numbers of the links between the two.
+
+|Compare lost capacity
+|With Capacity Analysis on, `capacity.lost > 50%` compares with half the flow that
+the model generates.
+
+|Lay out a long condition
+|Select *Format* (*Ctrl+Shift+F*). It puts each *and* or *or* condition on its own
+line and indents groups. *Edit ▸ Undo* takes it back. *Wrap* is on by default.
+|===
+
+The mark above the text says whether the condition is valid. A numeric ID such as
+`block(12)` works, with a warning that a name is easier to read. The highlighting
+uses the canvas's state colours at a contrast of at least 7:1 in every theme.
+
 [[dialog-expression-help]]
 == Expression help
 
@@ -91,14 +132,20 @@ first match.
 [[dialog-breakpoint-group]]
 == New group and Edit group
 
-*New group…* in the Breakpoints dock more menu creates an AND/OR group over
-existing breakpoint conditions; double-click a group row (or select it and
-press Enter) to edit it. The group has a name, an enabled box, a *Match*
-choice (*All conditions are true (AND)* or *Any condition is true (OR)*), a
-member checklist, and the group's trigger, check timing, hit policy and run
-scope (a reversed run range is refused; *to* labels the range's end; errors clear as soon as a field changes). Editing a group's name or enabled state keeps its counters; changing policy or membership resets only the edge state. Grouped breakpoints become condition-only: the group owns triggering, hit policy, run scope and check timing, and members do not pause on their own. Removing a group returns its
-members to standalone breakpoints. A group with no enabled member conditions
-does not run.
+Select *New group…* in the Breakpoints panel's *more* menu. To edit a group,
+double-click its row, or select it and press *Enter*.
+
+A group joins breakpoints that exist already. Its members stop pausing on their own:
+the group decides when to pause, with its own trigger, check timing, hit policy and
+run scope.
+
+* *Match* is *All conditions are true (AND)* or *Any condition is true (OR)*.
+* The checklist chooses the members. A group with no enabled member does not run.
+* A run range that ends before it starts is refused. An error clears as soon as you
+  change a field.
+* A change to the group's name or its enabled box keeps its counters. A change to the
+  policy or the members resets only its memory of whether the condition was true.
+* Removing a group makes its members separate breakpoints again.
 
 [[dialog-continue-limits]]
 == Continue with limits

@@ -24,21 +24,32 @@ around a large diagram.
 
 == Copy, cut and paste
 
-Copy and Cut are greyed out until something is selected, and Paste is
-greyed out unless there is something RAPTOR Studio can paste. Copying puts the
-selection (elements, the links between them, annotations, hierarchies with
-their contents) on the system clipboard as well as in the window, so you
-can paste into **another model** open in the same window or into **another
-copy of RAPTOR Studio**. Pasted elements get new IDs and keep the
-dependencies between the elements copied together (remapped to the
-copies); a dependency on an element that was not copied
-is kept in the same model and dropped in another model. Into a
-different model, a block keeps a spare pool, resource, or preventive maintenance trigger only
-if the target model also defines one of that name; otherwise the status
-bar names what was dropped. Pasting other text into the diagram does
-nothing. While you are editing text (an annotation, a rename box, a table
-cell) Cut, Copy and Paste work on that text, and pasting a RAPTOR clip
-there inserts its plain-text summary.
+*Copy* and *Cut* need a selection. *Paste* needs something on the clipboard that
+RAPTOR Studio can use; other text pasted into the diagram does nothing.
+
+A copy holds the elements, the links between them, the annotations, and hierarchies
+with their contents. You can paste it into another model in the same window, or into
+another copy of RAPTOR Studio. The pasted elements get new IDs.
+
+[cols="3,3,3",options="header"]
+|===
+|What was copied |Pasted in the same model |Pasted in another model
+
+|A dependency between two copied elements
+|Kept, between the copies
+|Kept, between the copies
+
+|A dependency on an element that was not copied
+|Kept
+|Dropped
+
+|A spare pool, resource or maintenance trigger
+|Kept
+|Kept if that model has one of the same name. The status bar names what was dropped
+|===
+
+While you edit text, such as an annotation, a name or a table cell, the three
+commands work on that text. Copied elements pasted there become a summary in words.
 
 == Insert an element on a link
 

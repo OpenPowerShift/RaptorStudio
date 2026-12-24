@@ -1,0 +1,37 @@
+// The page behind the cover: which edition this is, whose it is, and what its
+// results may be used for.
+[.edition-title]
+*RAPTOR Studio Manual*
+
+Version {manual-version} · {manual-date} · {manual-status} +
+Source revision {manual-revision}
+
+ifeval::["{manual-channel}" == "unstable"]
+This edition is built from the development version. It can describe features
+that are not in a release yet. The edition for the latest release is
+link:{manual-latest-url}[raptor-studio-manual.pdf].
+endif::[]
+ifeval::["{manual-channel}" != "unstable"]
+This edition describes RAPTOR Studio {manual-version}. If *Help → About* shows
+another version, use the manual that was installed with it: *Help → PDF Manual*.
+endif::[]
+
+*Intended use.* RAPTOR Studio estimates the reliability, availability, capacity
+and cost of a system from a model that you build. It is for engineers and
+analysts, and for students of reliability.
+
+*Limits of the results.* A result is only as good as the model and the data
+behind it. A simulated figure also has a sampling error, which RAPTOR Studio
+reports beside it. Check a model against experience before you rely on it. Do
+not use a result as the only evidence for a decision that affects safety.
+<<standards>> says what RAPTOR Studio does and does not claim against published
+standards.
+
+*Copyright.* {copyright}. Original RAPTOR © ARINC and Booz Allen
+Hamilton, released publicly under the Booz Allen Public License v1.0. New code
+and documentation in this port are under the Apache License 2.0. The full
+texts are installed with RAPTOR Studio, in `LICENSE` and `NOTICE.md`.
+
+*Corrections.* A mistake in this manual is a bug. Report it at
+link:{manual-issues-url}[github.com/OpenPowerShift/RaptorStudio/issues] with
+the page number and the version above.

@@ -14,17 +14,18 @@ script does the small amount of preparation a single-document PDF needs:
   linear Unicode conversion is kept only as a fallback when the optional
   converter is unavailable or fails (the HTML edition keeps MathJax);
 * it converts the Markdown keyboard-shortcut page to AsciiDoc;
-* it includes the reference pages that exist in the checkout, so the PDF
-  builds before and after the in-flight reference-documentation PRs land.
+* it leaves out what only a web page needs, such as raw HTML blocks;
+* it gives the headings the index terms in ``manual/index-terms.txt``.
 
-Then it runs Asciidoctor PDF with the RAPTOR Studio theme and writes the
-requested PDF.
+Then it runs Asciidoctor PDF with the RAPTOR Studio theme and its extension,
+``manual/theme/raptor_pdf.rb``, and writes the requested PDF.
 
 Usage::
 
     python tools/build_manual_pdf.py
     python tools/build_manual_pdf.py --status published --version 0.13.0
     python tools/build_manual_pdf.py --check
+    python tools/build_manual_pdf.py --only ch01-first-model simulate   # preview
 
 The build needs Ruby and the ``asciidoctor-pdf`` gem (2.3.x).  CI installs
 both; a local checkout can use mise/rbenv or a system Ruby.  Fonts and cover
@@ -49,6 +50,8 @@ GENERATED = MANUAL / "generated"
 SRC = GENERATED / "src"
 THEME = MANUAL / "theme" / "raptor-studio-theme.yml"
 THEMESDIR = MANUAL / "theme"
+EXTENSION = THEMESDIR / "raptor_pdf.rb"
+INDEX_TERMS = MANUAL / "index-terms.txt"
 FONTSDIR = MANUAL / "theme" / "fonts"
 BOOK = MANUAL / "book.adoc"
 TUTORIAL_BOOK = REPO / "new_docs" / "book.adoc"
@@ -60,7 +63,12 @@ FORMULA_MAX_WIDTH_PT = 430.0
 FORMULA_INLINE_MAX_WIDTH_PT = 210.0
 
 sys.path.insert(0, str(DOCS_SITE / "tools"))
-from build_content import REFERENCE_MODULES, reference_source  # noqa: E402
+from build_content import (  # noqa: E402
+    CHAPTER_MODULES,
+    MODULE_TITLES,
+    REFERENCE_MODULES,
+    reference_source,
+)
 
 #: Page-name -> anchor used by the single-document PDF.  Chapters carry an
 #: explicit [[anchor]]; the reference pages get a wrapper anchor in the
@@ -74,7 +82,7 @@ PAGE_ANCHORS = {
     "command-index.adoc": "reference-command-index",
     "advisor.adoc": "reference-advisor",
     "help.adoc": "reference-help",
-    "formulas.adoc": "formulas",
+    "formulas.adoc": "formulas-chapter",
     "KEYBOARD_SHORTCUTS.md": "keyboard-shortcuts",
     "keyboard-shortcuts.adoc": "keyboard-shortcuts",
 }
@@ -530,7 +538,7 @@ def _rewrite_opsmodel(text: str) -> str:
     pattern = re.compile(r"opsmodel:([A-Za-z0-9_.-]+)\[([^\]]*)\]")
     return pattern.sub(
         lambda m: (f"link:{REPO_URL}/blob/main/new_docs/models/"
-                   f"{m.group(1)}.rbds[`models/{m.group(1)}.rbds`]"),
+                   f"{m.group(1)}.rbds[Get {m.group(1)}.rbds from the web]"),
         text)
 
 
@@ -592,6 +600,67 @@ def _convert_answers(text: str) -> str:
     return "\n".join(out)
 
 
+#: A raw HTML block: the site's page footer, a widget.  Nothing on paper.
+_HTML_BLOCK_RE = re.compile(
+    r"(?m)^(?:\[pass\][ \t]*\n)?\+\+\+\+[ \t]*\n(?=[ \t]*<)(.*?)\n\+\+\+\+[ \t]*$",
+    re.S)
+
+
+def _drop_html_blocks(text: str) -> str:
+    return _HTML_BLOCK_RE.sub("", text)
+
+
+def _read_index_terms() -> dict[str, list[str]]:
+    """Section anchor -> index terms, from ``manual/index-terms.txt``."""
+    terms: dict[str, list[str]] = {}
+    for number, line in enumerate(
+            INDEX_TERMS.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.split(" # ")[0].strip()
+        if not line or line.startswith("#"):
+            continue
+        anchor, sep, names = line.partition(":")
+        if not sep or not names.strip():
+            raise SystemExit(f"{INDEX_TERMS.name}:{number}: "
+                             "expected `anchor: term; term`")
+        terms.setdefault(anchor.strip(), []).extend(
+            name.strip() for name in names.split(";") if name.strip())
+    return terms
+
+
+#: What an entry is, from its anchor: the words after its name in the index.
+_ENTRY_KINDS = (("cmd-", " (command)"), ("ctl-", " (control)"),
+                ("dialog-", " (dialog)"), ("panel-", ""), ("cli-", ""))
+
+
+def _add_index_terms(text: str, terms: dict[str, list[str]],
+                     used: set[str]) -> str:
+    """Give each anchored heading an ``indexterms`` attribute.
+
+    Every reference entry is in the index under its own name.  The file adds
+    the words a reader would think of instead.
+    """
+    def repl(match: re.Match[str]) -> str:
+        anchors = re.findall(r"\[\[([^\]]+)\]\]", match.group(1))
+        title_line = match.group(2)
+        title = title_line.lstrip("= ").rstrip("… ").replace("`", "")
+        names: list[str] = []
+        for anchor in anchors:
+            for prefix, kind in _ENTRY_KINDS:
+                if anchor.startswith(prefix):
+                    names.append(title + kind)
+            if anchor in terms:
+                used.add(anchor)
+                names += terms[anchor]
+        if not names:
+            return match.group(0)
+        value = ";".join(dict.fromkeys(names)).replace('"', "")
+        return f'{match.group(1)}[indexterms="{value}"]\n{title_line}'
+
+    return re.sub(
+        r"(?m)^((?:\[\[[^\]\n]+\]\]\n|\[[a-z]+\]\n|//.*\n)+)"
+        r"(=+ .+)$", repl, text)
+
+
 def _normalise(text: str, *, source: str, warnings: list[str],
                shift: int = 0, formulas: FormulaRenderer | None = None) -> str:
     text = _strip_document_header(text)
@@ -600,6 +669,7 @@ def _normalise(text: str, *, source: str, warnings: list[str],
     text = text.replace("▸", "→")
     text = text.replace("⟳", "Reload")
     text = text.replace("⌂", "Home")
+    text = _drop_html_blocks(text)
     text = _convert_answers(text)
     text = text.replace("[%collapsible]\n", "")
     text = _rewrite_xrefs(text, warnings)
@@ -745,153 +815,150 @@ def _md_inline(text: str) -> str:
     return text
 
 
-def _write_generated(warnings: list[str]) -> None:
+#: The parts made of one group of reference chapters: include file -> group.
+_REFERENCE_PARTS = {
+    "topics": "reference-topics",
+    "commands": "reference-commands",
+    "window": "reference-window",
+    "dialogs": "reference-dialogs",
+    "cli": "reference-cli",
+}
+
+_GENERATED_NOTE = "// Generated by tools/build_manual_pdf.py -- do not edit."
+
+
+def _stage_titles() -> dict[str, str]:
+    """Chapter stem -> name of the stage of the User Guide it is in."""
+    return {stem: MODULE_TITLES[module].removeprefix("User Guide: ")
+            for module, stems in CHAPTER_MODULES.items() for stem in stems}
+
+
+def _write_generated(warnings: list[str],
+                     only: list[str] | None = None) -> None:
+    """Write the include file of each part, and the pages they include.
+
+    *only* keeps the chapters with these stems, for a quick preview.
+    """
     if GENERATED.exists():
         shutil.rmtree(GENERATED)
     SRC.mkdir(parents=True)
-    GENERATED.mkdir(parents=True, exist_ok=True)
     _stage_images()
     formula_renderer = FormulaRenderer(GENERATED / "images")
     if not formula_renderer.enabled:
         warnings.append(
             "MathJax formula renderer unavailable (Node.js 20+ and "
             "`npm ci` in docs-site are needed); formulas use linear fallback")
+    terms = _read_index_terms()
+    used_terms: set[str] = set()
+    includes: dict[str, list[str]] = {}
 
-    order = _book_chapter_order()
-    appendices = [name for name in order if name.startswith("appendix-")]
-    tutorial = [name for name in order if not name.startswith("appendix-")]
+    def wanted(name: str) -> bool:
+        return only is None or Path(name).stem in only
 
-    # Tutorial chapters: their level-1 headings become level-2 chapters.
-    tutorial_lines = [
-        "// Generated by tools/build_manual_pdf.py -- do not edit.",
-    ]
-    for name in tutorial:
-        text = (CHAPTERS / name).read_text(encoding="utf-8")
-        rel = _copy_source(f"new_docs/chapters/{name}",
-                           _normalise(text, source=name, warnings=warnings,
-                                      formulas=formula_renderer))
-        tutorial_lines.append(f"include::{rel}[]")
-    (GENERATED / "tutorial-includes.adoc").write_text(
-        "\n".join(tutorial_lines) + "\n", encoding="utf-8")
-
-    # Reference pages.  Each page is wrapped in a level-2 chapter heading and
-    # included at leveloffset +2, so its own level-1 headings become level-3
-    # sections inside that chapter.
-    reference: list[str] = [
-        "// Generated by tools/build_manual_pdf.py -- do not edit.",
-    ]
-
-    def add_page(filename: str, anchor: str, title: str,
-                 include_title: bool = False) -> None:
-        path = DOCS / filename
-        if not path.is_file():
+    def add_chapter(part: str, name: str, attributes: str = "") -> None:
+        """A User Guide chapter or appendix, which has its own heading."""
+        if not wanted(name):
             return
-        text = path.read_text(encoding="utf-8")
-        text = _normalise(text, source=filename, warnings=warnings, shift=1,
+        text = _normalise((CHAPTERS / name).read_text(encoding="utf-8"),
+                          source=name, warnings=warnings,
                           formulas=formula_renderer)
-        rel = _copy_source(f"docs/{filename}", text)
-        reference.append(f"[[{anchor}]]")
-        reference.append(f"== {title}")
-        reference.append(f"include::{rel}[]")
-        reference.append("")
+        text = _add_index_terms(text, terms, used_terms)
+        rel = _copy_source(f"new_docs/chapters/{name}", text)
+        lines = includes.setdefault(part, [])
+        if attributes:
+            lines.append(attributes)
+        lines += [f"include::{rel}[]", ""]
 
-    add_page("manual.adoc", "reference-manual", "Using this reference")
-    add_page("help.adoc", "reference-help", "Getting help")
-    #: The list that opens each group of chapters.
-    lists = {"reference-window": ("panels.adoc", "reference-panels",
-                                  "Panels"),
-             "reference-dialogs": ("dialogs.adoc", "reference-dialogs",
-                                   "Dialogs")}
-    for module, stems in REFERENCE_MODULES.items():
-        if module in lists:
-            add_page(*lists[module])
-        for stem in stems:
+    def add_page(part: str, filename: str, anchor: str, title: str) -> None:
+        """A page of ``docs/`` as one chapter, its headings a level lower."""
+        if not wanted(filename):
+            return
+        path = DOCS / filename
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".md":
+            text = _shift_headings(_md_to_asciidoc(text), 1)
+            filename = "keyboard-shortcuts.adoc"
+        else:
+            text = _normalise(text, source=filename, warnings=warnings,
+                              shift=1, formulas=formula_renderer)
+        text = _add_index_terms(text, terms, used_terms)
+        rel = _copy_source(f"docs/{filename}", text)
+        extra = ""
+        if anchor in terms:
+            used_terms.add(anchor)
+            extra = f',indexterms="{";".join(terms[anchor])}"'
+        includes.setdefault(part, []).extend([
+            f"[[{anchor}]]", f"[toclevels=2{extra}]", f"== {title}",
+            f"include::{rel}[]", ""])
+
+    # I. The User Guide, in the order of new_docs/book.adoc.
+    order = _book_chapter_order()
+    stages = _stage_titles()
+    previous = ""
+    for name in order:
+        if name.startswith("appendix-"):
+            continue
+        # A chapter that the site does not list yet stays in the stage of the
+        # chapter before it.
+        stage = stages.get(Path(name).stem, previous)
+        add_chapter("tutorial", name,
+                    f'[stage="{stage}"]' if stage != previous else "")
+        previous = stage
+
+    # II to VI. The reference, a part for each group of chapters.
+    add_page("commands", "manual.adoc", "reference-manual",
+             "How to use the reference")
+    add_page("window", "panels.adoc", "reference-panels", "Finding a panel")
+    add_page("dialogs", "dialogs.adoc", "reference-dialogs",
+             "Finding a dialog")
+    for part, module in _REFERENCE_PARTS.items():
+        for stem in REFERENCE_MODULES[module]:
             source = REPO / reference_source(module, stem)
             heading = re.search(r"^= (.+)$",
                                 source.read_text(encoding="utf-8"), re.M)
             assert heading is not None, source
-            add_page(str(source.relative_to(DOCS)), f"{module}-{stem}",
+            add_page(part, str(source.relative_to(DOCS)), f"{module}-{stem}",
                      heading.group(1))
-    if (DOCS / "manual-reference.adoc").is_file():
-        # ui-reference.adoc includes this page; stage it even when it is not
-        # a top-level chapter, so the include resolves.
-        text = (DOCS / "manual-reference.adoc").read_text(encoding="utf-8")
-        _copy_source(
-            "docs/manual-reference.adoc",
-            _normalise(text, source="manual-reference.adoc",
-                       warnings=warnings, shift=1, formulas=formula_renderer))
-    if (DOCS / "ui-reference.adoc").is_file():
-        add_page("ui-reference.adoc", "reference-ui", "Every ribbon control")
-    elif (DOCS / "manual-reference.adoc").is_file():
-        add_page("manual-reference.adoc", "reference-ui", "Every ribbon control")
-    add_page("advisor.adoc", "reference-advisor", "The Advisor")
-    add_page("command-index.adoc", "reference-command-index", "Command index")
-    if len(reference) == 1:
-        reference.append(
-            "The reference pages are not available in this checkout.")
-    (GENERATED / "reference-includes.adoc").write_text(
-        "\n".join(reference) + "\n", encoding="utf-8")
+    add_page("topics", "help.adoc", "reference-help", "Getting help")
 
-    # Keyboard shortcuts: Markdown -> AsciiDoc, then the section headings
-    # become level-3 sections under the chapter.
-    shortcuts = DOCS / "KEYBOARD_SHORTCUTS.md"
-    shortcut_lines = [
-        "// Generated by tools/build_manual_pdf.py -- do not edit.",
-    ]
-    if shortcuts.is_file():
-        converted = _md_to_asciidoc(shortcuts.read_text(encoding="utf-8"))
-        converted = _shift_headings(converted, 1)
-        rel = _copy_source("docs/keyboard-shortcuts.adoc", converted)
-        shortcut_lines += [
-            "[[keyboard-shortcuts]]",
-            "== Keyboard shortcuts",
-            f"include::{rel}[]",
-        ]
-    else:
-        shortcut_lines.append(
-            "The keyboard-shortcut page is not available in this checkout.")
-    (GENERATED / "keyboard-shortcuts-includes.adoc").write_text(
-        "\n".join(shortcut_lines) + "\n", encoding="utf-8")
+    # VII. Formulas, rules and lists.
+    add_page("lists", "formulas.adoc", "formulas-chapter",
+             "Reliability formulas")
+    add_page("lists", "advisor.adoc", "reference-advisor",
+             "The Advisor's rules")
+    add_page("lists", "KEYBOARD_SHORTCUTS.md", "keyboard-shortcuts",
+             "Keyboard shortcuts")
+    if wanted("ui-reference.adoc"):
+        # ui-reference.adoc includes this generated page.
+        _copy_source("docs/manual-reference.adoc", _normalise(
+            (DOCS / "manual-reference.adoc").read_text(encoding="utf-8"),
+            source="manual-reference.adoc", warnings=warnings, shift=1,
+            formulas=formula_renderer))
+    add_page("lists", "ui-reference.adoc", "reference-ui",
+             "Every ribbon control")
+    add_page("lists", "command-index.adoc", "reference-command-index",
+             "Command index")
 
-    # Formulas.
-    formula_lines = [
-        "// Generated by tools/build_manual_pdf.py -- do not edit.",
-    ]
-    formulas = DOCS / "formulas.adoc"
-    if formulas.is_file():
-        text = _normalise(formulas.read_text(encoding="utf-8"),
-                          source="formulas.adoc", warnings=warnings, shift=1,
-                          formulas=formula_renderer)
-        rel = _copy_source("docs/formulas.adoc", text)
-        formula_lines += [
-            "[[formulas-chapter]]",
-            "== Reliability formulas",
-            f"include::{rel}[]",
-        ]
-    else:
-        formula_lines.append("The formulas page is not available in this checkout.")
-    (GENERATED / "formulas-includes.adoc").write_text(
-        "\n".join(formula_lines) + "\n", encoding="utf-8")
+    # Appendices.
+    for name in order:
+        if name.startswith("appendix-"):
+            add_chapter("appendix", name)
 
-    # Appendices: from the book's own include order, minus the tutorial.
-    appendix_lines = [
-        "// Generated by tools/build_manual_pdf.py -- do not edit.",
-    ]
-    if not appendices:
-        appendices = sorted(p.name for p in CHAPTERS.glob("appendix-*.adoc"))
-    for name in appendices:
-        text = (CHAPTERS / name).read_text(encoding="utf-8")
-        rel = _copy_source(f"new_docs/chapters/{name}",
-                           _normalise(text, source=name, warnings=warnings,
-                                      formulas=formula_renderer))
-        appendix_lines.append(f"include::{rel}[]")
-    (GENERATED / "appendix-includes.adoc").write_text(
-        "\n".join(appendix_lines) + "\n", encoding="utf-8")
+    for part in ("tutorial", *_REFERENCE_PARTS, "lists", "appendix"):
+        (GENERATED / f"{part}-includes.adoc").write_text(
+            "\n".join([_GENERATED_NOTE, *includes.get(part, [])]) + "\n",
+            encoding="utf-8")
+    if only is None:
+        for anchor in sorted(set(terms) - used_terms):
+            warnings.append(f"{INDEX_TERMS.name}: no heading has the anchor "
+                            f"{anchor}")
 
 
 def _require_inputs() -> list[str]:
     missing = []
-    for path in (BOOK, THEME, FONTSDIR, THEMESDIR / "cover-background.png",
+    for path in (BOOK, MANUAL / "edition.adoc", MANUAL / "front-matter.adoc",
+                 INDEX_TERMS, THEME, EXTENSION,
+                 THEMESDIR / "table_numbers.rb", FONTSDIR, THEMESDIR / "cover-background.png",
                  THEMESDIR / "cover-emblem.png"):
         if not path.exists():
             missing.append(str(path.relative_to(REPO)))
@@ -907,7 +974,7 @@ def _run_asciidoctor(output: Path, attrs: dict[str, str],
         # A gem-installed binstub may have a shebang that points at a Ruby
         # outside PATH; `ruby -S` runs the same script with the current Ruby.
         executable = "asciidoctor-pdf"
-    cmd = [executable, "-o", str(output)]
+    cmd = [executable, "-r", str(EXTENSION), "-o", str(output)]
     for key, value in attrs.items():
         cmd += ["-a", f"{key}={value}"]
     if strict:
@@ -945,7 +1012,12 @@ def main() -> int:
                         help="check the inputs and generated sources only")
     parser.add_argument("--strict", action="store_true",
                         help="treat Asciidoctor warnings as errors")
+    parser.add_argument("--only", nargs="+", metavar="CHAPTER",
+                        help="preview these chapters only, by file name "
+                             "without .adoc; links to others do not resolve")
     args = parser.parse_args()
+    if args.only and args.strict:
+        parser.error("--only leaves links unresolved; do not use --strict")
 
     missing = _require_inputs()
     if missing:
@@ -983,7 +1055,7 @@ def main() -> int:
         return 0
 
     warnings: list[str] = []
-    _write_generated(warnings)
+    _write_generated(warnings, args.only)
     if warnings:
         for warning in warnings:
             print(f"warning: {warning}", file=sys.stderr)
