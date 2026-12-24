@@ -125,6 +125,25 @@ def draw_count_error(distro: int, values: list[float], use: str) -> str | None:
     return None
 
 
+def undrawable_error(distro: int, values: list[float], use: str,
+                     units: str | None = None) -> str | None:
+    """The message for values no number can be drawn from (a Lognormal mean
+    of 0 or 1e308), or None. Also for a law the other rules are not applied
+    to: a value that is merely outside Raptor 7's range is not reported.
+    Check `draw_count_error` first; this one makes a trial draw."""
+    problem = validate_distro_params(distro, values, use, units)
+    if problem is None:
+        return None
+    from raptor.core.rng import Distribution, RandomGen, RaptorStream
+    if any(values[i] < 0.0 and values[i] % 1.0 for i in _DRAW_COUNTS.get(distro, ())):
+        return problem                # a Gamma draw would never end
+    try:
+        RandomGen(RaptorStream(1)).draw_number(Distribution(distro), values)
+    except (ArithmeticError, ValueError):
+        return problem
+    return None
+
+
 def param_error(distro: int, idx: int, v: float, use: str,
                 units: str | None = None) -> str | None:
     """The rules `validate_distro_params` applies to ONE parameter on its

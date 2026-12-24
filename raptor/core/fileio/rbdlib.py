@@ -12,6 +12,7 @@ shim for the many dev scripts that do ``from rbdlib import *``.
 """
 from __future__ import annotations
 
+from raptor.core.atomic_io import atomic_write_text
 from raptor.core.fileio.rbd import RbdFile, RbdSection, render_rbd
 
 # ---- column layouts (exact, from Raptor 7 fixtures) ---------------------------
@@ -402,8 +403,7 @@ def build_rbd(path, filename, sysdat, blocks=None, nodes=None, events=None,
     out = "\r\n".join(lines)
     if not out.endswith("\r\n"):
         out += "\r\n"
-    with open(path, "w", encoding="latin-1", newline="") as fh:
-        fh.write(out)
+    atomic_write_text(path, out, encoding="latin-1", newline="")
     return f
 
 
@@ -423,5 +423,4 @@ def insert_empirical(path, block_name, fail_points=None, repair_points=None):
             if repair_points:
                 out.append("                         " + "  ".join(
                     f"{p:16.6f}" for p in repair_points))
-    with open(path, "w", encoding="latin-1", newline="") as fh:
-        fh.write("\r\n".join(out))
+    atomic_write_text(path, "\r\n".join(out), encoding="latin-1", newline="")

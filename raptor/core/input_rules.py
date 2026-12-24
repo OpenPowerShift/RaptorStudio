@@ -445,11 +445,11 @@ def _block_sparing(row: dict, s: _Scope) -> None:
         return
     s.outside("stock", _num(row, "Stock"), 0, 999999999,
               "Initial stock must be between 0 and 999,999,999.")
-    checks = []
+    checks: list[tuple[str, str, float, str]] = []
     if _flag(row, "RSO"):
-        checks += [("new_spares", "NewSp", 99999, "New spares value must be between 1 and 99,999."),
-                   ("arrive_every", "ArriveEvery", _BIG,
-                    "New spares arrival rate value must be between 0.000001 and 999,999,999.999999.")]
+        checks.append(("new_spares", "NewSp", 99999, "New spares value must be between 1 and 99,999."))
+        _delivery_interval(row, "arrive_every", s,
+                           "New spares arrival rate value must be between 0.000001 and 999,999,999.999999.")
     if _flag(row, "SLO"):
         s.outside("stock_level", _num(row, "Level"), 0, 99999,
                   "Stock level must be between 0 and 99,999.")
@@ -939,6 +939,18 @@ def dialog_row_violations(section: str, row: dict, units: str = "") -> list[Viol
     return out
 
 
+def _delivery_interval(row: dict, rule: str, s: _Scope, message: str) -> None:
+    """The time between routine deliveries. One that reads as 0 (an empty
+    or absent cell does) is an error: the deliveries repeat at one instant
+    and the run never moves on."""
+    interval = _num(row, "ArriveEvery")
+    if (interval is None and row.get("ArriveEvery") in (None, "")) or \
+            (interval is not None and interval <= 0.0):
+        s.out.append(Violation(f"{s.prefix}.{rule}", "value", s.element, message))
+    else:
+        s.outside(rule, interval, 0.000001, _BIG, message)
+
+
 def _check_spare_pool(row: dict, out: list[Violation]) -> None:
     """`SparePoolsBoxObj.BeSelected`."""
     name = str(row.get("PoolName", ""))
@@ -954,8 +966,8 @@ def _check_spare_pool(row: dict, out: list[Violation]) -> None:
     if _flag(row, "RSO"):
         s.outside("new_spares", _num(row, "NewSp"), 1.0, 99999.0,
                   "The number of new spares must be between 1 and 99,999.")
-        s.outside("arrive_every", _num(row, "ArriveEvery"), 0.000001, _BIG,
-                  "The new spares arrival rate must be between 0.000001 and 999,999,999.999999.")
+        _delivery_interval(row, "arrive_every", s,
+                           "The new spares arrival rate must be between 0.000001 and 999,999,999.999999.")
     if _flag(row, "SLO"):
         s.outside("stock_level", _num(row, "Level"), 0.0, math.inf,
                   "The stock level for ordering new spares must be greater than 0.")
@@ -1029,10 +1041,12 @@ def collapse_boundary_problem(entering: int, leaving: int) -> str | None:
 
 #: Distribution codes the engine knows (`raptor.core.rng.Distribution`).
 _DIST_CODES = frozenset(range(1, 23))
+#: "None" among them: a repair that never comes. Nothing can be drawn from it.
+_NO_DIST = 18
 #: (section, columns, 0 is allowed -- a delay's stored 0 is Fixed)
 _DIST_COLUMNS = (
     ("BLOCK_DATA", ("FDist", "RDist"), False),
-    ("BLOCK_DATA", ("Pre-LDTDist", "Post-LDTDist"), True),
+    ("BLOCK_DATA", ("Pre-LDTDist", "Post-LDTDist", "Dist"), True),
     ("PHASES", ("Dist",), False),
     ("TRIGGERS", ("Dist",), False),
 )
@@ -1091,20 +1105,21 @@ def _memo(tag: Any, key: Any, out: list[Violation], fn) -> None:
 
 def _check_values(rbd, out: list[Violation], keys: _Keys | None = None) -> None:
     """Stored values no front end can hold: an unknown distribution code, a
-    parameter or coordinate that is not a finite number, a control character
-    in any text. A run would fail on the first two; the legacy file would be
-    corrupted by the last (a newline starts a new row)."""
+    number that is not finite, any other cell a run cannot read, a control
+    character in any text. A run would fail on the first three; the legacy
+    file would be corrupted by the last (a newline starts a new row)."""
     keys = keys or _Keys()
     _check_finite(rbd, out, keys)
     _check_dist_codes(rbd, out, keys)
     _check_numbers(rbd, out, keys)
+    _check_cells(rbd, out, keys)
     _check_control_chars(rbd, out, keys)
 
 
 def _check_dist_codes(rbd, out: list[Violation], keys: _Keys) -> None:
     for section, cols, zero_ok in _DIST_COLUMNS:
         for row in _rows(rbd, section) if section == "BLOCK_DATA" else _all_rows(rbd, section):
-            _memo(("dist_codes", section), keys(row), out,
+            _memo(("dist_codes", section, cols), keys(row), out,
                   lambda o, row=row, section=section, cols=cols, zero_ok=zero_ok:
                   _dist_codes_row(row, section, cols, zero_ok, o))
 
@@ -1115,10 +1130,15 @@ def _dist_codes_row(row: dict, section: str, cols, zero_ok: bool,
              else f"{section.title()[:-1] if section == 'PHASES' else 'Trigger'} "
                   f"'{row.get('PhaseName', row.get('TriggerName', ''))}'")
     for col in cols:
-        if col not in row or (col == "Dist" and section == "BLOCK_DATA"):
+        if col not in row or (col == "Dist" and section == "BLOCK_DATA"
+                              and not _flag(row, "usesPM")):
             continue
         x = _num(row, col)
         ok = x is not None and x == int(x) and (int(x) in _DIST_CODES or (zero_ok and int(x) == 0))
+        if ok and x == _NO_DIST and col != "RDist":
+            out.append(Violation(f"value.dist_code.{col}", "value", ident,
+                                 f"{col} {row.get(col)!r} is no distribution at all: only a "
+                                 "block's repair can be None (it is never repaired)."))
         if not ok:
             out.append(Violation(f"value.dist_code.{col}", "value", ident,
                                  f"{col} {row.get(col)!r} is not a distribution the engine knows "
@@ -1133,10 +1153,15 @@ _TEXT_COLUMNS = frozenset({
     "SpType", "DepType", "depType", "FromType", "ToType", "units",
     "imageString", "graphicsUse", "nodeAnalType", "TerminationType"})
 
-#: Quick whole-row test for a cell that could read as NaN or an infinity
-#: (`nan`, `-inf`, `1e999`, 400 digits); the default sparing type
-#: "Infinite" does not match. Only a row that matches is read cell by cell.
-_NON_FINITE_RE = re.compile(r"\bnan\b|\binf(?:inity)?\b|[\d.]e|[\d_]{300}", re.IGNORECASE)
+#: Beyond this a number's square is too large for a float, so the variance
+#: of a result (or a Lognormal draw) made from it is an infinity.
+_MAX_NUMBER = 1e150
+
+#: Quick whole-row test for a cell that could read as NaN, an infinity or a
+#: number beyond `_MAX_NUMBER` (`nan`, `-inf`, `1e999`, 400 digits); the
+#: default sparing type "Infinite" does not match. Only a row that matches
+#: is read cell by cell.
+_NON_FINITE_RE = re.compile(r"\bnan\b|\binf(?:inity)?\b|[\d.]e|[\d_]{150}", re.IGNORECASE)
 
 #: How a finding names a row of each section: (label, name column).
 _ROW_LABELS = {
@@ -1150,11 +1175,12 @@ _ROW_LABELS = {
 
 
 def _non_finite(raw: object) -> bool:
-    """True when a cell holds a NaN or an infinity, alone or in a list of
-    numbers (Empirical points, a phase cell's `"A: 1.0"`)."""
+    """True when a cell holds a NaN, an infinity or a number no result can
+    be calculated from, alone or in a list of numbers (Empirical points, a
+    phase cell's `"A: 1.0"`)."""
     for token in str(raw).replace(":", " ").split():
         try:
-            if not math.isfinite(float(token)):
+            if not abs(float(token)) <= _MAX_NUMBER:      # NaN too
                 return True
         except ValueError:
             continue
@@ -1180,7 +1206,7 @@ def _finite_row(row: dict, section: str, out: list[Violation]) -> None:
         rule = ("param" if col in _PARAM_COLUMNS
                 else "coord" if col in ("xPos", "yPos") else "number")
         out.append(Violation(f"value.{rule}.{col}", "value", _row_label(section, row),
-                             f"{col} {str(raw)[:40]!r} must be a finite number."))
+                             f"{col} {str(raw)[:40]!r} must be a finite number, at most 1e150."))
 
 
 def _finite_experiment(rbd, out: list[Violation]) -> None:
@@ -1195,6 +1221,36 @@ def _finite_experiment(rbd, out: list[Violation]) -> None:
     walk(getattr(rbd, "experiment", None), "")
 
 
+def _loaded_rows(rbd, section: str) -> list[dict]:
+    """The rows a run converts: all of them, except BLOCK_DATA's ID-0
+    template (an ID of 0 is no template in any other section)."""
+    return _rows(rbd, section) if section == "BLOCK_DATA" else _all_rows(rbd, section)
+
+
+def _cells_row(row: dict, section: str, out: list[Violation]) -> None:
+    """A cell the run could not read, unless `_params_row`, `_coords_row`
+    or the Empirical data rule reports it."""
+    from raptor.core.fileio.typed import cell_errors
+    reported: tuple[str, ...] = ()
+    if section == "BLOCK_DATA":
+        reported = (*_PARAM_COLUMNS, "FEmp", "REmp", "xPos", "yPos")
+    elif section in _COORD_SECTIONS and str(row.get("ID", "1")) != "0":
+        reported = ("xPos", "yPos")
+    for error in cell_errors(section, row):
+        if error.column not in reported:
+            out.append(Violation(f"value.cell.{error.column}", "value",
+                                 _row_label(section, row), str(error)))
+
+
+def _check_cells(rbd, out: list[Violation], keys: _Keys) -> None:
+    for section in rbd.sections:
+        if section == "COMMENTS":          # free text
+            continue
+        for row in _loaded_rows(rbd, section):
+            _memo(("cells", section), keys(row), out,
+                  lambda o, row=row, section=section: _cells_row(row, section, o))
+
+
 def non_finite_violations(rbd) -> list[Violation]:
     """Every NaN or infinity stored where the model needs a number."""
     out: list[Violation] = []
@@ -1206,7 +1262,7 @@ def _check_finite(rbd, out: list[Violation], keys: _Keys) -> None:
     for section in rbd.sections:
         if section == "COMMENTS":          # free text
             continue
-        for row in _rows(rbd, section):
+        for row in _loaded_rows(rbd, section):
             _memo(("finite", section), keys(row), out,
                   lambda o, row=row, section=section: _finite_row(row, section, o))
     _finite_experiment(rbd, out)
@@ -1370,6 +1426,8 @@ def check_new_rows(rbd, section: str, rows: list[dict]) -> list[Violation]:  # n
               lambda o, row=row: _control_chars_row(row, section, o))
         _memo(("finite", section), keys(row), out,
               lambda o, row=row: _finite_row(row, section, o))
+        _memo(("cells", section), keys(row), out,
+              lambda o, row=row: _cells_row(row, section, o))
         if section in _COORD_SECTIONS:
             _memo(("coords", section), keys(row), out,
                   lambda o, row=row: _coords_row(row, section, o))

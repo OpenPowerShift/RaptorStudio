@@ -52,6 +52,11 @@ def _real(text: str) -> float:
         return 0.0
 
 
+def _finite(text: str) -> bool:
+    """False for a number no parameter can be: NaN, an infinity, `1e999`."""
+    return math.isfinite(_real(text))
+
+
 def _int_string(text: str) -> str:
     return str(math.trunc(_real(text)))
 
@@ -161,7 +166,7 @@ def read_rbl(text: str) -> tuple[list[LibEntry], bool]:
     entries: list[LibEntry] = []
     names: list[str] = []
     blank_lines = False
-    for line in lines[2:]:
+    for number, line in enumerate(lines[2:], start=3):
         if line.strip() == "":
             continue
         if line[0] in " \t":
@@ -170,6 +175,9 @@ def read_rbl(text: str) -> tuple[list[LibEntry], bool]:
         tokens = line.split()
         name = tokens[0]
         rest = tokens[1:]
+        for token in rest:
+            if not _finite(token):
+                raise RblError(f"Line {number}: {token[:40]!r} is not a number a library can hold.")
         base = name
         matches = 1
         while name in names:
