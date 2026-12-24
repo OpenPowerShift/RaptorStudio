@@ -15475,6 +15475,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Entregó %1 del flujo generado: cumplió el objetivo de capacidad %2.</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por encima, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por debajo, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>El flujo perdido es %1 flujo × tiempo por ejecución; la mayor jerarquía es %2.</translation>
     </message>
@@ -27489,8 +27497,8 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation> en la reserva %1</translation>
     </message>
     <message>
-      <source>%1: the %2 of system downtime it starts each run is %3. %4</source>
-      <translation>%1: los %2 de inactividad del sistema que inicia en cada ejecución son %3. %4</translation>
+      <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
+      <translation>%1: la inactividad del sistema que inicia en una ejecución media (%2) es %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

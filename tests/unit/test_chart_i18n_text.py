@@ -386,6 +386,20 @@ SAMPLES = {
     "Delivered %1 of the generated flow: it met the capacity target %2.": (
         "Delivered 97 % of the generated flow: it met the capacity target 95 %.",
         "Entregou 97 % do fluxo gerado: atingiu a meta de capacidade 95 %."),
+    "Delivered %1 of the generated flow: it is on the line against the capacity "
+    "target %2: %3 points above it, but these runs only resolve \u00b1 %4 points.": (
+        "Delivered 97.01 % of the generated flow: it is on the line against the "
+        "capacity target 97 %: 0.0082 points above it, but these runs only resolve "
+        "\u00b1 0.045 points.",
+        "Entregou 97.01 % do fluxo gerado: está no limite da meta de capacidade 97 %: "
+        "0.0082 pontos acima dela, mas estas execuções só resolvem \u00b1 0.045 pontos."),
+    "Delivered %1 of the generated flow: it is on the line against the capacity "
+    "target %2: %3 points below it, but these runs only resolve \u00b1 %4 points.": (
+        "Delivered 96.99 % of the generated flow: it is on the line against the "
+        "capacity target 97 %: 0.01 points below it, but these runs only resolve "
+        "\u00b1 0.045 points.",
+        "Entregou 96.99 % do fluxo gerado: está no limite da meta de capacidade 97 %: "
+        "0.01 pontos abaixo dela, mas estas execuções só resolvem \u00b1 0.045 pontos."),
     "Delivered %1 of the generated flow: it missed the capacity target %2 by %3 "
     "points (loss allowed %4, lost %5).": (
         "Delivered 90 % of the generated flow: it missed the capacity target 95 % by "

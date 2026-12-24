@@ -463,11 +463,16 @@ def pooled_times(per_run: list[dict]) -> tuple[int, float, float]:
     outages, up, down = 0, 0.0, 0.0
     for row in per_run:
         outages += int(row.get("num_system_failures") or 0)
-        length = float(row.get("ending_sim_time") or row.get("total_time") or 0.0)
+        # The red share counts the statistics window (`total_time`), not the
+        # whole run: with statistics from year 10 of 20, the run length
+        # doubled the down time and the "time down per outage" chip.
+        length = float(row.get("total_time") or row.get("ending_sim_time") or 0.0)
         red = float(row.get("red_percent") or 0.0) / 100.0
         uptime = row.get("uptime")
+        downtime = row.get("downtime")
         up += float(uptime) if isinstance(uptime, (int, float)) else length * (1 - red)
-        down += length * red
+        down += (float(downtime) if isinstance(downtime, (int, float))
+                 else length * red)
     return outages, up, down
 
 

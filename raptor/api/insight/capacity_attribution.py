@@ -1131,12 +1131,37 @@ def delivered_share(capacity: Mapping[str, Any] | None) -> float | None:
     return float(delivered) / total if total > 0 else None
 
 
-def target_sentence(share: float | None, target: float | None) -> str:
+def delivered_margin(capacity: Mapping[str, Any] | None) -> float | None:
+    """2 standard errors of the delivered share, or None when the runs do
+    not say (the generated flow is fixed, so the share's SE is the lost
+    energy's SE over the total)."""
+    if not capacity:
+        return None
+    delivered = (capacity.get("delivered_energy") or {}).get("mean")
+    lost = capacity.get("lost_energy") or {}
+    lost_mean, sem = lost.get("mean"), lost.get("sem")
+    if not (isinstance(delivered, (int, float)) and isinstance(lost_mean, (int, float))
+            and isinstance(sem, (int, float))):
+        return None
+    total = float(delivered) + float(lost_mean)
+    return 2.0 * float(sem) / total if total > 0 else None
+
+
+def target_sentence(share: float | None, target: float | None,
+                    margin: float | None = None) -> str:
     """One sentence judging the delivered share against the capacity
-    target, with the loss budget it allows ("" without both)."""
+    target, with the loss budget it allows ("" without both). With
+    *margin* (2 SE of the share), a target within it is "on the line", as
+    the Story says: the mean alone would call it met or missed."""
     if share is None or target is None:
         return ""
     head = f"Delivered {pct(share)} of the generated flow: it "
+    if margin and abs(share - target) <= margin:
+        side = "above" if share >= target else "below"
+        return (head + f"is on the line against the capacity target "
+                f"{pct(target)}: {100.0 * abs(share - target):.2g} points "
+                f"{side} it, but these runs only resolve \u00b1 "
+                f"{100.0 * margin:.2g} points.")
     if share >= target:
         return head + f"met the capacity target {pct(target)}."
     return (head + f"missed the capacity target {pct(target)} by "
