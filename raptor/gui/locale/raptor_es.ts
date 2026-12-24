@@ -15451,8 +15451,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Cumplió el objetivo de capacidad.</translation>
     </message>
     <message>
-      <source>The delivered share counts from the statistics start, %1.</source>
-      <translation>La parte entregada se cuenta desde el inicio de las estadísticas, %1.</translation>
+      <source>The delivered capacity fraction counts from the statistics start, %1.</source>
+      <translation>La fracción de capacidad entregada se cuenta desde el inicio de las estadísticas, %1.</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>
@@ -23369,16 +23369,12 @@ The command line's `raptor set` takes the same text.</source>
       <translation>MP de componentes</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability</source>
-      <translation>Disponibilidad ponderada por capacidad</translation>
-    </message>
-    <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
       <translation>Los valores censurados son límites inferiores (marcados con &gt; en el informe); no se muestran su desviación estándar ni su error estándar.</translation>
     </message>
     <message>
-      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and capacity-weighted availability instead.</source>
-      <translation>La capacidad media cuenta los momentos en que nada limita el flujo con el valor «sin límite» de Raptor (999,999,999), igual que los Resultados finales de Raptor, por lo que no es una capacidad utilizable; consulte en su lugar el flujo medio y la disponibilidad ponderada por capacidad.</translation>
+      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and delivered capacity fraction instead.</source>
+      <translation>La capacidad media cuenta los momentos en que nada limita el flujo con el valor «sin límite» de Raptor (999,999,999), igual que los Resultados finales de Raptor, por lo que no es una capacidad utilizable; consulte en su lugar el flujo medio y la fracción de capacidad entregada.</translation>
     </message>
     <message>
       <source>(no single element)</source>
@@ -23409,8 +23405,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>(Ninguna jerarquía hace caer el sistema; la capacidad perdida es la parte de cada una en el flujo perdido.)</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability (energy delivered / flow generated), same periods:</source>
-      <translation>Disponibilidad ponderada por capacidad (energía entregada / flujo generado), mismos periodos:</translation>
+      <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
+      <translation>Fracción de capacidad entregada (energía entregada / flujo generado), mismos periodos:</translation>
     </message>
     <message>
       <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>

@@ -90,7 +90,7 @@ def describe_metrics(run_id: str | None = None,
     dependability, MTBDE/MDT, MTBM/MTBMs/MTBMu, MMT/MMTs/MMTu, system and
     component failures, and green/yellow/red percentages, plus, for a run
     with capacity analysis, units produced, mean flow and capacity,
-    capacity-weighted availability (mean flow / flow generated) and lost
+    delivered capacity fraction (mean flow / flow generated) and lost
     flow, plus, for a run with cost analysis, grand total, system down cost
     and system lost-flow cost. **Definitions and
     equations are not repeated here** -- call `read_doc('formulas')` for

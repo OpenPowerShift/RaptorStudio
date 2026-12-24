@@ -1180,8 +1180,8 @@ def test_capacity_tab_flow_loss_is_the_final_results_row(qapp):
 
 
 def test_capacity_tab_shows_the_capacity_weighted_availability_simulate_reports(qapp):
-    """GUI and MCP parity: the Capacity tab's mean flow and capacity-weighted
-    availability are the summary metrics `simulate` returns."""
+    """GUI and MCP parity: the Capacity tab's mean flow and delivered
+    capacity fraction are the summary metrics `simulate` returns."""
     from raptor.api.results import aggregate_metrics, metrics_to_dict
     rbd = load_rbd(os.path.join(REPO, "tests/golden/Capacity2/input.rbd"))
     report_data: list = []

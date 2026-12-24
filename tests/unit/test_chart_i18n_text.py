@@ -363,10 +363,10 @@ SAMPLES = {
     "It met the capacity target.": (
         "Run 3: lowest flow 40. It met the capacity target.",
         "Execução 3: fluxo mínimo de 40. Atingiu a meta de capacidade."),
-    "The delivered share counts from the statistics start, %1.": (
-        "Run 3: lowest flow 40. The delivered share counts from the statistics "
+    "The delivered capacity fraction counts from the statistics start, %1.": (
+        "Run 3: lowest flow 40. The delivered capacity fraction counts from the statistics "
         "start, 500 hours.",
-        "Execução 3: fluxo mínimo de 40. A parcela entregue é contada a partir do "
+        "Execução 3: fluxo mínimo de 40. A fração da capacidade entregue é contada a partir do "
         "início das estatísticas, 500 horas."),
     "It missed the capacity target %1.": (
         "Run 3: lowest flow 40. It missed the capacity target 95 %.",

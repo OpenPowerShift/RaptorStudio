@@ -20,7 +20,7 @@ and cost.*
 
 * Part II finished, <<ch-repair>> to <<ch-cost>>. Most of all: the spare
   pool and its holding cost (<<ch-sparing>>), the crane and the rate
-  *Crane_mobilisation* (<<ch-crews>>), the capacity-weighted availability
+  *Crane_mobilisation* (<<ch-crews>>), the delivered capacity fraction
   and the capacity target (<<ch-capacity>>), and the cost fields and the
   SE of a difference (<<ch-cost>>).
 * The model `models/WindFarm8.rbds`: WindFarm7, the farm as <<ch-cost>>
@@ -71,7 +71,7 @@ are illustrative.
 
 === From questions to runs
 
-In this chapter, *energy* is the capacity-weighted availability of
+In this chapter, *energy* is the delivered capacity fraction of
 <<ch-capacity>>: the guarantee's ratio, counted at the meter.
 
 Each option is one change to WindFarm8. Change one thing at a time, and

@@ -374,7 +374,7 @@ CAPTIONS: dict[str, str] = {
     "Run %1: lowest flow %2.": "dd",
     "%1 delivered %2 of their %3; the mean flow fell as low as %4 of %5.": "cdwdd",
     "It met the capacity target.": "",
-    "The delivered share counts from the statistics start, %1.": "q",
+    "The delivered capacity fraction counts from the statistics start, %1.": "q",
     "It missed the capacity target %1.": "d",
     "%1 of the %2 runs delivered at or above the capacity target.": "dd",
     # lost capacity by cause, and the capacity target's verdict

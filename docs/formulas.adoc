@@ -58,7 +58,7 @@ still count.
 xref:user-guide-start:ch01-first-model.adoc[the lantern chapter] calls
 "reliability".
 
-|Capacity-weighted availability
+|Delivered capacity fraction
 |stem:["Mean_Flow" / "FlowGenerated"]
 |With capacity analysis on: the fraction of the generated flow the system
 delivers, averaged over time. stem:[A_o] only asks whether *any* flow

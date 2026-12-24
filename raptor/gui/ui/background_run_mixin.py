@@ -330,10 +330,12 @@ class BackgroundRunMixin(_Base):
                         # (a parallel batch): publish them once due.
                         publishers[0].flush()
                     if (run_metadata.get("runaway_runs") and done < total
-                            and not state.get("runaway_asked")):
+                            and not state.get("runaway_ask")):
                         # Pause the worker; the poll on the GUI thread asks (a thread cannot open a modal).
-                        state["runaway_ask"] = (done, total)
+                        # Pause first: an answer that came before the pause
+                        # left the batch waiting for a resume already given.
                         resume_ev.clear()
+                        state["runaway_ask"] = (done, total)
 
                 def on_event(sched, system_state, blocks, cap_data=None,
                              model=None):

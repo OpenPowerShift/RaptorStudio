@@ -18,7 +18,7 @@ cores.*
 === You need
 
 * Part II finished. Most of all: whole-farm hours and the
-  capacity-weighted availability (<<ch-capacity>>), the price of a lost
+  delivered capacity fraction (<<ch-capacity>>), the price of a lost
   whole-farm hour, $907 (<<ch-cost>>), the SE of a difference
   (<<ch-trials>>), and the importance table of the exact solver
   (<<ch-exact>>).
@@ -71,7 +71,7 @@ A large loss needs a large product, not a large first factor. A part
 that fails seldom can lose the most, if each outage is long and stops
 the whole farm.
 
-In this chapter, *energy* is the capacity-weighted availability of
+In this chapter, *energy* is the delivered capacity fraction of
 <<ch-capacity>>: the share of the full output that the farm sends to
 the grid.
 
@@ -189,7 +189,7 @@ fewer than 3 trials of 10.
 === The importance ranking
 
 When the importance batches end, the *Importance* tab opens on
-*Capacity-weighted availability*: the energy. First, see why another
+*Delivered capacity fraction*: the energy. First, see why another
 measure gives the wrong answer for an owner who sells energy.
 
 . Select the *Tables* tab, then its *Importance* tab.
@@ -202,11 +202,11 @@ Farm_Export needs only 1 turbine of 12, so a turbine part almost never
 stops all the export. The exact solver of <<ch-exact>> gives 0.81 for
 the transformer, 0.19 for the grid connection, and 0 for each turbine
 part.
-. In *Measured on*, select *Capacity-weighted availability* again.
+. In *Measured on*, select *Delivered capacity fraction* again.
 
 [[fig-windfarm8-importance]]
 .The importance ranking, on energy
-image::windfarm8-importance.png["The Importance tab of Tables. The text says: Ranked by Vesely-Fussell importance, measured on Capacity-weighted availability. Baseline 0.9704. 88 blocks, 89 batches of 200 runs. Most influential: Substation_TX. Measured on: Capacity-weighted availability. The table has the columns Block, Birnbaum, RAW, RRW and Vesely–Fussell. Birnbaum and RAW show a dash. The rows: Substation_TX RRW 1.15, Vesely–Fussell 0.128; Gearbox_11 1.05, 0.050; Gearbox_06 1.04, 0.042; Gearbox_01 1.04, 0.041; Generator_02 1.04, 0.040; Control_04 1.04, 0.036; Gearbox_03 1.04, 0.036; Control_07 1.04, 0.035; Grid_Connection 1.04, 0.034."]
+image::windfarm8-importance.png["The Importance tab of Tables. The text says: Ranked by Vesely-Fussell importance, measured on Delivered capacity fraction. Baseline 0.9704. 88 blocks, 89 batches of 200 runs. Most influential: Substation_TX. Measured on: Delivered capacity fraction. The table has the columns Block, Birnbaum, RAW, RRW and Vesely–Fussell. Birnbaum and RAW show a dash. The rows: Substation_TX RRW 1.15, Vesely–Fussell 0.128; Gearbox_11 1.05, 0.050; Gearbox_06 1.04, 0.042; Gearbox_01 1.04, 0.041; Generator_02 1.04, 0.040; Control_04 1.04, 0.036; Gearbox_03 1.04, 0.036; Control_07 1.04, 0.035; Grid_Connection 1.04, 0.034."]
 
 The baseline is the energy of the main run: 0.9704 (SE 0.0005). The
 farm loses 1 − 0.9704 = 0.0296 of its energy: 0.0296 × 8,760 = about
@@ -268,7 +268,7 @@ farm loses that energy only once.
 
 [[fig-windfarm8-importance-overlay]]
 .The importance overlay at the top level
-image::windfarm8-importance-overlay.png["The top level of WindFarm8 with Show set to Importance. Substation_TX is red. Grid_Connection, Feeder_A and Feeder_B are green. The 12 turbine ovals have no colour. The status line says: Importance colouring on (Vesely-Fussell, on Capacity-weighted availability) — most influential block: Substation_TX (0.127782). Red means 'fix this first', not 'this is failing'."]
+image::windfarm8-importance-overlay.png["The top level of WindFarm8 with Show set to Importance. Substation_TX is red. Grid_Connection, Feeder_A and Feeder_B are green. The 12 turbine ovals have no colour. The status line says: Importance colouring on (Vesely-Fussell, on Delivered capacity fraction) — most influential block: Substation_TX (0.127782). Red means 'fix this first', not 'this is failing'."]
 
 The overlay uses the measure of the *Importance* tab. Zoom in to read
 each block's rank and VF. The colours are relative to the largest
@@ -342,13 +342,13 @@ While it runs, work it out by hand: 0.034 failures a year × (1,000 −
 energy, and 26 × $907 = about $23,000 a year.
 
 When the run ends, the overlay is off. Set *Show* to *Importance*
-again. The *Importance* tab opens on *Capacity-weighted availability*
+again. The *Importance* tab opens on *Delivered capacity fraction*
 again.
 
 [cols="3,2,2",options="header"]
 |===
 | |Before |With the scheme
-|Capacity-weighted availability |0.9704 (SE 0.0005) |0.9732 (SE 0.0002)
+|Delivered capacity fraction |0.9704 (SE 0.0005) |0.9732 (SE 0.0002)
 |Ten-year trials at 97 % or more |134 of 200 |175 of 200
 |VF of Substation_TX |0.128 (SE 0.017) |0.035 (SE 0.009)
 |===

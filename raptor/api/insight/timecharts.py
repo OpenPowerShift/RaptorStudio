@@ -504,7 +504,7 @@ def _window_note(stats_start: float, first: float, units: str) -> str:
     statistics start, as Capacity_Weighted_Availability does (empty when
     the window starts with the run)."""
     if stats_start and stats_start > first:
-        return (" The delivered share counts from the statistics start, "
+        return (" The delivered capacity fraction counts from the statistics start, "
                 f"{_time(stats_start, units)}.")
     return ""
 

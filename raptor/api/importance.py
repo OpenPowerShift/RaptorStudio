@@ -72,7 +72,7 @@ _MODE_VARIANTS: dict[str, tuple[str, ...]] = {
 }
 
 #: Selectable metrics: report-data attribute and the label shown on screen.
-#: Capacity-weighted availability comes from `results.capacity_values`
+#: The delivered capacity fraction comes from `results.capacity_values`
 #: rather than the report-data attribute of the same name, so it is absent
 #: from a run without capacity analysis -- not zero.
 METRICS: tuple[tuple[str, str], ...] = (
@@ -84,15 +84,15 @@ METRICS: tuple[tuple[str, str], ...] = (
 
 
 def shown_name(label: str) -> str:
-    """A metric's name on screen. `METRICS`' own labels are also the keys of
-    saved results and of the CLI's and MCP's output, so they stay."""
+    """A metric's name in anything people read. `METRICS`' own labels are the
+    keys of saved results and of the CLI's and MCP's data, so they stay."""
     from raptor.api.insight.measures import for_label
     measure = for_label(label) if label == CAPACITY_METRIC else None
     return measure.name if measure is not None else label
 
 
 #: The metric the GUI, CLI and MCP rank by unless told otherwise, when the
-#: run has no capacity-weighted availability (see `default_metric`).
+#: run has no delivered capacity fraction (see `default_metric`).
 DEFAULT_METRIC = "Availability"
 
 #: The metric a capacity model ranks by unless told otherwise.
@@ -102,7 +102,7 @@ CAPACITY_METRIC = "Capacity-weighted availability"
 def default_metric(metrics: dict[str, Any] | None) -> str:
     """The metric to rank by when nobody chose one.
 
-    A run with capacity analysis ranks on capacity-weighted availability.
+    A run with capacity analysis ranks on the delivered capacity fraction.
     On plain availability a farm of parallel turbines says only "is anything
     exporting", so every turbine part read an importance of about 0 and was
     painted green, while the turbines lost most of the energy (#673 had the
@@ -331,9 +331,9 @@ def analyse(rbd, baseline, *, mode: str = "both", runs: int | None = None,
         raise RuntimeError("importance analysis cancelled")
     metrics = _metric_rows(baseline, variants, names)
     notes = _sampling_notes(metrics)
-    if "Capacity-weighted availability" not in metrics:
+    if CAPACITY_METRIC not in metrics:
         notes.append(
-            "Capacity-weighted availability importance needs capacity "
+            "Delivered capacity fraction importance needs capacity "
             "analysis on; a run without it has no delivered-flow figure, so "
             "the metric is absent rather than zero.")
     return {"mode": mode, "runs": n_runs, "batches": total,
@@ -482,9 +482,9 @@ def table_lines(analysis: dict[str, Any], metric: str | None = None,
         ordered = ranked(rows)
         if limit is not None:
             ordered = ordered[:limit]
-        out.append(f"***IMPORTANCE_{label.upper()}***")
+        out.append(f"***IMPORTANCE_{shown_name(label).upper()}***")
         out.append("")
-        out.append(f"Baseline {label.lower()}: {_fmt(entry['baseline'])}   "
+        out.append(f"Baseline {shown_name(label).lower()}: {_fmt(entry['baseline'])}   "
                    f"batches: {analysis['batches']}   "
                    f"trials per batch: {analysis['runs']}   "
                    f"ranked by: {RANKING_LABELS[measure_key]}")

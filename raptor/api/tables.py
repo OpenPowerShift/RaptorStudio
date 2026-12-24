@@ -694,7 +694,7 @@ _PER_RUN_LABELS = {
     # capacity analysis only
     "units_produced": "Units Produced", "mean_flow": "Mean Flow",
     "mean_capacity": "Mean Capacity",
-    "capacity_weighted_availability": "Capacity-Weighted Availability",
+    "capacity_weighted_availability": "Delivered Capacity Fraction",
     "lost_flow": "Lost Flow",
     # cost analysis only
     "grand_total": "Grand Total",
@@ -1010,7 +1010,7 @@ def _capacity_tables(capacity: dict[str, Any] | None) -> list[Table]:
 
 
 def _period_tables(periods: dict[str, Any] | None) -> list[Table]:
-    """Issue #257: availability (and capacity-weighted availability) period
+    """Issue #257: availability (and delivered capacity fraction) period
     by period -- the summary by period number and pooled, then one row per
     (run, period) for anyone who wants to do their own statistics."""
     if not periods or not (periods.get("pooled") or {}).get("n"):
@@ -1046,7 +1046,7 @@ def _period_tables(periods: dict[str, Any] | None) -> list[Table]:
                     if row.get("n")]
         cap_rows.append(line("All (pooled)", capacity["pooled"]))
         out.append(Table(
-            "results.period_capacity", "Capacity-weighted availability by period",
+            "results.period_capacity", "Delivered capacity fraction by period",
             RESULTS, headers, cap_rows, section="Periods",
             notes=["Energy delivered / (flow generated x period length)."],
             text_cols={0}))
@@ -1056,7 +1056,7 @@ def _period_tables(periods: dict[str, Any] | None) -> list[Table]:
         out.append(Table(
             "results.period_runs", "Availability by run and period", RESULTS,
             ["Run", "Period", "Availability"]
-            + (["Capacity-weighted availability"] if has_cap else []),
+            + (["Delivered capacity fraction"] if has_cap else []),
             [[r["run"], r["period"], r["availability"]]
              + ([r.get("capacity_weighted")] if has_cap else [])
              for r in run_rows],

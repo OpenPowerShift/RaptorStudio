@@ -15451,8 +15451,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>容量目標を満たしました。</translation>
     </message>
     <message>
-      <source>The delivered share counts from the statistics start, %1.</source>
-      <translation>供給割合は統計開始時刻 %1 から数えます。</translation>
+      <source>The delivered capacity fraction counts from the statistics start, %1.</source>
+      <translation>供給容量割合は統計開始時刻 %1 から数えます。</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>
@@ -23369,16 +23369,12 @@ The command line's `raptor set` takes the same text.</source>
       <translation>コンポーネントの PM 数</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability</source>
-      <translation>容量加重可用性</translation>
-    </message>
-    <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
       <translation>打ち切り値は下限です（レポートでは &gt; を付けて表示）。標準偏差と標準誤差は表示されません。</translation>
     </message>
     <message>
-      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and capacity-weighted availability instead.</source>
-      <translation>平均容量は、フローに制限がない時間を Raptor の「制限なし」の値 (999,999,999) として数えます。Raptor の「最終結果」と同じ扱いのため、実用的な容量にはなりません。代わりに平均フローと容量加重可用性を参照してください。</translation>
+      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and delivered capacity fraction instead.</source>
+      <translation>平均容量は、フローに制限がない時間を Raptor の「制限なし」の値 (999,999,999) として数えます。Raptor の「最終結果」と同じ扱いのため、実用的な容量にはなりません。代わりに平均フローと供給容量割合を参照してください。</translation>
     </message>
     <message>
       <source>(no single element)</source>
@@ -23409,8 +23405,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>（システムをダウンさせる階層はありません。損失容量は、損失フローに占める各階層の割合です。）</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability (energy delivered / flow generated), same periods:</source>
-      <translation>容量加重可用性（供給エネルギー / 生成フロー）、同じ期間：</translation>
+      <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
+      <translation>供給容量割合（供給エネルギー / 生成フロー）、同じ期間：</translation>
     </message>
     <message>
       <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>

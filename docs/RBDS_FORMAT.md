@@ -821,7 +821,7 @@ between 0 and 1:
 ```
 
 `availability` is the target for the headline availability (or dependability)
-measure; `capacity` is the capacity-weighted availability target. They are a
+measure; `capacity` is the delivered capacity fraction target. They are a
 presentation and reporting setting: the simulation never reads them, and a
 file without the key has no targets. Legacy `.rbd` has no representation and
 drops them with a warning.

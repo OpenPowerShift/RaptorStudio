@@ -1143,7 +1143,7 @@ w._give_canvas_room(force=True)
 # importance on several cores (88 added batches, about 17,600 runs: about
 # 2 h on 4 cores of a busy computer, 40 min on 8; one core would take
 # most of a day): the component-failure Pareto, the Importance tab
-# measured on the capacity-weighted availability, and the Importance
+# measured on the delivered capacity fraction, and the Importance
 # overlay at the top level. Several cores, not one: the chapter quotes the
 # multi-core numbers, which any count above one reproduces exactly
 # (`raptor run -j N`, and check_numbers' "jobs" rows).
@@ -1234,7 +1234,7 @@ _det.setCurrentIndex(next(i for i in range(_det.count())
                           if _det.tabText(i) == "Importance"))
 _settle(0.5)
 # The reader's steps: Measured on Availability once, then back to the
-# capacity-weighted availability (a capacity run opens on it, #682).
+# delivered capacity fraction (a capacity run opens on it, #682).
 w._results._set_importance_metric("Availability")
 _settle(0.5)
 w._results._set_importance_metric("Capacity-weighted availability")

@@ -1,4 +1,4 @@
-"""A capacity-analysis run reports capacity-weighted availability (Mean_Flow /
+"""A capacity-analysis run reports delivered capacity fraction (Mean_Flow /
 FlowGenerated) and lost flow alongside Availability, which only says some flow got
 through (issue #4, item 7)."""
 from __future__ import annotations

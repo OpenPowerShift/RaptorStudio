@@ -108,7 +108,7 @@ def test_captions_say_the_share_counts_from_the_statistics_start():
     spec = timecharts.capacity_band(runs, generated=100.0, stats_start=500.0,
                                     units="hours")
     assert spec.caption.endswith(
-        "The delivered share counts from the statistics start, 500 hours.")
+        "The delivered capacity fraction counts from the statistics start, 500 hours.")
     plain = timecharts.capacity_band(runs, generated=100.0)
     assert "statistics start" not in plain.caption
 
