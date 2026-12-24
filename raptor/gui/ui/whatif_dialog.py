@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.insight.change_story import Change
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
@@ -238,6 +239,7 @@ class WhatIfDialog(AnalysisDialog):
         self.table = QTableWidget(0, len(RESULT_COLUMNS))
         self.table.setHorizontalHeaderLabels(
             RESULT_COLUMNS)
+        align_number_columns(self.table, range(1, len(RESULT_COLUMNS)))
         for column, tip in enumerate(RESULT_TIPS):
             if (heading := self.table.horizontalHeaderItem(column)) is not None:
                 heading.setToolTip(tip)
