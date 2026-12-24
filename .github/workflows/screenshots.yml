@@ -1,0 +1,159 @@
+name: Screenshots
+
+# The User Guide's screenshots, captured on GitHub's runners instead of a
+# person's computer. Run it from the Actions tab (or
+# `gh workflow run screenshots.yml -f blocks="77 83" -f mode=capture`) on
+# any branch. It never commits: each run uploads the pictures as an
+# artifact, and with mode=check it lists the ones that differ from the
+# committed pictures in the run's summary. To take them:
+#
+#     gh run download <run id> -n screenshots -D new_docs/images
+#
+# Blocks are the numbered blocks of new_docs/tools/capture_screens.py
+# (`python new_docs/tools/capture_blocks.py --list`). They are spread over
+# several runners, every n-th group to each, so a chapter's 1,000-trial
+# runs land on different machines.
+#
+# Fonts: the runners' default sans-serif is DejaVu; the pictures were
+# taken in Noto Sans. The job installs Noto and makes it the default, so
+# the text looks the same, but a different FreeType still moves pixels:
+# pictures from this job and from a desktop do not match byte for byte.
+# Take a chapter's pictures from one source.
+
+on:
+  workflow_dispatch:
+    inputs:
+      blocks:
+        description: 'Blocks to capture, such as "77 83-86", or all'
+        required: true
+        default: all
+      mode:
+        description: "capture: upload the pictures; check: also list the ones that differ"
+        required: true
+        default: check
+        type: choice
+        options: [check, capture]
+      shards:
+        description: Runners to spread the blocks over
+        required: true
+        default: "6"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - id: plan
+        env:
+          BLOCKS: ${{ inputs.blocks }}
+          SHARDS: ${{ inputs.shards }}
+        # the planner reads the script's text only: no Qt, no install
+        run: |
+          # shellcheck disable=SC2086
+          echo "matrix=$(python new_docs/tools/capture_blocks.py --plan $BLOCKS --shards "$SHARDS")" >> "$GITHUB_OUTPUT"
+
+  capture:
+    needs: plan
+    runs-on: ubuntu-latest
+    # the full set's heaviest shard (two wind-farm chapters of 1,000-trial
+    # runs) is about an hour on a 4-core runner
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: capture (${{ matrix.shard.index }}/${{ matrix.shard.of }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/setup-python-qt
+        with:
+          python-version: "3.13"
+          extras: "dev"
+
+      - name: Noto Sans as the default font
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias><family>sans-serif</family><prefer><family>Noto Sans</family></prefer></alias>
+          </fontconfig>
+          EOF
+          fc-match sans-serif
+
+      - name: Capture
+        env:
+          QT_QPA_PLATFORM: offscreen
+          RAPTOR_CAPTURE_OUT: ${{ runner.temp }}/shots
+          BLOCKS: ${{ matrix.shard.blocks }}
+        run: |
+          mkdir -p "$RAPTOR_CAPTURE_OUT"
+          # --check writes to RAPTOR_CAPTURE_OUT, not the tree, and exits 1
+          # when a picture differs: that is the job's finding, not a failure
+          # shellcheck disable=SC2086
+          python new_docs/tools/capture_blocks.py $BLOCKS --check \
+            || echo "some pictures differ from the committed ones"
+          ls "$RAPTOR_CAPTURE_OUT" | wc -l
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: shots-${{ matrix.shard.index }}
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: error
+          retention-days: 7
+
+  collect:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: shots-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/screenshots
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          retention-days: 14
+
+      - name: Summary
+        if: inputs.mode == 'check'
+        env:
+          SHOTS: ${{ runner.temp }}/screenshots
+        run: |
+          {
+            echo "## Screenshots"
+            echo
+            changed=0; total=0
+            for f in "$SHOTS"/*.png; do
+              total=$((total + 1))
+              name=$(basename "$f")
+              if ! cmp -s "$f" "new_docs/images/$name"; then
+                changed=$((changed + 1)); echo "- \`$name\`"
+              fi
+            done
+            echo
+            echo "$changed of $total pictures differ from the committed ones."
+            echo
+            echo "Take them: \`gh run download ${{ github.run_id }} -n screenshots -D new_docs/images\`"
+          } >> "$GITHUB_STEP_SUMMARY"
