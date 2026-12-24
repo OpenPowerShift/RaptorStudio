@@ -15,12 +15,13 @@ on:
 permissions:
   contents: read
 
-# A newer push (or PR update) supersedes the run in flight -- the long jobs
-# are 25-40 minutes and nobody wants the result for a commit that is already
-# stale. The nightly is never cancelled by a push: it has its own group.
+# A PR update supersedes the run in flight: nobody wants the result for a
+# commit that is already stale. A run on main always finishes, or a busy day of
+# merges would never complete one; GitHub keeps only the newest push waiting
+# behind it. The nightly has its own group.
 concurrency:
   group: tests-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changed:
@@ -29,6 +30,9 @@ jobs:
     # tree. Every other trigger always runs. (A pip dependency release alone
     # does not wake a nightly -- run workflow_dispatch for that.)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read        # find the last commit that passed on main
     outputs:
       run: ${{ steps.gate.outputs.run }}
       skip_matrix: ${{ steps.scope.outputs.skip_matrix }}
@@ -58,16 +62,20 @@ jobs:
         # branch name, so a PR cannot skip CI just by naming itself
         # `release-please--...`.
         if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="origin/${{ github.base_ref }}"
           else
-            base="${{ github.event.before }}"
-            # A branch pushed for the first time has an all-zero `before`;
-            # compare with its first parent instead.
-            case "$base" in
-              0000000000000000000000000000000000000000|"") base="HEAD^" ;;
-            esac
+            # Everything since main last passed, not just this push: the
+            # runs in between may have been replaced while they waited.
+            base=$(tools/last_tested_sha.sh tests.yml)
+            if [ -z "$base" ]; then
+              echo "skip_matrix=false" >> "$GITHUB_OUTPUT"
+              echo "No earlier pass found on main; running the matrix."
+              exit 0
+            fi
           fi
 
           # Run the gate from the base ref: a PR that edits the tool must
