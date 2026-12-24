@@ -26621,10 +26621,6 @@ Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conser
       <translation>secuencias aleatorias: %1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>%1 a lo largo de la ejecución</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>

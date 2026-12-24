@@ -436,7 +436,6 @@
   "%1's own stock": "%1 自身的库存",
   "%1, summed over the hierarchy's contents": "%1，对层级内容求和",
   "%1, the dots your answers": "%1，圆点为你的答案",
-  "%1-through-run": "运行过程中的%1",
   "%1. Change it in the Run panel.": "%1。请在运行面板中更改。",
   "%1. Not applied until the other fields make it valid.": "%1。在其他字段使其有效之前不会应用。",
   "%1. Not applied until this is fixed.": "%1。修复之前不会应用。",
