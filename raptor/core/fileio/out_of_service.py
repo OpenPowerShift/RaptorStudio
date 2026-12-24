@@ -60,18 +60,40 @@ def states(rbd: Any) -> dict[str, str]:
 
 
 def prune(rbd: Any) -> None:
-    """Drop keys whose element no longer exists (after an extract/delete)."""
+    """Drop keys whose element no longer exists (after an extract/delete).
+    Ids are reused, so a leftover would silently cut the next new element."""
     current = states(rbd)
     if not current:
         return
-    valid = {
-        "block": {_id(r) for r in rbd.sections["BLOCK_DATA"].rows},
-        "event": {_id(r) for r in rbd.sections["EVENT_DATA"].rows},
-        "hier": {_id(r) for r in rbd.sections["HIERARCHY_DATA"].rows},
-    }
+    valid = {kind: {_id(r) for r in _rows(rbd, section)}
+             for kind, section in (("block", "BLOCK_DATA"),
+                                   ("event", "EVENT_DATA"),
+                                   ("hier", "HIERARCHY_DATA"))}
     rbd.out_of_service = {
         key: state for key, state in current.items()
         if int(key.partition(":")[2]) in valid[key.partition(":")[0]]}
+
+
+def release_hierarchy(rbd: Any, hid: int) -> None:
+    """Before hierarchy `hid` is dissolved: hand its state to what is directly
+    inside it and has none of its own, so the model gives the same results.
+    `prune` then drops the hierarchy's own entry."""
+    state = states(rbd).get(key("hier", hid))
+    if state is None:
+        return
+    current = states(rbd)
+    for kind, section, column in (("block", "BLOCK_DATA", "ParentId"),
+                                  ("event", "EVENT_DATA", "ParentId"),
+                                  ("hier", "HIERARCHY_DATA", "Parent")):
+        for row in _rows(rbd, section):
+            if _id(row) and _parent(row, column) == int(hid):
+                current.setdefault(key(kind, _id(row)), state)
+    rbd.out_of_service = current
+
+
+def _rows(rbd: Any, section: str) -> list[dict]:
+    found = rbd.sections.get(section)
+    return found.rows if found is not None else []
 
 
 def set_state(rbd: Any, kind: str, oid: int, state: str | None) -> None:

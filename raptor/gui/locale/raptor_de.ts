@@ -538,8 +538,8 @@
       <translation>Zufallsströme trennen</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse stimmen dann nicht mehr mit denen von Raptor 7 überein. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>Nächster Zeitpunkt</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Zum nächsten ANDEREN Simulationszeitpunkt gehen (Shift+F6) — durchläuft mit einem Klick alle Ereignisse des aktuellen Zeitpunkts</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Zum nächsten Simulationszeitpunkt gehen und mit einem Klick alles abarbeiten, was dann fällig ist (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>Lauf wurde nicht normal beendet</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>Wird angehalten — der aktuelle Lauf wird beendet…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>Wird angehalten — die abgeschlossenen Läufe bleiben erhalten…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Diese Bibliothek enthält keine Vorlagen.</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>Bei einem Modell ohne Phasen werden Ereignisse wie in Raptor 7 nicht aufgeführt. Prüfen Sie jedes in der Ausfallwirkungsansicht.</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>Datei der Einzelausfallstellen exportieren</translation>
     </message>
@@ -5738,7 +5742,7 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
-      <translation>Die gesamte Ausfallzeit des Systems, danach aufgeteilt, wofür die Zeit verging.</translation>
+      <translation>Die gesamte Ausfallzeit des Systems, aufgeteilt nach ihrer Ursache.</translation>
     </message>
     <message>
       <source>What starts the outages</source>
@@ -6555,6 +6559,10 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>Die Währung wird im .rbd-Format nicht unterstützt</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>Außer Betrieb wird im .rbd-Format nicht unterstützt</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -10176,7 +10184,7 @@ Kosten werden simuliert, wenn „Kosten“ im Abschnitt „Analyse“ des Ausfü
     </message>
     <message>
       <source>Importance {percent}</source>
-      <translation>Wichtigkeit {percent}</translation>
+      <translation>Importanz {percent}</translation>
     </message>
     <message>
       <source>Preparing results</source>
@@ -11437,8 +11445,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Wahrsch. besser</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>Änderung der mittleren Ausfallzeit</translation>
+      <source>Change in time down per outage</source>
+      <translation>Änderung der Ausfallzeit je Stillstand</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -13972,15 +13980,15 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     </message>
     <message>
       <source>Note: all %1 trials ran before %2. It reached ± %3 %.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2. Erreicht wurden ± %3 %.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2. Erreicht wurden ± %3 %.</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2. It reached ± %3 %. The target needs about %4 trials.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2. Erreicht wurden ± %3 %. Das Ziel braucht etwa %4 Versuche.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2. Erreicht wurden ± %3 %. Das Ziel braucht etwa %4 Versuche.</translation>
     </message>
     <message>
       <source>%1 was within ± %2 % at %3 % confidence</source>
-      <translation>%1 innerhalb von ± %2 % bei %3 % Konfidenz lag</translation>
+      <translation>%1 innerhalb von ± %2 % bei %3 % Konfidenz</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -18123,8 +18131,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Zufallsströme trennen</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse stimmen dann nicht mehr mit denen von Raptor 7 überein. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Nach 49 Blöcken werden die Ströme wiederverwendet. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Mit voller Geschwindigkeit fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet)</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Zum nächsten ANDEREN Simulationszeitpunkt gehen (Shift+F6) — durchläuft mit einem Klick alle Ereignisse des aktuellen Zeitpunkts</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Zum nächsten Simulationszeitpunkt gehen und mit einem Klick alles abarbeiten, was dann fällig ist (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Stopp angefordert — abschließende Auswertungen werden abgebrochen…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>Stopp angefordert — der aktuelle Lauf wird abgeschlossen…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>Stopp angefordert — die abgeschlossenen Läufe bleiben erhalten…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
     <message>
       <source>cut in this phase</source>
       <translation>in dieser Phase getrennt</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>in dieser Phase verbunden</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Einen Planereintrag weitergehen</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>Weitergehen, bis die Simulationszeit fortschreitet</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>Zum nächsten Simulationszeitpunkt gehen und alles abarbeiten, was dann fällig ist</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -22877,16 +22889,16 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Mittlere Verfügbarkeit über die Versuche; z. B. bedeutet 0.9935: 99.35 % der Zeit funktionsfähig</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>Verfügbarkeit minus die der Basis, in Prozentpunkten, mit Standardfehler: +0.40 Pkt. ± 0.05 führt von 99.35 % auf 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>Die Kennzahl minus die der Basis, in Prozentpunkten, ± 2 Standardfehler (etwa 95 %): +0.40 Pkt. ± 0.10 führt von 99.35 % auf 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>Die Wahrscheinlichkeit, dass das Szenario wirklich besser als die Basis ist, aus den gepaarten Differenzen (einseitiger t-Test): 50 % heißt, die Versuche können beide nicht unterscheiden; 97.5 % entspricht etwa zwei Standardfehlern</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>Mittlere Ausfallzeit je Versuch minus die der Basis (negativ bedeutet weniger Ausfallzeit)</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>Die mittlere Ausfallzeit je Stillstand (MDT) minus die der Basis: negativ bedeutet kürzere Stillstände</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -24051,14 +24063,6 @@ Mit %2 weitermachen?</translation>
       <translation>%1 im Vergleich zu diesem Modell</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>Ausfallrate %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>Reparaturrate %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>Je Phase: %1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>%1: Klicken Sie, um die gegenüberliegende Ecke festzulegen (Esc zum Abbrechen)</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>Verbindung ab %1 — klicken Sie (links oder rechts) auf das Zielelement</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>Verbindung ab %1 — klicken Sie auf das Zielelement; Rechtsklick bricht ab</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Trotzdem löschen?</translation>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>%1 Anmerkung(en) löschen</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>Die übrigen ausgewählten Elemente wurden gelöscht; %1 Hierarchie(n) sind geblieben. Um eine Hierarchie zu löschen, wählen Sie nur Hierarchien aus</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Gründe und Abhilfe finden Sie im Advisor (Ansicht ▸ Advisor).</translation>
       <translation>%1 Blöcke hinzufügen</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 Element(e) zu %2 zusammengefasst; %3 einbezogen, um die Grenze zu schließen</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 Element(e) zu %2 zusammengefasst</translation>
     </message>
@@ -25019,10 +25031,6 @@ Gründe und Abhilfe finden Sie im Advisor (Ansicht ▸ Advisor).</translation>
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>%1 als Hierarchie importieren</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>Zusammenfassen: %1 einbezogen, um die Grenze zu schließen</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25286,11 +25294,11 @@ Klicken, um es im Diagramm auszuwählen</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
-      <translation>Hinweis: Alle %1 Versuche waren gelaufen, bevor %2.</translation>
+      <translation>Hinweis: Alle %1 Versuche liefen, ohne dieses Ziel zu erreichen: %2.</translation>
     </message>
     <message>
       <source>Note: the run ended early, after %1 of %2 trials: %3.</source>
-      <translation>Hinweis: Der Lauf endete vorzeitig nach %1 von %2 Versuchen, weil %3.</translation>
+      <translation>Hinweis: Der Lauf endete vorzeitig nach %1 von %2 Versuchen: %3.</translation>
     </message>
     <message>
       <source> It reached ± %1 %.</source>
@@ -25589,6 +25597,10 @@ Klicken, um es im Diagramm auszuwählen</translation>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>Die Währung (%1) kann im .rbd-Format nicht gespeichert werden und GEHT VERLOREN; Beträge erscheinen beim erneuten Öffnen als $. Die Kosten selbst sind nicht betroffen. Speichern Sie als .rbds, um sie zu behalten.</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 Element(e) sind außer Betrieb (getrennt oder verbunden). Das .rbd-Format kann das nicht speichern, es GEHT VERLOREN: Im wieder geöffneten Modell sind sie in Betrieb, und die Ergebnisse sind ANDERE. Speichern Sie als .rbds, damit sie außer Betrieb bleiben.</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26619,10 +26631,6 @@ Beim Löschen wird jede Verknüpfung durch ihren aktuellen Wert ersetzt; die Fel
     <message>
       <source>random streams: %1</source>
       <translation>Zufallsströme: %1</translation>
-    </message>
-    <message>
-      <source>%1-through-run</source>
-      <translation>%1 über den Lauf</translation>
     </message>
     <message>
       <source>

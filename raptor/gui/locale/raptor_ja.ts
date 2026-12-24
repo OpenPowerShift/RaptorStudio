@@ -538,8 +538,8 @@
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。その場合、結果は Raptor 7 と一致しなくなります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>次の時刻</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを 1 回のクリックで処理します (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>実行が正常に終了しませんでした</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>停止中 — 現在の実行を完了しています…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>停止中 — 完了した実行は保持されます…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5150,11 +5150,11 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Notifications:</source>
-      <translation>通知:</translation>
+      <translation>通知：</translation>
     </message>
     <message>
       <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
-      <translation>オン: 10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
+      <translation>オン：10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5513,6 +5513,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>そのライブラリにはテンプレートがありません。</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>フェーズのないモデルでは、Raptor 7 と同様にイベントは一覧に表示されません。故障影響ビューで 1 つずつ確認してください。</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>単一故障点ファイルをエクスポート</translation>
     </message>
@@ -5730,7 +5734,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
-      <translation>破線上では2つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上に流量を失わせ、下の要素はそれより少なくなります。</translation>
+      <translation>破線上では 2 つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上にフローを失わせ、下の要素はそれより少なくなります。</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
@@ -5814,7 +5818,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Which elements cost the most flow, not just the most uptime.</source>
-      <translation>稼働時間だけでなく、流量を最も失わせる要素です。</translation>
+      <translation>稼働時間だけでなく、フローを最も失わせる要素です。</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -6555,6 +6559,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 形式では通貨はサポートされません</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>.rbd 形式では使用停止はサポートされません</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -9675,7 +9683,7 @@ any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>フロー生成量：各試行で Start ノードに供給される量。
-生産量：システムを通過したフローの合計。
+生産数量：システムを通過したフローの合計。
 平均フロー：Start ノードの時間平均フロー。フロー生成量で割った値は
 供給容量割合、つまり供給フローのうち届けられた割合です（Ao は
 フローが通過したかどうかだけを問います）。
@@ -9804,7 +9812,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
-      <translation>各階層に含まれるものの値です。別の階層の中にある階層は両方の行で数えられ、合計では1回だけ数えられます。</translation>
+      <translation>各階層に含まれるものの値です。別の階層の中にある階層は両方の行で数えられ、合計では 1 回だけ数えられます。</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -10160,11 +10168,11 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>{model}: {runs} runs finished</source>
-      <translation>{model}: {runs} 回の実行が完了しました</translation>
+      <translation>{model}：{runs} 回の実行が完了しました</translation>
     </message>
     <message>
       <source>{model}: the run failed</source>
-      <translation>{model}: 実行に失敗しました</translation>
+      <translation>{model}：実行に失敗しました</translation>
     </message>
     <message>
       <source>Stopping</source>
@@ -10172,7 +10180,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Availability {value}</source>
-      <translation>アベイラビリティ {value}</translation>
+      <translation>可用性 {value}</translation>
     </message>
     <message>
       <source>Importance {percent}</source>
@@ -11018,11 +11026,11 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Recommend changes…</source>
-      <translation>変更を提案…</translation>
+      <translation>変更を推奨…</translation>
     </message>
     <message>
       <source>Propose a change for each of the largest causes and test it with paired runs</source>
-      <translation>大きな原因ごとに変更を提案し、対にした試行で検証します</translation>
+      <translation>大きな原因ごとに変更を提案し、ペア実行で検証します</translation>
     </message>
     <message>
       <source>Save as web page…</source>
@@ -11038,7 +11046,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
-      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
+      <translation>「モーションを減らす」がオンです（環境設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
     </message>
     <message>
       <source>Replay</source>
@@ -11437,8 +11445,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>改善確率</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>平均ダウンタイムの変化</translation>
+      <source>Change in time down per outage</source>
+      <translation>停止事象 1 回のダウン時間の変化</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -11474,7 +11482,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
-      <translation>信頼区間の半分の幅を、値に対する割合で示します。可用性、信頼度、供給容量割合では、失われた部分に対する割合です。</translation>
+      <translation>信頼区間の半分の幅を、値に対する割合で示します。可用性、信頼性、供給容量割合では、失われた部分に対する割合です。</translation>
     </message>
     <message>
       <source>Confidence</source>
@@ -11514,7 +11522,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>{target} needs about {needed} runs in all, more than the trials set.</source>
-      <translation>{target} には合計で約 {needed} 回の実行が必要で、設定した試行回数を超えます。</translation>
+      <translation>{target} には合計で約 {needed} 回の実行が必要で、設定した試行数を超えます。</translation>
     </message>
     <message>
       <source>{n} % confidence</source>
@@ -11522,7 +11530,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Raise trials to {n}</source>
-      <translation>試行回数を {n} に増やす</translation>
+      <translation>試行数を {n} に増やす</translation>
     </message>
     <message>
       <source>System red cost</source>
@@ -12594,7 +12602,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
-      <translation>初期コスト。各実行で 1 回計上されます。「統計の開始」が開始時より後の場合は 0 です。</translation>
+      <translation>初期コスト。各実行で 1 回計上されます。「統計開始」が開始時より後の場合は 0 です。</translation>
     </message>
     <message>
       <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
@@ -12698,15 +12706,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>ブロックの各状態のコストの合計：稼働、修理、アイドル、保留、待機、計画保全、完了。</translation>
+      <translation>ブロックの各状態のコストの合計：稼働、修復、アイドル、保留、待機、計画保全、使用終了。</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
-      <translation>ブロック自身の在庫の初期予備品、新規予備品、緊急輸送。予備品プールを使うブロックの予備品は、プールに計上されます。</translation>
+      <translation>ブロック自身の在庫の初期予備品、新規予備品、緊急配送。予備品プールを使うブロックの予備品は、プールに計上されます。</translation>
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>ブロックが完了したときの固定費：恒久的に故障した、または不要になった場合。</translation>
+      <translation>ブロックが使用終了になったときの固定コスト：恒久的に故障した、または不要になった場合。</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12718,7 +12726,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
-      <translation>修理コスト：各修理の固定費と、修理にかかった時間。</translation>
+      <translation>修復コスト：各修復の固定コストと、修復にかかった時間。</translation>
     </message>
     <message>
       <source>Cost of the time the block was good but idle.</source>
@@ -12726,15 +12734,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
-      <translation>修理が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+      <translation>修復が予備品、リソース、またはロジスティクス遅延を待った時間のコスト。</translation>
     </message>
     <message>
       <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
-      <translation>計画保全コスト：各保全の固定費と、保全にかかった時間。</translation>
+      <translation>計画保全コスト：各保全の固定コストと、保全にかかった時間。</translation>
     </message>
     <message>
       <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
-      <translation>計画保全が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+      <translation>計画保全が予備品、リソース、またはロジスティクス遅延を待った時間のコスト。</translation>
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
@@ -12742,7 +12750,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>ブロックが完了した後の時間のコスト：恒久的に故障した、または不要になった場合。</translation>
+      <translation>ブロックが使用終了になった後の時間のコスト：恒久的に故障した、または不要になった場合。</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12750,7 +12758,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Extra shipping paid for emergency spares in a run.</source>
-      <translation>1 回の実行で緊急予備品に支払った追加輸送費。</translation>
+      <translation>1 回の実行で緊急予備品に支払った追加配送コスト。</translation>
     </message>
     <message>
       <source>Cost charged each time the resource was used.</source>
@@ -12766,7 +12774,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
-      <translation>予備品プールでは、緊急予備品の追加輸送費。リソースでは、使用するたびにかかるコスト。</translation>
+      <translation>予備品プールでは、緊急予備品の追加配送コスト。リソースでは、使用するたびにかかるコスト。</translation>
     </message>
     <message>
       <source>Cost of the times the event succeeded.</source>
@@ -12790,7 +12798,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>全ブロックの非稼働時間（修理、計画保全、保留、アイドル、完了）の合計に占めるこのブロックの割合。システムが稼働中でもブロックが停止していることがあります。</translation>
+      <translation>全ブロックの非稼働時間（修復、計画保全、保留、アイドル、使用終了）の合計に占めるこのブロックの割合。システムが稼働中でもブロックが停止していることがあります。</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
@@ -12802,11 +12810,11 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
-      <translation>試行回数を実際にかかった実行回数に設定し、このオプションをオフにします（元に戻す 1 回分）。複数コアの実行では、合計が変わると試行の分け方も変わるため、次の結果は同じ精度でも数値は完全には一致しません。</translation>
+      <translation>試行数を実際にかかった実行回数に設定し、このオプションをオフにします（元に戻す 1 回分）。複数コアの実行では、合計が変わると試行の分け方も変わるため、次の結果は同じ精度でも数値は完全には一致しません。</translation>
     </message>
     <message>
       <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
-      <translation>試行回数を目標に必要なおよその回数に設定し（元に戻す 1 回分）、このオプションはオンのままにします。次の実行は最初から始まり、十分な精度になった時点で終了します。</translation>
+      <translation>試行数を目標に必要なおよその回数に設定し（元に戻す 1 回分）、このオプションはオンのままにします。次の実行は最初から始まり、十分な精度になった時点で終了します。</translation>
     </message>
     <message>
       <source>Delivered capacity fraction</source>
@@ -12822,7 +12830,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
-      <translation>結果が十分な精度になったら、最後の試行を待たずに実行を終了します。試行回数は実行する上限になります。実行中でも、オン・オフや設定を変更できます。</translation>
+      <translation>結果が十分な精度になったら、最後の試行を待たずに実行を終了します。試行数は実行する上限になります。実行中でも、オン・オフや設定を変更できます。</translation>
     </message>
     <message>
       <source>Off</source>
@@ -13110,7 +13118,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>of 1 − reliability</source>
-      <translation>（1 − 信頼度に対して）</translation>
+      <translation>（1 − 信頼性に対して）</translation>
     </message>
     <message>
       <source>of the lost flow</source>
@@ -18123,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ストリームを分離</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。その場合、結果は Raptor 7 と一致しなくなります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。49 ブロックを超えるとストリームは再利用されます。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを 1 回のクリックで処理します (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>停止を要求しました — 実行終了時の計算をキャンセルしています…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>停止を要求しました — 現在の実行を完了しています…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>停止を要求しました — 完了した実行は保持されます…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>cut in this phase</source>
       <translation>このフェーズではカット</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>このフェーズでは直結</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>スケジューラエントリを 1 つ進めます</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>シミュレーション時刻が進むまで進めます</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを処理します</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -19832,7 +19844,7 @@ Saved in the model; the simulation does not change.</source>
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): the animation is off.</source>
-      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。アニメーションはオフです。</translation>
+      <translation>「モーションを減らす」がオンです（環境設定 &gt; 外観）。アニメーションはオフです。</translation>
     </message>
     <message>
       <source>Draw this chart step by step, in the order the simulation produced it</source>
@@ -22877,16 +22889,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>試行の平均可用性。例：0.9935 は 99.35 % の時間稼働</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>可用性からベースの値を引いた差（パーセントポイント）と標準誤差：+0.40 pt ± 0.05 は 99.35 % から 99.75 % への変化です</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>指標からベースの値を引いた差（パーセントポイント）、± 標準誤差の 2 倍（約 95 %）：+0.40 pt ± 0.10 は 99.35 % から 99.75 % への変化です</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>対応のある差から求めた、シナリオが本当にベースより優れている確率（片側 t 検定）：50 % は試行では両者を区別できないこと、97.5 % は標準誤差約 2 つ分を意味します</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>試行あたりの平均ダウンタイムからベースの値を引いた差（負はダウンタイムが少ない）</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>停止事象 1 回の平均ダウン時間（MDT）からベースの値を引いた差：負は停止が短いことを示します</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -24051,14 +24063,6 @@ Keep going with %2?</source>
       <translation>%1 とこのモデルの比較</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>故障率 %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>修復率 %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>フェーズ別：%1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>%1：クリックして反対側の角を指定します（Esc でキャンセル）</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>%1 からリンク中 — 対象の要素をクリックしてください（左右どちらでも可）</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>%1 からリンク中 — 対象の要素をクリックしてください（右クリックで取り消し）</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Delete anyway?</source>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>%1 個の注釈を削除</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>選択した他の要素を削除しました。%1 個の階層は残っています。階層を削除するには、階層だけを選択してください</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
       <translation>%1 個のブロックを追加</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 個の要素を %2 に折りたたみました。境界を閉じるため %3 も含めました</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 個の要素を %2 に折りたたみました</translation>
     </message>
@@ -25019,10 +25031,6 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>%1 を階層としてインポート</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>折りたたみ：境界を閉じるために %1 を含めました</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Click to select it on the diagram</source>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>通貨 (%1) は .rbd 形式に保存できず、失われます。ファイルを開き直すと金額は $ で表示されます。コストそのものは変わりません。残すには .rbds で保存してください。</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 個の要素が使用停止（カットまたは直結）です。.rbd 形式はこれを保存できないため失われます。開き直したモデルではこれらが使用中になり、結果が変わります。使用停止のままにするには .rbds で保存してください。</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26619,10 +26631,6 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>random streams: %1</source>
       <translation>乱数ストリーム：%1</translation>
-    </message>
-    <message>
-      <source>%1-through-run</source>
-      <translation>実行全体の%1</translation>
     </message>
     <message>
       <source>

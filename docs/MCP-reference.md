@@ -5502,6 +5502,7 @@ Parameter notes:
 | `base` | object | yes |
 | `caption` | string | yes |
 | `cut_short` | any | yes |
+| `metric` | string | yes |
 | `note` | string | yes |
 | `requirements` | array<any> | yes |
 | `rows` | array<any> | yes |

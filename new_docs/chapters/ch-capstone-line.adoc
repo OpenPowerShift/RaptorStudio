@@ -58,7 +58,7 @@ often but each stops only one turbine of twelve; this line has no such
 redundancy. One table is enough.
 
 Run 200 trials, open **Data Tables → Sparing**, and read
-`Spares_Utilization`'s `AveUsed` column — for a block still on
+``Spares_Utilization``'s `AveUsed` column — for a block still on
 Infinite sparing, it is simply a per-run failure count. Three stations
 stand well clear of the rest:
 
@@ -248,7 +248,7 @@ has almost nothing left to give back.
 
 * On a pure series chain, the frequency table and the importance table
   are nearly the same table (only the repair times differ) —
-  `Spares_Utilization`'s `AveUsed` column finds your weak links without
+  ``Spares_Utilization``'s `AveUsed` column finds your weak links without
   any extra machinery.
 * `RSO` is the field that decides whether "has spares" means anything:
   off, a shelf is a countdown to a permanent stop; on, it is a plan.

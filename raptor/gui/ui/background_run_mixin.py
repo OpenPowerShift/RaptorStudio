@@ -1177,11 +1177,11 @@ class BackgroundRunMixin(_Base):
                 self._statusbar.showMessage(
                     "Stop requested — cancelling the end-of-run passes…"
                     if end_of_run else
-                    "Stop requested — finishing the current run…", 6000)
+                    "Stop requested — the finished runs are kept…", 6000)
             return
         req(bg_state)["stopping"] = True
         self._statusbar.showMessage(
-            "Stopping — finishing the current run…")
+            "Stopping — the finished runs are kept…")
         event = req(bg_state).get("resume_ev")
         if event is not None:
             event.set()            # wake a paused worker so it sees the stop

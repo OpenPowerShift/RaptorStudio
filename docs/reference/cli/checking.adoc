@@ -111,7 +111,7 @@ raptor advise [options] [MODEL...]
 |`--list-rules` |List every rule and exit.
 |`--ignore` `RULE[@TARGET]` |Dismiss a finding in the model file (written back): RULE for every finding of it, RULE@block:3 for one; repeatable.
 |`--restore` `RULE[@TARGET]` |Bring back a dismissed finding (written back); repeatable.
-|`--reason` `TEXT` |Why the `--ignore`d findings do not apply (kept in the model).
+|`--reason` `TEXT` |Why the findings that `--ignore` names do not apply (kept in the model).
 |===
 // END GENERATED advise
 
@@ -124,7 +124,7 @@ raptor advise plant.rbds --ignore M-SPR-001@block:3 --reason 'Spare held by the 
 
 By default nothing is run. `--simulate`, or `--target`, also runs the model and judges how far to trust the results. A target can be met, missed or too close to call; the last means the trials are too few to decide. A missed target is a warning, so the exit code is 0 unless you add `--strict`. See <<cli-targets>>.
 
-CAUTION: `--ignore` and `--restore` change the model file, and remove the versions kept inside it (see <<cli-safe>>).
+CAUTION: `--ignore` and `--restore` change the model file.
 
 *In the window:* <<panel-advisor>>. *Rules:* xref:reference:advisor.adoc[Advisor rules].
 
@@ -211,7 +211,8 @@ raptor explain [options] [MODEL]
 |`--y-floor` `F` |Lower limit of an availability chart over time, 0 to 1 (default: fitted to the data).
 |`--hierarchy` `NAME\|ID` |Scope an element chart to one hierarchy (name, id or path like 'Intake > Pump house').
 |`--hierarchies` `LIST` |Two to six hierarchies for the overlay, comma separated (name, id or path).
-|`--compare-to` `RUN-ID` |Reserved; it cannot find a stored run yet, so leave it out.
+|`--compare-to` `RUN-ID` |A stored run whose hierarchy table is the baseline for hierarchy-delta (needs `--workspace`).
+|`--workspace` `DIR` |Keep the run in DIR, and find `--compare-to` there (default: a temporary directory, deleted afterwards).
 |`--depth` `N` |Hierarchy level for the ranking charts and the maximum rings for the sunburst (default: all, or top level for rankings).
 |`--list-charts` |List the chart names and exit.
 |`--progress` `auto\|bar\|json\|none` |Progress on stderr: set-up, replications and the attribution replay (json: one object per line).

@@ -317,6 +317,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         #: Each painted item's share as a fraction of the largest, set by
         #: `apply_share_layer` and cleared with the overlays.
         self._layer_fractions: dict[Any, float] = {}
+        #: ids of the selected items, first selected first.
+        self._selection_order: list[int] = []
         self._scene.selectionChanged.connect(self._on_selection_changed)
         self._user_zoomed = False
         #: Current semantic-zoom state: None until first applied, then
@@ -697,6 +699,20 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         except RuntimeError:
             pass                # the view is being torn down
 
+    def _note_selection_order(self, items) -> None:
+        """Remember the order in which items were selected: Qt's
+        `selectedItems()` has none, and Align keeps the first one still.
+        Items that arrive together (a rubber band, Select All) go from top
+        left to bottom right, so the same gesture always gives the same
+        anchor."""
+        now = {id(item): item for item in items}
+        order = [key for key in self._selection_order if key in now]
+        known = set(order)
+        new = [key for key in now if key not in known]
+        new.sort(key=lambda key: (now[key].sceneBoundingRect().top(),
+                                  now[key].sceneBoundingRect().left()))
+        self._selection_order = order + new
+
     def _on_selection_changed(self):
         try:
             items = self._scene.selectedItems()
@@ -705,6 +721,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             # disconnects (widget teardown order) -- Qt then still emits
             # selection changes on dead items. Non-fatal; ignore.
             return
+        self._note_selection_order(items)
         self._refresh_anchor_leader()
         if len(items) != getattr(self, "_accessible_selected", -1):
             self._accessible_selected = len(items)
@@ -2037,7 +2054,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                 self._connect_from = (kind, eid)
                 _view_status(self, f"Linking from "
                              f"{self._endpoint_name(kind, eid)} — "
-                             f"click (left or right) the target element")
+                             f"click the target element; right-click cancels")
                 return
             src_kind, src_id = self._connect_from
             if (src_kind, src_id) == (kind, eid):

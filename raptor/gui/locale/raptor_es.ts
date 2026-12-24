@@ -538,8 +538,8 @@
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados dejan entonces de coincidir con los de Raptor 7. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>Instante siguiente</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avanzar al siguiente instante de simulación DISTINTO (Shift+F6): recorre con un clic todos los eventos del instante actual</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avanzar al siguiente instante de simulación y completar con un clic todo lo previsto en él (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>La ejecución no terminó con normalidad</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>Deteniendo: finalizando la ejecución actual…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>Deteniendo: se conservan las ejecuciones terminadas…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Esa biblioteca no tiene plantillas.</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>En un modelo sin fases los eventos no se muestran, igual que en Raptor 7. Pruebe cada uno en la Vista de efectos de fallo.</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>Exportar archivo de puntos únicos de fallo</translation>
     </message>
@@ -5838,7 +5842,7 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     </message>
     <message>
       <source>Downtime in each {length} {unit}</source>
-      <translation>Inactividad cada {length} {unit}</translation>
+      <translation>Inactividad en cada {length} {unit}</translation>
     </message>
     <message>
       <source>{period}: {runs} runs</source>
@@ -6555,6 +6559,10 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>El formato .rbd no admite la moneda</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>El formato .rbd no admite el estado fuera de servicio</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -10934,7 +10942,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Play the story</source>
-      <translation>Reproducir la historia</translation>
+      <translation>Reproducir el relato</translation>
     </message>
     <message>
       <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
@@ -11002,7 +11010,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
-      <translation>Mostrar el cambio seleccionado como una historia breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
+      <translation>Mostrar el cambio seleccionado como un relato breve: las ejecuciones actuales, las ejecuciones con el cambio y si la mejora es real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -11030,7 +11038,7 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     </message>
     <message>
       <source>One HTML file that plays this story in any web browser</source>
-      <translation>Un archivo HTML que reproduce esta historia en cualquier navegador web</translation>
+      <translation>Un archivo HTML que reproduce este relato en cualquier navegador web</translation>
     </message>
     <message>
       <source>Save as web page</source>
@@ -11437,8 +11445,8 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Prob. de mejora</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>Cambio de la inactividad media</translation>
+      <source>Change in time down per outage</source>
+      <translation>Cambio de la inactividad por parada</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -15476,11 +15484,11 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por encima, pero estas ejecuciones solo resuelven ± %4 puntos.</translation>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por encima, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por debajo, pero estas ejecuciones solo resuelven ± %4 puntos.</translation>
+      <translation>Entregó %1 del flujo generado: está en el límite del objetivo de capacidad %2: %3 puntos por debajo, pero estas ejecuciones solo distinguen ± %4 puntos.</translation>
     </message>
     <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
@@ -18123,8 +18131,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados dejan entonces de coincidir con los de Raptor 7. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Continuar a toda velocidad hasta que se active un punto de interrupción habilitado (o termine la ejecución)</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avanzar al siguiente instante de simulación DISTINTO (Shift+F6): recorre con un clic todos los eventos del instante actual</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avanzar al siguiente instante de simulación y completar con un clic todo lo previsto en él (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Detención solicitada; cancelando los cálculos de fin de ejecución…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>Detención solicitada; terminando la ejecución actual…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>Detención solicitada; se conservan las ejecuciones terminadas…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>cut in this phase</source>
       <translation>cortado en esta fase</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>puenteado en esta fase</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Avanzar una entrada del planificador</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>Avanzar hasta que progrese el tiempo de simulación</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>Avanzar al siguiente instante de simulación y completar todo lo previsto en él</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -22676,7 +22688,7 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     </message>
     <message>
       <source>Results Story</source>
-      <translation>Historia de los resultados</translation>
+      <translation>Relato de los resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
@@ -22877,16 +22889,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Disponibilidad media de los ensayos; p. ej., 0.9935 es operativo el 99.35 % del tiempo</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>Disponibilidad menos la de Base, en puntos porcentuales, con su error estándar: +0.40 pts ± 0.05 pasa de 99.35 % a 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>La medida menos la de Base, en puntos porcentuales, ± 2 errores estándar (alrededor del 95 %): +0.40 pts ± 0.10 pasa de 99.35 % a 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>La probabilidad de que el escenario sea realmente mejor que Base, a partir de las diferencias pareadas (prueba t unilateral): 50 % significa que los ensayos no los distinguen; 97.5 % equivale a unos dos errores estándar</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>Inactividad media por ensayo menos la de Base (negativo es menos inactividad)</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>La inactividad media por parada (MDT) menos la de Base: negativo es paradas más cortas</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -24051,14 +24063,6 @@ Keep going with %2?</source>
       <translation>%1 frente a este modelo</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>Tasa de fallos %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>Tasa de reparación %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>Por fase: %1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>%1: haga clic para fijar la esquina opuesta (Esc para cancelar)</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>Enlazando desde %1: haga clic (izquierdo o derecho) en el elemento de destino</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>Enlazando desde %1: haga clic en el elemento de destino; el clic derecho cancela</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ SE RESTABLECERÁ A INDEPENDIENTE al eliminar.
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>Eliminar %1 anotación(es)</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>Se eliminaron los demás elementos seleccionados; %1 jerarquía(s) se mantuvieron. Para eliminar una jerarquía, seleccione solo jerarquías</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Abra el Advisor (Ver ▸ Advisor) para ver los motivos y las soluciones.</transl
       <translation>Añadir %1 bloques</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 elemento(s) contraído(s) en %2; se incluyó %3 para cerrar el límite</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 elemento(s) contraído(s) en %2</translation>
     </message>
@@ -25019,10 +25031,6 @@ Abra el Advisor (Ver ▸ Advisor) para ver los motivos y las soluciones.</transl
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>Importar %1 como jerarquía</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>Contraer: se incluyó %1 para cerrar la frontera</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Haga clic para seleccionarlo en el diagrama</translation>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>La moneda (%1) no se puede guardar en el formato .rbd y SE PERDERÁ; el dinero se mostrará en $ al volver a abrir el archivo. Los costes en sí no cambian. Guarde como .rbds para conservarla.</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 elemento(s) están fuera de servicio (cortados o puenteados). El formato .rbd no puede guardarlo y SE PERDERÁ: al volver a abrir el modelo estarán en servicio y los resultados serán DISTINTOS. Guarde como .rbds para mantenerlos fuera de servicio.</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26621,10 +26633,6 @@ Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conser
       <translation>secuencias aleatorias: %1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>%1 a lo largo de la ejecución</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>
@@ -27498,7 +27506,7 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
-      <translation>%1: los %2 de inactividad del sistema que inicia en una ejecución media son %3. %4</translation>
+      <translation>%1: la inactividad del sistema que inicia en una ejecución media (%2) es %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

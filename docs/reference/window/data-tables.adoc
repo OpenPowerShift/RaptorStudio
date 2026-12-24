@@ -8,6 +8,7 @@ change many elements at once.
 
 *View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*) edits the model as
 spreadsheets, one tab per element type or per section of the `.rbds` file.
+
 Only some cells are editable; invalid values are put back when you leave the cell.
 
 Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
@@ -59,12 +60,14 @@ Open Data Tables from *View ▸ Panels ▸ Data Tables*. It shows the model as
 spreadsheets, one tab per element type or per section of the `.rbds` file.
 <<panel-data-tables>> lists every control. This section lists the columns and
 explains the editing rules.
+
 Only some cells are editable; invalid values revert on entry.
 Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
 hierarchy level currently on the canvas; the header says "current level:
 8 of 17 blocks…" when the model has nested levels. Tick **Whole model**
 to see every level at once (see <<data-tables-whole-model>>), or use Model Explorer to reach
 the others.
+
 Model Explorer highlights the level on screen (Home, or the hierarchy you
 are inside) and the window title ends with its name and ID, for example
 "— Pump_Hierarchy (ID 20)".
@@ -151,13 +154,17 @@ their costs, nodes and events of *every* level in the same grids, with an
 extra **Level** column (`Home`, `Pump Bank`, `Pump Bank / Stage 2`). The
 header reads
 "Whole model (14 blocks across 4 levels)". Nothing is drawn on the canvas
-for the other levels, so it stays quick on large models. Rows on the level
+for the other levels, so it stays quick on large models.
+
+Rows on the level
 that is open on the canvas stay editable; rows of other levels are
 read-only (greyed, with a tooltip) unless **Edit all levels**, next to the **Whole model** box,
 is ticked. With it, a row of any level takes the same edits, checked by
 the same rules, each one undo step (Undo works from any level). Without
 it, right-click such a row and choose **Go to level** to open its level
-and select it on the canvas. Both settings last for the session and are
+and select it on the canvas.
+
+Both settings last for the session and are
 not saved in the model. Sorting, filtering and CSV
 export work in both modes, and the Level column is exported only while it
 is shown.
@@ -232,11 +239,15 @@ row from under your cursor; it goes at the next filter pass.
 
 Select several rows (click row headings with *Ctrl* or *Shift*, or select
 a filtered set), then edit one cell in a selected row: the change is
-applied to that column on *every* selected row, in one undo step. While
+applied to that column on *every* selected row, in one undo step.
+
+While
 more than one row is selected the bar says "N rows selected. Editing a
 cell will change all N." and the status bar reports "Set <column> to
 <value> on N rows" afterwards. Editing a cell in a row that is not selected
-changes that row only. The first time in a session you are asked "Apply to
+changes that row only.
+
+The first time in a session you are asked "Apply to
 N rows?" (with a Don't ask again box, which lasts until you quit).
 
 * Only rows that are shown are changed: rows hidden by a filter are never

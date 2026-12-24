@@ -14,6 +14,10 @@
 # IBM Plex Mono (code).  All three are SIL OFL 1.1; the licence texts are in
 # manual/theme/fonts/.
 # ---------------------------------------------------------------------------
+# Without `extends` the theme starts from nothing: every space it does not
+# name is zero, and paragraphs run into each other.
+extends: base
+
 font:
   catalog:
     Space Grotesk:
@@ -62,16 +66,29 @@ page:
 
 base:
   font_family: IBM Plex Sans
-  font_size: 10.8
+  font_size: 10.5
   font_color: '132238'
-  line_height: 1.48
+  line_height: 1.42
   text_align: left
   hyphens: false
   border_color: D7E0E8
   border_radius: 3
   border_width: 0.6
 
+# Space between blocks.  A paragraph, list, table, figure or panel is followed
+# by about two thirds of a line, so that a change of thought can be seen.
+prose:
+  margin_top: 0
+  margin_bottom: 7.5
+  margin_inner: 5
+block:
+  margin_top: 0
+  margin_bottom: 11
+  anchor_top: -4
+
 role:
+  external:
+    text_decoration: underline
   formula:
     font_family: IBM Plex Sans
     font_color: 0B2340
@@ -87,20 +104,22 @@ heading:
   h1_font_color: 0B2340
   h1_margin_top: 0
   h1_margin_bottom: 18
+  h1_margin_page_top: 0
   h1_border_width: [0, 0, 2.5, 0]
   h1_border_color: FB923C
   h1_padding: [0, 0, 4, 0]
-  h2_font_size: 20.5
+  # Chapter titles.  The extension adds the label above and the rule below.
+  h2_font_size: 25
   h2_font_color: 0B2340
   h2_margin_top: 24
-  h2_margin_bottom: 8
-  h3_font_size: 14.5
+  h2_margin_bottom: 26
+  h3_font_size: 16
   h3_font_color: 0B2340
-  h3_margin_top: 16
-  h3_margin_bottom: 6
-  h4_font_size: 12
+  h3_margin_top: 18
+  h3_margin_bottom: 7
+  h4_font_size: 12.5
   h4_font_color: 0B2340
-  h4_margin_top: 13
+  h4_margin_top: 14
   h4_margin_bottom: 5
   h5_font_size: 11
   h5_font_color: '132238'
@@ -108,6 +127,37 @@ heading:
   h6_font_color: 5D7080
   h6_font_style: bold
   min_height_after: auto
+
+# Read by raptor_pdf.rb.
+part:
+  band_height: 250
+  band_color: 0B2340
+  band_padding: 34
+  rule_color: FB923C
+  rule_width: 4
+  margin_bottom: 28
+  label_font_color: FBD38D
+  label_font_size: 11
+  title_font_color: FFFFFF
+  title_font_size: 30
+  contents_font_size: 10.5
+  contents_stage_font_color: A85900
+  contents_number_font_color: 5D7080
+
+chapter:
+  label_font_color: A85900
+  label_font_size: 9.5
+  rule_color: FB923C
+  rule_length: 44
+  rule_width: 2.5
+
+facts:
+  background_color: F4F7FA
+  border_color: D7E0E8
+  border_radius: 3
+  border_width: 0
+  padding: [6, 6, 6, 0]
+  font_size: 9.8
 
 title_page:
   text_align: left
@@ -121,6 +171,7 @@ title_page:
   title:
     top: 51%
     font_family: Space Grotesk
+    font_style: bold
     font_size: 34
     font_color: FFFFFF
     line_height: 1.02
@@ -157,14 +208,14 @@ header:
   border_width: 0.3
   recto:
     left:
-      content: 'RAPTOR Studio Manual'
+      content: ''
     right:
       content: '{chapter-title}'
   verso:
     left:
-      content: '{chapter-title}'
+      content: '{part-title}'
     right:
-      content: 'RAPTOR Studio Manual'
+      content: ''
 
 footer:
   height: 0.55in
@@ -175,21 +226,23 @@ footer:
   border_width: 0.3
   recto:
     left:
-      content: 'OpenPowerShift · Version {manual-version} · {manual-date}'
+      content: 'RAPTOR Studio Manual · Version {manual-version} · {manual-date}'
     right:
-      content: '{page-number}'
+      content: '*{page-number}*'
   verso:
     left:
-      content: '{page-number}'
+      content: '*{page-number}*'
     right:
-      content: 'Version {manual-version} · {manual-date} · OpenPowerShift'
+      content: 'RAPTOR Studio Manual · Version {manual-version} · {manual-date}'
 
+# A cross-reference is followed by its page number, and an outside link has
+# the `external` role, which underlines it: neither relies on colour alone.
 link:
   font_color: 1371BB
-  text_decoration: underline
 
 codespan:
   font_family: IBM Plex Mono
+  font_style: normal
   font_size: 9.5
   font_color: 0B2340
   background_color: F1F5F9
@@ -276,6 +329,7 @@ admonition:
     font_color: B3261E
 
 table:
+  min_height: 90
   background_color: FFFFFF
   border_color: D7E0E8
   border_width: 0.5
@@ -303,22 +357,24 @@ caption:
   font_size: 9.0
   font_color: 5D7080
   font_style: italic
-  margin_inside: 4
+  margin_inside: 5
   margin_outside: 0
 
 list:
   indent: 18
-  item_spacing: 4
+  item_spacing: 4.5
   marker_font_color: 1371BB
 
 description_list:
   term_font_style: bold
-  term_spacing: 3
+  term_spacing: 5
   description_indent: 18
 
 toc:
+  part_margin_top: 7
   indent: 14
-  line_height: 1.1
+  margin_top: 6
+  line_height: 1.3
   hanging_indent: 14
   dot_leader:
     content: '.'
@@ -332,7 +388,7 @@ toc:
     text_align: left
   h1:
     font_family: Space Grotesk
-    font_size: 11
+    font_size: 12
     font_color: 0B2340
     font_style: bold
   h2:
@@ -344,6 +400,7 @@ toc:
 
 kbd:
   font_family: IBM Plex Mono
+  font_style: normal
   font_size: 8.2
   font_color: 0B2340
   background_color: E2E8F0
@@ -363,3 +420,7 @@ thematic_break:
   border_color: FB923C
   border_width: 2
   padding: [8, 0]
+
+index:
+  columns: 2
+  column_gap: 22

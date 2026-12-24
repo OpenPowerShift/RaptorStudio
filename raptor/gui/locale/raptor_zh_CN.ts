@@ -538,8 +538,8 @@
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>下一时刻</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>前进到下一个不同的仿真时刻 (Shift+F6) — 单击一次即处理当前时刻的所有事件</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>前进到下一个仿真时刻，并单击一次完成该时刻的所有事件 (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>运行未正常结束</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>正在停止 — 正在完成当前运行…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>正在停止 — 已完成的运行将保留…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -4950,7 +4950,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
-      <translation>批量运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
+      <translation>批次运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
     </message>
     <message>
       <source>Live figures:</source>
@@ -4958,7 +4958,7 @@ A logpoint shows Logged/Matched.</source>
     </message>
     <message>
       <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
-      <translation>关闭：批量运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
+      <translation>关闭：批次运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
     </message>
     <message>
       <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
@@ -5511,6 +5511,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>That library has no templates.</source>
       <translation>该库中没有模板。</translation>
+    </message>
+    <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>与 Raptor 7 一样，无阶段的模型不列出事件。请在故障影响视图中逐一测试。</translation>
     </message>
     <message>
       <source>Export Single Point Failure File</source>
@@ -6555,6 +6559,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 格式不支持货币</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持停用状态</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -10172,7 +10180,7 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     </message>
     <message>
       <source>Availability {value}</source>
-      <translation>可用度 {value}</translation>
+      <translation>可用性 {value}</translation>
     </message>
     <message>
       <source>Importance {percent}</source>
@@ -11038,7 +11046,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
-      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“上一步”和“下一步”浏览完成的图表。</translation>
+      <translation>已启用“减少动态效果”（首选项 &gt; 外观）：请用“后退”和“下一步”浏览完成的图表。</translation>
     </message>
     <message>
       <source>Replay</source>
@@ -11437,8 +11445,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>改善概率</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>平均停机时间变化</translation>
+      <source>Change in time down per outage</source>
+      <translation>每次停运的停机时间变化</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -11474,7 +11482,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
-      <translation>置信区间的半宽，以占数值的比例表示。对于可用度、可靠度和交付容量比例，则为占损失部分的比例。</translation>
+      <translation>置信区间的半宽，以占数值的比例表示。对于可用性、可靠性和交付容量比例，则为占损失部分的比例。</translation>
     </message>
     <message>
       <source>Confidence</source>
@@ -11506,7 +11514,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     </message>
     <message>
       <source>{measure}: not enough outages yet to say how precise it is.</source>
-      <translation>{measure}：停机次数还不够，无法判断精度。</translation>
+      <translation>{measure}：停运次数还不够，无法判断精度。</translation>
     </message>
     <message>
       <source>About {more} more runs to reach {target}.</source>
@@ -12450,7 +12458,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's name in the model.</source>
-      <translation>模型中的模块名称。</translation>
+      <translation>模型中的块名称。</translation>
     </message>
     <message>
       <source>The element's name in the model.</source>
@@ -12502,15 +12510,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
-      <translation>模块的备件来源：自有库存（自定义）、备件池或无限供应。</translation>
+      <translation>块的备件来源：自有库存（自定义）、备件池或无限供应。</translation>
     </message>
     <message>
       <source>The fewest spares the block used in any one run.</source>
-      <translation>任一次运行中该模块使用备件的最少数量。</translation>
+      <translation>任一次运行中该块使用备件的最少数量。</translation>
     </message>
     <message>
       <source>The most spares the block used in any one run.</source>
-      <translation>任一次运行中该模块使用备件的最多数量。</translation>
+      <translation>任一次运行中该块使用备件的最多数量。</translation>
     </message>
     <message>
       <source>Spares in stock when a run starts.</source>
@@ -12586,7 +12594,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The hierarchy the block is in.</source>
-      <translation>模块所在的层级。</translation>
+      <translation>块所在的层级。</translation>
     </message>
     <message>
       <source>The hierarchy's number in the model.</source>
@@ -12654,7 +12662,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Spares the block used in a run.</source>
-      <translation>一次运行中该模块使用的备件数。</translation>
+      <translation>一次运行中该块使用的备件数。</translation>
     </message>
     <message>
       <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
@@ -12674,7 +12682,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
-      <translation>一次运行中需要备件而库存为零、工作不得不等待的次数。这是次数，不是时间：0.81 表示整个备件池每次运行约等待 0.81 次。等待的时间见“驱动因素”页。</translation>
+      <translation>一次运行中需要备件而库存为零、工作不得不等待的次数。这是次数，不是时间：0.81 表示整个备件池每次运行约等待 0.81 次。等待的时间见“停机主因”页。</translation>
     </message>
     <message>
       <source>The fewest units free at once in a run.</source>
@@ -12690,7 +12698,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
-      <translation>一次运行中工作需要此资源而空闲单位不足、不得不等待的次数。这是次数，不是时间。与 Raptor 7 相同，计划维护的一次等待计为两次。等待的时间见“驱动因素”页。</translation>
+      <translation>一次运行中工作需要此资源而空闲单位不足、不得不等待的次数。这是次数，不是时间。与 Raptor 7 相同，计划维修的一次等待计为两次。等待的时间见“停机主因”页。</translation>
     </message>
     <message>
       <source>Cost of a run.</source>
@@ -12698,15 +12706,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>模块各状态的全部成本：运行、修理、空闲、等待、备用、计划维护和完成。</translation>
+      <translation>块各状态的全部成本：运行、修复、空闲、等待、待机、计划维修和已耗尽。</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
-      <translation>模块自有库存的初始备件、新备件和紧急运输。使用备件池的模块，其备件计入备件池。</translation>
+      <translation>块自有库存的初始备件、新备件和紧急运输。使用备件池的块，其备件计入备件池。</translation>
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>模块完成时的固定成本：永久失效或不再需要。</translation>
+      <translation>块耗尽时的固定成本：永久故障或不再需要。</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12714,35 +12722,35 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>Running cost: the time the block was running.</source>
-      <translation>运行成本：模块运行的时间。</translation>
+      <translation>运行成本：块运行的时间。</translation>
     </message>
     <message>
       <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
-      <translation>修理成本：每次修理的固定成本和所用时间。</translation>
+      <translation>修复成本：每次修复的固定成本和所用时间。</translation>
     </message>
     <message>
       <source>Cost of the time the block was good but idle.</source>
-      <translation>模块完好但空闲的时间的成本。</translation>
+      <translation>块完好但空闲的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
-      <translation>修理等待备件、资源或后勤延迟的时间的成本。</translation>
+      <translation>修复等待备件、资源或后勤保障延迟的时间的成本。</translation>
     </message>
     <message>
       <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
-      <translation>计划维护成本：每次维护的固定成本和所用时间。</translation>
+      <translation>计划维修成本：每次维修的固定成本和所用时间。</translation>
     </message>
     <message>
       <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
-      <translation>计划维护等待备件、资源或后勤延迟的时间的成本。</translation>
+      <translation>计划维修等待备件、资源或后勤保障延迟的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
-      <translation>模块处于备用状态的时间的成本。</translation>
+      <translation>块处于待机状态的时间的成本。</translation>
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>模块完成之后的时间的成本：永久失效或不再需要。</translation>
+      <translation>块耗尽之后的时间的成本：永久故障或不再需要。</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12786,15 +12794,15 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>The block's share of all block failures in a run.</source>
-      <translation>一次运行中该模块占全部模块失效的比例。</translation>
+      <translation>一次运行中该块占全部块故障的比例。</translation>
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>该模块占所有模块不工作时间总和的比例：修理、计划维护、等待、空闲和完成。系统正常时模块也可能停机。</translation>
+      <translation>该块占所有块不工作时间总和的比例：修复、计划维修、等待、空闲和已耗尽。系统正常时块也可能停机。</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
-      <translation>该模块占全部模块成本的比例。</translation>
+      <translation>该块占全部块成本的比例。</translation>
     </message>
     <message>
       <source>The share of the time the element was good. The lowest are the weakest.</source>
@@ -13110,7 +13118,7 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     </message>
     <message>
       <source>of 1 − reliability</source>
-      <translation>（占 1 − 可靠度）</translation>
+      <translation>（占 1 − 可靠性）</translation>
     </message>
     <message>
       <source>of the lost flow</source>
@@ -15476,11 +15484,11 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
-      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：高出 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+      <translation>交付了生成流量的 %1：相对容量目标 %2 处于临界，比目标高 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
-      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：低于 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+      <translation>交付了生成流量的 %1：相对容量目标 %2 处于临界，比目标低 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
     </message>
     <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
@@ -18123,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>全速继续，直到启用的断点触发（或运行结束）</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>前进到下一个不同的仿真时刻 (Shift+F6) — 单击一次即处理当前时刻的所有事件</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>前进到下一个仿真时刻，并单击一次完成该时刻的所有事件 (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>已请求停止 — 正在取消运行结束后的计算…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>已请求停止 — 正在完成当前运行…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>已请求停止 — 已完成的运行将保留…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>cut in this phase</source>
       <translation>在此阶段切断</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>在此阶段直连</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>前进一个调度条目</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>前进到仿真时间向前推进为止</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>前进到下一个仿真时刻并完成该时刻的所有事件</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -22877,16 +22889,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>各次试验的平均可用性，例如 0.9935 表示 99.35 % 的时间处于工作状态</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>可用性减去基准值，以百分点表示并附标准误：+0.40 个百分点 ± 0.05 即从 99.35 % 升至 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>该指标减去基准值，以百分点表示，± 2 个标准误（约 95 %）：+0.40 个百分点 ± 0.10 即从 99.35 % 升至 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>根据配对差值得出的方案确实优于基准的概率（单侧 t 检验）：50 % 表示试验无法区分两者；97.5 % 约为两个标准误</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>每次试验的平均停机时间减去基准值（负值表示停机更少）</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>每次停运的平均停机时间（MDT）减去基准值：负值表示停运更短</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -24051,14 +24063,6 @@ Keep going with %2?</source>
       <translation>%1 与此模型比较</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>故障率 %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>修复率 %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>按阶段：%1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>%1：单击以确定对角（按 Esc 取消）</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>正在从 %1 连接 — 单击（左键或右键）目标元素</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>正在从 %1 连接 — 单击目标元素；右键单击可取消</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Delete anyway?</source>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>删除 %1 个标注</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>已删除其他选定元素；保留了 %1 个层级。要删除层级，请仅选择层级</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
       <translation>添加 %1 个块</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>已将 %1 个元素折叠为 %2；为闭合边界还包含了 %3</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>已将 %1 个元素折叠为 %2</translation>
     </message>
@@ -25019,10 +25031,6 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>将 %1 导入为层级</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>折叠：已包含 %1 以闭合边界</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Click to select it on the diagram</source>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>货币 (%1) 无法以 .rbd 格式存储，将会丢失；重新打开文件时金额显示为 $。成本本身不受影响。请另存为 .rbds 以保留。</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 个元素已停用（切断或直连）。.rbd 格式无法存储此状态，将会丢失：重新打开的模型中它们处于启用状态，结果会不同。请另存为 .rbds 以保持停用。</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26619,10 +26631,6 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>random streams: %1</source>
       <translation>随机流：%1</translation>
-    </message>
-    <message>
-      <source>%1-through-run</source>
-      <translation>运行过程中的%1</translation>
     </message>
     <message>
       <source>

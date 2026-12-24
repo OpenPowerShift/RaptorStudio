@@ -115,9 +115,10 @@ def test_partial_charts_then_final(qapp, no_throttle, gate):
     try:
         win._results_dock.show()
         win._start_background_run(RUNS)
-        _wait(qapp, lambda: reached.is_set() and page.partial_label.isVisible()
+        _partial_at(qapp, page, reached, 2)
+        win._results._tabs.setCurrentWidget(page)       # opened mid-run
+        _wait(qapp, lambda: page.partial_label.isVisible()
               and "2 of 6" in page.partial_label.text(), what="2 of 6 partial")
-        assert page.partial == (2, RUNS)
         assert page.partial_label.text().startswith(
             "Partial: 2 of 6 runs, updating as runs finish")
         page.select(TITLE)
@@ -295,23 +296,12 @@ DRIVER_CHARTS = ("downtime-pareto", "downtime-waterfall", "downtime-treemap",
                  "frequency-duration")
 
 
-@pytest.fixture
-def no_live_switch(monkeypatch):
-    """The first live Ao or capacity rows bring their chart to the front,
-    once per batch, whenever the poll first hands them over: a test that
-    selects a chart itself would race it, so it is off here."""
-    from raptor.gui.ui.results import ResultsDock
-    monkeypatch.setattr(ResultsDock, "_live_autoswitch",
-                        lambda self, *, cap, ao: None)
-
-
 def _partial_at(qapp, page, reached, done):
     _wait(qapp, lambda: reached.is_set() and page.partial == (done, RUNS),
           what=f"{done} of {RUNS} partial")
 
 
-def test_driver_charts_are_partial_mid_run_then_final(qapp, no_throttle, gate,
-                                                     no_live_switch):
+def test_driver_charts_are_partial_mid_run_then_final(qapp, no_throttle, gate):
     """The partial snapshot carries the attribution of the runs so far: the
     driver charts are listed, drawn from those runs and marked partial, and
     the final result replaces them."""
@@ -344,8 +334,7 @@ def test_driver_charts_are_partial_mid_run_then_final(qapp, no_throttle, gate,
 
 
 def test_driver_charts_draw_from_a_one_run_partial(qapp, no_throttle,
-                                                   gate_after_one, caplog,
-                                                   no_live_switch):
+                                                   gate_after_one, caplog):
     """No driver chart may raise on one run: a builder may say why it cannot
     draw (a ValueError, shown as the reason), but nothing is logged as a
     failure."""
@@ -373,7 +362,7 @@ def test_driver_charts_draw_from_a_one_run_partial(qapp, no_throttle,
 
 
 def test_the_drivers_tab_shows_the_batch_and_offers_no_log_it_already_has(
-        qapp, no_throttle, gate, no_live_switch):
+        qapp, no_throttle, gate):
     """The Results clear at run start used to leave the Drivers tab on its
     "Turn on Detailed event log and run" state for the whole batch, though
     the log was already recording. It now says the drivers are filling in,
@@ -449,7 +438,7 @@ def test_partial_year_windows_draw_before_the_batch_ends(qapp):
 
 
 def test_the_phases_control_works_on_partials_and_carries_to_the_final(
-        qapp, no_throttle, gate, no_live_switch):
+        qapp, no_throttle, gate):
     """Phasing3 has a non-mission phase: the Phases control shows on the
     partial charts, Mission only redraws them, and the choice holds when the
     run's final result replaces the partial one (#436)."""
@@ -484,3 +473,41 @@ def test_the_phases_control_works_on_partials_and_carries_to_the_final(
     finally:
         release.set()
         _close(win, qapp)
+
+
+@pytest.mark.parametrize("chosen", ["Overview", "Drivers"])
+def test_a_batch_leaves_the_page_on_screen_alone(qapp, no_throttle, gate,
+                                                 chosen):
+    """The first partial result used to bring Charts to the front, where
+    the batch then ended."""
+    release, reached = gate
+    win = _window(qapp)
+    tabs = win._results._tabs
+
+    def shown():
+        return tabs.tabText(tabs.currentIndex())
+    try:
+        win._results_dock.show()
+        assert shown() == "Overview"
+        tabs.setCurrentIndex(next(i for i in range(tabs.count())
+                                  if tabs.tabText(i) == chosen))
+        win._start_background_run(RUNS)
+        _partial_at(qapp, win._results._charts_page, reached, 2)
+        qapp.processEvents()
+        assert shown() == chosen
+        release.set()
+        _finish(win, qapp)
+        assert shown() == chosen
+    finally:
+        release.set()
+        _close(win, qapp)
+
+
+def test_live_logs_come_forward_only_for_stepping(qapp):
+    from raptor.gui.ui.results import ResultsDock
+    dock = ResultsDock()
+    logs = [["Begin_Run_1", "0.000000 Type Element Good"]]
+    dock.show_live_logs(logs, 3, bring_forward=False)      # an animated run
+    assert dock._tabs.currentWidget() is dock._overview_page
+    dock.show_live_logs(logs, 3)
+    assert dock._tabs.currentWidget() is dock._event_page

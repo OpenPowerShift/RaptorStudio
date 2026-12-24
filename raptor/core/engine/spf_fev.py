@@ -32,6 +32,17 @@ from raptor.core.fileio.rbd import RbdFile
 _PARALLEL_MIN_CANDIDATES = 200
 
 
+def leaves_out_events(rbd: RbdFile) -> bool:
+    """Whether the listing says nothing about events this model has: an
+    unphased model never lists one (see above), so a series event that is a
+    single point of failure is missing from it."""
+    phases = rbd.sections.get("PHASES")
+    events = rbd.sections.get("EVENT_DATA")
+    return (events is not None and any(str(r.get("ID")) not in ("", "0")
+                                       for r in events.rows)
+            and not (phases is not None and phases.rows))
+
+
 def _name(thing, kind: str) -> str:
     return thing.name or f"{kind} {thing.id}"
 

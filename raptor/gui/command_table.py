@@ -467,8 +467,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "repair stream of its own, saved in the model, so a change to "
             "one block does not shift the others' draws. In a model with "
             "hierarchies, tick In all hierarchies to do every level at "
-            "once. After 49 blocks the streams are reused. Results then "
-            "no longer match Raptor 7's. To try it without editing the "
+            "once. After 49 blocks the streams are reused. Results change, "
+            "and Raptor 7 gives the same new ones from the saved model. To try it without editing the "
             "model, use the Run panel's Streams option. Undoable"),
         handler="_give_blocks_own_streams",
         enabled_when="model_open"),
@@ -909,8 +909,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Next Time",
         icon="next_time_icon:accent",
         tooltip=(
-            "Advance to the next DISTINCT simulation time (Shift+F6) — steps "
-            "through every event at the current time in one click"),
+            "Go to the next moment of simulation time and finish everything "
+            "due then, in one click (Shift+F6)"),
         handler="_on_step_next_time",
         shortcut="Shift+F6",
         enabled_when="can_simulate"),
@@ -955,7 +955,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Advance until the sim time set in Step Settings (Debug tab) is "
             "reached (or the run ends)"),
         handler="_on_run_to",
-        enabled_when="can_start_batch"),
+        enabled_when="can_simulate"),
     CommandSpec(
         id="sim.terminate",
         attr="_terminate_action",

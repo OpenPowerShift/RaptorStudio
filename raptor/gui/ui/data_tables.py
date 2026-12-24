@@ -17,6 +17,7 @@ from bisect import bisect_left
 from collections.abc import Callable
 from typing import Any, cast
 
+from raptor.gui.widgets.number_columns import align_editor, align_number_columns
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui import i18n
@@ -66,6 +67,26 @@ from raptor.gui.ui.data_tables_edit_mixin import DataTablesEditMixin
 def _is_fill_down_key(event) -> bool:
     return (event.key() == Qt.Key.Key_D
             and event.modifiers() == Qt.KeyboardModifier.ControlModifier)
+
+
+#: Headings of the columns that hold numbers. IDs are included: they are
+#: read down the column and sorted as numbers.
+_NUMBER_COLS = frozenset({
+    "ID", "Failure Param 1", "Failure Param 2", "Failure Param 3",
+    "# Failure Params", "Repair Param 1", "Repair Param 2", "Repair Param 3",
+    "# Repair Params", "PM Frequency", "Failure Mean", "Failure Std Dev",
+    "Repair Mean", "Repair Std Dev", "Initial cost", "Running cost",
+    "Standby cost", "Idle cost", "Repair fixed cost", "Repair cost per time",
+    "Repair hold cost per time", "PM fixed cost", "PM cost per time",
+    "PM hold cost per time", "Done fixed cost", "Done cost per time",
+    "Spare cost", "Emergency shipping cost", "Required good (k)", "Out",
+    "Param", "Stream", "Initial stock", "New spares", "Routine order interval",
+    "Emergency arrival time", "Reorder level", "Reorder quantity",
+    "Reorder arrival time", "Units", "Cost to acquire each",
+    "Fixed cost per use", "Cost per time unit", "First use offset", "Param 1",
+    "Param 2", "Param 3", "Number", "New Spares", "Order Interval",
+    "Frequency",
+})
 
 
 class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
@@ -820,6 +841,8 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             width = (wide_cols or {}).get(name)
             if width:
                 t.horizontalHeader().resizeSection(col, width)
+        align_number_columns(t, [col for col, name in enumerate(headers)
+                                 if name in _NUMBER_COLS])
         # Click a column header to sort by that value. Rows carry their
         # ID cells with them (every commit handler reads the id from the
         # row, not its position), so reordering is safe; `_SortItem`
@@ -2117,6 +2140,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             native_to_display(value, native_units, display_unit)
             if is_time else value)
         edit = QLineEdit(f"{shown0:.6g}")
+        align_editor(table, col, edit)
         edit.setValidator(QDoubleValidator())
         edit.setFrame(False)
         committed: dict[str, Any] = {
@@ -2188,6 +2212,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             lay = QHBoxLayout(w)
             lay.setContentsMargins(2, 0, 2, 0)
             edit = QLineEdit(f"{event.fail_mean:.6g}")
+            align_editor(t, 3, edit)
             edit.setValidator(QDoubleValidator())
             edit.setFrame(False)
             committed = {"v": event.fail_mean}
@@ -2215,6 +2240,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             lays = QHBoxLayout(ws)
             lays.setContentsMargins(2, 0, 2, 0)
             edits = QLineEdit(str(event.fail_stream))
+            align_editor(t, 4, edits)
             validator = QIntValidator()
             validator.setBottom(0)
             edits.setValidator(validator)
@@ -2251,6 +2277,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         lay = QHBoxLayout(w)
         lay.setContentsMargins(2, 0, 2, 0)
         edit = QLineEdit(value)
+        align_editor(table, col, edit)
         edit.setFrame(False)
         committed = {"v": value}
 
@@ -2365,6 +2392,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         lay = QHBoxLayout(w)
         lay.setContentsMargins(2, 0, 2, 0)
         edit = QLineEdit(str(node.good_paths))
+        align_editor(table, 3, edit)
         validator = QIntValidator()
         validator.setBottom(1)
         edit.setValidator(validator)

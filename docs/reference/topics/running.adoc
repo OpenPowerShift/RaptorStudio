@@ -22,7 +22,9 @@ is on, and says why when you point at it.
 several cores, the Run panel's Cores field stays editable. Lower it and
 the run keeps going on fewer cores within a run or two, so the computer is
 yours again without stopping anything; raise it again, up to the number the
-run started with, and it spreads out again. The results do not change: only
+run started with, and it spreads out again.
+
+The results do not change: only
 how many trials run at once does. The number you leave there is also the
 setting for the next run. A one-core run, and a run that is not going
 (or is Animate), has nothing to change, so the box is greyed.
@@ -168,7 +170,9 @@ repair (Done from time zero); either way its preventive maintenance,
 dependency and phasing are off. An event is certain to succeed (linked) or
 to fail (cut). The setting is saved in `.rbds` (and therefore in an `.rbdz`
 archive); a legacy `.rbd` has no place
-for it. From the command line: `raptor edit MODEL out-of-service Pump_A
+for it.
+
+From the command line: `raptor edit MODEL out-of-service Pump_A
 --state cut --in-place` (no element lists what is out); over MCP:
 `set_out_of_service`. `raptor render` and MCP `render_diagram_svg` draw the
 same marks.

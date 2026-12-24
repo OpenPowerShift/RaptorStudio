@@ -34,7 +34,7 @@ Right-click the canvas for the commands that act on the thing under the pointer.
 |*Tags…* |Opens the Tags panel for the selection. See <<cmd-data-tags>>.
 |*Breakpoints* |Creates, edits, enables and removes breakpoints on this element. *Pause when this changes…* is the quickest way to stop a stepped run at it. See <<panel-breakpoints>>.
 |*Properties* |Shows the element in the Inspector.
-|*Focus on Dependency* |Goes to the element that this one depends on, and selects it, on another level if necessary. Offered for a single block or node that has a dependency. It does nothing when the element depends on its own node or on the whole system.
+|*Focus on Dependency* |Goes to the element that this one depends on, and selects it, on another level if necessary. Offered for a single block or node that depends on another element, not on its own node or the whole system.
 |===
 
 Each command that edits the model is one undo step.
@@ -65,7 +65,7 @@ The state is saved with the model and shown on the canvas, so put the element ba
 
 |*Cut hierarchy*, *Copy hierarchy* |Cuts or copies the oval with everything inside it.
 |*Convert comment to annotation*, *Tags…*, *Breakpoints*, *Out of Service* |As for a block.
-|*Dissolve hierarchy (keep contents)* |Removes the oval and puts its contents on this level, connected as before. It reverses <<cmd-model-collapse>>. If the hierarchy was cut or linked, its contents return to service.
+|*Dissolve hierarchy (keep contents)* |Removes the oval and puts its contents on this level, connected as before. It reverses <<cmd-model-collapse>>. If the hierarchy was cut or linked, that state passes to its contents, so the results stay the same.
 |*Delete hierarchy and contents* |Deletes the oval and everything inside it, at every level below.
 |===
 
@@ -106,6 +106,6 @@ Right-click a bend and choose *Delete routing point* to remove it.
 [[menu-selection]]
 == On several selected items
 
-This menu replaces the element menu when two or more items are selected. It has *Align* and *Distribute* (see <<ctl-align>>), *Move to parent level*, *Move to hierarchy*, *Breakpoints*, *Remove Links*, *Tags…* and *Delete _N_ selected*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
+This menu replaces the element menu when two or more items are selected. It has *Align* and *Distribute* (see <<ctl-align>>), *Move to parent level*, *Move to hierarchy*, *Out of Service* (for the blocks, events and hierarchies selected), *Breakpoints*, *Remove Links*, *Tags…* and *Delete _N_ selected*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
 
-*Convert comment to annotation* acts only on the element under the pointer. The order commands appear when an annotation is selected. To copy or duplicate the selection, use *Ctrl+C* or *Ctrl+D*. *Out of Service* is not in this menu: set it for one element at a time, or wrap the elements in a hierarchy and set it there.
+*Convert comment to annotation* acts only on the element under the pointer. The order commands appear when an annotation is selected. To copy or duplicate the selection, use *Ctrl+C* or *Ctrl+D*.

@@ -41,7 +41,7 @@ IMG = COMMITTED_IMG
 MODELS = os.path.join(ROOT, "new_docs", "models")
 CHECK = "--check" in sys.argv[1:]
 if CHECK:
-    IMG = tempfile.mkdtemp(prefix="raptor-capture-check-")
+    IMG = os.environ.get("RAPTOR_CAPTURE_OUT") or tempfile.mkdtemp(prefix="raptor-capture-check-")
 
 app = QApplication(sys.argv)
 
@@ -1014,7 +1014,12 @@ _nav = _cp.findChildren(QTreeWidget)[0]
 
 
 def _chart_item(title):
-    stack = [_nav.topLevelItem(j) for j in range(_nav.topLevelItemCount())]
+    # finds the list itself, not through `_nav`: capture_blocks.py runs a
+    # later chapter's block without this one
+    from PySide6.QtWidgets import QTreeWidget
+    from raptor.gui.ui.charts_page import ChartsPage
+    nav = w._results.findChildren(ChartsPage)[0].findChildren(QTreeWidget)[0]
+    stack = [nav.topLevelItem(j) for j in range(nav.topLevelItemCount())]
     while stack:
         item = stack.pop()
         if item.text(0) == title:

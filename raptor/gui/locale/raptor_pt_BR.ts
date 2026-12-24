@@ -538,8 +538,8 @@
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados então deixam de coincidir com os do Raptor 7. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>Próximo instante</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avançar até o próximo instante DISTINTO da simulação (Shift+F6) — percorre todos os eventos do instante atual em um clique</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avançar até o próximo instante da simulação e concluir em um clique tudo o que está previsto para ele (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>A execução não terminou normalmente</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>Parando — concluindo a execução atual…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>Parando — as execuções concluídas são mantidas…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Essa biblioteca não tem modelos.</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>Em um modelo sem fases, os eventos não são listados, como no Raptor 7. Teste cada um na Visualização de efeitos de falha.</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>Exportar arquivo de falhas de ponto único</translation>
     </message>
@@ -6555,6 +6559,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>Moeda não suportada no formato .rbd</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>Fora de serviço não suportado no formato .rbd</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -10934,7 +10942,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Play the story</source>
-      <translation>Reproduzir a história</translation>
+      <translation>Reproduzir o relato</translation>
     </message>
     <message>
       <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
@@ -11002,7 +11010,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
-      <translation>Mostra a alteração selecionada como uma breve história: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
+      <translation>Mostra a alteração selecionada como um breve relato: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -11018,11 +11026,11 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Recommend changes…</source>
-      <translation>Recomendar mudanças…</translation>
+      <translation>Recomendar alterações…</translation>
     </message>
     <message>
       <source>Propose a change for each of the largest causes and test it with paired runs</source>
-      <translation>Propor uma mudança para cada uma das maiores causas e testá-la com execuções pareadas</translation>
+      <translation>Propor uma alteração para cada uma das maiores causas e testá-la com execuções pareadas</translation>
     </message>
     <message>
       <source>Save as web page…</source>
@@ -11030,7 +11038,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>One HTML file that plays this story in any web browser</source>
-      <translation>Um arquivo HTML que reproduz esta história em qualquer navegador</translation>
+      <translation>Um arquivo HTML que reproduz este relato em qualquer navegador</translation>
     </message>
     <message>
       <source>Save as web page</source>
@@ -11437,8 +11445,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Chance de ser melhor</translation>
     </message>
     <message>
-      <source>Mean downtime change</source>
-      <translation>Variação do tempo de inatividade médio</translation>
+      <source>Change in time down per outage</source>
+      <translation>Variação do tempo inativo por interrupção</translation>
     </message>
     <message>
       <source>Current canvas zoom. Activate for the zoom controls.</source>
@@ -11506,7 +11514,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>{measure}: not enough outages yet to say how precise it is.</source>
-      <translation>{measure}: ainda não há paradas suficientes para dizer a precisão.</translation>
+      <translation>{measure}: ainda não há interrupções suficientes para dizer a precisão.</translation>
     </message>
     <message>
       <source>About {more} more runs to reach {target}.</source>
@@ -12594,7 +12602,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
-      <translation>Custo inicial, cobrado uma vez em cada execução. É 0 quando o início das estatísticas é posterior ao começo.</translation>
+      <translation>Custo inicial, cobrado uma vez em cada execução. É 0 quando "Estatísticas a partir de" é posterior ao início.</translation>
     </message>
     <message>
       <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
@@ -12674,7 +12682,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
-      <translation>Quantas vezes em uma execução um sobressalente foi necessário e não havia nenhum em estoque, e o trabalho teve de esperar. É uma contagem, não um tempo: 0,81 significa cerca de 0,81 espera por execução, para o pool inteiro. O tempo de espera está na página Causas.</translation>
+      <translation>Quantas vezes em uma execução um sobressalente foi necessário e não havia nenhum em estoque, e o trabalho teve de esperar. É uma contagem, não um tempo: 0.81 significa cerca de 0.81 espera por execução, para o pool inteiro. O tempo de espera está na página Causas.</translation>
     </message>
     <message>
       <source>The fewest units free at once in a run.</source>
@@ -12698,7 +12706,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
-      <translation>Todos os custos dos estados do bloco: operação, reparo, ocioso, esperas, reserva, manutenção planejada e concluído.</translation>
+      <translation>Todos os custos dos estados do bloco: operação, reparo, ocioso, esperas, em espera, manutenção planejada e esgotado.</translation>
     </message>
     <message>
       <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
@@ -12706,7 +12714,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
-      <translation>O custo fixo quando um bloco é concluído: falhou de vez ou não é mais necessário.</translation>
+      <translation>O custo fixo quando um bloco fica esgotado: falhou de vez ou não é mais necessário.</translation>
     </message>
     <message>
       <source>Cost of the events in the hierarchy.</source>
@@ -12738,11 +12746,11 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>Cost of the time the block was on standby.</source>
-      <translation>Custo do tempo em que o bloco ficou em reserva.</translation>
+      <translation>Custo do tempo em que o bloco ficou em espera.</translation>
     </message>
     <message>
       <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
-      <translation>Custo do tempo depois que o bloco foi concluído: falhou de vez ou não é mais necessário.</translation>
+      <translation>Custo do tempo depois que o bloco ficou esgotado: falhou de vez ou não era mais necessário.</translation>
     </message>
     <message>
       <source>Cost of the spares bought during a run.</source>
@@ -12790,7 +12798,7 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     </message>
     <message>
       <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
-      <translation>A parcela do bloco na soma do tempo parado de todos os blocos: reparo, manutenção planejada, esperas, ocioso e concluído. Um bloco pode estar parado com o sistema funcionando.</translation>
+      <translation>A parcela do bloco na soma do tempo parado de todos os blocos: reparo, manutenção planejada, esperas, ocioso e esgotado. Um bloco pode estar parado com o sistema funcionando.</translation>
     </message>
     <message>
       <source>The block's share of the cost of all the blocks.</source>
@@ -15476,11 +15484,11 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos acima dela, mas estas execuções só resolvem ± %4 pontos.</translation>
+      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos acima dela, mas estas execuções só distinguem ± %4 pontos.</translation>
     </message>
     <message>
       <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
-      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos abaixo dela, mas estas execuções só resolvem ± %4 pontos.</translation>
+      <translation>Entregou %1 do fluxo gerado: está no limite da meta de capacidade %2: %3 pontos abaixo dela, mas estas execuções só distinguem ± %4 pontos.</translation>
     </message>
     <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
@@ -18123,8 +18131,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados então deixam de coincidir com os do Raptor 7. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Continuar em velocidade máxima até um ponto de interrupção ativo disparar (ou a execução terminar)</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>Avançar até o próximo instante DISTINTO da simulação (Shift+F6) — percorre todos os eventos do instante atual em um clique</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>Avançar até o próximo instante da simulação e concluir em um clique tudo o que está previsto para ele (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Parada solicitada — cancelando os cálculos de fim de execução…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>Parada solicitada — concluindo a execução atual…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>Parada solicitada — as execuções concluídas são mantidas…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>cut in this phase</source>
       <translation>cortado nesta fase</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>ligado direto nesta fase</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Avançar uma entrada do agendador</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>Avançar até que o tempo de simulação progrida</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>Avançar até o próximo instante da simulação e concluir tudo o que está previsto para ele</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -22676,7 +22688,7 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     </message>
     <message>
       <source>Results Story</source>
-      <translation>História dos resultados</translation>
+      <translation>Relato dos resultados</translation>
     </message>
     <message>
       <source>the filtered table is gone</source>
@@ -22877,16 +22889,16 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Disponibilidade média dos ensaios; p. ex., 0.9935 é em operação 99.35 % do tempo</translation>
     </message>
     <message>
-      <source>Availability minus Base's, in percentage points, with its standard error: +0.40 pts ± 0.05 takes 99.35 % to 99.75 %</source>
-      <translation>Disponibilidade menos a da Base, em pontos percentuais, com seu erro padrão: +0.40 pts ± 0.05 leva de 99.35 % a 99.75 %</translation>
+      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>A medida menos a da Base, em pontos percentuais, ± 2 erros padrão (cerca de 95 %): +0.40 pts ± 0.10 leva de 99.35 % a 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>A probabilidade de o cenário ser realmente melhor que a Base, a partir das diferenças pareadas (teste t unilateral): 50 % significa que os ensaios não distinguem os dois; 97.5 % equivale a cerca de dois erros padrão</translation>
     </message>
     <message>
-      <source>Mean downtime per trial minus Base's (negative is less downtime)</source>
-      <translation>Inatividade média por ensaio menos a da Base (negativo é menos inatividade)</translation>
+      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
+      <translation>O tempo inativo médio por interrupção (MDT) menos o da Base: negativo é interrupções mais curtas</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -24051,14 +24063,6 @@ Continuar com %2?</translation>
       <translation>%1 em comparação com este modelo</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>Taxa de falha %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>Taxa de reparo %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>Por fase: %1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>%1: clique para definir o canto oposto (Esc para cancelar)</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>Ligando a partir de %1 — clique (esquerdo ou direito) no elemento de destino</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>Ligando a partir de %1 — clique no elemento de destino; o clique direito cancela</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Excluir mesmo assim?</translation>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>Excluir %1 anotação(ões)</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>Os outros elementos selecionados foram excluídos; %1 hierarquia(s) permaneceram. Para excluir uma hierarquia, selecione apenas hierarquias</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Abra o Advisor (Exibir ▸ Advisor) para ver os motivos e as correções.</trans
       <translation>Adicionar %1 blocos</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>%1 elemento(s) recolhido(s) em %2; %3 incluído(s) para fechar o limite</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>%1 elemento(s) recolhido(s) em %2</translation>
     </message>
@@ -25019,10 +25031,6 @@ Abra o Advisor (Exibir ▸ Advisor) para ver os motivos e as correções.</trans
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>Importar %1 como hierarquia</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>Recolher: %1 incluído para fechar a fronteira</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Clique para selecioná-lo no diagrama</translation>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>A moeda (%1) não pode ser armazenada no formato .rbd e será PERDIDA; os valores aparecem em $ quando o arquivo é reaberto. Os custos em si não são afetados. Salve como .rbds para mantê-la.</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 elemento(s) estão fora de serviço (cortados ou ligados direto). O formato .rbd não pode armazenar isso, que será PERDIDO: ao reabrir o modelo eles estarão em serviço e os resultados serão DIFERENTES. Salve como .rbds para mantê-los fora de serviço.</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26621,10 +26633,6 @@ Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus núm
       <translation>fluxos aleatórios: %1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>%1 ao longo da execução</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>
@@ -27498,7 +27506,7 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
-      <translation>%1: %2 de inatividade do sistema que ele inicia em uma execução média são %3. %4</translation>
+      <translation>%1: a inatividade do sistema que ele inicia em uma execução média (%2) é %3. %4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

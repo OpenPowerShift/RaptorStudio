@@ -86,6 +86,7 @@
         "raptor/gui/ui/results_common.py",
         "raptor/gui/ui/prepared_results.py",
         "raptor/gui/ui/preview_note.py",
+        "raptor/gui/widgets/number_columns.py",
         "raptor/gui/widgets/rolling_number.py",
         "raptor/gui/widgets/side_nav.py",
         "raptor/gui/ui/column_tips.py",

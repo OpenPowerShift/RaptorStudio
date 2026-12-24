@@ -160,6 +160,8 @@ class EventLogModel(QAbstractTableModel):
                     extra = f" {row[4]}" if row[4] else ""
                     return f"{row[2]}: {row[3]}{extra}"
             return row[col]
+        if role == Qt.ItemDataRole.TextAlignmentRole and col == 0:
+            return Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         if role == Qt.ItemDataRole.ForegroundRole and col in (0, 3):
             return self._colour_for_state(row[3])
         if role == Qt.ItemDataRole.UserRole and col == 0 and not system:
@@ -174,6 +176,8 @@ class EventLogModel(QAbstractTableModel):
             return None
         if role == Qt.ItemDataRole.DisplayRole:
             return i18n.translate_source(HEADERS[section])
+        if role == Qt.ItemDataRole.TextAlignmentRole and section == 0:
+            return Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         if role == Qt.ItemDataRole.ToolTipRole:
             return i18n.translate_source(HEADER_TIP)
         return None

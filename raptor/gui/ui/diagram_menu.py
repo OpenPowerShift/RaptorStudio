@@ -134,6 +134,9 @@ class ContextMenuMixin:
                     "Convert comment to annotation")
                 comment_act0.setEnabled(self.has_convertible_comment(
                     kind0, oid0))
+            from raptor.gui.ui.diagram_out_of_service import (
+                add_submenu, selected_targets)
+            add_submenu(self, menu, selected_targets(self))
             _add_breakpoints_submenu(self, menu, "", 0)
             remove_links_act0 = menu.addAction("Remove Links")
             tags_act0 = menu.addAction("Tags…")
@@ -448,9 +451,12 @@ class ContextMenuMixin:
             props_action = menu.addAction("Properties")
         # "Focus on Dependency": the only way to jump to a dependency
         # badge's target; only offered for a single Block/Node that
-        # actually carries a badge.
+        # carries a badge naming another element: a dependency on its own
+        # node or the whole system has nowhere to go.
         dep_action = None
-        if _dep_focus_offered(n_sel, bool(getattr(clicked, "_dep_badge", None))):
+        badge = getattr(clicked, "_dep_badge", None) or {}
+        if _dep_focus_offered(n_sel, bool(
+                badge.get("target_kind") and badge.get("target_name"))):
             menu.addSeparator()
             dep_action = menu.addAction("Focus on Dependency")
         chosen = self._exec_menu(menu, event)

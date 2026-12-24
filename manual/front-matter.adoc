@@ -1,175 +1,128 @@
-[[front-matter]]
-= Front Matter
-
-This manual has four parts and an appendix set. Read it in order the first
-time; afterwards, use the table of contents or the PDF bookmarks to go
-straight to the page you need.
-
-* *Tutorial* — learn the tool by building and running small models.
-* *Reference* — look up a control, a field or a workflow.
-* *Shortcuts* — work from the keyboard.
-* *Formulas* — see exactly what a reported number means.
-
-
 [[about-this-manual]]
-== About this manual
+[preface]
+= About This Manual
 
-This is the complete documentation set for *RAPTOR Studio*, the
-source-available reliability block diagram (RBD) simulator from
-OpenPowerShift. It is written for the person who has to answer a
-reliability question with numbers: an engineer, an analyst, a reviewer, a
-student, or an AI assistant working under supervision.
+[.part-lead]
+RAPTOR Studio answers questions such as "how often will this system stop?",
+"how many spares should we hold?" and "which part should we improve first?"
+You draw the system as a reliability block diagram, RAPTOR Studio simulates it
+thousands of times, and you read the answer with its uncertainty. This manual
+covers all of it.
 
-The manual has four parts, in the order you need them:
+[[where-to-start]]
+=== Where to start
 
-[cols="1,2,4",options="header"]
+[cols="3,5",options="header"]
 |===
-|Part |Read it when |What it gives you
+|If you… |Start with
 
-|*Part I — Tutorial*
-|You are new, or you want a worked example.
-|A sequence of short chapters. Each adds one idea, builds or opens a small
-model, runs it, and shows how to read the answer. The chapter models ship
-with the application.
+|are new to reliability simulation
+|<<ch-first-model>>, then the rest of <<part-user-guide,Part I>> in order
 
-|*Part II — Reference*
-|You know the task but not the control.
-|The workflow reference, every dialog field, every panel, every ribbon
-control, and the Advisor's rule catalogue. F1 opens the matching section
-from the application.
+|know the subject, but not RAPTOR Studio
+|<<ch-first-model>>, then <<part-working,Part II>>
 
-|*Part III — Keyboard Shortcuts*
-|You want to work faster.
-|Every shortcut, the ribbon key tips, and the canvas gestures.
+|have used Raptor 7
+|<<standards>> and <<fidelity>>, for what is the same and what differs
 
-|*Part IV — Formulas*
-|You want to know exactly what a number means.
-|Every reported metric as an equation, with the plain-English reading.
-|===
+|have a result to explain or check
+|<<results>>, then <<formulas-chapter>>
 
-The appendices collect the glossary, the IEC 61078 relationship, developer
-options, licence and credits, and the routes to help.
+|review somebody else's model
+|<<panel-advisor>>, <<analysis-tools>> and <<fidelity>>
 
-[[documentation-map]]
-=== Documentation map
+|want to know what one command, field or option does
+|<<manual-index,the index>>, or <<reference-command-index,the command index>>
 
-The same source files produce three editions: this PDF, the offline Help
-inside the application, and the public documentation site. Use whichever
-is in front of you; the words and the section anchors are the same.
-
-[cols="2,3,4",options="header"]
-|===
-|Edition |Best for |Where
-
-|PDF (this document)
-|Reading offline, printing, marking up, attaching to a review pack.
-|link:{manual-latest-url}[Latest published PDF] ·
-link:{manual-unstable-url}[Current unstable PDF]
-
-|In-application Help
-|F1 context help, find-in-page and following a link from a dialog.
-|*Help* ribbon tab, or press *F1* with a panel or dialog focused.
-
-|Documentation site
-|Search across everything, follow links, read on a phone.
-|link:{manual-site-url}[openpowershift.github.io/RaptorStudio]
+|run models from a script
+|<<part-command-line,Part VI>>
 |===
 
-The PDF is generated from the AsciiDoc sources in the repository. The
-version line on the cover and in the footer tells you which edition you
-have. A version ending in `-unstable` is a work in progress built from the
-development branch; it may describe a feature that is not in the latest
-release. The published edition has no suffix.
+[[how-organised]]
+=== How the manual is arranged
+
+The parts go from learning, through understanding, to looking things up.
+
+[cols="2,5",options="header"]
+|===
+|Part |What it gives you
+
+|<<part-user-guide,I. User Guide>>
+|A course of worked examples. Read it in order.
+
+|<<part-working,II. How RAPTOR Studio Works>>
+|Explanations that join the features together. Read the chapter you need.
+
+|<<part-commands,III. Commands>>, <<part-window,IV. Panels>>, <<part-dialogs,V. Dialogs>>
+|The reference for the window. Look up one entry.
+
+|<<part-command-line,VI. The Command Line>>
+|The reference for the `raptor` command.
+
+|<<part-tables,VII. Formulas, Rules and Lists>>
+|The mathematics, the Advisor's rules, the shortcuts and the command lists.
+
+|<<part-appendices,Appendices>>
+|The glossary, and the relation to IEC 61078.
+|===
+
+The same text is in the Help window and on the
+link:{manual-site-url}[documentation site], where you can search it. In RAPTOR
+Studio, press *F1* to open the page for the panel, dialog or ribbon tab you are
+using.
 
 [[conventions]]
 === Conventions
 
-* On-screen labels are in *bold*: *Run*, *Apply*, *Whole model*.
-* Menu paths use →: *View → Panels → Results*.
-* File names, paths, commands and values are in `monospace`.
-* A keyboard shortcut is written *Ctrl+S*, *F1*, or *Alt, R*.
-* A `NOTE` explains a consequence that is easy to miss. A `TIP` gives a
-  faster way to do the same thing. A `WARNING` marks a choice that can
-  invalidate a result.
-* "Select" means highlight an element or row. "Click" means use a mouse
-  button. "Press" means use a key.
-* Times, costs and counts use the model's own display unit and currency.
-  A percentage is written with a space: 95 %.
-* Formulas are typeset from AsciiMath. In this PDF they are rendered as
-  vector graphics by the same local MathJax engine the HTML edition uses;
-  if the optional converter is unavailable the build falls back to
-  searchable linear notation.
-* Chapter and section numbers are PDF navigation aids. The application's
-  own labels never include them.
-
-[[version-and-status]]
-=== Version and build status
-
-[cols="1,3",options="header"]
+[cols="2,5",options="header"]
 |===
-|Field |Value
-|Edition |{manual-version}
-|Status |{manual-status}
-|Built |{manual-date}
-|Source |link:{manual-source-url}[OpenPowerShift/RaptorStudio]
+|You see |It means
+
+|*Run*, *Whole model*
+|A label on the screen
+
+|*View → Panels → Results*
+|A path: the ribbon tab, then the group or menu, then the command
+
+|kbd:[Ctrl+S], or *Ctrl+S*
+|Keys to press together. *Ctrl* is *Cmd* on a Mac
+
+|*Alt, R*
+|Keys to press one after the other
+
+|`raptor run MODEL`
+|Something to type, a file name or a value. Replace words in capitals
+
+|<<results>>
+|A link inside the manual, with its page
+
+|link:{manual-site-url}[documentation site]
+|A link to the web
 |===
 
-ifeval::["{manual-channel}" == "unstable"]
-[NOTE]
-====
-This is the *current unstable edition*, built from the development branch.
-It is the edition to read when you are testing a change or reviewing a
-documentation pull request. The latest *published* edition is
-link:{manual-latest-url}[raptor-studio-manual.pdf] on the latest GitHub
-Release.
-====
-endif::[]
+"Select" means highlight an element or a row, or choose a command. "Press"
+means use a key.
 
-ifeval::["{manual-channel}" != "unstable"]
-[NOTE]
-====
-This is the *published edition* for RAPTOR Studio {manual-version}. The
-current development edition, which may contain changes not yet released,
-is link:{manual-unstable-url}[raptor-studio-manual-unstable.pdf].
-====
-endif::[]
+Times are in the model's own unit, which need not be hours, and costs are in
+the model's own currency. The decimal sign is a point, and a comma separates
+thousands: 1,234.5. In tables, numbers are lined up on the decimal point.
 
-The PDF is rebuilt automatically whenever the AsciiDoc sources change. A
-release build is attached to its GitHub Release; the unstable build is
-published with the documentation site. Both links are in the
-<<documentation-map>> above.
+Four kinds of box interrupt the text:
+
+NOTE: A consequence that is easy to miss.
+
+TIP: A quicker or better way to do the same thing.
+
+CAUTION: A result that could mislead you, or a change to a file.
+
+WARNING: Loss of data, or private information that you cannot take back.
 
 [[accessibility]]
-=== Accessibility of this manual
+=== Reading with assistive technology
 
-This manual is designed to be readable by as many people as possible:
-
-* Body text is 10.5 pt IBM Plex Sans with generous leading, left-aligned
-  rather than justified, on A4 paper.
-* Every colour used for text meets at least the WCAG 2.2 AA contrast
-  ratio against its background. Colour is never the only way a meaning
-  is carried: callouts have words, table headers have text, and state
-  colours in diagrams are named in the caption or the surrounding prose.
-* Headings are real headings and produce a PDF outline (bookmarks) for
-  navigation. Tables repeat their header row across pages.
-* Figures carry a text alternative in their source alt text. The HTML
-  edition exposes it to assistive technology; this PDF is not tagged, so
-  that support depends on the reader. Links name their destination instead
-  of saying "click here".
-* The document is selectable, searchable text, not a scan. The HTML
-  edition at link:{manual-site-url}[the documentation site] is the
-  recommended edition for screen-reader users and for browser zoom.
-
-The PDF is not certified as PDF/UA. If a PDF reader or an assistive
-technology finds a barrier, please report it at
-link:{manual-issues-url}[the issue tracker]; the HTML edition is the
-fallback until the PDF is fixed.
-
-[[feedback]]
-=== Feedback and corrections
-
-Documentation errors are bugs. Report them at
-link:{manual-issues-url}[github.com/OpenPowerShift/RaptorStudio/issues]
-with the page number, the edition from <<version-and-status>>, and what you
-expected to read. If you are reviewing a documentation pull request, the
-unstable edition is the one to check.
+The text can be selected, searched and enlarged, and the bookmarks follow the
+headings. Colour never carries a meaning alone. The PDF is not tagged, so a
+screen reader may not announce tables and figures well. The
+link:{manual-site-url}[documentation site] has the same content with full
+headings, tables and descriptions of the figures, and is the better choice with
+a screen reader.

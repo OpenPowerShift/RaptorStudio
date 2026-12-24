@@ -95,7 +95,7 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
     """Write PATH=VALUE `changes` into the open model as one undo step.
 
     Returns None when applied, else why not (to show the user)."""
-    from raptor.api.paths import PathError, cell_changes
+    from raptor.api.paths import PathError, planned_changes
     from raptor.gui.ui.diagram_commands import BlockCellsCmd
     view = win._diagram_dock.view
     win._model_for_engine()          # canvas edits into the rows first
@@ -103,15 +103,31 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
     if rbd is None:
         return "no model is open"
     try:
-        cells = cell_changes(rbd, list(changes))
+        plan = planned_changes(rbd, list(changes))
     except (PathError, ValueError) as exc:
         return str(exc)
     edits = [{"row": rbd.sections[c["section"]].rows[c["index"]],
               "column": c["column"], "old": c["old"], "new": c["new"]}
-             for c in cells]
-    if not edits:
+             for c in plan["cells"]]
+    rates, formulas = plan["rates"], plan["formulas"]
+    if not edits and rates is None and formulas is None:
         return "it is already in the model"
-    view._stack.push(BlockCellsCmd(view, edits, f"Apply: {label}"))
+    stack = view._stack
+    stack.beginMacro(f"Apply: {label}")
+    try:
+        if edits:
+            stack.push(BlockCellsCmd(view, edits, f"Apply: {label}"))
+        if rates is not None or formulas is not None:
+            # the rate itself, or the next run takes the linked fields
+            # back to the old value (rates propagate to their fields)
+            from raptor.gui.ui.rates_dialog import RatesCmd
+            stack.push(RatesCmd(
+                view, rbd, list(rbd.rates or []),
+                rates if rates is not None else list(rbd.rates or []),
+                dict(rbd.formulas or {}),
+                formulas if formulas is not None else dict(rbd.formulas or {})))
+    finally:
+        stack.endMacro()
     win._statusbar.showMessage(f"Applied: {label}", 5000)
     return None
 
