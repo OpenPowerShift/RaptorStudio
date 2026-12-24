@@ -432,3 +432,21 @@ def test_a_parallel_batch_asks_its_chunks_for_the_plot_exactly_when_asked(monkey
     ao: list[str] = []
     run_simulation(_two_block(), num_runs=2, num_workers=2, _ao_sink=ao)
     assert seen == [True, True] and len(ao) > 1
+
+
+def test_a_store_that_keeps_few_logs_still_hands_every_run_to_the_fold(tmp_path, monkeypatch):
+    """The downtime attribution replays every run's log. With the store's
+    "first N runs" limit applied in each worker, every chunk kept only its
+    first N, so the GUI's drivers of a 1,000-trial batch on several cores
+    came from 64 trials (one a chunk) and said so in no way."""
+    from raptor.core.engine import runner
+    from raptor.core.event_log_store import EventLogStore
+
+    monkeypatch.setattr(runner, "_PARALLEL_CHUNKS", 4)
+    store = EventLogStore(str(tmp_path), keep=1)
+    seen: list[int] = []
+    run_simulation(_two_block(), num_runs=8, num_workers=2, logs_store=store,
+                   _on_run=lambda done: seen.append(len(done.logs)))
+    assert len(seen) == 8
+    assert all(n > 0 for n in seen)          # every run's full log
+    assert len(store) == 8 and store.kept_runs == 1   # the limit still holds
