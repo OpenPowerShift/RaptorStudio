@@ -290,3 +290,15 @@ def test_save_as_moves_the_models_name_with_the_file(qapp, tmp_path,
     manifest = build_manifest(win._rbd, win._rbd.experiment or {})
     assert manifest["model_name"] == "series.rbds"
 
+
+
+def test_the_story_section_keeps_its_charts_when_none_were_drawn(w, tmp_path):
+    """Straight after a run, or after the diagram's walk through the
+    hierarchy levels rebuilt the Charts page, no chart is drawn. The
+    report read that empty set as "the caller chose no charts" and printed
+    the Story without one."""
+    w._results._charts_page._specs = {}
+    content = report_pdf.gather(w, {"diagram": True, "story": True,
+                                    "name": "T"}, tmp_path)
+    assert content.insight is not None
+    assert content.insight.charts, "the Story section lost its charts"

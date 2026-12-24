@@ -185,8 +185,11 @@ def _insight(win) -> Any:
     per_run = [_rd_to_dict(rd) for rd in res._report_data]
     attribution = (res._drivers_page.attribution()
                    if hasattr(res, "_drivers_page") else None)
+    # The charts the reader has drawn, or (none drawn yet, as straight
+    # after a run) None, so the section builds the Story's own set: an
+    # empty list read as "the caller chose no charts" and printed none.
     specs = (list(res._charts_page._specs.values())
-             if hasattr(res, "_charts_page") else None)
+             if hasattr(res, "_charts_page") else None) or None
     try:
         return report_section.from_parts(
             story, per_run, attribution=attribution, charts_in=specs)
@@ -240,15 +243,18 @@ def gather(win, opts: dict, folder: Path) -> ReportContent:
         orientation=opts.get("orientation", "portrait"),
         currency=str(getattr(win._rbd, "currency", "") or ""))
     file = getattr(win, "_current_file", "") or ""
+    # The results first: drawing the diagram walks the hierarchy levels,
+    # and with Follow canvas on each level rebuilt the Charts page and
+    # dropped the charts the Story section takes, so the report lost them.
+    if win._results.has_results():
+        content.info = win._results.run_info(
+            win._rbd, model=Path(file).stem or name, file=file)
+        _add_results(content, win, opts, folder)
     if opts.get("diagram"):
         content.diagrams = render_diagrams(win, folder,
                                            opts.get("diagram_tiles", 1))
     if opts.get("data_tables") and win._rbd is not None:
         content.inputs = report_input_tables(win._rbd)
-    if win._results.has_results():
-        content.info = win._results.run_info(
-            win._rbd, model=Path(file).stem or name, file=file)
-        _add_results(content, win, opts, folder)
     return content
 
 
