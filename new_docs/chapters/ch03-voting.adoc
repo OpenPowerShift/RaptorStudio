@@ -159,7 +159,7 @@ Press kbd:[F5]. The *Reliability* card shows a value between *0.9997* and
 
 [[fig-hexa1-results]]
 .Hexa1 results after 10,000 flights
-image::hexa1-results.png[After 10,000 flights of Hexa1: the Reliability card shows 0.9998 and the System Failures card 0.0002]
+image::hexa1-results.png[After 10,000 flights of Hexa1: the Reliability card shows 0.9998]
 
 The *System Failures* card gives the crashes per flight. The quadcopter
 crashed about 10 times in 10,000 flights, so its card is good to about a
