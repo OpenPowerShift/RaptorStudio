@@ -12,6 +12,8 @@
     "main_window": {
       "include": [
         "raptor/gui/ui/main_window.py",
+        "raptor/gui/ui/run_beacon.py",
+        "raptor/gui/taskbar.py",
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/zoom_chip.py",
         "raptor/gui/ui/context_help*.py",
@@ -83,7 +85,9 @@
         "raptor/gui/ui/results_*_mixin.py",
         "raptor/gui/ui/results_common.py",
         "raptor/gui/ui/prepared_results.py",
-        "raptor/gui/ui/preview_note.py"
+        "raptor/gui/ui/preview_note.py",
+        "raptor/gui/widgets/rolling_number.py",
+        "raptor/gui/widgets/side_nav.py"
       ],
       "line": 91.5,
       "branch": 79.5,

@@ -346,6 +346,7 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     done = 0
     stopped = False
     flagged = False
+    merging = 0.0
 
     def _hear_early() -> None:
         # For a short while at a time: merging must not wait on a view.
@@ -386,8 +387,14 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
             for i in [i for i, r in pending.items() if r.ready()]:
                 finished[i] = pending.pop(i).get()
             while merged in finished:
+                began = time.monotonic()
                 done = merge(finished.pop(merged))
                 merged += 1
+                merging += time.monotonic() - began
+                if metadata_sink is not None:
+                    # Runs in the results and the time they took, for a
+                    # caller's "time left"; gone when the batch ends.
+                    metadata_sink["merge_progress"] = (done, merging)
             live = max(done, min(runs_done.value, runs))
             if live != shown:
                 shown = live
@@ -417,6 +424,8 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
         for i in sorted(finished):
             done = merge(finished.pop(i))
     finally:
+        if metadata_sink is not None:
+            metadata_sink.pop("merge_progress", None)
         if stopped and metadata_sink is not None:
             metadata_sink["stopped"] = True
         if pending or stopped or merged < len(payloads):

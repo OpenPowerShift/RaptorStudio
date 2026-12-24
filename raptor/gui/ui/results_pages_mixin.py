@@ -6,6 +6,8 @@ from __future__ import annotations
 from raptor.gui import i18n
 from raptor.gui.ui.results_common import (
     IMPORTANCE_HEADER_TIPS,
+    KEY_ROLE,
+    PARENT_ROLE,
     RAW_VALUE_ROLE,
     _ReadOnlyTable,
     _SortItem,
@@ -13,6 +15,9 @@ from raptor.gui.ui.results_common import (
     _TableActionStrip,
     _ViewportContextMenuFilter,
     _cell_parts,
+    is_total_row,
+    mark_total,
+    refresh_total,
 )
 
 import math
@@ -56,6 +61,7 @@ class ResultsPagesMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _CAP_HEADERS: list[str]
         _COST_HEADERS: list[str]
+        def _sync_tables_nav(self) -> None: ...
         _WEAK_COLOUR_TIPS: dict[str, str]
         _allowed_names: set[str] | None
         def _apply_sort(self, table: Any, key: str, default: Any = ...) -> None: ...
@@ -863,6 +869,7 @@ class ResultsPagesMixin(_Base):
         # only" must leave them on Weak Link, not jump tabs.
         if weak_index >= 0 and was_current == weak_index:
             self._details_tabs.setCurrentIndex(index)
+        self._sync_tables_nav()
 
     def _add_table_header(self, v: QVBoxLayout, title: str,
                           table: QTableWidget,
@@ -1025,7 +1032,7 @@ class ResultsPagesMixin(_Base):
         sv.clicked.connect(_save_this)
         return label
 
-    def _build_cost_page(self) -> QWidget:
+    def _build_cost_page(self) -> QWidget:  # noqa: C901 - one page, top to bottom
         """Cost analysis view: per-run `CostRunReport`s
         averaged across runs -- blocks' life-cycle quintuple, spare/
         resource pools, events, hierarchies, and the system totals."""
@@ -1127,6 +1134,18 @@ class ResultsPagesMixin(_Base):
                 found = True
             return total, found
 
+        def column_sums(columns: list[str], rows: list) -> list[str]:
+            """The report prints no total under this table: add its columns
+            up (a hierarchy's number is not an amount)."""
+            width = max(len(vals) for _label, vals in rows)
+            names = columns[-width:]
+            sums = [_sum_cost_values(["", "x"], [vals[c]], all_values=True)
+                    for c in range(width) for _label, vals in rows]
+            each = len(rows)
+            return ["" if names[c] == "InHier" else
+                    str(sum(x for x, _ok in sums[c * each:(c + 1) * each]))
+                    for c in range(width)]
+
         def _with_cost_total(title: str, columns: list[str],
                              rows: list[list]):
             """Append a Total column to additive report-section tables.
@@ -1167,7 +1186,16 @@ class ResultsPagesMixin(_Base):
 
         def add_table(title: str, headers: list[str], rows: list[list],
                       tip: str = "", sort_key: str = "",
-                      default_sort: tuple[int, Qt.SortOrder] | None = None):
+                      default_sort: tuple[int, Qt.SortOrder] | None = None,
+                      parents: list[tuple[int, int]] | None = None):
+            """`parents`: (id, parent id) of each row, where a row's figures
+            already include those of the rows inside it."""
+            inside = {own for own, _parent in parents or ()}
+            top = [row for i, row in enumerate(rows)
+                   if not parents or parents[i][1] not in inside]
+            sums = [sum(row[c][1] for row in top)
+                    for c in range(1, len(headers))]
+            rows = [*rows, [i18n.tr("Total"), *((money(x), x) for x in sums)]]
             # Cells may be (display, raw) tuples: the grid shows the
             # rounded display text, copy/CSV take the raw value at full
             # precision (same rule as the main Copy Table).
@@ -1180,6 +1208,10 @@ class ResultsPagesMixin(_Base):
                                    if raw is not None else display)
                 ui_rows.append(out_row)
             table = self._make_table(headers, ui_rows)
+            for r, (own, parent) in enumerate(parents or ()):
+                req(table.item(r, 0)).setData(KEY_ROLE, own)
+                req(table.item(r, 0)).setData(PARENT_ROLE, parent)
+            mark_total(table, len(rows) - 1, money)
             if tip:
                 table.setToolTip(tip)
             label = self._add_table_header(v, title, table)
@@ -1272,6 +1304,7 @@ class ResultsPagesMixin(_Base):
         hier_ids = sorted({hid for cst in costs for hid in cst.hiers})
         if hier_ids:
             hier_rows = []
+            nested = []
             for hid in hier_ids:
                 per_run = [cst.hiers[hid] for cst in costs
                            if hid in cst.hiers]
@@ -1279,6 +1312,7 @@ class ResultsPagesMixin(_Base):
                 def avg(attr, runs=per_run):
                     return sum(getattr(r, attr) for r in runs) / len(runs)
                 h = per_run[0]
+                nested.append((int(h.hier_id), int(h.parent_id)))
                 hier_rows.append([
                     h.name,
                     (money(avg("purchase")), avg("purchase")),
@@ -1291,15 +1325,30 @@ class ResultsPagesMixin(_Base):
                 "Hierarchies",
                 ["Name", "Purchase", "Operating", "Sparing", "Disposal",
                  "Events", "Total"],
-                hier_rows, sort_key="COST::HIERS",
-                default_sort=(6, Qt.SortOrder.DescendingOrder))
+                hier_rows,
+                i18n.tr("What is inside each hierarchy, so a hierarchy "
+                        "inside another is counted in both rows and once in "
+                        "the total."),
+                sort_key="COST::HIERS",
+                default_sort=(6, Qt.SortOrder.DescendingOrder), parents=nested)
 
         # The report's per-state operating cost and per-block sparing cost
         # (not in the snapshots' life-cycle view above).
         from raptor.api.presentation import table_title
         for title, columns, rows in getattr(self, "_cost_extra", []):
             columns, rows = _with_cost_total(title, columns, rows)
-            table = self._section_widget(title, columns, rows)
+            summing = title.endswith("Cost_Summary")
+            if not summing and rows and not any(
+                    str(label).endswith("Totals") for label, _v in rows):
+                rows = [*rows, ("Totals", column_sums(columns, rows))]
+            table = self._section_widget(title, columns, rows,
+                                         keep_report_order=summing or None)
+            if summing:
+                # The whole system's: a hierarchy's share is not in it.
+                table.setProperty("whole_system", True)
+                for r, (label, _vals) in enumerate(rows):
+                    if label == "Grand_Total":
+                        mark_total(table, r)
             self._add_table_header(v, table_title(title), table)
             v.addWidget(table)
             self._cost_tables.append(table)
@@ -1326,6 +1375,8 @@ class ResultsPagesMixin(_Base):
     def _hierarchy_row_visible(self, table: QTableWidget, row: int,
                                allowed: set[str] | None = None) -> bool:
         """The hierarchy scope and the tag filter, both."""
+        if is_total_row(table, row) or table.property("whole_system"):
+            return True
         if not self._name_row_visible(table, row, allowed):
             return False
         tagged = getattr(self, "_tag_names", None)
@@ -1406,13 +1457,15 @@ class ResultsPagesMixin(_Base):
             for r in range(table.rowCount()):
                 table.setRowHidden(
                     r, not self._hierarchy_row_visible(table, r, allowed))
+            refresh_total(table)
         label = getattr(self, "_cost_blocks_label", None)
         title = getattr(self, "_cost_blocks_title", "")
         cost_tables = getattr(self, "_cost_tables", [])
         if label is not None and alive(label) and cost_tables:
             table = cost_tables[0]
             count = sum(1 for r in range(table.rowCount())
-                        if not table.isRowHidden(r))
+                        if not table.isRowHidden(r)
+                        and not is_total_row(table, r))
             suffix = title.split(")", 1)[1] if ")" in title else ""
             label.setText(f"Blocks ({count}){suffix}")
 

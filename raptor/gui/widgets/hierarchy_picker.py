@@ -15,6 +15,7 @@ The combo's data API is unchanged (`currentData`, `findData`,
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from PySide6.QtCore import Qt, Signal
@@ -30,6 +31,10 @@ MAX_VISIBLE = 12
 #: Forces a list popup that honours `setMaxVisibleItems`. Some platform
 #: styles show a combo's popup as a menu the height of the screen.
 POPUP_STYLE = "combobox-popup: 0;"
+
+
+#: What stands between the hierarchies of a path in a label.
+_STEPS = re.compile(r" (?:/|▸) ")
 
 
 def picker_style(extra: str = "") -> str:
@@ -144,23 +149,30 @@ class HomeButton(QToolButton):
 class HierarchyTreePicker(QWidget):
     """A button that opens the same searchable hierarchy tree as Charts.
 
-    It keeps the small data API the old flat combo exposed
-    (``currentData``, ``findData``, ``setCurrentIndex``,
+    It keeps the small data API the old flat combo exposed (``addItem``,
+    ``currentData``, ``findData``, ``setCurrentIndex``,
     ``currentIndexChanged``), so forms can swap widgets without moving the
     model-setting code. The tree shows each hierarchy at its real level and
     can carry a detail column (element count, out-of-service state or a
     run's downtime share).
+
+    `home_text=""`: there is no whole-model entry, only hierarchies. The
+    first one added is then the choice, as in a combo box, unless
+    `placeholder` says what an empty choice reads as.
     """
 
     currentIndexChanged = Signal(int)
 
     def __init__(self, parent: Any = None, *,
-                 home_text: str = "Whole model", home_data: Any = None):
+                 home_text: str = "Whole model", home_data: Any = None,
+                 placeholder: str = ""):
         super().__init__(parent)
         self._home_text = home_text
         self._home_data = home_data
+        self._first = 1 if home_text else 0      # the first hierarchy's index
+        self._placeholder = placeholder
         self._rows: list[dict[str, Any]] = []
-        self._current = home_data
+        self._index = self._empty = 0 if home_text else -1
         self._popup: Any = None
         self._button = QPushButton(self)
         self._button.setStyleSheet(
@@ -168,6 +180,7 @@ class HierarchyTreePicker(QWidget):
         self._button.setSizePolicy(QSizePolicy.Policy.Expanding,
                                    QSizePolicy.Policy.Fixed)
         self._button.clicked.connect(self._open)
+        self.setFocusProxy(self._button)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self._button)
@@ -176,104 +189,145 @@ class HierarchyTreePicker(QWidget):
     # -- QComboBox-shaped data API --------------------------------------
     def clear(self) -> None:
         self._rows = []
-        self._current = self._home_data
+        self._index = self._empty
         self._sync_text()
 
+    def addItem(self, label: str, data: Any) -> None:  # noqa: N802 - Qt spelling
+        self._rows.append(self._normalise((data, label)))
+        if self._index < 0 and not self._placeholder:
+            self.setCurrentIndex(0)
+
     def set_hierarchies(self, rows: list[Any]) -> None:
-        keep = self._current
+        keep = self.currentData()
         self._rows = [self._normalise(row) for row in rows]
-        self._current = keep if self.findData(keep) >= 0 else self._home_data
+        found = self.findData(keep)
+        self._index = found if found >= 0 else self._empty
         self._sync_text()
 
     def _normalise(self, row: Any) -> dict[str, Any]:
+        """One row for the tree: `id` is the tree's own number for it,
+        `data` the caller's value."""
         if isinstance(row, dict):
             name = str(row.get("name") or row.get("id") or "")
-            path = row.get("path") or [name]
+            path = [str(part) for part in row.get("path") or [name]]
             return {
-                "id": row.get("id"), "name": name,
-                "path": [str(part) for part in path],
+                "id": row.get("id"), "name": name, "path": path,
                 "parent": row.get("parent") or 0,
                 "detail": str(row.get("detail") or ""),
+                "data": row.get("data", row.get("id")),
+                "label": str(row.get("label") or " / ".join(path)),
             }
         data, label = row
         text = str(label)
-        parts = [part.strip() for part in text.split(" / ") if part.strip()]
-        return {"id": data, "name": parts[-1] if parts else text,
-                "path": parts or [text], "parent": 0, "detail": ""}
+        parts = [part.strip() for part in _STEPS.split(text) if part.strip()]
+        return {"id": getattr(data, "id", data),
+                "name": parts[-1] if parts else text,
+                "path": parts or [text], "parent": 0, "detail": "",
+                "data": data, "label": text}
 
     def findData(self, data: Any) -> int:  # noqa: N802 - Qt spelling
-        for index, row in enumerate(self._rows, start=1):
-            if row["id"] == data:
+        for index, row in enumerate(self._rows, start=self._first):
+            if row["data"] == data:
                 return index
-        return 0 if data == self._home_data else -1
+        return 0 if self._first and data == self._home_data else -1
+
+    def findText(self, text: str) -> int:  # noqa: N802 - Qt spelling
+        return next((i for i in range(self.count())
+                     if self.itemText(i) == text), -1)
+
+    def itemData(self, index: int) -> Any:  # noqa: N802 - Qt spelling
+        if self._first and index == 0:
+            return self._home_data
+        row = index - self._first
+        return self._rows[row]["data"] if 0 <= row < len(self._rows) else None
 
     def currentData(self) -> Any:  # noqa: N802 - Qt spelling
-        return self._current
+        return self.itemData(self._index)
 
     def currentIndex(self) -> int:  # noqa: N802 - Qt spelling
-        return self.findData(self._current)
+        return self._index
 
     def setCurrentIndex(self, index: int) -> None:  # noqa: N802 - Qt spelling
-        if index <= 0:
-            self._current = self._home_data
-        elif index <= len(self._rows):
-            self._current = self._rows[index - 1]["id"]
-        else:
+        if index >= self.count():
             return
+        self._index = max(index, self._empty)
         self._sync_text()
-        self.currentIndexChanged.emit(self.currentIndex())
+        self.currentIndexChanged.emit(self._index)
 
     def count(self) -> int:
-        return len(self._rows) + 1
+        return len(self._rows) + self._first
 
     def itemText(self, index: int) -> str:  # noqa: N802 - Qt spelling
-        if index <= 0:
+        if self._first and index <= 0:
             return i18n.tr(self._home_text)
-        if index <= len(self._rows):
-            return " / ".join(self._rows[index - 1]["path"])
-        return ""
+        row = index - self._first
+        return self._rows[row]["label"] if 0 <= row < len(self._rows) else ""
 
     def currentText(self) -> str:  # noqa: N802 - Qt spelling
-        return self.itemText(self.currentIndex())
+        return self.itemText(self._index)
 
     def is_home(self) -> bool:
-        return self._current == self._home_data
+        return self._index == self._empty
 
     def go_home(self) -> None:
-        self.setCurrentIndex(0)
+        self.setCurrentIndex(self._empty)
 
     # -- popup -----------------------------------------------------------
+    def setAccessibleName(self, name: str) -> None:  # noqa: N802 - Qt spelling
+        super().setAccessibleName(name)
+        self._sync_text()
+
+    def resizeEvent(self, event: Any) -> None:  # noqa: N802 - Qt spelling
+        super().resizeEvent(event)
+        if self.minimumWidth() == self.maximumWidth():
+            self._sync_text()           # a fixed slot: shorten to fit it
+
     def _sync_text(self) -> None:
         # Keep a visible affordance in the label itself, whatever the
         # platform button style does.
         text = self.currentText()
-        self._button.setText(text + "  ▾")
+        shown = text or i18n.tr(self._placeholder)
+        if self.minimumWidth() == self.maximumWidth():
+            metrics = self._button.fontMetrics()
+            room = self.width() - 16 - metrics.horizontalAdvance("  ▾")
+            shown = metrics.elidedText(
+                shown, Qt.TextElideMode.ElideLeft if text
+                else Qt.TextElideMode.ElideRight, room)
+        self._button.setText(shown + "  ▾")
         # The Run panel is narrow enough to elide a deep path; the full path
         # is still available on hover and to a screen reader.
-        self._button.setToolTip(text)
-        self._button.setAccessibleName(f"Hierarchy: {text}")
+        self._button.setToolTip(text or self.toolTip())
+        name = self.accessibleName() or i18n.tr("Hierarchy")
+        self._button.setAccessibleName(f"{name}: {text}" if text else name)
+
+    def _tree_rows(self) -> list[dict[str, Any]]:
+        """The rows with each one's parent: by its path where the caller
+        gave names only."""
+        ids = {tuple(row["path"]): row["id"] for row in self._rows}
+        return [row if row["parent"] else
+                {**row, "parent": ids.get(tuple(row["path"][:-1]), 0)}
+                for row in self._rows]
 
     def _open(self) -> None:
         from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup, SCOPE
         if self._popup is None:
             self._popup = HierarchyTreePopup(
-                SCOPE, self, home_text=self._home_text,
-                home_data=int(self._home_data or 0),
+                SCOPE, self, home_text=self._home_text, home_data=0,
                 expand_first_level=True)
             self._popup.scope_chosen.connect(self._chosen)
         # Open on the CURRENT hierarchy, at its real depth. Without this a
         # nested choice reopened on "Whole model", contradicting the button.
-        current = [] if self.is_home() else [int(self._current)]
-        self._popup.set_rows(self._rows, current=current)
+        row = self._index - self._first
+        current = [int(self._rows[row]["id"])] if row >= 0 else []
+        self._popup.set_rows(self._tree_rows(), current=current)
         self._popup.popup_below(self._button)
 
-    def _chosen(self, data: int) -> None:
-        if data == int(self._home_data or 0):
-            self.setCurrentIndex(0)
-            return
-        index = self.findData(data)
-        if index > 0:
-            self.setCurrentIndex(index)
+    def _chosen(self, tree_id: int) -> None:
+        for index, row in enumerate(self._rows, start=self._first):
+            if row["id"] == tree_id:
+                self.setCurrentIndex(index)
+                return
+        self.go_home()
 
 
 def home_button(picker: HierarchyPicker | HierarchyTreePicker,

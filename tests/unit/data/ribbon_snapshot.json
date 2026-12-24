@@ -2768,14 +2768,9 @@
       },
       {
        "children": [
-        "QFrame",
-        "QLineEdit",
-        "QListView",
-        "QScrollBar",
-        "QScrollBar",
-        "QToolButton"
+        "QPushButton"
        ],
-       "class": "QComboBox",
+       "class": "HierarchyTreePicker",
        "kind": "widget",
        "large": false
       }

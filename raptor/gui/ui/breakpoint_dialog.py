@@ -37,6 +37,7 @@ from raptor.gui.ui.expr_builder import ExpressionBuilderPane, ref_call
 from raptor.gui.ui.expr_editor import ExpressionEdit, state_swatch_icon
 from raptor.gui.ui.modality import fit_dialog
 from raptor.gui.ui.element_picker import searchable
+from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
 
 
 def _kind_label(kind: ElementKind) -> str:
@@ -409,7 +410,7 @@ class BreakpointDialog(QDialog):
             })
         return state
 
-    def _select_combo_ref(self, combo: QComboBox, target_id,
+    def _select_combo_ref(self, combo: QComboBox | HierarchyTreePicker, target_id,
                           name: str = "") -> None:
         for i in range(combo.count()):
             ref = combo.itemData(i)
@@ -1054,7 +1055,7 @@ class BreakpointDialog(QDialog):
         hf_page = QWidget()
         hfl = QFormLayout(hf_page)
         hfl.setContentsMargins(0, 0, 0, 0)
-        self.hier_failed_combo = searchable(QComboBox())
+        self.hier_failed_combo = HierarchyTreePicker(home_text="")
         self.hier_failed_combo.setAccessibleName("Hierarchy")
         self.hier_failed_op = QComboBox()
         self.hier_failed_op.setAccessibleName(tr("Hierarchy failed comparison"))
@@ -1077,7 +1078,7 @@ class BreakpointDialog(QDialog):
         ha_page = QWidget()
         hal = QFormLayout(ha_page)
         hal.setContentsMargins(0, 0, 0, 0)
-        self.hier_active_combo = searchable(QComboBox())
+        self.hier_active_combo = HierarchyTreePicker(home_text="")
         self.hier_active_combo.setAccessibleName("Hierarchy")
         self.hier_active_state_combo = QComboBox()
         self.hier_active_state_combo.setAccessibleName(tr("Hierarchy active state"))
@@ -1141,10 +1142,10 @@ class BreakpointDialog(QDialog):
             for row in idx.phase_rows:
                 combo.addItem(
                     f"{row['index']} — {row['name']}", row["index"])
-        for combo in (self.hier_failed_combo, self.hier_active_combo):
-            combo.clear()
+        for picker in (self.hier_failed_combo, self.hier_active_combo):
+            picker.clear()
             for ref in idx.kind_refs(ElementKind.HIER):
-                combo.addItem(idx.label_for(ref), ref)
+                picker.addItem(idx.label_for(ref), ref)
         # Disable Capacity preset when analysis is off.
         i = self.preset_combo.findData("capacity_lost")
         model = self.preset_combo.model()

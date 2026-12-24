@@ -270,3 +270,56 @@ def test_the_short_form_and_the_sentence_come_from_one_calculation(qapp):
     assert format_eta_short(1, 100, 440.0) is None      # too early
     est = RunEstimate(started=__import__("time").monotonic() - 440)
     assert est.short(10, 100) == "≈ 1 h 6 min left"
+
+
+# -- estimated again as the batch goes -------------------------------------
+
+def _batch(monkeypatch, steps, total, *, merges=None):
+    """What `RunEstimate` says at each (seconds, runs done) of `steps`."""
+    import raptor.gui.ui.run_eta as mod
+    clock = [0.0]
+    monkeypatch.setattr(mod.time, "monotonic", lambda: clock[0])
+    est = RunEstimate(started=0.0)
+    said = {}
+    for now, done in steps:
+        clock[0] = now
+        if merges and now in merges:
+            est.note_merged(*merges[now])
+        said[now] = est.remaining(done, total)
+    return said
+
+
+def test_a_batch_that_slows_down_is_estimated_again(monkeypatch):
+    """It said "< 1 min left" for minutes: 10 runs a second for the first
+    minute, then one, still read as about ten."""
+    steps = [(t, 10 * t) for t in range(1, 61)]
+    steps += [(t, 600 + t - 60) for t in range(61, 181)]
+    said = _batch(monkeypatch, steps, 900)
+    assert said[60] == pytest.approx(30, abs=3)
+    assert said[180] == pytest.approx(180, rel=0.1)     # 180 runs, 1 a second
+
+
+def test_the_estimate_counts_down_between_two_looks(monkeypatch):
+    said = _batch(monkeypatch, [(t, t) for t in range(1, 101)], 200)
+    for t in range(12, 100):
+        assert said[t] == pytest.approx(200 - t, abs=1.5), t
+
+
+def test_the_start_up_is_not_taken_for_the_speed(monkeypatch):
+    # 4 s to start, then 10 runs a second
+    steps = [(4.0 + i / 10, i) for i in range(1, 200)]
+    said = _batch(monkeypatch, steps, 1000)
+    first = next(v for v in said.values() if v is not None)
+    assert first < 200, first
+
+
+def test_adding_the_runs_to_the_results_counts(monkeypatch):
+    """Every run is simulated, but 400 are not in the results yet."""
+    said = _batch(monkeypatch, [(t, min(t * 20, 1000)) for t in range(1, 61)],
+                  1000, merges={t: (10 * t, t * 1.0) for t in range(1, 61)})
+    assert said[60] == pytest.approx(40, abs=6)
+
+
+def test_a_finished_batch_has_no_time_left(monkeypatch):
+    said = _batch(monkeypatch, [(t, t) for t in range(1, 101)], 100)
+    assert said[100] is None

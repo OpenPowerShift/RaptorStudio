@@ -2117,6 +2117,10 @@
       <translation>ステップ実行を終了処理中 — 結果を待ってください</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>正常に終了しなかった実行があります</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>再開</translation>
     </message>
@@ -4921,6 +4925,22 @@ A logpoint shows Logged/Matched.</source>
       <translation>オンの間は、アニメーション可能なグラフ（実行ごとの階層プロット）は再生されず、代わりに静的な概要が表示されます。アニメーションは常にオプトインです。</translation>
     </message>
     <message>
+      <source>Roll the figures to their new values</source>
+      <translation>数値を新しい値まで回転させる</translation>
+    </message>
+    <message>
+      <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
+      <translation>バッチの実行中、概要カードの数字が値の変化に合わせて上下に回転します</translation>
+    </message>
+    <message>
+      <source>Live figures:</source>
+      <translation>実行中の数値：</translation>
+    </message>
+    <message>
+      <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
+      <translation>オフ：バッチの実行中もカードは更新されますが、数値はすぐに切り替わります。「モーションを減らす」をオンにした場合も回転しません。</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>状態の色の凡例を表示する</translation>
     </message>
@@ -5091,6 +5111,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>実行が終わったら通知する</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>通知:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>オン: 10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5661,20 +5693,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>レイアウトをリセットしました</translation>
     </message>
     <message>
-      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
-      <translation>対角線から離れているほど、ダウンタイムが実際のエネルギー損失を過大または過小に評価していることを示します。</translation>
+      <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
+      <translation>破線上では2つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上に流量を失わせ、下の要素はそれより少なくなります。</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
       <translation>ダウンタイムの内訳</translation>
     </message>
     <message>
-      <source>What starts the outages (share of system downtime)</source>
-      <translation>停止事象の発生源（システムダウンタイム占有率）</translation>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>システムの全ダウンタイムを、何に費やされたかで分けたものです。</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>期間ごとの推移：悪い期間の姿（線 = 典型値、帯 = 10 回中 8 回と 10 回中 9 回、点 = 最悪値）</translation>
+      <source>What starts the outages</source>
+      <translation>停止事象の発生源</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>各要素が引き起こした停止事象のダウンタイムが、システム全体に占める割合です。線は ± 2 標準誤差です。</translation>
+    </message>
+    <message>
+      <source>Downtime year by year</source>
+      <translation>年ごとのダウンタイム</translation>
+    </message>
+    <message>
+      <source>The share of runs with this much downtime. The space above a bar is the runs with none.</source>
+      <translation>このダウンタイムになった実行の割合です。棒の上の空白は、ダウンタイムがなかった実行です。</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>年</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>容量損失</translation>
+    </message>
+    <message>
+      <source>Downtime against lost capacity</source>
+      <translation>ダウンタイムと容量損失の比較</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5685,12 +5741,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>容量損失の割合 →</translation>
     </message>
     <message>
-      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
-      <translation>停止事象の形態（発生元 → 次 → 次。高さ = ダウンタイム占有率）</translation>
+      <source>How the outages unfold</source>
+      <translation>停止事象の経過</translation>
     </message>
     <message>
-      <source>Who loses the capacity, not just the uptime</source>
-      <translation>稼働時間だけでなく、容量を失うのは誰か</translation>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>左から右へ：停止事象を引き起こしたもの、次にシステムを停止させ続けたもの。高さはダウンタイムの割合です。</translation>
+    </message>
+    <message>
+      <source>Drivers</source>
+      <translation>要因</translation>
+    </message>
+    <message>
+      <source>Under a day</source>
+      <translation>1 日未満</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1～7 日</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1～4 週間</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>4 週間超</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least}～{most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>ダウンタイムなし</translation>
+    </message>
+    <message>
+      <source>Which elements cost the most flow, not just the most uptime.</source>
+      <translation>稼働時間だけでなく、流量を最も失わせる要素です。</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5699,6 +5787,26 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>依存するブロック経由で失われた分</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>{most} {unit}未満</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>{least} {unit}超</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>{number} 年目</translation>
+    </message>
+    <message>
+      <source>Downtime in each {length} {unit}</source>
+      <translation>{length} {unit}ごとのダウンタイム</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}：{runs} 回の実行</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5717,8 +5825,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>バッチはまだ実行中です。ダウンタイムの要因は各実行が終了するたびに計算され、実行中にここへ順次表示されます。</translation>
     </message>
     <message>
-      <source> ({how})</source>
-      <translation>（{how}）</translation>
+      <source>Below the {target} target</source>
+      <translation>目標 {target} 未満</translation>
+    </message>
+    <message>
+      <source>Loss is {how}.</source>
+      <translation>損失の配分：{how}。</translation>
     </message>
     <message>
       <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
@@ -5765,12 +5877,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>1 つの階層の内部（およびその中の階層）のみを表示する</translation>
     </message>
     <message>
-      <source>Top level only</source>
-      <translation>最上位のみ</translation>
-    </message>
-    <message>
       <source>Clear the text</source>
       <translation>テキストをクリア</translation>
+    </message>
+    <message>
+      <source>Top level only</source>
+      <translation>最上位のみ</translation>
     </message>
     <message>
       <source>Empirical Data</source>
@@ -9019,10 +9131,6 @@ Continue?</source>
       <translation>概要</translation>
     </message>
     <message>
-      <source>Drivers</source>
-      <translation>要因</translation>
-    </message>
-    <message>
       <source>Tables</source>
       <translation>表</translation>
     </message>
@@ -9191,6 +9299,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>アーカイブには、作成時のモデルと実行設定が含まれています。</translation>
     </message>
     <message>
+      <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
+      <translation>まだ準備できた実行のログはありません。ログは実行 1 から順に、数回分ずつ届きます。</translation>
+    </message>
+    <message>
       <source>No events to show for this run.</source>
       <translation>この実行に表示するイベントはありません。</translation>
     </message>
@@ -9221,6 +9333,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Run {count} of {total} complete</source>
       <translation>実行 {count} / {total} 完了</translation>
+    </message>
+    <message>
+      <source>The logs of {done} of {total} runs so far. A finished run's log does not change.</source>
+      <translation>現在 {total} 回中 {done} 回の実行のログです。終了した実行のログは変わりません。</translation>
     </message>
     <message>
       <source>{runs} of {time}{unit} each</source>
@@ -9317,6 +9433,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
       <translation>個々の実行で観測された最小値と最大値。</translation>
+    </message>
+    <message>
+      <source>Total of the rows shown</source>
+      <translation>表示中の行の合計</translation>
     </message>
     <message>
       <source>Results in the model file</source>
@@ -9593,6 +9713,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>このモデルにはコスト分析がありません。
 
 コストは、実行パネルの「分析」セクションでコストが有効な場合（かつブロックがコストを定義している場合）にシミュレーションされます。</translation>
+    </message>
+    <message>
+      <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
+      <translation>各階層に含まれるものの値です。別の階層の中にある階層は両方の行で数えられ、合計では1回だけ数えられます。</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -9891,10 +10015,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>図に塗り分ける結果</translation>
     </message>
     <message>
-      <source>Go to hierarchy…</source>
-      <translation>階層へ移動…</translation>
-    </message>
-    <message>
       <source>Cores</source>
       <translation>コア</translation>
     </message>
@@ -9941,6 +10061,38 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Not allowed</source>
       <translation>使用できません</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>実行は回答を待っています。</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}: {runs} 回の実行が完了しました</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}: 実行に失敗しました</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>停止中</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>アベイラビリティ {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>重要度 {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>結果を準備中</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>{percent} で一時停止中</translation>
     </message>
     <message>
       <source>t =</source>
@@ -12093,10 +12245,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>ダウンタイム占有率</translation>
     </message>
     <message>
-      <source>Lost capacity</source>
-      <translation>容量損失</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>弱点（独自指標）</translation>
     </message>
@@ -12843,12 +12991,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（ミッション外）</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>年別グラフにはモデルの時間単位が時間である必要があります。このモデルの時間単位は %1 です。</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>年別グラフには時間を単位とするモデルが必要です。このモデルの単位は %1 です。</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>1 年全体（8,760 時間）以上の実行が必要です。この実行は %1 時間です。</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>年間コストには時間を単位とするモデルが必要です。このモデルの単位は %1 です。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>1 年全体（%1 %2）以上の実行が必要です。この実行は %3 %4 です。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>少なくとも 1 年全体（%1 %2）の実行が必要です。</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -13169,10 +13325,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Who loses the capacity</source>
       <translation>容量を失うのは誰か</translation>
-    </message>
-    <message>
-      <source>Downtime against lost capacity</source>
-      <translation>ダウンタイムと容量損失の比較</translation>
     </message>
     <message>
       <source>Downtime share against lost capacity</source>
@@ -14821,10 +14973,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>停止事象が記録されなかったため、すべての年で可用性 100% でした。年別に描画する内容はありません。</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>少なくとも 1 年全体（8,760 時間）の実行が必要です。</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>

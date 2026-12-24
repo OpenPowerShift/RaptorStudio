@@ -533,6 +533,8 @@ def t_k_level_filter_cost():
     if cap is not None:
         tables.append(cap)
     tables.extend(getattr(res, "_cost_tables", []))
+    # A summary of the whole system belongs to no level: it stays.
+    tables = [t for t in tables if not t.property("whole_system")]
     total_rows = sum(t.rowCount() for t in tables)
     assert total_rows > 0, "no filterable result rows after sim"
     res.set_level_filter({"nonexistent_level"})

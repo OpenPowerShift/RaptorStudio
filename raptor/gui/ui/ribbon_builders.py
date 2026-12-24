@@ -133,30 +133,18 @@ class RibbonBuilders(_Base):
         """Model > Hierarchy: jump straight to a hierarchy by name."""
         # The manual's "Goto Hierarchy drop down list box" (App. B
         # Navigate menu): jump straight to any hierarchy by name.
-        from raptor.gui.ui.element_picker import searchable
-        self._goto_combo = searchable(QComboBox())
-        # Model names, not chrome: never run them through the catalogue.
-        self._goto_combo.setProperty("raptor_i18n_data_items", True)
-        goto_edit = self._goto_combo.lineEdit()
-        if goto_edit is not None:
-            goto_edit.setPlaceholderText("Go to hierarchy…")
-        self._goto_combo.setToolTip(
-            "Go to a hierarchy: pick one, or type part of its name to "
-            "narrow the list")
+        from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
         # Without a placeholder this reads as a blank, broken widget; and
         # after a refresh it used to sit on the first hierarchy in the
         # list, implying that is where you are.
+        self._goto_combo = HierarchyTreePicker(
+            home_text="", placeholder="Go to hierarchy…")
+        self._goto_combo.setToolTip(
+            "Go to a hierarchy: pick one, or type part of its name to "
+            "narrow the list")
         self._goto_combo.setAccessibleName("Go to hierarchy")
         self._goto_combo.setFixedWidth(_scaled(110))
         self._goto_combo.setFixedHeight(RIBBON["small_height"] - 2)
-        # The ribbon slot is narrow, the paths in the list are not.
-        goto_view = self._goto_combo.view()
-        if goto_view is not None:
-            goto_view.setMinimumWidth(_scaled(400))
-        completer = self._goto_combo.completer()
-        popup = completer.popup() if completer is not None else None
-        if popup is not None:
-            popup.setMinimumWidth(_scaled(400))
         self._goto_combo.setEnabled(False)
         self._goto_combo.currentIndexChanged.connect(self._on_goto_hier)
         group.add_widget(self._goto_combo)

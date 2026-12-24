@@ -16,7 +16,6 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QComboBox
 
 pytestmark = pytest.mark.gui
@@ -89,9 +88,7 @@ def test_goto_hierarchy_shows_paths_filters_and_jumps(qapp):
     pe()
     combo = w._goto_combo
     view = w._diagram_dock.view
-    assert combo.isEditable()
-    assert combo.lineEdit().placeholderText()
-    assert combo.currentIndex() == -1
+    assert combo.currentIndex() == -1 and combo._placeholder
     texts = [combo.itemText(i) for i in range(combo.count())]
     nested = [h for h in view.hiers.values() if h.parent_id]
     assert nested, "the fixture must nest hierarchies"
@@ -99,11 +96,13 @@ def test_goto_hierarchy_shows_paths_filters_and_jumps(qapp):
         parent = view.hiers[h.parent_id]
         want = next(t for t in texts if t.endswith(f"▸ {h.name}"))
         assert parent.name in want
-    # typing filters (contains, any case) ...
+    # the shared searchable tree opens, nested as the model is ...
     target = nested[0]
-    comp = combo.completer()
-    comp.setCompletionPrefix(target.name.lower()[1:])
-    assert comp.completionCount() >= 1
+    combo._open()
+    item = combo._popup._items[target.id]
+    assert item.parent() is combo._popup._items[target.parent_id]
+    assert combo._popup._system_item is None      # only hierarchies to go to
+    combo._popup.close()
     # ... and choosing the entry jumps there
     idx = combo.findData(target.id if hasattr(target, "id") else
                          next(k for k, v in view.hiers.items() if v is target))
@@ -119,12 +118,20 @@ def test_goto_hierarchy_shows_paths_filters_and_jumps(qapp):
 def test_results_hierarchy_filter_is_searchable(qapp):
     from raptor.gui.ui.results import ResultsDock
     dock = ResultsDock()
-    dock.set_hierarchy_options({100: "A ▸ Gens", 101: "B"}, 0)
+    dock.set_hierarchy_options({99: "A", 100: "A ▸ Gens", 101: "B"}, 0)
     combo = dock._hier_filter_combo
-    assert combo.isEditable()
-    assert [combo.itemText(i) for i in range(combo.count())] == ["All", "A ▸ Gens", "B"]
-    assert combo.itemData(1) == 100
-    assert Qt.MatchFlag.MatchContains == combo.completer().filterMode()
+    assert [combo.itemText(i) for i in range(combo.count())] == [
+        "Whole model", "A", "A ▸ Gens", "B"]
+    chosen = []
+    dock.hierarchy_filter_changed.connect(chosen.append)
+    combo._open()
+    popup = combo._popup
+    assert popup._items[100].parent() is popup._items[99]
+    popup.scope_chosen.emit(100)
+    assert chosen == [100] and combo.currentData() == 100
+    popup.scope_chosen.emit(0)
+    assert chosen == [100, 0] and combo.is_home()
+    popup.close()
 
 
 def test_setting_the_text_of_a_searchable_combo_selects_that_entry():

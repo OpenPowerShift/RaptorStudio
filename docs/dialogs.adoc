@@ -322,6 +322,7 @@ that do not match.
 |*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
 |*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
 |*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
+|*Live figures* |tick box |*Roll the figures to their new values*, on by default. While a batch runs, the digits on the Results *Overview* cards roll up or down as the figures change. When it is off, or *Reduce motion* is on, each number changes at once.
 |*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
@@ -341,6 +342,7 @@ that do not match.
 |*Open another model in* |choice |*A new window* (the default) or *This window (closing the open model)*. A window that holds nothing, or only an untouched new model, is always reused.
 |*Cores for full-speed runs* |read-only |The cores a full-speed run uses, shown as `Automatic (N)` or a number. It is a read-out: change the value in the Run panel or the Cores box beside *Run*.
 |*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
+|*Notifications* |tick box |*Notify me when a run ends*, on by default. A run that took more than 10 seconds shows a desktop notification when it finishes, fails or needs an answer, if you are using another program at the time.
 |*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
 |*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
 |===
@@ -384,7 +386,7 @@ the simulation.
 |===
 
 Rows with a *Reset* button restore that setting's default without closing the
-dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Notifications*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
 
 *OK* saves every change. *Cancel* discards them. *Help* opens this section.
 Most settings apply at once, but *Interface scale* and *Language* need a

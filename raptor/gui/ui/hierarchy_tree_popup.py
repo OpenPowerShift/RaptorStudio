@@ -201,7 +201,7 @@ class HierarchyTreePopup(QFrame):
             self._current = [int(r) for r in current]
             root = self.tree.invisibleRootItem()
             self._system_item = None
-            if self.mode == SCOPE:
+            if self.mode == SCOPE and self.home_text:
                 item = QTreeWidgetItem(root, [i18n.tr(self.home_text), ""])
                 item.setData(0, _REF, int(self.home_data or 0))
                 item.setData(0, _PATH, "")

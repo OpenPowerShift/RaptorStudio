@@ -118,6 +118,7 @@ def generate_lines():
     app = QApplication.instance() or QApplication([])
     from raptor.gui.commands import base_tooltip
     from raptor.gui.ui.main_window import MainWindow
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
     from raptor.gui.widgets.ribbon import RibbonGroup
     w = MainWindow()
     w.show()
@@ -155,8 +156,8 @@ def generate_lines():
                 tip = esc(base_tooltip(act))
                 sc = act.shortcut().toString() if act.shortcut() else ""
                 rows.append((name, tip, sc))
-            for wtype in (QSpinBox, QDoubleSpinBox, QComboBox, QCheckBox,
-                          QLineEdit):
+            for wtype in (QSpinBox, QDoubleSpinBox, QComboBox,
+                          HierarchyTreePicker, QCheckBox, QLineEdit):
                 for widget in group.findChildren(wtype):
                     # The text box inside a number field or an editable
                     # choice is part of that control, not a control.
@@ -169,6 +170,8 @@ def generate_lines():
                         label = f"number, now {widget.value():g}"
                     elif isinstance(widget, QComboBox):
                         label = (f"choice, now {widget.currentText()}" if widget.currentText() else "choice")
+                    elif isinstance(widget, HierarchyTreePicker):
+                        label = "choice"
                     elif isinstance(widget, QCheckBox):
                         label = "tick box"
                     else:

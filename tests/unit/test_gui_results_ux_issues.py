@@ -487,7 +487,9 @@ def test_capacity_cost_and_weak_default_orders(rich_dock):
         Qt.SortOrder.DescendingOrder
     totals = [cost.item(r, 5).data(RAW_VALUE_ROLE)
               for r in range(cost.rowCount())]
-    assert totals == sorted(totals, reverse=True)
+    # ... and their total last, whatever the order
+    assert totals[:-1] == sorted(totals[:-1], reverse=True)
+    assert totals[-1] == pytest.approx(sum(totals[:-1]))
 
     weak_index = next(i for i in range(rich_dock._details_tabs.count())
                       if rich_dock._details_tabs.tabText(i) == "Weak Link")

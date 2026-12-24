@@ -325,11 +325,19 @@ the results of the last run. The Results panel is tabbed at the bottom of the wi
 and can be floated with *Results ▸ Float Window*.
 
 Before any run the panel says *No results yet — click Run (F5).* While a batch
-runs it says *Running — results appear here as the first runs finish.* The
-*Charts* and *Drivers* tabs then fill in from the runs finished so far, with
-*Animate* on or off, and are redrawn at most every 10 seconds. A chart keeps
-its picture on screen while it is redrawn from more runs. After a run every tab
-is filled in:
+runs it says *Running — results appear here as the first runs finish.* Every
+tab then fills in from the runs finished so far, with *Animate* on or off:
+
+* *Overview*, *Drivers*, *Tables* and *Charts* carry a *Preliminary* chip and
+say how many runs their figures are from. The *Overview* cards follow the
+status bar, and each digit rolls up or down to its new value. (To have
+the numbers change at once, turn off *Live figures* in Preferences ▸ Appearance.) The other tabs are redrawn at most
+every 10 seconds, and a chart keeps its picture on screen while it is redrawn.
+* *Event Log* lists the runs whose logs are ready, in run order. A finished
+run's log does not change.
+* *Report Text* shows the start of each report so far, marked *Preliminary*.
+
+After a run every tab is complete:
 
 [cols="2,5",options="header"]
 |===
@@ -338,9 +346,8 @@ is filled in:
 |Overview |The *System health* bar, which shows the share of simulated time spent up, degraded, and down, averaged across runs. A *Mission health* bar for a phased model. The run-settings line and the headline cards: Availability, Reliability, mean time between downing events (MTBDE), mean down time (MDT), mean time between maintenance (MTBM), mean maintenance time (MMT), and System Failures. Each card shows the value before the last run, the change, and whether the change is larger than the run-to-run spread. *Clear comparison* forgets the previous run. *Play the story* opens xref:reference:dialogs.adoc#dialog-results-story[Results Story].
 |Drivers |Which elements, and which kind of waiting, caused the system's
 downtime (and, with capacity analysis, its lost capacity), calculated from the
-event log. It shows the cause breakdown, the outage anatomy, and year-by-year
-charts.
-|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
+event log. See <<panel-drivers>>.
+|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost. The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy. Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
 |Charts |Every result chart, grouped by the question it answers. See
 <<panel-charts>>.
 |Event Log |The per-trial story, one coloured row per event. Filter by text
@@ -390,11 +397,24 @@ xref:reference:manual.adoc#results[Reading results] in the Reference Manual.
 [[panel-drivers]]
 === The Drivers tab
 
-The Drivers tab ranks the elements by their share of system downtime. Each
+The Drivers tab is one page of charts, and the list on the left goes to each of
+them: *Where the downtime goes*, *What starts the outages*, *How the outages
+unfold*, *Downtime year by year*, and, with capacity analysis, *Lost capacity*
+and *Downtime against lost capacity*. A chart the run has no data for is left
+out.
+
+*What starts the outages* ranks the elements by their share of system downtime. Each
 row can be expanded to show the causes behind that share: hands-on repair,
 waiting for a spare, waiting for people or equipment, logistics delay, planned
-maintenance, and other delays. The tab also shows the outage anatomy and the
-year-by-year build-up.
+maintenance, and other delays.
+
+When each run covers at least two years, one bar for each year shows the share
+of runs with that much downtime in it: under a day, 1 to 7 days, 1 to 4 weeks,
+or longer. The space above a bar is the runs that had no downtime. If the
+Charts tab has an availability target, a line shows the share of runs that
+missed it. Point at a bar to read the numbers. A model that does not count time
+(miles or cycles, for example) has no years: its runs are cut into equal round
+lengths, such as 1,000 miles, and the bars count downtime in that unit.
 
 RAPTOR Studio calculates the drivers automatically when the tab is shown, with
 a progress dialog that can be cancelled. If the run has no detailed event log,
@@ -709,7 +729,10 @@ application and carries the run's live numbers.
 control is disabled. Messages that matter stay longer.
 |Run clock |*Run 3 of 10*, the simulated time while *Animate* is on, the run
 mode (*Running (8 cores)*, *Paused*, *Stopping (8 cores)*) and the time left.
-Hover for the full sentence and the expected completion time.
+Hover for the full sentence and the expected completion time. The time left
+appears after about 5 seconds. RAPTOR Studio works it out again every 5 seconds
+from the speed of the last 30 seconds, and counts the time it takes to add the
+finished runs to the results.
 |Progress |The run's percentage and, during a save or export, the same kind of
 progress.
 |Live readouts |During *Animate*: the system-status square, the active phase
@@ -731,6 +754,25 @@ has. Click to change it.
 A message that is passing never pushes the run's numbers off the bar: the
 readouts step aside until the message clears. On a narrow window, RAPTOR Studio
 removes the run mode first, then the *Run* and *t =* captions.
+
+[[run-progress-minimized]]
+=== Following a run with the window minimised
+
+You do not have to open RAPTOR Studio to see how a run is going:
+
+* *The window title* leads with the progress, for example *43% · ≈ 12 min left ·
+WindFarm7.rbds — RAPTOR Studio*. Most desktops show the title when you point at
+the taskbar button. After the last run it reads *Preparing results*.
+* *The taskbar button* shows the same progress. On Windows the button fills up,
+and turns yellow while the run is paused and red if it fails. On macOS the Dock
+icon carries the percentage. KDE's task manager and Ubuntu's dock draw a small
+bar when RAPTOR Studio's launcher is installed: the Linux packages install it,
+and `raptor register-file-types` does so for a pip install. Other desktops,
+plain GNOME included, show no bar.
+* *A notification* says when the run finishes, fails or needs an answer, if you
+are using another program and the run took more than 10 seconds. It gives the
+number of runs and the availability. Switch it off with
+*Preferences ▸ Working ▸ Notifications*.
 
 [[panel-file-view]]
 == File view

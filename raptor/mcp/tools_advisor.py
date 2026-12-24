@@ -287,7 +287,7 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
     Needs a run made with `attribution=True`. Each run's system outages
     (exact start and end times) are cut on period boundaries, giving one
     availability per (run, period). `year_length` is in the model's time
-    unit and defaults to 8,760 when that unit is hours; `offset` moves the
+    unit and defaults to a year when that unit measures time; `offset` moves the
     first boundary; `below` (e.g. 0.97) adds the share of periods under that
     availability with a 95 % interval. The last, incomplete period of each
     run is left out and counted in `dropped_partial_periods`.
@@ -297,7 +297,9 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
     period number: years within one life are not independent, and late life
     differs from early life when equipment ages), `worst` (the ten worst
     periods with their run), and a one-sentence `sentence`. The run's own
-    average availability equals the mean of its periods.
+    average availability equals the mean of its periods. `downtime` gives,
+    for each period, the share of runs with no downtime and then in each
+    band of downtime; `edges` are where the bands end, in the model's unit.
 
     With capacity analysis there is also `capacity`: the same statistics
     for capacity-weighted availability (energy delivered / flow generated x

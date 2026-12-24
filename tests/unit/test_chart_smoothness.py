@@ -158,6 +158,8 @@ def test_the_foreground_run_redraws_the_live_rows_on_a_throttle(qapp, monkeypatc
         def update_live_lines(self, **kwargs):
             calls.append(kwargs)
 
+        def show_live_overview(self, *_a): pass
+
     class Progress:
         def setValue(self, _v): pass
         def setVisible(self, _v): pass

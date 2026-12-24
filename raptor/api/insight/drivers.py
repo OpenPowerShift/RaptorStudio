@@ -53,13 +53,13 @@ def periods(workspace: Any, run_id: str, length: float | None = None, *,
             offset: float = 0.0, below: float | None = None,
             partial: str = "drop", rows: bool = False) -> dict[str, Any]:
     """Availability period by period for a run made with attribution.
-    `length` defaults to a year when the model's unit is hours.
+    `length` defaults to a year when the model's unit measures time.
 
     With capacity analysis the summary also has ``capacity``: the same
     statistics for capacity-weighted availability (energy delivered /
     flow generated x period), from the run's capacity sink.  `rows` adds
     ``rows``, one entry per (run, period), for an export."""
-    from raptor.api.insight.periods import HOURS_PER_YEAR, PeriodSpec, period_summary
+    from raptor.api.insight.periods import PeriodSpec, period_summary, year_length
     from raptor.api.run import run_dir
     if below is not None and not (isinstance(below, (int, float))
                                   and not isinstance(below, bool)
@@ -69,10 +69,10 @@ def periods(workspace: Any, run_id: str, length: float | None = None, *,
     attribution = read(workspace, run_id)
     units = str(attribution.get("units") or "")
     if length is None:
-        if not units.lower().startswith("hour"):
+        length = year_length(units)
+        if length is None:
             raise ValueError(
-                f"the model's time unit is {units or 'not set'}: give the period length in that unit")
-        length = HOURS_PER_YEAR
+                f"the model's unit is {units or 'not set'}, which has no years: give the period length in that unit")
     path = run_dir(workspace, run_id) / "outages.json"
     if not path.is_file():
         raise NoAttribution(

@@ -46,4 +46,5 @@ jobs:
         run: |
           python -c "import raptor, PySide6; print('raptor', raptor.__version__, 'Qt', PySide6.__version__)"
           pytest tests/unit/test_gui_minimap.py tests/unit/test_canvas_layers.py \
+            tests/unit/test_run_beacon.py \
             -q -p no:cacheprovider

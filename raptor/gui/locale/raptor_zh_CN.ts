@@ -2117,6 +2117,10 @@
       <translation>正在完成单步运行 — 请等待其结果</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>有一次运行未正常结束</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>继续</translation>
     </message>
@@ -4921,6 +4925,22 @@ A logpoint shows Logged/Matched.</source>
       <translation>开启此项时，可动画的图表（逐次运行的层级图）绝不会播放；改为显示静态摘要。动画始终需要主动开启。</translation>
     </message>
     <message>
+      <source>Roll the figures to their new values</source>
+      <translation>让数字滚动到新值</translation>
+    </message>
+    <message>
+      <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
+      <translation>批量运行期间，概览卡片上的数字随数值变化向上或向下滚动</translation>
+    </message>
+    <message>
+      <source>Live figures:</source>
+      <translation>实时数字：</translation>
+    </message>
+    <message>
+      <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
+      <translation>关闭：批量运行期间卡片仍会更新，但数字会立即改变。“减少动态效果”也会关闭滚动。</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>显示状态颜色图例</translation>
     </message>
@@ -5091,6 +5111,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>运行结束时通知我</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>通知:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>开启：运行时间超过 10 秒的任务在结束、失败或需要您回答时，如果您正在使用其他程序，则显示桌面通知。无论是否开启，窗口标题和任务栏按钮都会显示进度。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -5661,20 +5693,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>布局已重置</translation>
     </message>
     <message>
-      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
-      <translation>离对角线越远，说明停机时间高估或低估了它造成的能量损失。</translation>
+      <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
+      <translation>虚线上两个占比相等。位于虚线上方的元素损失的流量比其停机时间所显示的更多，下方的则更少。</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
       <translation>停机时间去向</translation>
     </message>
     <message>
-      <source>What starts the outages (share of system downtime)</source>
-      <translation>停运的起因（占系统停机时间的比例）</translation>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>系统的全部停机时间，按时间花在什么上划分。</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>逐期观察：糟糕时期的样子（线 = 典型值，带 = 80% 和 90% 区间，点 = 最差值）</translation>
+      <source>What starts the outages</source>
+      <translation>停运的起因</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>由各元素引发的停运占系统停机时间的比例。线条表示 ± 2 个标准误差。</translation>
+    </message>
+    <message>
+      <source>Downtime year by year</source>
+      <translation>逐年停机时间</translation>
+    </message>
+    <message>
+      <source>The share of runs with this much downtime. The space above a bar is the runs with none.</source>
+      <translation>具有相应停机时间的运行所占比例。柱形上方的空白是没有停机的运行。</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>年</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>容量损失</translation>
+    </message>
+    <message>
+      <source>Downtime against lost capacity</source>
+      <translation>停机时间与容量损失对比</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5685,12 +5741,44 @@ A logpoint shows Logged/Matched.</source>
       <translation>容量损失占比 →</translation>
     </message>
     <message>
-      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
-      <translation>停运的形态（起始于 → 然后 → 然后；高度 = 停机时间占比）</translation>
+      <source>How the outages unfold</source>
+      <translation>停运的发展过程</translation>
     </message>
     <message>
-      <source>Who loses the capacity, not just the uptime</source>
-      <translation>谁损失了容量，而不仅仅是运行时间</translation>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>从左到右：先是引发停运的原因，然后是使系统持续停机的原因。高度为停机时间占比。</translation>
+    </message>
+    <message>
+      <source>Drivers</source>
+      <translation>停机主因</translation>
+    </message>
+    <message>
+      <source>Under a day</source>
+      <translation>不到 1 天</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1 至 7 天</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1 至 4 周</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>超过 4 周</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least} 至 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>无停机</translation>
+    </message>
+    <message>
+      <source>Which elements cost the most flow, not just the most uptime.</source>
+      <translation>哪些元素损失的流量最多，而不仅仅是损失的运行时间最多。</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5699,6 +5787,26 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>其中一部分通过依赖它的块损失</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>不到 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>超过 {least} {unit}</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>第 {number} 年</translation>
+    </message>
+    <message>
+      <source>Downtime in each {length} {unit}</source>
+      <translation>每 {length} {unit}的停机时间</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}：{runs} 次运行</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5717,8 +5825,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>批次仍在运行：停机因素会在每次运行完成时计算，并在运行期间填入此处。</translation>
     </message>
     <message>
-      <source> ({how})</source>
-      <translation>（{how}）</translation>
+      <source>Below the {target} target</source>
+      <translation>低于目标 {target}</translation>
+    </message>
+    <message>
+      <source>Loss is {how}.</source>
+      <translation>损失的分摊方式：{how}。</translation>
     </message>
     <message>
       <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
@@ -5765,12 +5877,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>仅显示某个层级内部的内容（以及其中的层级）</translation>
     </message>
     <message>
-      <source>Top level only</source>
-      <translation>仅顶层</translation>
-    </message>
-    <message>
       <source>Clear the text</source>
       <translation>清除文本</translation>
+    </message>
+    <message>
+      <source>Top level only</source>
+      <translation>仅顶层</translation>
     </message>
     <message>
       <source>Empirical Data</source>
@@ -9019,10 +9131,6 @@ Continue?</source>
       <translation>概览</translation>
     </message>
     <message>
-      <source>Drivers</source>
-      <translation>停机主因</translation>
-    </message>
-    <message>
       <source>Tables</source>
       <translation>表格</translation>
     </message>
@@ -9191,6 +9299,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>归档文件包含其生成时所用的模型和运行设置。</translation>
     </message>
     <message>
+      <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
+      <translation>尚无任何运行的日志就绪。日志从运行 1 开始按运行顺序到达，每次几个运行。</translation>
+    </message>
+    <message>
       <source>No events to show for this run.</source>
       <translation>本次运行没有可显示的事件。</translation>
     </message>
@@ -9221,6 +9333,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Run {count} of {total} complete</source>
       <translation>已完成 {count}/{total} 次运行</translation>
+    </message>
+    <message>
+      <source>The logs of {done} of {total} runs so far. A finished run's log does not change.</source>
+      <translation>目前为 {total} 次运行中 {done} 次的日志。已完成运行的日志不会改变。</translation>
     </message>
     <message>
       <source>{runs} of {time}{unit} each</source>
@@ -9317,6 +9433,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
       <translation>在各次单独运行中观察到的最低值和最高值。</translation>
+    </message>
+    <message>
+      <source>Total of the rows shown</source>
+      <translation>所示各行合计</translation>
     </message>
     <message>
       <source>Results in the model file</source>
@@ -9591,6 +9711,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>此模型没有成本分析。
 
 当在运行面板的“分析”部分启用“成本”时（且块定义了成本），将对成本进行仿真。</translation>
+    </message>
+    <message>
+      <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
+      <translation>每个层级内所含内容的值，因此位于另一层级内的层级会计入两行，但在合计中只计一次。</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -9889,10 +10013,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>在图上绘制哪个结果</translation>
     </message>
     <message>
-      <source>Go to hierarchy…</source>
-      <translation>转到层级…</translation>
-    </message>
-    <message>
       <source>Cores</source>
       <translation>核心</translation>
     </message>
@@ -9939,6 +10059,38 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Not allowed</source>
       <translation>不允许</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>运行正在等待您的回答。</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}：{runs} 次运行已完成</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}：运行失败</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>正在停止</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>可用度 {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>重要度 {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>正在准备结果</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>已在 {percent} 暂停</translation>
     </message>
     <message>
       <source>t =</source>
@@ -12091,10 +12243,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>停机时间占比</translation>
     </message>
     <message>
-      <source>Lost capacity</source>
-      <translation>容量损失</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>薄弱环节（自身指标）</translation>
     </message>
@@ -12841,12 +12989,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（非任务）</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>年度图表要求模型的时间单位为小时；此模型以 %1 计量。</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>年度图表需要以时间计量的模型；此模型以 %1 计量。</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>需要至少整年长度的运行（8,760 小时）；此次运行为 %1 小时。</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>年度成本需要以时间计量的模型；此模型以 %1 计量。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>需要至少整年长度的运行（%1 %2）；此次运行为 %3 %4。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>需要至少整一年的运行（%1 %2）。</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -13167,10 +13323,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Who loses the capacity</source>
       <translation>谁损失了容量</translation>
-    </message>
-    <message>
-      <source>Downtime against lost capacity</source>
-      <translation>停机时间与容量损失对比</translation>
     </message>
     <message>
       <source>Downtime share against lost capacity</source>
@@ -14819,10 +14971,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>未记录到停运，因此每年都完全可用：没有可逐年绘制的内容。</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>需要至少整一年的运行 (8,760 小时)。</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>
