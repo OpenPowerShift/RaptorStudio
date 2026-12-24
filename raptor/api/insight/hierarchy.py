@@ -927,7 +927,9 @@ def sankey(attribution: dict[str, Any] | None,  # noqa: C901, PLR0912, PLR0915 -
     for node_id, causes, value in sorted(
             flows, key=lambda flow: not flow[0].startswith("hier-")):
         known = sum(causes.values())
-        if known > value > 0:             # never more out of a node than in
+        # An element's record leaves out causes under `CAUSE_FLOOR`: share that
+        # sliver among the rest rather than show it as unexplained.
+        if value > 0 and known >= 0.99 * value:
             causes = {c: amount * value / known for c, amount in causes.items()}
         elif value - known > noise:
             causes["unattributed"] = value - known

@@ -597,3 +597,16 @@ def test_the_sankey_causes_add_up_to_the_whole_loss():
         causes = sum(node["value"] for key, node in nodes.items()
                      if key.startswith("cause-"))
         assert causes == pytest.approx(nodes["lost"]["value"])
+
+
+def test_a_pruned_sliver_of_cause_is_not_a_node_of_its_own():
+    attribution = _attribution()
+    for item in attribution["capacity"]["elements"]:
+        item["causes"] = {"repair": 0.9995}      # 0.05 % was under the floor
+    lost = sum(item["lost_energy"]["mean"]
+               for item in attribution["capacity"]["elements"])
+    attribution["capacity"]["lost_energy"] = {"mean": lost}
+    spec = charts.capacity_sankey(attribution)
+    causes = {node["id"]: node["value"] for node in spec.provenance["nodes"]
+              if node["id"].startswith("cause-")}
+    assert causes == {"cause-repair": pytest.approx(lost)}
