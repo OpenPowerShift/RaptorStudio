@@ -477,7 +477,7 @@ def _apply_friendly(row: dict, obj: dict, field_map: ColumnMap) -> None:
 def _row_id(row: dict) -> int:
     try:
         return int(float(row.get("ID") or row.get("objectNum") or 0))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0
 
 
@@ -590,7 +590,7 @@ def _emit_element(row: dict, section: str, inferred_pid: int | None = None,
                          int(float(row["ToID"]))]
             for c in _LINK_ENDPOINT_COLS:
                 legacy.pop(c, None)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             obj.pop("from", None)
     obj.update(friendly)
     if legacy:
@@ -1078,7 +1078,7 @@ def _shared_parent(link: dict, parents: dict) -> int | None:
         return None
     try:
         return int(float(ends[0]))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
@@ -1111,7 +1111,7 @@ def _derive(sections: dict, link_pid_missing: list[dict]) -> None:
                                     ("RDist", "#RParam")):
             try:
                 dist = int(float(row.get(dist_col, "")))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
             if dist != _EMPIRICAL:
                 row[count_col] = str(dist_param_count(dist))
@@ -1240,7 +1240,7 @@ def _restoration_v3(row: dict) -> None:
     try:
         factor = float(row.get("_RestoreFactor", 0.0) or 0.0)
         rtype = int(float(row.get("_RestoreType", 0) or 0))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return
     if factor <= 0.0:
         # Off is the default (the template has no such column), so drop

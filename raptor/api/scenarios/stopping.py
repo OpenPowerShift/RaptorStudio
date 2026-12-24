@@ -250,6 +250,7 @@ def run_to_precision(
     seed: int | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,
+    validated: bool = False,
     **run_options: Any,
 ) -> PrecisionRun:
     """Run the model in growing batches until the relative width is met.
@@ -258,7 +259,8 @@ def run_to_precision(
     names the pass and how far the last one was from the target); `abort` (a
     `threading.Event`) stops between passes, and the last completed batch
     is kept.  Extra keyword arguments go to `raptor.api.run.run`
-    (`timeout_s`, `attribution`, ...).
+    (`timeout_s`, `attribution`, ...). The model is checked once, by the
+    first pass, unless the caller has already `validated` it.
     """
     from raptor.api.run import run as run_api
 
@@ -285,7 +287,9 @@ def run_to_precision(
                     lambda done, _total, n=trials, text=label: progress(done, n, text))
         latest = _one_pass(functools.partial(
                                run_api, workspace, model_id, num_runs=trials,
-                               workers=workers, seed=seed, abort=abort, **options),
+                               workers=workers, seed=seed, abort=abort,
+                               validated=validated or result is not None,
+                               **options),
                            trials, abort, first=result is None)
         if latest is None:
             # stopped part-way through a pass: the last whole pass stands

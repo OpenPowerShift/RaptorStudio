@@ -303,3 +303,88 @@ def test_formula_text_repetition_is_refused_not_allocated():
     assert "cannot be multiplied" in sheet.cell(0, 0).error
     assert "cannot be multiplied" in sheet.cell(0, 2).error
     assert sheet.value(0, 3) == pytest.approx(3.0)
+
+
+@pytest.mark.parametrize("formula", [
+    "=1<<20000000000", "=8>>1", "=7//2", "=1|2", "=1&2", "=~1", "=1 in 2", "=not 1"])
+def test_an_operator_a_spreadsheet_does_not_have_is_refused(formula):
+    sheet = S.Sheet("calc", rows=[[S.Cell(formula=formula)]])
+    S._resolve_formulas(sheet)
+    assert sheet.value(0, 0) is None
+    assert "operator" in sheet.cell(0, 0).error
+
+
+def test_every_supported_operator_still_evaluates():
+    sheet = S.Sheet("calc", rows=[[S.Cell(value=6), S.Cell(formula=f)] for f in (
+        "=+A1+2-1", "=A1*3/2", "=2^3", "=-A1", "=50%*A1", "=IF(A1>=6,1,0)",
+        "=IF(A1<>6,1,0)", "=IF(A1=6,1,0)", "=ROUND(A1/7,2)", "=ROUND(1234,-2)")])
+    S._resolve_formulas(sheet)
+    assert [row[1].value for row in sheet.rows] == pytest.approx(
+        [7, 9, 8, -6, 3, 1, 0, 1, 0.86, 1200])
+
+
+def test_a_result_that_grows_along_a_chain_is_bounded():
+    """Each of these doubles its size per cell: 60 cells would need exabytes."""
+    for last, grow in (('="ab"', "=A{0}+A{0}"), ("=9", "=A{0}*A{0}")):
+        rows = [[S.Cell(formula=grow.format(i + 2))] for i in range(60)]
+        sheet = S.Sheet("calc", rows=[*rows, [S.Cell(formula=last)]])
+        S._resolve_formulas(sheet)
+        assert "result is too" in sheet.cell(0, 0).error
+
+
+def test_rounding_to_a_huge_negative_place_is_not_built_as_an_integer():
+    sheet = S.Sheet("calc", rows=[[S.Cell(formula="=ROUND(5,-20000000000)")]])
+    S._resolve_formulas(sheet)
+    assert sheet.value(0, 0) == 0
+
+
+@pytest.mark.parametrize("end, value, error", [
+    ("=1", 5000, ""), ("=NOPE(1)", None, "does not support"),
+    ("=A1", None, "refers to itself")])
+def test_a_long_formula_chain_evaluates_each_cell_once(monkeypatch, end, value, error):
+    compiled = []
+    real = S._Formula._compile
+    monkeypatch.setattr(S._Formula, "_compile",
+                        lambda self, text: compiled.append(text) or real(self, text))
+    count = 5000
+    sheet = S.Sheet("calc", rows=[
+        *([S.Cell(formula=f"=A{i + 2}+1")] for i in range(count - 1)),
+        [S.Cell(formula=end)]])
+    S._resolve_formulas(sheet)
+    assert len(compiled) == count
+    assert sheet.value(0, 0) == value
+    assert all(error in row[0].error and bool(row[0].error) == bool(error)
+               for row in sheet.rows)
+
+
+def test_a_sum_over_formulas_below_it_asks_for_them_together(monkeypatch):
+    runs = []
+    real = S._Formula._run
+    monkeypatch.setattr(S._Formula, "_run",
+                        lambda self, *a: runs.append(1) or real(self, *a))
+    sheet = S.Sheet("calc", rows=[
+        [S.Cell(formula="=SUM(A2:A501)")], *([S.Cell(formula="=1+1")] for _ in range(500))])
+    S._resolve_formulas(sheet)
+    assert sheet.value(0, 0) == 1000
+    assert len(runs) == 502
+
+
+def test_repeated_ods_cells_count_towards_the_cell_limit(tmp_path):
+    path = tmp_path / "data.ods"
+    head, rest = ODS_CONTENT.split("<table:table-row>", 1)
+    tail = rest[rest.index("</table:table>"):]
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("content.xml", head + (
+            '<table:table-row table:number-rows-repeated="19999">'
+            '<table:table-cell table:number-columns-repeated="512" '
+            'office:value-type="float" office:value="1"/></table:table-row>') + tail)
+    with pytest.raises(S.SheetError, match="2,000,000 cells"):
+        S.read_sheet(path)
+
+
+def test_xlsx_rows_count_towards_the_cell_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "MAX_CELLS", 1000)
+    path = tmp_path / "data.xlsx"
+    _xlsx(path, _sheet_xml('<row r="1"><c r="SR1"><v>1</v></c></row>' * 3))
+    with pytest.raises(S.SheetError, match="1,000 cells"):
+        S.read_sheet(path)

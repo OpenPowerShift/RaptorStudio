@@ -524,13 +524,16 @@ and the pass history). Availability and reliability are watched as the part
 lost (1 − value) unless `on` says otherwise; a time such as `system.mdt` is
 watched as itself. The stop rule is half-width ≤ r/(1+r) × mean with
 Student's t at `confidence` (0.95). `max_trials` is held to the server's
-`--max-runs`.
+`--max-runs`: left out, it is lowered to that (`max_trials_capped` says so);
+one given above it is refused. `run_length` and `date` apply to every pass;
+`num_runs` is ignored, with a warning.
 
 `what_if`, `sensitivity`, `recommend_changes` and the optimisers are held
 to the same limits as a run: `trials` (or the model's own NumRuns when it
 is left out) within `--max-runs`, a finite `timeout_s` up to a day, and a
 bounded number of variants. Their scratch copies and intermediate runs are
-removed when they finish.
+removed when they finish. These, `compare_models` and `sweep_parameter`
+refuse a model with validation errors, as `simulate` does.
 
 Use `simulate` for a batch that fits in one tool call, and `start_run` when
 it does not:

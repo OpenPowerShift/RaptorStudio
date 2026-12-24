@@ -728,6 +728,8 @@ def sweep(
     if num_runs < 1:
         raise ValueError("num_runs must be at least 1")
     source = workspace.get(model_id)
+    from raptor.api.preflight import require_valid
+    require_valid(source.rbd)
     rows: list[dict] = []
     created: list[str] = []
     try:
@@ -752,7 +754,7 @@ def sweep(
             update_element(workspace, copy_id, selector, {field: val})
             result = run(workspace, copy_id, num_runs=num_runs,
                          timeout_s=120, confirm_long_run=True,
-                         abort=abort)
+                         abort=abort, validated=True)
 
             # Provenance: the run that produced this row, and how many
             # replications it actually completed (a sweep row whose runs

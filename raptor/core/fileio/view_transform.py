@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import itertools
 import logging
+import math
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -110,6 +111,15 @@ class ViewTransform:
                    dy_min=float(d["dy_min"]))
 
 
+def _position(row: dict) -> tuple[float, float]:
+    """A row's stored x and y; raises ValueError for a NaN or infinity
+    (`validate` reports it), which no scale can be derived from."""
+    x, y = float(row["xPos"]), float(row["yPos"])
+    if not (math.isfinite(x) and math.isfinite(y)):
+        raise ValueError("a position must be finite")
+    return x, y
+
+
 def collect_positions(rbd: Any) -> tuple[list[float], list[float]]:
     """x and y of every positioned block, node and hierarchy (the ID=0
     default-template rows carry no real position)."""
@@ -126,10 +136,11 @@ def collect_positions(rbd: Any) -> tuple[list[float], list[float]]:
             except (TypeError, ValueError, OverflowError):
                 continue
             try:
-                xs.append(float(r["xPos"]))
-                ys.append(float(r["yPos"]))
+                x, y = _position(r)
             except (TypeError, ValueError, KeyError):
                 continue
+            xs.append(x)
+            ys.append(y)
     return xs, ys
 
 
@@ -150,7 +161,7 @@ def collect_levels(rbd: Any) -> dict[int, tuple[list[float], list[float]]]:
             try:
                 if int(float(r.get("ID", 0))) == 0:
                     continue
-                x, y = float(r["xPos"]), float(r["yPos"])
+                x, y = _position(r)
                 parent = int(float(r.get(_PARENT_COL[name], 0) or 0))
             except (TypeError, ValueError, KeyError, OverflowError):
                 continue
@@ -221,8 +232,7 @@ def _levels_by_kind(rbd: Any,
                 ident = int(float(r.get("ID", 0)))
                 if ident == 0:
                     continue
-                x = float(r["xPos"])
-                y = float(r["yPos"])
+                x, y = _position(r)
                 parent = int(float(r.get(_PARENT_COL[name], 0) or 0))
             except (TypeError, ValueError, KeyError, OverflowError):
                 continue
@@ -320,7 +330,7 @@ def rebase(rbd: Any, source: ViewTransform, target: ViewTransform) -> None:
             continue
         for r in sec.rows:
             try:
-                x, y = float(r["xPos"]), float(r["yPos"])
+                x, y = _position(r)
             except (TypeError, ValueError, KeyError):
                 continue
             mx, my = target.to_model(*source.to_scene(x, y))
@@ -481,9 +491,9 @@ def _convert_elements(rbd: Any, source: ViewTransform,
             try:
                 if int(float(r.get("ID", 0))) == 0:
                     continue          # the template row is not placed
-                x, y = float(r["xPos"]), float(r["yPos"])
+                x, y = _position(r)
                 parent = int(float(r.get(parent_col, 0) or 0))
-            except (TypeError, ValueError, KeyError):
+            except (TypeError, ValueError, KeyError, OverflowError):
                 continue
             mx = (x - source.origin_x) * f
             my = FIXED_FLIP_BASE - (source.flip_base - y) * f

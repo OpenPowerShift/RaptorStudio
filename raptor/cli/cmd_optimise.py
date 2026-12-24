@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from raptor.api.preflight import InvalidModelError
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (emit_json, eprint, job_count, open_model,
                                refuse_archive, save_model_back, seed_arg,
@@ -162,6 +163,8 @@ def optimise_command(args: Any) -> int:
                 workers=max(1, args.jobs),
                 progress=study_progress(args),
             timeout_s=study_timeout(args))
+        except InvalidModelError:
+            raise                       # exit 3, not a usage error
         except ValueError as exc:
             raise CliError(str(exc), X.USAGE) from exc
         _measured(result, metric)
@@ -209,6 +212,8 @@ def pm_command(args: Any) -> int:
                 trials=args.trials, seed=args.seed, workers=max(1, args.jobs),
                 progress=study_progress(args),
             timeout_s=study_timeout(args))
+        except InvalidModelError:
+            raise                       # exit 3, not a usage error
         except ValueError as exc:
             raise CliError(str(exc), X.USAGE) from exc
         if args.apply:
@@ -268,6 +273,8 @@ def resources_command(args: Any) -> int:
                 workers=max(1, args.jobs),
                 progress=study_progress(args),
             timeout_s=study_timeout(args))
+        except InvalidModelError:
+            raise                       # exit 3, not a usage error
         except ValueError as exc:
             raise CliError(str(exc), X.USAGE) from exc
         _measured(result, metric)

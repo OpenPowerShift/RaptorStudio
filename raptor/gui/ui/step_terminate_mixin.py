@@ -14,8 +14,7 @@ from collections.abc import Callable
 
 from PySide6.QtWidgets import QApplication
 
-from raptor.gui.ui.window_support import (
-    _resume_cyclic_gc, _suppress_cyclic_gc)
+from raptor.gui.ui.window_support import WorkerThread
 from raptor.core.engine.reports import (
     build_end_of_run_report,
     build_final_results_report,
@@ -167,11 +166,6 @@ class StepTerminateMixin(_Base):
         writes plain data into `state`; every widget is touched by
         `_step_finalize_poll_tick`, on the GUI thread."""
         def worker():
-            # Same cyclic-GC rule as the background run: never let a pass
-            # walk Qt wrappers owned by the GUI thread. Reference-counted
-            # so an overlapping background worker cannot have GC re-enabled
-            # by this worker's exit (or vice versa).
-            _suppress_cyclic_gc()
             try:
                 state["result"] = job()
             except Exception as e:
@@ -181,12 +175,11 @@ class StepTerminateMixin(_Base):
                     traceback.format_exception_only(type(e), e)).strip() \
                     + "\n" + traceback.format_exc(limit=8)
             finally:
-                _resume_cyclic_gc()
                 state["done"] = True
 
         try:
-            thread = threading.Thread(target=worker, daemon=True,
-                                      name=f"raptor-step-{state['kind']}")
+            thread = WorkerThread(target=worker, daemon=True,
+                                  name=f"raptor-step-{state['kind']}")
             self._step_finalize_thread = thread
             thread.start()
         except Exception as e:

@@ -310,6 +310,8 @@ def optimise_spares(  # noqa: C901, PLR0912
     if mode == "meet" and target is None:
         raise ValueError("mode='meet' needs a target")
     rbd = workspace.get(model_id).rbd
+    from raptor.api.preflight import require_valid
+    require_valid(rbd)
     warnings = unrepairable_warnings(rbd, pools)
     selected = pools_from_model(rbd, pools)
     if not selected:
@@ -595,7 +597,7 @@ def _evaluate(workspace: Any, model_id: str,
         workspace, model_id,
         [{"label": "point", "assignments": assignments}],
         num_runs=trials, workers=workers, timeout_s=timeout_s, seed=seed,
-        abort=abort)
+        abort=abort, validated=True)       # `optimise_spares` checked it
     from raptor.api.batch import discard_runs
     row = results[0] if results else {}
     if row.get("error") or not row.get("run_id"):

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from raptor.core.distro_rules import (
+    draw_count_error,
     validate_distro_params,
 )
 from raptor.core.fileio.rbd import RbdFile
@@ -103,6 +104,9 @@ def rbds_schema() -> dict:
 def issues(rbd: RbdFile) -> list[Issue]:
     """Return all validation findings for *rbd*.
 
+    A NaN or infinity anywhere is reported on its own: every other rule
+    reads those numbers, so their findings would be wrong (or a crash).
+
     Combines:
     1. Structural rules from ``builder.validate()``.
     2. Distribution parameter range checks for blocks, events, phases
@@ -115,6 +119,10 @@ def issues(rbd: RbdFile) -> list[Issue]:
     # --- 0. The .rbds schema check's warnings (keys it kept but ignores) ---
     for msg in getattr(rbd, "format_warnings", None) or []:
         result.append(Issue("warning", "file", msg))
+    from raptor.core.input_rules import non_finite_violations
+    non_finite = non_finite_violations(rbd)
+    if non_finite:
+        return result + [Issue(v.severity, v.element, v.message) for v in non_finite]
     # --- 0b. A layout Raptor 7 would draw overlapping (never moved for you) ---
     crowded = layout_warning(rbd)
     if crowded:
@@ -130,6 +138,7 @@ def issues(rbd: RbdFile) -> list[Issue]:
 
     # --- 2. Distribution parameter ranges ---
     result.extend(_check_block_dist_params(rbd))
+    result.extend(_check_delay_draw_counts(rbd))
     result.extend(_check_event_dist_params(rbd))
     result.extend(_check_section_dist_params(rbd, "PHASES", "PhaseName", "Phase"))
     result.extend(_check_section_dist_params(rbd, "TRIGGERS", "TriggerName", "Trigger"))
@@ -163,6 +172,14 @@ def issues(rbd: RbdFile) -> list[Issue]:
     return result
 
 
+def _stored_params(row: dict, which: str) -> list[float]:
+    """A block's failure (`which="F"`) or repair (`"R"`) parameters, as many
+    as its count column says. A row has three parameter columns, whatever
+    the count claims (a file can hold 1e308; Empirical counts its points)."""
+    count = min(3, int(float(row.get(f"#{which}Param", "0"))))
+    return [float(row.get(f"{which}Param{i}", "0")) for i in range(1, count + 1)]
+
+
 def _check_life_against_repair(rbd: RbdFile) -> list[Issue]:
     """Warn about a block that fails faster than it can be repaired.
 
@@ -188,10 +205,8 @@ def _check_life_against_repair(rbd: RbdFile) -> list[Issue]:
                 continue
             f_code = int(float(row.get("FDist", "0")))
             r_code = int(float(row.get("RDist", "0")))
-            f_params = [float(row.get(f"FParam{i}", "0"))
-                        for i in range(1, int(float(row.get("#FParam", "0"))) + 1)]
-            r_params = [float(row.get(f"RParam{i}", "0"))
-                        for i in range(1, int(float(row.get("#RParam", "0"))) + 1)]
+            f_params = _stored_params(row, "F")
+            r_params = _stored_params(row, "R")
             life = describe_dist(f_code, f_params).get("mean")
             repair = describe_dist(r_code, r_params).get("mean")
         except (ValueError, TypeError):
@@ -495,9 +510,11 @@ def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
             continue
         if dist == 16:
             result += _check_empirical(row, "FEmp", element, "fail")
-        elif dist != 0 and n_params > 0:
-            err = validate_distro_params(dist, params[:n_params], "failure",
-                                         _units(rbd))
+        elif dist != 0:
+            # The engine draws with all three, whatever the count says.
+            err = (validate_distro_params(dist, params[:n_params], "failure",
+                                          _units(rbd)) if n_params > 0 else None
+                   ) or draw_count_error(dist, params, "failure")
             if err:
                 result.append(Issue("error", element, err))
 
@@ -510,12 +527,40 @@ def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
             continue
         if dist == 16:
             result += _check_empirical(row, "REmp", element, "repair")
-        elif dist != 0 and n_params > 0:
-            err = validate_distro_params(dist, params[:n_params], "repair",
-                                         _units(rbd))
+        elif dist != 0:
+            # The engine draws with all three, whatever the count says.
+            err = (validate_distro_params(dist, params[:n_params], "repair",
+                                          _units(rbd)) if n_params > 0 else None
+                   ) or draw_count_error(dist, params, "repair")
             if err:
                 result.append(Issue("error", element, err))
 
+    return result
+
+
+def _check_delay_draw_counts(rbd: RbdFile) -> list[Issue]:
+    """The draw-count limit for a block's other laws: the delays before and
+    after repair and the PM duration, whose parameters no other rule here
+    checks."""
+    result: list[Issue] = []
+    sec = rbd.sections.get("BLOCK_DATA")
+    for row in (sec.rows if sec else []):
+        if str(row.get("ID", "0")) == "0":
+            continue
+        for col, group, use in (("Pre-LDTDist", 1, "pre-repair delay"),
+                                ("Post-LDTDist", 2, "post-repair delay"),
+                                ("Dist", 3, "PM duration")):
+            if col == "Dist" and not _truthy(row.get("usesPM", "0")):
+                continue
+            try:
+                dist = int(float(row.get(col, "0")))
+                params = [float(row.get(f"Param{i}#{group}", "0")) for i in (1, 2, 3)]
+            except (ValueError, TypeError):
+                continue
+            err = draw_count_error(dist, params, use)
+            if err:
+                name = row.get("blockName") or f"Block {row.get('ID')}"
+                result.append(Issue("error", f"Block {row.get('ID')} '{name}'", err))
     return result
 
 

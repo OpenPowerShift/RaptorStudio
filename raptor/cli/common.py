@@ -128,16 +128,20 @@ def require_runnable(ws: Any, model_id: str, strict: bool = False) -> list[str]:
     errors = [i for i in found if i.severity == "error"]
     warns = [str(i) for i in found if i.severity == "warning"]
     if errors:
-        refused = [e for e in errors if _is_refusal(e)]
-        text = "\n".join(str(e) for e in errors)
-        raise CliError(
-            f"the model has {len(errors)} error(s):\n{text}",
-            REFUSED if refused and len(refused) == len(errors) else INVALID)
+        raise invalid_model(errors)
     if strict and warns:
         raise CliError(
             f"the model has {len(warns)} warning(s) (--strict):\n"
             + "\n".join(warns), INVALID)
     return warns
+
+
+def invalid_model(errors: list[Any]) -> CliError:
+    """The error that names a model's validation errors, with its exit code
+    (see `require_runnable`)."""
+    text = "\n".join(str(e) for e in errors)
+    return CliError(f"the model has {len(errors)} error(s):\n{text}",
+                    REFUSED if all(_is_refusal(e) for e in errors) else INVALID)
 
 
 def _is_refusal(issue: Any) -> bool:

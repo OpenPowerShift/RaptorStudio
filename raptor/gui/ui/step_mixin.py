@@ -26,7 +26,7 @@ from raptor.core.debug.step_gate import (
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
 from raptor.gui.ui.window_support import (
-    _live_state_signature, _resume_cyclic_gc, _suppress_cyclic_gc)
+    WorkerThread, _live_state_signature)
 
 
 
@@ -1032,7 +1032,6 @@ class StepMixin(_Base):
                                "system_state", None), s.time)
 
         def worker():
-            _suppress_cyclic_gc()
             try:
                 remaining = max_entries
                 total_entries = 0
@@ -1079,13 +1078,12 @@ class StepMixin(_Base):
                             ).strip()
                     + "\n" + traceback.format_exc(limit=8))
             finally:
-                _resume_cyclic_gc()
                 gate.finish()
                 end_fast_handoff()
                 state["done"] = True
 
-        thread = threading.Thread(target=worker, daemon=True,
-                                  name="raptor-step-continue")
+        thread = WorkerThread(target=worker, daemon=True,
+                              name="raptor-step-continue")
         self._step_continue_thread = thread
         begin_fast_handoff()
         try:

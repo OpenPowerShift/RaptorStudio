@@ -331,13 +331,13 @@ class _Background:
     status bar."""
 
     def __init__(self, win, work, message: str) -> None:
-        import threading
+        from raptor.gui.ui.window_support import WorkerThread
         self.win, self.work = win, work
         self.text, self.shown = message, ""
         self.result: Any = None
         self.error: BaseException | None = None
-        self.thread = threading.Thread(target=self._run, daemon=True,
-                                       name="export-tables")
+        self.thread = WorkerThread(target=self._run, daemon=True,
+                                   name="export-tables")
 
     def tell(self, text: str) -> None:
         self.text = text

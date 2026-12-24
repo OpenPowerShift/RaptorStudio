@@ -608,6 +608,8 @@ def run(
     capacity_rule: str = "proportional",
     insight_progress: Any = None,
     block_streams: str | None = None,
+    importance: str | None = None,
+    validated: bool = False,
 ) -> RunResult:
     """Execute a simulation and persist artefacts to ``runs/<run_id>/``.
 
@@ -664,6 +666,17 @@ def run(
     (`raptor.core.edit.own_streams.separated_for_run`), the same numbers as
     the GUI. ``None`` (default) follows the model.
 
+    ``importance`` ("none", "improvement", "risk" or "both") overrides the
+    model's saved importance setting for this run, on the run's copy.
+    ``None`` (default) follows the model.
+
+    A model with validation errors is refused
+    (`raptor.api.preflight.InvalidModelError`). ``validated`` says the caller
+    has already checked it: a study checks its base model once and not each
+    variant, since the check is seconds on a large model.
+
+    ``timeout_s`` covers the pre-run estimate as well as the run.
+
     ``seed`` (optional, non-negative) salts every random stream so a batch
     can be re-rolled reproducibly; ``None`` (default) keeps the engine's
     fixed RAPTOR seed table, under which the same model and run count
@@ -680,6 +693,12 @@ def run(
             "The run length must be between 0.000001 and "
             "999,999,999.999999.")
     handle = workspace.get(model_id)
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(handle.rbd)
+    # Before the estimate: its pilot is a real replication, and a slow one
+    # would otherwise run on past the time limit.
+    deadline = time.monotonic() + timeout_s
     if seed is None:
         # A seed saved with the model (Run panel ▸ Seed ▸ Number, #292).
         # "New each run" is not honoured here: a study calls this once per
@@ -704,6 +723,17 @@ def run(
             sim_rbd = copy.copy(sim_rbd)   # the experiment only; rows shared
         sim_rbd.experiment = {**(getattr(sim_rbd, "experiment", None) or {}),
                               "streams": mode}
+    if importance is not None:
+        from raptor.core import run_experiment as _rx
+        wanted = str(importance).strip().lower()
+        if wanted not in _rx.IMPORTANCE_MODES:
+            raise ValueError(
+                f"importance must be one of {', '.join(_rx.IMPORTANCE_MODES)}, "
+                f"got {importance!r}")
+        if sim_rbd is handle.rbd:
+            sim_rbd = copy.copy(sim_rbd)   # the experiment only; rows shared
+        sim_rbd.experiment = {**(getattr(sim_rbd, "experiment", None) or {}),
+                              "importance": wanted}
 
     # The model's own Experiment recording intervals govern sampling, as
     # they do in the GUI. Ignoring them wrote availability at 10 and cost
@@ -746,11 +776,15 @@ def run(
                       and float(run_length) <= _SHORT_RUN_SKIP_ESTIMATE_S
                       and importance_mode in ("", "none"))
     if not confirm_long_run and effective_runs and not short_explicit:
+        def _pilot_stop() -> bool:
+            return (time.monotonic() >= deadline
+                    or (abort is not None and abort.is_set()))
+
         try:
             from raptor.api.estimate import estimate as est_fn
             est = est_fn(workspace, model_id, num_runs=effective_runs,
                          run_length=run_length, workers=workers,
-                         importance=importance_mode)
+                         importance=importance_mode, stop_check=_pilot_stop)
             est_wall = est.wall_seconds_est
             estimate_seconds = float(
                 getattr(est, "estimate_seconds", 0.0) or 0.0)
@@ -763,6 +797,11 @@ def run(
                 "Use fewer runs, a shorter run_length, or "
                 "confirm_long_run=True."
             )
+        if abort is not None and abort.is_set():
+            raise RunCancelledError("Simulation was cancelled")
+        if time.monotonic() >= deadline:
+            raise RunTimeoutError(
+                f"Simulation did not complete within {timeout_s}s")
 
     # --- run the simulation ---
     # The availability plot is one row per sample interval per run. Held in
@@ -822,7 +861,8 @@ def run(
         timed_out.set()
         abort.set()
 
-    timer = threading.Timer(timeout_s, _on_timeout)
+    # what the estimate left of the time limit
+    timer = threading.Timer(max(0.0, deadline - time.monotonic()), _on_timeout)
     timer.daemon = True
     timer.start()
 
@@ -1368,7 +1408,8 @@ def run_isolated(
         extracted, name=f"{handle.name}__{record.hierarchy}",
         source=f"isolated hierarchy {record.hierarchy} of {handle.name}")
     try:
-        result = run(workspace, info["model_id"], **run_kwargs)
+        result = run(workspace, info["model_id"],
+                     **{**run_kwargs, "validated": True})
     finally:
         workspace.close(info["model_id"], delete=True)
     result.model_id = model_id

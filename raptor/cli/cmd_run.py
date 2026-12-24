@@ -184,7 +184,7 @@ def run_model(ws: Any, model_id: str, args: Any, *,
         # model's own Recording settings decide, as they do in the GUI.
         availability_plot=True if "ao-plot" in (wanted or ()) else None,
         interim_cost=True if "interim-cost" in (wanted or ()) else None,
-        confirm_long_run=True, seed=getattr(args, "seed", None),
+        confirm_long_run=True, validated=True, seed=getattr(args, "seed", None),
         progress=progress,
         setup_progress=_setup_callback(getattr(args, "progress", "auto")))
     precision = getattr(args, "precision", None)
@@ -245,7 +245,7 @@ def _run_precision(ws: Any, model_id: str, args: Any, text: str,
             ws, model_id, precision,
             workers=kwargs.get("workers", 1), seed=kwargs.get("seed"),
             progress=progress, timeout_s=kwargs.get("timeout_s", 1800.0),
-            confirm_long_run=True,
+            confirm_long_run=True, validated=True,
             collect_events=kwargs.get("collect_events", False),
             availability_plot=kwargs.get("availability_plot"),
             interim_cost=kwargs.get("interim_cost"),

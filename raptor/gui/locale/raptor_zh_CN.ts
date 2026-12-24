@@ -2101,12 +2101,16 @@
       <translation>可通过“首选项 ▸ 工作方式 ▸ 重新显示所有确认”恢复</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>已恢复未保存的模型 — 另存为即可保留</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>找到恢复副本</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>已恢复未保存的模型 — 另存为即可保留</translation>
+      <source>Open Failed</source>
+      <translation>打开失败</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -9145,10 +9149,6 @@ Continue?</source>
     <message>
       <source>Example Not Found</source>
       <translation>未找到示例</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>打开失败</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -23553,6 +23553,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>因此每次维修都会被跳过或等待一件</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>PM 持续时间</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>没有从开始到结束的路径 -- 模型的流向中断（请检查层级的连接）</translation>
     </message>
@@ -23897,6 +23901,14 @@ Open it now?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>自动保存的恢复副本 — %1（崩溃后自动恢复）</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>无法打开 %1：
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25691,14 +25703,6 @@ Continue and save plain values only?</source>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1：此归档中没有保存的结果</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>无法打开 %1：
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

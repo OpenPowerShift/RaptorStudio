@@ -220,8 +220,6 @@ def test_banner_counts_the_selected_rows(win):
     assert dt._banner.text() == (
         "4 rows selected. Editing a cell will change all 4.")
     assert not dt._banner.isHidden()
-    dt.grab().save("/tmp/claude-1000/-home-mulhollandd-Documents-raptor-play/"
-                   "6b447a50-9509-483d-9fb4-caf03d0e3767/scratchpad/banner.png")
 
 
 def test_read_only_columns_are_never_multi_edited(win):

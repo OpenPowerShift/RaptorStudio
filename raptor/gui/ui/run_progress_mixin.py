@@ -6,11 +6,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 
-import threading
 from PySide6.QtCore import (QTimer, QEventLoop)
 from PySide6.QtWidgets import (
     QApplication, QWidget,
 )
+
+from raptor.gui.ui.window_support import WorkerThread
 
 
 
@@ -413,8 +414,8 @@ class RunProgressMixin(_Base):
             finally:
                 state["done"] = True
 
-        thread = threading.Thread(target=worker, daemon=True,
-                                  name="raptor-importance")
+        thread = WorkerThread(target=worker, daemon=True,
+                              name="raptor-importance")
         thread.start()
         loop = QEventLoop()
         timer = QTimer(self)

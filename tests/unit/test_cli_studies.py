@@ -12,7 +12,7 @@ from raptor.cli.main import main
 from raptor.core.fileio.rbds import save_rbds
 
 SPEC = {
-    "blocks": [{"name": "A", "fail_params": [100, 0, 0], "repair_params": [5, 0, 0]}],
+    "blocks": [{"name": "A", "fail_params": [100, 0, 0], "repair_params": [5, 1, 0]}],
     "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
     "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
     "experiment": {"trials": 2, "termination_type": "TimeSim", "term_condition": 500},
