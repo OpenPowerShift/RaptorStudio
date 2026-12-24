@@ -47,6 +47,9 @@ jobs:
       - name: Generate content, build the site and the offline Help bundle
         run: python3 tools/setup_help.py
 
+      - name: Check that the PDF and the site line up the same columns
+        run: python3 tools/check_number_columns.py
+
       - name: Build the unstable PDF manual
         run: |
           python3 tools/build_manual_pdf.py --status unstable --strict \

@@ -388,44 +388,6 @@ def test_an_answer_may_hold_a_sidebar_of_its_own() -> None:
     assert out.count("\n****\n") == 2
 
 
-NUMBERS = [
-    (["1,000", "2.5", "—"], True),
-    (["~10,000", "~1,100"], True),
-    (["99.98 %", "5 %"], True),
-    (["16 h, 8 h", "2"], False),
-    (["1st", "2"], False),
-    (["1.4.5", "2"], False),
-    (["7", "none"], False),  # one value is not a column of values
-]
-
-
-def test_pdf_and_site_agree_on_what_a_column_of_numbers_is() -> None:
-    import json
-    texts = json.dumps([texts for texts, _ in NUMBERS])
-    want = [numeric for _, numeric in NUMBERS]
-    ran = 0
-    if shutil.which("ruby"):
-        code = ("require 'json'; require 'table_numbers'; puts JSON.parse("
-                "ARGV[0]).map {|t| !!RaptorStudioManual::Numbers."
-                "numeric_matches(t) }.to_json")
-        out = subprocess.run(
-            ["ruby", "-I", str(MANUAL / "theme"), "-e", code, texts],
-            capture_output=True, text=True, check=True).stdout
-        assert json.loads(out) == want
-        ran += 1
-    if shutil.which("node"):
-        lib = REPO / "docs-site" / "lib" / "table-numbers-extension.js"
-        code = (f"const n = require({json.dumps(str(lib))}); console.log("
-                "JSON.stringify(JSON.parse(process.argv[1])"
-                ".map((t) => n.isNumeric(t))))")
-        out = subprocess.run(["node", "-e", code, texts],
-                             capture_output=True, text=True, check=True).stdout
-        assert json.loads(out) == want
-        ran += 1
-    if not ran:
-        pytest.skip("neither ruby nor node is installed")
-
-
 def test_reference_paragraphs_are_not_walls_of_text() -> None:
     """A paragraph over about 120 words fills a third of a page and hides the
     one fact that the reader wants.  Split it, or make it a list or a table."""
@@ -440,14 +402,3 @@ def test_reference_paragraphs_are_not_walls_of_text() -> None:
                  f"{block.strip()[:50]!r}"
                  for block in blocks if len(block.split()) > 120]
     assert not long, "\n".join(long)
-
-
-def test_short_code_names_ask_for_a_column_wide_enough():
-    if not shutil.which("ruby"):
-        pytest.skip("ruby is not installed")
-    text = "<code>analytical_analysis</code> takes <code>up|down</code>, <code>" + "x" * 40 + "</code>"
-    out = subprocess.run(
-        ["ruby", "-I", str(MANUAL / "theme"), "-r", "table_numbers", "-e",
-         "puts RaptorStudioManual::Numbers.code_names(ARGV[0])", text],
-        capture_output=True, text=True, check=True).stdout.split()
-    assert out == ["analytical_analysis", "up", "down"]
