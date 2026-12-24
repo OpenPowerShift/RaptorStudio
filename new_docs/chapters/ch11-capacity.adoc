@@ -163,7 +163,7 @@ results count only that time.
   card shows about *0.995*. The sentence above the cards gives the time
   in each state: fully working about 74 %, degraded about 25 %,
   completely down about 0.5 %.
-. Select the *Tables* tab, then its *Capacity* tab. The line at
+. Select the *Tables* tab, then *Capacity* in the list on the left. The line at
   the top gives *Flow generated* 43,200, *Mean flow* about 41,900
   (*delivered capacity fraction* about 97.0 %) and the average *Flow
   loss*, about 1,300.
