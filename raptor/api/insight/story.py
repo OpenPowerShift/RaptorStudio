@@ -248,9 +248,12 @@ def _line_text(value: float, target: float, margin: float,
                show: Any) -> str:
     """"on the line: 0.19 points below the target, and the runs only
     resolve ± 0.28 points; run more"."""
-    side = "below" if value < target else "above"
-    return (f"on the line: {show(abs(value - target))} {side} the target, but "
-            f"these runs only resolve ± {show(margin)}")
+    gap, resolved = show(abs(value - target)), show(margin)
+    if value < target:          # two whole sentences, so each translates as one
+        return (f"on the line: {gap} below the target, but these runs only "
+                f"resolve ± {resolved}")
+    return (f"on the line: {gap} above the target, but these runs only "
+            f"resolve ± {resolved}")
 
 
 def _capacity_verdict(per_run: list[dict], units: str,

@@ -382,7 +382,7 @@ SAMPLES = {
         "A maior perda é manutenção planejada (45 % da energia perdida)."),
     "The largest loss is %1 (%2 of the summed contributions).": (
         "The largest loss is hands-on repair (45 % of the summed contributions).",
-        "A maior perda é reparo direto (45 % das contribuições somadas)."),
+        "A maior perda é reparo ativo (45 % das contribuições somadas)."),
     "Delivered %1 of the generated flow: it met the capacity target %2.": (
         "Delivered 97 % of the generated flow: it met the capacity target 95 %.",
         "Entregou 97 % do fluxo gerado: atingiu a meta de capacidade 95 %."),
@@ -397,7 +397,7 @@ SAMPLES = {
         'O fluxo perdido é de 126 fluxo × tempo por execução; a maior hierarquia é Power_sub.'),
     'Lost flow is %1 flow × time a run; the largest cause is %2.': (
         'Lost flow is 126 flow × time a run; the largest cause is hands-on repair.',
-        'O fluxo perdido é de 126 fluxo × tempo por execução; a maior causa é reparo direto.'),
+        'O fluxo perdido é de 126 fluxo × tempo por execução; a maior causa é reparo ativo.'),
     'Lost flow is %1 flow × time a run.': (
         'Lost flow is 126 flow × time a run.',
         'O fluxo perdido é de 126 fluxo × tempo por execução.'),
@@ -457,13 +457,13 @@ SAMPLES = {
         '6 anos; a mediana vai de 99 % a 97 %.'),
     '%1 run-years; no target was set.': (
         '20 run-years; no target was set. 17 of the 20 run-years are at 100 %.',
-        '20 execuções-ano; nenhuma meta foi definida. 17 das 20 execuções-ano estão em 100 %.'),
+        '20 anos de execução; nenhuma meta foi definida. 17 dos 20 anos de execução estão em 100 %.'),
     '%1 of the %2 run-years are at %3.': (
         '20 run-years; no target was set. 17 of the 20 run-years are at 100 %.',
-        '20 execuções-ano; nenhuma meta foi definida. 17 das 20 execuções-ano estão em 100 %.'),
+        '20 anos de execução; nenhuma meta foi definida. 17 dos 20 anos de execução estão em 100 %.'),
     '%1 of the run-years are at %2.': (
         '100 run-years; no target was set. 20 % of the run-years are at 100 %.',
-        '100 execuções-ano; nenhuma meta foi definida. 20 % das execuções-ano estão em 100 %.'),
+        '100 anos de execução; nenhuma meta foi definida. 20 % dos anos de execução estão em 100 %.'),
     # no single leader (raptor.api.insight.leaders)
     'All %1 carry the same share (%2 each).': (
         'All 5 carry the same share (20 % each).',
@@ -597,7 +597,7 @@ def test_axis_titles_series_marks_and_heatmap_headings(pt):
     assert overlay.series[-1]["end_text"].startswith("sistema ")
     heat = chart_i18n.translate_spec(_spec("hierarchy-heatmap"))
     labels = [c["label"] for c in heat.provenance["columns"]]
-    assert "Reparo direto" in labels and "Manutenção planejada" in labels
+    assert "Reparo ativo" in labels and "Manutenção planejada" in labels
     keys = [c["key"] for c in heat.provenance["columns"]]
     assert "repair" in keys                           # keys are never translated
     hops = chart_i18n.translate_spec(_spec("hierarchy-hops"))
@@ -640,7 +640,7 @@ def test_names_that_look_like_app_words_are_never_translated(pt):
 
 def test_scorecard_widget_words_translate(pt):
     assert chart_i18n.cause_label("pm") == "Manutenção planejada"
-    assert chart_i18n.cause_label("repair") == "Reparo direto"
+    assert chart_i18n.cause_label("repair") == "Reparo ativo"
     assert chart_i18n.cause_label("wait_spare") == "Aguardando um sobressalente"
     assert chart_i18n.fmt("%1 members · %2 elements started outages", 4, 2) == "4 membros · 2 elementos iniciaram interrupções"
     assert chart_i18n.word("each dot a slice of runs") == "cada ponto, uma fatia das execuções"

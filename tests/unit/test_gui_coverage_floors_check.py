@@ -59,3 +59,14 @@ def test_an_old_bare_total_floor_is_read_as_line():
         allow_drop=False,
     )
     assert ok is True
+
+
+def test_only_new_python_files_need_a_group(monkeypatch, capsys):
+    """Translation catalogues are data: there is nothing in them to cover."""
+    monkeypatch.setattr(check.subprocess, "check_output", lambda *a, **k: (
+        "A\traptor/gui/locale/raptor_de.ts\n"
+        "A\traptor/gui/ui/brand_new.py\n"))
+    assert not check._current_only({"groups": {}}, "HEAD", [], "base")
+    out = capsys.readouterr().out
+    assert "brand_new.py" in out
+    assert "raptor_de.ts" not in out

@@ -36,9 +36,19 @@ The GUI has two kinds of English text, and the generator
    `QPushButton("Open")`, `addTab(..., "Overview")`, file-dialog captions,
    `QMessageBox` titles and bodies. The generator scans `raptor/gui` with
    `ast` and writes them to the `Gui` context. Explicit `tr()` calls keep
-   their named context (`Command search`, ...).
+   their named context (`Command search`, `Phase`, `Progress`, ...). Use a
+   context of its own where one English word is two words elsewhere: *Cut*
+   the clipboard command and *Cut* the phase state, for example.
+3. **Sentences built at run time** — f-strings and joined literals, in the
+   GUI and in the parts of `raptor/api` whose text the GUI shows (Advisor
+   findings, validation messages, metric descriptions).
+   `tools/locale_extract.py` turns each into a template with numbered
+   places: `f"{n} runs of {m}"` becomes `%1 runs of %2`. The list is written
+   to `raptor/gui/locale/templates.json`, which ships with the application;
+   `i18n.translate_source()` matches a finished sentence against it, longest
+   fixed text first, and fills the translation with the same values.
 
-Only `raptor/gui` is scanned. The documentation book and the MCP server
+Only text the GUI can show is scanned. The documentation book and the MCP server
 are deliberately outside the boundary: their English is not translated.
 
 ## How ordinary widgets get translated
@@ -64,14 +74,31 @@ The pass runs:
   an application-wide event filter — that filter saw QtWebEngine's internal
   objects and segfaulted (#142).
 
-Status messages go through `i18n.TranslatingStatusBar`: a static message
-with a catalogue entry is translated; an f-string with runtime values is
-left as written rather than half-substituted.
+Text set after that pass (a label rewritten when a run finishes) is
+translated as it is set: once a language is installed, `i18n` wraps
+`setText`, `setToolTip` and the like for widgets in a translated window.
+
+Text a widget paints itself (`QPainter.drawText` in a chart, a drivers bar)
+is never seen by either pass: translate it where it is drawn, with
+`i18n.tr` or `i18n.translate_source`.
+
+`i18n.install` also names a Japanese or Simplified Chinese font behind the
+interface's own. Without it the system may choose a Traditional Chinese one,
+which draws the full stop and comma in the middle of the line.
+
+Status messages go through `i18n.TranslatingStatusBar`. A message made of
+several sentences or lines is translated only if every one of them is in the
+catalogue; otherwise it is left in English rather than shown in a mixture.
+
+Codes in `i18n.TEMPLATES` say how a value in a sentence is treated: as it is
+(the default), as a unit, as a word that must itself be translated, or as a
+number. Add an entry there only when the default is wrong.
 
 ## What is translated now
 
-- **Brazilian Portuguese (`pt_BR`)**, **Simplified Chinese (`zh_CN`)** and
-  **Japanese (`ja`)** ship the full GUI catalogue: ribbon, File
+- **German (`de`)**, **Spanish (`es`)**, **Brazilian Portuguese
+  (`pt_BR`)**, **Simplified Chinese (`zh_CN`)** and **Japanese (`ja`)** ship
+  the full GUI catalogue: ribbon, File
   view/backstage, Preferences, About/Issues/dialogs, import/export, pools,
   phases, Run panel, Inspector, results tabs, menus, buttons, tooltips and
   status messages. The source stays English.
@@ -83,27 +110,28 @@ left as written rather than half-substituted.
   headings and help. These are built from `i18n.tr` templates or from
   sources listed in `i18n.dynamic_sources()`, so a catalogue can translate
   them without a widget-tree pass.
+- A regional setting uses the catalogue of its language: `de_AT` → `de`,
+  `es_MX` → `es`, `pt_PT` → `pt_BR`, `zh_TW` → `zh_CN`. Anything else is
+  English.
 - Preference: **Appearance ▸ Language**, `System language` or a shipped
   catalogue. A change applies on the next launch; the label includes the
   translated/total count whenever a catalogue is partial, so partial work
   is never presented as complete.
 - Qt's own standard buttons and file dialogs follow the language too
-  (`qtbase_pt_BR.qm`, `qtbase_zh_CN.qm`, `qtbase_ja.qm`), and the installer
-  bundles all the catalogues.
+  (`qtbase_<code>.qm`), and the installer bundles all the catalogues.
 - The settings key is `appearance/language`; the CLI writes the same
   QSettings file as the GUI:
 
   ```sh
-  raptor config set appearance/language pt_BR
-  raptor config set appearance/language zh_CN
-  raptor config set appearance/language ja
+  raptor config set appearance/language de      # or es, ja, pt_BR, zh_CN
   ```
 
-- Source catalogues: `raptor/gui/locale/raptor_pt_BR.ts`,
-  `raptor/gui/locale/raptor_zh_CN.ts` and `raptor/gui/locale/raptor_ja.ts`;
-  compiled: `raptor_pt_BR.qm`, `raptor_zh_CN.qm`, `raptor_ja.qm`. Coverage is reported by
-  `python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --coverage`
-  and by `raptor.gui.i18n.coverage_report()`.
+- Source catalogues: `raptor/gui/locale/raptor_<code>.ts`; compiled:
+  `raptor_<code>.qm`. Coverage is reported by
+  `python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_de.ts --coverage`
+  (add `--missing` to list what is untranslated) and by
+  `raptor.gui.i18n.coverage_report()`. A plural entry counts only when every
+  form is filled in.
 
 ## Adding or updating a language
 
@@ -112,7 +140,7 @@ unfinished entries for new strings, and seeds them from
 `tools/locale_<code>.json`):
 
 ```sh
-for code in pt_BR zh_CN ja; do
+for code in de es ja pt_BR zh_CN; do
   python tools/gen_locale_catalogue.py \
       raptor/gui/locale/raptor_$code.ts --write
   pyside6-lrelease raptor/gui/locale/raptor_$code.ts \
@@ -138,24 +166,48 @@ catalogue entry for a numerus message needs `<numerusform>` children.
 
 ## Remaining gaps
 
-- F-strings with runtime values (file names, counts, element names) are
-  translated only where the GUI composes the sentence from a catalogued
-  template (`i18n.tr("{count} runs...")`, `i18n.translate_source()` for a
-  dynamic source). Text the engine or API writes itself — report row
-  labels, Advisor findings, engine state values, manifest keys such as
-  `event_log` — stays English.
+- **No native-speaker or engineering review has been done** on the German
+  and Spanish catalogues, nor on the revised Portuguese, Chinese and
+  Japanese ones. Treat the glossaries below as proposals until one has.
+- A sentence no template matches stays English: a new f-string built in a
+  way the extractor cannot follow, or one split across variables. Run the
+  GUI in the language to find them.
+- Values the engine writes into tables (event-log states and descriptions,
+  `Start`/`End`), the units in Project Settings, and expression keywords stay English by design. So do model
+  data and command-line, API and MCP names.
 - Dynamic data displayed in a label that exactly matches a UI source string
   can be translated by the tree pass (for example a block named "Model");
   this is rare and harmless, but it is why the pass only runs once per
   window.
-- Documentation and MCP strings remain English by design.
+- Documentation, including the Keyboard Shortcuts window that shows a page
+  of it, and MCP strings remain English by design.
 - Do not machine-translate engineering terms without a reviewer: `MTBDE`,
   `spares`, `repair hold` and `duty cycle` have precise meanings in this
   domain. The `pt_BR` glossary uses *sobressalentes* for spares,
   *ciclo de trabalho* for duty cycle, and keeps acronyms such as MTBDE,
   BDD and RBD unchanged. The `zh_CN` glossary uses 备件, 工作系数 and keeps
   the same acronyms in Latin script. The `ja` glossary uses 予備品,
-  デューティ比, ディペンダビリティ and the same Latin acronyms.
+  負荷率, ディペンダビリティ and the same Latin acronyms.
+
+## Questions for a native reviewer
+
+An AI review of every string raised these. Each is a choice between terms in
+use, so a reliability engineer who works in the language should settle it.
+Changing one means changing it throughout the catalogue.
+
+| Language | English | Now | Alternative |
+| --- | --- | --- | --- |
+| es | dependability | confiabilidad | means *reliability* in Latin America |
+| es | down / crew | inactivo / equipo | indisponible / cuadrilla |
+| de | down, downtime | ausgefallen (in places), Ausfallzeit | nicht funktionsfähig, Nichtverfügbarkeitszeit |
+| de | trial | Versuch | Replikation |
+| pt_BR | trial | ensaio | replicação (*ensaio* is a physical test) |
+| pt_BR | downtime / standby | inatividade / em espera | indisponibilidade / reserva |
+| zh_CN | availability, reliability as a number | 可用性, 可靠性 | 可用度, 可靠度 |
+| zh_CN | standby / hazard rate | 待机 / 失效率 | 备用 / 风险率 |
+| ja | reliability as a number | 信頼性 | 信頼度 (JIS Z 8115) |
+| ja | availability | 可用性 | アベイラビリティ |
+| all | number format | 1,385.5 | the language's own separators |
 
 ## pt_BR glossary and reviewer notes
 
@@ -170,9 +222,9 @@ data row). Regeneration preserves those overrides.
 | block / node / event / hierarchy | bloco / nó / evento / hierarquia | fixed domain nouns |
 | run (noun) / to run | execução / executar | the results table's *Run* column is a noun; the catalogue has one entry, so it reads *Executar* |
 | trial | ensaio | Monte Carlo replication, not *teste* |
-| failure / repair | falha / reparo | the FEV command is *Reparar*; the engine state *Repairing* stays English |
+| failure / repair | falha / reparo | the FEV command is *Reparar*; the element state is *Em reparo* |
 | spare / sparing / spare pool | sobressalente / provisão de sobressalentes / pool de sobressalentes | *pool* is kept as the usual industry loanword |
-| downtime | tempo de inatividade | the *down times* data file lists *instantes de inatividade* |
+| downtime | inatividade | *tempo de inatividade* where the duration needs saying; the *down times* data file lists *instantes de inatividade* |
 | dependability | dependabilidade | ABNT NBR 5462 term; distinct from *confiabilidade* (reliability) |
 | PM | MP | *manutenção preventiva*; the acronym is kept |
 | availability / target | disponibilidade / meta | |
@@ -181,9 +233,9 @@ data row). Regeneration preserves those overrides.
 | model / template | modelo / modelo | ambiguous in English too; *modelo de bloco* and *modelos da biblioteca* disambiguate |
 | stream (random) | fluxo | capacity *flow* is also *fluxo*; prefer *fluxo aleatório* when space allows |
 
-Engine state names (`Running`, `Repairing`, `Idle`, `Done`) and the
-`Start`/`End` node names stay English because the results, FEV and data
-tables show them verbatim. Ribbon key tips are fixed letters in
+Engine state names (`Running`, `Repairing`, `Idle`, `Done`) stay English in
+the event log, which shows the engine's own words; the interface around it
+translates them. Ribbon key tips are fixed letters in
 `raptor/gui/key_tips.py` and are not translated; the File button is `F`,
 so its tooltip says *Alt e depois F* even though the English source still
 says *then E*.
@@ -216,6 +268,11 @@ standard button vocabulary.
 | model / template | 模型 / 模板 | |
 | stream (random) | 流 / 随机流 | capacity *flow* is 流量 |
 | link / weak link | 连接 / 薄弱环节 | the feature is 薄弱环节 |
+| cut / linked / armed / done | 切断 / 直连 / 已就绪 / 已耗尽 | element states |
+| component / part | 部件 / 零件 | |
+| reorder level | 再订货点 | |
+| emergency / routine order | 紧急 / 定期 | |
+| standard error | 标准误 | |
 | importance measures | 重要度度量 | Vesely–Fussell and Birnbaum stay Latin |
 
 The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
@@ -261,6 +318,9 @@ engineering tool; commands are imperative and explanations use です・ます.
 | stream (random) | ストリーム / 乱数ストリーム | capacity *flow* is フロー |
 | link / weak link | リンク / 弱点 | the feature is 弱点 |
 | importance measures | 重要度指標 | Vesely–Fussell and Birnbaum stay Latin |
+| cut / linked | カット / 直結 | element states |
+| cold / warm standby | コールドスタンバイ / ウォームスタンバイ | |
+| antithetic / voting | 対称変量 / 多数決冗長 | |
 | armed (event state) | 準備完了 | standby-ready; distinct from 待機 (standby) |
 
 The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
@@ -273,5 +333,50 @@ Japanese tooltip says *Alt、次に F* even though the English source says
 never transliterated. Japanese has no grammatical plural, so singular and
 plural sources use the same translation.
 
-Known untranslated strings outside the catalogue: status messages built
-from f-strings keep their English fixed parts (see *Remaining gaps*).
+## de glossary and reviewer notes
+
+`tools/locale_de.json` is the translation memory. Commands are infinitives,
+explanations address the reader as *Sie*, and quotation marks are „…“.
+
+| English | de | Note |
+| --- | --- | --- |
+| block / node / event / hierarchy | Block / Knoten / Ereignis / Hierarchie | fixed domain nouns |
+| run (noun) / to run | Lauf / ausführen | |
+| trial | Versuch | Monte Carlo replication |
+| failure / repair | Ausfall / Reparatur | |
+| spare / sparing / spare pool | Ersatzteil / Ersatzteilversorgung / Ersatzteilpool | |
+| downtime / outage | Ausfallzeit / Stillstand | duration, and the event |
+| hold | Wartezeit | repair, PM and logistics holds |
+| reliability / availability / dependability | Zuverlässigkeit / Verfügbarkeit / Verlässlichkeit | |
+| PM | vorbeugende Instandhaltung (PM) | the acronym is kept |
+| link (diagram) / link (rate, part) | Verbindung / Verknüpfung | |
+| weak link | Schwachstelle | |
+| canvas | Zeichenfläche | |
+| cut / linked / armed / done | Getrennt / Verbunden / Bereit / Verbraucht | element states |
+| finding | Befund | Advisor |
+| down (state) | nicht funktionsfähig | not *ausgefallen* where PM, idle or a hold is included |
+| random stream | Zufallsstrom | never *Strom* alone |
+| duty cycle | Einschaltdauer | |
+| sweep / run length | Parametervariation / Lauflänge | |
+
+## es glossary and reviewer notes
+
+`tools/locale_es.json` is the translation memory. It uses neutral
+international Spanish, *usted*, and «…» for quotation marks.
+
+| English | es | Note |
+| --- | --- | --- |
+| block / node / event / hierarchy | bloque / nodo / evento / jerarquía | fixed domain nouns |
+| run (noun) / to run | ejecución / ejecutar | |
+| trial | ensayo | Monte Carlo replication |
+| failure / repair | fallo / reparación | *falla* is usual in much of Latin America |
+| spare / spare pool | repuesto / reserva de repuestos | |
+| downtime / outage | inactividad / parada | duration, and the event |
+| hold | espera | repair, PM and logistics holds |
+| reliability / availability / dependability | fiabilidad / disponibilidad / confiabilidad | *confiabilidad* means reliability in Latin America: a reviewer should confirm |
+| PM | mantenimiento preventivo (MP) | |
+| link (diagram) / link (rate, part) | enlace / vínculo | |
+| weak link | eslabón débil | |
+| canvas | lienzo | |
+| cut / linked / armed / done | Cortado / Puenteado / Armado / Agotado | element states |
+| finding | hallazgo | Advisor |

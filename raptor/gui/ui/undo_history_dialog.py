@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
     SPACING, ThemeManager, active_colour,
 )
@@ -166,8 +167,9 @@ class UndoHistoryDialog(QDialog):
             label = "Before step 1 — at the history cap"
         else:
             label = "Before step 1 — the model as loaded"
+        label = i18n.translate_source(label)
         if stack.cleanIndex() == 0:
-            label += "  · saved"
+            label += f"  · {i18n.tr('saved')}"
         return label
 
     def _rebuild_rows(self, texts: list[str]) -> None:
@@ -179,9 +181,9 @@ class UndoHistoryDialog(QDialog):
             self._list.clear()
             self._add_row(self._base_label(), BEFORE_FIRST)
             for i, text in enumerate(texts):
-                label = f"{i + 1}. {text}"
+                label = f"{i + 1}. {i18n.translate_source(text)}"
                 if clean == i + 1:
-                    label += "  · saved"
+                    label += f"  · {i18n.tr('saved')}"
                 self._add_row(label, i)
         finally:
             self._list.blockSignals(False)
@@ -192,9 +194,9 @@ class UndoHistoryDialog(QDialog):
         long session's push does not rebuild the whole list."""
         clean = self._stack.cleanIndex()
         for i in range(first, len(texts)):
-            label = f"{i + 1}. {texts[i]}"
+            label = f"{i + 1}. {i18n.translate_source(texts[i])}"
             if clean == i + 1:
-                label += "  · saved"
+                label += f"  · {i18n.tr('saved')}"
             self._add_row(label, i)
 
     def _add_row(self, label: str, target: int) -> None:
@@ -293,7 +295,7 @@ class UndoHistoryDialog(QDialog):
             limit = stack.undoLimit()
             if limit and count >= limit:
                 parts.append(f"history capped at {limit} steps")
-            text = " · ".join(parts) + "."
+            text = " · ".join(i18n.translate_source(p) for p in parts) + i18n.full_stop()
         if self._refusal:
             text = f"{text} {self._refusal}" if text else self._refusal
         self._note.setText(text)

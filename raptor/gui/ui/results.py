@@ -96,6 +96,26 @@ from raptor.gui.ui.results_common import (  # noqa: F401  (names tests and calle
 )
 
 
+def _measure_label(text: str) -> str:
+    """``MDT (hours, 279 runs)`` in the GUI language: the measure's name,
+    then the unit and the run count it carries in brackets."""
+    match = re.match(r"^(.*?) \((.+)\)$", text)
+    if match is None:
+        return i18n.translate_source(text)
+    inner = ", ".join(i18n.translate_unit(i18n.translate_source(part))
+                      for part in match[2].split(", "))
+    return f"{i18n.translate_source(match[1])} ({inner})"
+
+
+#: How a run's stop rule is named in its manifest line.
+_STOP_WORDS = {"TimeSim": "Time", "FailSim": "System failures",
+               "CycleSim": "Phase cycles"}
+
+
+def _stop_word(code: Any) -> str:
+    return i18n.tr(_STOP_WORDS.get(str(code), str(code)))
+
+
 def _how_often_down(per_run: float) -> str:
     """How often the system went fully down, from the mean count per run.
 
@@ -1306,6 +1326,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                                         for v, k in zip(vals, kinds)])
             full_names.append(label)
         table = self._make_table(headers, body_rows)
+        if measures:
+            for r_i in range(table.rowCount()):
+                it = table.item(r_i, 0)
+                if it is not None:      # after the glossary read the English
+                    it.setText(_measure_label(it.text()))
+            table.resizeColumnsToContents()
         if not measures:
             for r_i, full in enumerate(full_names):
                 it = table.item(r_i, 0)
@@ -2741,13 +2767,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             cond = m.get("term_condition")
             if isinstance(cond, (int, float)):
                 bits.append(i18n.tr("stop: {what} at {value}").format(
-                    what=m["termination_type"], value=f"{cond:g}"))
+                    what=_stop_word(m["termination_type"]), value=f"{cond:g}"))
             else:
                 bits.append(i18n.tr("stop: {what}").format(
-                    what=m["termination_type"]))
+                    what=_stop_word(m["termination_type"])))
         if m.get("analyses"):
             bits.append(i18n.tr("analyses: {what}").format(
-                what=", ".join(m["analyses"])))
+                what=", ".join(
+                    i18n.translate_source(str(a).replace("_", " "))
+                    for a in m["analyses"])))
         if m.get("streams"):
             # one core and several give different, equally valid numbers;
             # the manifest stores "sequential"/"independent" instead.
@@ -2765,8 +2793,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             on = [k for k in ("event_log", "ao_plot", "capacity_plot",
                               "cost_plot") if record.get(k)]
             if on:
+                from raptor.core.run_experiment import RECORDING_FIELDS
+                names = {row[0]: row[1] for row in RECORDING_FIELDS}
                 bits.append(i18n.tr("recorded: {what}").format(
-                    what=", ".join(on)))
+                    what=", ".join(
+                        i18n.tr(names.get(str(k), str(k))) for k in on)))
         line = "  ·  ".join(bits) if bits else i18n.tr("run settings recorded")
         if m.get("model_hash"):
             if m.get("digest"):
@@ -2784,10 +2815,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 version=m['engine_version']))
         if m.get("seed_strategy"):
             tip.append(i18n.tr("seeds: {strategy}").format(
-                strategy=m['seed_strategy']))
+                strategy=i18n.translate_source(m['seed_strategy'])))
         if m.get("streams"):
             from raptor.api.run import streams_note
-            tip.append(streams_note(m))
+            tip.append(i18n.translate_source(streams_note(m)))
         lbl.setToolTip("\n".join(tip))
 
     def _refresh_charts(self, partial=None) -> None:
@@ -3317,7 +3348,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             parts.append(i18n.tr(
                 "Runs with no system failure (reliability): {percent}%."
             ).format(percent=f"{rel * 100:.1f}"))
-        self._summary_sentence.setText(" ".join(parts))
+        self._summary_sentence.setText(i18n.sentence_gap().join(parts))
 
     def _fill_runs_table(self, data: list) -> None:
         self._runs_table.setVisible(True)

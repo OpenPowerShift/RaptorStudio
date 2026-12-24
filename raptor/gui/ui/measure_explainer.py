@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.insight import measures
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 
 
@@ -44,7 +45,7 @@ class LadderBar(QWidget):
             entry = self._ladder.get(key) or {}
             value = entry.get("value")
             painter.setPen(QColor(palette.get("muted", "#667")))
-            painter.drawText(2, top + 10, label)
+            painter.drawText(2, top + 10, i18n.tr(label))
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(palette.get("group_header", "#eeeeee")))
             painter.drawRoundedRect(2, top + 14, width, 10, 3, 3)
@@ -58,7 +59,8 @@ class LadderBar(QWidget):
                 painter.drawText(2, top + 38, f"{100 * value:.4g} %")
             else:
                 painter.setPen(QColor(palette.get("muted", "#667")))
-                painter.drawText(2, top + 38, "not reported for this run")
+                painter.drawText(2, top + 38, 
+                                 i18n.tr("not reported for this run"))
             top += 30
         painter.end()
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import time
+import re
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QModelIndex, QObject, QSize, Qt
@@ -26,6 +27,7 @@ from PySide6.QtWidgets import (
 from raptor.gui.command_table import BACKSTAGE, BACKSTAGE_ACTIONS
 from raptor.gui.file_reveal import reveal_in_file_manager
 from raptor.gui.resources import icons
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
     TYPE, active_colour, px as _scaled)
 
@@ -45,6 +47,16 @@ NEW_COLUMNS = 4
 START_KEY = "startup/show_start_page"
 
 
+def _first_line(tip: str) -> str:
+    """What a tile says of its command: the tooltip's first line without its
+    bracketed aside. Another language may open a bracket early in the
+    sentence, so there only one that ends the line is left out."""
+    line = tip.split("\n")[0]
+    if i18n.current_locale() == "en":
+        return line.split(" (")[0]
+    return re.sub(r"\s*[(\uff08][^()\uff08\uff09]*[)\uff09][.\u3002]?$", "", line)
+
+
 def _when(path: str) -> str:
     """A file's modification time, short and local."""
     try:
@@ -53,7 +65,6 @@ def _when(path: str) -> str:
         return ""
     now = time.time()
     if now - t < 86400 and time.localtime(t).tm_yday == time.localtime(now).tm_yday:
-        from raptor.gui import i18n
         return i18n.tr("Today %1").replace(
             "%1", time.strftime("%H:%M", time.localtime(t)))
     return time.strftime("%d %b %Y", time.localtime(t))
@@ -137,7 +148,6 @@ class Backstage(QWidget):
         # here made the key ambiguous, so neither fired.
         window.installEventFilter(self)
         # Built on first use, after the main window's own translation pass.
-        from raptor.gui import i18n
         i18n.translate_widgets(self)
 
     # ---- construction ---------------------------------------------------
@@ -212,7 +222,6 @@ class Backstage(QWidget):
     def _card(self, title: str, idea: str, on_click, example=None) -> QPushButton:
         """A gallery card: a picture of the model, its name, what it
         teaches. `example` None is the Blank model card."""
-        from raptor.gui import i18n
         idea = i18n.translate_source(idea)
         title = i18n.translate_source(title)
         card = QPushButton()
@@ -233,11 +242,12 @@ class Backstage(QWidget):
         name.setObjectName("BackstageCardName")
         sub = QLabel(idea)
         sub.setObjectName("BackstageCardText")
-        sub.setWordWrap(True)
         for w in (name, sub):
+            w.setWordWrap(True)
             w.setContentsMargins(10, 0, 10, 0)
-            col.addWidget(w)
-        col.addStretch(1)
+        sub.setAlignment(Qt.AlignmentFlag.AlignTop)
+        col.addWidget(name, 0, Qt.AlignmentFlag.AlignTop)
+        col.addWidget(sub, 1)       # it takes the slack, so the name stays put
         for w in (pic, name, sub):
             w.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         card.setProperty("example", example)
@@ -368,7 +378,6 @@ class Backstage(QWidget):
         return card
 
     def _show_tip(self, index: int) -> None:
-        from raptor.gui import i18n
         from raptor.gui.tips import TIPS
         self._tip_index = index % len(TIPS)
         tip = TIPS[self._tip_index]
@@ -380,7 +389,8 @@ class Backstage(QWidget):
         text = i18n.translate_source(tip.text).replace(
             "{shortcut}", shortcut or i18n.tr("its shortcut"))
         self._tip_text.setText(text)
-        self._tip_count.setText(f"  {self._tip_index + 1} of {len(TIPS)}")
+        self._tip_count.setText("  " + i18n.tr("%1 of %2").replace(
+            "%1", str(self._tip_index + 1)).replace("%2", str(len(TIPS))))
         # Only when it would do something: a greyed button that "needs a
         # model open first" taught nothing on a Start page with none open.
         useful = (action is not None and action.isEnabled()
@@ -435,12 +445,41 @@ class Backstage(QWidget):
             grid.addWidget(card, n // cols, n % cols)
         grid.setColumnStretch(cols, 1)
 
+    def _level_cards(self) -> None:
+        """One height for the cards of a page: room for its longest name and
+        line. A German title or a three-line idea was drawn over the
+        picture."""
+        width = _scaled(CARD_W + 2)
+        for _grid, cards in self._grids:
+            for card in cards:
+                for label in card.findChildren(QLabel):
+                    label.ensurePolished()
+            layouts = [lay for card in cards if (lay := card.layout())]
+            height = max([_scaled(CARD_H + 66),
+                          *(lay.totalHeightForWidth(width) for lay in layouts)])
+            changed = [card for card in cards if card.height() != height]
+            for card in changed:
+                card.setFixedHeight(height)
+            page = cards[0].parentWidget() if cards else None
+            below = page.layout() if page is not None else None
+            if changed and below is not None:
+                below.activate()        # now, not under the user's next click
+        for tile in self._tiles:
+            words = tile.layout()
+            page = tile.parentWidget()
+            shown = page is not None and page.isVisible()
+            if words is not None and shown:
+                for label in tile.findChildren(QLabel):
+                    label.ensurePolished()
+                tile.setMinimumHeight(max(_scaled(72), words.totalHeightForWidth(tile.width())))
+
     def _reflow(self) -> None:
         """As many cards to a row as the page has room for: a fixed four
         (or the Home page's single row) needed sideways scrolling on a
         1024-pixel screen."""
+        self._level_cards()
         room = self._pages.width() - 80 - 24          # page margins, scrollbar
-        cols = max(1, min(NEW_COLUMNS + 1, (room + 14) // (CARD_W + 2 + 14)))
+        cols = max(1, min(NEW_COLUMNS + 1, (room + 14) // (_scaled(CARD_W + 2) + 14)))
         for grid, cards in self._grids:
             if grid.property("cols") != cols:
                 grid.setProperty("cols", cols)
@@ -457,7 +496,7 @@ class Backstage(QWidget):
                 w.deleteLater()
         paths = self._win._recent_list()[:HOME_RECENT]
         if not paths:
-            empty = QLabel("Files you open or save will appear here.")
+            empty = QLabel(i18n.tr("Files you open or save will appear here."))
             empty.setObjectName("BackstageNote")
             self._home_recent.addWidget(empty)
             return
@@ -579,7 +618,7 @@ class Backstage(QWidget):
         words.setSpacing(2)
         name = QLabel(action.text().rstrip("…"))
         name.setObjectName("BackstageTileName")
-        desc = QLabel(action.toolTip().split("\n")[0].split(" (")[0])
+        desc = QLabel(_first_line(action.toolTip()))
         desc.setObjectName("BackstageTileText")
         desc.setWordWrap(True)
         words.addWidget(name)
@@ -596,7 +635,7 @@ class Backstage(QWidget):
             # or create a model first") once that no longer applies.
             t.setEnabled(a.isEnabled())
             t.setToolTip(a.toolTip())
-            d.setText(a.toolTip().split("\n")[0].split(" (")[0])
+            d.setText(_first_line(a.toolTip()))
 
         action.changed.connect(sync)
         sync()
@@ -631,6 +670,11 @@ class Backstage(QWidget):
         self._pages.setCurrentWidget(page)
         for b in self._nav_buttons:
             b.setChecked(b is button)
+        # A page not shown before had no width to lay its tiles out in. While
+        # the view is still opening, `open_view` does this once it is shown;
+        # an earlier pass would move the rows under a quick click.
+        if self.isVisible():
+            self._reflow()
 
     def _run(self, action: QAction) -> None:
         self.close_view()

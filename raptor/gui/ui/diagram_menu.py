@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtWidgets import (
     QGraphicsItem,
 )
+from raptor.gui.i18n import tr
 from raptor.gui.ui.diagram_items import (
     _BlockItem,
     _EventItem,
@@ -243,7 +244,7 @@ class ContextMenuMixin:
                 edit_act = None
                 if getattr(it, "kind", None) in _ANNO_TEXT_KINDS:
                     edit_act = menu2.addAction("Edit Text…")
-                cut_act2 = menu2.addAction("Cut")
+                cut_act2 = menu2.addAction(tr("Cut", "Command"))
                 copy_act2 = menu2.addAction("Copy")
                 paste_act2 = menu2.addAction("Paste Here (at pointer)")
                 paste_act2.setEnabled(self.can_paste())
@@ -348,7 +349,7 @@ class ContextMenuMixin:
         # as "paste on top of the thing I clicked".
         copy_act = menu.addAction("Copy")
         copy_act.setEnabled(n_sel > 0 or n_annos > 0)
-        cut_act = menu.addAction("Cut")
+        cut_act = menu.addAction(tr("Cut", "Command"))
         cut_act.setEnabled(n_sel > 0 or n_annos > 0)
         paste_act = menu.addAction("Paste Here (at pointer)")
         paste_act.setEnabled(self.can_paste())

@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.advisor.finding import Finding
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour, px
 
 #: How many findings are shown before "Show n more".
@@ -58,8 +59,8 @@ def summary_text(findings: list[Finding]) -> str:
                          (warnings, "warning", "warnings"),
                          (advice, "suggestion", "suggestions"), (notes, "note", "notes")):
         if n:
-            parts.append(f"{n} {one if n == 1 else many}")
-    return " · ".join(parts) if parts else "No findings"
+            parts.append(i18n.translate_source(f"{n} {one if n == 1 else many}"))
+    return " · ".join(parts) if parts else i18n.tr("No findings")
 
 
 def evidence_text(finding: Finding) -> str:
@@ -306,8 +307,10 @@ class AdvisorPanel(QWidget):
             title = entry.get("title") or entry["rule"]
             subject = entry.get("subject") or entry.get("target") or "every finding"
             reason = entry.get("reason") or "(no reason given)"
-            label = QLabel(f"<b>{escape(subject)}</b>: {escape(title)}<br>"
-                           f"Ignored because: {escape(reason)}")
+            label = QLabel(
+                f"<b>{escape(subject)}</b>: {escape(i18n.translate_source(title))}<br>"
+                + i18n.tr("Ignored because: {reason}").format(
+                    reason=escape(i18n.translate_source(reason))))
             label.setToolTip(entry["rule"])
             label.setWordWrap(True)
             label.setStyleSheet(f"color: {colour['muted']};")
@@ -356,6 +359,7 @@ class AdvisorPanel(QWidget):
             self.more_button.setText("Show the first five only" if self._expanded
                                      else f"Show {hidden} more")
         self._rebuild_ignored()
+        i18n.translate_widgets(self._host)   # the cards were built just now
 
 
 def _finding_for(entry: dict) -> Finding:

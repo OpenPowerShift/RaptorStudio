@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 
 
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
     APPENDIX_D_STATE_COLOURS, active_colour,
 )
@@ -211,7 +212,7 @@ class StatusSummaryMixin(_Base):
         base = self._SUMMARY_SAMPLES.get(key, "—")
         if key in ("MTBDE", "MDT") and units:
             # the units suffix is appended verbatim to the number
-            base = f"{base} {units}"
+            base = f"{base} {i18n.translate_unit(units)}"
         return base
 
     def _freeze_status_label(self, lbl, sample: str, pad: int = 16):
@@ -424,7 +425,7 @@ class StatusSummaryMixin(_Base):
         means = self._summary_means.of(rows)
 
         c = active_colour()
-        u = f" {units}" if units else ""
+        u = f" {i18n.translate_unit(units)}" if units else ""
         # Re-freeze the time-dimensioned readouts when the model's own
         # units change (the suffix is part of the frozen sample).
         if units != self._summary_units_cache:

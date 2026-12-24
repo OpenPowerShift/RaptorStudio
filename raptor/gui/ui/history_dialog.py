@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
 
 from raptor.gui import i18n
 from raptor.api.history import store as history_store
+from raptor.gui.resources.design_tokens import px as _scaled
+from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.core.history import (
     HistoryError, HistoryStore, Snapshot, format_bytes)
 from raptor.gui.ui.history_description import DescriptionPanel
@@ -226,7 +228,7 @@ class HistoryDialog(QDialog):
         self.snapshot: Snapshot | None = None
         self.setWindowTitle(i18n.tr("Version History — {name}").format(
             name=Path(file).name))
-        self.setMinimumSize(800, 520)
+        self.setMinimumSize(_scaled(800), _scaled(520))
         self._build()
         self.reload()
         if start_save:
@@ -382,8 +384,8 @@ class HistoryDialog(QDialog):
         left.addWidget(self._warning)
         return left
 
-    def _build_actions(self) -> QHBoxLayout:
-        row = QHBoxLayout()
+    def _build_actions(self) -> FlowLayout:
+        row = FlowLayout()          # a second line rather than cut names
         self._open_btn = QPushButton(i18n.tr("Open as Copy"))
         self._open_btn.setToolTip(i18n.tr(
             "Open this version in a new window as an unsaved model") + (

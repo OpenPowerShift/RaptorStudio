@@ -27,6 +27,8 @@ from PySide6.QtWidgets import (
     QSpinBox, QVBoxLayout, QWidget,
 )
 
+from raptor.gui.i18n import tr
+
 log = logging.getLogger(__name__)
 
 #: work(workspace, model_id, progress, abort) -> result
@@ -353,7 +355,7 @@ class AnalysisDialog(QDialog):
             self._partial = job.abort.is_set()
             self._progress.setRange(0, 1)
             self._progress.setValue(1)
-            self._progress.setFormat("Stopped: partial results" if self._partial else "Done")
+            self._progress.setFormat("Stopped: partial results" if self._partial else tr("Done", "Progress"))
             self.show_result(job.result)
             if self.model_changed_since_run():
                 self._copy_note.setText(

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 
 LAWS = (("weibull", "Weibull: lives that wear out"),
@@ -69,7 +70,7 @@ class FitChart(QWidget):
         if fit is None:
             p.setPen(QColor(c["muted"]))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                       "The fitted law appears here once two answers are in")
+                       i18n.tr("The fitted law appears here once two answers are in"))
             p.end()
             return
         w = max(10.0, self.width() - self.LEFT - self.RIGHT)
@@ -93,12 +94,13 @@ class FitChart(QWidget):
             x = self.LEFT + w * fraction
             p.drawText(QRectF(x - 50, self.TOP + h + 4, 100, 16),
                        Qt.AlignmentFlag.AlignHCenter, f"{age:.4g}")
-        unit = f" ({self.units})" if self.units else ""
-        axis = (f"age{unit}: the line is the fitted chance of having failed by then"
-                if self.use == "fail" else
-                f"time{unit}: the line is the fitted chance the repair is finished by then")
+        unit = f" ({i18n.translate_unit(self.units)})" if self.units else ""
+        axis = (f"age{unit}: the line is the fitted chance of having failed by then, "
+                "the dots your answers" if self.use == "fail" else
+                f"time{unit}: the line is the fitted chance the repair is finished "
+                "by then, the dots your answers")
         p.drawText(QRectF(self.LEFT, self.TOP + h + 18, w, 16), Qt.AlignmentFlag.AlignHCenter,
-                   f"{axis}, the dots your answers")
+                   i18n.translate_source(axis))
         path = QPainterPath(pt(0, 0))
         for step in range(1, 121):
             age = top_age * step / 120
@@ -162,7 +164,7 @@ class ExperienceDialog(QDialog):
 
     def _build_table(self) -> QTableWidget:
         use = self.use
-        unit = f" ({self.units})" if self.units else ""
+        unit = f" ({i18n.translate_unit(self.units)})" if self.units else ""
         self.table = QTableWidget(len(DEFAULT_SHARES), 2)
         self.table.setHorizontalHeaderLabels(
             ("Share failed (%)" if use == "fail" else "Share repaired (%)",

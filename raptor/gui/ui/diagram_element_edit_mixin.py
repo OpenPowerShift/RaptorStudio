@@ -11,6 +11,7 @@ from PySide6.QtCore import (
     QPointF,
 )
 
+from raptor.gui import i18n
 from raptor.core.fileio.comments import (
     comment_text,
     find_comment_row,
@@ -927,7 +928,8 @@ class ElementEditMixin(_Base):
         showing stale numbers."""
         lines, tip = block_labels.describe(
             block, mode=self._block_label_mode(),
-            phase=self._label_phase, units=self._label_units)
+            phase=self._label_phase,
+            units=i18n.translate_unit(self._label_units))
         item.set_sublabel(lines, tip)
 
     def set_label_phase(self, phase: int) -> None:

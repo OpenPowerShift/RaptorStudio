@@ -33,8 +33,10 @@ def ended_early_text(ended: dict) -> str:
 
 def precision_missed_text(missed: dict) -> str:
     """The status line for a batch that ended short of its precision."""
-    needs = (f" — it needs about {missed['needed']:,}" if missed["needed"] else "")
-    return (f"Completed {missed['runs']:,} runs, not precise enough yet{needs}")
+    if missed["needed"]:
+        return (f"Completed {missed['runs']:,} runs, not precise enough yet "
+                f"— it needs about {missed['needed']:,}")
+    return f"Completed {missed['runs']:,} runs, not precise enough yet"
 
 
 def _filename_dir(exc: BaseException) -> str:

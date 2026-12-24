@@ -12,9 +12,10 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
+    QPushButton, QSizePolicy, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
     QGroupBox, QWidget, QListWidget, QAbstractItemView, QTabWidget, QMessageBox, QScrollArea, QFrame,
 )
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import px as _scaled
 from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.ui import settings
@@ -409,7 +410,9 @@ def _pref_row(form, label, widget, why, scope, reset=None, builtins=()):
     if reset is not None:
         btn = QPushButton("Reset")
         btn.setToolTip(f"Restore the default ({', '.join(builtins) or 'default'})")
-        btn.setFixedWidth(_scaled(56))
+        btn.setAutoDefault(False)           # Enter means OK, not Reset
+        btn.setMinimumWidth(_scaled(56))    # wider where "Reset" is longer
+        btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         btn.clicked.connect(lambda _=False, w=widget, r=reset: r(w))
         # A model setting with no model open cannot be reset either: the
         # button stayed live and did nothing. (Other rows' widgets may be
@@ -709,7 +712,7 @@ def show_preferences(win):
     tabs = _SectionPages()
     tabs.setObjectName("PreferencesSections")
     outer.addWidget(tabs, 1)
-    dlg.resize(880, 640)
+    dlg.resize(_scaled(880), _scaled(640))
 
 
     # ---- Appearance -------------------------------------------------
@@ -868,7 +871,7 @@ def show_preferences(win):
 
     undo_limit = QSpinBox()
     undo_limit.setRange(0, 10_000)
-    undo_limit.setSpecialValueText("Unlimited")
+    undo_limit.setSpecialValueText(i18n.tr("Unlimited"))
     undo_limit.setValue(int(_settings.get_int("editing/undo_limit", 200)))
     undo_limit.setToolTip(
         "How many editing steps Undo/Redo keeps for the model")
@@ -927,7 +930,8 @@ def show_preferences(win):
     from raptor.gui import cores as _cores
     workers = QSpinBox()
     workers.setRange(0, _cores.available())
-    workers.setSpecialValueText(f"Automatic ({_cores.automatic()})")
+    workers.setSpecialValueText(
+        i18n.tr(f"Automatic ({_cores.automatic()})"))
     workers.setSuffix(f" of {_cores.available()}")
     workers.setValue(_settings.get_int(_cores.KEY, 0))
     # One editor: the Run panel. This is a read-only readout so a
@@ -1336,6 +1340,7 @@ def show_system_config(win):
     for choice in DISPLAY_UNIT_CHOICES:
         display_unit_combo.addItem(
             choice.title() if choice else "(native units)", choice)
+    display_unit_combo.setProperty("raptor_i18n_ui_items", [0])  # "(native units)"
     old_display_unit = getattr(win._rbd, "display_unit", None)
     found = display_unit_combo.findData(old_display_unit)
     if found >= 0:
@@ -1982,7 +1987,7 @@ def on_mass_edit(win):
     _add_stats_rows(block_form, win, combo, params, to_canonical=_to_canonical)
     _add_stats_rows(block_form, win, repair_combo, repair_params, to_canonical=_to_canonical)
     b_stream_w, b_stream_get = _mass_edit_stream_picker()
-    change_block_stream = QCheckBox("System stream (F & R):")
+    change_block_stream = QCheckBox("System stream (F && R):")
     block_form.addRow(change_block_stream, b_stream_w)
     spare_combo = QComboBox()
     # Only the 4 sparing types a file can carry (ColdPool/Resource load

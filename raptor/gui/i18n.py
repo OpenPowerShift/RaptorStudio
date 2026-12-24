@@ -19,6 +19,7 @@ literal call sites, and it keeps the source English.
 """
 from __future__ import annotations
 
+import json
 import re
 import weakref
 from functools import lru_cache
@@ -30,7 +31,7 @@ from PySide6.QtCore import (
     QCoreApplication, QLibraryInfo, QLocale, QModelIndex, QTranslator, Qt,
     Signal,
 )
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QFont, QFontInfo
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QApplication,
     QComboBox, QDoubleSpinBox, QGroupBox, QLabel, QLineEdit, QMenu,
@@ -48,6 +49,8 @@ _CURRENT = "en"
 _EVER_TRANSLATED = False
 _SUPPORTED = {
     "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
     "ja": "日本語",
     "pt_BR": "Português (Brasil)",
     "zh_CN": "简体中文",
@@ -97,6 +100,21 @@ def _catalogue_candidates(wanted: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def message_is_translated(message: Any) -> bool:
+    """Whether one `<message>` of a `.ts` is finished, plurals included.
+
+    A plural message keeps its text in `<numerusform>` children; it counts
+    only when every form is filled in.
+    """
+    translation = message.find("translation")
+    if translation is None or translation.get("type") == "unfinished":
+        return False
+    if message.get("numerus") == "yes":
+        forms = translation.findall("numerusform")
+        return bool(forms) and all((f.text or "").strip() for f in forms)
+    return bool((translation.text or "").strip())
+
+
 def _coverage(code: str) -> tuple[int, int]:
     """`(translated, total)` messages in the source `.ts`, or (0, 0)."""
     path = _LOCALE_DIR / f"raptor_{code}.ts"
@@ -110,9 +128,7 @@ def _coverage(code: str) -> tuple[int, int]:
     total = done = 0
     for message in root.iter("message"):
         total += 1
-        translation = message.find("translation")
-        if translation is not None and translation.get("type") != "unfinished" \
-                and (translation.text or "").strip():
+        if message_is_translated(message):
             done += 1
     return done, total
 
@@ -179,7 +195,44 @@ def _qtbase_paths(code: str) -> list[Path]:
     return out
 
 
-def install(app: QApplication | None = None,  # noqa: C901
+#: One character code is drawn differently in Japanese, Simplified and
+#: Traditional Chinese. Left to itself, the system may pick the Traditional
+#: font, whose full stop and comma sit in the middle of the line.
+_FONTS: dict[str, tuple[str, ...]] = {
+    "ja": ("Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP",
+           "Noto Sans JP"),
+    "zh_CN": ("Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+              "Noto Sans CJK SC", "Noto Sans SC"),
+}
+
+
+#: The font a family name really gives, read before it had a substitute.
+_RESOLVED: dict[str, str] = {}
+
+
+def _prefer_fonts(app: QApplication, chosen: str) -> None:
+    """Name the fonts for *chosen* behind the interface's own, so Latin text
+    and figures keep their look and only the rest is drawn with these."""
+    from raptor.gui.resources.design_tokens import TYPE
+    # Behind the last family only: a substitute is tried before the family
+    # listed next, so one behind the first would draw the Latin text too.
+    families = {app.font().family(), str(TYPE["family"]).split(",")[-1].strip()}
+    ours = {name for names in _FONTS.values() for name in names}
+    for family in filter(None, families):
+        others = [n for n in QFont.substitutes(family) if n not in ours]
+        wanted = list(_FONTS.get(chosen, ()))
+        # "sans-serif" is no installed family, so its first substitute draws
+        # everything: that has to be the font it stood for until now.
+        real = _RESOLVED.setdefault(family, QFontInfo(QFont(family)).family())
+        others = [n for n in others if n != real]
+        if wanted and real != family:
+            others.insert(0, real)
+        if others + wanted != QFont.substitutes(family):
+            QFont.removeSubstitutions(family)
+            QFont.insertSubstitutions(family, others + wanted)
+
+
+def install(app: QApplication | None = None,  # noqa: C901, PLR0912
             locale: str | None = None) -> str:
     """Install the catalogue for *locale* (or the user's preference).
 
@@ -233,6 +286,9 @@ def install(app: QApplication | None = None,  # noqa: C901
     _EVER_TRANSLATED = _EVER_TRANSLATED or chosen != "en"
     _TRANSLATED_WINDOWS.clear()
     _lookup.cache_clear()
+    _prefer_fonts(app, chosen)
+    if chosen != "en":
+        _hook_setters()
     app.setProperty("raptorLocale", chosen)
     _install_focus_hook(app)
     return chosen
@@ -314,6 +370,7 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     # back already translated is never mistaken for English.
     "Minimise %1": (201,),
     "Restore %1": (201,),
+    "Restore the default (%1)": (201,),
     "Close %1": (201,),
     "Redock %1": (201,),
     "Float %1 in its own window": (201,),
@@ -352,9 +409,70 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "FullFlow: all of the flow generated at Start (Project Settings). "
     "FullFlow/%1: an even share of it across this node's %2 incoming paths. "
     "Or a whole number: a fixed flow.": (),
+    # The undo stack writes these itself, from a command's own name.
+    "Undo %1": (201,),
+    "Redo %1": (201,),
+    # The recordings' size (raptor.core.storage_estimate).
+    "About %1 on disk": (),
+    "At least %1 on disk": (),
+    "%1: about %2 (about %3 failures a run)": (201,),
+    "%1: no figure (depends on how long each run lasts)": (201,),
+    # The downtime caption (raptor.api.insight.drivers.caption).
+    "%1 element causes %2 of system downtime: %3.": (),
+    "%1 elements cause %2 of system downtime: %3.": (),
+    "%1 element causes %2 of mission-phase downtime: %3.": (),
+    "%1 elements cause %2 of mission-phase downtime: %3.": (),
+    "All of %1's downtime is %2.": (202,),
+    "%1's outages are mostly %2 (%3 of its own downtime).": (202,),
+    "All of %1's downtime is %2": (202,),
+    "all %1": (1,),
+    "%1 of %2 runs (%3) met the target": (),
+    "Each dot is 1 run in %1; filled dots met the target.": (),
+    "swing %1": (),
+    "missed by %1": (201,),
+    "%1 points": (100,),
+    "%1 points = %2 h a year": (100,),
+    "Its outages: %1": (),
+    "%1 step after the model as loaded": (),
+    "%1 steps after the model as loaded": (),
+    "%1 step after the oldest kept state": (),
+    "%1 steps after the oldest kept state": (),
+    "%1 source, path via: %2": (),
+    "%1 sources, path via: %2": (),
+    "seed %1 (%2); choose Seed \u25b8 Number %3 to repeat this run": (),
+    "Random streams: sequential, as Raptor 7 draws them (repeat with %1, MCP "
+    "workers=%2, or Cores %3 in the GUI).": (),
+    "Random streams: parallel (any 2 or more cores give these numbers; repeat "
+    "with %1, MCP workers=%2, or Cores %3 in the GUI).": (),
+    # A disabled command's tool tip ends with why (raptor.gui.commands).
+    "Unavailable: %1": (1,),
+    # A measure's tool tip, line by line (raptor.api.insight.measures).
+    "Answers: %1": (201,),
+    "Formula: %1": (201,),
+    "Clock: %1": (201,),
+    "Counts: %1.": (201,),
+    "Leaves out: %1.": (201,),
+    "Other tools: %1.": (201,),
+    "%1 calls it %2": (202,),
+    "Use it when: %1": (201,),
+    "Beware: %1": (201,),
+    "Related: %1.": (),
+    # The results and analysis windows name the model after a dash.
+    "Results \u2014 %1": (),
 }
 
 TEMPLATES.update(chart_strings.TEMPLATES)
+#: "3 runs", "1 suggestion": a count and what it counts, written into the
+#: sentences above. Both forms are spelt out for the translator.
+COUNTED: tuple[str, ...] = (
+    "run", "trial", "block", "element", "change", "comment", "annotation",
+    "formula", "rate", "resource", "spare", "system failure", "problem",
+    "warning", "suggestion", "note", "step", "event",
+    "component failure",
+)
+for _word in COUNTED:
+    TEMPLATES[f"%1 {_word}"] = (100,)
+    TEMPLATES[f"%1 {_word}s"] = (100,)
 #: the Charts page's reasons that carry a figure
 TEMPLATES["The year charts need a model that counts time; this model counts "
           "%1."] = (-1,)
@@ -363,6 +481,11 @@ TEMPLATES["The cost per year needs a model that counts time; this model "
 TEMPLATES["Needs a run at least one whole year long (%1 %2); this run is "
           "%3 %4."] = (-2, -4)
 TEMPLATES["Needs a run at least one whole year long (%1 %2)."] = (-2,)
+#: The early-stop note is one paragraph of up to three sentences.
+_MISSED = "Note: all %1 trials ran before %2."
+TEMPLATES[_MISSED + " It reached \u00b1 %3 %."] = ()
+TEMPLATES[_MISSED + " It reached \u00b1 %3 %. The target needs about %4 trials."] = ()
+TEMPLATES["%1 was within \u00b1 %2 % at %3 % confidence"] = (201,)
 
 #: The laws a block carries; the Inspector labels their fields with these.
 LAW_USES: tuple[str, ...] = ("Failure", "Repair", "Pre-LDT", "Post-LDT", "PM")
@@ -417,6 +540,23 @@ def run_panel_sources() -> list[str]:
     return out
 
 
+#: Words and sentences written outside ``raptor/gui`` that no scan reaches.
+OUTSIDE_WORDS: tuple[str, ...] = (
+    "The event log figure is rough: it assumes every block runs all the time.",
+    "Recordings are written to disk as the run goes, not held in memory.",
+    "weeks", "k paths", "Spare Pool", "Weak Link analysis", "Cost analysis",
+    "Capacity analysis", "Blocks table", "Nodes table", "Events table",
+    "hands-on repair", "waiting for a spare", "waiting for a crew",
+    "time still down when the run ended",
+    "met", "every run met the target", "no run met the target",
+    "low", "high",                     # a tornado bar's ends
+    "Advice", "Error", "Info",         # the Advisor's severities
+    # how to repeat a run (raptor.core.run_experiment, raptor.api.run)
+    "Raptor 7 seed table, fixed; re-running the same file replays the same "
+    "draws",
+)
+
+
 def dynamic_sources() -> list[str]:
     """Every catalogue source that no literal in the code spells out.
 
@@ -431,11 +571,23 @@ def dynamic_sources() -> list[str]:
     from raptor.gui.ui import chart_descriptions
     out += chart_descriptions.texts()
     out += UNIT_WORDS
+    out += ["per %1", *OUTSIDE_WORDS]
+    from raptor.api.insight.measures import MEASURES
+    for m in MEASURES:
+        out += [m.name, m.long, m.answers, m.formula, m.clock, *m.counts,
+                *m.excludes, *m.also_called.values(), m.use_when, m.beware]
+    from raptor.api.insight import palette
+    out += palette.gui_texts()
+    from raptor.api.insight.attribution import CAUSE_LABELS
+    out += [word for label in CAUSE_LABELS.values() if label
+            for word in (label, label.lower())]
     out += [name for name in DISTRO_NAMES.values()]
     out += sorted({lab for labs in DISTRO_PARAM_LABELS.values()
                    for lab in labs if lab})
     out += ["Rate", "Mu", "Sigma", "None (unrepairable)"]
     out += run_panel_sources()
+    # Titles and labels kept in the API package, or shown only in part.
+    out += ["System Settings", "Blocks (file columns)", "saved"]
     # The Start page's tips and the example cards' one-line ideas are
     # data, not widget literals: the scan cannot see them, so a language
     # would leave the most-read page half English.
@@ -464,22 +616,47 @@ def dynamic_sources() -> list[str]:
                 f"arrow's {end} end to it (Esc cancels)",
                 f"Detach the {end} end: it stays where it is and no longer "
                 f"follows anything"]
-    return list(dict.fromkeys(out))
+    return [text for text in dict.fromkeys(out) if text]
 
 
 @lru_cache(maxsize=1)
-def _template_patterns() -> tuple[tuple[re.Pattern[str], str, tuple[int, ...]], ...]:
-    """`(regex, template, translated pieces)`, most literal text first."""
+def _extracted_templates() -> dict[str, tuple[int, ...]]:
+    """The f-strings `tools/locale_extract.py` found in the source.
+
+    A missing or damaged file only loses those sentences: they stay English.
+    """
+    try:
+        data = json.loads((_LOCALE_DIR / "templates.json").read_text(
+            encoding="utf-8"))
+        return {str(k): tuple(int(i) for i in v) for k, v in data.items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+@lru_cache(maxsize=1)
+def _template_patterns() -> tuple[
+        tuple[re.Pattern[str], str, tuple[int, ...], str], ...]:
+    """`(regex, template, translated pieces, longest literal)`.
+
+    Most literal text first, so the most specific sentence wins. The longest
+    literal is a cheap test that rules a pattern out before its regex runs.
+    """
     built = []
-    for template, translated in TEMPLATES.items():
+    for template, translated in {**_extracted_templates(),
+                                 **TEMPLATES}.items():
         pieces = re.split(r"(%\d)", template)
-        body = "".join("(.+?)" if re.fullmatch(r"%\d", piece)
+        # "Param%1" numbers something; it is not the start of "Parameter".
+        glued = re.fullmatch(r"[A-Za-z]+%1", template) is not None
+        body = "".join(("(\\d+)" if glued else "(.+?)")
+                       if re.fullmatch(r"%\d", piece)
                        else re.escape(piece) for piece in pieces)
         literal = sum(len(p) for p in pieces if not re.fullmatch(r"%\d", p))
+        longest = max((p for p in pieces if not re.fullmatch(r"%\d", p)),
+                      key=len, default="")
         built.append((literal, re.compile(f"^{body}$", re.DOTALL), template,
-                      translated))
+                      translated, longest))
     built.sort(key=lambda item: -item[0])
-    return tuple((rx, tpl, tr_) for _n, rx, tpl, tr_ in built)
+    return tuple((rx, tpl, tr_, key) for _n, rx, tpl, tr_, key in built)
 
 
 _UNIT_SUFFIX = re.compile(r"^(?P<stem>.+?) \((?P<unit>.+)\)(?P<tail>:?)$",
@@ -488,7 +665,7 @@ _UNIT_SUFFIX = re.compile(r"^(?P<stem>.+?) \((?P<unit>.+)\)(?P<tail>:?)$",
 
 def _is_number(text: str) -> bool:
     try:
-        float(text)
+        float(text.replace(",", ""))
     except ValueError:
         return False
     return True
@@ -496,25 +673,61 @@ def _is_number(text: str) -> bool:
 
 def _unit(context: str, unit: str) -> str:
     """A unit as written in a label: ``hours``, ``per hours``, ``ln(hours)``."""
+    if unit.startswith(" "):              # " hours", glued to a figure
+        return " " + _unit(context, unit[1:]) if unit[1:] else unit
     got = QCoreApplication.translate(context, unit)
     if got != unit:
         return got
     if unit.startswith("per "):
-        return "por " + _unit(context, unit[4:])
+        return _fill(QCoreApplication.translate(context, "per %1"),
+                     [_unit(context, unit[4:])])
     if unit.startswith("ln(") and unit.endswith(")"):
         return f"ln({_unit(context, unit[3:-1])})"
     return unit
 
 
-def _from_template(context: str, source: str) -> str | None:  # noqa: C901
+def cjk() -> bool:
+    """Whether the current language is written with full-width punctuation."""
+    return _CURRENT in ("ja", "zh_CN")
+
+
+def full_stop() -> str:
+    """What ends a sentence in the current language."""
+    return "\u3002" if cjk() else "."
+
+
+def sentence_gap() -> str:
+    """What stands between two sentences in the current language."""
+    return "" if cjk() else " "
+
+
+def _colon() -> str:
+    return "\uff1a" if cjk() else ":"
+
+
+def _words(context: str, piece: str) -> str:
+    """A word or phrase, or a comma list of them, translated where known."""
+    got = _lookup(context, piece, _CURRENT)
+    if got != piece or ", " not in piece:
+        return got
+    tail = full_stop() if piece.endswith(".") else ""
+    comma = "\u3001" if _CURRENT in ("ja", "zh_CN") else ", "
+    return comma.join(_lookup(context, word, _CURRENT) for word in
+                     piece.removesuffix(".").split(", ")) + tail
+
+
+def _from_template(  # noqa: C901, PLR0912 - one rule per kind of piece
+        context: str, source: str) -> str | None:
     """*source* read as one of the :data:`TEMPLATES`, or None."""
-    for rx, template, translated in _template_patterns():
+    for rx, template, translated, longest in _template_patterns():
+        if longest not in source:
+            continue
         match = rx.match(source)
         if match is None:
             continue
         form = QCoreApplication.translate(context, template)
-        if form == template and "%" not in form:
-            continue
+        if form == template:
+            continue                  # not translated: a looser one may be
         pieces = list(match.groups())
         complete = True
         for index in translated:
@@ -524,7 +737,7 @@ def _from_template(context: str, source: str) -> str | None:  # noqa: C901
                 # "Advisor" in Portuguese too, which is not a miss).
                 at = index - 201
                 if at < len(pieces):
-                    pieces[at] = _lookup(context, pieces[at], _CURRENT)
+                    pieces[at] = _words(context, pieces[at])
                 continue
             if index == 100:
                 if not _is_number(pieces[0]):
@@ -537,10 +750,23 @@ def _from_template(context: str, source: str) -> str | None:  # noqa: C901
                 pieces[at] = _unit(context, pieces[at])
                 continue
             got = _lookup(context, pieces[at], _CURRENT)
-            complete = complete and got != pieces[at]
+            complete = complete and (got != pieces[at]
+                                     or _known(context, got))
             pieces[at] = got
-        if complete:
-            return _fill(form, pieces)
+        if not complete:
+            continue
+        # A value that is itself a catalogued phrase ("Unavailable: %1" with
+        # its reason) reads in the same language; one word is left alone,
+        # because a block may well be called "Standby".
+        coded = {abs(i) - 1 if abs(i) < 100 else i - 201 for i in translated}
+        for at, piece in enumerate(pieces):
+            if at in coded:
+                continue
+            if len(piece) > 5 and " " in piece.strip():
+                pieces[at] = _lookup(context, piece, _CURRENT)
+            elif piece in UNIT_WORDS:
+                pieces[at] = _unit(context, piece)
+        return _fill(form, pieces)
     return None
 
 
@@ -563,7 +789,7 @@ def _fill(form: str, pieces: list[str]) -> str:
 
 
 @lru_cache(maxsize=8192)
-def _lookup(context: str, source: str, locale: str) -> str:
+def _lookup(context: str, source: str, locale: str) -> str:  # noqa: C901
     """The translation of *source* (the English), or *source* itself.
 
     Order: an exact catalogue entry; the label without its colon; a label
@@ -579,20 +805,55 @@ def _lookup(context: str, source: str, locale: str) -> str:
     if source.endswith(":") and len(source) > 1:
         head = _lookup(context, source[:-1], _CURRENT)
         if head != source[:-1]:
-            return head + ":"
+            return head + _colon()
+    elif not source.endswith((":", ".", "!", "?", "\u2026")):
+        # ... and a screen reader's name is the label without it.
+        head = QCoreApplication.translate(context, source + ":")
+        if head != source + ":":
+            return head.rstrip(":\uff1a ")
+    # Lines and sentences that each have an entry win over one loose template
+    # whose last value would swallow the rest of the text.
+    parts = _from_sentences(context, source)
+    if parts != source:
+        return parts
+    if source.endswith(".") and not source.endswith("..") and len(source) > 1:
+        # "open a model first." is the reason with the full stop it is given.
+        head = QCoreApplication.translate(context, source[:-1])
+        if head != source[:-1]:
+            return head + full_stop()
     match = _UNIT_SUFFIX.match(source)
+    if match is not None and _bracket_template(source):
+        match = None                # the brackets belong to a whole sentence
     if match is not None:
         stem, unit, tail = match["stem"], match["unit"], match["tail"]
         head = _lookup(context, stem, _CURRENT)
         if head != stem or _is_number(stem):
-            return f"{head} ({_unit(context, unit)}){tail}"
+            inner = _unit(context, unit)
+            if cjk() and head != stem:
+                return f"{head}\uff08{inner}\uff09{_colon() if tail else ''}"
+            return f"{head} ({inner}){tail}"
     filled = _from_template(context, source)
-    if filled is not None:
-        return filled
-    return _from_sentences(context, source)
+    return source if filled is None else filled
 
 
-_SENTENCE_BREAK = re.compile(r"(\n+|(?<=[.!?]) )")
+_OWN_BRACKETS = re.compile(r" \([^()]*%\d")
+
+
+def _known(context: str, text: str) -> bool:
+    """Whether the catalogue holds *text*, even spelt the same ("Rate")."""
+    return _TRANSLATOR is not None and bool(
+        _TRANSLATOR.translate(context, text))
+
+
+def _bracket_template(source: str) -> bool:
+    """Whether *source* reads as a template that spells its own brackets
+    (``Restore the default (%1)``), not as a label with a unit after it."""
+    return any(_OWN_BRACKETS.search(template) and longest in source and rx.match(source)
+               for rx, template, _codes, longest in _template_patterns())
+
+
+_LINE_BREAK = re.compile(r"(\n+)")
+_SENTENCE_BREAK = re.compile(r"((?<=[.!?]) )")
 
 
 def _from_sentences(context: str, source: str) -> str:
@@ -604,19 +865,27 @@ def _from_sentences(context: str, source: str) -> str:
     or the text is left as written: half a tooltip in each language is worse
     than none.
     """
-    parts = _SENTENCE_BREAK.split(source)
+    parts = _LINE_BREAK.split(source)
+    if len(parts) < 3:
+        parts = _SENTENCE_BREAK.split(source)
     if len(parts) < 3:
         return source
     out: list[str] = []
+    found = False
     for index, part in enumerate(parts):
         if index % 2 or not any(ch.isalpha() for ch in part):
             out.append(part)
             continue
         got = _lookup(context, part, _CURRENT)
-        if got == part:
+        if got == part and (" " in part.strip() or part.endswith(".")) \
+                and not _known(context, part):
             return source
-        out.append(got)
-    return "".join(out)
+        found = found or got != part
+        out.append(got)            # one word alone is a name or an acronym
+    text = "".join(out)
+    if _CURRENT in ("ja", "zh_CN"):       # no space after a full-width stop
+        text = re.sub(r"(?<=[\u3002\uff01\uff1f]) ", "", text)
+    return text if found else source
 
 
 def translate_source(source: str, context: str = WIDGET_CONTEXT) -> str:
@@ -672,6 +941,51 @@ def _written(obj) -> dict[str, str]:
         obj._raptor_i18n_written = store  # noqa: SLF001
     return store
 
+
+def _hook_setters() -> None:
+    """Translate text a widget is given *after* its window was translated.
+
+    :func:`translate_widgets` walks a window once. A label the program fills
+    in later ("Insert 3 blocks", "No recent files yet") used to stay English
+    until something walked the window again, which for most of them was never.
+    Qt has no signal for "text changed", so the setters themselves look the
+    text up. Installed only when a catalogue is loaded: an English session
+    keeps Qt's own methods. A class that overrides a setter (an eliding
+    label) reaches this one through ``super()``.
+    """
+    global _HOOKED
+    if _HOOKED:
+        return
+    _HOOKED = True
+
+    def hook(cls: Any, name: str, key: str) -> None:
+        original = getattr(cls, name)
+
+        def setter(self: Any, text: Any, *args: Any) -> Any:
+            if (_CURRENT == "en" or _TRANSLATING or not text
+                    or not isinstance(text, str)
+                    or self.property("raptor_ignore_i18n")
+                    or (key == "text" and self.property("raptor_i18n_data"))):
+                return original(self, text, *args)
+            target = _lookup(WIDGET_CONTEXT, text, _CURRENT)
+            _originals(self)[key] = text
+            _written(self)[key] = target
+            return original(self, target, *args)
+
+        setter.__name__ = name
+        setter.__doc__ = original.__doc__
+        setattr(cls, name, setter)
+
+    for texted in (QLabel, QAbstractButton, QAction):
+        hook(texted, "setText", "text")
+    for tipped in (QWidget, QAction):
+        hook(tipped, "setToolTip", "toolTip")
+    hook(QWidget, "setWindowTitle", "windowTitle")
+    hook(QWidget, "setAccessibleName", "accessibleName")
+    hook(QWidget, "setAccessibleDescription", "accessibleDescription")
+
+
+_HOOKED = False
 
 #: One entry per text this pass rewrote; `translate_widgets` relays the
 #: window out when it is not empty.
