@@ -1,0 +1,212 @@
+= Arrange tab
+
+The *Arrange* tab changes how the diagram looks. None of its commands changes a link, a failure law or a result.
+
+[[group-arrange-layout]]
+== Layout
+
+[[cmd-model-auto-layout]]
+=== Auto Layout
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Shortcut:: *Ctrl+L*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Arranges the current hierarchy level by its flow, from Start to End, using the settings beside the button.
+
+* With nothing selected, or one element, the whole level is arranged.
+* With two or more elements selected, only those move. The group keeps its old centre.
+* Other hierarchy levels are not touched.
+* When the whole level is arranged, the bends you added to its links are removed. *Undo* brings them back.
+* With *Lock Positions* on, it refuses and says why.
+
+Use it after building or importing a diagram. The layout does not affect the simulation.
+
+*See also:* <<layout-and-appearance>>, <<cmd-arrange-lock-positions>>.
+
+[[ctl-layout-direction]]
+=== Layout
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: Always.
+
+The box beside *Auto Layout*: the direction it makes the diagram flow: *Left → right* (the default), *Right → left*, *Top → bottom* or *Bottom → top*. It takes effect the next time you use *Auto Layout*, and is remembered between sessions.
+
+*See also:* <<cmd-model-auto-layout>>.
+
+[[ctl-layout-max-band]]
+=== Max band
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: Always.
+
+*Auto Layout* folds a long chain, as a paragraph folds into lines. Each fold is a _band_: a row, or a column when the diagram flows vertically. This is the most elements it puts in one band before it starts a new one. *Auto* (0, the default) chooses a number that keeps a long diagram readable. The largest value is 64. Parallel branches share one place in the count; Start and End do not count.
+
+*See also:* <<cmd-model-auto-layout>>.
+
+[[ctl-layout-spacing]]
+=== Spacing
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: Always.
+
+Multiplies every gap that *Auto Layout* leaves, from 1.00 (the default) to 3.00. Increase it when labels or notes collide.
+
+*See also:* <<cmd-model-auto-layout>>.
+
+[[ctl-layout-label-side]]
+=== Label side
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: Always.
+
+Where *Auto Layout* puts notes that are attached above or below an element, when the diagram flows vertically: *Auto* (right for top to bottom, left for bottom to top), *Left* or *Right*. It does not move element names, and has no effect on a horizontal layout.
+
+*See also:* <<cmd-model-auto-layout>>.
+
+[[cmd-view-snap]]
+=== Snap to Grid
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: When a model is open.
+
+Makes elements land on the grid when you drag or place them. It is on by default. Turning it on does not move anything that is already placed, so opening a file never shifts its layout. Hold *Alt* while dragging to move in smaller steps, between the grid points.
+
+*See also:* <<cmd-arrange-lock-positions>>, <<ctl-align>>.
+
+[[cmd-arrange-lock-positions]]
+=== Lock Positions
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Available:: When a model is open.
+Undo:: Not an undo step. Click it again to unlock.
+
+Stops everything on the canvas from moving: dragging, nudging with the arrow keys, *Align*, *Flip* and *Auto Layout*. You can still select, edit and run. The setting is saved with the model, so switching it marks the model as changed.
+
+Use it once a layout has been agreed for a report, so that a stray drag cannot spoil it.
+
+*See also:* <<cmd-model-auto-layout>>.
+
+[[cmd-view-reset-layout]]
+=== Reset Layout
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Layout*
+Undo:: Not undoable. The saved panel layout is forgotten.
+
+Puts the *panels* back where they were when RAPTOR Studio first started: docked, open and at full size. The diagram does not change. Use it when a panel has disappeared or is off the screen.
+
+*See also:* <<panel-layout>>.
+
+[[group-arrange-order]]
+== Order
+
+[[cmd-arrange-order-front]]
+=== Bring to Front
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Order*
+Shortcut:: *Ctrl+Shift+]*
+Available:: When an annotation (text, shape or arrow) is selected and is not already in front.
+Undo:: One undo step.
+
+Puts the selected annotations in front of everything, including the diagram's elements.
+
+*See also:* <<annotations>>, <<cmd-arrange-order-back>>.
+
+[[cmd-arrange-order-forward]]
+=== Bring Forward
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Order*
+Shortcut:: *Ctrl+]*
+Available:: When an annotation (text, shape or arrow) is selected and can move forward.
+Undo:: One undo step.
+
+Moves the selected annotations one step towards the front.
+
+*See also:* <<cmd-arrange-order-front>>.
+
+[[cmd-arrange-order-backward]]
+=== Send Backward
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Order*
+Shortcut:: *Ctrl+[*
+Available:: When an annotation (text, shape or arrow) is selected and can move back.
+Undo:: One undo step.
+
+Moves the selected annotations one step towards the back.
+
+*See also:* <<cmd-arrange-order-back>>.
+
+[[cmd-arrange-order-back]]
+=== Send to Back
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Order*
+Shortcut:: *Ctrl+Shift+[*
+Available:: When an annotation (text, shape or arrow) is selected and is not already at the back.
+Undo:: One undo step.
+
+Puts the selected annotations behind everything, links and hierarchy ovals included. Use it for a shaded rectangle that frames part of the diagram.
+
+*See also:* <<cmd-arrange-anno-rect>>.
+
+[[group-arrange-align]]
+== Align
+
+[[ctl-align]]
+=== Align
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Align*
+Available:: When two or more items are selected; *Distribute* needs three.
+Undo:: One undo step.
+
+A menu that lines up the selected elements and annotations.
+
+[cols="2,4",options="header"]
+|===
+|Menu item |What it does
+|*Align Left*, *Align Right*, *Align Top*, *Align Bottom* |Moves the items so that this edge matches one of the selected items, which stays still.
+|*Centre Horizontally* |Moves items left or right until their centres are in one column with the item that stays still.
+|*Centre Vertically* |Moves items up or down until their centres are in one row with the item that stays still.
+|*Distribute Horizontally*, *Distribute Vertically* |Makes the gaps between three or more items equal. The two outer items stay where they are.
+|===
+
+You cannot choose which item stays still when you align, and it is not always the first one you selected. If the group ends in the wrong place, move it afterwards. Positions become exact, not rounded to the grid.
+
+*See also:* <<cmd-arrange-flip-h>>, <<cmd-view-snap>>.
+
+[[cmd-arrange-flip-h]]
+=== Flip Horizontal
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Align*
+Available:: When two or more items are selected.
+Undo:: One undo step. Flipping again also restores the layout.
+
+Mirrors the positions of the selected items from left to right. The items themselves are not reversed, and links keep their direction, so a chain that ran left to right now runs right to left.
+
+*See also:* <<cmd-arrange-flip-v>>.
+
+[[cmd-arrange-flip-v]]
+=== Flip Vertical
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Arrange ▸ Align*
+Available:: When two or more items are selected.
+Undo:: One undo step. Flipping again also restores the layout.
+
+Mirrors the positions of the selected items from top to bottom.
+
+*See also:* <<cmd-arrange-flip-h>>.

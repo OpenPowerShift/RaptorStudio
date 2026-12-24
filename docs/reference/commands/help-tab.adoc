@@ -1,0 +1,90 @@
+= Help tab
+
+The *Help* tab opens the documentation and the support pages. All of the documentation is installed with RAPTOR Studio and needs no network connection. For help on the thing in front of you, press *F1*.
+
+[[group-help-tab-documentation]]
+== Documentation
+
+[[cmd-help-guide]]
+=== User Guide
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation*
+
+Opens the User Guide, a course in reliability simulation that builds one model per chapter. Start here if the subject is new to you.
+
+*See also:* <<help-topics>>.
+
+[[cmd-help-manual]]
+=== Reference Manual
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation*
+
+Opens this manual in the Help window.
+
+*See also:* <<manual-overview>>.
+
+[[cmd-help-formulas]]
+=== Formulas
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation*
+
+Opens the formulas page: how each reported figure is calculated, and the parameters of each distribution.
+
+*See also:* <<help-topics>>.
+
+[[cmd-help-pdf]]
+=== PDF Manual
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation*
+
+Opens the User Guide, this Reference Manual and the formulas as one PDF file, for printing or reading away from the program. If the file was not installed with your copy, a message says where to get it.
+
+*See also:* <<help-offline>>.
+
+[[cmd-help-mcp]]
+=== AI Assistant
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation* and *File* view
+Terminal:: `raptor mcp` starts the server.
+
+Opens the guide to connecting an AI assistant through the Model Context Protocol (MCP). The assistant can then build, check and run models for you, through a small server program. That program is an optional extra of the Python package (`pip install "raptor-studio[mcp]"`); the installer does not include it. The File view has it as well. It opens documentation only; it connects nothing.
+
+*See also:* <<ai-assistant>>.
+
+[[cmd-help-shortcuts]]
+=== Keyboard Shortcuts
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Documentation*
+
+Opens the list of every keyboard shortcut in a window you can keep beside your work.
+
+*See also:* <<help-shortcuts>>.
+
+[[group-help-tab-support]]
+== Support
+
+[[cmd-help-about]]
+=== About
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Support*
+
+Shows the version number, the credits and the licences. Quote the version when you ask for help or publish a result.
+
+*See also:* <<help-about>>.
+
+[[cmd-help-report-issue]]
+=== Report Issue
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Help ▸ Support*
+
+Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in. Nothing is sent until you submit it there, which needs a GitHub account. The report is public, so do not attach a confidential model; make a *Share-safe Copy* first.
+
+*See also:* <<help-report-issue>>, <<cmd-file-share-safe>>.

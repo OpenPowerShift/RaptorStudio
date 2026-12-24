@@ -11,7 +11,7 @@ period.*
 * Find the five places where a model keeps its prices.
 * Turn an energy price into a *Cost of lost flow*, and know when a
   *System red cost* counts the same hours twice.
-* Read the *Cost* tab of *Tables* and the chart *Cost by
+* Read the *Cost* page of *Tables* and the chart *Cost by
   category*.
 * Compare two options on their life-cycle cost, with the SE of the
   difference, and find the break-even by hand.
@@ -154,16 +154,17 @@ long run. Each amount in the results is the mean over the trials of one
 run's total, so it is for 10 years.
 
 . Press kbd:[F5]. The run takes about 3 to 4 minutes on 8 cores.
-. In the *Results* panel, select *Tables*, then its *Cost* tab.
+. In the *Results* panel, select the *Tables* tab, then *Cost* in the
+  list on the left.
   The top line gives the *Grand total*, about $20,250,000, and the *Lost
   flow cost*, about $2,380,000.
 +
 [[fig-windfarm7-cost]]
-.The Cost tab of Tables
-image::windfarm7-cost.png["The Cost tab of Tables: Grand total $20,248,787.78, System down cost $0.00, Lost flow cost $2,383,022.85, averaged over 1000 runs; below, the table Blocks (88), life-cycle costs, sorted by Total, with Substation_TX first at $214,200, then the generators"]
+.The Cost page of Tables
+image::windfarm7-cost.png["The Cost page of Tables: Grand total $20,248,787.78, System down cost $0.00, Lost flow cost $2,383,022.85, averaged over 1000 runs; below, the table Blocks (88), life-cycle costs, sorted by Total, with Substation_TX first at $214,200, then the generators"]
 . Scroll down to the *Pools* table: *Gearboxes [Spare]*, *Crane
   [Resource]* and *Crews [Resource]*.
-. Select the *Summary* tab. The row *Total cost* gives the same total
+. Select *Summary* in the list. The row *Total cost* gives the same total
   and its *SEM* (the SE of <<ch-trials>>), about $64,000.
 . Select the *Charts* tab, then *Cost by category* in the *Cost* group.
 +
@@ -257,8 +258,8 @@ exactly that of WindFarm5.
 . Click *Apply*.
 . Click *Close*.
 . Press kbd:[F5].
-. Read the *Cost* tab, and the *Total cost* row and its *SEM* on the
-  *Summary* tab.
+. On the *Tables* tab, read the *Cost* page, and the *Total cost* row
+  and its *SEM* on the *Summary* page.
 
 For one year, from 1,000 trials (gearboxes bought = the *Gearboxes* cost
 ÷ the price ÷ 10):
@@ -446,7 +447,7 @@ pools. Use *Cost by category* to see the kinds of cost, and the treemap
 to find what costs the most. *All levels* shows one cell for each block:
 the 12 generators together cost about $1.9 million.
 
-The *Hierarchies* table on the *Cost* tab gives each turbine's parts.
+The *Hierarchies* table on the *Cost* page gives each turbine's parts.
 
 Condition monitoring (oil-debris and vibration sensors) can find a
 failing gearbox early, when a repair up tower may still replace an

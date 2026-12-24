@@ -163,15 +163,15 @@ results count only that time.
   card shows about *0.995*. The sentence above the cards gives the time
   in each state: fully working about 74 %, degraded about 25 %,
   completely down about 0.5 %.
-. Select the *Tables* tab, then its *Capacity* tab. The line at
+. Select the *Tables* tab, then *Capacity* in the list on the left. The line at
   the top gives *Flow generated* 43,200, *Mean flow* about 41,900
   (*delivered capacity fraction* about 97.0 %) and the average *Flow
   loss*, about 1,300.
 +
 [[fig-windfarm5-capacity]]
 .The capacity results after 1,000 trials
-image::windfarm5-capacity.png["The Capacity tab of Tables after 1,000 trials: Flow generated 43,200; Units produced 3,670,842,722; Mean flow 41,904.60 (delivered capacity fraction 97.00 %); Flow loss (min, avg, max) 0.00, 1,295.40 and 43,200.00. The Capacity by node table below shows SystemCapacity, end and Farm_Export, each with Ave Flow 41,904.6. The status bar shows 74.5 % green, 25.0 % yellow and 0.5 % red"]
-. Select the *Summary* tab. *Mean flow* has an SEM of about 10 kW, so the
+image::windfarm5-capacity.png["The Capacity page of Tables after 1,000 trials: Flow generated 43,200; Units produced 3,670,842,722; Mean flow 41,904.60 (delivered capacity fraction 97.00 %); Flow loss (min, avg, max) 0.00, 1,295.40 and 43,200.00. The Capacity by node table below shows SystemCapacity, end and Farm_Export, each with Ave Flow 41,904.6. The status bar shows 74.5 % green, 25.0 % yellow and 0.5 % red"]
+. Select *Summary* in the list. *Mean flow* has an SEM of about 10 kW, so the
   delivered capacity fraction has an SE of about 0.02 %.
 
 [cols="5,2,5",options="header"]
@@ -277,7 +277,7 @@ one more turbine's worth from the other side. Answer to guess 3: 25.2 MW.
 Without the ring, 21.6 MW.
 
 . Press kbd:[F5].
-. Read the *Capacity* tab of *Tables*.
+. Read the *Capacity* page of *Tables*.
 
 The cable contractor can also upsize the cables. To see what full-size
 cables give:
@@ -288,7 +288,7 @@ cables give:
 . Type **43200** and press kbd:[Enter].
 . Do the three steps above for *Cable_B*.
 . Press kbd:[F5].
-. Read the *Capacity* tab of *Tables*.
+. Read the *Capacity* page of *Tables*.
 
 Both runs use the same random numbers as WindFarm5 (the ring adds no
 blocks), so each difference is paired:
@@ -398,7 +398,7 @@ not.
    *Required good (k)*, so that it is selected.
 .. Type **9** and press kbd:[Enter].
 .. Press kbd:[F5].
-.. Read the *Capacity* tab of *Tables*.
+.. Read the *Capacity* page of *Tables*.
 .. Double-click the 9 in *Required good (k)*, type **1** and press
    kbd:[Enter].
 .. Double-click the value in *Trials*, type **1000** and press

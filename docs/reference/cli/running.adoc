@@ -1,0 +1,198 @@
+= Running and solving
+
+These commands produce results: a simulation, an exact solution, a time estimate, or the report of an earlier run.
+
+[[cli-run]]
+== raptor run
+
+Simulates a model and prints a summary of the results. The model file is never changed. `simulate` is another name for it.
+
+// BEGIN GENERATED run
+[source,console]
+----
+raptor run [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |Model file (.rbds, .rbdz or .rbd).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-o`, `--output` `DIR` |Write the summary (in the `-f` format; none with `-f` none) and any `-r` reports to DIR (default with `-r`: ./&lt;model>-results).
+|`-f`, `--format` `text\|json\|ndjson\|csv\|markdown\|none` |Summary on stdout (default text).
+|`--json` `PATH` |Write the full structured results (schema raptor-results/1) to PATH ('-' = stdout).
+|`-r`, `--report` `NAME` |Also write a legacy-format text report, repeatable: ao-plot, capacity-plot, core-file, cumulative-by-time, cumulative-by-trial, diagnostics, domain-tree, down-times, end-of-run, end-times, events, failure-times, final, final-results, interim-cost, key-params, mission-file, sim-details, all.
+|`--legacy-names` |Use the legacy report file names (rpt_events_&lt;Model>.txt ...); the default.
+|`--metrics` `LIST` |Limit the summary, e.g. Availability,MTBDE,MDT.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr: replications, and the model set-up that precedes them on a large model (json prints one object per line).
+|`--strict` |Treat model warnings as errors (exit 3).
+|`--workspace` `DIR` |Keep run artefacts in DIR (default: a temporary directory, deleted afterwards).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--hierarchy` `NAME\|ID` |Run only this hierarchy, its input always available; the results are labelled as isolated.
+|===
+
+It also takes these shared options: <<cli-run-control,Run control options>>; <<cli-changing-parameters,Options that change parameters>>; <<cli-isolated,Options for one hierarchy on its own>>.
+// END GENERATED run
+
+*Examples*
+
+[source,console]
+----
+raptor run plant.rbds
+raptor run plant.rbds -n 500 -j 4 --json results.json
+raptor run plant.rbds --set block:Pump_A.stock=2
+raptor run plant.rbds --precision 10% --max-trials 5000
+----
+
+The first uses the settings saved in the model. The second runs 500 trials on four cores and saves the full results as well as printing the summary. The third tries a second spare without editing the model. The last adds trials until the unavailability is known to within 10 %, and stops at 5000 trials if it has not got there.
+
+*Reading the result.* The summary gives the mean of each figure across the trials, with its standard error. The 95 % confidence interval of the mean is about two standard errors on each side. Report the interval, not the mean alone. It describes sampling error only: it says nothing about errors in the data or the model. See <<results>>.
+
+*Files.* `--output` writes the summary to a folder, and `--report` adds text reports in Raptor 7's format. `--json` writes one file that holds everything, and is the best choice for a script. `--workspace` keeps the run so that <<cli-report>> can read it later.
+
+*In the window:* <<cmd-sim-run>>, <<cmd-sim-precision>>.
+
+[[cli-analytic]]
+== raptor analytic
+
+Calculates reliability or steady-state availability exactly, with no trials and no sampling error.
+
+// BEGIN GENERATED analytic
+[source,console]
+----
+raptor analytic [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--mode` `reliability\|availability\|both` |Reliability (R(t), non-repairable), availability (steady state, repairable), or both with the same settings (default reliability).
+|`--hierarchy` `NAME\|ID` |Analyse one hierarchy as a standalone model; its In node becomes Start and its Out node End.
+|`--at` `T` |Mission time for reliability mode (default: the model's run length); ignored in availability mode.
+|`--times` `T1,T2,...` |Also evaluate a curve at these times.
+|`--bx` `X1,X2,...` |BX life percentages for reliability mode (default 10); ignored in availability mode.
+|`--tau` `T` |Conditional reliability for another mission of T after `--at`.
+|`--importance` |Exact Birnbaum/RAW/RRW/VF/criticality (default on).
+|`--no-importance` |Skip the importance measures (faster on a large model).
+|`--equation` |Print the path-product equation.
+|`--ignore-repairs` |Reliability mode only: compute first-failure reliability even when the model has repair distributions.
+|`--ignore` `LIST` |Comma-separated simulation-only features to leave out instead of refusing: repairs (reliability mode), pm, spares, resources.
+|`--phase` `N\|all` |Analyse a phased model as if it stayed in phase N (1-based) the whole time; all solves each phase on its own, one result per phase.
+|`--standby` `active\|absent` |Cold-standby paths: treat as fully in service, or as if they did not exist.
+|`--dependencies` `up\|down` |Treat every dependency as up (analyse the dependent element's own law) or down (remove it from the success path).
+|`--max-variables` `N` |Raise the BDD variable limit (default: solver setting) when a large model is still tractable.
+|`--max-bdd-nodes` `N` |Raise the BDD node limit (default 2,000,000, about 0.7 GB); at most half of the free memory at 350 bytes a node.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr: one percentage for the whole solve (building the diagram, then the results), with the stage and the time left (auto = bar only on a terminal).
+|`--xlsx` `PATH` |Also write the result as a spreadsheet (one set of sheets per mode and phase with `--mode` both or `--phase` all); a folder gets the default name, e.g. MODEL_analytical_reliability.xlsx.
+|`--ods` `PATH` |The same as `--xlsx`, as an OpenDocument spreadsheet (.ods).
+|`-f`, `--format` `text\|json\|csv` |Stdout format; with several results (`--mode` both, `--phase` all) json is {"results": [...]} and csv has mode and phase columns.
+|===
+// END GENERATED analytic
+
+*Examples*
+
+[source,console]
+----
+raptor analytic plant.rbds --at 8760 --ignore repairs,pm,spares,resources
+raptor analytic plant.rbds --mode availability --ignore pm,spares,resources
+raptor analytic plant.rbds --equation --mode both --ignore repairs,pm,spares,resources
+----
+
+The first gives the chance of no system failure by time 8760, in the model's unit. The second gives the long-run availability if repairs never wait for a part or a person and there is no planned maintenance. A simulation that starts with new parts and runs for a short time can differ from that long-run value, even with no sampling error. The third gives both, with the equation that was solved. Leave out `--ignore` for a model that has none of those features.
+
+*When it refuses.* The method covers series, parallel, k-out-of-n and hierarchies. A model with queues for spares or crews, planned maintenance, dependencies, standby or phases is refused with exit code 3, and the message names the first element in the way. `--ignore`, `--standby`, `--dependencies` and `--phase` each remove one of those features by an assumption. The result is then exact for the simplified model, not for the real one, so state the assumption with the number.
+
+*Reliability mode has no repairs.* It refuses a model whose blocks have repair times until you add `--ignore repairs`. Its answer is then the chance that the system reaches the mission time when nothing is repaired on the way. For a repaired system, use availability mode or a simulation.
+
+*In the window:* <<cmd-results-analytical>>. *Method:* xref:analytical:analytical.adoc[Analytical solver].
+
+[[cli-estimate]]
+== raptor estimate
+
+Runs a short pilot and predicts how long a full run will take, with the reasons a model is slow.
+
+// BEGIN GENERATED estimate
+[source,console]
+----
+raptor estimate [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-n`, `--runs` `N` |How many runs to estimate the time for (default 100).
+|`-t`, `--length` `T` |Run length (default: the model's own).
+|`--events` |Include the event log in the pilot, as 'raptor run `-r` events' will.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED estimate
+
+[source,console]
+----
+raptor estimate plant.rbds -n 1000
+----
+
+`-n` is the number of runs the estimate is for. The result depends on this computer and on what else it is doing, so treat it as a guide.
+
+[[cli-report]]
+== raptor report
+
+Prints a report from a run that was kept with `raptor run --workspace`. Nothing is simulated.
+
+// BEGIN GENERATED report
+[source,console]
+----
+raptor report --workspace DIR [options] RUN-ID
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`RUN-ID` |The id that `raptor run` printed.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--workspace` `DIR` |Required. The workspace the run was kept in (raptor run `--workspace`).
+|`-r`, `--report` `NAME` |final, end-of-run, events, ao-plot, capacity-plot, interim-cost (default final).
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED report
+
+[source,console]
+----
+raptor run plant.rbds --workspace runs/ --report events -f json
+raptor report RUN-ID --workspace runs/ --report events
+----
+
+The first command keeps the run, with its event log, and gives the run id, which is also the name of its folder in `runs/runs`. The `events` report is available only if the run was asked for it. It is the log of every event, and the report to read when a result surprises you.

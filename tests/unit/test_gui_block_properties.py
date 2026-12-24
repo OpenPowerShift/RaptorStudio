@@ -707,7 +707,7 @@ def test_block_defaults_dialog_title_says_what_it_covers(qapp, monkeypatch):
     _defaults_dialog_probe(win, monkeypatch, lambda dlg: seen.update(title=dlg.windowTitle()))
     assert seen["title"] == "New block: failure, repair and sparing"
     assert context_help.resolve_title(seen["title"]) == (
-        help_targets.DIALOGS, "dialog-new-block")
+        help_targets.DIALOG_SETTINGS, "dialog-new-block")
 
 
 # ---------------------------------------------------------------------

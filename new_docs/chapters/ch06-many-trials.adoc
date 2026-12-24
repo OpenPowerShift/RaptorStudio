@@ -406,7 +406,7 @@ During a run on several cores, you can lower *Cores* to free the
 computer; that run's numbers do not change. The next run uses the new
 setting. *Streams* in *More
 options* can give each block its own random numbers; see the
-xref:reference:manual.adoc#seeds-and-streams[Reference Manual].
+xref:reference-topics:running.adoc#seeds-and-streams[Reference Manual].
 
 ==== From the command line
 

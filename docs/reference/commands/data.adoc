@@ -1,0 +1,178 @@
+= Data tab
+
+The *Data* tab holds the data that blocks share, commands that change many elements at once, and block libraries. The numbers themselves are edited in the Inspector, the <<panel-data-tables,Data Tables>> or the dialogs these commands open.
+
+[[group-data-reliability-data]]
+== Reliability Data
+
+[[cmd-data-phases]]
+=== Phases…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Reliability Data*
+Available:: When a model is open.
+Undo:: One undo step for the changes you accept.
+
+Opens the <<dialog-phases,Phases>> dialog. It defines the phases of a mission, in order, with their lengths, and says for each element what it does in each phase: active, linked (treated as always working), cut (its path is broken), or under more or less stress, which makes it fail sooner or later. A node can need a different number of good paths (*k*) in each phase.
+
+Use phases when the system must do different things at different times, such as take-off, cruise and landing. A model that behaves the same way throughout needs none.
+
+*See also:* <<dialog-phases>>, <<cmd-analyse-fev-phase-next>>.
+
+[[ctl-rates]]
+=== Rates…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Reliability Data*
+Available:: When a model is open.
+Undo:: One undo step for each change you accept.
+
+Opens the <<dialog-rates,Rates>> library: named values and formulas that failure and repair parameters can link to. To link a field in the Inspector, type `@` and the rate's name in it. Change the rate, and every linked block follows.
+
+Use it when several blocks share a figure from one source, or when a value is worked out from something else, such as failures per year from distance travelled per year.
+
+*See also:* <<dialog-rates>>, <<cmd-sim-sweep>>.
+
+[[ctl-spare-pools]]
+=== Spare Pools…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Reliability Data*
+Available:: When a model is open.
+Undo:: One undo step for each change you accept.
+
+Opens the <<dialog-spare-pools,Spare Pools>> dialog. A pool is a stock of spares that several blocks draw on, with its starting stock, its deliveries and its emergency shipping. When the pool is empty, a failed block waits for a part, and the wait counts as downtime.
+
+*See also:* <<dialog-spare-pools>>, <<cmd-analyse-optimise-spares>>.
+
+[[ctl-resource-pools]]
+=== Resources…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Reliability Data*
+Available:: When a model is open.
+Undo:: One undo step for each change you accept.
+
+Opens the <<dialog-resource-pools,Resource Pools>> dialog. A resource is something a repair or a maintenance job borrows and gives back, such as a crew, a crane or a test set. When every unit is busy, the next repair waits.
+
+*See also:* <<dialog-resource-pools>>, <<cmd-analyse-optimise-crews>>.
+
+[[ctl-triggers]]
+=== Triggers…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Reliability Data*
+Available:: When a model is open.
+Undo:: One undo step for each change you accept.
+
+Opens the <<dialog-triggers,Triggers>> dialog. A trigger is a schedule that starts preventive maintenance on every block whose maintenance settings choose it, so that jobs are done together, for example at a yearly shutdown.
+
+*See also:* <<dialog-triggers>>, <<cmd-analyse-optimise-pm>>.
+
+[[group-data-bulk-edit]]
+== Bulk Edit
+
+[[cmd-data-block-defaults]]
+=== Block Defaults…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit*
+Available:: When a model is open.
+Undo:: Not an undo step: it changes a setting of RAPTOR Studio, not the model.
+
+Opens <<dialog-new-block,New block>>, which sets the failure law, repair law and sparing that every *new* block starts with. Blocks already in the diagram do not change. To change those, use *Mass Edit…*.
+
+*See also:* <<cmd-model-add-block>>, <<cmd-data-mass-edit>>.
+
+[[cmd-data-mass-edit]]
+=== Mass Edit…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit*
+Available:: When two or more elements are selected.
+Undo:: One undo step for all the elements.
+
+Opens <<dialog-mass-edit,Mass Edit>>, which changes chosen fields on every selected element in one go: failure and repair data, sparing and streams for blocks, the success probability for events, *k* and dependency for nodes, and phases and names.
+
+Only the fields you tick change, and editing a field ticks it. *Rename* has no tick box: any text you type there is applied. Every selected element of that kind then has the same value in each ticked field, so check the ticks and the selection before you accept. When each element needs its own number, use the Data Tables or *Import Table…*.
+
+*See also:* <<data-tables-multi-edit>>, <<cmd-home-paste-data>>.
+
+[[cmd-data-tags]]
+=== Tags…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit*
+Available:: When a model is open.
+Undo:: Each change to a tag is an undo step.
+Terminal:: `raptor tags MODEL list` lists them; `apply`, `describe`, `rename` and `delete` change them.
+
+Opens the <<panel-tags,Tags>> panel, where you create coloured labels and put them on elements. A tag can cross hierarchies, so it can group elements by supplier, by location or by who maintains them. Tags never change the simulation; charts and the Model Explorer can be filtered by them.
+
+*See also:* <<panel-tags>>, <<cmd-view-tag-colours>>.
+
+[[cmd-data-own-streams]]
+=== Separate Streams
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit*
+Available:: When a model is open.
+Undo:: One undo step.
+Terminal:: `raptor run MODEL --block-streams separate` does it for one run only.
+
+A _stream_ is a sequence of random numbers from which blocks take their failure and repair times. This command gives every block that shares a stream a failure stream and a repair stream of its own, and saves them in the model. A question first says how many blocks will change. In a model with hierarchies, *In all hierarchies* does every level at once.
+
+*Why it helps.* Blocks on a shared stream take turns to take numbers from it, so changing one block shifts the numbers the others get. With separate streams, a change to one block disturbs the rest much less, and comparisons of two designs run with the same seed are less noisy.
+
+*What to expect.* The results change, because the random numbers change, but only by as much as a different seed would change them. They no longer match earlier results, from RAPTOR Studio or from Raptor 7. There are streams for 49 blocks. After that streams are shared again, which is still valid, but those blocks lose the benefit.
+
+To try it without changing the model, use *Streams* in the Run panel.
+
+*See also:* <<seeds-and-streams>>, <<cmd-analyse-whatif>>.
+
+[[cmd-home-health]]
+=== Project Health
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit*
+Available:: When a model is open.
+Terminal:: `raptor health MODEL`
+
+Opens <<dialog-project-health,Project Health>>: how many elements the model has, the errors and warnings, and housekeeping problems such as unnamed elements, repeated names and pools that nothing uses. Use it before a hand-over.
+
+Three checks look at a model. <<cmd-home-validate>> finds what stops a run. The <<panel-advisor,Advisor>> finds what runs but is doubtful. *Project Health* sums up the state of the file.
+
+*See also:* <<cmd-home-validate>>, <<cmd-file-share-safe>>.
+
+[[group-data-library]]
+== Library
+
+[[cmd-data-export-library]]
+=== Export Library
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Library*
+Available:: When a model is open.
+
+Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it. Sparing, preventive maintenance, costs, random streams and phases are not carried over. Nor is a dependency on a particular element. It writes all the blocks; you cannot choose some. For a chosen part or a group of linked elements, use the <<panel-part-library,Part Library>>.
+
+*See also:* <<cmd-data-import-library>>, <<panel-part-library>>.
+
+[[cmd-data-import-library]]
+=== Import Library
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Library*
+Available:: When a model is open.
+Undo:: One undo step for each *Add Block* or *Update Matching*.
+
+Opens a block library file in the <<dialog-import-library,Import Block Library>> dialog. A _template_ is one block saved in the file.
+
+* *Add Block* adds the selected templates as new blocks. Their sparing comes from <<cmd-data-block-defaults>>, not from the library.
+* *Update Matching* overwrites the failure law, repair law, logistics delays and dependency of every block, on every level, that has the same name as a selected template.
+
+CAUTION: A library can only say that a block depends on the whole system or on nothing. After *Update Matching*, a block that depended on a particular element has lost that dependency, and its results can change.
+
+*Update Matching* matches by name only. If two unrelated blocks share a name, both change.
+
+*See also:* <<cmd-data-export-library>>.

@@ -1,6 +1,6 @@
 ---
 name: RAPTOR reference documentation
-description: Use this skill whenever you write, review, restructure or fix RAPTOR Studio reference documentation or in-app context-sensitive help: docs/manual.adoc, docs/dialogs.adoc, docs/panels.adoc, docs/help.adoc, the Help ribbon, F1 targets, dialog Help buttons, reference anchors, or the Reference section of the Antora site. It defines the required structure, the two-expert review gate (technical reference review and technical English review), and the checks that must pass before a page is accepted.
+description: Use this skill whenever you write, review, restructure or fix RAPTOR Studio reference documentation or in-app context-sensitive help: docs/manual.adoc, docs/reference/ (commands, window, dialogs, topics, cli), docs/help.adoc, the Help ribbon, F1 targets, dialog Help buttons, reference anchors, or the Reference section of the Antora site. It defines the required structure, the two-expert review gate (technical reference review and technical English review), and the checks that must pass before a page is accepted.
 ---
 
 # RAPTOR reference documentation
@@ -33,7 +33,8 @@ Read these before writing. Do not describe behaviour from memory.
 | Dialog titles, fields, buttons, behaviour | `raptor/gui/ui/*.py` (start with `dialogs.py`, `analysis_dialog.py`, `batch_dialogs.py`, `optimise_dialogs.py`, `pool_dialogs.py`, `phasing_dialog.py`, `rates_dialog.py`, `project_health_dialog.py`, `tables_dialog.py`, `diff_dialog.py`, `history_dialog.py`, `undo_history_dialog.py`, `import_table_dialog.py`, `experience_dialog.py`, `empirical_dialog.py`, `paste_special_dialog.py`, `select_elements.py`, `save_options.py`, `save_version_dialog.py`) |
 | Panels, docks and tabs | `raptor/gui/ui/main_window.py`, `results*.py`, `run_panel.py`, `data_tables.py`, `inspector*.py`, `explorer.py`, `library_dock.py`, `advisor_dock.py`, `tags_panel.py`, `fev_inspector.py`, `live_log_panel.py` |
 | Context-help wiring | `raptor/gui/ui/help_mixin.py`, `help_targets.py`, `dialog_help.py`, `context_help.py` (once added) |
-| Canonical anchors | `docs/manual.adoc`, `docs/dialogs.adoc`, `docs/panels.adoc`, `docs/help.adoc` |
+| `raptor` commands | `raptor/cli/*.py` |
+| Canonical anchors | `docs/reference/**/*.adoc`, `docs/help.adoc` |
 | Existing terminology | the User Guide (`new_docs/chapters/*.adoc`) and this skill's `references/terminology.md` |
 | Tests that protect the docs | `tests/unit/test_gui_wording_help.py`, `test_docs_quality_gates.py`, `test_help_site.py`, and the reference coverage test |
 
@@ -44,16 +45,54 @@ were intended.
 
 ## The page set
 
-The reference layer has four kinds of page. Keep the boundary sharp so a
-reader always knows where to look.
+The reference layer is a set of short chapters, one Antora module for each
+part. Keep the boundary sharp so a reader always knows where to look.
 
-| Page | Answers | Belongs there |
+| Source | Answers | Belongs there |
 | --- | --- | --- |
-| `docs/help.adoc` | "Where do I get help, and how does it work?" | Help layers, F1, Help buttons, tooltips, offline/online docs, keyboard shortcuts, reporting an issue |
-| `docs/dialogs.adoc` | "What is this dialog asking me?" | Every dialog, field by field, buttons, validation, what happens on OK/Cancel |
-| `docs/panels.adoc` | "What is this panel showing me?" | Every dock, panel and tab: purpose, controls, empty states, interactions |
-| `docs/manual.adoc` | "How does this workflow work?" | Cross-cutting workflows, run settings, results, analysis tools, files, formats, fidelity. It links to the three pages above instead of repeating them. |
+| `docs/manual.adoc` | "Where do I look?" | The front page: which chapter answers what, and how to read an entry |
+| `docs/reference/commands/*.adoc` | "What does this button do?" | One chapter per ribbon tab, plus the canvas menus. One entry per command |
+| `docs/reference/window/*.adoc` | "What is this panel showing me?" | Every dock, panel and tab: purpose, controls, empty states, interactions |
+| `docs/reference/dialogs/*.adoc` | "What is this dialog asking me?" | Every dialog, field by field, buttons, validation, what OK and Cancel do |
+| `docs/reference/topics/*.adoc` | "How do these work together?" | Cross-cutting behaviour: diagrams, runs, results, analyses, files, fidelity |
+| `docs/reference/cli/*.adoc` | "What does this `raptor` command do?" | One entry per command, with generated option tables and tested examples |
+| `docs/panels.adoc`, `docs/dialogs.adoc`, `docs/command-index.adoc` | "Which one is it?" | The lists that lead to the chapters |
+| `docs/help.adoc` | "Where do I get help?" | Help layers, F1, Help buttons, tooltips, offline and online docs |
 | `docs/manual-reference.adoc` | "Which control is where?" | Generated from the live GUI; never hand-edited |
+
+To add a chapter, put the file in its folder and add its name to
+`REFERENCE_MODULES` in `docs-site/tools/build_content.py` and to
+`docs-site/content-src/nav.adoc`. Inside `docs/reference` link with
+`<<anchor>>`: the site and PDF builders find the page the anchor is on.
+
+### A command's entry
+
+```asciidoc
+[[cmd-simulate-run]]
+=== Run
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Simulate ▸ Run*
+Shortcut:: *F5*
+Available:: When the model has no errors and no run is in progress.
+Undo:: One undo step.
+Terminal:: `raptor run MODEL`
+
+// What it does, what to know before using it, what happens to the data.
+
+*See also:* <<run-panel>>.
+```
+
+The anchor is `cmd-` and the id in `command_table.py`, with `.` and `_`
+written as `-`. A custom ribbon control uses `ctl-`, a context menu `menu-`
+and a terminal command `cli-`. Leave out a fact that does not apply.
+`tests/unit/test_reference_commands.py` fails when a command has no entry, or
+when its title, shortcut or place is wrong.
+
+Two sets of tables are generated between `// BEGIN GENERATED` markers. Run
+`new_docs/tools/gen_cli_reference.py` after a change to a `raptor` option, and
+`new_docs/tools/gen_reference_index.py` after adding a command or a dialog.
+Wrong text in an option table is fixed in the parser's `help=`.
 
 The generated ribbon reference (`manual-reference.adoc`) stays generated.
 Do not copy its tables into a hand-written page. Link to the generated page
@@ -165,12 +204,13 @@ A page is complete only when all of these are true.
    `setToolTip`, every label, every button and every `setEnabled` call.
    Note the title variants.
 2. **Check the existing text.** If a section exists, improve it rather than
-   duplicating it. Move dialog material out of `manual.adoc` into
-   `dialogs.adoc` if that is where it now belongs.
+   duplicating it. Field-by-field detail belongs in the dialog's section;
+   the command's entry links to it.
 3. **Draft in the skeleton.** Prefer short paragraphs and a table over a
    wall of prose. Put the common path first and the edge case after it.
 4. **Run the automated checks.**
    - `python -m pytest tests/unit/test_reference_docs.py -q`
+   - `python -m pytest tests/unit/test_reference_commands.py -q`
    - `python -m pytest tests/unit/test_gui_wording_help.py -q`
    - `python -m pytest tests/unit/test_docs_quality_gates.py -q`
    - `cd docs-site && python tools/build_content.py && python tools/check_content.py`
@@ -199,6 +239,11 @@ The reference-docs reviewer must answer these questions explicitly:
   exist?
 - Is anything here a guess rather than a fact from the code?
 
+For a command's entry, a second pair can do the two reviews: a **reliability
+expert**, who checks every entry against the code and for what an engineer may
+conclude from it, and a **junior engineer**, who reads only the page and says
+where it left them unsure. Each returns one verdict per entry.
+
 The technical English reviewer must answer these:
 
 - Is the voice active and the person second person?
@@ -217,7 +262,7 @@ the line number and the fix.
 
 ## Review log
 
-Keep the log in `docs/reference-review-log.md` (a working document, not a
+Keep the log in `devdocs/reference-review-log.md` (a working document, not a
 published page). One row per page:
 
 ```markdown

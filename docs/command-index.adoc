@@ -1,0 +1,275 @@
+= Command index
+
+Every command in alphabetical order, with a link to its entry. In RAPTOR
+Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
+
+[[command-index-window]]
+== Commands in the window
+
+// BEGIN GENERATED window-commands
+[cols="2,3,5",options="header"]
+|===
+|Command |Where |What it does
+
+|<<cmd-sim-speed-reset-1,1x>> |*Simulate ▸ Animation ▸ Speed* |Sets the animation to one event a second, slow enough to follow what each event does.
+|<<cmd-help-about,About>> |*Help ▸ Support* |Shows the version number, the credits and the licences.
+|<<cmd-arrange-actual-size,Actual Size (100%)>> |<<cmd-view-command-search,Run a Command>> |Draws the diagram at 100 % zoom.
+|<<cmd-model-add-block,Add Block>> |*Model ▸ Build* |Places a block, the element that can fail and be repaired.
+|<<cmd-model-add-event,Add Event>> |*Model ▸ Build* |Places an event: something that is tried once in each trial and either works or does not, such as a standby generator that must start when it is called, or a rocket stage that must separate.
+|<<cmd-model-add-hier,Add Hierarchy>> |*Model ▸ Build* |Places an empty hierarchy: one oval that stands for a whole diagram of its own, with an In and an Out marker.
+|<<cmd-model-add-node,Add Node>> |*Model ▸ Build* |Places a node, the element that joins or splits paths.
+|<<cmd-view-advisor-toggle,Advisor>> |*View ▸ Panels* |Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it.
+|<<cmd-results-advisor-overlay,Advisor findings>> |*Results ▸ Show on Canvas ▸ Show* |Marks each element the Advisor has something to say about, coloured by the worst finding (red for an error, yellow for a warning, blue for advice or a note) with the number of findings.
+|<<cmd-help-mcp,AI Assistant>> |*Help ▸ Documentation* and *File* view |Opens the guide to connecting an AI assistant through the Model Context Protocol (MCP).
+|<<ctl-align,Align>> |*Arrange ▸ Align* |A menu that lines up the selected elements and annotations.
+|<<cmd-results-analytical,Analytical…>> |*Analyse ▸ Exact* |Opens <<dialog-analytical,Analytical Analysis>>, which calculates reliability or steady-state availability exactly, with no trials and no sampling error.
+|<<cmd-sim-live-sim,Animate>> |*Simulate ▸ Run* |Chooses how *Run* behaves.
+|<<cmd-view-show-annotations,Annotations>> |*View ▸ Zoom and Show* |Shows or hides all the text, shapes and arrows on the canvas.
+|<<cmd-home-array,Array…>> |The canvas right-click menu, *Duplicate* |Copies the selection several times in a row or a column.
+|<<cmd-arrange-anno-arrow,Arrow>> |*Model ▸ Annotate* |Draws an arrow: click where the tail goes, then where the head goes.
+|<<cmd-model-auto-layout,Auto Layout>> |*Arrange ▸ Layout* |Arranges the current hierarchy level by its flow, from Start to End, using the settings beside the button.
+|<<cmd-data-block-defaults,Block Defaults…>> |*Data ▸ Bulk Edit* |Opens <<dialog-new-block,New block>>, which sets the failure law, repair law and sparing that every *new* block starts with.
+|<<cmd-view-breakpoints-toggle,Breakpoints…>> |*Debug ▸ Breakpoints* |Opens or closes the <<panel-breakpoints,Breakpoints>> panel, which lists the conditions that stop a stepped run, such as "Pump_A enters repair" or "the system goes red".
+|<<cmd-arrange-order-forward,Bring Forward>> |*Arrange ▸ Order* |Moves the selected annotations one step towards the front.
+|<<cmd-arrange-order-front,Bring to Front>> |*Arrange ▸ Order* |Puts the selected annotations in front of everything, including the diagram's elements.
+|<<cmd-results-capacity-overlay,Capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %.
+|<<cmd-file-preview-awb,Check Availability Workbench Export…>> |*File ▸ Print and Export* |Shows the same summary as *Export to Availability Workbench…*, and writes nothing.
+|<<cmd-analyse-fev-erase-phase,Clear Failures>> |*Debug ▸ Failure Effects* |Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase.
+|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel and removes any result colouring.
+|<<cmd-file-close-file,Close>> |*File ▸ File* |Closes the model, after asking what to do with unsaved changes.
+|<<cmd-model-collapse,Collapse Selection>> |*Model ▸ Build* |Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to.
+|<<ctl-colour-by,Colour by>> |*Results ▸ Show on Canvas* |The figure that *Weak Links* colours by: *Availability*, *Dependability* (which leaves out time spent on standby, in planned maintenance or held by a dependency) or *Reliability*.
+|<<cmd-view-show-comment-notes,Comments>> |*View ▸ Zoom and Show* |Shows or hides only the notes that display an element's comment.
+|<<cmd-sim-compare,Compare…>> |*Analyse ▸ Compare* |Opens <<dialog-compare,Compare>>, which runs this model and others with the same number of trials and shows the results side by side.
+|<<cmd-model-connect,Connect>> |*Model ▸ Tools* |Draws a link from one element to another: click the source, then the target.
+|<<cmd-sim-step-continue,Continue>> |*Debug ▸ Step* |Starts a stepped run if none is open, then runs it at full speed until a breakpoint fires or the run ends.
+|<<cmd-sim-step-continue-all,Continue Runs>> |*Debug ▸ Step* |Like *Continue*, but goes on through every remaining run until a breakpoint fires or the last run ends.
+|<<cmd-home-copy,Copy>> |*Model ▸ Clipboard* |Copies the selected elements to the clipboard, with the links between them, their tags, their comments and any selected annotations.
+|<<cmd-file-copy-path,Copy File Path>> |<<cmd-view-command-search,Run a Command>> |Copies the model's full file path to the clipboard as text, ready to paste into a terminal, an email or a script.
+|<<cmd-file-copy-folder,Copy Folder Path>> |<<cmd-view-command-search,Run a Command>> |Copies the path of the folder that holds the model file to the clipboard as text.
+|<<cmd-file-copy-view,Copy View>> |*File ▸ Print and Export* |Copies the part of the diagram you can see to the clipboard as a high-resolution PNG image, with any result colours shown on it.
+|<<ctl-cores,Cores>> |*Simulate ▸ Run* |Shows how many processor cores a full-speed run will use.
+|<<cmd-results-cost-overlay,Cost>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block by its average cost per run compared with the most expensive block: green below a third of it, yellow below two thirds, red above.
+|<<cmd-analyse-optimise-crews,Crews…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-crews,Optimise crews>>, which finds how many of each crew or tool you need to meet an availability target.
+|<<cmd-home-cut,Cut>> |*Model ▸ Clipboard* |Copies the selection to the clipboard, then deletes it.
+|<<cmd-view-theme,Dark Theme>> |*View ▸ Appearance* |Switches between light and dark colours.
+|<<cmd-data-import-template,Data Table Template…>> |*File ▸ Import* |Writes this model's block data to an `.xlsx` or `.ods` sheet with exactly the columns that *Import Table…* reads.
+|<<cmd-view-data-tables,Data Tables>> |*View ▸ Panels* |Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
+|<<cmd-model-delete,Delete Selected>> |*Model ▸ Build* |Deletes the selected elements, links and annotations.
+|<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, and connections.
+|<<cmd-results-domains,Domains…>> |*Results ▸ Show* |Shows the *domain* of each node: every element whose failure can affect that node.
+|<<cmd-home-duplicate,Duplicate>> |*Model ▸ Clipboard* |Makes a copy of the selection one grid step below and to the right, without using the clipboard.
+|<<cmd-home-duplicate-parallel,Duplicate in Parallel>> |The canvas right-click menu, *Duplicate* |Adds copies of one selected block side by side with it, between the same neighbours.
+|<<cmd-arrange-anno-ellipse,Ellipse>> |*Model ▸ Annotate* |Draws an ellipse in the same way as a rectangle: click one corner of the box around it, then the opposite one.
+|<<cmd-sim-end-now,End Now>> |*Simulate ▸ Control ▸ Stop*, in the drop-down |Ends the run at once and discards every trial, finished or not.
+|<<cmd-view-explorer-toggle,Explorer>> |*View ▸ Panels* |Shows or hides the <<panel-model-explorer,Model Explorer>>: the tree of hierarchies and elements, with the *Find* box.
+|<<cmd-file-export-svg,Export Diagram SVG…>> |<<cmd-view-command-search,Run a Command>> |Writes the hierarchy level on screen, all of it, to a vector file.
+|<<cmd-file-export-xlsx,Export Excel Workbook…>> |<<cmd-view-command-search,Run a Command>> |Writes the model's tables and the last run's results to one Excel workbook, a tab per table, set up to read, filter and print.
+|<<cmd-data-export-library,Export Library>> |*Data ▸ Library* |Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it.
+|<<cmd-file-export-ods,Export OpenDocument Spreadsheet…>> |<<cmd-view-command-search,Run a Command>> |Writes the same workbook as *Export Excel Workbook…* in the OpenDocument format, for LibreOffice and other programs that read it.
+|<<cmd-file-export-pdf,Export PDF…>> |<<cmd-view-command-search,Run a Command>> |Writes the printable report straight to a PDF file, with the same options dialog as *Print…*.
+|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it.
+|<<cmd-file-export-tables,Export Tables…>> |*File ▸ Print and Export* |Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text.
+|<<cmd-file-export-awb,Export to Availability Workbench…>> |*File ▸ Print and Export* |Writes the model as an Availability Workbench 5.0 project.
+|<<cmd-file-export,Export…>> |*File ▸ Print and Export* |Opens one save dialog for every single-file export.
+|<<cmd-sim-extract-hierarchy,Extract Hierarchy…>> |*Model ▸ Hierarchy* |Saves one hierarchy as a model of its own, so you can run, check or share that part alone.
+|<<cmd-analyse-fev-fail,Fail>> |*Debug ▸ Failure Effects* |Fails the selected block or event element (a hexagon).
+|<<cmd-analyse-fev-view,Failure Effects>> |*Debug ▸ Failure Effects* |Opens Failure Effects View.
+|<<cmd-view-fev-inspector-toggle,Failure Effects>> |*View ▸ Panels* |Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system.
+|<<cmd-sim-speed-faster,Faster>> |*Simulate ▸ Animation ▸ Speed* |Goes to the next faster speed, up to 1000 events a second.
+|<<cmd-data-find-replace,Find and Replace…>> |<<cmd-view-command-search,Run a Command>> and the shortcut |Finds text or a value in the table that is showing and replaces it.
+|<<cmd-sim-step-finish,Finish>> |*Debug ▸ Step* |Completes this run and every remaining run at full speed, then shows the results as a normal run would.
+|<<cmd-arrange-fit,Fit>> |*View ▸ Zoom and Show* |Shows the whole of the current hierarchy level in the window.
+|<<cmd-arrange-flip-h,Flip Horizontal>> |*Arrange ▸ Align* |Mirrors the positions of the selected items from left to right.
+|<<cmd-arrange-flip-v,Flip Vertical>> |*Arrange ▸ Align* |Mirrors the positions of the selected items from top to bottom.
+|<<cmd-results-results-float,Float Window>> |*Results ▸ Show* |Opens the Results panel in a window of its own, for a second screen.
+|<<cmd-view-focus,Focus>> |*View ▸ Appearance* |Dims everything that is not selected, and leaves the links and the rest of the diagram faintly visible.
+|<<cmd-view-focus-event,Focus Event>> |*Debug ▸ Step* |Makes the canvas follow each step: it opens the hierarchy level where the change happened, centres the element and keeps the Live Log on the newest row.
+|<<cmd-help-formulas,Formulas>> |*Help ▸ Documentation* |Opens the formulas page: how each reported figure is calculated, and the parameters of each distribution.
+|<<ctl-goto-hierarchy,Go to hierarchy>> |*Model ▸ Hierarchy* |Jumps to any hierarchy in the model.
+|<<cmd-analyse-fev-goto-phase,Go To Phase…>> |*Debug ▸ Phase* |Lists the phases and goes straight to the one you choose.
+|<<ctl-bands,Green ≥ and Red <>> |*Results ▸ Bands* |The two limits for *Weak Links*.
+|<<cmd-arrange-zoom-hierarchy,Hierarchy>> |*View ▸ Zoom and Show* |Goes inside the selected hierarchy, as a double-click on its oval does.
+|<<cmd-model-hier-home,Home>> |*Model ▸ Hierarchy* |Goes straight to the top level of the model, however deep you are.
+|<<cmd-file-import-awb,Import Availability Workbench…>> |*File ▸ Import* |Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model.
+|<<cmd-data-import-library,Import Library>> |*Data ▸ Library* |Opens a block library file in the <<dialog-import-library,Import Block Library>> dialog.
+|<<cmd-model-import-rbd,Import RBD>> |*Model ▸ Hierarchy* |Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file.
+|<<cmd-data-import-table,Import Table…>> |*Data ▸ Bulk Edit* and *File ▸ Import* |Reads failure and repair parameters, preventive maintenance settings or stock from an `.xlsx` or `.ods` sheet and writes them to the blocks that the sheet names.
+|<<cmd-results-importance-overlay,Importance>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block by its importance: how much the system would gain if that block never failed.
+|<<cmd-view-inspector-toggle,Inspector>> |*View ▸ Panels* |Shows or hides the <<panel-inspector,Inspector>>: every setting of the selected element.
+|<<cmd-home-validate,Issues>> |*Model ▸ Model* |Checks the model as a run would and opens the list of problems.
+|<<cmd-help-shortcuts,Keyboard Shortcuts>> |*Help ▸ Documentation* |Opens the list of every keyboard shortcut in a window you can keep beside your work.
+|<<ctl-layout-label-side,Label side>> |*Arrange ▸ Layout* |Where *Auto Layout* puts notes that are attached above or below an element, when the diagram flows vertically: *Auto* (right for top to bottom, left for bottom to top), *Left* or *Right*.
+|<<ctl-block-labels,Labels>> |*View ▸ Appearance* |What the small lines under each block's name show: the mean of its failure and repair times (the default), the mean and standard deviation, the failure and repair rates, or nothing.
+|<<ctl-layout-direction,Layout>> |*Arrange ▸ Layout* |The box beside *Auto Layout*: the direction it makes the diagram flow: *Left → right* (the default), *Right → left*, *Top → bottom* or *Bottom → top*.
+|<<cmd-view-library-toggle,Library>> |*View ▸ Panels* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
+|<<ctl-link-style,Links>> |*View ▸ Appearance* |How links are drawn.
+|<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels* |Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+|<<cmd-arrange-lock-positions,Lock Positions>> |*Arrange ▸ Layout* |Stops everything on the canvas from moving: dragging, nudging with the arrow keys, *Align*, *Flip* and *Auto Layout*.
+|<<ctl-fev-log,Log>> |*Debug ▸ Failure Effects* |A menu that records the system's state in a text file as you work.
+|<<cmd-results-lost-capacity-overlay,Lost capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each element by its share of the flow that was lost, and draws each link into a capacity node as wide as the flow through that node.
+|<<cmd-analyse-optimise-pm,Maintenance…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-maintenance,Optimise maintenance>>, which asks, for each block, whether planned maintenance is worth doing and how often.
+|<<cmd-data-mass-edit,Mass Edit…>> |*Data ▸ Bulk Edit* |Opens <<dialog-mass-edit,Mass Edit>>, which changes chosen fields on every selected element in one go: failure and repair data, sparing and streams for blocks, the success probability for events, *k* and dependency for nodes, and phases and names.
+|<<cmd-sim-speed-reset-max,Max>> |*Simulate ▸ Animation ▸ Speed* |Draws the animation as fast as the computer can.
+|<<ctl-layout-max-band,Max band>> |*Arrange ▸ Layout* |*Auto Layout* folds a long chain, as a paragraph folds into lines.
+|<<ctl-more-steps,More Steps>> |*Debug ▸ Step* |A menu with the other ways to advance.
+|<<ctl-multi-step-events,Multi-step events>> |*Debug ▸ Step Settings* |How many calendar entries *More Steps ▸ Multi* advances at once, from 1 to 100,000.
+|<<cmd-file-new,New>> |*File ▸ File* |Creates a model with a Start node, one block and an End node, already linked.
+|<<cmd-analyse-fev-phase-next,Next Phase>> |*Debug ▸ Phase* |Goes to the phase after the current one, or from the last to the first.
+|<<cmd-sim-step-next-time,Next Time>> |*Debug ▸ Step* |Finishes everything due at the current time, then processes the first entry at the next time and pauses there.
+|<<cmd-file-open,Open>> |*File ▸ File* |Opens a model file: `.rbds` (the native format), `.rbdz` (a model with its results) or `.rbd` (Raptor 7).
+|<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
+|<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
+|<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses a background run after the event in hand, and frees the processor.
+|<<cmd-sim-step-pause,Pause>> |*Debug ▸ Step* |Pauses *Continue* or *Continue Runs* after the event in hand.
+|<<cmd-help-pdf,PDF Manual>> |*Help ▸ Documentation* |Opens the User Guide, this Reference Manual and the formulas as one PDF file, for printing or reading away from the program.
+|<<cmd-data-phases,Phases…>> |*Data ▸ Reliability Data* |Opens the <<dialog-phases,Phases>> dialog.
+|<<cmd-view-prefs,Preferences…>> |*View ▸ Appearance* |Opens <<dialog-preferences,Preferences>>: what a new model starts with, the look and size of the interface, how files open, and options for advanced users.
+|<<cmd-analyse-fev-phase-prev,Prev Phase>> |*Debug ▸ Phase* |Goes to the phase before the current one, or from the first to the last, and applies what that phase says about each element: cut (its path is broken), linked (treated as always working), or under more or less stress.
+|<<cmd-file-print,Print…>> |*File ▸ Print and Export* |Prints a report: the diagram, the model data, the results, the charts and the weak links (<<cmd-results-weak-color,how each element performs>>), with a title block for the project.
+|<<cmd-home-health,Project Health>> |*Data ▸ Bulk Edit* |Opens <<dialog-project-health,Project Health>>: how many elements the model has, the errors and warnings, and housekeeping problems such as unnamed elements, repeated names and pools that nothing uses.
+|<<cmd-home-syscfg,Project Settings>> |*Model ▸ Model* |Opens <<dialog-project-settings,Project Settings>>: the time unit, the display unit, the currency, a comment, and the random-number streams that elements can share.
+|<<cmd-model-quick-add,Quick Add>> |*Model ▸ Build* |Opens a small search box that adds to the diagram without changing tools.
+|<<cmd-file-quit,Quit>> |*File ▸ File* |Closes every window and ends RAPTOR Studio.
+|<<ctl-rates,Rates…>> |*Data ▸ Reliability Data* |Opens the <<dialog-rates,Rates>> library: named values and formulas that failure and repair parameters can link to.
+|<<cmd-sim-recommend,Recommend…>> |*Analyse ▸ What If* |Opens <<dialog-recommend,Recommend changes>>.
+|<<cmd-arrange-anno-rect,Rectangle>> |*Model ▸ Annotate* |Draws a rectangle: click one corner, then the opposite one.
+|<<cmd-home-redo,Redo>> |The quick-access buttons above the ribbon |Repeats the edit that *Undo* took back.
+|<<cmd-help-manual,Reference Manual>> |*Help ▸ Documentation* |Opens this manual in the Help window.
+|<<cmd-file-remove-results,Remove Results from File…>> |*Results ▸ Keep* and *File ▸ File* |Deletes the results saved in this file and switches *Save Results in File* off.
+|<<cmd-analyse-fev-repair,Repair>> |*Debug ▸ Failure Effects* |Puts the selected failed block or event back to working.
+|<<cmd-help-report-issue,Report Issue>> |*Help ▸ Support* |Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in.
+|<<cmd-analyse-fev-erase-all,Reset All>> |*Debug ▸ Failure Effects* |Puts everything back to working order and, in a model with phases, returns to the first phase.
+|<<cmd-view-reset-layout,Reset Layout>> |*Arrange ▸ Layout* |Puts the *panels* back where they were when RAPTOR Studio first started: docked, open and at full size.
+|<<ctl-resource-pools,Resources…>> |*Data ▸ Reliability Data* |Opens the <<dialog-resource-pools,Resource Pools>> dialog.
+|<<cmd-sim-restart-step,Restart>> |*Debug ▸ Step* |Throws the stepped run away and starts it again at time 0.
+|<<cmd-view-results-toggle,Results>> |*View ▸ Panels* |Shows or hides the <<panel-results,Results>> panel.
+|<<cmd-sim-run,Run>> |*Simulate ▸ Run* |Runs the model for the number of trials in the Run panel and shows the results.
+|<<cmd-view-command-search,Run a Command…>> |No button: use the shortcut |Opens a search box that finds any command by name and runs it, including the few that have no button.
+|<<cmd-view-run-toggle,Run Panel>> |*View ▸ Panels* |Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
+|<<cmd-sim-run-settings,Run Settings…>> |*Simulate ▸ Run* |Brings the <<panel-run,Run panel>> to the front.
+|<<ctl-run-to-time,Run to>> |*Debug ▸ Step Settings* |The simulated time that *More Steps ▸ Run to* advances to.
+|<<cmd-sim-run-to,Run to time…>> |*Debug ▸ Step ▸ More Steps* |Starts a stepped run and advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit.
+|<<cmd-file-save,Save>> |*File ▸ File* |Writes the model to its own file, in the file's own format.
+|<<cmd-file-save-as,Save As>> |*File ▸ File* |Writes the model to a new name, folder or format, and continues with the new file.
+|<<cmd-file-export-png,Save Bitmap>> |<<cmd-view-command-search,Run a Command>> |Writes the hierarchy level on screen, all of it, to a PNG image without the grid.
+|<<cmd-results-save-in-file,Save Results in File>> |*Results ▸ Keep* |Decides whether *Save* writes the results on screen into the `.rbdz` file.
+|<<cmd-file-save-version,Save Version Now…>> |*File ▸ File* |Records the model as it is now as a named version inside its own file.
+|<<cmd-model-select,Select>> |*Model ▸ Tools* |Makes the pointer select and move things, and switches any other tool off.
+|<<cmd-home-select-all,Select All>> |*Model ▸ Clipboard* |Selects everything on the current hierarchy level: blocks, nodes, events, hierarchies and annotations.
+|<<cmd-arrange-zoom-selection,Selection>> |*View ▸ Zoom and Show* |Zooms so that the selected elements fill the window.
+|<<cmd-arrange-order-backward,Send Backward>> |*Arrange ▸ Order* |Moves the selected annotations one step towards the back.
+|<<cmd-arrange-order-back,Send to Back>> |*Arrange ▸ Order* |Puts the selected annotations behind everything, links and hierarchy ovals included.
+|<<cmd-analyse-sensitivity,Sensitivity…>> |*Analyse ▸ Sensitivity* |Opens <<dialog-sensitivity,Sensitivity>>, which moves each input to a low and a high value, one at a time, and ranks the inputs by how far the result moves.
+|<<cmd-data-own-streams,Separate Streams>> |*Data ▸ Bulk Edit* |A _stream_ is a sequence of random numbers from which blocks take their failure and repair times.
+|<<cmd-results-downtime-overlay,Share of downtime>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block and event by its share of the system's downtime, prints the share, and marks the main cause with a letter, such as *S* for waiting for a spare.
+|<<cmd-file-share-safe,Share-safe Copy…>> |*File ▸ Print and Export* |Writes a copy of the model with names, comments, notes and project details removed, for a supplier, a support request or a public example.
+|<<ctl-show-overlay,Show>> |*Results ▸ Show on Canvas* |Paints one result on the diagram.
+|<<ctl-show-phase,Show Phase>> |*View ▸ Appearance* |Which phase the block labels describe.
+|<<cmd-results-results-show,Show Results>> |*Results ▸ Show* |Brings the Results panel to the front and makes it tall.
+|<<cmd-results-spof,Single-Point Failures>> |*Results ▸ Show* |Lists every block whose failure, alone, brings the system down.
+|<<cmd-sim-jump,Skip to Next Run>> |*Simulate ▸ Control* |*While stepping:* completes the current run at full speed, counts it, and pauses at the first change in the next one.
+|<<cmd-sim-speed-slower,Slower>> |*Simulate ▸ Animation ▸ Speed* |Goes to the next slower speed.
+|<<cmd-view-snap,Snap to Grid>> |*Arrange ▸ Layout* |Makes elements land on the grid when you drag or place them.
+|<<ctl-layout-spacing,Spacing>> |*Arrange ▸ Layout* |Multiplies every gap that *Auto Layout* leaves, from 1.00 (the default) to 3.00.
+|<<ctl-spare-pools,Spare Pools…>> |*Data ▸ Reliability Data* |Opens the <<dialog-spare-pools,Spare Pools>> dialog.
+|<<cmd-results-spares-overlay,Spares>> |*Results ▸ Show on Canvas ▸ Show* |Colours a block red if it was ever down for good in a run, because it cannot be repaired, or because no spare was left or could be had, and green if it never was.
+|<<cmd-analyse-optimise-spares,Spares…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-spares,Optimise spares>>, which looks for the cheapest stock of spares that meets an availability target, among the stock levels it simulates, or shows the whole trade-off between cost and availability.
+|<<ctl-speed,Speed>> |*Simulate ▸ Animation* |A menu that sets how fast an animated run is drawn.
+|<<cmd-results-weak-spread,Spread>> |*Results ▸ Bands* |Sets the bands from the results themselves: the best quarter green, the worst quarter red, the rest yellow.
+|<<cmd-view-state-legend,State Legend>> |<<cmd-view-command-search,Run a Command>> |Shows or hides the key to the element colours along the bottom of the canvas.
+|<<cmd-analyse-fev-status,Status>> |*Debug ▸ Failure Effects* |Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour.
+|<<cmd-sim-step,Step>> |*Debug ▸ Step* |Starts a stepped run and advances to its first event.
+|<<cmd-sim-stop-run,Stop>> |*Simulate ▸ Control* |Stops the run and keeps the trials that have finished.
+|<<cmd-sim-sweep,Sweep…>> |*Analyse ▸ Sensitivity* |Opens <<dialog-sweep,Sweep>>, which runs the model at a range of values of one number and draws the result against it.
+|<<cmd-view-tag-colours,Tag Colours>> |*View ▸ Appearance* |Draws a stripe above each tagged element in the colour of its tag, for up to three tags, and shows a key.
+|<<cmd-view-tags-toggle,Tags>> |<<cmd-view-command-search,Run a Command>> |Shows or hides the <<panel-tags,Tags>> panel.
+|<<cmd-data-tags,Tags…>> |*Data ▸ Bulk Edit* |Opens the <<panel-tags,Tags>> panel, where you create coloured labels and put them on elements.
+|<<cmd-sim-terminate,Terminate>> |*Debug ▸ Step* |Ends the stepped run at the current time and shows results for what has happened so far.
+|<<cmd-arrange-anno-text,Text>> |*Model ▸ Annotate* |Places a text note: click where it should go and type.
+|<<ctl-trials,Trials>> |*Simulate ▸ Run* |Shows how many trials the next run will use.
+|<<cmd-sim-precision,Trials to Precision…>> |*Simulate ▸ Run* |Opens <<dialog-precision,Trials to Precision>>.
+|<<ctl-triggers,Triggers…>> |*Data ▸ Reliability Data* |Opens the <<dialog-triggers,Triggers>> dialog.
+|<<cmd-home-undo,Undo>> |The quick-access buttons above the ribbon |Takes back the last edit to the model.
+|<<cmd-view-undo-history,Undo History>> |<<cmd-view-command-search,Run a Command>> and the shortcut |Opens <<dialog-undo-history,Undo History>>: the edits you can take back, with the current position.
+|<<cmd-model-hier-up,Up>> |*Model ▸ Hierarchy* |Goes to the level that contains this one.
+|<<cmd-help-guide,User Guide>> |*Help ▸ Documentation* |Opens the User Guide, a course in reliability simulation that builds one model per chapter.
+|<<cmd-file-history,Version History…>> |*File ▸ File* |Opens <<dialog-version-history,Version History>>: the versions saved in this file, with their labels, sizes and what changed since each one.
+|<<cmd-results-weak-color,Weak Links>> |*Results ▸ Show on Canvas ▸ Show* |In the list this is *Weak link (own metric)*.
+|<<cmd-analyse-whatif,What If…>> |*Analyse ▸ What If* |Opens <<dialog-what-if,What If>>, which measures changes you name, such as one more spare or half the repair time, against the model as it is.
+|<<cmd-arrange-zoom-percent,Zoom %>> |*View ▸ Zoom and Show* |Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %.
+|<<cmd-arrange-zoom-in,Zoom In>> |*View ▸ Zoom and Show* |Makes the diagram larger, one step at a time.
+|<<cmd-arrange-zoom-out,Zoom Out>> |*View ▸ Zoom and Show* |Makes the diagram smaller, one step at a time.
+|===
+// END GENERATED window-commands
+
+[[command-index-cli]]
+== Commands in the terminal
+
+// BEGIN GENERATED raptor-commands
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|<<cli-advise,`raptor advise`>> |Looks for things a reliability engineer would question: redundancy that cannot work, placeholder data, spares or crews that cannot keep up, maintenance that cannot pay, too few trials.
+|<<cli-analytic,`raptor analytic`>> |Calculates reliability or steady-state availability exactly, with no trials and no sampling error.
+|<<cli-compare,`raptor compare`>> |Runs two or more models with the same options and shows their results side by side.
+|<<cli-completion,`raptor completion`>> |Prints a script that lets your shell complete command names with the *Tab* key.
+|<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme.
+|<<cli-convert,`raptor convert`>> |Writes a model in another format.
+|<<cli-declassify,`raptor declassify`>> |Writes a copy of a model with the names, comments and project details removed.
+|<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings.
+|<<cli-doctor,`raptor doctor`>> |Checks the installation: Python, the graphics library, the MCP library, write access to the temporary folder, and whether there is a display.
+|<<cli-edit,`raptor edit`>> |Makes the structural edits that the canvas offers.
+|<<cli-edit-duplicate,`raptor edit duplicate`>> |Copies elements, with new ids and free names, and the links between them.
+|<<cli-edit-out-of-service,`raptor edit out-of-service`>> |Takes elements out of service, or puts them back, without touching their data.
+|<<cli-edit-paste-data,`raptor edit paste-data`>> |Copies chosen groups of data from one element to others: failure, repair, spares, maintenance, costs, tags or comment.
+|<<cli-estimate,`raptor estimate`>> |Runs a short pilot and predicts how long a full run will take, with the reasons a model is slow.
+|<<cli-explain,`raptor explain`>> |Runs a model and traces every system outage to the element that started it and to a cause: repair, waiting for a spare, waiting for people, a logistics delay, planned maintenance or a dependency.
+|<<cli-extract,`raptor extract`>> |Saves one hierarchy as a model of its own, or lists what crosses its boundary.
+|<<cli-fev,`raptor fev`>> |Failure Effects View on the command line.
+|<<cli-fit,`raptor fit`>> |Turns a person's experience into the parameters of a life distribution, when there is no failure data.
+|<<cli-get,`raptor get`>> |Prints the value of one or more fields.
+|<<cli-gui,`raptor gui`>> |Opens the window, with a model if you name one.
+|<<cli-health,`raptor health`>> |Summarises a model's size and tidiness: element counts, errors and warnings, unnamed elements, repeated block names and pools nothing uses.
+|<<cli-help,`raptor help`>> |Shows the help of a command, or one of three topics: `set-paths`, `formats` and `exit-codes`.
+|<<cli-history,`raptor history`>> |Lists, saves, describes or restores the versions kept inside a model file.
+|<<cli-import-table,`raptor import-table`>> |Reads failure, repair, maintenance or stock values from an `.xlsx` or `.ods` sheet and writes them to the blocks it names.
+|<<cli-info,`raptor info`>> |Describes a model: its elements, settings and pools.
+|<<cli-library,`raptor library`>> |Works with part libraries (`.rbdlib`).
+|<<cli-library-add,`raptor library add`>> |Saves an element of a model as a part type, or a group of elements as an assembly.
+|<<cli-library-apply,`raptor library apply`>> |Copies a part type's values to blocks and records the link, so that a later change to the part can be found.
+|<<cli-library-detach,`raptor library detach`>> |Removes a block's link to its part type and keeps its values.
+|<<cli-library-import,`raptor library import`>> |Makes a part library from a block library of the older kind (`.rbl` or JSON).
+|<<cli-library-insert,`raptor library insert`>> |Adds a fresh copy of an assembly to a model.
+|<<cli-library-list,`raptor library list`>> |Lists the parts in a library.
+|<<cli-library-show,`raptor library show`>> |Shows one part type with its values.
+|<<cli-library-sync,`raptor library sync`>> |Reports which linked blocks no longer match the library.
+|<<cli-mcp,`raptor mcp`>> |Starts the Model Context Protocol (MCP) server, which lets an AI assistant open, run and edit models.
+|<<cli-optimise,`raptor optimise`>> |Searches for the best value of one kind of decision.
+|<<cli-optimise-pm,`raptor optimise pm`>> |Finds out, for each block, whether planned maintenance is worth doing and at what interval.
+|<<cli-optimise-resources,`raptor optimise resources`>> |Finds the smallest number of crews or tools that meets a target.
+|<<cli-optimise-spares,`raptor optimise spares`>> |Finds the cheapest stock of spares that meets an availability target, or the whole curve of cost against availability.
+|<<cli-recommend,`raptor recommend`>> |Finds the blocks that cause the most downtime, proposes one change for each, and tests every change.
+|<<cli-register-file-types,`raptor register-file-types`>> |Makes a double-click on a model file open RAPTOR Studio, for the current user.
+|<<cli-render,`raptor render`>> |Draws one level of the diagram to a PNG or SVG file.
+|<<cli-report,`raptor report`>> |Prints a report from a run that was kept with `raptor run --workspace`.
+|<<cli-run,`raptor run`>> |Simulates a model and prints a summary of the results.
+|<<cli-schema,`raptor schema`>> |Prints the JSON Schema of the `.rbds` format, for an editor or a validator.
+|<<cli-sensitivity,`raptor sensitivity`>> |Moves each input to a low and a high value, one at a time, and ranks the inputs by how far the result moves.
+|<<cli-set,`raptor set`>> |Changes one or more fields and saves the model.
+|<<cli-spf,`raptor spf`>> |Lists the single points of failure (SPF): every block whose failure, alone, brings the system down.
+|<<cli-step,`raptor step`>> |Runs one trial a change at a time, and prints the time, the system's state and what changed at each stop.
+|<<cli-sweep,`raptor sweep`>> |Runs the model at each of several values of one or more inputs and tabulates the results.
+|<<cli-tables,`raptor tables`>> |Writes the model's data, and the results of a new run if you ask, as CSV, text or a spreadsheet.
+|<<cli-tags,`raptor tags`>> |Works with tags, the coloured labels that group elements.
+|<<cli-tags-apply,`raptor tags apply`>> |Puts tags on elements, or takes them off.
+|<<cli-tags-delete,`raptor tags delete`>> |Removes a tag from every element.
+|<<cli-tags-describe,`raptor tags describe`>> |Sets a tag's colour or description, and creates the tag if it does not exist.
+|<<cli-tags-list,`raptor tags list`>> |Lists the tags with the number of elements that carry each one.
+|<<cli-tags-rename,`raptor tags rename`>> |Renames a tag everywhere.
+|<<cli-tags-show,`raptor tags show`>> |Shows the tags of one element.
+|<<cli-validate,`raptor validate`>> |Checks each model as a run would, without running it.
+|<<cli-whatif,`raptor whatif`>> |Compares one or more changes with the model as it is.
+|===
+// END GENERATED raptor-commands

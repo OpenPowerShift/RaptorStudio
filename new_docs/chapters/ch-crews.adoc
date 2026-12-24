@@ -166,13 +166,12 @@ The farm's *Availability* card shows about *0.992* (SEM about 0.0002). As
 in <<ch-sparing>>, the 9-of-12 farm hides waiting that happens one
 turbine at a time.
 
-Now look at the queue. In the *Results* panel, select its own *Final
-Results* tab (not the one in *Report Text*), then select the *Resources*
-tab.
+Now look at the queue. In the *Results* panel, select the *Tables*
+tab, then *Resources* in the list on the left.
 
 [[fig-windfarm3-resources]]
-.Crew and crane delays in the Resources report
-image::windfarm3-resources.png["The Resources tab of Tables after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
+.Crew and crane delays on the Resources page
+image::windfarm3-resources.png["The Resources page of Tables after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
 
 *Avg available* is the average number free over the 10 years of
 statistics: the crane is busy about 8 % of the time, ρ ≈ 0.08. *Delays*
@@ -240,7 +239,7 @@ Crane-hours a year = 12 × (0.141 × 240 + 0.066 × 200 + 0.105 × 120)
 ρ = 716 ÷ 8,760 = 0.082
 ****
 
-The *Resources* tab gave 0.08. A job finds the crane busy with a chance
+The *Resources* page gave 0.08. A job finds the crane busy with a chance
 of about ρ, 1 in 12, and then waits for the rest of the job in progress:
 about 110 hours on average, because a long gearbox change is more likely
 to be in progress than a short one. Each crane job waits about 0.08 × 110
@@ -282,7 +281,7 @@ Predict: how many hours a year does a second crane save each turbine?
 The turbines' average moves to about 0.9646: about 6 hours a turbine a
 year. With 200 trials the difference has an SE of about 3 hours, so it
 agrees with the hand check of 3 hours; 1,000 trials give 5 ± 1 hours. In
-the *Resources* tab, the crane's *Delays* falls from about 2.7 to almost
+the *Resources* page, the crane's *Delays* falls from about 2.7 to almost
 0. The second crane comes on the same two-week terms, so it cannot touch
 the 120 hours of mobilisation.
 
@@ -408,7 +407,7 @@ about $79,000 a year for the farm. Question 3 prices a faster response.
 .. Click *Apply*.
 .. Click *Close*.
 .. Press kbd:[F5].
-.. Read the turbines' *AoMean* and the *Resources* tab.
+.. Read the turbines' *AoMean* and the *Resources* page.
 .. Select *Data → Resources…*.
 .. Select *Crews*.
 .. Set *Number in pool* back to **2**.

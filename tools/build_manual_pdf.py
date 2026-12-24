@@ -59,6 +59,9 @@ FORMULA_SCRIPT = DOCS_SITE / "tools" / "render_formulas.js"
 FORMULA_MAX_WIDTH_PT = 430.0
 FORMULA_INLINE_MAX_WIDTH_PT = 210.0
 
+sys.path.insert(0, str(DOCS_SITE / "tools"))
+from build_content import REFERENCE_MODULES, reference_source  # noqa: E402
+
 #: Page-name -> anchor used by the single-document PDF.  Chapters carry an
 #: explicit [[anchor]]; the reference pages get a wrapper anchor in the
 #: generated include (see ``reference_includes``).
@@ -68,6 +71,7 @@ PAGE_ANCHORS = {
     "panels.adoc": "reference-panels",
     "ui-reference.adoc": "reference-ui",
     "manual-reference.adoc": "reference-ui",
+    "command-index.adoc": "reference-command-index",
     "advisor.adoc": "reference-advisor",
     "help.adoc": "reference-help",
     "formulas.adoc": "formulas",
@@ -81,6 +85,7 @@ MODULES = {
     "user-guide-start", "user-guide-modelling", "user-guide-operations",
     "user-guide-analysis", "user-guide-appendices", "reference",
     "formulas", "mcp", "formats", "analytical", "engine", "development",
+    *REFERENCE_MODULES,
 }
 
 #: AsciiMath names that become a single Unicode glyph.  Longest names first
@@ -473,7 +478,10 @@ def _replace_stem(text: str, *, renderer: FormulaRenderer | None = None,
 
 
 def _page_anchor_for(page: str, xref_text: str | None = None) -> str | None:
-    name = page.rsplit(":", 1)[-1]
+    module, _, name = page.rpartition(":")
+    if module in REFERENCE_MODULES:
+        # Two modules can hold a page of the same name.
+        return f"{module}-{name.removesuffix('.adoc')}"
     if name in PAGE_ANCHORS:
         return PAGE_ANCHORS[name]
     path = CHAPTERS / name
@@ -594,16 +602,6 @@ def _normalise(text: str, *, source: str, warnings: list[str],
     text = text.replace("⌂", "Home")
     text = _convert_answers(text)
     text = text.replace("[%collapsible]\n", "")
-    # The current reference manual includes the generated ribbon reference at
-    # the end.  The PDF includes that page as its own chapter (before or
-    # after the reference PR splits it out), so drop the embedded include.
-    if source == "manual.adoc":
-        text = text.replace("include::manual-reference.adoc[]\n", "")
-        text = text.replace("include::manual-reference.adoc[]", "")
-        # The reference PR gives the ribbon page its own anchor, also called
-        # ui-reference.  The manual keeps a short pointer to it; rename that
-        # pointer so the two pages do not collide in one PDF.
-        text = text.replace("[[ui-reference]]", "[[ui-reference-note]]")
     text = _rewrite_xrefs(text, warnings)
     text = _rewrite_opsmodel(text)
     text = _replace_stem(text, renderer=formulas, warnings=warnings)
@@ -797,10 +795,23 @@ def _write_generated(warnings: list[str]) -> None:
         reference.append(f"include::{rel}[]")
         reference.append("")
 
+    add_page("manual.adoc", "reference-manual", "Using this reference")
     add_page("help.adoc", "reference-help", "Getting help")
-    add_page("manual.adoc", "reference-manual", "Reference manual")
-    add_page("dialogs.adoc", "reference-dialogs", "Dialog reference")
-    add_page("panels.adoc", "reference-panels", "Panel reference")
+    #: The list that opens each group of chapters.
+    lists = {"reference-window": ("panels.adoc", "reference-panels",
+                                  "Panels"),
+             "reference-dialogs": ("dialogs.adoc", "reference-dialogs",
+                                   "Dialogs")}
+    for module, stems in REFERENCE_MODULES.items():
+        if module in lists:
+            add_page(*lists[module])
+        for stem in stems:
+            source = REPO / reference_source(module, stem)
+            heading = re.search(r"^= (.+)$",
+                                source.read_text(encoding="utf-8"), re.M)
+            assert heading is not None, source
+            add_page(str(source.relative_to(DOCS)), f"{module}-{stem}",
+                     heading.group(1))
     if (DOCS / "manual-reference.adoc").is_file():
         # ui-reference.adoc includes this page; stage it even when it is not
         # a top-level chapter, so the include resolves.
@@ -814,6 +825,7 @@ def _write_generated(warnings: list[str]) -> None:
     elif (DOCS / "manual-reference.adoc").is_file():
         add_page("manual-reference.adoc", "reference-ui", "Every ribbon control")
     add_page("advisor.adoc", "reference-advisor", "The Advisor")
+    add_page("command-index.adoc", "reference-command-index", "Command index")
     if len(reference) == 1:
         reference.append(
             "The reference pages are not available in this checkout.")

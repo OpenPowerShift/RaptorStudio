@@ -93,12 +93,81 @@ CHAPTER_PAGES = {
     for stem in stems
 }
 
+#: The Reference Manual's chapters: Antora module -> file stems, in reading
+#: order.  ``reference-window`` holds the pages of ``docs/reference/window``.
+REFERENCE_MODULES: dict[str, list[str]] = {
+    "reference-commands": [
+        "file",
+        "model",
+        "arrange",
+        "data",
+        "analyse",
+        "simulate",
+        "debug",
+        "results",
+        "view",
+        "help-tab",
+        "canvas-menus",
+    ],
+    "reference-window": [
+        "main-window",
+        "model-explorer",
+        "inspector",
+        "part-library",
+        "data-tables",
+        "run-panel",
+        "results",
+        "advisor-and-tags",
+        "debug-panels",
+    ],
+    "reference-dialogs": [
+        "settings",
+        "distributions-and-data",
+        "pools-and-phases",
+        "files-and-versions",
+        "export-and-print",
+        "studies",
+        "precision-sweep-compare",
+        "debugger",
+        "editing-and-finding",
+    ],
+    "reference-topics": [
+        "building-diagrams",
+        "hierarchies",
+        "running",
+        "reading-results",
+        "choosing-an-analysis",
+        "stepping",
+        "files",
+        "standards-and-fidelity",
+    ],
+    "reference-cli": [
+        "conventions",
+        "running",
+        "checking",
+        "studies",
+        "editing",
+        "files-and-output",
+        "debugging",
+        "setup",
+    ],
+}
+
+
+def reference_source(module: str, stem: str) -> str:
+    """Repository path of a Reference Manual chapter."""
+    return f"docs/reference/{module.removeprefix('reference-')}/{stem}.adoc"
+
+
 #: AsciiDoc pages that are already written as standalone documents.
 ADOC_PAGES: list[tuple[str, str, str]] = [
     ("docs/help.adoc", "reference", "help.adoc"),
     ("docs/dialogs.adoc", "reference", "dialogs.adoc"),
     ("docs/panels.adoc", "reference", "panels.adoc"),
     ("docs/manual.adoc", "reference", "manual.adoc"),
+    ("docs/command-index.adoc", "reference", "command-index.adoc"),
+    *((reference_source(module, stem), module, f"{stem}.adoc")
+      for module, stems in REFERENCE_MODULES.items() for stem in stems),
     ("docs/ui-reference.adoc", "reference", "ui-reference.adoc"),
     ("docs/advisor.adoc", "reference", "advisor.adoc"),
     ("docs/formulas.adoc", "formulas", "formulas.adoc"),
@@ -166,6 +235,11 @@ MODULE_TITLES = {
     "user-guide-analysis": "User Guide: Analysis and insight",
     "user-guide-appendices": "User Guide: Appendices",
     "reference": "Reference",
+    "reference-commands": "Reference: Commands",
+    "reference-window": "Reference: Window and panels",
+    "reference-dialogs": "Reference: Dialogs",
+    "reference-topics": "Reference: How it works",
+    "reference-cli": "Reference: Command line",
     "formulas": "Formulas",
     "mcp": "MCP server",
     "formats": "File formats",
@@ -200,9 +274,32 @@ MODULE_INTROS = {
         "options that change how the engine reports its work."
     ),
     "reference": (
-        "The field-by-field reference: every dialog, panel and ribbon "
-        "control, plus the Advisor rules, keyboard shortcuts, accessibility, "
-        "localisation, tags, history and project health."
+        "Where to look something up: how to use the reference, the index of "
+        "every command, the lists of dialogs and panels, the Advisor rules, "
+        "keyboard shortcuts, accessibility, localisation, tags, history and "
+        "project health."
+    ),
+    "reference-commands": (
+        "One entry for every command in the window, with a chapter for each "
+        "ribbon tab: where it is, when it is available, what it does, how to "
+        "undo it, and the terminal command that does the same."
+    ),
+    "reference-window": (
+        "The main window and each of its panels: what it shows, what every "
+        "control does, and what an empty panel means."
+    ),
+    "reference-dialogs": (
+        "Every dialog, field by field, with its buttons, its checks and what "
+        "happens when you accept or cancel."
+    ),
+    "reference-topics": (
+        "How the parts work together: building a diagram, hierarchies, "
+        "seeds and cores, reading results, choosing an analysis, stepping, "
+        "files, and where RAPTOR Studio follows standards and Raptor 7."
+    ),
+    "reference-cli": (
+        "One entry for every raptor command: what it is for, its options, "
+        "worked examples and the matching command in the window."
     ),
     "formulas": (
         "Every metric the engine reports, the importance measures and the "
@@ -232,8 +329,11 @@ MODULE_INTROS = {
 
 #: Module index pages list their module's pages in this order.
 MODULE_PAGE_ORDER = {
+    **{module: [f"{stem}.adoc" for stem in stems]
+       for module, stems in REFERENCE_MODULES.items()},
     "reference": [
         "manual.adoc",
+        "command-index.adoc",
         "help.adoc",
         "dialogs.adoc",
         "panels.adoc",
@@ -721,7 +821,8 @@ def rewrite_page(text: str, page: Page, amap: dict[str, tuple[Page, str | None, 
     # Resource-URI examples in the MCP chapter look like AsciiDoc attribute
     # references (`{name}`, `{run_id}`, ...).  Escape the braces so they are
     # published literally instead of producing missing-attribute warnings.
-    for attr in ("name", "model_id", "run_id", "section", "chapter"):
+    for attr in ("name", "model_id", "run_id", "section", "chapter",
+                 "expression", "time", "run"):
         text = text.replace("{" + attr + "}", "\\{" + attr + "}")
     return text
 

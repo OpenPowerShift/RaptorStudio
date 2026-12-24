@@ -40,7 +40,8 @@ def add_parser(sub: Any) -> None:
     w.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(w)
     w.add_argument("--save", metavar="FILE",
-                   help="write the scenario definition(s) as JSON")
+                   help="write the scenario definition(s) as JSON; with "
+                        "--change, stop there without running")
     w.add_argument("--play", metavar="PATH.html",
                    help="also write a web page that plays the model before and "
                         "after each change, and whether the gain is real")
@@ -59,7 +60,8 @@ def add_parser(sub: Any) -> None:
     s.add_argument("-n", "--trials", type=int, metavar="N",
                    help="runs per variant (default: the model's own)")
     s.add_argument("--metric", default="availability", metavar="FIELD",
-                   help="per-run field to watch (default availability)")
+                   help="per-run result to watch, in lower case, e.g. "
+                        "availability, mtbde, mdt (default availability)")
     s.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
     s.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(s)
@@ -78,9 +80,9 @@ def add_parser(sub: Any) -> None:
                     "worth its price. The model file is never modified.")
     r.add_argument("model", metavar="MODEL")
     r.add_argument("--run", metavar="RUN_ID",
-                   help="a stored run made with attribution to take the "
-                        "drivers from (default: run Base with attribution "
-                        "first)")
+                   help="reserved; it cannot find a stored run yet, so leave "
+                        "it out (the model is run first to find what "
+                        "causes its downtime)")
     r.add_argument("--top", type=int, default=3, metavar="N",
                    help="how many top drivers get a change (default 3)")
     r.add_argument("-n", "--trials", type=int, metavar="N",

@@ -120,13 +120,12 @@ website too.
 * **User Guide** — *Break It Before It Breaks*. Twenty-eight short chapters
   that build a model from a five-part river gauge to a phased airliner flight.
   Most modelling chapters have a companion model you can open from the page.
-* **Reference Manual** — the field and workflow reference. It explains what
-  every control does, how a run is configured, how results are calculated,
-  and how files and formats work.
-* **Dialog reference** — every dialog, field by field, with its buttons,
-  validation and side effects: xref:reference:dialogs.adoc[Dialog reference].
-* **Panel reference** — every panel and tab in the main window:
-  xref:reference:panels.adoc[Panel reference].
+* **Reference Manual** — the place to look something up. It has a chapter for
+  each ribbon tab with an entry for every command, chapters for every panel
+  and dialog, topics that explain how the parts work together, and an entry
+  for every `raptor` command. Start at
+  xref:reference:manual.adoc[Reference Manual], or go straight to the
+  xref:reference:command-index.adoc[Command index].
 * **Formulas** — every metric the engine reports, the importance measures and
   the distribution table, as equations.
 * **MCP server guide** — install, client setup, concepts, task recipes and the
@@ -147,9 +146,8 @@ search field:
 
 https://openpowershift.github.io/RaptorStudio/
 
-The Reference Manual's table of contents is on the left of every page. The
-Dialog reference and Panel reference group their sections by the part of the
-window they belong to.
+The list of chapters is on the left of every page. To find a command whose name
+you know, use the xref:reference:command-index.adoc[Command index].
 
 [[help-offline]]
 == Offline and installed help

@@ -41,13 +41,13 @@ changes; the published edition matches the latest release.
 
 [.home-card]
 === I need to look something up
-The reference manual explains every control, dialog and field. The
-formulas page gives every metric the engine reports.
+The reference manual has an entry for every command, dialog, panel and
+field. The formulas page gives every metric the engine reports.
 
-* xref:reference:index.adoc[Reference]
-* xref:reference:dialogs.adoc[Dialog reference]
-* xref:reference:panels.adoc[Panel reference]
 * xref:reference:manual.adoc[Reference Manual]
+* xref:reference:command-index.adoc[Command index]
+* xref:reference:dialogs.adoc[Dialogs]
+* xref:reference:panels.adoc[Panels]
 * xref:formulas:formulas.adoc[Formulas]
 
 [.home-card]
@@ -55,6 +55,7 @@ formulas page gives every metric the engine reports.
 The command line and the MCP server expose the same engine and the same
 analyses as the application.
 
+* xref:reference-cli:index.adoc[Command line]
 * xref:mcp:index.adoc[MCP server]
 * xref:mcp:mcp-guide.adoc[MCP guide]
 * xref:mcp:mcp-reference.adoc[Tool reference]
@@ -91,10 +92,10 @@ Raptor 7 procedure each part reproduces.
 * **User Guide** — _Break It Before It Breaks_, 28 chapters from a
   five-part river gauge to a phased airliner flight. Every chapter has a
   companion `.rbds` model you can download and open.
-* **Reference** — the dialog and panel references, the field-by-field
-  reference manual, the Advisor rule catalogue, keyboard shortcuts,
-  accessibility, localisation, tags, version history and the other
-  application surfaces.
+* **Reference** — one entry for every command in the window and every
+  `raptor` command in the terminal, every dialog and panel field by field, how
+  the parts work together, the Advisor rule catalogue, keyboard shortcuts,
+  accessibility, localisation, tags and version history.
 * **Formulas** — every metric the engine reports, the importance measures
   and the distribution table as equations.
 * **PDF manual** — the tutorial, reference, shortcuts, formulas and

@@ -165,8 +165,8 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="two to six hierarchies for the overlay, comma "
                         "separated (name, id or path)")
     e.add_argument("--compare-to", metavar="RUN-ID", default=None,
-                   help="a stored run whose hierarchy table is the baseline "
-                        "for hierarchy-delta")
+                   help="reserved; it cannot find a stored run yet, so leave "
+                        "it out")
     e.add_argument("--depth", metavar="N", type=int, default=None,
                    help="hierarchy level for the ranking charts and the "
                         "maximum rings for the sunburst (default: all, or "

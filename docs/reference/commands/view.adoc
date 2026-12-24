@@ -1,0 +1,353 @@
+= View tab
+
+The *View* tab changes what you see. Nothing on it changes the simulation, and none of its choices is an undo step.
+
+[[group-view-zoom-and-show]]
+== Zoom and Show
+
+[[cmd-arrange-fit]]
+=== Fit
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Shortcut:: *Ctrl+0*
+Available:: When a model is open.
+
+Shows the whole of the current hierarchy level in the window.
+
+*See also:* <<cmd-arrange-zoom-selection>>.
+
+[[cmd-arrange-zoom-selection]]
+=== Selection
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Shortcut:: *Ctrl+Shift+0*
+Available:: When at least one element, or an annotation other than an arrow, is selected.
+
+Zooms so that the selected elements fill the window.
+
+*See also:* <<cmd-arrange-fit>>.
+
+[[cmd-arrange-zoom-in]]
+=== Zoom In
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Shortcut:: *Ctrl+=*
+
+Makes the diagram larger, one step at a time. *Ctrl* and the mouse wheel also zooms, and keeps the place under the pointer still.
+
+*See also:* <<cmd-arrange-zoom-out>>, <<cmd-arrange-zoom-percent>>.
+
+[[cmd-arrange-zoom-out]]
+=== Zoom Out
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Shortcut:: *Ctrl+-*
+
+Makes the diagram smaller, one step at a time. Below about 25 % the names and labels of elements are hidden, to keep the diagram readable.
+
+*See also:* <<cmd-arrange-zoom-in>>.
+
+[[cmd-arrange-zoom-percent]]
+=== Zoom %
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Available:: When a model is open.
+
+Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %. Use it to make two screenshots at the same scale.
+
+*See also:* <<cmd-arrange-actual-size>>.
+
+[[cmd-arrange-actual-size]]
+=== Actual Size (100%)
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+
+Draws the diagram at 100 % zoom.
+
+*See also:* <<cmd-arrange-zoom-percent>>.
+
+[[cmd-arrange-zoom-hierarchy]]
+=== Hierarchy
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Available:: When a hierarchy is selected.
+
+Goes inside the selected hierarchy, as a double-click on its oval does. To come back, use <<cmd-model-hier-up>>.
+
+*See also:* <<cmd-model-hier-up>>.
+
+[[cmd-view-show-annotations]]
+=== Annotations
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+
+Shows or hides all the text, shapes and arrows on the canvas. That includes the notes that *Comments* controls. Hidden annotations stay in the model and are saved with it. They are shown by default.
+
+*See also:* <<annotations>>, <<cmd-view-show-comment-notes>>.
+
+[[cmd-view-show-comment-notes]]
+=== Comments
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Zoom and Show*
+Available:: When *Annotations* is on.
+
+Shows or hides only the notes that display an element's comment. Other annotations stay. To make such a note, right-click the element and choose *Convert comment to annotation*.
+
+*See also:* <<cmd-view-show-annotations>>.
+
+[[cmd-view-state-legend]]
+=== State Legend
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+
+Shows or hides the key to the element colours along the bottom of the canvas. The key appears only while something is being coloured by state: a stepped run, a run with <<cmd-sim-live-sim,Animate>> on or Failure Effects View.
+
+*See also:* <<stepping>>.
+
+[[group-view-panels]]
+== Panels
+
+[[cmd-view-explorer-toggle]]
+=== Explorer
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Shortcut:: *Ctrl+Shift+E*
+
+Shows or hides the <<panel-model-explorer,Model Explorer>>: the tree of hierarchies and elements, with the *Find* box.
+
+*See also:* <<panel-model-explorer>>.
+
+[[cmd-view-inspector-toggle]]
+=== Inspector
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Shortcut:: *Ctrl+Shift+I*
+
+Shows or hides the <<panel-inspector,Inspector>>: every setting of the selected element.
+
+*See also:* <<panel-inspector>>.
+
+[[cmd-view-library-toggle]]
+=== Library
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+
+Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
+
+*See also:* <<panel-part-library>>.
+
+[[cmd-view-fev-inspector-toggle]]
+=== Failure Effects
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Available:: While Failure Effects View is open.
+
+Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system. Open the view with *Debug ▸ Failure Effects*.
+
+*See also:* <<cmd-analyse-fev-view>>.
+
+[[cmd-view-results-toggle]]
+=== Results
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+
+Shows or hides the <<panel-results,Results>> panel. To bring it forward without the risk of hiding it, use *Show Results*.
+
+*See also:* <<cmd-results-results-show>>.
+
+[[cmd-view-run-toggle]]
+=== Run Panel
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+
+Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
+
+*See also:* <<cmd-sim-run-settings>>.
+
+[[cmd-view-live-log-toggle]]
+=== Live Log
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Available:: While a stepped run is open.
+
+Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+
+*See also:* <<cmd-sim-step>>.
+
+[[cmd-view-advisor-toggle]]
+=== Advisor
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Terminal:: `raptor advise MODEL`
+
+Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it. For errors that stop a run, use *Issues*.
+
+*See also:* <<cmd-home-validate>>.
+
+[[cmd-view-data-tables]]
+=== Data Tables
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Shortcut:: *Ctrl+Shift+D*
+
+Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
+
+*See also:* <<panel-data-tables>>.
+
+[[cmd-view-tags-toggle]]
+=== Tags
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+
+Shows or hides the <<panel-tags,Tags>> panel. *Data ▸ Tags…* opens it too.
+
+*See also:* <<cmd-data-tags>>.
+
+[[group-view-appearance]]
+== Appearance
+
+[[cmd-view-theme]]
+=== Dark Theme
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Terminal:: `raptor gui --theme dark`
+
+Switches between light and dark colours. The choice is remembered. The colours for working, degraded and failed elements mean the same in both.
+
+*See also:* <<dialog-preferences>>.
+
+[[cmd-view-focus]]
+=== Focus
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+
+Dims everything that is not selected, and leaves the links and the rest of the diagram faintly visible. It follows the selection; choose *Focus* again to turn it off. While results colour the diagram, the elements with the largest shares stay bright too. Use it to explain one part of a crowded diagram.
+
+*See also:* <<cmd-view-tag-colours>>.
+
+[[cmd-view-tag-colours]]
+=== Tag Colours
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Available:: When a model is open.
+
+Draws a stripe above each tagged element in the colour of its tag, for up to three tags, and shows a key. It works at the same time as the colours in <<ctl-show-overlay,*Results ▸ Show on Canvas*>>. Click a tag in the key to list its elements in the Model Explorer.
+
+*See also:* <<panel-tags>>.
+
+[[cmd-view-prefs]]
+=== Preferences…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Shortcut:: *Ctrl+,*
+Undo:: Not an undo step: it changes settings of RAPTOR Studio, not the model.
+Terminal:: `raptor config list` lists them; `raptor config set KEY VALUE` changes one.
+
+Opens <<dialog-preferences,Preferences>>: what a new model starts with, the look and size of the interface, how files open, and options for advanced users.
+
+*See also:* <<dialog-preferences>>.
+
+[[ctl-link-style]]
+=== Links
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Available:: Always.
+
+How links are drawn. A _port_ is the point on the edge of an element where a link starts or ends.
+
+* *Straight* draws one straight line between the two ports.
+* *Angled* starts and ends with a short line straight out of the port, with a sloping line between them.
+* *Right-angle* uses only right angles and steers round other elements.
+
+No element moves, and results do not change. The style is saved with the model, so RAPTOR Studio marks the model as changed.
+
+*See also:* <<layout-and-appearance>>.
+
+[[ctl-block-labels]]
+=== Labels
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Available:: Always.
+
+What the small lines under each block's name show: the mean of its failure and repair times (the default), the mean and standard deviation, the failure and repair rates, or nothing. The choice is saved with the model.
+
+A rate here is 1 divided by the mean. It is the true failure rate only for an exponential law; for any other law the real rate changes with age. The rate is always printed as "per hour" (`/h`), even when the model's time unit is something else: read it as "per unit".
+
+*See also:* <<ctl-show-phase>>.
+
+[[ctl-show-phase]]
+=== Show Phase
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Appearance*
+Available:: When the model has phases.
+
+Which phase the block labels describe. *Model (no phase)* shows the block's own data. A phase shows the failure time after that phase's stress. If the block is cut in that phase, the label says so. A block that is linked in the phase still shows a failure time, although it cannot fail then.
+
+*See also:* <<cmd-data-phases>>, <<ctl-block-labels>>.
+
+[[group-view-commands-without-a-button]]
+== Commands without a button
+
+[[cmd-view-command-search]]
+=== Run a Command…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: No button: use the shortcut
+Shortcut:: *Ctrl+Shift+P* or *Ctrl+K*
+
+Opens a search box that finds any command by name and runs it, including the few that have no button. An unavailable command is listed with the reason.
+
+*See also:* <<dialog-command-search>>, <<keyboard-alt-tips>>.
+
+[[cmd-view-undo-history]]
+=== Undo History
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>> and the shortcut
+Shortcut:: *Ctrl+Shift+H*
+Available:: When a model is open.
+
+Opens <<dialog-undo-history,Undo History>>: the edits you can take back, with the current position. Select a step and choose *Go to step* to go straight to it. Going to a step discards the results on screen; RAPTOR Studio asks first. You cannot do it during a run or a stepped run.
+
+*See also:* <<cmd-home-undo>>.
+
+[[cmd-data-find-replace]]
+=== Find and Replace…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>> and the shortcut
+Shortcut:: *Ctrl+H* in the Data Tables
+Undo:: One undo step each time you replace all the matches.
+Terminal:: `raptor tables MODEL --table TABLE --column COLUMN --find TEXT --replace TEXT --in-place`
+
+Finds text or a value in the table that is showing and replaces it. It searches the visible rows only, so a filter limits what it changes. It also matches part of a cell: replacing 10 with 20 turns 100 into 200. Tick *Whole cell* to change only exact matches.
+
+*See also:* <<dialog-find-replace>>, <<table-filters>>.

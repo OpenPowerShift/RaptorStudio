@@ -106,12 +106,13 @@ are enough, because the crane and the spares act on different waits.
 . Select *File → Open* and open `models/WindFarm8.rbds`.
 . Select *File → Save As* and save a copy as `MyWindFarm8.rbds`.
 . Press kbd:[F5]. The run takes about 5 to 10 minutes on 8 cores.
-. In the *Results* panel, select the *Tables* tab, then its *Cost*
-  tab. Note the *Grand total*.
-. Select the *Summary* tab. Note the *SEM* of *Total cost* and of *Mean
+. In the *Results* panel, select the *Tables* tab, then *Cost* in
+  the list on the left. Note the *Grand total*.
+. Select *Summary* in the list. Note the *SEM* of *Total cost* and of *Mean
   flow*.
-. Select the *Overview* tab. Note the value on the *Delivered capacity fraction*
-  card: the energy, with more digits than the *Capacity* tab shows.
+. Select the *Overview* tab. Note the value on the *Delivered capacity
+  fraction* card: the energy, with more digits than the *Capacity* page
+  shows.
 . Scroll down below the cards to the line that starts *Capacity
   delivered*.
 . Note the number of runs that met the capacity target.

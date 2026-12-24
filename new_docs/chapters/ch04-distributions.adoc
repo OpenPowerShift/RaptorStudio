@@ -572,7 +572,7 @@ raptor fit --law weibull --quantile 0.1=26280 --quantile 0.5=39420 --block Batte
 ----
 
 It also prints the `raptor set` line that writes the law into a model.
-The xref:reference:dialogs.adoc#dialog-experience[Dialog reference] gives the
+The xref:reference-dialogs:distributions-and-data.adoc#dialog-experience[Dialog reference] gives the
 details.
 
 === What you learned

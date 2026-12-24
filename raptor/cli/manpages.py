@@ -27,7 +27,7 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "Simulate 100 runs and read one number."),
     ],
     "library": [
-        ("raptor library add parts.rbdlib plant.rbds --assembly \"Gen bank\" "
+        ("raptor library add parts.rbdlib plant.rbds --assembly Generators "
          "--name \"Generator bank\"",
          "Save a hierarchy, with everything inside it, as an assembly."),
         ("raptor library insert plant.rbds --library parts.rbdlib "
@@ -54,8 +54,8 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "print a summary table."),
         ("raptor run pump.rbd -n 500 --seed 7 --json results.json",
          "500 runs, a different random seed, structured results to a file."),
-        ("raptor run pump.rbd --set 'block:Pump A.fail_dist=weibull' "
-         "--set 'block:Pump A.fail_params=1.5,500'",
+        ("raptor run pump.rbd --set 'block:Pump_A.fail_dist=weibull' "
+         "--set 'block:Pump_A.fail_params=1.5,500'",
          "Try a different failure distribution without editing the model."),
         ("raptor run pump.rbd -r all -o out/",
          "Also write every legacy-format text report into out/."),
@@ -93,7 +93,7 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "Fail (exit 3) on warnings too; machine-readable."),
     ],
     "sweep": [
-        ("raptor sweep pump.rbd --vary 'block:Pump A.fail_params[1]=200:1000:200'"
+        ("raptor sweep pump.rbd --vary 'block:Pump_A.fail_params[1]=200:1000:200'"
          " -n 50", "Availability for five values of the Weibull scale."),
         ("raptor sweep pump.rbd --vary 'system.length=1000,2000' --vary "
          "'node:Voter.k=1,2' -f csv", "A 2 x 2 grid as CSV."),
@@ -107,14 +107,14 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
         ("raptor diff a.rbds b.rbds --only elements,links --exit-code -f json",
          "JSON for elements and connections only; exit status 1 when they differ."),
     ],
-    "get": [("raptor get pump.rbd system.runs 'block:Pump A.fail_params'",
+    "get": [("raptor get pump.rbd system.runs 'block:Pump_A.fail_params'",
              "Print current values.")],
     "set": [("raptor set pump.rbd system.runs=200 -o pump200.rbds",
              "Change a setting and save under a new name."),
             ("raptor set pump.rbds system.runs=200 --in-place --backup",
              "Change in place, keeping pump.rbds.bak.")],
     "fev": [
-        ("raptor fev pump.rbd --fail 'Pump A'",
+        ("raptor fev pump.rbd --fail 'Pump_A'",
          "Fail one block and read what it does to the system."),
         ("raptor fev plane.rbd --phase 3 --fail Hydraulics -f json",
          "The same in phase 3, as JSON."),
@@ -127,8 +127,8 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "The first ten stops of run 1: time, system state, event-log lines and the blocks that changed."),
         ("raptor step pump.rbd --run 3 --events 5",
          "The same for run 3: runs 1 and 2 are jumped over first, so run 3 sees the random numbers a batch gives it."),
-        ("raptor step pump.rbd --break 'Pump A' --until 5000",
-         "NDJSON, one object per stop, until Pump A changes status or time 5000 is reached."),
+        ("raptor step pump.rbd --break 'Pump_A' --until 5000",
+         "NDJSON, one object per stop, until Pump_A changes status or time 5000 is reached."),
     ],
     "extract": [
         ("raptor extract plant.rbd --hierarchy Cooling --report-hazards",
@@ -138,7 +138,7 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
     ],
     "whatif": [
         ("raptor whatif pump.rbds --name 'Faster repair' "
-         "--change 'block:Pump A.repair_params=2.5' -n 500",
+         "--change 'block:Pump_A.repair_params=2.5' -n 500",
          "Compare one change with the model on 500 paired runs."),
         ("raptor whatif pump.rbds --change-file options.json --requirement "
          "'system.ao>=0.995' -f json",
@@ -157,7 +157,7 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "The cheapest spare stock whose lower bound meets 99.5 %."),
         ("raptor optimise spares plant.rbds --mode curve -f json",
          "Every stock level evaluated, for a trade-off chart."),
-        ("raptor optimise pm plant.rbds --blocks 'Pump A,Pump B'",
+        ("raptor optimise pm plant.rbds --blocks 'Pump_A,Pump_B'",
          "Whether planned maintenance pays on two pumps, and how often."),
         ("raptor optimise resources plant.rbds --resources Fitters --apply",
          "The smallest crew that meets the target, written into the model."),
@@ -165,9 +165,9 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
     "fit": [
         ("raptor fit --law weibull --quantile 0.1=100 --quantile 0.5=300",
          "A Weibull law from 'one in ten fail by 100 hours, half by 300'."),
-        ("raptor fit --law exponential --quantile 0.5=2000 --block 'Pump A'",
+        ("raptor fit --law exponential --quantile 0.5=2000 --block 'Pump_A'",
          "One answer is enough for an exponential; print the raptor set "
-         "changes for Pump A."),
+         "changes for Pump_A."),
     ],
     "mcp": [
         ("raptor mcp", "Serve MCP over stdio (what an assistant launches)."),
@@ -179,18 +179,12 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
 }
 
 FILES = [
-    ("$XDG_CONFIG_HOME/raptor-studio/config.toml",
-     "settings file (see raptor-config(5))"),
     ("$XDG_DATA_HOME/raptor-studio/mcp", "default MCP server workspace"),
 ]
 
 ENVIRONMENT = [
     ("RAPTOR_DEBUG", "same as --debug"),
     ("RAPTOR_DEV_FEATURES", "same as --dev-features"),
-    ("RAPTOR_CONFIG", "path of the settings file (same as --config)"),
-    ("RAPTOR_WORKSPACE", "default for --workspace"),
-    ("RAPTOR_SEED", "salt for every random stream (same as --seed)"),
-    ("NO_COLOR", "disable colour output"),
     ("XDG_CONFIG_HOME, XDG_DATA_HOME", "base directories"),
 ]
 
@@ -409,13 +403,11 @@ def _config_page() -> str:
            ".SH NAME", "raptor\\-config \\- the settings of the raptor command",
            ".SH DESCRIPTION",
            _esc("Settings are looked up in this order, highest first: the "
-                "command line, the environment, the settings file, the "
-                "model's own settings, the built-in default. The settings "
-                "file is TOML; its tables are [run], [output], [mcp] and "
-                "[dev], and a key is the long name of the option without "
-                "the leading dashes."),
-           ".SH EXAMPLE", ".nf",
-           "[run]\nruns = 200\njobs = 4\n\n[mcp]\nport = 8765", ".fi"]
+                "command line, the model's own settings, the built-in "
+                "default. There is no settings file for the command line "
+                "yet: --config and --no-config are accepted and have no "
+                "effect. raptor config reads and changes the settings of "
+                "the desktop application.")]
     return "\n".join(out) + "\n" + _tail(["raptor(1)", "raptor-run(1)"])
 
 

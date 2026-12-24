@@ -83,7 +83,7 @@ also write the changed model to PATH
 Availability for five values of the Weibull scale.
 .RS
 .nf
-\fBraptor sweep pump.rbd \-\-vary 'block:Pump A.fail_params[1]=200:1000:200' \-n 50\fR
+\fBraptor sweep pump.rbd \-\-vary 'block:Pump_A.fail_params[1]=200:1000:200' \-n 50\fR
 .fi
 .RE
 .PP
@@ -110,7 +110,7 @@ usage error
 model invalid (validation errors)
 .TP
 \fB4\fR
-model refused: a shape that cannot be run
+model refused: it is valid, but has a feature the command cannot handle
 .TP
 \fB5\fR
 timed out or aborted; partial results written
@@ -119,7 +119,7 @@ timed out or aborted; partial results written
 output could not be written
 .TP
 \fB130\fR
-interrupted (Ctrl\-C); partial results written
+interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
 .TP
 \fBRAPTOR_DEBUG\fR
@@ -128,24 +128,9 @@ same as \-\-debug
 \fBRAPTOR_DEV_FEATURES\fR
 same as \-\-dev\-features
 .TP
-\fBRAPTOR_CONFIG\fR
-path of the settings file (same as \-\-config)
-.TP
-\fBRAPTOR_WORKSPACE\fR
-default for \-\-workspace
-.TP
-\fBRAPTOR_SEED\fR
-salt for every random stream (same as \-\-seed)
-.TP
-\fBNO_COLOR\fR
-disable colour output
-.TP
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories
 .SH FILES
-.TP
-\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
-settings file (see raptor\-config(5))
 .TP
 \fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
 default MCP server workspace
