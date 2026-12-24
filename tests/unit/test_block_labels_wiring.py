@@ -191,8 +191,10 @@ def test_view_ribbon_has_mode_and_phase_combos(qapp):
     w.close()
 
 
-@pytest.mark.parametrize("which,code,gone", [("R", 18, "MTTR"),
-                                             ("F", 18, "MTTF")])
+@pytest.mark.parametrize("which,code,gone", [
+    ("R", 18, "MTTR"),          # None: never repaired
+    ("F", 2, "MTTF 0.5"),       # Chi-Square: the mean becomes 1
+])
 def test_a_distribution_change_repaints_the_label(qapp, which, code, gone):
     """Changing a law's TYPE (repair to None, say) left the old MTTR under
     the block: only a parameter edit repainted the label. Undo puts it
