@@ -82,6 +82,15 @@ METRICS: tuple[tuple[str, str], ...] = (
     ("capacity_weighted_availability", "Capacity-weighted availability"),
 )
 
+
+def shown_name(label: str) -> str:
+    """A metric's name on screen. `METRICS`' own labels are also the keys of
+    saved results and of the CLI's and MCP's output, so they stay."""
+    from raptor.api.insight.measures import for_label
+    measure = for_label(label) if label == CAPACITY_METRIC else None
+    return measure.name if measure is not None else label
+
+
 #: The metric the GUI, CLI and MCP rank by unless told otherwise, when the
 #: run has no capacity-weighted availability (see `default_metric`).
 DEFAULT_METRIC = "Availability"

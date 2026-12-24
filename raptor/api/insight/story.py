@@ -34,7 +34,7 @@ REQUIREMENT_LABELS = {
     "availability": "Availability",
     "reliability": "Reliability",
     "dependability": "Dependability",
-    "capacity_weighted_availability": "Delivered fraction",
+    "capacity_weighted_availability": "Delivered capacity fraction",
     "mtbde": "Time between outages (average of each run's)",
     "mdt": "Time down per outage (average of each run's)",
     "mtbm": "Time between maintenance",
@@ -445,7 +445,7 @@ _METRIC_CHOICES = (
     ("reliability", "Reliability"),
     ("mtbde", "Time between outages (all runs pooled)"),
     ("mdt", "Time down per outage (all runs pooled)"),
-    ("capacity_weighted_availability", "Delivered fraction"),
+    ("capacity_weighted_availability", "Delivered capacity fraction"),
     ("grand_total", "Grand total cost"),
 )
 

@@ -25,6 +25,18 @@ def run_outcome_text(*, stopped: bool, completed: int, logs: int,
             f"{event_log_lines} event-log lines"), 0
 
 
+def ended_early_text(ended: dict) -> str:
+    """The status line for a batch that was precise enough before its end."""
+    return (f"Precise enough after {ended['runs']:,} of {ended['asked']:,} runs "
+            "— results ready")
+
+
+def precision_missed_text(missed: dict) -> str:
+    """The status line for a batch that ended short of its precision."""
+    needs = (f" — it needs about {missed['needed']:,}" if missed["needed"] else "")
+    return (f"Completed {missed['runs']:,} runs, not precise enough yet{needs}")
+
+
 def _filename_dir(exc: BaseException) -> str:
     """The folder the failing write was in, when the error names a file."""
     import os

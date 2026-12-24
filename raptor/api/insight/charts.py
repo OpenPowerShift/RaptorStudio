@@ -1706,7 +1706,7 @@ def annual_capacity_fan(periods: dict[str, Any],
     spec = annual_fan({**periods, "by_index": capacity.get("by_index") or [],
                        "threshold": capacity.get("threshold")}, target=target)
     spec.title = "Capacity delivered year by year"
-    spec.y_label = "capacity-weighted availability"
+    spec.y_label = "delivered capacity fraction"
     rows = spec.series
     if not rows:
         spec.caption = _needs("capacity") + " (or the run is shorter than one year)"

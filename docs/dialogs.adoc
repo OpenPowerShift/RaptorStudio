@@ -323,6 +323,7 @@ that do not match.
 |*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
 |*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
 |*Live figures* |tick box |*Roll the figures to their new values*, on by default. While a batch runs, the digits on the Results *Overview* cards roll up or down as the figures change. When it is off, or *Reduce motion* is on, each number changes at once.
+|*Highlight changes* |choice |*Off*, *Any visible change* (the default), *Changes over 1%* or *Changes over 5%*. While a batch runs, the numbers in the Results *Tables* that the last update changed are tinted for about a second. *Reduce motion* turns it off.
 |*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
@@ -1848,7 +1849,7 @@ input, widest swing first. The dialog is modeless.
 |===
 |Control |Kind |What it does
 
-|*Metric* |choice |The value the bars measure: *Availability* (the default), *Mean downtime*, *Time between outages*, or *Delivered fraction*. It also decides which end of a bar is better.
+|*Metric* |choice |The value the bars measure: *Availability* (the default), *Mean downtime*, *Time between outages*, or *Delivered capacity fraction*. It also decides which end of a bar is better.
 |*Inputs* |number |How many inputs to vary, 1 to 60, default 10. The likeliest downtime causes come first. They are ranked by the downtime in the last run when the model has results, and otherwise by each block's own failure and repair data.
 |*Trials* |number |Trials for Base and for each end of every input, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
 |*Bar row* |chart |One input per row, named at the left. Select a row to choose the input that *Apply the better end* writes. The bar starts at the base result in the middle of the chart.
@@ -2169,7 +2170,7 @@ title says `The gain is real`, `It makes things worse`, or `Too close to call`.
 . *What you could promise*: the value that each share of the runs reached,
 before and after. Left out below 10 runs.
 
-The measure is the delivered fraction when the run includes capacity analysis,
+The measure is the delivered capacity fraction when the run includes capacity analysis,
 and availability otherwise. The verdict allows for the number of changes tested
 together, because the more you test, the more likely one looks good by luck.
 A cost is quoted only when the model has one.
@@ -2200,14 +2201,14 @@ run. The dialog is modeless.
 |===
 |Control |Kind |What it does
 
-|*Watch* |choice |The value the precision applies to: *Availability* (the default), *Reliability*, *Delivered fraction*, *Time between outages*, or *Mean downtime*.
-|*Within* |number |The half-width of the confidence interval, as a share of the watched value. For availability, reliability, and delivered fraction, it is a share of the part that is lost. 0.5 to 50 %, default 10.0 %, one decimal.
+|*Watch* |choice |The value the precision applies to: *Availability* (the default), *Reliability*, *Delivered capacity fraction*, *Time between outages*, or *Mean downtime*.
+|*Within* |number |The half-width of the confidence interval, as a share of the watched value. For availability, reliability, and delivered capacity fraction, it is a share of the part that is lost. 0.5 to 50 %, default 10.0 %, one decimal.
 |*Confidence* |choice |90 %, 95 % (the default), or 99 %.
 |*At most* |number |Stop here even if the precision is not reached. 10 to 10,000,000 trials, default 20,000.
 |*Trials* |read-only |The trial count that pass reached.
 |*Estimate* |read-only |The watched value at that pass. The heading takes the watched quantity's name: `Unavailability`, `1 − reliability`, `Time between outages`, and so on.
 |*± half-width* |read-only |Half the confidence interval at that pass, in the watched value's units.
-|*Relative width* |read-only |The half-width as a percentage of the watched value, or of the lost part for availability, reliability, and delivered fraction.
+|*Relative width* |read-only |The half-width as a percentage of the watched value, or of the lost part for availability, reliability, and delivered capacity fraction.
 |*Help* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the summary and the table on the clipboard as text.
 |*Run* |button |Starts the first batch on a copy of the model.
@@ -2234,7 +2235,7 @@ trial limit` and the count reached is still offered.
 
 [NOTE]
 ====
-For availability, reliability and delivered fraction the target applies to the
+For availability, reliability and delivered capacity fraction the target applies to the
 part that is lost, not to the value itself. A 10 % precision on 99.9 %
 availability is a tenth of the 0.1 % unavailability, not a tenth of 99.9 %,
 which any short run would meet.

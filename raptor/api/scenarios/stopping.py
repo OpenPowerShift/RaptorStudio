@@ -22,6 +22,12 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from raptor.api.run import RunResult
+from raptor.core.run_experiment import RUN_DEFAULTS, STOP_CONFIDENCES
+
+#: The stop-early setting of a run that has never had one, and the
+#: confidence levels it may use.
+STOP_DEFAULTS = RUN_DEFAULTS["stop_when"]
+CONFIDENCES = STOP_CONFIDENCES
 
 #: Metric aliases users write -> per-run field.
 METRIC_FIELDS = {
@@ -89,7 +95,7 @@ class Precision:
 
     `on` is ``"unavailability"`` (watch 1 - value) or ``"value"``; left as
     ``"auto"`` it is the first for a probability (availability, reliability,
-    delivered fraction) and the second for a time (MTBDE, MDT), where
+    delivered capacity fraction) and the second for a time (MTBDE, MDT), where
     1 - value means nothing."""
 
     metric: str = "system.ao"
@@ -329,3 +335,58 @@ def run_to_precision(
         sem=sem, half_width=half, relative_half_width=relative,
         target=target, trials=len(result.per_run), stopped=stopped,
         history=history)
+
+
+#: Runs before a batch may end early: a standard error from a handful of
+#: runs says little.
+MIN_RUNS = 50
+
+
+@dataclass(frozen=True)
+class Reached:
+    """How precise the runs so far are."""
+
+    runs: int
+    values: int
+    mean: float | None              # of what is watched (1 - value, maybe)
+    half_width: float | None
+    #: half the interval's width as a share of the mean; None: not known yet
+    relative: float | None
+    target: float
+
+    @property
+    def met(self) -> bool:
+        return (self.runs >= MIN_RUNS and self.relative is not None
+                and self.relative <= self.target)
+
+    @property
+    def runs_needed(self) -> int | None:
+        """About how many runs in all the target takes."""
+        if self.relative is None or not self.runs:
+            return None
+        return max(MIN_RUNS, math.ceil(
+            self.runs * (self.relative / self.target) ** 2))
+
+
+def reached(rows: Any, precision: Precision, runs: int | None = None) -> Reached:
+    """The precision of a batch's first runs, from their report rows.
+
+    The target is the asked share over one plus itself (Law 2015), which
+    allows for dividing by the estimate and not by the true value."""
+    from raptor.api.results import capacity_values
+    name = precision.field()
+
+    def value(row: Any) -> float | None:
+        if name == "capacity_weighted_availability":
+            found = ((capacity_values(row) or {}).get(name)
+                     if getattr(row, "capacity", None) is not None else None)
+        else:
+            found = getattr(row, name, None)
+        return _watch({name: found}, name, precision.on)
+
+    values = [v for row in rows if (v := value(row)) is not None]
+    mean, _sem, half, relative = _stats(values, precision.confidence)
+    if not half:                    # every run the same: nothing learnt yet
+        relative = None
+    return Reached(len(rows) if runs is None else runs, len(values), mean, half,
+                   relative, precision.relative / (1 + precision.relative))

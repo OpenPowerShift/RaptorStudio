@@ -4941,6 +4941,18 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Desativado: os cartões continuam sendo atualizados durante a execução, mas cada número muda de uma vez. Reduzir movimento também desativa a rolagem.</translation>
     </message>
     <message>
+      <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
+      <translation>Enquanto um lote é executado, realça os números das tabelas de Resultados que a última atualização alterou</translation>
+    </message>
+    <message>
+      <source>Highlight changes:</source>
+      <translation>Realçar mudanças:</translation>
+    </message>
+    <message>
+      <source>The tint fades in about a second. Choose a percentage to see only the numbers that are still moving. Reduce motion turns it off.</source>
+      <translation>O realce some em cerca de um segundo. Escolha uma porcentagem para ver só os números que ainda estão mudando. Reduzir movimento o desativa.</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>Mostrar a legenda de cores de estado</translation>
     </message>
@@ -9291,10 +9303,6 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>cerca de uma vez a cada {count:,} execuções</translation>
     </message>
     <message>
-      <source>± {margin} (95 %)</source>
-      <translation>± {margin} (95 %)</translation>
-    </message>
-    <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>O arquivo carrega o modelo e as configurações de execução com que foi feito.</translation>
     </message>
@@ -9305,6 +9313,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>No events to show for this run.</source>
       <translation>Nenhum evento a mostrar nesta execução.</translation>
+    </message>
+    <message>
+      <source>Target not reached.</source>
+      <translation>Meta não atingida.</translation>
     </message>
     <message>
       <source>sequential streams</source>
@@ -9345,6 +9357,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Run {number}</source>
       <translation>Execução {number}</translation>
+    </message>
+    <message>
+      <source>ended early after {n}</source>
+      <translation>encerrada antes, após {n}</translation>
     </message>
     <message>
       <source>analyses: {what}</source>
@@ -9401,6 +9417,14 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>{runs}, {time}{unit} each on average</source>
       <translation>{runs}, {time}{unit} em média cada uma</translation>
+    </message>
+    <message>
+      <source>Ended early: {runs} of {asked} trials were enough.</source>
+      <translation>Encerrada antes: {runs} de {asked} ensaios foram suficientes.</translation>
+    </message>
+    <message>
+      <source>It needs about {n} runs in all.</source>
+      <translation>São necessárias cerca de {n} execuções ao todo.</translation>
     </message>
     <message>
       <source>{n:,} trial</source>
@@ -9581,15 +9605,15 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Flow Generated: supply fed into the Start node each trial.
 Units Produced: total flow that made it through the system.
-Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the
-capacity-weighted availability, the share of the flow delivered (Ao only asks whether
+Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is
+the delivered capacity fraction, the share of the flow delivered (Ao only asks whether
 any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>Fluxo gerado: fornecimento alimentado no nó Start a cada ensaio.
 Unidades produzidas: fluxo total que atravessou o sistema.
 Fluxo médio: o fluxo médio no tempo do nó Start; dividido pelo Fluxo gerado, é a
-disponibilidade ponderada por capacidade, a parcela do fluxo entregue (Ao só pergunta se
+fração da capacidade entregue, a parcela do fluxo entregue (Ao só pergunta se
 algum fluxo passou).
 Perda de fluxo: Fluxo gerado menos o fluxo que passou, como o relatório de Resultados finais imprime
 (mínimo, média e máximo entre as execuções).</translation>
@@ -11305,6 +11329,70 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Abrir, salvar, imprimir, exportar e arquivos recentes (Alt e depois F)</translation>
     </message>
     <message>
+      <source>Stop early when</source>
+      <translation>Encerrar antes quando</translation>
+    </message>
+    <message>
+      <source>Measure to watch</source>
+      <translation>Medida a acompanhar</translation>
+    </message>
+    <message>
+      <source>Precision to reach</source>
+      <translation>Precisão a atingir</translation>
+    </message>
+    <message>
+      <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
+      <translation>Metade da largura do intervalo de confiança, como parcela do valor. Para disponibilidade, confiabilidade e fração da capacidade entregue, é uma parcela da parte perdida.</translation>
+    </message>
+    <message>
+      <source>Confidence</source>
+      <translation>Confiança</translation>
+    </message>
+    <message>
+      <source>How sure to be that the true value is inside the interval. The ± on the Overview cards uses it too.</source>
+      <translation>Quanta certeza ter de que o valor verdadeiro está dentro do intervalo. O ± dos cartões da Visão geral também a usa.</translation>
+    </message>
+    <message>
+      <source>Use these trials</source>
+      <translation>Usar estes ensaios</translation>
+    </message>
+    <message>
+      <source>{measure} is within ± {share} {part} after {runs} runs.</source>
+      <translation>{measure} está dentro de ± {share} {part} após {runs} execuções.</translation>
+    </message>
+    <message>
+      <source>That is precise enough.</source>
+      <translation>Isso é preciso o suficiente.</translation>
+    </message>
+    <message>
+      <source>is within</source>
+      <translation>está dentro de</translation>
+    </message>
+    <message>
+      <source>at</source>
+      <translation>com</translation>
+    </message>
+    <message>
+      <source>{measure}: not enough outages yet to say how precise it is.</source>
+      <translation>{measure}: ainda não há paradas suficientes para dizer a precisão.</translation>
+    </message>
+    <message>
+      <source>About {more} more runs to reach {target}.</source>
+      <translation>Faltam cerca de {more} execuções para chegar a {target}.</translation>
+    </message>
+    <message>
+      <source>{target} needs about {needed} runs in all, more than the trials set.</source>
+      <translation>{target} exige cerca de {needed} execuções ao todo, mais que os ensaios definidos.</translation>
+    </message>
+    <message>
+      <source>{n} % confidence</source>
+      <translation>{n} % de confiança</translation>
+    </message>
+    <message>
+      <source>Raise trials to {n}</source>
+      <translation>Aumentar ensaios para {n}</translation>
+    </message>
+    <message>
       <source>System red cost</source>
       <translation>Custo do sistema em vermelho</translation>
     </message>
@@ -12213,6 +12301,418 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Editar a base da fórmula</translation>
     </message>
     <message>
+      <source>Average over the runs.</source>
+      <translation>Média das execuções.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Medida</translation>
+    </message>
+    <message>
+      <source>St. dev.</source>
+      <translation>Desvio padrão</translation>
+    </message>
+    <message>
+      <source>What is measured. Point at a name for its meaning.</source>
+      <translation>O que é medido. Aponte para um nome para ver o significado.</translation>
+    </message>
+    <message>
+      <source>Sample standard deviation: how much the per-run values spread out.</source>
+      <translation>Desvio padrão amostral: quanto os valores de cada execução se espalham.</translation>
+    </message>
+    <message>
+      <source>The block's name in the model.</source>
+      <translation>O nome do bloco no modelo.</translation>
+    </message>
+    <message>
+      <source>The element's name in the model.</source>
+      <translation>O nome do elemento no modelo.</translation>
+    </message>
+    <message>
+      <source>Pool</source>
+      <translation>Pool</translation>
+    </message>
+    <message>
+      <source>Spare source</source>
+      <translation>Origem do sobressalente</translation>
+    </message>
+    <message>
+      <source>Min used</source>
+      <translation>Mínimo usado</translation>
+    </message>
+    <message>
+      <source>Avg used</source>
+      <translation>Médio usado</translation>
+    </message>
+    <message>
+      <source>Max used</source>
+      <translation>Máximo usado</translation>
+    </message>
+    <message>
+      <source>Min stock</source>
+      <translation>Estoque mínimo</translation>
+    </message>
+    <message>
+      <source>Avg stock</source>
+      <translation>Estoque médio</translation>
+    </message>
+    <message>
+      <source>Max stock</source>
+      <translation>Estoque máximo</translation>
+    </message>
+    <message>
+      <source>End stock</source>
+      <translation>Estoque final</translation>
+    </message>
+    <message>
+      <source>Delays</source>
+      <translation>Atrasos</translation>
+    </message>
+    <message>
+      <source>The spare pool's name in the model.</source>
+      <translation>O nome do pool de sobressalentes no modelo.</translation>
+    </message>
+    <message>
+      <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
+      <translation>De onde o bloco obtém os sobressalentes: estoque próprio (personalizado), um pool de sobressalentes ou fornecimento ilimitado.</translation>
+    </message>
+    <message>
+      <source>The fewest spares the block used in any one run.</source>
+      <translation>O menor número de sobressalentes que o bloco usou em uma execução.</translation>
+    </message>
+    <message>
+      <source>The most spares the block used in any one run.</source>
+      <translation>O maior número de sobressalentes que o bloco usou em uma execução.</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run starts.</source>
+      <translation>Sobressalentes em estoque no início de uma execução.</translation>
+    </message>
+    <message>
+      <source>The stock held, averaged over the time of a run and then over the runs.</source>
+      <translation>O estoque mantido, em média ao longo do tempo de uma execução e depois entre as execuções.</translation>
+    </message>
+    <message>
+      <source>Min available</source>
+      <translation>Mínimo disponível</translation>
+    </message>
+    <message>
+      <source>Avg available</source>
+      <translation>Média disponível</translation>
+    </message>
+    <message>
+      <source>Max available</source>
+      <translation>Máximo disponível</translation>
+    </message>
+    <message>
+      <source>End available</source>
+      <translation>Disponível no fim</translation>
+    </message>
+    <message>
+      <source>The resource's name in the model.</source>
+      <translation>O nome do recurso no modelo.</translation>
+    </message>
+    <message>
+      <source>Units free when a run starts.</source>
+      <translation>Unidades livres no início de uma execução.</translation>
+    </message>
+    <message>
+      <source>The units free, averaged over the time of a run and then over the runs.</source>
+      <translation>As unidades livres, em média ao longo do tempo de uma execução e depois entre as execuções.</translation>
+    </message>
+    <message>
+      <source>Item</source>
+      <translation>Item</translation>
+    </message>
+    <message>
+      <source>PM hold</source>
+      <translation>Retenção de MP</translation>
+    </message>
+    <message>
+      <source>Initial spares</source>
+      <translation>Sobressalentes iniciais</translation>
+    </message>
+    <message>
+      <source>Emergency shipping</source>
+      <translation>Envio emergencial</translation>
+    </message>
+    <message>
+      <source>Per use</source>
+      <translation>Por uso</translation>
+    </message>
+    <message>
+      <source>Cost per use</source>
+      <translation>Custo por uso</translation>
+    </message>
+    <message>
+      <source>Per time cost</source>
+      <translation>Custo por tempo</translation>
+    </message>
+    <message>
+      <source>Per use cost</source>
+      <translation>Custo por uso</translation>
+    </message>
+    <message>
+      <source>What the money was spent on.</source>
+      <translation>Em que o dinheiro foi gasto.</translation>
+    </message>
+    <message>
+      <source>The hierarchy the block is in.</source>
+      <translation>A hierarquia em que o bloco está.</translation>
+    </message>
+    <message>
+      <source>The hierarchy's number in the model.</source>
+      <translation>O número da hierarquia no modelo.</translation>
+    </message>
+    <message>
+      <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
+      <translation>Custo inicial, cobrado uma vez em cada execução. É 0 quando o início das estatísticas é posterior ao começo.</translation>
+    </message>
+    <message>
+      <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
+      <translation>Custo no início de uma execução: o estoque inicial, as unidades do recurso ou o custo inicial do evento.</translation>
+    </message>
+    <message>
+      <source>Cost of the spares in stock when a run starts.</source>
+      <translation>Custo dos sobressalentes em estoque no início de uma execução.</translation>
+    </message>
+    <message>
+      <source>Ave Flow</source>
+      <translation>Fluxo médio</translation>
+    </message>
+    <message>
+      <source>Ave Cap</source>
+      <translation>Cap. média</translation>
+    </message>
+    <message>
+      <source>Usage</source>
+      <translation>Uso</translation>
+    </message>
+    <message>
+      <source>Capability</source>
+      <translation>Capabilidade</translation>
+    </message>
+    <message>
+      <source>The node's name in the model. SystemCapacity is the whole system.</source>
+      <translation>O nome do nó no modelo. SystemCapacity é o sistema inteiro.</translation>
+    </message>
+    <message>
+      <source>Flow through the node, averaged over the time of a run and then over the runs.</source>
+      <translation>Fluxo pelo nó, em média ao longo do tempo de uma execução e depois entre as execuções.</translation>
+    </message>
+    <message>
+      <source>Flow the node could have passed, averaged over the time of a run and then over the runs.</source>
+      <translation>Fluxo que o nó poderia ter passado, em média ao longo do tempo de uma execução e depois entre as execuções.</translation>
+    </message>
+    <message>
+      <source>Failures %</source>
+      <translation>Falhas %</translation>
+    </message>
+    <message>
+      <source>Downtime %</source>
+      <translation>Inatividade %</translation>
+    </message>
+    <message>
+      <source>Cost %</source>
+      <translation>Custo %</translation>
+    </message>
+    <message>
+      <source>Extended results</source>
+      <translation>Resultados estendidos</translation>
+    </message>
+    <message>
+      <source>The other columns added up.</source>
+      <translation>A soma das outras colunas.</translation>
+    </message>
+    <message>
+      <source>Spares the block used in a run.</source>
+      <translation>Sobressalentes que o bloco usou em uma execução.</translation>
+    </message>
+    <message>
+      <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
+      <translation>Sobressalentes que chegaram em uma execução, de pedidos de rotina, por nível de estoque e de emergência.</translation>
+    </message>
+    <message>
+      <source>The lowest stock reached in a run.</source>
+      <translation>O menor estoque atingido em uma execução.</translation>
+    </message>
+    <message>
+      <source>The highest stock reached in a run.</source>
+      <translation>O maior estoque atingido em uma execução.</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run ends.</source>
+      <translation>Sobressalentes em estoque no fim de uma execução.</translation>
+    </message>
+    <message>
+      <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
+      <translation>Quantas vezes em uma execução um sobressalente foi necessário e não havia nenhum em estoque, e o trabalho teve de esperar. É uma contagem, não um tempo: 0,81 significa cerca de 0,81 espera por execução, para o pool inteiro. O tempo de espera está na página Causas.</translation>
+    </message>
+    <message>
+      <source>The fewest units free at once in a run.</source>
+      <translation>O menor número de unidades livres ao mesmo tempo em uma execução.</translation>
+    </message>
+    <message>
+      <source>The most units free at once in a run.</source>
+      <translation>O maior número de unidades livres ao mesmo tempo em uma execução.</translation>
+    </message>
+    <message>
+      <source>Units free when a run ends.</source>
+      <translation>Unidades livres no fim de uma execução.</translation>
+    </message>
+    <message>
+      <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
+      <translation>Quantas vezes em uma execução o trabalho precisou deste recurso e havia poucas unidades livres, e teve de esperar. É uma contagem, não um tempo. Uma espera da manutenção planejada conta duas vezes, como no Raptor 7. O tempo de espera está na página Causas.</translation>
+    </message>
+    <message>
+      <source>Cost of a run.</source>
+      <translation>Custo de uma execução.</translation>
+    </message>
+    <message>
+      <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
+      <translation>Todos os custos dos estados do bloco: operação, reparo, ocioso, esperas, reserva, manutenção planejada e concluído.</translation>
+    </message>
+    <message>
+      <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
+      <translation>Sobressalentes iniciais, novos e frete de emergência do estoque próprio do bloco. Os sobressalentes de um bloco que usa um pool ficam no pool.</translation>
+    </message>
+    <message>
+      <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
+      <translation>O custo fixo quando um bloco é concluído: falhou de vez ou não é mais necessário.</translation>
+    </message>
+    <message>
+      <source>Cost of the events in the hierarchy.</source>
+      <translation>Custo dos eventos na hierarquia.</translation>
+    </message>
+    <message>
+      <source>Running cost: the time the block was running.</source>
+      <translation>Custo de operação: o tempo em que o bloco operou.</translation>
+    </message>
+    <message>
+      <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
+      <translation>Custo de reparo: o custo fixo de cada reparo e o tempo gasto nele.</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was good but idle.</source>
+      <translation>Custo do tempo em que o bloco estava bom, mas ocioso.</translation>
+    </message>
+    <message>
+      <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
+      <translation>Custo do tempo em que um reparo esperou por sobressalente, recurso ou atraso logístico.</translation>
+    </message>
+    <message>
+      <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
+      <translation>Custo de manutenção planejada: o custo fixo de cada uma e o tempo gasto nela.</translation>
+    </message>
+    <message>
+      <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
+      <translation>Custo do tempo em que a manutenção planejada esperou por sobressalente, recurso ou atraso logístico.</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was on standby.</source>
+      <translation>Custo do tempo em que o bloco ficou em reserva.</translation>
+    </message>
+    <message>
+      <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
+      <translation>Custo do tempo depois que o bloco foi concluído: falhou de vez ou não é mais necessário.</translation>
+    </message>
+    <message>
+      <source>Cost of the spares bought during a run.</source>
+      <translation>Custo dos sobressalentes comprados durante uma execução.</translation>
+    </message>
+    <message>
+      <source>Extra shipping paid for emergency spares in a run.</source>
+      <translation>Frete extra pago por sobressalentes de emergência em uma execução.</translation>
+    </message>
+    <message>
+      <source>Cost charged each time the resource was used.</source>
+      <translation>Custo cobrado cada vez que o recurso foi usado.</translation>
+    </message>
+    <message>
+      <source>Cost for all the time the resource was used; not a rate.</source>
+      <translation>Custo de todo o tempo em que o recurso foi usado; não é uma taxa.</translation>
+    </message>
+    <message>
+      <source>For a spare pool, the cost of spares bought during a run. For a resource, the cost for all the time it was used; not a rate.</source>
+      <translation>Para um pool de sobressalentes, o custo dos comprados durante uma execução. Para um recurso, o custo de todo o tempo em que foi usado; não é uma taxa.</translation>
+    </message>
+    <message>
+      <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
+      <translation>Para um pool de sobressalentes, o frete extra dos de emergência. Para um recurso, o custo cobrado cada vez que foi usado.</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event succeeded.</source>
+      <translation>Custo das vezes em que o evento teve sucesso.</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event failed.</source>
+      <translation>Custo das vezes em que o evento falhou.</translation>
+    </message>
+    <message>
+      <source>Average flow divided by average capacity: how much of what the node could pass was used.</source>
+      <translation>Fluxo médio dividido pela capacidade média: quanto do que o nó podia passar foi usado.</translation>
+    </message>
+    <message>
+      <source>Average capacity divided by the highest capacity: how much of the node's best was there to use.</source>
+      <translation>Capacidade média dividida pela maior capacidade: quanto do melhor do nó estava disponível.</translation>
+    </message>
+    <message>
+      <source>The block's share of all block failures in a run.</source>
+      <translation>A parcela do bloco em todas as falhas de blocos em uma execução.</translation>
+    </message>
+    <message>
+      <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
+      <translation>A parcela do bloco na soma do tempo parado de todos os blocos: reparo, manutenção planejada, esperas, ocioso e concluído. Um bloco pode estar parado com o sistema funcionando.</translation>
+    </message>
+    <message>
+      <source>The block's share of the cost of all the blocks.</source>
+      <translation>A parcela do bloco no custo de todos os blocos.</translation>
+    </message>
+    <message>
+      <source>The share of the time the element was good. The lowest are the weakest.</source>
+      <translation>A parcela do tempo em que o elemento esteve bom. Os menores são os mais fracos.</translation>
+    </message>
+    <message>
+      <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
+      <translation>Define os ensaios como o número de execuções que foi necessário e desativa esta opção, em um só passo de desfazer. Uma execução em vários núcleos divide os ensaios de outra forma quando o total muda; o próximo resultado é igualmente preciso, mas não idêntico dígito a dígito.</translation>
+    </message>
+    <message>
+      <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
+      <translation>Define os ensaios como o número aproximado que a meta exige, em um só passo de desfazer, e deixa esta opção ativada: a próxima execução recomeça e termina assim que for precisa o suficiente.</translation>
+    </message>
+    <message>
+      <source>Delivered capacity fraction</source>
+      <translation>Fração da capacidade entregue</translation>
+    </message>
+    <message>
+      <source>Time between outages</source>
+      <translation>Tempo entre paradas</translation>
+    </message>
+    <message>
+      <source>Mean downtime</source>
+      <translation>Tempo médio parado</translation>
+    </message>
+    <message>
+      <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
+      <translation>Encerra a execução antes do último ensaio quando a resposta é precisa o suficiente. Ensaios passa a ser o máximo. Você pode ativar, desativar ou mudar isto durante uma execução.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desativado</translation>
+    </message>
+    <message>
+      <source>Any visible change</source>
+      <translation>Qualquer mudança visível</translation>
+    </message>
+    <message>
+      <source>Changes over 1%</source>
+      <translation>Mudanças acima de 1%</translation>
+    </message>
+    <message>
+      <source>Changes over 5%</source>
+      <translation>Mudanças acima de 5%</translation>
+    </message>
+    <message>
       <source>Green ≥</source>
       <translation>Verde ≥</translation>
     </message>
@@ -12477,8 +12977,20 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>falhas do sistema por execução</translation>
     </message>
     <message>
-      <source>Delivered fraction</source>
-      <translation>Fração entregue</translation>
+      <source>of the unavailability</source>
+      <translation>da indisponibilidade</translation>
+    </message>
+    <message>
+      <source>of 1 − reliability</source>
+      <translation>de 1 − confiabilidade</translation>
+    </message>
+    <message>
+      <source>of the lost flow</source>
+      <translation>do fluxo perdido</translation>
+    </message>
+    <message>
+      <source>of its value</source>
+      <translation>do valor</translation>
     </message>
     <message>
       <source>share of the generated flow delivered</source>
@@ -14079,8 +14591,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>parcela da energia perdida</translation>
     </message>
     <message>
-      <source>capacity-weighted availability</source>
-      <translation>disponibilidade ponderada por capacidade</translation>
+      <source>delivered capacity fraction</source>
+      <translation>fração da capacidade entregue</translation>
     </message>
     <message>
       <source>the lost flow</source>
@@ -15751,10 +16263,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Estados dos eventos</translation>
     </message>
     <message>
-      <source>Extended results</source>
-      <translation>Resultados estendidos</translation>
-    </message>
-    <message>
       <source>Grand total</source>
       <translation>Total geral</translation>
     </message>
@@ -15847,10 +16355,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Armado %</translation>
     </message>
     <message>
-      <source>Avg available</source>
-      <translation>Média disponível</translation>
-    </message>
-    <message>
       <source>Avg capacity</source>
       <translation>Capacidade média</translation>
     </message>
@@ -15861,14 +16365,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Avg lost flow</source>
       <translation>Fluxo perdido médio</translation>
-    </message>
-    <message>
-      <source>Avg stock</source>
-      <translation>Estoque médio</translation>
-    </message>
-    <message>
-      <source>Avg used</source>
-      <translation>Médio usado</translation>
     </message>
     <message>
       <source>Blue %</source>
@@ -15883,36 +16379,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Taxa de capacidade</translation>
     </message>
     <message>
-      <source>Cost %</source>
-      <translation>Custo %</translation>
-    </message>
-    <message>
-      <source>Delays</source>
-      <translation>Atrasos</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>Concluído %</translation>
-    </message>
-    <message>
-      <source>Downtime %</source>
-      <translation>Inatividade %</translation>
-    </message>
-    <message>
-      <source>Emergency shipping</source>
-      <translation>Envio emergencial</translation>
-    </message>
-    <message>
-      <source>End available</source>
-      <translation>Disponível no fim</translation>
-    </message>
-    <message>
-      <source>End stock</source>
-      <translation>Estoque final</translation>
-    </message>
-    <message>
-      <source>Failures %</source>
-      <translation>Falhas %</translation>
     </message>
     <message>
       <source>Flow loss</source>
@@ -15921,18 +16389,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
-    </message>
-    <message>
-      <source>Initial spares</source>
-      <translation>Sobressalentes iniciais</translation>
-    </message>
-    <message>
-      <source>Item</source>
-      <translation>Item</translation>
-    </message>
-    <message>
-      <source>Max available</source>
-      <translation>Máximo disponível</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -15947,24 +16403,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Fluxo perdido máximo</translation>
     </message>
     <message>
-      <source>Max stock</source>
-      <translation>Estoque máximo</translation>
-    </message>
-    <message>
-      <source>Max used</source>
-      <translation>Máximo usado</translation>
-    </message>
-    <message>
       <source>Maximum</source>
       <translation>Máximo</translation>
-    </message>
-    <message>
-      <source>Measure</source>
-      <translation>Medida</translation>
-    </message>
-    <message>
-      <source>Min available</source>
-      <translation>Mínimo disponível</translation>
     </message>
     <message>
       <source>Min capacity</source>
@@ -15979,14 +16419,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Fluxo perdido mínimo</translation>
     </message>
     <message>
-      <source>Min stock</source>
-      <translation>Estoque mínimo</translation>
-    </message>
-    <message>
-      <source>Min used</source>
-      <translation>Mínimo usado</translation>
-    </message>
-    <message>
       <source>Minimum</source>
       <translation>Mínimo</translation>
     </message>
@@ -15995,24 +16427,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Laranja %</translation>
     </message>
     <message>
-      <source>PM hold</source>
-      <translation>Retenção de MP</translation>
-    </message>
-    <message>
       <source>PM hold %</source>
       <translation>Retenção de MP %</translation>
-    </message>
-    <message>
-      <source>Per time cost</source>
-      <translation>Custo por tempo</translation>
-    </message>
-    <message>
-      <source>Per use cost</source>
-      <translation>Custo por uso</translation>
-    </message>
-    <message>
-      <source>Pool</source>
-      <translation>Pool</translation>
     </message>
     <message>
       <source>Red %</source>
@@ -16029,14 +16445,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Running %</source>
       <translation>Em operação %</translation>
-    </message>
-    <message>
-      <source>Spare source</source>
-      <translation>Origem do sobressalente</translation>
-    </message>
-    <message>
-      <source>St. dev.</source>
-      <translation>Desvio padrão</translation>
     </message>
     <message>
       <source>Standby %</source>

@@ -3390,7 +3390,7 @@ class ChartsPage(QWidget):
         from PySide6.QtWidgets import QInputDialog
         value, ok = QInputDialog.getDouble(
             self, "Capacity target",
-            "Target capacity-weighted availability, in % (0 = none).\n"
+            "Target delivered capacity fraction, in % (0 = none).\n"
             "Saved in the model; the simulation does not change.",
             round(100 * (self._capacity_target or 0.0), 6), 0.0, 100.0, 6)
         if ok:

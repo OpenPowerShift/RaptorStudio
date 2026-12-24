@@ -78,7 +78,8 @@ class ResultsRawMixin(_Base):
 
         from raptor.gui.ui.preview_note import PreviewNote
         self._raw_note = PreviewNote()
-        self._raw_note.setContentsMargins(SPACING["md"], 0, SPACING["md"], 0)
+        self._raw_note.setContentsMargins(
+            SPACING["md"], SPACING["xs"], SPACING["md"], SPACING["sm"])
         outer.addWidget(self._raw_note)
 
         raw_tabs = QTabWidget()

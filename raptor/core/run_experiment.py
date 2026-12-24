@@ -61,6 +61,11 @@ RUN_DEFAULTS: dict[str, Any] = {
     # stream a pair of its own, on the run's copy only -- the model's
     # streams are never edited (`own_streams.separated_for_run`).
     "streams": "model",
+    # End the batch before `trials` once one measure's confidence interval is
+    # narrow enough: half its width within `within` of the value (of the lost
+    # part, for a probability). See `raptor.api.scenarios.stopping`.
+    "stop_when": {"on": False, "metric": "system.ao", "within": 0.10,
+                  "confidence": 0.95},
     "recording": {
         "event_log": True,
         #: Keep every run's event log (the default). The logs are
@@ -474,8 +479,30 @@ def normalise(raw: dict | None) -> dict:
     streams = str(src.get("streams", out["streams"])).strip().lower()
     if streams in STREAM_MODES:
         out["streams"] = streams
+    _normalise_stop_when(src.get("stop_when"), out["stop_when"])
     _normalise_recording(src.get("recording"), out["recording"])
     return out
+
+
+#: What `stop_when` can watch, and how sure it can be asked to be.
+STOP_METRICS = ("system.ao", "system.r", "system.capacity", "system.mtbde",
+                "system.mdt")
+STOP_CONFIDENCES = (0.90, 0.95, 0.99)
+
+
+def _normalise_stop_when(stored, out: dict) -> None:
+    """Overlay a stored `stop_when` block onto `out`, field by field."""
+    if not isinstance(stored, dict):
+        return
+    out["on"] = bool(stored.get("on", False))
+    if stored.get("metric") in STOP_METRICS:
+        out["metric"] = stored["metric"]
+    try:
+        out["within"] = min(0.5, max(0.005, float(stored.get("within", out["within"]))))
+    except (TypeError, ValueError):
+        pass
+    if stored.get("confidence") in STOP_CONFIDENCES:
+        out["confidence"] = float(stored["confidence"])
 
 
 def _normalise_recording(record, out_rec: dict) -> None:
@@ -641,6 +668,7 @@ def manifest(experiment: dict, *, model_hash: str, model_name: str,
         "start_stats": normalised["start_stats"],
         "analyses": list(normalised["analyses"]),
         "recording": dict(normalised["recording"]),
+        "stop_when": dict(normalised["stop_when"]),
         # The seed this run USED (a New run draws one): with it, any run
         # can be repeated by choosing Seed ▸ Number.
         "seed": int(seed),

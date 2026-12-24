@@ -4941,6 +4941,18 @@ A logpoint shows Logged/Matched.</source>
       <translation>オフ：バッチの実行中もカードは更新されますが、数値はすぐに切り替わります。「モーションを減らす」をオンにした場合も回転しません。</translation>
     </message>
     <message>
+      <source>While a batch runs, tint the numbers in the Results tables that the last update changed</source>
+      <translation>バッチの実行中、直近の更新で変わった結果の表の数値に色を付けます</translation>
+    </message>
+    <message>
+      <source>Highlight changes:</source>
+      <translation>変化の強調：</translation>
+    </message>
+    <message>
+      <source>The tint fades in about a second. Choose a percentage to see only the numbers that are still moving. Reduce motion turns it off.</source>
+      <translation>色は約 1 秒で消えます。割合を選ぶと、まだ動いている数値だけが表示されます。「モーションを減らす」で無効になります。</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>状態の色の凡例を表示する</translation>
     </message>
@@ -9291,10 +9303,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>約 {count:,} 回の実行に 1 回</translation>
     </message>
     <message>
-      <source>± {margin} (95 %)</source>
-      <translation>± {margin}（95 %）</translation>
-    </message>
-    <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>アーカイブには、作成時のモデルと実行設定が含まれています。</translation>
     </message>
@@ -9305,6 +9313,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>No events to show for this run.</source>
       <translation>この実行に表示するイベントはありません。</translation>
+    </message>
+    <message>
+      <source>Target not reached.</source>
+      <translation>目標に達していません。</translation>
     </message>
     <message>
       <source>sequential streams</source>
@@ -9345,6 +9357,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Run {number}</source>
       <translation>実行 {number}</translation>
+    </message>
+    <message>
+      <source>ended early after {n}</source>
+      <translation>{n} 回で早期終了</translation>
     </message>
     <message>
       <source>analyses: {what}</source>
@@ -9401,6 +9417,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>{runs}, {time}{unit} each on average</source>
       <translation>{runs}・平均 {time}{unit}（1 回あたり）</translation>
+    </message>
+    <message>
+      <source>Ended early: {runs} of {asked} trials were enough.</source>
+      <translation>早期終了：{asked} 回の試行のうち {runs} 回で十分でした。</translation>
+    </message>
+    <message>
+      <source>It needs about {n} runs in all.</source>
+      <translation>合計で約 {n} 回の実行が必要です。</translation>
     </message>
     <message>
       <source>{n:,} trial</source>
@@ -9581,15 +9605,15 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Flow Generated: supply fed into the Start node each trial.
 Units Produced: total flow that made it through the system.
-Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the
-capacity-weighted availability, the share of the flow delivered (Ao only asks whether
+Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is
+the delivered capacity fraction, the share of the flow delivered (Ao only asks whether
 any flow got through).
 Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it
 (minimum, average and maximum over the runs).</source>
       <translation>フロー生成量：各試行で Start ノードに供給される量。
 生産量：システムを通過したフローの合計。
 平均フロー：Start ノードの時間平均フロー。フロー生成量で割った値は
-容量で重み付けした可用性、つまり供給フローのうち届けられた割合です（Ao は
+供給容量割合、つまり供給フローのうち届けられた割合です（Ao は
 フローが通過したかどうかだけを問います）。
 フロー損失：フロー生成量から、通過したフローを差し引いたもの。最終結果レポートが表示します
 （実行全体の最小、平均、最大）。</translation>
@@ -11305,6 +11329,70 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>開く、保存、印刷、エクスポート、最近使ったファイル (Alt、次に E)</translation>
     </message>
     <message>
+      <source>Stop early when</source>
+      <translation>次の条件で早期終了</translation>
+    </message>
+    <message>
+      <source>Measure to watch</source>
+      <translation>監視する指標</translation>
+    </message>
+    <message>
+      <source>Precision to reach</source>
+      <translation>達成する精度</translation>
+    </message>
+    <message>
+      <source>Half the width of the confidence interval, as a share of the value. For availability, reliability and delivered capacity fraction it is a share of the part that is lost.</source>
+      <translation>信頼区間の半分の幅を、値に対する割合で示します。可用性、信頼度、供給容量割合では、失われた部分に対する割合です。</translation>
+    </message>
+    <message>
+      <source>Confidence</source>
+      <translation>信頼水準</translation>
+    </message>
+    <message>
+      <source>How sure to be that the true value is inside the interval. The ± on the Overview cards uses it too.</source>
+      <translation>真の値が区間内にあることの確からしさ。概要カードの ± にも使われます。</translation>
+    </message>
+    <message>
+      <source>Use these trials</source>
+      <translation>この試行回数を使う</translation>
+    </message>
+    <message>
+      <source>{measure} is within ± {share} {part} after {runs} runs.</source>
+      <translation>{measure}は {runs} 回の実行後、{part} ± {share} 以内です。</translation>
+    </message>
+    <message>
+      <source>That is precise enough.</source>
+      <translation>十分な精度です。</translation>
+    </message>
+    <message>
+      <source>is within</source>
+      <translation>の精度が</translation>
+    </message>
+    <message>
+      <source>at</source>
+      <translation>、</translation>
+    </message>
+    <message>
+      <source>{measure}: not enough outages yet to say how precise it is.</source>
+      <translation>{measure}：停止がまだ少なく、精度を判断できません。</translation>
+    </message>
+    <message>
+      <source>About {more} more runs to reach {target}.</source>
+      <translation>{target} まであと約 {more} 回の実行が必要です。</translation>
+    </message>
+    <message>
+      <source>{target} needs about {needed} runs in all, more than the trials set.</source>
+      <translation>{target} には合計で約 {needed} 回の実行が必要で、設定した試行回数を超えます。</translation>
+    </message>
+    <message>
+      <source>{n} % confidence</source>
+      <translation>信頼水準 {n} %</translation>
+    </message>
+    <message>
+      <source>Raise trials to {n}</source>
+      <translation>試行回数を {n} に増やす</translation>
+    </message>
+    <message>
       <source>System red cost</source>
       <translation>システム停止コスト</translation>
     </message>
@@ -12213,6 +12301,418 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>式の基準を編集</translation>
     </message>
     <message>
+      <source>Average over the runs.</source>
+      <translation>実行全体の平均です。</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>指標</translation>
+    </message>
+    <message>
+      <source>St. dev.</source>
+      <translation>標準偏差</translation>
+    </message>
+    <message>
+      <source>What is measured. Point at a name for its meaning.</source>
+      <translation>測定する内容。名前にポインターを合わせると意味が表示されます。</translation>
+    </message>
+    <message>
+      <source>Sample standard deviation: how much the per-run values spread out.</source>
+      <translation>標本標準偏差：実行ごとの値のばらつき。</translation>
+    </message>
+    <message>
+      <source>The block's name in the model.</source>
+      <translation>モデル内のブロック名。</translation>
+    </message>
+    <message>
+      <source>The element's name in the model.</source>
+      <translation>モデル内の要素名。</translation>
+    </message>
+    <message>
+      <source>Pool</source>
+      <translation>プール</translation>
+    </message>
+    <message>
+      <source>Spare source</source>
+      <translation>予備品の入手元</translation>
+    </message>
+    <message>
+      <source>Min used</source>
+      <translation>最小使用数</translation>
+    </message>
+    <message>
+      <source>Avg used</source>
+      <translation>平均使用数</translation>
+    </message>
+    <message>
+      <source>Max used</source>
+      <translation>最大使用数</translation>
+    </message>
+    <message>
+      <source>Min stock</source>
+      <translation>最小在庫数</translation>
+    </message>
+    <message>
+      <source>Avg stock</source>
+      <translation>平均在庫数</translation>
+    </message>
+    <message>
+      <source>Max stock</source>
+      <translation>最大在庫数</translation>
+    </message>
+    <message>
+      <source>End stock</source>
+      <translation>終了時在庫数</translation>
+    </message>
+    <message>
+      <source>Delays</source>
+      <translation>遅延</translation>
+    </message>
+    <message>
+      <source>The spare pool's name in the model.</source>
+      <translation>モデル内の予備品プール名。</translation>
+    </message>
+    <message>
+      <source>Where the block gets its spares: its own stock (custom), a spare pool, or an unlimited supply.</source>
+      <translation>ブロックが予備品を得る場所：自身の在庫（カスタム）、予備品プール、または無制限の供給。</translation>
+    </message>
+    <message>
+      <source>The fewest spares the block used in any one run.</source>
+      <translation>1 回の実行でブロックが使用した予備品の最少数。</translation>
+    </message>
+    <message>
+      <source>The most spares the block used in any one run.</source>
+      <translation>1 回の実行でブロックが使用した予備品の最多数。</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run starts.</source>
+      <translation>実行開始時の予備品の在庫数。</translation>
+    </message>
+    <message>
+      <source>The stock held, averaged over the time of a run and then over the runs.</source>
+      <translation>保有在庫。1 回の実行の時間で平均し、さらに実行全体で平均します。</translation>
+    </message>
+    <message>
+      <source>Min available</source>
+      <translation>最小利用可能数</translation>
+    </message>
+    <message>
+      <source>Avg available</source>
+      <translation>平均利用可能数</translation>
+    </message>
+    <message>
+      <source>Max available</source>
+      <translation>最大利用可能数</translation>
+    </message>
+    <message>
+      <source>End available</source>
+      <translation>終了時利用可能数</translation>
+    </message>
+    <message>
+      <source>The resource's name in the model.</source>
+      <translation>モデル内のリソース名。</translation>
+    </message>
+    <message>
+      <source>Units free when a run starts.</source>
+      <translation>実行開始時に空いているユニット数。</translation>
+    </message>
+    <message>
+      <source>The units free, averaged over the time of a run and then over the runs.</source>
+      <translation>空いているユニット数。1 回の実行の時間で平均し、さらに実行全体で平均します。</translation>
+    </message>
+    <message>
+      <source>Item</source>
+      <translation>項目</translation>
+    </message>
+    <message>
+      <source>PM hold</source>
+      <translation>PM 待ち</translation>
+    </message>
+    <message>
+      <source>Initial spares</source>
+      <translation>初期予備品数</translation>
+    </message>
+    <message>
+      <source>Emergency shipping</source>
+      <translation>緊急輸送</translation>
+    </message>
+    <message>
+      <source>Per use</source>
+      <translation>使用ごと</translation>
+    </message>
+    <message>
+      <source>Cost per use</source>
+      <translation>使用ごとのコスト</translation>
+    </message>
+    <message>
+      <source>Per time cost</source>
+      <translation>時間あたりコスト</translation>
+    </message>
+    <message>
+      <source>Per use cost</source>
+      <translation>1 回あたりコスト</translation>
+    </message>
+    <message>
+      <source>What the money was spent on.</source>
+      <translation>費用の対象。</translation>
+    </message>
+    <message>
+      <source>The hierarchy the block is in.</source>
+      <translation>ブロックが属する階層。</translation>
+    </message>
+    <message>
+      <source>The hierarchy's number in the model.</source>
+      <translation>モデル内の階層番号。</translation>
+    </message>
+    <message>
+      <source>Initial cost, charged once in each run. It is 0 when Statistics from is later than the start.</source>
+      <translation>初期コスト。各実行で 1 回計上されます。「統計の開始」が開始時より後の場合は 0 です。</translation>
+    </message>
+    <message>
+      <source>Cost at the start of a run: the initial stock, the resource's units, or the event's initial cost.</source>
+      <translation>実行開始時のコスト：初期在庫、リソースのユニット、またはイベントの初期コスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the spares in stock when a run starts.</source>
+      <translation>実行開始時の在庫予備品のコスト。</translation>
+    </message>
+    <message>
+      <source>Ave Flow</source>
+      <translation>平均フロー</translation>
+    </message>
+    <message>
+      <source>Ave Cap</source>
+      <translation>平均容量</translation>
+    </message>
+    <message>
+      <source>Usage</source>
+      <translation>使用率</translation>
+    </message>
+    <message>
+      <source>Capability</source>
+      <translation>能力率</translation>
+    </message>
+    <message>
+      <source>The node's name in the model. SystemCapacity is the whole system.</source>
+      <translation>モデル内のノード名。SystemCapacity はシステム全体です。</translation>
+    </message>
+    <message>
+      <source>Flow through the node, averaged over the time of a run and then over the runs.</source>
+      <translation>ノードを通るフロー。1 回の実行の時間で平均し、さらに実行全体で平均します。</translation>
+    </message>
+    <message>
+      <source>Flow the node could have passed, averaged over the time of a run and then over the runs.</source>
+      <translation>ノードが通せたはずのフロー。1 回の実行の時間で平均し、さらに実行全体で平均します。</translation>
+    </message>
+    <message>
+      <source>Failures %</source>
+      <translation>故障 %</translation>
+    </message>
+    <message>
+      <source>Downtime %</source>
+      <translation>ダウンタイム %</translation>
+    </message>
+    <message>
+      <source>Cost %</source>
+      <translation>コスト %</translation>
+    </message>
+    <message>
+      <source>Extended results</source>
+      <translation>拡張結果</translation>
+    </message>
+    <message>
+      <source>The other columns added up.</source>
+      <translation>他の列の合計。</translation>
+    </message>
+    <message>
+      <source>Spares the block used in a run.</source>
+      <translation>1 回の実行でブロックが使用した予備品の数。</translation>
+    </message>
+    <message>
+      <source>Spares that arrived in a run, from routine, stock-level and emergency orders.</source>
+      <translation>1 回の実行で到着した予備品の数（定期、在庫水準、緊急の発注）。</translation>
+    </message>
+    <message>
+      <source>The lowest stock reached in a run.</source>
+      <translation>1 回の実行での最低在庫。</translation>
+    </message>
+    <message>
+      <source>The highest stock reached in a run.</source>
+      <translation>1 回の実行での最高在庫。</translation>
+    </message>
+    <message>
+      <source>Spares in stock when a run ends.</source>
+      <translation>実行終了時の予備品の在庫数。</translation>
+    </message>
+    <message>
+      <source>How many times in a run a spare was needed and none was in stock, so the work had to wait. It is a count, not a time: 0.81 means about 0.81 waits per run, for the whole pool. The time spent waiting is on the Drivers page.</source>
+      <translation>1 回の実行で、予備品が必要なのに在庫がなく、作業が待たされた回数。時間ではなく回数です。0.81 は、プール全体で 1 回の実行あたり約 0.81 回の待ちを意味します。待ち時間は「要因」ページにあります。</translation>
+    </message>
+    <message>
+      <source>The fewest units free at once in a run.</source>
+      <translation>1 回の実行で同時に空いていたユニットの最少数。</translation>
+    </message>
+    <message>
+      <source>The most units free at once in a run.</source>
+      <translation>1 回の実行で同時に空いていたユニットの最多数。</translation>
+    </message>
+    <message>
+      <source>Units free when a run ends.</source>
+      <translation>実行終了時に空いているユニット数。</translation>
+    </message>
+    <message>
+      <source>How many times in a run work needed this resource and too few units were free, so it had to wait. It is a count, not a time. A wait by planned maintenance counts twice, as in Raptor 7. The time spent waiting is on the Drivers page.</source>
+      <translation>1 回の実行で、作業にこのリソースが必要なのに空きユニットが足りず、待たされた回数。時間ではなく回数です。計画保全による待ちは、Raptor 7 と同じく 2 回と数えます。待ち時間は「要因」ページにあります。</translation>
+    </message>
+    <message>
+      <source>Cost of a run.</source>
+      <translation>1 回の実行のコスト。</translation>
+    </message>
+    <message>
+      <source>Every cost of the block's states: running, repair, idle, holds, standby, planned maintenance and done.</source>
+      <translation>ブロックの各状態のコストの合計：稼働、修理、アイドル、保留、待機、計画保全、完了。</translation>
+    </message>
+    <message>
+      <source>Initial spares, new spares and emergency shipping for the block's own stock. A block that uses a spare pool has its spares under the pool.</source>
+      <translation>ブロック自身の在庫の初期予備品、新規予備品、緊急輸送。予備品プールを使うブロックの予備品は、プールに計上されます。</translation>
+    </message>
+    <message>
+      <source>The fixed cost when a block is done: failed for good, or no longer needed.</source>
+      <translation>ブロックが完了したときの固定費：恒久的に故障した、または不要になった場合。</translation>
+    </message>
+    <message>
+      <source>Cost of the events in the hierarchy.</source>
+      <translation>階層内のイベントのコスト。</translation>
+    </message>
+    <message>
+      <source>Running cost: the time the block was running.</source>
+      <translation>稼働コスト：ブロックが稼働していた時間。</translation>
+    </message>
+    <message>
+      <source>Repair cost: the fixed cost of each repair and the time spent on it.</source>
+      <translation>修理コスト：各修理の固定費と、修理にかかった時間。</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was good but idle.</source>
+      <translation>ブロックが正常でアイドルだった時間のコスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the time a repair waited, for a spare, a resource or a logistics delay.</source>
+      <translation>修理が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+    </message>
+    <message>
+      <source>Planned maintenance cost: the fixed cost of each one and the time spent on it.</source>
+      <translation>計画保全コスト：各保全の固定費と、保全にかかった時間。</translation>
+    </message>
+    <message>
+      <source>Cost of the time planned maintenance waited, for a spare, a resource or a logistics delay.</source>
+      <translation>計画保全が予備品、リソース、または物流遅延を待った時間のコスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the time the block was on standby.</source>
+      <translation>ブロックが待機していた時間のコスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the time after the block was done: failed for good, or no longer needed.</source>
+      <translation>ブロックが完了した後の時間のコスト：恒久的に故障した、または不要になった場合。</translation>
+    </message>
+    <message>
+      <source>Cost of the spares bought during a run.</source>
+      <translation>実行中に購入した予備品のコスト。</translation>
+    </message>
+    <message>
+      <source>Extra shipping paid for emergency spares in a run.</source>
+      <translation>1 回の実行で緊急予備品に支払った追加輸送費。</translation>
+    </message>
+    <message>
+      <source>Cost charged each time the resource was used.</source>
+      <translation>リソースを使用するたびにかかるコスト。</translation>
+    </message>
+    <message>
+      <source>Cost for all the time the resource was used; not a rate.</source>
+      <translation>リソースを使用した全時間のコスト。単価ではありません。</translation>
+    </message>
+    <message>
+      <source>For a spare pool, the cost of spares bought during a run. For a resource, the cost for all the time it was used; not a rate.</source>
+      <translation>予備品プールでは、実行中に購入した予備品のコスト。リソースでは、使用した全時間のコスト。単価ではありません。</translation>
+    </message>
+    <message>
+      <source>For a spare pool, extra shipping paid for emergency spares. For a resource, the cost charged each time it was used.</source>
+      <translation>予備品プールでは、緊急予備品の追加輸送費。リソースでは、使用するたびにかかるコスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event succeeded.</source>
+      <translation>イベントが成功したときのコスト。</translation>
+    </message>
+    <message>
+      <source>Cost of the times the event failed.</source>
+      <translation>イベントが失敗したときのコスト。</translation>
+    </message>
+    <message>
+      <source>Average flow divided by average capacity: how much of what the node could pass was used.</source>
+      <translation>平均フローを平均容量で割った値：ノードが通せる量のうち、使われた割合。</translation>
+    </message>
+    <message>
+      <source>Average capacity divided by the highest capacity: how much of the node's best was there to use.</source>
+      <translation>平均容量を最高容量で割った値：ノードの最大能力のうち、利用できた割合。</translation>
+    </message>
+    <message>
+      <source>The block's share of all block failures in a run.</source>
+      <translation>1 回の実行での全ブロック故障に占めるこのブロックの割合。</translation>
+    </message>
+    <message>
+      <source>The block's share of all the blocks' time not working added up: repair, planned maintenance, holds, idle and done. A block can be down while the system is up.</source>
+      <translation>全ブロックの非稼働時間（修理、計画保全、保留、アイドル、完了）の合計に占めるこのブロックの割合。システムが稼働中でもブロックが停止していることがあります。</translation>
+    </message>
+    <message>
+      <source>The block's share of the cost of all the blocks.</source>
+      <translation>全ブロックのコストに占めるこのブロックの割合。</translation>
+    </message>
+    <message>
+      <source>The share of the time the element was good. The lowest are the weakest.</source>
+      <translation>要素が正常だった時間の割合。最も低いものが最も弱い要素です。</translation>
+    </message>
+    <message>
+      <source>Set Trials to the number of runs it took and turn this off, as one undo step. A run on several cores divides its trials differently for a different total, so the next result is as precise but not digit for digit the same.</source>
+      <translation>試行回数を実際にかかった実行回数に設定し、このオプションをオフにします（元に戻す 1 回分）。複数コアの実行では、合計が変わると試行の分け方も変わるため、次の結果は同じ精度でも数値は完全には一致しません。</translation>
+    </message>
+    <message>
+      <source>Set Trials to about what the target needs, as one undo step, and leave this on: the next run starts again and ends as soon as it is precise enough.</source>
+      <translation>試行回数を目標に必要なおよその回数に設定し（元に戻す 1 回分）、このオプションはオンのままにします。次の実行は最初から始まり、十分な精度になった時点で終了します。</translation>
+    </message>
+    <message>
+      <source>Delivered capacity fraction</source>
+      <translation>供給容量割合</translation>
+    </message>
+    <message>
+      <source>Time between outages</source>
+      <translation>停止間隔</translation>
+    </message>
+    <message>
+      <source>Mean downtime</source>
+      <translation>平均停止時間</translation>
+    </message>
+    <message>
+      <source>End the run before its last trial once the answer is precise enough. Trials is then the most it will run. You can turn this on or off, or change it, during a run.</source>
+      <translation>結果が十分な精度になったら、最後の試行を待たずに実行を終了します。試行回数は実行する上限になります。実行中でも、オン・オフや設定を変更できます。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Any visible change</source>
+      <translation>目に見えるすべての変化</translation>
+    </message>
+    <message>
+      <source>Changes over 1%</source>
+      <translation>1% を超える変化</translation>
+    </message>
+    <message>
+      <source>Changes over 5%</source>
+      <translation>5% を超える変化</translation>
+    </message>
+    <message>
       <source>Green ≥</source>
       <translation>緑 ≥</translation>
     </message>
@@ -12477,8 +12977,20 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>1 回の実行あたりのシステム故障数</translation>
     </message>
     <message>
-      <source>Delivered fraction</source>
-      <translation>供給割合</translation>
+      <source>of the unavailability</source>
+      <translation>（非可用性に対して）</translation>
+    </message>
+    <message>
+      <source>of 1 − reliability</source>
+      <translation>（1 − 信頼度に対して）</translation>
+    </message>
+    <message>
+      <source>of the lost flow</source>
+      <translation>（失われたフローに対して）</translation>
+    </message>
+    <message>
+      <source>of its value</source>
+      <translation>（値に対して）</translation>
     </message>
     <message>
       <source>share of the generated flow delivered</source>
@@ -14079,8 +14591,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>損失エネルギーの割合</translation>
     </message>
     <message>
-      <source>capacity-weighted availability</source>
-      <translation>容量加重可用性</translation>
+      <source>delivered capacity fraction</source>
+      <translation>供給容量割合</translation>
     </message>
     <message>
       <source>the lost flow</source>
@@ -15751,10 +16263,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>イベントの状態</translation>
     </message>
     <message>
-      <source>Extended results</source>
-      <translation>拡張結果</translation>
-    </message>
-    <message>
       <source>Grand total</source>
       <translation>総計</translation>
     </message>
@@ -15847,10 +16355,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>準備完了 %</translation>
     </message>
     <message>
-      <source>Avg available</source>
-      <translation>平均利用可能数</translation>
-    </message>
-    <message>
       <source>Avg capacity</source>
       <translation>平均容量</translation>
     </message>
@@ -15861,14 +16365,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Avg lost flow</source>
       <translation>平均損失フロー</translation>
-    </message>
-    <message>
-      <source>Avg stock</source>
-      <translation>平均在庫数</translation>
-    </message>
-    <message>
-      <source>Avg used</source>
-      <translation>平均使用数</translation>
     </message>
     <message>
       <source>Blue %</source>
@@ -15883,36 +16379,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>容量能力比</translation>
     </message>
     <message>
-      <source>Cost %</source>
-      <translation>コスト %</translation>
-    </message>
-    <message>
-      <source>Delays</source>
-      <translation>遅延</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>完了 %</translation>
-    </message>
-    <message>
-      <source>Downtime %</source>
-      <translation>ダウンタイム %</translation>
-    </message>
-    <message>
-      <source>Emergency shipping</source>
-      <translation>緊急輸送</translation>
-    </message>
-    <message>
-      <source>End available</source>
-      <translation>終了時利用可能数</translation>
-    </message>
-    <message>
-      <source>End stock</source>
-      <translation>終了時在庫数</translation>
-    </message>
-    <message>
-      <source>Failures %</source>
-      <translation>故障 %</translation>
     </message>
     <message>
       <source>Flow loss</source>
@@ -15921,18 +16389,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Green %</source>
       <translation>緑 %</translation>
-    </message>
-    <message>
-      <source>Initial spares</source>
-      <translation>初期予備品数</translation>
-    </message>
-    <message>
-      <source>Item</source>
-      <translation>項目</translation>
-    </message>
-    <message>
-      <source>Max available</source>
-      <translation>最大利用可能数</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -15947,24 +16403,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最大損失フロー</translation>
     </message>
     <message>
-      <source>Max stock</source>
-      <translation>最大在庫数</translation>
-    </message>
-    <message>
-      <source>Max used</source>
-      <translation>最大使用数</translation>
-    </message>
-    <message>
       <source>Maximum</source>
       <translation>最大</translation>
-    </message>
-    <message>
-      <source>Measure</source>
-      <translation>指標</translation>
-    </message>
-    <message>
-      <source>Min available</source>
-      <translation>最小利用可能数</translation>
     </message>
     <message>
       <source>Min capacity</source>
@@ -15979,14 +16419,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最小損失フロー</translation>
     </message>
     <message>
-      <source>Min stock</source>
-      <translation>最小在庫数</translation>
-    </message>
-    <message>
-      <source>Min used</source>
-      <translation>最小使用数</translation>
-    </message>
-    <message>
       <source>Minimum</source>
       <translation>最小</translation>
     </message>
@@ -15995,24 +16427,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>オレンジ %</translation>
     </message>
     <message>
-      <source>PM hold</source>
-      <translation>PM 待ち</translation>
-    </message>
-    <message>
       <source>PM hold %</source>
       <translation>PM 待ち %</translation>
-    </message>
-    <message>
-      <source>Per time cost</source>
-      <translation>時間あたりコスト</translation>
-    </message>
-    <message>
-      <source>Per use cost</source>
-      <translation>1 回あたりコスト</translation>
-    </message>
-    <message>
-      <source>Pool</source>
-      <translation>プール</translation>
     </message>
     <message>
       <source>Red %</source>
@@ -16029,14 +16445,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Running %</source>
       <translation>稼働中 %</translation>
-    </message>
-    <message>
-      <source>Spare source</source>
-      <translation>予備品の入手元</translation>
-    </message>
-    <message>
-      <source>St. dev.</source>
-      <translation>標準偏差</translation>
     </message>
     <message>
       <source>Standby %</source>

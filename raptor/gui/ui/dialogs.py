@@ -779,6 +779,22 @@ def show_preferences(win):
         "Off: the cards still update while a batch runs, but each number "
         "changes at once. Reduce motion turns the rolling off too.", "app")
 
+    from raptor.gui.widgets import change_flash
+    highlight = QComboBox()
+    for key, words in change_flash.CHOICES:
+        highlight.addItem(words, key)
+    highlight.setCurrentIndex(max(0, highlight.findData(
+        str(_settings.get(change_flash.SETTING, "any")))))
+    highlight.setToolTip(
+        "While a batch runs, tint the numbers in the Results tables that the "
+        "last update changed")
+    _pref_row(
+        app_form, "Highlight changes:", highlight,
+        "The tint fades in about a second. Choose a percentage to see only the "
+        "numbers that are still moving. Reduce motion turns it off.", "app",
+        reset=lambda w: w.setCurrentIndex(max(0, w.findData("any"))),
+        builtins=("Any visible change",))
+
     state_legend = QCheckBox("Show the state colour legend")
     state_legend.setChecked(_settings.get_bool(
         "appearance/state_legend", True))
@@ -1166,6 +1182,7 @@ def show_preferences(win):
     _settings.set_value("appearance/high_contrast", contrast.isChecked())
     _settings.set_value("appearance/reduce_motion", reduce_motion.isChecked())
     _settings.set_value("appearance/rolling_numbers", rolling_numbers.isChecked())
+    _settings.set_value(change_flash.SETTING, highlight.currentData())
     legend_action = getattr(win, "_state_legend_action", None)
     if legend_action is not None:   # runs the handler: shows/hides at once
         legend_action.setChecked(state_legend.isChecked())

@@ -610,7 +610,20 @@ class _MetricCard(QFrame):
         else:
             self._value.show_value(text, roll=roll)
             self._value.setToolTip("")
+        self._spread = range_text
+        self._rough = censored
         self._range.setText(range_text)
+
+    #: the range line without a margin before it
+    _spread = ""
+    #: the value is a `>` lower bound
+    _rough = False
+
+    def set_margin(self, text: str = "") -> None:
+        """How far the mean may be off, before the range on the same line."""
+        if self._rough:         # a lower bound has no such interval
+            text = ""
+        self._range.setText(" · ".join(t for t in (text, self._spread) if t))
 
     def set_change(self, text: str = "", verdict: str = "same",
                    tooltip: str = "") -> None:

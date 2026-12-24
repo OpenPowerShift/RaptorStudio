@@ -19,6 +19,7 @@ from typing import Any
 
 from raptor.core.fileio.rbd import RbdFile, RbdSection
 from raptor.core.run_experiment import (
+    RUN_DEFAULTS,
     from_system_row, normalise, with_system_row,
 )
 
@@ -733,6 +734,8 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
         experiment.pop("seed", None)
     if experiment.get("streams", "model") == "model":
         experiment.pop("streams", None)
+    if experiment.get("stop_when") == RUN_DEFAULTS["stop_when"]:
+        experiment.pop("stop_when", None)
     # All-runs is the default: leaving both keys out keeps a default model
     # byte-identical and a reader fills them in. Only a user who capped the
     # archive writes the flag (and then a non-default cap).

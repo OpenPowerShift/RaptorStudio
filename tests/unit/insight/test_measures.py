@@ -110,13 +110,13 @@ def test_failure_counts_are_counts_not_criticality_indices():
 
 
 def test_the_delivered_fraction_is_defined_where_the_report_defines_terms():
-    """C16: the Story led with "Delivered fraction", which "How to read this
+    """C16: the Story led with "Delivered capacity fraction", which "How to read this
     report" never defined (it mapped to Delivered flow, a flow)."""
     from raptor.api.insight.report_section import _measure_ids_dict
     measure = measures.for_metric("capacity_weighted_availability")
-    assert measure.name == "Delivered fraction"
+    assert measure.name == "Delivered capacity fraction"
     assert measure.short == "Capacity_Weighted_Availability"
     assert "delivered" in measure.formula and "generated" in measure.formula
     ids = _measure_ids_dict({"headline": {"field": "capacity_weighted_availability"}}, [])
     assert ids == ["capacity_weighted_availability"]
-    assert measures.for_label("Delivered fraction") is measure
+    assert measures.for_label("Delivered capacity fraction") is measure

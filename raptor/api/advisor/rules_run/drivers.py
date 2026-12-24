@@ -337,7 +337,7 @@ def delivered_fraction(ctx: RunContext) -> Iterable[Finding]:
         message=(f"The runs delivered {text.fmt_pct(mean)} of the flow asked "
                  f"for; {top['name']} loses the most capacity "
                  f"({text.fmt_pct(top['share']['mean'] or 0.0)} of the loss)."),
-        why="Capacity-weighted availability is mean delivered flow divided "
+        why="Delivered capacity fraction is mean delivered flow divided "
             "by the flow generated. Availability alone only says whether "
             "any flow got through.",
         targets=_target(top),

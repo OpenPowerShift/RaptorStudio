@@ -265,6 +265,31 @@ class RunExperimentMixin:
         # `_carry_validity_across_run_setting_edit`.
         self._carry_validity_across_run_setting_edit()
 
+    #: The running batch's early stop, if one is running.
+    _early_stop: Any = None
+
+    def _set_stop_when(self, setting: dict) -> None:
+        """*Stop early when*, from the Run panel or the Overview. The one run
+        setting that may change during a run: it decides only where the batch
+        ends, and the run records the setting it ended by."""
+        if self._early_stop is not None:
+            self._early_stop.setting = dict(setting)
+        before = getattr(self, "_run_own_change", False)
+        self._run_own_change = True
+        try:
+            self._set_exp_fields({"stop_when": dict(setting)})
+        finally:
+            self._run_own_change = before
+
+    def _use_trials(self, runs: int) -> None:
+        """The runs an early stop took become the trials. The stop goes off
+        with it: left on, that count would be the most any later run gets.
+        More trials than now are for a target the run missed: it stays on."""
+        experiment = self._current_experiment()
+        more = int(runs) > int(experiment["trials"])
+        rule = {**experiment["stop_when"], "on": more}
+        self._set_exp_fields({"trials": int(runs), "stop_when": rule})
+
     def _sync_run_mirrors(self) -> None:
         """Push the experiment onto the ribbon's read-only display
         widgets and the run panel, if they exist."""
@@ -289,6 +314,9 @@ class RunExperimentMixin:
                 act.blockSignals(True)
                 act.setChecked(want)
                 act.blockSignals(False)
+        results = getattr(self, "_results", None)
+        if results is not None:
+            results.set_stop_when(experiment["stop_when"])
         panel = getattr(self, "_run_panel", None)
         if panel is not None:
             # A push that lands after File > Close must not re-enable the

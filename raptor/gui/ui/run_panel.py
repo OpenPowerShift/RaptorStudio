@@ -98,6 +98,8 @@ class RunPanel(QWidget):
     cores_changed = Signal(int)
     #: The Precision… button beside Trials: size the run by a precision.
     precision_requested = Signal()
+    #: Stop early when…: also during a run, so not `experiment_changed`.
+    stop_when_changed = Signal(dict)
     #: The panel's content height changed -- the dock caps its
     #: height to the content and must recompute (see
     #: `RunPanelDock.fit_height`).
@@ -632,6 +634,12 @@ class RunPanel(QWidget):
         trials_row.addWidget(self._presets_button)
         trials_row.addStretch(1)
         form.addRow("Trials:", trials_row)
+        from raptor.gui.widgets.stop_when import StopWhen
+        self._stop_when = StopWhen()
+        self._stop_when.changed.connect(self.stop_when_changed)
+        self._stop_when.setSizePolicy(QSizePolicy.Policy.Expanding,
+                                      QSizePolicy.Policy.Preferred)
+        form.addRow(self._stop_when)        # the whole width: it is a sentence
 
     def _build_experiment_box(self) -> QGroupBox:
         box = QGroupBox("Experiment")
@@ -1204,6 +1212,7 @@ class RunPanel(QWidget):
                 self._exp["recording"].get("event_log_all_runs", True))
             self._event_log_all.setChecked(all_runs)
             self._event_log_runs.setEnabled(all_runs is False and enabled)
+            self._stop_when.show_setting(self._exp["stop_when"])
             self._sync_importance_rows()
             mode_index = self._seed_mode.findData(self._exp["seed_mode"])
             self._seed_mode.setCurrentIndex(max(0, mode_index))
