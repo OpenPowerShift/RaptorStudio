@@ -1139,10 +1139,11 @@ def delivered_margin(capacity: Mapping[str, Any] | None) -> float | None:
         return None
     delivered = (capacity.get("delivered_energy") or {}).get("mean")
     lost = capacity.get("lost_energy") or {}
-    sem = lost.get("sem")
-    if not all(isinstance(v, (int, float)) for v in (delivered, lost.get("mean"), sem)):
+    lost_mean, sem = lost.get("mean"), lost.get("sem")
+    if not (isinstance(delivered, (int, float)) and isinstance(lost_mean, (int, float))
+            and isinstance(sem, (int, float))):
         return None
-    total = float(delivered) + float(lost["mean"])
+    total = float(delivered) + float(lost_mean)
     return 2.0 * float(sem) / total if total > 0 else None
 
 
