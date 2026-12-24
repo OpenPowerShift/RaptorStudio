@@ -778,3 +778,50 @@ Phase 3 only).
   - The capability matrix still gives ch-weaklink the Weak Links view
     and the weak-link colour thresholds; the chapter does not teach
     them.
+- 2026-12-24: Chapter 18, ch-drivers "What Took It Down?", drafted
+  (before reviews), right after ch-weaklink in Part III. WindFarm8 as
+  shipped (no new model), the model's 1,000 trials on several cores
+  (= `raptor explain -j 8`). The board asks what took the farm down and
+  where the energy went. New ideas: the Story (verdict, drivers line,
+  by-hierarchy line, findings) and downtime attribution (system downtime
+  against lost capacity, and the cause split); then All charts (groups,
+  search, Scope; Why it goes down, Lost capacity, Year by year) and File
+  → Print and Export → Export, PDF report (CLI `--report` HTML and
+  `--play` in Going further). Revised after the training, reliability
+  and writing reviews: written for the screens after PR #697 (drivers
+  of all 1,000 trials) and PR #698 (waterfall caption on the line,
+  Drivers ± 2 SE, "in an average run"); issue #699 holds the
+  attribution and report limits that the Limits box names. The book
+  goes from 29 to 30 chapters (ch00, README, MCP docs).
+  Headline numbers: delivered 97.01 % "on the line" (0.008 points above
+  97 %, resolves ± 0.045), 681 of 1,000 trials met; 262 whole-farm h a
+  year, $238,000; system downtime Substation_TX 81 % (± 1.8 %, 2 SE),
+  Grid 19 %, hand 340 / 420 h; lost energy TX 12.9 %, turbines 80 %
+  (6.6 % each), families gearbox 20 %, pitch 18 %, control 12 %; causes
+  repair 51.5 %, logistics 48.5 % (hand pitch 18 / 24 = 75 %); years:
+  median 97.5 %, 1 in 20 below 94.9 %, 28 % of years below 97 %.
+  Screenshots: capture block "# 77-82. ch-drivers" at the end of
+  new_docs/tools/capture_screens.py (before `if CHECK:`); recapture
+  after #697 and #698 merge. ch19
+  (ch-testing-fixes, from ch18-what-drives-downtime.adoc) should drop
+  what ch-drivers now teaches: "Start with the answer" (the Story, the
+  report, the pooled time between outages), "What caused the downtime"
+  (DTCI/DECI/FCI may stay as a short table or move to the reference),
+  "See it, not just read it" (All charts, the capacity charts, the year
+  charts) and the attribution tables; keep precision, What If,
+  sensitivity, spares, Recommend, the honesty rule and the Part Library
+  section (which belongs elsewhere). Follow-ups:
+  - ch13 said "about 470 h" for a gearbox change; the attribution gives
+    about 450 h (0.117 × 450 = 53 h a year). Fixed in ch13 with this
+    chapter.
+  - Fixed in #697: the 64-run drivers of a multi-core GUI run. Fixed in
+    #698: the waterfall caption ("met" against the Story's "on the
+    line"), the Drivers ± (was 1 SE), the pooled time down per outage.
+  - Issue #699: the first failure holds the whole outage; a wait after a
+    pre-repair delay counts as logistics (about 16 % of the gearbox
+    downtime); a turbine part failed during a transformer outage is
+    charged 0.05 % logistics; the inverted availability ladder; the
+    report cover leads with Availability for a capacity model (Run-to-run
+    outcome and Chance of reaching a value show availability too).
+  - A model with only a capacity target gets no Story headline or dots.
+  - "Capacity across all runs" caption: "4.178e+04 of 4.32e+04".
