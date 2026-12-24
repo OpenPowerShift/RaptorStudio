@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from raptor.core.atomic_io import atomic_write_text
+
 __all__ = [
     "RenderError",
     "RenderFailed",
@@ -233,6 +235,6 @@ def render_svg_file(
                            layer=layer, flow=flow)
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(svg, encoding="utf-8")
+    atomic_write_text(out, svg)
     meta["svg_path"] = str(out)
     return str(out), meta

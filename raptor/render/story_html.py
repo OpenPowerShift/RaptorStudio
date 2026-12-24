@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from raptor.api.insight.playback import Scene, motion
+from raptor.core.atomic_io import atomic_write_text
 from raptor.render.charts_svg import render
 
 _CSS = """
@@ -176,6 +177,5 @@ def write(story: Any, scenes: Sequence[Scene], path: str | Any, *,
           title: str = "") -> str:
     """Write the page and return its path as text."""
     text = build(story, scenes, title=title)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
+    atomic_write_text(path, text)
     return str(path)

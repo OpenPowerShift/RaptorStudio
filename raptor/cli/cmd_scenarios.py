@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import check_play_path, emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import (
+    check_play_path, emit_json, eprint, job_count, open_model, seed_arg,
+    staged_output, workspace_for, write_text)
 from raptor.cli.cmd_run import add_study_progress, study_timeout, study_progress
 from raptor.cli.exitcodes import CliError
 
@@ -106,8 +109,6 @@ def add_parser(sub: Any) -> None:
 def _write_play(ws: Any, mid: str, result: Any, args: Any, *,
                 best_only: bool = False) -> None:
     """The --play page; the study's own answer is still printed without it."""
-    from pathlib import Path
-
     from raptor.api.insight import change_story
     from raptor.api.insight.axes import currency
     from raptor.api.money import model_currency
@@ -121,10 +122,8 @@ def _write_play(ws: Any, mid: str, result: Any, args: Any, *,
     with currency(model_currency(ws.get(mid).rbd)):
         scenes = change_story.scenes(changes)
         story = change_story.story_for(changes, Path(args.model).name)
-    try:
-        story_html.write(story, scenes, args.play)
-    except OSError as exc:
-        raise CliError(f"cannot write {args.play}: {exc}", X.RUNTIME) from exc
+    with staged_output(args.play) as staged:
+        story_html.write(story, scenes, staged)
     eprint(f"story: {args.play}")
 
 
@@ -210,7 +209,6 @@ def _scenario(args: Any) -> dict[str, Any]:
         raise CliError("-n/--trials must be at least 1", X.USAGE)
     if args.change_file:
         try:
-            from pathlib import Path
             data = json.loads(Path(args.change_file).read_text(
                 encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -250,9 +248,7 @@ def whatif_command(args: Any) -> int:
     check_play_path(args.play)
     doc = _scenario(args)
     if args.save:
-        with open(args.save, "w", encoding="utf-8") as handle:
-            json.dump(doc, handle, indent=2)
-            handle.write("\n")
+        write_text(Path(args.save), json.dumps(doc, indent=2) + "\n")
         eprint(f"wrote {len(doc['scenarios'])} scenario(s) to {args.save}")
         if not args.change_file:
             return X.OK

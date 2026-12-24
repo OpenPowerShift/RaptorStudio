@@ -256,12 +256,12 @@ def build_app(server: Any, args: Any) -> Any:
     app = server.streamable_http_app(
         streamable_http_path=args.path, transport_security=security,
         host=args.host)
+    app = BodyLimitMiddleware(app, MAX_REQUEST_BYTES)
+    # Auth is the outer layer, so it is added last: an unauthenticated caller
+    # must not make us buffer a huge body before the token check.
     token = read_token(args)
     if token:
         app = BearerTokenMiddleware(app, token)
-    # Auth is the outer layer: an unauthenticated caller should not be able
-    # to make us buffer a huge body before the token check.
-    app = BodyLimitMiddleware(app, MAX_REQUEST_BYTES)
     return app
 
 

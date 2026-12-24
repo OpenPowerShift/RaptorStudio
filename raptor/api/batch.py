@@ -15,9 +15,10 @@ from collections.abc import Callable
 from typing import Any
 
 from raptor.api import paths
+from raptor.api.limits import DEFAULT_CLI_RUN_TIMEOUT_S
 from raptor.api.preflight import require_valid
 from raptor.api.results import metrics_to_dict
-from raptor.api.run import run as api_run
+from raptor.api.run import check_seed, run as api_run
 from raptor.api.workspace import Workspace
 
 
@@ -93,16 +94,21 @@ class Deadline(threading.Event):
 def run_variants(
     ws: Workspace, model_id: str, variants: list[dict[str, Any]], *,
     base_assignments: list[str] | None = None,
-    num_runs: int | None = None, workers: int = 1, timeout_s: float = 600.0,
+    num_runs: int | None = None, workers: int = 1,
+    timeout_s: float = DEFAULT_CLI_RUN_TIMEOUT_S,
     seed: int | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None, attribution: bool = False, validated: bool = False,
+    raise_errors: bool = False,
 ) -> list[dict[str, Any]]:
     """Run each variant `{"label": str, "assignments": [PATH=VALUE, ...]}`.
+    A variant may also have an `edit`, a function `(workspace, model_id)`
+    applied to its copy, and a `name` for that copy.
 
     Returns one dict per variant: label, assignments, run_id, num_runs,
     requested_runs and the metric summary. A variant whose assignments or
-    run fail is reported with an `error` instead of stopping the batch.
+    run fail is reported with an `error` instead of stopping the batch,
+    unless `raise_errors`, when the exception is raised.
 
     `timeout_s` is for the whole batch, not for each variant: each run gets
     what is left of it. A variant the deadline cut short is marked
@@ -113,6 +119,7 @@ def run_variants(
     A source model with validation errors is refused before anything runs
     (`raptor.api.preflight`); `validated` says the caller has checked it.
     """
+    check_seed(seed)    # once, not as the same error in every variant
     source = ws.get(model_id).rbd
     if not validated:
         require_valid(source)
@@ -142,7 +149,8 @@ def run_variants(
         stopped = _run_one(ws, source, i, entry, base_assignments,
                            num_runs=num_runs, workers=workers,
                            timeout_s=remaining, seed=seed, abort=abort,
-                           attribution=attribution)
+                           attribution=attribution, name=var.get("name"),
+                           edit=var.get("edit"), raise_errors=raise_errors)
         out.append(entry)
     if progress:
         progress(len(variants), len(variants), "")
@@ -152,8 +160,9 @@ def run_variants(
 def _run_one(ws: Workspace, source: Any, i: int, entry: dict[str, Any],
              base_assignments: list[str] | None, *, num_runs: int | None,
              workers: int, timeout_s: float, seed: int | None, abort: Any,
-             attribution: bool = False
-             ) -> str | None:
+             attribution: bool = False, name: str | None = None,
+             edit: Callable[[Workspace, str], Any] | None = None,
+             raise_errors: bool = False) -> str | None:
     """Run one variant into `entry`; return "time" or "cancelled" when the
     study must stop after it."""
     from raptor.api.run import RunTimeoutError, model_num_runs
@@ -162,11 +171,13 @@ def _run_one(ws: Workspace, source: Any, i: int, entry: dict[str, Any],
     stopped: str | None = None
     try:
         clone = copy.deepcopy(source)
-        info = ws.register_model(clone, name=f"variant{i + 1}",
+        info = ws.register_model(clone, name=name or f"variant{i + 1}",
                                  source="batch")
         vid = info["model_id"]
         paths.apply_assignments(
             ws, vid, (base_assignments or []) + list(entry["assignments"]))
+        if edit is not None:
+            edit(ws, vid)
         requested = num_runs or model_num_runs(ws.get(vid).rbd)
         res = api_run(ws, vid, num_runs=num_runs, workers=workers,
                       timeout_s=timeout_s, confirm_long_run=True,
@@ -184,6 +195,8 @@ def _run_one(ws: Workspace, source: Any, i: int, entry: dict[str, Any],
         entry["error"] = plain_error(exc)
         stopped = "time"
     except Exception as exc:                              # noqa: BLE001
+        if raise_errors and not own.is_set():
+            raise
         entry["error"] = plain_error(exc)
         if own.cancelled():
             stopped = "cancelled"

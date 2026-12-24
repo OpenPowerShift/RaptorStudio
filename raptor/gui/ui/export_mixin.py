@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import filedialogs as fdg
+from raptor.gui.ui.export_files import qt_file, replacing, try_export
 
 
 
@@ -231,8 +232,9 @@ class ExportMixin(_Base):
             info = (self._results.run_info(rbd, model=name,
                                            file=model_path or "")
                     if bundle is not None else None)
-            written = write_tables_workbook(collect(rbd, bundle, keys), path,
-                                            model_name=name, info=info)
+            with replacing(path) as part:
+                write_tables_workbook(collect(rbd, bundle, keys), part,
+                                      model_name=name, info=info)
         except Exception as e:      # file I/O: never let it cross the slot
             msgbox.critical(self, "Export Failed",
                             f"Could not write the workbook:\n\n{e}")
@@ -240,7 +242,7 @@ class ExportMixin(_Base):
             return
         finally:
             QApplication.restoreOverrideCursor()
-        self._statusbar.showMessage(f"Saved {written}", 8000)
+        self._statusbar.showMessage(f"Saved {path}", 8000)
 
     def _export_diagram_svg(self, path: str | None = None):
         """Export the CURRENTLY DISPLAYED hierarchy level as a scalable
@@ -270,35 +272,40 @@ class ExportMixin(_Base):
         w = max(int(src.width()), 1)
         h = max(int(src.height()), 1)
         gen = QSvgGenerator()
-        gen.setFileName(path)
         gen.setSize(QSize(w, h))
         gen.setViewBox(QRectF(0, 0, w, h))
         gen.setTitle(Path(self._current_file).stem
                     if self._current_file else "RAPTOR Studio diagram")
         painter = QPainter()
-        if not painter.begin(gen):
+        try:
+            with qt_file(path) as device:
+                gen.setOutputDevice(device)
+                if not painter.begin(gen):
+                    raise OSError(device.errorString())
+                try:
+                    # No grid: `QGraphicsScene.render` paints everything in
+                    # the scene and has no item filter, so the world-sized
+                    # `_GridBackground` -- an on-screen editing aid -- was
+                    # baked into every exported SVG.
+                    with v.labels_forced(), v.grid_hidden():
+                        v.scene().render(
+                            painter, QRectF(0, 0, w, h), QRectF(src),
+                            Qt.AspectRatioMode.IgnoreAspectRatio)
+                finally:
+                    painter.end()
+        except OSError:
             # Report the failure instead of silently producing no file.
             msgbox.critical(
                 self, "Export Diagram Failed",
                 f"Could not write the SVG to:\n\n{path}")
             self._statusbar.showMessage("Diagram SVG export failed", 8000)
             return
-        try:
-            # No grid: `QGraphicsScene.render` paints everything in the
-            # scene and has no item filter, so the world-sized
-            # `_GridBackground` -- an on-screen editing aid -- was
-            # baked into every exported SVG.
-            with v.labels_forced(), v.grid_hidden():
-                v.scene().render(painter, QRectF(0, 0, w, h), QRectF(src),
-                                 Qt.AspectRatioMode.IgnoreAspectRatio)
         except Exception as e:
             msgbox.critical(
                 self, "Export Diagram Failed",
                 f"Could not render the diagram:\n\n{e}")
             self._statusbar.showMessage("Diagram SVG export failed", 8000)
             return
-        finally:
-            painter.end()
         self._statusbar.showMessage(
             f"Diagram SVG saved: {Path(path).name}", 6000)
 
@@ -350,9 +357,12 @@ class ExportMixin(_Base):
         # no editing grid, as the SVG export
         with view.grid_hidden():
             pm = self._render_scene_png(view.export_rect())
-        if not pm.save(path, "PNG"):
-            msgbox.critical(self, "Export Failed",
-                                 f"Could not write {path}")
+
+        def write() -> None:
+            with qt_file(path) as device:
+                if not pm.save(device, "PNG"):  # type: ignore[call-overload]
+                    raise OSError(device.errorString())
+        if not try_export(self, path, write):
             return
         self._statusbar.showMessage(
             f"Saved diagram bitmap ({pm.width()}×{pm.height()}) — {path}")

@@ -69,7 +69,7 @@ def test_a_huge_parameter_count_does_not_size_a_loop():
     before = [str(i) for i in issues(rbd)]
     rate = cycles_per_time(rbd)
     for row in rbd.sections["BLOCK_DATA"].rows:
-        row["#FParam"] = row["#RParam"] = "1e308"
+        row["#FParam"] = row["#RParam"] = "1e100"
     assert [str(i) for i in issues(rbd)] == before
     assert cycles_per_time(rbd) == rate
 

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from raptor.api.insight import ranking
 from raptor.api.insight.axes import currency, format_value
 from raptor.gui import i18n
+from raptor.gui.ui.export_files import replacing, try_export
 
 
 class _SortItem(QTableWidgetItem):
@@ -129,13 +130,14 @@ class RankedItemsDialog(QDialog):
         from raptor.gui.ui.chart_widget import ask_chart_path
         if path := ask_chart_path(self, "Export all items", "all-items",
                                   "CSV", ".csv"):
-            self.write_csv(path)
+            try_export(self, path, lambda: self.write_csv(path))
 
 
 def write_ranked_csv(table: ranking.RankedTable, path: str) -> None:
     """Every item as a CSV: the header names the columns, shares are
     fractions, and the rows are in rank order."""
-    with open(path, "w", newline="", encoding="utf-8") as handle:
+    with replacing(path) as part, \
+            open(part, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(table.header())
         writer.writerows(table.grid())

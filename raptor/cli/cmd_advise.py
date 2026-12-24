@@ -6,7 +6,9 @@ import sys
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import check_play_path, emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import (
+    RUN_TIMEOUT, check_play_path, emit_json, eprint, job_count, open_model,
+    seed_arg, staged_output, workspace_for)
 from raptor.cli.exitcodes import CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
 
@@ -78,8 +80,9 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                         "gives different numbers from -j 1)")
     e.add_argument("--seed", type=seed_arg, metavar="N|new")
     # it ran without any limit: 100,000 runs went on for minutes
-    e.add_argument("--timeout", metavar="DURATION", default="10m",
-                   help="give up after DURATION, e.g. 90s, 10m (default 10m); the "
+    e.add_argument("--timeout", metavar="DURATION", default=RUN_TIMEOUT,
+                   help="give up after DURATION, e.g. 90s, 10m "
+                        f"(default {RUN_TIMEOUT}); the "
                         "runs finished by then are kept and the Story says so")
     e.add_argument("--target", action="append", metavar="EXPR",
                    help="a requirement for the Story's headline, e.g. "
@@ -461,10 +464,8 @@ def _write_playback(ws: Any, mid: str, run_id: str, targets: list[dict],
             capacity_target=_capacity_target(targets))
     if not scenes:
         raise CliError("these runs have no result to play", X.RUNTIME)
-    try:
-        story_html.write(story, scenes, path)
-    except OSError as exc:
-        raise CliError(f"cannot write {path}: {exc}", X.RUNTIME) from exc
+    with staged_output(path) as staged:
+        story_html.write(story, scenes, staged)
     print(f"story: {path}", file=sys.stderr)
 
 
@@ -472,10 +473,11 @@ def _write_report(ws: Any, run_id: str, args: Any) -> None:
     from raptor.api.report import ReportError, write_report
     sections = tuple(s.strip() for s in args.report_include.split(",") if s.strip())
     try:
-        path = write_report(ws, run_id, args.report, sections=sections)
+        with staged_output(args.report) as staged:
+            write_report(ws, run_id, staged, sections=sections)
     except ReportError as exc:
         raise CliError(str(exc), X.USAGE) from exc
-    print(f"report: {path}", file=sys.stderr)
+    print(f"report: {args.report}", file=sys.stderr)
 
 
 def _explain_output(attribution: dict, story: Any, yearly: Any,
@@ -653,5 +655,6 @@ def _print_chart(chart: Any, args: Any) -> None:
         print(line)
     if args.chart_svg:
         from raptor.render.charts_svg import write
-        write(chart, args.chart_svg, page=args.chart_page)
+        with staged_output(args.chart_svg) as staged:
+            write(chart, staged, page=args.chart_page)
         print(f"SVG written to {args.chart_svg}")

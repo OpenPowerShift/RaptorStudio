@@ -1395,7 +1395,7 @@ def delete_elements(
     model_id: str,
     selectors: Annotated[list[str], Field(
         description="Element names or Kind:id selectors to delete")],
-    reconnect: bool = False,
+    reconnect: bool = True,
 ) -> CallToolResult:
     """Delete many elements with one save.
 
@@ -2047,7 +2047,7 @@ def configure_system(
     model_id: str,
     run_length: float | None = None,
     num_runs: int | None = None,
-    termination: Literal["TimeSim", "CycleSim"] | None = None,
+    termination: Literal["TimeSim", "FailSim", "CycleSim"] | None = None,
     start_stats: float | None = None,
     units: str | None = None,
     weak_link: bool | None = None,
@@ -2064,8 +2064,10 @@ def configure_system(
 ) -> CallToolResult:
     """Configure system-level simulation settings.
 
-    run_length: simulation duration (hours unless `units` says otherwise).
-    termination: 'TimeSim' or 'CycleSim'.  display_unit overrides the
+    termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of
+    system failures) or 'CycleSim' (a number of cycles).  run_length: the
+    time (hours unless `units` says otherwise), failures or cycles that
+    `termination` counts.  display_unit overrides the
     display unit without changing stored values.  capacity=true enables
     capacity analysis; `flow_generated` sets its demand (the flow the
     system is asked to deliver).  `availability_target` and

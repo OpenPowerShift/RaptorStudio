@@ -21,6 +21,7 @@ from raptor.api.report_html import (
     Figure, ReportContent, TextBlock, build_html, write_pdf)
 from raptor.api.tables import (
     RESULTS, Table, report_input_tables, result_tables)
+from raptor.gui.ui.export_files import replacing
 
 #: Longest side of one rendered diagram image, in pixels: about 200 dpi
 #: across a landscape A4 page.
@@ -272,7 +273,9 @@ def export_pdf(win, path: str, opts: dict) -> None:
     """File ▸ Export PDF."""
     with tempfile.TemporaryDirectory(prefix="raptor_report_") as td:
         folder = Path(td)
-        write_pdf(build_html(gather(win, opts, folder)), path, folder)
+        page = build_html(gather(win, opts, folder))
+        with replacing(path) as part:
+            write_pdf(page, part, folder)
 
 
 def print_report(win, printer, opts: dict) -> None:
@@ -298,7 +301,7 @@ def print_report(win, printer, opts: dict) -> None:
         painter = QPainter()
         if not painter.begin(printer):
             doc.close()
-            return
+            raise OSError("the printer could not be opened")
         try:
             dpi = printer.resolution()
             for page in range(doc.pageCount()):

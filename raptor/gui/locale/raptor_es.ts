@@ -2109,6 +2109,10 @@
       <translation>Copia de recuperación encontrada</translation>
     </message>
     <message>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ Error de autoguardado</translation>
+    </message>
+    <message>
       <source>Open Failed</source>
       <translation>No se pudo abrir</translation>
     </message>
@@ -6029,14 +6033,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Archivos SVG (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>La exportación del diagrama falló</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>La exportación SVG del diagrama falló</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>Imágenes PNG (*.png)</translation>
     </message>
@@ -6067,6 +6063,14 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>Workbook export failed</source>
       <translation>La exportación del libro falló</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>La exportación del diagrama falló</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>La exportación SVG del diagrama falló</translation>
     </message>
     <message>
       <source>AND</source>
@@ -19501,6 +19505,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Ahora no</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>el autoguardado no pudo escribir la copia de recuperación</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>Seguir</translation>
     </message>
@@ -19783,6 +19791,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>A3 landscape</source>
       <translation>A3 horizontal</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>no se pudo abrir el PDF para dibujar</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22255,6 +22267,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Informe de RAPTOR Studio</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>no se pudo abrir la impresora</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>Una sola ejecución no puede decir si una diferencia es algo más que azar. Ejecute más ensayos para saberlo.</translation>
     </message>
@@ -23871,6 +23887,14 @@ No está definido para este modelo en este tiempo (por ejemplo, una media infini
       <translation>%1% de los sistemas falla antes de este tiempo</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>No se pudo escribir la copia de recuperación, así que un cierre inesperado perdería sus cambios sin guardar. Guarde el modelo usted mismo.
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -25469,18 +25493,6 @@ Haga clic para seleccionarlo en el diagrama</translation>
       <translation>Proyecto AWB guardado: %1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>No se pudo escribir el SVG en:
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>No se pudo escribir %1</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25509,6 +25521,14 @@ Haga clic para seleccionarlo en el diagrama</translation>
 
 %1</source>
       <translation>No se pudo escribir el libro:
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>No se pudo escribir el SVG en:
 
 %1</translation>
     </message>

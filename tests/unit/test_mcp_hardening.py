@@ -252,6 +252,48 @@ def test_http_requires_tls_for_non_loopback_and_limits_bodies(tmp_path):
     assert messages[0]["status"] == 413
 
 
+def test_http_checks_the_token_before_reading_a_body(tmp_path):
+    """An unauthenticated chunked body used to be buffered, up to the limit,
+    before the 401 (#741)."""
+    from raptor.mcp.http_transport import build_app
+
+    token = "secret-token-0123456789"
+    (tmp_path / "token").write_text(token)
+
+    class Server:
+        def streamable_http_app(self, **_options):
+            async def app(scope, receive, send):
+                await send({"type": "http.response.start", "status": 200,
+                            "headers": []})
+            return app
+
+    app = build_app(Server(), SimpleNamespace(
+        host="127.0.0.1", path="/mcp", allow_origin=[], token_env=None,
+        token_file=str(tmp_path / "token")))
+
+    def post(headers, chunk):
+        reads, sent = [], []
+
+        async def receive():
+            reads.append(1)
+            return {"type": "http.request", "body": chunk, "more_body": True}
+
+        async def send(message):
+            sent.append(message)
+
+        asyncio.run(app({"type": "http", "client": ("127.0.0.1", 1),
+                         "headers": [(b"transfer-encoding", b"chunked"),
+                                     *headers]}, receive, send))
+        return sent[0]["status"], len(reads)
+
+    megabyte = b"x" * (1 << 20)
+    assert post([], megabyte) == (401, 0)
+    assert post([(b"authorization", b"Bearer wrong")], megabyte) == (401, 0)
+    status, reads = post(
+        [(b"authorization", f"Bearer {token}".encode())], megabyte)
+    assert status == 413 and reads == MAX_REQUEST_BYTES // len(megabyte) + 1
+
+
 def test_csv_export_neutralises_formula_cells(tmp_path):
     from raptor.api.table_export import _write_csv
     from raptor.api.tables import Table
