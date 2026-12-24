@@ -4,7 +4,9 @@ from __future__ import annotations
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import (emit_json, eprint, job_count, open_model,
+                               refuse_archive, save_model_back, seed_arg,
+                               workspace_for)
 from raptor.cli.cmd_run import add_study_progress, study_timeout, study_progress
 from raptor.cli.exitcodes import CliError
 
@@ -58,7 +60,8 @@ def add_parser(sub: Any) -> None:
     p.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(p)
     p.add_argument("--apply", action="store_true",
-                   help="write the recommended stocks into the model")
+                   help="write the recommended stocks into the model; "
+                        "nothing is written when none meets the target")
     p.add_argument("-f", "--format", choices=("text", "json"), default="text")
     p.set_defaults(func=optimise_command)
 
@@ -93,7 +96,8 @@ def add_parser(sub: Any) -> None:
     r.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(r)
     r.add_argument("--apply", action="store_true",
-                   help="write the recommended sizes into the model")
+                   help="write the recommended sizes into the model; a "
+                        "resource that cannot meet the target is left alone")
     r.add_argument("-f", "--format", choices=("text", "json"), default="text")
     r.set_defaults(func=resources_command)
 
@@ -103,25 +107,48 @@ def _missing(args: Any) -> int:
 
 
 def _target(text: str) -> tuple[str, float]:
-    for op in (">=", "<=", "==", ">"):
-        if op in text:
-            metric_text, value = text.split(op, 1)
-            try:
-                return metric_text.strip(), float(value)
-            except ValueError:
-                raise CliError(f"--target {text!r}: {value!r} is not a "
-                               "number", X.USAGE) from None
-    raise CliError(f"--target {text!r}: use a comparison, e.g. "
-                   "system.ao>=0.995", X.USAGE)
+    """(per-run metric, value) of `--target`, checked before any run: an
+    unknown name failed after the first batch, with a message about None."""
+    from raptor.api.scenarios.stopping import METRIC_FIELDS
+    op = next((op for op in (">=", "<=", "==", ">", "<") if op in text), None)
+    if op is None:
+        raise CliError(f"--target {text!r}: use a comparison, e.g. "
+                       "system.ao>=0.995", X.USAGE)
+    name, value = text.split(op, 1)
+    metric = METRIC_FIELDS.get(name.strip().lower())
+    if metric is None:
+        raise CliError(f"--target {text!r}: no figure {name.strip()!r}; use "
+                       f"one of {', '.join(sorted(METRIC_FIELDS))}", X.USAGE)
+    # A search has one good direction: "system.ao<=0.9" was read as ">=".
+    wanted = "<" if metric == "mdt" else ">"
+    if op != "==" and not op.startswith(wanted):
+        raise CliError(f"--target {text!r}: a search needs {wanted}= here, "
+                       f"e.g. {name.strip()}{wanted}={value.strip()}", X.USAGE)
+    try:
+        return metric, float(value)
+    except ValueError:
+        raise CliError(f"--target {text!r}: {value!r} is not a number",
+                       X.USAGE) from None
+
+
+def _check_apply(args: Any) -> None:
+    if args.apply:
+        refuse_archive(args.model)
+
+
+def _measured(result: dict[str, Any], metric: str) -> None:
+    """Refuse a study whose figure was never measured (capacity without
+    capacity analysis, for one) instead of failing while printing it."""
+    if (result.get("base") or {}).get("mean") is None:
+        raise CliError(f"this model has no {metric.replace('_', ' ')} to "
+                       "search on: the runs did not measure it", X.REFUSED)
 
 
 def optimise_command(args: Any) -> int:
     from raptor.api.optimise.spares import optimise_spares
 
-    metric_text, target = _target(args.target)
-    metric = {"system.ao": "availability",
-              "system.availability": "availability"}.get(metric_text,
-                                                         metric_text)
+    _check_apply(args)
+    metric, target = _target(args.target)
     pools = ([name.strip() for name in args.pools.split(",") if name.strip()]
              if args.pools else None)
     with workspace_for() as ws:
@@ -136,7 +163,11 @@ def optimise_command(args: Any) -> int:
             timeout_s=study_timeout(args))
         except ValueError as exc:
             raise CliError(str(exc), X.USAGE) from exc
-        if args.apply and result["changes"]:
+        _measured(result, metric)
+        if args.apply and result["target_met"] is False:
+            eprint(f"warning: no stock met the target, so {args.model} was "
+                   "not changed")
+        elif args.apply and result["changes"]:
             _apply(ws, mid, result["changes"], args.model)
             eprint(f"wrote the recommended stocks to {args.model}")
     if args.format == "json":
@@ -166,6 +197,7 @@ def _print_optimise(result: dict[str, Any]) -> None:
 def pm_command(args: Any) -> int:
     from raptor.api.optimise.pm import optimise_pm
 
+    _check_apply(args)
     blocks = ([name.strip() for name in args.blocks.split(",") if name.strip()]
               if args.blocks else None)
     with workspace_for() as ws:
@@ -199,21 +231,7 @@ def _apply(ws: Any, model_id: str, changes: list[str], model_path: str) -> None:
         # together: a law and its parameters are one change (applying the
         # law first checked it against the old parameters and failed)
         paths.apply_assignments(ws, model_id, list(changes))
-    write_back(ws, model_id, model_path)
-
-
-def write_back(ws: Any, model_id: str, model_path: str) -> None:
-    """Write the model to `model_path` through a temporary file, so a failed
-    save never truncates it."""
-    from pathlib import Path
-    dest = Path(model_path)
-    fmt = "rbd" if dest.suffix.lower() == ".rbd" else "rbds"
-    try:
-        res = ws.save_model_as(model_id, str(dest.with_name(
-            dest.stem + ".raptor-tmp" + dest.suffix)), fmt=fmt)
-        Path(res["path"]).replace(dest)
-    except OSError as exc:
-        raise CliError(f"cannot write {dest}: {exc}", X.OUTPUT) from exc
+    save_model_back(ws, model_id, model_path, in_place=True)
 
 
 def _print_pm(result: dict[str, Any]) -> None:
@@ -236,28 +254,43 @@ def _print_pm(result: dict[str, Any]) -> None:
 def resources_command(args: Any) -> int:
     from raptor.api.optimise.resources import optimise_resources
 
-    _metric_text, target = _target(args.target)
+    _check_apply(args)
+    metric, target = _target(args.target)
     names = ([name.strip() for name in args.resources.split(",")
               if name.strip()] if args.resources else None)
     with workspace_for() as ws:
         mid = open_model(ws, args.model)
         try:
             result = optimise_resources(
-                ws, mid, resources=names, target=target,
+                ws, mid, resources=names, target=target, metric=metric,
                 extra=max(0, args.extra), trials=args.trials, seed=args.seed,
                 workers=max(1, args.jobs),
                 progress=study_progress(args),
             timeout_s=study_timeout(args))
         except ValueError as exc:
             raise CliError(str(exc), X.USAGE) from exc
+        _measured(result, metric)
         if args.apply:
-            _apply(ws, mid, result["changes"], args.model)
-            eprint(f"wrote the recommended sizes to {args.model}")
+            _apply_sizes(ws, mid, result["recommendations"], args.model)
     if args.format == "json":
         emit_json({**result, "schema": "raptor-optimise-resources/1"}, None)
         return X.OK
     _print_resources(result)
     return X.OK
+
+
+def _apply_sizes(ws: Any, model_id: str, recommendations: list[dict],
+                 model_path: str) -> None:
+    """Write the sizes that met the target, and name those that did not."""
+    missed = [r["resource"] for r in recommendations if not r["target_met"]]
+    changes = [c for r in recommendations if r["target_met"]
+               for c in r["changes"]]
+    if missed:
+        eprint(f"warning: no size of {', '.join(missed)} met the target, so "
+               "it was not changed")
+    if changes:
+        _apply(ws, model_id, changes, model_path)
+        eprint(f"wrote the recommended sizes to {model_path}")
 
 
 def _print_resources(result: dict[str, Any]) -> None:

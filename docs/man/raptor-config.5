@@ -2,6 +2,17 @@
 .SH NAME
 raptor\-config \- the settings of the raptor command
 .SH DESCRIPTION
-Settings are looked up in this order, highest first: the command line, the model's own settings, the built\-in default. There is no settings file for the command line yet: \-\-config and \-\-no\-config are accepted and have no effect. raptor config reads and changes the settings of the desktop application.
+Settings are looked up in this order, highest first: the command line, the environment, the settings file, the model's own settings, the built\-in default. The settings file is TOML. A table is named after a command and gives its options by their long name without the leading dashes; [defaults] is for every command that has the option. Options that write to a model or choose an output cannot be set. raptor config is about the settings of the desktop application instead.
+.SH EXAMPLE
+.nf
+[defaults]
+jobs = 4
+
+[run]
+runs = 200
+
+[mcp]
+port = 8765
+.fi
 .SH SEE ALSO
 \fBraptor\fR(1), \fBraptor\-run\fR(1)

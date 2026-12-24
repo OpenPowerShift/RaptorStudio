@@ -47,7 +47,7 @@ stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by 
 progress on stderr (auto: only on a terminal; json: one object per line; none, or \-q, for silence)
 .TP
 \fB\-\-apply\fR
-write the recommended stocks into the model
+write the recommended stocks into the model; nothing is written when none meets the target
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
 output format (default text)
@@ -110,7 +110,7 @@ stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by 
 progress on stderr (auto: only on a terminal; json: one object per line; none, or \-q, for silence)
 .TP
 \fB\-\-apply\fR
-write the recommended sizes into the model
+write the recommended sizes into the model; a resource that cannot meet the target is left alone
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
 output format (default text)

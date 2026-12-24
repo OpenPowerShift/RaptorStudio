@@ -226,7 +226,8 @@ class BreakpointsPanel(QWidget):
                 ("step", "Step", "Step",
                  "Advance one scheduler entry"),
                 ("next_time", "Next Time", "Next Time",
-                 "Advance until simulation time moves forward")):
+                 "Go to the next moment of simulation time and finish "
+                 "everything due then")):
             btn = QToolButton()
             btn.setText(symbol)
             btn.setToolTip(f"{tr(label)} — {tr(tip)}")

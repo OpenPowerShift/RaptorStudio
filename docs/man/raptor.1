@@ -27,13 +27,13 @@ also write the log to PATH
 debug tracing and a native\-crash backtrace (same as RAPTOR_DEBUG=1)
 .TP
 \fB\-\-config\fR \fIPATH\fR
-reserved for a settings file; it has no effect yet
+settings file (default $XDG_CONFIG_HOME/raptor\-studio/config.toml)
 .TP
 \fB\-\-no\-config\fR
-reserved for a settings file; it has no effect yet
+ignore the settings file and the RAPTOR_SEED and RAPTOR_WORKSPACE defaults
 .TP
 \fB\-\-color\fR \fI{auto|always|never}\fR
-reserved for coloured output; it has no effect yet
+colour errors and warnings on a terminal (honours NO_COLOR)
 .TP
 \fB\-\-dev\-features\fR \fILIST\fR
 enable developer options: comma list, 'all' or 'none' (same as RAPTOR_DEV_FEATURES)
@@ -209,6 +209,18 @@ output could not be written
 interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
 .TP
+\fBRAPTOR_CONFIG\fR
+path of the settings file (same as \-\-config)
+.TP
+\fBRAPTOR_WORKSPACE\fR
+default for \-\-workspace
+.TP
+\fBRAPTOR_SEED\fR
+default for \-\-seed
+.TP
+\fBNO_COLOR\fR
+do not colour errors and warnings
+.TP
 \fBRAPTOR_DEBUG\fR
 same as \-\-debug
 .TP
@@ -218,6 +230,9 @@ same as \-\-dev\-features
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories
 .SH FILES
+.TP
+\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
+settings file (see raptor\-config(5))
 .TP
 \fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
 default MCP server workspace

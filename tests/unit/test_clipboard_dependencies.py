@@ -46,16 +46,18 @@ def test_block_on_a_copied_node_and_node_on_a_copied_node():
 
 def test_block_on_a_copied_hierarchy_and_event():
     hier = ("hier", {"hierarchyName": "H", "ID": "9", "xPos": "0",
-                     "yPos": "0", "Parent": "0", "in": "0", "out": "0",
+                     "yPos": "0", "Parent": "0", "in": "7", "out": "8",
                      "level": "1"})
     ev = ("event", {"eventName": "E", "ID": "4", "xPos": "0", "yPos": "0",
                     "ParentId": "0"})
-    plan, dropped = _plan([hier, ev, _blk(23, "9", "RBDHier"),
+    # a dependency on a hierarchy names its Out node, as Raptor 7 stores it
+    plan, dropped = _plan([hier, ev, _node(7), _node(8), _blk(23, "8", "RBDHier"),
                            _blk(24, "4", "RBDEvent")], keep_external=False)
-    new_h, new_e = plan.new_rows["hier"][0]["ID"], plan.new_rows["event"][0]["ID"]
+    new_out, new_e = plan.new_rows["node"][1]["ID"], plan.new_rows["event"][0]["ID"]
     b1, b2 = plan.new_rows["block"]
     assert dropped == 0
-    assert (b1["DepNum"], b2["DepNum"]) == (new_h, new_e)
+    assert (b1["DepNum"], b2["DepNum"]) == (new_out, new_e)
+    assert plan.new_rows["hier"][0]["out"] == new_out
 
 
 def test_dependency_on_something_left_behind_is_dropped_across_models():

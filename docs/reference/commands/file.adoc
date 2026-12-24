@@ -84,6 +84,8 @@ Writes the model to a new name, folder or format, and continues with the new fil
 
 If the old file holds versions, or the new file can hold the results on screen, the <<dialog-save-options,Save Options>> dialog asks which of them to bring. An `.rbd` holds neither, so it is written without that question.
 
+CAUTION: An `.rbd` cannot hold everything, and a message names what it leaves out. Elements that are out of service come back into service in the `.rbd`, so it gives different results.
+
 *See also:* <<cmd-file-save>>, <<files>>.
 
 [[cmd-file-remove-results]]
@@ -328,7 +330,7 @@ Terminal:: `raptor declassify MODEL OUTPUT`
 
 Writes a copy of the model with names, comments, notes and project details removed, for a supplier, a support request or a public example. The copy still runs and gives the same results. The <<dialog-share-safe,Share-safe Copy>> dialog chooses what goes.
 
-WARNING: The copy still shows the structure, the costs and every failure and repair number. It also keeps breakpoints and watch expressions, with any names typed in them. If any of this is confidential, open the copy and replace or delete it before you share it. With other failure and repair numbers the copy gives different results.
+WARNING: The copy still shows the structure, the costs and every failure and repair number. Breakpoints and watch expressions go with the names; if you keep the names, they stay. If any of this is confidential, open the copy and replace or delete it before you share it. With other failure and repair numbers the copy gives different results.
 
 *See also:* <<cmd-home-health>>, <<cmd-file-remove-results>>.
 

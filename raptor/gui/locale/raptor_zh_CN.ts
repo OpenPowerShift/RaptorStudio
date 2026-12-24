@@ -538,8 +538,8 @@
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -866,8 +866,8 @@
       <translation>下一时刻</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>前进到下一个不同的仿真时刻 (Shift+F6) — 单击一次即处理当前时刻的所有事件</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>前进到下一个仿真时刻，并单击一次完成该时刻的所有事件 (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -2113,8 +2113,8 @@
       <translation>运行未正常结束</translation>
     </message>
     <message>
-      <source>Stopping — finishing the current run…</source>
-      <translation>正在停止 — 正在完成当前运行…</translation>
+      <source>Stopping — the finished runs are kept…</source>
+      <translation>正在停止 — 已完成的运行将保留…</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -5513,6 +5513,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>该库中没有模板。</translation>
     </message>
     <message>
+      <source>Events are not listed for a model without phases, as in Raptor 7. Test each one in Failure Effects View.</source>
+      <translation>与 Raptor 7 一样，无阶段的模型不列出事件。请在故障影响视图中逐一测试。</translation>
+    </message>
+    <message>
       <source>Export Single Point Failure File</source>
       <translation>导出单点故障文件</translation>
     </message>
@@ -6555,6 +6559,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 格式不支持货币</translation>
+    </message>
+    <message>
+      <source>Out of service not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持停用状态</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -18123,8 +18131,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>分离流</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。此后结果不再与 Raptor 7 一致。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。超过 49 个块后，流会被复用。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -18391,8 +18399,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>全速继续，直到启用的断点触发（或运行结束）</translation>
     </message>
     <message>
-      <source>Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click</source>
-      <translation>前进到下一个不同的仿真时刻 (Shift+F6) — 单击一次即处理当前时刻的所有事件</translation>
+      <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
+      <translation>前进到下一个仿真时刻，并单击一次完成该时刻的所有事件 (Shift+F6)</translation>
     </message>
     <message>
       <source>Continue Runs</source>
@@ -19513,8 +19521,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>已请求停止 — 正在取消运行结束后的计算…</translation>
     </message>
     <message>
-      <source>Stop requested — finishing the current run…</source>
-      <translation>已请求停止 — 正在完成当前运行…</translation>
+      <source>Stop requested — the finished runs are kept…</source>
+      <translation>已请求停止 — 已完成的运行将保留…</translation>
     </message>
     <message>
       <source>ended by the user</source>
@@ -19571,6 +19579,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>cut in this phase</source>
       <translation>在此阶段切断</translation>
+    </message>
+    <message>
+      <source>linked in this phase</source>
+      <translation>在此阶段直连</translation>
     </message>
     <message>
       <source>Insert reference</source>
@@ -19733,8 +19745,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>前进一个调度条目</translation>
     </message>
     <message>
-      <source>Advance until simulation time moves forward</source>
-      <translation>前进到仿真时间向前推进为止</translation>
+      <source>Go to the next moment of simulation time and finish everything due then</source>
+      <translation>前进到下一个仿真时刻并完成该时刻的所有事件</translation>
     </message>
     <message>
       <source>Continue needs at least one enabled, valid breakpoint</source>
@@ -24051,14 +24063,6 @@ Keep going with %2?</source>
       <translation>%1 与此模型比较</translation>
     </message>
     <message>
-      <source>Failure rate %1/h</source>
-      <translation>故障率 %1/h</translation>
-    </message>
-    <message>
-      <source>Repair rate %1/h</source>
-      <translation>修复率 %1/h</translation>
-    </message>
-    <message>
       <source>Per-phase: %1</source>
       <translation>按阶段：%1</translation>
     </message>
@@ -24579,8 +24583,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>%1：单击以确定对角（按 Esc 取消）</translation>
     </message>
     <message>
-      <source>Linking from %1 — click (left or right) the target element</source>
-      <translation>正在从 %1 连接 — 单击（左键或右键）目标元素</translation>
+      <source>Linking from %1 — click the target element; right-click cancels</source>
+      <translation>正在从 %1 连接 — 单击目标元素；右键单击可取消</translation>
     </message>
     <message>
       <source>Connected %1 -&gt; %2</source>
@@ -24697,6 +24701,10 @@ Delete anyway?</source>
     <message>
       <source>Delete %1 annotation(s)</source>
       <translation>删除 %1 个标注</translation>
+    </message>
+    <message>
+      <source>Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies</source>
+      <translation>已删除其他选定元素；保留了 %1 个层级。要删除层级，请仅选择层级</translation>
     </message>
     <message>
       <source>Deleted %1 annotation(s) and the selected elements</source>
@@ -24993,6 +25001,10 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
       <translation>添加 %1 个块</translation>
     </message>
     <message>
+      <source>Collapsed %1 element(s) into %2; included %3 to close the boundary</source>
+      <translation>已将 %1 个元素折叠为 %2；为闭合边界还包含了 %3</translation>
+    </message>
+    <message>
       <source>Collapsed %1 element(s) into %2</source>
       <translation>已将 %1 个元素折叠为 %2</translation>
     </message>
@@ -25019,10 +25031,6 @@ Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
     <message>
       <source>Import %1 as hierarchy</source>
       <translation>将 %1 导入为层级</translation>
-    </message>
-    <message>
-      <source>Collapse: included %1 to close the boundary</source>
-      <translation>折叠：已包含 %1 以闭合边界</translation>
     </message>
     <message>
       <source>The collapse was not applied: the selection is connected by link(s) filed on another hierarchy level (ID %1), so the boundary cannot be rebuilt. Nothing was changed.</source>
@@ -25589,6 +25597,10 @@ Click to select it on the diagram</source>
     <message>
       <source>The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.</source>
       <translation>货币 (%1) 无法以 .rbd 格式存储，将会丢失；重新打开文件时金额显示为 $。成本本身不受影响。请另存为 .rbds 以保留。</translation>
+    </message>
+    <message>
+      <source>%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.</source>
+      <translation>%1 个元素已停用（切断或直连）。.rbd 格式无法存储此状态，将会丢失：重新打开的模型中它们处于启用状态，结果会不同。请另存为 .rbds 以保持停用。</translation>
     </message>
     <message>
       <source>%1 block(s) use duty cycle, start age or restoration settings. The .rbd format has no columns for them and they will be DROPPED. The simulation values that follow are unaffected in this session; save as .rbds to keep the settings.</source>
@@ -26619,10 +26631,6 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>random streams: %1</source>
       <translation>随机流：%1</translation>
-    </message>
-    <message>
-      <source>%1-through-run</source>
-      <translation>运行过程中的%1</translation>
     </message>
     <message>
       <source>

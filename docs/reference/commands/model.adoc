@@ -34,7 +34,7 @@ Shortcut:: *Ctrl+X*
 Available:: When something is selected.
 Undo:: One undo step for the deletion.
 
-Copies the selection to the clipboard, then deletes it. If the selection mixes a hierarchy with blocks, nodes or events, the hierarchy is copied but not deleted: cut it on its own. Links to elements outside the selection are deleted and are not on the clipboard, so reconnect the elements where you paste them.
+Copies the selection to the clipboard, then deletes it. If the selection mixes a hierarchy with blocks, nodes or events, the hierarchy is copied but not deleted, and the status bar says so: cut it on its own. Links to elements outside the selection are deleted and are not on the clipboard, so reconnect the elements where you paste them.
 
 *See also:* <<cmd-home-copy>>, <<cmd-model-delete>>.
 
@@ -277,7 +277,7 @@ Undo:: One undo step.
 
 Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to. The structure means the same as before, so availability should agree within sampling error.
 
-The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. RAPTOR Studio adds a neighbouring split or join node, or both, when that is enough. Look inside the new hierarchy to see which nodes it took. Otherwise it refuses, says why, and changes nothing.
+The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. RAPTOR Studio adds a neighbouring split or join node, or both, when that is enough, and the status bar names them. Otherwise it refuses, says why, and changes nothing.
 
 To reverse it later, right-click the oval and choose *Dissolve hierarchy (keep contents)*.
 
@@ -296,7 +296,7 @@ Deletes the selected elements, links and annotations.
 
 * Links to a deleted element go with it. The gap is not closed, so reconnect the neighbours.
 * An annotation anchored to a deleted element goes with it.
-* Deleting a hierarchy deletes everything inside it. To keep the contents, dissolve it instead. A hierarchy selected together with blocks, nodes or events is not deleted: delete it on its own.
+* Deleting a hierarchy deletes everything inside it. To keep the contents, dissolve it instead. A hierarchy selected together with blocks, nodes or events is not deleted, and the status bar says so: delete it on its own.
 * If other elements depend on a deleted one, a question names them. If you continue they become independent, which can change the results.
 * Start, End, In and Out markers cannot be deleted.
 
@@ -401,9 +401,7 @@ Undo:: One undo step.
 
 Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file. Its Start and End nodes become the In and Out markers. The oval appears in the middle of the view with no links, so connect it.
 
-Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, rates, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message.
-
-CAUTION: Check every dependency after an import: an imported dependency can point at the wrong element, with no message. A model that has hierarchies of its own does not import correctly. Press *F7* before you run.
+Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, rates, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
 
 The other file's run settings are not used: this model's run length and trials apply to everything. Check that both models use the same time unit first, because the numbers are not converted. The import is refused when it would nest hierarchies more than eight levels deep.
 

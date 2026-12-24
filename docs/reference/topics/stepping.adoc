@@ -74,8 +74,8 @@ Select **Step** to start an interactive single run: the first selection
 starts the run and advances to its first event; each later selection advances one entry in
 the simulation's calendar; the diagram re-colours live, and
 the status bar describes the last change. **Next Time**
-finishes everything due at the current time, then processes the first entry at
-the next time and pauses there. **Continue**
+goes to the next moment of simulation time, finishes everything due then, and
+pauses. **Continue**
 starts or resumes the stepped run and advances at full speed until an enabled
 breakpoint fires, the run ends, a limit in **Continue with limits…** is
 reached, or **Pause** is selected.
