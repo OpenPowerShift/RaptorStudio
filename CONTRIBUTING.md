@@ -56,6 +56,57 @@ python -m pytest tests/unit/test_reference_docs.py \
 cd docs-site && python tools/build_content.py && python tools/check_content.py
 ```
 
+## User Guide screenshots
+
+The User Guide's pictures in `new_docs/images/` are made by
+`new_docs/tools/capture_screens.py`. It drives the real GUI offscreen, one
+numbered block per chapter, such as `# 77-82. ch-drivers: ...`. Many blocks run
+1,000-trial simulations, so a full capture takes hours. Capture only the blocks
+you changed, and capture them on GitHub's runners when you can.
+
+**On GitHub (preferred).** The *Screenshots* workflow
+(`.github/workflows/screenshots.yml`) runs only on demand. It deals the blocks
+to several runners, uploads the pictures as one `screenshots` artifact and
+never commits. With `mode=check`, its summary lists the pictures that differ
+from the committed ones.
+
+```bash
+gh workflow run screenshots.yml --ref <branch> -f blocks="77-82 83-86" -f mode=check -f shards=4
+gh run list --workflow screenshots.yml --limit 1          # the run id
+gh run download <run id> -n screenshots -D new_docs/images
+git diff --stat new_docs/images                             # then look at each picture
+```
+
+You can also start it from the repository's Actions tab: choose *Screenshots*,
+then *Run workflow*. `blocks=all` captures every block.
+
+**On your computer.**
+
+```bash
+python new_docs/tools/capture_blocks.py --list          # the block groups
+python new_docs/tools/capture_blocks.py 77-82           # capture into new_docs/images
+python new_docs/tools/capture_blocks.py 77-82 --check   # compare only; exit 1 if a picture changed
+python new_docs/tools/capture_blocks.py --lint          # every group can run alone
+```
+
+Rules for blocks:
+
+- A *group* is a block plus the blocks after it that open no model of their
+  own. Each group runs in a window of its own, after the opening block (the
+  start page, then the empty window). So a group's pictures do not depend on
+  which other groups run with it. A full `capture_screens.py` run uses one
+  window for all blocks and can differ, because a block can leave a tab behind
+  for the blocks after it.
+- A block must not read a variable that only an earlier block sets. Put a
+  shared helper in a function that finds what it needs itself.
+  `capture_blocks.py --lint` reports a block that breaks this rule.
+- Pictures from the workflow and from a desktop differ only in anti-aliasing:
+  the workflow installs Noto Sans as the default font. Look at a changed
+  picture before you commit it. A difference of a few pixels is rendering;
+  a moved panel or a changed number is a real change.
+- When a chapter's text quotes a number that a picture shows, also run that
+  chapter's number gate: `python new_docs/tools/check_numbers.py --chapter <id> -j 3`.
+
 ## Skipping CI
 
 There are three ways to keep a small change off the 30-minute matrix. All are narrow on purpose.
