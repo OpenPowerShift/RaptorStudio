@@ -845,7 +845,7 @@ named under the chart. A share and its uncertainty range never pass
    the capacity year chart, *Capacity through a run* and *Capacity across all
    runs*; the *Capacity through a run* caption says whether that run met it. The
    *Lost capacity by cause* waterfall has no flow axis to draw it on, so
-   its caption states whether the delivered share met the target. Both targets are saved in the model's `targets` object, so
+   its caption states whether the delivered capacity fraction met the target. Both targets are saved in the model's `targets` object, so
    reopening the `.rbds` file restores them; they never change the model's
    numbers or the simulation, and setting one does not make a result look
    out of date. The `configure_system` tool sets them

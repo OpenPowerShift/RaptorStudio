@@ -166,6 +166,7 @@ _TIME = {"mtbde", "mdt", "mtbm", "mtbmu", "mtbms", "mmt", "mmtu", "mmts",
 _PROB = {"availability", "reliability", "conditional reliability",
          "dependability", "ao", "do", "r", "operational availability",
          "inherent availability", "achieved availability",
+         "delivered capacity fraction",
          "capacity weighted availability", "capacity-weighted availability"}
 #: Capacity flows (units per time unit) and the flow over a run.
 _FLOW = {"units produced", "mean flow", "mean capacity", "lost flow",

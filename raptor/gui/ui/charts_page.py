@@ -164,7 +164,7 @@ class ChartsPage(QWidget):
     y_floor_changed = Signal(float)
     #: the target line, a fraction, or None when cleared
     target_changed = Signal(object)
-    #: the capacity-weighted availability target, a fraction or None
+    #: the delivered capacity fraction target, a fraction or None
     capacity_target_changed = Signal(object)
     #: "availability" or "capacity": save the recorded plot rows (Raptor's rpt_* file)
     raw_export_requested = Signal(str)
@@ -216,7 +216,7 @@ class ChartsPage(QWidget):
         #: a previous run's hierarchy rows, kept across a re-run
         self._baseline_rows: list[dict[str, Any]] | None = None
         self._baseline_label: str | None = None
-        #: target for capacity-weighted availability (fraction or None)
+        #: target for delivered capacity fraction (fraction or None)
         self._capacity_target: float | None = None
         #: group expansion kept while the search box filters the list
         self._search_folded: dict[str, bool] | None = None

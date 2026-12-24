@@ -15451,8 +15451,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>它达到了容量目标。</translation>
     </message>
     <message>
-      <source>The delivered share counts from the statistics start, %1.</source>
-      <translation>交付份额从统计开始时刻 %1 起计算。</translation>
+      <source>The delivered capacity fraction counts from the statistics start, %1.</source>
+      <translation>交付容量比例从统计开始时刻 %1 起计算。</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>
@@ -23369,16 +23369,12 @@ The command line's `raptor set` takes the same text.</source>
       <translation>部件 PM 数</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability</source>
-      <translation>容量加权可用性</translation>
-    </message>
-    <message>
       <source>Censored values are lower bounds (marked &gt; in the report); their standard deviation and SEM are not shown.</source>
       <translation>删失值为下限（在报告中以 &gt; 标记）；不显示其标准差和标准误。</translation>
     </message>
     <message>
-      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and capacity-weighted availability instead.</source>
-      <translation>平均容量将流量不受限制的时间按 Raptor 的“无限制”值 (999,999,999) 计入，与 Raptor 的“最终结果”相同，因此不是可用的容量；请改看平均流量和容量加权可用性。</translation>
+      <source>Mean capacity counts the times nothing limits the flow at Raptor's 'no limit' value (999,999,999), as Raptor's Final Results does, so it is not a usable capacity; read mean flow and delivered capacity fraction instead.</source>
+      <translation>平均容量将流量不受限制的时间按 Raptor 的“无限制”值 (999,999,999) 计入，与 Raptor 的“最终结果”相同，因此不是可用的容量；请改看平均流量和交付容量比例。</translation>
     </message>
     <message>
       <source>(no single element)</source>
@@ -23409,8 +23405,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>（没有层级使系统停机；损失容量为各层级在损失流量中的占比。）</translation>
     </message>
     <message>
-      <source>Capacity-weighted availability (energy delivered / flow generated), same periods:</source>
-      <translation>容量加权可用性（交付能量 / 产生的流量），相同周期：</translation>
+      <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
+      <translation>交付容量比例（交付能量 / 产生的流量），相同周期：</translation>
     </message>
     <message>
       <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>

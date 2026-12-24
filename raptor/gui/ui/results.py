@@ -196,7 +196,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._requested_runs: tuple[int, str] | None = None
         #: the Charts page's target line, as a fraction (saved in the model)
         self._target: float | None = None
-        #: capacity-weighted availability target, a fraction or None
+        #: delivered capacity fraction target, a fraction or None
         self._capacity_target: float | None = None
         self._target_measure = "availability"
         #: canvas level the Charts tab follows (0 = System)
@@ -2157,8 +2157,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         i18n.translate_widgets(self._drivers_page)
 
     def _yearly(self, outages: dict | None) -> dict | None:
-        """Availability (and, with capacity analysis, capacity-weighted
-        availability) year by year, or by equal lengths of the run when the
+        """Availability (and, with capacity analysis, delivered
+        capacity fraction) year by year, or by equal lengths of the run when the
         model's unit is not time.  Built by the same function the API uses."""
         from raptor.api.insight.periods import default_spec, period_summary
         spec = default_spec(self._units, outages) if outages else None
@@ -2207,7 +2207,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self.targets_changed.emit(self._target, self._capacity_target)
 
     def set_capacity_target(self, value: float | None) -> None:
-        """The capacity-weighted availability target, saved with the model."""
+        """The delivered capacity fraction target, saved with the model."""
         self._capacity_target = value if value and 0.0 < value <= 1.0 else None
         if hasattr(self, "_charts_page"):
             self._charts_page.set_capacity_target(self._capacity_target)
@@ -2621,7 +2621,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _default_importance_metric(self) -> None:
         """Rank on the run's default metric until the reader picks one.
 
-        A capacity model opens on capacity-weighted availability (see
+        A capacity model opens on delivered capacity fraction (see
         `raptor.api.importance.default_metric`); a metric the reader chose
         stays chosen across re-populations."""
         if getattr(self, "_importance_metric_chosen", False) and hasattr(

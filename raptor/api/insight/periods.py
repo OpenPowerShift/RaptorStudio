@@ -161,7 +161,7 @@ def period_availability(red: Sequence[tuple[float, float]], start: float, end: f
 def period_capacity(points: Sequence[tuple[float, float]], generated: float,
                     start: float, end: float, spec: PeriodSpec
                     ) -> tuple[list[float], int]:
-    """One run: capacity-weighted availability of each period, from its
+    """One run: delivered capacity fraction of each period, from its
     capacity sink (`points` = (time, delivered flow), a step function: each
     value holds until the next point).  The value of a period is the energy
     delivered / (flow generated x period length).  Returns (values, number
@@ -305,7 +305,7 @@ def from_capacity(capacity_runs: Sequence[dict[str, Any]], generated: float,
                   outages: dict[str, Any], spec: PeriodSpec,
                   threshold: float | None = None,
                   keep: list[list[float]] | None = None) -> dict[str, Any] | None:
-    """Capacity-weighted availability period by period: one parsed capacity
+    """Delivered capacity fraction period by period: one parsed capacity
     sink per run (`raptor.api.series.parse_capacity_runs`), cut on the same
     run windows as the outage record.  None when the runs do not match.
     `keep` receives each run's values."""
@@ -359,7 +359,7 @@ def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
     (with capacity analysis) its parsed capacity sink.  The API, the GUI and
     the table export all build it here.
 
-    ``capacity`` holds the capacity-weighted availability statistics when
+    ``capacity`` holds the delivered capacity fraction statistics when
     the sink matches the runs; `rows` adds one entry per (run, period).
     `capacity_windows` stands in for `capacity_runs` when they were folded
     as they were read."""

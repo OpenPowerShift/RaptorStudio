@@ -77,7 +77,7 @@ METRICS: tuple[dict[str, str], ...] = (
     {"key": "mean_capacity", "metric": "Mean capacity",
      "aggregate": "Mean_Capacity", "units": "flow", "analysis": "capacity"},
     {"key": "capacity_weighted_availability",
-     "metric": "Capacity-weighted availability",
+     "metric": "Delivered capacity fraction",
      "aggregate": "Capacity_Weighted_Availability", "units": "",
      "analysis": "capacity"},
     {"key": "lost_flow", "metric": "Lost flow",
@@ -206,7 +206,7 @@ def from_summary(summary: Mapping[str, Any], *, units: str = "",
         notes.append("Mean capacity counts the times nothing limits the flow at "
                      "Raptor's 'no limit' value (999,999,999), as Raptor's Final "
                      "Results does, so it is not a usable capacity; read mean "
-                     "flow and capacity-weighted availability instead.")
+                     "flow and delivered capacity fraction instead.")
     if samples is not None and runs:
         short = [f"{row['metric']}: {row['samples']} of {runs} runs"
                  for row in rows

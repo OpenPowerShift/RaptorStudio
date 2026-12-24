@@ -166,7 +166,7 @@ class Story:
     #: run without phases leaves it empty.
     phases: list[PhaseLine] = field(default_factory=list)
     #: The capacity target (a fraction of the generated flow) and the
-    #: verdict on it, from the runs' capacity-weighted availability; both
+    #: verdict on it, from the runs' delivered capacity fraction; both
     #: empty without a target or without capacity analysis.
     capacity_target: float | None = None
     capacity_verdict: str = ""
@@ -260,7 +260,7 @@ def _capacity_verdict(per_run: list[dict], units: str,
                       target: float | None) -> str:
     """"Capacity delivered 97.8 % against the capacity target 95 %: met;
     every run met the capacity target", or "" with no target or no
-    capacity-weighted availability in the runs."""
+    delivered capacity fraction in the runs."""
     if target is None:
         return ""
     values = _values(per_run, "capacity_weighted_availability")

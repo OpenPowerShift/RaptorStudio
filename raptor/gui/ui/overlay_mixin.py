@@ -428,7 +428,7 @@ class OverlayMixin(_Base):
         # Colour by the SAME measure the results tab ranks by, so the canvas
         # and the table cannot disagree. `ranking_measure` prefers
         # Vesely-Fussell because Birnbaum saturates in a series model.
-        from raptor.api.importance import RANKING_LABELS, ranking_measure
+        from raptor.api.importance import RANKING_LABELS, ranking_measure, shown_name
         rows = entry["rows"]
         key = ranking_measure(rows)
         measure = RANKING_LABELS[key]
@@ -443,12 +443,12 @@ class OverlayMixin(_Base):
         self._deactivate_other_canvas_overlays(except_kind="importance")
         v.clear_result_overlays()
         v.apply_importance_colors(values, measure=measure,
-                                  metric_name=metric)
+                                  metric_name=shown_name(metric))
         top_bid = max(values, key=lambda k: values[k])
         top_name = next((r["block"] for r in rows
                          if int(r["block_id"]) == top_bid), str(top_bid))
         self._statusbar.showMessage(
-            f"Importance colouring on ({measure}, on {metric}) — most "
+            f"Importance colouring on ({measure}, on {shown_name(metric)}) — most "
             f"influential block: {top_name} ({values[top_bid]:.6g}). "
             f"Red means 'fix this first', not 'this is failing'.")
         self._update_overlay_chip()

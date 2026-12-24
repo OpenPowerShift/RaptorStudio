@@ -318,6 +318,18 @@ def test_a_temporary_message_covers_the_clock_and_the_next_tick_clears_it(win):
     assert win._run_clock.text() == "Run 1 of 10 · t = 2.000 · Running (1 core)"
 
 
+def _on_the_bar(win) -> str:
+    """What takes the bar's room, for a failure that shows up only on CI."""
+    bar = win._statusbar
+    items = [(type(c).__name__, c.objectName(),
+              c.text() if hasattr(c, "text") else "", c.sizeHint().width())
+             for c in bar.children()
+             if isinstance(c, QWidget) and c.isVisibleTo(bar)]
+    return (f"window {win.width()}, bar {bar.contentsRect().width()}, readouts "
+            f"{win._readouts.sizeHint().width()}, message "
+            f"{bar.currentMessage()!r} (temporary: {bar._temporary}), {items}")
+
+
 def test_a_load_progress_bar_steps_the_readouts_aside_instead_of_squeezing(
         win):
     """Opening an archive adds its progress bar while the window is
@@ -330,7 +342,7 @@ def test_a_load_progress_bar_steps_the_readouts_aside_instead_of_squeezing(
     win.resize(1200, 900)
     _settle()
     ro = win._readouts
-    assert ro.isVisibleTo(bar)
+    assert ro.isVisibleTo(bar), _on_the_bar(win)
     assert ro.width() >= ro.sizeHint().width()
 
     progress = SaveProgressBar("a-long-archive-name.rbdz", kind="load")
