@@ -129,6 +129,10 @@ def test_a_total_stays_last_and_counts_the_rows_shown_once(qapp):    # noqa: F81
     refresh_total(table)
     assert table.item(3, 1).text() == "10"
     for r in range(3):
+        table.setRowHidden(r, True)
+    refresh_total(table)
+    assert table.isRowHidden(3)                     # nothing to total
+    for r in range(3):
         table.setRowHidden(r, False)
     refresh_total(table)
     assert _names(table)[-1] == "Total" and table.item(3, 1).text() == "35"

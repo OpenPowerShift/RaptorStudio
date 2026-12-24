@@ -438,7 +438,7 @@ def refresh_total(table: Any) -> None:
     rows = [r for r in range(table.rowCount()) if r != last]
     shown = [r for r in rows if not table.isRowHidden(r)]
     everything = len(shown) == len(rows)
-    table.setRowHidden(last, not everything and money is None)
+    table.setRowHidden(last, not everything and (money is None or not shown))
     cells = whole
     if not everything and money is not None:
         # A row inside another shown row is already counted in it.
