@@ -51,13 +51,17 @@ simulation time and finishes everything due then.
 |Stop note |Sticky one-line report at the top for a stop that no row
 explains: a limit (with the requested target and the actual stop time), the
 run end, Pause, invalid rules, or Finish (breakpoints and logpoints are off
-until the next debug run). At a breakpoint the note stays empty: the rule
+until the next debug run).
+
+At a breakpoint the note stays empty: the rule
 that fired is selected, scrolled into view and tinted amber with a pause
 marker, and the status bar names it after the run clock (run, time), with
 what matched when it is short, for example *Paused — Breakpoint 1:
 block("Pump_A").state == Failed*; several rules are separated by *;*. While
 the debugger has something to say, that text takes the room of the results
-readouts. An *Any* group adds the member
+readouts.
+
+An *Any* group adds the member
 that fired, for example *A generator down (Gen 2 down)*. After a Continue
 that wrote logpoint lines the status bar says how many (the Live Log then
 offers *show only logpoints*).
@@ -74,13 +78,19 @@ filtered. Saved with the debug section.
 |Breakpoints tab |Two-line rows show enabled check box, name, condition summary
 and *Paused / Matched* (logpoints show *Logged / Matched*): *Matched* counts
 how often the condition was met in this stepped session, *Paused* how many of
-those stopped the run (the hit policy can skip some). Invalid rules are
+those stopped the run (the hit policy can skip some).
+
+Invalid rules are
 marked with a warning and reason; a rule whose condition fails while the
 simulation runs (division by zero, say) shows the error under its name and
 cannot fire until it is fixed; rows outside the stop scope stay muted and
-say *Outside scope* even while another row is paused. Group members carry a ↳
+say *Outside scope* even while another row is paused.
+
+Group members carry a ↳
 marker, and their stop report names the group. Run scopes, every-N, level
-mode, end-of-instant timing and logpoints are noted on the row. Double-click
+mode, end-of-instant timing and logpoints are noted on the row.
+
+Double-click
 or Enter edits; Delete removes the rule at once (Undo, Ctrl+Z, brings it
 back), while *Delete All* asks first. Clicking outside the dock clears the
 row selection.
@@ -93,11 +103,15 @@ the canvas chips and the right-click Breakpoints submenu.
 (*N/A* until the run first pauses). The
 entry line is the breakpoint editor in one line: suggestions as you type
 (Ctrl+Space), syntax colours and every error underlined; *Edit…* opens it
-full size with *Format* and *Wrap*. Add an
+full size with *Format* and *Wrap*.
+
+Add an
 expression and press Enter (an empty Add explains what to enter; a duplicate
 says it is already listed); double-click or press F2 to edit an expression in
 place; *Remove* deletes it; *Make breakpoint…* opens the editor prefilled.
-Invalid expressions show their reason. Values update when the simulation
+Invalid expressions show their reason.
+
+Values update when the simulation
 pauses and after every step or advance. A transition such as
 `changed(block("Pump_A"))` reads True at the entry where it happened: the
 debugger records the elements watch expressions use at every entry; watch expressions are saved in the
@@ -109,11 +123,15 @@ AND or OR, own triggering/hit policy/timing, and members become condition-only.
 
 Open the panel from *Debug ▸ Breakpoints…*, the dock's *Show* action or by
 right-clicking an element on the canvas and choosing *Breakpoints ▸
-Breakpoint…*. The canvas submenu also lists existing breakpoints on that
+Breakpoint…*.
+
+The canvas submenu also lists existing breakpoints on that
 element (toggle *Enabled*, *Edit…*, *Remove…*) and *Pause when this changes…*,
 which adds a rule named after the element (*Pump_B changes*, following
 renames) that
-uses a `changed(...)`/`changed_any(...)` condition. Canvas chips (a
+uses a `changed(...)`/`changed_any(...)` condition.
+
+Canvas chips (a
 breakpoint glyph plus a reference count) appear at the element's top-right
 corner, at link midpoints, and on hierarchy ovals; disabled or out-of-scope
 chips are dimmed, logpoint-only chips use a log glyph, and clicking a chip
@@ -131,10 +149,14 @@ missing references import as invalid rows with reasons.
 
 The panel shows an empty state when the model has no definitions. During a
 run or Continue it is read-only and says that breakpoints are locked; the lock
-lifts when the run ends or pauses. An event that resolves at t = 0 during
+lifts when the run ends or pauses.
+
+An event that resolves at t = 0 during
 kickoff is checked by the first Step or Continue. Invalid active rules are
 reported before a Simulate or debug run starts and can be disabled in one
-click. Editing a definition, row, group, watch expression, scope or
+click.
+
+Editing a definition, row, group, watch expression, scope or
 *Breakpoints active* marks the model dirty and is saved in the model's `debug`
 section. Undo and Redo of a breakpoint change apply only that change: later
 check-box toggles, watch edits and the hit counters are kept. Renaming an

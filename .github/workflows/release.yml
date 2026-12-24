@@ -125,13 +125,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
-          git checkout ${{ github.sha }} -- tools/build_manual_pdf.py manual \
+          git checkout ${{ github.sha }} -- tools/build_manual_pdf.py \
+            tools/check_manual_pdf.py manual \
             docs-site/tools/render_formulas.js docs-site/package.json \
             docs-site/package-lock.json
       - name: Install Ruby and Asciidoctor PDF
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ruby-full
+          sudo apt-get install -y --no-install-recommends ruby-full poppler-utils
           sudo gem install asciidoctor-pdf -v 2.3.28 --no-document \
             --bindir /usr/local/bin
       - name: Install Node.js and MathJax for PDF formulas
@@ -156,6 +157,8 @@ jobs:
           mkdir -p dist-manual
           python3 tools/build_manual_pdf.py --status published --version "$V" \
             --strict --output dist-manual/raptor-studio-manual.pdf
+          python3 tools/check_manual_pdf.py --version "$V" \
+            dist-manual/raptor-studio-manual.pdf
           cp dist-manual/raptor-studio-manual.pdf \
             "dist-manual/raptor-studio-manual-$V.pdf"
           ls -lh dist-manual

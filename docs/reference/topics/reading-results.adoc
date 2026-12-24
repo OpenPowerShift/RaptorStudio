@@ -5,276 +5,460 @@ What the figures, the charts and the canvas colourings mean.
 [[results]]
 == Reading the results
 
-The Results dock shows what a run produced. The panel reference lists its tabs
-and controls; this section explains what the numbers and charts mean.
+The Results panel shows what a run produced. <<panel-results>> lists its tabs
+and controls. This chapter explains what the numbers and charts mean.
 
-After a run (or a stepped Finish) the Results dock offers:
+[cols="1,4",options="header"]
+|===
+|Tab |What it tells you
 
-* **Overview** — health-bar summary per run: green/yellow/red
-  percentages, availability at a glance.
-* **Drivers** — which elements, and which kind of waiting, caused the
-  system's downtime (and, with Capacity analysis, its lost capacity),
-  worked out by replaying the event log (see
-  xref:reference:drivers.adoc[Downtime drivers]).
-* **Tables** — the figures of the Final_Results report as tables: minimum, mean, maximum,
-  standard deviation, and standard error (SEM) for availability, mean time
-  between downing events (MTBDE), mean down time (MDT), and reliability, plus the
-  LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when enabled.
-  While a batch runs, this tab, Drivers, and Charts show the runs finished so
-  far and say when the next update comes. Tables and Drivers are marked
-  *Preliminary* until the batch ends.
-* **Event Log** — the per-trial story, one coloured row per event
-  (xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy]). Filter by text ("Failed", a block name). During a stepped
-  session this tab fills line by line.
-* **Charts** — every result chart in one place. The chart list
-  groups them by the question they answer: *The answer* (run-to-run
-  outcome, chance of reaching a value, reliability over time, availability
-  ladder, has the run settled), *By hierarchy*, *Over time* (availability through a run,
-  interval by interval and across all runs; capacity through a run and
-  across all runs), *Why it goes down*, *Lost capacity*, *Year by
-  year*, *Cost* and *What matters most*. Enter a title or group in **Search charts** to
-  filter the list by title or group (Esc clears it); click a group heading
-  to fold it, and open the group's overview: one card per chart in it, each a
-  small live picture of that chart for this run with its title and the question
-  it answers. Click a card (or press Enter or Space on it) to open the chart.
-  A card for a chart the run cannot draw is greyed and says why.
-  *By hierarchy* reads a nested model level by level: a scorecard and
-  Pareto, one nested view with a *Treemap / Sunburst* switch, cumulative
-  overlays, small multiples, cause and phase heatmaps, a state ribbon, an
-  outage anatomy and a change-against-baseline chart. **Scope** pins one
-  hierarchy or follows the canvas level (choose *Follow canvas*); **Depth**
-  shows the top level, one numbered level, or every level; the nested
-  charts grow the chosen number of rings/levels. **Compare** chooses up to
-  six hierarchies for the overlay, twelve for the small multiples and
-  run-by-run charts, and four for the Sankey. It refuses a parent and its
-  child together, because that would count the same downtime twice.
-  **Baseline** keeps this run's hierarchy table so the
-  next run can show what moved; it survives re-runs of the same model and is
-  cleared when the model changes. If a chart cannot be drawn because a
-  switch is turned off, its entry stays in the list, disabled. Selecting it
-  names the tick box to turn on and where it is: for example, **Detailed
-  event log** under *Run panel ▸ Recording* for the downtime charts, or
-  **Cost** under *Run panel ▸ Results to calculate* for the cost charts. It
-  also offers **Turn on … and run**, which turns the setting on and runs the
-  model again; the change is one undo step. A chart the model cannot support
-  at all — no hierarchy roll-up, no mission phases — is not listed. When the
-  event log is there but the drivers have not been worked out yet, the button
-  works them out instead. The Drivers tab has the same button. Over MCP and
-  on the command line the same message names
-  `simulate(attribution=true)`, `--analysis cost` and so on, so the switch is
-  never a guess. The run-to-run and chance-of-reaching charts mark the
-  quartiles (dotted lines). On *Run-to-run system state*, hovering reads off
-  the run, the time, the outage under the pointer (when it started, ended and
-  how long it lasted) and how many runs were down at that moment; drag across
-  a stretch of time to zoom in, and double-click (or right-click ▸ *Show the
-  whole run*) to zoom out.
-  +
-  The chart's control strip shows only the controls that chart uses. **Run**
-  selects the run for a one-run chart over time. **Axis from** sets the start
-  of an availability chart over time. **Y axis** sets the scale of a capacity
-  chart over time: fit the data, the full-capacity goal, proximity to that
-  goal, a central probability band, an exceedance level, or a numeric range.
-  **Others** folds a ranking or treemap: keep all items, keep the top 10 or 20
-  plus one "N others" row, keep the top quartile, or fold the smallest items
-  until they are the last 5 % of the total. The tail becomes one row or cell,
-  on screen and in what you save; the caption names the folded items.
-  **Export** (copy, PNG, SVG, PDF, the chart's
-  data as CSV, and, for a chart over time, every recorded plot row in
-  Raptor's `rpt_*_plot` layout). Hover a chart over time to read every
-  layer at that moment. Right-click a treemap's gathered "N others" cell
-  to open a scrollable, sortable table of the items it holds. The charts
-  over time read every recorded row; each run is reduced to a few hundred
-  drawn points (its highs, lows and ends are kept), and the note under
-  the chart says so.
+|*Overview*
+|Whether the system did well: the share of time it was up, degraded and down,
+and the headline figures.
+
+|*Drivers*
+|Which elements, and which kind of waiting, caused the system's downtime. With
+capacity analysis it also shows the lost capacity. The figures come from
+replaying the event log. See xref:reference:drivers.adoc[Downtime drivers].
+
+|*Tables*
+|The figures of the Final_Results report: minimum, mean, maximum, standard
+deviation and standard error of the mean (SEM). They cover availability, mean
+time between downing events (MTBDE), mean down time (MDT) and reliability, and
+the logistics, sparing, resources, cost and capacity sections when they are on.
+
+|*Charts*
+|One picture for each question. See <<charts-find>>.
+
+|*Event Log*
+|What happened in each trial, one coloured row for each event. Filter it by
+text, such as "Failed" or a block's name. During a stepped session it fills line
+by line. xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy] reads one
+through.
+
+|*Report Text*
+|The report text exactly as produced.
+|===
+
+*Capacity*, *Cost* and *Weak Link* are sub-tabs of *Tables*. They are always
+there after a run. When an analysis was not on, its tab says so.
+
+While a batch runs, *Tables*, *Drivers* and *Charts* show the runs finished so
+far and say when the next update comes. *Tables* and *Drivers* are marked
+*Preliminary* until the batch ends.
+
+[[charts-find]]
+== Find the right chart
+
+The chart list groups the charts by the question they answer.
+
+[cols="2,5",options="header"]
+|===
+|Group |What its charts show
+
+|*The answer*
+|The run-to-run outcome, the chance of reaching a value, reliability over time,
+the availability ladder, and whether the run has settled.
+
+|*By hierarchy*
+|The same questions for one level of a nested model at a time.
+
+|*Over time*
+|Availability and capacity through one run and across all runs.
+
+|*Why it goes down*
+|The elements and causes behind the downtime.
+
+|*Lost capacity*
+|The elements and causes behind the flow that was not delivered.
+
+|*Year by year*
+|How each year of the run differs.
+
+|*Cost*
+|Life-cycle cost for each run.
+
+|*What matters most*
+|The elements whose improvement would help most.
+|===
+
+* Type a title or a group in *Search charts* to filter the list. *Esc* clears it.
+* Click a group's heading to fold it and open its overview: a card for each
+  chart, with a small live picture, the title and the question it answers. Click
+  a card, or press *Enter* or *Space* on it, to open the chart.
+* When the panel is narrower than about 600 pixels, a drop-down list replaces
+  the chart list.
+
+[[charts-unavailable]]
+=== When a chart is not available
+
+A chart that this run cannot draw stays in the list, greyed. Select it to see
+which tick box to turn on and where that is. The downtime charts need *Detailed
+event log* under *Run panel ▸ Recording*. The cost charts need *Cost* under *Run
+panel ▸ Results to calculate*.
+
+*Turn on … and run* turns the setting on and runs the model again. The change is
+one undo step. When the event log is there but the drivers have not been worked
+out yet, the button works them out instead. The *Drivers* tab has the same
+button. On the command line and over MCP, the message names the option to use,
+such as `--analysis cost` or `simulate(attribution=true)`.
+
+A chart that the model can never support is not listed: a hierarchy chart for a
+model with no hierarchies, for example, or a phase chart for one with no mission
+phases.
+
+[[charts-controls]]
+== Control what a chart shows
+
+The strip above a chart holds only the controls that the chart uses.
+
+[cols="1,4",options="header"]
+|===
+|Control |What it does
+
+|*Run*
+|Selects the run, for a chart that follows one run over time.
+
+|*Scope*
+|Selects the hierarchy that the element and ranking charts read: *System*, any
+hierarchy, or *Follow canvas* to keep to the level shown in the diagram.
+
+|*Compare*
+|Selects the hierarchies to draw together: up to six in the overlay, twelve in
+the small multiples and the run-by-run chart, and four in the Sankey diagram. A
+parent and its child cannot be chosen together, because that would count the
+same downtime twice.
+
+|*Depth*
+|Selects the levels to draw. *All levels*, the default, uses the top level in a
+ranking and every level in the treemap and sunburst. *Top level* or *Level N*
+shows that level in a ranking, and stops the nested charts there.
+
+|*Show*
+|Sets how many items a ranking draws, largest first: *Top 5*, *10*, *20*, *50* or
+*All*. Each chart starts at its own count and keeps your choice for the session.
+
+|*Others*
+|Sets what happens to the smallest items in a ranking or treemap: keep them all,
+keep the top 10 or 20, keep the top quartile, or gather the items that make up
+the last 5 % of the total.
+
+|*Baseline*
+|Keeps this run's hierarchy table, so that the next run can show what moved. It
+stays when you run the same model again, and is cleared when the model changes.
+
+|*Phases*
+|*Mission only* leaves out the phases that are not part of the mission. See
+<<charts-phases>>.
+
+|*Axis from*
+|Sets where the axis of an availability chart over time starts. At 0 it is
+*auto*, fitted to the data. Any other value is a fixed floor for every
+availability chart over time, and is saved in the model.
+
+|*Y axis*
+|Sets the scale of a capacity chart over time: fit the data, the full-capacity
+goal, closeness to that goal, a central probability band, an exceedance level, or
+a range of your own.
+
+|*Target*, *Capacity target*
+|Draws a target line. See <<charts-targets>>.
+
+|*Animate*
+|Draws the chart step by step. The axes stay still, and the last frame is the
+finished chart. With *Reduce motion* on, nothing moves.
+
+|*Export*
+|Copies or saves the chart. See <<charts-export>>.
+|===
+
+=== Choose hierarchies by name or path
+
+*Scope* and *Compare* open a list that you can search. Type part of a
+hierarchy's name, or start with `>` to search by path: `>Intake > Pump`. A line
+at the top says how many match (*N of M*).
+
+The *Compare* button shows how many hierarchies are ticked. With none ticked, the
+chart compares the ones with the most downtime, as many as *Show* says. That is
+four to start with, and *Top four by downtime* goes back to it.
+
+A comparison is drawn on the canvas too. Each compared hierarchy has a ring in
+its chart colour, and the other elements and links fade. A row of chips on the
+Charts tab names the hierarchies, each with a button to remove it. The list, the
+chips and the canvas stay in step.
+
+Labels use a hierarchy's short name. When a name is used twice, the *Scope* list
+shows the indented tree, and the chart's saved data has the full path.
+
+=== See every item behind a ranking
+
+The items that a ranking does not draw are gathered into *N others* or left off
+the chart, and the caption names the ones that were gathered.
+
+* *All items…*, or right-click ▸ *All items…*, opens a table of every item, with
+  its value, share and cumulative share.
+* *Export CSV…* in that table, or *Export ▸ Save all items (CSV)…*, writes them
+  all to a file.
+* Right-click the *N others* cell of a treemap to see what it holds.
+
+Some charts cannot stay readable with many items, so they offer fewer. The
+tooltip states the limit. Charts that are not rankings, such as histograms and
+the charts over time, have neither *Show* nor *Others*.
+
+=== Read a chart over time
+
+* Hover over the chart to read every layer at that moment. On *Run-to-run system
+  state* you also see the run, when the outage under the pointer started and
+  ended, how long it lasted, and how many runs were down at that moment.
+* Drag across a stretch of time, or hold *Ctrl* and turn the mouse wheel, to zoom
+  in. Double-click, or right-click ▸ *Show the whole run*, to zoom out.
+
+These charts read every recorded row. Each run is then reduced to a few hundred
+drawn points. The highs, lows and ends are kept, and a note under the chart says
+so.
+
+[[charts-targets]]
+=== Draw a target
+
+*Target* draws a dashed availability target on the outcome, chance, convergence,
+time and year charts, and on the availability ladder. *Capacity target* draws one
+as a share of the flow generated. It appears on the capacity year chart,
+*Capacity through a run*, whose caption says whether that run met it, and *Capacity
+across all runs*. *Lost capacity by cause* has no axis to draw it on, so its
+caption says whether the target was met.
+
+Both targets are saved in the model. They never change its numbers or the
+simulation, and setting one does not make a result look out of date.
+
+[cols="3,2,3",options="header"]
+|===
+|To set a target from |Availability |Capacity
+
+|The command line, for one run
+|`--target system.ao>=0.995`
+|`--target system.capacity>=0.95`
+
+|The MCP tool `configure_system`, in the model
+|`availability_target`
+|`capacity_target`
+|===
+
+A `configure_system` target of 0 clears it. The MCP tool `run_chart` also takes
+`capacity_target`, a fraction from 0 to 1. `run_chart`, `run_story` and `raptor
+explain` use the saved targets when you give none.
+
+== What each chart tells you
+
+The run-to-run and chance-of-reaching charts mark the quartiles with dotted
+lines. The dot plots mark the median too, and the convergence chart marks the
+median of the runs.
+
+[[charts-answer]]
+=== The answer and the reasons
+
+Which components fail most often?::
+Counts every block failure, including those of redundant units that never stop
+the system. The downtime Pareto is different: it charges only the outages that
+took the system down.
+
+Reliability over time::
+The chance that the system has not yet gone down by each time, estimated from
+every run's time to its first outage. The caption gives the times by which
+reliability has fallen to 90 % and to 50 %.
 +
-*Play the story*, on the Overview tab, plays the results as a short sequence of
-charts that draw themselves, with a sentence or two each: the runs land one by
-one, the average settles, every run passes side by side, and the largest causes
-appear. *Save as web page…* writes the sequence as one HTML file that plays in
-any web browser; `raptor explain MODEL --play story.html` writes the same file.
-*Animate*, on the Charts tab, draws the chart on screen in the same way. The
-axes stay still and the last frame is the finished chart. With *Reduce motion*
-on, nothing moves. See
-<<dialog-results-story,Results Story>>. A change tested
-in *What If* or *Recommend* plays the same way, before and after. See
-<<dialog-before-and-after,Before and After>>.
-+
-Saved and copied charts are drawn for a page, chosen under **Export ▸
-Page size**: Screen (760 × 400), Slide (16:9), A4 or A3 landscape (the
-default is A4). The PNG (300 dpi), SVG and PDF (vector) show the same
-drawing, made for reports and slides: no label is ever shortened with
-"…". Long names wrap onto more lines, a bigger page gives them more
-room, and a treemap cell too small for its name gets a number and is
-named under the chart. A share and its uncertainty range never pass
-100 %. `raptor explain --chart NAME --chart-svg FILE` takes the same
-`--chart-page`, `--chart-min-share` and, for the **Others** presets,
-`--chart-fold` (`top:10`, `top:20`, `fraction:0.25`, `tail:0.05`); the
-`run_chart` tool takes `page`, `min_share` and `fold`. For the Sankey,
-`--sankey cause` and `--no-delivered` (tool: `by_hierarchy=false`,
-`show_delivered=false`) match its two controls.
-** *Which components fail most often?* counts every block failure, including
-   the redundant units a system outage never reveals; it is deliberately
-   separate from the downtime Pareto, which charges only outages that took
-   the system down.
-** *Reliability over time* is the chance the system has not yet gone down
-   by each time, estimated from every run's time to its first outage. Any
-   outage counts, planned maintenance included, so a PM that takes the
-   whole system down shows as a cliff; the caption says so when many runs
-   first go down at the same instant. A run that ended without an outage
-   is censored at its end, not counted as one. The caption gives the times
-   by which reliability is down to 90 % and to 50 %.
-** *Availability through a run* shows the share of time so far spent
-   fully up (green), degraded (yellow) and down (red); the top of the
-   yellow band is the run's availability to date.
-** *Availability interval by interval* is the availability of each
-   recording interval, with the availability to date dashed. A run with
-   more intervals than the chart can show is grouped, keeping the worst
-   interval of each group, so a dip is never smoothed away.
-** *Availability across all runs* draws the mean with two bands: 8 runs
-   in 10, and every run. Where the bands stop narrowing, a longer run no
-   longer changes the answer.
-** *Capacity through a run* draws the flow delivered against the
-   model's flow generated; the shaded gap is the capacity lost, the same
-   loss the lost-capacity charts split by element. The capacity plot
-   records only changes, so the last value is held to the end of the run.
-** *Capacity across all runs* draws the mean flow with the same two
-   bands, and the share of the flow generated the runs delivered.
-** **Axis from** is *auto* at 0 (the axis is fitted to the data); a
-   saved non-zero value (`graphYmin`) is a fixed floor for every
-   availability chart over time. **Target** draws a dashed availability
-   target on the outcome, chance, convergence, time and year charts and on
-   the availability ladder; **Capacity target** draws a dashed line, as a share of the flow generated, on
-   the capacity year chart, *Capacity through a run* and *Capacity across all
-   runs*; the *Capacity through a run* caption says whether that run met it. The
-   *Lost capacity by cause* waterfall has no flow axis to draw it on, so
-   its caption states whether the delivered capacity fraction met the target. Both targets are saved in the model's `targets` object, so
-   reopening the `.rbds` file restores them; they never change the model's
-   numbers or the simulation, and setting one does not make a result look
-   out of date. The `configure_system` tool sets them
-   (`availability_target`, `capacity_target`; 0 clears), and `run_chart`,
-   `run_story` and `raptor explain` use the saved ones when no target is
-   given. `raptor explain --target system.capacity>=0.95` sets the capacity
-   target for one run (`--target system.ao>=0.995` the availability one),
-   and `run_chart` takes `capacity_target` (a fraction, 0 to 1). The dot plots also mark the median (and the quartiles);
-   convergence marks the median of the runs. Drag across a chart over time
-   (or hold Ctrl and turn the wheel) to zoom the time axis; double-click or
-   right-click *Show the whole run* restores it.
-+
-The *Cost* group is life-cycle cost per run. *Where the money goes* ranks the
-individual elements, and the *Cost treemap* shows them as areas; both add up
-to the Grand total, so the resources (crews and equipment) and the system
-down and lost-flow costs are items of their own. *Cost by category* splits capital, running, repair,
-planned maintenance, spares, crews and equipment, system downtime and lost
-flow, with the two capacity-related rows kept apart from the rest.
-*Cumulative operating cost over time* draws the mean cumulative total in each operating category (capital is separate)
-from the interim cost report, so repairs, spares, resources and PM can be
-read separately. *Operating cost per year* gives each whole year's
-operating cost across the runs: the dark band (a box for three years or
-fewer) is the middle half, the light band covers 9 runs in 10, and the line is the median. It leaves the one-off capital purchase out
-so the first year does not hide every other year. These two need
-**Interim cost** ticked under Run panel ▸ Recording, with **Record every**
-shorter than the run (`simulate(interim_cost=true)`, `raptor run -r
-interim-cost`; `raptor explain --chart cost-annual` records it for you);
-*Cost by category* needs only the cost analysis. The interim report samples on
-its interval and never exactly at the end of a run, so each run is closed
-with its End of Run cost totals: the last part-year is counted and the
-category totals equal the End of Run report's.
-+
-The *By hierarchy* group answers the same questions one level at a time.
-*Hierarchy scorecard* ranks the top eight hierarchies at the chosen depth;
-*Hierarchy Pareto*, *Hierarchy by cause* and *Hierarchy by phase* use the
-children of one hierarchy at one level, so a parent and its child are never
-counted twice. *Hierarchy by phase* splits each hierarchy's downtime across
-mission phases; its rows add up to 100 %, and a zero cell is a real zero.
-*Phase by cause* does the same for phases: each phase's downtime is split by
-cause, so a phase that is mostly repair reads differently from one that is
-mostly waiting for a spare. *Where the downtime sits* nests every level:
-the *Treemap* layout puts child groups inside their parent's area, and the
-*Sunburst* layout draws one concentric ring per level with each wedge sized
-within its parent, so a deep model stays readable. On a model with
-hierarchies the flat element treemap is not listed: those elements are
-already inside the hierarchy treemap; a flat model keeps it.
-*When did each hierarchy's downtime build up?* overlays cumulative curves
-for up to four branches, and *Is the hierarchy ranking stable?* shows each
-hierarchy's run-to-run dots (overlapping branches are refused, because they
-double count); *Hierarchy change against baseline* compares
-the current run with a stored one; *Outage paths across hierarchies* and the
-state ribbon show a single run's intervals. In *Lost capacity*,
-*Lost capacity by hierarchy and cause* (Sankey) follows the lost flow
-through hierarchies and causes. *Hierarchy → cause / Cause only* leaves the
-hierarchy column out, and *Delivered* can be turned off so the lost flow
-fills the figure instead of being squeezed by the delivered branch. Each
-hierarchy and cause label also gives its share of the lost flow.
-+
-**Scope** selects the hierarchy the element charts and the
-ranking charts read (System, or any hierarchy by its indented path). Scope
-and **Compare** are framed buttons with a caret that open a searchable
-picker: type to find a hierarchy by name, or start with `>` to search by
-path (`>Intake > Pump`); a header line says how many hierarchies match
-(*N of M*). Compare takes up to six hierarchies for the overlay, twelve for
-the small multiples and run-by-run charts and four for the Sankey, and its
-button shows how many are ticked; with none ticked the ones with the most
-downtime are compared, as many as **Show** says (four to start with, and
-*Top four by downtime* in the picker clears the choice). On a narrow panel (under about 600 px) a chart drop-down list
-replaces the chart list. A comparison is also drawn on the canvas: each
-compared hierarchy's oval gets a ring in its chart colour, other elements and
-links fade, and a row of chips with a remove button sits on the Charts page;
-the picker, the chips and the canvas stay in step. The *Hierarchy scorecard*
-adds a dot strip per hierarchy (one dot per run, on a shared scale) and, once
-a baseline is set, a badge reading *better*, *worse*, *no change* or *new*
-(glyph and word). The overlay labels each line directly with its value at the
-line's end, so it needs no legend. *Which hierarchy is worse, run by run?*
-shows each run's share of the system downtime per hierarchy: it opens on the
-summary of all runs, **Step** shows the next run and **Play** runs through them.
-It never plays by itself, and with *Preferences ▸ Appearance ▸ Reduce
-motion* on, Play is disabled and only Step and the summary are used. The *Lost
-capacity by hierarchy and cause* Sankey switches to a more readable view when
-the lost flow is a small share of the flow generated.
-**Follow canvas** keeps the charts on the hierarchy level shown in the
-diagram. **Depth** is *All levels* by default: ranking charts then use the
-top level, while the treemap and sunburst draw every level. Choose *Top
-level* or *Level N* to show one level in a ranking and to stop the nested
-charts at that level; the menu lists as many levels as the model's
-hierarchy is deep, so a model nested four deep offers *Top level* and
-*Level 2* to *Level 4*. **Show** (*Top 5*, *Top 10*, *Top 20*, *Top 50*,
-*All*) sets how many items a ranking draws, largest first, for the
-Pareto charts, the scorecard, frequency against duration, downtime against
-lost capacity and the change chart; each chart starts at its own count and
-keeps your choice for the session. A chart that cannot stay readable with
-many items offers fewer (the overlay up to six lines, the small multiples
-and the run-by-run chart up to twelve); the tooltip states the limit. The rest are
-gathered into *N others* or left off the chart, and **All items…** (or
-right-click ▸ *All items…*) opens a sortable table of every item behind the
-ranking, the ones in *N others* included, with its value, share and
-cumulative share. *Export CSV…* in that table, or *Export ▸ Save all items
-(CSV)…*, writes every item to a file. Charts that are not rankings (over
-time, histograms) have neither control. **Compare** selects the hierarchies for the overlay,
-small multiples and Sankey; **Baseline** stores a finished run for the
-change chart. A chart's data carries each hierarchy's full path (`Intake >
-Pump house`); labels use the short name, and the Scope menu shows the
-indented tree, so a repeated name can be told apart.
-**Phases** appears only for a phased model with a non-mission phase.
-*Phases: Mission only* redraws the downtime Pareto, the waterfall, the
-downtime treemap and frequency against duration over the mission phases
-alone; the caption names the phases left out and their share of all
-downtime, and the waterfall steps down to the mission phases' availability.
-The choice holds while you move between charts and goes back to *All* for
-a new result. On every other chart, and while **Scope** is a hierarchy, the
-control is greyed out and reads *All*, which is what that chart draws; its
-tooltip says why, and Mission only comes back on the next chart that can
-use it. A run made before this view
-existed needs a re-run. What you copy or save (image, SVG, PDF, CSV and the
-PDF report's charts) is the chart as shown; a mission-only CSV gets a
-`phases` column naming what it leaves out. The **Drivers** tab always counts
-every phase.
-+
-The same charts come from the command line (`raptor explain MODEL
---chart NAME`, with `--chart-run N` and `--y-floor F` for the charts over
-time; `--list-charts` names them; `--hierarchy NAME`, `--hierarchies A,B`,
-`--depth N` and `--compare-to RUN` select the hierarchy views) and from the
-MCP `run_chart` tool with the same `hierarchy`, `hierarchies`, `depth` and
-`compare_to` arguments, and `scope="mission"` for the Phases control.
-* **Report Text** — the report text exactly as produced.
-* **Capacity**, **Cost**, and **Weak Link** — sub-tabs of Tables.
-  They are always present after a run; each has an explanatory empty
-  state when its analysis was not enabled.
+Any outage counts, planned maintenance included. Maintenance that takes the whole
+system down therefore shows as a cliff, and the caption says so when many runs
+first go down at the same instant. A run that ended without an outage is censored
+at its end, not counted as an outage.
+
+[[charts-time]]
+=== Availability and capacity over time
+
+[cols="2,5",options="header"]
+|===
+|Chart |How to read it
+
+|*Availability through a run*
+|The share of time so far spent fully up (green), degraded (yellow) and down
+(red). The top of the yellow band is the run's availability to date.
+
+|*Availability interval by interval*
+|The availability of each recording interval, with the availability to date as a
+dashed line. A run with more intervals than fit is grouped, and each group keeps
+its worst interval, so that a dip is never smoothed away.
+
+|*Availability across all runs*
+|The mean with two bands: 8 runs in 10, and every run. Where the bands stop
+narrowing, a longer run no longer changes the answer.
+
+|*Capacity through a run*
+|The flow delivered against the flow generated. The shaded gap is the capacity
+lost, the same loss that the lost-capacity charts split by element. Only changes
+are recorded, so the last value is held to the end of the run.
+
+|*Capacity across all runs*
+|The mean flow with the same two bands, and the share of the flow generated that
+the runs delivered.
+|===
+
+[[charts-cost]]
+=== Cost
+
+These charts show life-cycle cost for each run.
+
+[cols="2,5",options="header"]
+|===
+|Chart |How to read it
+
+|*Where the money goes*, *Cost treemap*
+|The individual elements, ranked or as areas. Both add up to the Grand total, so
+crews and equipment, system downtime and lost flow are items of their own.
+
+|*Cost by category*
+|Capital, running, repair, planned maintenance, spares, crews and equipment,
+system downtime and lost flow. The last two rows are kept apart from the rest.
+
+|*Cumulative operating cost over time*
+|The mean running total of each operating category. Capital is separate.
+
+|*Operating cost per year*
+|The operating cost of each whole year. The dark band is the middle half of the
+runs (a box when there are three years or fewer), the light band covers 9 runs in
+10, and the line is the median. The one-off capital purchase is left out, so that
+the first year does not hide the others.
+|===
+
+*Cost by category* needs only the cost analysis. The two charts over time also need
+*Interim cost* under *Run panel ▸ Recording*, with *Record every* shorter than the
+run. From a terminal, use `raptor run -r interim-cost`, or `raptor explain --chart
+cost-annual`, which records it for you. Over MCP, use
+`simulate(interim_cost=true)`.
+
+The interim report samples at its interval and never exactly at the end of a run.
+Each run is therefore closed with its End of Run costs: the last part-year is
+counted, and the category totals equal those of the End of Run report.
+
+[[charts-hierarchy]]
+=== By hierarchy
+
+[cols="2,5",options="header"]
+|===
+|Chart |How to read it
+
+|*Hierarchy scorecard*
+|The top eight hierarchies at the chosen depth. Each has a strip with a dot for
+each run, on a shared scale. With a baseline set, a badge says *better*, *worse*,
+*no change* or *new*.
+
+|*Hierarchy Pareto*, *Hierarchy by cause*
+|The children of one hierarchy at one level, so that a parent and its child are
+never counted twice.
+
+|*Hierarchy by phase*
+|Each hierarchy's downtime split across the mission phases. A row adds up to
+100 %, and a zero is a real zero.
+
+|*Phase by cause*
+|Each phase's downtime split by cause. A phase that is mostly repair looks
+different from one that is mostly waiting for a spare.
+
+|*Where the downtime sits*
+|Every level at once. The *Treemap* puts child groups inside their parent's area.
+The *Sunburst* draws a ring for each level, with each wedge inside its parent's.
+
+|*When did each hierarchy's downtime build up?*
+|Cumulative curves, each labelled with its value at the end of the line.
+
+|*Is the hierarchy ranking stable?*
+|A dot for each run and hierarchy. Branches that overlap are refused, because they
+would count twice.
+
+|*Which hierarchy is worse, run by run?*
+|Each hierarchy's share of the system downtime in each run. It opens on the
+summary of all runs. *Step* shows the next run, and *Play* goes through them. It
+never plays by itself, and with *Reduce motion* on only *Step* is available.
+
+|*Hierarchy change against baseline*
+|This run against the stored one.
+
+|*Outage paths across hierarchies*, the state ribbon
+|The intervals of a single run.
+
+|*Lost capacity by hierarchy and cause*
+|A Sankey diagram that follows the lost flow through hierarchies and causes. Each
+label gives its share. *Cause only* leaves out the hierarchy column, and turning
+*Delivered* off lets the lost flow fill the figure. When the lost flow is a small
+share of the flow generated, the chart uses a view that is easier to read.
+|===
+
+A model with hierarchies does not list the flat element treemap, because the
+hierarchy treemap already holds those elements. A flat model keeps it.
+
+[[charts-phases]]
+=== Mission phases only
+
+*Phases* appears only for a phased model that has a phase outside the mission.
+*Mission only* redraws the downtime Pareto, the waterfall, the downtime treemap
+and frequency against duration over the mission phases alone. The caption names
+the phases left out and their share of all downtime, and the waterfall steps down
+to the availability of the mission phases.
+
+* The choice holds while you move between charts, and goes back to *All* for a new
+  result.
+* On every other chart, and while *Scope* is a hierarchy, the control is greyed and
+  reads *All*, because that is what the chart draws.
+* A run made before this view existed must be run again.
+* The *Drivers* tab always counts every phase.
+
+[[charts-story]]
+== Play the results as a story
+
+*Play the story*, on the *Overview* tab, plays the results as a short sequence of
+charts with a sentence or two each. The runs land one by one, the average settles,
+every run passes side by side, and the largest causes appear. See
+<<dialog-results-story,Results Story>>.
+
+*Save as web page…* writes the sequence as one HTML file that plays in any web
+browser. `raptor explain MODEL --play story.html` writes the same file.
+
+A change tested in *What If* or *Recommend* plays in the same way, before and after.
+See <<dialog-before-and-after,Before and After>>.
+
+[[charts-export]]
+== Save charts for a report
+
+What you copy or save is the chart as shown, redrawn for a page. *Export* offers a
+copy, a PNG picture at 300 dpi, SVG and PDF drawings, the chart's data as CSV,
+and, for a chart over time, every recorded row in Raptor's `rpt_*_plot` layout.
+
+*Export ▸ Page size* sets the page: *Screen* (760 × 400), *Slide* (16:9), *A4
+landscape* (the default) or *A3 landscape*.
+
+* No label is shortened with "…". Long names wrap, and a bigger page gives them
+  more room. A treemap cell that is too small for its name has a number, and is
+  named under the chart.
+* A share and its range of uncertainty never pass 100 %.
+* A mission-only CSV has a `phases` column that names what it leaves out.
+
+=== Charts from the command line and MCP
+
+`raptor explain MODEL --chart NAME --chart-svg FILE` draws the same charts, and
+`--list-charts` names them. The MCP tool `run_chart` does the same.
+
+[cols="3,4,4",options="header"]
+|===
+|Setting |`raptor explain` |`run_chart`
+
+|One hierarchy |`--hierarchy NAME` |`hierarchy`
+|Hierarchies to compare |`--hierarchies A,B` |`hierarchies`
+|Depth |`--depth N` |`depth`
+|Baseline run |`--compare-to RUN` |`compare_to`
+|Run, for a chart over time |`--chart-run N` |`run`
+|Start of the axis |`--y-floor F` |`y_floor`
+|Page size |`--chart-page` |`page`
+|Smallest share drawn |`--chart-min-share` |`min_share`
+|Others |`--chart-fold` with `top:10`, `top:20`, `fraction:0.25` or `tail:0.05` |`fold`
+|Sankey by cause only |`--sankey cause` |`by_hierarchy=false`
+|Sankey without the delivered flow |`--no-delivered` |`show_delivered=false`
+|Mission phases only | |`scope="mission"`
+|===

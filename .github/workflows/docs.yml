@@ -32,7 +32,7 @@ jobs:
           sudo grep -rlZ packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null \
             | xargs -0 -r sudo rm -f || true
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pandoc ruby-full
+          sudo apt-get install -y --no-install-recommends pandoc ruby-full poppler-utils
 
       - name: Install Asciidoctor PDF
         run: sudo gem install asciidoctor-pdf -v 2.3.28 --no-document --bindir /usr/local/bin
@@ -47,10 +47,18 @@ jobs:
       - name: Generate content, build the site and the offline Help bundle
         run: python3 tools/setup_help.py
 
+      - name: Check that the PDF and the site line up the same columns
+        run: python3 tools/check_number_columns.py
+
       - name: Build the unstable PDF manual
         run: |
           python3 tools/build_manual_pdf.py --status unstable --strict \
             --output docs-site/build/site/manual/raptor-studio-manual-unstable.pdf
+
+      - name: Check the pages of the PDF manual
+        run: >-
+          python3 tools/check_manual_pdf.py
+          docs-site/build/site/manual/raptor-studio-manual-unstable.pdf
 
       - name: Check coverage, navigation and links
         working-directory: docs-site

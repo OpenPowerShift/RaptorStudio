@@ -41,11 +41,15 @@ The summary sentence follows the fields as you edit them. When a field holds a
 value the input rules refuse, the sentence keeps describing the last accepted
 value.
 
-*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. A name must be unique in the dialog: typing a name another pool already
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+A name must be unique in the dialog: typing a name another pool already
 has puts the old name back and says `A spare pool named 'name' already exists;
 names must be unique.` If a duplicate name remains when you press *Apply*, the
 dialog asks `These names appear on more than one entry:` and offers *Apply
-anyway* or *Cancel*. The rules limit the initial stock and both costs to 0 to
+anyway* or *Cancel*.
+
+The rules limit the initial stock and both costs to 0 to
 999,999,999. With RSO on, new spares per order must be 1 to 99,999 and the
 arrival interval at least 0.000001. With ESO on, the shipping time must be at
 least 0.000001. With SLO on, the order level must not be negative, the
@@ -91,7 +95,9 @@ press *Apply*.
 |*Help* |button |Opens this section.
 |===
 
-*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. The name must be unique in the dialog; a duplicate puts the old name back
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+The name must be unique in the dialog; a duplicate puts the old name back
 with the message `A resource pool named 'name' already exists; names must be
 unique.` A duplicate that remains asks for confirmation with *Apply anyway* or
 *Cancel*. The number in the pool must be 0 to 9,999. The three costs must be 0
@@ -143,9 +149,12 @@ maintenance on and *PM triggered* set to this trigger. If no block uses the
 trigger, the summary says so, and a firing then changes nothing. The summary
 is updated as you edit the fields.
 
-*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. The name must be unique in the dialog; a duplicate puts the old name back
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+The name must be unique in the dialog; a duplicate puts the old name back
 with the message `A trigger named 'name' already exists; names must be unique.`
 A duplicate that remains asks for confirmation with *Apply anyway* or *Cancel*.
+
 The offset must be 0 to 999,999,999.999999. *Repeats* is stored as 0 or 1.
 Empirical is not offered for a trigger.
 

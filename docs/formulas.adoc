@@ -4,35 +4,34 @@
 :sectnums:
 :stem: asciimath
 
-One page, every metric the engine reports, as an equation. For the
-plain-English version of each idea, with a story attached, read the
-book (xref:user-guide-start:ch00-welcome.adoc[User Guide]); for what
-each dialog field does, read the
-xref:reference:manual.adoc[Reference Manual]. This page is the thing to keep
-open while you read a report and want to know exactly what a number
-means.
+Every metric that RAPTOR Studio reports, as an equation. Keep this open while
+you read a report and want to know exactly what a number means. The
+xref:user-guide-start:ch00-welcome.adoc[User Guide] teaches the ideas with
+worked examples, and the xref:reference:manual.adoc[Reference Manual] says what
+each command and field does.
 
 Notation: *Green* = fully functioning, *Yellow* = degraded but still
 delivering, *Red* = down. These are the colours of the health bar; Blue
 (cold standby) and Brown/Orange (idle, PM) count as neither uptime nor
-downtime unless a formula below says otherwise. Formulas are typeset
-from AsciiMath, so they display without a network connection.
+downtime unless a formula below says otherwise.
 
 [[formulas]]
 == System-level metrics
 
-[cols="2,5,3",options="header"]
+[cols="2,7",options="header"]
 |===
-|Metric |Formula |Reads as
+|Metric |Formula, and what it means
 
 |Operational availability (stem:[A_o])
 |stem:[A_o = ("Green" + "Yellow") / ("Green" + "Yellow" + "Red")]
-|Fraction of time the system delivers *something*. What the
+
+Fraction of time the system delivers *something*. What the
 Final Results "Availability" row reports.
 
 |Mean Time Between Downing Events (MTBDE)
 |stem:["MTBDE" = "Uptime" / ("number of downing events")]
-|Average stretch of working time between one stoppage and the next.
+
+Average stretch of working time between one stoppage and the next.
 Uptime here is Green + Yellow. Raptor works this out *in each run* and
 then averages the runs, and a run with no outage gives its whole length
 (shown with `>`). So when outages are rare, MTBDE is a floor and reads
@@ -43,24 +42,27 @@ the table as *Time between outages, pooled*, `simulate` returns it as
 
 |Mean Down Time (MDT)
 |stem:["MDT" = "Downtime" / ("number of downing events")]
-|Average length of one stoppage. Downtime here is Red time only.
+
+Average length of one stoppage. Downtime here is Red time only.
 
 |Dependability (stem:[D_o])
 |stem:[D_o = "Mission uptime" / "Mission total time"]
-|Like stem:[A_o], but scoped to one mission's phases rather than the whole
+
+Like stem:[A_o], but scoped to one mission's phases rather than the whole
 run — only ever printed for a *phased* model. Mission uptime
 excludes standby/PM/dependency time that stem:[A_o]'s Green+Yellow would
 still count.
 
 |Reliability (stem:[R])
 |stem:[R = ("missions completed with no system failure") / ("missions attempted")]
-|Fraction of trials that never went Red before mission end. What
-xref:user-guide-start:ch01-first-model.adoc[the lantern chapter] calls
-"reliability".
+
+Fraction of trials that never went Red before mission end. The User
+Guide introduces it in xref:user-guide-start:ch01-first-model.adoc[its first model].
 
 |Delivered capacity fraction
 |stem:["Mean_Flow" / "FlowGenerated"]
-|With capacity analysis on: the fraction of the generated flow the system
+
+With capacity analysis on: the fraction of the generated flow the system
 delivers, averaged over time. stem:[A_o] only asks whether *any* flow
 reaches the end, so a system running at half capacity still counts as up.
 `Mean_Flow` is the Start node's time-averaged flow, the Final Results row
@@ -68,12 +70,14 @@ of that name.
 
 |Lost flow
 |stem:["Lost_Flow" = "FlowGenerated" - "Mean_Flow"]
-|The flow not delivered, on average. Multiplied by the run length it is
+
+The flow not delivered, on average. Multiplied by the run length it is
 the energy (or product) not supplied. The Final Results `AveLostFlow` row.
 
 |Standard error of the mean (SEM)
 |stem:["SEM" ~~ "StDev" / sqrt(n)], and for a proportion stem:[p]: stem:["SEM" ~~ sqrt((p(1-p))/n)]
-|Mean stem:[+-] 2 stem:[xx] SEM is roughly a 95% interval — a normal
+
+Mean stem:[+-] 2 stem:[xx] SEM is roughly a 95% interval — a normal
 approximation. It weakens near p = 0 or p = 1, exactly where a
 99.9%-availability target lives; see <<rare-events>>.
 |===
@@ -95,18 +99,20 @@ These describe one block, not the whole system. The book's glossary
 uses MTBDE/MDT for the *system*; the same shape of arithmetic applies
 one level down, with different names in wider reliability practice:
 
-[cols="2,5,3",options="header"]
+[cols="2,7",options="header"]
 |===
-|Metric |Formula |Notes
+|Metric |Formula, and what it means
 
 |Mean Time To Failure (MTTF)
 |stem:["MTTF" = E["failure time"]]
-|Mean of the block's own Failure Dist — see <<dist-means>>. Used for
+
+Mean of the block's own Failure Dist — see <<dist-means>>. Used for
 non-repairable parts (Repair Dist = None).
 
 |Mean Time Between Failures (MTBF)
 |stem:["MTBF" = "MTTF" + "MTTR"], for a repaired, as-good-as-new part
-|Only equals MTTF when repair time is zero. Confusing MTBF (one part)
+
+Only equals MTTF when repair time is zero. Confusing MTBF (one part)
 with MTBDE (the whole system) is the single most common mix-up in
 reliability conversation — they answer different questions at
 different levels, and the system number is *never* just the smallest
@@ -114,13 +120,15 @@ component MTBF.
 
 |Mean Time To Repair (MTTR)
 |stem:["MTTR" = E["repair time"] + E["pre-LDT"] + E["post-LDT"]]
-|Mean total down time for one repair. In availability mode the solver's
+
+Mean total down time for one repair. In availability mode the solver's
 component `mttr` also includes the mean pre- and post-repair logistic
 delays, because those are down time in the same cycle.
 
 |Failure rate (λ)
 |stem:[lambda(t) = f(t) / (R(t))], the hazard function
-|Only constant (stem:[lambda = 1 // "MTBF"]) for the Exponential distribution — see
+
+Only constant (stem:[lambda = 1 // "MTBF"]) for the Exponential distribution — see
 <<hazard>>. For every other distribution, λ changes with age, and
 quoting one number is a simplification.
 |===
@@ -139,28 +147,32 @@ Write stem:[A] for the chosen measure's mean across runs (availability by
 default; reliability and dependability are selectable), stem:[A_0] for the
 ordinary run and stem:[u = 1 - A] for the corresponding unavailability.
 
-[cols="2,4,4",options="header"]
+[cols="2,7",options="header"]
 |===
-|Measure |Formula |Answers
+|Measure |Formula, and what it means
 
 |Birnbaum (stem:[I_B])
 |stem:[I_B(i) = A_i^"perfect" - A_i^"failed"]
-|If this block's own availability moved, how far would the system move?
+
+If this block's own availability moved, how far would the system move?
 The largest value is the block the system is most sensitive to.
 
 |Risk Achievement Worth (RAW)
 |stem:["RAW"(i) = u_i^"failed" / u_0]
-|How much worse is the system with this block dead, relative to now?
+
+How much worse is the system with this block dead, relative to now?
 RAW of 1 means no effect; 10 means ten times the downtime.
 
 |Risk Reduction Worth (RRW)
 |stem:["RRW"(i) = u_0 / u_i^"perfect"]
-|How much better could the system be if this block never failed?
+
+How much better could the system be if this block never failed?
 RRW of 1 means nothing to gain; 2 means half the downtime.
 
 |Vesely–Fussell (stem:[I_"VF"])
 |stem:[I_"VF"(i) = (A_i^"perfect" - A_0) / u_0]
-|The share of the current downtime that this block is responsible for.
+
+The share of the current downtime that this block is responsible for.
 |===
 
 "Perfect" means the block's failure law cannot fire inside the run; "failed"
@@ -365,16 +377,16 @@ fast as the target tightens:
 |Target unavailability |Trials for SEM ≈ 10% of the target |Trials for SEM ≈ 30% of the target
 
 |1% (two nines)
-|~10 000
-|~1 100
+|~10,000
+|~1,100
 
 |0.1% (three nines)
-|~100 000
-|~11 000
+|~100,000
+|~11,000
 
 |0.01% (four nines)
-|~1 000 000
-|~110 000
+|~1,000,000
+|~110,000
 |===
 
 Rule of thumb: stem:[n ~~ (p(1-p)) / ("SEM")^2], so for the same *relative*
@@ -502,7 +514,7 @@ Criticality is the unavailability removable by making a block perfect:
 
 [stem]
 ++++
-C_i = I_B(i) (1 - A_i) / (1 - A_sys)
+C_i = I_B(i) (1 - A_i) / (1 - A_"sys")
 ++++
 
 [[analytical-solver]]
@@ -521,7 +533,7 @@ evaluation
 
 [stem]
 ++++
-P_sys = Pr(F(x_1, ..., x_n) = 1)
+P_"sys" = "Pr"(F(x_1, ..., x_n) = 1)
 ++++
 
 - Reliability mode uses stem:[p_i = R_i(t)] and requires non-repairable
@@ -535,16 +547,16 @@ From the same diagram:
 |===
 |Quantity |Formula
 
-|System density |stem:[f_sys(t) = -d P_sys/dt]
-|System hazard |stem:[lambda_sys(t) = f_sys(t) / P_sys(t)]
-|MTTF |stem:["MTTF" = int_0^oo P_sys(t) dt]
-|BX life |stem:[P_sys(B_X) = 1 - X/100]
-|Conditional reliability |stem:[R_sys(t + tau) / R_sys(t)]
-|Birnbaum importance |stem:[I_B(i) = P_sys (x_i = 1) - P_sys (x_i = 0)]
-|RAW |stem:["RAW"(i) = (1 - P_sys (x_i = 0)) / (1 - P_sys)]
-|RRW |stem:["RRW"(i) = (1 - P_sys) / (1 - P_sys (x_i = 1))]
-|Vesely–Fussell |stem:[I_"VF"(i) = (P_sys (x_i = 1) - P_sys) / (1 - P_sys)]
-|Criticality |stem:[C_i = I_B(i) (1 - p_i) / (1 - P_sys)]
+|System density |stem:[f_"sys"(t) = -d P_"sys"/dt]
+|System hazard |stem:[lambda_"sys"(t) = f_"sys"(t) / P_"sys"(t)]
+|MTTF |stem:["MTTF" = int_0^oo P_"sys"(t) dt]
+|BX life |stem:[P_"sys"(B_X) = 1 - X/100]
+|Conditional reliability |stem:[R_"sys"(t + tau) / R_"sys"(t)]
+|Birnbaum importance |stem:[I_B(i) = P_"sys" (x_i = 1) - P_"sys" (x_i = 0)]
+|RAW |stem:["RAW"(i) = (1 - P_"sys" (x_i = 0)) / (1 - P_"sys")]
+|RRW |stem:["RRW"(i) = (1 - P_"sys") / (1 - P_"sys" (x_i = 1))]
+|Vesely–Fussell |stem:[I_"VF"(i) = (P_"sys" (x_i = 1) - P_"sys") / (1 - P_"sys")]
+|Criticality |stem:[C_i = I_B(i) (1 - p_i) / (1 - P_"sys")]
 |===
 
 The Vesely–Fussell column is the share of the system's unavailability that
@@ -620,15 +632,16 @@ Raptor 7 prints them; this page is not duplicated into the application.
 
 These are observers: they replay the event log and the capacity sink after
 a run, and never change a result. The full definitions and the three
-criticality indices are in the Advisor help (the Advisor page).
+criticality indices are in xref:reference:advisor.adoc[the Advisor's rules].
 
-[cols="2,5,3",options="header"]
+[cols="2,7",options="header"]
 |===
-|Measure |Formula |Reads as
+|Measure |Formula, and what it means
 
 |DTCI of element stem:[e]
 |stem:["DTCI"_e = ("Red time in outages"_e) / ("total Red time")]
-|Share of the system's downtime caused by outages that element started.
+
+Share of the system's downtime caused by outages that element started.
 Pooled over the runs: the element's Red time summed over every run, over
 the total Red time summed over every run. Its SEM is the delta-method
 standard error of that ratio. (Averaging each run's own share would weigh
@@ -636,18 +649,21 @@ a run with a minute of downtime like a run with a day.)
 
 |DECI of element stem:[e]
 |stem:["DECI"_e = ("outages started by"_e) / ("all system outages")]
-|Share of downing *events* the element started, regardless of how long
+
+Share of downing *events* the element started, regardless of how long
 they lasted. Pooled over the runs, like DTCI.
 
 |FCI of element stem:[e]
 |stem:["FCI"_e = ("failure outages started by"_e) / ("all failure outages")]
-|DECI restricted to outages whose initiator failed rather than going into
+
+DECI restricted to outages whose initiator failed rather than going into
 planned maintenance.
 
 |Share of lost capacity (proportional)
 |stem:[L(t) = max(0, F_"gen" - F(t))], then
 stem:["lost"_e = sum_t L(t) dot w_e / (sum_j w_j)]
-|At every instant the lost flow is shared among the elements that were
+
+At every instant the lost flow is shared among the elements that were
 down, in proportion to their *standalone capacity contribution* stem:[w].
 Shares sum to the engine's own lost flow, every run. Reported pooled over
 the runs, like DTCI: the element's lost energy summed over every run, over
@@ -655,7 +671,8 @@ all lost energy summed over every run, with the delta-method SEM.
 
 |Standalone capacity contribution
 |stem:[w_e = F_"gen" - F("only" e "down")]
-|The flow lost if that element alone were down, from the Failure Effects
+
+The flow lost if that element alone were down, from the Failure Effects
 view (no simulation, no random draw). Elements Idle through a dependency
 on a block or an event are charged to the element they depend on. The
 *Of which via dependants* figure is the part of that charge the Idle
@@ -668,23 +685,27 @@ zeros.
 
 |Marginal lost capacity
 |stem:[w_e(t) = L(t) - L(t; e "restored")]
-|Answers "what would fixing this one buy?"; overlapping losses are
+
+Answers "what would fixing this one buy?"; overlapping losses are
 counted once per element, so the shares need **not** add up to the whole.
 
 |Lost energy of an element
 |stem:[E_e = int "lost"_e(t) d t]
-|Flow × time over the statistics window; the element's share of the
+
+Flow × time over the statistics window; the element's share of the
 energy or product not supplied.
 
 |Period availability (a year)
 |stem:[A_p = 1 - ("Red time inside period" p) / ("length of period" p)]
-|Exact slicing of the system's Red intervals, not plot samples. Pooled
+
+Exact slicing of the system's Red intervals, not plot samples. Pooled
 over run-years and reported by year index with P1–P99. The final partial
 period is dropped by default (or pro-rated on request).
 
 |Percentile (nearest rank)
 |stem:[P_k = x_(ceil(k n / 100))]
-|The sorted value's nearest-rank position; stated here because percentiles
+
+The sorted value's nearest-rank position; stated here because percentiles
 have several definitions. `p_below` is a proportion, so it carries a
 Wilson interval.
 |===
@@ -696,6 +717,39 @@ carry with everything up, or a phase or node change reduced the flow.
 An isolated hierarchy's extract generates the flow that enters the
 hierarchy in the whole model, so isolating a hierarchy does not create
 this shortfall by itself.
+
+[[availability-ladder]]
+== The availability ladder
+
+The same downtime can be counted three ways. The difference between the
+rungs is exactly the delay the next cause adds.
+
+[cols="2,7",options="header"]
+|===
+|Rung |Formula, and what it means
+
+|Inherent availability stem:[A_i]
+|stem:[1 - ("hands-on repair time") / T]
+
+Only the repair itself: a design figure.
+
+|Achieved availability stem:[A_a]
+|stem:[1 - ("repair" + "planned maintenance") / T]
+
+Adds planned maintenance: a maintenance-policy figure.
+
+|Operational availability stem:[A_o]
+|stem:["uptime" / T]
+
+Adds logistics, waiting for spares and crews, and dependency holds: what
+the plant actually achieved.
+|===
+
+The downtime rungs are the engine's own split
+(stem:["repair" + "PM" + "logistics" + "still down at the end" + "other"]), and
+they add to the reported downtime; the measure registry
+(`raptor/api/insight/measures.py`) reads them and the application, the
+report and MCP show the same numbers.
 
 == What a reliability block diagram cannot tell you
 
@@ -725,33 +779,3 @@ this shortfall by itself.
 <div class="copyright-footer">Copyright © 2026 OpenPowerShift · RAPTOR Studio.<br>
 Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — thanks, BAH! New code in this port: Apache License 2.0.</div>
 ++++
-
-[[availability-ladder]]
-== The availability ladder
-
-The same downtime can be counted three ways. The difference between the
-rungs is exactly the delay the next cause adds.
-
-[cols="3,3,5",options="header"]
-|===
-|Rung |Formula |Counts
-
-|Inherent availability stem:[A_i]
-|stem:[1 - ("hands-on repair time") / T]
-|Only the repair itself: a design figure.
-
-|Achieved availability stem:[A_a]
-|stem:[1 - ("repair" + "planned maintenance") / T]
-|Adds planned maintenance: a maintenance-policy figure.
-
-|Operational availability stem:[A_o]
-|stem:["uptime" / T]
-|Adds logistics, waiting for spares and crews, and dependency holds: what
-the plant actually achieved.
-|===
-
-The downtime rungs are the engine's own split
-(stem:["repair" + "PM" + "logistics" + "still down at the end" + "other"]), and
-they add to the reported downtime; the measure registry
-(`raptor/api/insight/measures.py`) reads them and the application, the
-report and MCP show the same numbers.

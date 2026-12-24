@@ -71,7 +71,9 @@ model can run, and **why** not when it cannot — for example *✔ Ready ·
 100 trials · 1,000 hours · Whole model · 8 cores · about 676 KB*. It
 starts with ✔ or ✖, so the state does not depend on colour, and it
 always names the run's scope and cores, the two settings that change
-what the numbers mean. The **Run** button (F5) is at the right-hand end
+what the numbers mean.
+
+The **Run** button (F5) is at the right-hand end
 of the same line, lined up with the last section. The
 panel **locks every run setting except *Cores* while a run is in progress**:
 the values it holds are the ones the run is actually using, and a 20-minute
@@ -97,6 +99,7 @@ own — see <<extract-hierarchy>>), *Cores*, *Seed*, and *Streams*. It starts
 closed; RAPTOR Studio remembers whether you left it open. Its heading always
 says the scope and cores (*More options: Whole model · 8 cores*), plus the seed
 and streams when they are not the default, and choosing a hierarchy opens it.
+
 While Animate is on, the run uses one core, and the heading and top line say
 *1 core (Animate)*. **Seed** chooses the random numbers: *Fixed (Raptor 7)*,
 *New each run*, or *Number*. **Streams** chooses whether blocks share one
@@ -114,11 +117,15 @@ batches it adds for this model.
 |Recording
 |Which outputs a run collects. The choices are additive rather than a single
 "level", so you can collect state intervals without a multi-gigabyte event log.
-Hover over a recording to see what it feeds. The **Detailed event log** feeds
+Hover over a recording to see what it feeds.
+
+The **Detailed event log** feeds
 the Event Log tab, Downtime drivers, the Story's causes, the Advisor's downtime
 checks, and the canvas downtime layers, so while it is off a line under it says
 they will be empty. A sample interval appears under its plot while that plot is
-on. A dependent plot is **disabled and says what it needs** — *Capacity plot
+on.
+
+A dependent plot is **disabled and says what it needs** — *Capacity plot
 (needs Capacity)* — until its analysis is on, and turning an analysis off
 clears the plot it fed. The estimated size on disk appears at the bottom of the
 section.

@@ -114,10 +114,13 @@ produces full reports.
 While you step, the **Live Log** tab lists the
 events of the run on screen. It follows every step: the rows the latest
 step added are tinted and in bold, and the newest row is kept in view.
+
 The selector above the list reads *Run 2 of 5 (stepping)*; its arrows
 and drop-down bring back any run that has already finished, so you can
 read run 1 again while run 2 is stepped. Stepping on leaves a finished
-run alone; choose the last entry to follow the live run again. The list
+run alone; choose the last entry to follow the live run again.
+
+The list
 holds the newest 5,000 rows of a run and says so when it is cutting; the
 full log is in the Results Event Log when the runs end. Clicking a row
 finds its element on the diagram.
@@ -133,27 +136,25 @@ system-status square as *Phase n/N · name*, followed by *MISSION* or
 *Nonmission*; it stays visible while stepping, during Continue and in
 Failure Effects View, and clears when the run or view ends.
 
-During any run the left of the status bar is the **run clock**: *Run 3
-of 10*, then *t =* the simulated time (while Animate is on), then how the
-run is going (*Running (8 cores)*, *Paused (8 cores)*, *Finishing*),
-then the time left, in short form (*< 1 min left*, *≈ 4 min left*, *≈ 1 h 6
-min left*). Hover over the estimate for the full sentence, with the expected
-completion time (*Approximately 1.1 hrs left, completion expected around
-3:40pm today*). With Animate off the position reads *3 of 10 runs
-complete* and there is no time. Each number has its own cell, sized for
-the largest value it can show in this run (the run length for the time)
-and right-aligned, so the digits stay still while they count up; the run
-mode and the estimate have fixed cells too (a long mode, such as *Paused
-(2 of 8 cores)*, ends in "…", its words in the tooltip). On a crowded
-status bar (a narrow window, a long validation badge, a wide font), the
-numbers and the estimate stay visible. RAPTOR Studio first hides the run mode,
-then the *Run* and *t =* captions. If that is not enough, it hides the readouts
-at the right end until the run ends, as it does for a passing message. The
-Results dock shows the same figures. The readouts on the right are fixed in
-the same way.
-Turning Animate off runs at full speed on several cores (see
-<<cores>>); the speed dial then greys out, because an
-animation speed only means something when something is being animated.
+During any run, the left of the status bar is the *run clock*. It shows, in
+order:
+
+* the run: *Run 3 of 10*. With *Animate* off it reads *3 of 10 runs complete*
+* *t =* the simulated time, while *Animate* is on
+* how the run is going: *Running (8 cores)*, *Paused (8 cores)* or *Finishing*
+* the time left: *< 1 min left*, *≈ 4 min left* or *≈ 1 h 6 min left*. Hover over
+  it for the expected completion time.
+
+The numbers are right-aligned in cells of a fixed width, so the digits stay still
+while they count up. A long run mode ends in "…", and its tooltip has the words.
+
+When the status bar is crowded, the numbers and the time left stay. RAPTOR Studio
+first hides the run mode, then the *Run* and *t =* captions, and then the
+readouts at the right end until the run ends. The Results panel shows the same
+figures.
+
+With *Animate* off, a run goes at full speed on several cores (see <<cores>>). The
+speed dial is then greyed, because there is no animation to slow down.
 
 **Animate is a display setting, not part of the model.** Toggling it
 never marks your file unsaved, adds nothing to the undo stack, and works
@@ -163,43 +164,64 @@ level and the pan position are.
 
 === Failure Effects View
 
-**Failure Effects** opens Failure Effects View: the model is shown
-all-operating (phase 1, for a phased model), with nothing simulated and
-no dice thrown. Click a block to fail it, click it again to put it
-back; an element a dependency has forced to fail, idle or into
-maintenance is drawn hatched, and clicking a hatched block cycles
-through the other outcomes its dependency allows. In the live and
-Failure Effects views, Linked elements get a teal outer frame and Cut
-elements get a red X on their links at the boundary; a phased block's
-under- or over-stress adds a chevron outside its lower or upper edge, so
-markers never cover block text. **Fail** and
-**Repair** do the same for the selected block or event (or arm the next
-click). On a phased model **Prev Phase** and **Next Phase** move through
-the phases (applying each phase's Cut, Linked and stress changes),
-**Clear Failures** repairs everything but stays in the phase, and
-**Reset All** returns to phase 1 with everything operating. **Status**
-opens the system-status summary (failed components, induced failures,
-down and degraded nodes, system colour) and **Log** appends the same
-text to a file, byte for byte what a Failure Effects log contains. They sit on the
-**Debug** tab beside the stepping verbs.
+*Failure Effects* shows what a failure does to the system, with nothing simulated
+and no random numbers drawn. The model starts with everything operating, in phase
+1 if it has phases. The commands are on the *Debug* tab, beside those for
+stepping.
 
-While the view is open, the **Failure Effects** panel (a tab beside the
-Inspector; **View ▸ Panels ▸ Failure Effects** hides or shows it) gives
-the same state as a table that updates on every click. A badge and a
-headline give the system colour and counts ("Red · 1 failed block").
-The rows are grouped: **System** (status, the phase on a phased model),
-**Failures** (failed, induced, idle, PM, cut and linked elements, each
-with its state), **Effects** (down and degraded nodes and subsystems)
-and **Capacity** (delivered and lost flow and each node's flow, when
-capacity analysis is on). Right-click a row and choose **Go to element**
-to open its hierarchy and select it on the canvas. **Copy selected** and
-**Copy all** copy rows as tab-separated text for a spreadsheet (with a
-Category column giving Raptor 7's list name, such as "Induced
-failures"); **Copy summary** copies the full status text, as **Log**
-writes it. Failure Effects View and a simulation are separate modes:
-**Run**, or any step command, leaves the view and starts the simulation,
-and editing the model closes it. `raptor fev` applies the same Failure
-Effects actions from the command line. The Weak Link, Capacity and Cost
-switches are run settings, so they live in the Run panel's **Results to
-calculate** section. A walkthrough is in the User Guide's
-xref:user-guide-analysis:ch15-debugger.adoc[debugger chapter].
+[cols="2,5",options="header"]
+|===
+|To |Do this
+
+|Fail an element, or put it back
+|Click it. *Fail* and *Repair* do the same for the selected block or event, or for
+the next one you click.
+
+|See the other outcomes that a dependency allows
+|Click a hatched element. Hatching marks an element that a dependency has forced to
+fail, idle or go into maintenance.
+
+|Move through the phases
+|Select *Prev Phase* or *Next Phase*. Each phase's cut, linked and stress changes
+are applied.
+
+|Repair everything and stay in the phase
+|Select *Clear Failures*.
+
+|Return to phase 1 with everything operating
+|Select *Reset All*.
+
+|Read a summary
+|Select *Status*. It lists failed components, induced failures, nodes that are down
+or degraded, and the system colour.
+
+|Keep the summary
+|Select *Log*. It adds the same text to a file, exactly as a Failure Effects log
+holds it.
+|===
+
+While you step and in this view, a linked element has a teal outer frame, and a cut
+element has a red X on its links. A chevron outside the lower or upper edge of a
+block means that the phase stresses it less or more than usual.
+
+While the view is open, the *Failure Effects* panel gives the same state as a
+table, which follows every click. It is a tab beside the Inspector. *View ▸ Panels
+▸ Failure Effects* hides or shows it. A headline gives the system's colour and the
+number of failures ("Red · 1 failed block"), and the rows are in groups:
+
+*System*:: The status, and the phase of a phased model.
+*Failures*:: Elements that are failed, induced, idle, in maintenance, cut or linked.
+*Effects*:: Nodes and subsystems that are down or degraded.
+*Capacity*:: The flow delivered and lost, and the flow at each node, when capacity
+analysis is on.
+
+Right-click a row and select *Go to element* to see it on the canvas. *Copy
+selected* and *Copy all* copy rows for a spreadsheet, with a Category column that
+has Raptor 7's name for the list, such as "Induced failures". *Copy summary* copies
+the text that *Log* writes.
+
+Failure Effects View and a simulation are separate. *Run*, or any step command,
+leaves the view and starts the simulation, and editing the model closes the view.
+From a terminal, `raptor fev` applies the same actions. The User Guide's
+xref:user-guide-analysis:ch15-debugger.adoc[debugger chapter] walks through an
+example.

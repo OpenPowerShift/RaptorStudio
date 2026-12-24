@@ -63,7 +63,7 @@ quote it.
 
 def render() -> str:
     from raptor.api.advisor import list_rules
-    rows = ["[cols=\"1,2,4,2\",options=\"header\"]",
+    rows = ["[cols=\"2,2,6,2\",options=\"header\"]",
             "|===",
             "| Rule | Level | Finding | Basis",
             ""]

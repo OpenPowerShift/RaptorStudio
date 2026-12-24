@@ -111,7 +111,7 @@ raptor advise [options] [MODEL...]
 |`--list-rules` |List every rule and exit.
 |`--ignore` `RULE[@TARGET]` |Dismiss a finding in the model file (written back): RULE for every finding of it, RULE@block:3 for one; repeatable.
 |`--restore` `RULE[@TARGET]` |Bring back a dismissed finding (written back); repeatable.
-|`--reason` `TEXT` |Why the `--ignore`d findings do not apply (kept in the model).
+|`--reason` `TEXT` |Why the findings that `--ignore` names do not apply (kept in the model).
 |===
 // END GENERATED advise
 
