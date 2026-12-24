@@ -22,6 +22,12 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from raptor.api.run import RunResult
+from raptor.core.run_experiment import RUN_DEFAULTS, STOP_CONFIDENCES
+
+#: The stop-early setting of a run that has never had one, and the
+#: confidence levels it may use.
+STOP_DEFAULTS = RUN_DEFAULTS["stop_when"]
+CONFIDENCES = STOP_CONFIDENCES
 
 #: Metric aliases users write -> per-run field.
 METRIC_FIELDS = {

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 
-from raptor.core.run_experiment import RUN_DEFAULTS, STOP_CONFIDENCES
+from raptor.api.scenarios.stopping import CONFIDENCES, STOP_DEFAULTS
 from raptor.gui import i18n
 from raptor.gui.ui.flow_layout import FlowLayout
 
@@ -90,7 +90,7 @@ class StopWhen(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._setting = dict(RUN_DEFAULTS["stop_when"])
+        self._setting = dict(STOP_DEFAULTS)
         self._runs = 0
         tip = ("End the run before its last trial once the answer is precise "
                "enough. Trials is then the most it will run. You can turn this "
@@ -112,7 +112,7 @@ class StopWhen(QWidget):
             "value. For availability, reliability and delivered capacity fraction it is "
             "a share of the part that is lost.")
         self.confidence = QComboBox()
-        for level in STOP_CONFIDENCES:
+        for level in CONFIDENCES:
             self.confidence.addItem(i18n.tr("{n} % confidence").format(
                 n=f"{100 * level:.0f}"), level)
         self.confidence.setAccessibleName("Confidence")
