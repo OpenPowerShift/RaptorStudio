@@ -2101,12 +2101,16 @@
       <translation>Preferencias ▸ Trabajo ▸ Volver a mostrar todas las confirmaciones la recupera</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>Se recuperó un modelo no guardado; use Guardar como para conservarlo</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>Copia de recuperación encontrada</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>Se recuperó un modelo no guardado; use Guardar como para conservarlo</translation>
+      <source>Open Failed</source>
+      <translation>No se pudo abrir</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -9141,10 +9145,6 @@ Continue?</source>
     <message>
       <source>Example Not Found</source>
       <translation>Ejemplo no encontrado</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>No se pudo abrir</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -23549,6 +23549,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>por lo que cada mantenimiento se omite o queda a la espera de uno</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>duración del MP</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>No hay ningún camino de Inicio a Fin -- el flujo del modelo está interrumpido (compruebe las conexiones y los enlaces de las jerarquías)</translation>
     </message>
@@ -23893,6 +23897,14 @@ Open it now?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>Copia de recuperación guardada automáticamente — %1 (restaurada automáticamente tras un cierre inesperado)</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>No se pudo abrir %1:
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25687,14 +25699,6 @@ Continue and save plain values only?</source>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1: no hay resultados guardados en este archivo comprimido</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>No se pudo abrir %1:
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

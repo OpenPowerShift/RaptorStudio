@@ -101,3 +101,19 @@ def test_the_uv_lock_sync_script_rewrites_only_the_own_version(tmp_path):
     assert (tmp_path / "uv.lock").read_text() == lock.replace(
         'raptor-studio"\nversion = "0.9.0"', 'raptor-studio"\nversion = "0.10.0"')
     assert mod.sync(tmp_path) == ("0.10.0", "0.10.0")
+
+
+def test_the_github_release_is_public_only_after_every_check():
+    """release-please cuts a tag and a draft; release.yml publishes the draft
+    last, so a failed check cannot leave an empty public release."""
+    config = json.loads((REPO / "release-please-config.json").read_text())
+    assert config["draft"] is True
+    assert config["force-tag-creation"] is True, (
+        "GitHub creates no tag for a draft, so release.yml would never start")
+    workflow = (REPO / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8")
+    assert "types: [published]" not in workflow
+    assert workflow.count("--draft=false") == 1
+    last_job = workflow[workflow.index("\n  publish-release:"):]
+    assert "needs: checksums" in last_job
+    assert "--draft=false" in last_job

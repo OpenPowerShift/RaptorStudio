@@ -143,7 +143,7 @@ def test_an_extra_null_change_is_no_measurable_gain(tmp_path):
 def test_a_model_without_downtime_says_so(tmp_path):
     spec = _spec()
     for block in spec["blocks"]:
-        block.update({"fail_dist": "Fixed", "fail_params": [1e9, 0, 0]})
+        block.update({"fail_dist": "Fixed", "fail_params": [9e8, 0, 0]})
     ws, mid = _workspace(tmp_path, spec)
     result = recommend(ws, mid, trials=3, seed=1)
     assert result.rows == [] and "No system downtime" in result.caption

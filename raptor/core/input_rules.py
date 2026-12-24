@@ -104,6 +104,8 @@ def control_problem(text: str) -> str | None:
     return f"contains a control or invisible character (U+{ord(m.group()):04X})"
 
 def _num(row: dict, col: str) -> float | None:
+    """The cell's number, or None for an empty, unreadable or non-finite one.
+    A non-finite cell is not simply skipped: `_finite_row` reports it."""
     v = row.get(col)
     if v in (None, ""):
         return None
@@ -848,7 +850,7 @@ def _node_phase_ks(row: dict) -> list[int]:
         if token not in ("C", "L", ""):
             try:
                 ks.append(int(float(token)))
-            except ValueError:
+            except (ValueError, OverflowError):
                 continue
     return ks
 
@@ -926,6 +928,8 @@ def dialog_row_violations(section: str, row: dict, units: str = "") -> list[Viol
     """The rules one row of a pool or trigger dialog breaks on its own
     (SPARE_POOL_DATA, RESOURCE_DATA, TRIGGERS; [] for any other section)."""
     out: list[Violation] = []
+    if section in ("SPARE_POOL_DATA", "RESOURCE_DATA", "TRIGGERS"):
+        _finite_row(row, section, out)
     if section == "SPARE_POOL_DATA":
         _check_spare_pool(row, out)
     elif section == "RESOURCE_DATA":
@@ -1091,6 +1095,7 @@ def _check_values(rbd, out: list[Violation], keys: _Keys | None = None) -> None:
     in any text. A run would fail on the first two; the legacy file would be
     corrupted by the last (a newline starts a new row)."""
     keys = keys or _Keys()
+    _check_finite(rbd, out, keys)
     _check_dist_codes(rbd, out, keys)
     _check_numbers(rbd, out, keys)
     _check_control_chars(rbd, out, keys)
@@ -1120,12 +1125,99 @@ def _dist_codes_row(row: dict, section: str, cols, zero_ok: bool,
                                  "(a whole number from 1 to 22)."))
 
 
+#: Columns that hold a name or a keyword: "Nan" and "Inf" are legal names
+#: there. Every other column is a number (or a list of them).
+_TEXT_COLUMNS = frozenset({
+    "blockName", "eventName", "Name", "hierarchyName", "PoolName",
+    "SparePoolName", "Resource1Name", "TriggerName", "PhaseName", "pmTrig",
+    "SpType", "DepType", "depType", "FromType", "ToType", "units",
+    "imageString", "graphicsUse", "nodeAnalType", "TerminationType"})
+
+#: Quick whole-row test for a cell that could read as NaN or an infinity
+#: (`nan`, `-inf`, `1e999`, 400 digits); the default sparing type
+#: "Infinite" does not match. Only a row that matches is read cell by cell.
+_NON_FINITE_RE = re.compile(r"\bnan\b|\binf(?:inity)?\b|[\d.]e|[\d_]{300}", re.IGNORECASE)
+
+#: How a finding names a row of each section: (label, name column).
+_ROW_LABELS = {
+    "BLOCK_DATA": ("Block", "blockName"), "EVENT_DATA": ("Event", "eventName"),
+    "NODE_DATA": ("Node", "Name"), "HIERARCHY_DATA": ("Hierarchy", "hierarchyName"),
+    "LINK_DATA": ("Link", ""), "SPARE_POOL_DATA": ("Spare pool", "PoolName"),
+    "RESOURCE_DATA": ("Resource pool", "PoolName"),
+    "TRIGGERS": ("Trigger", "TriggerName"), "PHASES": ("Phase", "PhaseName"),
+    "SYSTEM_DATA": ("System", ""),
+}
+
+
+def _non_finite(raw: object) -> bool:
+    """True when a cell holds a NaN or an infinity, alone or in a list of
+    numbers (Empirical points, a phase cell's `"A: 1.0"`)."""
+    for token in str(raw).replace(":", " ").split():
+        try:
+            if not math.isfinite(float(token)):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def _row_label(section: str, row: dict) -> str:
+    label, name_col = _ROW_LABELS.get(section, (section, ""))
+    ident = f" {_short(row['ID'])}" if "ID" in row else ""
+    name = f" '{_short(row.get(name_col, ''))}'" if name_col else ""
+    return f"{label}{ident}{name}"
+
+
+def _finite_row(row: dict, section: str, out: list[Violation]) -> None:
+    """Every numeric cell of one row must be finite. NaN and the infinities
+    read as "no value" to the range rules (`_num`), so without this one they
+    would pass every rule and reach the engine."""
+    if _NON_FINITE_RE.search(" ".join(map(str, row.values()))) is None:
+        return
+    for col, raw in row.items():
+        if col in _TEXT_COLUMNS or col.startswith("_rbds") or not _non_finite(raw):
+            continue
+        rule = ("param" if col in _PARAM_COLUMNS
+                else "coord" if col in ("xPos", "yPos") else "number")
+        out.append(Violation(f"value.{rule}.{col}", "value", _row_label(section, row),
+                             f"{col} {str(raw)[:40]!r} must be a finite number."))
+
+
+def _finite_experiment(rbd, out: list[Violation]) -> None:
+    """The same rule for the run experiment, which is not stored in cells."""
+    def walk(value: object, path: str) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                walk(item, f"{path}.{key}" if path else str(key))
+        elif isinstance(value, float) and not math.isfinite(value):
+            out.append(Violation(f"value.number.{path}", "value", "Run settings",
+                                 f"{path} {value!r} must be a finite number."))
+    walk(getattr(rbd, "experiment", None), "")
+
+
+def non_finite_violations(rbd) -> list[Violation]:
+    """Every NaN or infinity stored where the model needs a number."""
+    out: list[Violation] = []
+    _check_finite(rbd, out, _Keys())
+    return out
+
+
+def _check_finite(rbd, out: list[Violation], keys: _Keys) -> None:
+    for section in rbd.sections:
+        if section == "COMMENTS":          # free text
+            continue
+        for row in _rows(rbd, section):
+            _memo(("finite", section), keys(row), out,
+                  lambda o, row=row, section=section: _finite_row(row, section, o))
+    _finite_experiment(rbd, out)
+
+
 def _params_row(row: dict, out: list[Violation]) -> None:
     ident = f"Block {row.get('ID')} '{row.get('blockName', '')}'"
     for col in _PARAM_COLUMNS:
         raw = row.get(col)
-        if raw in (None, "") or _num(row, col) is not None:
-            continue
+        if raw in (None, "") or _num(row, col) is not None or _non_finite(raw):
+            continue              # `_finite_row` reports a NaN or infinity
         out.append(Violation(f"value.param.{col}", "value", ident,
                              f"{col} {raw!r} must be a finite number."))
 
@@ -1133,8 +1225,8 @@ def _params_row(row: dict, out: list[Violation]) -> None:
 def _coords_row(row: dict, section: str, out: list[Violation]) -> None:
     for col in ("xPos", "yPos"):
         raw = row.get(col)
-        if raw in (None, "") or _num(row, col) is not None:
-            continue
+        if raw in (None, "") or _num(row, col) is not None or _non_finite(raw):
+            continue              # `_finite_row` reports a NaN or infinity
         out.append(Violation(f"value.coord.{col}", "value",
                              f"{section.split('_')[0].title()} {row.get('ID')}",
                              f"{col} {str(raw)[:40]!r} must be a finite number."))
@@ -1276,6 +1368,8 @@ def check_new_rows(rbd, section: str, rows: list[dict]) -> list[Violation]:  # n
     for row in rows:
         _memo(("control", section), keys(row), out,
               lambda o, row=row: _control_chars_row(row, section, o))
+        _memo(("finite", section), keys(row), out,
+              lambda o, row=row: _finite_row(row, section, o))
         if section in _COORD_SECTIONS:
             _memo(("coords", section), keys(row), out,
                   lambda o, row=row: _coords_row(row, section, o))
@@ -1348,6 +1442,7 @@ def check_link_ends(rbd, links: list[dict], *, with_links: bool = True) -> list[
 
         nodes = {oid: row for (k, oid), row in rows_of.items() if k == "node"}
         for link in links:
+            _finite_row(link, "LINK_DATA", out)
             _link_field_row(link, endpoint_name, nodes, capacity, generated, out)
     return out
 

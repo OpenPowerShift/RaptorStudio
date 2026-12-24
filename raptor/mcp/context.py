@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -205,6 +206,31 @@ def check_study(model_id: str, trials: Any, timeout_s: Any, *,
     if variants > MAX_STUDY_VARIANTS:
         raise ValueError(f"this study would run {variants} variants; the most "
                          f"one call may run is {MAX_STUDY_VARIANTS}")
+
+
+def precision_for(raw: dict[str, Any]) -> tuple[Any, bool]:
+    """`(Precision, capped)` for a tool's `precision` argument.
+
+    A `max_trials` or `min_trials` the caller gave is refused above the
+    server cap; one left out is lowered to it, and `capped` then says that
+    `max_trials` was."""
+    from raptor.api.scenarios.stopping import Precision
+    cap = max_runs()
+    try:
+        wanted = Precision(**raw)
+        for name in ("min_trials", "max_trials"):
+            value = getattr(wanted, name)
+            if name in raw and value > cap:
+                raise ValueError(
+                    f"precision.{name}={value} exceeds the server cap of "
+                    f"{cap}; lower it or raise the cap")
+        capped = wanted.max_trials > cap
+        wanted = replace(wanted, min_trials=min(wanted.min_trials, cap),
+                         max_trials=min(wanted.max_trials, cap))
+        wanted.field()
+    except TypeError as exc:
+        raise ValueError(f"bad precision object: {exc}") from exc
+    return wanted, capped
 
 
 #: Variants (each a full batch of trials) one study call may run.

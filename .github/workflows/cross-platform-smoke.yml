@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: cross-platform-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  # Runs on main finish, as in tests.yml.
+  cancel-in-progress: false
 
 jobs:
   smoke:

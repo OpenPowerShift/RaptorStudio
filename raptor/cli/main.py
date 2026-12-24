@@ -261,7 +261,14 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
         return X.REFUSED
     except Exception as exc:                      # noqa: BLE001
         from raptor.api.build import AmbiguousName, ElementNotFound
+        from raptor.api.preflight import InvalidModelError
         from raptor.core.input_rules import InputRuleViolation
+        if isinstance(exc, InvalidModelError):
+            # a study refused the model, as `raptor run` does
+            from raptor.cli.common import invalid_model
+            refusal = invalid_model(exc.errors)
+            print(f"{PROG}: {painted(str(refusal), 'error')}", file=sys.stderr)
+            return refusal.code
         if isinstance(exc, (ElementNotFound, AmbiguousName, InputRuleViolation)):
             # a misspelt or ambiguous name, or a value the input rules
             # refuse (-t 0, -n 99999999999), is a bad command line, not a

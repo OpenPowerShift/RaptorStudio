@@ -1,14 +1,15 @@
 # Releasing RAPTOR Studio
 
 Releases are cut from `main` with [release-please](https://github.com/googleapis/release-please) and published by
-`.github/workflows/release.yml`. Nothing reaches PyPI, the MCP Registry or the Release's downloads until a maintainer
-approves the `pypi` job, after the same files have been published to TestPyPI and smoke-tested.
+`.github/workflows/release.yml`. Nothing reaches PyPI or the MCP Registry until a maintainer approves the `pypi` job,
+after the same files have been published to TestPyPI and smoke-tested. The GitHub Release stays a **draft**, which only
+maintainers can see, until every check, the PyPI publish, the installers and the checksums have succeeded.
 
 ```
-merge to main ─▶ release-please PR ─▶ merge it ─▶ tag vX.Y.Z + GitHub Release
+merge to main ─▶ release-please PR ─▶ merge it ─▶ tag vX.Y.Z + draft Release
   ─▶ tests ─▶ build ─▶ TestPyPI ─▶ smoke test ─▶ ⏸ approve ─▶ PyPI ─▶ MCP Registry
                                                                   ├─▶ PDF manual ─▶ Release asset
-                                                                  └─▶ installers ─▶ SHA256SUMS
+                                                                  └─▶ installers ─▶ SHA256SUMS ─▶ Release public
 ```
 
 The release also builds the offline Antora Help bundle (`docs-bundle` →
@@ -45,7 +46,7 @@ Already done for this repository; repeat only for a fork or a new maintainer.
    Once a project exists, its publisher is on the project's own page (Manage → Publishing). No API tokens are used
    anywhere.
 3. **`RELEASE_PLEASE_TOKEN`** (Settings → Secrets and variables → Actions): a fine-grained personal access token, or a
-   GitHub App token, with *Contents* and *Pull requests* read/write on this repository. A release created with the
+   GitHub App token, with *Contents* and *Pull requests* read/write on this repository. A tag created with the
    default `GITHUB_TOKEN` does not start `release.yml`, so without this secret every release stalls after the tag.
 4. **Actions** (Settings → Actions → General): *Read and write permissions* for workflows.
 
@@ -122,8 +123,8 @@ checks the current version; the release PR only changes the version number.
    version metadata only, and the same tree already passed them on `main`. Check that commit is there and the diff is
    version-only before merging; if the commit is missing, run the workflow again (Actions → Release Please → Run
    workflow) or run the script on the branch yourself. The tag itself is still tested by **Release**'s `test` job.
-6. Merge it. release-please then creates the `vX.Y.Z` tag and a published GitHub Release, which starts **Release** in
-   the Actions tab.
+6. Merge it. release-please then creates the `vX.Y.Z` tag and a draft GitHub Release. The tag starts **Release** in the
+   Actions tab.
 
 If no tag appears after the merge, do not merge another release PR. Check the merged PR still has the
 `autorelease: pending` label (restore it if it was removed), then run **Release Please** again: it tags the merged
@@ -140,8 +141,9 @@ In Actions → **Release** → the run for `vX.Y.Z`:
    the build, installs them in a clean environment (dependencies from PyPI) and runs `tools/release_smoke.py`.
 5. **Publish raptor-studio to PyPI (needs approval)** shows *Waiting*.
 
-If any step before the approval fails, nothing public has happened apart from the TestPyPI upload. Fix the cause on
-`main`, then either re-run the failed jobs (Re-run failed jobs) or, if the fix changes the code, delete the GitHub
+If any step before the approval fails, nothing public has happened apart from the tag and the TestPyPI upload: the
+Release is still a draft and the previous version is still "Latest". Fix the cause on
+`main`, then either re-run the failed jobs (Re-run failed jobs) or, if the fix changes the code, delete the draft
 Release and the tag and let release-please cut the next version.
 
 ### 5. Check TestPyPI yourself, then approve
@@ -161,7 +163,7 @@ Release and the tag and let release-please cut the next version.
    Only our two packages come from TestPyPI (`--no-deps`); everything else comes from PyPI. Do not resolve
    dependencies from TestPyPI: anyone can upload any package name there.
 3. In the waiting job, **Review deployments** → tick `pypi` → **Approve and deploy**. **Reject** stops the release
-   with PyPI, the registry and the downloads untouched.
+   with PyPI and the registry untouched and the Release still a draft.
 
 A PyPI version can never be uploaded twice, even after deleting it. Approve only when you are sure.
 
@@ -177,6 +179,8 @@ These run on their own, about 30 minutes:
 - **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
   Release, together with their CycloneDX SBOMs.
 - **SHA256SUMS**, covering the PDFs, installers and SBOMs, plus the install notes appended to the Release text.
+- **Make the GitHub Release public**: checks both packages are on PyPI, then publishes the draft. If an earlier job
+  failed, this one is skipped and the Release stays a draft; fix that job and re-run it.
 
 ### 7. Verify the release
 
@@ -215,5 +219,5 @@ Then:
 
   This builds the tag's code with `main`'s packaging (`installer/`, `THIRD_PARTY_NOTICES.md`) and workflow steps,
   uploads the installers to that Release and regenerates `SHA256SUMS.txt`. It does not touch PyPI or the MCP
-  Registry.
+  Registry. If the Release is still a draft and its version is on PyPI, it then makes the Release public.
 - **The MCP Registry job failed:** re-run it once PyPI shows the version. It is safe to re-run.

@@ -571,7 +571,7 @@ def store_distribution_values(row: dict[str, str], which: str, dist: int,
 def _as_int(text: str | None) -> int:
     try:
         return int(float(text or "0"))
-    except ValueError:
+    except (ValueError, OverflowError):
         return 0
 
 

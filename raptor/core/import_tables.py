@@ -233,7 +233,8 @@ def _code(row: dict[str, str], column: str, default: int = 19) -> int:
 
 
 def _params(row: dict[str, str], prefix: str, count: int) -> list[float]:
-    return [_num(row, f"{prefix}Param{i}") for i in range(1, count + 1)]
+    # a row has three parameter columns, whatever its stored count claims
+    return [_num(row, f"{prefix}Param{i}") for i in range(1, min(count, 3) + 1)]
 
 
 def _count(row: dict[str, str], column: str, code: int) -> int:

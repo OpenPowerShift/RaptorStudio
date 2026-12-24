@@ -2101,12 +2101,16 @@
       <translation>Preferências ▸ Funcionamento ▸ Mostrar todas as confirmações novamente a restaura</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>Modelo não salvo recuperado — use Salvar como para mantê-lo</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>Cópia de recuperação encontrada</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>Modelo não salvo recuperado — use Salvar como para mantê-lo</translation>
+      <source>Open Failed</source>
+      <translation>Falha ao abrir</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -9141,10 +9145,6 @@ Continuar?</translation>
     <message>
       <source>Example Not Found</source>
       <translation>Exemplo não encontrado</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>Falha ao abrir</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -23549,6 +23549,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>então cada manutenção é pulada ou fica à espera de um</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>duração da MP</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>Nenhum caminho do Início ao Fim -- o fluxo do modelo está interrompido (verifique as conexões e ligações das hierarquias)</translation>
     </message>
@@ -23893,6 +23897,14 @@ Abri-la agora?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>Cópia de recuperação salva automaticamente — %1 (restaurada automaticamente após uma falha do programa)</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>Não foi possível abrir %1:
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25687,14 +25699,6 @@ Continuar e salvar somente os valores simples?</translation>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1: nenhum resultado salvo neste arquivo compactado</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>Não foi possível abrir %1:
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

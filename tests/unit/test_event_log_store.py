@@ -296,8 +296,10 @@ def _workspace_run(tmp_path, **kwargs):
     from raptor.api.workspace import Workspace
     ws = Workspace(tmp_path)
     mid = ws.open_model(EVENTS_MODEL)["model_id"]
+    # `validated`: this Raptor 7 golden names dependency targets it does not
+    # have, which validation refuses; only the logs matter here
     result = api_run.run(ws, mid, num_runs=3, confirm_long_run=True,
-                         date="D", **kwargs)
+                         date="D", validated=True, **kwargs)
     return ws, result, ws.root / "runs" / result.run_id
 
 

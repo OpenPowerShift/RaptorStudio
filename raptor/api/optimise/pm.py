@@ -201,6 +201,8 @@ def optimise_pm(  # noqa: C901, PLR0912
     if objective not in ("cost", "availability"):
         raise ValueError("objective must be 'cost' or 'availability'")
     rbd = workspace.get(model_id).rbd
+    from raptor.api.preflight import require_valid
+    require_valid(rbd)
     if objective == "cost" and str(
             rbd.section("SYSTEM_DATA").rows[0].get("costAnalysis") or "0"
             ).strip().upper() in ("0", "F", "FALSE", ""):
@@ -234,7 +236,8 @@ def optimise_pm(  # noqa: C901, PLR0912
             plan.append((item.block, label, assignments))
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
-        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort)
+        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort,
+        validated=True)
     short = cut_short(results, timeout_s)
 
     def rows_for(result: dict) -> list[dict]:

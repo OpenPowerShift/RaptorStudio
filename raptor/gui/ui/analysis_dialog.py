@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.i18n import tr
+from raptor.gui.ui.window_support import WorkerThread
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ class AnalysisJob:
         self.done = False
         self.abort = threading.Event()
         self._tmp = tempfile.TemporaryDirectory(prefix="raptor-analysis-")
-        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread = WorkerThread(target=self._work, daemon=True)
 
     def start(self) -> None:
         self._thread.start()

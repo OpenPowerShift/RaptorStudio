@@ -2101,12 +2101,16 @@
       <translation>「環境設定 ▸ 動作 ▸ すべての確認を再度表示」で元に戻ります</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>未保存のモデルを復元しました — 保持するには「名前を付けて保存」を使用してください</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>リカバリコピーが見つかりました</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>未保存のモデルを復元しました — 保持するには「名前を付けて保存」を使用してください</translation>
+      <source>Open Failed</source>
+      <translation>開けませんでした</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -9141,10 +9145,6 @@ Continue?</source>
     <message>
       <source>Example Not Found</source>
       <translation>例が見つかりません</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>開けませんでした</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -23549,6 +23549,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>そのため、保全は毎回スキップされるか、1 個の到着を待ちます</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>PM 継続時間</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>開始から終了までの経路がありません -- モデルのフローが途切れています（階層の配線とリンクを確認してください）</translation>
     </message>
@@ -23893,6 +23897,14 @@ Open it now?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>自動保存されたリカバリコピー — %1（クラッシュ後に自動的に復元）</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>%1 を開けませんでした：
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25687,14 +25699,6 @@ Continue and save plain values only?</source>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1：このアーカイブには保存された結果がありません</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>%1 を開けませんでした：
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

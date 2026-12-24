@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
+from raptor.gui.ui.window_support import WorkerThread
 
 #: Metrics offered, in the order the Results dock shows them, with whether
 #: more is better (for "best" highlighting and the chart's caption).
@@ -320,7 +321,7 @@ class BatchJob:
         self.done = False
         self.abort = threading.Event()
         self._tmp = tempfile.TemporaryDirectory(prefix="raptor-batch-")
-        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread = WorkerThread(target=self._work, daemon=True)
 
     @property
     def total(self) -> int:

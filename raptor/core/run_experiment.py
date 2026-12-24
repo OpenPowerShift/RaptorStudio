@@ -445,7 +445,7 @@ def normalise(raw: dict | None) -> dict:
     def num(key, cast, lo=None, hi=None):
         try:
             v = _tolerant(cast, src.get(key, out[key]))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return
         if lo is not None:
             v = max(lo, v)
@@ -562,7 +562,7 @@ def from_system_row(row: dict) -> dict:
         model's own row."""
         try:
             v = _tolerant(cast, row.get(column))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return
         if lo is not None:
             v = max(lo, v)
