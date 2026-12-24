@@ -148,7 +148,8 @@ class ForegroundRun:
         w._results.show_live_overview(self.report_data, total, self.units)
         if self.live_view and self.live_logs:
             self._show_results_dock()
-            w._results.show_live_logs(self.live_logs, total)
+            w._results.show_live_logs(self.live_logs, total,
+                                      bring_forward=False)
         snap = self.partial
         if snap is not None and snap is not self._partial_shown \
                 and self._lines_throttle.due():

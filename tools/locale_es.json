@@ -437,7 +437,6 @@
   "%1's own stock": "Las existencias propias de %1",
   "%1, summed over the hierarchy's contents": "%1, sumado sobre el contenido de la jerarquía",
   "%1, the dots your answers": "%1, los puntos son sus respuestas",
-  "%1-through-run": "%1 a lo largo de la ejecución",
   "%1. Change it in the Run panel.": "%1. Cámbielo en el panel Ejecutar.",
   "%1. Not applied until the other fields make it valid.": "%1. No se aplica hasta que los demás campos lo hagan válido.",
   "%1. Not applied until this is fixed.": "%1. No se aplica hasta que se corrija.",
