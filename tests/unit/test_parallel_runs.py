@@ -396,3 +396,39 @@ def test_a_parallel_batch_asks_its_chunks_for_cost_exactly_when_it_was_asked(mon
     seen.clear()
     run_simulation(rbd, num_runs=2, num_workers=2, _cost_sink=[])
     assert seen == [True, True]
+
+
+def test_a_chunk_samples_the_availability_plot_only_when_asked():
+    """A chunk sampled the plot every interval of every run and threw the
+    rows away when nobody asked for them: about a third of the time of an
+    importance variant batch on a long horizon (#674)."""
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+
+    text = render_rbds(_two_block())
+    head = (text, 2, 1000, 10.0, 720.0, False, 0, "",
+            None, None, None, None, None, False, None)
+    assert runner._run_chunk_worker((*head, False))["ao"] == []
+    assert runner._run_chunk_worker((*head, True))["ao"]
+    # An older payload, without the field, keeps the old behaviour.
+    assert runner._run_chunk_worker(head)["ao"]
+
+
+def test_a_parallel_batch_asks_its_chunks_for_the_plot_exactly_when_asked(monkeypatch):
+    from raptor.core.engine import runner
+
+    seen: list[bool] = []
+    real = runner._run_chunks_in_pool
+
+    def spy(mp_ctx, payloads, *a, **k):
+        seen.extend(p[15] for p in payloads)
+        return real(mp_ctx, payloads, *a, **k)
+
+    monkeypatch.setattr(runner, "_run_chunks_in_pool", spy)
+    monkeypatch.setattr(runner, "_PARALLEL_CHUNKS", 2)
+    run_simulation(_two_block(), num_runs=2, num_workers=2)
+    assert seen == [False, False]
+    seen.clear()
+    ao: list[str] = []
+    run_simulation(_two_block(), num_runs=2, num_workers=2, _ao_sink=ao)
+    assert seen == [True, True] and len(ao) > 1

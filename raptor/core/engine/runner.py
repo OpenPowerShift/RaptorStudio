@@ -477,6 +477,12 @@ def _run_chunk_worker(payload):
     want_cost = payload[13] if len(payload) > 13 else True
     # Optional fifteenth: how to summarise a run for `_EarlyRuns`.
     early_factory = payload[14] if len(payload) > 14 else None
+    # Optional sixteenth: whether the parent asked for availability-plot
+    # rows. A chunk samples the plot every interval of every run only then
+    # (or for a live view): on a long horizon with a 10 h interval that is
+    # 17,520 formatted rows a run, which doubled the cost of a run that
+    # records nothing (each importance variant batch, for one).
+    want_ao = payload[15] if len(payload) > 15 else True
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -522,6 +528,8 @@ def _run_chunk_worker(payload):
             # A view alone never asks for cost rows (`want_cost` above).
             if cost_lines is not None:
                 cost_sink = _RowTee(cost_lines)
+    if not want_ao and ao_stream is None and early is None:
+        ao_sink = None
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
         ao_sink=ao_sink, cost_sink=cost_sink,
@@ -801,10 +809,12 @@ def run_simulation(
             cost_spool = cost_spool and (parts,)
         # Fixed positions: log spool is field 10, report spool field 11,
         # capacity spool field 12, cost spool field 13, the interim-cost
-        # request field 14, run summaries field 15.
+        # request field 14, run summaries field 15, the availability-plot
+        # request field 16.
         payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool,
                      _cost_sink is not None,
-                     early_factory if on_early is not None else None)
+                     early_factory if on_early is not None else None,
+                     _ao_sink is not None)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
