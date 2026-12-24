@@ -14,6 +14,7 @@ module RaptorStudioManual
     EMPTY = ['', '-', '–', '—', '…', 'n/a', 'none'].freeze
     # Past this, padding to the longest fraction leaves more space than sense.
     MAX_PAD = 4
+    MAX_CODE_NAME = 24
 
     module_function
 
@@ -25,6 +26,14 @@ module RaptorStudioManual
     # may break anywhere, and long names in it have to.
     def words text
       text.gsub(%r{<code.*?</code>}m, ' ').gsub(/<[^>]+>/, '').gsub(/&#?\w+;/, ' ').split(%r{[\s\-–—/_]+}).reject(&:empty?)
+    end
+
+    # Names in code that read badly when cut in two, if they are short enough to
+    # ask for the room.
+    def code_names text
+      text.scan(%r{<code.*?</code>}m).flat_map do |code|
+        code.gsub(/<[^>]+>/, '').gsub(/&#?\w+;/, '-').split(/[\s|]+/).reject {|it| it.empty? || it.length > MAX_CODE_NAME }
+      end
     end
 
     def parse text

@@ -440,3 +440,14 @@ def test_reference_paragraphs_are_not_walls_of_text() -> None:
                  f"{block.strip()[:50]!r}"
                  for block in blocks if len(block.split()) > 120]
     assert not long, "\n".join(long)
+
+
+def test_short_code_names_ask_for_a_column_wide_enough():
+    if not shutil.which("ruby"):
+        pytest.skip("ruby is not installed")
+    text = "<code>analytical_analysis</code> takes <code>up|down</code>, <code>" + "x" * 40 + "</code>"
+    out = subprocess.run(
+        ["ruby", "-I", str(MANUAL / "theme"), "-r", "table_numbers", "-e",
+         "puts RaptorStudioManual::Numbers.code_names(ARGV[0])", text],
+        capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["analytical_analysis", "up", "down"]

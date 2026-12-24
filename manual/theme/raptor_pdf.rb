@@ -256,7 +256,29 @@ module RaptorStudioManual
         shares[donor] -= lack
         shares[index] += lack
       end
+      keep_code_names_whole node, shares, needs, full
       node.columns.each_with_index {|it, index| it.set_attr 'colpcwidth', shares[index] }
+    end
+
+    # A name such as analytical_analysis stays on one line if another column has
+    # the room.  If none has, the name breaks: that is no fault.
+    def keep_code_names_whole node, shares, needs, full
+      body = node.rows[:body] + node.rows[:foot]
+      wants = shares.each_index.map do |index|
+        texts = body.map {|row| row[index] }.compact.reject {|it| it.style == :asciidoc || (it.colspan || 1) > 1 }.map {|it| it.text.to_s }
+        width = 0
+        font @theme.codespan_font_family, size: @theme.codespan_font_size do
+          width = texts.flat_map {|it| Numbers.code_names it }.map {|it| width_of it }.max || 0
+        end
+        [needs[index], (width + (@theme.codespan_border_offset * 2) + (@theme.table_cell_padding * 2) + 1) * 100 / full].max
+      end
+      shares.each_index do |index|
+        next unless (lack = wants[index] - shares[index]) > 0
+        donor = shares.each_index.max_by {|it| shares[it] - wants[it] }
+        next if shares[donor] - wants[donor] < lack
+        shares[donor] -= lack
+        shares[index] += lack
+      end
     end
 
     # For each column, the widest word in it and its width.
