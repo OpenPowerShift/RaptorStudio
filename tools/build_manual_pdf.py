@@ -587,12 +587,12 @@ def _convert_answers(text: str) -> str:
                 and lines[i + 1].strip() == "[%collapsible]"
                 and lines[i + 2].strip() == "===="):
             out.append(lines[i])
-            out.append("****")
+            out.append("******")  # longer, so that an answer may hold a sidebar
             i += 3
             while i < len(lines) and lines[i].strip() != "====":
                 out.append(lines[i])
                 i += 1
-            out.append("****")
+            out.append("******")
             i += 1  # the closing ====
             continue
         out.append(lines[i])

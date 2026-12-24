@@ -16,7 +16,7 @@ working list, not a claim of conformity.
 | 3 | It says who it is for, what the software is for, and the limits of its results | front matter |
 | 4 | It moves from learning, to how things work, to looking things up, and each part says how it follows from the last | part openers |
 | 5 | Every entry has the same shape, and its facts stay together on one page | theme extension |
-| 6 | Text is comfortable to read: space between paragraphs, lists and tables; no walls of text | theme; paragraph length check |
+| 6 | Text is comfortable to read: space between paragraphs, lists and tables; no walls of text | theme; `test_pdf_manual.py` (paragraph length) |
 | 7 | Tables follow scientific practice: numbers right-aligned or aligned on the decimal point, headings over their numbers, text to the left | theme extension |
 | 8 | Nothing from the build shows: no raw HTML, markup, unresolved reference or web-only instruction | checker |
 | 9 | Pages are well used: no page with a stray line, no heading at the foot of a page | checker |
@@ -36,11 +36,12 @@ working list, not a claim of conformity.
 
 ## Work
 
-- [ ] Document header, contents, edition page, front matter
-- [ ] Theme: spacing, sizes, chapter and part openers, facts panel
-- [ ] Extension: numeric columns, page references, index
-- [ ] Builder: parts in reading order, web-only blocks removed, excerpt builds
-- [ ] Content: Reading results, other long paragraphs, formulas
-- [ ] Numeric alignment on the documentation site and in the application
-- [ ] Checker, tests, README, CI
-- [ ] Full build, page-by-page review, pull request, merge
+- [x] Document header, contents, edition page, front matter
+- [x] Theme: spacing, sizes, chapter and part openers, facts panel
+- [x] Extension: numeric columns, page references, index
+- [x] Builder: parts in reading order, web-only blocks removed, excerpt builds
+- [x] Content: Reading results, other long paragraphs, formulas
+- [x] Numeric alignment on the documentation site (the application's own tables
+  follow in a separate change)
+- [x] Checker, tests, README, CI
+- [x] Full build, page-by-page review

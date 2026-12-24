@@ -21,6 +21,12 @@ module RaptorStudioManual
       text.gsub(%r{</?(?:strong|em)[^>]*>}, '').gsub('&#8201;', ' ').gsub('&#8211;', '–').gsub('&#8212;', '—').strip
     end
 
+    # The pieces of a cell's text that a line must not break, code apart: code
+    # may break anywhere, and long names in it have to.
+    def words text
+      text.gsub(%r{<code.*?</code>}m, ' ').gsub(/<[^>]+>/, '').gsub(/&#?\w+;/, ' ').split(%r{[\s\-–—/_]+}).reject(&:empty?)
+    end
+
     def parse text
       NUMBER.match plain text
     end

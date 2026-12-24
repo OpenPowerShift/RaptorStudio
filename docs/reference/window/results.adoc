@@ -36,7 +36,13 @@ After a run every tab is complete:
 |Drivers |Which elements, and which kind of waiting, caused the system's
 downtime (and, with capacity analysis, its lost capacity), calculated from the
 event log. See <<panel-drivers>>.
-|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost. The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy. Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
+|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled.
+
+*Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
+
+The list on the left goes to a table; in a narrow panel it is a drop-down above the tables. *Hierarchy* shows only the rows inside one hierarchy.
+
+Each cost table ends with its *Total*, which stays last however the table is sorted. While a filter hides rows, it is the *Total of the rows shown*. A hierarchy's row includes the hierarchies inside it, and the total counts each cost once.
 |Charts |Every result chart, grouped by the question it answers. See
 <<panel-charts>>.
 |Event Log |The per-trial story, one coloured row per event. Filter by text
@@ -140,7 +146,9 @@ When each run covers at least two years, one bar for each year shows the share
 of runs with that much downtime in it: under a day, 1 to 7 days, 1 to 4 weeks,
 or longer. The space above a bar is the runs that had no downtime. If the
 Charts tab has an availability target, a line shows the share of runs that
-missed it. Point at a bar to read the numbers. A model that does not count time
+missed it. Point at a bar to read the numbers.
+
+A model that does not count time
 (miles or cycles, for example) has no years: its runs are cut into equal round
 lengths, such as 1,000 miles, and the bars count downtime in that unit.
 

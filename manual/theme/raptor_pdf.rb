@@ -18,8 +18,8 @@ module RaptorStudioManual
   NBSP = "\u00a0"
 
   # A page number inside a line of text is not known until the whole book has
-  # been laid out.  The text reserves room for three digits; this remembers
-  # where, and `ink_page_references` writes the number at the end.
+  # been laid out.  The text reserves room for it; this remembers where, and
+  # `ink_page_references` writes the number at the end.
   module PageReferenceMarker
     def render_behind fragment
       return super unless fragment.format_state[:type] == :pageref
@@ -27,7 +27,8 @@ module RaptorStudioManual
       unless pdf.scratch?
         box = fragment.absolute_bounding_box
         pdf.defer_page_reference (fragment.format_state[:name].delete_prefix 'pageref:'),
-          right: box[2], baseline: fragment.absolute_bounding_box[1] + fragment.descender, size: fragment.size || pdf.font_size
+          right: box[2], baseline: fragment.absolute_bounding_box[1] + fragment.descender, size: fragment.size || pdf.font_size,
+          suffix: (fragment.text.delete '0')
       end
       fragment.conceal # and keep its width
     end
@@ -115,6 +116,7 @@ module RaptorStudioManual
       part = node.parent
       part = part.parent until part.context == :section
       theme_font :part_contents do
+        move_down 6 unless part.sections[0].attr? 'stage'
         part.sections.each do |chapter|
           if (stage = chapter.attr 'stage')
             ink_prose stage, style: :bold, color: @theme.part_contents_stage_font_color, margin_top: 9, margin_bottom: 3
@@ -132,6 +134,21 @@ module RaptorStudioManual
       lines = ((height_of_typeset_text node.content, inline_format: true) / line).round
       fit = (cursor / line).floor
       advance_page if lines > fit && (fit < 2 || (lines - fit < 2 && lines < 5))
+    end
+
+    # A titled box needs room for more than its title.
+    def convert_admonition node
+      start_box_with_room node
+      super
+    end
+
+    def convert_sidebar node
+      start_box_with_room node
+      super
+    end
+
+    def start_box_with_room node
+      advance_page if node.title? && !at_page_top? && cursor < @theme.table_min_height
     end
 
     def ink_part_entry chapter
@@ -193,7 +210,45 @@ module RaptorStudioManual
       # A table that starts at the foot of a page with one row under its heading
       # is easy to miss, and its other rows look like a different table.
       advance_page if !at_page_top? && cursor < @theme.table_min_height && node.rows[:body].size > 1
+      widen_narrow_columns node
       super
+    end
+
+    # A column narrower than its longest word would split that word over two
+    # lines.  Give it the room it lacks, from the column with the most to spare.
+    def widen_narrow_columns node
+      return if (node.attr? 'columns-widened') || (node.option? 'autowidth')
+      node.set_attr 'columns-widened', ''
+      shares = node.columns.map {|it| (it.attr 'colpcwidth', 0).to_f }
+      return if shares.any?(&:zero?)
+      full = bounds.width * (node.attr 'tablepcwidth', 100).to_f / 100
+      needs = (longest_words node).map {|_, width| (width + (@theme.table_cell_padding * 2) + 1) * 100 / full }
+      shares.each_index do |index|
+        next unless (lack = needs[index] - shares[index]) > 0
+        donor = shares.each_index.max_by {|it| shares[it] - needs[it] }
+        if shares[donor] - needs[donor] < lack
+          log :warn, %(table column #{index + 1} is too narrow for "#{(longest_words node)[index][0]}" (#{node.title || node.parent.title}))
+          next
+        end
+        shares[donor] -= lack
+        shares[index] += lack
+      end
+      node.columns.each_with_index {|it, index| it.set_attr 'colpcwidth', shares[index] }
+    end
+
+    # For each column, the widest word in it and its width.
+    def longest_words node
+      head = node.rows[:head]
+      theme_font :table do
+        node.columns.each_index.map do |index|
+          (head + node.rows[:body] + node.rows[:foot]).flat_map do |row|
+            cell = row[index]
+            next [] if !cell || cell.style == :asciidoc || (cell.colspan || 1) > 1
+            bold = cell.style == :header || (head.include? row) || (cell.text.to_s.include? '<strong>')
+            (Numbers.words cell.text.to_s).map {|it| [it, (width_of it, size: @font_size, style: (bold ? :bold : :normal))] }
+          end.max_by {|it| it[1] } || ['', 0]
+        end
+      end
     end
 
     # -- cross-references -------------------------------------------------
@@ -203,7 +258,42 @@ module RaptorStudioManual
       result = super
       return result unless node.type == :xref && !node.attributes['path'] && (refid = node.attributes['refid'])
       return result if node.parent.context == :section || (node.document.attr? 'no-page-references')
-      %(#{result} <font size="0.88em">(p.#{NBSP}<a id="pageref:#{derive_anchor_from_id refid}" type="pageref"><font size="0.88em">000</font></a>)</font>)
+      # The bracket goes with the number: a line may break between two pieces of
+      # text, and would leave the bracket alone on the next line.
+      anchor = derive_anchor_from_id refid
+      room = '0' * (digits_to_reserve node.parent, anchor)
+      %(#{result} <font size="0.88em">(p.#{NBSP}<a id="pageref:#{anchor}" type="pageref">#{room})</a></font>)
+    end
+
+    # How many digits the page number of `anchor` will have.  A page already laid
+    # out is known.  A later one is estimated from how far on it is in the source.
+    # The estimate is never short, because a number must not run into the text.
+    def digits_to_reserve from, anchor
+      (@reserved_digits ||= {})[[from.object_id, anchor]] ||= begin
+        offset = @index.start_page_number - 1
+        if (page = (@destination_pages || {})[anchor])
+          number = page - offset
+        else
+          here = page_number - offset
+          position = (block_positions from.document)
+          at, target = position[block_above from], position[anchor]
+          number = at && target && at > 50 && here > 5 ? here * target / at * 1.2 : 100
+        end
+        number < 1 ? 3 : [number.to_i.to_s.length, 3].min
+      end
+    end
+
+    def block_above node
+      node = node.parent until node.nil? || node.context == :section || node.context == :document
+      node && node.id ? (derive_anchor_from_id node.id) : nil
+    end
+
+    # The number of blocks before each section.
+    def block_positions doc
+      doc = doc.parent_document while doc.nested?
+      @block_positions ||= doc.find_by.each_with_index.each_with_object({}) do |(block, at), positions|
+        positions[derive_anchor_from_id block.id] ||= at if block.id
+      end
     end
 
     def add_dest name, dest
@@ -224,7 +314,7 @@ module RaptorStudioManual
           next
         end
         number = target - offset
-        label = (number < 1 ? (Asciidoctor::PDF::RomanNumeral.new target, :lower) : number).to_s
+        label = (number < 1 ? (Asciidoctor::PDF::RomanNumeral.new target, :lower) : number).to_s + ref[:suffix]
         go_to_page ref[:page]
         font ref[:font], size: ref[:size] do
           canvas do
@@ -237,7 +327,6 @@ module RaptorStudioManual
     end
 
     # -- index ---------------------------------------------------------------
-
 
     def add_dest_for_block node, **opts
       super

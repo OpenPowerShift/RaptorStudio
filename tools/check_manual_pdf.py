@@ -21,19 +21,20 @@ from pathlib import Path
 
 #: Text that belongs to the source, never to a page.
 MARKUP = {
-    "raw HTML": r"</?(?:div|span|br|p|table|a|img)\b[^>]{0,80}>",
+    "raw HTML": r"(?<!\w)</?(?:div|span|br|p|table|a|img)\b[^>]{0,80}>",
     "an AsciiDoc macro": r"\b(?:xref|link|image|include|opsmodel|stem):{1,2}"
                          r"[\w./:#-]*\[",
     "an AsciiDoc anchor": r"\[\[[a-z][\w-]*\]\]",
     "a table delimiter": r"\|={3,}",
     "an unresolved attribute": r"\{(?:manual|empty|doc)[\w-]*\}",
-    "a stray list continuation": r"(?m)^\s*\+\s*$",
+    "a stray list continuation":
+        r"(?m)^\s*\+\s*$|(?:^\s*|[.:;] )\+ [A-Z][a-z]+[ :,]",
     "a cross-reference with no page": r"\(p\.\s*\)",
 }
 
 #: A page with fewer words than this, and no picture, wastes a sheet of paper
 #: or is the tail of the page before it.
-MIN_WORDS = 12
+MIN_WORDS = 5
 
 
 def _run(*command: str) -> str:

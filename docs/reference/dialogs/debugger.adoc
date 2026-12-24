@@ -59,7 +59,11 @@ The editor has two condition modes, chosen at the top:
 underlined error to read it. The line under the editor lists every error with its
 line and column. <<breakpoint-expression-editor>> describes the editor.
 |References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas.
-|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing; *Write a message and pause* does both. Messages use `{expression}` placeholders: any value an expression can give, for example `Pump_A entered {block("Pump_A").state} at t={time}`, `{system.color}`, `{phase.name}` or, with Capacity Analysis, `{capacity.lost}`. *Insert value* lists the common ones, including each element the rule reads. The grey example follows the rule's element; Tab in an empty message takes it as the text so you can edit it. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
+|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing; *Write a message and pause* does both.
+
+Messages use `{expression}` placeholders: any value an expression can give, for example `Pump_A entered {block("Pump_A").state} at t={time}`, `{system.color}`, `{phase.name}` or, with Capacity Analysis, `{capacity.lost}`. *Insert value* lists the common ones, including each element the rule reads.
+
+The grey example follows the rule's element; Tab in an empty message takes it as the text so you can edit it. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
 |Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
 |Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
 |Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.

@@ -95,9 +95,8 @@ def test_book_adoc_names_all_theme_assets() -> None:
     book = (MANUAL / "book.adoc").read_text(encoding="utf-8")
     assert ":doctype: book" in book
     assert "include::generated/tutorial-includes.adoc[]" in book
-    assert "include::generated/reference-includes.adoc[]" in book
-    assert "include::generated/keyboard-shortcuts-includes.adoc[]" in book
-    assert "include::generated/formulas-includes.adoc[]" in book
+    for part in ("topics", "commands", "window", "dialogs", "cli", "lists"):
+        assert f"include::generated/{part}-includes.adoc[]" in book
     assert "include::generated/appendix-includes.adoc[]" in book
 
 
@@ -307,3 +306,136 @@ def test_build_passes_version_and_date_to_the_pdf_and_text_has_them(tmp_path):
                           capture_output=True, text=True).stdout
     assert "Version 9.8.7" in text
     assert "15 December 2026" in text
+
+
+# -- the contents, the page check and the tables ----------------------------
+
+
+def _load(name: str):
+    import importlib.util
+    path = REPO / "tools" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_document_header_has_no_blank_line() -> None:
+    """AsciiDoc ends the header at the first blank line.  Everything after it,
+    the contents list and the version on the cover included, was once lost."""
+    header = (MANUAL / "book.adoc").read_text(encoding="utf-8").split("\n\n")[0]
+    for attribute in (":toc:", ":revnumber:", ":revdate:", ":figure-caption:",
+                      ":version-label:"):
+        assert attribute in header, attribute
+
+
+GOOD_PAGES = ["RAPTOR Studio Manual\nVersion 1.2.3",
+              "Contents\n1. Welcome ... 6\n2. Your First Model ... 13",
+              "header\nA page with enough words on it to read.",
+              "header\nIndex\nalpha, 1  beta, 2  gamma, 3"]
+
+
+def test_page_check_accepts_a_sound_manual() -> None:
+    check = _load("check_manual_pdf")
+    assert check.find_faults(GOOD_PAGES, set(), "1.2.3") == []
+
+
+@pytest.mark.parametrize("text, fault", [
+    ('<div class="copyright-footer">', "raw HTML"),
+    ("see xref:reference:manual.adoc[the manual]", "macro"),
+    ("[[panel-results]]", "anchor"),
+    ("The first line.\n+\nThe second line of it.", "continuation"),
+    ("to zoom out. + The same charts come from it", "continuation"),
+    ("+ Radios: one minus the product of them", "continuation"),
+    ("Version {manual-version} of the manual", "attribute"),
+    ("|===", "table delimiter"),
+])
+def test_page_check_finds_markup_on_a_page(text: str, fault: str) -> None:
+    check = _load("check_manual_pdf")
+    pages = [*GOOD_PAGES[:2], f"header\nSome words come first.\n{text}",
+             GOOD_PAGES[3]]
+    faults = check.find_faults(pages, set())
+    assert any(fault in line for line in faults), faults
+
+
+def test_page_check_leaves_arithmetic_and_placeholders_alone() -> None:
+    check = _load("check_manual_pdf")
+    page = ("header\nFiles are named <model>_<table>.csv in the folder.\n"
+            "C(T) = (Cpm × R(T) + Cfail × F(T)) ÷ T\n+ ((1 - R_Cell) * R)")
+    pages = [*GOOD_PAGES[:2], page, GOOD_PAGES[3]]
+    assert check.find_faults(pages, set()) == []
+
+
+def test_page_check_misses_nothing_at_the_front_and_back() -> None:
+    check = _load("check_manual_pdf")
+    faults = "\n".join(check.find_faults(
+        ["RAPTOR Studio Manual", "header\nonly a few words on this page"], set()))
+    assert "version" in faults
+    assert "contents" in faults
+    assert "index" in faults
+
+
+def test_an_answer_may_hold_a_sidebar_of_its_own() -> None:
+    """Equal delimiters closed the answer at its first formula, and the rest
+    of it ran together with its list marks showing."""
+    build = _load("build_manual_pdf")
+    out = build._convert_answers(
+        ".Answers\n[%collapsible]\n====\n. One\n+\n****\nR = 1\n****\n. Two\n====\n")
+    assert out.split("\n")[:2] == [".Answers", "******"]
+    assert out.count("******") == 2
+    assert out.count("\n****\n") == 2
+
+
+NUMBERS = [
+    (["1,000", "2.5", "—"], True),
+    (["~10,000", "~1,100"], True),
+    (["99.98 %", "5 %"], True),
+    (["16 h, 8 h", "2"], False),
+    (["1st", "2"], False),
+    (["1.4.5", "2"], False),
+    (["7", "none"], False),  # one value is not a column of values
+]
+
+
+def test_pdf_and_site_agree_on_what_a_column_of_numbers_is() -> None:
+    import json
+    texts = json.dumps([texts for texts, _ in NUMBERS])
+    want = [numeric for _, numeric in NUMBERS]
+    ran = 0
+    if shutil.which("ruby"):
+        code = ("require 'json'; require 'table_numbers'; puts JSON.parse("
+                "ARGV[0]).map {|t| !!RaptorStudioManual::Numbers."
+                "numeric_matches(t) }.to_json")
+        out = subprocess.run(
+            ["ruby", "-I", str(MANUAL / "theme"), "-e", code, texts],
+            capture_output=True, text=True, check=True).stdout
+        assert json.loads(out) == want
+        ran += 1
+    if shutil.which("node"):
+        lib = REPO / "docs-site" / "lib" / "table-numbers-extension.js"
+        code = (f"const n = require({json.dumps(str(lib))}); console.log("
+                "JSON.stringify(JSON.parse(process.argv[1])"
+                ".map((t) => n.isNumeric(t))))")
+        out = subprocess.run(["node", "-e", code, texts],
+                             capture_output=True, text=True, check=True).stdout
+        assert json.loads(out) == want
+        ran += 1
+    if not ran:
+        pytest.skip("neither ruby nor node is installed")
+
+
+def test_reference_paragraphs_are_not_walls_of_text() -> None:
+    """A paragraph over about 120 words fills a third of a page and hides the
+    one fact that the reader wants.  Split it, or make it a list or a table."""
+    long = []
+    for path in sorted((REPO / "docs" / "reference").rglob("*.adoc")):
+        text = re.sub(r"(?ms)^(----|\.\.\.\.)$.*?^\1$", "",
+                      path.read_text(encoding="utf-8"))
+        blocks = re.split(
+            r"\n\s*\n|\n\+\n|\n(?=\|)|\n(?=[*.]+ )|::\n|\n(?=[^\n]+::$)",
+            text, flags=re.M)
+        long += [f"{path.relative_to(REPO)}: {len(block.split())} words: "
+                 f"{block.strip()[:50]!r}"
+                 for block in blocks if len(block.split()) > 120]
+    assert not long, "\n".join(long)

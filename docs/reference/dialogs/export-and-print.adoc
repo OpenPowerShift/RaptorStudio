@@ -91,11 +91,15 @@ the model as it is on screen, including unsaved edits.
 *Export* is enabled only when at least one table is ticked, at least one
 format is ticked and the folder field is not blank. Otherwise the preview
 gives the rule: `Choose at least one table.`, `Choose at least one format.`
-or `Choose a folder.` The export runs on a worker thread with a busy
+or `Choose a folder.`
+
+The export runs on a worker thread with a busy
 indicator. On success, the status bar reads `Exported N table(s) as M
 file(s) to <folder>`. On failure, an *Export Tables Failed* message reads
 `Could not write the tables:` followed by the error, and the status bar
-reads `Table export failed`. The dialog changes no model content, so Undo
+reads `Table export failed`.
+
+The dialog changes no model content, so Undo
 does not apply. Your format choices and the *Open the folder when done*
 setting are remembered for the next export.
 

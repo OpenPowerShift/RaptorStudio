@@ -34,6 +34,7 @@ asciidoc:
     - ./lib/opsmodel-extension.js
     - ./lib/mermaid-extension.js
     - ./lib/lightbox-extension.js
+    - ./lib/table-numbers-extension.js
 
 antora:
   extensions:

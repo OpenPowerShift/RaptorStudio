@@ -13,7 +13,9 @@ survives a conversion.
   it keeps them too.
 * `.rbdz` — a **model archive**: the model plus the run's result files in
   one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
-  to minutes, so Save writes it on a background thread. A progress bar
+  to minutes, so Save writes it on a background thread.
++
+A progress bar
   appears only if the save takes longer than 0.3 seconds, so a small file
   never flashes one. While it runs the window keeps repainting, but
   editing, running, another save and opening or closing wait for it, so the
@@ -59,7 +61,9 @@ survives a conversion.
   information and the key figures; a contents page; each hierarchy
   level's diagram; the model data; the results, grouped as on screen;
   Weak Link analysis; the graph; and, if ticked, the event log and the
-  raw reports. Wide tables, diagrams and report text get landscape pages;
+  raw reports.
++
+Wide tables, diagrams and report text get landscape pages;
   a long chain of blocks is cut into strips that are stacked down the
   page in reading order (each strip repeats a little of the one before, so
   no block is split), and a branching diagram is fitted to its page. The
@@ -220,11 +224,15 @@ In short:
 AWB projects can carry more than an RBD. The converter reads and writes
 the AvSim RBD part; it does not transfer an AWB RCMCost study, fault tree,
 capacity network or life-cycle-cost model. The summary names each of these
-with a count, so nothing is lost silently.  **File ▸ Check Availability
+with a count, so nothing is lost silently.
+
+**File ▸ Check Availability
 Workbench Export…** is the preview: it reports substitutions, partial
 mappings and drops without writing.  **File ▸ Export Reduced AWB Model…**
 writes a matched reduced RAPTOR model and its `.awb`.  The command line adds
-`--dry-run`, `--no-sidecar` and `--normalize-out`. AWB may renumber pages and
+`--dry-run`, `--no-sidecar` and `--normalize-out`.
+
+AWB may renumber pages and
 element IDs on a round trip, and it uses the source x/y positions rather
 than auto-layout; use AWB's Auto Layout after opening a model whose blocks
 overlap.
