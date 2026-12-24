@@ -78,7 +78,6 @@ current value).
 |Extract Hierarchy… |Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated. |
 |Up |Ascend one hierarchy level (or double-click an Out marker) |
 |Home |Return to the home level |
-|QToolButton | |
 |Go to hierarchy |Go to a hierarchy: pick one, or type part of its name to narrow the list |choice
 |===
 
