@@ -262,6 +262,10 @@ def compare(
                 variance = entry["variance_reduction"]
         rows.append(entry)
     ran = len(base_data)
+    if seed is None:
+        # The seed saved with the model is what the runs used; the caption
+        # called it "the default seed".
+        seed = _seed_used(workspace, base_row)
     comparison = Comparison(
         # "Base: 100000 paired runs" was said when 58 ran
         trials=ran if ran and (not trials or ran < int(trials)) else int(trials or ran),
@@ -276,6 +280,20 @@ def compare(
               "moves an event, so pairing usually removes little noise; the "
               "standard error is from the paired differences, so it is honest."))
     return comparison
+
+
+def _seed_used(workspace: Any, row: dict[str, Any]) -> int | None:
+    """The seed a stored run was made with; None for Raptor 7's own."""
+    from raptor.api.run import run_dir
+    from raptor.api.run_tables import read_summary
+    run_id = str(row.get("run_id") or "")
+    if not run_id:
+        return None
+    try:
+        return int(read_summary(run_dir(workspace, run_id), run_id).get("seed")
+                   or 0) or None
+    except Exception:  # noqa: BLE001 - a caption is not worth failing for
+        return None
 
 
 def _requirements(requirements: Any, base_metrics: dict[str, Any],

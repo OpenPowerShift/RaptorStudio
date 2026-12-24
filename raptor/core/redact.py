@@ -62,6 +62,7 @@ class RedactReport:
     metadata: int = 0
     advisor: int = 0
     rates: int = 0
+    debug: int = 0
     notes: list[str] = field(default_factory=list)
     #: What the copy still reveals even after every option was applied.
     risks: list[str] = field(default_factory=list)
@@ -70,7 +71,7 @@ class RedactReport:
     def removed(self) -> int:
         return (self.names + self.comments + self.text_annotations
                 + self.graphic_annotations + self.metadata + self.advisor
-                + self.rates)
+                + self.rates + self.debug)
 
     def summary(self) -> str:
         parts = []
@@ -88,6 +89,8 @@ class RedactReport:
             parts.append("Advisor notes cleared")
         if self.rates:
             parts.append(f"{self.rates} rate/formula record(s) removed")
+        if self.debug:
+            parts.append(f"{self.debug} breakpoint(s) and watch(es) removed")
         return "; ".join(parts) or "nothing removed"
 
     def risk_summary(self) -> str:
@@ -328,6 +331,14 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
         if ignored:
             out.advisor = {}
 
+    if opts.names:
+        # Breakpoint names, messages, conditions and watch expressions are
+        # typed text that quotes element names; they cannot change a result.
+        debug = getattr(out, "debug", None) or {}
+        report.debug = sum(len(value) for value in debug.values()
+                           if isinstance(value, (list, dict)))
+        out.debug = {}
+
     if opts.rates:
         report.rates = len(getattr(out, "rates", None) or []) + \
             len(getattr(out, "formulas", None) or {})
@@ -348,7 +359,8 @@ def _residual_risks(opts: RedactOptions) -> list[str]:
              "numerical data remain: the topology and the numbers can still "
              "identify a system even without its names."]
     if not opts.names:
-        risks.append("Element and hierarchy names are kept.")
+        risks.append("Element and hierarchy names are kept, and so are "
+                     "breakpoints and watch expressions.")
     if not opts.comments:
         risks.append("Comments and comment notes are kept as free text.")
     if opts.annotations == "keep":

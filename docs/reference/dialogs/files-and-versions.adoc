@@ -344,7 +344,7 @@ numerical data, so it still runs. Your own file is never changed.
 |Control |Kind |What it does
 
 |Intro text |read-only |`A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed.`
-|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names.
+|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names. Breakpoints and watch expressions are removed, because they quote the names.
 |*Remove element comments* |tick box |On by default. Removes the Comments layer, including comment notes drawn on the canvas.
 |*Annotations* |choice |*Remove all annotations* (the default), *Remove text annotations only*, or *Keep annotations*. *Remove text annotations only* removes the notes and clears the captions of shapes and arrows, but keeps the shapes.
 |*Clear project metadata and preferences* |tick box |On by default. Clears the print title block, display unit, targets, currency and unknown extension keys.

@@ -65,7 +65,7 @@ def test_spread_rate_and_off_modes():
     b = _block()
     spread = block_labels.sublabel(b, mode="spread", units="h")
     assert "±" in spread[0]
-    rate = block_labels.sublabel(b, mode="rate")
+    rate = block_labels.sublabel(b, mode="rate", units="h")
     assert rate[0].startswith("λ ") and rate[0].endswith("/h")
     assert block_labels.sublabel(b, mode="off") == []
 

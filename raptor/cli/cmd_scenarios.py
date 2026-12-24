@@ -80,9 +80,12 @@ def add_parser(sub: Any) -> None:
                     "worth its price. The model file is never modified.")
     r.add_argument("model", metavar="MODEL")
     r.add_argument("--run", metavar="RUN_ID",
-                   help="reserved; it cannot find a stored run yet, so leave "
-                        "it out (the model is run first to find what "
-                        "causes its downtime)")
+                   help="a stored run made with attribution to take the "
+                        "drivers from (needs --workspace; default: run the "
+                        "model first to find what causes its downtime)")
+    r.add_argument("--workspace", metavar="DIR",
+                   help="the folder that holds --run, as raptor run "
+                        "--workspace and raptor explain --workspace keep it")
     r.add_argument("--top", type=int, default=3, metavar="N",
                    help="how many top drivers get a change (default 3)")
     r.add_argument("-n", "--trials", type=int, metavar="N",
@@ -134,7 +137,10 @@ def recommend_command(args: Any) -> int:
         raise CliError("--top must be at least 1", X.USAGE)
     if args.min_gain is not None and not 0 <= args.min_gain <= 100:
         raise CliError("--min-gain is availability points, 0 to 100", X.USAGE)
-    with workspace_for() as ws:
+    if args.run and not args.workspace:
+        raise CliError("--run needs --workspace DIR, the folder that holds "
+                       "the run", X.USAGE)
+    with workspace_for(args.workspace) as ws:
         mid = open_model(ws, args.model)
         try:
             result = recommend(

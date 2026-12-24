@@ -46,8 +46,8 @@ the model, including disabled definitions.
 |Transport buttons |Small *Continue*, *Pause*, *Step* and *Next Time* buttons at
 the top mirror the Debug ribbon's commands and enabled state. While a debug run
 is advancing only *Pause* is enabled. Hover text names each command; *Step*
-advances one scheduler entry and *Next Time* advances to the next distinct
-simulation time.
+advances one scheduler entry and *Next Time* goes to the next moment of
+simulation time and finishes everything due then.
 |Stop note |Sticky one-line report at the top for a stop that no row
 explains: a limit (with the requested target and the actual stop time), the
 run end, Pause, invalid rules, or Finish (breakpoints and logpoints are off

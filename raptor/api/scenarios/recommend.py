@@ -537,7 +537,7 @@ def recommend(
                              -(r["gain"]["availability"] or 0.0)))
     base_run = comparison.base.get("run_id")
     return Recommendations(
-        trials=comparison.trials, seed=seed,
+        trials=comparison.trials, seed=comparison.seed,
         base={"run_id": base_run,
               "availability": base_availability.get("mean"),
               "availability_sem": base_availability.get("sem"),

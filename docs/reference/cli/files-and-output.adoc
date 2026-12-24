@@ -30,7 +30,7 @@ raptor convert [options] IN OUT
 |`--strict` |AWB only: write nothing and exit 4 if the summary reports any feature the destination cannot use.
 |`-f`, `--format` `text\|json\|markdown` |AWB summary format (default text).
 |`--report` `FILE` |AWB only: also write the summary as Markdown to FILE.
-|`--dry-run` |When writing .awb: print the summary and write nothing (no effect on other conversions).
+|`--dry-run` |Read the input, print any conversion summary and write nothing.
 |`--no-sidecar` |AWB only: do not write the .raptor.json sidecar of RAPTOR-only metadata.
 |`--normalize-out` `FILE` |AWB only: write a reduced RAPTOR model carrying only what the AWB file represents, and export that.
 |===
@@ -46,7 +46,7 @@ raptor convert plant.awb plant.rbds --strict
 * *To `.rbd`:* annotations, rate definitions and some settings have no place in that format. The conversion is refused unless you accept the loss with `--allow-lossy`.
 * *To or from `.awb`* (Availability Workbench): a summary lists what the other program cannot represent. When you write an `.awb` file, `--dry-run` shows it and writes nothing. Writing `.awb` also makes a second file, `PROJECT.awb.raptor.json`, with the settings AWB cannot hold: keep the two together if you will convert the project back. `--strict` writes nothing, and exits with code 4, if the list is not empty.
 
-CAUTION: `--dry-run` has no effect on any other conversion, `.awb` to `.rbds` included: the output file is written.
+With `--dry-run`, nothing is written. The summary shows what the conversion would lose.
 
 *In the window:* <<cmd-file-save-as>>, <<cmd-file-export-awb>>, <<cmd-file-import-awb>>.
 
@@ -98,7 +98,7 @@ raptor tables plant.rbds --table inputs.blocks --format csv -o out/
 raptor tables plant.rbds --table inputs.blocks_all --column blockName --find Pump_A --replace Pump_1 --in-place
 ----
 
-`--list` names the tables. The run control options, `--set` and `--save-model` have no effect without `--run`. If the run reaches `--timeout`, the tables hold the trials that finished and the exit code is still 0.
+`--list` names the tables. The run control options, `--set` and `--save-model` have no effect without `--run`. If the run reaches `--timeout`, the tables hold the trials that finished, a warning says so, and the exit code is 5.
 
 *Find and replace.* `--find`, `--replace` and `--column`, with `--table`, change matching cells instead of writing tables, and save only with `--in-place`. Use a table that can be edited, such as `inputs.blocks_all`; the readable `inputs.blocks` cannot be. Part of a cell matches too, so add `--whole` for numbers.
 
@@ -229,7 +229,7 @@ raptor declassify [options] MODEL OUTPUT
 raptor declassify plant.rbds plant-shared.rbds --annotations text
 ----
 
-WARNING: Failure data and costs are kept. So are breakpoints and watch expressions, with any names typed in them. Check that you may share them.
+WARNING: Failure data and costs are kept. Check that you may share them.
 
 *In the window:* <<cmd-file-share-safe>>.
 
@@ -275,8 +275,6 @@ raptor history plant.rbds --restore SNAPSHOT -o baseline.rbds
 ----
 
 `SNAPSHOT` is the id at the start of each line of the list. Restore to a new file with `--output`. Use `--force` without it only when you mean to replace the model.
-
-CAUTION: Some commands remove every version from the file they change. See <<cli-safe>>.
 
 *In the window:* <<cmd-file-history>>, <<cmd-file-save-version>>.
 

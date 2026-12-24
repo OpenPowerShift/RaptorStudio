@@ -79,6 +79,7 @@ class InputMixin(_Base):
         _shape_anno_from: Any
         _shape_anno_ghost: Any
         _snap_state: Any
+        _selection_order: list[int]
         _stack: Any
         fev_target_clicked: Any
         structural_about_to_change: Any
@@ -438,7 +439,8 @@ class InputMixin(_Base):
         annotations) in selection order."""
         sel = [it for it in self._scene.selectedItems()
                if it.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable]
-        return sel
+        rank = {key: n for n, key in enumerate(self._selection_order)}
+        return sorted(sel, key=lambda it: rank.get(id(it), len(rank)))
 
     @staticmethod
     def _move_by(item, dx, dy):

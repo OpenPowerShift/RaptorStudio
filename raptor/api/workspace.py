@@ -125,6 +125,10 @@ def rbds_only_content(rbd: RbdFile) -> list[str]:  # noqa: C901, PLR0912
         lost.append("component tags")
     if getattr(rbd, "tag_info", None):
         lost.append("tag colours and descriptions")
+    from raptor.core.fileio.out_of_service import states
+    if states(rbd):
+        # the .rbd has these elements in service: its results differ
+        lost.append("the elements out of service (cut or linked)")
     block = rbd.sections.get("BLOCK_DATA")
     if block is not None:
         for row in block.rows:

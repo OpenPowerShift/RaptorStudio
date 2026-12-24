@@ -2,8 +2,6 @@
 
 These commands read and change model files. The ones that change a model write it only when you use `--in-place`, or, for `set`, name an output file. Without it, `edit`, `tags`, `import-table` and `library` report what they would do and change nothing. `library import` and `library add` write the library file at once.
 
-CAUTION: `set` and `library` remove the versions kept inside the `.rbds` file they write. Copy the file first. See <<cli-safe>>.
-
 [[cli-get]]
 == raptor get
 
@@ -74,7 +72,7 @@ raptor set plant.rbds system.runs=200 -o plant200.rbds
 raptor set plant.rbds block:Pump_A.stock=2 --in-place --backup
 ----
 
-Without `--output` or `--in-place`, it stops with exit code 2 and writes nothing. `--in-place` cannot write an `.rbdz` file. `--backup` keeps the old file, with its versions, as a `.bak` copy. To try a value for one run only, use `raptor run --set`.
+Without `--output` or `--in-place`, it stops with exit code 2 and writes nothing. `--in-place` cannot write an `.rbdz` file. `--backup` keeps the old file as a `.bak` copy. To try a value for one run only, use `raptor run --set`.
 
 [[cli-edit]]
 == raptor edit
@@ -565,7 +563,7 @@ raptor library add parts.rbdlib plant.rbds --block Pump_A --name 'Feed pump' --b
 raptor library add parts.rbdlib plant.rbds --assembly Generators
 ----
 
-CAUTION: A part with the same name is replaced without a message.
+CAUTION: A part with the same name is replaced. The message then says `replaced`, not `added`.
 
 Fill in `--source` and `--basis`. A failure rate with no origin cannot be defended later.
 

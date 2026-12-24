@@ -57,6 +57,18 @@ output could not be written
 interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
 .TP
+\fBRAPTOR_CONFIG\fR
+path of the settings file (same as \-\-config)
+.TP
+\fBRAPTOR_WORKSPACE\fR
+default for \-\-workspace
+.TP
+\fBRAPTOR_SEED\fR
+default for \-\-seed
+.TP
+\fBNO_COLOR\fR
+do not colour errors and warnings
+.TP
 \fBRAPTOR_DEBUG\fR
 same as \-\-debug
 .TP
@@ -66,6 +78,9 @@ same as \-\-dev\-features
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories
 .SH FILES
+.TP
+\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
+settings file (see raptor\-config(5))
 .TP
 \fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
 default MCP server workspace
