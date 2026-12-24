@@ -10705,16 +10705,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>O Advisor não tem constatações para esta execução.</translation>
     </message>
     <message>
-      <source>Results Story</source>
-      <translation>História dos resultados</translation>
-    </message>
-    <message>
       <source>Position</source>
       <translation>Posição</translation>
     </message>
     <message>
       <source>Web page (*.html)</source>
       <translation>Página da web (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>Reproduzir antes e depois</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>Mostra a alteração selecionada como uma breve história: as execuções de hoje, as execuções com a alteração e se o ganho é real</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -13741,6 +13745,26 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>share of the total</source>
       <translation>parcela do total</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>ganho médio (pontos)</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>com a alteração</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>hoje</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>média de hoje</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>sem alteração</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>

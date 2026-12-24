@@ -10703,16 +10703,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>Advisor 对本次运行没有发现项。</translation>
     </message>
     <message>
-      <source>Results Story</source>
-      <translation>结果故事</translation>
-    </message>
-    <message>
       <source>Position</source>
       <translation>位置</translation>
     </message>
     <message>
       <source>Web page (*.html)</source>
       <translation>网页 (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>播放更改前后对比</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>以简短故事展示所选更改：当前的运行、更改后的运行，以及增益是否真实</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -13739,6 +13743,26 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>share of the total</source>
       <translation>占总量比例</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>平均增益（百分点）</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>更改后</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>当前</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>当前平均值</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>无变化</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>

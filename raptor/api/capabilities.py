@@ -79,6 +79,12 @@ CAPABILITIES: tuple[Capability, ...] = (
         absent={"mcp": "an animation is for a person to watch; run_story returns "
                        "the same facts and run_chart the same charts"}),
     Capability(
+        "whatif.story", "A tested change as a story: before, after, and is the gain real",
+        api="raptor.api.insight.change_story.scenes", cli="whatif --play",
+        gui="widget:raptor.gui.ui.story_player.StoryPlayer",
+        absent={"mcp": "an animation is for a person to watch; what_if and "
+                       "recommend_changes return the same comparison"}),
+    Capability(
         "whatif.scenario", "Compare a change with Base using paired trials",
         api="raptor.api.scenarios.runner.compare", cli="whatif",
         mcp="what_if", gui="command:analyse.whatif", long_running=True),

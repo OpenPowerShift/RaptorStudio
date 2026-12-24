@@ -6,7 +6,7 @@ import sys
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import check_play_path, emit_json, eprint, open_model, workspace_for, seed_arg, job_count
 from raptor.cli.exitcodes import CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
 
@@ -358,7 +358,7 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
         raise CliError("explain needs a MODEL (or use --list-charts)", X.USAGE)
     chart_name = args.chart or ("downtime-pareto" if args.chart_svg else None)
     _warn_unused_chart_options(args, chart_name)
-    _check_play_path(args.play)
+    check_play_path(args.play)
     targets = _targets(args.target)
     from raptor.cli.cmd_run import progress_options
     with workspace_for() as ws:
@@ -430,13 +430,6 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
         _write_pages(ws, mid, result.run_id, targets, args)
     _explain_output(attribution, story, yearly, chart, args)
     return X.OK
-
-
-def _check_play_path(path: str | None) -> None:
-    """Refuse a wrong name before the simulation, not after it."""
-    if path and not path.lower().endswith((".html", ".htm")):
-        raise CliError("--play writes a web page: give a PATH ending in .html",
-                       X.USAGE)
 
 
 def _write_pages(ws: Any, mid: str, run_id: str, targets: list[dict],

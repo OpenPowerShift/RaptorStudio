@@ -353,6 +353,12 @@ def _target(spec: ChartSpec) -> float | None:
                  if m.get("kind") == "target" and _number(m.get("value"))), None)
 
 
+def _own_target_label(spec: ChartSpec) -> str:
+    """A reference line's own name ("no change"), or "" for a target."""
+    return next((str(m.get("label") or "") for m in spec.marks
+                 if m.get("kind") == "target"), "")
+
+
 def _target_word(spec: ChartSpec) -> str:
     """"target" for the Charts page's target, "threshold" for a summary's."""
     return next((str(m["label"]) for m in spec.marks
@@ -491,7 +497,8 @@ def _dot_plot(spec: ChartSpec, area: _Box) -> list[str]:
         _step(out, start, "drop")
     if target is not None:
         _target_line(out, frame, target, horizontal=False,
-                     label=f"target {format_value(target, fmt, 5)}")
+                     label=_own_target_label(spec)
+                     or f"target {format_value(target, fmt, 5)}")
     return out
 
 
@@ -504,12 +511,17 @@ def _exceedance(spec: ChartSpec, area: _Box) -> list[str]:
     fmt = _fmt_of(spec)
     target = _target(spec)
     values = [float(p["value"]) for p in points]
+    # a second curve is what the first is compared with: drawn under it
+    under = [[p for p in (row.get("points") or [])
+              if _number(p.get("value")) and _number(p.get("share"))]
+             for row in spec.series[1:]]
+    every = values + [float(p["value"]) for row in under for p in row]
     if spec.provenance.get("x_range"):
         low, high = (float(v) for v in spec.provenance["x_range"])
     else:
         low, high = nice_range(
-            min(values + ([target] if target is not None else [])),
-            max(values + ([target] if target is not None else [])), 5,
+            min(every + ([target] if target is not None else [])),
+            max(every + ([target] if target is not None else [])), 5,
             share=fmt == "percent")
         pad = max(1e-9, (high - low) * 0.03)
         low, high = low - pad, high + pad
@@ -518,15 +530,16 @@ def _exceedance(spec: ChartSpec, area: _Box) -> list[str]:
                    x_fmt="percent", y_fmt=fmt,
                    x_ticks=[i / 10 for i in range(11)])
     _quartile_lines(out, spec, frame, at_share=True)
-    path = [f"M{_fmt(frame.x(0.0))},{_fmt(frame.y(values[0]))}"]
-    previous = 0.0
-    for point in points:
-        share, value = float(point["share"]), float(point["value"])
-        path.append(f"L{_fmt(frame.x(previous))},{_fmt(frame.y(value))}")
-        path.append(f"L{_fmt(frame.x(share))},{_fmt(frame.y(value))}")
-        previous = share
-    out.append(f"<path d='{' '.join(path)}' fill='none' stroke='{ACCENT}' "
-               "stroke-width='2.2'/>")
+    for row, colour in [*((r, MUTED) for r in under if r), (points, ACCENT)]:
+        path = [f"M{_fmt(frame.x(0.0))},{_fmt(frame.y(float(row[0]['value'])))}"]
+        previous = 0.0
+        for point in row:
+            share, value = float(point["share"]), float(point["value"])
+            path.append(f"L{_fmt(frame.x(previous))},{_fmt(frame.y(value))}")
+            path.append(f"L{_fmt(frame.x(share))},{_fmt(frame.y(value))}")
+            previous = share
+        out.append(f"<path d='{' '.join(path)}' fill='none' stroke='{colour}' "
+                   "stroke-width='2.2'/>")
     if target is not None:
         higher = bool(spec.provenance.get("higher_is_better", True))
         met = max((float(p["share"]) for p in points
@@ -597,6 +610,9 @@ def _key(spec: ChartSpec) -> list[tuple[str, str]]:  # noqa: C901, PLR0912
         return list(_FIXED_KEYS[spec.kind]) + _whisker_key(spec)
     if spec.kind == "scatter":
         return _whisker_key(spec)
+    if spec.kind == "exceedance":
+        return [(str(row.get("name") or ""), f"line:{MUTED if i else ACCENT}")
+                for i, row in enumerate(spec.series)] if len(spec.series) > 1 else []
     if spec.kind == "sunburst":
         from raptor.api.insight.hierarchy import SERIES_COLOURS
         roots = [node for node in spec.series if not node.get("parent")]
@@ -1033,7 +1049,8 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
     upper = [m + s for m, s in zip(means, spreads, strict=True)]
     lower = [m - s for m, s in zip(means, spreads, strict=True)]
     # a share's +/- 2 SE band stops at 0 and 100 % (it drew a 125 % tick)
-    low, high = nice_range(min(lower), max(upper), 5,
+    held = [float(m["value"]) for m in spec.marks if m.get("in_range")]
+    low, high = nice_range(min(lower + held), max(upper + held), 5,
                            share=fmt == "percent" and max(means) <= 1.0)
     n = len(points)
     out: list[str] = []
@@ -1042,7 +1059,7 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
                    # whole runs only: one run gave ticks 1.2, 1.4
                    x_ticks=[t for t in nice_ticks(1.0, max(2.0, float(n)), 6)
                             if float(t).is_integer()],
-                   y_label="running mean")
+                   y_label=str(spec.provenance.get("mean_label") or "running mean"))
 
     def pt(i: int, value: float) -> tuple[float, float]:
         return frame.x(i + 1), frame.y(min(high, max(low, value)))
@@ -1070,7 +1087,8 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
     target = _target(spec)
     if target is not None and low <= target <= high:
         _target_line(out, frame, target, horizontal=True,
-                     label=f"target {format_value(target, fmt, 5)}")
+                     label=_own_target_label(spec)
+                     or f"target {format_value(target, fmt, 5)}")
     median = next((float(m["value"]) for m in spec.marks
                    if m.get("kind") == "median" and _number(m.get("value"))),
                   None)
