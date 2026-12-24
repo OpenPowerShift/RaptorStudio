@@ -73,6 +73,7 @@ DEFAULTS: dict[str, Any] = {
     # Reduced motion: chart animations (the run-by-run hierarchy plot) stay
     # off and their Play control is disabled.
     "appearance/reduce_motion": False,
+    "appearance/rolling_numbers": True,
     # UI language: "system" or a locale code with a shipped catalogue.
     "appearance/language": "system",
     # Chart palette: the cause fills on every chart, report and saved image.

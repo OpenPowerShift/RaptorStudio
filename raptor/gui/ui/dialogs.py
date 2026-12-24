@@ -768,6 +768,17 @@ def show_preferences(win):
         "while this is on; the static summary is shown instead. Animation "
         "is always opt-in.", "app")
 
+    rolling_numbers = QCheckBox("Roll the figures to their new values")
+    rolling_numbers.setChecked(_settings.get_bool(
+        "appearance/rolling_numbers", True))
+    rolling_numbers.setToolTip(
+        "While a batch runs, the digits on the Overview cards roll up or down "
+        "as the figures change")
+    _pref_row(
+        app_form, "Live figures:", rolling_numbers,
+        "Off: the cards still update while a batch runs, but each number "
+        "changes at once. Reduce motion turns the rolling off too.", "app")
+
     state_legend = QCheckBox("Show the state colour legend")
     state_legend.setChecked(_settings.get_bool(
         "appearance/state_legend", True))
@@ -1154,6 +1165,7 @@ def show_preferences(win):
     _settings.set_value("appearance/ui_scale", scale.currentData())
     _settings.set_value("appearance/high_contrast", contrast.isChecked())
     _settings.set_value("appearance/reduce_motion", reduce_motion.isChecked())
+    _settings.set_value("appearance/rolling_numbers", rolling_numbers.isChecked())
     legend_action = getattr(win, "_state_legend_action", None)
     if legend_action is not None:   # runs the handler: shows/hides at once
         legend_action.setChecked(state_legend.isChecked())

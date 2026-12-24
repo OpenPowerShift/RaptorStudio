@@ -1,10 +1,11 @@
 """How much longer a running batch has left, in words.
 
 A batch can be thousands of replications on a large model, so the only
-question a user has while waiting is "how long?".  After a couple of
-runs the average time per completed replication is a good enough
-estimate: runs vary, but the average absorbs the variation and cannot
-oscillate the way a "last run" projection does.
+question a user has while waiting is "how long?".  The estimate follows
+the speed of the last part of the batch (`RunEstimate`): the average since
+the start hid a batch that slowed down, and said "< 1 min left" for minutes.
+A parallel batch also has to add every finished run to the results, one at a
+time; on a small model that is the slower half, so it is counted too.
 
 Pure functions, no Qt: `format_eta` is the estimator, `RunEstimate`
 carries the start time and the paused time so a Pause does not inflate
@@ -28,6 +29,15 @@ MIN_RUNS = 2
 
 #: Seconds of activity needed for the same reason.
 MIN_SECONDS = 1.0
+
+#: A running batch is estimated again this often (seconds); in between, the
+#: last estimate counts down.
+REFRESH = 5.0
+
+#: The speed is that of the last this many seconds, or the last quarter of
+#: the batch if that is longer, and of at least this many runs.
+WINDOW = 30.0
+WINDOW_RUNS = 10
 
 #: Below this the completion clock is not projected: a few minutes is
 #: inside the noise of the per-run average.
@@ -123,11 +133,14 @@ def format_eta(done: int, total: int, elapsed: float, *,
     `done`/`total` are completed and total replications, `elapsed` the
     ACTIVE seconds the batch has been running (paused time excluded).
     """
+    remaining = _remaining(done, total, elapsed)
+    return None if remaining is None else long_words(remaining, now)
+
+
+def long_words(remaining: float, now: datetime | None = None) -> str:
+    """The sentence for *remaining* seconds."""
     if now is None:
         now = datetime.now()
-    remaining = _remaining(done, total, elapsed)
-    if remaining is None:
-        return None
     words, seconds = _round_remaining(remaining)
     text = f"Approximately {words} left"
     if seconds >= NO_CLOCK_BELOW:
@@ -156,6 +169,64 @@ class RunEstimate:
         self._started = time.monotonic() if started is None else started
         self._paused_at: float | None = None
         self._paused_total = 0.0
+        #: (active seconds, runs done) at each re-estimate, oldest first.
+        self._samples: list[tuple[float, int]] = []
+        self._merged = 0
+        self._merge_seconds = 0.0
+        self._left: float | None = None
+        self._left_at = 0.0
+
+    def note_merged(self, runs: int, seconds: float) -> None:
+        """How many runs are in the results so far, and the time that took."""
+        self._merged, self._merge_seconds = int(runs), float(seconds)
+
+    def _speed(self, now: float, done: int) -> float:
+        """Runs a second lately (since the start while that is all there is)."""
+        reach = now - max(WINDOW, now / 4)
+        start = (0.0, 0)
+        for sample in reversed(self._samples):
+            start = sample
+            if sample[0] <= reach and done - sample[1] >= WINDOW_RUNS:
+                break
+        if now - start[0] < REFRESH / 2 or done <= start[1]:
+            start = (0.0, 0)
+        return (done - start[1]) / max(now - start[0], 1e-9)
+
+    def _estimate(self, now: float, done: int, total: int) -> float | None:
+        left = _remaining(done, total, now)
+        if left is not None:
+            left = (total - done) / self._speed(now, done)
+        if self._merged > 0 and self._merged < total:
+            # Runs are merged while others are simulated, so the slower of
+            # the two decides when the batch ends.
+            each = self._merge_seconds / self._merged
+            left = max(left or 0.0, (total - self._merged) * each)
+        return left
+
+    def remaining(self, done: int, total: int) -> float | None:
+        """Seconds left: estimated every `REFRESH`, counted down between."""
+        total *= 1 + self.extra_batches
+        now = self.active_seconds()
+        since = now - self._left_at
+        if done > 0 and not self._samples:
+            # From the first runs on: the start-up says nothing about speed.
+            self._samples.append((now, done))
+        settling = now - self._samples[0][0] if self._samples else 0.0
+        if self._left is None and (now < REFRESH
+                                   or 0 < settling < REFRESH / 2):
+            return None
+        if self._left is not None and since < REFRESH:
+            if done >= total > self._merged > 0 or done < total:
+                return max(self._left - since, 1.0)
+            return None
+        fresh = self._estimate(now, done, total)
+        if done > 0:
+            self._samples.append((now, done))
+        if (fresh is not None and self._left is not None and now > WINDOW):
+            # Half way to the new figure: it follows, but does not jump.
+            fresh = (fresh + max(self._left - since, 0.0)) / 2
+        self._left, self._left_at = fresh, now
+        return fresh
 
     def pause(self) -> None:
         """A paused batch must not grow its remaining estimate."""
@@ -175,13 +246,13 @@ class RunEstimate:
 
     def text(self, done: int, total: int, *,
              now: datetime | None = None) -> str | None:
-        text = format_eta(done, total * (1 + self.extra_batches),
-                          self.active_seconds(), now=now)
+        left = self.remaining(done, total)
+        text = None if left is None else long_words(left, now)
         if text and self.extra_batches:
             text += " (including importance measures)"
         return text
 
     def short(self, done: int, total: int) -> str | None:
         """The short form of `text` for the status bar's run clock."""
-        return format_eta_short(done, total * (1 + self.extra_batches),
-                                self.active_seconds())
+        left = self.remaining(done, total)
+        return None if left is None else short_words(left)

@@ -4917,6 +4917,22 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Os gráficos que podem ser animados (o gráfico de hierarquias execução a execução) nunca são reproduzidos enquanto esta opção estiver ativa; o resumo estático é exibido no lugar. A animação é sempre opcional.</translation>
     </message>
     <message>
+      <source>Roll the figures to their new values</source>
+      <translation>Rolar os números até os novos valores</translation>
+    </message>
+    <message>
+      <source>While a batch runs, the digits on the Overview cards roll up or down as the figures change</source>
+      <translation>Durante a execução de um lote, os dígitos dos cartões da Visão geral rolam para cima ou para baixo conforme os valores mudam</translation>
+    </message>
+    <message>
+      <source>Live figures:</source>
+      <translation>Números ao vivo:</translation>
+    </message>
+    <message>
+      <source>Off: the cards still update while a batch runs, but each number changes at once. Reduce motion turns the rolling off too.</source>
+      <translation>Desativado: os cartões continuam sendo atualizados durante a execução, mas cada número muda de uma vez. Reduzir movimento também desativa a rolagem.</translation>
+    </message>
+    <message>
       <source>Show the state colour legend</source>
       <translation>Mostrar a legenda de cores de estado</translation>
     </message>
@@ -5669,24 +5685,44 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Layout redefinido</translation>
     </message>
     <message>
-      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
-      <translation>Longe da diagonal: a inatividade superestima ou subestima a energia que ela custa.</translation>
+      <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
+      <translation>Na linha tracejada as duas parcelas são iguais. Acima dela, um elemento custa mais fluxo do que sua inatividade sugere; abaixo dela, menos.</translation>
     </message>
     <message>
       <source>Where the downtime goes</source>
       <translation>Para onde vai a inatividade</translation>
     </message>
     <message>
-      <source>What starts the outages (share of system downtime)</source>
-      <translation>O que inicia as interrupções (parcela da inatividade do sistema)</translation>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>Toda a inatividade do sistema, pelo que consumiu o tempo.</translation>
     </message>
     <message>
-      <source>How much downtime each year has (share of runs)</source>
-      <translation>Quanta inatividade há em cada ano (parcela das execuções)</translation>
+      <source>What starts the outages</source>
+      <translation>O que inicia as interrupções</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parcela da inatividade do sistema nas interrupções que cada um iniciou. A linha é ± 2 erros padrão.</translation>
+    </message>
+    <message>
+      <source>Downtime year by year</source>
+      <translation>Inatividade ano a ano</translation>
+    </message>
+    <message>
+      <source>The share of runs with this much downtime. The space above a bar is the runs with none.</source>
+      <translation>A parcela das execuções com essa inatividade. O espaço acima de uma barra são as execuções sem nenhuma.</translation>
     </message>
     <message>
       <source>Year</source>
       <translation>Ano</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>Capacidade perdida</translation>
+    </message>
+    <message>
+      <source>Downtime against lost capacity</source>
+      <translation>Inatividade contra capacidade perdida</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5697,8 +5733,16 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>parcela da capacidade perdida →</translation>
     </message>
     <message>
-      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
-      <translation>Como são as interrupções (iniciadas por → depois → depois; altura = parcela da inatividade)</translation>
+      <source>How the outages unfold</source>
+      <translation>Como as interrupções se desenrolam</translation>
+    </message>
+    <message>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>Da esquerda para a direita: o que iniciou a interrupção e, depois, o que manteve o sistema parado. A altura é a parcela da inatividade.</translation>
+    </message>
+    <message>
+      <source>Drivers</source>
+      <translation>Responsáveis</translation>
     </message>
     <message>
       <source>Under a day</source>
@@ -5725,8 +5769,8 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Sem inatividade</translation>
     </message>
     <message>
-      <source>Who loses the capacity, not just the uptime</source>
-      <translation>Quem perde capacidade, não apenas tempo de atividade</translation>
+      <source>Which elements cost the most flow, not just the most uptime.</source>
+      <translation>Quais elementos custam mais fluxo, não apenas mais tempo de atividade.</translation>
     </message>
     <message>
       <source>share of the lost flow</source>
@@ -5749,8 +5793,8 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Ano {number}</translation>
     </message>
     <message>
-      <source>How much downtime each {length} {unit} has (share of runs)</source>
-      <translation>Quanta inatividade há a cada {length} {unit} (parcela das execuções)</translation>
+      <source>Downtime in each {length} {unit}</source>
+      <translation>Inatividade a cada {length} {unit}</translation>
     </message>
     <message>
       <source>{period}: {runs} runs</source>
@@ -5777,8 +5821,8 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Abaixo da meta de {target}</translation>
     </message>
     <message>
-      <source> ({how})</source>
-      <translation> ({how})</translation>
+      <source>Loss is {how}.</source>
+      <translation>Perda: {how}.</translation>
     </message>
     <message>
       <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
@@ -5825,12 +5869,12 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Mostrar somente o que está dentro de uma hierarquia (e as hierarquias dentro dela)</translation>
     </message>
     <message>
-      <source>Top level only</source>
-      <translation>Somente nível superior</translation>
-    </message>
-    <message>
       <source>Clear the text</source>
       <translation>Limpar o texto</translation>
+    </message>
+    <message>
+      <source>Top level only</source>
+      <translation>Somente nível superior</translation>
     </message>
     <message>
       <source>Empirical Data</source>
@@ -9079,10 +9123,6 @@ Continuar?</translation>
       <translation>Visão geral</translation>
     </message>
     <message>
-      <source>Drivers</source>
-      <translation>Responsáveis</translation>
-    </message>
-    <message>
       <source>Tables</source>
       <translation>Tabelas</translation>
     </message>
@@ -9247,6 +9287,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>O arquivo carrega o modelo e as configurações de execução com que foi feito.</translation>
     </message>
     <message>
+      <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
+      <translation>Ainda não há registro de nenhuma execução pronto. Os registros chegam na ordem das execuções, algumas por vez, a partir da execução 1.</translation>
+    </message>
+    <message>
       <source>No events to show for this run.</source>
       <translation>Nenhum evento a mostrar nesta execução.</translation>
     </message>
@@ -9277,6 +9321,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Run {count} of {total} complete</source>
       <translation>{count} de {total} execuções concluídas</translation>
+    </message>
+    <message>
+      <source>The logs of {done} of {total} runs so far. A finished run's log does not change.</source>
+      <translation>Os registros de {done} de {total} execuções até agora. O registro de uma execução concluída não muda.</translation>
     </message>
     <message>
       <source>{runs} of {time}{unit} each</source>
@@ -9373,6 +9421,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
       <translation>Menor e maior valor observados entre as execuções individuais.</translation>
+    </message>
+    <message>
+      <source>Total of the rows shown</source>
+      <translation>Total das linhas exibidas</translation>
     </message>
     <message>
       <source>Results in the model file</source>
@@ -9649,6 +9701,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>Sem análise de custo neste modelo.
 
 O Custo é simulado quando Custo está ativado na seção Análise do Painel de execução (e os blocos definem custos).</translation>
+    </message>
+    <message>
+      <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
+      <translation>O que está dentro de cada hierarquia; assim, uma hierarquia dentro de outra é contada nas duas linhas e uma só vez no total.</translation>
     </message>
     <message>
       <source>This saved result set has no Capacity detail — it was written by an older build. Run the model again to see this page.</source>
@@ -9945,10 +10001,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Which result to paint on the diagram</source>
       <translation>Qual resultado pintar no diagrama</translation>
-    </message>
-    <message>
-      <source>Go to hierarchy…</source>
-      <translation>Ir para hierarquia…</translation>
     </message>
     <message>
       <source>Cores</source>
@@ -12109,10 +12161,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Parcela da inatividade</translation>
     </message>
     <message>
-      <source>Lost capacity</source>
-      <translation>Capacidade perdida</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>Elo fraco (métrica própria)</translation>
     </message>
@@ -13193,10 +13241,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Who loses the capacity</source>
       <translation>Quem perde a capacidade</translation>
-    </message>
-    <message>
-      <source>Downtime against lost capacity</source>
-      <translation>Inatividade contra capacidade perdida</translation>
     </message>
     <message>
       <source>Downtime share against lost capacity</source>

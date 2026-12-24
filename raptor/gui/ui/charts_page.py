@@ -58,6 +58,7 @@ from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
 from raptor.gui.ui.partial_results import PARTIAL_REFRESH
+from raptor.gui.ui.preview_note import PreviewNote
 
 _KEY = Qt.ItemDataRole.UserRole
 _GROUP = Qt.ItemDataRole.UserRole + 1
@@ -302,7 +303,8 @@ class ChartsPage(QWidget):
         self._combo_rows: list[tuple[bool, str]] = []
         self.nav_combo.activated.connect(self._on_combo_activated)
         rlay.addWidget(self.nav_combo)
-        rlay.addLayout(self._build_bar())
+        self._bar = self._build_bar()
+        rlay.addLayout(self._bar)
         self.chip_row = QWidget()
         self.chip_row.setObjectName("CompareChips")
         self._chip_lay = QHBoxLayout(self.chip_row)
@@ -349,11 +351,15 @@ class ChartsPage(QWidget):
         self.stack.addWidget(self.overview)
         rlay.addWidget(self.stack, 1)
         #: "Partial: 120 of 500 runs" while a batch is still running
-        self.partial_label = QLabel("")
-        self.partial_label.setObjectName("SectionNote")
+        self.partial_note = PreviewNote()
+        # The chip stands at the top, in the bar, where it moves nothing as
+        # it comes and goes; the words under the chart say how many runs.
+        self.partial_chip = self.partial_note.chip
+        self._bar.addWidget(self.partial_chip)
+        self.partial_chip.hide()
+        self.partial_label = self.partial_note.text
         self.partial_label.setWordWrap(True)
-        self.partial_label.hide()
-        rlay.addWidget(self.partial_label)
+        rlay.addWidget(self.partial_note)
         self.note = QLabel("")
         self.note.setObjectName("SectionNote")
         self.note.setWordWrap(True)
@@ -1275,7 +1281,9 @@ class ChartsPage(QWidget):
             "the ones with fewer failures, finish first, so availability can "
             "read slightly high until the batch ends. The final results use "
             "every run.") if self._preview and self._partial else "")
-        self.partial_label.setVisible(self._partial is not None)
+        self.partial_note.setVisible(self._partial is not None)
+        self.partial_chip.setVisible(self._partial is not None)
+        self.partial_chip.setToolTip(self.partial_label.toolTip())
 
     def partial_line(self) -> tuple[str, str]:
         """(note, tooltip) of the partial results on screen, "" when final."""

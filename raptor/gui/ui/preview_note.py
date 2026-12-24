@@ -4,7 +4,7 @@ ones come. The same words as the Charts page's own note, which sets them.
 """
 from __future__ import annotations
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour, px
@@ -21,6 +21,8 @@ class PreviewNote(QWidget):
         lay.setSpacing(8)
         self.chip = QLabel(i18n.tr("Preliminary"))
         self.chip.setObjectName("PreliminaryChip")
+        self.chip.setSizePolicy(QSizePolicy.Policy.Preferred,
+                                QSizePolicy.Policy.Fixed)
         lay.addWidget(self.chip)
         self.text = QLabel("")
         self.text.setObjectName("SectionNote")
@@ -31,11 +33,13 @@ class PreviewNote(QWidget):
         """Say `text` beside the chip; nothing hides the line."""
         if text == self.text.text() and tip == self.toolTip():
             return
-        if text and not self.text.text():
-            self._paint_chip()
         self.text.setText(text)
         self.setToolTip(tip)
         self.setVisible(bool(text))
+
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt name
+        self._paint_chip()              # in the theme of the moment
+        super().showEvent(event)
 
     def _paint_chip(self) -> None:
         c = active_colour()

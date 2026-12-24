@@ -111,6 +111,7 @@ class BackgroundRunMixin(_Base):
         def _push_weak_settings(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
+        _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
         def _run_eta_short(self, done: Any, total: Any) -> str: ...
         def _reenable_run_panel(self) -> None: ...
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
@@ -298,6 +299,7 @@ class BackgroundRunMixin(_Base):
                 # run was launched, not as it is when the worker gets
                 # scheduled.
                 run_metadata["manifest"] = main_manifest
+                state["facts"] = run_metadata     # what the engine says so far
                 # Same "only plain data crosses the thread boundary" rule
                 # as `state["snapshot"]`/`state["progress"]` below --
                 # `report_sink` is appended to in place by the engine as
@@ -830,7 +832,13 @@ class BackgroundRunMixin(_Base):
             # Only repaint when the count (or paused state) actually
             # changed -- the poll runs at 10 Hz and would otherwise
             # rewrite the same status text many times per batch.
-            key = (done, total, paused, stopping)
+            merge = (state.get("facts") or {}).get("merge_progress")
+            if merge and getattr(self, "_run_eta", None) is not None:
+                self._run_eta.note_merged(*merge)
+            # The time left moves on between runs too, and after the last
+            # one while the results are put together.
+            key = (done, total, paused, stopping,
+                   self._run_eta_short(done, total))
             if live:
                 # Live time advances every tick, so this one still
                 # refreshes each poll.
@@ -878,6 +886,16 @@ class BackgroundRunMixin(_Base):
             self._bg_summary_due = time.monotonic() + self._SUMMARY_REFRESH
             self._bg_last_report_count = len(finished)
             self._update_status_summary(finished, self._current_units())
+        if finished and not importance_phase and not state.get("done"):
+            # Asked at every poll: the page may only now have been opened.
+            self._results.show_live_overview(
+                finished, int((state.get("progress") or (0, 0))[1]),
+                self._current_units())
+        if not state.get("done") and not importance_phase:
+            streams = state.get("open_streams") or {}
+            self._results.show_live_text(
+                streams.get("event_log"), streams.get("end_of_run"),
+                int((state.get("progress") or (0, 0))[1]))
         snap = state.get("partial")
         pending = (snap is not None and snap is not self._bg_partial_shown
                    and not importance_phase and not state.get("done"))

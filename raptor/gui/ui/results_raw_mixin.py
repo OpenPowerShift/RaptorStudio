@@ -76,6 +76,11 @@ class ResultsRawMixin(_Base):
         bar.addWidget(save_btn)
         outer.addLayout(bar)
 
+        from raptor.gui.ui.preview_note import PreviewNote
+        self._raw_note = PreviewNote()
+        self._raw_note.setContentsMargins(SPACING["md"], 0, SPACING["md"], 0)
+        outer.addWidget(self._raw_note)
+
         raw_tabs = QTabWidget()
         raw_tabs.setDocumentMode(True)
         #: Full backing sources for the raw tabs (list or ResultStream).
