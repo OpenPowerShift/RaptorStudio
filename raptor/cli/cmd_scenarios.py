@@ -40,7 +40,8 @@ def add_parser(sub: Any) -> None:
     w.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(w)
     w.add_argument("--save", metavar="FILE",
-                   help="write the scenario definition(s) as JSON")
+                   help="write the scenario definition(s) as JSON; with "
+                        "--change, stop there without running")
     w.add_argument("--play", metavar="PATH.html",
                    help="also write a web page that plays the model before and "
                         "after each change, and whether the gain is real")
@@ -59,7 +60,8 @@ def add_parser(sub: Any) -> None:
     s.add_argument("-n", "--trials", type=int, metavar="N",
                    help="runs per variant (default: the model's own)")
     s.add_argument("--metric", default="availability", metavar="FIELD",
-                   help="per-run field to watch (default availability)")
+                   help="per-run result to watch, in lower case, e.g. "
+                        "availability, mtbde, mdt (default availability)")
     s.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
     s.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(s)
@@ -79,8 +81,11 @@ def add_parser(sub: Any) -> None:
     r.add_argument("model", metavar="MODEL")
     r.add_argument("--run", metavar="RUN_ID",
                    help="a stored run made with attribution to take the "
-                        "drivers from (default: run Base with attribution "
-                        "first)")
+                        "drivers from (needs --workspace; default: run the "
+                        "model first to find what causes its downtime)")
+    r.add_argument("--workspace", metavar="DIR",
+                   help="the folder that holds --run, as raptor run "
+                        "--workspace and raptor explain --workspace keep it")
     r.add_argument("--top", type=int, default=3, metavar="N",
                    help="how many top drivers get a change (default 3)")
     r.add_argument("-n", "--trials", type=int, metavar="N",
@@ -132,7 +137,10 @@ def recommend_command(args: Any) -> int:
         raise CliError("--top must be at least 1", X.USAGE)
     if args.min_gain is not None and not 0 <= args.min_gain <= 100:
         raise CliError("--min-gain is availability points, 0 to 100", X.USAGE)
-    with workspace_for() as ws:
+    if args.run and not args.workspace:
+        raise CliError("--run needs --workspace DIR, the folder that holds "
+                       "the run", X.USAGE)
+    with workspace_for(args.workspace) as ws:
         mid = open_model(ws, args.model)
         try:
             result = recommend(

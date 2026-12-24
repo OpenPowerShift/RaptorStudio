@@ -1,0 +1,253 @@
+= Command-line conventions
+
+The `raptor` program runs from a terminal or a script. It opens the same models and uses the same engine as the window. This chapter covers what every command shares: how to write a command, name a field, write a target and read an exit code.
+
+[[cli-start]]
+== Your first commands
+
+A command is `raptor`, then the name of a command, then its options and files:
+
+[source,console]
+----
+raptor validate plant.rbds
+raptor run plant.rbds -n 500
+raptor run plant.rbds -n 500 -f json > results.json
+----
+
+The first checks a model. The second simulates it 500 times and prints a table. The third writes the same results as JSON, for another program to read.
+
+* With no command, `raptor` opens the window.
+* `raptor COMMAND --help` lists a command's options, and `raptor help TOPIC` explains a topic.
+* Quote anything that contains a space, a square bracket, `<` or `>`: `'block:Pump_A.fail_params[1]=500'`. The examples use single quotes, for Bash and PowerShell. In the Windows Command Prompt, use double quotes: `"system.ao>=0.995"`. Without them, `>` sends the output to a file. Element names never contain spaces.
+* Results go to standard output (stdout). Progress, warnings and errors go to standard error (stderr), so you can redirect the results without them.
+
+[[cli-global-options]]
+== Global options
+
+These go before the command name, for example `raptor -q run plant.rbds`.
+
+// BEGIN GENERATED global
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-V`, `--version` |Show program's version number and exit.
+|`-v`, `--verbose` |More detail on stderr (repeat: `-vv`).
+|`-q`, `--quiet` |Errors only.
+|`--log-level` `LEVEL` |debug\|info\|warning\|error (default warning).
+|`--log-file` `PATH` |Also write the log to PATH.
+|`--debug` |Debug tracing and a native-crash backtrace (same as RAPTOR_DEBUG=1).
+|`--config` `PATH` |Settings file (default $XDG_CONFIG_HOME/raptor-studio/config.toml).
+|`--no-config` |Ignore the settings file and the RAPTOR_SEED and RAPTOR_WORKSPACE defaults.
+|`--color` `auto\|always\|never` |Colour errors and warnings on a terminal (honours NO_COLOR).
+|`--dev-features` `LIST` |Enable developer options: comma list, 'all' or 'none' (same as RAPTOR_DEV_FEATURES).
+|===
+// END GENERATED global
+
+[[cli-safe]]
+== What changes a file
+
+No command changes a model file unless you ask it to.
+
+* Commands that run or study a model work on a copy. `--set` changes the copy.
+* `set`, `edit`, `tags`, `import-table`, `library` and `tables --find` write to the model only with `--in-place`; `optimise` only with `--apply`. None of them can write an `.rbdz` file: convert it to `.rbds` first.
+* `advise --ignore` and `advise --restore` write to the model, because a dismissed finding is stored there.
+* `history --snapshot` and `history --describe` write to the model, because its versions are stored there. `history --restore --force` replaces the model.
+
+A command that writes a new file replaces a file of the same name without asking. `history --restore` and `library import` are the exceptions: they need `--force`.
+
+There is no undo on the command line. Save a version first with `raptor history MODEL --snapshot`, copy the model, or, with `set`, write to a new file with `--output`. The versions kept inside a file stay there when a command writes to it.
+
+[[cli-set-paths]]
+== Naming a field
+
+`get`, `set`, `--set`, `--vary` and `--change` name one number in a model with a *set path*:
+
+[source,text]
+----
+kind:selector.field=value
+----
+
+* *kind* is `block`, `event`, `node`, `link`, `hier`, `pool`, `resource`, `rate` or `system`.
+* *selector* is the element's name, or its id number. `system` has none.
+* *field* is the text after the last dot. An index in square brackets picks one of several values, counted from 0.
+
+[cols="3,4",options="header"]
+|===
+|Set path |What it changes
+
+|`system.runs=200` |The number of trials.
+|`system.length=8760` |The run length, in the model's own unit.
+|`node:Voter.k=2` |How many paths into this node must work.
+|`block:Pump_A.fail_dist=weibull` |The failure distribution.
+|`block:Pump_A.fail_params=1.5,500` |All the parameters of that distribution, in the order the Inspector shows them. For a Weibull law that is shape, then scale, then location.
+|`'block:12.repair_params[0]=36'` |The first repair parameter of block 12.
+|`rate:MTBF=1200` |A named rate, and so every field linked to it.
+|===
+
+`raptor help set-paths` lists every field of every kind.
+
+Change a distribution and its parameters together. The parameters of one distribution mean something else in another.
+
+[[cli-targets]]
+== Writing a target
+
+`--target` and `--requirement` take a requirement: a figure, `>=` or `\<=`, and a value, such as `'system.ao>=0.995'`. Quote it.
+
+[cols="2,4",options="header"]
+|===
+|Figure |What it is
+
+|`system.ao` |Availability: the share of time the system is up.
+|`system.reliability` |Reliability: the chance of no system failure in a run.
+|`system.mtbde` |Mean time between downing events, in the model's unit.
+|`system.mdt` |Mean down time: how long an outage lasts, in the model's unit.
+|`system.capacity` |The share of the generated flow that was delivered. Needs *Capacity* analysis.
+|===
+
+You can leave out `system.` for `mtbde`, `mdt` and `capacity`.
+
+`optimise` is narrower. `optimise spares` and `optimise resources` take `system.ao`, `system.mtbde` and `system.mdt`. More stock makes the system better, so the target needs `>=` for the first two and `\<=` for `system.mdt`. Anything else stops with exit code 2.
+
+This list is for targets only. In `run`, `sweep` and `compare`, `--metric` and `--metrics` use the names of the results instead, such as `Availability`, `MTBDE` and `MDT`. In `sensitivity`, `--metric` uses lower-case names, such as `availability`, `mtbde` and `mdt`. `--precision-metric` uses the names in this table.
+
+[[cli-exit-codes]]
+== Exit codes
+
+A script should test the exit code, not the text of a message.
+
+// BEGIN GENERATED exit-codes
+[cols="2,4",options="header"]
+|===
+|Code |Meaning
+
+|`0` |Success.
+|`1` |Runtime error.
+|`2` |Usage error.
+|`3` |Model invalid (validation errors).
+|`4` |Model refused: it is valid, but has a feature the command cannot handle.
+|`5` |Timed out or aborted; partial results written.
+|`6` |Output could not be written.
+|`130` |Interrupted (Ctrl-C); no results written.
+|===
+// END GENERATED exit-codes
+
+Some commands differ:
+
+* `diff --exit-code` returns 1 when the models differ.
+* `analytic` returns 3, not 4, when it refuses a model.
+* `run`, `sweep`, `compare` and `tables --run` return 5 when a run was cut short. `explain` does so with `--story` or `--target`, and returns 1 without them. The studies can return 0 with partial results.
+
+[[cli-run-control]]
+== Run control options
+
+`run`, `sweep`, `compare` and `tables` share these options. Without them, a run uses the settings saved in the model. `--precision` works only with `run`; the other three stop with exit code 2.
+
+// BEGIN GENERATED group:run control
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-n`, `--runs` `N` |Number of runs (default: the model's).
+|`-t`, `--length` `T` |Run length for a time-terminated run.
+|`--stop` `KIND[=VALUE]` |time \| failures=N \| cycles=N (default: the model's).
+|`--stats-start` `T` |Start statistics at T.
+|`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table).
+|`--block-streams` `model\|separate` |separate: every block that shares a random stream gets its own for this run, as the GUI's Run panel Streams option (the model file is not changed); model: the blocks' own (default: the model's saved choice).
+|`-j`, `--jobs` `N` |Parallel workers (default 1; N>1 is reproducible but not draw-identical to 1).
+|`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept.
+|`--analysis` `LIST` |weak,cost,capacity (replaces the model's setting); 'none' clears all.
+|`--precision` `P` |Run until the watched metric's relative half-width is P, e.g. 10% or 0.1 (implies growing batches; ignores `--runs`). Only 'raptor run' has it; the other commands refuse it.
+|`--precision-metric` `NAME` |Metric watched by `--precision` (default system.ao; a probability is watched as 1 - value, a time as itself).
+|`--min-trials` `N` |First `--precision` batch (default 50).
+|`--max-trials` `N` |Most `--precision` may run (default 20000).
+|`--precision-batch` `N` |Smallest `--precision` step (default 50).
+|`--precision-confidence` `C` |Confidence of the `--precision` interval (default 0.95).
+|`--importance` `MODE` |IEC 61078 Annex D importance measures estimated by re-simulation: improvement (RRW, Vesely-Fussell), risk (RAW), both (adds Birnbaum). Costs one extra batch per block, two for 'both'. One of: none, improvement, risk, both.
+|`--weak-type` `TYPE` |Weak-link analysis type. One of: availability, dependability, reliability.
+|===
+// END GENERATED group:run control
+
+*Times* (`--length`, `--stats-start`) are in the model's own unit, which need not be hours: it can be cycles, kilometres or anything else. `raptor info` shows it.
+
+*Seeds.* The same model, trials and seed give the same numbers each time. `--jobs 1` and `--jobs 2` give different, equally valid numbers; any two values from 2 up agree.
+
+*Timeouts.* The limit is 10 minutes unless you set `--timeout`. All four commands keep the trials they finished, warn you, and exit with code 5; check for that code before you use the numbers. In the JSON of `sweep` and `compare`, `partial` marks each result that was cut short or not started.
+
+[[cli-changing-parameters]]
+== Options that change parameters
+
+`run`, `sweep`, `compare` and `tables` also share these. They change a copy, so you can try a value without editing the model. `tables` uses them only with `--run`.
+
+// BEGIN GENERATED group:changing parameters
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-s`, `--set` `PATH=VALUE` |Change one field, repeatable; see 'raptor help set-paths'.
+|`--set-file` `FILE` |Many PATH=VALUE lines (or a TOML/JSON table).
+|`--save-model` `PATH` |Also write the changed model to PATH.
+|===
+// END GENERATED group:changing parameters
+
+[[cli-isolated]]
+== Options for one hierarchy on its own
+
+`run` and `extract` share these. Name the hierarchy with `--hierarchy`: `raptor run plant.rbds --hierarchy Cooling` simulates only that hierarchy, as if everything before it always works. A hierarchy may depend on things outside it; the options say how to treat them. See <<extract-hierarchy>>.
+
+// BEGIN GENERATED group:isolated hierarchy
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--deps` `up\|system\|refuse` |Elements following something outside: assume it is always up (default), follow the extract's own end, or stop.
+|`--pools` `full\|share\|refuse` |Spare and resource pools shared with outside blocks: the whole pool (default), scaled by the share of users inside, or stop.
+|`--streams` `keep\|separate` |Draws on a shared random stream: keep (default) or give each its own unused stream.
+|`--treat` `KEY=VALUE` |One item: block:ID.dep=up\|system\|refuse, pool:NAME.stock=N, resource:NAME.units=N; repeatable.
+|===
+// END GENERATED group:isolated hierarchy
+
+[[cli-config-file]]
+== Defaults and environment
+
+The value of an option comes from the first of these that has one: the command line, an environment variable, the settings file, the model, the built-in default.
+
+*The settings file* holds options you would otherwise type every time. It is `raptor-studio/config.toml` in `$XDG_CONFIG_HOME`, or in `~/.config` when that is not set. It does not exist until you write it:
+
+[source,toml]
+----
+[defaults]
+jobs = 4
+
+[run]
+runs = 200
+
+[mcp]
+port = 8765
+----
+
+* A table has the name of a command, and sets that command's options by their long names, without the dashes. `[defaults]` sets an option for every command that has it.
+* An option without a value, such as `--strict`, is written `strict = true`. The global options cannot be set here.
+* Options that write to a model or choose an output file, such as `--in-place`, `--apply` and `--output`, cannot be set here. An unknown table or option stops the command with exit code 2, and the message names the file.
+* `--config PATH` reads another file, and `--no-config` reads none. Use `--no-config` in a script that must give the same result on every computer.
+
+A number set here replaces the one saved in the model: with the file above, every `raptor run` uses 200 trials. The settings that the *window* keeps are separate: see <<cli-config>>.
+
+*Environment variables:*
+
+// BEGIN GENERATED environment
+[cols="2,4",options="header"]
+|===
+|Variable |What it does
+
+|`RAPTOR_CONFIG` |Path of the settings file (same as `--config`).
+|`RAPTOR_WORKSPACE` |Default for `--workspace`.
+|`RAPTOR_SEED` |Default for `--seed`.
+|`NO_COLOR` |Do not colour errors and warnings.
+|`RAPTOR_DEBUG` |Same as `--debug`.
+|`RAPTOR_DEV_FEATURES` |Same as `--dev-features`.
+|`XDG_CONFIG_HOME, XDG_DATA_HOME` |Base directories.
+|===
+// END GENERATED environment
+
+*See also:* <<cli-config>>, <<cli-help>>.

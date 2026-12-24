@@ -1,0 +1,229 @@
+= The window, setup and help
+
+These commands open the window, start the server for AI assistants, and manage the installation.
+
+[[cli-gui]]
+== raptor gui
+
+Opens the window, with a model if you name one. `raptor` and `raptor MODEL` do the same.
+
+// BEGIN GENERATED gui
+[source,console]
+----
+raptor gui [options] [MODEL]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |Model to open (.rbds, .rbdz or .rbd).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--new` |Start with a new blank model.
+|`--theme` `light\|dark` |Set the theme (saved).
+|===
+// END GENERATED gui
+
+[source,console]
+----
+raptor gui plant.rbds
+----
+
+`--theme` is saved, so it also applies the next time.
+
+[[cli-mcp]]
+== raptor mcp
+
+Starts the Model Context Protocol (MCP) server, which lets an AI assistant open, run and edit models. The assistant normally starts it for you.
+
+// BEGIN GENERATED mcp
+[source,console]
+----
+raptor mcp [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--workspace` `WORKSPACE` |Directory where models/runs/renders live. Default: ${XDG_DATA_HOME:-~/.local/share}/raptor-studio/mcp.
+|`--transport` `stdio\|http` |Transport: stdio (default) or http (MCP Streamable HTTP).
+|`--host` `HOST` |http: bind address (default 127.0.0.1). A non-loopback address requires a token.
+|`-p`, `--port` `PORT` |http: TCP port (default 8765; 0 = pick a free one and print it as the first stdout line).
+|`--path` `PATH` |http: endpoint path (default /mcp).
+|`--token-file` `FILE` |http: require 'Authorization: Bearer &lt;token>' with the token read from FILE (at least 16 characters).
+|`--token-env` `VAR` |http: read the bearer token from this environment variable.
+|`--allow-unauthenticated` |http: serve on loopback with NO token (single-user machines only: any local process can then use the server). Default: a token of at least 16 characters is required.
+|`--allow-origin` `ORIGIN` |http: allowed browser Origin (repeatable). Default: none, which blocks browser cross-origin calls.
+|`--tls-cert` `FILE` |http: serve HTTPS.
+|`--tls-key` `FILE` |http: serve HTTPS.
+|`--allow-insecure-http` |http: permit plaintext bearer tokens on a non-loopback bind (not recommended; use TLS instead).
+|`--read-only` |Refuse tools that create, edit or delete models or export files. Opening, analysing and simulating stay allowed.
+|`--check` |Start the server in-process, list its tools and exit. Useful for diagnosing a stale launcher or a handshake hang.
+|`--no-render` |Disable render_diagram (no Qt available); render_diagram_svg still works.
+|`--allow-write` `DIR` |Extra directory save_model_as may write to (repeatable).
+|`--allow-read` `DIR` |Extra directory open_model may read model files from (repeatable). The workspace and bundled examples are always allowed.
+|`--retain-days` `RETAIN_DAYS` |Run/render retention in days (default: 30).
+|`--max-runs` `MAX_RUNS` |Hard cap on num_runs per simulate call (default: 5000).
+|`--log-level` `DEBUG\|INFO\|WARNING\|ERROR` |Logging level (default: INFO).
+|===
+// END GENERATED mcp
+
+[source,console]
+----
+raptor mcp --check
+raptor mcp --read-only
+raptor mcp --transport http --port 8765 --token-file ~/.raptor-token
+----
+
+Most people need no options. Those marked `http:` are for a server that other programs reach over a network; "loopback" means this computer only.
+
+`--check` tests the server and exits. `--read-only` lets the assistant look and run, but not change or export anything.
+
+WARNING: `--allow-unauthenticated` lets any program on the computer use the server. `--allow-insecure-http` sends the token where others on the network can read it. Avoid both.
+
+*Setup and tools:* xref:mcp:mcp-guide.adoc[MCP guide].
+
+[[cli-config]]
+== raptor config
+
+Reads or changes the settings that the window keeps, such as the theme.
+
+// BEGIN GENERATED config
+[source,console]
+----
+raptor config list|get|set|unset|path [KEY] [VALUE]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`list\|get\|set\|unset\|path` |What to do.
+|`KEY` |The setting's name, as `raptor config list` prints it.
+|`VALUE` |The new value, for `set`.
+|===
+// END GENERATED config
+
+[source,console]
+----
+raptor config list
+raptor config set appearance/dark_mode true
+raptor config get appearance/dark_mode
+raptor config path
+----
+
+`get` fails for a setting that has never been changed from its default. `unset` returns a setting to its default. `path` says where the settings are stored. The list includes recent file names, so read it before you send it to anyone. These are the settings of the window. The defaults of the other commands are in a different file: see <<cli-config-file>>.
+
+*In the window:* <<cmd-view-prefs>>.
+
+[[cli-doctor]]
+== raptor doctor
+
+Checks the installation: Python, the graphics library, the MCP library, write access to the temporary folder, and whether there is a display. It exits with code 1 if a check fails; a missing display does not count.
+
+// BEGIN GENERATED doctor
+[source,console]
+----
+raptor doctor [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED doctor
+
+[source,console]
+----
+raptor doctor
+----
+
+Run it first when RAPTOR Studio will not start, and include its output when you report a problem.
+
+[[cli-completion]]
+== raptor completion
+
+Prints a script that lets your shell complete command names with the *Tab* key. Bash and fish also complete options. PowerShell and the Command Prompt are not supported.
+
+// BEGIN GENERATED completion
+[source,console]
+----
+raptor completion bash|zsh|fish
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`bash\|zsh\|fish` |The shell to print a script for.
+|===
+// END GENERATED completion
+
+For Bash, add this line to `~/.bashrc`:
+
+[source,bash]
+----
+eval "$(raptor completion bash)"
+----
+
+[[cli-register-file-types]]
+== raptor register-file-types
+
+Makes a double-click on a model file open RAPTOR Studio, for the current user. The installers do this for you; it is for an installation made with `pip`.
+
+// BEGIN GENERATED register-file-types
+[source,console]
+----
+raptor register-file-types [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--unregister` |Undo the registration.
+|`--force` |Take .rbd even when another program opens it.
+|`--dry-run` |List the changes without making them.
+|===
+// END GENERATED register-file-types
+
+[source,console]
+----
+raptor register-file-types --dry-run
+raptor register-file-types
+----
+
+`.rbd` is also Raptor 7's extension. If another program opens those files, they are left alone unless you use `--force`.
+
+[[cli-help]]
+== raptor help
+
+Shows the help of a command, or one of three topics: `set-paths`, `formats` and `exit-codes`. For an action such as `optimise spares`, use `raptor optimise spares --help`.
+
+// BEGIN GENERATED help
+[source,console]
+----
+raptor help [TOPIC_OR_COMMAND]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`TOPIC_OR_COMMAND` |A command, or `set-paths`, `formats` or `exit-codes`.
+|===
+// END GENERATED help
+
+[source,console]
+----
+raptor help run
+raptor help set-paths
+----

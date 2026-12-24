@@ -1,0 +1,256 @@
+= Building a diagram
+
+How elements are placed, linked, copied, arranged and annotated on the canvas.
+
+[[canvas-editing]]
+== Building on the canvas
+
+The canvas tools are on the *Model* tab: *Select* (Q), *Connect*, and
+*Add Block*, *Add Node*, *Add Event* and *Add Hierarchy*. An Add tool
+stays on after each placement, so one click on the button places as many
+elements as you need. Press *Q* or *Esc*, or right-click the canvas, to go back to
+*Select*.
+
+*Quick Add* (Space or /) repeats the selected block in series or parallel,
+or adds a copy or a part type. *Collapse Selection* (Ctrl+G) moves the
+selected elements into a new hierarchy and rewires the boundary links.
+*Delete Selected* (Del) removes the selection. The *Hierarchy* group's *Up*,
+*Home* and *Go to hierarchy* move between levels without using the Model
+Explorer.
+
+Pan with the middle mouse button (or *Space* and drag), zoom with *Ctrl* and
+the wheel or the *View* tab's zoom control, and drag the minimap to move
+around a large diagram.
+
+== Copy, cut and paste
+
+*Copy* and *Cut* need a selection. *Paste* needs something on the clipboard that
+RAPTOR Studio can use; other text pasted into the diagram does nothing.
+
+A copy holds the elements, the links between them, the annotations, and hierarchies
+with their contents. You can paste it into another model in the same window, or into
+another copy of RAPTOR Studio. The pasted elements get new IDs.
+
+[cols="3,3,3",options="header"]
+|===
+|What was copied |Pasted in the same model |Pasted in another model
+
+|A dependency between two copied elements
+|Kept, between the copies
+|Kept, between the copies
+
+|A dependency on an element that was not copied
+|Kept
+|Dropped
+
+|A spare pool, resource or maintenance trigger
+|Kept
+|Kept if that model has one of the same name. The status bar names what was dropped
+|===
+
+While you edit text, such as an annotation, a name or a table cell, the three
+commands work on that text. Copied elements pasted there become a summary in words.
+
+== Insert an element on a link
+
+With an Add tool on, point at a link instead of empty canvas:
+
+* **Accent halo:** the link can take the new element. Click to put it in
+  series on that link. The status bar names the two ends.
+* **Red halo:** the click is refused, and the status bar says why. Most
+  often two links overlap under the pointer (zoom in, or move along the
+  link to where they part), or a hierarchy would nest more than eight
+  levels deep.
+
+What the insert does:
+
+* **The link is split in two.** The old link goes, and two new ones join
+  the new element to the old link's ends.
+* **Only the downstream part moves.** If the gap is too small, the
+  target and everything reachable from it move along the flow just far
+  enough for a comfortable gap on both sides; upstream elements and
+  other branches stay put. If the gap is already wide enough, nothing
+  moves and the element is centred.
+* **Dog-legs are kept.** On a link with routing points, the element
+  goes at the midpoint of the drawn route, and each half keeps its own
+  points.
+* **One undo.** *Ctrl+Z* puts back the original link, its routing
+  points and every position.
+
+[NOTE]
+====
+*Routing points.* Once a routing point has been dragged or nudged, each end of
+the link leaves or enters by the side of its element that faces the nearest
+point (a little hysteresis stops it flicking between two sides). The link is
+drawn straight through the points. Selected routing points move with the arrow
+keys (one grid step; *Shift* for 1 px), and when both ends of a link are
+nudged together its routing points go with them. A routing-point drag or nudge
+is one undo step. Dragging several elements with the mouse does not yet carry
+routing points along.
+====
+
+
+The flow direction comes from *Arrange ▸ Auto Layout*'s direction when one
+is set; otherwise RAPTOR Studio reads it from the way the links run.
+
+[NOTE]
+====
+Inserting is the same as deleting the link and drawing two new ones with
+*Connect*, so the two new links get *Connect*'s settings: Raptor 7's
+defaults (standby priority 50, automatic switching with probability 1
+and no switch time, capacity priority 50, even-share nominal flow, full
+maximum flow). If the old link carried standby settings (into a cold
+standby node) or capacity settings (out of a capacity node), set them
+again on the new link.
+====
+
+== Add an element in parallel
+
+With *Add Block*, *Add Event* or *Add Hierarchy* on, point at a block, an
+event or a hierarchy that already has one link in and one link out. An
+accent outline means a click adds the new element in parallel with it; a
+red outline means it is refused (the element is not connected yet, or
+*Add Node* is on: a node cannot be in parallel), and the status bar says
+why.
+
+When the new element will join an existing group, the group's split
+and join nodes and its other branches get a lighter outline, and the
+status bar says which branch it becomes and the join node's new vote,
+for example "as branch 3 between node_3 and node_4 (node_4 becomes 1/3)".
+
+What the click does:
+
+* **Split and join nodes are reused when they can be.** If the element's
+  link in comes from an ordinary node, the new branch starts there; if its
+  link out goes to an ordinary node, the new branch ends there. So adding
+  beside one branch of an existing parallel group gives that group one
+  more branch.
+* **Otherwise a node is added.** A Start node, a hierarchy's In marker or
+  another element before it gets a new split node; an End node, an Out
+  marker or another element after it gets a new join node. Each is
+  inserted on the link the same way as *Insert an element on a link*,
+  with the same spacing.
+* **The join node's k is left as it is.** A new join node starts at 1 of 2
+  (either branch will do). A reused join node keeps its k, so a 2-of-3
+  node becomes 2-of-4: the click adds one more branch, and you decide the
+  vote.
+* **The group is laid out again.** The split node, the join node and every
+  branch between them are arranged by *Auto Layout*, with the split node
+  kept where it is. If the group grows along the flow, everything after
+  the join node moves along with it. Elements beside the group are not
+  moved, so check for overlaps when a group is next to another branch.
+* **One undo** puts back the links, the nodes and every position.
+
+The new links get *Connect*'s defaults, listed under *Connect* in <<canvas-editing>>.
+
+== Drag an unconnected element onto a link or a block
+
+A block, node, event or hierarchy that is on the canvas but has no links (placed
+with a plain click, pasted, or left over after its links were deleted) can
+be wired in by dragging it with the *Select* tool. While you drag, the same
+halo as for the Add tools shows what a drop will do:
+
+* **Drop it on a link** to insert it in series, exactly as in *Insert an
+  element on a link*: the link is split, and the downstream part moves
+  along if it needs room.
+* **Drop it on a block or an event** to put it in parallel with that
+  element, exactly as in *Add an element in parallel*: split and join nodes
+  are reused or added, and the group is laid out again. A node is a
+  junction, not a branch, so a node goes only on a link: dropped on an
+  element it only moves.
+* **Drop it anywhere else** and it only moves. On a red halo it also only
+  moves, and the status bar says why the target was refused.
+
+The dragged element itself is wired in, with its name and data. The move
+and the new links are one undo step. Only a single element with no link in
+or out is wired in this way: a connected element or a selection of
+several elements moves as before, and a block or event dropped on a
+hierarchy still moves into it.
+
+== Auto Layout a selection
+
+*Arrange ▸ Auto Layout* (Ctrl+L) arranges the whole level shown, or, when
+two or more but not all of its elements are selected, only those,
+centred where they are now. A single selected element is treated as no
+selection: the whole level is arranged. Its tooltip says which: with
+three elements selected it reads "Auto Layout the 3 selected items
+only"; with one it says the whole level will be arranged. When it
+finishes, the status bar says how many items it arranged and where, for example
+"Auto Layout done: 3 selected items on Home" or "Auto Layout done: 12
+items in hierarchy Pumps".
+
+The drawing uses one fixed grid for every model: a 108 × 46 block body
+with a 160 px label envelope (about 20 characters, then the name is
+elided and its tooltip has the full text), a 2.5-model-unit column and
+row pitch, drawn at 72 px per unit. The *Spacing* factor can open that
+pitch but cannot shrink it below the label envelope; a note that does not
+fit opens the affected row by whole grid steps. Moving one element never
+rescales the diagram.
+
+When a flow wraps to another band, the link across
+the band gap is drawn from the facing sides of the two elements as part
+of the layout; it is not saved as a routing point, and Auto Layout clears
+any routing points the user added because they belong to the old
+positions.
+
+Opening a model saved before the fixed grid converts it, keeping its
+arrangement: every element goes on the nearest grid point, and routing
+points and notes go with them. A model that was drawn very compactly
+opens larger, so that no two elements are closer than one grid step. The
+status bar says the model was converted; save it to keep the conversion.
+Run Auto Layout if you also want the grid's even column and row pitch.
+
+[[annotations]]
+== Annotations and comments
+
+The *Model* tab's *Annotate* group draws notes on the canvas:
+
+* *Text* — click to place a text note, then double-click it to edit. *Enter*
+  adds a line; *Esc* finishes.
+* *Rectangle*, *Ellipse* — drag to draw a shape around part of the diagram.
+* *Arrow* — click the tail, then click the head.
+
+A selected annotation is edited in the Inspector: its text, font, colours,
+line width and arrow heads. Annotations are model data, saved in `.rbds`,
+`.rbdz` and the PDF report; the legacy `.rbd` format cannot hold them, so
+saving as `.rbd` warns before dropping them. They are included in copy and
+paste, and *Arrange ▸ Order* brings them forward or sends them back.
+
+A *comment* is different: it belongs to an element, is edited in the
+Inspector's *General* tab, and is stored in the element's row. *Show comment
+notes* on the View tab draws it on the canvas as a note. Copying a comment
+from one element to another is part of *Paste Special*.
+
+[[layout-and-appearance]]
+== Layout, align and order
+
+The *Arrange* tab changes where things sit, not what they mean:
+
+* *Auto Layout* (Ctrl+L) arranges the level or the selection. Its direction,
+  maximum band and spacing are in the *Layout* group; *Layout direction*
+  chooses left-to-right, right-to-left, top-to-bottom or bottom-to-top.
+* *Align* lines up two or more selected elements. *Distribute* spaces three or
+  more evenly.
+* *Flip Horizontal* and *Flip Vertical* mirror the selection around its
+  centre.
+* *Bring Forward*, *Send Backward*, *Bring to Front* and *Send to Back*
+  change the drawing order of annotations.
+* *Snap to Grid* and *Lock Positions* control dragging, nudging and layout.
+  Lock Positions is saved with the model.
+* *Tag Colours* changes the tag colours. The *Show the state colour legend*
+  tick box in *Preferences* turns the state colour legend on or off.
+
+None of these changes a simulated number, so they are not undone by clearing
+results and do not ask before editing. Moving,
+aligning, flipping, reordering and *Auto Layout* are undo steps like any other
+canvas edit. *Snap to Grid*, *Lock Positions* and *Tag Colours* are not.
+
+[[overlapping-elements]]
+== Elements on top of each other
+
+Validation warns (it never blocks) when elements on one level are drawn on
+top of each other so that the topology cannot be read: blocks, nodes,
+events and hierarchies all count, including a node on a block. The warning
+names the element drawn last, which is the one on top, and what it
+covers, for example "Node 'N3' is drawn on top of Block 'Pump_A'". Move
+one of them apart, or run Auto Layout.

@@ -90,7 +90,7 @@ server can also serve MCP over HTTP; see <<mcp-http>>.
 [NOTE]
 ====
 *File ▸ AI Assistant* in RAPTOR Studio opens the Reference Manual's
-xref:reference:manual.adoc#ai-assistant[AI assistant section], with links
+xref:reference-topics:standards-and-fidelity.adoc#ai-assistant[AI assistant section], with links
 to this chapter and the generated MCP reference. The installer build does
 not include the server; install the `[mcp]` extra shown above.
 ====
@@ -516,7 +516,7 @@ you need the exact argument shape.
   chain in one call instead of `add_block` + `connect`.
   `fail_dist`/`repair_dist` are codes from `list_distributions` (a
   `Binomial` is code 3 and takes `(trials, probability)`, not a mean) and
-  must be given with their `*_params`. Leave them out and the block takes
+  must be given with their `+*_params+`. Leave them out and the block takes
   the model's own block defaults, or your workspace's
   `configure_block_defaults` if you set one.
   A new block inherits *nothing* from other blocks — not another
@@ -708,7 +708,7 @@ you need the exact argument shape.
   `mode="availability"` is steady-state availability with independent,
   perfectly repaired components. Refuses PM, spares, resources and
   non-Bernoulli events, and refuses dependencies, standby or phases until a
-  treatment is given: `dependencies="up"|"down"`, `standby="active"|"absent"`
+  treatment is given: `dependencies="up"\|"down"`, `standby="active"\|"absent"`
   or `phase=N`. Names the first offender.
 
 | `advise`
@@ -1028,7 +1028,7 @@ or `results.summary`.
 Tags are labels on elements, with an optional colour and description;
 they may span hierarchies, overlap and never change the simulation. A *version* is a checkpoint you save on purpose (the desktop
 app's *File ▸ Save Version Now...*); the tools use the word snapshot only
-in `snapshot_version`'s name. See the Version History and Project Health
+in ``snapshot_version``'s name. See the Version History and Project Health
 guides in `docs/` for the full story.
 
 [cols="1,3",options="header"]

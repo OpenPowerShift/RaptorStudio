@@ -1,0 +1,390 @@
+= Files, versions and health
+
+Dialogs that save, compare, restore, clean and check a model.
+
+[[dialog-save-options]]
+== Save Options
+
+*File ▸ Save As* (*Ctrl+Shift+S*) asks these questions only when
+the save has something to decide: whether to bring the old file's versions
+to the new file, whether the new file should keep the results on screen, or
+whether saving over the target replaces its versions. The dialog is modal.
+When there is nothing to ask, Save As goes ahead without a dialog and keeps
+the file's current results setting.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Heading |read-only |`Options for saving <new name>`.
+|Target warning |read-only |`<new> already holds 1 version; saving over it replaces that version.` or `… already holds N versions; saving over it replaces them.` Shown when the target file already holds versions.
+|*Bring the N saved versions of <old> to <new>* |tick box |Ticked by default. Cleared, the new file starts with no versions.
+|Versions warning |read-only |Shown when the versions box is cleared: `<new> will start with no versions.` It adds that the versions stay with the old file and appear again when you open it.
+|Versions results note |read-only |Shown when some versions keep results that the new format cannot hold: their copies are model only, and the source file still has the results.
+|*Save results in this file (N runs on screen)* |tick box |Shown when the target can hold results. Starts from the open file's *Save results in this file* setting, and starts on when the source could not save results but the target can. With no runs the label reads `Save results in this file (none on screen yet)`.
+|Results hint |read-only |`The file will hold the model only.` Shown when the results box is cleared.
+|Screen results note |read-only |`An .rbds keeps the model only: the results on screen are not saved in it.` Shown when the target is an `.rbds` and the source held results.
+|*Save* |button |Accepts the choices and continues the Save As. It is the default button.
+|*Cancel* |button |Abandons the Save As. Nothing is written.
+|*Help* |button |Opens this section.
+|===
+
+*Save* returns the answers to Save As, which then writes the new file. The
+old file and its versions are not changed. *Cancel* stops the save, so
+neither file is written. The dialog creates a new file rather than editing
+the model, so Undo does not apply.
+
+The options apply only where they make sense. The versions box appears only
+when the old file has versions. The results box appears only when the target
+can hold results. The target warning appears only when the target already
+contains versions and the two files do not share a history. A legacy `.rbd`
+target cannot hold versions or results. Save As asks nothing for that target
+and writes it without this dialog; the results on screen and the old file's
+versions are left behind.
+
+[NOTE]
+====
+Versions follow a Save As only when you bring them. Between two `.rbdz`
+files they keep their results; moving them to an `.rbds` keeps their models
+only. The copied versions keep their identifiers, times, labels and
+descriptions.
+====
+
+*See also:* <<files,Files and formats>>,
+<<dialog-version-history>>.
+
+[[dialog-save-version]]
+== Save Version
+
+*File ▸ Save Version Now…* opens Version History with the *Save Version*
+dialog in front, ready to record the current state. The *Save Version Now…*
+button in Version History opens the same dialog. The command is disabled
+unless a model is open and saved as `.rbds` or `.rbdz`, because a legacy
+`.rbd` cannot hold versions. The dialog is modal.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`The version is saved inside <name>.`
+|*Label:* |text |An optional one-line name for the version, up to 200 characters. The placeholder is `Optional`.
+|*Description:* |text |Optional Markdown notes: why the version matters. The placeholder is `Optional: why this version matters (Markdown)`. *Tab* moves focus out of the field.
+|*Include the results on screen (N runs, about <size>)* |tick box |Shown for an `.rbdz` only. Ticked when the file's *Save results in this file* setting is on. The label gives the run count and the estimated size; with no runs it reads `Include the results on screen` and is disabled.
+|Results reason |read-only |`No results on screen — run the model to include them.` Shown when the results box is disabled.
+|Stale results note |read-only |`These results predate your unsaved edits.` Shown while the results are to be included and the edits are newer than the run.
+|Model-only note |read-only |`An .rbds version keeps the model only.` Shown instead of the results box for an `.rbds`.
+|Unsaved changes note |read-only |`This also saves your unsaved changes to <name>.` Shown when the model has unsaved edits.
+|*Save Version* |button |Accepts the dialog and records the version. It is the default button.
+|*Cancel* |button |Closes the dialog and records nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Save Version* writes the file with the model as it is on screen and adds
+the version in the same write. If the model has unsaved edits, they are
+saved first; the dialog says so before you accept.
+
+If the file already
+matches the newest version, the save names or describes that version
+instead of storing the same bytes again; a different label adds an entry
+that shares the stored bytes.
+
+The version list then shows the new or
+renamed version and reports `Saved <time> — model only.` or `Saved <time> —
+with results, <size>.` If nothing needed recording, it reports `No new
+version: this matches <version>.` *Cancel* changes neither the model nor
+the file.
+
+The label is optional; an unlabelled version is still listed, with its time.
+A description is limited to 20,000 characters when it is stored. The version
+is written to the file, so Undo does not apply; to remove it, use *Delete
+Version…* in Version History.
+
+There is no results option for an `.rbds`, and no dialog at all for a legacy
+`.rbd`: the command is disabled and its tooltip sends you to *Save As* for
+`.rbds` or `.rbdz`.
+
+[NOTE]
+====
+A version records the model on screen, not an older file on disk. Saving a
+version of an `.rbdz` can also keep the results on screen, so a reviewer can
+open the numbers without running the model.
+====
+
+*See also:* <<files,Files and formats>>,
+<<dialog-version-history>>.
+
+[[dialog-version-history]]
+== Version History
+
+*File ▸ Version History…* lists the versions saved inside the open model
+file. A version is a checkpoint you save on purpose; an ordinary Save
+records none. The dialog is modal and reads one file. From it you can open a
+version as a copy, restore one, label one, save a new one, or delete a
+version or its results.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Where versions are kept |read-only |`Saved inside <name>.` followed by `Versions may keep their results.` for an `.rbdz`, or `Versions keep the model only.` For a legacy `.rbd`, it says that the format cannot hold versions and asks you to save the model as `.rbds` or `.rbdz`.
+|Older versions note |read-only |`Older versions no longer keep results.` Shown once, after an older release's versions had their results removed.
+|Version list |table |The first row is *Current*, the working state. The rows below are versions, newest first. Each version shows its label, or `(no label)`, and its size, then its date. An `auto` tag marks a version the program took. A `¶` marks a version with a description.
+|*Current — …* row |read-only |`Current — not a version yet` when there are no versions, `Current — not saved as a version` when the model differs from the newest version, or `Current — same model as <version>` when it matches. `· unsaved changes` is added while the window has unsaved edits.
+|Total size |read-only |For an `.rbdz` or `.rbds`: `File: <size> · Versions: <size> (N)`, with `· Version results: <size>` when versions keep results. With no versions it reads `File size: <size>`. For a legacy `.rbd`: `On this computer: <size> (N)`.
+|Size warning |read-only |Appears when the versions pass the file's soft limit: `Versions are over <size>.` for a file, or `Over <size>.` for a legacy store.
+|Details |read-only |The selected version's label, time, size and `auto` tag. For *Current*, the working state and its standing against the newest version.
+|Model statistics |read-only |`Model: N blocks · N nodes · N events · N hierarchies` for the selected version.
+|*Description* |read-only |The version's Markdown description, rendered. `No description.` when there is none. Hidden for *Current*.
+|*Edit* |button |Switches the description to its raw Markdown editor. Disabled for *Current*.
+|*Save* |button |Stores the description and renders it again. Equivalent to *Ctrl+Enter* in the editor.
+|*Cancel* |button |Discards the description edit. Equivalent to *Esc* in the editor.
+|Preview |read-only |For *Current*, what changed from the newest version. For a version, what changed from the model open now. `Same as the model that is open now (layout aside).` when only the layout differs.
+|*Open as Copy* |button |Opens the selected version in a new window as an unsaved model, with its results if it kept them. Disabled for *Current*.
+|*Restore…* |button |Loads the selected version into this window after asking for confirmation. A version kept in the file loads as unsaved changes; a legacy version is written over the model file, and that write cannot be undone. Disabled for *Current*, and for a legacy version stored in a different file format.
+|*Label…* |button |Opens *Label Version* with the prompt `Label (leave empty to clear):`. An empty label clears it. Disabled for *Current*.
+|*Save Version Now…* |button |Opens the *Save Version* dialog to turn the current state into a new version. Disabled when the model file is missing or when the file is a legacy `.rbd`.
+|*Delete Version's Results…* |button |Removes only the selected `.rbdz` version's results. The version keeps its model. Shown only for a file whose versions can keep results. Disabled when the version has none.
+|*Delete Version…* |button |Removes the selected version after confirmation. A version kept in the file is removed from the file; a legacy version is removed from the history on this computer.
+|*Close* |button |Closes the dialog. It is the default button, so *Enter* closes.
+|*Help* |button |Opens this section.
+|===
+
+*Close* closes the dialog and changes nothing. *Open as Copy* closes
+it and opens the selected version in a new window as an unsaved model.
+
+*Restore…* asks for confirmation, then loads the version into this window. A
+version kept in the file loads as unsaved changes; the file is not written
+until you save, and the next Save first
+keeps the current file as an automatic `Before restore` version. A legacy
+version is written over the model file at once, after the same confirmation.
+
+*Delete Version…* and *Delete Version's Results…* ask first. For a version
+kept in the file, the deletion rewrites the file at once; with unsaved changes the
+question becomes *Save and delete*, because the file cannot be written
+without them. A deleted version cannot be restored, so deletion is not
+undoable. A restore of an in-file version is reversible through the automatic
+version it records.
+
+The four version buttons (*Open as Copy*, *Restore…*, *Label…* and *Delete
+Version…*) are disabled while *Current* is selected. While a save or copy
+into the history runs, every button and the list are disabled, and *Close*
+does nothing. Press *Close* again when it finishes.
+*Save Version Now…* is disabled when the file is missing, with the tooltip
+`The model file is missing; there is nothing to record`, and for a legacy
+`.rbd`, with a tooltip that says the format cannot hold versions.
+
+If the versions cannot be read, the first row reads `Current — versions
+could not be read` and the preview shows the error. With no versions, the
+list shows *Current* and the centered hint `No versions yet.` If a version
+cannot be read as a model, its preview reads `This version could not be read
+as a model:` followed by the error, and adds `It is kept unchanged; Open as
+copy or Restore will report the same problem.` A legacy version whose file
+extension differs from the open file cannot be restored; its *Restore…*
+tooltip points to *Open as Copy* and *Save As* instead.
+
+[NOTE]
+====
+Versions are stored inside the model file. An `.rbds` keeps model-only
+versions; an `.rbdz` can keep a version's results as well. Copying or
+emailing the file carries its versions, and moving the file does not lose
+them. A version's label and description are metadata: they do not change
+the version's content.
+====
+
+*See also:* <<files,Files and formats>>,
+<<dialog-differences>>.
+
+[[dialog-undo-history]]
+== Undo History
+
+Press *Ctrl+Shift+H*, or open the command palette with *Ctrl+Shift+P*
+and choose *Undo History*. The dialog lists the model's retained undo steps
+and moves the model to any point in them. It is modeless, so it stays open
+while you edit and follows the stack.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Position note |read-only |Where the model is now, which step matches the saved state, and whether the history cap is in force. With no edits it reads `No edits yet — every change you make to this model will be listed here.`
+|Step list |table |Row 0 is the state before the oldest retained step, shown as `Before step 1 — the model as loaded` or `Before step 1 — at the history cap`. Each later row is `N. <command>`, or `Step N` when the command has no text. A row ending `· saved` marks the saved state.
+|*Undo* |button |Moves the model back one step. Equivalent to *Ctrl+Z*. Disabled when there is nothing to undo.
+|*Redo* |button |Moves the model forward one step. Equivalent to *Ctrl+Y*. Disabled when there is nothing to redo.
+|*Go to step* |button |Moves the model to just after the selected step. Equivalent to double-clicking the row or pressing *Enter*. Disabled when there are no steps.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+*Go to step*, *Undo* and *Redo* move the model at once; there is no OK or
+Apply. The new position is part of the same undo stack, so you can move back
+to where you were. The dialog never edits the file, so a jump does not
+change what is saved. If results are on screen, the dialog asks first, in
+*Jump Through History*, with the button *Jump and discard results*. While a run
+or step session is active, the jump is refused and the status bar reads
+`Stop the run before jumping through history`. *Ctrl+Shift+H* closes the
+dialog while it has focus.
+
+Rows up to the current position are shown normally; rows after it are muted
+and can be redone. With no steps, only the base row is present, *Undo*,
+*Redo* and *Go to step* are disabled, and the note gives the empty message. A
+refused jump leaves the position unchanged and adds `The jump was refused.`
+or `The jump failed: <error>` to the note. With no model open, the command is
+disabled. Opening or creating a model starts a new history and closes the
+dialog, because the old steps refer to rows that no longer exist.
+
+[NOTE]
+====
+Row 0 is a state, not a step, so a history with one step has two rows. When
+the cap is reached, row 0 changes to `Before step 1 — at the history cap` so
+the numbering still matches the steps you can reach. In *View ▸ Appearance ▸
+Preferences…*, the *Working* section's *History steps* sets the cap; `0`
+means unlimited and the default is 200.
+====
+
+*See also:* <<files,Files and formats>>.
+
+[[dialog-differences]]
+== Differences
+
+*File ▸ Differences…* compares the open model with its own saved file,
+another model file, or a model open in another window. The comparison includes
+unsaved edits. The dialog is modeless and recomputes the comparison each
+time you change the choice or tick *Also show layout and computed values*.
+Nothing is run and the model is not changed.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Its saved file — what have I changed?* |choice |Compares the model with the file on disk. This is the default when the model has a saved file. It is disabled, with the tooltip `This model has not been saved yet`, when the model has never been saved.
+|*Another model:* |choice |Compares with the file named beside it. This is the default when the model has no saved file.
+|*Choose…* |button |Opens the *Compare with* file dialog, filtered to `Raptor models (*.rbds *.rbdz *.rbd)`. Choosing a file selects *Another model:*.
+|*(file name beside Another model)* |read-only |The chosen file's name, or `(none chosen)`.
+|*An open or recent model:* |choice |Compares with an entry in the list.
+|*(model list)* |choice |Lists models open in other windows first, then recent files. A model open in another window is compared as it is now, unsaved edits included. The *An open or recent model:* choice is disabled when the list is empty.
+|*Also show layout and computed values (positions, link counts)* |tick box |Off by default. When off, positions and values derived from links and distributions are ignored.
+|Summary sentence |read-only |Counts the changed, added, removed and renamed elements and states the connection result.
+|Comparison tree (columns *Element*, *Field*, *Saved file* or the other model's name, and *This model*) |table |One row per changed field, grouped by element. A new element reads `new here`; an element only in the other model reads `only in <name>`. Renames appear in the *Field* column as `(renamed)`.
+|*Export…* |button |Writes the comparison to a CSV file or a Markdown file. The default name is `differences.csv` beside the model. It does nothing until a comparison has run.
+|*Refresh* |button |Compares again, for edits made while the dialog was open.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply. Each choice applies at once and is not an edit to
+the model, so Undo does not apply. *Export…* writes a file and can be
+repeated. Double-click an element to find it on the canvas at any hierarchy
+level. Double-clicking an element that exists only in the other model shows
+`That one is only in the other model` in the status bar.
+
+If no comparison target is available, the summary reads `Choose a model to
+compare with.` If the other file cannot be read, it reads `Couldn't read
+<name>: it is not a model this program can open (<error class>).` If a model
+open in another window has been closed, it reads `<name> has been closed.`
+If no model is open in this window, it reads `No model is open — close this
+window or open a model and try again.` Two identical models give `No
+differences from <name> (ignoring: <kinds>).`, where `<kinds>` is `nothing`
+or the ignored categories, such as `layout, derived`.
+
+[NOTE]
+====
+The comparison covers model content, not results. Against the saved file,
+elements are matched by ID, so a rename is reported as a rename. Against
+another file, elements are matched by name first and by ID when names do not
+settle it. Use *Analyse ▸ Compare* to compare result sets.
+====
+
+*See also:* <<dialog-version-history>>,
+<<several-models,Several models at once>>.
+
+[[dialog-project-health]]
+== Project Health
+
+*Data ▸ Bulk Edit ▸ Project Health* reports the model's counts, validation
+findings and housekeeping issues before a run or a hand-off.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary line |read-only |The model's counts, for example `4 blocks · 3 nodes · 2 links · 1 spare pool`. It says `no elements` for an empty model.
+|Counts line |read-only |The prose counts: `N annotations · N comments · N formulas · N rates`.
+|Issue list |list |One row per finding, prefixed `ERROR`, `WARNING` or `INFO`. Select a row to enable *Locate*; double-click a row to locate its element.
+|Empty state |read-only |Inside the list when there are no issues: `No issues found. The model is ready to run and share; check the counts above before sending it outside the project.`
+|Hint line |read-only |Shown after a locate attempt that failed: `Could not locate name in the diagram; it may have been deleted after the report was made.`
+|Note |read-only |`Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.`
+|*Share-safe copy…* |button |Opens the *Share-safe Copy* dialog. Disabled when sharing is unavailable.
+|*Locate* |button |Selects the finding's element on the canvas and closes the dialog. Disabled until a finding with a locatable element is selected.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+The issue list includes every validation error and warning. It also lists
+unnamed blocks, nodes, events, and hierarchies; blocks that share a name; and
+spare or resource pools that no block uses. A validation error blocks a run; a warning is a
+judgement for the reviewer. The validator is the source of truth for
+correctness.
+
+With no model open, the command is disabled. With no issues, the list shows
+the empty-state sentence rather than a blank box. A finding that cannot be
+located leaves the dialog open and shows the hint line.
+
+[NOTE]
+====
+The counts include annotations, comments, formulas and rates because they are
+the prose a share-safe copy removes. Check them before sending a model outside
+the project.
+====
+
+*See also:* xref:reference:project-health.adoc[Project health and share-safe copies], <<run-panel,The Run panel>>.
+
+[[dialog-share-safe]]
+== Share-safe Copy
+
+*File ▸ Print and Export ▸ Share-safe Copy…* writes a copy of the model with
+the labels and notes removed. The copy keeps the ids, links, distributions and
+numerical data, so it still runs. Your own file is never changed.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro text |read-only |`A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed.`
+|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names. Breakpoints and watch expressions are removed, because they quote the names.
+|*Remove element comments* |tick box |On by default. Removes the Comments layer, including comment notes drawn on the canvas.
+|*Annotations* |choice |*Remove all annotations* (the default), *Remove text annotations only*, or *Keep annotations*. *Remove text annotations only* removes the notes and clears the captions of shapes and arrows, but keeps the shapes.
+|*Clear project metadata and preferences* |tick box |On by default. Clears the print title block, display unit, targets, currency and unknown extension keys.
+|*Clear Advisor notes* |tick box |On by default. Clears the reasons attached to dismissed findings.
+|*Remove rate names, descriptions and formulas* |tick box |On by default. Removes the rate names, descriptions and field formula links; their numbers stay in the element rows.
+|Residual risk |read-only |`Residual risk:` followed by what the copy still discloses: structure, element ids, links, positions, costs and all numerical data.
+|*Choose file…* |button |Opens a save dialog and then writes the copy. The button is the dialog's OK button.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Choose file…* opens a save dialog titled *Share-safe Copy*, starting at
+`shared-model.rbds` in the model's folder. The filter is `RAPTOR Studio model
+(*.rbds)`, and the dialog adds `.rbds` when the name has no extension. The
+write is atomic. The copy must not overwrite the source model; trying that
+gives `Could not write the copy:` and the reason.
+
+After a successful write, a message dialog names the destination and gives the
+report summary. When the report lists risks, the message adds them under
+`Residual risk:`. The status bar says `Share-safe copy written: path`.
+
+Tags are prose, so a share-safe copy renames them whatever the options: they
+become `tag_1`, `tag_2` and so on, shared tags stay shared, and tag
+descriptions are dropped. Tag colours and which elements carry each tag are
+kept.
+
+With no model open, the command is disabled. Cancelling the save dialog writes
+nothing. The source file is not changed, and the copy is a new file.
+
+[NOTE]
+====
+The copy still discloses its structure, element counts, ids, links, hierarchy
+levels, positions, costs and numerical data. Those can identify a system
+without any name. Remove confidential costs from the source before sharing.
+====
+
+*See also:* xref:reference:project-health.adoc[Project health and share-safe copies], <<files,Files and formats>>.

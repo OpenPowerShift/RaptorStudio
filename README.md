@@ -58,7 +58,7 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
 - **Interchange with Availability Workbench.** `raptor convert` reads and writes Isograph AWB 5.0 `.awb` projects and
   prints a summary of the features either side cannot represent — capacity products, PM tasks, spares, cost models
   and the rest — so a conversion never loses something silently. See [`docs/AWB_FORMAT.md`](docs/AWB_FORMAT.md).
-- **Documentation that ships with it.** _Break It Before It Breaks_, a 29-chapter tutorial book with a model for each
+- **Documentation that ships with it.** _Break It Before It Breaks_, a 30-chapter tutorial book with a model for each
   chapter that opens from the page, a field-by-field reference manual, and a formulas page. The same sources build
   a complete, themed PDF manual, attached to every release and installed with the desktop applications. **F1** opens
   the right section; **Help ▸ PDF Manual** opens the book.
@@ -213,12 +213,12 @@ raptor run model.rbd -n 200 -j 4     # 200 runs on 4 processes, summary on scree
 raptor run model.rbds --precision 5%    # keep running until the answer is within 5 %
 raptor explain model.rbds --story    # what drives the downtime, in words
 raptor recommend model.rbds -n 200   # a tested change for each top downtime driver
-raptor whatif model.rbds --change "block:Pump A.repair_params=6,1,0" -n 200   # one change against Base, paired
+raptor whatif model.rbds --change "block:Pump_A.repair_params=6,1,0" -n 200   # one change against Base, paired
 raptor sensitivity model.rbds --top 8 -n 100   # which inputs the answer is most sensitive to
 raptor optimise spares model.rbds --target "system.ao>=0.995"   # the least spare stock that meets a target
 raptor run model.rbd -n 500 --importance both   # rank the blocks by importance
 raptor run model.rbd -r events -r end-of-run -o results/   # also write Raptor 7-format report files
-raptor sweep model.rbd --vary "block:Pump A.repair_params[0]=12,24,48" --metric Availability
+raptor sweep model.rbd --vary "block:Pump_A.repair_params[0]=12,24,48" --metric Availability
 raptor diff before.rbds after.rbds   # what changed between two versions
 ```
 
@@ -256,7 +256,7 @@ The app opens on its File page with a blank model, worked examples (from the gui
 emergency power, a water-treatment works, a data centre and a phased airliner flight) and links to the
 built-in documentation, which the **Help** ribbon tab also opens:
 
-- **User Guide** — the tutorial book _Break It Before It Breaks_: 29 chapters, from a five-part river gauge to a
+- **User Guide** — the tutorial book _Break It Before It Breaks_: 30 chapters, from a five-part river gauge to a
   phased airliner flight, with companion `.rbds` models you can open straight from the book (the `opsmodel` buttons).
 - **Reference Manual** — field-by-field reference; **F1** jumps to the section for the focused panel or dialog.
 - **Formulas** — every metric, the importance measures and the distribution table as equations, on one page.

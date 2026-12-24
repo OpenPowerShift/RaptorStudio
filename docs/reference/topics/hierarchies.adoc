@@ -1,0 +1,95 @@
+= Hierarchies
+
+A hierarchy is a nested diagram drawn as one oval. This chapter covers how
+deep they nest, how their state is drawn, and how to run one on its own.
+
+[[nesting]]
+== Nesting hierarchies: at most eight levels
+
+A hierarchy can contain hierarchies, **at most eight levels deep**: a
+hierarchy inside seven others is the deepest allowed. Plan a design's
+breakdown within that.
+
+* Every level that exists can be opened (double-click the oval, or use
+  the Model Explorer).
+* **Collapse Selection** can include hierarchy ovals: each moves into the
+  new hierarchy whole, with everything inside it, one level deeper. A
+  collapse that would push anything past the eighth level is refused.
+* On the eighth level, **Add Hierarchy** and **Collapse Selection** are
+  unavailable; their tooltip says the level is already eight deep.
+* A paste or **Import RBD** that would nest deeper is refused with a
+  message, and so is an MCP or API edit (`add_hierarchy`,
+  `collapse_selection`, `build_model`). The MCP tools report each new
+  hierarchy's `depth` and how many `levels_below` remain.
+* Validation reports a file nested deeper than eight when it is opened.
+
+== A hierarchy's body and its descendant status indicator (DSI)
+
+A hierarchy oval carries **two** pieces of state, and they answer
+different questions:
+
+* The **body** colour is the hierarchy's own status — what its Out marker
+  is doing: green (no loss of redundancy), yellow (operating, but
+  something inside has failed), red (the subsystem cannot function), plus
+  blue for standby, brown for idle and orange for preventive maintenance.
+* The **two stacked downward triangles in the centre** are Raptor 7's
+  **Descendant Status Indicator** (DSI; Raptor 7 manual, chapter 16). They show the
+  worst status of the *hierarchies inside this one*, not this
+  hierarchy's own state. Their six colours are the same node states —
+  green, yellow, blue, brown, orange, red — and they are white when the
+  hierarchy's output is Linked and black when it is Cut (Failure Effects
+  View, and a phased model's Link/Cut attributes).
+
+So a **green body with a yellow or red DSI** means the hierarchy itself
+still works, but something deeper is degraded or down. A **red body**
+means this subsystem is down. A yellow body means loss of redundancy
+here, even if the DSI is green. The DSI is only meaningful when there is
+another level below; on a leaf hierarchy it matches the body and
+disappears into it.
+
+The hierarchy's **name sits inside the oval** at rest. While a simulation
+view is using the body (Animate, a stepped run, Failure Effects View, or the
+after-run triangles) the name moves **under the oval**, so the colours and
+triangles never clash with the text; a Weak Link or overlay value, when shown,
+goes under it.
+
+During **Animate** or a stepped run both are live. **After a run** the
+DSI shows the share of time, over every run, that the inside was
+working, partly failed, on standby or down, coloured by the same bands
+as the Weak Link view, and it is re-coloured if you change the
+thresholds. It needs **Weak Link analysis** to be on: after a run
+without it there is no DSI, rather than a misleading one. Point at the
+triangles (or the body) for a plain-words explanation of what they are
+showing.
+
+[NOTE]
+====
+The after-run average DSI is a RAPTOR Studio extension. Raptor 7 turns
+the DSI lime green when a run completes; the body still carries the
+run's final state until the next run.
+====
+
+[[extract-hierarchy]]
+== Checking part of a model: Extract Hierarchy
+
+Select one hierarchy oval, then choose *Extract Hierarchy…* on the *Model* tab.
+The hierarchy becomes a standalone model: its input node is the start and its
+output node the end, so its input is always available. The dialog asks how to
+treat what crosses the hierarchy's boundary. Its fields are in the
+<<dialog-extract-hierarchy,Dialog reference>>.
+
+Save the extract as `.rbds` (the default) or `.rbd`; it can be opened in this
+window and run like any model. `raptor run --hierarchy NAME` and
+`raptor extract` do the same from the command line, and the MCP `simulate`
+tool takes a `hierarchy` argument.
+
+Its results are labelled as an isolated run. No treatment can make an isolated
+run reproduce the draws the hierarchy would have had inside the whole model,
+so compare averages, not individual runs.
+
+To run the part without saving an extract, use the Run panel's **Model
+scope** selector, under **More options**: choose the hierarchy, review the
+warning and boundary treatments behind **Isolation options…**, then Run. The
+canvas follows the scope, the source model and file are not changed, and the
+Results dock carries an isolated-hierarchy banner. Importance measures in
+that run rank blocks within the hierarchy only.

@@ -48,7 +48,7 @@ dismiss a finding in the model file (written back): RULE for every finding of it
 bring back a dismissed finding (written back); repeatable
 .TP
 \fB\-\-reason\fR \fITEXT\fR
-why the \-\-ignore'd findings do not apply (kept in the model)
+why the findings that \-\-ignore names do not apply (kept in the model)
 .SH EXAMPLES
 .PP
 List what looks wrong or unwise, most important first.
@@ -102,7 +102,7 @@ usage error
 model invalid (validation errors)
 .TP
 \fB4\fR
-model refused: a shape that cannot be run
+model refused: it is valid, but has a feature the command cannot handle
 .TP
 \fB5\fR
 timed out or aborted; partial results written
@@ -111,14 +111,8 @@ timed out or aborted; partial results written
 output could not be written
 .TP
 \fB130\fR
-interrupted (Ctrl\-C); partial results written
+interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
-.TP
-\fBRAPTOR_DEBUG\fR
-same as \-\-debug
-.TP
-\fBRAPTOR_DEV_FEATURES\fR
-same as \-\-dev\-features
 .TP
 \fBRAPTOR_CONFIG\fR
 path of the settings file (same as \-\-config)
@@ -127,10 +121,16 @@ path of the settings file (same as \-\-config)
 default for \-\-workspace
 .TP
 \fBRAPTOR_SEED\fR
-salt for every random stream (same as \-\-seed)
+default for \-\-seed
 .TP
 \fBNO_COLOR\fR
-disable colour output
+do not colour errors and warnings
+.TP
+\fBRAPTOR_DEBUG\fR
+same as \-\-debug
+.TP
+\fBRAPTOR_DEV_FEATURES\fR
+same as \-\-dev\-features
 .TP
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories

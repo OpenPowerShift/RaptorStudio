@@ -68,7 +68,7 @@ Step inside each oval (double-click, as in <<ch-hierarchy>>):
   shelf instead of three private ones is the realistic choice here —
   a facility rarely stocks a private spare per unit when the units are
   interchangeable.
-* **IT_sub** — dual `PDU`s (either carries), then three `Server_Row`s
+* **IT_sub** — dual ``PDU``s (either carries), then three ``Server_Row``s
   voting 2-of-3 (N+1 rows).
 
 [[fig-dc-power-inside]]

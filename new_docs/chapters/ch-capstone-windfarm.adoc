@@ -106,19 +106,20 @@ are enough, because the crane and the spares act on different waits.
 . Select *File → Open* and open `models/WindFarm8.rbds`.
 . Select *File → Save As* and save a copy as `MyWindFarm8.rbds`.
 . Press kbd:[F5]. The run takes about 5 to 10 minutes on 8 cores.
-. In the *Results* panel, select the *Tables* tab, then its *Cost*
-  tab. Note the *Grand total*.
-. Select the *Summary* tab. Note the *SEM* of *Total cost* and of *Mean
+. In the *Results* panel, select the *Tables* tab, then *Cost* in
+  the list on the left. Note the *Grand total*.
+. Select *Summary* in the list. Note the *SEM* of *Total cost* and of *Mean
   flow*.
-. Select the *Overview* tab. Note the value on the *Delivered capacity fraction*
-  card: the energy, with more digits than the *Capacity* tab shows.
+. Select the *Overview* tab. Note the value on the *Delivered capacity
+  fraction* card: the energy, with more digits than the *Capacity* page
+  shows.
 . Scroll down below the cards to the line that starts *Capacity
   delivered*.
 . Note the number of runs that met the capacity target.
 +
 [[fig-windfarm8-overview]]
 .The plan against the 97 % guarantee
-image::windfarm8-overview.png["The Overview tab after 1,000 trials of WindFarm8, scrolled down below the cards and the System health bar. The story says: Capacity delivered 97 % against the capacity target 97 %: met; 676 of 1000 runs (67.6 %) met the capacity target. The next line names what drives the lost capacity: Substation_TX 13.4 %, Grid_Connection 2.99 %, Feeder_B 2.28 %, others 81.3 %. The By hierarchy line ranks the turbines by their share of the lost capacity, each about 6.6 %: T06 6.69 %, T12 6.66 %, T03 6.64 %, T08 6.64 %, and 8 more. The advice says that Substation_TX causes 13 % of the lost capacity but 82 % of the system downtime, because the other elements lose most of the flow without taking the system down."]
+image::windfarm8-overview.png["The Overview tab after 1,000 trials of WindFarm8, scrolled down below the cards and the System health bar. The story says: Capacity delivered 97 % against the capacity target 97 %: on the line: 0.00138 points above the target, but these runs only resolve ± 0.0461 points; 676 of 1000 runs (67.6 %) met the capacity target. The next line names what drives the lost capacity: Substation_TX 13.4 %, Grid_Connection 2.99 %, Feeder_B 2.28 %, others 81.3 %. The By hierarchy line ranks the turbines by their share of the lost capacity, each about 6.6 %: T06 6.69 %, T12 6.66 %, T03 6.64 %, T08 6.64 %, and 8 more. The advice says that Substation_TX causes 13 % of the lost capacity but 82 % of the system downtime, because the other elements lose most of the flow without taking the system down."]
 . Select the *Report Text* tab, then its *Final Results* tab.
 . Find the table *Availability_Data* by *Hierarchy*. Note the *AoMean* of
   the 12 turbines.
@@ -301,9 +302,9 @@ still be below 97 %.
 Test the plan against the guarantee in three ways.
 
 *The mean and its SE.* The plan delivers 0.97001 of the energy, SE
-0.0002. The story says "met", because the mean is above 0.97, but by less
-than half of its SE. Nobody can say whether the true mean is above or
-below 97 %.
+0.0002. The story says "on the line": the mean is only 0.0014 points
+above 97 %, and the 95 % interval (about 2 SE) is ± 0.046 points. So
+nobody can say whether the true mean is above or below 97 %.
 
 *The share of trials.* Each trial is one ten-year contract. 676 of the
 1,000 trials meet 97 %: about *one contract in three fails*. The 10 %
@@ -409,8 +410,8 @@ energy.
 
 === Check your understanding
 
-. The Overview story says "met" for the plan. What do you tell the
-  owner, and why?
+. The Overview story says "on the line" for the plan, and 676 of 1000
+  runs met the target. What do you tell the owner, and why?
 . Ridgeway, the 12-turbine farm on the next hill, offers to share an
   owned crane and pay half. Ridgeway has about as many crane jobs as
   Hillside. By hand, does a shared crane pay? What do you model before
@@ -427,8 +428,8 @@ energy.
 ====
 . *The plan is at the target, not above it.* The mean, 0.97001, is above
   0.97 by less than half of its SE (0.0002), so the true mean can be
-  below. And at Hillside about one ten-year contract in three fails.
-  "Met" compares only the mean with the target.
+  below. That is what "on the line" means. And the mean is not the
+  contract: at Hillside about one ten-year contract in three fails.
 . *In money, probably.* Two farms make about 6.8 crane jobs a year, above
   the 5.1 at which owning pays. Two call-out contracts cost about 2 ×
   ($40,000 + 3.42 × $140,000) = $1,040,000 a year, against $750,000:

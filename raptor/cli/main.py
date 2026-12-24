@@ -8,6 +8,7 @@ import sys
 from typing import Any
 
 from raptor.cli import exitcodes as X
+from raptor.cli.common import painted
 from raptor.cli.exitcodes import CliError
 
 PROG = "raptor"
@@ -58,9 +59,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="settings file (default "
                         "$XDG_CONFIG_HOME/raptor-studio/config.toml)")
     g.add_argument("--no-config", action="store_true",
-                   help="ignore the settings file and RAPTOR_* defaults")
+                   help="ignore the settings file and the RAPTOR_SEED and "
+                        "RAPTOR_WORKSPACE defaults")
     g.add_argument("--color", choices=("auto", "always", "never"),
-                   default="auto", help="colour output (honours NO_COLOR)")
+                   default="auto",
+                   help="colour errors and warnings on a terminal "
+                        "(honours NO_COLOR)")
     g.add_argument("--dev-features", metavar="LIST",
                    help="enable developer options: comma list, 'all' or "
                         "'none' (same as RAPTOR_DEV_FEATURES)")
@@ -123,10 +127,8 @@ def _apply_environment(args: argparse.Namespace) -> None:
         os.environ["RAPTOR_GUI_DEBUG"] = "1"
     if args.dev_features is not None:
         os.environ["RAPTOR_DEV_FEATURES"] = args.dev_features
-    if args.no_config:
-        os.environ["RAPTOR_NO_CONFIG"] = "1"
-    if args.config:
-        os.environ["RAPTOR_CONFIG"] = args.config
+    from raptor.cli.common import set_color
+    set_color(args.color)
 
 
 def _legacy_switches(argv: list[str]) -> list[str]:
@@ -149,6 +151,23 @@ def _legacy_switches(argv: list[str]) -> list[str]:
     return out
 
 
+def _apply_config(parser: argparse.ArgumentParser, argv: list[str],
+                  command: str | None) -> list[str]:
+    """Read the settings file's defaults into `parser` before it parses the
+    command line, so a value typed there still wins."""
+    from raptor.cli import config_file
+    globals_only = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    globals_only.add_argument("--config")
+    globals_only.add_argument("--no-config", action="store_true")
+    before = argv[:argv.index(command)] if command in argv else argv
+    known, _rest = globals_only.parse_known_args(before)
+    if known.no_config or _is_help_or_version(argv) or (
+            command in ("config", "doctor", "completion", "help")):
+        return []
+    return config_file.apply(
+        parser, command if command in COMMANDS else "gui", known.config)
+
+
 _noted: set[str] = set()
 
 
@@ -163,7 +182,7 @@ _GLOBAL_VALUE_OPTIONS = frozenset({"--log-level", "--log-file", "--config",
                                    "--color", "--dev-features"})
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
     argv = list(sys.argv[1:] if argv is None else argv)
     argv = _legacy_switches(argv)
     parser = build_parser()
@@ -205,6 +224,13 @@ def main(argv: list[str] | None = None) -> int:
         passthrough = argv[i + 1:]
         argv = argv[:i + 1]
 
+    try:
+        extra = _apply_config(parser, argv, first)
+    except CliError as exc:
+        print(f"{PROG}: {exc}", file=sys.stderr)
+        return exc.code
+    if passthrough is not None:
+        passthrough = extra + passthrough
     args = parser.parse_args(argv)
     if passthrough is not None:
         args.rest = passthrough
@@ -220,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.flush()
         return code
     except CliError as exc:
-        print(f"{PROG}: {exc}", file=sys.stderr)
+        print(f"{PROG}: {painted(str(exc), 'error')}", file=sys.stderr)
         return exc.code
     except KeyboardInterrupt:
         print(f"{PROG}: interrupted", file=sys.stderr)

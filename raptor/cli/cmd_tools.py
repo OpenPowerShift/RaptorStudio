@@ -8,7 +8,8 @@ from typing import Any
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
     add_run_options, eprint, emit_json, open_model, parse_duration,
-    job_count, require_runnable, seed_arg, workspace_for, write_text,
+    job_count, refuse_precision, require_runnable, save_model_back, seed_arg,
+    warn_cut_short, workspace_for, write_text,
 )
 from raptor.cli.exitcodes import CliError
 from raptor.cli.runopts import apply_run_options
@@ -44,7 +45,7 @@ def add_parser(sub: Any) -> None:
                     "metric by metric.")
     c.add_argument("models", nargs="+", metavar="MODEL")
     c.add_argument("--metric", action="append", metavar="NAME",
-                   help="compare only this metric (repeatable; default all)")
+                   help="compare this metric (repeatable; default Availability)")
     c.add_argument("--by-hierarchy", action="store_true",
                    help="also compare each top-level hierarchy's share of "
                         "downtime (runs attribution, so it is slower)")
@@ -93,12 +94,12 @@ def add_parser(sub: Any) -> None:
                     "N runs.")
     e.add_argument("model", metavar="MODEL")
     e.add_argument("-n", "--runs", type=int, default=100, metavar="N",
-                   help="pilot runs to time (default 100)")
+                   help="how many runs to estimate the time for (default 100)")
     e.add_argument("-t", "--length", type=float, metavar="T",
                    help="run length (default: the model's own)")
     e.add_argument("--events", action="store_true",
                    help="include the event log in the pilot, as "
-                        "`raptor run --events` will")
+                        "'raptor run -r events' will")
     e.add_argument("-f", "--format", choices=("text", "json"), default="text")
     e.set_defaults(func=estimate_command)
 
@@ -287,6 +288,9 @@ def add_parser(sub: Any) -> None:
                     help="stop when this block (name or number) changes status, "
                          "or evaluate a debugger condition expression after each "
                          "entry, e.g. 'entered(block(\"Pump_A\"), \"Repairing\")'")
+    st.add_argument("--seed", type=seed_arg, metavar="N|new",
+                    help="salt every random stream, as raptor run --seed on one core "
+                         "(default: the model's saved seed, else Raptor's fixed table)")
     st.add_argument("--fine", action="store_true",
                     help="advance one calendar entry per stop instead of one state change")
     st.add_argument("-f", "--format", choices=("ndjson", "text"), default="ndjson")
@@ -333,6 +337,7 @@ def sweep_command(args: Any) -> int:
         varies = [batch.expand_vary(v) for v in args.vary]
     except paths.PathError as exc:
         raise CliError(str(exc), X.USAGE) from exc
+    refuse_precision(args, "sweep")
     combos = batch.grid(varies)
     metrics = _metric_names(args)
     with workspace_for() as ws:
@@ -351,7 +356,8 @@ def sweep_command(args: Any) -> int:
         rows.append({"values": dict(zip(names, vals)),
                      "metrics": {m: _value(r, m) for m in metrics},
                      "run_id": r.get("run_id"), "error": r.get("error"),
-                     "num_runs": r.get("num_runs")})
+                     "num_runs": r.get("num_runs"),
+                     "partial": bool(r.get("truncated") or r.get("skipped"))})
     if args.format == "json":
         emit_json({"schema": SWEEP_SCHEMA, "model": args.model,
                    "vary": names, "metrics": metrics, "rows": rows,
@@ -366,12 +372,18 @@ def sweep_command(args: Any) -> int:
             for b in body:
                 print(",".join(b))
         else:
+            for b, r in zip(body, rows, strict=True):
+                if r["partial"] and not r["error"]:
+                    b[-1] += f"  (partial: {r['num_runs']} trials)"
             print(_table_text(header, body))
     _report_sweep_errors(rows)
     note = _no_effect_note(names, metrics, rows)
     if note:
         eprint(note)
-    return X.INVALID if any(r["error"] for r in rows) else X.OK
+    partial = warn_cut_short(res, args.timeout)
+    if any(r.get("error") and not r.get("skipped") for r in res):
+        return X.INVALID
+    return X.TIMEOUT if partial else X.OK
 
 
 def _report_sweep_errors(rows: list[dict[str, Any]]) -> None:
@@ -414,6 +426,7 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
     if len(args.models) < 2:
         raise CliError("compare needs at least two models", X.USAGE)
     from raptor.api import batch
+    refuse_precision(args, "compare")
     metrics = _metric_names(args)
     entries: list[dict[str, Any]] = []
     hierarchy_rows: list[dict[str, Any]] = []
@@ -455,6 +468,8 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
     if args.format == "json":
         emit_json({"schema": COMPARE_SCHEMA, "models": args.models,
                    "rows": rows, "hierarchies": hierarchy_rows,
+                   "partial": [bool(e.get("truncated") or e.get("skipped"))
+                               for e in entries],
                    "errors": [e.get("error") for e in entries]}, None)
     elif args.format == "csv":
         print(",".join(["metric", *args.models]))
@@ -476,7 +491,10 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
                               [[row["hierarchy"],
                                 *[_fmt(v) for v in row["values"]]]
                                for row in hierarchy_rows]))
-    return X.INVALID if any(e.get("error") for e in entries) else X.OK
+    partial = warn_cut_short(entries, args.timeout)
+    if any(e.get("error") and not e.get("skipped") for e in entries):
+        return X.INVALID
+    return X.TIMEOUT if partial else X.OK
 
 def _diff_text(result: dict[str, Any]) -> str:
     """The plain-text rendering of a model diff: a header, then one aligned
@@ -623,7 +641,9 @@ def report_command(args: Any) -> int:
 
 def tables_command(args: Any) -> int:
     from raptor.api import run_tables, table_export, tables
-    from raptor.api.run import run as api_run
+    from raptor.api.run import model_num_runs, run as api_run
+    refuse_precision(args, "tables")
+    partial = False
     with workspace_for() as ws:
         mid = open_model(ws, args.model)
         rbd = ws.get(mid).rbd
@@ -640,11 +660,16 @@ def tables_command(args: Any) -> int:
                           capacity_rule=getattr(args, "capacity_rule",
                                                 "proportional"))
             bundle = run_tables.bundle_from_run(ws, res.run_id)
+            asked = int(model_num_runs(rbd) or 0)
+            partial = warn_cut_short(
+                [{"label": args.model, "num_runs": res.num_runs,
+                  "requested_runs": asked,
+                  "truncated": res.num_runs < asked}], args.timeout)
         if args.list_tables:
             for info in tables.catalogue(rbd, bundle):
                 print(f"{info.key}\t{info.title}\t{info.rows} row(s)"
                       + ("" if info.available else f"\t({info.reason})"))
-            return X.OK
+            return X.TIMEOUT if partial else X.OK
         try:
             chosen = tables.collect(rbd, bundle, args.table)
         except tables.UnknownTable as exc:
@@ -668,7 +693,7 @@ def tables_command(args: Any) -> int:
             raise CliError(str(exc), X.OUTPUT) from exc
     for f in result.files:
         print(f)
-    return X.OK
+    return X.TIMEOUT if partial else X.OK
 
 
 def _render_layer(args: Any) -> tuple[dict, dict | None]:
@@ -736,6 +761,9 @@ def spf_command(args: Any) -> int:
         mid = open_model(ws, args.model)
         require_runnable(ws, mid)
         rows = analyse.single_point_failures(ws, mid)
+        if analyse.spf_leaves_out_events(ws, mid):
+            eprint("note: events are not listed for a model without phases, "
+                   "as in Raptor 7; test each with raptor fev --fail EVENT")
         if args.output:
             text = analyse.spf_listing(ws, mid, Path(args.output).name,
                                        criticality=args.criticality)
@@ -855,7 +883,8 @@ def step_command(args: Any) -> int:
         rbd = ws.get(mid).rbd
         try:
             for record in stepping.trace(rbd, until=args.until, events=args.events, break_on=args.break_on,
-                                      granularity="entry" if args.fine else "change", run=args.run):
+                                      granularity="entry" if args.fine else "change", run=args.run,
+                                      seed=args.seed):
                 for err in record.get("errors", ()):
                     print(f"raptor: warning: --break could not be evaluated: {err}",
                           file=sys.stderr, flush=True)
@@ -895,11 +924,7 @@ def _replace_command(ws: Any, model_id: str, args: Any) -> int:
         from raptor.api import build
         build.sync_counts(ws.get(model_id).rbd)
         if args.in_place:
-            source = Path(args.model)
-            fmt = "rbd" if source.suffix.lower() == ".rbd" else "rbds"
-            temp = source.with_name(source.stem + ".raptor-tmp" + source.suffix)
-            res = ws.save_model_as(model_id, str(temp), fmt=fmt)
-            Path(res["path"]).replace(source)
+            save_model_back(ws, model_id, args.model, in_place=True)
     print(f"{len(changes)} cell(s) changed"
           + ("" if args.in_place else " in the workspace; pass --in-place"))
     return X.OK

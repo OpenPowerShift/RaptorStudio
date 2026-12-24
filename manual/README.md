@@ -2,13 +2,19 @@
 
 `manual/book.adoc` is the master AsciiDoc for the single-file PDF:
 
-* Part I — the tutorial book (`new_docs/chapters/`, in the order in
+* `edition.adoc` and `front-matter.adoc` — which edition this is, what the
+  software is for, the limits of its results, and where to start;
+* Part I, User Guide — the tutorials (`new_docs/chapters/`, in the order in
   `new_docs/book.adoc`);
-* Part II — the reference (`docs/manual.adoc`, plus the dialog, panel,
-  ribbon and Advisor pages that exist in the checkout);
-* Part III — keyboard shortcuts (`docs/KEYBOARD_SHORTCUTS.md`);
-* Part IV — formulas (`docs/formulas.adoc`);
-* appendices — glossary, IEC 61078, developer options, colophon.
+* Part II, How RAPTOR Studio Works — `docs/reference/topics/`;
+* Parts III to VI — commands, the window and its panels, dialogs and the
+  command line, from the other folders of `docs/reference/`;
+* Part VII — formulas, the Advisor's rules, shortcuts, ribbon controls and the
+  command index;
+* appendices, the colophon and the index.
+
+`devdocs/pdf-manual-quality-plan.md` says what the manual must do and why it is
+arranged like this.
 
 The master stays small. `tools/build_manual_pdf.py` generates the include
 list and a normalised copy of each source page, because a PDF is one
@@ -26,10 +32,19 @@ document rather than Antora's page-per-file tree:
 * SVGs are copied with their diagram labels pointed at the embedded
   IBM Plex Sans, so no diagram falls back to a non-embedded Helvetica.
 
-Reference pages that are still in a documentation pull request are simply
-not present in the checkout. `reference-includes.adoc` is generated from
-the files that exist, so the PDF builds on `main` before and after those
-PRs land, and picks them up with no edit here.
+## Writing for the PDF
+
+* The document header in `book.adoc` ends at its first blank line. A setting
+  after that line is too late for the contents list and the cover.
+* Cross-references get their page number by themselves: "Data Tables (p. 505)".
+* A column whose cells are all numbers is right-aligned, on the decimal point
+  where that helps. An explicit alignment in `cols` wins. The documentation site
+  does the same (`docs-site/lib/table-numbers-extension.js`).
+* A column too narrow for its longest word takes room from the widest one.
+* A horizontal list whose terms are all *Where*, *Shortcut*, *Available*, *Undo*
+  or *Terminal* becomes the facts panel of a reference entry.
+* `index-terms.txt` adds words to the index: `anchor: term; term > subterm`.
+  Every command and dialog is indexed without an entry there.
 
 ## Build
 
@@ -44,11 +59,16 @@ gem install asciidoctor-pdf -v 2.3.28 --no-document
 python tools/build_manual_pdf.py                 # 0.12.0-unstable
 python tools/build_manual_pdf.py --status published --version 0.12.0
 python tools/build_manual_pdf.py --check         # inputs only
+python tools/build_manual_pdf.py --only stepping # one chapter, in seconds
+python tools/check_manual_pdf.py manual/raptor-studio-manual-unstable.pdf
 ```
 
 The output is `manual/raptor-studio-manual-unstable.pdf` (or
 `manual/raptor-studio-manual.pdf` for a published build). `--strict`
-turns Asciidoctor warnings into a failed build; CI uses it.
+turns Asciidoctor warnings into a failed build. `check_manual_pdf.py` reads
+the finished pages and fails if one shows raw HTML or markup, if the contents,
+index or version is missing, or if a page is nearly empty (it needs
+`poppler-utils`). CI runs both.
 
 If Asciidoctor PDF is installed by a Ruby manager and its binstub has a
 shebang that does not exist, the script retries with
@@ -56,6 +76,9 @@ shebang that does not exist, the script retries with
 
 ## Theme and cover
 
+* `theme/raptor_pdf.rb` — what the theme cannot do: part and chapter openers,
+  the facts panel, page numbers on cross-references and index entries.
+  `theme/table_numbers.rb` finds the columns of numbers.
 * `theme/raptor-studio-theme.yml` — the Asciidoctor PDF theme. Colours
   are the design tokens in `raptor/gui/resources/design_tokens.py` and
   the OpenPowerShift tangerine `#FB923C`.

@@ -1,0 +1,409 @@
+= Studies and optimisation
+
+A study runs a model many times to answer a question about it. Every study works on copies. Only `optimise --apply` writes to the model. If you are not sure which to use, start with <<analysis-tools>>.
+
+[[cli-studies-common]]
+== Reading a study
+
+* *Paired trials.* `whatif`, `sensitivity`, `recommend` and `optimise` run each variant with the same seed as the model. This can make a small difference show with fewer trials, but how much depends on the change: once a change moves an event, the two runs use different random numbers. `whatif` prints how much the pairing helped.
+* *Noise.* A difference comes with a standard error. If the difference is less than about two of them, the study has not shown that the change helps. Run more trials, or treat the options as equal. The best of several options looks a little better than it is, because it was chosen on the same runs that measured it. Confirm it with a different `--seed`.
+* *Timeouts.* A study that reaches `--timeout` reports what it has and marks it partial. The exit code can still be 0, so read the text or the JSON.
+
+[[cli-whatif]]
+== raptor whatif
+
+Compares one or more changes with the model as it is.
+
+// BEGIN GENERATED whatif
+[source,console]
+----
+raptor whatif [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--change` `PATH=VALUE` |One change for the scenario, repeatable.
+|`--name` `N` |Name of the scenario the `--change` options make (default Scenario).
+|`--note` `TEXT` |Why the scenario is tried, shown with its row.
+|`--change-file` `FILE` |JSON list of {name, changes, note} scenarios.
+|`-n`, `--trials` `N` |Runs per scenario (default: the model's own).
+|`--precision` `P` |Size the batch first with run-to-precision, e.g. 10%.
+|`--requirement` `EXPR` |E.g. system.ao>=0.995 (repeatable).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`--save` `FILE` |Write the scenario definition(s) as JSON; with `--change`, stop there without running.
+|`--play` `PATH.html` |Also write a web page that plays the model before and after each change, and whether the gain is real.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED whatif
+
+[source,console]
+----
+raptor whatif plant.rbds -n 500 --name 'Second spare' --change block:Pump_A.stock=2
+raptor whatif plant.rbds --change-file options.json --requirement 'system.ao>=0.995'
+----
+
+`--precision` first finds how many trials give that precision for the model as it is, then uses that number for every scenario.
+
+Every `--change` on the line belongs to *one* scenario. To compare several scenarios, list them in a file:
+
+[source,json]
+----
+[
+  {"name": "Second spare", "changes": ["block:Pump_A.stock=2"]},
+  {"name": "Faster repair", "changes": ["block:Pump_A.repair_params[0]=4"],
+   "note": "Needs a second fitter on call"}
+]
+----
+
+*In the window:* <<cmd-analyse-whatif>>.
+
+[[cli-sensitivity]]
+== raptor sensitivity
+
+Moves each input to a low and a high value, one at a time, and ranks the inputs by how far the result moves.
+
+// BEGIN GENERATED sensitivity
+[source,console]
+----
+raptor sensitivity [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--top` `N` |How many inputs to screen (default 10).
+|`-n`, `--trials` `N` |Runs per variant (default: the model's own).
+|`--metric` `FIELD` |Per-run result to watch, in lower case, e.g. availability, mtbde, mdt (default availability).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED sensitivity
+
+[source,console]
+----
+raptor sensitivity plant.rbds --top 10 -n 300
+----
+
+Each input is screened over a fixed range: a life, a repair time or a maintenance interval at half and at twice its value, and a stock or a crew at one less and one more. The ranking is about that range, not about how uncertain your own figure is.
+
+Use it to decide which data to improve first. It cannot show an effect that needs two inputs to change together.
+
+*In the window:* <<cmd-analyse-sensitivity>>.
+
+[[cli-sweep]]
+== raptor sweep
+
+Runs the model at each of several values of one or more inputs and tabulates the results.
+
+// BEGIN GENERATED sweep
+[source,console]
+----
+raptor sweep --vary SPEC [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--vary` `SPEC` |Required. PATH=START:STOP:STEP or PATH=v1,v2,...; repeat for a grid.
+|`--metric` `NAME` |Metric(s) to tabulate (default Availability); repeatable.
+|`-f`, `--format` `text\|json\|csv` |Output format (default text).
+|===
+
+It also takes these shared options: <<cli-run-control,Run control options>>; <<cli-changing-parameters,Options that change parameters>>.
+// END GENERATED sweep
+
+[source,console]
+----
+raptor sweep plant.rbds --vary 'block:Pump_A.fail_params[1]=200:1000:200' -n 200
+raptor sweep plant.rbds --vary system.length=1000,2000 --vary node:Voter.k=1,2 -n 200 -f csv
+----
+
+The range `200:1000:200` means from 200 to 1000 in steps of 200. Two `--vary` options make a grid: the second example runs four cases. The number of cases multiplies, so check it before you add a third. The table gives means with no standard error, so a small step between two cases may be noise.
+
+*In the window:* <<cmd-sim-sweep>>.
+
+[[cli-compare]]
+== raptor compare
+
+Runs two or more models with the same options and shows their results side by side.
+
+// BEGIN GENERATED compare
+[source,console]
+----
+raptor compare [options] MODEL...
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`). You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--metric` `NAME` |Compare this metric (repeatable; default Availability).
+|`--by-hierarchy` |Also compare each top-level hierarchy's share of downtime (runs attribution, so it is slower).
+|`-f`, `--format` `text\|json\|csv` |Output format (default text).
+|===
+
+It also takes these shared options: <<cli-run-control,Run control options>>; <<cli-changing-parameters,Options that change parameters>>.
+// END GENERATED compare
+
+[source,console]
+----
+raptor compare plant.rbds plant-two-pumps.rbds -n 500
+----
+
+Use it for models that differ in structure. It prints means with no standard errors: to judge a difference, run each model with <<cli-run>> and compare the intervals. For a change of a few numbers in one model, `whatif` is better, because it gives the standard error of the difference.
+
+*In the window:* <<cmd-sim-compare>>.
+
+[[cli-recommend]]
+== raptor recommend
+
+Finds the blocks that cause the most downtime, proposes one change for each, and tests every change.
+
+// BEGIN GENERATED recommend
+[source,console]
+----
+raptor recommend [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--run` `RUN_ID` |A stored run made with attribution to take the drivers from (needs `--workspace`; default: run the model first to find what causes its downtime).
+|`--workspace` `DIR` |The folder that holds `--run`, as raptor run `--workspace` and raptor explain `--workspace` keep it.
+|`--top` `N` |How many top drivers get a change (default 3).
+|`-n`, `--trials` `N` |Runs per change (default: the model's own).
+|`--min-gain` `POINTS` |Smallest availability gain, in points, called 'clearly helps' (default: removing 5 % of Base's downtime).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`--play` `PATH.html` |Also write a web page that plays the model before and after the best change, and whether the gain is real.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED recommend
+
+[source,console]
+----
+raptor recommend plant.rbds --top 5 -n 500
+----
+
+The change depends on the cause: a block that waits for parts gets a spare, one that is slow to repair gets a faster repair. The result is the measured gain and its cost. Whether the gain is worth the price, and whether the change is possible, is for you to judge.
+
+*In the window:* <<cmd-sim-recommend>>.
+
+[[cli-optimise]]
+== raptor optimise
+
+Searches for the best value of one kind of decision. It has three forms. For `spares` and `resources`, a stock or crew size meets the target only when the lower end of its confidence interval does.
+
+CAUTION: `--apply` writes the answer into the model file, and the answer can be a smaller stock than you have now. Run without `--apply` first and read the result. If nothing meets the target, `spares` and `resources` print the best they measured, but `--apply` does not write it.
+
+[[cli-optimise-spares]]
+=== raptor optimise spares
+
+Finds the cheapest stock of spares that meets an availability target, or the whole curve of cost against availability.
+
+// BEGIN GENERATED optimise spares
+[source,console]
+----
+raptor optimise spares [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--target` `EXPR` |The requirement (default system.ao>=0.995).
+|`--pools` `NAMES` |Comma list of pool names (default: every finite pool).
+|`--mode` `meet\|curve` |Cheapest that meets (default) or the trade-off curve.
+|`--budget` `N` |Most stock combinations to simulate, not money (default 40).
+|`-n`, `--trials` `N` |Runs per point (default: the model's own).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`--apply` |Write the recommended stocks into the model; nothing is written when none meets the target.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED optimise spares
+
+[source,console]
+----
+raptor optimise spares plant.rbds --target 'system.ao>=0.995'
+raptor optimise spares plant.rbds --mode curve -f json
+----
+
+*In the window:* <<cmd-analyse-optimise-spares>>.
+
+[[cli-optimise-pm]]
+=== raptor optimise pm
+
+Finds out, for each block, whether planned maintenance is worth doing and at what interval.
+
+// BEGIN GENERATED optimise pm
+[source,console]
+----
+raptor optimise pm [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--blocks` `NAMES` |Comma list of block names (default: every block).
+|`--objective` `availability\|cost` |What to optimise (default availability).
+|`-n`, `--trials` `N` |Runs per point (default: the model's own).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`--apply` |Write the recommended intervals into the model.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED optimise pm
+
+[source,console]
+----
+raptor optimise pm plant.rbds --blocks Pump_A,Pump_B
+----
+
+Planned replacement helps only a part that wears out. A block with a constant failure rate is ruled out before any run.
+
+*In the window:* <<cmd-analyse-optimise-pm>>.
+
+[[cli-optimise-resources]]
+=== raptor optimise resources
+
+Finds the smallest number of crews or tools that meets a target. The target is always read as availability, whatever figure you name.
+
+// BEGIN GENERATED optimise resources
+[source,console]
+----
+raptor optimise resources [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--resources` `NAMES` |Comma list of resource names (default: all).
+|`--target` `EXPR` |The requirement (default system.ao>=0.995).
+|`--extra` `N` |How many sizes to try above the first estimate (default 3).
+|`-n`, `--trials` `N` |Runs per point (default: the model's own).
+|`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
+|`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
+|`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
+|`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
+|`--apply` |Write the recommended sizes into the model; a resource that cannot meet the target is left alone.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED optimise resources
+
+[source,console]
+----
+raptor optimise resources plant.rbds --resources Fitters --target 'system.ao>=0.995'
+----
+
+*In the window:* <<cmd-analyse-optimise-crews>>.
+
+[[cli-fit]]
+== raptor fit
+
+Turns a person's experience into the parameters of a life distribution, when there is no failure data.
+
+// BEGIN GENERATED fit
+[source,console]
+----
+raptor fit --law weibull|lognormal|exponential [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--law` `weibull\|lognormal\|exponential` |Required. The life law to fit.
+|`--quantile` `P=T` |Probability=age, repeatable, e.g. 0.1=100.
+|`--block` `NAME` |Also print the PATH=VALUE changes that give this block the fitted law (for 'raptor set').
+|`--repair` |With `--block`, the repair law instead of the failure law.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED fit
+
+[source,console]
+----
+raptor fit --law weibull --quantile 0.1=100 --quantile 0.5=300
+raptor fit --law exponential --quantile 0.5=2000 --block Pump_A
+----
+
+`--quantile 0.1=100` means "one in ten has failed by 100", in the model's unit. An exponential law needs one answer; the others need two. With `--block`, it also prints the changes to give to <<cli-set>>.
+
+The result is only as good as the answers. Test how much they matter with <<cli-sensitivity>>.
+
+*In the window:* <<dialog-experience>>.

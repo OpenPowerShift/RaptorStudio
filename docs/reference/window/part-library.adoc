@@ -1,0 +1,141 @@
+= Part Library
+
+The Part Library keeps element data and groups of elements for reuse.
+
+[[panel-part-library]]
+== The Part Library panel
+
+The *Part Library* tab beside the Model Explorer keeps two kinds of reusable
+entry:
+
+* a **part type** is one element's data (failure and repair laws, logistics,
+  sparing, costs) without its name, position or ID. Blocks that use it
+  *follow* it: their columns hold the part's values, and a link records which
+  part and which version. Edit the part, then choose *⋯ ▸ Sync linked elements
+  with their part types*. It counts the blocks whose part has changed, asks
+  before applying, leaves each block's overrides alone, and is one undo step.
+* an **assembly** is a saved group of elements, such as a hierarchy with
+  everything inside it, or a node with its blocks and events, together with the
+  links between them. Inserting one adds a fresh copy with new IDs and free
+  names (names that are not already in use).
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search |Filters the tree by name.
+|Source filter |Shows this model's parts, one attached library, or everything.
+|*Save selection…* |Keeps the selected block as a part type, or several
+elements as an assembly. The dialog asks for a name, a category, where the
+part is stored, and, for a part type, the basis for its numbers.
+|*Insert* |Adds the selected assembly, or applies the selected part type to
+the selected blocks. Every change is one undo step.
+|*⋯* menu |*Open library file…*, *Locate missing library…*, *Reload attached
+libraries*, *Export model parts to a library file…*, *Sync linked elements with
+their part types*, *Detach the selection from its part types*, *Forget this
+library*, *Remove this entry from the model*.
+|A part's tooltip |Shows its basis (data, handbook or experience) and its
+source.
+|===
+
+Where a part is stored decides how it is saved:
+
+* **This model** is the default. The part is saved in the model, travels with
+  it, and the normal unsaved-changes prompt covers it. Use `.rbds` or
+  `.rbdz`; the legacy `.rbd` format cannot hold the Part Library.
+* **A library file** is a `.rbdlib` file several models can share. Saving to
+  it writes the file immediately. The model file stores attached libraries by
+  their absolute paths. If a library moves, the panel shows it as missing and
+  *⋯ ▸ Locate missing library…* reconnects it; parts already applied keep
+  working from the model's own copies.
+
+The tree groups Assemblies, Block types, Node types, Event types, Hierarchy
+types and Notes. A new entry starts with a free name (`Pump`, `Pump 2`, …); if
+you type a name that already exists, RAPTOR Studio asks before it replaces the
+entry. An empty library says *No parts yet* and points at *Save selection…*. The status bar names a missing library, with *⋯ ▸ Locate missing
+library…* as the way to reconnect it; the path is in the *Source* filter's
+tooltip.
+
+The command line and the Model Context Protocol (MCP) server expose the same operations:
+
+[source,bash]
+----
+raptor library add parts.rbdlib model.rbds --block Pump_A --name "Pump, centrifugal" \
+    --basis handbook --source "OREDA 2015 table 4.2"
+raptor library apply model.rbds --library parts.rbdlib --part "Pump, centrifugal" --blocks Pump_B,Pump_C --in-place
+raptor library sync model.rbds --library parts.rbdlib
+raptor library insert model.rbds --library parts.rbdlib --part "Tyre set" --in-place
+----
+
+MCP: `list_part_types`, `save_part_type` (`basis`, `source`),
+`apply_part_type`, `sync_part_types`, `save_assembly` and `insert_assembly`.
+A library written over MCP must be a `.rbdlib` file inside the workspace,
+never in its `models`, `runs` or `renders` folders.
+
+[[part-library]]
+== Part types and assemblies
+
+The panel reference lists the Part Library's controls; this section explains
+part types, assemblies, and where they are stored.
+
+The *Part Library* tab beside the Explorer keeps two kinds of entry:
+
+* a *part type* is one element's data (failure and repair laws, logistics,
+  sparing, costs) without its name, position or ID. Blocks that use it
+  *follow* it: their columns hold the part's values, and a link records
+  which part and which version. Edit the part, then choose *⋯ ▸ Sync linked
+  elements with their part types*. It counts the blocks whose part has
+  changed, asks before applying, and leaves each block's overrides alone.
+* an *assembly* is a saved group of elements (a hierarchy with everything
+  inside it, a node with its blocks, events) with the links between them.
+  Inserting one adds a fresh copy with new IDs and free names.
+
+Select one block and choose *Save selection…* to keep its data as a part
+type, or several elements to keep them as an assembly. The
+<<dialog-save-to-library,Save to Part Library>>
+dialog asks for the name, category, destination, and the basis and source of
+the numbers. A reviewer reads both in the part's tooltip. Drag a part onto
+the canvas, or
+double-click it, to apply it to the selected blocks or insert a copy of an
+assembly; every change is one undo step.
+
+Where a part is stored decides how it is kept. The **Save to** field in the
+*Save to Part Library* dialog names the destination; the panel's source filter
+and each entry show it afterwards:
+
+* *This model* is the default. The part is saved in the model, travels
+  with it, and the normal unsaved-changes prompt covers it. Use
+  `.rbds` or `.rbdz`; the legacy `.rbd` format cannot hold the Part
+  Library, so saving as `.rbd` warns and offers *Save As .rbds* first.
+* *A library file* is a `.rbdlib` file that several models can share. Saving
+  to it writes the file immediately. RAPTOR Studio stores the absolute path of
+  each attached library, so reopening the model, including after Save As,
+  restores them. If a library has moved, the Part Library panel shows it as
+  missing and *⋯ ▸ Locate missing library…* reconnects it;
+  parts already applied keep working from the model's own copies.
+
+The source filter above the list shows the model's parts, one library, or
+everything. *Open library file…* attaches a library;
+*⋯ ▸ Reload attached libraries* rereads files changed outside RAPTOR Studio, and
+*⋯ ▸ Forget this library* removes the reference without deleting the
+file. A new entry starts with a free name in its destination (`Pump`,
+`Pump 2`, …); typing a name that already exists asks before replacing it.
+
+The same commands work on the command line and over the Model Context
+Protocol (MCP) server. They take the library path on each command
+(`--library`, `library_path`); the remembered attachment list is a Studio
+dock feature, not a CLI or MCP state:
+
+[source,bash]
+----
+raptor library add parts.rbdlib model.rbds --block Pump_A --name "Pump, centrifugal" \
+    --basis handbook --source "OREDA 2015 table 4.2"
+raptor library apply model.rbds --library parts.rbdlib --part "Pump, centrifugal" --blocks Pump_B,Pump_C --in-place
+raptor library sync model.rbds --library parts.rbdlib            # show what changed
+raptor library insert model.rbds --library parts.rbdlib --part "Tyre set" --in-place
+----
+
+MCP: `list_part_types`, `save_part_type` (`basis`, `source`),
+`apply_part_type`, `sync_part_types`, `save_assembly` and `insert_assembly`.
+A library written over MCP must be a `.rbdlib` file inside the workspace,
+never in its `models`, `runs` or `renders` folders.

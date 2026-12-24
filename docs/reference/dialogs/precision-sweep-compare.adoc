@@ -1,0 +1,389 @@
+= Exact answers, precision, sweeps and comparisons
+
+Dialogs that solve, size, repeat or compare runs, and show their results.
+
+[[dialog-analytical]]
+== Analytical Analysis
+
+*Analyse ▸ Analytical…* opens the exact static solver. It computes the result
+from the diagram without sampling, so it uses no trials and never changes the
+model. The title includes the model's name: `Analytical Analysis — Plant`. The
+dialog is modeless, and it solves nothing until you select *Compute*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Mode* |choice |*Reliability — no repairs, R(t)* (the default) gives the chance of no system failure by the mission time. *Availability — steady state* gives the long-run fraction of time the system is up, with every element repaired on its own.
+|*Mission time* |number |The time at which reliability, the failure density and the hazard rate are evaluated. The suffix is the model's time unit. Defaults to the model's run length, or `0` when the model is not time-terminated; the dialog then asks for a time. Shown in reliability mode.
+|*Curve at times* |text |Comma-separated times for the reliability curve, for example `0, 24, 48`. A blank field draws 41 points from 0 to the mission time. Shown in reliability mode.
+|*BX life (%)* |text |Comma-separated percentages for the BX life cards, where B10 is the time by which 10 % of units have failed. Default `10`. Shown in reliability mode.
+|*Importance measures* |tick box |Adds the Birnbaum, reliability achievement worth (RAW), risk reduction worth (RRW), Fussell–Vesely, and criticality measures for every element to the *Elements* tab. Ticked by default.
+|*Equation* |tick box |Adds the *Equation* tab with the system equation as a sum of path products. Cleared by default.
+|*Repairs* |tick box |Reliability mode only: compute the first-failure reliability of a model that has repair distributions instead of refusing it.
+|*Preventive maintenance* |tick box |Leave preventive maintenance out: no PM downtime and no age renewal.
+|*Spares* |tick box |Assume a replacement part is always available at once.
+|*Resources* |tick box |Assume crews and tools are always available.
+|*Phase* |choice |Only for a model with phases. *Choose a phase…*, then one entry per phase, and *All phases, one at a time* when there is more than one. The system is analysed as if it stayed in that phase; a change during the mission is not modelled.
+|*Standby* |choice |Only for a model with cold-standby paths. *Not chosen (the model is refused)*, *Treat as fully in service*, or *Treat as absent*. Switching time and switch failures are ignored either way.
+|*Dependencies* |choice |Only for a model with dependencies. *Not chosen (the model is refused)*, *Treat as up*, or *Treat as down*.
+|*Hierarchy* |choice |Analyse the whole model, or one hierarchy on its own. The hierarchy's In node is treated as the system Start and its Out node as the End, so its input is assumed always available. The home button beside it returns to the whole model.
+|*Show advanced settings* |tick box |Shows the *Limits* row. Cleared by default.
+|*Limits* |number, number, read-only |The most elements (default 5,000) and the most binary decision diagram (BDD) nodes (default 2,000,000) the solver accepts. The label beside them gives the memory the node limit needs and the largest limit this machine allows. A higher limit can make a solve slow.
+|*Compute* |button |Solves with the current settings. It is the default button, so Enter also starts a solve.
+|*Cancel* |button |Stops the solve. Shown only while one runs. Closing the dialog stops it too.
+|*Progress* |read-only |The share of the whole solve, with the step and the time left beside it.
+|*Summary* |tab |Summary cards: reliability at the mission time, mean time to failure (MTTF), hazard rate, failure density, one card per BX life, and conditional reliability. In availability mode: availability and unavailability.
+|*Elements* |tab |One row per element with its reliability or availability, its MTTF, its mean time to repair (MTTR) in availability mode, and the importance measures when *Importance measures* is ticked. The table is sortable, and the full value is in each cell's tooltip.
+|*Element filter* |text |A filter row under the headings, for a table of more than 10 rows. Press *Ctrl+F* in the table or right-click a heading to show it. It takes expressions such as `>0.9`, `5..10` and `blank`.
+|*Curve* |tab |Reliability against time, with a table of the plotted values. Shown in reliability mode with curve times.
+|*Equation* |tab |The exact system equation, with a note on how to read it. Shown when *Equation* is ticked and the solver produced one.
+|*Assumptions* |tab |The assumptions the result rests on. Warnings come first, and the tab then reads `Assumptions (N warnings)` (`Assumptions (1 warning)` when there is one).
+|*Showing phase* |choice |For *All phases, one at a time*: picks the phase whose result is shown. *Export* saves them all.
+|*Treatment column* |read-only |In *Elements*, the treatment an element received when a standby or dependency choice changed it.
+|*Copy* |button |Puts the full result on the clipboard as plain text.
+|*Export* |menu |*This result…* saves a spreadsheet: summary, elements with their measures, curve, equation and assumptions. *Reliability and availability…* saves both modes with the same settings in one workbook.
+|*Close* |button |Closes the dialog. A running solve is cancelled first.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The notice page replaces the tabs until a result is shown. For a refused
+model, it offers one button that fixes the refusal, for example *Ignore repairs
+and compute* or *Choose a standby treatment…*. It also offers *Use availability
+mode instead* when reliability mode refused a model with repairs.
+
+*Compute* starts a worker thread. The *Cancel* button, or closing the dialog,
+stops it at its next progress check; the notice then reads `Analysis cancelled`
+and says the model was not changed. A finished result is kept while the dialog
+stays open, so going back to earlier settings shows it again at once, marked
+`Shown from earlier`. Nothing is ever written to the model, so there is no
+undo.
+
+Opening the dialog shows `Ready to compute`. If the model is not
+time-terminated, the dialog asks for a mission time instead. Changing a typed
+setting leaves the result on screen and adds `Settings changed — press Compute
+to update the results.`
+
+Choosing a different mode, phase, or treatment, or
+changing a tick box, resets the result to `Ready to compute`; earlier results
+are kept and return marked `Shown from earlier` when you switch back. An edit to
+the model adds `The model has changed since this result — press Compute to
+update it.` Opening another model starts the dialog over. With no model open it
+reads `No model open` and `Open a model to analyse it.`
+
+Curve times and BX percentages must be numbers separated by commas; otherwise
+the notice reads `Check the settings` and `Curve times and BX percentages must
+be numbers separated by commas.` A model the solver cannot accept is refused
+with `This model is outside the static solver`, the first element or construct
+that the solver rejected, and a suggested treatment. A diagram that grows past the node
+limit is refused with `The solver's diagram grew too large` and an offer to
+retry with a larger limit. For any other failure, the notice reads `The
+analysis could not be completed`.
+
+[NOTE]
+====
+Every element is treated as independent, whatever random-number streams the
+model uses. Reliability mode assumes no repairs at all; availability mode
+assumes each element is repaired on its own. Both are exact for the model the
+solver was given, not for the model you may have had in mind.
+====
+
+*See also:* <<results,Results dock>>,
+<<panel-results,Results>>.
+
+[[dialog-precision]]
+== Trials to Precision
+
+*Simulate ▸ Trials to Precision…*, or *Precision…* beside *Trials* in the Run
+panel, states a precision instead of a trial count. The model runs on a copy in
+growing batches with the same seed until the confidence interval is within the
+target. It then lists each pass and offers to set the trial count for the next
+run. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Watch* |choice |The value the precision applies to: *Availability* (the default), *Reliability*, *Delivered capacity fraction*, *Time between outages*, or *Mean downtime*.
+|*Within* |number |The half-width of the confidence interval, as a share of the watched value. For availability, reliability, and delivered capacity fraction, it is a share of the part that is lost. 0.5 to 50 %, default 10.0 %, one decimal.
+|*Confidence* |choice |90 %, 95 % (the default), or 99 %.
+|*At most* |number |Stop here even if the precision is not reached. 10 to 10,000,000 trials, default 20,000.
+|*Trials* |read-only |The trial count that pass reached.
+|*Estimate* |read-only |The watched value at that pass. The heading takes the watched quantity's name: `Unavailability`, `1 − reliability`, `Time between outages`, and so on.
+|*± half-width* |read-only |Half the confidence interval at that pass, in the watched value's units.
+|*Relative width* |read-only |The half-width as a percentage of the watched value, or of the lost part for availability, reliability, and delivered capacity fraction.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the summary and the table on the clipboard as text.
+|*Run* |button |Starts the first batch on a copy of the model.
+|*Stop* |button |Stops after the batch in hand. The last whole pass is kept.
+|*Use these trials* |button |Sets the model's trial count to the count reached, as one undo step, for the next run.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and grows the batch, keeping one seed for every pass.
+The caption says how many trials the study reached, whether it met the
+target, the estimate with its half-width, and the confidence. It also says
+that the next run measures its own interval, so the new count is not a
+guarantee.
+
+*Use these trials* changes the model, not the result: it writes the trial count
+as one undo step and the next run uses it. It is disabled while a run is in
+progress, and after it has been used, until you run the study again. If the
+model already runs that many trials, the caption reads `the model already runs
+this many trials` and nothing is written.
+
+A pass that produced no values leaves *Use these trials* disabled. *Use these trials* stays enabled after a stopped run: the study keeps its last whole pass, which is a sound basis for the trial count. When the study stops at *At most* without
+reaching the target, the caption says `did NOT reach the target within the
+trial limit` and the count reached is still offered.
+
+[NOTE]
+====
+For availability, reliability and delivered capacity fraction the target applies to the
+part that is lost, not to the value itself. A 10 % precision on 99.9 %
+availability is a tenth of the 0.1 % unavailability, not a tenth of 99.9 %,
+which any short run would meet.
+====
+
+*See also:* <<dialog-sensitivity>>,
+<<target-missed,When the target is not met>>.
+
+[[dialog-sweep]]
+== Sweep
+
+*Analyse ▸ Sweep…* runs the model at a range of values for one number: a rate,
+a block's failure or repair parameter, or the k of a k-of-n node (how many of its n paths must work). It shows the
+results as a table and a chart. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Look in* |choice |Limits *Change* to one hierarchy and the elements inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
+|*Change* |choice |The element to sweep: rates first (shown as `Rate @NAME`), then blocks, then k-of-n nodes. Type part of a name to find it.
+|*Number* |choice |The number to vary within that element, for example `Failure: Shape (Weibull)`, `Repair: Constant (Fixed)`, or `k — paths needed (of 5)`.
+|*Now* |read-only |The value the model holds now, and a note when the number is linked to a rate or variable.
+|*From* and *to* |number |The ends of the range. They start at half and at one and a half times the current value, or two below and two above it when the number is a whole count. They stay inside the limits for that number.
+|*in values* |number |How many values to run, 2 to 101. Default 5, or one per whole number for a counted value.
+|*Trials each* |number |Trials at every value, at least 1. Starts at the model's run count.
+|*Plot* |choice |The measure the chart draws. Default *Availability*.
+|*Columns…* |menu |Ticks the measures shown in the table. Ticked by default: *Availability*, *Reliability*, *MTBDE*, *MDT* and *System failures*. The export writes exactly the ticked columns.
+|*Value* |read-only |The swept value for that run.
+|*Metric columns* |read-only |One number per ticked measure, at that value. The best value in each column is in bold.
+|*Chart* |chart |The chosen measure against the swept value: a line, a point per run, a 95 % band, and a dashed line at the model's current value labelled `now`.
+|*Export…* |button |Saves the table as shown, as CSV or XLSX.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Run* |button |Runs the model once per value, on copies.
+|*Stop* |button |Stops after the current run. The points that finished stay.
+|*Close* |button |Closes the dialog. A running sweep is stopped first.
+|===
+
+The plan line above the results counts the runs, the trials at each value and
+the cores in use, and says that the model runs on a copy. *Run* copies the
+model once per value and fills the table as each run finishes. *Stop* ends the
+sweep after the run in hand: the progress line reads `Stopped: N of M done` and
+the rows that finished stay.
+
+With nothing to sweep, the dialog shows `This model has no rates, block parameters
+or k-of-n nodes to sweep.` and disables *Run*. No model open: the plan line
+reads `Open a model first.` A value outside the number's own rules stops the
+run before it starts, with `Can't sweep to <value>: <reason> (<number>). Change
+the range.` A run that fails shows `error` in every measure cell; hover the row
+for the reason, and the export writes `error` in the same cells. A run that
+stopped part-way shows `Stopped part-way: fewer trials than asked` in its
+tooltip.
+
+The dialog keeps its results until the model changes. Reopening it with the
+same model shows the same table and chart.
+
+[NOTE]
+====
+The chart's shaded band is the mean plus or minus 1.96 standard errors, so it
+widens where the trials disagree and narrows where they agree. It shows how
+well each point is pinned down, not how likely the true curve is to lie inside
+the band.
+====
+
+*See also:* <<analysis-words,Words the analysis tools use>>,
+<<panel-results,Results>>.
+
+[[dialog-compare]]
+== Compare
+
+*Analyse ▸ Compare…* runs this model beside other versions of it, with the same
+number of trials, and compares the results. The others can be files, saved
+versions of this file, or models open in other windows. The dialog is
+modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Model list* |list |`This model — <file> (as it is now, including unsaved edits)` first, then every model added. This first entry cannot be selected or removed.
+|*Add models* |menu |*From a file…*, *Saved version of <file>* (the newest saved versions), each model open in another window (run as it is now), and *All open models*, which adds them all.
+|*Remove* |button |Removes the selected model from the comparison. Disabled while a run is in progress.
+|*What's different?* |button |Opens *File ▸ Differences…* for the selected model against this one. Disabled until a model is selected.
+|*Trials each* |number |Trials for every model, at least 1. Starts at the model's run count.
+|*Results table* |table |One row per measure, one column per model, with `This model` first. The best value in each row is in bold. Hover a cell for its change against this model, as a percentage.
+|*Export CSV…* |button |Saves the table as CSV.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Run* |button |Runs every model in the list on copies.
+|*Stop* |button |Stops after the current run. The models that finished stay.
+|*Close* |button |Closes the dialog. A running comparison is stopped first.
+|===
+
+The rows are availability, reliability, dependability, system failures, and
+red time percentage (the share of time spent fully down).
+
+They also include
+mean time between downing events (MTBDE), mean down time (MDT), mean time
+between maintenance (MTBM), and mean maintenance time (MMT).
+Capacity rows (units produced, mean
+flow, mean capacity, delivered capacity fraction, lost flow) and cost rows
+(grand total, system down cost, system lost flow cost) appear only when at
+least one run has that analysis on; a model without it has blank cells.
+
+Cost headings carry the model's currency. When the models disagree about
+capacity analysis, the grand total row is marked not comparable in its tooltip
+and no value is picked as best.
+
+*Run* copies each model and runs them one after another, using the cores in
+*Simulate ▸ Run ▸ Cores*. The plan line counts the runs, the trials and the
+cores, and says that nothing is changed. *Stop* ends the comparison after the
+run in hand and keeps the columns that finished.
+
+Until a run there is no table: the dialog reads `The results appear here after
+Run, one column per model.` With one model it reads `Add at least one more
+model to compare with this one.` and *Run* is disabled.
+
+Adding this model's own
+file is refused with `<file> is this model, already in the comparison.` A file
+that cannot be read stops the run with `Couldn't open <file>: it is not a model
+this program can read (<error>). Remove it from the list to compare the
+others.` A model closed in another window stops it with `<name> was closed.
+Remove it from the list to compare the others.`
+
+The dialog keeps its list and results until the model changes.
+
+[NOTE]
+====
+A model open in another window is run as it is at that moment, unsaved edits
+included, and so is this model. A saved version is run as it was saved. The
+trial count is the same for every column, which is what makes the columns
+comparable.
+====
+
+*See also:* <<dialog-differences>>,
+<<panel-results,Results>>.
+
+[[dialog-results-story]]
+== Results Story
+
+*Play the story* on the *Overview* tab of the Results panel plays the results as
+a sequence of charts, each with a sentence or two of explanation. Each chart
+draws itself in the order the simulation produced it. The dialog is modeless.
+
+The sequence shows only the scenes that the results support:
+
+. *Each run is one possible future*: the runs land one by one, up to the first
+60 runs. With a target, filled dots met it and hollow dots missed it.
+. *The average settles*: the running average and its 95 % band. Needs 10 runs.
+. *Every run, side by side*: each row is one run, from start to end. Needs the
+detailed event log.
+. *Where the availability goes*: the loss of availability by kind of downtime.
+Left out when the drivers are ranked by lost capacity.
+. *Who is behind it*: the largest causes of the downtime, or of the lost
+capacity when the run includes capacity analysis.
+. *What you can promise*: the value that each share of the runs reached.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Position* |slider |Moves through the drawing of the chart on screen, and pauses.
+|*Back* |button |Goes to the previous scene. The *Left* key does the same.
+|*Play* / *Pause* / *Replay* |button |Starts or pauses the sequence. The *Space* key does the same.
+|*Next* |button |Goes to the next scene. The *Right* key does the same.
+|*Recommend changes…* |button |Opens <<dialog-recommend,Recommend changes>>.
+|*Save as web page…* |button |Saves the sequence as one HTML file that plays in a web browser. The file needs no other file and no network connection.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Close* |button |Closes the dialog.
+|===
+
+The axes do not move while a chart draws itself, and the last frame is the
+finished chart. When *Reduce motion* is on in
+<<dialog-preferences,Preferences>>, *Play* is not
+available and each scene shows its finished chart. The saved web page follows
+the reader's own reduced-motion setting, and prints every scene.
+
+On the *Charts* tab, *Animate* draws the chart on screen in the same way.
+
+`raptor explain MODEL --play story.html` writes the same web page from the
+command line.
+
+[[dialog-all-items]]
+== All items
+
+*All items…* on a ranking chart, or *All items…* in the chart's right-click
+menu, opens a sortable table of every item behind that chart, including the
+items folded into `N others` and those past the chart's Show count. The dialog
+is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Results*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Summary* |read-only |`N items in "<chart title>".` When the chart draws fewer than all, it adds how many it draws. Any note the chart carries follows.
+|*Table* |table |One row per item, one column per measure. Click a heading to sort by that column; click it again to reverse. Opens sorted by `rank`, smallest first.
+|*rank* |read-only |The item's place in the chart's own order.
+|*name* |read-only |The item's name, as the chart labels it.
+|*level / path* |read-only |The item's hierarchy path. Shown when the items have hierarchy paths (always on the comparison charts).
+|*share* |read-only |The item's share of the total, as a percentage. Shown for charts whose value is a count or a time, not for a chart that already plots a share.
+|*cumulative share* |read-only |The running total of `share` down the table.
+|*on the chart* |read-only |`yes` when the chart draws that item; blank when it is folded into `N others` or cut off by the Show count. Shown when the chart carries its full item ranking (the comparison charts); a plain Pareto table has no `on the chart` column.
+|*main cause* |read-only |The cause the chart attributes the item to. Shown when the chart has one.
+|*standard error* |read-only |The standard error behind the item's value. Shown when the chart carries one.
+|*outages a run*, *lost energy*, *members*, *starters* |read-only |Further measures, one column each, shown only where the chart can fill them.
+|*before*, *after*, *change* |read-only |For a change chart against a baseline: the value in the earlier run, the value now, and the difference.
+|*status* |read-only |For a change chart: `same` when the item was in both runs, `added` when only the current run has it, `removed` when only the earlier run had it.
+|*Export CSV…* |button |Saves every item, with its value, share and cumulative share. Shares are fractions in the file (`1` is 100 %), and the rows stay in rank order whatever the table's current sort.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Close* |button |Closes the dialog.
+|===
+
+The value column takes the chart's own heading, for example `share of system
+downtime` on a downtime Pareto, `change` on a change chart, or the measure a
+scorecard shows. Numeric cells sort by their value, not by the text they show,
+so `0.9999` stays above `1` at the rounding the chart uses. A blank cell sorts
+last when the column is ascending and first when it is descending.
+
+Charts that are not rankings, such as a chart over time or a histogram, have no
+*All items…* button. The table is read only: it sorts and exports, and never
+edits the chart or the model. Closing it changes nothing.
+
+*See also:* <<results,Results dock>>,
+<<panel-results,Results>>.
+
+[[dialog-chart-details]]
+== Chart item details
+
+*Chart item details* lists the individual items inside one gathered cell of a chart, such as a cell that reads `96 others`. Right-click that cell in a chart in the Results dock and choose `Show 96 items in "..."…`. The dialog title is `Details — <cell name>`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary line |read-only |Names the cell, the number of items in it, their total, and the hint that a heading sorts the table.
+|Item table |table |Read-only, with the columns *Name*, *Value*, *Share* and *Cause*. Rows start sorted by *Value*, highest first; click a heading to sort by it.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+*Value* is formatted the way the chart formats its values: a percentage, a count or money. *Share* is the item's percentage of the cell, and it is blank when the item has no share. *Cause* is the chart's cause label, not a code.
+
+*Close* closes the dialog. The dialog changes nothing and holds no edits, so there is nothing to undo.
+
+The action appears only for a cell that gathers items, so the dialog is never empty. A cell that gathers no items has no such command.
+
+NOTE: *All items…* in the same menu opens a different dialog, which lists every item behind a ranked chart, including the ones past the chart's Show count.
+
+*See also:* <<panel-charts,Charts>>, <<dialog-all-items>>.

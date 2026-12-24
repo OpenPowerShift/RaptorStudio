@@ -1,0 +1,366 @@
+= Editing, finding and zooming
+
+Dialogs that copy, select, find, extract and zoom.
+
+[[dialog-paste-special]]
+== Paste Special
+
+*Paste Special* copies chosen groups of data from the copied element onto the elements you select. It never creates an element: names, positions, ids and links are not changed. Press *Ctrl+Shift+V*, or right-click an element on the canvas and choose *Paste Special ▸ Paste Special…*. The same submenu holds three quick commands that need no dialog: *Paste Tags (add)*, *Paste Comment* and *Paste Failure and Repair*.
+
+The dialog opens when the clipboard holds an element and at least one element is selected. If the only selection is the copied element, every group is disabled and *Paste* is disabled. If a text editor has focus, the command does nothing. Otherwise, if the clipboard holds no element or nothing is selected, the status bar says `Copy an element, then select the elements to paste onto`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Heading line |read-only |Names the source element and the number of elements that will receive the paste. It also states that names, positions and links are never changed.
+|*Failure* |tick box |The source block's failure law and parameters. Ticked by default.
+|*Repair* |tick box |The source block's repair law and parameters. Ticked by default.
+|*Logistics delays* |tick box |The source block's pre- and post-repair delays.
+|*Repair crews* |tick box |The source block's crew requirement.
+|*Spares* |tick box |The source block's sparing settings and pool name.
+|*PM* |tick box |The source block's preventive maintenance settings.
+|*Costs* |tick box |Every cost column of the source block.
+|*Dependency* |tick box |The source block's dependency columns, including the element it follows.
+|*Phasing* |tick box |The source block's phase assignment and phase stress values.
+|*Tags* |tick box |The source element's tags.
+|*Comment* |tick box |The source element's comment, merged by the mode below.
+|*Add to existing tags* |radio button |Keeps the target's tags and adds the source's. The default.
+|*Replace tags* |radio button |Replaces the target's tags with the source's.
+|Comment mode list |choice |*Replace the comment* (default), *Append to the comment*, or *Only where there is no comment*.
+|Preview line |read-only |Says what the paste would change, for example `Will change 4 fields on 1 element; 0 already match.`
+|*Paste* |button |Default button. Enabled only when a group is ticked and the paste would change something.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Tags* and *Comment* apply to any element kind. The other groups apply only to blocks, so they are disabled for a node, an event, or a hierarchy. The tooltip on a disabled group starts `Not available:` and gives the reason. Common reasons are that the copied element is not a block, that no block is selected, that the phase count differs, or that phases came from another model.
+
+The preview line reads `Nothing would change: all N already match.` when the chosen groups would leave every target as it is. With no group ticked it reads `Tick what to paste.` In both cases *Paste* is disabled.
+
+*Paste* writes every chosen group as one undo step. *Cancel* leaves the model untouched. The dialog remembers the last accepted choice for the rest of the session, so the next paste starts with the same groups and modes.
+
+NOTE: *Add to existing tags*, *Replace tags*, and the comment mode are available only while *Tags* or *Comment* is ticked. RAPTOR Studio takes one source element from the clipboard, in this order: a block, then an event, then a hierarchy, then a node.
+
+*See also:* <<dialog-select-elements>>, <<panel-canvas,The canvas>>.
+
+[[dialog-count]]
+== Duplicate in Parallel and Array
+
+These two dialogs ask how many copies to add and how they are arranged. *Duplicate in Parallel* adds copies of one block beside it, between the same neighbours. *Array* repeats the selection in a row or a column. Both use the same small dialog: a number, a choice where needed, a line that says what the answer means, then *OK* and *Cancel*.
+
+Open *Duplicate in Parallel* with *Ctrl+Alt+D*, or from the canvas right-click menu under *Duplicate ▸ Duplicate in Parallel…*. Open *Array* from *Duplicate ▸ Array…* on the same menu. Both commands are also in *Run a command*.
+
+=== Duplicate in Parallel
+
+The dialog needs exactly one selected block on the canvas. It adds copies of that block in parallel between the block's own neighbours, and asks how many copies to add and how many branches must work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro line |read-only |`Copies of the selected block side by side with it, between the same neighbours.`
+|*Copies to add:* |number |1 to 50. The default is 1.
+|*How many of the N must work (k):* |number |1 to the group size. The default is 1, or the reused join's own k. N is *Copies to add* plus the existing branches of the group.
+|Hint line |read-only |Says what k means, for example `2 of 3 must work: the group survives 1 failure at once.`
+|*OK* |button |Default button. Adds the copies.
+|*Cancel* |button |Closes the dialog and adds nothing.
+|*Help* |button |Opens this section.
+|===
+
+*OK* adds the copies as one undo step. *Cancel* changes nothing. If the block is already one branch of a parallel group and its join node is reused, leaving k at the join's own value keeps that k. Changing k rewrites the join in the same undo step.
+
+The ribbon command is enabled while anything is selected; the canvas menu item is enabled only for a single block. The dialog needs exactly one block when you select *OK*. If a text editor has focus, the command does nothing. Otherwise, if the canvas does not have focus, the status bar says `Duplicate in Parallel works on the diagram: click the diagram, then try again`. With no block, or more than one block, selected, it reports `Duplicate in Parallel needs exactly one selected block`.
+
+NOTE: k covers the whole group, so the original block counts towards N. The hint line says so when the group has no redundancy at all, either because N is 1 or because k equals N.
+
+=== Array
+
+*Array* repeats the selection a fixed number of times, to the right or downwards. Each copy keeps the selection's data, gains new ids and takes a free name.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro line |read-only |`Copies of the selection, in a row or a column.`
+|*Copies:* |number |1 to 200. The default is 3. The number counts the new copies, not the original.
+|*Direction:* |choice |*right* (default) or *down*.
+|*Distance between copies (block widths):* |number |1 to 20. The default is 2. `1` puts the copies edge to edge; `2` leaves one block's width between them.
+|*OK* |button |Default button. Adds the copies.
+|*Cancel* |button |Closes the dialog and adds nothing.
+|*Help* |button |Opens this section.
+|===
+
+*OK* duplicates the selection the given number of times as one undo step named `Array N copies`. The status bar then reports `Added N elements`. *Cancel* adds nothing. A horizontal array steps by block widths; a vertical array steps by block heights.
+
+*Array…* is enabled only while something is selected, so the dialog does not open for an empty selection. Every value in its ranges is accepted, and the dialog has no validation messages.
+
+NOTE: The gap is measured from the same edge of each block, not from the visible gap between them. Two block widths therefore leave one clear block width of space.
+
+*See also:* <<panel-canvas,The canvas>>, <<dialog-select-elements>>.
+
+[[dialog-select-elements]]
+== Select Elements
+
+*Select Elements* narrows the whole model to the elements that match a kind, a tag and a name pattern, then selects the matches in Model Explorer. Open it from the *Select elements* button in the Model Explorer toolbar. The button is icon-only, and its tooltip reads `Select elements by kind, tag and * / ? name pattern`. There is no keyboard shortcut.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Kind* |choice |*All elements* (default), *Blocks*, *Nodes*, *Events* or *Hierarchies*.
+|*Tag* |choice |*Any tag* (default) or one of the tags defined in the model.
+|*Name pattern* |text |A wildcard match on the name. `*` matches any text and `?` matches one character. An empty pattern matches every name. The placeholder is `Pump*`.
+|*Only the level shown on the canvas* |tick box |Cleared by default. When ticked, only elements inside the level on the canvas match.
+|Count line |read-only |`N matching elements; T ticked.` or `No elements match these filters.`
+|*Tick all* |button |Ticks every row that matches the current filters.
+|*Untick all* |button |Clears the tick on every row that matches the current filters.
+|Match list |table |Columns *Name* and *Kind*, with a tick box on each row. The tooltip gives the element reference and, inside a hierarchy, the parent.
+|*OK* |button |Default button. Disabled while no row is ticked.
+|*Cancel* |button |Closes the dialog and leaves the selection as it was.
+|*Help* |button |Opens this section.
+|===
+
+The name pattern applies 150 ms after your last keystroke; the kind, tag, and level filters apply at once. New matches start ticked, and the count line and *OK* update with every tick. A row you clear stays cleared, even if you change the filters and bring it back.
+
+*OK* selects the ticked elements in Model Explorer. The *Inspector*, *Mass Edit*, *Tags*, and the locate commands then work from that selection. When every match shares one level, the canvas selection follows. A selection that spans levels keeps every match for *Data ▸ Tags* and shows the first one on the canvas. *Cancel* changes no selection. The dialog edits no model data, so there is nothing to undo.
+
+If nothing matches, the count line says `No elements match these filters.` and *OK* is disabled. A model with no tags offers only *Any tag*.
+
+NOTE: The default is still "select every match": leave the pattern empty and tick *Tick all* to select the whole model.
+
+*See also:* <<panel-model-explorer,Model Explorer>>, <<data-tables,Data Tables>>.
+
+[[dialog-find-replace]]
+== Find and Replace
+
+*Find and Replace* replaces text in the visible rows of the active Data Tables tab. Press *Ctrl+H* while the Data Tables panel has focus, or run *Find and Replace…* from *Run a command*. The title names the tab, for example `Find and Replace — Blocks`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Scope line |read-only |`Replaces in the Blocks table.` When a filter hides rows, it states `in the rows the filter shows` before the full stop.
+|*Find* |text |The text to look for. Matching ignores case unless *Match case* is ticked.
+|*Replace with* |text |The text that replaces the match.
+|*Whole cell* |tick box |Cleared by default. When ticked, the cell must equal the search text exactly.
+|*Match case* |tick box |Cleared by default. When ticked, uppercase and lowercase must match.
+|Match count |read-only |`N match(es)`, updated as you type and when either box changes.
+|*Replace all* |button |Default button. Replaces in every matching editable cell of the visible rows and closes the dialog.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Replace all* writes the whole change as one undo step named `Replace in table`. The status bar then reports `Replaced in N cells.`, `Nothing to replace: no cell changed.` or `Nothing replaced: the change was refused.` The last message means an input rule rejected the new value, and the table was re-read from the model.
+
+With an empty *Find*, the count reads `0 match(es)` and *Replace all* does nothing. Read-only cells are skipped, so a match in a column you cannot edit is not counted.
+
+NOTE: Only the tab you opened the dialog from is changed. Other tabs, rows the filter hides and the rest of the model are left alone.
+
+*See also:* <<data-tables,Data Tables>>, <<panel-data-tables,Data Tables>>.
+
+[[dialog-command-search]]
+== Run a command
+
+*Run a command* finds and runs any command by name. The dialog also locates a named block, node, or event. Press *Ctrl+Shift+P* or *Ctrl+K*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Query field |text |Filters the list as you type. The placeholder is `Type a command, e.g. duplicate, check, export…`.
+|Results list |list |Lists the matching commands. A keyboard shortcut appears at the end of the row. A command that cannot run shows its reason in parentheses at the end of the row. Element rows show the element's name, then *Go to block*, *Go to node*, or *Go to event*. With an empty query, the rows are grouped under headings.
+|===
+
+The dialog has no buttons. Press *Up*, *Down*, *Page Up*, or *Page Down* to move through the list. The selection skips headings and commands that cannot run. The cursor stays in the query field while you move, so typing continues to filter the list. Press *Escape* to close the dialog.
+
+With an empty query, the dialog groups the list by area. If you have run commands from this list before, the *Recent commands* section is first. It lists up to twelve of the most recent commands you ran, including those from earlier sessions. Then the dialog shows one heading for each area where commands appear.
+
+The *File* heading holds the file commands that do not appear on a ribbon page. Each ribbon page has its own heading: *Model*, *Arrange*, *Data*, *Simulate*, *Analyse*, *Debug*, *Results*, *View*, and *Help*. A command that appears on a ribbon page takes that page's heading. Every other command is grouped with the commands it belongs to. A recently used command appears only under *Recent commands*, not again in its area heading.
+
+RAPTOR Studio sorts the commands in each area heading alphabetically. The *Recent commands* section lists its commands most recent first. When the current canvas level has a block, node, or event, *On this canvas* is last. It lists the blocks, nodes, and events at that level in alphabetical order.
+
+Typing a query replaces the headings with a single list in relevance order. The rows are not in area order while you search. When two commands match equally well, the most recently used command is first.
+
+Double-click a command row, or press *Enter*, to close the dialog and run the command. Double-click an element row, or press *Enter*, to close the dialog and locate the element on the current canvas level.
+
+A command that cannot run stays in the list, disabled, with the same reason in its tooltip. The reason is the one RAPTOR Studio shows for the command, for example that no model is open.
+
+If nothing matches, the list is empty. *Enter* does nothing. *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
+
+Press *F1* in the dialog to open this section. The dialog has no *Help* button because it has no buttons.
+
+NOTE: The query also matches the words in a command's identifier. For example, `export` finds *Save Bitmap* and `validate` finds *Issues*, although neither label contains the word you typed.
+
+*See also:* <<panel-window,The main window and the ribbon>>, <<dialog-keyboard-shortcuts>>.
+
+[[dialog-issues]]
+== Issues
+
+*Issues* lists what stops the model from running, then the warnings that do not. Open it from the *Issues* button in the *Model* group on the *Model* tab, from the badge at the right of the status bar, or press *F7*. The title carries the counts: `Issues — 2 problems, 1 warning`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Note line |read-only |`Click an issue to locate the element (when named).`
+|Issue list |list |One entry per problem, then one per warning. Warning entries start with "Warning — ". Long messages wrap instead of being cut off.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+Click an entry to locate the element it names. A message names the element, for example `Block 4 'Pump'` or `node 'split' (id=3)`, and the dialog finds it by ID on whichever hierarchy level contains it. A message about a link selects the link's source element and then the link. When the message names no element, the dialog stays open and the status bar says `This issue is about the model as a whole, not one element`.
+
+Clicking an element entry closes the dialog once the element is located. *Close* only closes the list. The dialog changes no model data, so there is nothing to undo.
+
+With no problems and no warnings, the dialog does not open. The status bar says `No issues: the model is ready to run`. With warnings only, the dialog title reads `Issues — 0 problems, 1 warning`.
+
+NOTE: Warnings do not stop a run. Only the problem entries do, and the status-bar badge keeps the two apart, for example `✓ Model OK · 1 warning`.
+
+*See also:* <<panel-status-bar,Status bar>>, <<dialog-project-health>>.
+
+[[dialog-extract-hierarchy]]
+== Extract Hierarchy
+
+Select one hierarchy oval on the canvas, then choose *Model ▸ Hierarchy ▸
+Extract Hierarchy…*. The dialog turns the hierarchy into a standalone model:
+its input node becomes the start and its output node the end, so its input is
+always available. It lists what crosses the hierarchy's boundary and how
+each kind of crossing is treated.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`<name> becomes a standalone model: its input node is the start and its output node the end, so the extract always has an input.`
+|*Outside dependencies:* |choice |*Assume outside elements are always up* (the default), *Follow the extract's own end*, or *Refuse (stop if any)*.
+|*Shared spare / resource pools:* |choice |*Give it the whole pool* (the default), *Share by the fraction of users inside*, or *Refuse (stop if any)*.
+|*Shared random streams:* |choice |*Keep the random streams* (the default) or *Give shared draws their own streams*.
+|Boundary report |read-only |One entry per crossing (hazard): its kind, the elements involved, a detail line, and the treatment in force. Shows `Nothing crosses the hierarchy's boundary.` when there are none.
+|*Open the extract in this window after saving* |tick box |Ticked by default. After a successful save, the extract replaces the model in this window. If the window has unsaved changes, RAPTOR Studio asks before it replaces the model.
+|*Save* |button |Accepts the choices and opens the `Save the extracted hierarchy as` file dialog. The suggested name is `<model>_<hierarchy>.rbds`, and the filters are `RBDS files (*.rbds)` and `RBD files (*.rbd)`. A name without an extension gets `.rbds`.
+|*Cancel* |button |Closes the dialog and saves nothing.
+|*Help* |button |Opens this section.
+|===
+
+The report is read-only and updates when you change a treatment. It is not
+an OK/Cancel preview: it shows how each crossing would be handled. *Save*
+writes the extract and a sibling `.isolation.txt` record of the boundary
+report, then reports `Saved <name>` followed by a one-line summary in the status bar. *Cancel*
+writes nothing and leaves the model untouched. Extracting does not change
+the source model, so Undo does not apply.
+
+The command is enabled only when exactly one hierarchy oval is selected,
+no run is active, and the level has hierarchies. When it is unavailable, the
+status bar gives one of these reasons: `select one hierarchy oval first`,
+`there are no hierarchies at this level`, `a run is in progress — stop it
+first`, or `open or create a model first`. With no model open, the command is
+disabled.
+
+If you set a crossing to *Refuse (stop if any)* and that crossing occurs, an
+*Extract Hierarchy* warning names the problem and nothing is saved. If the
+file cannot be written, a *Could not save:* message gives the error.
+
+[NOTE]
+====
+A saved extract is a normal model: it opens in this window, runs, and can be
+checked in Raptor 7. Its results are labelled as an isolated run. No
+treatment can make an isolated run reproduce the draws the hierarchy would
+have had inside the whole model, so compare averages rather than individual
+runs.
+====
+
+*See also:* <<extract-hierarchy,Checking part of a model: Extract Hierarchy>>, <<stepping,Debug tab: stepping debugger>>.
+
+[[dialog-save-to-library]]
+== Save to Part Library
+
+*Save to Part Library* gives a new Part Library entry a name, a destination, and a kind: an assembly or a part type. Open it from *Save selection…* at the bottom of the Part Library panel (*View ▸ Panels ▸ Library*). Select one block to save a part type, or several elements to save an assembly.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Name* |text |The entry's name. The default is the block or hierarchy name, cut to 40 characters, or `Part`. A name already taken in the chosen destination gains a number, for example `Pump 2`.
+|*Category* |text |Optional free text. The placeholder is `optional, e.g. Pumps`.
+|*Save to* |choice |*This model (saved with the model)* is the default. Each attached library file appears as `<name> (library file)`. *New library file…* asks for a `.rbdlib` path.
+|*Assembly — a copy of the selection to insert anywhere* |radio button |Saves the selected elements and the links between them. The default unless the selection is one block.
+|*Part type — this block's values; the block follows it* |radio button |Saves one block's data without its name, position or id. Available, and the default, only when exactly one block is selected.
+|*Numbers from* |choice |*Data — measured on our own equipment*, *Handbook — a published source*, or *Experience — the team's estimate* (the default). Enabled only for a part type.
+|*Source* |text |Optional. The placeholder is `optional, e.g. OREDA 2015 table 4.2`. Enabled only for a part type.
+|*Save* |button |Default button. Writes the entry.
+|*Cancel* |button |Closes the dialog and saves nothing.
+|*Help* |button |Opens this section.
+|===
+
+The default name follows the destination and the kind until you edit it yourself. Two entries with the same name would replace each other, so the number keeps the new one distinct before you press *Save*.
+
+*Save* stores the entry in one undo step. A library file is written at once, so the change is shared with every model that attaches that file; writing a library file cannot be undone. *Cancel* writes nothing. An entry saved in this model travels with the model, and the normal unsaved-changes prompt covers it.
+
+If the destination already has an entry with that name, the dialog asks whether to replace the existing part, naming both entries. An empty *Name* falls back to the default. If a library file has moved, the save stops with `<file> is not available; save to this model or a new library file instead.` Cancelling the new-library file dialog stops with `No library file chosen; nothing was saved.`
+
+With nothing selected on the canvas, the dialog does not open. The Part Library panel's status line says `Select elements on the canvas first (a hierarchy brings everything inside it).`
+
+NOTE: When the selection is not a single block, the part-type radio button and the *Numbers from* and *Source* fields are disabled. The selection is then saved as an assembly.
+
+*See also:* <<part-library,Part Library: part types and assemblies>>, <<panel-part-library,Part Library>>.
+
+[[dialog-zoom]]
+== Zoom Percent
+
+*View ▸ Zoom and Show ▸ Zoom %* opens the *Zoom Percent* dialog, which sets
+an exact zoom for the canvas. The dialog is modal.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Zoom:* |number |1.0 % to 500.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
+|*OK* |button |Keeps the zoom shown in the box and closes the dialog.
+|*Cancel* |button |Restores the zoom the canvas had before the dialog opened and closes it.
+|*Help* |button |Opens this section.
+|===
+
+The canvas previews the value while you change it, so you can see the result
+before you accept. *OK* keeps the previewed value and closes the dialog. The
+message `Zoom set to <n>%` appears only when the canvas had not already reached
+that value, so with the live preview it normally does not appear. *Cancel*
+restores the previous zoom and the previous automatic-fit behaviour. The spin
+box clamps the value to its range, so an out-of-range value cannot be entered.
+Zoom is a view setting: it is not written to the model, and Undo does not
+apply.
+
+If no model is open, the command is disabled. There is no error state for an
+invalid value, because the field accepts only values inside the range.
+
+[NOTE]
+====
+The status bar message uses the value the canvas actually reached after
+clamping. To return to a fitted view instead of a percentage, use *Fit*
+(*Ctrl+0*) or *Selection* (*Ctrl+Shift+0*).
+====
+
+*See also:* <<canvas-editing,Building on the canvas>>.
+
+[[dialog-keyboard-shortcuts]]
+== Keyboard Shortcuts
+
+*Keyboard Shortcuts* shows the complete shortcut list in a window of its own, in the current theme. Open it from *Help ▸ Documentation ▸ Keyboard Shortcuts*. The window is modeless, so it can stay open while you work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Shortcut page |read-only |The list from `docs/KEYBOARD_SHORTCUTS.md`, grouped by area. Each group has a two-column table with the headings *Shortcut* and *Action*.
+|===
+
+The page renders in the application, not in a browser. Links in the page open in your browser. Opening the command again raises the window that is already open instead of starting a second copy.
+
+There are no *OK*, *Apply* or *Cancel* buttons, and the window saves nothing. Close it when you have finished. Press *Escape* or use the window's close button.
+
+If the shortcut file is not found beside RAPTOR Studio, no window opens. The status bar says `KEYBOARD_SHORTCUTS.md not found`.
+
+The window has no *Help* button. Press *F1* in it to open the Keyboard
+shortcuts section of the Help page.
+
+*See also:* xref:reference:help.adoc#help-shortcuts[Keyboard shortcuts], <<dialog-command-search>>.

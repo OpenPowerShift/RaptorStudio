@@ -1,0 +1,255 @@
+= Export and print
+
+Dialogs that write a report, a table or a file.
+
+[[dialog-print]]
+== Print and Export PDF
+
+*File ▸ Print and Export ▸ Print…* (*Ctrl+P*) and *File ▸ Print and
+Export ▸ Export…* (*Ctrl+E*, type `PDF report (*.pdf)`) share one options
+dialog. Print then sends the report to the printer; Export PDF writes it to a
+file. The same dialog also serves the *Export PDF…* command in the command
+palette. Both produce the same report.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Diagram (every hierarchy level)* |tick box |Includes each hierarchy level's diagram. Ticked by default and never disabled.
+|*Pages across:* |number |1 to 20, default 1. Tiles a large diagram across that many pages at one legible scale instead of shrinking it onto one page. Enabled only while the diagram is ticked.
+|*Model data (blocks, nodes, pools, ...)* |tick box |Includes the model's data tables. Ticked by default.
+|*Story, charts and model checks* |tick box |Includes the story, charts and model checks. Ticked by default. Needs a completed run.
+|*Results (summary, logistics, sparing, cost, ...)* |tick box |Includes the result tables. Ticked by default. Needs a completed run.
+|*Weak link analysis* |tick box |Includes the Weak Link analysis. Ticked by default. Needs a completed run.
+|*Chart over time (the one shown on the Charts tab)* |tick box |Includes the chart shown on the Charts tab. Ticked by default. Needs a completed run.
+|*Event log (the current run and filter; long)* |tick box |Includes the event log. Unticked by default. Needs a completed run.
+|*Raw reports (End of Run, Final Results, Interim Cost; long)* |tick box |Includes the raw reports. Unticked by default. Needs a completed run.
+|*Project:* |text |The title block's project name. Defaults to the model file's name, the name stored in the model, or `NewModel` when neither exists.
+|*Revision:* |text |The title block's revision. Empty by default.
+|*Date:* |text |The title block's date, defaulting to today in `YYYY-MM-DD` form or to the saved title block's value.
+|*Orientation:* |choice |*Portrait* (the default) or *Landscape*. Wide tables, diagrams and report text still get a landscape page of their own.
+|*OK* |button |Accepts the options and continues to the printer or the save dialog.
+|*Cancel* |button |Stops the command. Nothing is printed, saved or changed.
+|*Help* |button |Opens this section.
+|===
+
+*OK* stores the title block in the open model. If the title block changed, the
+model is marked as having unsaved changes, so a later print of the same file
+carries the same attribution. Print then opens the system dialog titled
+*Print*; Export PDF opens the *Export PDF* save dialog. A cancel at either step stops the
+command. The status bar reads `Sent to printer` after a print and `PDF
+saved: <name>` after an export. A PDF that cannot be written shows *Export
+PDF Failed* with `Could not export the PDF:` followed by the error.
+
+Sections that need a run are disabled and unticked before the first run,
+with the tooltip `Run a simulation first`. The diagram and model data
+sections stay available. If no model is open, both commands are disabled.
+The report is read-only output, so Undo does not apply; the title block is
+the one model change *OK* makes.
+
+[NOTE]
+====
+Print and Export PDF build the same report, page for page, so a printed copy
+and an exported PDF contain the same sections. The title block is stored in
+the model, in the `.rbds` `project_meta` key. A legacy `.rbd` has nowhere to
+put it, so the attribution is not saved there.
+====
+
+*See also:* <<files,Files and formats>>,
+<<dialog-export-tables>>.
+
+[[dialog-export-tables]]
+== Export Tables
+
+*File ▸ Print and Export ▸ Export Tables…* writes the model's data tables
+and the result tables of the last run to files. The *Export Tables…* button
+on the Data Tables panel opens the same dialog. The dialog is modal. It reads
+the model as it is on screen, including unsaved edits.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Table list (columns *Table* and *Rows*) |table |Two groups, *Inputs* and *Results*. Tick a table to export it. The group tick box shows whether all, some, or none of its tables are ticked. An unavailable table is disabled: its name is followed by the reason after an em dash, and its tooltip repeats the reason.
+|*Select All* |button |Ticks every available table, including the long reports.
+|*Select None* |button |Clears every tick.
+|*Defaults* |button |Ticks the tables that the export recommends: the model's summary tables and the result tables, but not *Blocks (file columns)* and not the long reports.
+|*Excel workbook (.xlsx) — one tab per table* |tick box |One workbook with a tab per table, number formats, filters, frozen headers, a glossary and print setup. On by default for a new installation; the last choice is remembered.
+|*OpenDocument spreadsheet (.ods) — one tab per table* |tick box |The same workbook for LibreOffice and other OpenDocument applications. Off by default. RAPTOR Studio remembers the choice.
+|*CSV — one file per table* |tick box |One comma-separated file per table, in UTF-8. Off by default. RAPTOR Studio remembers the choice.
+|*Text — one file per table* |tick box |One fixed-width text file per table. Off by default. RAPTOR Studio remembers the choice.
+|*Text — one combined report* |tick box |Every chosen table in one text file, with a contents list. Off by default. RAPTOR Studio remembers the choice.
+|*Folder:* |text |Where the files are written. The default is a `Tables` folder beside the model file, or below the current directory for a model that has never been saved. The folder is created if it does not exist.
+|*Browse…* |button |Chooses the folder.
+|*Open the folder when done* |tick box |Off by default. RAPTOR Studio remembers the choice. When ticked, the folder opens after a successful export.
+|Preview |read-only |States `N table(s) → M file(s) in <folder>`. When a file of the same name exists, a second line states how many files will be replaced.
+|*Export* |button |Accepts the dialog and writes the files. It is disabled while the selection is not valid.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Export* is enabled only when at least one table is ticked, at least one
+format is ticked and the folder field is not blank. Otherwise the preview
+gives the rule: `Choose at least one table.`, `Choose at least one format.`
+or `Choose a folder.`
+
+The export runs on a worker thread with a busy
+indicator. On success, the status bar reads `Exported N table(s) as M
+file(s) to <folder>`. On failure, an *Export Tables Failed* message reads
+`Could not write the tables:` followed by the error, and the status bar
+reads `Table export failed`.
+
+The dialog changes no model content, so Undo
+does not apply. Your format choices and the *Open the folder when done*
+setting are remembered for the next export.
+
+Before any run, the *Results* group holds one disabled row, `Summary and
+other result tables — run a simulation first`. After a run, the result
+tables are listed; the event log, End-of-Run report and interim cost report
+are long, so they are offered but not ticked by default. If the export
+command is used with no model open, it is disabled and does nothing.
+
+[NOTE]
+====
+Files are named `<model>_<table>.<ext>`, and workbooks and the combined
+report are named `<model>_tables.<ext>`. A workbook also writes the
+End-of-Run and interim cost reports as `.txt` files beside it, because they
+are text rather than tables. The workbook layout is the same as every other
+spreadsheet RAPTOR Studio writes; the manual describes it in full.
+====
+
+*See also:* <<dialog-export-data-files>>,
+<<spreadsheets,How the spreadsheets are laid out>>.
+
+[[dialog-export-data-files]]
+== Export Data Files
+
+The *Raw* tab of the Results dock carries an *Export Data Files…* button.
+It writes the per-run data files that Raptor 7 writes beside its reports,
+using the results of the run on screen. The dialog is modeless, and the
+folder is chosen after you press *Export…*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Key Parameters (Ao, Do, R, RCond, MTBDE, MDT, MTBM, MMT — one row per trial)* |tick box |Writes `rpt_key_parameters.txt`. Ticked by default.
+|*All System Failure Times (time to each system failure, from when statistics start)* |tick box |Writes `rpt_failure_times.txt`. Ticked by default.
+|*All System Down Times (time to each system recovery, from when statistics start)* |tick box |Writes `rpt_down_times.txt`. Ticked by default.
+|*Ending Simulation Times (one value per trial)* |tick box |Writes `rpt_end_times.txt`. Ticked by default.
+|*Availability Plot Data (time-truncated runs only)* |tick box |Writes `rpt_availability_plot.txt`. Ticked only when the run recorded availability plot rows. Otherwise it is disabled, with the tooltip `Not available for this run — Availability Plot Data only generates for time-truncated simulations`.
+|*Export…* |button |Accepts the dialog and opens the *Export Data Files To…* folder dialog. Nothing is written if you cancel the folder dialog.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The key parameters are availability (Ao), dependability (Do), reliability (R),
+conditional reliability (RCond), mean time between downing events (MTBDE),
+mean down time (MDT), mean time between maintenance (MTBM), and mean
+maintenance time (MMT).
+
+The four table files use Latin-1 text with CRLF line endings, so they match
+Raptor 7's files byte for byte. The availability plot file uses UTF-8 with
+CRLF line endings. After a successful write, the status bar lists the files
+and the folder. If a file cannot be written, an *Export Failed* message
+reads `Could not write to <folder>:` followed by the error. The files are
+read-only output; nothing in the model changes and Undo does not apply.
+
+If no run has been made, the dialog does not open. An information message
+titled *Export Data Files* reads `Run the simulation first — these files are
+built from this run's own per-trial results.` A run without availability
+plot data leaves the last option disabled and unticked.
+
+[NOTE]
+====
+The files describe the run, not the model as it is now. Editing the model
+after the run does not change the values in these files; run again for a
+new set.
+====
+
+*See also:* <<panel-results,Results>>,
+<<files,Files and formats>>.
+
+[[dialog-single-point-failures]]
+== Single Point Failure File
+
+*Results ▸ Show ▸ Single-Point Failures* lists every block whose failure
+alone brings the system down. It lists events only in a model with phases, as
+Raptor 7 does: in a model without phases, fail each event by hand in
+<<cmd-analyse-fev-view,Failure Effects View>>. The command opens the *Single Point Failure
+File* dialog, which is modal. It runs the same check as Failure Effects
+View: each component is failed in turn against the whole model, so
+dependencies and standby count. On a large model this can take seconds.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary |read-only |`N failures take the system down on their own`, with the singular form for one. It adds that the list was found by failing each component in Failure Effects View, so dependencies and standby count.
+|Events note |read-only |Only for a model that has events and no phases: events are not listed, so test each one in Failure Effects View.
+|Failure list |table |One row per component: `<phase>: <name>  (<kind> #<id>)`. The phase prefix appears only for a phased model.
+|*Export…* |button |Writes the list as a text file. The default name is `single_point_failures.txt` and the filter is `Text files (*.txt)`.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply: the list is complete when the dialog opens, and
+*Close* closes it. *Export…* writes Raptor 7's single-point-failure file
+in Latin-1 text and reports `Saved: <name>` in the status bar. The dialog
+changes nothing in the model, so Undo does not apply. The list is a snapshot
+of the model at the moment you ran the command; close and reopen the dialog
+after editing the model.
+
+If no model is open, the command is disabled. If the analysis fails, a
+*Single-Point Failures* warning reads `Analysis failed:` followed by the
+error, and the dialog does not open. A model with no single point of failure
+shows `0 failures take the system down on their own` and an empty list.
+
+[NOTE]
+====
+The check fails components in Failure Effects View rather than walking the
+graph, so a block that depends on another block, or that is on standby,
+counts exactly as it does in a stepped run. A static series-element check
+would report a different list.
+====
+
+*See also:* <<stepping,Debug tab: stepping debugger>>, <<panel-results,Results>>.
+
+[[dialog-domain-diagram]]
+== Domain Diagram
+
+*Results ▸ Show ▸ Domains…* opens the *Domain Diagram* dialog. For each node
+it lists every element whose failure can propagate to that node. The
+analysis is structural: it reflects the model as loaded and needs no run.
+The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.`
+|Domain tree |table |One top-level row per node: `<name> (<Regular or End>) — N source(s), path via: <paths>`. The children are the source elements, as `<name>  (<kind>)`.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply. *Close* closes the dialog. The tree is
+read-only, and the dialog changes nothing in the model, so Undo does not
+apply.
+
+The list is computed when the dialog opens and is cached for the model
+revision. Editing the model does not update an open dialog; close it and
+choose *Domains…* again. A model with no nodes shows an empty tree. If no
+model is open, the command is disabled. If the analysis cannot run, the
+dialog still opens; the tree may be empty or may still show the domains
+computed for an earlier revision.
+
+[NOTE]
+====
+Domains are computed from the model as loaded, not from a run, so they are
+available before you simulate. An open dialog is a snapshot: reopen it after
+an edit to see the changed domains.
+====
+
+*See also:* <<results,Results dock>>,
+<<panel-results,Results>>.

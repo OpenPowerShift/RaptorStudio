@@ -572,11 +572,15 @@ def _start_end(imported: Any, path: str) -> tuple[dict, dict]:
     return starts[0], ends[0]
 
 
-def _remapped(row: dict, mapping: dict, parent_col: str, hid: int) -> dict:
+def _remapped(row: dict, mapping: dict, hiers: dict, parent_col: str,
+              hid: int) -> dict:
+    """`row` with its id from `mapping` and its parent from `hiers`: a parent
+    is a hierarchy whatever kind the row is. Looking it up in the row's own
+    map put the contents of nested hierarchies on the wrong level."""
     r = dict(row)
     r["ID"] = str(mapping[_int(row.get("ID"))])
     old_p = _int(row.get(parent_col, 0))
-    r[parent_col] = str(hid) if old_p == 0 else str(mapping.get(old_p, hid))
+    r[parent_col] = str(hid) if old_p == 0 else str(hiers.get(old_p, hid))
     return r
 
 
@@ -606,7 +610,7 @@ def _node_rows(imported: Any, maps: dict, hid: int, start_id: int,
     and End twins turn into its In/Out markers."""
     out = []
     for r in _real_rows(imported.sections.get("NODE_DATA")):
-        nr = _remapped(r, maps["NODE"], "parent", hid)
+        nr = _remapped(r, maps["NODE"], maps["HIER"], "parent", hid)
         old_id = _int(r.get("ID"))
         if old_id == start_id:
             nr.update({"Name": "in", "Type": "4", "k": "1", "n": "0",
@@ -640,20 +644,28 @@ def plan_import(host: Any, imported: Any, path: str, *, hid: int,
 
     hier_rows = []
     for r in _real_rows(imported.sections.get("HIERARCHY_DATA")):
-        hr = _remapped(r, maps["HIER"], "Parent", hid)
+        hr = _remapped(r, maps["HIER"], maps["HIER"], "Parent", hid)
         for col in ("in", "out"):
             old = _int(r.get(col))
             hr[col] = str(maps["NODE"].get(old, old))
         hier_rows.append(hr)
+    rows = {
+        "node": _node_rows(imported, maps, hid, start_id, end_id),
+        "block": [_remapped(r, maps["BLOCK"], maps["HIER"], "ParentId", hid)
+                  for r in _real_rows(imported.sections.get("BLOCK_DATA"))],
+        "event": [_remapped(r, maps["EVENT"], maps["HIER"], "ParentId", hid)
+                  for r in _real_rows(imported.sections.get("EVENT_DATA"))]}
+    id_maps = {"block": dict(maps["BLOCK"]), "node": dict(maps["NODE"]),
+               "event": dict(maps["EVENT"]), "hier": dict(maps["HIER"])}
+    # Left alone, an imported dependency on element 1 followed the host's
+    # element 1, with no message. (A whole model has nothing external.)
+    from raptor.core.edit.clipboard_plan import remap_dependency_rows
+    remap_dependency_rows(rows, id_maps, keep_external=False)
     return ImportPlan(
         hier_rows=hier_rows,
-        node_rows=_node_rows(imported, maps, hid, start_id, end_id),
-        block_rows=[_remapped(r, maps["BLOCK"], "ParentId", hid)
-                    for r in _real_rows(imported.sections.get("BLOCK_DATA"))],
-        event_rows=[_remapped(r, maps["EVENT"], "ParentId", hid)
-                    for r in _real_rows(imported.sections.get("EVENT_DATA"))],
+        node_rows=rows["node"], block_rows=rows["block"],
+        event_rows=rows["event"],
         link_rows=[_remap_link(r, maps, hid)
                    for r in _real_rows(imported.sections.get("LINK_DATA"))],
         in_id=maps["NODE"][start_id], out_id=maps["NODE"][end_id],
-        id_maps={"block": dict(maps["BLOCK"]), "node": dict(maps["NODE"]),
-                 "event": dict(maps["EVENT"]), "hier": dict(maps["HIER"])})
+        id_maps=id_maps)

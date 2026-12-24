@@ -57,7 +57,7 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
     a.add_argument("--restore", action="append", metavar="RULE[@TARGET]",
                    help="bring back a dismissed finding (written back); repeatable")
     a.add_argument("--reason", metavar="TEXT", default="",
-                   help="why the --ignore'd findings do not apply (kept in the model)")
+                   help="why the findings that --ignore names do not apply (kept in the model)")
     a.set_defaults(func=advise_command)
 
     e = sub.add_parser(
@@ -166,7 +166,10 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                         "separated (name, id or path)")
     e.add_argument("--compare-to", metavar="RUN-ID", default=None,
                    help="a stored run whose hierarchy table is the baseline "
-                        "for hierarchy-delta")
+                        "for hierarchy-delta (needs --workspace)")
+    e.add_argument("--workspace", metavar="DIR",
+                   help="keep the run in DIR, and find --compare-to there "
+                        "(default: a temporary directory, deleted afterwards)")
     e.add_argument("--depth", metavar="N", type=int, default=None,
                    help="hierarchy level for the ranking charts and the "
                         "maximum rings for the sunburst (default: all, or "
@@ -314,7 +317,8 @@ def _change_ignored(ws: Any, mid: str, path: str, args: Any) -> None:
     """--ignore / --restore: change the model's dismissed findings and write
     the file back (an .rbds file: a legacy .rbd has nowhere to keep them)."""
     from raptor.api.advisor import ignore, list_rules
-    from raptor.cli.cmd_optimise import write_back
+    from raptor.cli.common import refuse_archive, save_model_back
+    refuse_archive(path)
     if path.lower().endswith(".rbd"):
         raise CliError(f"{path}: a legacy .rbd cannot keep dismissed findings; "
                        "save it as .rbds first", X.USAGE)
@@ -330,7 +334,7 @@ def _change_ignored(ws: Any, mid: str, path: str, args: Any) -> None:
         if not ignore.restore(rbd, rule, target):
             eprint(f"warning: {text} was not ignored in {path}")
     ws.save(mid)
-    write_back(ws, mid, path)
+    save_model_back(ws, mid, path, in_place=True)
 
 
 def _emit(docs: list[dict], fmt: str, why: bool) -> None:
@@ -346,7 +350,7 @@ def _emit(docs: list[dict], fmt: str, why: bool) -> None:
             _text(d, why)
 
 
-def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its options in turn
+def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one command, its options in turn
     from raptor.api import run as run_api
     from raptor.api.insight import charts, drivers
     if args.list_charts:
@@ -361,7 +365,10 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
     check_play_path(args.play)
     targets = _targets(args.target)
     from raptor.cli.cmd_run import progress_options
-    with workspace_for() as ws:
+    if args.compare_to and not args.workspace:
+        raise CliError("--compare-to needs --workspace DIR, the folder that "
+                       "holds the run", X.USAGE)
+    with workspace_for(args.workspace) as ws:
         mid = open_model(ws, args.model)
         from raptor.cli.runopts import apply_run_options
         apply_run_options(ws, mid, args)
@@ -390,7 +397,9 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912 - one command, its
         except run_api.RunError as exc:
             raise CliError(f"cannot simulate: {exc}", X.RUNTIME) from exc
         for warning in result.warnings:
-            print(f"warning: {warning}", file=sys.stderr)
+            eprint(f"warning: {warning}")
+        if args.workspace:
+            eprint(f"run id: {result.run_id}")
         try:
             attribution = drivers.read(ws, result.run_id)
         except drivers.NoAttribution as exc:

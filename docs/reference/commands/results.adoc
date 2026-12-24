@@ -1,0 +1,242 @@
+= Results tab
+
+The *Results* tab shows results, keeps them with the model and paints them on the diagram. How to read the figures is in <<results>>.
+
+[[group-results-show]]
+== Show
+
+[[cmd-results-results-show]]
+=== Show Results
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show*
+Shortcut:: *Ctrl+Shift+R*
+Available:: When there are results.
+
+Brings the Results panel to the front and makes it tall. It never hides the panel. If the panel is floating, its window is brought forward and maximised.
+
+*See also:* <<panel-results>>.
+
+[[cmd-results-results-float]]
+=== Float Window
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show*
+Available:: When there are results.
+
+Opens the Results panel in a window of its own, for a second screen. Click again to dock it.
+
+*See also:* <<panel-results>>, <<panel-layout>>.
+
+[[cmd-results-spof]]
+=== Single-Point Failures
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show*
+Available:: When a model is open.
+Terminal:: `raptor spf MODEL`
+
+Lists every block whose failure, alone, brings the system down. It needs no run: each one is failed in turn in the way Failure Effects View does it. The list can be saved as text from the <<dialog-single-point-failures,dialog>>.
+
+In a model with phases, the check is repeated in every phase, each row names its phase, and events are listed too.
+
+In a model without phases it never lists an event, as in Raptor 7, even an event in series, and the dialog says so. Fail each event by hand in <<cmd-analyse-fev-view,Failure Effects View>>.
+
+An empty list does not mean the system is safe: two failures, or a common cause that you have not modelled, can still bring it down.
+
+*See also:* <<cmd-analyse-fev-view>>.
+
+[[cmd-results-domains]]
+=== Domains…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show*
+Available:: When a model is open.
+Terminal:: `raptor --dev-features domain_tree run MODEL -n 1 -r domain-tree -o FOLDER`, which does run the model
+
+Shows the *domain* of each node: every element whose failure can affect that node. It is worked out from the links and needs no run. Use it to find a missing or wrong link. If a pump should affect a node and is not in its list, a link is missing.
+
+*See also:* <<dialog-domain-diagram>>.
+
+[[group-results-keep]]
+== Keep
+
+[[cmd-results-save-in-file]]
+=== Save Results in File
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Keep*
+Available:: When the open file is an `.rbdz`.
+Undo:: Not an undo step. Click it again to change it back.
+
+Decides whether *Save* writes the results on screen into the `.rbdz` file. The setting is kept in the file. While it is on, each new run leaves the file with unsaved changes until you save.
+
+It is unavailable for `.rbds` and `.rbd` files, which keep the model only. Use *Save As* with `.rbdz` first.
+
+*See also:* <<files>>, <<cmd-file-remove-results>>.
+
+[[cmd-results-clear-results]]
+=== Clear Results
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Keep*
+Available:: When there are results on screen.
+Undo:: Not undoable. Run again: the same model and seed give the same results.
+
+Empties the Results panel and removes any result colouring. If the file saves its results, the next *Save* removes them from the file too, so RAPTOR Studio asks first.
+
+*See also:* <<cmd-file-remove-results>>.
+
+[[group-results-show-on-canvas]]
+== Show on Canvas
+
+[[ctl-show-overlay]]
+=== Show
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas*
+Available:: When at least one colouring has its data. Most need a run.
+
+Paints one result on the diagram. Only one colouring shows at a time; *No canvas overlay* turns it off. Each choice in the list is described below.
+
+Turn the analyses they need on in the <<run-panel,Run panel>>, under *Results to calculate*, and the event log under *Recording*. Then run the model.
+
+*See also:* <<ctl-colour-by>>, <<ctl-bands>>.
+
+[[cmd-results-weak-color]]
+=== Weak Links
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Weak Link* analysis on.
+
+In the list this is *Weak link (own metric)*. Colours every element green, yellow or red by its own availability, dependability or reliability, against the *Green ≥* and *Red <* bands, and prints the value under it.
+
+It shows how each element performs, not how much each one matters. A poor block with a good standby may do the system no harm. For what matters, use *Share of downtime* or *Importance*.
+
+*See also:* <<ctl-colour-by>>, <<ctl-bands>>, <<cmd-results-weak-spread>>.
+
+[[cmd-results-capacity-overlay]]
+=== Capacity
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Capacity* analysis on, when at least one node has limited flow.
+
+Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %. Red means a likely bottleneck, not a failure.
+
+*See also:* <<cmd-results-lost-capacity-overlay>>.
+
+[[cmd-results-cost-overlay]]
+=== Cost
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Cost* analysis on.
+
+Colours each block by its average cost per run compared with the most expensive block: green below a third of it, yellow below two thirds, red above. *Spread* colours the cheapest quarter green and the dearest quarter red instead.
+
+*See also:* <<cmd-results-weak-spread>>.
+
+[[cmd-results-spares-overlay]]
+=== Spares
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Weak Link* analysis on.
+
+Colours a block red if it was ever down for good in a run, because it cannot be repaired, or because no spare was left or could be had, and green if it never was. Point at a block for the share of the run time it spent in that state and for its sparing cost.
+
+*See also:* <<ctl-spare-pools>>, <<cmd-analyse-optimise-spares>>.
+
+[[cmd-results-importance-overlay]]
+=== Importance
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Importance measures* on.
+
+Colours each block by its importance: how much the system would gain if that block never failed. If the run measured only the *risk* side, it is how much worse the system would be with that block failed. Red is from two thirds of the largest value, yellow from one third. It uses the measure that the Importance table ranks by: Vesely–Fussell when it is defined. If the run measured only the *risk* side, it is RAW (risk achievement worth). If the system never failed in the run, it is Birnbaum, which needs both sides measured.
+
+It is a ranking, not a health check. Red means "look here first", even for a block that seldom fails.
+
+*See also:* <<cmd-results-downtime-overlay>>, <<results>>.
+
+[[cmd-results-downtime-overlay]]
+=== Share of downtime
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run that recorded the event log.
+Terminal:: `raptor render MODEL -o FILE.svg --layer downtime-share`
+
+Colours each block and event by its share of the system's downtime, prints the share, and marks the main cause with a letter, such as *S* for waiting for a spare. The <<results-canvas,Results panel page>> lists the letters. A ring round the letter means that the share varies so much from run to run that the figure is rough: run more trials.
+
+*See also:* <<panel-drivers>>, <<cmd-sim-recommend>>.
+
+[[cmd-results-lost-capacity-overlay]]
+=== Lost capacity
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: After a run with *Capacity* analysis and the event log on.
+Terminal:: `raptor render MODEL -o FILE.svg --layer lost-capacity`
+
+Colours each element by its share of the flow that was lost, and draws each link into a capacity node as wide as the flow through that node.
+
+*See also:* <<cmd-results-capacity-overlay>>, <<panel-drivers>>.
+
+[[cmd-results-advisor-overlay]]
+=== Advisor findings
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas ▸ Show*
+Available:: When the Advisor has a finding about an element. No run is needed.
+Terminal:: `raptor render MODEL -o FILE.svg --layer advisor`
+
+Marks each element the Advisor has something to say about, coloured by the worst finding (red for an error, yellow for a warning, blue for advice or a note) with the number of findings. Point at the element to read them.
+
+*See also:* <<panel-advisor>>.
+
+[[ctl-colour-by]]
+=== Colour by
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Show on Canvas*
+Available:: While *Weak Links* is on, or no colouring is on.
+Undo:: One undo step: the choice is saved in the model.
+
+The figure that *Weak Links* colours by: *Availability*, *Dependability* (which leaves out time spent on standby, in planned maintenance or held by a dependency) or *Reliability*. This is each element's own dependability, which needs no phases. It is not the system dependability of a phased model. The weak-link card on the Results panel's *Overview* tab uses the same choice.
+
+*See also:* <<cmd-results-weak-color>>.
+
+[[group-results-bands]]
+== Bands
+
+[[ctl-bands]]
+=== Green ≥ and Red <
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Bands*
+Available:: While *Weak Links* is on, or no colouring is on.
+Undo:: One undo step: the bands are saved in the model.
+
+The two limits for *Weak Links*. An element at or above *Green ≥* (0.95 at the start) is green; one below *Red <* (0.90) is red; between them it is yellow. *Green ≥* must be the larger, and neither can be above 1.
+
+Set them to what the element must achieve, if you have such a figure. In a highly reliable system the starting values paint everything green.
+
+*See also:* <<cmd-results-weak-spread>>.
+
+[[cmd-results-weak-spread]]
+=== Spread
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Bands*
+Available:: While *Weak Links* or *Cost* is the colouring.
+Undo:: One undo step for *Weak Links*, which changes the model's bands.
+
+Sets the bands from the results themselves: the best quarter green, the worst quarter red, the rest yellow. Use it to see which elements are weakest when the fixed bands give them all one colour.
+
+After *Spread*, red means "worst in this model", not "bad". A block at 99.99 % can be red.
+
+*See also:* <<ctl-bands>>.

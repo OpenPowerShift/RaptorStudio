@@ -1,0 +1,305 @@
+= Files and output
+
+These commands convert models, write tables and pictures, take part of a model out, and keep versions.
+
+[[cli-convert]]
+== raptor convert
+
+Writes a model in another format. The extension of the output file decides which.
+
+// BEGIN GENERATED convert
+[source,console]
+----
+raptor convert [options] IN OUT
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`IN` |The file to read.
+|`OUT` |The file to write. Its extension decides the format.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--to` `rbd\|rbds\|awb` |Format to write; it must match OUT's extension, which is the default.
+|`--allow-lossy` |.rbds-only content (annotations, experiment settings, rate definitions) is dropped in .rbd; AWB conversions report their losses instead and do not need this switch.
+|`--strict` |AWB only: write nothing and exit 4 if the summary reports any feature the destination cannot use.
+|`-f`, `--format` `text\|json\|markdown` |AWB summary format (default text).
+|`--report` `FILE` |AWB only: also write the summary as Markdown to FILE.
+|`--dry-run` |Read the input, print any conversion summary and write nothing.
+|`--no-sidecar` |AWB only: do not write the .raptor.json sidecar of RAPTOR-only metadata.
+|`--normalize-out` `FILE` |AWB only: write a reduced RAPTOR model carrying only what the AWB file represents, and export that.
+|===
+// END GENERATED convert
+
+[source,console]
+----
+raptor convert old.rbd new.rbds
+raptor convert plant.rbds plant.awb --dry-run
+raptor convert plant.awb plant.rbds --strict
+----
+
+* *To `.rbd`:* annotations, rate definitions and some settings have no place in that format. The conversion is refused unless you accept the loss with `--allow-lossy`.
+* *To or from `.awb`* (Availability Workbench): a summary lists what the other program cannot represent. When you write an `.awb` file, `--dry-run` shows it and writes nothing. Writing `.awb` also makes a second file, `PROJECT.awb.raptor.json`, with the settings AWB cannot hold: keep the two together if you will convert the project back. `--strict` writes nothing, and exits with code 4, if the list is not empty.
+
+With `--dry-run`, nothing is written. The summary shows what the conversion would lose.
+
+*In the window:* <<cmd-file-save-as>>, <<cmd-file-export-awb>>, <<cmd-file-import-awb>>.
+
+[[cli-tables]]
+== raptor tables
+
+Writes the model's data, and the results of a new run if you ask, as CSV, text or a spreadsheet. It can also find and replace a value in a table.
+
+// BEGIN GENERATED tables
+[source,console]
+----
+raptor tables [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--run` |Run the model first and include result tables.
+|`--drivers` |With `--run`: also work out what caused each outage and who lost the capacity, adding the downtime-driver, lost-capacity and year-by-year tables (needs the model's event log recording).
+|`--capacity-rule` `proportional\|marginal\|first_failed` |With `--drivers`: how lost flow is shared among the elements down at once (default proportional, which sums to the engine's own lost flow).
+|`--table` `KEY` |A table key (see `--list`); repeatable.
+|`--list` |List the available tables and exit.
+|`--format` `csv\|txt\|report\|xlsx\|ods` |Output format(s); default csv. You can repeat it.
+|`-o`, `--output` `DIR` |Folder (default ./Tables beside the model).
+|`--find` `TEXT` |With `--column`/`--replace`: change matching cells instead of exporting.
+|`--replace` `TEXT` |Replacement text for `--find`.
+|`--column` `COLUMN` |File column name or index for `--find`.
+|`--whole` |Match the whole cell, not a substring.
+|`--case-sensitive` |Match case (default insensitive).
+|`--in-place` |Write replacements back to MODEL.
+|===
+
+It also takes these shared options: <<cli-run-control,Run control options>>; <<cli-changing-parameters,Options that change parameters>>.
+// END GENERATED tables
+
+[source,console]
+----
+raptor tables plant.rbds --list
+raptor tables plant.rbds --run -n 500 --format xlsx -o out/
+raptor tables plant.rbds --table inputs.blocks --format csv -o out/
+raptor tables plant.rbds --table inputs.blocks_all --column blockName --find Pump_A --replace Pump_1 --in-place
+----
+
+`--list` names the tables. The run control options, `--set` and `--save-model` have no effect without `--run`. If the run reaches `--timeout`, the tables hold the trials that finished, a warning says so, and the exit code is 5.
+
+*Find and replace.* `--find`, `--replace` and `--column`, with `--table`, change matching cells instead of writing tables, and save only with `--in-place`. Use a table that can be edited, such as `inputs.blocks_all`; the readable `inputs.blocks` cannot be. Part of a cell matches too, so add `--whole` for numbers.
+
+*In the window:* <<cmd-file-export-tables>>, <<cmd-data-find-replace>>. *Layout of the sheets:* <<spreadsheets>>.
+
+[[cli-render]]
+== raptor render
+
+Draws one level of the diagram to a PNG or SVG file.
+
+// BEGIN GENERATED render
+[source,console]
+----
+raptor render --output FILE.png|FILE.svg [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-o`, `--output` `FILE.png\|FILE.svg` |Required. The image to write; the extension picks the format.
+|`--level` `LEVEL` |Hierarchy id to draw (0 = top level).
+|`--highlight` `SELECTOR` |Draw this element highlighted: a name, an id or Kind:id (repeatable).
+|`--zoom-to` `SELECTOR` |Frame a close-up on these elements of the drawn level (repeatable).
+|`--theme` `light\|dark` |Colours (default light).
+|`--max-px` `MAX_PX` |Longest side of a PNG in pixels (default 1600).
+|`--no-annotations` |Leave out text boxes and other annotations.
+|`--layer` `downtime-share\|lost-capacity\|advisor` |SVG only: run the model with attribution and draw each element's share of downtime (or of lost flow) on the diagram, as the application's Show on canvas layers do; 'advisor' marks what `raptor advise` finds, without a run unless `-n` is given.
+|`-n`, `--trials` `N` |With `--layer`: runs to simulate (default: the model's own); with `--layer` advisor, also run and add the run's findings.
+|`-j`, `--jobs` `N` |With `--layer`: cores to run on.
+|`--seed` `N\|new` |With `--layer`: salt every random stream, as raptor explain `--seed`, so the layer matches its numbers.
+|`--capacity-rule` `proportional\|marginal\|first_failed` |With `--layer` lost-capacity: how lost flow is shared among the elements down at once (default proportional).
+|===
+// END GENERATED render
+
+[source,console]
+----
+raptor render plant.rbds -o plant.svg
+raptor render plant.rbds -o drivers.svg --layer downtime-share -n 500
+----
+
+SVG scales to any size and does not need the window's graphics library, so it also works on a server. `--layer` works for SVG only. `downtime-share` and `lost-capacity` run the model first; `advisor` does so only with `-n`.
+
+*In the window:* <<cmd-file-export-svg>>, <<cmd-file-export-png>>.
+
+[[cli-extract]]
+== raptor extract
+
+Saves one hierarchy as a model of its own, or lists what crosses its boundary.
+
+// BEGIN GENERATED extract
+[source,console]
+----
+raptor extract --hierarchy NAME|ID [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--hierarchy` `NAME\|ID` |Required. The hierarchy to save on its own.
+|`-o`, `--output` `FILE` |Write the extract here (.rbd or .rbds).
+|`--report-hazards` |List what crosses the boundary and the treatment each would get; write nothing.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+
+It also takes these shared options: <<cli-isolated,Options for one hierarchy on its own>>.
+// END GENERATED extract
+
+[source,console]
+----
+raptor extract plant.rbds --hierarchy Cooling --report-hazards
+raptor extract plant.rbds --hierarchy Cooling -o cooling.rbds --pools share
+----
+
+Run the first form before the second. Here a _hazard_ is anything that crosses the boundary, such as a shared crew or spare. Each one needs an assumption, and the extract's results are only as good as that assumption.
+
+*In the window:* <<cmd-sim-extract-hierarchy>>.
+
+[[cli-declassify]]
+== raptor declassify
+
+Writes a copy of a model with the names, comments and project details removed. The structure and the numbers stay, so it gives the same results.
+
+// BEGIN GENERATED declassify
+[source,console]
+----
+raptor declassify [options] MODEL OUTPUT
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|`OUTPUT` |The file to write.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--annotations` `keep\|text\|all` |Remove no annotations, text only, or every shape (default all).
+|`--keep-names` |Keep element and hierarchy names.
+|`--keep-comments` |Keep element comments.
+|`--keep-metadata` |Keep the print title block and project preferences.
+|`--keep-advisor` |Keep the reasons attached to dismissed Advisor findings.
+|`--keep-rates` |Keep the rate library and field formulas.
+|===
+// END GENERATED declassify
+
+[source,console]
+----
+raptor declassify plant.rbds plant-shared.rbds --annotations text
+----
+
+WARNING: Failure data and costs are kept. Check that you may share them.
+
+*In the window:* <<cmd-file-share-safe>>.
+
+[[cli-history]]
+== raptor history
+
+Lists, saves, describes or restores the versions kept inside a model file.
+
+// BEGIN GENERATED history
+[source,console]
+----
+raptor history [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--snapshot` |Record the file as it is now.
+|`--label` `TEXT` |Label the snapshot (with `--snapshot`); an unchanged file names its newest version if that has no label, otherwise a new version is added.
+|`--description` `TEXT` |Markdown description for the snapshot (with `--snapshot`), or with `--describe` for that version.
+|`--description-file` `PATH` |Read the Markdown description from a file ('-' is standard input).
+|`--describe` `SNAPSHOT` |Set (or with an empty description, clear) the description of an existing snapshot.
+|`--restore` `SNAPSHOT` |Write this snapshot to `--output` (or `--force` over MODEL).
+|`-o`, `--output` `PATH` |Destination for `--restore`.
+|`--force` |Allow `--restore` to overwrite MODEL or an existing `--output`.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED history
+
+[source,console]
+----
+raptor history plant.rbds
+raptor history plant.rbds --snapshot --label 'Baseline for review'
+raptor history plant.rbds --restore SNAPSHOT -o baseline.rbds
+----
+
+`SNAPSHOT` is the id at the start of each line of the list. Restore to a new file with `--output`. Use `--force` without it only when you mean to replace the model.
+
+*In the window:* <<cmd-file-history>>, <<cmd-file-save-version>>.
+
+[[cli-schema]]
+== raptor schema
+
+Prints the JSON Schema of the `.rbds` format, for an editor or a validator.
+
+// BEGIN GENERATED schema
+[source,console]
+----
+raptor schema [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-o`, `--output` `FILE` |Write it to FILE instead of stdout.
+|===
+// END GENERATED schema
+
+[source,console]
+----
+raptor schema -o rbds.schema.json
+----
+
+*Format:* xref:formats:rbds-format.adoc[The `.rbds` format].

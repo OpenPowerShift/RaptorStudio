@@ -1,0 +1,302 @@
+= Pools, triggers and phases
+
+Dialogs for the spares, crews, maintenance schedules and mission phases that
+blocks share.
+
+[[dialog-spare-pools]]
+== Spare Pools
+
+*Data ▸ Reliability Data ▸ Spare Pools…* opens the spare-pool library. The
+list on the left holds the pools; the card on the right edits the selected
+pool. Edits stay in the dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Spare Pools list |list |Every spare pool in the model, by name. Selecting one shows its fields.
+|Details card |read-only |The heading `Spare Pools — Details` around the fields.
+|Summary line |read-only |A plain-English sentence describing the selected pool's policy, for example `Pump_Pool starts with 2 spares on hand.`
+|*Pool name* |text |The pool's name. Names must be unique.
+|*Routine ordering (RSO)* |tick box |New spares arrive on a fixed schedule, whether or not the stock has run out. On by default for a new pool.
+|*Initial stock* |number |The spares on hand when the run starts. The default for a new pool is 1.
+|*New spares per order* |number |How many spares each routine order brings. The default is 1. Enabled only while *Routine ordering (RSO)* is on.
+|*New spares arrive every* |number |The time between routine orders, in the shown unit. The default is 720. Enabled only while *Routine ordering (RSO)* is on.
+|*Emergency ordering (ESO)* |tick box |Rush-order a spare when the pool runs out.
+|*Emergency shipping time* |number |How long an emergency spare takes to arrive, in the shown unit. The default is 24. Enabled only while *Emergency ordering (ESO)* is on.
+|*Stock-level ordering (SLO)* |tick box |Order more when the stock falls to the order level.
+|*Order level* |number |The stock level that triggers a reorder. The default is 0. Enabled only while *Stock-level ordering (SLO)* is on.
+|*Order quantity* |number |How many spares a reorder brings. The default is 1. Enabled only while *Stock-level ordering (SLO)* is on.
+|*SLO delivery time* |number |How long a stock-level order takes to arrive, in the shown unit. The default is 24. Enabled only while *Stock-level ordering (SLO)* is on.
+|*Spare purchase cost* |number |The cost of one spare. The model's currency symbol is shown in the field. The default is 0.
+|*Emergency shipping cost* |number |The extra shipping charge for an emergency spare, in the model's currency. The default is 0. Enabled only while *Emergency ordering (ESO)* is on.
+|*Add* |button |Adds a new pool named `Pool`, or `Pool_2` and so on when that name is taken, with the section's default values.
+|*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Spare Pools`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+The summary sentence follows the fields as you edit them. When a field holds a
+value the input rules refuse, the sentence keeps describing the last accepted
+value.
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+A name must be unique in the dialog: typing a name another pool already
+has puts the old name back and says `A spare pool named 'name' already exists;
+names must be unique.` If a duplicate name remains when you press *Apply*, the
+dialog asks `These names appear on more than one entry:` and offers *Apply
+anyway* or *Cancel*.
+
+The rules limit the initial stock and both costs to 0 to
+999,999,999. With RSO on, new spares per order must be 1 to 99,999 and the
+arrival interval at least 0.000001. With ESO on, the shipping time must be at
+least 0.000001. With SLO on, the order level must not be negative, the
+quantity must be 1 to 99,999, and the delivery time must be at least 0.000001.
+
+With no model open, the command is disabled. With no pools, the card shows
+`(no entries — press Add)` and the list is empty. *Delete* does nothing when
+nothing is selected.
+
+[NOTE]
+====
+Time fields show the model's display unit and store the native value. Costs
+carry the model's currency symbol. The strategy rows are greyed while their
+toggle is off, so an inactive setting does not look live.
+====
+
+*See also:* <<panel-data-tables,Data Tables>>, <<input-rules,Values and links Raptor 7 refuses>>.
+
+[[dialog-resource-pools]]
+== Resource Pools
+
+*Data ▸ Reliability Data ▸ Resources…* opens the resource-pool library. The
+dialog is titled *Resource Pools*. The list on the left holds the pools; the
+card on the right edits the selected pool. Edits stay in the dialog until you
+press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Resource Pools list |list |Every resource pool in the model, by name.
+|Details card |read-only |The heading `Resource Pools — Details` around the fields.
+|Summary line |read-only |A plain-English sentence, for example `Crew provides 2 resources: 50 to acquire each, 10 per use, plus 5 per hour while in use.`
+|*Resource pool name* |text |The pool's name. Names must be unique.
+|*Number in pool* |number |How many resources the pool holds. The default for a new pool is 1.
+|*Cost to acquire each* |number |The cost of one resource, in the model's currency. The default is 0.
+|*Fixed cost per use* |number |A fixed charge each time the pool is used, in the model's currency. The default is 0.
+|*Cost per time unit* |number |The charge per time unit while a resource is in use, in the model's currency. The default is 0.
+|*Add* |button |Adds a new pool named `Pool`, or `Pool_2` and so on when that name is taken, with the section's default values.
+|*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Resource Pools`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+The name must be unique in the dialog; a duplicate puts the old name back
+with the message `A resource pool named 'name' already exists; names must be
+unique.` A duplicate that remains asks for confirmation with *Apply anyway* or
+*Cancel*. The number in the pool must be 0 to 9,999. The three costs must be 0
+to 999,999,999.
+
+The model file also has a `Phases` column for a resource pool. This dialog does
+not offer it, because nothing simulates it; the stored value is kept.
+
+With no model open, the command is disabled. With no pools, the card shows
+`(no entries — press Add)`.
+
+[NOTE]
+====
+*Cost per time unit* is labelled with the model's unit in the summary, for
+example "per hour". The dialog itself shows the model's currency symbol in
+each money field.
+====
+
+*See also:* <<panel-data-tables,Data Tables>>, <<input-rules,Values and links Raptor 7 refuses>>.
+
+[[dialog-triggers]]
+== Triggers
+
+*Data ▸ Reliability Data ▸ Triggers…* opens the trigger library. A trigger is
+a schedule that sends blocks for preventive maintenance. The list on the left
+holds the triggers; the card on the right edits the selected one. Edits stay
+in the dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Triggers list |list |Every trigger in the model, by name.
+|Details card |read-only |The heading `Triggers — Details` around the fields.
+|Summary line |read-only |A sentence describing what fires the trigger, how long the first wait is, which blocks it sends for maintenance, and whether it repeats.
+|*Trigger name* |text |The trigger's name. Names must be unique.
+|*Frequency distribution* |choice and number |The wait between firings: a law, one field per parameter labelled for that law, and *Mean* and *Std Dev* read-outs. A new trigger starts with a Normal law, mean 288 and standard deviation 1.
+|*Offset before first firing* |number |How much of the first wait has already passed at the start of the run, in the shown unit. The default is 0.
+|*Repeats* |tick box |On by default. On: the trigger fires again after every firing, for the whole run. Off: it fires once.
+|*Add* |button |Adds a trigger named `Trigger`, or `Trigger_2` and so on, with the section's default values.
+|*Delete* |button |Removes the selected trigger. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Triggers`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+The summary names the blocks that use the trigger: those with preventive
+maintenance on and *PM triggered* set to this trigger. If no block uses the
+trigger, the summary says so, and a firing then changes nothing. The summary
+is updated as you edit the fields.
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
+
+The name must be unique in the dialog; a duplicate puts the old name back
+with the message `A trigger named 'name' already exists; names must be unique.`
+A duplicate that remains asks for confirmation with *Apply anyway* or *Cancel*.
+
+The offset must be 0 to 999,999,999.999999. *Repeats* is stored as 0 or 1.
+Empirical is not offered for a trigger.
+
+With no model open, the command is disabled. With no triggers, the card shows
+`(no entries — press Add)`.
+
+[NOTE]
+====
+A pooled or resource-based block is sent for maintenance only if it is
+running, idle or in standby when the trigger fires. The summary states this in
+the sentence that lists the blocks.
+====
+
+*See also:* <<panel-data-tables,Data Tables>>, <<input-rules,Values and links Raptor 7 refuses>>.
+
+[[dialog-phases]]
+== Phases
+
+*Data ▸ Reliability Data ▸ Phases…* opens the phase editor. The left panel
+defines the mission phases; the right side assigns each element's behaviour in
+each phase. *OK* writes the session as one undo step; *Cancel* takes back
+everything done since the dialog opened.
+
+=== Phases (duration and mission)
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Phase* |table |The phase name. Double-click to rename. Names must be unique and not blank.
+|*Mission* |table |*Yes* when time in the phase counts as mission time, for dependability and mission failures; *No* when it is non-mission time. Read-only here.
+|*Dist* |table |The phase length law, by name. Double-click to choose another law or edit its parameters.
+|*Params* |table |The parameters of the length law. Read-only here; double-click *Dist* or *Params* to edit them.
+|*Insert before selected* |button |Inserts a new phase before the selected row.
+|*Add at end* |button |Adds a new phase at the end of the list.
+|*Delete* |button |Deletes the selected phase.
+|*Clear all* |button |Deletes every phase.
+|First-phase hint |read-only |When no phases exist: `No phases yet: use Add at end to create the first one.` It also explains *Mission* Yes and No.
+|===
+
+Each new phase is named `Phase_N`, with a number that is not already used. A
+new row takes the defaults for each element: blocks *Active 1*, events
+*Prior*, nodes their own k, and hierarchies *Active*.
+
+=== Assign
+
+The right side has one tab per element kind present in the model: *Blocks*,
+*Nodes*, *Events* and *Hierarchies*. With no elements, one *Assign* tab says
+`No elements to phase.`
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Element* |read-only |The element's name and id, for example `Pump_A (101)`.
+|*Phased* |tick box |Whether the element's behaviour changes by phase. Clear it to leave the element unphased.
+|Phase columns |read-only |One column per phase, headed with the phase name. A block or event cell shows `1.000` (Active), `Link:1.000`, `Cut`, `Fire` or `Prior:0.500`; a node cell shows `k=3`, `Linked` or `Cut`; a hierarchy cell shows `Active`, `Link` or `Cut`.
+|Mode buttons |button |Above each table: *Active*, *Link* and *Cut* for blocks and hierarchies; *Active*, *Linked*, *Cut* and *k paths* for nodes; *Prob*, *Fire*, *Prior*, *Link* and *Cut* for events. Press one to arm it, then click cells to stamp it. Press it again to disarm.
+|Value box |number |The value the armed mode stamps: a stress multiplier, an event probability, or a required path count. It appears for the modes that carry a value.
+|*Fill Row* |button |Stamps the armed mode and value across the selected element's row, or the selected cell's own mode and value when none is armed.
+|*Reset Row* |button |Resets the selected element's phase cells to their default: Active 1.0 for a block or hierarchy, Prior 0.0 for an event, and the node's own k, or Linked when it has none.
+|*Fill Column* |button |Stamps the armed mode and value down the selected phase's column, or the selected cell's own mode and value when none is armed.
+|*Reset Column* |button |Resets every element's cell in the selected phase to its default.
+|===
+
+Right-click a phase cell to change its mode. Double-click a cell to enter its
+value in the *Phase value* dialog. A stress multiplier must be 0 or more, an
+event probability must be 0 to 1, and a node's k must be 0 to 9,999. The entry
+box is limited to that range. An invalid cell blocks *OK* with a message that
+names the element and phase.
+
+*OK* checks every cell, writes the changes through one call per element, and
+folds the whole session, phase-list edits included, into one undo step. A
+grid-only OK names the step `Phases dialog`. A list-only OK keeps that edit's
+name (`Add phase`, `Insert phase`, `Delete phase`, `Clear phases`, or `Phase
+<name> distribution`). A session with more than one step is folded into one
+step named `Phases`. *Cancel*, *Esc*, and closing the dialog discard every
+phase edit made since the dialog opened, and leave no redo. *Help* opens this
+section.
+
+A duplicate or blank phase name is refused with a message and the old name is
+restored. The input rules refuse a phase name longer than 20 characters and
+say why. With no elements to phase, the *Assign* tab holds the placeholder
+text.
+
+[NOTE]
+====
+A hierarchy has no phase columns of its own. Its per-phase *Active*, *Linked*
+and *Cut* values live on its Out node, so editing a hierarchy updates that
+node.
+====
+
+=== Phase list editor
+
+The Inspector's *Define Phases…* and *Manage Phases…* buttons open a simpler
+editor for the same phase rows. Use it to add, rename or delete phases without
+the assign grids.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Phases list |list |Every phase in the model, by name.
+|*Phase name* |text |The phase name. Names must be unique.
+|*Part of mission* |tick box |Whether time in the phase counts as mission time.
+|*Length distribution* |choice and number |The phase length law, its parameter fields and the *Mean* and *Std Dev* read-outs.
+|*Add* |button |Adds a phase named `Phase`, or `Phase_2` and so on.
+|*Delete* |button |Removes the selected phase.
+|*Apply* |button |Writes the buffered phase edits as one undo step named `Edit Phases`.
+|*Close* |button |Closes the dialog and discards unapplied edits.
+|*Help* |button |Opens this section.
+|===
+
+With no phases, the card shows `(no entries — press Add)`. A duplicate name
+puts the old name back with a message. *Apply* writes the buffered edits as one
+undo step. The input rules check the model again before the step is recorded:
+if a name or a distribution is refused, the whole change is reverted, nothing is
+written, and a *Not allowed* dialog names the phase and the rule.
+
+*See also:* <<data-tables,Data Tables>>, <<panel-inspector,Inspector>>.
+
+[[dialog-phase-value]]
+== Phase value
+
+*Phase value* sets the number one phase cell carries: a stress multiplier for a block or a hierarchy, a probability for an event, or a number of working paths for a node. Open the Phases dialog (*Data ▸ Reliability Data ▸ Phases…*), choose an Assign tab, and double-click a phase cell whose type carries a value. Those types are *Active*, *Probability*, *Prior*, *k paths*, and *Linked*. *Cut* and *Fire* cells carry no value and do not open the dialog.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Guidance line |read-only |Names the measure and its allowed range, for example `Required working paths this phase (0..9999)`.
+|*Value* |number |The value for this cell. It shows four decimals for a stress multiplier or a probability, and whole numbers only for k paths.
+|*OK* |button |Default button. Writes the value into the cell.
+|*Cancel* |button |Closes the dialog and leaves the cell as it was.
+|===
+
+The allowed range depends on the cell: 0 to 1 for an event's Probability or Prior, 0 to 9,999 for a node's k, and 0 to 999,999,999 for a stress multiplier.
+
+*OK* writes the value into the phase grid. The model is not changed until you press *OK* in the Phases dialog, so *Cancel* in either dialog leaves the model as it was. A session's phase edits, values included, become one undo step.
+
+A double-click on a *Cut* or *Fire* cell does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *Help* opens this section; *F1* does the same.
+
+NOTE: This value is the cell's stress multiplier, probability or path count. It is not the phase length. Set phase lengths in the Define list, through the distribution editor.
+
+*See also:* <<dialog-phases>>, <<dialog-distribution>>.

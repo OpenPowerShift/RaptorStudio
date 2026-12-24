@@ -1,0 +1,160 @@
+= Standards, fidelity and limits
+
+Where RAPTOR Studio stands against IEC 61078 and against Raptor 7, and what
+it does not do.
+
+[[standards]]
+== IEC 61078 and standards alignment
+
+RAPTOR Studio is a reliability block diagram (RBD) **simulator** with a bounded analytical solver for
+the static subset. The standard defines series, parallel and m-out-of-n logic
+and the Boolean/BDD/closed-form methods for evaluating it. Simulation covers
+repair, spares, phases, dependencies and limited resources; **Analyse ▸
+Analytical…** gives exact reliability or steady-state availability where those
+assumptions hold.
+
+There is no standards-specific menu or results page. The one Annex D
+feature is **Run panel ▸ Results to calculate ▸ Importance measures**, which
+estimates Birnbaum, risk achievement worth (RAW), risk reduction worth (RRW), and Vesely-Fussell importance by re-simulation and
+shows them in **Results ▸ Tables ▸ Importance**. It costs one extra
+batch per block (two with Birnbaum), so it is off unless selected. The
+definitions and equations are on the Formulas page (Help ▸ Formulas) and
+are deliberately not repeated in the tab.
+
+The User Guide appendix carries
+the in-app clause comparison, and xref:analytical:iec61078.adoc[IEC 61078:2016 in RAPTOR Studio]
+records the full table. Neither is an application control.
+
+What is supported:
+
+* series, parallel and mixed structures;
+* m-out-of-n voting for identical or different blocks;
+* repaired and non-repaired blocks;
+* one-In/one-Out hierarchies as sub-RBDs;
+* simulation of standby, dependencies, spares, repair resources, PM and
+  phases.
+
+What is not implemented: minimal cut or tie sets; qualitative Boolean or
+binary decision diagram (BDD) output; analytical availability beyond the static
+solver subset; differential importance measure (DIM); probability of failure on
+demand (PFD~avg~); Vesely or unconditional failure intensities; repeated or
+common blocks; multi-port transfer gates; non-coherent blocks; PAND or SEQ
+gates; and common-cause-failure (CCF) beta factors. The analytical solver reports exact
+Birnbaum/RAW/RRW/Vesely–Fussell and a criticality measure on its subset.
+
+The numerical regression checks against the standard's worked examples run
+as part of the project's test suite.
+
+[[fidelity]]
+== Fidelity and known limits
+
+RAPTOR Studio's engine is a port of the simulation in Raptor 7, built from
+its source and checked against the real program. This section says how far
+that goes and where it stops.
+
+**What is checked.** More than 200 models were run in Raptor 7, and their
+results were compared with this engine's. The comparison covered the End of Run
+and Final Results reports, the detailed event log line by line, the random
+numbers drawn (where Raptor 7's draw log was captured), the Single Point
+Failure file, and the Failure Effects View log. It also covered the points at
+which Step and Jump stop, the input checks that Raptor 7 refuses to run, and
+the start-up trace and developer hover text of its `/d` and `/dev` switches.
+
+Every comparison made matches, apart from two models whose draw logs
+could not be compared. The models were chosen to exercise every
+feature: standby and cold standby, spares and repair resources, preventive
+maintenance, dependencies, phases, events and hierarchies.
+
+**What is not proven.** When several things become ready at the same
+simulated instant, the original's runtime decides which goes first, and its
+rules are not published. This engine uses rules worked out from the source
+and from captures, and they reproduce every captured model exactly.
+
+They are
+fitted rules: they have not been shown to be the original's rules, so a
+model with a tie shape no captured model has could in principle order such
+events differently. This can only change the order of lines in the event log
+that carry the same time, or, in a rare tie, which of two blocks fails or is
+repaired first. It does not change the maths: availability, mean time between failures (MTBF), and the
+other results stay statistically the same, and any one run's results move
+only if the order of those events changes.
+
+**Where this port differs on purpose.**
+
+* The Fixed failure law is offered, although Raptor 7's list lacks it.
+  Raptor 7 runs files that use it.
+* Collapse Selection reconnects the links around the group; Raptor 7
+  deletes them.
+* Hierarchies nest up to eight deep, where Raptor 7 allowed five. Every
+  level that exists can be opened; at the eighth level Add Hierarchy and
+  Collapse Selection are unavailable (their tooltip says why), a paste or
+  import that would go deeper is refused, and validation reports a file
+  nested deeper.
+* A cold-standby partner that depends on another partner of the same node is
+  refused at Run, because Raptor 7 crashes on it. A cycle of dependencies runs,
+  with a warning, as it does in Raptor 7.
+* Preventive maintenance counts operating time. A cold-standby unit with
+  standby stress 0 does not advance its PM clock while it waits, so an
+  interval PM can never fall due unless the unit runs. Give it a small
+  standby stress if the maintenance must happen in standby; the Advisor
+  warns about this combination (`M-PM-005`).
+* Failure Effects View does not draw flow numbers for a capacity analysis.
+* The PDF report, the spreadsheet export and the Run Info sheet are new;
+  Raptor 7 has no equivalent. Their numbers are those of the reports.
+
+**One core or several.** Only a one-core run (Animate, or Cores set to 1)
+reproduces Raptor 7's numbers exactly; a run on several cores gives the same
+answer statistically but not to the last digit (see <<cores>>). Compare with
+Raptor 7 on one core.
+
+**If a result looks wrong.** Compare the model with Raptor 7 if you have it,
+and keep the Run Info (the seed, the software version and the model's
+digest are recorded with each result set) so the run can be repeated. The
+project's repository documents every rule it reproduces from Raptor 7,
+and its status, for anyone who wants the detail.
+
+[[ai-assistant]]
+== AI assistant (MCP)
+
+RAPTOR Studio includes a Model Context Protocol (MCP) server, so an AI
+assistant can build, validate, simulate and explain models with the same
+engine as the app and the `raptor` command line. The assistant works on
+its own copies in a **workspace** folder; it never changes a model open in
+this window.
+
+The server is an optional extra:
+
+[source,bash]
+----
+pip install "raptor-studio[mcp]"
+----
+
+*File ▸ AI Assistant* (a top level entry in the File view, repeated on
+the Help tab) opens the MCP server guide. Step-by-step setup for Claude Code, Claude
+Desktop, OpenCode and any other MCP client, with worked examples, is in
+the User Guide:
+xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]. The
+standalone guide, with concepts and task recipes, is
+xref:mcp:mcp-guide.adoc[the MCP server guide]; the generated catalogue of
+every tool, parameter and return field is
+xref:mcp:mcp-reference.adoc[the MCP tool reference].
+
+Over stdio the client starts the server itself:
+
+[source,bash]
+----
+raptor-studio-mcp --workspace ~/raptor-models
+----
+
+To keep one server running for several clients, use Streamable HTTP:
+
+[source,bash]
+----
+raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
+----
+
+The token (at least 16 characters) is required; the User Guide's MCP chapter
+shows how to make one.
+
+The installer build of RAPTOR Studio does not include the MCP server; use
+the `raptor-studio[mcp]` Python package.

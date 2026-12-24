@@ -1,0 +1,432 @@
+= File commands
+
+The *File* button at the start of the ribbon (*Alt, F*) opens the File view. Its commands open, save, version, import, print and export models. The view itself, with its recent files and examples, is described in <<panel-file-view>>.
+
+[[group-file-file]]
+== File
+
+[[cmd-file-new]]
+=== New
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+N*
+Available:: When no run is in progress.
+Undo:: Not undoable: a new model starts a new history.
+Terminal:: `raptor gui --new`
+
+Creates a model with a Start node, one block and an End node, already linked. The block's failure and repair data are placeholders: replace them before you use the results.
+
+* The model starts with the time unit and run settings chosen for new models in <<dialog-preferences,Preferences>>.
+* If this window holds a model that has a file or that you have edited, the new one opens in its own window. Otherwise this window is reused.
+* If *Preferences* keeps every model in one window, RAPTOR Studio asks about unsaved changes before it replaces the model.
+
+The File view's *New* page also has example models to start from.
+
+*See also:* <<several-models>>, <<cmd-file-open>>.
+
+[[cmd-file-open]]
+=== Open
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+O*
+Available:: When no run is in progress.
+Undo:: Not undoable: opening a model starts a new history.
+Terminal:: `raptor gui MODEL`
+
+Opens a model file: `.rbds` (the native format), `.rbdz` (a model with its results) or `.rbd` (Raptor 7).
+
+* The file is checked against the format's rules. A file that breaks them is refused with the reason; nothing is changed.
+* A file that is already open in another window brings that window forward instead of opening twice.
+* If this window holds a model that has a file or that you have edited, that model stays open and the file opens in a new window.
+* An `.rbdz`, or an old `.rbds` that holds results, shows its saved results at once, without a run.
+
+RAPTOR Studio asks about unsaved changes only when it is about to replace a model, and only after you have chosen a file.
+
+*See also:* <<files>>, <<several-models>>, <<cmd-file-import-awb>>.
+
+[[cmd-file-save]]
+=== Save
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+S*
+Available:: When a model is open.
+Undo:: Not undoable: the file on disk is replaced. Save a version first if you may want the old file back.
+
+Writes the model to its own file, in the file's own format. A model that has never been saved goes to *Save As* instead.
+
+* An `.rbdz` with *Save Results in File* on also stores the results on screen. The other formats keep the model only. To keep results, use <<cmd-file-save-as>> and choose `.rbdz`.
+* An `.rbd` cannot hold annotations, tags, rate definitions and some other data. RAPTOR Studio warns about each loss, but you can cancel only when it asks about the Part Library or about formulas and rates. After the other warnings, *OK* writes the file without that data. To keep everything, save as `.rbds`.
+* Saving does not record a version. Use <<cmd-file-save-version>> for a checkpoint you can return to.
+
+If the file cannot be written, a *Save Failed* message gives the reason and the model stays open with its changes.
+
+*See also:* <<cmd-file-save-as>>, <<cmd-results-save-in-file>>, <<files>>.
+
+[[cmd-file-save-as]]
+=== Save As
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+Shift+S*
+Available:: When a model is open.
+Undo:: Not undoable: it writes a new file.
+Terminal:: `raptor convert IN OUT` writes an `.rbds`, `.rbd` or `.awb` file. It cannot write `.rbdz`.
+
+Writes the model to a new name, folder or format, and continues with the new file. The old file is not changed.
+
+* The suggested format is the open file's own. A new model is offered as `.rbds`.
+* Without an extension, the name takes the one that belongs to the chosen file type.
+* Choose `.rbdz` when the results must travel with the model.
+* A file that is open in another window cannot be the target.
+
+If the old file holds versions, or the new file can hold the results on screen, the <<dialog-save-options,Save Options>> dialog asks which of them to bring. An `.rbd` holds neither, so it is written without that question.
+
+CAUTION: An `.rbd` cannot hold everything, and a message names what it leaves out. Elements that are out of service come back into service in the `.rbd`, so it gives different results.
+
+*See also:* <<cmd-file-save>>, <<files>>.
+
+[[cmd-file-remove-results]]
+=== Remove Results from File…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Results ▸ Keep* and *File ▸ File*
+Available:: When the file holds saved results.
+Undo:: Not undoable. The results on screen stay until you close the model; after that, only a new run brings them back.
+
+Deletes the results saved in this file and switches *Save Results in File* off. The model stays.
+
+A question names the file before anything happens. If the model has other unsaved changes, the removal waits for the next *Save*: until then, the file still holds the results.
+
+Use it before you send a file to someone who should see the model but not the results, or to make the file smaller.
+
+WARNING: Saved versions in an `.rbdz` can hold results too. The question then has a box to remove those as well, and it is not ticked. Unless you tick it, anyone who has the file can open the versions and read their results.
+
+*See also:* <<cmd-results-save-in-file>>, <<cmd-results-clear-results>>, <<cmd-file-share-safe>>.
+
+[[cmd-file-save-version]]
+=== Save Version Now…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Available:: When the model is saved as an `.rbds` or `.rbdz` file.
+Undo:: Not undoable. Delete the version in Version History.
+Terminal:: `raptor history MODEL --snapshot --label TEXT`
+
+Records the model as it is now as a named version inside its own file. The <<dialog-save-version,Save Version>> dialog asks for a label and a description, and says if unsaved changes will be saved with it.
+
+An ordinary *Save* records no version. Save one at each point you may need to defend later: the baseline, the model behind a report, the state before a large edit.
+
+A legacy `.rbd` cannot hold versions. Save it as `.rbds` or `.rbdz` first.
+
+*See also:* <<cmd-file-history>>, <<cmd-home-diff>>.
+
+[[cmd-file-history]]
+=== Version History…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Available:: When the model has been saved to a file.
+Undo:: Restoring a version from this file can be reversed: RAPTOR Studio first saves the current state as a version, which you can restore. Deleting a version cannot.
+Terminal:: `raptor history MODEL`
+
+Opens <<dialog-version-history,Version History>>: the versions saved in this file, with their labels, sizes and what changed since each one. You can open a version as a copy, restore it, label it or delete it.
+
+*Open as Copy* is the safe way to look at an old version: it opens in a new window as an unsaved model and leaves this one alone.
+
+*See also:* <<cmd-file-save-version>>, <<cmd-home-diff>>.
+
+[[cmd-file-close-file]]
+=== Close
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+W*
+Available:: When a model is open and no run is in progress.
+Undo:: Not undoable. Changes you choose not to save are lost.
+
+Closes the model, after asking what to do with unsaved changes.
+
+* Results on screen are lost without a question when the file does not save results. That is so for a new model, an `.rbds`, an `.rbd`, and an `.rbdz` with *Save Results in File* off. To keep them, save as `.rbdz` first.
+* With other models open, this window closes and the most recently used one comes forward.
+* With no other model open, the window stays and shows the start page.
+* The undo history goes with the model.
+
+*See also:* <<several-models>>, <<cmd-file-quit>>.
+
+[[cmd-file-quit]]
+=== Quit
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Shortcut:: *Ctrl+Q*
+Undo:: Not undoable.
+
+Closes every window and ends RAPTOR Studio. Each window with unsaved changes asks about them in turn. *Cancel* in any of them stops the quit; windows that have already closed stay closed. Results that no file saves are lost without a question, as in <<cmd-file-close-file>>.
+
+If a run is in progress, RAPTOR Studio asks before it stops the run. Stop an animated run yourself first.
+
+*See also:* <<cmd-file-close-file>>.
+
+[[cmd-home-diff]]
+=== Differences…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ File*
+Available:: When a model is open.
+Terminal:: `raptor diff A B`
+
+Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, and connections.
+
+It compares *models*, not results, and runs nothing. To compare results, use <<cmd-sim-compare>>.
+
+*See also:* <<cmd-file-history>>, <<cmd-sim-compare>>.
+
+[[cmd-file-copy-path]]
+=== Copy File Path
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When the model has been saved to a file.
+
+Copies the model's full file path to the clipboard as text, ready to paste into a terminal, an email or a script.
+
+*See also:* <<cmd-file-copy-folder>>.
+
+[[cmd-file-copy-folder]]
+=== Copy Folder Path
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When the model has been saved to a file.
+
+Copies the path of the folder that holds the model file to the clipboard as text.
+
+*See also:* <<cmd-file-copy-path>>.
+
+[[group-file-import]]
+== Import
+
+[[cmd-file-import-awb]]
+=== Import Availability Workbench…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Import*
+Available:: When no run is in progress.
+Undo:: Not undoable: the project opens as a new model.
+Terminal:: `raptor convert PROJECT.awb MODEL.rbds`
+
+Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model. Unlike *Open*, it replaces the model in this window. It asks about unsaved changes first, but results that are not saved in a file are lost.
+
+A summary then counts what was converted, and lists what was substituted, partly converted or left out. Select *Show Details* to read the list. Read it before you trust the model: a feature that did not survive the conversion can change the answer. Save the model as `.rbds` to keep it.
+
+*See also:* <<awb-interchange>>, <<cmd-file-export-awb>>.
+
+[[cmd-data-import-table]]
+=== Import Table…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Data ▸ Bulk Edit* and *File ▸ Import*
+Available:: When a model is open.
+Undo:: One undo step for the whole import.
+Terminal:: `raptor import-table MODEL WORKBOOK --in-place`
+
+Reads failure and repair parameters, preventive maintenance settings or stock from an `.xlsx` or `.ods` sheet and writes them to the blocks that the sheet names. The <<dialog-import-table,Import Data Table>> dialog shows what will change before you accept.
+
+* Every row is checked first. If any row has an error, nothing is imported.
+* If the sheet has an `id` column, the id decides, not the name. A row whose id and name disagree changes the block with that id and gives only a warning. For a sheet made from another model, delete the `id` column.
+* Numbers are read in the model's time unit. A unit in a heading, such as `(hours)`, is ignored.
+* A formula cell gives the value the workbook last calculated.
+* The import changes existing blocks. It does not create new ones.
+
+Use it when the reliability data lives in a spreadsheet that other people maintain. *Data Table Template…* writes a sheet with the right columns.
+
+*See also:* <<cmd-data-import-template>>, <<cmd-data-mass-edit>>.
+
+[[cmd-data-import-template]]
+=== Data Table Template…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Import*
+Available:: When a model is open.
+
+Writes this model's block data to an `.xlsx` or `.ods` sheet with exactly the columns that *Import Table…* reads. Edit the values, save the sheet and import it back.
+
+Starting from the template avoids misspelt headings and block names, the usual reasons an import is refused.
+
+*See also:* <<cmd-data-import-table>>.
+
+[[group-file-print-and-export]]
+== Print and Export
+
+[[cmd-file-print]]
+=== Print…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Shortcut:: *Ctrl+P*
+Available:: When a model is open.
+Undo:: Printing changes nothing in the model except the title block text, which is saved with it.
+
+Prints a report: the diagram, the model data, the results, the charts and the weak links (<<cmd-results-weak-color,how each element performs>>), with a title block for the project. The <<dialog-print,Print and Export PDF>> dialog chooses the sections. Sections that need results are unavailable until a run has finished.
+
+*See also:* <<cmd-file-export>>, <<cmd-file-export-pdf>>.
+
+[[cmd-file-export]]
+=== Export…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Shortcut:: *Ctrl+E*
+Available:: When a model is open.
+
+Opens one save dialog for every single-file export. The file type you choose, or the extension you type, decides what is written.
+
+[cols="2,4",options="header"]
+|===
+|File type |What it holds
+|`.pdf` |The printable report. Its options dialog opens next.
+|`.xlsx`, `.ods` |The model's tables and the last run's result tables, one tab per table.
+|`.svg` |The hierarchy level on screen, as vector art that scales to any size.
+|`.png` |The hierarchy level on screen, as an image.
+|===
+
+Use *Export Tables…* instead when you want to choose the tables, or need CSV or text files.
+
+*See also:* <<cmd-file-export-tables>>, <<cmd-file-print>>.
+
+[[cmd-file-export-tables]]
+=== Export Tables…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+Terminal:: `raptor tables MODEL --format csv -o DIR`; add `--run` to run the model again and include result tables.
+
+Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text. Result tables are listed after a run.
+
+*See also:* <<spreadsheets>>, <<cmd-file-export>>.
+
+[[cmd-file-copy-view]]
+=== Copy View
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+
+Copies the part of the diagram you can see to the clipboard as a high-resolution PNG image, with any result colours shown on it. Paste it into a report or a message. Zoom and pan first to frame what the reader needs.
+
+*See also:* <<cmd-file-export-png>>, <<cmd-file-export-svg>>.
+
+[[cmd-file-share-safe]]
+=== Share-safe Copy…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+Terminal:: `raptor declassify MODEL OUTPUT`
+
+Writes a copy of the model with names, comments, notes and project details removed, for a supplier, a support request or a public example. The copy still runs and gives the same results. The <<dialog-share-safe,Share-safe Copy>> dialog chooses what goes.
+
+WARNING: The copy still shows the structure, the costs and every failure and repair number. Breakpoints and watch expressions go with the names; if you keep the names, they stay. If any of this is confidential, open the copy and replace or delete it before you share it. With other failure and repair numbers the copy gives different results.
+
+*See also:* <<cmd-home-health>>, <<cmd-file-remove-results>>.
+
+[[cmd-file-export-awb]]
+=== Export to Availability Workbench…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+Terminal:: `raptor convert MODEL PROJECT.awb`
+
+Writes the model as an Availability Workbench 5.0 project. A summary lists the features AWB cannot represent, and what was substituted or left out. Read it: a substitution can change the answer that AWB gives. No AWB licence is needed to write the file.
+
+It also writes a companion file, `PROJECT.awb.raptor.json`, with the settings AWB cannot hold. That file contains the block names. Keep it beside the project if you will import the project back; leave it out when you send the project to someone else.
+
+*See also:* <<cmd-file-preview-awb>>, <<cmd-file-export-awb-normalized>>, <<awb-interchange>>.
+
+[[cmd-file-preview-awb]]
+=== Check Availability Workbench Export…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+Terminal:: `raptor convert MODEL PROJECT.awb --dry-run`
+
+Shows the same summary as *Export to Availability Workbench…*, and writes nothing. Use it to decide whether an export is worth doing, or what to simplify in the model first.
+
+*See also:* <<cmd-file-export-awb>>.
+
+[[cmd-file-export-awb-normalized]]
+=== Export Reduced AWB Model…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *File ▸ Print and Export*
+Available:: When a model is open.
+Terminal:: `raptor convert MODEL PROJECT.awb --normalize-out REDUCED.rbds`
+
+Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it. In both, repair laws become fixed times and unsupported failure laws become exponential, each with the same mean. A third file, ending in `.awb.raptor.json`, holds settings AWB cannot store.
+
+Use the pair to compare the availability that the two programs calculate. Read the summary first. If it lists nothing that affects availability, a difference larger than the sampling error comes from the programs' calculations, not from a feature lost in the export. Costs and capacity are not in the AWB project. Do not use the reduced model for decisions about the real system.
+
+*See also:* <<cmd-file-export-awb>>, <<awb-interchange>>.
+
+[[cmd-file-export-pdf]]
+=== Export PDF…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+
+Writes the printable report straight to a PDF file, with the same options dialog as *Print…*. *Export…* with the PDF file type does the same.
+
+*See also:* <<cmd-file-export>>, <<dialog-print>>.
+
+[[cmd-file-export-xlsx]]
+=== Export Excel Workbook…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+
+Writes the model's tables and the last run's results to one Excel workbook, a tab per table, set up to read, filter and print. It uses the tables that are ticked when *Export Tables…* opens; that command lets you choose.
+
+*See also:* <<cmd-file-export-tables>>, <<spreadsheets>>.
+
+[[cmd-file-export-ods]]
+=== Export OpenDocument Spreadsheet…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+
+Writes the same workbook as *Export Excel Workbook…* in the OpenDocument format, for LibreOffice and other programs that read it.
+
+*See also:* <<cmd-file-export-xlsx>>.
+
+[[cmd-file-export-svg]]
+=== Export Diagram SVG…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+Terminal:: `raptor render MODEL -o FILE.svg`
+
+Writes the hierarchy level on screen, all of it, to a vector file. The grid is left out and every label is drawn, even those hidden at the current zoom. Vector art stays sharp at any size and can be edited in a drawing program.
+
+*See also:* <<cmd-file-export-png>>, <<cmd-file-copy-view>>.
+
+[[cmd-file-export-png]]
+=== Save Bitmap
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+Available:: When a model is open.
+Terminal:: `raptor render MODEL -o FILE.png`
+
+Writes the hierarchy level on screen, all of it, to a PNG image without the grid. This is the PNG export. For print, prefer SVG.
+
+*See also:* <<cmd-file-export-svg>>, <<cmd-file-copy-view>>.

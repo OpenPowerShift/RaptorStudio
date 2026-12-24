@@ -31,7 +31,7 @@ def _properties_offered(kind: str, n_sel: int) -> bool:
 
 def _dep_focus_offered(n_sel: int, has_badge: bool) -> bool:
     """Whether the right-click "Focus on Dependency" entry applies: only
-    for a single element that carries a dependency badge. Kept separate
+    for a single element whose badge names another element. Kept separate
     for the same testability reason as `_properties_offered`."""
     return n_sel == 1 and has_badge
 

@@ -58,8 +58,18 @@ def _configured_runs(rbd: RbdFile) -> int:
         return 1
 
 
+def _seed(rbd: RbdFile, seed: int | None) -> int:
+    """The seed given, else the one saved with the model, as a run uses it.
+    "New each run" is not drawn here: a trace is there to be repeated."""
+    if seed is not None:
+        return int(seed)
+    from raptor.core import run_experiment
+    saved = run_experiment.normalise(getattr(rbd, "experiment", None) or {})
+    return int(saved["seed"] or 0) if saved["seed_mode"] == "number" else 0
+
+
 def _open_session(rbd: RbdFile, granularity: str, run: int, *,
-                  jump: bool = True) -> StepSession:
+                  jump: bool = True, seed: int | None = None) -> StepSession:
     if granularity not in ("change", "entry"):
         raise StepError("granularity is 'change' or 'entry'")
     if run < 1:
@@ -68,7 +78,7 @@ def _open_session(rbd: RbdFile, granularity: str, run: int, *,
     if run > configured:
         raise StepError(
             f"run {run} does not exist: the model has {configured} run(s)")
-    session = StepSession(rbd, num_runs=configured)
+    session = StepSession(rbd, num_runs=configured, seed=_seed(rbd, seed))
     if jump:
         for _ in range(run - 1):
             session.jump_to_next_run_start()
@@ -102,7 +112,8 @@ class _Recorder:
 
 
 def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None,  # noqa: C901, PLR0912, PLR0915
-          break_on: str | None = None, granularity: str = "change", run: int = 1) -> Iterator[dict]:
+          break_on: str | None = None, granularity: str = "change", run: int = 1,
+          seed: int | None = None) -> Iterator[dict]:
     """Yield one record per stop: `{"run", "step", "time", "system", "failed", "log", "changes"}`.
 
     `changes` lists `{"id", "name", "from", "to"}` for every block whose status moved since the previous stop;
@@ -113,7 +124,7 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
     # a debugger condition expression compiled by the same compiler as the
     # GUI. Expressions are evaluated after every scheduler entry; the
     # presentation still follows --fine/granularity.
-    probe = _open_session(rbd, granularity, run, jump=False)
+    probe = _open_session(rbd, granularity, run, jump=False, seed=seed)
     expr_plan = (_expression_plan(rbd, break_on, probe.blocks)
                  if break_on else None)
     if expr_plan is not None:

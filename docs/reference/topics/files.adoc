@@ -1,0 +1,238 @@
+= Files, spreadsheets and interchange
+
+What each file type keeps, how exported spreadsheets are laid out, and what
+survives a conversion.
+
+[[files-and-reports]]
+[[files]]
+== Files and formats
+
+* `.rbds` — the **native** format (JSON). Save / Save As write it by
+  default; it is the only base model format that keeps annotations and a
+  few other RAPTOR Studio fields. An `.rbdz` archive wraps an `.rbds`, so
+  it keeps them too.
+* `.rbdz` — a **model archive**: the model plus the run's result files in
+  one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
+  to minutes, so Save writes it on a background thread.
++
+A progress bar
+  appears only if the save takes longer than 0.3 seconds, so a small file
+  never flashes one. While it runs the window keeps repainting, but
+  editing, running, another save and opening or closing wait for it, so the
+  file is a consistent snapshot of the moment you pressed Save. Closing the
+  window during a save waits, then closes. The archive is written to a
+  temporary file in the same folder and then replaced over the target, so a
+  failed save never leaves a half-written archive.
+* *Save Results in File* (*Results ▸ Keep*, and the disk icon in the status bar):
+  whether this file keeps the results on screen. <<saved-results>> explains it.
+* **File ▸ Save Version Now…** and **File ▸ Version History…** — a *version*
+  is a checkpoint you save on purpose; an ordinary Save records none.
+  An `.rbds` keeps model-only versions inside the document; an `.rbdz` keeps
+  its versions inside the archive, each with its model and, if you choose,
+  its results. You can delete a version, or only the results in an `.rbdz`
+  version. Deleting a version cannot be undone. A legacy `.rbd` cannot hold versions; save as `.rbds` or `.rbdz`
+  first. See xref:reference:version-history.adoc[Version history and restore]. `raptor history --snapshot` and the
+  MCP `snapshot_version` tool are the scripted equivalents.
+* `.rbd` — the **classic** format (Latin-1 text,
+  sectioned). Opens and round-trips; saving data the classic format cannot hold
+  (annotations, for example) as `.rbd` drops it, with a warning
+  first. *Import RBD* merges a `.rbd` or `.rbds` file in as one hierarchy.
+* `.awb` — an Isograph **Availability Workbench 5.0** (AWB) project (RBD/AvSim).
+  *File ▸ Import ▸ Import Availability Workbench…* reads one into a new model and
+  *File ▸ Print and Export ▸ Export to Availability Workbench…* writes one; `raptor convert`
+  does the same headless. The conversion always prints a summary of the
+  features the destination cannot represent, with a count; `--strict`
+  writes nothing when that list is not empty. AWB's demonstration mode can
+  open and simulate a project but not save or export it; RAPTOR Studio writes the
+  `.awb` file directly, so no AWB licence is needed to create one.
+* Export Library / Import Library — reuse blocks across models.
+* Open / New / the examples — each opens in a new window when the current
+  one holds a model worth keeping (see <<several-models>>). File ▸ New
+  groups the starting examples into **Basics**, **Advanced**, and
+  **Tutorial Examples**; every tutorial card names the feature it
+  exercises.
+* Export… (Ctrl+E) — one Export dialog for every format here except Export
+  Tables: the file type you pick (or the name's extension, such as
+  `.xlsx`) says what is written: the PDF report, the tables as an Excel
+  or OpenDocument workbook, or the diagram as SVG or PNG. The single-type
+  commands (*Export PDF…*, *Export Diagram SVG…*, and *Save Bitmap*) remain in the
+  command palette (Ctrl+Shift+P).
+* Print… / the PDF report — a report: a cover with the title block, the run
+  information and the key figures; a contents page; each hierarchy
+  level's diagram; the model data; the results, grouped as on screen;
+  Weak Link analysis; the graph; and, if ticked, the event log and the
+  raw reports.
++
+Wide tables, diagrams and report text get landscape pages;
+  a long chain of blocks is cut into strips that are stacked down the
+  page in reading order (each strip repeats a little of the one before, so
+  no block is split), and a branching diagram is fitted to its page. The
+  Print and Export dialog's *Pages across* gives a level at least that many
+  strips. Print sends the same report to the printer.
+* Export Tables… — choose which tables to write, the model's and a run's
+  results, as CSV, text or one spreadsheet (see <<dialog-export-tables,Export Tables>>).
+* Diagram as SVG — the current hierarchy level as a scalable vector file.
+* Diagram as PNG / Copy View — PNG of the diagram, file or clipboard.
+
+[[saved-results]]
+== Results saved with a model
+
+Results are kept only in model files that you save, never elsewhere on the
+computer. What a file can keep depends on its type.
+
+[cols="1,5",options="header"]
+|===
+|File |What it keeps
+
+|`.rbdz`
+|The model and its results, compressed. Each saved version can keep results too.
+
+|`.rbds`
+|The model only. *Save Results in File* is greyed, and its tooltip says to use
+*Save As* with `.rbdz`. An old `.rbds` that already holds results still opens with
+them, and keeps them until you select *Remove Results from File*.
+
+|`.rbd`
+|The model only.
+|===
+
+*Save Results in File* is off for a new model and for a file without results, and
+on for a file that holds some. The file remembers the setting. *Save As* shows it as
+*Save results in this file*, and ticks it by default when you save from an `.rbds`.
+While it is on, a new run, or clearing the results, counts as an unsaved change.
+
+=== What the disk icon means
+
+The status bar has a small disk icon while there is something to know about the
+file's results. Hover over it for the full sentence. Click it for the setting and
+for *Remove Results from File*.
+
+[cols="1,3,4",options="header"]
+|===
+|Mark |It says |What happens at the next save
+
+|Tick
+|*Results: saved in file (size)*
+|Nothing changes.
+
+|Dot
+|*Results: not yet saved*
+|The results are written.
+
+|Minus, amber
+|*Results: removed on next Save*
+|The results in the file are removed.
+
+|Exclamation mark, amber
+|*Results: file keeps its earlier results*
+|An old `.rbds` keeps the results it had, not the new ones. *Save As* an `.rbdz` to
+keep the new ones.
+|===
+
+There is no icon when there is nothing to act on, and the message after a save then
+says "model only".
+
+=== Remove or clear results
+
+*File ▸ Remove Results from File…* deletes the saved results and turns the setting
+off. The model and the results on screen stay. You cannot undo this. If there are
+other unsaved changes, the removal waits for the next save.
+
+*Clear Results* only empties the screen.
+
+=== Which version is on screen
+
+The window's title names the version that the model is based on, such as
+*plant.rbdz — Baseline (2026-12-02 14:03:21)*. After you edit it, or save a model
+that matches no version, the title reads *plant.rbdz — based on Baseline (…)* until
+you open the file again. A version opened as a copy is titled *plant (copy of
+Baseline (…), not saved)*.
+
+[[spreadsheets]]
+== How the spreadsheets are laid out
+
+Every spreadsheet RAPTOR Studio writes has the same layout, in Excel and
+OpenDocument alike. This includes Export Tables, the File view's workbook
+commands, the analytical solver's Export, and Availability and Criticality's
+Export:
+
+* **Row 1 is the header** on every data tab, so the file reads straight
+  into a script (pandas, R, MATLAB). The model, the date and the tab's
+  title are in the printed page header and footer and on the Contents tab.
+* **Numbers are numbers**, right-aligned and shown by their kind: six
+  places for availability and reliability, two for money and percentages,
+  three for times and flows, whole counts with a thousands separator, and
+  any other column one format throughout, with a thousands separator. The
+  cell keeps full precision. A censored estimate keeps its number with a
+  `>` in its format; `N/A` is grey.
+* **Each data tab** has a frozen header (and frozen name column when it is
+  wide), a filter on the header, every other row shaded (the shading
+  follows sorting and filtering) and a first sort that puts what you look
+  for at the top: the weakest element first in a Weak Link table, the
+  largest cost first, the most-used spare first. A note under the table
+  says what it is sorted by. A *Total* row stays last, in bold.
+* **Distribution parameters are named**: under the Blocks, Triggers and
+  Phases tables a note says what parameters 1, 2 and 3 are for each
+  distribution the table uses (Weibull: shape, scale, location; Normal:
+  mean, standard deviation).
+* **Colour means something**: a bar shows a percentage or a total's size
+  within its column (a state's share of time in that state's colour), and
+  orange marks the lowest values of an availability or reliability column.
+* **Abbreviations** (such as MTBDE and SEM) carry a comment on their header,
+  and the **Glossary** tab explains every one the workbook uses, and the
+  colours.
+* **Printing**: each tab is set up for A4, portrait or landscape by its
+  width, one page wide with the header row repeated on every page. A very
+  wide tab (Per-Run Results) prints at 70 % across several pages with its
+  first column repeated.
+
+An AI assistant using the MCP server can read and write the same tables
+with `list_tables`, `get_table` and `export_tables`; see the
+xref:user-guide-analysis:ch16-mcp.adoc[MCP chapter] of the User Guide.
+
+[[awb-interchange]]
+== Availability Workbench interchange
+
+The complete file layout and feature matrix are in
+xref:formats:awb-format.adoc[the AWB format guide].
+In short:
+
+[cols="2,3,3",options="header"]
+|===
+|Feature |RAPTOR → AWB |AWB → RAPTOR
+
+|RBD blocks, nodes, links, K-of-N votes, nested hierarchies |yes |yes
+|Exponential, Weibull, lognormal, normal and fixed failure laws |yes |yes
+|Corrective repair duration, project lifetime and trial count |yes |yes
+|Failure events |not exported (AWB RBDs use blocks) |not applicable
+|Text annotations |yes (AWB labels) |yes (RAPTOR annotations)
+|Shape annotations, rates, formulas, triggers |not exported |not applicable
+|Mission phases |partial: durations and block cut/linked rules |partial: durations and cut/linked rules; node/hierarchy and capacity/load rules are not imported
+|Out-of-service states |yes: applied to the AWB copy |yes: AWB global logic state becomes a RAPTOR cut/linked state
+|Block dependencies |not exported |partial: AWB state dependencies become 100 % idle dependencies
+|Preventive maintenance |partial: one planned task per failure model |partial: first enabled planned task; dormant inspections become a detection delay; other inspections/extra tasks are partial
+|Spare holdings |partial: level-1 stock and lead time |partial: level 1 + 2 become one pool that emergency-orders after the level 1 + 2 + 3 delay (AWB never runs out); planned tasks do not wait for spares; repair shop is not imported
+|Labour/equipment resources |partial: resource pools and task links |partial: labour/equipment become RAPTOR resources; call-out delay is not imported
+|Capacity products and capacity targets |not exported |not imported
+|Consequence and cost models |not exported |not imported
+|RCM location hierarchy, fault trees, Weibull sets, bitmaps |not applicable |not imported
+|AWB labels, repeat blocks |not applicable |labels become annotations; repeats become dependent blocks
+|Unsupported failure laws |mean-matched exponential |not applicable
+|Unsupported repair laws |mean-matched fixed task |not applicable
+|===
+
+AWB projects can carry more than an RBD. The converter reads and writes
+the AvSim RBD part; it does not transfer an AWB RCMCost study, fault tree,
+capacity network or life-cycle-cost model. The summary names each of these
+with a count, so nothing is lost silently.
+
+**File ▸ Check Availability
+Workbench Export…** is the preview: it reports substitutions, partial
+mappings and drops without writing.  **File ▸ Export Reduced AWB Model…**
+writes a matched reduced RAPTOR model and its `.awb`.  The command line adds
+`--dry-run`, `--no-sidecar` and `--normalize-out`.
+
+AWB may renumber pages and
+element IDs on a round trip, and it uses the source x/y positions rather
+than auto-layout; use AWB's Auto Layout after opening a model whose blocks
+overlap.

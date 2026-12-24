@@ -1,0 +1,184 @@
+= Run panel
+
+The Run panel holds every setting that describes a run.
+
+[[panel-run]]
+== The Run panel and its controls
+
+*View ▸ Panels ▸ Run Panel*, or *Simulate ▸ Run Settings…*, opens the single
+editor for everything that describes a run. The *Trials* and *Cores* fields on
+the Simulate ribbon, *Project Settings*, and *Preferences* show the same
+values read-only.
+
+The line at the top says what the next run will be. It also says whether the model can run and, when it cannot, why, for example *✔ Ready · 100 trials · 1,000 hours · Whole model · 8 cores · about 676 KB*. *Run* (*F5*) is on the same line. The panel locks every run setting except *Cores* while a run is in progress: *Cores* stays editable, so you can give cores back to the computer.
+
+[cols="2,5",options="header"]
+|===
+|Section |What it sets
+
+|Experiment |*Trials*, *Precision…*, *Presets ▾* (Quick check, Steady state,
+Endurance / convergence, Endgame), <<stop-early,*Stop early when*>>, *Stop at* (time, system failures, or phase
+cycles), and *Statistics from*.
+|More options |*Model scope* (whole model or one hierarchy), *Cores*, *Seed*
+(fixed to Raptor 7, a new value for each run, or a number), and *Streams* (as
+in the model or separate for each block).
+|Results to calculate |Weak Link, Cost, Capacity, and Importance measures. The
+model's own *System red cost*, *Flow generated*, and *Cost of lost flow* sit
+under the analysis that uses them.
+|Recording |Detailed event log, Availability plot, Capacity plot, and Interim
+cost. Each option names the output it feeds and the setting it needs. The
+estimated size on disk is at the end of the section.
+|===
+
+Every disabled control explains why in its tooltip. If you lower *Cores* during
+a run, the panel releases the extra cores, and trials already started are not
+lost.
+
+Run settings are stored with the model. Cores are a property of this computer,
+not of the model.
+
+See <<run-panel,The Run panel>> in the Reference
+Manual for the full meaning of each setting, and
+<<cores,Cores, Animate and repeatable results>> for
+why a one-core and a multi-core run differ in the last digit.
+
+[[run-panel]]
+== What each run setting changes
+
+The panel reference lists the Run panel's controls; this section explains how
+the settings affect a run.
+
+Every setting that describes a **run** is edited in the **Run** panel,
+tabbed alongside Results and Data Tables at the bottom of the window,
+raised automatically on the Simulate tab (and openable any time from
+*View ▸ Panels ▸ Run Panel*, or the Simulate tab's **Run Settings…**
+button).
+
+The Run panel is the single editor for trials, stop condition,
+statistics start, analyses, recording and cores. The Simulate ribbon's
+Trials and Cores boxes, the Project Settings dialog and Preferences
+are read-only echoes. Green/Yellow and Yellow/Red thresholds
+are edited in *Results ▸ Bands*, not in Project Settings.
+
+If the model has a display unit (say years on an hours-native model),
+the run length and statistics start are shown **in that unit** and
+stored in the model's native unit. Under *Stop at: system failures* or *phase
+cycles* the run-length figure is a plain count and is never converted —
+the row label changes to say which kind of number it is.
+
+The line at the top says what the next run will be and whether the
+model can run, and **why** not when it cannot — for example *✔ Ready ·
+100 trials · 1,000 hours · Whole model · 8 cores · about 676 KB*. It
+starts with ✔ or ✖, so the state does not depend on colour, and it
+always names the run's scope and cores, the two settings that change
+what the numbers mean.
+
+The **Run** button (F5) is at the right-hand end
+of the same line, lined up with the last section. The
+panel **locks every run setting except *Cores* while a run is in progress**:
+the values it holds are the ones the run is actually using, and a 20-minute
+batch must not have its settings changed underneath it. *Cores* stays
+editable so the computer can be given back during a run.
+
+[cols="2,5",options="header"]
+|===
+|Section |What it sets
+
+|*Trials* |The number of trials for the next run.
+|*Precision…* |Sizes the run by a precision instead (see
+<<dialog-precision,Trials to Precision>>).
+|*Presets ▾* |A menu of starting points: Quick check, Steady state, Endurance
+/ convergence, and Endgame, each with a line saying what it is for. Choosing
+one sets the run's length, trials, and statistics start, and **adds** the
+analyses and recordings it needs; it never turns off one you chose.
+|*Stop at* |Sets the stop condition in one row: *Stop at [Time] after [1,000] hours*. The word after the
+number follows the choice: hours, system failures, or phase cycles.
+|*Statistics from* |The point from which the run collects statistics.
+|*More options* |*Model scope* (the whole model, or one hierarchy run on its
+own — see <<extract-hierarchy>>), *Cores*, *Seed*, and *Streams*. It starts
+closed; RAPTOR Studio remembers whether you left it open. Its heading always
+says the scope and cores (*More options: Whole model · 8 cores*), plus the seed
+and streams when they are not the default, and choosing a hierarchy opens it.
+
+While Animate is on, the run uses one core, and the heading and top line say
+*1 core (Animate)*. **Seed** chooses the random numbers: *Fixed (Raptor 7)*,
+*New each run*, or *Number*. **Streams** chooses whether blocks share one
+random stream or each has its own for the run — see <<seeds-and-streams>>.
+
+|Results to calculate
+|Weak Link, Cost, Capacity, and Importance measures. Hover over one to see
+which results it gives, or, while it is off, which will be empty; a screen
+reader reads the same text. The model's own values sit under the analysis that
+uses them and appear only while it is on: **System red cost** under Cost,
+**Flow generated** under Capacity, and **Cost of lost flow** once both are on.
+While Importance measures is ticked, a line under it says how many extra
+batches it adds for this model.
+
+|Recording
+|Which outputs a run collects. The choices are additive rather than a single
+"level", so you can collect state intervals without a multi-gigabyte event log.
+Hover over a recording to see what it feeds.
+
+The **Detailed event log** feeds
+the Event Log tab, Downtime drivers, the Story's causes, the Advisor's downtime
+checks, and the canvas downtime layers, so while it is off a line under it says
+they will be empty. A sample interval appears under its plot while that plot is
+on.
+
+A dependent plot is **disabled and says what it needs** — *Capacity plot
+(needs Capacity)* — until its analysis is on, and turning an analysis off
+clears the plot it fed. The estimated size on disk appears at the bottom of the
+section.
+|===
+
+The stepping debugger's settings are on the **Debug** tab, in the
+**Step Settings** group (see <<stepping>>).
+
+A stepped session spans the run count the model is configured for. **Skip
+to Next Run** (in **More Steps**) lets the current run finish and stops at
+the next run's first change; **Finish** completes every run that is left
+and shows the results of all of them. From Finish on, breakpoints and
+logpoints are off: the runs go to the end without stopping, and the
+Breakpoints dock and status bar say so.
+
+[[recording]]
+== Recording
+
+The panel reference lists the recording controls. You choose recording in the
+Run panel's **Recording** section (see <<run-panel>>), and
+it is stored **with the model**, so two models open side by side each keep
+their own choices. Plot and log collection is **opt-in**: unticked items
+are never collected, so long simulations cost no extra memory, and
+ticked items are **streamed to a temp file** as the run progresses,
+never held in RAM.
+
+The four kinds are:
+
+[cols="2,5",options="header"]
+|===
+|Toggle |Collects
+
+|Detailed event log
+|Each run's event log for the Results ▸ Event Log tab, and everything
+worked out from it: the Drivers tab, the downtime and year-by-year
+charts, the Story's drivers and the canvas's downtime layer (on by
+default).
+
+|Availability plot
+|The availability charts over time on the Charts tab (the
+availability plot file).
+
+|Capacity plot
+|The capacity charts over time on the Charts tab and the live
+per-node capacity readouts (capacity plot file). Requires the
+*Capacity* analysis.
+
+|Interim cost
+|Interim cost rows (interim cost file). Requires the *Cost* analysis.
+|===
+
+Use *Results ▸ Charts ▸ Export ▸ Save the recorded plot rows* to save a
+plot's rows to a file. If a FailSim/CycleSim run reaches the
+t = 10,000,000 safety bound without meeting its termination condition,
+a warning is shown in the status bar and the Summary notes — the
+numbers then cover only the simulated portion.

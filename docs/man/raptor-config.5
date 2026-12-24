@@ -2,12 +2,14 @@
 .SH NAME
 raptor\-config \- the settings of the raptor command
 .SH DESCRIPTION
-Settings are looked up in this order, highest first: the command line, the environment, the settings file, the model's own settings, the built\-in default. The settings file is TOML; its tables are [run], [output], [mcp] and [dev], and a key is the long name of the option without the leading dashes.
+Settings are looked up in this order, highest first: the command line, the environment, the settings file, the model's own settings, the built\-in default. The settings file is TOML. A table is named after a command and gives its options by their long name without the leading dashes; [defaults] is for every command that has the option. Options that write to a model or choose an output cannot be set. raptor config is about the settings of the desktop application instead.
 .SH EXAMPLE
 .nf
+[defaults]
+jobs = 4
+
 [run]
 runs = 200
-jobs = 4
 
 [mcp]
 port = 8765

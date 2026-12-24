@@ -1,0 +1,124 @@
+= Stepping and failure effects
+
+These commands show how a system behaves, event by event or failure by failure. Use them to check a model, not to estimate a figure.
+
+[[cli-step]]
+== raptor step
+
+Runs one trial a change at a time, and prints the time, the system's state and what changed at each stop.
+
+// BEGIN GENERATED step
+[source,console]
+----
+raptor step [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--run` `N` |Step run N (default 1); runs 1 to N-1 are jumped over, as the window's Jump does.
+|`--until` `T` |Stop at the first stop at or past time T.
+|`--events` `N` |Stop after N stops.
+|`--break` `SEL_OR_EXPR` |Stop when this block (name or number) changes status, or evaluate a debugger condition expression after each entry, e.g. 'entered(block("Pump_A"), "Repairing")'.
+|`--seed` `N\|new` |Salt every random stream, as raptor run `--seed` on one core (default: the model's saved seed, else Raptor's fixed table).
+|`--fine` |Advance one calendar entry per stop instead of one state change.
+|`-f`, `--format` `ndjson\|text` |Output format (default ndjson).
+|===
+// END GENERATED step
+
+[source,console]
+----
+raptor step plant.rbds --events 10 -f text
+raptor step plant.rbds --run 3 --events 5 -f text
+raptor step plant.rbds --break Pump_A --until 5000
+----
+
+The third stops when *Pump_A* changes state, or at the first stop at or after time 5000, whichever is first. `--break` also takes a condition, in the language of the <<dialog-breakpoint,breakpoint dialog>>. The default format has one JSON object on each line.
+
+A stop is one change of state. The simulation keeps a calendar, the list of things due to happen; `--fine` stops at every entry in it, even when no state changes.
+
+Run 3 sees the same random numbers as the third trial of a run on one core that uses the default seed, so you can step through a trial that surprised you. If the model has a saved seed, both use it. For a run with `--seed`, give `step` the same number.
+
+*In the window:* <<cmd-sim-step>>, <<stepping>>.
+
+[[cli-fev]]
+== raptor fev
+
+Failure Effects View on the command line. Fails the elements you name and prints the effect on the system. No time passes and nothing is random.
+
+// BEGIN GENERATED fev
+[source,console]
+----
+raptor fev [options] MODEL
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`MODEL` |The model file (`.rbds`, `.rbdz` or `.rbd`).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--phase` `N` |Go to phase N first (phased models).
+|`--fail` `SEL` |Fail a block or event (repeatable).
+|`--repair` `SEL` |Repair a failed block or event (repeatable).
+|`--cycle` `SEL` |Click an element, as the mouse does: cycles a hatched (induced) block (repeatable).
+|`--script` `FILE` |Read actions from FILE, one per line (- for stdin); each `write` line records the text at that point.
+|`--log` `FILE` |Write the legacy-format Failure Effects log (CRLF, the file Write To Failure Effects Log appends to).
+|`-f`, `--format` `text\|json` |Output format (default text).
+|`--criticality` |Add the Criticality line (a developer option).
+|`--capacity` |Also show the flow delivered, and the flow and capacity of each capacity node (models with capacity analysis).
+|===
+// END GENERATED fev
+
+[source,console]
+----
+raptor fev plant.rbds --fail Pump_A
+raptor fev plant.rbds --fail Pump_A --fail Pump_B -f json
+raptor fev plane.rbds --phase 3 --fail Hydraulics_A
+----
+
+`--cycle` acts as a mouse click. On a working block it is a failure, and on a failed block a repair. A _hatched_ block is one that another element has stopped, not its own failure: each click moves it to the next state that its dependency allows.
+
+The options run in a fixed order: phase, failures, repairs, clicks. For any other order, put the actions in a file, one on each line, and use `--script`:
+
+[source,text]
+----
+fail Pump_A
+write
+fail Pump_B
+write
+----
+
+Each `write` adds the state at that point to the `--log` file.
+
+// BEGIN GENERATED fev-actions
+[cols="2,4",options="header"]
+|===
+|Action |What it does
+
+|`click` |Left-click a block or event (cycles a hatched block).
+|`fail` |Click an operating block, or an event that has not failed.
+|`repair` |Click a failed or PM block, or a failed event.
+|`phase` |Go to phase N.
+|`next` |The forward phase arrow (wraps).
+|`prev` |The back phase arrow (wraps).
+|`erase` |The large eraser: everything operating, phase 1.
+|`erase-phase` |The small eraser: clear failures, keep the phase.
+|`write` |Write To Failure Effects Log: record the text now.
+|===
+// END GENERATED fev-actions
+
+*In the window:* <<cmd-analyse-fev-view>>.

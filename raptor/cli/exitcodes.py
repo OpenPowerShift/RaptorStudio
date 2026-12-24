@@ -8,17 +8,17 @@ INVALID = 3        # the model has validation errors
 REFUSED = 4        # a model shape Raptor 7 cannot run (UnrunnableModel)
 TIMEOUT = 5        # timed out or aborted; partial results written
 OUTPUT = 6         # an output file could not be written
-INTERRUPTED = 130  # Ctrl-C; partial results written
+INTERRUPTED = 130  # Ctrl-C; nothing written
 
 DESCRIPTIONS = {
     OK: "success",
     RUNTIME: "runtime error",
     USAGE: "usage error",
     INVALID: "model invalid (validation errors)",
-    REFUSED: "model refused: a shape that cannot be run",
+    REFUSED: "model refused: it is valid, but has a feature the command cannot handle",
     TIMEOUT: "timed out or aborted; partial results written",
     OUTPUT: "output could not be written",
-    INTERRUPTED: "interrupted (Ctrl-C); partial results written",
+    INTERRUPTED: "interrupted (Ctrl-C); no results written",
 }
 
 

@@ -1,0 +1,273 @@
+= Distributions and imported data
+
+Dialogs that turn data or experience into a failure or repair law.
+
+[[dialog-distribution]]
+== Distribution editor
+
+The distribution editor sets a distribution type and its parameters, and shows the mean and standard deviation the set produces. In the Phases dialog it opens as a small modal dialog titled *Phase length distribution*: double-click the *Dist* or *Params* cell of a phase. The same editor also appears inline in the Triggers and Phases dialogs. Its fields and rules match the Inspector's Failure and Repair forms.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Type:* |choice |The distribution to use. The list follows Raptor 7's delay list: Beta, Binomial, Chi-square, Erlang, Exponential, Extreme Value, Fixed, Gamma, Laplace, Lognormal, Normal, Pearson 5, Pearson 6, Poisson, Triangular, Uniform Integer, Uniform Real and Weibull.
+|Parameter fields |number |One field per parameter of the chosen type, for example *Phase length Shape:* and *Phase length Scale (hours):*. Labels and units follow the type; a probability carries no unit.
+|Error line |read-only |Why the current set is not valid. It ends `Not applied until this is fixed.`
+|*Mean* |read-only |The mean of the current set in the model's time unit. It shows `—` while the set is invalid.
+|*Std Dev* |read-only |The standard deviation of the current set. It shows `—` while the set is invalid.
+|*OK* |button |Default button. Enabled only while the set is valid.
+|*Cancel* |button |Closes the dialog and returns nothing.
+|*Help* |button |Opens this section.
+|===
+
+The dialog opens with the row's current type and parameters. Changing the type keeps the old values where they still mean the same, and otherwise seeds valid parameters with the same mean. A type that the file holds but this list does not offer is kept and marked `(not offered here)`.
+
+Each field is checked when you leave it. If a value is not a number, is negative where a positive number is required, or falls outside its range, the field reverts to the previous value and the reason shows under the fields. Rules that tie fields together, such as Uniform Min ≤ Max or Triangular Min < Mode ≤ Max, are checked on the whole set: the typed value stays, the message shows, and *OK* stays disabled until the set is valid.
+
+*OK* returns the type and parameters. The Phases dialog then writes only the cells that changed, as one undo step. *Cancel* returns nothing and no cell changes.
+
+An invalid set keeps *OK* disabled, so the dialog cannot hand an invalid distribution to the model. Every offered type has at least one parameter field. A value beyond the model's limit names the limit and suggests a larger time unit when one would bring the value into range.
+
+NOTE: *Mean* and *Std Dev* are readouts, not fields. They follow the parameter values and are shown in the model's display unit.
+
+*See also:* <<dialog-phases>>, <<dialog-phase-value>>.
+
+[[dialog-empirical]]
+== Empirical Data
+
+In the Inspector, set a block's failure or repair law to *Empirical*. In the
+*Failure Distribution* or *Repair Distribution* group, an *Enter data…
+(Failure)* or *Enter data… (Repair)* button then appears above the Mean and Std
+Dev rows. The *Empirical Data* dialog edits the sample values for that
+distribution.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Header line |read-only |`Failure/repair sample values for this element's empirical distribution.` It adds `Units: unit` when the model has a unit.
+|Values list |list |The data points, sorted ascending and shown to six significant figures.
+|Entry field |text |A new data point. The placeholder is `Enter a data point…`, and the tooltip says to press *Accept* or *Enter*.
+|*Accept* |button |Checks the value, adds it to the list, and clears the entry field.
+|*Load from file…* |button |Reads a single-column text file and adds its numbers to the list.
+|*Delete selected* |button |Removes the selected point.
+|Statistics line |read-only |`N points · Mean value · Std Dev value`, or `0 data points` when the list is empty.
+|*OK* |button |Returns the sorted values and closes the dialog. Disabled when the list is empty.
+|*Cancel* |button |Closes the dialog and returns no values.
+|*Help* |button |Opens this section.
+|===
+
+*Accept* refuses anything that is not a number with `'text' is not a number`.
+A value outside 0 to 999,999,999.999999 gives `A data point must be between 0
+and 999,999,999.999999.` The file picker is titled *Select Empirical Data
+File Name* and accepts `Text files (*.txt)` or any file. A file that is not a
+single column of numbers gives `File must be a single column of numbers:` and
+the reason. A file with a value outside the range loads nothing. More than
+999 points gives `Maximum 999 data points`.
+
+*OK* returns the sorted list to the Inspector, which stores it as the
+distribution's points in one edit. *Cancel* leaves the distribution unchanged.
+
+[NOTE]
+====
+The list is always sorted, and *Delete selected* removes the point at the
+selected position. Enter a point and press *Accept* before *OK*; text still in
+the entry field is not added by *OK*.
+====
+
+*See also:* <<panel-inspector,Inspector>>, <<panel-data-tables,Data Tables>>.
+
+[[dialog-experience]]
+== Estimate from experience
+
+In the Inspector, select a block and find *Estimate from experience…* under
+*Failure Distribution* or *Repair Distribution*. The dialog is titled
+*Estimate failure law from experience* or *Estimate repair law from
+experience*. It fits a life law to
+answers you can give without data, for example "one in ten have failed by 100
+hours, half by 300". The dialog is modeless and refits as you type.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Law* |choice |*Weibull: lives that wear out*, *Lognormal: repair times, a long tail* or *Exponential: random failures*. Defaults to Weibull for a failure law and Lognormal for a repair law.
+|*Share failed (%)* |table |One row per answer, with the share in the first column. Three rows are ready: 10, 50 and 90. For a repair law the column is titled *Share repaired (%)*.
+|*By this age* |table |The age or time for that share, in the model's unit. For a repair law the column is titled *Within*.
+|*Add answer* |button |Adds an empty row.
+|*Remove* |button |Removes the selected row.
+|Chart |read-only |The fitted chance of having failed by each age, with your answers as dots. Before a fit it says `The fitted law appears here once two answers are in`.
+|Summary line |read-only |The parameters, mean and median with the shape note, or the reason the answers cannot be fitted.
+|*Use as block name's failure law* |button |Writes the law and its parameters into the block's failure distribution as one undo step. For a repair law the label names the repair law. Disabled until a fit exists.
+|*Close* |button |Closes the dialog. It does not undo a law you have written.
+|*Help* |button |Opens this section.
+|===
+
+*Use as ...* writes into the block immediately; there is no separate *Apply*.
+The summary then says `Written into block name (Edit ▸ Undo takes it back).`
+If the write is refused, the summary says `Cannot apply:` and the reason.
+
+An exponential law needs one answer. Weibull and lognormal need two; more
+answers give a best fit. Until then the summary asks for the missing answers.
+A row with one cell empty is ignored. A row with text that is not a number
+reports `row N: both cells must be numbers`. A share outside 0 to 100 reports
+`row N: the share must be between 0 and 100 %`. An age that is not positive,
+or answers that put a larger share at an earlier age, are refused with a
+message and no fit.
+
+[NOTE]
+====
+The fit is only as good as the answers. A fit that misses an answer by a wide
+margin, or answers so close that the law is nearly a fixed age, adds a warning
+to the summary. Check the answers before you use the law.
+====
+
+*See also:* <<dialog-empirical>>, <<panel-inspector,Inspector>>.
+
+[[dialog-rates]]
+== Rates
+
+*Data ▸ Reliability Data ▸ Rates…* opens the rates library: named, reusable
+value expressions. A block's failure or repair parameter field can link to a
+rate with `@Name` instead of repeating the same derivation. Edits stay in the
+dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Rates list |list |Every rate in the model, by name.
+|Rate card |read-only |The heading `Rate — Details` around the fields.
+|*Name* |text |The rate's name. It must be unique, ignoring case, and use only letters, digits and underscores, because a field refers to it as `@Name`.
+|*Expression* |text |The value expression, for example `0.00015 * 20000 / 8760`. It can refer to another rate as `@Name`. Typing `@` offers the other rate names.
+|*Description* |text |What the rate represents. Markdown is supported.
+|Description preview |read-only |The rendered Markdown of the description, refreshed shortly after you stop typing.
+|*Value* |read-only |The expression's current value, or `—` when it cannot be evaluated.
+|Unit note |read-only |`A plain number with no unit of its own: a field that links to it takes it as written, so a time is in hours (the model's time unit).`
+|*Used by* |read-only |How many fields and rates link to this rate, or `Nothing links to this rate.`
+|Error line |read-only |Why the expression or the name cannot be used.
+|*Add* |button |Adds a rate named `NewRate`, or `NewRate2` and so on, with expression `0` and an empty description.
+|*Delete* |button |Removes the selected rate. When fields link to it, a confirmation offers *Replace links with their current values* or *Cancel*.
+|*Apply* |button |Writes the whole library to the model as one undo step named `Edit rates`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+*Apply* refuses an invalid name and puts the cursor back in *Name*, with the
+message. An invalid expression shows its reason in the error line and leaves
+*Value* at `—`; it does not stop you editing the description, but *Apply*
+writes only what can be evaluated.
+
+Deleting a rate that fields link to replaces each link with its current value.
+The fields keep their numbers but no longer follow a rate. The dialog reports
+how many links were replaced, and the status bar repeats it. A rate that
+another rate's expression refers to cannot be deleted silently either: the
+confirmation covers both kinds of link.
+
+Renaming a rate rewrites the links that recorded the old name, so the fields
+keep following the rate. The library lives in the model file. With no model
+open, the command is disabled.
+
+[NOTE]
+====
+Opened from a parameter field's rate button, the dialog is titled
+*Rates — Use a Saved Rate* and offers *Use this rate* and *Cancel*. That picker
+returns the chosen name; the field then shows `@Name`. The picker writes to the
+model directly, so no undo step covers it.
+====
+
+*See also:* <<input-rules,Values and links Raptor 7 refuses>>, <<panel-data-tables,Data Tables>>.
+
+[[dialog-import-table]]
+== Import Data Table
+
+*Data ▸ Bulk Edit ▸ Import Table…* reads an Excel (`.xlsx`) or OpenDocument
+(`.ods`) sheet and shows what would change. *File ▸ Import ▸ Import Table…*
+opens the same command. Nothing is written until you press *Apply import*.
+
+The command first asks for the workbook. It reads the active sheet, validates
+every row against the model, and opens the review dialog titled
+*Import Data Table — file name*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Header line |read-only |The file name, the sheet name, and a summary such as `4 change(s) on 3 block(s)`. Errors add `; 2 error(s) block the import`.
+|*Row* |read-only |The spreadsheet row the value came from.
+|*Element* |read-only |The block name and id, for example `Pump_A (101)`.
+|*Field* |read-only |The field being changed: *Failure distribution*, *Failure parameters*, *Repair distribution*, *Repair parameters*, *PM frequency*, *Uses PM* or *Initial stock*.
+|*Current* |read-only |The value in the model now.
+|*Imported* |read-only |The value the sheet supplies.
+|*Formula* |read-only |The spreadsheet formula behind the imported value, when the cell has one. The tooltip repeats that the value came from a formula.
+|Problems box |read-only |Every error and warning, errors first, each line prefixed `ERROR` or `warning`. The text is red when the import has errors.
+|*Apply import* |button |Writes the changes and closes the dialog. Disabled when there is nothing to change or when any error remains.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+The whole import is one undo step, so *Ctrl+Z* restores every changed cell.
+The status bar reports how many changes were made, on how many blocks, and
+reminds you that *Ctrl+Z* undoes it.
+
+The file picker is titled *Import Data Table* and filters for
+`Spreadsheets (*.xlsx *.ods)`. If the workbook cannot be read, a message says
+`Could not read file name:` and gives the reason. If the model already matches
+the sheet, an information dialog says `nothing to change`. With no model open,
+the command is disabled.
+
+When the sheet changes no field, the dialog shows
+`No field in this sheet would change a block.` and *Apply import* stays
+disabled. Warnings do not block the import; errors do.
+
+[NOTE]
+====
+Only `BLOCK_DATA` rows change. The *Row* column is the row in the spreadsheet,
+not the block id. See xref:reference:spreadsheet-import.adoc[Spreadsheet
+data-table import] for the accepted column names and formula rules.
+====
+
+*See also:* xref:reference:spreadsheet-import.adoc[Spreadsheet data-table import], <<panel-data-tables,Data Tables>>.
+
+[[dialog-import-library]]
+== Import Block Library
+
+*Data ▸ Library ▸ Import Library* opens a file picker for a block library
+(`*.rbl` or `*.json`). It then opens the *Import Block Library* dialog, which
+lists the templates in that file and lets you add them as blocks or update
+blocks that share their names.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Template list |list |One row per template, shown as `name   (failure law)`. Nothing is selected when the dialog opens, so *Enter* cannot add a block by accident. Use Ctrl-click or Shift-click to select several, or *Ctrl+A* to select all.
+|Hint line |read-only |`Ctrl-click or Shift-click to pick several; Ctrl+A selects all.`
+|Duplicate warning |read-only |Names that appear more than once in the library, with a note that *Update Matching* uses the last of each.
+|*Select All* |button |Selects every template.
+|*Add Block* |button |Adds the selected template as a new block in the middle of the view. With several selected, the label reads *Add Blocks (N)*. The blocks are laid out side by side as one undo step.
+|*Update Matching* |button |Overwrites the failure, repair, logistics delay time (LDT), and dependency data of every block whose name matches a selected template. A library cannot name a particular element, so a block that depended on one loses that dependency, and its results can change. With several selected, the label reads *Update Matching (N)*. One undo step.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The header reads `N templates in file name`. *Add Block* and *Update
+Matching* are disabled until at least one template is selected.
+
+With no model open, the command is disabled. Cancelling the file picker opens no
+dialog. A file that cannot be read gives `Could not read library:` and the
+reason. A library with no templates gives `That library has no templates.`
+
+Adding and updating are model edits, each one undo step. If the input rules
+refuse an added block, the whole add is refused and nothing is placed; the
+status bar says `Nothing was added.`
+
+[NOTE]
+====
+The imported templates are kept for the session only, in the window's block
+library. They are not saved with the model. *Data ▸ Bulk Edit ▸ Block
+Defaults…* offers them in its *Block template* list while the session lasts.
+====
+
+*See also:* <<dialog-new-block>>, <<panel-part-library,Part Library>>.

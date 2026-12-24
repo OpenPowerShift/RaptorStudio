@@ -2996,6 +2996,8 @@ def delete_element(
 
     _fix_link_counts(rbd)
     sync_counts(rbd)
+    from raptor.core.fileio import out_of_service
+    out_of_service.prune(rbd)
     workspace.save(model_id)
     return {"deleted": selector, "kind": kind, "id": elem_id,
             "links_removed": links_removed}

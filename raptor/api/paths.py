@@ -3,9 +3,9 @@
 One grammar, shared by the command line (`raptor run --set`, `raptor get`,
 `raptor set`), and anything else that wants to name a field in a string::
 
-    block:Pump A.fail_dist=lognormal
+    block:Pump_A.fail_dist=lognormal
     block:12.fail_params=4,0.5
-    block:Pump A.repair_params[0]=36
+    block:Pump_A.repair_params[0]=36
     node:N3.k=2
     event:Gate.prob=0.9
     hier:Landing.name=Gear
@@ -510,8 +510,8 @@ def help_text() -> str:
         "after the last dot",
         "",
         "EXAMPLES",
-        "  --set 'block:Pump A.fail_dist=weibull' --set "
-        "'block:Pump A.fail_params=1.5,500'",
+        "  --set 'block:Pump_A.fail_dist=weibull' --set "
+        "'block:Pump_A.fail_params=1.5,500'",
         "  --set 'block:12.repair_params[0]=36'",
         "  --set node:N3.k=2",
         "  --set system.runs=200 --set system.length=8760",
@@ -538,7 +538,20 @@ def cell_changes(rbd: Any, texts: list[str]) -> list[dict]:
     `section` in `rbd`.  The assignments are applied to a copy, so a caller
     such as the application can turn them into one undo step on its own
     rows.  Raises `PathError` for a change that cannot be applied, and
-    leaves `rbd` untouched either way."""
+    leaves `rbd` untouched either way.  A change to a rate also changes
+    the rates library: see `planned_changes`."""
+    return planned_changes(rbd, texts)["cells"]
+
+
+def planned_changes(rbd: Any, texts: list[str]) -> dict[str, Any]:
+    """What `texts` would change, without changing `rbd`: ``{"cells": [...]
+    as `cell_changes`, "rates": the new rates library or None, "formulas":
+    the new formula links or None}``.
+
+    A ``rate:`` change sets the rate and every field linked to it. Only
+    the fields were applied: the rate kept its old value, and the next run
+    took the linked fields from it again, so an applied What If change
+    vanished."""
     import copy
     import tempfile
 
@@ -565,4 +578,11 @@ def cell_changes(rbd: Any, texts: list[str]) -> list[dict]:
                 if row.get(column) != new_row.get(column):
                     out.append({"section": name, "index": index, "column": column,
                                 "old": row.get(column), "new": new_row.get(column)})
-    return out
+    rates = getattr(changed, "rates", None)
+    formulas = getattr(changed, "formulas", None)
+    return {"cells": out,
+            "rates": (copy.deepcopy(rates)
+                      if rates is not None and rates != getattr(rbd, "rates", None) else None),
+            "formulas": (copy.deepcopy(formulas)
+                         if formulas is not None
+                         and formulas != getattr(rbd, "formulas", None) else None)}

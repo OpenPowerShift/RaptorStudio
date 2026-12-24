@@ -30,10 +30,10 @@ debug tracing and a native\-crash backtrace (same as RAPTOR_DEBUG=1)
 settings file (default $XDG_CONFIG_HOME/raptor\-studio/config.toml)
 .TP
 \fB\-\-no\-config\fR
-ignore the settings file and RAPTOR_* defaults
+ignore the settings file and the RAPTOR_SEED and RAPTOR_WORKSPACE defaults
 .TP
 \fB\-\-color\fR \fI{auto|always|never}\fR
-colour output (honours NO_COLOR)
+colour errors and warnings on a terminal (honours NO_COLOR)
 .TP
 \fB\-\-dev\-features\fR \fILIST\fR
 enable developer options: comma list, 'all' or 'none' (same as RAPTOR_DEV_FEATURES)
@@ -197,7 +197,7 @@ usage error
 model invalid (validation errors)
 .TP
 \fB4\fR
-model refused: a shape that cannot be run
+model refused: it is valid, but has a feature the command cannot handle
 .TP
 \fB5\fR
 timed out or aborted; partial results written
@@ -206,14 +206,8 @@ timed out or aborted; partial results written
 output could not be written
 .TP
 \fB130\fR
-interrupted (Ctrl\-C); partial results written
+interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
-.TP
-\fBRAPTOR_DEBUG\fR
-same as \-\-debug
-.TP
-\fBRAPTOR_DEV_FEATURES\fR
-same as \-\-dev\-features
 .TP
 \fBRAPTOR_CONFIG\fR
 path of the settings file (same as \-\-config)
@@ -222,10 +216,16 @@ path of the settings file (same as \-\-config)
 default for \-\-workspace
 .TP
 \fBRAPTOR_SEED\fR
-salt for every random stream (same as \-\-seed)
+default for \-\-seed
 .TP
 \fBNO_COLOR\fR
-disable colour output
+do not colour errors and warnings
+.TP
+\fBRAPTOR_DEBUG\fR
+same as \-\-debug
+.TP
+\fBRAPTOR_DEV_FEATURES\fR
+same as \-\-dev\-features
 .TP
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories

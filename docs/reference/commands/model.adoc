@@ -1,0 +1,455 @@
+= Model tab
+
+The *Model* tab holds the commands that build a diagram: the clipboard, the drawing tools, the model's settings and checks, annotations, and movement between hierarchy levels. How the tools behave on the canvas is explained in <<canvas-editing>>.
+
+[[group-model-clipboard]]
+== Clipboard
+
+[[cmd-home-paste]]
+=== Paste
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Clipboard*
+Shortcut:: *Ctrl+V*
+Available:: When there are copied elements to paste.
+Undo:: One undo step.
+
+Inserts what was last copied: elements, the links between them, and annotations. On the canvas:
+
+* Pasted elements get new ids but keep their names, so a paste into the same model makes duplicate names. Rename them, or use <<cmd-home-duplicate>>, which gives each block a new name. Tags and comments come with them.
+* *Ctrl+V* pastes at the mouse pointer when it is over the canvas; otherwise the copy goes one grid step below and to the right of the original, or to the middle of the view when it comes from another model.
+* You can paste into another model or another RAPTOR Studio window. A spare pool, resource or trigger that the target model does not have is dropped, and the status bar names it.
+* In the same model, a dependency on an element that was not copied is kept, so the copy depends on the same element as the original. In another model it is dropped.
+
+In a text field, *Paste* inserts text. In a Data Tables grid, it writes one value into the current column of every selected row.
+
+*See also:* <<cmd-home-copy>>, <<cmd-home-paste-data>>.
+
+[[cmd-home-cut]]
+=== Cut
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Clipboard*
+Shortcut:: *Ctrl+X*
+Available:: When something is selected.
+Undo:: One undo step for the deletion.
+
+Copies the selection to the clipboard, then deletes it. If the selection mixes a hierarchy with blocks, nodes or events, the hierarchy is copied but not deleted, and the status bar says so: cut it on its own. Links to elements outside the selection are deleted and are not on the clipboard, so reconnect the elements where you paste them.
+
+*See also:* <<cmd-home-copy>>, <<cmd-model-delete>>.
+
+[[cmd-home-copy]]
+=== Copy
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Clipboard*
+Shortcut:: *Ctrl+C*
+Available:: When something is selected.
+
+Copies the selected elements to the clipboard, with the links between them, their tags, their comments and any selected annotations. A selected hierarchy is copied with everything inside it. The model does not change.
+
+*See also:* <<cmd-home-paste>>, <<cmd-home-duplicate>>.
+
+[[cmd-home-duplicate]]
+=== Duplicate
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Clipboard*
+Shortcut:: *Ctrl+D*
+Available:: When at least one element is selected.
+Undo:: One undo step.
+Terminal:: `raptor edit MODEL duplicate ELEMENT --in-place`
+
+Makes a copy of the selection one grid step below and to the right, without using the clipboard. Links between the copied elements are copied; links to the rest of the diagram are not, so the copy starts unconnected. Each copied block gets the next free name.
+
+The canvas must have the focus. In the Data Tables, *Ctrl+D* fills a value down instead.
+
+*See also:* <<cmd-home-duplicate-parallel>>, <<cmd-home-array>>.
+
+[[cmd-home-select-all]]
+=== Select All
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Clipboard*
+Shortcut:: *Ctrl+A*
+Available:: When a model is open.
+
+Selects everything on the current hierarchy level: blocks, nodes, events, hierarchies and annotations. Elements inside a hierarchy are not selected separately. To select by name, type or tag across levels, use <<dialog-select-elements,Select Elements>>.
+
+*See also:* <<cmd-model-select>>.
+
+[[cmd-home-duplicate-parallel]]
+=== Duplicate in Parallel
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: The canvas right-click menu, *Duplicate*
+Shortcut:: *Ctrl+Alt+D*
+Available:: When at least one element is selected.
+Undo:: One undo step.
+
+Adds copies of one selected block side by side with it, between the same neighbours. It needs exactly one block: with any other selection it refuses. A small dialog asks how many copies to add and *k*, the number of paths that must work.
+
+Use it to turn a single item into a redundant group. Check *k* before you accept: two pumps with 1 of 2 needed survive one failure; two pumps with 2 of 2 needed are less reliable than one.
+
+All the copies operate at the same time (active redundancy). Each draws its own failures, but keeps the original's dependency, spare pool and repair crew, so the copies can still wait for the same spare or crew. For standby units, set that up afterwards. If the block is already in a parallel group, the copies join that group and the dialog starts from its *k*.
+
+If one cause can take out the whole group, such as a shared supply, model that cause as its own block in series.
+
+*See also:* <<dialog-count>>, <<cmd-model-quick-add>>.
+
+[[cmd-home-array]]
+=== Array…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: The canvas right-click menu, *Duplicate*
+Available:: When at least one element is selected.
+Undo:: One undo step.
+
+Copies the selection several times in a row or a column. The dialog asks for the number of copies, the direction and the spacing in block widths (2 at the start; 1 is edge to edge). The copies are not linked to anything outside themselves.
+
+*See also:* <<dialog-count>>, <<cmd-home-duplicate-parallel>>.
+
+[[cmd-home-paste-data]]
+=== Paste Special…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: The canvas right-click menu, *Paste Special*
+Shortcut:: *Ctrl+Shift+V*
+Available:: When something is selected.
+Undo:: One undo step.
+Terminal:: `raptor edit MODEL paste-data --source ELEMENT --targets NAMES --in-place`
+
+Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment. Names, positions and links never change.
+
+. Select the element that has the right data and press *Ctrl+C*.
+. Select the elements to change.
+. Press *Ctrl+Shift+V*, tick the parts to copy and accept.
+
+The dialog says how many fields will change before you accept.
+
+*See also:* <<dialog-paste-special>>, <<cmd-data-mass-edit>>.
+
+[[cmd-home-undo]]
+=== Undo
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: The quick-access buttons above the ribbon
+Shortcut:: *Ctrl+Z*
+Undo:: *Redo* brings the edit back.
+
+Takes back the last edit to the model. Some edits, such as a paste or an import, contain many changes and are taken back together. View settings, saves and exports are not edits, so *Undo* skips them.
+
+The history keeps 200 steps unless you change *History steps* in Preferences. Saving does not clear it; closing the model does.
+
+*See also:* <<cmd-home-redo>>, <<cmd-view-undo-history>>.
+
+[[cmd-home-redo]]
+=== Redo
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: The quick-access buttons above the ribbon
+Shortcut:: *Ctrl+Shift+Z* or *Ctrl+Y*
+Undo:: *Undo* takes the edit back again.
+
+Repeats the edit that *Undo* took back. A new edit clears the edits that were waiting to be redone.
+
+*See also:* <<cmd-home-undo>>, <<cmd-view-undo-history>>.
+
+[[group-model-tools]]
+== Tools
+
+[[cmd-model-select]]
+=== Select
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Tools*
+Shortcut:: *Q* or *Ctrl+1*
+
+Makes the pointer select and move things, and switches any other tool off. Click an element to select it, *Ctrl*-click to add to the selection, or drag across empty canvas to draw a box. Dragged down and to the right, the box selects only what is completely inside it; in any other direction, it also selects what it touches. *Esc* also returns here from another tool.
+
+*See also:* <<canvas-editing>>, <<cmd-home-select-all>>.
+
+[[cmd-model-connect]]
+=== Connect
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Tools*
+Shortcut:: *Ctrl+6*
+Available:: When a model is open.
+Undo:: One undo step per link.
+
+Draws a link from one element to another: click the source, then the target. The tool stays on, so you can draw the next link at once. Right-click the canvas, or press *Esc*, to cancel and return to *Select*.
+
+A link means "success can flow this way". The system is up while enough working paths run from Start to End: one is enough, unless a node on the way needs more. So the direction and the order of the links are part of the model, not decoration. A block, event or hierarchy takes one link in and gives one link out. To split or join paths, use a <<cmd-model-add-node,node>>. A link that breaks a modelling rule is refused, and a message says why.
+
+*See also:* <<canvas-editing>>, <<input-rules>>.
+
+[[group-model-build]]
+== Build
+
+[[cmd-model-add-block]]
+=== Add Block
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Ctrl+2*
+Available:: When a model is open.
+Undo:: One undo step per placement.
+
+Places a block, the element that can fail and be repaired. Each new block starts with the failure and repair laws set in <<cmd-data-block-defaults>>.
+
+* Click empty canvas to place a block with no links.
+* Click a link to insert the block in series on it.
+* Click a block, event or hierarchy that is already connected to add the new block in parallel with it.
+
+A halo shows what the click will do, and turns red when it will be refused. The tool stays on until you press *Q* or *Esc*.
+
+Replace the starting failure and repair data before you use the results. They are placeholders, not an estimate for your equipment.
+
+*See also:* <<canvas-editing>>, <<cmd-model-quick-add>>, <<panel-inspector>>.
+
+[[cmd-model-add-node]]
+=== Add Node
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Ctrl+3*
+Available:: When a model is open.
+Undo:: One undo step per placement.
+
+Places a node, the element that joins or splits paths. A node never fails by itself. Its *k* setting, in the Inspector, says how many of its incoming paths must work: 1 for plain redundancy, all of them for "every path needed", or a number between for voting.
+
+Click empty canvas to place it, or click a link to insert it. A node cannot be added in parallel.
+
+*See also:* <<canvas-editing>>, <<panel-inspector>>.
+
+[[cmd-model-add-event]]
+=== Add Event
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Ctrl+4*
+Available:: When a model is open.
+Undo:: One undo step per placement.
+
+Places an event: something that is tried once in each trial and either works or does not, such as a standby generator that must start when it is called, or a rocket stage that must separate. A new event succeeds with a probability of 0.5, so set the real value in the Inspector.
+
+Click empty canvas, a link (series) or a connected element (parallel), as for *Add Block*. An event has no repair. For something that wears or fails over time, use a block.
+
+*See also:* <<canvas-editing>>, <<panel-inspector>>.
+
+[[cmd-model-add-hier]]
+=== Add Hierarchy
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Ctrl+5*
+Available:: When a model is open and this level is less than eight hierarchies deep.
+Undo:: One undo step per placement.
+
+Places an empty hierarchy: one oval that stands for a whole diagram of its own, with an In and an Out marker. Double-click the oval to go inside and build it.
+
+Hierarchies can nest at most eight levels deep. Below that, the command is unavailable. To wrap elements that already exist, use *Collapse Selection*.
+
+*See also:* <<nesting>>, <<cmd-model-collapse>>, <<cmd-model-hier-up>>.
+
+[[cmd-model-quick-add]]
+=== Quick Add
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Space* or */* on the canvas
+Available:: When a model is open.
+Undo:: One undo step.
+
+Opens a small search box that adds to the diagram without changing tools. With one block selected, it offers to repeat that block in series or in parallel. It can also add a copy of any block in this model, or a part type stored in this model's Part Library: type part of a name and press *Enter*.
+
+*See also:* <<cmd-home-duplicate-parallel>>, <<panel-part-library>>.
+
+[[cmd-model-collapse]]
+=== Collapse Selection
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Ctrl+G*
+Available:: When at least one element is selected and this level is less than eight hierarchies deep.
+Undo:: One undo step.
+
+Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to. The structure means the same as before, so availability should agree within sampling error.
+
+The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. RAPTOR Studio adds a neighbouring split or join node, or both, when that is enough, and the status bar names them. Otherwise it refuses, says why, and changes nothing.
+
+To reverse it later, right-click the oval and choose *Dissolve hierarchy (keep contents)*.
+
+*See also:* <<nesting>>, <<menu-hierarchy>>, <<cmd-sim-extract-hierarchy>>.
+
+[[cmd-model-delete]]
+=== Delete Selected
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Shortcut:: *Del* or *Backspace*
+Available:: When something is selected.
+Undo:: One undo step.
+
+Deletes the selected elements, links and annotations.
+
+* Links to a deleted element go with it. The gap is not closed, so reconnect the neighbours.
+* An annotation anchored to a deleted element goes with it.
+* Deleting a hierarchy deletes everything inside it. To keep the contents, dissolve it instead. A hierarchy selected together with blocks, nodes or events is not deleted, and the status bar says so: delete it on its own.
+* If other elements depend on a deleted one, a question names them. If you continue they become independent, which can change the results.
+* Start, End, In and Out markers cannot be deleted.
+
+With nothing selected, *Del* turns on click-to-delete: every element you click is deleted, until you press *Esc* or right-click.
+
+*See also:* <<menu-hierarchy>>, <<cmd-home-cut>>.
+
+[[group-model-model]]
+== Model
+
+[[cmd-home-syscfg]]
+=== Project Settings
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Model*
+Available:: When a model is open.
+Undo:: One undo step for the changes you accept.
+Terminal:: `raptor set MODEL system.FIELD=VALUE --in-place`
+
+Opens <<dialog-project-settings,Project Settings>>: the time unit, the display unit, the currency, a comment, and the random-number streams that elements can share. Trials, run length and analyses are in the Run panel.
+
+The display unit converts the times you see and type, but not the stored numbers. Changing the *time* unit relabels the numbers and does not convert them. A mean life of 1000 stays 1000, whether the unit is hours, cycles or kilometres. Check every input after a change.
+
+*See also:* <<panel-run>>, <<cmd-sim-run-settings>>.
+
+[[cmd-home-validate]]
+=== Issues
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Model*
+Shortcut:: *F7*
+Available:: When a model is open.
+Terminal:: `raptor validate MODEL`
+
+Checks the model as a run would and opens the list of problems. Errors, marked with a red cross, stop a run. Warnings do not, but each one needs a decision. With neither, the status bar reads `No issues: the model is ready to run`.
+
+"No issues" means the model can run. It does not mean the model is right. The <<panel-advisor,Advisor>> looks for things that run but are doubtful, such as spares that cannot keep up with demand.
+
+*See also:* <<dialog-issues>>, <<cmd-home-health>>, <<panel-advisor>>.
+
+[[group-model-annotate]]
+== Annotate
+
+[[cmd-arrange-anno-text]]
+=== Text
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Annotate*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Places a text note: click where it should go and type. Double-click a note, or press *F2*, to edit it later. Notes never change the simulation. The tool places one note and then returns to *Select*.
+
+*See also:* <<cmd-view-show-annotations>>, <<cmd-arrange-order-front>>.
+
+[[cmd-arrange-anno-rect]]
+=== Rectangle
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Annotate*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Draws a rectangle: click one corner, then the opposite one. Use it to frame a part of the diagram, and send it to the back so that the elements stay in front. *Esc* cancels before the second click.
+
+*See also:* <<cmd-arrange-order-back>>, <<cmd-arrange-anno-ellipse>>.
+
+[[cmd-arrange-anno-ellipse]]
+=== Ellipse
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Annotate*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Draws an ellipse in the same way as a rectangle: click one corner of the box around it, then the opposite one.
+
+*See also:* <<cmd-arrange-anno-rect>>.
+
+[[cmd-arrange-anno-arrow]]
+=== Arrow
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Annotate*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Draws an arrow: click where the tail goes, then where the head goes. It is a drawing only. An arrow does not connect elements; use *Connect* for that. Each end can be attached to an element in the Inspector, and then follows it.
+
+*See also:* <<cmd-model-connect>>.
+
+[[group-model-hierarchy]]
+== Hierarchy
+
+[[cmd-model-import-rbd]]
+=== Import RBD
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file. Its Start and End nodes become the In and Out markers. The oval appears in the middle of the view with no links, so connect it.
+
+Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, rates, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
+
+The other file's run settings are not used: this model's run length and trials apply to everything. Check that both models use the same time unit first, because the numbers are not converted. The import is refused when it would nest hierarchies more than eight levels deep.
+
+*See also:* <<nesting>>, <<cmd-sim-extract-hierarchy>>.
+
+[[cmd-sim-extract-hierarchy]]
+=== Extract Hierarchy…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+Available:: When exactly one hierarchy is selected and no run is in progress.
+Undo:: Not needed: this model does not change.
+Terminal:: `raptor extract MODEL --hierarchy NAME -o FILE`
+
+Saves one hierarchy as a model of its own, so you can run, check or share that part alone. The <<dialog-extract-hierarchy,Extract Hierarchy>> dialog lists what crosses its boundary, such as shared spares, and asks how to treat each.
+
+The extract behaves as if everything before the hierarchy always works. Its result is the hierarchy on its own, not its contribution to the whole system. By default, anything outside that it depends on is always up, and it has the whole of every shared spare pool and crew. The result is then optimistic.
+
+*See also:* <<extract-hierarchy>>, <<cmd-model-import-rbd>>.
+
+[[cmd-model-hier-up]]
+=== Up
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+Shortcut:: *Alt+Up* with nothing selected
+
+Goes to the level that contains this one. Double-clicking an Out marker does the same. At the top level it does nothing.
+
+*See also:* <<cmd-model-hier-home>>, <<cmd-arrange-zoom-hierarchy>>.
+
+[[cmd-model-hier-home]]
+=== Home
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+
+Goes straight to the top level of the model, however deep you are.
+
+*See also:* <<cmd-model-hier-up>>.
+
+[[ctl-goto-hierarchy]]
+=== Go to hierarchy
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+Available:: When the model has hierarchies.
+
+Jumps to any hierarchy in the model. Pick it from the tree, or type part of its name to narrow the list.
+
+*See also:* <<panel-model-explorer>>, <<cmd-model-hier-up>>.

@@ -9,7 +9,8 @@ from typing import Any
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    eprint, emit_json, load_set_file, open_model, workspace_for, write_text,
+    eprint, emit_json, load_set_file, open_model, refuse_archive,
+    save_model_back, workspace_for, write_text,
 )
 from raptor.cli.exitcodes import CliError
 
@@ -99,7 +100,8 @@ def add_parser(sub: Any) -> None:
     c.add_argument("--report", metavar="FILE",
                    help="AWB only: also write the summary as Markdown to FILE")
     c.add_argument("--dry-run", action="store_true",
-                   help="AWB only: print the summary and write nothing")
+                   help="read the input, print any conversion summary "
+                        "and write nothing")
     c.add_argument("--no-sidecar", action="store_true",
                    help="AWB only: do not write the .raptor.json sidecar of "
                         "RAPTOR-only metadata")
@@ -268,7 +270,7 @@ def get_command(args: Any) -> int:
     return X.OK
 
 
-def set_command(args: Any) -> int:
+def set_command(args: Any) -> int:  # noqa: C901
     from raptor.api import paths
     texts = list(args.assignments)
     if args.set_file:
@@ -280,6 +282,8 @@ def set_command(args: Any) -> int:
         raise CliError("refusing to guess where to write: give -o OUT or "
                        "--in-place", X.USAGE)
     src = Path(args.model)
+    if args.in_place:
+        refuse_archive(args.model)
     if args.output and Path(args.output).suffix.lower() not in (".rbds", ".rbd"):
         # Checked before anything runs: the save used to fail at the end
         # with "format='rbds' needs a .rbds path; got '.raptor-tmp'",
@@ -297,16 +301,12 @@ def set_command(args: Any) -> int:
             except Exception as exc:
                 raise CliError(f"{t!r}: {exc}", X.USAGE) from exc
         dest = Path(args.output) if args.output else src
-        fmt = "rbd" if dest.suffix.lower() == ".rbd" else "rbds"
         if args.in_place and args.backup:
             shutil.copy2(src, src.with_name(src.name + ".bak"))
-        # Written to a temp name first so a failed save never truncates
-        # the model.
+        dest.parent.mkdir(parents=True, exist_ok=True)
         try:
-            res = ws.save_model_as(mid, str(dest.with_name(
-                dest.stem + ".raptor-tmp" + dest.suffix)), fmt=fmt)
-            Path(res["path"]).replace(dest)
-        except (OSError, ValueError) as exc:
+            save_model_back(ws, mid, str(dest), in_place=True)
+        except ValueError as exc:
             raise CliError(f"cannot write {dest}: {exc}", X.OUTPUT) from exc
     eprint(f"wrote {dest} ({len(texts)} change(s))")
     return X.OK
@@ -354,6 +354,9 @@ def convert_command(args: Any) -> int:
                 "; use --allow-lossy to proceed", X.USAGE)
     with workspace_for() as ws:
         mid = open_model(ws, args.input)
+        if args.dry_run:
+            _dry_run(dest)
+            return X.OK
         try:
             res = ws.save_model_as(mid, str(dest), fmt=fmt)
         except Exception as exc:
@@ -362,6 +365,13 @@ def convert_command(args: Any) -> int:
     if res.get("layout_warning"):
         eprint(f"warning: layout: {res['layout_warning']}")
     return X.OK
+
+
+def _dry_run(dest: Path) -> None:
+    """Every conversion that --dry-run asks about writes nothing: only the
+    one to .awb honoured it."""
+    eprint(f"dry run: nothing written; without --dry-run it "
+           f"{'replaces' if dest.exists() else 'writes'} {dest}")
 
 
 def _convert_format(src: Path, dest: Path) -> str:
@@ -433,6 +443,10 @@ def _convert_from_awb(args: Any, src: Path, dest: Path, fmt: str) -> int:
         raise CliError(
             "RAPTOR cannot represent every feature in this AWB project; "
             "nothing was written (drop --strict to proceed)", X.REFUSED)
+    if args.dry_run:
+        _print_awb_report(report, args)
+        _dry_run(dest)
+        return X.OK
     try:
         with workspace_for() as ws:
             mid = ws.register_model(rbd, name=dest.stem,

@@ -34,6 +34,7 @@ import weakref
 from raptor.api import run_needs
 from raptor.api.presentation import probability_text
 from raptor.api.insight.charts import RELIABILITY_QUALIFIER, reliability_note
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.ui.drivers_page import CANCELLED_TEXT
 from raptor.gui.ui.qtcompat import req
@@ -212,9 +213,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         #: keyed independently of the transient widget so a rebuild keeps
         #: the indicator exactly where the user left it.
         self._sort_states: dict[str, tuple[int, Qt.SortOrder]] = {}
-        # Whether THIS batch's live capacity view already took over the
-        # tab switch (reset at every set_results; see update_live_capacity).
-        self._live_cap_autoswitch = False
 
         self._placeholder = QLabel("No results yet — click Run (F5).")
         self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -981,6 +979,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     first_col_label: str = "Measure") -> QTableWidget:
         table = _FitTable(len(rows), len(headers))
         table.setHorizontalHeaderLabels(headers)
+        align_number_columns(table, range(1, len(headers)))
         bold = QFont()
         bold.setBold(True)
         for c, _h in enumerate(headers):
@@ -2483,11 +2482,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # even if the model flag lookup missed it (Files & Reports).
         if self._cap_lines and len(self._cap_lines) > 0:
             self.set_capacity_available(True)
-        # A fresh results set ends the live-capacity tab ownership (see
-        # update_live_capacity) -- the next run may autoswitch again.
-        self._live_cap_autoswitch = False
-        self._live_ao_autoswitch = False
-        self._live_partial_autoswitch = False
         # Interim Cost Report rows, present when the
         # caller requested cost sampling and the model has cost analysis.
         # May be a disk-backed ResultStream (Files & Reports opt-in): the
@@ -3471,17 +3465,16 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     # Event Log
     # ------------------------------------------------------------------
 
-    def show_live_logs(self, logs_so_far: list[list[str]], total_runs: int):
+    def show_live_logs(self, logs_so_far: list[list[str]], total_runs: int,
+                       *, bring_forward: bool = True):
         """Live view during a batch: show the event logs of the runs that
         have COMPLETED so far (the engine hands them over run-by-run via
         its progress hook). The final `set_results` call replaces this
-        with the full result set."""
+        with the full result set. `bring_forward` opens the Event Log page:
+        for stepping, where the other pages have nothing to show yet."""
         self._placeholder.hide()
         self._tabs.show()
-        # Capacity's live update (update_live_capacity) owns the tab
-        # switch once it has started for this run batch, so we don't
-        # yank the view back to the Event Log on every progress tick.
-        if not getattr(self, "_live_cap_autoswitch", False):
+        if bring_forward:
             self._tabs.setCurrentWidget(self._event_page)
         self._event_logs = logs_so_far
         count = len(logs_so_far)
@@ -3659,9 +3652,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         capacity sink; MainWindow forwards the sink (plain list or
         disk-backed ResultStream) here, so the Charts tab's capacity
         charts fill in run-by-run rather than only after the whole
-        batch. The first update for a batch switches the view to a
-        capacity chart (Raptor 7 shows its capacity display live too);
-        later updates only refresh the data. Live refresh pauses past
+        batch. Live refresh pauses past
         `_LIVE_CAP_REFRESH_ROWS` rows, since re-parsing a huge file on
         every progress tick is the memory/CPU blow-up this opt-in design
         avoids; the final `set_results` parse still covers everything."""
@@ -3808,7 +3799,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         The tables follow when the snapshot brings a report. The raw
         report, the Event Log and Importance wait for the final results,
         which replace all of these (and clear the "Partial" mark) when the
-        batch ends."""
+        batch ends. The page on screen stays: the Overview fills in as the
+        batch runs, and any other page is the user's own choice."""
         page = getattr(self, "_charts_page", None)
         if page is None:
             return
@@ -3843,12 +3835,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._live_tables_due = self._live_report = snap
             self._show_live_tables()
         self._sync_preview_notes()
-        self._live_autoswitch(cap=cap, ao=ao)
-        if drawn and not getattr(self, "_live_partial_autoswitch", False):
-            # The first partial result of a batch brings the Charts page
-            # to the front, once: the user's own tab choice wins after.
-            self._live_partial_autoswitch = True
-            self._tabs.setCurrentWidget(page)
 
     def _take_live_lines(self, attr: str, lines) -> bool:
         """Hold a running batch's recorded rows; False when there are none
@@ -3866,17 +3852,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     "appears when the batch completes", time_charts_only=True)
             return False
         return True
-
-    def _live_autoswitch(self, *, cap: bool, ao: bool) -> None:
-        """The first live update of a batch brings its chart to the front:
-        capacity claims the view once it starts; Ao only if neither has."""
-        if cap and not getattr(self, "_live_cap_autoswitch", False):
-            self._live_cap_autoswitch = True
-            self._show_live_chart("capacity")
-        if ao and not getattr(self, "_live_ao_autoswitch", False) and \
-                not getattr(self, "_live_cap_autoswitch", False):
-            self._live_ao_autoswitch = True
-            self._show_live_chart("availability")
 
     def end_partial(self) -> None:
         """A batch ended without results to show: drop the "Partial" mark."""
@@ -3904,15 +3879,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         """The recorded Ao and capacity rows so far, in one redraw (the
         two `update_live_*` calls parsed and rebuilt the page once each)."""
         self.show_partial(None, ao_lines=ao_lines, cap_lines=cap_lines)
-
-    def _show_live_chart(self, kind: str) -> None:
-        """Bring the chart a running batch is filling in to the front: the
-        across-runs bands once two runs are in, one run before that."""
-        page = self._charts_page
-        for key in (f"{kind}-band", f"{kind}-through-run"):
-            if not page.missing_reason(key) and page.select(key):
-                self._tabs.setCurrentWidget(page)
-                return
 
     # ------------------------------------------------------------------
     # Raw

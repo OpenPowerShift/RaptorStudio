@@ -140,6 +140,9 @@ def run(timeout=300):
             time.sleep(0.01)
         for _ in range(5):
             app.processEvents()
+        # The run's first preview brings Charts forward; the "-results"
+        # shots are of the Overview, as the reader sees it when they select it.
+        w._results._tabs.setCurrentIndex(0)
     finally:
         _cores.chosen = chosen
 
@@ -1252,6 +1255,69 @@ w._fit_action.trigger()
 _settle(1)
 shot("windfarm8-importance-overlay")
 w._overlay_combo.setCurrentIndex(0)
+w._give_canvas_room(force=True)
+
+# 77-82. ch-drivers: WindFarm8 as shipped, the model's 1,000 trials on 8
+# cores (about 3 min; any count above one gives the chapter's numbers,
+# = `raptor explain -j 8`). The Story on the Overview; the Drivers tab at
+# the top (system downtime) and at its section Lost capacity; the
+# Charts tab's All charts page, Lost capacity by cause and Capacity
+# delivered year by year. Each is the Results panel alone, made tall.
+from PySide6.QtWidgets import QScrollArea  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm8")
+trials(1000)
+run_cores(8, timeout=3600)
+w._advisor_dock.hide()
+_res = w._results
+_tabs = _res._tabs
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [780], _Qt.Orientation.Vertical)
+_settle(1)
+
+
+def _results_shot(name):
+    _settle(0.5)
+    w._results_dock.grab().save(os.path.join(IMG, name + ".png"), "PNG")
+    print("shot", name)
+
+
+_tabs.setCurrentIndex(0)    # Overview
+_settle(1)
+_sp = _res._story_page
+_sa = _sp.parentWidget()
+while _sa is not None and not isinstance(_sa, QScrollArea):
+    _sa = _sa.parentWidget()
+if _sa is not None:
+    _sa.ensureWidgetVisible(_sp.findings, 0, 40)
+_results_shot("windfarm8-story")
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Drivers"))
+_settle(1)
+_results_shot("windfarm8-drivers")
+# Lost capacity, chosen in the page's list of sections, as the reader does
+_res._drivers_page._show_section("capacity")
+_settle(1)
+_results_shot("windfarm8-drivers-capacity")
+_res._drivers_page._show_section(_res._drivers_page.chart.sections()[0][0])
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+_settle(1)
+_cpage = _res._charts_page
+from raptor.gui.ui.charts_page import ALL_CHARTS  # noqa: E402
+_cpage.nav.setCurrentItem(_cpage._heading(ALL_CHARTS))
+_settle(8)          # the small pictures are drawn on a worker
+_results_shot("windfarm8-all-charts")
+for _key, _name in (("capacity-waterfall", "windfarm8-capacity-waterfall"),
+                    ("annual-capacity-fan", "windfarm8-capacity-years")):
+    _cpage.select(_key)
+    _settle(2)
+    _cpage._jobs.wait()
+    _settle(2)
+    _results_shot(_name)
 w._give_canvas_room(force=True)
 
 

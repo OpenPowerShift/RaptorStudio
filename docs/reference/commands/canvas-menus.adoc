@@ -1,0 +1,111 @@
+= Canvas menus
+
+Right-click the canvas for the commands that act on the thing under the pointer. Many are also on the ribbon. This chapter describes the ones that are not, and lists the rest.
+
+[[menu-background]]
+== On empty canvas
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Paste Here (at pointer)* |Pastes with the top left corner where you right-clicked. See <<cmd-home-paste>>.
+|*Select All* |Selects everything on this level. See <<cmd-home-select-all>>.
+|*Snap to Grid* |Turns grid snapping on or off. See <<cmd-view-snap>>.
+|*Fit All* |Shows the whole level. See <<cmd-arrange-fit>>.
+|===
+
+[[menu-element]]
+== On a block, node or event
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Copy*, *Cut*, *Paste Here (at pointer)* |As on the *Model* tab.
+|*Duplicate* |A menu with *Duplicate*, *Duplicate in Parallel…* (one block only) and *Array…*. See <<cmd-home-duplicate>>.
+|*Paste Special* |A menu that copies parts of the last copied element onto the selection: *Paste Special…* asks which parts; *Paste Tags (add)*, *Paste Comment* and *Paste Failure and Repair* do one thing at once. Available after you copy an element.
+|*Convert comment to annotation* |Turns the element's comment into a note on the canvas beside it. Available when the element has a comment that is not already shown that way.
+|*Move to parent level* |Moves the selection out of this hierarchy, one level up. Links between the moved elements go with them. All their other links are deleted, so connect them again. Shown inside a hierarchy.
+|*Move to hierarchy* |Moves the selection into a hierarchy on this level, or into a new one. Links between the moved elements go with them. All their other links are deleted, and the model cannot run until you connect the elements inside the hierarchy. To keep the connections, use <<cmd-model-collapse>>.
+|*Out of Service* |Takes a block or event out of service, or puts it back. Not offered for a node. See <<menu-out-of-service>>.
+|*Remove Links* |Deletes every link to and from the element, and leaves the element.
+|*Delete* |Deletes the element, or the whole selection. See <<cmd-model-delete>>.
+|*Tags…* |Opens the Tags panel for the selection. See <<cmd-data-tags>>.
+|*Breakpoints* |Creates, edits, enables and removes breakpoints on this element. *Pause when this changes…* is the quickest way to stop a stepped run at it. See <<panel-breakpoints>>.
+|*Properties* |Shows the element in the Inspector.
+|*Focus on Dependency* |Goes to the element that this one depends on, and selects it, on another level if necessary. Offered for a single block or node that depends on another element, not on its own node or the whole system.
+|===
+
+Each command that edits the model is one undo step.
+
+[[menu-out-of-service]]
+=== Out of Service
+
+*Out of Service* tests the system without an element, and leaves the element's data alone.
+
+* *In Service* is the normal state, and puts the element back.
+* *Cut — down for the whole run* breaks the path through it. This is not the *Cut* that uses the clipboard.
+* *Linked — never fails* treats it as a plain wire.
+
+The current state has a tick.
+
+Use *Cut* to ask "can we run while this is away for overhaul?" and *Linked* to ask "how much availability would we gain if this never failed or needed maintenance?". Run the model in service and then with the new state, and compare. Gains for different elements do not add up.
+
+The state is saved with the model and shown on the canvas, so put the element back before you report the result for the real system. A legacy `.rbd` file cannot hold the state: an element saved there as cut or linked is back in service when the file is opened. On the command line, use `raptor edit MODEL out-of-service`.
+
+*See also:* <<out-of-service>>, <<cmd-analyse-whatif>>.
+
+[[menu-hierarchy]]
+== On a hierarchy
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Cut hierarchy*, *Copy hierarchy* |Cuts or copies the oval with everything inside it.
+|*Convert comment to annotation*, *Tags…*, *Breakpoints*, *Out of Service* |As for a block.
+|*Dissolve hierarchy (keep contents)* |Removes the oval and puts its contents on this level, connected as before. It reverses <<cmd-model-collapse>>. If the hierarchy was cut or linked, that state passes to its contents, so the results stay the same.
+|*Delete hierarchy and contents* |Deletes the oval and everything inside it, at every level below.
+|===
+
+*Dissolve* and *Delete* are each one undo step.
+
+[[menu-link]]
+== On a link
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Add routing point here…* |Adds a bend that you can drag, to lead the link round something. It changes the drawing only.
+|*Delete Link* |Deletes the link. A block, node or event left with no link in, or no link out, is an error: <<cmd-home-validate>> reports it, and the model cannot run until you connect or delete it.
+|*Breakpoints* |As for a block.
+|===
+
+The menu also shows copy, paste and duplicate commands. They act on elements, not on the link.
+
+Right-click a bend and choose *Delete routing point* to remove it.
+
+[[menu-annotation]]
+== On an annotation
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Edit Text…* |Edits the words. For notes that hold text.
+|*Cut*, *Copy*, *Paste Here (at pointer)*, *Duplicate* |As for an element.
+|*Colours & Font…* |Opens the annotation's style in the Inspector.
+|*Bring to Front* and the other order commands |See <<cmd-arrange-order-front>>.
+|*Set as Default for New …* |Makes every new annotation of this kind start with this one's style. The choice is remembered between sessions.
+|*Reset … Default to Factory* |Returns to the original style. Shown after you have set a default.
+|*Delete annotation* |Deletes it, or all the selected annotations.
+|===
+
+[[menu-selection]]
+== On several selected items
+
+This menu replaces the element menu when two or more items are selected. It has *Align* and *Distribute* (see <<ctl-align>>), *Move to parent level*, *Move to hierarchy*, *Out of Service* (for the blocks, events and hierarchies selected), *Breakpoints*, *Remove Links*, *Tags…* and *Delete _N_ selected*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
+
+*Convert comment to annotation* acts only on the element under the pointer. The order commands appear when an annotation is selected. To copy or duplicate the selection, use *Ctrl+C* or *Ctrl+D*.

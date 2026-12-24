@@ -36,8 +36,8 @@ def add_parser(sub: Any) -> None:
     z.set_defaults(func=completion_command)
 
     d = sub.add_parser("doctor", help="check the installation",
-                       description="Check Python, Qt, fonts, write access "
-                                   "and the MCP SDK.")
+                       description="Check Python, Qt, the MCP SDK, write "
+                                   "access and the display.")
     d.add_argument("-f", "--format", choices=("text", "json"), default="text")
     d.set_defaults(func=doctor_command)
 
@@ -91,7 +91,8 @@ def add_parser(sub: Any) -> None:
     dd.add_argument("output", metavar="OUTPUT")
     dd.add_argument("--annotations", choices=("keep", "text", "all"),
                     default="all",
-                    help="remove no annotations, text only, or every shape")
+                    help="remove no annotations, text only, or every shape "
+                         "(default all)")
     dd.add_argument("--keep-names", action="store_true",
                     help="keep element and hierarchy names")
     dd.add_argument("--keep-comments", action="store_true",
@@ -374,14 +375,6 @@ def help_command(args: Any) -> int:
 
 
 # ---- config ---------------------------------------------------------------
-
-def config_path() -> Path:
-    env = os.environ.get("RAPTOR_CONFIG")
-    if env:
-        return Path(env)
-    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return Path(base) / "raptor-studio" / "config.toml"
-
 
 def config_command(args: Any) -> int:  # noqa: C901
     from PySide6.QtCore import QCoreApplication, QSettings

@@ -1,0 +1,122 @@
+= Inspector
+
+The Inspector shows and edits the data of the selected element.
+
+[[panel-inspector]]
+== The Inspector panel
+
+*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
+tabs depend on what is selected:
+
+[cols="2,4",options="header"]
+|===
+|Selection |Tabs
+
+|Block |General, Failure, Repair, Spares, PM, Deps, Costs
+|Node |General, Capacity, Standby, Dependency, Advanced
+|Event |General, Costs, Advanced
+|Hierarchy |General
+|Annotation |General
+|Several elements of one kind |The *Selection* tab. A field whose values
+differ is empty and marked *Mixed*; leaving it empty changes nothing.
+*Apply to N blocks*, *Apply to N nodes* or *Apply to N events* writes the
+shared change to every selected element.
+|A mix of kinds |*Mixed selection*. No fields are shown; the panel points at
+*Data ▸ Mass Edit*.
+|===
+
+RAPTOR Studio applies each edit when you leave the field; each edit is one
+undo step. A refused value puts the old value back, and the status bar says
+why.
+
+When results are on screen the Inspector starts with the line *Results are on
+screen. Clear them to edit, or your first edit will ask whether to discard
+them.* The *Clear results to edit* button discards the results at once and
+makes the model editable. Moving elements, zooming and changing run settings do
+not ask, because they cannot change a result.
+
+With no model open, the Inspector says *Open or create a model, then select a
+block, node, event or hierarchy to see its properties here.* With a model open
+and nothing selected, it asks you to select an element and shows the model's
+element counts.
+
+[[inspector-editing]]
+== Editing in the Inspector
+
+The Inspector is the panel on the right. It edits the selected element in
+place: a block's failure and repair laws, sparing, preventive maintenance,
+dependencies and costs; a node's vote, capacity, standby and dependency
+settings; an event's probability and stream; a hierarchy or annotation's
+general properties. Its control inventory and tab list are in
+<<panel-inspector,Panel reference ▸ Inspector>>.
+
+Every edit is applied when you leave the field and is one undo step. A value
+the input rules refuse is put back, and the status bar says why. Selecting
+several elements shows only the fields they share; a field whose values
+differ is empty and marked *Mixed*, and leaving it empty changes nothing.
+*Apply* writes the shared change to every selected element as one undo step.
+
+While results are on screen the Inspector starts with a line saying so and a
+*Clear results* button. A change that could alter a simulated number asks
+before discarding the results; moving elements, zooming and changing run
+settings do not ask, because they cannot change a result.
+
+[[input-rules]]
+== Values and links Raptor 7 refuses
+
+RAPTOR Studio applies Raptor 7's own input checks, with Raptor 7's own
+messages, wherever you edit: the Inspector, Data Tables, the dialogs, the
+canvas, the `raptor` command line and the MCP server.
+
+Warnings in RAPTOR Studio name the affected element — and, for a link, its
+From and To endpoints — and say which setting to change. Source-code
+references are kept in developer and application programming interface (API) output, not shown in the UI.
+
+* **A value its dialogs refuse** is refused when you commit it, and the
+  model is left as it was: a preventive-maintenance (PM) stagger at or above the PM frequency, a
+  cost below 0, a name with a space or over 20 characters, a success
+  probability above 1, a growth/decay limit on the wrong side of the
+  failure mean, and the rest of Raptor 7's dialog checks.
+* **A name up to 20 characters fits on its block.** A block widens for
+  a long name, up to twice its usual width, equally either side of its
+  centre, so nothing around it moves and the file is unchanged. A name
+  too wide even for that (twenty Ws) is cut short with "…" and shown
+  whole when you point at it.
+* **A link it will not let you draw** is refused when you draw it: a
+  block, event or hierarchy takes one link in and one out, a Start or In
+  marker one link out, an End or Out marker one link in. Paths split and
+  join at a node.
+* **A model it will not run** is refused at Run: every block, event,
+  hierarchy and node must connect from something and to something, the
+  run length and statistics start must be in range, and cycle termination
+  needs phases.
+
+* **A distribution change keeps the mean.** When you change a
+distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
+of the Data Tables, the distribution editor used for phase lengths and
+spare pools, *New block (Block Defaults)* and Mass Edit), the new one starts with valid
+parameters that give the **same mean** as the old one, so a Fixed 0.25
+changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
+than a half-filled one.
+* **Rules that tie several fields together let you type one field at a
+time.** Triangular needs Min < Mode < Max and Uniform needs Min ≤ Max, so
+the set is briefly invalid while you change the first field. The value is
+held, with the reason shown, and is applied once the set is valid. A
+dialog that edits a distribution keeps **OK** off while the set is
+invalid and says why under the fields.
+
+A file written by another tool is still opened, as Raptor 7 opens it.
+The Issues list (the *Issues* button on the Model tab, or the badge at the
+right of the status bar) shows anything in it that Raptor 7 would refuse
+to draw or type as a warning, and a problem a model already has never blocks an unrelated
+edit. Choosing a growth/decay type fills in the values Raptor 7 puts back
+when it refuses the current ones (a base of 1, a limit either side of the
+mean), so the type can be changed before the rate.
+
+The distribution lists offer what Raptor 7 offers for each choice, with one
+addition: a failure law can also be Fixed (a block that fails at the same
+time on every run). Raptor 7's failure list leaves Fixed out, but it runs a
+model that uses it. Only a block's failure and repair laws can be Empirical
+(their data points are kept in the file); the repair list also has None. A value a file
+already holds outside a list is kept and shown, marked as not offered by
+Raptor 7 there.
