@@ -15475,6 +15475,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>生成フローの %1 を供給しました。容量目標 %2 を満たしました。</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>生成フローの %1 を供給しました。容量目標 %2 とは境界線上です。目標より %3 ポイント上ですが、これらの実行の分解能は ± %4 ポイントです。</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>生成フローの %1 を供給しました。容量目標 %2 とは境界線上です。目標より %3 ポイント下ですが、これらの実行の分解能は ± %4 ポイントです。</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>損失フローは 1 回の実行あたり %1 フロー × 時間です。最大の階層は %2 です。</translation>
     </message>
@@ -27489,8 +27497,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation> （プール %1）</translation>
     </message>
     <message>
-      <source>%1: the %2 of system downtime it starts each run is %3. %4</source>
-      <translation>%1：各実行で引き起こすシステムダウンタイム %2 は%3です。%4</translation>
+      <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
+      <translation>%1：平均的な実行で引き起こすシステムダウンタイム %2 は%3です。%4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

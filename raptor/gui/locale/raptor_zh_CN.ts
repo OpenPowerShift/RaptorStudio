@@ -15475,6 +15475,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>交付了生成流量的 %1：达到了容量目标 %2。</translation>
     </message>
     <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points above it, but these runs only resolve ± %4 points.</source>
+      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：高出 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+    </message>
+    <message>
+      <source>Delivered %1 of the generated flow: it is on the line against the capacity target %2: %3 points below it, but these runs only resolve ± %4 points.</source>
+      <translation>交付了生成流量的 %1：与容量目标 %2 处于临界：低于 %3 个百分点，但这些运行只能分辨 ± %4 个百分点。</translation>
+    </message>
+    <message>
       <source>Lost flow is %1 flow × time a run; the largest hierarchy is %2.</source>
       <translation>每次运行的损失流量为 %1 流量 × 时间；最大的层级是 %2。</translation>
     </message>
@@ -27489,8 +27497,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation> （备件池 %1）</translation>
     </message>
     <message>
-      <source>%1: the %2 of system downtime it starts each run is %3. %4</source>
-      <translation>%1：它在每次运行中引发的 %2 系统停机时间是%3。%4</translation>
+      <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
+      <translation>%1：它在平均一次运行中引发的 %2 系统停机时间是%3。%4</translation>
     </message>
     <message>
       <source>Its spare pool %1 ran out, so it was never repaired: more stock or an emergency order there helps most.</source>

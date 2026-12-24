@@ -192,7 +192,7 @@ When the importance batches end, the *Importance* tab opens on
 *Delivered capacity fraction*: the energy. First, see why another
 measure gives the wrong answer for an owner who sells energy.
 
-. Select the *Tables* tab, then its *Importance* tab.
+. Select the *Tables* tab, then *Importance* in the list on the left.
 . In *Measured on*, select *Availability*: the share of the time that
   the farm sends any energy at all.
 +
