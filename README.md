@@ -157,8 +157,9 @@ the complete PDF manual; the `raptor` command line and the MCP server come with 
 in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
 "Open with". The AppImage cannot register file types system-wide; run `raptor-studio model.rbds` or use File → Open.
 
-**macOS note (unsigned build):** Gatekeeper will ask for confirmation.
-Right-click **RAPTOR Studio** → **Open** → **Open**, or run
+**macOS note (unsigned build):** Gatekeeper blocks the first launch. Open
+**RAPTOR Studio** once and dismiss the warning, then go to **System Settings** →
+**Privacy & Security** and choose **Open Anyway**. Or run
 `xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
 
 **Windows note (unsigned build):** SmartScreen may show
