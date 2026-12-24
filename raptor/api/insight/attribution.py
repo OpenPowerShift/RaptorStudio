@@ -16,8 +16,13 @@ Definitions (also in docs/formulas.adoc):
   Red time. **DECI** = outages it initiated over all outages. **FCI** = the
   same counting only outages started by a failure.
 * The **cause** of each instant of an outage is the state of the element
-  holding the system down at that instant: the initiator while it is still
-  down, otherwise the element that most recently went down.
+  holding the system down at that instant. That is the initiator while it,
+  with what was down when the outage started, still stops the system. After
+  that, take the elements still down in the order they went down: it is the
+  one that, with those before it, stops the system. So an element that the
+  system can do without never holds it down. Where the diagram cannot say
+  (a phased model, a standby that is still switching in), it is the
+  initiator while it is down, then the element that most recently went down.
 
 Block states come from the line's action, sub-divided by its comment:
 
@@ -26,6 +31,9 @@ Block states come from the line's action, sub-divided by its comment:
     RepHold / postLDT    -> logistics       PM -> pm         pmHold -> pm_wait
     Idle                 -> dependency      Done -> done     Failed -> (instant; next line decides)
     Good -> up           Standby -> standby Cut / Linked -> out of the diagram for the phase
+
+A wait that follows a pre-repair delay has no line of its own in the log; the
+line that ends it says what it was (`outage_holder.waits_after_delay`).
 """
 from __future__ import annotations
 
@@ -42,6 +50,7 @@ from raptor.core.portable_io import pread, pwrite
 from raptor.api.insight.capacity_attribution import (
     CapacityRun, CapacityTracker, aggregate_capacity,
 )
+from raptor.api.insight.outage_holder import SystemPaths, waits_after_delay
 
 log = logging.getLogger(__name__)
 
@@ -315,8 +324,19 @@ class _Replay:
 
     def __init__(self, start_stats: float,
                  capacity: CapacityRun | None = None,
-                 first_phase: str | None = None) -> None:
+                 first_phase: str | None = None,
+                 paths: SystemPaths | None = None) -> None:
         self.out = TrialAttribution()
+        self.paths = paths
+        #: `self.clock` when the current outage started
+        self.outage_clock = 0
+        #: the holder worked out from the diagram, and the elements it rests
+        #: on: it stands until one of those is back
+        self.held: Key | None = None
+        self.held_by: frozenset[Key] = frozenset()
+        #: the diagram named the holder, so another element going down
+        #: cannot change it
+        self.held_firmly = False
         #: the phase now running; phase 1 starts at time 0 without a log line
         self.phase = first_phase
         self.start_stats = start_stats
@@ -338,13 +358,38 @@ class _Replay:
 
     def holder(self) -> tuple[Key, str]:
         """The element holding the system down now, and its state."""
-        current = self.current
-        if current is not None and self.state.get(current.initiator, "up") not in _NOT_DOWN:
-            return current.initiator, self.state[current.initiator]
         if not self.down:
             return SYSTEM_KEY, "other"
-        key = max(self.down, key=lambda k: (self.down[k], k))
+        key = self.held if self.held in self.down else None
+        if key is None:
+            key = self.find_holder()
+            self.held = key
         return key, self.state[key]
+
+    def find_holder(self) -> Key:
+        order = sorted(self.down, key=lambda k: (self.down[k], k))
+        current = self.current
+        initiator = (current.initiator if current is not None
+                     and current.initiator in self.down else None)
+        position = (self.paths.completing(order)
+                    if self.paths is not None and self.red else None)
+        self.held_firmly = position is not None
+        if position is None:
+            key = initiator or order[-1]
+            self.held_by = frozenset(order)
+            return key
+        self.held_by = frozenset(order[:position + 1])
+        if (initiator is not None
+                and self.down[order[position]] <= self.outage_clock):
+            return initiator
+        return order[position]
+
+    def let_go(self, key: Key | None = None) -> None:
+        """Work the holder out again: an element it rests on is back (`key`),
+        or an outage starts or ends (None)."""
+        if key is None or key in self.held_by:
+            self.held, self.held_by = None, frozenset()
+            self.held_firmly = False
 
     def advance(self, to: float) -> None:
         out = self.out
@@ -449,7 +494,8 @@ class _Replay:
         self.current, self.red, self.steps = None, False, []
         self.more_steps = 0
 
-    def element_line(self, line: Any, is_block: bool) -> None:
+    def element_line(self, line: Any, is_block: bool,
+                     wait: str | None = None) -> None:
         element = getattr(line, "element", None)
         if element is None:
             return
@@ -458,6 +504,8 @@ class _Replay:
         previous = self.state.get(key, "up")
         new = (block_state(line.action, line.comment, previous) if is_block
                else event_state(line.action))
+        if new is None and wait is not None and previous not in _NOT_DOWN:
+            new = wait
         if new is None or line.comment == "End_sim":
             return
         was_down = previous not in _NOT_DOWN
@@ -469,11 +517,14 @@ class _Replay:
             self.book_own_time(key, float(line.time))
         self.state[key] = new
         if new in _NOT_DOWN:
-            self.down.pop(key, None)
+            if self.down.pop(key, None) is not None:
+                self.let_go(key)
         else:
             if not was_down:
                 self.clock += 1
                 self.down[key] = self.clock
+                if not self.held_firmly:
+                    self.let_go()
             failed = line.action == "Failed"
             if not was_down or failed:
                 how = "failed" if failed else "pm" if new in ("pm", "pm_wait") else "other"
@@ -502,6 +553,8 @@ class _Replay:
         first = failed or pm or [k for k, _ in self.group_down]
         initiator = first[0] if first else self.holder()[0]
         self.red = True
+        self.outage_clock = self.clock
+        self.let_go()
         self.current = Outage(t, t, initiator, bool(failed), ())
         self.steps = []
         self.more_steps = 0
@@ -901,22 +954,26 @@ def _hierarchy_rows(trials: list[TrialAttribution],  # noqa: C901
 
 def attribute_trial(lines: Iterable[Any], start_stats: float = 0.0,
                     capacity: CapacityRun | None = None,
-                    phases: list[dict[str, Any]] | None = None) -> TrialAttribution:
+                    phases: list[dict[str, Any]] | None = None,
+                    paths: SystemPaths | None = None) -> TrialAttribution:
     """Replay one run's event-log lines (`LogLine`s; plain strings are skipped).
 
     `capacity` joins a capacity-analysis run's flow track so the lost flow is
     charged to the elements that were down (`raptor.api.insight.capacity_attribution`).
     `phases` (`model_phases`) names phase 1, which the log does not announce;
     without it a phased run books phase 1's time as FIRST_PHASE.
+    `paths` (`SystemPaths(rbd)`) says which down elements stop the system;
+    without it the holder of an outage is a guess once its initiator is back.
     """
-    if phases is None and not isinstance(lines, list):
-        lines = list(lines)           # scanned twice: once for a phase line
+    if not isinstance(lines, list):
+        lines = list(lines)           # scanned more than once
     first = phases[0]["name"] if phases else (
         FIRST_PHASE if any(getattr(line, "name", None) == "Phase_change"
                            and str(getattr(line, "comment", "")).startswith(PHASE_PREFIX)
                            for line in lines) else None)
-    replay = _Replay(start_stats, capacity, first)
-    for line in lines:
+    replay = _Replay(start_stats, capacity, first, paths)
+    waits = waits_after_delay(lines)
+    for i, line in enumerate(lines):
         kind = getattr(line, "type", None)
         if kind is None:
             continue
@@ -925,7 +982,7 @@ def attribute_trial(lines: Iterable[Any], start_stats: float = 0.0,
         if t != replay.group_time:
             replay.group_time, replay.group_down = t, []
         if kind in ("Block", "Event"):
-            replay.element_line(line, kind == "Block")
+            replay.element_line(line, kind == "Block", waits.get(i))
         elif kind == "System":
             replay.system_line(line)
     replay.finish()
@@ -2438,7 +2495,10 @@ class BatchAttribution:
                  abort: Any = None, progress: Any = None,
                  total: int | None = None, with_outages: bool = True,
                  phases: Any = _UNSET, hierarchies: Any = _UNSET,
-                 tags: Any = _UNSET) -> None:
+                 tags: Any = _UNSET,
+                 paths: SystemPaths | None = None) -> None:
+        self.paths = (SystemPaths(rbd) if paths is None and rbd is not None
+                      else paths)
         self.start_stats = start_stats
         self.abort = abort
         self.progress = progress
@@ -2483,7 +2543,8 @@ class BatchAttribution:
         from raptor.api.progress import check
         check(self.abort)
         return self.add_replayed(
-            attribute_trial(lines, self.start_stats, capacity, self.phases))
+            attribute_trial(lines, self.start_stats, capacity, self.phases,
+                            self.paths))
 
     def add_replayed(self, trial: TrialAttribution) -> TrialAttribution:
         """Add a run already replayed (by a batch's worker, for a live view)."""
@@ -2649,7 +2710,8 @@ def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
                    capacity: Iterable[CapacityRun | None] | None = None,
                    phases: list[dict[str, Any]] | None = None,
                    hierarchies: dict[str, Any] | None = None,
-                   tags: dict[str, Any] | None = None) -> dict[str, Any]:
+                   tags: dict[str, Any] | None = None,
+                   paths: SystemPaths | None = None) -> dict[str, Any]:
     """Attribution for a whole batch from its per-run event logs.
 
     `progress` (a `raptor.api.progress.ProgressFn`) is told after each run;
@@ -2661,6 +2723,7 @@ def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
     `phases` (`model_phases(rbd)`) adds `phases`: downtime by mission phase.
     `hierarchies` (`model_hierarchies(rbd)`) adds the hierarchy roll-up.
     `tags` (`model_tags(rbd)`) adds a roll-up per tag, fixed at run time.
+    `paths` (`SystemPaths(rbd)`) finds what holds the system down.
     """
     if total is None and hasattr(logs, "__len__"):
         total = len(logs)                                   # type: ignore[arg-type]
@@ -2669,7 +2732,7 @@ def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
                             with_outages=with_outages,
                             capacity=capacity is not None,
                             phases=phases, hierarchies=hierarchies,
-                            tags=tags)
+                            tags=tags, paths=paths)
     capacity_runs = iter(capacity) if capacity is not None else None
     for lines in logs:
         cap_run = next(capacity_runs, None) if capacity_runs is not None else None
@@ -2734,7 +2797,8 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
         runs, start_stats, progress=progress, abort=abort,
         total=nonempty_count(logs), with_outages=True, capacity=tracks,
         phases=model_phases(rbd), hierarchies=model_hierarchies(rbd),
-        tags=model_tags(rbd))
+        tags=model_tags(rbd),
+        paths=SystemPaths(rbd) if rbd is not None else None)
     result["units"] = units
     return result
 
