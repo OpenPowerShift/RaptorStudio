@@ -333,6 +333,9 @@ say how many runs their figures are from. The *Overview* cards follow the
 status bar, and each digit rolls up or down to its new value. (To have
 the numbers change at once, turn off *Live figures* in Preferences ▸ Appearance.) The other tabs are redrawn at most
 every 10 seconds, and a chart keeps its picture on screen while it is redrawn.
+* In *Tables*, a number that the last update changed is tinted for about a
+second. *Highlight changes* in Preferences ▸ Appearance limits this to bigger
+changes, or turns it off.
 * *Event Log* lists the runs whose logs are ready, in run order. A finished
 run's log does not change.
 * *Report Text* shows the start of each report so far, marked *Preliminary*.
@@ -356,6 +359,44 @@ event log. See <<panel-drivers>>.
 Run, Final Results and Interim Cost. *Save As…* and *Export Data Files…* are
 on this tab.
 |===
+
+On the averaged *Overview* cards, *±* is half the confidence interval of the
+mean: `0.9942`, `± 0.0016 (95 %)` says the true mean is probably between 0.9926
+and 0.9958. It narrows as runs finish. A card marked *>* has none, because its
+value is only a lower bound.
+
+In *Tables*, point at a column heading to see what it counts. The headings stay
+in sight as you scroll. *Delays* under *Spare pools*, for example, is the
+average number of times per run that a spare was needed and none was in stock;
+it is a count, not a time.
+
+[[stop-early]]
+==== Stop early when the result is precise enough
+
+*Stop early when* is on the *Overview* and under *Trials* in the Run panel. It
+is one setting shown in two places. Tick it and choose the measure, how precise
+it must be, and the confidence. *Trials* is then the most the run will do. For
+availability, reliability and delivered capacity fraction, the precision is a
+share of the part that is lost, as in <<dialog-precision>>.
+
+* You can turn it on or off, or change it, during a run.
+* The run is checked at set points, after at least 50 runs. Once the target is
+met, it finishes the runs already started on the other cores and ends.
+* It never ends early while no run has had an outage: there is nothing yet to
+judge the precision by.
+* The line under it says how precise the runs so far are, and about how many
+more the target needs.
+
+When a run ends early, *Use these trials* sets *Trials* to the number of runs
+it took and turns the option off, as one undo step. When all the trials ran and
+the target was *not* reached, the *Overview*, the status bar and the report say
+so, and *Raise trials to…* sets *Trials* to about what the target needs. The
+next run starts again from the first trial.
+
+The same model, seed, cores and settings end after the same number of runs with
+the same results. If you change the setting during a run, the run records the
+one it ended by. Studies that compare options (Scenarios, Sensitivity and
+the others) always run all their trials, so that the options stay paired.
 
 Each result table has its own *Copy* and *CSV* (comma-separated values) icon buttons in its header. A table that a run did not produce keeps a tab that explains what to turn on. Where it can, the tab also offers a button that turns the setting on and runs again.
 
@@ -435,7 +476,7 @@ The line at the top says what the next run will be. It also says whether the mod
 |Section |What it sets
 
 |Experiment |*Trials*, *Precision…*, *Presets ▾* (Quick check, Steady state,
-Endurance / convergence, Endgame), *Stop at* (time, system failures, or phase
+Endurance / convergence, Endgame), <<stop-early,*Stop early when*>>, *Stop at* (time, system failures, or phase
 cycles), and *Statistics from*.
 |More options |*Model scope* (whole model or one hierarchy), *Cores*, *Seed*
 (fixed to Raptor 7, a new value for each run, or a number), and *Streams* (as

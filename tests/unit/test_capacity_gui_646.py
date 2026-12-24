@@ -5,7 +5,7 @@
   window, as Capacity_Weighted_Availability does.
 * the downtime drivers read the statistics start from the run manifest,
   where it really is (a top-level key).
-* the Overview shows the delivered fraction when the run made capacity
+* the Overview shows the delivered capacity fraction when the run made capacity
   analysis.
 """
 from __future__ import annotations
@@ -146,7 +146,7 @@ def test_gui_drivers_read_the_statistics_start_from_the_manifest():
 
 def test_overview_shows_the_delivered_fraction_with_capacity(qapp):
     dock, report_data = _dock("Capacity2", qapp)
-    card = dock._cards["Delivered fraction"]
+    card = dock._cards["Delivered capacity fraction"]
     assert not card.isHidden()
     from raptor.api.results import capacity_values
     want = sum(capacity_values(d)["capacity_weighted_availability"]
@@ -159,7 +159,7 @@ def test_overview_shows_the_delivered_fraction_with_capacity(qapp):
 
 def test_overview_hides_the_delivered_fraction_without_capacity(qapp):
     dock, _ = _dock("TwoBlockRedundancy", qapp)
-    assert dock._cards["Delivered fraction"].isHidden()
+    assert dock._cards["Delivered capacity fraction"].isHidden()
     grid = dock._card_grid
     assert grid.getItemPosition(
         grid.indexOf(dock._cards["Reliability"]))[:2] == (0, 1)

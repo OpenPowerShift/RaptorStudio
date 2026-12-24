@@ -87,7 +87,12 @@
         "raptor/gui/ui/prepared_results.py",
         "raptor/gui/ui/preview_note.py",
         "raptor/gui/widgets/rolling_number.py",
-        "raptor/gui/widgets/side_nav.py"
+        "raptor/gui/widgets/side_nav.py",
+        "raptor/gui/ui/column_tips.py",
+        "raptor/gui/ui/early_stop.py",
+        "raptor/gui/widgets/change_flash.py",
+        "raptor/gui/widgets/sticky_headers.py",
+        "raptor/gui/widgets/stop_when.py"
       ],
       "line": 91.5,
       "branch": 79.5,

@@ -5143,7 +5143,7 @@ Returns {run_id, model_id, model_hash, runs, requested_runs, truncated,
 wall_seconds, summary, warnings, caveats}; `summary` has each metric
 with min/mean/max/stdev/sem. With capacity analysis on, `summary` adds
 Units_Produced, Mean_Flow, Mean_Capacity, Capacity_Weighted_Availability
-(Mean_Flow / FlowGenerated: the delivered fraction, where Availability
+(Mean_Flow / FlowGenerated: the delivered capacity fraction, where Availability
 only means some flow got through) and Lost_Flow.  `caveats` is the model-validation subset
 of `warnings` (surfaced separately so a client can show them first).
 `outages` is {outages, runs, up_time, between, few}: working time per

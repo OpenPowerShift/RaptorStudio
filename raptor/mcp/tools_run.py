@@ -277,7 +277,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     wall_seconds, summary, warnings, caveats}; `summary` has each metric
     with min/mean/max/stdev/sem. With capacity analysis on, `summary` adds
     Units_Produced, Mean_Flow, Mean_Capacity, Capacity_Weighted_Availability
-    (Mean_Flow / FlowGenerated: the delivered fraction, where Availability
+    (Mean_Flow / FlowGenerated: the delivered capacity fraction, where Availability
     only means some flow got through) and Lost_Flow.  `caveats` is the model-validation subset
     of `warnings` (surfaced separately so a client can show them first).
     `outages` is {outages, runs, up_time, between, few}: working time per
@@ -493,7 +493,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     if "Capacity_Weighted_Availability" in data["summary"]:
         md += ("\n\nCapacity analysis: `Availability` counts any flow reaching "
                "the end; `Capacity_Weighted_Availability` (Mean_Flow / "
-               "FlowGenerated) is the delivered fraction, and `Lost_Flow` the "
+               "FlowGenerated) is the delivered capacity fraction, and `Lost_Flow` the "
                "flow not delivered.")
     from raptor.api.run import streams_note
     if workers_auto:

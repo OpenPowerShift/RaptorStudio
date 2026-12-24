@@ -174,7 +174,7 @@ SOURCES: tuple[str, ...] = (
     "capacity lost", "flow delivered", "capacity available",
     "every run (lowest to highest)", "8 runs in 10", "mean flow",
     "capacity target", "flow", "share of lost capacity", "share of lost energy",
-    "capacity-weighted availability", "the lost flow", "the cost",
+    "delivered capacity fraction", "the lost flow", "the cost",
     "system downtime", "flow \u00d7 time", "failures a run",
     # a heatmap's colour key
     "share of the row's downtime",

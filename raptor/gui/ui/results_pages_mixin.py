@@ -77,7 +77,7 @@ class ResultsPagesMixin(_Base):
         def _populate_details(self, lines: list[str]) -> Any: ...
         _report_data: list[Any]
         @staticmethod
-        def _scroll_wrap(widget: Any) -> Any: ...
+        def _scroll_wrap(widget: Any, page: str = ...) -> Any: ...
         def _section_widget(self, title: str, columns: list[str], rows: Any, *, sort_key: str | None = ..., default_sort: Any = ..., keep_report_order: bool | None = ...) -> Any: ...
         _selected_block_names_fn: Any  # really None
         @staticmethod
@@ -123,7 +123,7 @@ class ResultsPagesMixin(_Base):
             f"Flow generated: {generated:,}   ·   "
             f"Units produced: {summary.units.mean:,.2f}"
             + (f"   ·   Mean flow: {mean_flow:,.2f} "
-               f"(capacity-weighted availability {wave:.2%})"
+               f"(delivered capacity fraction {wave:.2%})"
                if wave is not None else "")
             + "   ·   Flow loss (min · avg · max): "
             + " · ".join(f"{x:,.2f}" for x in (
@@ -135,8 +135,8 @@ class ResultsPagesMixin(_Base):
         head.setToolTip(
             "Flow Generated: supply fed into the Start node each trial.\n"
             "Units Produced: total flow that made it through the system.\n"
-            "Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the\n"
-            "capacity-weighted availability, the share of the flow delivered (Ao only asks whether\n"
+            "Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is\n"
+            "the delivered capacity fraction, the share of the flow delivered (Ao only asks whether\n"
             "any flow got through).\n"
             "Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it\n"
             "(minimum, average and maximum over the runs).")
@@ -231,7 +231,7 @@ class ResultsPagesMixin(_Base):
         mean_flow = mean(lambda c: c.nodes[c.system_node_id].ave_flow)
         generated = caps[0].flow_generated
         weighted = (f"   ·   Mean flow: {mean_flow:,.2f} "
-                    f"(capacity-weighted availability {mean_flow / generated:.2%})"
+                    f"(delivered capacity fraction {mean_flow / generated:.2%})"
                     if mean_flow is not None and generated else "")
         head = QLabel(
             f"Flow generated: {generated:,}   ·   "
@@ -245,8 +245,8 @@ class ResultsPagesMixin(_Base):
         head.setToolTip(
             "Flow Generated: supply fed into the Start node each trial.\n"
             "Units Produced: total flow that made it through the system.\n"
-            "Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the\n"
-            "capacity-weighted availability, the share of the flow delivered (Ao only asks whether\n"
+            "Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is\n"
+            "the delivered capacity fraction, the share of the flow delivered (Ao only asks whether\n"
             "any flow got through).\n"
             "Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it\n"
             "(minimum, average and maximum over the runs).")

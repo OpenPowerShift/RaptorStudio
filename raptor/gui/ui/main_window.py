@@ -1486,6 +1486,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results_dock.raise_()
         self._setup_dock_toggle(self._run_toggle_action, self._run_dock)
         self._run_panel.experiment_changed.connect(self._on_panel_experiment)
+        self._run_panel.stop_when_changed.connect(self._set_stop_when)
+        self._results.stop_when_changed.connect(self._set_stop_when)
+        self._results.use_trials.connect(self._use_trials)
         self._init_own_streams_toggle()
         self._run_panel.system_config_changed.connect(
             self._on_system_config_changed)

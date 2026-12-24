@@ -12,6 +12,8 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
+from raptor.gui.run_text import ended_early_text, precision_missed_text
+from raptor.gui.ui.early_stop import EarlyStop
 import math
 import threading
 import time
@@ -199,6 +201,7 @@ class BackgroundRunMixin(_Base):
         report_choices = self._report_choices()
         run_options = self._batch_run_options(report_choices)
         event_delay = self._effective_event_delay()
+        stop_when = self._current_experiment()["stop_when"]
         state: dict = {"done": False, "progress": (0, num_runs),
                        "snapshot": None, "paused": False,
                        # Explicit worker phase. The poll uses it to stop
@@ -206,6 +209,8 @@ class BackgroundRunMixin(_Base):
                        # the ordinary batch is over, and to present the
                        # baseline exactly once while importance runs.
                        "phase": "baseline", "baseline_ready": False}
+        early_stop = EarlyStop(stop_when, num_runs)
+        self._early_stop: Any = early_stop
         # `resume_ev` cleared = paused (Event.wait blocks while clear);
         # Resume sets it, Pause clears it again.
         resume_ev = threading.Event()
@@ -309,6 +314,7 @@ class BackgroundRunMixin(_Base):
                 # `list.append()` is GIL-atomic; a poll landing mid-append
                 # just reads one run behind, same as `progress` already can.
                 state["report_data"] = report_data
+                early_stop.watch(report_data)
                 scratch.append(report_data)
                 state["cap_lines"] = cap_lines
                 state["ao_lines"] = ao_lines
@@ -518,6 +524,7 @@ class BackgroundRunMixin(_Base):
                     worker_limit=lambda: state["workers_now"],
                     stop_check=stop_check,
                     skip_check=skip_check,
+                    enough_check=early_stop.check,
                     ao_plot_interval=self._effective_run_interval(
                         "ao_interval"),
                     cost_plot_interval=self._effective_run_interval(
@@ -528,6 +535,7 @@ class BackgroundRunMixin(_Base):
                     on_early=(publisher.on_early if feed == "early"
                               else publisher.on_series),
                     logs_store=streams.get("event_log"))
+                early_stop.record(run_metadata, report_notes)
                 attribution = None
                 from raptor.core.event_log_store import has_lines
                 if has_lines(logs):
@@ -1033,6 +1041,12 @@ class BackgroundRunMixin(_Base):
                 else:
                     self._statusbar.showMessage(
                         f"Stopped after {plural(len(logs), 'run')} — results ready")
+            elif ended := (state.get("run_metadata") or {}).get("ended_early"):
+                self._statusbar.showMessage(ended_early_text(ended))
+                self._beacon_completed(len(report_data))
+            elif missed := (state.get("run_metadata") or {}).get("precision_missed"):
+                self._statusbar.showMessage(precision_missed_text(missed))
+                self._beacon_completed(len(report_data))
             else:
                 self._statusbar.showMessage(
                     f"Completed {plural(len(logs), 'run')} successfully — results "
@@ -1052,6 +1066,7 @@ class BackgroundRunMixin(_Base):
             self._pause_action.setText("Pause")
             self._bg_baseline_presented = False
             self._bg_baseline_presenting = False
+            self._early_stop = None
 
     def _toggle_bg_pause(self):
         # Pre-arm: Pause before any Run kicks off a stepped session

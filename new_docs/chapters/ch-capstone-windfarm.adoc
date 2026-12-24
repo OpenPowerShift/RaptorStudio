@@ -110,7 +110,7 @@ are enough, because the crane and the spares act on different waits.
   tab. Note the *Grand total*.
 . Select the *Summary* tab. Note the *SEM* of *Total cost* and of *Mean
   flow*.
-. Select the *Overview* tab. Note the value on the *Delivered fraction*
+. Select the *Overview* tab. Note the value on the *Delivered capacity fraction*
   card: the energy, with more digits than the *Capacity* tab shows.
 . Scroll down below the cards to the line that starts *Capacity
   delivered*.
