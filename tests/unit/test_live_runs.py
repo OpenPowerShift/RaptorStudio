@@ -1,8 +1,14 @@
 """A parallel batch tells a live view of each run as its worker finishes it
-(`raptor.api.insight.live_runs`), without touching the results."""
+(`raptor.api.insight.live_runs`), without touching the results.
+
+Nothing here may import `raptor.gui`: one such import marks the whole module
+`gui`, and the engine coverage tier then runs none of it.
+"""
 from __future__ import annotations
 
 import pathlib
+
+import pytest
 
 from raptor.api.insight.attribution import batch_fold
 from raptor.api.insight.live_runs import (
@@ -94,40 +100,6 @@ def test_a_bigger_batch_keeps_fewer_points_a_run():
     assert FEWEST_POINTS <= points_per_run(3_000) < MOST_POINTS
 
 
-def test_the_first_preview_waits_for_every_worker_but_not_long(monkeypatch):
-    from types import SimpleNamespace
-
-    from raptor.gui.ui import partial_results
-
-    clock = [100.0]
-    monkeypatch.setattr(partial_results, "time",
-                        SimpleNamespace(monotonic=lambda: clock[0]))
-    shown: list = []
-
-    def publisher():
-        return partial_results.PartialPublisher(
-            shown.append, total=50, workers=3, batch=[])
-
-    def run():
-        return SimpleNamespace(row=object(), trial=None, ao=[{"t": [1]}],
-                               cap=[], cost=[])
-
-    first = publisher()
-    first.on_early(run())
-    first.on_early(run())
-    assert not shown
-    first.on_early(run())                   # one from each worker
-    assert [snap.done for snap in shown] == [3]
-    assert shown[0].preview and len(shown[0].ao_runs) == 3
-
-    shown.clear()
-    slow = publisher()
-    slow.on_early(run())
-    clock[0] += partial_results.FIRST_PREVIEW + 0.1
-    slow.flush()
-    assert [snap.done for snap in shown] == [1]
-
-
 def test_a_live_view_does_not_make_the_chunks_build_cost_rows():
     """Cost rows take longer than the run on a long horizon, and asking for
     them can change a phased model's draw order: only the batch asks."""
@@ -152,3 +124,83 @@ class _Heard:
 
     def put(self, summary) -> None:
         self.heard.append(summary)
+
+
+# The same, in this process: a sequential batch, and a worker's own code.
+
+def _alone(rbd, **early):
+    ao: list[str] = []
+    rows: list = []
+    cost: list[str] = []
+    logs = run_simulation(rbd, num_runs=3, num_workers=1, seed=11, _ao_sink=ao,
+                          _cost_sink=cost, _report_sink=rows,
+                          _capacity_sink=[], **early)
+    return logs, ao, cost, [row.availability for row in rows]
+
+
+@pytest.fixture(scope="module")
+def costed():
+    return load_rbd(str(GOLD / "NestedHierarchyCost" / "input.rbd"))
+
+
+def test_a_sequential_batch_tells_every_run_in_order(costed):
+    told: list = []
+    plain = _alone(costed)
+    fed = _alone(costed, early_factory=SummaryFactory(), on_early=told.append)
+    assert fed == plain and plain[1] and plain[2]
+    assert [s.row.availability for s in told] == plain[3]
+    assert all(s.cost for s in told)
+
+
+class _BreaksAfterOne:
+    """Makes one summary, then fails."""
+
+    def __init__(self) -> None:
+        self.asked = 0
+
+    def __call__(self, rbd):
+        return self
+
+    def summarise(self, *_run):
+        self.asked += 1
+        if self.asked > 1:
+            raise RuntimeError("no view today")
+        return "first"
+
+
+def test_a_view_that_breaks_leaves_a_sequential_batch_alone(costed):
+    plain = _alone(costed)
+    told: list = []
+    assert _alone(costed, early_factory=_Broken(), on_early=told.append) == plain
+    assert told == []
+    maker = _BreaksAfterOne()
+    assert _alone(costed, early_factory=maker, on_early=told.append) == plain
+    assert told == ["first"] and maker.asked == 2       # and not asked again
+
+
+def _chunk(rbd, factory):
+    head = (render_rbds(rbd), 3, 1000, 10.0, 720.0, False, 0, "",
+            None, None, None, None, None)
+    result = runner._run_chunk_worker((*head, True, factory))
+    return result["ao"], result["cost"]
+
+
+def test_a_view_that_breaks_in_a_worker_leaves_its_chunk_alone(costed, monkeypatch):
+    heard = _Heard()
+    monkeypatch.setattr(runner, "_EARLY_QUEUE", heard)
+    plain = _chunk(costed, None)
+    assert plain[1]
+    assert _chunk(costed, _Broken()) == plain
+    assert heard.heard == []
+    assert _chunk(costed, _BreaksAfterOne()) == plain
+    assert heard.heard == ["first"]
+
+
+def test_the_row_tee_passes_rows_on_and_keeps_them_until_taken():
+    sink = ["header"]
+    tee = runner._RowTee(sink)
+    tee.append("a")
+    tee.extend(row for row in ("b", "c"))
+    assert sink == ["header", "a", "b", "c"] and len(tee) == 4
+    assert tee.take() == ["a", "b", "c"]
+    assert tee.take() == [] and len(tee) == 4
