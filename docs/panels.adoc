@@ -335,7 +335,7 @@ is filled in:
 |===
 |Tab |What it shows
 
-|Overview |The *System health* bar, which shows the share of simulated time spent up, degraded, and down, averaged across runs. A *Mission health* bar for a phased model. The run-settings line and the headline cards: Availability, Reliability, mean time between downing events (MTBDE), mean down time (MDT), mean time between maintenance (MTBM), mean maintenance time (MMT), and System Failures. Each card shows the value before the last run, the change, and whether the change is larger than the run-to-run spread. *Clear comparison* forgets the previous run.
+|Overview |The *System health* bar, which shows the share of simulated time spent up, degraded, and down, averaged across runs. A *Mission health* bar for a phased model. The run-settings line and the headline cards: Availability, Reliability, mean time between downing events (MTBDE), mean down time (MDT), mean time between maintenance (MTBM), mean maintenance time (MMT), and System Failures. Each card shows the value before the last run, the change, and whether the change is larger than the run-to-run spread. *Clear comparison* forgets the previous run. *Play the story* opens xref:reference:dialogs.adoc#dialog-results-story[Results Story].
 |Drivers |Which elements, and which kind of waiting, caused the system's
 downtime (and, with capacity analysis, its lost capacity), calculated from the
 event log. It shows the cause breakdown, the outage anatomy, and year-by-year
@@ -375,6 +375,7 @@ its child cannot be compared with each other.
 |*Baseline* |Stores this run's hierarchy table so the next run can show what
 moved.
 |*Phases* |Mission only or all phases, for a phased model.
+|*Animate* |Draws the chart step by step, or from left to right, in the order the simulation produced it. Shown for the charts that support it.
 |*Export* |*Copy*, portable network graphics (PNG), scalable vector graphics (SVG), portable document format (PDF), the chart's data as CSV, and, for a chart over time, every recorded plot row. *Page size* chooses Screen, Slide, A4, or A3.
 |===
 

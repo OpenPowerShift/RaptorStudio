@@ -223,10 +223,10 @@ def test_rebuild_keeps_the_users_zoom(view):
 
 
 def test_ribbon_coverage_counts_sub_pixel_outages_as_their_share():
-    from raptor.gui.ui.chart_widget import _ribbon_coverage
+    from raptor.api.insight.axes import ribbon_coverage
     # 100 columns over 100 years: a 0.1-year outage is 0.1 % of a column,
     # not a whole red pixel (which used to make the row look down).
-    cov = _ribbon_coverage([[50.0, 50.1]], 100, 0.0, 100.0)
+    cov = ribbon_coverage([[50.0, 50.1]], 100, 0.0, 100.0)
     assert sum(cov) == pytest.approx(0.1)
     assert max(cov) < 0.2
 

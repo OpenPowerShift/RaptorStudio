@@ -47,12 +47,14 @@ from raptor.api.insight import (
     charts, cost_series, hierarchy as hier, ranking, timecharts,
 )
 from raptor.api.insight.axes import pct
+from raptor.api.insight.playback import draw_seconds, motion
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
 from raptor.gui.ui.chart_jobs import ChartJobs
 from raptor.gui.ui.chart_group_overview import (
     ASPECT, CardData, ChartGroupOverview, Section,
 )
+from raptor.gui.ui.chart_motion import RevealClock
 from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
@@ -317,6 +319,7 @@ class ChartsPage(QWidget):
         self.stack = QStackedWidget()
         self.chart = ChartWidget()
         self.chart.locate_requested.connect(self.locate_requested)
+        self._clock = RevealClock(self.chart)
         self._jobs = ChartJobs(self)
         self._jobs.ready.connect(self._on_chart_built)
         #: the token of the chart being built for the pane, if one is
@@ -560,6 +563,13 @@ class ChartsPage(QWidget):
         bar.addWidget(self.capacity_target_button)
         bar.addWidget(self.capacity_axis_button)
         bar.addWidget(self.floor_button)
+        self.animate_button = QToolButton()
+        self.animate_button.setText("Animate")
+        self.animate_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.animate_button.setAccessibleName("Animate this chart")
+        self.animate_button.clicked.connect(self.animate_chart)
+        self.animate_button.hide()
+        bar.addWidget(self.animate_button)
         self.export_button = QToolButton()
         self.export_button.setText("Export")
         self.export_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -2447,7 +2457,10 @@ class ChartsPage(QWidget):
         # keep the reader's zoomed window rather than snapping back.
         same = key == self._shown_key
         self._shown_key = key
+        if spec is not self.chart.spec():
+            self._clock.finish()
         self.chart.set_spec(spec, keep_view=same)
+        self._sync_animate()
         # The caption is already printed under the chart. Repeating it as the
         # widget tooltip made it fight the per-mark tooltips (the bubble map's
         # "Low right..." advice appeared over points whose own tooltip names
@@ -2899,8 +2912,27 @@ class ChartsPage(QWidget):
         return int((self._inputs.get("attribution") or {}).get("runs") or 0) \
             if entry is not None else 0
 
+    def animate_chart(self) -> None:
+        """Draw the chart on screen from the start, as the story does."""
+        if not self.motion_reduced():
+            self._clock.start(draw_seconds(self.chart.spec()))
+
+    def _sync_animate(self) -> None:
+        """Animate is offered for a chart on screen that has a motion."""
+        reduced = self.motion_reduced()
+        self.animate_button.setVisible(
+            bool(self.selected_key()) and bool(motion(self.chart.spec())))
+        self.animate_button.setEnabled(not reduced)
+        self.animate_button.setToolTip(
+            "Reduce motion is on (Preferences > Appearance): the animation is off."
+            if reduced else
+            "Draw this chart step by step, in the order the simulation "
+            "produced it")
+
     def sync_motion_setting(self) -> None:
         """Apply a changed Reduce motion setting: stop and disable Play."""
+        self._clock.finish()
+        self._sync_animate()
         if self.motion_reduced():
             self.stop_hops(reset=True)
         else:
@@ -2964,6 +2996,7 @@ class ChartsPage(QWidget):
 
     def hideEvent(self, event) -> None:  # noqa: N802 - Qt override
         self.stop_hops()
+        self._clock.finish()
         super().hideEvent(event)
 
     def _show_missing(self, title: str, text: str, action: str) -> None:

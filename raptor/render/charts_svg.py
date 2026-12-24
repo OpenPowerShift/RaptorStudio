@@ -15,13 +15,14 @@ import itertools
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
-    period_axis, place_labels, tick_text,
+    period_axis, place_labels, ribbon_coverage, tick_text,
 )
 from raptor.api.insight import palette as _palette
 from raptor.api.insight.charts import ChartSpec
@@ -342,6 +343,8 @@ def _frame(out: list[str], spec: ChartSpec, area: _Box, *,
                    f"text-anchor='middle' fill='{INK}' font-family='sans-serif' "
                    f"transform='rotate(-90 {_fmt(cx)} {_fmt(cy)})'>"
                    f"{_esc(y_title)}</text>")
+    if _ANIMATED.get():
+        out.append(f"{_PLOT_MARK}{_fmt(box.left)} {_fmt(box.width)}")
     return frame
 
 
@@ -412,6 +415,38 @@ def _fmt_of(spec: ChartSpec) -> str:
     return str(spec.provenance.get("format", ""))
 
 
+# -- charts that draw themselves (`raptor.render.story_html`) -------------
+
+#: Set while `render(animated=True)` draws. A plain SVG carries none of this.
+_ANIMATED: ContextVar[bool] = ContextVar("raptor_svg_animated", default=False)
+#: Left by `_frame`: what follows is the data, and where the plot is.
+_PLOT_MARK = "<!--plot "
+
+
+def _step(out: list[str], start: int, how: str) -> None:
+    """Group what was drawn since `start` as one step of the animation."""
+    if _ANIMATED.get() and len(out) > start:
+        out[start:] = [f"<g class='step {how}'>", *out[start:], "</g>"]
+
+
+def _sweepable(body: list[str], sweep: bool) -> list[str]:
+    """The drawn chart with its data in a group the page can uncover from
+    left to right. The clip starts open, so a page without scripts (or on
+    paper) shows the finished chart."""
+    at = next((i for i, part in enumerate(body) if part.startswith(_PLOT_MARK)), None)
+    if at is None:
+        return body
+    left, width = (float(v) for v in body[at][len(_PLOT_MARK):].split())
+    rest = [part for part in body[at + 1:] if not part.startswith(_PLOT_MARK)]
+    if not sweep:
+        return body[:at] + rest
+    return [*body[:at],
+            "<clipPath id='pat-sweep'><rect class='sweep' x='0' y='0' "
+            f"width='{_fmt(left + width + 40)}' height='4000' "
+            f"data-left='{_fmt(left)}' data-width='{_fmt(width + 40)}'/></clipPath>",
+            "<g clip-path='url(#pat-sweep)'>", *rest, "</g>"]
+
+
 # -- the charts ----------------------------------------------------------
 
 
@@ -440,14 +475,20 @@ def _dot_plot(spec: ChartSpec, area: _Box) -> list[str]:
     _quartile_lines(out, spec, frame, at_share=False)
     diameter, levels = fit_dots([frame.x(v) for v in values], box.height * 0.85)
     radius = diameter / 2 - 0.6
+    if spec.provenance.get("arrival"):
+        from raptor.api.insight.playback import landing_levels
+        levels = landing_levels(levels)
+    higher = spec.provenance.get("higher_is_better", True)
     for value, (x, level) in zip(values, levels, strict=True):
+        start = len(out)
         y = box.bottom - diameter / 2 - level * diameter
-        if target is None or value >= target:
+        if target is None or (value >= target if higher else value <= target):
             out.append(f"<circle cx='{_fmt(x)}' cy='{_fmt(y)}' r='{_fmt(radius)}' "
                        f"fill='{ACCENT}'/>")
         else:
             out.append(f"<circle cx='{_fmt(x)}' cy='{_fmt(y)}' r='{_fmt(radius)}' "
                        f"fill='none' stroke='{STOP}' stroke-width='1.4'/>")
+        _step(out, start, "drop")
     if target is not None:
         _target_line(out, frame, target, horizontal=False,
                      label=f"target {format_value(target, fmt, 5)}")
@@ -616,11 +657,13 @@ def _bars(spec: ChartSpec, area: _Box, rows: list[dict], *, fmt: str,
     bar_h = max(2.0, min(26.0, band * 0.64))
     for i, (row, label) in enumerate(zip(rows, labels, strict=True)):
         top = box.top + i * band + (band - bar_h) / 2
+        start = len(out)
         end = draw(out, frame, row, top, bar_h)
         _name_lines(out, area.left + gutter - 8, top + bar_h / 2, str(row["name"]),
                     gutter - 8)
         out.append(_text(box.left + (end or 0.0) + 6, top + bar_h / 2 + 4, label,
                          size=10))
+        _step(out, start, "grow")
     return out
 
 
@@ -700,6 +743,8 @@ def _waterfall(spec: ChartSpec, area: _Box) -> list[str]:
         return []
     operational = spec.provenance.get("operational")
     ends = [float(s["to"]) for s in steps] + [float(s["from"]) for s in steps]
+    if _number(operational) and _target(spec) is not None:
+        ends.append(float(_target(spec) or 0.0))
     span = max(ends) - min(ends)
     low, high = nice_range(min(ends) - 0.35 * span, max(ends), 5)
     low = max(0.0, low)
@@ -718,6 +763,7 @@ def _waterfall(spec: ChartSpec, area: _Box) -> list[str]:
     box = frame.box
     width = box.width / columns
     for i, step in enumerate(steps):
+        start = len(out)
         x = box.left + i * width
         y0, y1 = frame.y(float(step["from"])), frame.y(float(step["to"]))
         out.append(_rect(x + width * 0.15, min(y0, y1), width * 0.7,
@@ -741,10 +787,12 @@ def _waterfall(spec: ChartSpec, area: _Box) -> list[str]:
                              anchor="middle", colour=_ink_on(fill)))
         out.append(_lines(x + width / 2, box.bottom + 15, names[i], size=10,
                           anchor="middle", step=12))
+        _step(out, start, "fall")
     if not _number(operational):
         return out
     end = float(steps[-1]["to"])
     x = box.left + len(steps) * width
+    start = len(out)
     out.append(_rect(x + width * 0.15, frame.y(end), width * 0.7,
                      max(1.5, box.bottom - frame.y(end)), ACCENT))
     out.append(_text(x + width / 2, frame.y(end) - 4, format_value(end, "percent", 6),
@@ -752,6 +800,12 @@ def _waterfall(spec: ChartSpec, area: _Box) -> list[str]:
     out.append(_text(x + width / 2, box.bottom + 15,
                      "achieved" if _number(operational) else "rest", size=10,
                      anchor="middle"))
+    _step(out, start, "fall")
+    target = _target(spec)
+    if target is not None and low <= target <= high:
+        # the window draws it; a saved waterfall had no target
+        _target_line(out, frame, target, horizontal=True,
+                     label=f"target {format_value(target, 'percent', 5)}")
     return out
 
 
@@ -1128,6 +1182,7 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
     band = box.height / len(rows)
     bar_h = max(2.0, min(12.0, band * 0.32))
     for i, row in enumerate(rows):
+        start = len(out)
         top = box.top + i * band + band / 2 - bar_h - 1
         for j, (key, colour, sem_key) in enumerate((("value", ACCENT, "sem"),
                                                     ("downtime", MUTED, "downtime_sem"))):
@@ -1146,6 +1201,7 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
                              format_value(value, "percent", 3), size=9))
         _name_lines(out, area.left + gutter - 8, top + bar_h + 1, str(row["name"]),
                     gutter - 8)
+        _step(out, start, "grow")
     return out
 
 
@@ -1547,6 +1603,46 @@ def _icicle(spec: ChartSpec, area: _Box) -> list[str]:
     return _with_footnote(area, draw, limit=8)
 
 
+#: Shades between the state colours: enough to look continuous, few enough
+#: that neighbouring columns merge and a long run's row stays small.
+_RIBBON_SHADES = 12
+
+
+def _ribbon_cells(row: dict, box: _Box, start: float, end: float
+                  ) -> list[tuple[float, float, str]]:
+    """(x0, x1, colour) for a run's stretches that are not fully up.
+
+    As the window paints it: a column takes the time-weighted mix of the
+    states inside it. One pixel at least for every outage turned a run that
+    was 98 % up solid red, and the partly-down amber was not drawn at all."""
+    n = max(1, round(box.width))
+    red = ribbon_coverage(row.get("red"), n, start, end)
+    amber = ribbon_coverage(row.get("yellow"), n, start, end)
+
+    def shade(i: int) -> tuple[int, int]:
+        r, a = red[i], amber[i]
+        if r + a > 1.0:
+            r, a = r / (r + a), a / (r + a)
+        return math.ceil(r * _RIBBON_SHADES), math.ceil(a * _RIBBON_SHADES)
+
+    cells = []
+    for (r, a), group in itertools.groupby(range(n), key=shade):
+        columns = list(group)
+        if r or a:
+            total = max(_RIBBON_SHADES, r + a)
+            colour = _blend(((UP, total - r - a), (DEGRADED, a), (DOWN, r)))
+            cells.append((box.left + columns[0], box.left + columns[-1] + 1, colour))
+    return cells
+
+
+def _blend(parts: Sequence[tuple[str, int]]) -> str:
+    """The weighted mean of some `#rrggbb` colours."""
+    total = sum(weight for _colour, weight in parts) or 1
+    return "#" + "".join(
+        f"{round(sum(int(c[k:k + 2], 16) * w for c, w in parts) / total):02x}"
+        for k in (1, 3, 5))
+
+
 def _ribbon(spec: ChartSpec, area: _Box) -> list[str]:
     rows = [row for row in spec.series if row.get("span")]
     if not rows:
@@ -1570,9 +1666,8 @@ def _ribbon(spec: ChartSpec, area: _Box) -> list[str]:
     for i, row in enumerate(rows):
         y = box.top + i * height
         out.append(_rect(box.left, y, box.width, max(1.0, height - 0.4), UP))
-        for a, b in row.get("red") or []:
-            x0, x1 = frame.x(float(a)), frame.x(float(b))
-            out.append(_rect(x0, y, max(1.0, x1 - x0), max(1.0, height - 0.4), DOWN))
+        for x0, x1, colour in _ribbon_cells(row, box, start, end):
+            out.append(_rect(x0, y, x1 - x0, max(1.0, height - 0.4), colour))
         if row.get("name"):
             out.append(_text(area.left + gutter - 6, y + height / 2 + 4,
                              _shrink(str(row.get("label") or row["name"]),
@@ -2142,8 +2237,13 @@ PAGES: dict[str, tuple[int, int, tuple[str, str] | None]] = {
 
 def render(spec: ChartSpec, *, width: int = WIDTH, height: int = HEIGHT,
            page: str | None = None, background: str = "#ffffff",
-           text_colour: str = INK, id_prefix: str = "") -> str:
+           text_colour: str = INK, id_prefix: str = "",
+           animated: bool = False) -> str:
     """One ChartSpec as a complete SVG document.
+
+    `animated` groups the data into steps, or behind a clip to sweep, for a
+    page whose script plays them (`story_html`); as it stands the drawing is
+    the finished chart either way.
 
     `page` (a `PAGES` name) sets the size, overriding `width` and `height`.
     No label is ever shortened: names wrap onto more lines, and a treemap
@@ -2152,10 +2252,14 @@ def render(spec: ChartSpec, *, width: int = WIDTH, height: int = HEIGHT,
     in one HTML page (the report): repeated ids are invalid there."""
     # money in the spec's currency (`provenance["currency"]`, else the
     # caller's), for every tick, bar label and reading
-    with currency(spec.provenance.get("currency")):
-        return _render(spec, width=width, height=height, page=page,
-                       background=background, text_colour=text_colour,
-                       id_prefix=id_prefix)
+    token = _ANIMATED.set(animated)
+    try:
+        with currency(spec.provenance.get("currency")):
+            return _render(spec, width=width, height=height, page=page,
+                           background=background, text_colour=text_colour,
+                           id_prefix=id_prefix)
+    finally:
+        _ANIMATED.reset(token)
 
 
 def _render(spec: ChartSpec, *, width: int, height: int, page: str | None,
@@ -2209,7 +2313,11 @@ def _render(spec: ChartSpec, *, width: int, height: int, page: str | None,
     bottom = height - CAPTION_H - LINE_H * max(0, len(caption) - 1)
     area = _Box(PAD, top + 4, width - PAD, bottom)
     renderer = _RENDERERS.get(spec.kind)
-    body.extend(renderer(spec, area) if renderer is not None else [])
+    drawn = renderer(spec, area) if renderer is not None else []
+    if _ANIMATED.get():
+        from raptor.api.insight.playback import motion
+        drawn = _sweepable(drawn, motion(spec) == "sweep")
+    body.extend(drawn)
     if caption:
         body.append(_lines(PAD, height - 9 - LINE_H * (len(caption) - 1), caption,
                            colour=text_colour))

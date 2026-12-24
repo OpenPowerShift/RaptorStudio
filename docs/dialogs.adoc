@@ -2101,6 +2101,53 @@ also a little optimistic: a rerun often shows slightly less.
 *See also:* <<dialog-what-if>>,
 xref:reference:manual.adoc#analysis-words[Words the analysis tools use].
 
+[[dialog-results-story]]
+=== Results Story
+
+
+*Play the story* on the *Overview* tab of the Results panel plays the results as
+a sequence of charts, each with a sentence or two of explanation. Each chart
+draws itself in the order the simulation produced it. The dialog is modeless.
+
+The sequence shows only the scenes that the results support:
+
+. *Each run is one possible future*: the runs land one by one, up to the first
+60 runs. With a target, filled dots met it and hollow dots missed it.
+. *The average settles*: the running average and its 95 % band. Needs 10 runs.
+. *Every run, side by side*: each row is one run, from start to end. Needs the
+detailed event log.
+. *Where the availability goes*: the loss of availability by kind of downtime.
+Left out when the drivers are ranked by lost capacity.
+. *Who is behind it*: the largest causes of the downtime, or of the lost
+capacity when the run includes capacity analysis.
+. *What you can promise*: the value that each share of the runs reached.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Position* |slider |Moves through the drawing of the chart on screen, and pauses.
+|*Back* |button |Goes to the previous scene. The *Left* key does the same.
+|*Play* / *Pause* / *Replay* |button |Starts or pauses the sequence. The *Space* key does the same.
+|*Next* |button |Goes to the next scene. The *Right* key does the same.
+|*Recommend changes…* |button |Opens xref:reference:dialogs.adoc#dialog-recommend[Recommend changes].
+|*Save as web page…* |button |Saves the sequence as one HTML file that plays in a web browser. The file needs no other file and no network connection.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Close* |button |Closes the dialog.
+|===
+
+The axes do not move while a chart draws itself, and the last frame is the
+finished chart. When *Reduce motion* is on in
+xref:reference:dialogs.adoc#dialog-preferences[Preferences], *Play* is not
+available and each scene shows its finished chart. The saved web page follows
+the reader's own reduced-motion setting, and prints every scene.
+
+On the *Charts* tab, *Animate* draws the chart on screen in the same way.
+
+`raptor explain MODEL --play story.html` writes the same web page from the
+command line.
+
+
 [[dialog-precision]]
 === Trials to Precision
 
