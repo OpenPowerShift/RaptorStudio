@@ -2101,12 +2101,16 @@
       <translation>Einstellungen ▸ Arbeiten ▸ Alle Bestätigungen wieder anzeigen holt sie zurück</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>Nicht gespeichertes Modell wiederhergestellt — zum Behalten „Speichern unter“ verwenden</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>Wiederherstellungskopie gefunden</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>Nicht gespeichertes Modell wiederhergestellt — zum Behalten „Speichern unter“ verwenden</translation>
+      <source>Open Failed</source>
+      <translation>Öffnen fehlgeschlagen</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -9141,10 +9145,6 @@ Fortfahren?</translation>
     <message>
       <source>Example Not Found</source>
       <translation>Beispiel nicht gefunden</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>Öffnen fehlgeschlagen</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -23549,6 +23549,10 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>daher wird jede Wartung ausgelassen oder wartet auf eines</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>PM-Dauer</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>Kein Pfad von Start zu Ende -- der Fluss des Modells ist unterbrochen (Verdrahtung und Verbindungen der Hierarchien prüfen)</translation>
     </message>
@@ -23893,6 +23897,14 @@ Jetzt öffnen?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>Automatisch gespeicherte Wiederherstellungskopie — %1 (nach einem Absturz automatisch wiederhergestellt)</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>%1 konnte nicht geöffnet werden:
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25687,14 +25699,6 @@ Fortfahren und nur einfache Werte speichern?</translation>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1: keine gespeicherten Ergebnisse in diesem Archiv</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>%1 konnte nicht geöffnet werden:
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.
