@@ -56,6 +56,8 @@ include::chapters/ch-capstone-line.adoc[]
 
 include::chapters/ch13-weaklink.adoc[]
 
+include::chapters/ch-drivers.adoc[]
+
 include::chapters/ch-events.adoc[]
 
 include::chapters/ch-phasing.adoc[]

@@ -69,6 +69,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
     ],
     "user-guide-analysis": [
         "ch13-weaklink",
+        "ch-drivers",
         "ch-events",
         "ch-phasing",
         "ch14-capstone",
