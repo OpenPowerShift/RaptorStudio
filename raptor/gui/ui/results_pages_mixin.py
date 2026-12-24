@@ -1512,14 +1512,14 @@ class ResultsPagesMixin(_Base):
         # alone is not it: in a series model every block's variant moves the
         # system from ~0 to ~1, so it saturates for all of them and ranks
         # nothing. See `raptor.api.importance.RANKING_ORDER`.
-        from raptor.api.importance import RANKING_LABELS, ranked as _ranked
+        from raptor.api.importance import RANKING_LABELS, shown_name, ranked as _ranked
         from raptor.api.importance import ranking_measure
 
         measure_label = RANKING_LABELS[ranking_measure(rows)]
         top = next(iter(_ranked(rows)), None)
         head = QLabel(
             f"Ranked by {measure_label} importance, measured on "
-            f"<b>{chosen}</b>. Baseline {_num(entry.get('baseline'), 4)}. "
+            f"<b>{shown_name(chosen)}</b>. Baseline {_num(entry.get('baseline'), 4)}. "
             f"{data.get('blocks', len(rows))} blocks, "
             f"{data.get('batches', 0)} batches of {data.get('runs', 0)} runs."
             + (f" Most influential: <b>{top['block']}</b>." if top else ""))
@@ -1532,7 +1532,7 @@ class ResultsPagesMixin(_Base):
         combo = QComboBox()
         for _attr, label in METRICS:
             if label in metrics:
-                combo.addItem(label, label)
+                combo.addItem(shown_name(label), label)
         combo.setCurrentIndex(combo.findData(chosen))
         combo.currentIndexChanged.connect(
             lambda _i, c=combo: self._set_importance_metric(c.currentData()))
@@ -1574,7 +1574,7 @@ class ResultsPagesMixin(_Base):
                 continue
             item.setToolTip(
                 f"{r['block']}\n\n"
-                f"System {chosen.lower()} with this block unable to fail: "
+                f"System {shown_name(chosen).lower()} with this block unable to fail: "
                 f"{_num(r.get('perfect'), 4)}\n"
                 f"with this block dead: {_num(r.get('failed'), 4)}\n"
                 f"Combined standard error of the difference: "

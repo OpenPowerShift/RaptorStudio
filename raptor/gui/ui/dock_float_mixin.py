@@ -548,7 +548,7 @@ class DockFloatMixin(_Base):
         height = self._clamp_dock_height(int(target or 480))
         generation = self._dock_resize_generation
 
-        def restore_height(d=dock, h=height, attempt=0):
+        def restore_height(d=dock, h=height, attempt=0, asked=height):
             if generation != self._dock_resize_generation:
                 return
             try:
@@ -558,14 +558,16 @@ class DockFloatMixin(_Base):
                 actual = d.height()
                 if attempt and actual >= h - 4:
                     return
-                requested = h + (h - actual) if actual < h - 4 else h
+                # From what was last asked for: starting again from `h` each
+                # time swung between two heights, both short of it.
+                requested = asked + (h - actual) if actual < h - 4 else h
                 self._resize_docks([d], [requested],
                                    Qt.Orientation.Vertical)
             except (RuntimeError, TypeError):
                 return
             if attempt < 2:
                 QTimer.singleShot(
-                    0, lambda: restore_height(d, h, attempt + 1))
+                    0, lambda: restore_height(d, h, attempt + 1, requested))
         QTimer.singleShot(0, restore_height)
         if target is None and hasattr(dock, "fit_height"):
             QTimer.singleShot(0, dock.fit_height)

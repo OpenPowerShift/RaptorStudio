@@ -371,13 +371,14 @@ average number of times per run that a spare was needed and none was in stock;
 it is a count, not a time.
 
 [[stop-early]]
-==== Stop early when the result is precise enough
+=== Stop early when the result is precise enough
 
 *Stop early when* is on the *Overview* and under *Trials* in the Run panel. It
 is one setting shown in two places. Tick it and choose the measure, how precise
 it must be, and the confidence. *Trials* is then the most the run will do. For
 availability, reliability and delivered capacity fraction, the precision is a
-share of the part that is lost, as in <<dialog-precision>>.
+share of the part that is lost, as in
+xref:reference:dialogs.adoc#dialog-precision[Trials to Precision].
 
 * You can turn it on or off, or change it, during a run.
 * The run is checked at set points, after at least 50 runs. Once the target is

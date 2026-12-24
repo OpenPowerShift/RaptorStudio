@@ -1192,7 +1192,7 @@ def test_capacity_tab_shows_the_capacity_weighted_availability_simulate_reports(
     text = next(lb.text() for lb in page.findChildren(QLabel) if lb.text().startswith("Flow generated"))
     metrics = metrics_to_dict(aggregate_metrics(report_data))
     assert f"Mean flow: {metrics['Mean_Flow']['mean']:,.2f}" in text
-    assert f"availability {metrics['Capacity_Weighted_Availability']['mean']:.2%})" in text
+    assert f"delivered capacity fraction {metrics['Capacity_Weighted_Availability']['mean']:.2%})" in text
 
 
 def test_clicking_a_metric_card_opens_the_explainer(real_results):
