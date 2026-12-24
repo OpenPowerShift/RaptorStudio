@@ -740,3 +740,41 @@ Phase 3 only).
     holding cost of spares, a contract fee); the chapter adds them by
     hand. A pool holding rate and a resource cost a year would close it.
   - MCP `read_doc` has no alias for the capstone (`raptor/mcp/docs.py`).
+- 2026-12-24: Chapter 17, ch-weaklink "Blame the Right Part", drafted
+  and reviewed (writing, training and reliability reviews applied).
+  WindFarm8 (Hillside) replaces VanFlat. Written for the product after
+  PR #682 (a capacity run's Importance opens on the capacity-weighted
+  availability; the Run note counts only the added batches). Frequency
+  (component-failures chart, Spare use ▸ Avg used) against importance
+  (Vesely–Fussell on CWA, 200 trials, Cost cleared, Improvement mode);
+  Availability shown once as the wrong measure for an energy owner; the
+  node domain (Domains…); the Importance overlay; family sums by hand;
+  a transformer-sharing scheme (mobile transformer, repair 240 h, SD 72,
+  $12,000 a year) as the priced change. Headline numbers: baseline CWA
+  0.9704 (SE 0.0005), 259 whole-farm h a year lost; Substation_TX VF
+  0.128 (SE 0.017), hand 0.13; turbine parts −0.03 to 0.05 (noise);
+  families by hand: gearbox 53 h (with crane and pool waits), pitch 48,
+  TX 34; hand total 264 against 259; the scheme +0.00285 (SE 0.0005,
+  5.6 SE), about 25 h and $23,000 a year, 134 → 175 of 200 ten-year
+  trials at 97 %; afterwards the first eight blocks are within 1 SE.
+  Checks: GUI on 4 cores = `raptor run -j 4` exactly; -j 2, 3, 4 and 8
+  give the same numbers (one core differs); check_numbers rows use two
+  new overrides, "system" (SYSTEM_DATA columns, costAnalysis 0) and
+  "jobs". PR #681 fixed the multi-core cost-sink slowdown and PR #682
+  the default metric. Screenshots to recapture after #682 (capture
+  block 72-76). Follow-ups:
+  - The Weak link overlay's node values count only the local region
+    (Farm_Export 1.000, Turbines_A = Feeder_A), while the Domain Diagram
+    lists 88 blocks under Farm_Export.
+  - The Domain Diagram shows an empty "path via:" for Busbar.
+  - The Inspector's Repair tab has two "mean" rows (the editable
+    *Repair Mean (hours)* and a read-only *Mean (hours)*).
+  - The Importance overlay does not colour hierarchies; the SE is only
+    in a row tip (the SE of the difference); the tip and note mention
+    the "dead" batch in Improvement mode; the Birnbaum sort arrow shows
+    on an all-dash column.
+  - Row 17 of the chapter table above says "the transformer cost us a
+    month"; the chapter says six weeks (1,000 h).
+  - The capability matrix still gives ch-weaklink the Weak Links view
+    and the weak-link colour thresholds; the chapter does not teach
+    them.

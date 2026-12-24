@@ -1137,6 +1137,124 @@ _settle(1)
 shot("windfarm8-overview")
 w._give_canvas_room(force=True)
 
+# 72-76. ch-weaklink: WindFarm8 as the capstone left it. The Domain Diagram
+# window (structural, no run); the Run panel's Results to calculate with
+# Cost off and Importance measures (Improvement) on; then 200 trials with
+# importance on several cores (88 added batches, about 17,600 runs: about
+# 2 h on 4 cores of a busy computer, 40 min on 8; one core would take
+# most of a day): the component-failure Pareto, the Importance tab
+# measured on the capacity-weighted availability, and the Importance
+# overlay at the top level. Several cores, not one: the chapter quotes the
+# multi-core numbers, which any count above one reproduces exactly
+# (`raptor run -j N`, and check_numbers' "jobs" rows).
+from PySide6.QtCore import QPoint  # noqa: E402
+from PySide6.QtWidgets import QGroupBox, QTreeWidget  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm8")
+w._show_domains_dialog()
+_settle(0.5)
+_dom = w._domains_dialog
+_tree = _dom.findChildren(QTreeWidget)[0]
+for _i in range(_tree.topLevelItemCount()):
+    _item = _tree.topLevelItem(_i)
+    # the three small domains open; Farm_Export and End list all 88 blocks
+    _item.setExpanded(_item.childCount() < 10)
+_dom.resize(620, 420)
+_settle(0.5)
+_dom.grab().save(os.path.join(IMG, "windfarm8-domains.png"), "PNG")
+print("shot windfarm8-domains")
+_dom.close()
+trials(200)
+w._show_run_panel()
+_settle(0.5)
+_panel = w._run_panel
+_panel._analysis_checks["cost"].setChecked(False)
+_panel._importance_check.setChecked(True)
+_panel._importance_mode.setCurrentIndex(
+    _panel._importance_mode.findData("improvement"))
+_settle(0.5)
+_box = next(g for g in _panel.findChildren(QGroupBox)
+            if g.title() == "Results to calculate")
+_tl = _box.mapTo(w, QPoint(0, 0))
+w.grab().copy(_tl.x() - 4, _tl.y() - 4, _box.width() + 8,
+              _box.height() + 8).save(
+    os.path.join(IMG, "windfarm8-run-importance.png"), "PNG")
+print("shot windfarm8-run-importance")
+w._results_dock.raise_()
+w._give_canvas_room(force=True)
+
+
+def run_cores(n, timeout):
+    """F5 on `n` cores, waiting for the importance batches too. Spawned
+    workers would re-run this script (it has no __main__ guard), so the
+    main module's file is hidden from them while the batch runs."""
+    import time
+    import __main__
+    main_file = __main__.__dict__.pop("__file__", None)
+    chosen = _cores.chosen
+    _cores.chosen = lambda: n
+    try:
+        w._on_run()
+        _settle(1)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline and (
+                getattr(w, "_run_in_progress", False)
+                or getattr(w, "_results_populating", False)
+                or getattr(w, "_importance_running", False)):
+            app.processEvents()
+            time.sleep(0.05)
+        _settle(1)
+    finally:
+        _cores.chosen = chosen
+        if main_file is not None:
+            __main__.__file__ = main_file
+
+
+run_cores(4, timeout=4 * 3600)
+w._advisor_dock.hide()
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+_cpage = w._results._charts_page
+_cpage.select("component-failures")
+_settle(2)
+_cpage._jobs.wait()
+_settle(2)
+shot("windfarm8-failures")
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Tables"))
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Importance"))
+_settle(0.5)
+# The reader's steps: Measured on Availability once, then back to the
+# capacity-weighted availability (a capacity run opens on it, #682).
+w._results._set_importance_metric("Availability")
+_settle(0.5)
+w._results._set_importance_metric("Capacity-weighted availability")
+_settle(0.5)
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Importance"))
+_settle(1)
+shot("windfarm8-importance")
+w._overlay_combo.setCurrentIndex(
+    w._overlay_combo.findText("Importance"))
+_settle(1)
+w.resizeDocks([w._results_dock], [300], _Qt.Orientation.Vertical)
+w._fit_action.trigger()
+_settle(1)
+shot("windfarm8-importance-overlay")
+w._overlay_combo.setCurrentIndex(0)
+w._give_canvas_room(force=True)
+
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):

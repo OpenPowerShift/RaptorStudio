@@ -185,7 +185,7 @@ as "about", never as exact:
 | Bakery1 | availability @720 h (20 runs) | ≈ 0.997, ~3 stoppages/run (used by ch-debugger; ch-standby moved to Hospital1) |
 | CarCare0 | availability @2000 h (200 runs) | ≈ 0.990, MDT ≈ 8.1 h (CarCare models: test fixtures and start-page examples since ch-pm moved to Turbine2) |
 | CarCare1 | availability @2000 h (200 runs) | ≈ 0.992, MDT ≈ 3.3 h, MTBDE ≈ 423 h |
-| Van1 / VanFlat | availability @2000 h (200 runs) | ≈ 0.987, MTBDE ≈ 421 h, MDT ≈ 4.6 h (identical both). Van1 is a test and example fixture since ch-big-models moved to WindFarm4; VanFlat is still used by ch-weaklink, ch-advisor, ch-what-if and ch-capstone-line |
+| Van1 / VanFlat | availability @2000 h (200 runs) | ≈ 0.987, MTBDE ≈ 421 h, MDT ≈ 4.6 h (identical both). Van1 is a test and example fixture since ch-big-models moved to WindFarm4; VanFlat is still used by ch-advisor and ch-what-if |
 | Water1 (fixture; the start page's "Town water" example, no longer a chapter model) | units produced @8760 h (200 runs) | ≈ 1 514 000 of 1 576 800 (≈ 63 000 lost), avail ≈ 0.9999 |
 | Water2 (fixture; the old ch-cost model, no longer a chapter model) | grand total cost @8760 h (200 runs) | ≈ 2.9 M (≈ 2.5 M lost flow, ≈ 215 k repairs, 120 k purchase) |
 | DC1 / DC2 | availability @8760 h (200 runs) | 99.948% (4.5 h down/yr) vs 99.984% (1.4 h/yr); downtime bill 1.36 M vs 0.42 M |
