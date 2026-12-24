@@ -708,7 +708,6 @@
 "Could not show %1 on the canvas.": [
 201
 ],
-"Could not write %1": [],
 "Could not write %1:\n\n%2": [],
 "Could not write %1:\n%2": [],
 "Could not write the Availability Workbench project:\n\n%1": [],
@@ -1276,6 +1275,7 @@
 "The node this link feeds carries %1 on average: %2 of the %3 a fully working system delivers. Width is relative to the busiest node (%4). Flow is recorded per node, not per link, so every link into a node is drawn at the node's flow.": [],
 "The other mode could not be worked out with these settings, so the workbook was not written:\n\n%1": [],
 "The quadrant needs RAW and RRW, so importance mode Both. %1": [],
+"The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.\n\n%1": [],
 "The run failed:\n\n%1": [],
 "The runs delivered %1 of demand.": [],
 "The runs delivered %1 of demand; %2 loses the most capacity.": [],

@@ -2109,6 +2109,10 @@
       <translation>リカバリコピーが見つかりました</translation>
     </message>
     <message>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ 自動保存に失敗しました</translation>
+    </message>
+    <message>
       <source>Open Failed</source>
       <translation>開けませんでした</translation>
     </message>
@@ -6029,14 +6033,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>SVG ファイル (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>図のエクスポートに失敗</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>図の SVG エクスポートに失敗しました</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>PNG 画像 (*.png)</translation>
     </message>
@@ -6067,6 +6063,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Workbook export failed</source>
       <translation>ブックのエクスポートに失敗しました</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>図のエクスポートに失敗</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>図の SVG エクスポートに失敗しました</translation>
     </message>
     <message>
       <source>AND</source>
@@ -19505,6 +19509,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>今はしない</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>自動保存で復旧用コピーを書き込めませんでした</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>続ける</translation>
     </message>
@@ -19787,6 +19795,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>A3 landscape</source>
       <translation>A3 横</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>描画用に PDF を開けませんでした</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22259,6 +22271,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>RAPTOR Studio レポート</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>プリンターを開けませんでした</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>1 回の実行では、差が偶然以上のものかどうか分かりません。判断するには試行数を増やしてください。</translation>
     </message>
@@ -23875,6 +23891,14 @@ Not defined for this model at this time (for example an infinite mean or a point
       <translation>この時間までにシステムの %1% が故障します</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>リカバリコピーを書き込めませんでした。クラッシュすると保存していない変更が失われます。モデルを手動で保存してください。
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -25473,18 +25497,6 @@ Click to select it on the diagram</source>
       <translation>AWB プロジェクトを保存しました：%1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>SVG を次の場所に書き込めませんでした：
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>%1 を書き込めませんでした</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25513,6 +25525,14 @@ Click to select it on the diagram</source>
 
 %1</source>
       <translation>ブックを書き込めませんでした：
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>SVG を次の場所に書き込めませんでした：
 
 %1</translation>
     </message>

@@ -8,8 +8,6 @@ model as one undo step; nothing else touches the model.
 """
 from __future__ import annotations
 
-import tempfile
-import threading
 from typing import Any
 
 from PySide6.QtCore import Qt, QTimer
@@ -23,17 +21,18 @@ from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.ui.analysis_dialog import study_seed
-from raptor.gui.ui.window_support import WorkerThread
+from raptor.gui.ui.window_support import FolderJob
 
 COLUMNS = ("Change", "Measured effect", "Availability gain", "Downtime a run", "Cost")
 
 
-class RecommendJob:
+class RecommendJob(FolderJob):
     """Runs `recommend` in a thread; the dialog polls it. Plain data only."""
 
     def __init__(self, rbd: Any, *, top: int, trials: int, workers: int,
                  min_gain: float | None = None,
                  seed: int | None = None) -> None:
+        super().__init__("raptor-recommend-")
         self._rbd = rbd
         self.seed = seed
         self.min_gain = min_gain
@@ -42,19 +41,6 @@ class RecommendJob:
         self.changes: list[Change | None] = []
         self.error: str | None = None
         self.done_count, self.total, self.label = 0, 1, "Finding the downtime drivers"
-        self.done = False
-        self.abort = threading.Event()
-        self._tmp = tempfile.TemporaryDirectory(prefix="raptor-recommend-")
-        self._thread = WorkerThread(target=self._work, daemon=True)
-
-    def start(self) -> None:
-        self._thread.start()
-
-    def stop(self) -> None:
-        self.abort.set()
-
-    def is_running(self) -> bool:
-        return self._thread.is_alive()
 
     def _progress(self, done: int, total: int, label: str) -> None:
         self.done_count, self.total = done, max(1, total)
@@ -73,22 +59,11 @@ class RecommendJob:
                 workers=self.workers, timeout_s=24 * 3600.0, min_gain=self.min_gain,
                 progress=self._progress, abort=self.abort)
             # the runs go with the private workspace: keep what a story needs
-            self.changes = read_changes(ws, result)
-            self.result = result
+            self._publish(changes=read_changes(ws, result), result=result)
         except Exception as exc:                          # noqa: BLE001
             from raptor.api.batch import plain_error
-            self.error = (plain_error(exc) if not self.abort.is_set() else "Stopped.")
-        finally:
-            self.done = True
-
-    def cleanup(self) -> None:
-        if self.is_running():
-            self.abort.set()
-            self._thread.join(timeout=30)
-        try:
-            self._tmp.cleanup()
-        except OSError:
-            pass
+            self._publish(error=plain_error(exc) if not self.abort.is_set()
+                          else "Stopped.")
 
 
 def _gain_text(row: dict[str, Any]) -> str:
@@ -249,7 +224,7 @@ class RecommendDialog(QDialog):
         return self._job.result if self._job is not None else None
 
     def _start(self) -> None:
-        if self._job is not None and self._job.is_running():
+        if self._job is not None and not self._job.done:
             return
         if self._win._rbd is None:
             self.caption.setText("Open a model first.")
@@ -408,7 +383,7 @@ def open_recommend(win: Any) -> RecommendDialog:
     dlg: QWidget | None = getattr(win, "_recommend_dialog", None)
     key = (id(win._rbd), win._undo_stack.index(), win._current_file)
     if isinstance(dlg, RecommendDialog):
-        running = dlg._job is not None and dlg._job.is_running()
+        running = dlg._job is not None and not dlg._job.done
         if not running and dlg._model_key != key and not dlg._applied:
             dlg.close()
             dlg.deleteLater()

@@ -857,7 +857,7 @@ jobs:
 
           The manual is also installed with the desktop apps: Start menu on Windows, application menu on Linux, or **Help ▸ PDF Manual** in the app.
 
-          **macOS (unsigned build):** right-click **RAPTOR Studio.app** → **Open** → **Open**, or `xattr -cr "/Applications/RAPTOR Studio.app"`.
+          **macOS (unsigned build):** open **RAPTOR Studio.app** once and dismiss the warning, then **System Settings** → **Privacy & Security** → **Open Anyway**; or `xattr -cr "/Applications/RAPTOR Studio.app"`.
 
           **Windows (unsigned build):** SmartScreen may warn — **More info** → **Run anyway**.
 

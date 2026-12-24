@@ -31,7 +31,7 @@ time | failures=N | cycles=N (default: the model's)
 start statistics at T
 .TP
 \fB\-\-seed\fR \fIN|new\fR
-salt every random stream: a number repeats a run (a GUI run's seed with \-j 1 for Cores 1, \-j 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table)
+salt every random stream: a number repeats a run (a GUI run's seed with \-j 1 for Cores 1, \-j 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table; a model saved with a new seed each run gets one from 'raptor run', and the other commands keep the fixed table so that they can be repeated)
 .TP
 \fB\-\-block\-streams\fR \fI{model|separate}\fR
 separate: every block that shares a random stream gets its own for this run, as the GUI's Run panel Streams option (the model file is not changed); model: the blocks' own (default: the model's saved choice)

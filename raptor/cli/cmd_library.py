@@ -6,7 +6,8 @@ from typing import Any
 
 from raptor.api.library.model import BASES, normalise_basis
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json, eprint, open_model, workspace_for
+from raptor.cli.common import (emit_json, eprint, open_model, workspace_for,
+                               writing)
 from raptor.cli.exitcodes import CliError
 
 
@@ -176,7 +177,8 @@ def import_command(args: Any) -> int:
         library = import_legacy(args.source, name=args.name)
     except (OSError, ValueError) as exc:
         raise CliError(str(exc), X.USAGE) from exc
-    write_library(library, args.library)
+    with writing(args.library):
+        write_library(library, args.library)
     eprint(f"wrote {len(library.parts)} part(s) to {args.library}")
     return X.OK
 
@@ -194,7 +196,8 @@ def add_command(args: Any) -> int:
                                  category=args.category, source=args.source,
                                  basis=args.basis)
         done = _put(library, part)
-        write_library(library, args.library)
+        with writing(args.library):
+            write_library(library, args.library)
     eprint(f"{done} {part.id} ({part.kind}) in {args.library}")
     return X.OK
 
@@ -212,7 +215,8 @@ def _add_assembly(args: Any, library: Any) -> int:
         except (KeyError, ValueError) as exc:
             raise CliError(str(exc), X.USAGE) from exc
     done = _put(library, part)
-    write_library(library, args.library)
+    with writing(args.library):
+        write_library(library, args.library)
     eprint(f"{done} assembly {part.id} ({describe(part)}) in {args.library}")
     return X.OK
 

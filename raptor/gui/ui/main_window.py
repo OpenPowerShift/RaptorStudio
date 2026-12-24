@@ -77,6 +77,7 @@ from raptor.gui.ui.selection_mixin import SelectionMixin
 from raptor.gui.ui.step_terminate_mixin import StepTerminateMixin
 from raptor.gui.ui.report_streams_mixin import ReportStreamsMixin
 from raptor.gui.ui.run_mixin import RunMixin
+from raptor.gui.ui.window_support import FolderJob
 from raptor.gui.ui.edit_guard_mixin import EditGuardMixin
 
 
@@ -4035,14 +4036,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if not path.lower().endswith((".xlsx", ".ods")):
             path += ".ods" if "ods" in (chosen or "") else ".xlsx"
         from raptor.core.import_tables import write_template
+        from raptor.gui.ui.export_files import replacing
         try:
-            written = write_template(self._rbd, path)
+            with replacing(path) as part:
+                write_template(self._rbd, part)
         except OSError as exc:
             msgbox.critical(self, "Template Not Saved",
                             f"Could not write {path}:\n\n{exc}")
             return
         self._statusbar.showMessage(
-            f"Template saved: {written} — edit it, then File ▸ Import ▸ "
+            f"Template saved: {path} — edit it, then File ▸ Import ▸ "
             "Import Table", 10000)
 
     def _on_mass_edit(self):
@@ -4554,6 +4557,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             analytic = getattr(self, "_analytic_dialog", None)
             if analytic is not None:
                 analytic.shut_down()
+            # A running sweep or study belongs to this window: end it too.
+            for dialog in self.findChildren(QDialog):
+                job = getattr(dialog, "_job", None)
+                if isinstance(job, FolderJob):
+                    job.cleanup()
             from raptor.gui import open_models
             from raptor.gui.ui.help_service import notify_window_closed
             open_models.unregister(self)

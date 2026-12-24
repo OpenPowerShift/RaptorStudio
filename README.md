@@ -38,9 +38,11 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
   `raptor estimate` times a few runs and tells you how long a full batch will take before you start it, and
   **Trials to Precision** keeps running until the answer is as tight as you ask.
 - **Runs anywhere.** One installer or `pip install`, on Windows, macOS and Linux.
-- **Scriptable.** Everything the application does is also a command (`raptor run`, `advise`, `explain`, `whatif`,
-  `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more) with machine-readable
-  results. It fits in a continuous-integration job, a Jupyter notebook or a shell loop.
+- **Scriptable.** Running, checking, comparing, explaining and exporting a model are all commands (`raptor run`,
+  `advise`, `explain`, `whatif`, `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more)
+  with machine-readable results. They fit in a continuous-integration job, a Jupyter notebook or a shell loop. The
+  command line changes values in a model but cannot create a new one or add and connect elements: use the
+  application, the Python API or the MCP server for that.
 - **Usable from an AI assistant.** An MCP server with **111 tools** (110 when `--no-render` hides the PNG diagram tool)
   lets an assistant build, edit, validate, simulate, explain and improve models, run long batches in the background,
   and draw the diagram. The [MCP server guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md)
@@ -157,8 +159,9 @@ the complete PDF manual; the `raptor` command line and the MCP server come with 
 in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
 "Open with". The AppImage cannot register file types system-wide; run `raptor-studio model.rbds` or use File → Open.
 
-**macOS note (unsigned build):** Gatekeeper will ask for confirmation.
-Right-click **RAPTOR Studio** → **Open** → **Open**, or run
+**macOS note (unsigned build):** Gatekeeper blocks the first launch. Open
+**RAPTOR Studio** once and dismiss the warning, then go to **System Settings** →
+**Privacy & Security** and choose **Open Anyway**. Or run
 `xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
 
 **Windows note (unsigned build):** SmartScreen may show

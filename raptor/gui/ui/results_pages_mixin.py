@@ -1007,6 +1007,7 @@ class ResultsPagesMixin(_Base):
                 f"Copied '{table_name}'{_scope_word()}")
 
         def _save_this():
+            from raptor.gui.ui.export_files import try_export, write_text
             from raptor.gui.ui.table_export import grid_to_csv
             safe = "".join(c if c.isalnum() or c in " _-"
                            else "_" for c in table_name).strip()
@@ -1024,8 +1025,9 @@ class ResultsPagesMixin(_Base):
             if not path:
                 return
             headers, rows = _current_grid()
-            with open(path, "w", newline="", encoding="utf-8") as f:
-                f.write(grid_to_csv(headers, rows))
+            if not try_export(self, path, lambda: write_text(
+                    path, grid_to_csv(headers, rows), newline="")):
+                return
             self._status_hint_f and self._status_hint_f(f"Saved: {path}")
 
         cp.clicked.connect(_copy_this)

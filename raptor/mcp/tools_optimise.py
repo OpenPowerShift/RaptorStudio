@@ -13,6 +13,7 @@ from typing import Any, Literal
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.mcp import context
 from raptor.mcp.jobs import run_job
 from raptor.mcp.result import ADDITIVE, READ_ONLY, guarded, ok
@@ -55,7 +56,7 @@ async def optimise_spares(
     trials: int | None = None,
     seed: int | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """The cheapest spare stock that meets a target, found by simulation.
@@ -122,7 +123,7 @@ async def optimise_pm(
     trials: int | None = None,
     seed: int | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Is planned maintenance worthwhile on each block, and at what interval.
@@ -175,7 +176,7 @@ async def optimise_resources(
     trials: int | None = None,
     seed: int | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """How many crews or tools each repair resource needs to meet a target.
