@@ -89,6 +89,16 @@ def _open_models_in_new_windows():
 
 
 @pytest.fixture(autouse=True)
+def _animate_back_to_its_default():
+    """`execution/default_animate` back to its default (off) after each
+    test: switching Animate saves it, and settings are shared by the whole
+    session. Left on, the cores chip reads "1/4 cores (Animate)", which is
+    wide enough to push the status bar's readouts off a 1200 px window."""
+    yield
+    QSettings().remove("execution/default_animate")
+
+
+@pytest.fixture(autouse=True)
 def _advisor_already_introduced():
     """The first run with findings opens the Advisor once per install; in
     tests that would make dock layout depend on which test ran first, so
