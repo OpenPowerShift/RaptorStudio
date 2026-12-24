@@ -231,6 +231,34 @@ def screen(  # noqa: C901 - one verdict per block, kept together
     return out
 
 
+def _options(studied: Sequence[Any]) -> tuple[
+        list[dict[str, Any]], list[tuple[str, str, list[str]]]]:
+    """The variants to simulate (the base first), and each one's block,
+    label and changes."""
+    variants: list[dict[str, Any]] = [{"label": "Base", "assignments": []}]
+    plan: list[tuple[str, str, list[str]]] = []
+    for item in studied:
+        intervals: list[tuple[str, float | None]] = [("no PM", None)]
+        if item.interval:
+            # around the formula's optimum, or (no closed form) the mean life
+            anchor = "optimum" if item.worthwhile else "mean life"
+            for factor in (0.5, 0.75, 1.0, 1.5, 2.0):
+                intervals.append((f"{factor:.2f} x {anchor}",
+                                  item.interval * factor))
+        for label, interval in intervals:
+            if interval is None:
+                assignments = [
+                    f"block:{item.block_id}.uses_pm=false"]
+            else:
+                assignments = [
+                    f"block:{item.block_id}.uses_pm=true",
+                    f"block:{item.block_id}.pm_freq={interval:.10g}"]
+            variants.append({"label": f"{item.block}: {label}",
+                             "assignments": assignments})
+            plan.append((item.block, label, assignments))
+    return variants, plan
+
+
 def optimise_pm(  # noqa: C901, PLR0912
     workspace: Any,
     model_id: str,
@@ -272,27 +300,7 @@ def optimise_pm(  # noqa: C901, PLR0912
             + "): turn PM on and set its duration and what it renews first"
             if advice else "no block has a life law PM could act on")
     metric = "grand_total" if objective == "cost" else "availability"
-    variants = [{"label": "Base", "assignments": []}]
-    plan: list[tuple[str, str, list[str]]] = []
-    for item in studied:
-        intervals: list[tuple[str, float | None]] = [("no PM", None)]
-        if item.interval:
-            # around the formula's optimum, or (no closed form) the mean life
-            anchor = "optimum" if item.worthwhile else "mean life"
-            for factor in (0.5, 0.75, 1.0, 1.5, 2.0):
-                intervals.append((f"{factor:.2f} x {anchor}",
-                                  item.interval * factor))
-        for label, interval in intervals:
-            if interval is None:
-                assignments = [
-                    f"block:{item.block_id}.uses_pm=false"]
-            else:
-                assignments = [
-                    f"block:{item.block_id}.uses_pm=true",
-                    f"block:{item.block_id}.pm_freq={interval:.10g}"]
-            variants.append({"label": f"{item.block}: {label}",
-                             "assignments": assignments})
-            plan.append((item.block, label, assignments))
+    variants, plan = _options(studied)
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
         timeout_s=timeout_s, seed=seed, progress=progress, abort=abort,
