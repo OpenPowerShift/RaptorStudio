@@ -48,7 +48,7 @@ dismiss a finding in the model file (written back): RULE for every finding of it
 bring back a dismissed finding (written back); repeatable
 .TP
 \fB\-\-reason\fR \fITEXT\fR
-why the \-\-ignore'd findings do not apply (kept in the model)
+why the findings that \-\-ignore names do not apply (kept in the model)
 .SH EXAMPLES
 .PP
 List what looks wrong or unwise, most important first.
@@ -114,6 +114,18 @@ output could not be written
 interrupted (Ctrl\-C); no results written
 .SH ENVIRONMENT
 .TP
+\fBRAPTOR_CONFIG\fR
+path of the settings file (same as \-\-config)
+.TP
+\fBRAPTOR_WORKSPACE\fR
+default for \-\-workspace
+.TP
+\fBRAPTOR_SEED\fR
+default for \-\-seed
+.TP
+\fBNO_COLOR\fR
+do not colour errors and warnings
+.TP
 \fBRAPTOR_DEBUG\fR
 same as \-\-debug
 .TP
@@ -123,6 +135,9 @@ same as \-\-dev\-features
 \fBXDG_CONFIG_HOME, XDG_DATA_HOME\fR
 base directories
 .SH FILES
+.TP
+\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
+settings file (see raptor\-config(5))
 .TP
 \fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
 default MCP server workspace

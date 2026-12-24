@@ -394,6 +394,8 @@ class StructureMixin(_Base):
         level = (self.hiers[parent].level + 1) if parent in self.hiers else 1
         hier_row["Parent"] = str(parent)
         hier_row["level"] = str(level)
+        for row in plan.hier_rows:         # a level counts from this model's top
+            row["level"] = str(_safe_int(row.get("level")) + level)
         hier_rows, node_rows = plan.hier_rows, plan.node_rows
         block_rows, event_rows = plan.block_rows, plan.event_rows
         link_rows = plan.link_rows
@@ -612,10 +614,6 @@ class StructureMixin(_Base):
         # outgoing side). This is what the old refusal told the user to do
         # by hand, after selecting the elements again.
         added = self._close_collapse_boundary(sel_b, sel_n, sel_e, sel_h)
-        if added:
-            names = ", ".join(sorted(added))
-            _view_status(
-                self, f"Collapse: included {names} to close the boundary")
         keys = ({("Block", str(i)) for i in sel_b} | {("Node", str(i)) for i in sel_n}
                 | {("Event", str(i)) for i in sel_e}
                 | {("Hier", str(i)) for i in sel_h})
@@ -713,7 +711,9 @@ class StructureMixin(_Base):
                                      level_moves=plan.level_moves))
         _view_status(
             self, f"Collapsed {len(sel_b) + len(sel_n) + len(sel_e) + len(sel_h)} "
-                  f"element(s) into {name}")
+                  f"element(s) into {name}"
+                  + (f"; included {', '.join(sorted(added))} to close the "
+                     "boundary" if added else ""))
         item = getattr(self, "_hier_items", {}).get(hid)
         if item is not None:
             self._scene.clearSelection()

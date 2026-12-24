@@ -11,6 +11,7 @@ from raptor.gui.ui.inspector_common import (
     parse_flow_cell,
 )
 
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.ui.qtcompat import req
 
@@ -207,6 +208,7 @@ class InspectorNodeMixin(_Base):
         t.setAccessibleName("Incoming link flows" if incoming
                             else "Outgoing link priorities")
         t.setHorizontalHeaderLabels(headers)
+        align_number_columns(t, range(2, len(headers)))
         t.verticalHeader().setVisible(False)
         # Editable value columns (Raptor 7's Node
         # Properties Capacity tab): Nominal Flow + Max Flow on incoming
@@ -449,6 +451,7 @@ class InspectorNodeMixin(_Base):
         t = QTableWidget(len(rows), len(headers))
         t.setAccessibleName("Standby switchover by incoming link")
         t.setHorizontalHeaderLabels(headers)
+        align_number_columns(t, range(1, len(headers)))
         t.verticalHeader().setVisible(False)
         t.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         for r, row in enumerate(rows):

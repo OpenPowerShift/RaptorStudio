@@ -183,7 +183,7 @@ A menu that lines up the selected elements and annotations.
 |*Distribute Horizontally*, *Distribute Vertically* |Makes the gaps between three or more items equal. The two outer items stay where they are.
 |===
 
-You cannot choose which item stays still when you align, and it is not always the first one you selected. If the group ends in the wrong place, move it afterwards. Positions become exact, not rounded to the grid.
+The item you selected first stays still. When you selected several at once, with a box or *Ctrl+A*, it is the topmost of them. Positions become exact, not rounded to the grid.
 
 *See also:* <<cmd-arrange-flip-h>>, <<cmd-view-snap>>.
 

@@ -40,7 +40,7 @@ Lists every block whose failure, alone, brings the system down. It needs no run:
 
 In a model with phases, the check is repeated in every phase, each row names its phase, and events are listed too.
 
-In a model without phases it never lists an event, as in Raptor 7, even an event in series. Fail each event by hand in <<cmd-analyse-fev-view,Failure Effects View>>.
+In a model without phases it never lists an event, as in Raptor 7, even an event in series, and the dialog says so. Fail each event by hand in <<cmd-analyse-fev-view,Failure Effects View>>.
 
 An empty list does not mean the system is safe: two failures, or a common cause that you have not modelled, can still bring it down.
 

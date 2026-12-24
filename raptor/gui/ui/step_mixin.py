@@ -61,7 +61,7 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
     "end", "breakpoint", "budget" or "stopped"; `prev_statuses` and
     `prev_lines` are from before the advance, so the caller can describe
     the last change, and `hits` holds the breakpoints that fired (if any)."""
-    start_time = session.time if until_time_changes else None
+    start_time = session.time
     refs = plan.targets() if plan is not None else ()
     runtime = runtime if runtime is not None else {}
     prev_statuses = {b.id: b.op_status for b in session.blocks}
@@ -102,7 +102,8 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
                 return "budget", prev_statuses, prev_lines, []
         if target_time is not None and session.time >= target_time:
             return "budget", prev_statuses, prev_lines, []
-        if until_time_changes and session.time > start_time:
+        if until_time_changes and session.time > start_time \
+                and at_instant_end(session):
             return "budget", prev_statuses, prev_lines, []
 
 
@@ -219,7 +220,8 @@ class StepMixin(_Base):
             self._step_session = StepSession(
                 step_model, report_sink=self._step_sink,
                 ao_sink=self._step_ao,
-                num_runs=int(self._current_experiment()["trials"]))
+                num_runs=int(self._current_experiment()["trials"]),
+                seed=self._step_seed())
             self._step_continue_at_run_end = False
             if hasattr(self, "_breakpoint_runtime"):
                 self._breakpoint_runtime = {}
@@ -841,7 +843,7 @@ class StepMixin(_Base):
                        until_time_changes=False):
         """Shared Multi/Run-To/Next-Time driver: steps until whichever
         comes first -- step budget exhausted, breakpoint hit, target
-        time reached, sim time advances past its starting value
+        time reached, the next moment of simulation time is finished
         (`until_time_changes`), or the run ends. Focuses/describes only
         the LAST change (per-event centring during a multi-step would
         be seizure-inducing). Returns True if a breakpoint fired."""
@@ -890,13 +892,20 @@ class StepMixin(_Base):
             self._show_breakpoint_stop(hits, session)
         return fired
 
+    def _step_seed(self) -> int:
+        """The seed saved with the model, so a stepped run shows the trials
+        a batch on one core runs. "New each run" steps Raptor 7's own."""
+        exp = self._current_experiment()
+        return int(exp.get("seed") or 0) if exp.get("seed_mode") == "number" else 0
+
     def _on_step_next_time(self):
         """"Next Time": several events often share the exact same SimTime
         (simultaneous transitions), so stepping one event at a time
         means clicking through all of them before anything visually new
-        happens. This advances through every event at the current time
-        and stops as soon as sim time actually moves forward, or a
-        breakpoint/the run's end intervenes first."""
+        happens. This goes to the next moment and stops when
+        everything due then is done, or when a breakpoint or the run's end
+        intervenes. It used to stop after the first event of that moment,
+        showing a state the system is never left in."""
         if self._rbd is None:
             return
         self._advance_until(until_time_changes=True)

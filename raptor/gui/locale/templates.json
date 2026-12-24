@@ -188,6 +188,7 @@
 "%1 dependency(ies) on elements that were not copied were dropped": [],
 "%1 did not meet its termination condition and was ended by the safety limit, so its figures are not those of a completed run. Every remaining run is likely to take as long.\n\nKeep going with %2?": [],
 "%1 element link(s) to part types": [],
+"%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.": [],
 "%1 element(s) follow a part type": [],
 "%1 element(s) follow parts that have changed. Apply the changes, leaving overrides alone?": [],
 "%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (RAPTOR Studio's own canvas has no edge). Split the model into hierarchies to fit it.": [],
@@ -655,8 +656,8 @@
 201
 ],
 "Click, then click an element or annotation to attach the arrow's %1 end to it (Esc cancels)": [],
-"Collapse: included %1 to close the boundary": [],
 "Collapsed %1 element(s) into %2": [],
+"Collapsed %1 element(s) into %2; included %3 to close the boundary": [],
 "Comment description for %1 %2 — double-click to edit; changes update the element comment.": [
 201
 ],
@@ -749,6 +750,7 @@
 "Deleted rate %1: %2 links replaced with its current values.": [],
 "Deleted rate %1: %2 links replaced with their current value.": [],
 "Deleted rate %1: %2 links replaced with their current values.": [],
+"Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies": [],
 "Dependent on %1 '%2'": [
 201,
 202
@@ -811,7 +813,6 @@
 203
 ],
 "Failure param %1": [],
-"Failure rate %1/h": [],
 "Failure/repair sample values for this element's empirical distribution. Units: %1": [
 -1
 ],
@@ -924,7 +925,7 @@
 "Level %1": [],
 "Library saved: %1 (%2 templates)": [],
 "Link cycle (%1) cannot be simulated": [],
-"Linking from %1 — click (left or right) the target element": [
+"Linking from %1 — click the target element; right-click cancels": [
 201
 ],
 "Live Log — t = %1 (%2 events)": [],
@@ -1106,7 +1107,6 @@
 201
 ],
 "Repair param %1": [],
-"Repair rate %1/h": [],
 "Repeat %1": [],
 "Replaced in %1 cell.": [],
 "Replaced in %1 cells.": [],

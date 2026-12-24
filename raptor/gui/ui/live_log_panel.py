@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.tables import parse_event_log_line
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 
@@ -134,6 +135,7 @@ class LiveLogPanel(QWidget):
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Time", "Type", "Element", "State", "Detail"])
+        align_number_columns(self.tree, [0])
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         self.tree.setAlternatingRowColors(True)

@@ -214,7 +214,8 @@ raptor recommend [options] MODEL
 |===
 |Option |What it does
 
-|`--run` `RUN_ID` |Reserved; it cannot find a stored run yet, so leave it out (the model is run first to find what causes its downtime).
+|`--run` `RUN_ID` |A stored run made with attribution to take the drivers from (needs `--workspace`; default: run the model first to find what causes its downtime).
+|`--workspace` `DIR` |The folder that holds `--run`, as raptor run `--workspace` and raptor explain `--workspace` keep it.
 |`--top` `N` |How many top drivers get a change (default 3).
 |`-n`, `--trials` `N` |Runs per change (default: the model's own).
 |`--min-gain` `POINTS` |Smallest availability gain, in points, called 'clearly helps' (default: removing 5 % of Base's downtime).
@@ -241,7 +242,7 @@ The change depends on the cause: a block that waits for parts gets a spare, one 
 
 Searches for the best value of one kind of decision. It has three forms. For `spares` and `resources`, a stock or crew size meets the target only when the lower end of its confidence interval does.
 
-CAUTION: `--apply` writes the answer into the model file. If nothing meets the target, `spares` and `resources` still give the best they measured, and `--apply` still writes it: it can reduce a stock. Run without `--apply` first and read the result. `--apply` also removes the versions kept inside the file (see <<cli-safe>>).
+CAUTION: `--apply` writes the answer into the model file, and the answer can be a smaller stock than you have now. Run without `--apply` first and read the result. If nothing meets the target, `spares` and `resources` print the best they measured, but `--apply` does not write it.
 
 [[cli-optimise-spares]]
 === raptor optimise spares
@@ -274,7 +275,7 @@ raptor optimise spares [options] MODEL
 |`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
 |`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
 |`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
-|`--apply` |Write the recommended stocks into the model.
+|`--apply` |Write the recommended stocks into the model; nothing is written when none meets the target.
 |`-f`, `--format` `text\|json` |Output format (default text).
 |===
 // END GENERATED optimise spares
@@ -360,7 +361,7 @@ raptor optimise resources [options] MODEL
 |`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
 |`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.
 |`--progress` `auto\|bar\|json\|none` |Progress on stderr (auto: only on a terminal; json: one object per line; none, or `-q`, for silence).
-|`--apply` |Write the recommended sizes into the model.
+|`--apply` |Write the recommended sizes into the model; a resource that cannot meet the target is left alone.
 |`-f`, `--format` `text\|json` |Output format (default text).
 |===
 // END GENERATED optimise resources

@@ -15,6 +15,7 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
     _PARENT_COLS,
     _safe_int,
 )
+from raptor.core.fileio import out_of_service
 from raptor.core.fileio.comments import is_legacy_comment_row, names_agree
 from raptor.gui.ui.diagram_items import links_affected_by_moving, routing_batch
 
@@ -759,6 +760,7 @@ class DeleteCmd(_ViewCmd):
         # reused by the next new block, so drop its bindings reversibly.
         rbd = getattr(view, "_rbd_ref", None)
         self._tags_before = copy.deepcopy(getattr(rbd, "tags", None) or {})
+        self._oos_before = dict(getattr(rbd, "out_of_service", None) or {})
 
     def _drop_comments(self) -> None:
         _drop_comment_rows(self._v, self.comment_rows,
@@ -796,6 +798,7 @@ class DeleteCmd(_ViewCmd):
         if rbd is not None:
             from raptor.core import tags
             tags.prune(rbd, tags.valid_refs_from_model(rbd))
+            out_of_service.prune(rbd)
         self._done()
 
     def undo(self):
@@ -803,6 +806,7 @@ class DeleteCmd(_ViewCmd):
         rbd = getattr(v, "_rbd_ref", None)
         if rbd is not None:
             rbd.tags = copy.deepcopy(self._tags_before)
+            rbd.out_of_service = dict(self._oos_before)
         self._restore_comments()
         at = getattr(self, "_at", {})
         for section, saved in (("HIERARCHY_DATA", self.hier_rows),
@@ -1023,6 +1027,7 @@ class DissolveCmd(_ViewCmd):
         # reused by the next new block, so drop its bindings reversibly.
         rbd = getattr(view, "_rbd_ref", None)
         self._tags_before = copy.deepcopy(getattr(rbd, "tags", None) or {})
+        self._oos_before = dict(getattr(rbd, "out_of_service", None) or {})
 
     @staticmethod
     def _row_by_id(section, oid):
@@ -1038,6 +1043,7 @@ class DissolveCmd(_ViewCmd):
         if forward:
             _drop_comment_rows(v, self.comment_rows,
                                self._dead_comment_ids)
+            out_of_service.release_hierarchy(rbd, self.hier_id)
             rows = hier_section.rows
             rows[:] = [r for r in rows
                        if _safe_int(r.get("ID")) != self.hier_id]
@@ -1064,8 +1070,10 @@ class DissolveCmd(_ViewCmd):
             # the oval and its port nodes are gone: so are their tags
             from raptor.core import tags
             tags.prune(rbd, tags.valid_refs_from_model(rbd))
+            out_of_service.prune(rbd)
         else:
             rbd.tags = copy.deepcopy(self._tags_before)
+            rbd.out_of_service = dict(self._oos_before)
             _restore_comment_rows(v, self.comment_rows)
             hier_section.rows.append(dict(self.hier_row))
             node_section = rbd.sections["NODE_DATA"]

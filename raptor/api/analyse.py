@@ -82,6 +82,12 @@ def single_point_failures(workspace: Workspace, model_id: str, *,
     return rows
 
 
+def spf_leaves_out_events(workspace: Workspace, model_id: str) -> bool:
+    """Whether the model has events that the listing never names."""
+    from raptor.core.engine.spf_fev import leaves_out_events
+    return leaves_out_events(workspace.get(model_id).rbd)
+
+
 def _criticality_on(explicit: bool | None) -> bool:
     if explicit is not None:
         return explicit

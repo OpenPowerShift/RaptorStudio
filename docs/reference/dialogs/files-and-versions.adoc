@@ -81,10 +81,14 @@ unless a model is open and saved as `.rbds` or `.rbdz`, because a legacy
 
 *Save Version* writes the file with the model as it is on screen and adds
 the version in the same write. If the model has unsaved edits, they are
-saved first; the dialog says so before you accept. If the file already
+saved first; the dialog says so before you accept.
+
+If the file already
 matches the newest version, the save names or describes that version
 instead of storing the same bytes again; a different label adds an entry
-that shares the stored bytes. The version list then shows the new or
+that shares the stored bytes.
+
+The version list then shows the new or
 renamed version and reports `Saved <time> — model only.` or `Saved <time> —
 with results, <size>.` If nothing needed recording, it reports `No new
 version: this matches <version>.` *Cancel* changes neither the model nor
@@ -147,11 +151,13 @@ version or its results.
 
 *Close* closes the dialog and changes nothing. *Open as Copy* closes
 it and opens the selected version in a new window as an unsaved model.
+
 *Restore…* asks for confirmation, then loads the version into this window. A
 version kept in the file loads as unsaved changes; the file is not written
 until you save, and the next Save first
 keeps the current file as an automatic `Before restore` version. A legacy
 version is written over the model file at once, after the same confirmation.
+
 *Delete Version…* and *Delete Version's Results…* ask first. For a version
 kept in the file, the deletion rewrites the file at once; with unsaved changes the
 question becomes *Save and delete*, because the file cannot be written
@@ -344,7 +350,7 @@ numerical data, so it still runs. Your own file is never changed.
 |Control |Kind |What it does
 
 |Intro text |read-only |`A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed.`
-|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names.
+|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names. Breakpoints and watch expressions are removed, because they quote the names.
 |*Remove element comments* |tick box |On by default. Removes the Comments layer, including comment notes drawn on the canvas.
 |*Annotations* |choice |*Remove all annotations* (the default), *Remove text annotations only*, or *Keep annotations*. *Remove text annotations only* removes the notes and clears the captions of shapes and arrows, but keeps the shapes.
 |*Clear project metadata and preferences* |tick box |On by default. Clears the print title block, display unit, targets, currency and unknown extension keys.
