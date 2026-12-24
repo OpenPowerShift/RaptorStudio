@@ -1087,8 +1087,9 @@ def text_lines(capacity: Mapping[str, Any], n: int = 10) -> list[str]:
                       key=lambda kv: -(kv[1]["mean"] or 0.0))
     shown = [(c, v["mean"]) for c, v in by_cause if v.get("mean")]
     if shown and lost:
+        from raptor.api.insight.attribution import CAUSE_LABELS
         lines.append("By cause: " + ", ".join(
-            f"{c.replace('_', ' ')} {pct(v / lost)}" for c, v in shown))
+            f"{CAUSE_LABELS.get(c, c).lower()} {pct(v / lost)}" for c, v in shown))
     rows = capacity["elements"][:n]
     # the column only means something when a master held a dependant Idle
     held = any((row["through_dependents"]["mean"] or 0.0) > 0

@@ -212,7 +212,8 @@ def _summary_means(results: Sequence[Table]) -> dict[str, tuple[str, Any]]:
 def _key_figures(content: ReportContent) -> str:
     tables = list(content.results) or ([content.summary] if content.summary else [])
     means = _summary_means(tables)
-    cards = []
+    story = getattr(content.insight, "story", None) or {}
+    cards = [_capacity_card(story)] if story.get("capacity_verdict") else []
     censored = False
     for prefix, title in _KEY_FIGURES:
         hit = next(((lb, v) for k, (lb, v) in means.items()
@@ -250,6 +251,18 @@ def _key_figures(content: ReportContent) -> str:
             "outage, so the true average is longer than the figure shown.</p>"
             if censored else "")
     return '<div class="cards">' + "".join(cards) + "</div>" + note
+
+
+def _capacity_card(story: dict[str, Any]) -> str:
+    """The first card of a report with a capacity target: the owner's
+    measure, ahead of the availability of a system that delivers anything
+    at all (#699)."""
+    verdict = str(story["capacity_verdict"])
+    value = verdict.removeprefix("Capacity delivered ").split(" against ")[0]
+    under = verdict.split(" against ", 1)[-1].rstrip(".")
+    return (f'<div class="card"><div class="k">Capacity delivered</div>'
+            f'<div class="v">{_e(value)}</div>'
+            f'<div class="u">against {_e(under)}</div></div>')
 
 
 def _reliability_note(content: ReportContent) -> str:
@@ -396,15 +409,18 @@ def _story_html(insight: Any) -> str:  # noqa: C901, PLR0912
     story = insight.story or {}
     if not story:
         return ""
+    from raptor.api.insight.story import verdict_is_headline
     head = story.get("headline") or {}
     out = ['<div class="story">']
     if head:
         out.append(f'<p class="story-headline">{_e(head.get("value_text", ""))} '
                    f'<span class="note">{_e(head.get("label", ""))}</span></p>')
-        if head.get("target_text"):
+        # one target, one sentence: the capacity verdict below says it all
+        said_below = verdict_is_headline(story)
+        if head.get("target_text") and not said_below:
             out.append(f'<p><b>{_e(head["target_text"])}</b> '
                        f'{_e(head.get("gap_text", ""))}</p>')
-        if story.get("proportion"):
+        if story.get("proportion") and not said_below:
             out.append(f'<p>{_e(story["proportion"])}</p>')
     if story.get("capacity_verdict"):
         out.append(f'<p>{_e(story["capacity_verdict"])}</p>')

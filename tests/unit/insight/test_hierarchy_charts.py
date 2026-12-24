@@ -585,3 +585,15 @@ def test_a_dominant_remainder_is_a_note_not_the_biggest_cell():
     svg = render(spec)
     assert "98 % of system downtime is outside any hierarchy" in (
         svg if isinstance(svg, str) else svg[0])
+
+
+def test_the_sankey_causes_add_up_to_the_whole_loss():
+    """The flow outside the selection stopped short of the causes, so the
+    cause column added up to 79.6 % of the loss (#699)."""
+    attribution = _attribution()
+    for spec in (charts.capacity_sankey(attribution),
+                 charts.capacity_sankey(attribution, "Intake")):
+        nodes = {node["id"]: node for node in spec.provenance["nodes"]}
+        causes = sum(node["value"] for key, node in nodes.items()
+                     if key.startswith("cause-"))
+        assert causes == pytest.approx(nodes["lost"]["value"])

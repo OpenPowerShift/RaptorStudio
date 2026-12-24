@@ -9123,6 +9123,10 @@ Continue?</source>
       <translation>Vista previa de la descripción con el Markdown aplicado</translation>
     </message>
     <message>
+      <source>Preview:</source>
+      <translation>Vista previa:</translation>
+    </message>
+    <message>
       <source>Used by:</source>
       <translation>Usada por:</translation>
     </message>

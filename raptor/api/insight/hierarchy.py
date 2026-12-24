@@ -884,16 +884,26 @@ def sankey(attribution: dict[str, Any] | None,  # noqa: C901, PLR0912, PLR0915 -
     noise = 1e-9 * max(1.0, total_lost)
     if selected_total <= noise and no_element <= noise and outside <= noise:
         return [], []
+    #: (node, what caused its loss, its loss): every one goes on to the
+    #: causes, so the cause column adds up to the whole loss (#699)
+    flows: list[tuple[str, dict[str, float], float]] = []
     if no_element > noise:
         nodes.append({"id": "no-element", "name": "(no single element)",
                       "column": hier_column, "value": no_element})
         links.append({"source": "lost", "target": "no-element",
                       "value": no_element, "cause": None})
+        flows.append(("no-element", _element_causes(
+            [item for item in elements
+             if str(item.get("kind") or "").lower() == "system"]), no_element))
     if outside > noise:
         nodes.append({"id": "unattributed", "name": "Not in this selection",
                       "column": hier_column, "value": outside})
         links.append({"source": "lost", "target": "unattributed",
                       "value": outside, "cause": None})
+        inside = {key for row in chosen for key in member_keys(row)}
+        flows.append(("unattributed", _element_causes(
+            [item for key, item in by_key.items() if key not in inside
+             and key[0].lower() != "system"]), outside))
     for row in chosen:
         hid = int(row.get("id") or 0)
         value = lost_by_hier.get(hid, 0.0)
@@ -907,29 +917,34 @@ def sankey(attribution: dict[str, Any] | None,  # noqa: C901, PLR0912, PLR0915 -
         # The cause split follows the lost flow, not the downtime shares:
         # a cause that throttles capacity without stopping the system must
         # still appear under the lost flow it caused.
-        causes: dict[str, float] = {}
-        for key in member_keys(row):
-            item = by_key.get(key)
-            if item is None:
-                continue
-            lost = float((item.get("lost_energy") or {}).get("mean") or 0.0)
-            for cause, share in (item.get("causes") or {}).items():
-                causes[cause] = causes.get(cause, 0.0) + lost * float(share)
+        causes = _element_causes([by_key[key] for key in member_keys(row)
+                                 if key in by_key])
         if not causes:
             causes = {cause: value * float(share)
                       for cause, share in (row.get("causes") or {}).items()}
+        flows.append((node_id, causes, value))
+    # the hierarchies' causes first, so they head the column
+    for node_id, causes, value in sorted(
+            flows, key=lambda flow: not flow[0].startswith("hier-")):
+        known = sum(causes.values())
+        if known > value > 0:             # never more out of a node than in
+            causes = {c: amount * value / known for c, amount in causes.items()}
+        elif value - known > noise:
+            causes["unattributed"] = value - known
         for cause, amount in causes.items():
             if amount <= 0:
                 continue
             cause_id = f"cause-{cause}"
             if cause_id not in {node["id"] for node in nodes}:
                 nodes.append({"id": cause_id,
-                              "name": CAUSE_LABELS.get(str(cause), str(cause)),
+                              "name": ("Not attributed" if cause == "unattributed"
+                                       else CAUSE_LABELS.get(str(cause), str(cause))),
                               "column": cause_column,
                               "value": 0.0})
             next(node for node in nodes if node["id"] == cause_id)["value"] += amount
             links.append({"source": node_id, "target": cause_id,
-                          "value": amount, "cause": cause})
+                          "value": amount,
+                          "cause": None if cause == "unattributed" else cause})
     return nodes, links
 
 

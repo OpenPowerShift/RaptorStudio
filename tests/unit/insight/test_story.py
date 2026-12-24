@@ -238,7 +238,8 @@ def test_a_target_inside_the_sampling_error_is_on_the_line_not_met_or_missed():
     assert "(on the line)" in head.sentence
     assert "on the line" in story.capacity_verdict
     assert "on the line" in story.caption
-    assert head.gap_text in text_lines(story)
+    # once, in the verdict: the capacity target is the headline's own
+    assert sum(head.gap_text in line for line in text_lines(story)) == 1
     # far enough away, or a run count that cannot say, is a plain verdict
     clear = build(rows, requirements=[{**need[0], "value": 0.80}]).headline
     assert clear.close is False and clear.gap_text == "met"
@@ -367,3 +368,39 @@ def test_the_capacity_caption_says_on_the_line_as_the_story_does():
     # far from the target, the mean decides as before
     assert "met the capacity target" in target_sentence(0.99, 0.97, margin)
     assert "met the capacity target" in target_sentence(0.970082, 0.97)
+
+
+def capacity_rows():
+    return [{"availability": 0.99, "capacity_weighted_availability": value,
+             "total_time": 8760.0} for value in (0.955, 0.96, 0.949, 0.96)]
+
+
+def test_a_capacity_target_alone_is_the_headline_with_its_dots():
+    """#699: the dots were built against no target, so the page hid them."""
+    story = build(capacity_rows(), capacity_target=0.95)
+    assert story.headline.field == "capacity_weighted_availability"
+    assert story.dot_target == story.headline.target == 0.95
+    assert (story.met, story.total) == (3, 4)
+    # an availability target set as well stays the headline
+    both = build(capacity_rows(), capacity_target=0.95, requirements=[
+        {"metric": "availability", "op": ">=", "value": 0.9}])
+    assert both.headline.field == "availability" and both.capacity_verdict
+
+
+def test_the_report_cover_leads_with_the_capacity_verdict():
+    from raptor.api.insight import report_section
+    from raptor.api.report_html import ReportContent, _cover, _story_html
+    rows = capacity_rows()
+
+    def cover(**kwargs):
+        section = report_section.from_parts(build(rows, **kwargs), rows)
+        return _cover(ReportContent(title="Farm", insight=section)), section
+    shown, section = cover(capacity_target=0.95)
+    first = shown[shown.index('class="card"'):]
+    assert first.startswith('class="card"><div class="k">Capacity delivered</div>'
+                            '<div class="v">95.6 %</div>')
+    assert "against the capacity target 95 %: met" in first
+    assert "capacity" in section.charts[0].title
+    # the verdict is said once in the Story chapter
+    assert _story_html(section).count("3 of 4 runs") == 1
+    assert "Capacity delivered" not in cover()[0]
