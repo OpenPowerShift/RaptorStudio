@@ -675,7 +675,6 @@
   "Added a note from %1.": "Eine Notiz aus %1 wurde hinzugefügt.",
   "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": "Fügt %1 Stapel für %2 Block hinzu: etwa %3 simulierte Läufe. Variantenstapel zeichnen keine Protokolle oder Diagramme auf.",
   "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": "Fügt %1 Stapel für %2 Blöcke hinzu: etwa %3 simulierte Läufe. Variantenstapel zeichnen keine Protokolle oder Diagramme auf.",
-  "Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "Fügt hier etwa %1 Stapel hinzu (einen je Block, zwei mit Birnbaum), zusätzlich zum normalen Lauf.",
   "Adds one batch per block (two with Birnbaum), on top of the ordinary run.": "Fügt zum gewöhnlichen Lauf einen Stapel je Block hinzu (zwei mit Birnbaum).",
   "Adjust colours": "Farben anpassen",
   "Advance one scheduler entry": "Einen Planereintrag weitergehen",
@@ -6342,5 +6341,6 @@
   "File format": "Dateiformat",
   "System Settings": "Systemeinstellungen",
   "System stream (F && R):": "System-Zufallsstrom (F && R):",
-  "saved": "gespeichert"
+  "saved": "gespeichert",
+  "Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "Würde hier %1 Stapel hinzufügen (einen je Block, zwei mit Birnbaum), zusätzlich zum normalen Lauf."
 }

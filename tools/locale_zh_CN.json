@@ -4417,7 +4417,6 @@
   "Added a note from %1.": "已从 %1 添加注释。",
   "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": "为 %2 个块增加 %1 个批次：约 %3 次仿真运行。变体批次不记录日志或绘图。",
   "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": "为 %2 个块增加 %1 个批次：约 %3 次仿真运行。变体批次不记录日志或绘图。",
-  "Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "在普通运行之外，此处约增加 %1 个批次（每个块一个，使用 Birnbaum 时两个）。",
   "Adjust colours": "调整颜色",
   "Advance one scheduler entry": "前进一个调度条目",
   "Advance until simulation time moves forward": "前进到仿真时间向前推进为止",
@@ -6445,5 +6444,6 @@
   "File format": "文件格式",
   "System Settings": "系统设置",
   "System stream (F && R):": "系统流 (F && R)：",
-  "saved": "已保存"
+  "saved": "已保存",
+  "Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "在普通运行之外，此处将增加 %1 个批次（每个块一个，使用 Birnbaum 时两个）。"
 }

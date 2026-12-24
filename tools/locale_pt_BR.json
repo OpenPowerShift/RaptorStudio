@@ -4717,7 +4717,6 @@
   "Added a note from %1.": "Uma nota de %1 foi adicionada.",
   "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": "Acrescenta %1 lotes para %2 bloco: cerca de %3 execuções simuladas. Os lotes de variantes não gravam registros nem gráficos.",
   "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": "Acrescenta %1 lotes para %2 blocos: cerca de %3 execuções simuladas. Os lotes de variantes não gravam registros nem gráficos.",
-  "Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "Acrescenta aqui cerca de %1 lotes (um por bloco, dois com Birnbaum), além da execução normal.",
   "Adjust colours": "Ajustar cores",
   "Advance one scheduler entry": "Avançar uma entrada do agendador",
   "Advance until simulation time moves forward": "Avançar até que o tempo de simulação progrida",
@@ -6728,5 +6727,6 @@
   "File format": "Formato de arquivo",
   "System Settings": "Configurações do sistema",
   "System stream (F && R):": "Fluxo do sistema (F e R):",
-  "saved": "salvo"
+  "saved": "salvo",
+  "Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "Acrescentaria aqui %1 lotes (um por bloco, dois com Birnbaum), além da execução normal."
 }

@@ -670,7 +670,11 @@ class Backstage(QWidget):
         self._pages.setCurrentWidget(page)
         for b in self._nav_buttons:
             b.setChecked(b is button)
-        self._reflow()              # its cards had no size until now
+        # A page not shown before had no width to lay its tiles out in. While
+        # the view is still opening, `open_view` does this once it is shown;
+        # an earlier pass would move the rows under a quick click.
+        if self.isVisible():
+            self._reflow()
 
     def _run(self, action: QAction) -> None:
         self.close_view()

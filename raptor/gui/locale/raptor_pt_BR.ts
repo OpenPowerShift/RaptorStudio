@@ -26275,8 +26275,8 @@ As medidas de importância estão ativadas: %1, %2 lote(s) adicional(is), %3 no 
       <translation>Tempos em %1. As estatísticas devem começar antes do fim da execução.</translation>
     </message>
     <message>
-      <source>Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
-      <translation>Acrescenta aqui cerca de %1 lotes (um por bloco, dois com Birnbaum), além da execução normal.</translation>
+      <source>Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
+      <translation>Acrescentaria aqui %1 lotes (um por bloco, dois com Birnbaum), além da execução normal.</translation>
     </message>
     <message>
       <source>Record %1</source>

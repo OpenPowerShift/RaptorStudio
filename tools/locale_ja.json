@@ -4414,7 +4414,6 @@
   "Added a note from %1.": "%1 から注記を追加しました。",
   "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": "%2 ブロックに対して %1 バッチを追加します：約 %3 回のシミュレーション実行。バリアントのバッチではログやグラフのデータを記録しません。",
   "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": "%2 ブロックに対して %1 バッチを追加します：約 %3 回のシミュレーション実行。バリアントのバッチではログやグラフのデータを記録しません。",
-  "Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "通常の実行に加えて、ここでは約 %1 バッチを追加します（ブロックごとに 1 つ、Birnbaum では 2 つ）。",
   "Adjust colours": "色を調整",
   "Advance one scheduler entry": "スケジューラエントリを 1 つ進めます",
   "Advance until simulation time moves forward": "シミュレーション時刻が進むまで進めます",
@@ -6445,5 +6444,6 @@
   "File format": "ファイル形式",
   "System Settings": "システム設定",
   "System stream (F && R):": "システムストリーム（F && R）：",
-  "saved": "保存済み"
+  "saved": "保存済み",
+  "Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": "通常の実行に加えて、ここでは %1 バッチが追加されます（ブロックごとに 1 つ、Birnbaum では 2 つ）。"
 }

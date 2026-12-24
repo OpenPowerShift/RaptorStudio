@@ -26275,8 +26275,8 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
       <translation>時間の単位は%1です。統計は実行が終わる前に開始する必要があります。</translation>
     </message>
     <message>
-      <source>Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
-      <translation>通常の実行に加えて、ここでは約 %1 バッチを追加します（ブロックごとに 1 つ、Birnbaum では 2 つ）。</translation>
+      <source>Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
+      <translation>通常の実行に加えて、ここでは %1 バッチが追加されます（ブロックごとに 1 つ、Birnbaum では 2 つ）。</translation>
     </message>
     <message>
       <source>Record %1</source>

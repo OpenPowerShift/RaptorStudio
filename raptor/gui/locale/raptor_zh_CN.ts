@@ -26275,8 +26275,8 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
       <translation>时间以%1计。统计必须在运行结束前开始。</translation>
     </message>
     <message>
-      <source>Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
-      <translation>在普通运行之外，此处约增加 %1 个批次（每个块一个，使用 Birnbaum 时两个）。</translation>
+      <source>Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
+      <translation>在普通运行之外，此处将增加 %1 个批次（每个块一个，使用 Birnbaum 时两个）。</translation>
     </message>
     <message>
       <source>Record %1</source>

@@ -550,7 +550,6 @@
 ],
 "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": [],
 "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": [],
-"Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": [],
 "Advisor (%1)": [],
 "Advisor findings on — %1 element(s) marked; %2 has %3 (worst: %4).": [],
 "Advisor findings on — %1 element(s) marked; %2 has %3 (worst: %4). %5 finding(s) about settings stay in the Advisor panel.": [],
@@ -1365,6 +1364,7 @@
 ],
 "Working out %1 for the workbook…": [],
 "Worst: %1": [],
+"Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.": [],
 "Write this law into %1's %2 distribution (one undo step)": [
 202
 ],

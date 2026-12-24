@@ -26275,8 +26275,8 @@ Importanzmaße sind eingeschaltet: %1, %2 zusätzliche(r) Stapel, %3 insgesamt. 
       <translation>Zeiten in %1. Die Statistik muss vor dem Laufende beginnen.</translation>
     </message>
     <message>
-      <source>Adds about %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
-      <translation>Fügt hier etwa %1 Stapel hinzu (einen je Block, zwei mit Birnbaum), zusätzlich zum normalen Lauf.</translation>
+      <source>Would add %1 batches here (one per block, two with Birnbaum), on top of the ordinary run.</source>
+      <translation>Würde hier %1 Stapel hinzufügen (einen je Block, zwei mit Birnbaum), zusätzlich zum normalen Lauf.</translation>
     </message>
     <message>
       <source>Record %1</source>
