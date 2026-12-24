@@ -203,7 +203,7 @@ jobs:
         run: pytest -q -x -n auto -p no:cacheprovider -m fidelity
 
   long-checks:
-    name: long-checks (${{ matrix.shard }}/4)
+    name: long-checks (${{ matrix.shard }}/6)
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
@@ -211,8 +211,11 @@ jobs:
     # Analytical/statistical cross-checks and documentation number gates:
     # Monte Carlo against IEC 61078's worked examples, and every number the
     # book quotes re-derived from its tutorial model. Measured at 21 minutes
-    # as one serial job, which made it the PR critical path; four hash
-    # shards keep the signal and bring the wall clock to roughly 5-6 min.
+    # as one serial job, which made it the PR critical path; hash shards
+    # keep the signal. Six since the wind-farm chapters' 1,000-trial gates
+    # (3 to 10 minutes each on a runner): with four, the shard that drew
+    # five of them ran every case 2.5 times slower, passed the 900 s
+    # per-test watchdog and the 30-minute job limit.
     #
     # The marker is `long`, deliberately separate from `fidelity` (whole
     # output compared against real Raptor) and from `slow` (offscreen UI
@@ -224,7 +227,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -236,7 +239,7 @@ jobs:
       - name: Long checks
         env:
           QT_QPA_PLATFORM: offscreen
-          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
+          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/6
           # A `long` case is one simulation of minutes; side by side on a
           # shared runner a 20-year wind-farm case passed the default 300 s
           # watchdog (tests/conftest.py) and its worker was killed.
