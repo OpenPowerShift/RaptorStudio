@@ -1872,7 +1872,8 @@ class BlockCellsCmd(_ViewCmd):
     def redo(self) -> None:
         rbd = getattr(self._v, "_rbd_ref", None)
         broken = rate_links.keys_broken_by_cells(rbd, self._changes)
-        self._links_before = dict(rbd.formulas) if broken else None
+        self._links_before = (dict(rbd.formulas)
+                              if rbd is not None and broken else None)
         rate_links.drop_links(rbd, broken)
         self._apply(True)
 
