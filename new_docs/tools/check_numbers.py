@@ -526,6 +526,14 @@ def _run_summary(path, runs_override=None, overrides=None):
     # retaining a list of log lines nothing here looks at, which is the
     # bulk of the cost on the log-heavy models.
     jobs = int((overrides or {}).get("jobs", 1))
+    # RAPTOR_DOCS_MAX_JOBS caps the processes a row starts: CI runs the
+    # rows side by side on every core already (pytest -n auto), and four
+    # rows of four jobs on a 4-core runner ran 2.5 times slower than one,
+    # past the per-test watchdog. Never below 2: any count above 1 gives
+    # the same numbers, but 1 does not.
+    cap = os.environ.get("RAPTOR_DOCS_MAX_JOBS")
+    if cap and jobs > 1:
+        jobs = max(2, min(jobs, int(cap)))
     _logs, _eor, final = run_simulation_with_reports(
         f, runs, collect_logs=False, num_workers=jobs)
 
