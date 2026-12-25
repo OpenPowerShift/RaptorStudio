@@ -1,0 +1,117 @@
+=== events ===
+0.000000          	System   	Begin_Run_1           	--               	--
+0.000000          	Block    	A                     	Good             	InitializeStress=1.000000
+0.000000          	Block    	B                     	Good             	InitializeStress=1.000000
+0.000000          	Block    	B                     	Standby          	Too_many_on
+0.000000          	Node     	J                     	Good             	1/2_up3_s4
+50.000000         	Block    	A                     	Failed           	Operating_time=50.000000
+50.000000         	Block    	A                     	Repairing        	No_resources_used
+50.000000         	Block    	B                     	Good             	Prior=StandbyStress=1.000000
+50.000000         	Node     	J                     	Degraded         	1/2_up4_df3
+50.000000         	System   	State_change          	Yellow           	_d1
+60.000000         	Block    	A                     	Repaired         	MaintTime=10.000000
+60.000000         	Block    	A                     	Good             	Stress=1.000000
+60.000000         	Block    	A                     	Standby          	Too_many_on
+60.000000         	Node     	J                     	Good             	1/2_up4_s3
+60.000000         	System   	State_change          	Green            	system_change_status
+80.000000         	Block    	B                     	Failed           	Operating_time=30.000000
+80.000000         	Block    	B                     	Repairing        	No_resources_used
+80.000000         	Block    	A                     	Good             	Prior=StandbyStress=1.000000
+80.000000         	Node     	J                     	Degraded         	1/2_up3_df4
+80.000000         	System   	State_change          	Yellow           	_d2
+90.000000         	Block    	B                     	Repaired         	MaintTime=10.000000
+90.000000         	Block    	B                     	Good             	Stress=1.000000
+90.000000         	Block    	B                     	Standby          	Too_many_on
+90.000000         	Node     	J                     	Good             	1/2_up3_s4
+90.000000         	System   	State_change          	Green            	system_change_status
+100.000000        	Block    	A                     	Done             	End_sim
+100.000000        	Block    	B                     	Done             	End_sim
+100.000000        	System   	Phase_change          	Mission_success  	Finished_a_mission
+100.000000        	System   	Simulation_Terminate  	--               	--
+
+=== endofrun ===
+***Run_1*********************************************************************
+
+
+***SUMMARY***
+
+Availability               1.000000000
+MTBDE                      100.000000
+MDT                        N/A
+Reliability                1.000000000
+ConditionalReliability     1.000000000
+EndingSimTime              100.000000
+NumberOfSystemFailures     0
+NumberOfComponentFailures  2
+
+
+
+***LOGISTICS***
+
+MTBM                  50.000000
+MTBMu                 50.000000
+MTBMs                 N/A
+MMT                   10.000000
+MMTu                  10.000000
+MMTs                  N/A
+GreenPercent          80.000000
+YellowPercent         20.000000
+RedPercent            0.000000
+
+                                Minimum           Mean        Maximum         St.Dev
+No System Failures!
+No System Repairs!
+TBM                           30.000000      40.000000      50.000000      14.142136
+RT                            10.000000      10.000000      10.000000       0.000000
+
+
+
+***SPARING***
+
+Spare_Utilization
+
+blockName             Failures   SpareSource           Consumed
+A                           1   Infinite                     1
+B                           1   Infinite                     1
+
+=== final ===
+Results from 1 run of sim time 100.000000:
+
+***SUMMARY***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+Availability             1.000000000     1.000000000     1.000000000     N/A             N/A
+MTBDE                    100.000000      >100.000000     >100.000000     N/A             N/A
+MDT                      N/A             N/A             N/A             N/A             N/A
+Reliability              1.000000000     1.000000000     1.000000000     N/A             N/A
+Conditional_Reliability  1.000000000     1.000000000     1.000000000     N/A             N/A
+System_Failures          0               0.000000        0               N/A             N/A
+
+
+
+
+
+***LOGISTICS***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+MTBM                     50.000000       50.000000       50.000000       N/A             N/A
+MTBMu                    50.000000       50.000000       50.000000       N/A             N/A
+MTBMs                    N/A             N/A             N/A             N/A             N/A
+MMT                      10.000000       10.000000       10.000000       N/A             N/A
+MMTu                     10.000000       10.000000       10.000000       N/A             N/A
+MMTs                     N/A             N/A             N/A             N/A             N/A
+Green_Percent            80.000000       80.000000       80.000000       N/A             N/A
+Yellow_Percent           20.000000       20.000000       20.000000       N/A             N/A
+Red_Percent              0.000000        0.000000        0.000000        N/A             N/A
+
+
+
+
+
+***SPARING***
+
+Spares_Utilization
+
+blockName             SpareSource            MinUsed      AveUsed   MaxUsed        StDev
+A                     Infinite                     1         1.00         1          N/A
+B                     Infinite                     1         1.00         1          N/A
