@@ -199,6 +199,9 @@ REGISTRY = [
     # induced Switching block for each. Lost flow = 21,600 - Mean_Flow.
     ("FeederRadial.rbds", "Mean_Flow", 21581.4, 1.0, None, "ch-capacity switching time: radial, isolated in 4 h, repaired in 48 h; 1000 runs 1 core 21581.42, SE 0.46: lost 18.6 kW (hand 18.3)", None),
     ("FeederRadial.rbds", "Availability", 0.9997, 0.00005, None, "ch-capacity switching time: radial card; 1000 runs 1 core 0.999670 (hand 2.8 h a year = 0.99968)", None),
+    ("FeederRadial.rbds", "Mean_Flow", 21582.3, 1.5, 4000, "ch-capacity switching time: isolated in 2 h; 4000 runs 1 core lost 17.69 kW against 18.19 at 4 h, about $190 a year for two feeders (quoted about $200)", {"block": {f"Switching_{i}": {"RParam1": 2, "RParam2": 0.5} for i in range(1, 7)}}),
+    ("FeederRadial.rbds", "Mean_Flow", 21477.8, 5, 4000, "ch-capacity switching time: two-week repairs; 4000 runs 1 core lost 122.2 kW = $44,900 a year for two feeders, $43,500 above the ring (quoted $45,000, $43,000)", {"block": {f"Cable_{i}": {"RParam1": 336, "RParam2": 168} for i in range(1, 7)}}),
+    ("FeederRadial.rbds", "Mean_Flow", 21570.2, 1.0, None, "ch-capacity switching time: k = 6 at Export, a wrong use; 1000 runs 1 core lost 29.75 kW (quoted about 30)", {"node": {"Export": {"k": 6}}}),
     ("FeederRing.rbds", "Mean_Flow", 21596.1, 0.3, None, "ch-capacity switching time: ring, tie closed in 8 h; 1000 runs 1 core 21596.06, SE 0.08: lost 3.9 kW (hand 3.9)", None),
     ("FeederRing.rbds", "Availability", 0.9999, 0.00005, None, "ch-capacity switching time: ring card; 1000 runs 1 core 0.999866 (hand 1.17 h a year = 0.99987)", None),
     ("WindFarm6.rbds", "Mean_Flow", 41916, 86, 200, "ch-capacity (delivered capacity fraction = Mean_Flow / 43,200; the report has no CWA row): the ring, cables 25.2 MW; 1000 runs 1 core 0.970272 (quoted 0.9703); paired with WindFarm5: lost flow -11.17 kW, SE 0.18 (34 MWh, $2,100 a year); availability identical; gate 200 runs 0.969447", None),
