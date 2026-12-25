@@ -54,6 +54,11 @@ redundancy underperforms its paper reliability number.
 |How many block failures a run had, whether or not they stopped the
 system. Preventive maintenance is not counted.
 
+|Conditional reliability
+|In a phased model, the missions completed over the missions begun:
+of the flights that left the gate, the share that ended normally. See
+<<ch-phasing>>.
+
 |Convergence
 |The settling of simulation answers as trials pile up.
 
@@ -80,6 +85,11 @@ depended-upon thing goes down, the dependent one is forced Idle —
 paused, not failed, clock stopped — until it comes back. Elemental
 (one specific block), local (its own downstream node) or system
 (the whole model) are the three flavors.
+
+|Dispatch reliability
+|The share of scheduled missions that can start with what the rule
+needs: in a phased model, the missions begun over the missions
+attempted (Reliability / Conditional reliability). See <<ch-phasing>>.
 
 |Distribution
 |The dice rule for a random quantity — here, a lifetime or a repair
@@ -210,10 +220,12 @@ moves an event, so the noise it removes is usually small; the result says
 how much.
 
 |Phase
-|A repeating mission stage with its own duration. A block can be Cut
-(out of the circuit, clock stopped), Active (normal stress) or Linked
-(in the circuit, no stress) differently in each one; a phase itself
-can be flagged Mission or non-Mission for Dependability's own clock.
+|A stretch of a run with its own duration, repeated in order. In each
+phase a block can be Active (with a stress value), Cut (out of the
+circuit, clock stopped) or Linked (bypassed, its clock still running),
+and a node can need its own number of good paths. A phase is flagged
+Mission or non-Mission; a mission starts at each move from a
+non-Mission phase to a Mission phase. See <<ch-phasing>>.
 
 |Queue
 |Repairs waiting, first come, first served, for a resource that is in
@@ -228,7 +240,8 @@ format.
 
 |Reliability
 |Chance the system runs to mission end without any failure. Answers:
-"will it survive the whole weekend?"
+"will it survive the whole weekend?" In a phased model, the missions
+completed over the missions attempted (<<ch-phasing>>).
 
 |Repair distribution
 |The dice for "how long does the fix take". Repair = None means the
