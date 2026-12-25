@@ -264,41 +264,6 @@ shot("dc-loaded")
 descend("Power_sub")
 shot("dc-power-inside")
 
-# 25-27. ch-debugger: the bakery, stepped on the Debug tab. The first Step
-# is the kickoff at t = 0; stepping on reaches Main_Oven's failure; one
-# more step shows the standby carrying.
-load("Bakery1")
-tab("_debug_page_index")
-# Focus Event would centre each shot on the last element that changed and
-# crop the ovens; the chapter wants the whole diagram.
-w._focus_event_action.setChecked(False)
-w._on_step()
-app.processEvents()
-shot("step-start")
-def _logged(text):
-    sess = w._step_session
-    return sess is None or any(text in ln for ln in sess.logs)
-
-
-for _ in range(500):
-    w._on_step()
-    app.processEvents()
-    if _logged("Failed"):
-        break
-# Step pauses on each change, so finish the failure's instant: Repairing,
-# the swap node Bad, the system's State_change Red (what the chapter shows).
-for _ in range(30):
-    if _logged("State_change"):
-        break
-    w._on_step()
-    app.processEvents()
-shot("step-fail")
-w._on_step()
-app.processEvents()
-shot("step-ribbon")
-w._terminate_action.trigger()
-app.processEvents()
-
 # 28-31. ch-trials: Gauge4. The Simulate tab with the Cores box; Final
 # Results after 1,000 trials on one core (Reliability 0.849, SEM 0.0113);
 # the Run panel with More options open and Seed set to New each run (put
@@ -399,20 +364,6 @@ exact.compute()
 exact.wait_for_result()
 analytic_shot("gauge3dep-exact-refused", exact)
 exact.close()
-
-# 33. ch15: Failure Effects View on Bakery1 with Power failed, and the
-# Failure Effects panel beside the canvas.
-load("Bakery1")
-tab("_debug_page_index")
-w._enter_fev()
-app.processEvents()
-_power = next(bid for bid, b in w._fev.model.blocks_by_id.items()
-              if b.name == "Power")
-w._fev_apply("fail", "block", _power, "Power")
-app.processEvents()
-shot("fev-panel")
-w._leave_fev()
-app.processEvents()
 
 # 34-36. ch-dependency: the river gauge whose two modems share one DC-DC
 # converter. Kept last: the Advisor shot opens the Advisor dock, which
@@ -1513,6 +1464,157 @@ print("shot hospital3-health")
 _dlg.close()
 w._inspector_dock.show()
 w._give_canvas_room(force=True)
+
+# 91-95. ch-debugger: Hospital3Fixed, the corrected hospital, on the Debug
+# tab, driven as the reader does. Focus Event off (the diagram fits the
+# canvas; on, it centres each change and hides the sets). Step twice (the
+# kickoff, Test_C's trigger at 243 h), Run to 1321 hours (Mains fails at
+# 1,321.112 h, the hour of ch-standby's Event Log), one Step: the bus dark,
+# the Live Log scrolled to its foot as the reader scrolls it; two Steps and
+# Next Time (Mains back at 1,327.960 h). A breakpoint on Gen_B, named by
+# the reader, Running only (the dialog); Continue stops at 2,444.274 h with
+# Gen_A still in Standby (its next start, drawn when its test ended at
+# 2,190.5 h, would fail). Continue again (2,681.142 h); Gen_B's breakpoint
+# off, one on Gen_C, Continue Runs (run 10, 8,916.171 h, about 12 s);
+# Finish (the 200 runs on one core, about a minute: Availability
+# 0.999995277, = check_numbers). Failure Effects View: Gen_A (in standby,
+# nothing happens), Mains, Gen_A, Mains, Mains, so Gen_B carries with
+# Gen_A out; then Single-Point Failures.
+from raptor.gui.ui import modality as _modality  # noqa: E402
+from raptor.gui.ui import dialogs as _dialogs_mod  # noqa: E402
+from PySide6.QtWidgets import QDialogButtonBox as _QDBB  # noqa: E402
+
+
+def _live_log_to_foot():
+    w._live_log_panel.tree.scrollToBottom()
+    app.processEvents()
+
+
+w.reset_layout()
+app.processEvents()
+load("Hospital3Fixed")
+tab("_debug_page_index")
+w._focus_event_action.setChecked(False)
+w._step_action.trigger()             # F6: the kickoff, t = 0
+app.processEvents()
+w._step_action.trigger()             # F6: Test_C's trigger fires at 243 h
+app.processEvents()
+w._run_to_time_spin.setValue(1321)
+app.processEvents()
+w._run_to_action.trigger()           # More Steps > Run to 1321 hours...
+app.processEvents()
+w._step_action.trigger()             # F6: the bus goes dark
+app.processEvents()
+_live_log_to_foot()
+shot("hospital3-step-dark")
+w._step_action.trigger()             # Gen_A takes the load, 10 s later
+w._step_action.trigger()             # the system colour: Yellow
+w._step_next_time_action.trigger()   # Shift+F6: Mains back at 1,327.96 h
+app.processEvents()
+
+_refs = {r.label(): r for r in w._all_element_refs()}
+
+
+def _gen_b_running(dlg):
+    dlg.show()
+    dlg.name_edit.setText("Gen_B takes the load")
+    for _key, _box in dlg.state_checks.items():
+        _box.setChecked(_key == "Running")
+    _settle(0.3)
+    dlg.grab().save(os.path.join(IMG, "hospital3-breakpoint.png"), "PNG")
+    print("shot hospital3-breakpoint")
+    dlg.findChild(_QDBB).button(_QDBB.StandardButton.Ok).click()
+    return dlg.result()
+
+
+_exec_dialog = _modality.exec_dialog
+_modality.exec_dialog = _gen_b_running
+w._open_breakpoint_dialog([_refs["Gen_B"]])   # right-click Gen_B > Breakpoints > Breakpoint...
+_modality.exec_dialog = _exec_dialog
+app.processEvents()
+w._step_continue_action.trigger()             # Continue
+for _ in range(3000):
+    app.processEvents()
+    if w._step_continue_state is None and not w._step_continue_presenting:
+        break
+    _time.sleep(0.01)
+_settle(0.3)
+_live_log_to_foot()
+shot("hospital3-skipped")
+
+
+def _continue(action):
+    action.trigger()
+    for _ in range(60000):
+        app.processEvents()
+        if w._step_continue_state is None and not w._step_continue_presenting:
+            break
+        _time.sleep(0.005)
+    _settle(0.3)
+
+
+_continue(w._step_continue_action)            # Continue: 2,681.142 h
+w._on_breakpoint_toggle(w._breakpoints_specs[0].id, False)   # untick Gen_B's
+app.processEvents()
+
+
+def _gen_c_running(dlg):
+    dlg.show()
+    dlg.name_edit.setText("Gen_C takes the load")
+    for _key, _box in dlg.state_checks.items():
+        _box.setChecked(_key == "Running")
+    dlg.findChild(_QDBB).button(_QDBB.StandardButton.Ok).click()
+    return dlg.result()
+
+
+_modality.exec_dialog = _gen_c_running
+w._open_breakpoint_dialog([_refs["Gen_C"]])
+_modality.exec_dialog = _exec_dialog
+_continue(w._step_continue_all_action)        # Continue Runs: run 10
+_runs = w._live_log_panel.run_combo           # the Live Log stays on run 1:
+_runs.setCurrentIndex(_runs.findText("Run 10 of 200 (stepping)"))  # choose run 10
+_live_log_to_foot()
+_chosen = _cores.chosen
+_cores.chosen = lambda: 1
+w._step_finish_action.trigger()               # Finish (F8)
+for _ in range(60000):
+    app.processEvents()
+    if w._step_session is None and not getattr(w, "_step_finalize_state", None):
+        break
+    _time.sleep(0.01)
+_cores.chosen = _chosen
+_settle(0.5)
+w._results._tabs.setCurrentIndex(0)
+w._reset_layout_action.trigger()              # Arrange > Reset Layout
+tab("_debug_page_index")
+w._fit_action.trigger()                       # Ctrl+0
+app.processEvents()
+
+w._fev_view_action.trigger()                  # Failure Effects
+app.processEvents()
+_fev_ids = {b.name: bid for bid, b in w._fev.model.blocks_by_id.items()}
+for _name in ("Gen_A", "Mains", "Gen_A", "Mains", "Mains"):
+    w._on_fev_target_clicked(_fev_ids[_name], "click")
+    app.processEvents()
+w._fev_inspector_dock.raise_()
+_settle(0.3)
+shot("hospital3-fev")
+w._fev_view_action.trigger()                  # leave the view
+app.processEvents()
+
+
+def _spf_shot(dlg):
+    dlg.show()
+    _settle(0.3)
+    dlg.grab().save(os.path.join(IMG, "hospital3-spf.png"), "PNG")
+    print("shot hospital3-spf")
+    return 0
+
+
+_dialogs_mod.exec_dialog = _spf_shot
+w._spof_action.trigger()                      # Results > Single-Point Failures
+_dialogs_mod.exec_dialog = _exec_dialog
+app.processEvents()
 
 
 if CHECK:
