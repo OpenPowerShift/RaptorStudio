@@ -901,3 +901,55 @@ Phase 3 only).
   block now sets the Stop early measure and ± 1 % in the Run panel
   before the run. Pictures still show the screens before #718:
   recapture after #718 and the Apply fix merge.
+- 2026-12-25: Chapter 20, ch-advisor "Is My Model Right?", drafted
+  (before reviews), right after ch-testing-fixes in Part III. It
+  replaces ch17-advisor.adoc (the VanFlat walk-through), which is
+  removed (`git rm`) from the book, the nav and CHAPTER_MODULES; the
+  anchor `ch-advisor` moves to the new file, so ch-dependency's xref and
+  the Advisor catalogue's still resolve. The count stays 30; the MCP
+  chapter is now chapter 29 (docs/MCP*.md regenerated). VanFlat is now
+  a test fixture. New models Hospital3 and Hospital3Fixed
+  (`gen_tutorial_models.py Hospital3 Hospital3Fixed`): a colleague's
+  Hospital2 with the bypass-isolation ATS and three calendar test
+  triggers, and five mistakes, each found a different way: Gen_A
+  depends on Mains (M-VAL-000 refuses the run, M-STR-002 offers *Remove
+  the dependency*); Gen_C at the default data (M-DAT-001, fixed by
+  hand); the tests on PM Frequency, not the triggers (M-PM-005 ×3 and
+  M-PM-003; the Advisor's standby-stress fix is rejected, the triggers
+  linked by hand); the firm's 24 h call-out on the bypass ATS (R-LOG-101
+  after a run, judged by physics); Auto Time 10 typed in hours for 10 s
+  (no rule; found by a hand estimate and the MDT). M-DAT-007 is ignored
+  with a reason (the test finds a failed starter). Story: the colleague
+  asks for a fourth set ($650,000) on 8.9 h a year; the answer is 2.5
+  min (SE 0.12, 200 trials). New ideas: findings (level, rule, basis,
+  target, fix; model and run rules) and ignore with a reason; Project
+  Health and the share-safe copy in one short section; CLI/CI in Going
+  further (the 7.4 h model passes `--strict`). check_models.py has a
+  REFUSED list: Hospital3 passes only if its run is refused. Capture
+  block "# 87-90. ch-advisor" (hospital3-advisor, -ignored,
+  -run-findings, -health). Follow-ups (code), reported with
+  reproductions:
+  - The Advisor's *Remove the dependency* (M-STR-002) cannot be applied
+    in the window: `_FIELD_EDITS` has no `dep_num`, so the status bar
+    says "cannot be applied from here yet: block:2.dep_num=0". The
+    chapter is written for the fixed behaviour.
+  - *Give it a small standby stress* (M-PM-005) cannot be applied in
+    the window either (no `standby_stress` edit).
+  - The M-VAL-000 card for the cold-standby dependency has no *Show*:
+    its message starts "block 'Gen_A'", which the target pattern does
+    not match.
+  - In a narrow Advisor dock the card text is cut at the right edge
+    instead of wrapping (the capture widens the dock to 560 px).
+  - Project Health counts triggers but does not report one that no
+    block uses (it does for spare and resource pools).
+  - Same day, after three reviews (writing, GUI training, reliability):
+    the missing tests' 2.1 min explained as the switch rule (a skipped
+    set's failed start stays hidden; ch-standby), not as a plant cost;
+    the hand estimate uses three sets (failed starts 0.005 min, sum
+    2.4); Run is greyed out on a problem (no preflight window); steps
+    say when to bring the Inspector tab forward; Hospital3Fixed now
+    keeps PM Frequency 730 (as the reader's copy does: `raptor diff`
+    shows no difference); the dismissal reason names the 3 %
+    failed-start chance; card parts renamed Severity and Subject. The
+    chapter is written for the Advisor fixes in PR #761; its four
+    pictures are to be recaptured in CI after #761 merges.

@@ -1013,6 +1013,99 @@ def hospital2() -> dict:
     return _hospital("Hospital2", 3)
 
 
+# ------------------------------------------------------------ Hospital3
+# ch-advisor ("Is My Model Right?"): a colleague's version of the
+# hospital, sent for a check before it goes to the board. It is Hospital2
+# (three sets) with the decisions of ch-standby and ch-pm put in (the
+# bypass-isolation ATS, repair 0.5 h, sd 0.25; a monthly test run of
+# 0.5 h on each set, from the calendar triggers Test_A, Test_B and
+# Test_C, about ten days apart), 200 trials, and five mistakes:
+#
+# 1. Gen_A depends on Mains (forced idle every time Mains goes down):
+#    the colleague meant "Gen_A waits while the mains is up", which the
+#    standby logic already does. Advisor M-STR-002 (exact, warning).
+# 2. Gen_C was drawn new from the palette and its failure and repair data
+#    were never entered: the default exponential 100 h, lognormal 10 h,
+#    sd 2. Advisor M-DAT-001 (exact, warning).
+# 3. The three tests are frequency PM (every 730 h of operation), not
+#    "Triggered by a PM trigger": the triggers exist but no block uses
+#    them. A cold set at standby stress 0 never counts operating time, so
+#    the test never happens. Advisor M-PM-005 (exact, warning, one per
+#    set) and M-PM-003 (heuristic, advice: all three on one schedule).
+# 4. The ATS has the service firm's call-out (lognormal 24 h, sd 12) as a
+#    pre-repair delay. With the bypass-isolation ATS the electrician puts
+#    the load on the bypass in about 0.5 h, so the bus is not dark while
+#    the firm travels. Found after a run: R-LOG-101 (statistical).
+# 5. Auto Time 10 on the three generator links: 10 seconds typed into a
+#    field in hours (the model's time unit), so each start takes 10 hours.
+#    No rule sees it; the reader finds it by comparing the dark time and
+#    the MDT with a hand estimate.
+#
+# M-DAT-007 (constant failure rate under PM) fires on every set and is
+# correct in general but not here: the test finds a failed starter, it is
+# not meant to reduce running failures. The chapter ignores it with that
+# reason. Hospital3Fixed is the model after all five fixes (the M-DAT-007
+# dismissal saved in it), for the reader to compare.
+HOSPITAL_TESTS = [{"name": f"Test_{c}", "dist": 19, "params": [730, 0, 0],
+                   "init_used": off}
+                  for c, off in zip("ABC", (0, 243, 487))]
+BYPASS_ATS = _rep(0.5, 0.25)
+CALL_OUT = {"pre_ldt_dist": LOGN, "pre_ldt_params": [24, 12]}
+# pm_freq 730 in both: the reader ticks "Triggered by a PM trigger" and
+# the frequency stays in the file, so the shipped fix matches their copy.
+TEST_PM = {"uses_pm": 1, "pm_dist": 19, "pm_params": [0.5, 0, 0],
+           "pm_spare": 0, "pm_freq": 730}
+TEST_REASON = ("The monthly test run finds a failed starter before a "
+               "mains outage does, and the 3 % failed-start chance (Auto "
+               "Prob 0.97) assumes it. It is not meant to reduce running "
+               "failures.")
+
+
+def _hospital3(name: str, fixed: bool) -> dict:
+    spec = _hospital(name, 3)
+    spec["system"]["num_runs"] = 200
+    spec["triggers"] = HOSPITAL_TESTS
+    for block in spec["blocks"]:
+        gen = block["name"].startswith("Gen_")
+        if block["name"] == "ATS":
+            block.update(**BYPASS_ATS)
+            if not fixed:
+                block.update(**CALL_OUT)
+        elif gen:
+            block.update(**TEST_PM)
+            if fixed:
+                block.update(pm_triggered=1,
+                             pm_trig="Test_" + block["name"][-1])
+            else:
+                block.update(pm_triggered=0)
+            if block["name"] == "Gen_A" and not fixed:
+                block.update(dep_type="RBDBlock", dep_num=1, dep_idle=100)
+            if block["name"] == "Gen_C" and not fixed:
+                for key in ("fail_dist", "fail_params", "repair_dist",
+                            "repair_params"):
+                    block.pop(key, None)
+    if not fixed:
+        for link in spec["links"]:
+            if str(link["from"]).startswith("Gen_"):
+                link["auto_time"] = 10
+    else:
+        spec["_post"] = _ignore_test_advice
+    return spec
+
+
+def _ignore_test_advice(rbd) -> None:
+    from raptor.api.advisor import ignore
+    ignore.ignore(rbd, "M-DAT-007", "", TEST_REASON)
+
+
+def hospital3() -> dict:
+    return _hospital3("Hospital3", fixed=False)
+
+
+def hospital3_fixed() -> dict:
+    return _hospital3("Hospital3Fixed", fixed=True)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1026,7 +1119,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
           "WindFarm7": windfarm7, "WindFarm8": windfarm8,
           "WindFarm9": windfarm9,
-          "Hospital1": hospital1, "Hospital2": hospital2}
+          "Hospital1": hospital1, "Hospital2": hospital2,
+          "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

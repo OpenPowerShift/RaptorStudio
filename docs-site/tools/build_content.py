@@ -71,12 +71,12 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch13-weaklink",
         "ch-drivers",
         "ch-testing-fixes",
+        "ch-advisor",
         "ch-events",
         "ch-phasing",
         "ch14-capstone",
         "ch15-debugger",
         "ch16-mcp",
-        "ch17-advisor",
         "ch-capstone-flight",
     ],
     "user-guide-appendices": [

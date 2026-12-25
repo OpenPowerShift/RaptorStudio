@@ -120,12 +120,20 @@ def test_wheel_ships_what_the_mcp_server_serves():
 def test_tutorial_models_validate_clean():
     """The shipped examples are what new users open first: no errors and no
     warnings. (Seven once fanned out from a Start or hierarchy In marker,
-    which Raptor 7 refuses; gen_models.py now inserts a Split node.)"""
+    which Raptor 7 refuses; gen_models.py now inserts a Split node.)
+
+    Hospital3 is the exception: chapter 20 (ch-advisor) teaches the reader
+    to find and fix its mistakes, so it must stay broken. check_models.py
+    lists it in REFUSED and checks the error."""
     from raptor.api.validate import issues
     from raptor.core.fileio.rbds import load_rbds
 
+    broken_on_purpose = {"Hospital3.rbds"}
     dirty = {}
     for path in sorted((REPO / "new_docs" / "models").glob("*.rbds")):
+        if path.name in broken_on_purpose:
+            assert issues(load_rbds(str(path))), f"{path.name} should have problems"
+            continue
         found = [str(i) for i in issues(load_rbds(str(path)))]
         if found:
             dirty[path.name] = found

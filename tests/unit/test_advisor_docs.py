@@ -25,8 +25,8 @@ def test_every_rule_appears_in_the_catalogue():
 
 def test_the_advisor_chapter_is_in_the_book():
     book = (ROOT / "new_docs/book.adoc").read_text(encoding="utf-8")
-    assert "chapters/ch17-advisor.adoc" in book
-    chapter = (ROOT / "new_docs/chapters/ch17-advisor.adoc").read_text(
+    assert "chapters/ch-advisor.adoc" in book
+    chapter = (ROOT / "new_docs/chapters/ch-advisor.adoc").read_text(
         encoding="utf-8")
     assert "[[ch-advisor]]" in chapter
     assert "raptor advise" in chapter

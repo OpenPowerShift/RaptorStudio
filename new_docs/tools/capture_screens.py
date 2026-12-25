@@ -1414,6 +1414,97 @@ _tor.close()
 w._give_canvas_room(force=True)
 
 
+# 87-90. ch-advisor: Hospital3, the colleague's model with five mistakes.
+# The Advisor before any run, with Show pressed on the first card (Gen_A
+# selected on the canvas); then the reader's three hand fixes made
+# through the view setters the Inspector uses (Gen_A independent, Gen_C
+# given Gen_A's data, each set's test linked to its trigger) and every
+# M-DAT-007 ignored with the chapter's reason, the Ignored list open;
+# then the model's 200 trials on one core (= check_numbers) and the run
+# findings; then the last two fixes (no call-out delay on the ATS, Auto
+# Time 10 s on the three sets) and Project Health. The Advisor dock is
+# widened (the Inspector, its tab neighbour, hidden) so that its cards
+# are not cut at the right edge; the captions say "widened".
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital3")
+w._show_advisor()
+w._refresh_advisor()
+w._inspector_dock.hide()        # the Advisor gets the right-hand column
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
+_panel = w._advisor_panel
+_panel.cards[1].show_button.click()     # Backup depends on the unit it backs up
+_settle(0.5)
+w._fit_action.trigger()   # Show centred Gen_A: fit the whole diagram again
+_settle(0.3)
+shot("hospital3-advisor")
+
+v = w._diagram_dock.view
+_ids = {v.blocks[bid].name: bid for bid in v.blocks}
+v.set_block_dep_master(_ids["Gen_A"], 0, "None")
+v.set_block_fail_params(_ids["Gen_C"],
+                        list(v.blocks[_ids["Gen_A"]].fail_values))
+v.set_block_repair_params(_ids["Gen_C"],
+                          list(v.blocks[_ids["Gen_A"]].repair_values))
+for _gen in ("Gen_A", "Gen_B", "Gen_C"):
+    v.set_block_pm_trigger(_ids[_gen], True, "Test_" + _gen[-1])
+v.scene().clearSelection()
+w._refresh_advisor()
+_settle(0.5)
+_reason = ("The monthly test run finds a failed starter before a mains "
+           "outage does, and the 3 % failed-start chance (Auto Prob 0.97) "
+           "assumes it. It is not meant to reduce running failures.")
+w._ask_ignore_reason = lambda what: _reason
+_dat7 = next(f for f in _panel.findings() if f.rule == "M-DAT-007")
+w._advisor_ignore(_dat7, True)
+w._refresh_advisor()
+_settle(0.3)
+_panel.ignored_button.click()
+_settle(0.5)
+w._fit_action.trigger()
+_settle(0.3)
+shot("hospital3-ignored")
+_panel.ignored_button.click()   # closed again: the run findings need the room
+
+trials(200)
+run(timeout=900)
+w._give_canvas_room(force=True)
+w._show_advisor()
+w._refresh_advisor()
+w._inspector_dock.hide()
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
+w._fit_action.trigger()
+_settle(0.3)
+shot("hospital3-run-findings")
+
+_ats = _ids["ATS"]
+v.set_block_ldt_dist(_ats, "pre", 19)
+# As the Inspector leaves it: type Fixed keeps the old sd, constant 0.
+v.set_block_ldt_params(_ats, "pre", [0.0, 12.0, 0.0])
+_gen_ids = {_ids[g] for g in ("Gen_A", "Gen_B", "Gen_C")}
+for _row in w._rbd.sections["LINK_DATA"].rows:
+    if _row.get("FromType") == "Block" and int(_row["FromID"]) in _gen_ids:
+        v.set_link_standby_field(int(_row["ID"]), "AutoTime",
+                                 _row["AutoTime"], "0.002778")
+v.write_back_to_rbd(w._rbd)
+from raptor.api import health as _health  # noqa: E402
+from raptor.gui.ui.project_health_dialog import ProjectHealthDialog  # noqa: E402
+_dlg = ProjectHealthDialog(w, _health.report(w._rbd),
+                           on_share=w._share_safe_copy)
+_dlg.resize(760, 400)
+_dlg.show()
+_settle(0.5)
+_dlg.grab().save(os.path.join(IMG, "hospital3-health.png"), "PNG")
+print("shot hospital3-health")
+_dlg.close()
+w._inspector_dock.show()
+w._give_canvas_room(force=True)
+
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):
