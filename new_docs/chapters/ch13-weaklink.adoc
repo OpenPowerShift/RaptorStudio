@@ -128,7 +128,7 @@ elements whose failure can stop the flow into that node.
 
 [[fig-windfarm8-domains]]
 .The domain of each node
-image::windfarm8-domains.png["The Domain Diagram window. The text at the top says: For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded. Busbar (Regular) — 2 sources, path via: (nothing after it), with Grid_Connection (Block) and Substation_TX (Block). Turbines_A (Regular) — 3 sources, path via: Busbar, with Feeder_A, Grid_Connection and Substation_TX. Turbines_B (Regular) — 3 sources, path via: Busbar, with Feeder_B, Grid_Connection and Substation_TX. Farm_Export (Regular) — 88 sources, path via: Busbar, Turbines_A, Turbines_B, and end (End) — 88 sources, path via: Busbar, Farm_Export, Turbines_A, Turbines_B, both closed."]
+image::windfarm8-domains.png["The Domain Diagram window. The text at the top says: For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded. Busbar (Regular) — 2 sources, path via: —, with Grid_Connection (Block) and Substation_TX (Block). Turbines_A (Regular) — 3 sources, path via: Busbar, with Feeder_A, Grid_Connection and Substation_TX. Turbines_B (Regular) — 3 sources, path via: Busbar, with Feeder_B, Grid_Connection and Substation_TX. Farm_Export (Regular) — 88 sources, path via: Busbar, Turbines_A, Turbines_B, and end (End) — 88 sources, path via: Busbar, Farm_Export, Turbines_A, Turbines_B, both closed."]
 
 Busbar feeds all 12 turbines. Turbines_A feeds T01 to T06, and
 Turbines_B feeds T07 to T12. The window lists, for each node, the
