@@ -101,22 +101,62 @@ def test_plan_keeps_unique_streams_and_reassigns_shared_ones():
     assert len(streams) == len(set(streams))
 
 
-def test_after_49_blocks_the_pairs_roll_over():
+def test_after_49_blocks_the_rest_use_the_common_stream():
     blocks = [(i, 203, 203) for i in range(1, 61)]
-    plan, reused = osx.plan_all(blocks, [], osx.DEFAULT_SYS_STREAMS)
-    assert len(plan) == 60 and reused == 11
+    plan, shared = osx.plan_all(blocks, [], osx.DEFAULT_SYS_STREAMS)
+    assert len(plan) == 60 and shared == 11
     pairs = osx.stream_pairs(osx.DEFAULT_SYS_STREAMS)
     assert [plan[i] for i in range(1, 50)] == pairs
-    assert [plan[i] for i in range(50, 61)] == pairs[:11]
-    for fail, repair in plan.values():
-        assert fail != repair
+    assert {plan[i] for i in range(50, 61)} == {(203, 203)}
 
 
-def test_reuse_picks_the_least_used_pair():
+def test_a_pair_in_use_is_never_handed_out():
+    """#719: two blocks on one independent stream draw the same numbers."""
     pairs = osx.stream_pairs(osx.DEFAULT_SYS_STREAMS)
-    in_use = [s for pair in pairs for s in pair] + list(pairs[0])
-    chosen, reused = osx.assign(1, in_use, osx.DEFAULT_SYS_STREAMS)
-    assert chosen == [pairs[1]] and reused == 1
+    in_use = [pairs[0][0], -pairs[1][1]]        # one stream of each is enough
+    chosen, shared = osx.assign(1, in_use, osx.DEFAULT_SYS_STREAMS)
+    assert chosen == [pairs[2]] and shared == 0
+    everything = [s for pair in pairs for s in pair]
+    assert osx.assign(2, everything, osx.DEFAULT_SYS_STREAMS) == (
+        [(203, 203)] * 2, 2)
+
+
+def test_a_model_already_doubled_up_is_put_right():
+    """A model separated before #719 was fixed has blocks on one pair."""
+    blocks = [(i, *osx.stream_pairs(osx.DEFAULT_SYS_STREAMS)[i % 49])
+              for i in range(60)]
+    plan, _shared = osx.plan_all(blocks, [], osx.DEFAULT_SYS_STREAMS)
+    final = [plan.get(bid, (f, r)) for bid, f, r in blocks]
+    own = [pair for pair in final if pair != (203, 203)]
+    assert len(own) == len(set(own)) == 49
+
+
+def _sixty_equal_blocks():
+    from raptor.api.build import build_from_spec, parallel
+    spec = parallel(60)
+    for block in spec["blocks"]:
+        block.update(fdist=4, fparams=(100.0, 0.0, 0.0),
+                     rdist=4, rparams=(10.0, 0.0, 0.0))
+    spec["system"] = {"run_length": 1000.0, "num_runs": 1,
+                      "termination": "TimeSim"}
+    rbd = build_from_spec(spec, auto_layout=False)
+    rbd.experiment = rx.normalise({"streams": "separate"})
+    return rbd
+
+
+def test_no_two_blocks_live_the_same_life_past_49_blocks():
+    """The engine's own answer, not the planner's: with 60 equal blocks, two
+    that failed at one moment would be drawing the same numbers (#719)."""
+    from raptor.core.engine.runner import run_simulation
+    [log] = run_simulation(_sixty_equal_blocks(), num_runs=1)
+    first: dict[str, str] = {}
+    for line in log:
+        cells = line.split("\t")
+        if len(cells) > 3 and cells[1].strip() == "Block" \
+                and cells[3].strip() == "Failed":
+            first.setdefault(cells[2].strip(), cells[0].strip())
+    assert len(first) == 60
+    assert len(set(first.values())) == 60
 
 
 def test_separate_streams_for_a_run_work_on_a_copy():
@@ -395,8 +435,52 @@ def test_all_hierarchies_separates_every_block_in_one_undo_step(
 
 
 @pytest.mark.gui
-def test_the_confirmation_counts_blocks_that_share_a_pair(monkeypatch):
-    """#460: past the 49 pairs the dialog must say how many will share."""
+def test_pairs_used_on_another_level_are_not_handed_out(monkeypatch):
+    """Two blocks on one pair draw the same numbers wherever they sit, so
+    a pair used on a level that is not open is taken, both for *On this
+    level only* and for a new block."""
+    from pathlib import Path
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui import dialogs
+    from raptor.gui.ui.diagram_commands import _give_own_streams
+    from raptor.gui.ui.main_window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    path = (Path(__file__).resolve().parents[1]
+            / "golden" / "HierarchyExample" / "input.rbd")
+    w = MainWindow()
+    w._load_into_app(load_rbd(str(path)), "hier.rbd")
+    view = w._diagram_dock.view
+    rows = [r for r in w._rbd.sections["BLOCK_DATA"].rows
+            if int(float(r.get("ID") or 0))]
+    off_level = [r for r in rows if int(float(r["ID"])) not in view.blocks]
+    assert off_level and view.blocks
+    # The other levels hold the pairs that would be handed out first.
+    taken = set()
+    for row, (fail, repair) in zip(
+            off_level, osx.stream_pairs(
+                osx.parse_sys_streams(None)), strict=False):
+        row["FStream"], row["RStream"] = fail, repair
+        taken |= {fail, repair}
+
+    new = [{}]
+    _give_own_streams(view, new)
+    assert not taken & {int(v) for v in new[0].values()}, new
+
+    monkeypatch.setattr(dialogs, "question_box_with_check",
+                        lambda *a, **k: (True, False))
+    w._give_blocks_own_streams()
+    here = [s for b in view.blocks.values()
+            for s in (int(b.fail_stream), int(b.repair_stream))]
+    assert len(set(here)) == len(here)
+    assert not taken & set(here)
+    w._dirty = False
+    w.close()
+
+
+@pytest.mark.gui
+def test_the_confirmation_counts_blocks_left_on_the_common_stream(monkeypatch):
+    """#460: past the 49 pairs the dialog must say how many are left."""
     from pathlib import Path
     from raptor.core.fileio.rbd import load_rbd
     from raptor.gui.ui import dialogs
@@ -415,10 +499,9 @@ def test_the_confirmation_counts_blocks_that_share_a_pair(monkeypatch):
 
     monkeypatch.setattr(dialogs, "question_box_with_check", ask)
     w._give_blocks_own_streams()
-    # 7 pairs are each used by two blocks: 14 blocks share, not 7.
-    assert "56 block(s) change, 14 sharing a pair" in asked[0]
+    assert "7 on the common stream" in asked[0], asked[0]
     assert "49 stream pairs" in asked[0]
-    assert "14 block(s) share a stream pair" in w._statusbar.currentMessage()
+    assert "7 block(s) use the common stream" in w._statusbar.currentMessage()
 
     # A repeated run cannot separate further; say so rather than claim
     # every block has its own pair.
@@ -426,7 +509,7 @@ def test_the_confirmation_counts_blocks_that_share_a_pair(monkeypatch):
                         lambda *a, **k: pytest.fail("asked with no work"))
     w._give_blocks_own_streams()
     assert "No further separation is possible" in w._statusbar.currentMessage()
-    assert "14 block(s) still share" in w._statusbar.currentMessage()
+    assert "7 block(s) still use" in w._statusbar.currentMessage()
     w._dirty = False
     w.close()
 

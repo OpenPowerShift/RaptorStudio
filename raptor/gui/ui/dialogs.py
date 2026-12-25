@@ -1008,7 +1008,7 @@ def show_preferences(win):
     _pref_row(
         work_form, "New blocks:", new_streams,
         "On: a block you add, paste or duplicate gets failure and repair "
-        "random streams no other block uses (reused after 49 blocks), "
+        "random streams no other block uses (for up to 49 blocks), "
         "instead of the shared stream Raptor 7 gives every block. Changing "
         "one block then shifts no other block's draws. Blocks already in "
         "the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams "
