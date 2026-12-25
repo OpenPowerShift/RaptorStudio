@@ -20,7 +20,7 @@ Case("OneCrewTwoFailures", "repair",
 | The reports in `raptor7/` | Does the original program say the same, line for line? |
 
 The hand answer decides. If a rule is ever changed on purpose, change the hand answer and its working,
-and say in the case that Raptor 7 differs. The Raptor 7 text is evidence, not the definition.
+and set `raptor7_wrong` in the case to say what Raptor 7 does and why that is wrong. The Raptor 7 text is evidence, not the definition.
 
 ## How this differs from the other suites
 
@@ -45,8 +45,10 @@ the same deliberate faults.
 
 ## Reading an answer
 
+- `figures` are rows of the End of Run report. A new block has a price of 1 in every cost field, so a
+  cost case uses `priced(...)`, which clears them all except the ones it names.
 - `"50 Repairing"` means the object settled in that state at time 50. If it passes through several
   states in one instant, only the last is listed.
 - Anything at the instant the run ends is left out, because it cannot change the result.
-- `RepHold` is waiting for a delay, a spare or a crew. `pmReqDefer` is a block still running while its
+- `RepHold` is waiting for a delay, a spare or a crew. `pmHold` is stopped and waiting to be maintained. `pmReqDefer` is a block still running while its
   maintenance waits.
