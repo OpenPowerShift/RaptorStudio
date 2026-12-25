@@ -479,7 +479,7 @@ a target's own link stays, so see Limits.
 
 For a long parts list, save a sheet with *File → Import → Data Table
 Template…*, fill it in a spreadsheet program, and read it back with
-*Data → Import Table…*. RAPTOR Studio checks every row first, imports
+*Data → Import Table…*. Swallowtail checks every row first, imports
 nothing if one row has an error, and makes the import one undo step.
 
 From the command line:

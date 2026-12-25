@@ -63,7 +63,7 @@ chooses where the list starts. The same seed gives the same list, so the
 same model gives the same answer, digit for digit.
 
 The seed is fixed by default (*Fixed (Raptor 7)*). The two computers
-disagree because of *Cores*. On one core, RAPTOR Studio uses Raptor 7's
+disagree because of *Cores*. On one core, Swallowtail uses Raptor 7's
 own list. On two or more, each share of the trials gets its own list: a
 different sample of the same model, equally valid. Any number of cores
 from two up gives this same sample. This is the *Cores* note in
@@ -128,7 +128,7 @@ For Gauge4: SE = √( 0.856 × 0.144 ÷ 1,000 ) = √0.000123 = *0.011*
 So a card from 1,000 trials is typically about 0.011 away from the true
 value. The 40 seeds above agree: their spread was 0.010.
 
-You do not have to calculate it. RAPTOR Studio does it for every
+You do not have to calculate it. Swallowtail does it for every
 measure:
 
 . In *More options*, set *Cores* to **1** (on the same row as *Model
@@ -367,7 +367,7 @@ no. When the exact solver can do the model, use it.
   about 0.845 and 0.867. Your three values differ from the author's.
 ====
 
-=== Going further: let RAPTOR Studio size the run
+=== Going further: let Swallowtail size the run
 
 *Trials to Precision.* Instead of a trial count, state a precision.
 

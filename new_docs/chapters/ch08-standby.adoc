@@ -274,7 +274,7 @@ treatment gives the hot value.
 
 The bus is dark about 27 minutes a year (SE 2): 5 (SE 3) minutes less.
 Only about 1 minute of that is real (the switchover gaps 0.7 and the
-double failed starts 0.2). The rest is noise and RAPTOR Studio's
+double failed starts 0.2). The rest is noise and Swallowtail's
 switchover rule, which you meet below. Your third guess: probably a
 little less; 200 trials cannot be sure.
 
@@ -297,7 +297,7 @@ set to 1, the run gives 2.3 minutes: the gap is in the starts.
 
 ==== Why a failed start stays hidden
 
-RAPTOR Studio decides whether a unit's *next* switchover is automatic or
+Swallowtail decides whether a unit's *next* switchover is automatic or
 manual when the unit *goes to standby*, with the chance *Auto Prob*. The
 decision stays until the unit is switched in. With *Try automatic
 switchover before manual*, a set whose start will fail is skipped, and
@@ -315,7 +315,7 @@ trial 1 differs from the figure; your run may have no *Prior=Standby*
 lines for Gen_B.
 
 A real ATS would try Gen_A at the next outage. The start would fail, and
-an alarm would call for a repair. RAPTOR Studio (like Raptor 7) skips
+an alarm would call for a repair. Swallowtail (like Raptor 7) skips
 Gen_A without trying it, so the fault is never seen. The *Auto Prob* of
 0.97 was meant as a chance for each demand. In this model it becomes a
 fault that stays until both starts fail. So the model is pessimistic:
@@ -416,7 +416,7 @@ Buy a third set for load growth.
   minutes. The two-set model with the bypass-isolation ATS and *Try
   automatic switchover before manual* unticked gives about 8.2 minutes
   (SE 0.3): the node waits for Gen_A by hand.
-. RAPTOR Studio does not promise one. Give every input its own
+. Swallowtail does not promise one. Give every input its own
   priority.
 . About 15 % of the year each, with about 1.4 repairs a set a year. The
   bus stays on a set until that set fails. The bus is dark about 4.8
@@ -448,7 +448,7 @@ In your copy, with the bypass-isolation ATS:
 
 Each set now fails in standby about 0.44 times a year (*AveUsed* about
 8.8 in 20 years). The bus is dark about 3.7 minutes a year (SE 0.2),
-less than the 6.2 without stress. RAPTOR Studio finds a standby failure
+less than the 6.2 without stress. Swallowtail finds a standby failure
 at once and repairs it, and the repaired set's next start is decided
 again, so a hidden starter fault is cleared too. The gain is an artefact
 of the switchover rule.
@@ -480,7 +480,7 @@ An assistant changes the same fields with the MCP tool `update_element`
   automatic start.
 * A standby node runs only the inputs it needs (`+k*+`), in priority
   order, and with priority return goes back to the main source.
-* RAPTOR Studio decides a unit's next switchover when it goes to
+* Swallowtail decides a unit's next switchover when it goes to
   standby: the model of a backup that is never tested and whose failed
   starts raise no alarm.
 * For availability, the exact solver's two treatments bracket the plant

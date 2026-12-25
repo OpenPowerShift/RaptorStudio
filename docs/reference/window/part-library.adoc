@@ -51,7 +51,7 @@ Where a part is stored decides how it is saved:
 
 The tree groups Assemblies, Block types, Node types, Event types, Hierarchy
 types and Notes. A new entry starts with a free name (`Pump`, `Pump 2`, …); if
-you type a name that already exists, RAPTOR Studio asks before it replaces the
+you type a name that already exists, Swallowtail asks before it replaces the
 entry. An empty library says *No parts yet* and points at *Save selection…*. The status bar names a missing library, with *⋯ ▸ Locate missing
 library…* as the way to reconnect it; the path is in the *Source* filter's
 tooltip.
@@ -108,7 +108,7 @@ and each entry show it afterwards:
   `.rbds` or `.rbdz`; the legacy `.rbd` format cannot hold the Part
   Library, so saving as `.rbd` warns and offers *Save As .rbds* first.
 * *A library file* is a `.rbdlib` file that several models can share. Saving
-  to it writes the file immediately. RAPTOR Studio stores the absolute path of
+  to it writes the file immediately. Swallowtail stores the absolute path of
   each attached library, so reopening the model, including after Save As,
   restores them. If a library has moved, the Part Library panel shows it as
   missing and *⋯ ▸ Locate missing library…* reconnects it;
@@ -116,7 +116,7 @@ and each entry show it afterwards:
 
 The source filter above the list shows the model's parts, one library, or
 everything. *Open library file…* attaches a library;
-*⋯ ▸ Reload attached libraries* rereads files changed outside RAPTOR Studio, and
+*⋯ ▸ Reload attached libraries* rereads files changed outside Swallowtail, and
 *⋯ ▸ Forget this library* removes the reference without deleting the
 file. A new entry starts with a free name in its destination (`Pump`,
 `Pump 2`, …); typing a name that already exists asks before replacing it.

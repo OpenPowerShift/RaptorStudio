@@ -53,12 +53,12 @@ jobs:
       - name: Build the unstable PDF manual
         run: |
           python3 tools/build_manual_pdf.py --status unstable --strict \
-            --output docs-site/build/site/manual/raptor-studio-manual-unstable.pdf
+            --output docs-site/build/site/manual/swallowtail-manual-unstable.pdf
 
       - name: Check the pages of the PDF manual
         run: >-
           python3 tools/check_manual_pdf.py
-          docs-site/build/site/manual/raptor-studio-manual-unstable.pdf
+          docs-site/build/site/manual/swallowtail-manual-unstable.pdf
 
       - name: Check coverage, navigation and links
         working-directory: docs-site

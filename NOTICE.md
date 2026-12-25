@@ -1,6 +1,6 @@
 # NOTICE
 
-This product, **RAPTOR Studio**, is a Python port of the
+This product, **Swallowtail**, is a Python port of the
 RAPTOR reliability simulation tool (Raptor 7).
 
 ## Original RAPTOR
@@ -23,7 +23,7 @@ License v1.0).
 ## This port
 
 Copyright © 2026 OpenPowerShift. New code contributed to this project
-(the Python simulation engine, the RAPTOR Studio GUI, documentation and
+(the Python simulation engine, the Swallowtail GUI, documentation and
 installers) is licensed under the **Apache License, Version 2.0**
 (see `LICENSES/Apache-2.0.txt`). As a derivative of the original RAPTOR
 product, this distribution as a whole remains subject to the Booz Allen

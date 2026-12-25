@@ -370,7 +370,7 @@ def tornado(
         #: took it to judge each side's effect, not the swing)
         "rule": ("distinguishable: the swing (|high effect - low effect|) is "
                  "at least 2 combined standard errors, sqrt(se_low² + "
-                 "se_high²) = swing_sem, as everywhere else in RAPTOR Studio; "
+                 "se_high²) = swing_sem, as everywhere else in Swallowtail; "
                  "each side's own effect is not tested"),
         "batches": len(results),
         "caption": ((short + " " if short else "")

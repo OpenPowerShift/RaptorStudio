@@ -21,6 +21,12 @@ os.environ.setdefault("RAPTOR_CHARTS_SYNC", "1")
 # would not make a test's window active, so every test that needs an
 # active window (key tips, shortcuts) failed. Set QT_QPA_PLATFORM to watch.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The user's own state, settings and data folders are never touched. The
+# application renames a folder left by its former name on first use, so a
+# test run would otherwise move the folders of an installed older version.
+_user_dirs = tempfile.TemporaryDirectory(prefix="swallowtail-tests-", ignore_cleanup_errors=True)
+for _name in ("XDG_STATE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"):
+    os.environ[_name] = os.path.join(_user_dirs.name, _name.lower())
 
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDockWidget, QMainWindow

@@ -2,7 +2,7 @@
 
 `build` turns `raptor.api.insight.playback` scenes into a single HTML file
 with nothing to download: it opens from an e-mail or a shared folder, on a
-machine without RAPTOR Studio. The charts are the ones every other export
+machine without Swallowtail. The charts are the ones every other export
 draws (`charts_svg.render`), grouped so the page's script can uncover them.
 
 The page is finished before the script runs. Without scripts, on paper, or
@@ -168,7 +168,7 @@ def build(story: Any, scenes: Sequence[Scene], *, title: str = "") -> str:
         "<button id='play' type='button' class='main'>Play</button>"
         "<button id='next' type='button'>Next</button>"
         "<span id='where' aria-live='polite'></span><span id='bar'><i></i></span></nav>"
-        "<footer>Made with RAPTOR Studio. These are simulated results: they are as "
+        "<footer>Made with Swallowtail. These are simulated results: they are as "
         "good as the model behind them.</footer>"
         f"</main><script>{_JS}</script></body></html>\n")
 

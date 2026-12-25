@@ -14,7 +14,7 @@ By hand the station is up 20 days of 30, 0.667.
 | | PumpStation | PumpStationWithNode |
 |---|---|---|
 | Raptor 7.0.12 | 1.000000000 | 0.666666667 |
-| RAPTOR Studio | 0.666666667 | 0.666666667 |
+| Swallowtail | 0.666666667 | 0.666666667 |
 
 `raptor7/` holds the reports the real Raptor 7.0.12 wrote for the `.rbd` files,
 under Wine, on 2026-12-25 (Final Results, End of Run, Detailed Event Log).

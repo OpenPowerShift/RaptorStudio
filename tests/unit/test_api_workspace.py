@@ -57,7 +57,7 @@ class TestCreateModel:
         rbds_path = ws.root / "models" / model_id / "model.rbds"
         assert rbds_path.exists(), f"Expected {rbds_path} to exist"
         text = rbds_path.read_text()
-        assert "raptor-studio" in text  # .rbds marker
+        assert "swallowtail" in text  # .rbds marker
 
     def test_create_model_has_meta_json(self, ws: Workspace):
         """meta.json is written alongside the model."""

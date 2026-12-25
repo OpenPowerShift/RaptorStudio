@@ -1,6 +1,6 @@
 # Analytical solver
 
-RAPTOR Studio can evaluate a coherent RBD **exactly**, without sampling, for
+Swallowtail can evaluate a coherent RBD **exactly**, without sampling, for
 the subset of models where a static answer exists. The solver is separate
 from the simulation engine. It is reached from **Analyse ▸ Analytical…** in
 the application, with `raptor analytic` on the

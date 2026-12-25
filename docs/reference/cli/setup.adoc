@@ -51,7 +51,7 @@ raptor mcp [options]
 |===
 |Option |What it does
 
-|`--workspace` `WORKSPACE` |Directory where models/runs/renders live. Default: ${XDG_DATA_HOME:-~/.local/share}/raptor-studio/mcp.
+|`--workspace` `WORKSPACE` |Directory where models/runs/renders live. Default: ${XDG_DATA_HOME:-~/.local/share}/swallowtail/mcp.
 |`--transport` `stdio\|http` |Transport: stdio (default) or http (MCP Streamable HTTP).
 |`--host` `HOST` |http: bind address (default 127.0.0.1). A non-loopback address requires a token.
 |`-p`, `--port` `PORT` |http: TCP port (default 8765; 0 = pick a free one and print it as the first stdout line).
@@ -146,7 +146,7 @@ raptor doctor [options]
 raptor doctor
 ----
 
-Run it first when RAPTOR Studio will not start, and include its output when you report a problem.
+Run it first when Swallowtail will not start, and include its output when you report a problem.
 
 [[cli-completion]]
 == raptor completion
@@ -177,7 +177,7 @@ eval "$(raptor completion bash)"
 [[cli-register-file-types]]
 == raptor register-file-types
 
-Makes a double-click on a model file open RAPTOR Studio, for the current user. The installers do this for you; it is for an installation made with `pip`.
+Makes a double-click on a model file open Swallowtail, for the current user. The installers do this for you; it is for an installation made with `pip`.
 
 // BEGIN GENERATED register-file-types
 [source,console]

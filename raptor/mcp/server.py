@@ -1,12 +1,12 @@
-"""RAPTOR Studio MCP server.
+"""Swallowtail MCP server.
 
 Exposes the RAPTOR simulation engine as MCP tools that an AI assistant
 can call.  Transport: stdio (v1).
 
 Entry points:
-    ``raptor-studio-mcp``          (console_scripts)
+    ``swallowtail-mcp``          (console_scripts)
     ``python -m raptor.mcp``       (``__main__.py``)
-    ``raptor-studio --mcp``        (GUI entry-point redirect)
+    ``swallowtail --mcp``        (GUI entry-point redirect)
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import argparse
 import logging
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 from raptor.mcp import sdk as _sdk
@@ -27,7 +28,7 @@ from raptor.mcp.result import READ_ONLY, ok
 
 #: Shown to the model by MCP clients when the server connects.
 INSTRUCTIONS = """\
-Raptor Studio builds, edits and simulates reliability block diagrams (RBDs).
+Swallowtail builds, edits and simulates reliability block diagrams (RBDs).
 
 Typical flow: open_model / build_model -> validate_model -> simulate ->
 get_report.  Use get_element to read one block, node, event or link back in
@@ -98,8 +99,8 @@ _enable_strict_tool_arguments()
 #: `name` is the programmatic identifier (lowercase kebab-case, like other
 #: MCP servers); `title` is the display name clients show to people.
 mcp = MCPServer(
-    "raptor-studio",
-    title="Raptor Studio",
+    "swallowtail",
+    title="Swallowtail",
     description="Reliability, availability and maintainability simulation "
                 "for reliability block diagrams.",
     instructions=INSTRUCTIONS,
@@ -329,15 +330,15 @@ mcp.list_tools = _list_tools_with_schemas      # type: ignore[method-assign]
 def _build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     p = argparse.ArgumentParser(
-        prog="raptor-studio-mcp",
-        description="Raptor Studio — MCP server for AI assistants",
+        prog="swallowtail-mcp",
+        description="Swallowtail — MCP server for AI assistants",
     )
     p.add_argument(
         "--workspace",
         type=str,
         default=None,
         help="Directory where models/runs/renders live.  "
-             "Default: ${XDG_DATA_HOME:-~/.local/share}/raptor-studio/mcp",
+             "Default: ${XDG_DATA_HOME:-~/.local/share}/swallowtail/mcp",
     )
     p.add_argument(
         "--transport",
@@ -564,7 +565,7 @@ def _import_tools(args: argparse.Namespace) -> None:
 # ---------------------------------------------------------------------------
 
 def _self_check(args: argparse.Namespace) -> int:
-    """`raptor-studio-mcp --check`: prove the launcher, SDK and tools load."""
+    """`swallowtail-mcp --check`: prove the launcher, SDK and tools load."""
     import asyncio
     import importlib.metadata
     import pathlib
@@ -578,7 +579,7 @@ def _self_check(args: argparse.Namespace) -> int:
         return 1
     package = pathlib.Path(__file__).resolve().parent.parent
     try:
-        version = importlib.metadata.version("raptor-studio")
+        version = importlib.metadata.version("swallowtail")
     except importlib.metadata.PackageNotFoundError:
         version = "unknown"
     print(f"interpreter: {sys.executable}")
@@ -590,7 +591,7 @@ def _self_check(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point for ``raptor-studio-mcp`` and ``python -m raptor.mcp``."""
+    """Entry point for ``swallowtail-mcp`` and ``python -m raptor.mcp``."""
     parser = _build_parser()
     args = parser.parse_args(argv)
 
@@ -611,7 +612,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.workspace is None:
         xdg = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
-        args.workspace = os.path.join(xdg, "raptor-studio", "mcp")
+        from raptor.core.former_name import app_folder
+        args.workspace = str(app_folder(Path(xdg)) / "mcp")
 
     # Store parsed args for the tool context (flags are enforced there).
     mcp._raptor_args = args  # type: ignore[attr-defined]

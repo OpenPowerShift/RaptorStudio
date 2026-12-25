@@ -375,7 +375,7 @@ keep it.
 Predict: how many of the 6.2 minutes a year are left?
 
 Press kbd:[F5]. The bus is dark about *2.4* minutes a year (SE 0.1).
-After each test, the set goes back to standby, and RAPTOR Studio decides
+After each test, the set goes back to standby, and Swallowtail decides
 its next switchover again. So a failed start stays hidden for at most a
 month, as with a real test.
 
@@ -431,7 +431,7 @@ Set *Trials* back to **1000**, and select *File → Save*.
 . The gearbox service made MTBDE fall from about 1,740 to 1,270 hours.
   The manager says the turbine is now worse. What do you answer?
 . In <<ch-distributions>> you replaced the river gauge's batteries at 4
-  years. What must you tell RAPTOR Studio to find the best age, and why
+  years. What must you tell Swallowtail to find the best age, and why
   can no PM help the Cell_Modem?
 . *In the tool:* an uptower repair fixes a failed gearbox in the nacelle
   with new bearings, but the gearbox stays old. Model it as a Type II

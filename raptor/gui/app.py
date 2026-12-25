@@ -1,4 +1,4 @@
-"""RAPTOR Studio application entry point.
+"""Swallowtail application entry point.
 
 Creates QApplication, sets organisation metadata, constructs and shows the
 main window, and enters the Qt event loop.
@@ -69,7 +69,7 @@ def _configure_debug_tracing() -> None:
     and the DEBUG-level trace calls along diagram.py's model-loading
     path record which element was being built.
     """
-    # A windowless launch (the `raptor-studio` gui-script on Windows, pythonw)
+    # A windowless launch (the `swallowtail` gui-script on Windows, pythonw)
     # has no stderr at all: `sys.stderr` is None.
     handlers: list[logging.Handler] = (
         [logging.StreamHandler(sys.stderr)] if sys.stderr is not None else [])
@@ -99,7 +99,7 @@ def _enable_crash_backtrace() -> None:
 
     It writes to stderr, but a windowless launch has none (`sys.stderr` is
     None) and `faulthandler.enable()` then raises "RuntimeError: sys.stderr is
-    None" -- which stopped `raptor-studio.exe` from starting at all. There the
+    None" -- which stopped `swallowtail.exe` from starting at all. There the
     backtrace goes to the debug log file instead, and a failure to set it up
     is never fatal: a crash backtrace is a nicety, not a reason to not start.
     """
@@ -162,12 +162,12 @@ class _ErrorDialog(QObject):
         try:
             if log_path is not None:
                 template = i18n.tr(
-                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Swallowtail hit an unexpected error {details}. "
                     "Your model may not be saved. The details have been "
                     "written to {log}; consider saving to a new file.")
             else:
                 template = i18n.tr(
-                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Swallowtail hit an unexpected error {details}. "
                     "Your model may not be saved; consider saving to "
                     "a new file.")
             msgbox.critical(
@@ -330,7 +330,7 @@ class _VersionAction(argparse.Action):
     def __call__(self, parser: argparse.ArgumentParser,
                  namespace: argparse.Namespace, values: object,
                  option_string: str | None = None) -> None:
-        text = f"RAPTOR Studio {__version__}"
+        text = f"Swallowtail {__version__}"
         # Write the file first: a broken console/pipe must not deny CI the
         # one channel a windowed Windows build can use.
         target = os.environ.get("RAPTOR_VERSION_FILE")
@@ -351,7 +351,7 @@ def _open_manual() -> int:
     path = manual_pdf()
     if path is None:
         print("The PDF manual is not installed with this copy of "
-              "RAPTOR Studio. Download it from the documentation site.",
+              "Swallowtail. Download it from the documentation site.",
               file=sys.stderr)
         return 1
     try:
@@ -474,12 +474,11 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     # platforms consistent.
     from raptor.gui.ui.main_window import ensure_fusion
     ensure_fusion(app)
-    app.setOrganizationName("OpenPowerShift")
-    app.setApplicationName("RAPTOR Studio")
+    from raptor.gui.ui import settings as _settings
+    _settings.name_the_application()
     from raptor.gui.taskbar import name_the_launcher
     name_the_launcher()
     from raptor.api.insight import palette as _palette
-    from raptor.gui.ui import settings as _settings
     _palette.set_active(str(_settings.get("appearance/chart_palette", _palette.DEFAULT)))
     _install_excepthook()
     # A native crash (segfault) prints the Python stack of every thread

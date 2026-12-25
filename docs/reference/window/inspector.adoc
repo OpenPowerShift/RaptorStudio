@@ -25,7 +25,7 @@ shared change to every selected element.
 *Data ▸ Mass Edit*.
 |===
 
-RAPTOR Studio applies each edit when you leave the field; each edit is one
+Swallowtail applies each edit when you leave the field; each edit is one
 undo step. A refused value puts the old value back, and the status bar says
 why.
 
@@ -64,11 +64,11 @@ settings do not ask, because they cannot change a result.
 [[input-rules]]
 == Values and links Raptor 7 refuses
 
-RAPTOR Studio applies Raptor 7's own input checks, with Raptor 7's own
+Swallowtail applies Raptor 7's own input checks, with Raptor 7's own
 messages, wherever you edit: the Inspector, Data Tables, the dialogs, the
 canvas, the `raptor` command line and the MCP server.
 
-Warnings in RAPTOR Studio name the affected element — and, for a link, its
+Warnings in Swallowtail name the affected element — and, for a link, its
 From and To endpoints — and say which setting to change. Source-code
 references are kept in developer and application programming interface (API) output, not shown in the UI.
 

@@ -116,7 +116,7 @@ def test_unrelated_clipboard_content_disables_paste(two):
 def test_garbage_or_future_payload_is_ignored(two):
     a, _b = two
     va = a._diagram_dock.view
-    for data in (b"{not json", b'{"format":"raptor-studio-clip","version":9}'):
+    for data in (b"{not json", b'{"format":"swallowtail-clip","version":9}'):
         mime = QMimeData()
         mime.setData(cp.MIME, data)
         QApplication.clipboard().setMimeData(mime)
@@ -141,7 +141,7 @@ def test_the_text_flavour_is_a_summary(two):
     _select(va, {"Attitude", "Thermal"})
     va.copy_selection()
     assert QApplication.clipboard().text().startswith(
-        "Raptor Studio: 2 blocks")
+        "Swallowtail: 2 blocks")
 
 
 def test_same_model_paste_keeps_its_dependency(two):

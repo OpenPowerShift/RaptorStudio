@@ -1455,7 +1455,7 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
     trials = _model_trials(rbd)
     project = _row(
         "Project", Id="<PROJECTID>", Description=_text(rbd.file_name, "RAPTOR model"),
-        FileName=dest, Notes=f"Created by RAPTOR Studio from {src}",
+        FileName=dest, Notes=f"Created by Swallowtail from {src}",
         ProductVersion="5.0", ProjectVersionLong="5.0.0.0",
         LifeTime=lifetime, LastModule=1, AvsimCurrentRbdPage=0,
         AvsimNoSimulationsRequested=trials, AvsimNoSimulationsCompleted=0,
@@ -2460,9 +2460,9 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
             f"AWB project description: {_text(project.get('Description'))}")
 
     doc = {
-        "format": "raptor-studio",
+        "format": "swallowtail",
         "version": 4,
-        "meta": {"generator": "RAPTOR Studio AWB importer"},
+        "meta": {"generator": "Swallowtail AWB importer"},
         "system": {"units": "hours"},
         "experiment": {
             "trials": trials,

@@ -1,4 +1,4 @@
-"""RAPTOR Studio UI smoke test (offscreen): an extended user session.
+"""Swallowtail UI smoke test (offscreen): an extended user session.
 
 Builds a model from scratch, edits the inspector fields, drills
 hierarchies, copies/pastes, runs the simulation modes, reads the results

@@ -20,9 +20,9 @@ def _release_texts(version, *, pin=None, init=None):
     return {
         ".release-please-manifest.json": json.dumps({".": version}),
         "CHANGELOG.md": "# Changelog\n",
-        "packaging/raptor-studio-mcp/pyproject.toml":
+        "packaging/swallowtail-mcp/pyproject.toml":
             f'[project]\nversion = "{version}"  # x-release-please-version\n'
-            f'dependencies = ["raptor-studio[mcp]=={pin}"]'
+            f'dependencies = ["swallowtail[mcp]=={pin}"]'
             '  # x-release-please-version\n',
         "pyproject.toml": f'[project]\nversion = "{version}"\n',
         "raptor/__init__.py":
@@ -30,7 +30,7 @@ def _release_texts(version, *, pin=None, init=None):
         "server.json": json.dumps(
             {"version": version, "packages": [{"version": version}]}),
         "uv.lock":
-            f'[[package]]\nname = "raptor-studio"\nversion = "{version}"\n',
+            f'[[package]]\nname = "swallowtail"\nversion = "{version}"\n',
     }
 
 
@@ -45,8 +45,8 @@ def _patch(monkeypatch, base, head=None):
 
 
 def test_a_version_bump_normalises_away():
-    old = '[project]\nname = "raptor-studio"\nversion = "0.12.0"\n'
-    new = '[project]\nname = "raptor-studio"\nversion = "0.13.0"\n'
+    old = '[project]\nname = "swallowtail"\nversion = "0.12.0"\n'
+    new = '[project]\nname = "swallowtail"\nversion = "0.13.0"\n'
     assert scope._normalise("pyproject.toml", old) == \
         scope._normalise("pyproject.toml", new)
 
@@ -59,9 +59,9 @@ def test_a_dependency_change_does_not_normalise_away():
 
 
 def test_the_uv_lock_package_version_normalises_but_dependency_versions_do_not():
-    old = ('[[package]]\nname = "raptor-studio"\nversion = "0.12.0"\n'
+    old = ('[[package]]\nname = "swallowtail"\nversion = "0.12.0"\n'
            '[[package]]\nname = "foo"\nversion = "1"\n')
-    new = ('[[package]]\nname = "raptor-studio"\nversion = "0.13.0"\n'
+    new = ('[[package]]\nname = "swallowtail"\nversion = "0.13.0"\n'
            '[[package]]\nname = "foo"\nversion = "1"\n')
     assert scope._normalise("uv.lock", old) == scope._normalise("uv.lock", new)
     bumped = new.replace('name = "foo"\nversion = "1"',
@@ -71,30 +71,30 @@ def test_the_uv_lock_package_version_normalises_but_dependency_versions_do_not()
 
 def test_the_mcp_pin_normalises_with_the_version():
     old = ('[project]\nversion = "0.12.0"\n'
-           'dependencies = ["raptor-studio[mcp]==0.12.0"]\n')
+           'dependencies = ["swallowtail[mcp]==0.12.0"]\n')
     new = ('[project]\nversion = "0.13.0"\n'
-           'dependencies = ["raptor-studio[mcp]==0.13.0"]\n')
-    path = "packaging/raptor-studio-mcp/pyproject.toml"
+           'dependencies = ["swallowtail[mcp]==0.13.0"]\n')
+    path = "packaging/swallowtail-mcp/pyproject.toml"
     assert scope._normalise(path, old) == scope._normalise(path, new)
 
 
 def test_a_pin_with_an_extra_marker_does_not_normalise_away():
     old = ('[project]\nversion = "0.12.0"\n'
-           'dependencies = ["raptor-studio[mcp]==0.12.0"]\n')
+           'dependencies = ["swallowtail[mcp]==0.12.0"]\n')
     new = ('[project]\nversion = "0.13.0"\n'
-           'dependencies = ["raptor-studio[mcp]==0.13.0; sys_platform == \'win32\'"]\n')
-    path = "packaging/raptor-studio-mcp/pyproject.toml"
+           'dependencies = ["swallowtail[mcp]==0.13.0; sys_platform == \'win32\'"]\n')
+    path = "packaging/swallowtail-mcp/pyproject.toml"
     assert scope._normalise(path, old) != scope._normalise(path, new)
 
 
 def test_a_wildcard_or_operator_pin_change_is_not_release_only():
     old = ('[project]\nversion = "0.12.0"\n'
-           'dependencies = ["raptor-studio[mcp]==0.12.0"]\n')
-    path = "packaging/raptor-studio-mcp/pyproject.toml"
+           'dependencies = ["swallowtail[mcp]==0.12.0"]\n')
+    path = "packaging/swallowtail-mcp/pyproject.toml"
     old_norm = scope._normalise(path, old)
-    for pin in ("raptor-studio[mcp]==0.13.*",
-                "raptor-studio[mcp]===0.13.0",
-                "raptor-studio[mcp]==0.13.0+local"):
+    for pin in ("swallowtail[mcp]==0.13.*",
+                "swallowtail[mcp]===0.13.0",
+                "swallowtail[mcp]==0.13.0+local"):
         new = ('[project]\nversion = "0.13.0"\n'
                f'dependencies = ["{pin}"]\n')
         assert scope._normalise(path, new) != old_norm, pin
@@ -146,9 +146,9 @@ def test_a_root_version_only_change_is_not_release_only(monkeypatch):
 def test_a_packaging_version_and_pin_change_alone_is_not_release_only(monkeypatch):
     base = _release_texts("0.12.0")
     head = _release_texts("0.12.0")
-    head["packaging/raptor-studio-mcp/pyproject.toml"] = (
+    head["packaging/swallowtail-mcp/pyproject.toml"] = (
         '[project]\nversion = "0.12.1"  # x-release-please-version\n'
-        'dependencies = ["raptor-studio[mcp]==0.12.1"]'
+        'dependencies = ["swallowtail[mcp]==0.12.1"]'
         '  # x-release-please-version\n')
     _patch(monkeypatch, base, head)
     assert scope.is_release_only("base", "head") is False
@@ -171,8 +171,8 @@ def test_the_scope_tool_itself_is_never_release_only(monkeypatch):
 def test_removing_the_release_please_marker_is_not_release_only(monkeypatch):
     base = _release_texts("0.12.0")
     head = _release_texts("0.13.0")
-    head["packaging/raptor-studio-mcp/pyproject.toml"] = head[
-        "packaging/raptor-studio-mcp/pyproject.toml"].replace(
+    head["packaging/swallowtail-mcp/pyproject.toml"] = head[
+        "packaging/swallowtail-mcp/pyproject.toml"].replace(
         '  # x-release-please-version\n', "\n", 1)
     _patch(monkeypatch, base, head)
     assert scope.is_release_only("base", "head") is False
@@ -190,10 +190,10 @@ def test_moving_the_marker_off_the_version_line_is_not_release_only(monkeypatch)
 def test_moving_the_pin_marker_to_the_version_line_is_not_release_only(monkeypatch):
     base = _release_texts("0.12.0")
     head = _release_texts("0.13.0")
-    head["packaging/raptor-studio-mcp/pyproject.toml"] = (
+    head["packaging/swallowtail-mcp/pyproject.toml"] = (
         '[project]\nversion = "0.13.0"  # x-release-please-version'
         ' # x-release-please-version\n'
-        'dependencies = ["raptor-studio[mcp]==0.13.0"]\n')
+        'dependencies = ["swallowtail[mcp]==0.13.0"]\n')
     _patch(monkeypatch, base, head)
     assert scope.is_release_only("base", "head") is False
 
@@ -207,10 +207,10 @@ def test_a_pin_for_a_different_version_is_not_release_only(monkeypatch):
 def test_a_marker_on_a_comment_is_not_enough_for_the_pin(monkeypatch):
     base = _release_texts("0.12.0")
     head = _release_texts("0.13.0")
-    head["packaging/raptor-studio-mcp/pyproject.toml"] = (
+    head["packaging/swallowtail-mcp/pyproject.toml"] = (
         '[project]\nversion = "0.13.0"  # x-release-please-version\n'
-        'dependencies = ["raptor-studio[mcp]==0.13.0"]\n'
-        '# raptor-studio[mcp]  # x-release-please-version\n')
+        'dependencies = ["swallowtail[mcp]==0.13.0"]\n'
+        '# swallowtail[mcp]  # x-release-please-version\n')
     _patch(monkeypatch, base, head)
     assert scope.is_release_only("base", "head") is False
 

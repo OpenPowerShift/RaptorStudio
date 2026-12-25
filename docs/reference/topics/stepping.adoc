@@ -148,7 +148,7 @@ order:
 The numbers are right-aligned in cells of a fixed width, so the digits stay still
 while they count up. A long run mode ends in "…", and its tooltip has the words.
 
-When the status bar is crowded, the numbers and the time left stay. RAPTOR Studio
+When the status bar is crowded, the numbers and the time left stay. Swallowtail
 first hides the run mode, then the *Run* and *t =* captions, and then the
 readouts at the right end until the run ends. The Results panel shows the same
 figures.

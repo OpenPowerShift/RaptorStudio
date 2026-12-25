@@ -1,13 +1,13 @@
-# RAPTOR Studio
+# Swallowtail
 
 A source-available reliability block diagram (RBD) simulator for Windows, macOS and Linux. Draw a diagram of parts that
 can fail and be repaired, run thousands of simulated futures, and read availability, reliability, maintenance,
 spares and cost numbers like an engineer. Then let it tell you **what is driving the downtime, and which fix is worth
 making**, tested before you spend anything.
 
-![RAPTOR Studio: draw a system, simulate it, see what drives the downtime, test a fix (animated tour of the application)](https://raw.githubusercontent.com/openpowershift/RaptorStudio/main/docs/readme/app-tour.gif)
+![Swallowtail: draw a system, simulate it, see what drives the downtime, test a fix (animated tour of the application)](https://raw.githubusercontent.com/openpowershift/RaptorStudio/main/docs/readme/app-tour.gif)
 
-RAPTOR Studio carries on from Raptor 7, the simulator written at ARINC and released publicly under the Booz Allen
+Swallowtail carries on from Raptor 7, the simulator written at ARINC and released publicly under the Booz Allen
 Public License by Booz Allen Hamilton. Its simulation engine was ported from Raptor 7's own source and checked, event by event, against what Raptor 7
 itself writes, so the numbers are the ones reliability engineers already trust. Models made in Raptor 7 open here.
 Around that engine is a new application, a command line, and an AI-assistant server, and every analysis below works
@@ -68,7 +68,7 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
 ## From "how good is it?" to "what should we do?"
 
 A simulation answers *how available is the system*. The questions an engineer is asked next are *why not more*, *what
-should we change* and *is it worth it*. RAPTOR Studio answers them in order:
+should we change* and *is it worth it*. Swallowtail answers them in order:
 
 1. **Check the model.** The **Advisor** (View ▸ Advisor, `raptor advise`, MCP `advise`) lists likely mistakes and
    unwise choices, each with the element it concerns and, where there is one, a fix you can apply in one step.
@@ -145,24 +145,24 @@ Grab the installer for your platform from the
 
 | File                                   | Platform                          | Install                                          |
 | -------------------------------------- | --------------------------------- | ------------------------------------------------ |
-| `raptor-studio-*-windows-setup.exe`    | Windows 10/11 (x64)               | Double-click, follow the wizard                  |
-| `raptor-studio-*-windows-portable.zip` | Windows 10/11 (x64)               | Unzip anywhere, run `raptor-studio.exe`          |
-| `raptor-studio-*-macos-arm64.dmg`      | macOS 13+ (Apple Silicon)         | Open the DMG, drag RAPTOR Studio to Applications |
-| `raptor-studio-*-macos-x64.dmg`        | macOS 13+ (Intel)                 | Open the DMG, drag RAPTOR Studio to Applications |
-| `raptor-studio-*-linux-amd64.deb`      | Debian/Ubuntu (x64)               | Double-click or `sudo apt install ./…deb`        |
-| `raptor-studio-*-linux-x86_64.AppImage` | Most Linux distros (x64)         | `chmod +x` the file, then run it                 |
+| `swallowtail-*-windows-setup.exe`    | Windows 10/11 (x64)               | Double-click, follow the wizard                  |
+| `swallowtail-*-windows-portable.zip` | Windows 10/11 (x64)               | Unzip anywhere, run `swallowtail.exe`          |
+| `swallowtail-*-macos-arm64.dmg`      | macOS 13+ (Apple Silicon)         | Open the DMG, drag Swallowtail to Applications |
+| `swallowtail-*-macos-x64.dmg`        | macOS 13+ (Intel)                 | Open the DMG, drag Swallowtail to Applications |
+| `swallowtail-*-linux-amd64.deb`      | Debian/Ubuntu (x64)               | Double-click or `sudo apt install ./…deb`        |
+| `swallowtail-*-linux-x86_64.AppImage` | Most Linux distros (x64)         | `chmod +x` the file, then run it                 |
 
 Verify the checksums against `SHA256SUMS.txt` in the same release. The installers carry the desktop application and
 the complete PDF manual; the `raptor` command line and the MCP server come with the pip package (below).
 
 **File types:** the Windows installer, macOS app and `.deb` register `.rbds` and `.rbd` so a double-click opens the model
-in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
-"Open with". The AppImage cannot register file types system-wide; run `raptor-studio model.rbds` or use File → Open.
+in Swallowtail. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and Swallowtail is added under
+"Open with". The AppImage cannot register file types system-wide; run `swallowtail model.rbds` or use File → Open.
 
 **macOS note (unsigned build):** Gatekeeper blocks the first launch. Open
-**RAPTOR Studio** once and dismiss the warning, then go to **System Settings** →
+**Swallowtail** once and dismiss the warning, then go to **System Settings** →
 **Privacy & Security** and choose **Open Anyway**. Or run
-`xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
+`xattr -cr "/Applications/Swallowtail.app"` once in Terminal.
 
 **Windows note (unsigned build):** SmartScreen may show
 "Windows protected your PC" — click **More info** → **Run anyway**.
@@ -170,20 +170,20 @@ in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by d
 ### PyPI (technical users, and for the MCP server)
 
 ```bash
-pip install raptor-studio              # the application and command line
-pip install "raptor-studio[mcp]"       # plus the MCP server for AI assistants
+pip install swallowtail              # the application and command line
+pip install "swallowtail[mcp]"       # plus the MCP server for AI assistants
 ```
 
 or, isolated from your system Python:
 
 ```bash
-pipx install "raptor-studio[mcp]"
+pipx install "swallowtail[mcp]"
 ```
 
-For the assistant server alone, `uvx raptor-studio-mcp --workspace ~/raptor-models` runs it without an install
+For the assistant server alone, `uvx swallowtail-mcp --workspace ~/raptor-models` runs it without an install
 step.
 
-Then run `raptor-studio` for the application, `raptor --help` for the command line, or `raptor-studio-mcp` for the
+Then run `swallowtail` for the application, `raptor --help` for the command line, or `swallowtail-mcp` for the
 assistant server. pip puts these three commands in the environment's `bin` folder (`Scripts` on Windows), so in a
 virtual environment either activate it first (`source .venv/bin/activate`, or `.venv\Scripts\activate` on Windows)
 or give the full path, such as `.venv/bin/raptor --help`. `pipx` and `uv tool install` put them on your `PATH` for
@@ -191,7 +191,7 @@ you. Requirements: Python 3.12+. The PDF export uses WeasyPrint, which needs sys
 `sudo apt install libpango-1.0-0 libpangocairo-1.0-0`, macOS: `brew install pango`. The Windows/macOS installers
 bundle it.
 
-The installers make double-clicking a `.rbds` or `.rbd` file open RAPTOR Studio. After a pip install, run
+The installers make double-clicking a `.rbds` or `.rbd` file open Swallowtail. After a pip install, run
 `raptor register-file-types` once to do the same for your user (Windows and Linux; `--dry-run` lists the changes,
 `--unregister` undoes them). `.rbd` is Raptor 7's extension, so it is left alone when another program already opens
 it, unless you add `--force`.
@@ -203,8 +203,8 @@ folder is already about 150 characters long. Any one of these avoids it:
 
 - use the Windows installer above, which needs no Python;
 - install into a virtual environment with a short path:
-  `py -m venv C:\raptor` then `C:\raptor\Scripts\pip install raptor-studio`;
-- use `uv tool install raptor-studio` or `pipx install raptor-studio`;
+  `py -m venv C:\raptor` then `C:\raptor\Scripts\pip install swallowtail`;
+- use `uv tool install swallowtail` or `pipx install swallowtail`;
 - or [enable long paths](https://pip.pypa.io/warnings/enable-long-path) in Windows (needs an administrator).
 
 ## A first run from the command line
@@ -273,7 +273,7 @@ built-in documentation, which the **Help** ribbon tab also opens:
 
 ## IEC 61078
 
-IEC 61078:2016 defines reliability block diagrams and the methods used to evaluate them. RAPTOR Studio uses the same
+IEC 61078:2016 defines reliability block diagrams and the methods used to evaluate them. Swallowtail uses the same
 vocabulary (series, parallel, m-out-of-n, sub-RBDs, repaired and non-repaired blocks) but evaluates a model by
 **Monte Carlo simulation**, which lets it include repair, spares, phases, dependencies and limited resources. It is not
 a certified implementation of the standard, and this is a capability statement, not a compliance claim.
@@ -322,12 +322,12 @@ and installers ship.
 | `raptor/`               | The application: `core/` engine, `api/`, `cli/`, `gui/`, `mcp/`, `render/`                                                                                        |
 | `tests/`                | `unit/`, `behaviour/`, `integration/` (incl. `sweeps/`), `golden/` (Raptor 7's captured output; large captures gzipped), `fixtures/` (probe models), `ladder/`, `data/` (shared sample models) |
 | `new_docs/`             | User Guide (tutorial book), its models and build tools                                                                                                            |
-| `manual/`               | The AsciiDoc master, RAPTOR Studio PDF theme, fonts, cover art and build script for the complete PDF manual                                                       |
+| `manual/`               | The AsciiDoc master, Swallowtail PDF theme, fonts, cover art and build script for the complete PDF manual                                                       |
 | `docs/`                 | Reference manual, [engine design](https://github.com/openpowershift/RaptorStudio/blob/main/docs/engine-design/README.adoc), [MCP guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md) and [tool reference](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP-reference.md), [analytical solver](https://github.com/openpowershift/RaptorStudio/blob/main/docs/ANALYTICAL.md), formulas, [keyboard shortcuts](https://github.com/openpowershift/RaptorStudio/blob/main/docs/KEYBOARD_SHORTCUTS.md), [`.rbds` file format](https://github.com/openpowershift/RaptorStudio/blob/main/docs/RBDS_FORMAT.md), [AWB interchange](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_FORMAT.md) and [AWB validation](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_VALIDATION.md), [IEC 61078](https://github.com/openpowershift/RaptorStudio/blob/main/docs/IEC61078.md) |
 | `docs-site/`            | Antora playbook, supplemental UI and the content generator that publishes <https://openpowershift.github.io/RaptorStudio/> |
 | `tools/`                | Developer tools the tests and CI run: engine snapshot, coverage, type gate, doc generators                                                                        |
 | `installer/`            | Packaging (PyInstaller, Inno Setup, deb/AppImage)                                                                                                                 |
-| `packaging/`            | `raptor-studio-mcp`, the small PyPI package the MCP Registry lists                                                                                                |
+| `packaging/`            | `swallowtail-mcp`, the small PyPI package the MCP Registry lists                                                                                                |
 
 ## Roadmap
 
@@ -357,4 +357,4 @@ stays under the **Booz Allen Public License v1.0** (`LICENSE`); new
 code in this port is licensed under the **Apache License 2.0**
 (`LICENSES/Apache-2.0.txt`). See `NOTICE.md` for attribution details.
 
-<!-- mcp-name: io.github.OpenPowerShift/raptor-studio -->
+<!-- mcp-name: io.github.OpenPowerShift/swallowtail -->

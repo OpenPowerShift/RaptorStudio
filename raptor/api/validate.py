@@ -61,7 +61,7 @@ def layout_warning(rbd: RbdFile, *, for_rbd: bool = False) -> str | None:
     grid, else None. Nothing is moved: only Auto Layout changes positions.
 
     `for_rbd` (a `.rbd` save) also says when elements sit outside Raptor
-    7's 150 x 100 canvas. RAPTOR Studio's own canvas has no edge, so this
+    7's 150 x 100 canvas. Swallowtail's own canvas has no edge, so this
     only matters for a file Raptor 7 will open: a 3,000-block model laid
     out by `build_model` ran past it with no word in any result."""
     from raptor.core.fileio.legacy_layout import needs_legacy_normalization
@@ -73,7 +73,7 @@ def layout_warning(rbd: RbdFile, *, for_rbd: bool = False) -> str | None:
     if not outside:
         return crowded
     edge = (f"{outside} element(s) lie outside Raptor 7's 150 x 100 canvas, "
-            "so Raptor 7 cannot show them (RAPTOR Studio's own canvas has no "
+            "so Raptor 7 cannot show them (Swallowtail's own canvas has no "
             "edge). Split the model into hierarchies to fit it.")
     return edge if crowded is None else f"{crowded} Also, {edge[0].lower()}{edge[1:]}"
 

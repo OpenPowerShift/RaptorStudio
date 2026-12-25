@@ -1,12 +1,12 @@
 = Standards, fidelity and limits
 
-Where RAPTOR Studio stands against IEC 61078 and against Raptor 7, and what
+Where Swallowtail stands against IEC 61078 and against Raptor 7, and what
 it does not do.
 
 [[standards]]
 == IEC 61078 and standards alignment
 
-RAPTOR Studio is a reliability block diagram (RBD) **simulator** with a bounded analytical solver for
+Swallowtail is a reliability block diagram (RBD) **simulator** with a bounded analytical solver for
 the static subset. The standard defines series, parallel and m-out-of-n logic
 and the Boolean/BDD/closed-form methods for evaluating it. Simulation covers
 repair, spares, phases, dependencies and limited resources; **Analyse ▸
@@ -22,7 +22,7 @@ definitions and equations are on the Formulas page (Help ▸ Formulas) and
 are deliberately not repeated in the tab.
 
 The User Guide appendix carries
-the in-app clause comparison, and xref:analytical:iec61078.adoc[IEC 61078:2016 in RAPTOR Studio]
+the in-app clause comparison, and xref:analytical:iec61078.adoc[IEC 61078:2016 in Swallowtail]
 records the full table. Neither is an application control.
 
 What is supported:
@@ -48,7 +48,7 @@ as part of the project's test suite.
 [[fidelity]]
 == Fidelity and known limits
 
-RAPTOR Studio's engine is a port of the simulation in Raptor 7, built from
+Swallowtail's engine is a port of the simulation in Raptor 7, built from
 its source and checked against the real program. This section says how far
 that goes and where it stops.
 
@@ -123,7 +123,7 @@ and its status, for anyone who wants the detail.
 [[ai-assistant]]
 == AI assistant (MCP)
 
-RAPTOR Studio includes a Model Context Protocol (MCP) server, so an AI
+Swallowtail includes a Model Context Protocol (MCP) server, so an AI
 assistant can build, validate, simulate and explain models with the same
 engine as the app and the `raptor` command line. The assistant works on
 its own copies in a **workspace** folder; it never changes a model open in
@@ -133,7 +133,7 @@ The server is an optional extra:
 
 [source,bash]
 ----
-pip install "raptor-studio[mcp]"
+pip install "swallowtail[mcp]"
 ----
 
 *File ▸ AI Assistant* (a top level entry in the File view, repeated on
@@ -150,18 +150,18 @@ Over stdio the client starts the server itself:
 
 [source,bash]
 ----
-raptor-studio-mcp --workspace ~/raptor-models
+swallowtail-mcp --workspace ~/raptor-models
 ----
 
 To keep one server running for several clients, use Streamable HTTP:
 
 [source,bash]
 ----
-raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
+swallowtail-mcp --transport http --port 8765 --token-file ~/.raptor-token
 ----
 
 The token (at least 16 characters) is required; the User Guide's MCP chapter
 shows how to make one.
 
-The installer build of RAPTOR Studio does not include the MCP server; use
-the `raptor-studio[mcp]` Python package.
+The installer build of Swallowtail does not include the MCP server; use
+the `swallowtail[mcp]` Python package.

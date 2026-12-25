@@ -887,11 +887,11 @@ def test_the_title_names_the_version_after_save_version_and_restore(
     win = make_window()
     path = _archive(tmp_path, two_runs)
     win._open_path(str(path))
-    assert win.windowTitle() == "RAPTOR Studio — plant.rbdz — Home"
+    assert win.windowTitle() == "Swallowtail — plant.rbdz — Home"
     vid = win._save_version_in_file("Baseline", "", True)
     name = _name_of(path, vid)
     assert name.startswith("Baseline (")
-    assert win.windowTitle() == f"RAPTOR Studio — plant.rbdz — {name} — Home"
+    assert win.windowTitle() == f"Swallowtail — plant.rbdz — {name} — Home"
     # An edit marks it unsaved; the version stays named.
     _edit(win)
     assert win.windowTitle().endswith(f"{name}* — Home")
@@ -929,7 +929,7 @@ def test_the_title_shows_the_matching_version_on_open_and_none_otherwise(
     third = make_window()
     third._open_path(str(path))
     assert third._version_basis is None
-    assert third.windowTitle() == "RAPTOR Studio — plant.rbdz — Home"
+    assert third.windowTitle() == "Swallowtail — plant.rbdz — Home"
     # A file without versions, then New, show none.
     plain = _archive(tmp_path, None, name="bare.rbdz")
     third._open_path(str(plain))

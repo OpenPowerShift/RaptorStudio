@@ -635,7 +635,7 @@ def test_late_superseded_start_does_not_strand_anchor_on_failure(
 def test_help_pdf_manual_opens_the_bundled_file(two_windows, monkeypatch,
                                                 tmp_path):
     w1, _w2, _service = two_windows
-    pdf = tmp_path / "raptor-studio-manual.pdf"
+    pdf = tmp_path / "swallowtail-manual.pdf"
     pdf.write_bytes(b"%PDF-1.4\n")
     import raptor.bundled as bundled
     from raptor.gui.ui import help_mixin

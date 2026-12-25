@@ -240,7 +240,7 @@ def _runs(capsys, model, *before, after=()):
 
 
 def _config(tmp_path, text):
-    path = tmp_path / "xdg" / "raptor-studio" / "config.toml"
+    path = tmp_path / "xdg" / "swallowtail" / "config.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path

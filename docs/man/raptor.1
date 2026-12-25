@@ -1,10 +1,10 @@
-.TH "RAPTOR" 1 "2026-10" "RAPTOR Studio" "RAPTOR Studio Manual"
+.TH "RAPTOR" 1 "2026-10" "Swallowtail" "Swallowtail Manual"
 .SH NAME
-raptor \- RAPTOR Studio: reliability block diagram simulation. With no command, or just a model file, opens the desktop application.
+raptor \- Swallowtail: reliability block diagram simulation. With no command, or just a model file, opens the desktop application.
 .SH SYNOPSIS
 \fBraptor\fR [\-h] [\-V] [\-v] [\-q] [\-\-log\-level LEVEL] [\-\-log\-file PATH] [\-\-debug] [\-\-config PATH] [\-\-no\-config] [\-\-color {auto,always,never}] [\-\-dev\-features LIST] COMMAND ...
 .SH DESCRIPTION
-RAPTOR Studio: reliability block diagram simulation. With no command, or just a model file, opens the desktop application.
+Swallowtail: reliability block diagram simulation. With no command, or just a model file, opens the desktop application.
 .SH OPTIONS
 .SS Global options
 .TP
@@ -27,7 +27,7 @@ also write the log to PATH
 debug tracing and a native\-crash backtrace (same as RAPTOR_DEBUG=1)
 .TP
 \fB\-\-config\fR \fIPATH\fR
-settings file (default $XDG_CONFIG_HOME/raptor\-studio/config.toml)
+settings file (default $XDG_CONFIG_HOME/swallowtail/config.toml)
 .TP
 \fB\-\-no\-config\fR
 ignore the settings file and the RAPTOR_SEED and RAPTOR_WORKSPACE defaults
@@ -154,7 +154,7 @@ summarise a model's size, completeness and issues
 write a share\-safe copy with names/notes removed
 .TP
 \fBregister\-file\-types\fR
-open .rbds and .rbd files with RAPTOR Studio (this user only)
+open .rbds and .rbd files with Swallowtail (this user only)
 .TP
 \fBanalytic\fR
 exact reliability/availability of a coherent RBD
@@ -231,8 +231,8 @@ same as \-\-dev\-features
 base directories
 .SH FILES
 .TP
-\fB$XDG_CONFIG_HOME/raptor\-studio/config.toml\fR
+\fB$XDG_CONFIG_HOME/swallowtail/config.toml\fR
 settings file (see raptor\-config(5))
 .TP
-\fB$XDG_DATA_HOME/raptor\-studio/mcp\fR
+\fB$XDG_DATA_HOME/swallowtail/mcp\fR
 default MCP server workspace

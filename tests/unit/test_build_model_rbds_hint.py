@@ -9,7 +9,7 @@ from raptor.api.build import BuildError, _validate_spec_keys
 
 def test_a_whole_rbds_file_as_the_spec_points_to_rbds_text():
     with pytest.raises(BuildError, match="rbds_text"):
-        _validate_spec_keys({"format": "raptor-studio", "version": 1, "elements": {}})
+        _validate_spec_keys({"format": "swallowtail", "version": 1, "elements": {}})
 
 
 def test_an_ordinary_unknown_key_gets_no_whole_file_hint():

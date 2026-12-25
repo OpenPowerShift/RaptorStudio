@@ -27,11 +27,12 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from raptor.core.former_name import OLD_NAME
 from raptor.core.annotations import ANNO_LOCATIONS
 from raptor.core.fileio import rbds
 from raptor.core.run_experiment import analyses_problem
 
-SCHEMA_ID = "urn:raptor-studio:rbds"
+SCHEMA_ID = "urn:swallowtail:rbds"
 _EXTENSION = "^x_"
 
 
@@ -203,12 +204,13 @@ def build_schema() -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": SCHEMA_ID,
-        "title": "RAPTOR Studio model (.rbds)",
+        "title": "Swallowtail model (.rbds)",
         "description": "Generated from raptor/core/fileio/rbds.py; see docs/RBDS_FORMAT.md.",
         "type": "object",
         "required": ["format", "version"],
         "properties": {
-            "format": {"const": rbds.FORMAT_ID},
+            # files saved under the application's former name still open
+            "format": {"enum": [rbds.FORMAT_ID, OLD_NAME]},
             "version": {"type": "integer", "minimum": 1},
             "meta": {"type": "object", "additionalProperties": True,
                      "properties": {"generator": {"type": "string"},

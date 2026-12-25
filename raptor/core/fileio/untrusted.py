@@ -4,7 +4,7 @@ The standard library reports a damaged file in many ways (`RuntimeError` for
 an encrypted entry, `NotImplementedError` for an unknown method,
 `RecursionError` for deep nesting...). These helpers turn each kind into one,
 at the call that reads the file, so a reader can answer with its own error
-and a mistake in RAPTOR Studio's code is never taken for a damaged file.
+and a mistake in Swallowtail's code is never taken for a damaged file.
 """
 from __future__ import annotations
 

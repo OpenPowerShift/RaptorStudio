@@ -1,9 +1,9 @@
 ---
-name: Technical English for RAPTOR Studio
-description: Use this skill whenever you write, edit or review prose for RAPTOR Studio documentation, the reference manual, dialog and panel references, help text, tooltips, release notes, or user-facing error messages. It is the editorial standard for clear, consistent technical English and the checklist used by the English reviewer in the two-expert documentation gate.
+name: Technical English for Swallowtail
+description: Use this skill whenever you write, edit or review prose for Swallowtail documentation, the reference manual, dialog and panel references, help text, tooltips, release notes, or user-facing error messages. It is the editorial standard for clear, consistent technical English and the checklist used by the English reviewer in the two-expert documentation gate.
 ---
 
-# Technical English for RAPTOR Studio
+# Technical English for Swallowtail
 
 The reader is a reliability engineer with a model open and a problem to
 solve. They are intelligent, impatient and not necessarily a native English
@@ -49,7 +49,7 @@ structure.
 | opens | launches, brings up | Shorter and plainer |
 | closes | dismisses, exits | Shorter and plainer |
 | removes | deletes (unless data is destroyed) | *Delete* only when the thing is gone for good |
-| RAPTOR Studio | RAPTOR, the application, the app, we | One product name in prose |
+| Swallowtail | RAPTOR, the application, the app, we | One product name in prose |
 | the model | your model, the system (when the model is meant) | Precise |
 
 Use **bold** for on-screen labels and menu paths (`*Run*`, *View ▸ Panels ▸
@@ -64,8 +64,8 @@ and code. Use *italics* sparingly for emphasis, not for UI labels.
 - **Anthropomorphism**: a model does not “want”, “think”, “decide” or
   “refuse” unless it literally does. The application refuses a value; the
   engine reports a number.
-- **“We”** for the development team in user documentation. Say “RAPTOR
-  Studio” or use the passive only when the actor is genuinely unknown.
+- **“We”** for the development team in user documentation. Say “
+  Swallowtail” or use the passive only when the actor is genuinely unknown.
 - **“Note that”**, **“It should be noted that”**, **“Please”**. Start with
   the fact.
 - **“Utilise”**, **“leverage”**, **“facilitate”**, **“in order to”**. Use
@@ -111,7 +111,7 @@ and code. Use *italics* sparingly for emphasis, not for UI labels.
   otherwise straight quotes. Never mix.
 - **Capitalisation**: sentence case for headings, UI labels as the
   application spells them, product names as the project spells them
-  (RAPTOR Studio, Raptor 7, Availability Workbench).
+  (Swallowtail, Raptor 7, Availability Workbench).
 - **Contractions**: avoid them in reference prose. “Do not” is clearer than
   “don’t” in a warning.
 - **Exclamation marks**: none.

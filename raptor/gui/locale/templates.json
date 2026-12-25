@@ -191,7 +191,7 @@
 "%1 element(s) are out of service (cut or linked). The .rbd format cannot store that, so it will be DROPPED: the reopened model has them in service and gives DIFFERENT results. Save as .rbds to keep them out of service.": [],
 "%1 element(s) follow a part type": [],
 "%1 element(s) follow parts that have changed. Apply the changes, leaving overrides alone?": [],
-"%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (RAPTOR Studio's own canvas has no edge). Split the model into hierarchies to fit it.": [],
+"%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (Swallowtail's own canvas has no edge). Split the model into hierarchies to fit it.": [],
 "%1 element(s) selected": [],
 "%1 exists but is not a part library; choose another name.\n%2": [],
 "%1 fails at a constant rate: scheduled preventive maintenance cannot reduce its failures%2.": [],
@@ -260,7 +260,7 @@
 201
 ],
 "%1 is not available; save to this model or a new library file instead.": [],
-"%1 is open in another RAPTOR Studio window. Close that window or save to a different file.": [],
+"%1 is open in another Swallowtail window. Close that window or save to a different file.": [],
 "%1 is open in this window": [],
 "%1 is outside 0 to 999,999,999.999999; nothing was loaded.": [],
 "%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.": [],
@@ -1075,7 +1075,6 @@
 "Processing results — %1…": [
 201
 ],
-"RAPTOR Studio %1": [],
 "Ranked by %1 importance, measured on <b>%2</b>. Baseline %3. %4 blocks, %5 batches of %6 runs.": [
 201
 ],
@@ -1222,6 +1221,7 @@
 "Stopped: %1 of %2 done": [],
 "Stream %1:": [],
 "Stress multiplier this phase (%1..%2)": [],
+"Swallowtail %1": [],
 "Switched off with \"Don't ask again\": %1.": [],
 "System %1": [],
 "System down %1 %2 a run in %3 outages (%4 run)": [
@@ -1258,7 +1258,7 @@
 ],
 "The .rbd was saved with this layout, but %1": [],
 "The Continue worker could not start:\n\n%1": [],
-"The Help page %1 is missing from this installation.\n\nFrom a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.": [],
+"The Help page %1 is missing from this installation.\n\nFrom a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall Swallowtail from a package that includes help-site.zip.": [],
 "The background run failed:\n\n%1": [],
 "The chosen display unit (%1) cannot be stored in the .rbd format and will be DROPPED -- reopening this .rbd file will show values in the model's own native unit again. The underlying numbers are unaffected either way. Save as .rbds to keep the preference.": [
 -1

@@ -69,7 +69,7 @@ class DockFloatMixin(_Base):
     def _results_window_title(self) -> str:
         """"Results — <model>" for the floated window, so it is told
         apart from the main window in the taskbar and Alt+Tab."""
-        return self.windowTitle().replace("RAPTOR Studio", "Results", 1)
+        return self.windowTitle().replace("Swallowtail", "Results", 1)
 
     def _maximise_results(self) -> None:
         """Maximise: the Results in their own window, full screen; pressed

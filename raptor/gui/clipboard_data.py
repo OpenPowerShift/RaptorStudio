@@ -10,7 +10,7 @@ no such wrapper and is safe.
 So `set_mime_data` remembers the object it published, and
 `release_clipboard` (connected to `aboutToQuit`) swaps it, while Python
 can still run, for a plain-text copy that Qt builds itself. The text stays
-on the clipboard after RAPTOR Studio closes; RAPTOR's own format and the
+on the clipboard after Swallowtail closes; RAPTOR's own format and the
 HTML table copy do not, which only matters for pasting into a later
 session.
 """

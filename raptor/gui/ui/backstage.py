@@ -324,7 +324,7 @@ class Backstage(QWidget):
 
         from PySide6.QtWidgets import QCheckBox
         from raptor.gui.ui import settings
-        self._show_at_start = QCheckBox("Show this page when RAPTOR Studio starts")
+        self._show_at_start = QCheckBox("Show this page when Swallowtail starts")
         self._show_at_start.setObjectName("BackstageNote")
         self._show_at_start.setChecked(settings.get_bool(START_KEY, True))
         self._show_at_start.toggled.connect(

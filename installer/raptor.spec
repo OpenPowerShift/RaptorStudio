@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for the RAPTOR Studio installers (all three OSes).
+# PyInstaller spec for the Swallowtail installers (all three OSes).
 # Built from the repo root:  pyinstaller installer/raptor.spec --noconfirm
-# Produces dist/raptor-studio/ (onedir bundle) plus, on macOS,
-# dist/RAPTOR Studio.app.
+# Produces dist/swallowtail/ (onedir bundle) plus, on macOS,
+# dist/Swallowtail.app.
 import glob
 import importlib.metadata
 import os
@@ -12,10 +12,10 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
 
-manual_pdf = ROOT / "manual" / "raptor-studio-manual.pdf"
+manual_pdf = ROOT / "manual" / "swallowtail-manual.pdf"
 if not manual_pdf.is_file():
     raise SystemExit(
-        "manual/raptor-studio-manual.pdf is missing -- run "
+        "manual/swallowtail-manual.pdf is missing -- run "
         "`python tools/build_manual_pdf.py --status published` or download "
         "the manual-pdf artifact before PyInstaller; the installer must "
         "carry the manual")
@@ -160,7 +160,7 @@ exe = EXE(
     pyz,
     a.scripts,
     exclude_binaries=True,
-    name="raptor-studio",
+    name="swallowtail",
     debug=False,
     strip=False,
     upx=False,
@@ -168,9 +168,9 @@ exe = EXE(
     # A startup failure shows a short error dialog, not a full traceback.
     # The release smoke bounds its wait, so a dialog cannot hang the job.
     disable_windowed_traceback=True,
-    # Embedded in raptor-studio.exe; the installer's file-type entries point
+    # Embedded in swallowtail.exe; the installer's file-type entries point
     # at it too. Regenerate with installer/make_icons.py.
-    icon=str(ROOT / "installer" / "raptor-studio.ico")
+    icon=str(ROOT / "installer" / "swallowtail.ico")
     if sys.platform == "win32" else None,
 )
 
@@ -180,27 +180,27 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="raptor-studio",
+    name="swallowtail",
 )
 
 if sys.platform == "darwin":
     app = BUNDLE(
         coll,
-        name="RAPTOR Studio.app",
-        icon=str(ROOT / "installer" / "raptor-studio.icns"),
-        bundle_identifier="org.openpowershift.raptor-studio",
+        name="Swallowtail.app",
+        icon=str(ROOT / "installer" / "swallowtail.icns"),
+        bundle_identifier="org.openpowershift.swallowtail",
         info_plist={
             "NSHighResolutionCapable": True,
-            "CFBundleDisplayName": "RAPTOR Studio",
+            "CFBundleDisplayName": "Swallowtail",
             "LSMinimumSystemVersion": "13.0",
             # Finder's double-click / "Open with" for the two model formats.
             "CFBundleDocumentTypes": [
                 {
-                    "CFBundleTypeName": "RAPTOR Studio model",
+                    "CFBundleTypeName": "Swallowtail model",
                     "CFBundleTypeRole": "Editor",
                     "LSHandlerRank": "Owner",
                     "LSItemContentTypes": [
-                        "org.openpowershift.raptor-studio.rbds"],
+                        "org.openpowershift.swallowtail.rbds"],
                 },
                 {
                     "CFBundleTypeName": "Raptor 7 model",
@@ -208,19 +208,19 @@ if sys.platform == "darwin":
                     # Alternate: leave Raptor 7's claim on .rbd alone.
                     "LSHandlerRank": "Alternate",
                     "LSItemContentTypes": [
-                        "org.openpowershift.raptor-studio.rbd"],
+                        "org.openpowershift.swallowtail.rbd"],
                 },
             ],
             "UTExportedTypeDeclarations": [
                 {
-                    "UTTypeIdentifier": "org.openpowershift.raptor-studio.rbds",
-                    "UTTypeDescription": "RAPTOR Studio model",
+                    "UTTypeIdentifier": "org.openpowershift.swallowtail.rbds",
+                    "UTTypeDescription": "Swallowtail model",
                     "UTTypeConformsTo": ["public.json", "public.data"],
                     "UTTypeTagSpecification": {
                         "public.filename-extension": ["rbds"]},
                 },
                 {
-                    "UTTypeIdentifier": "org.openpowershift.raptor-studio.rbd",
+                    "UTTypeIdentifier": "org.openpowershift.swallowtail.rbd",
                     "UTTypeDescription": "Raptor 7 model",
                     "UTTypeConformsTo": ["public.data"],
                     "UTTypeTagSpecification": {

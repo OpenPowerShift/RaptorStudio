@@ -51,7 +51,7 @@ def _suffix_for_filter(name_filter: str, default: str) -> str:
     """The extension a Save dialog's chosen name filter asks for.
 
     Qt does not append the filter's extension for us, so typing a bare
-    name while "RAPTOR Studio Models and Results (*.rbdz)" is selected used to save
+    name while "Swallowtail Models and Results (*.rbdz)" is selected used to save
     `plant.rbds` anyway.  Longest suffixes are checked first so `*.rbdz`
     is not mistaken for `*.rbd`.
     """
@@ -195,13 +195,13 @@ class FileIoMixin(_Base):
             # single-format filters stay available for narrowing.
             dlg.setNameFilter(
                 "All RAPTOR models (*.rbds *.rbdz *.rbd);;"
-                "RAPTOR Studio Models (*.rbds);;"
-                "RAPTOR Studio Models and Results (*.rbdz);;"
+                "Swallowtail Models (*.rbds);;"
+                "Swallowtail Models and Results (*.rbdz);;"
                 "Classic RAPTOR (*.rbd)")
         else:
             dlg.setNameFilter(
-                "RAPTOR Studio Models (*.rbds);;"
-                "RAPTOR Studio Models and Results (*.rbdz);;"
+                "Swallowtail Models (*.rbds);;"
+                "Swallowtail Models and Results (*.rbdz);;"
                 "Classic RAPTOR (*.rbd)")
             # The Save filter's active default matches the open file's
             # own extension. Plain Save keeps the open format; only
@@ -371,7 +371,7 @@ class FileIoMixin(_Base):
             return False
         from PySide6.QtWidgets import QProgressDialog
         dlg = QProgressDialog(self)
-        dlg.setWindowTitle("RAPTOR Studio")
+        dlg.setWindowTitle("Swallowtail")
         dlg.setLabelText(message)
         dlg.setRange(0, 0)
         dlg.setCancelButton(None)
@@ -1427,7 +1427,7 @@ class FileIoMixin(_Base):
             from raptor.gui.ui.history_dialog import version_name
             if self._history_changed_on_disk(self._current_file):
                 if not question_box(
-                        self, "File Changed Outside RAPTOR Studio",
+                        self, "File Changed Outside Swallowtail",
                         f"{Path(self._current_file).name} is different on "
                         "disk from the newest version in History: another "
                         "program, or an earlier session, changed it.\n\n"
@@ -1889,7 +1889,7 @@ class FileIoMixin(_Base):
             return False
         if not str(path).lower().endswith((".rbds", ".rbdz", ".rbd")):
             # No extension: the filter the user chose names the format, so
-            # selecting "RAPTOR Studio Models and Results" and typing "plant" saves
+            # selecting "Swallowtail Models and Results" and typing "plant" saves
             # plant.rbdz instead of silently falling back to .rbds.
             path += _suffix_for_filter(dlg.selectedNameFilter(), suffix)
         from raptor.gui import open_models
@@ -1897,7 +1897,7 @@ class FileIoMixin(_Base):
         if other is not None and other is not self:
             msgbox.warning(
                 self, "File Already Open",
-                f"{Path(path).name} is open in another RAPTOR Studio "
+                f"{Path(path).name} is open in another Swallowtail "
                 "window. Close that window or save to a different file.")
             return False
         old_file = self._current_file

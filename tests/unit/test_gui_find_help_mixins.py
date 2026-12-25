@@ -207,7 +207,7 @@ def test_report_issue_prefills_version_and_platform(window, monkeypatch):
     window._report_issue()
     text = urls[0].toString()
     assert text.startswith(window.GITHUB_REPO_URL + "/issues/new?body=")
-    assert "RAPTOR Studio version" in text and "Platform" in text
+    assert "Swallowtail version" in text and "Platform" in text
     assert "issue tracker" in _status(window)
 
 
@@ -217,7 +217,7 @@ def test_about_box_names_the_licences(window, monkeypatch):
                         lambda parent, title, body: shown.append((title, body)))
     window._show_about()
     title, body = shown[0]
-    assert title == "About RAPTOR Studio"
+    assert title == "About Swallowtail"
     assert "Apache License 2.0" in body and "Booz Allen" in body
 
 

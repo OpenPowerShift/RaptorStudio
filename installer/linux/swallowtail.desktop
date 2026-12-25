@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Raptor Studio
+Name=Swallowtail
 GenericName=Reliability Simulation
 Comment=Reliability block diagram simulation (open Python port of Raptor 7)
-Exec=raptor-studio %f
-Icon=raptor-studio
+Exec=swallowtail %f
+Icon=swallowtail
 Terminal=false
 Categories=Science;Engineering;Education;
 Keywords=reliability;rbd;simulation;raptor;

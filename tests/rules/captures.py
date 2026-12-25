@@ -21,7 +21,7 @@ def _mark(report: str) -> str:
 
 def comparable(text: str) -> list[str]:
     """A report's lines without spacing, title, run marker, or the sections
-    RAPTOR Studio adds after the ones Raptor 7 has."""
+    Swallowtail adds after the ones Raptor 7 has."""
     lines = (" ".join(line.split()) for line in text.split("***EXTENDED_RESULTS***")[0].splitlines())
     return [line for line in lines
             if line and "Begin_Run" not in line

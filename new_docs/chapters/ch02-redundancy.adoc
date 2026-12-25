@@ -73,7 +73,7 @@ modem. Before End, the branches *join* again. An RBD uses a *node* for
 each split and each join.
 
 A *node* is a point where links meet. It does not fail. It has one rule:
-the number of its paths in that must work. RAPTOR Studio calls this
+the number of its paths in that must work. Swallowtail calls this
 number *k*. The number of paths in is *n*.
 
 * *k = 1, n = 2* means "need 1 of 2". The node is up while at least one
@@ -140,7 +140,7 @@ Start from Gauge1 and add the second radio.
 . Select *File → Save As* and save it as a new model.
 . Select *Model → Add Node*.
 . Point at the link from Level_Logger to Cell_Modem, and click it when it
-  lights up. RAPTOR Studio puts a node on the link, in series.
+  lights up. Swallowtail puts a node on the link, in series.
 . Click the link from Cell_Modem to End. This puts a second node on it.
 . Press kbd:[Q] to stop adding nodes.
 . Select *Model → Add Block*.
@@ -163,16 +163,16 @@ Start from Gauge1 and add the second radio.
 . Select *Issues* on the *Model* tab (kbd:[F7]). A tick means that the
   model can run.
 
-A new node needs one good path (k = 1). You do not type *n*: RAPTOR Studio
+A new node needs one good path (k = 1). You do not type *n*: Swallowtail
 counts the links into the node.
 
 TIP: There is a shortcut. When *Add Block* is on, click a *block*, not a
-link. RAPTOR Studio adds the new block in parallel with it, and adds a
+link. Swallowtail adds the new block in parallel with it, and adds a
 split node and a join node if they are not there.
 
 TIP: A block that is already on the canvas but has no links, such as
 Sat_Modem before you connect it, can be dragged onto Cell_Modem instead.
-When Cell_Modem lights up, release the mouse. RAPTOR Studio puts Sat_Modem
+When Cell_Modem lights up, release the mouse. Swallowtail puts Sat_Modem
 in parallel with it in the same way. Dragged onto a link, a block with no
 links goes in series on that link.
 

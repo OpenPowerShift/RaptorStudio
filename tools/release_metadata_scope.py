@@ -22,14 +22,14 @@ import tomllib
 _TOOL = "tools/release_metadata_scope.py"
 _MARKER = "x-release-please-version"
 _MARKER_FILES = frozenset({
-    "packaging/raptor-studio-mcp/pyproject.toml",
+    "packaging/swallowtail-mcp/pyproject.toml",
     "raptor/__init__.py",
 })
 
 _RELEASE_FILES = frozenset({
     ".release-please-manifest.json",
     "CHANGELOG.md",
-    "packaging/raptor-studio-mcp/pyproject.toml",
+    "packaging/swallowtail-mcp/pyproject.toml",
     "pyproject.toml",
     "raptor/__init__.py",
     "server.json",
@@ -39,7 +39,7 @@ _RELEASE_FILES = frozenset({
 _VERSION_FILES = tuple(sorted(_RELEASE_FILES - {"CHANGELOG.md"}))
 _VERSION = re.compile(r'"[^"]*"')
 _PIN = re.compile(
-    r"^(raptor-studio\[mcp\]==)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(.*)$")
+    r"^(swallowtail\[mcp\]==)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(.*)$")
 
 
 def _changed(base: str, head: str) -> list[str]:
@@ -86,7 +86,7 @@ def _normalise(path: str, text: str):
     if path == ".release-please-manifest.json":
         return {k: "x" for k in json.loads(text)}
     data = tomllib.loads(text)
-    if path in ("pyproject.toml", "packaging/raptor-studio-mcp/pyproject.toml"):
+    if path in ("pyproject.toml", "packaging/swallowtail-mcp/pyproject.toml"):
         project_version = data["project"]["version"]
         data["project"]["version"] = "x"
         if path.startswith("packaging/"):
@@ -100,7 +100,7 @@ def _normalise(path: str, text: str):
         return data
     if path == "uv.lock":
         for package in data.get("package", ()):
-            if package.get("name") == "raptor-studio":
+            if package.get("name") == "swallowtail":
                 package["version"] = "x"
         return data
     return text
@@ -110,7 +110,7 @@ def _packaging_versions(text: str) -> set[str]:
     data = tomllib.loads(text)
     versions = {data["project"]["version"]}
     for dep in data["project"].get("dependencies", ()):
-        if dep.startswith("raptor-studio[mcp]=="):
+        if dep.startswith("swallowtail[mcp]=="):
             match = _PIN.match(dep)
             if match is None:
                 raise ValueError(dep)
@@ -141,7 +141,7 @@ def _versions(path: str, text: str) -> set[str] | None:
     try:
         if path == "pyproject.toml":
             return {tomllib.loads(text)["project"]["version"]}
-        if path == "packaging/raptor-studio-mcp/pyproject.toml":
+        if path == "packaging/swallowtail-mcp/pyproject.toml":
             return _packaging_versions(text)
         if path == "raptor/__init__.py":
             match = re.search(r'__version__ = "([^"]+)"', text)
@@ -153,7 +153,7 @@ def _versions(path: str, text: str) -> set[str] | None:
         if path == "uv.lock":
             data = tomllib.loads(text)
             return {package["version"] for package in data["package"]
-                    if package.get("name") == "raptor-studio"} or None
+                    if package.get("name") == "swallowtail"} or None
     except (json.JSONDecodeError, tomllib.TOMLDecodeError, KeyError,
             TypeError, ValueError):
         return None

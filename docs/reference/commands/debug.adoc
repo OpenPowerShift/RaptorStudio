@@ -213,7 +213,7 @@ Opens Failure Effects View. Everything starts in working order. Click a block to
 
 Use it to check that the diagram behaves as the real system does, before you trust any numbers: fail each redundant item in turn, then pairs of them. It answers "what if this failed?", not "how likely is it?".
 
-If a stepped run is open, RAPTOR Studio asks before it discards it. Editing the model, or starting a run, closes the view.
+If a stepped run is open, Swallowtail asks before it discards it. Editing the model, or starting a run, closes the view.
 
 *See also:* <<panel-failure-effects>>, <<cmd-results-spof>>.
 

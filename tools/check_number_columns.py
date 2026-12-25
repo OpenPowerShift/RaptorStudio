@@ -37,7 +37,7 @@ def _run(*command: str) -> object:
 
 def _ruby(expression: str, argument: str) -> object:
     code = ("require 'json'; require 'table_numbers'; "
-            f"include RaptorStudioManual; puts ({expression}).to_json")
+            f"include SwallowtailManual; puts ({expression}).to_json")
     return _run("ruby", "-I", str(REPO / "manual" / "theme"), "-e", code, argument)
 
 

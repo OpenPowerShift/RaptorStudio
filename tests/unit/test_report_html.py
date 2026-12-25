@@ -60,7 +60,7 @@ def test_colophon_names_only_this_year_and_no_port_or_licence_history():
         html = build_html(_content())
     finally:
         report_html.datetime = original
-    assert ("Made with RAPTOR Studio. Copyright © 2031 OpenPowerShift."
+    assert ("Made with Swallowtail. Copyright © 2031 OpenPowerShift."
             in html)
     assert "port of RAPTOR 7" not in html
     assert "Booz Allen Public License" not in html

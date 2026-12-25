@@ -45,7 +45,7 @@ def test_help_site_zip_is_extracted(tmp_path, monkeypatch):
     archive = tmp_path / "new_docs" / "help-site.zip"
     archive.parent.mkdir(parents=True)
     with zipfile.ZipFile(archive, "w") as zf:
-        zf.writestr("raptor-studio/index.html", "<html>help</html>")
+        zf.writestr("swallowtail/index.html", "<html>help</html>")
     monkeypatch.setattr(bundled, "_CHECKOUT", tmp_path / "site-packages")
     monkeypatch.setattr(sys, "prefix", str(tmp_path))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
@@ -53,7 +53,7 @@ def test_help_site_zip_is_extracted(tmp_path, monkeypatch):
     try:
         root = bundled.help_site_root()
         assert root is not None
-        assert (root / "raptor-studio" / "index.html").is_file()
+        assert (root / "swallowtail" / "index.html").is_file()
     finally:
         bundled.help_site_root.cache_clear()
 
@@ -65,7 +65,7 @@ def help_archive(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     archive = tmp_path / "help-site.zip"
     with zipfile.ZipFile(archive, "w") as zf:
-        zf.writestr("raptor-studio/index.html", "ours")
+        zf.writestr("swallowtail/index.html", "ours")
     return archive
 
 
@@ -74,7 +74,7 @@ def test_help_is_unpacked_into_a_private_folder(help_archive, tmp_path):
     could make first, with their own pages (#741)."""
     root = bundled._extract_help_site(help_archive)
     assert tmp_path in root.parents
-    assert (root / "raptor-studio" / "index.html").read_text() == "ours"
+    assert (root / "swallowtail" / "index.html").read_text() == "ours"
     assert os.listdir(root.parent) == [root.name]       # no staging left
     if os.name == "posix":
         assert root.parent.stat().st_mode & 0o777 == 0o700

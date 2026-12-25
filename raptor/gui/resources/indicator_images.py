@@ -38,10 +38,10 @@ def _folder() -> Path:
         cache = QStandardPaths.writableLocation(
             QStandardPaths.StandardLocation.GenericCacheLocation)
         try:
-            folder = Path(cache or tempfile.gettempdir()) / "raptor-studio" / f"qss-{stamp}"
+            folder = Path(cache or tempfile.gettempdir()) / "swallowtail" / f"qss-{stamp}"
             folder.mkdir(parents=True, exist_ok=True)
         except OSError:
-            folder = Path(tempfile.mkdtemp(prefix="raptor-studio-qss-"))
+            folder = Path(tempfile.mkdtemp(prefix="swallowtail-qss-"))
         _dir = folder
     return _dir
 

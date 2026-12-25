@@ -5,7 +5,7 @@ The public site is a normal multi-page Antora site.  The desktop app needs
 the same pages, but with two differences:
 
 * it loads them from ``file://``, so every link must stay inside the tree;
-* an ``opsmodel:Name[]`` link must open the model in RAPTOR Studio instead of
+* an ``opsmodel:Name[]`` link must open the model in Swallowtail instead of
   downloading the attachment, and say Open, not Download;
 * text written for one audience (``[.web-only]`` / ``[.app-only]``) swaps:
   the public site hides ``app-only``, the app hides ``web-only``.
@@ -106,7 +106,7 @@ def main() -> int:
                         help="only write the zip, not new_docs/site")
     args = parser.parse_args()
 
-    if not (SITE / "raptor-studio" / "index.html").is_file():
+    if not (SITE / "swallowtail" / "index.html").is_file():
         raise SystemExit("docs-site/build/site is missing; run `npm run build` first")
 
     if OUT.exists():

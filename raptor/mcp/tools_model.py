@@ -235,7 +235,7 @@ def save_model_as(model_id: str, path: str,
     dropped = result.get("dropped") or []
     if dropped:
         md += ("\n\n**Not carried by .rbd:** " + ", ".join(dropped)
-               + ". The .rbd opens in RAPTOR Studio without these.")
+               + ". The .rbd opens in Swallowtail without these.")
     if result.get("layout_warning"):
         md += f"\n\n**Layout:** {result['layout_warning']}"
     return ok(result, markdown=md)
@@ -434,10 +434,10 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
     `termination_type`, `term_condition`, `analyses`, `recording`, ...), so
     the run settings no longer need a second `configure_system` call.
 
-    RAPTOR Studio's input rules apply as they do to every edit: a spec with a link
-    RAPTOR Studio will not let you draw (Start linked to two blocks, say -- use
+    Swallowtail's input rules apply as they do to every edit: a spec with a link
+    Swallowtail will not let you draw (Start linked to two blocks, say -- use
     Start -> a Node -> the blocks) or a value its dialogs refuse is rejected
-    with RAPTOR Studio's own message.
+    with Swallowtail's own message.
 
     `spare_pools`/`resources`/`triggers`/`phases` are lists of dicts built
     with the same row constructors the `configure_*` tools use.  Friendly
@@ -463,7 +463,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
 
     IDs: a Block, Node, Event and Hierarchy each have their OWN id space
     in the file format -- a Block `id=2` and a Node `id=2` are different,
-    unrelated elements, and RAPTOR Studio itself allows this (every real
+    unrelated elements, and Swallowtail itself allows this (every real
     fixture this project has captured bears it out). Auto-assigned ids
     (when you omit `id`) are allocated from one shared pool across every
     kind, so two auto-assigned elements never collide -- but if you set
@@ -493,7 +493,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
     `a_prob`, `auto_time`, `man_time`.
 
     Parallel/converging paths: a node's `n` must equal its real incoming
-    link count exactly (validation refuses the mismatch -- RAPTOR Studio
+    link count exactly (validation refuses the mismatch -- Swallowtail
     crashes on it) and every node, including End, defaults to `n=1`. Two
     blocks converging on End directly is therefore an error; either give
     End `"n": 2` (plus `"k"` if not all paths are required), or route
@@ -534,7 +534,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
             f"{MAX_SPEC_BYTES} bytes")
 
     rbd = build_from_spec(spec, auto_layout=auto_layout)
-    # A spec is a drawing: what RAPTOR Studio refuses to draw or accept in a
+    # A spec is a drawing: what Swallowtail refuses to draw or accept in a
     # dialog is refused here too, the same rules every edit tool meets.
     from raptor.core.input_rules import InputRuleViolation, new_violations
     refused = new_violations(None, rbd)
@@ -685,7 +685,7 @@ def add_block(
     traceability, e.g. "0.00015 * 20000 / 8760  # failure rate".  `after`
     wires the new block after an existing element name/id, which must not
     already have its one link out. A block takes at most one incoming and
-    one outgoing link (RAPTOR Studio) -- to feed it from/to more than one other
+    one outgoing link (Swallowtail) -- to feed it from/to more than one other
     element, route through a Node (`add_node` + `connect`; see `connect`).
     Returns {block_id, name, warnings}.
     """
@@ -786,10 +786,10 @@ def connect(model_id: str, from_element: Any = None,
 
     `replace=True` removes any link already leaving the source and any
     link already entering the target first, so a wrong connection is
-    corrected in one call. Without it, RAPTOR Studio's own limit (one link
+    corrected in one call. Without it, Swallowtail's own limit (one link
     in/out per element) refuses the second connection.
 
-    RAPTOR Studio's link rules apply, and a link it will not let you draw is
+    Swallowtail's link rules apply, and a link it will not let you draw is
     refused with its own message, leaving the model unchanged: a block,
     event or hierarchy takes at most one link in and one out; a Start or In
     marker one link out and none in; an End or Out marker one link in and
@@ -1211,9 +1211,9 @@ def update_element(model_id: str, selector: str,
     {changed, warnings, element} where `element` is a compact
     {id, name, kind} summary; pass full=true for every field of the element.
 
-    A value RAPTOR Studio's dialogs refuse (a PM stagger at or above the PM
+    A value Swallowtail's dialogs refuse (a PM stagger at or above the PM
     frequency, a cost below 0, a name with a space, ...) is refused with
-    RAPTOR Studio's own message and the model is left unchanged. A problem the
+    Swallowtail's own message and the model is left unchanged. A problem the
     model already had (a file written elsewhere) does not block other edits.
     """
     context.require_write()

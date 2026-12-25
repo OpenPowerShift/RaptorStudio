@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the RAPTOR Studio manual cover art.
+"""Paint the Swallowtail manual cover art.
 
 The cover is deliberately text-free.  Asciidoctor PDF draws the title,
 subtitle, author and edition as real text over it, so the title page stays
@@ -8,7 +8,7 @@ searchable and screen-reader friendly.  Run this script from anywhere:
     python3 manual/theme/make_cover.py
 
 It writes ``cover-background.png`` and ``cover-emblem.png`` beside itself.
-The palette is the OpenPowerShift/RAPTOR Studio palette in
+The palette is the OpenPowerShift/Swallowtail palette in
 ``raptor/gui/resources/design_tokens.py``.
 """
 from __future__ import annotations
@@ -114,7 +114,7 @@ def background(scale: int = SUPERSAMPLE) -> Image.Image:
 
 
 def emblem(scale: int = SUPERSAMPLE) -> Image.Image:
-    """The RAPTOR sunrise arch, cut out of the square lockup.
+    """The Swallowtail arch, cut out of the square lockup.
 
     The source lockup is the arch plus the wordmark below it.  The cover
     supplies the wordmark as real, selectable text, so only the arch is used
@@ -124,7 +124,7 @@ def emblem(scale: int = SUPERSAMPLE) -> Image.Image:
     """
     source = Image.open(LOGO).convert("RGBA")
     # The arch: from the top ring to the foot of the mountains, above the
-    # "RAPTOR" wordmark.
+    # wordmark.
     box = (90, 55, 1164, 640)
     arch = source.crop(box)
     # Scale the arch to the medallion width, then put it at the top.

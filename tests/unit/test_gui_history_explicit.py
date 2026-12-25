@@ -250,7 +250,7 @@ def test_the_dialog_does_not_explain_storage_in_paragraphs(qapp, tmp_path):
     dialog = _dialog(model)
     text = " ".join(label.text() for label in dialog.findChildren(type(
         dialog._where)))
-    assert "private RAPTOR Studio folder" not in text
+    assert "private Swallowtail folder" not in text
     assert "snapshots you save yourself" not in text
     assert "copying or emailing" not in text
     assert dialog._where.text().startswith("Saved inside ")

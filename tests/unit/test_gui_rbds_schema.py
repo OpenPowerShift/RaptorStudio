@@ -58,7 +58,7 @@ def _bad_and_newer(tmp_path):
     bad = _write(tmp_path, "bad.rbds",
                  lambda d: d["elements"]["blocks"][1].update({"pm_freq": "abc"}))
     newer = _write(tmp_path, "newer.rbds", lambda d: d.update(
-        {"version": 99, "meta": {"generator": "RAPTOR Studio 9.9.9"}}))
+        {"version": 99, "meta": {"generator": "Swallowtail 9.9.9"}}))
     return bad, newer
 
 
@@ -83,7 +83,7 @@ def test_the_gui_cli_and_mcp_open_through_one_loader_and_say_the_same(win, tmp_p
     mcp._raptor_args = type("A", (), {"workspace": str(tmp_path)})()
     mcp._raptor_ws = None
     for path, needle in ((bad, 'pm_freq: must be a number'),
-                         (newer, "saved by RAPTOR Studio 9.9.9")):
+                         (newer, "saved by Swallowtail 9.9.9")):
         calls.clear()
         win._open_path(path)
         gui = win.shown[-1]

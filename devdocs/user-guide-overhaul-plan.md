@@ -516,7 +516,7 @@ Phase 3 only).
     the 206 h of exchanges as new). The chapter says both.
   - Code: `optimise pm`'s caption names only `useful[0]` (Generator) when
     three blocks are worthwhile.
-  - Code (RAPTOR Studio design, not Raptor 7: Raptor 7 has no restoration
+  - Code (Swallowtail design, not Raptor 7: Raptor 7 has no restoration
     factor): one restoration setting acts on repairs and on PM with
     refresh off. "Repair new, PM partial" (a part exchanged on failure but
     partly restored by PM) cannot be modelled; separate CM and PM factors

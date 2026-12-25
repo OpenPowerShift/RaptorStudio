@@ -76,7 +76,7 @@ In this chapter, *energy* is the delivered capacity fraction of
 the grid.
 
 <<ch-exact>> calculated importance measures with the exact solver.
-RAPTOR Studio can also estimate them by simulation. After the main run,
+Swallowtail can also estimate them by simulation. After the main run,
 it runs the model again once for each block, with that block *perfect*:
 it cannot fail. The *Vesely–Fussell* importance (VF, the Fussell–Vesely
 of <<ch-exact>>) is the share of the loss that goes away when the block

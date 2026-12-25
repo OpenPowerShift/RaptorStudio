@@ -291,7 +291,7 @@ class TestManifest:
         m = rm.build_manifest(load_rbd(FIXTURE),
                               rx.apply_profile("steady_state", {}),
                               profile="steady_state",
-                              engine_version="raptor-studio test")
+                              engine_version="swallowtail test")
         for key in ("model_name", "model_hash", "engine_version",
                     "profile", "trials", "termination_type",
                     "start_stats", "analyses", "recording",

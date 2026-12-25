@@ -1,4 +1,4 @@
-"""RAPTOR Studio UI smoke test (offscreen): chapter sweep.
+"""Swallowtail UI smoke test (offscreen): chapter sweep.
 
 Walks every tutorial chapter using the .rbd files in legacy/rbd/ (local-only, git-ignored), loading each
 through the real UI and running a small simulation. Reports per-chapter

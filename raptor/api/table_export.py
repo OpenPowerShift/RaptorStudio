@@ -188,7 +188,7 @@ def format_report_text(tables: Sequence[Table], model_name: str,
                        info: RunInfo | None = None) -> str:
     """Every table in one text report, with a contents list."""
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-    head = [f"RAPTOR Studio - Tables for {model_name}", f"Written {stamp}", ""]
+    head = [f"Swallowtail - Tables for {model_name}", f"Written {stamp}", ""]
     if info is not None and info.runs:
         width = max(len(k) for k, _ in info.rows())
         head += [f"  {k.ljust(width)}  {v}" for k, v in info.rows()] + [""]

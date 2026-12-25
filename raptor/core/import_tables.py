@@ -787,4 +787,4 @@ def write_template(rbd: Any, path: str | Any) -> Any:
                      "shows them."),
         text_cols=frozenset({1, 2, 3, 4, 5, 7}))
     return write_workbook(path, [sheet], WorkbookInfo(
-        title="RAPTOR Studio data table template", contents=False))
+        title="Swallowtail data table template", contents=False))

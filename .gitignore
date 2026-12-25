@@ -58,4 +58,4 @@ new_docs/help-site.zip
 
 # Generated PDF manual sources and output (tools/build_manual_pdf.py).
 manual/generated/
-manual/raptor-studio-manual*.pdf
+manual/swallowtail-manual*.pdf

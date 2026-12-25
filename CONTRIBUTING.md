@@ -118,7 +118,7 @@ its base and sets `skip_matrix` when every changed file is a Markdown file (`*.m
 A skipped job reports as successful, so this does not leave a required check waiting.
 
 **Automatic: release-please metadata.** A release PR changes only the version in `pyproject.toml`,
-`packaging/raptor-studio-mcp/pyproject.toml`, `raptor/__init__.py`, `server.json`, `.release-please-manifest.json`,
+`packaging/swallowtail-mcp/pyproject.toml`, `raptor/__init__.py`, `server.json`, `.release-please-manifest.json`,
 `uv.lock` and `CHANGELOG.md`. `tools/release_metadata_scope.py` parses those files and sets `skip_matrix` only when
 each one differs solely in its version; a dependency, code or packaging change still runs the full matrix. The same
 check runs for the merge commit on `main`, so a release merge does not re-test a tree that already passed.

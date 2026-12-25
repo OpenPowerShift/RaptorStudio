@@ -1,7 +1,7 @@
 = Command index
 
-Every command in alphabetical order, with a link to its entry. In RAPTOR
-Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
+Every command in alphabetical order, with a link to its entry. In
+Swallowtail, press *Ctrl+Shift+P* to search for a command by name and run it.
 
 [[command-index-window]]
 == Commands in the window
@@ -68,7 +68,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-export-library,Export Library>> |*Data ▸ Library* |Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it.
 |<<cmd-file-export-ods,Export OpenDocument Spreadsheet…>> |<<cmd-view-command-search,Run a Command>> |Writes the same workbook as *Export Excel Workbook…* in the OpenDocument format, for LibreOffice and other programs that read it.
 |<<cmd-file-export-pdf,Export PDF…>> |<<cmd-view-command-search,Run a Command>> |Writes the printable report straight to a PDF file, with the same options dialog as *Print…*.
-|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it.
+|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a reduced Swallowtail model that keeps only what AWB can represent, and the `.awb` project made from it.
 |<<cmd-file-export-tables,Export Tables…>> |*File ▸ Print and Export* |Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text.
 |<<cmd-file-export-awb,Export to Availability Workbench…>> |*File ▸ Print and Export* |Writes the model as an Availability Workbench 5.0 project.
 |<<cmd-file-export,Export…>> |*File ▸ Print and Export* |Opens one save dialog for every single-file export.
@@ -91,7 +91,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-bands,Green ≥ and Red <>> |*Results ▸ Bands* |The two limits for *Weak Links*.
 |<<cmd-arrange-zoom-hierarchy,Hierarchy>> |*View ▸ Zoom and Show* |Goes inside the selected hierarchy, as a double-click on its oval does.
 |<<cmd-model-hier-home,Home>> |*Model ▸ Hierarchy* |Goes straight to the top level of the model, however deep you are.
-|<<cmd-file-import-awb,Import Availability Workbench…>> |*File ▸ Import* |Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model.
+|<<cmd-file-import-awb,Import Availability Workbench…>> |*File ▸ Import* |Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved Swallowtail model.
 |<<cmd-data-import-library,Import Library>> |*Data ▸ Library* |Opens a block library file in the <<dialog-import-library,Import Block Library>> dialog.
 |<<cmd-model-import-rbd,Import RBD>> |*Model ▸ Hierarchy* |Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file.
 |<<cmd-data-import-table,Import Table…>> |*Data ▸ Bulk Edit* and *File ▸ Import* |Reads failure and repair parameters, preventive maintenance settings or stock from an `.xlsx` or `.ods` sheet and writes them to the blocks that the sheet names.
@@ -130,7 +130,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-home-health,Project Health>> |*Data ▸ Bulk Edit* |Opens <<dialog-project-health,Project Health>>: how many elements the model has, the errors and warnings, and housekeeping problems such as unnamed elements, repeated names and pools that nothing uses.
 |<<cmd-home-syscfg,Project Settings>> |*Model ▸ Model* |Opens <<dialog-project-settings,Project Settings>>: the time unit, the display unit, the currency, a comment, and the random-number streams that elements can share.
 |<<cmd-model-quick-add,Quick Add>> |*Model ▸ Build* |Opens a small search box that adds to the diagram without changing tools.
-|<<cmd-file-quit,Quit>> |*File ▸ File* |Closes every window and ends RAPTOR Studio.
+|<<cmd-file-quit,Quit>> |*File ▸ File* |Closes every window and ends Swallowtail.
 |<<ctl-rates,Rates…>> |*Data ▸ Reliability Data* |Opens the <<dialog-rates,Rates>> library: named values and formulas that failure and repair parameters can link to.
 |<<cmd-sim-recommend,Recommend…>> |*Analyse ▸ What If* |Opens <<dialog-recommend,Recommend changes>>.
 |<<cmd-arrange-anno-rect,Rectangle>> |*Model ▸ Annotate* |Draws a rectangle: click one corner, then the opposite one.
@@ -138,9 +138,9 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-help-manual,Reference Manual>> |*Help ▸ Documentation* |Opens this manual in the Help window.
 |<<cmd-file-remove-results,Remove Results from File…>> |*Results ▸ Keep* and *File ▸ File* |Deletes the results saved in this file and switches *Save Results in File* off.
 |<<cmd-analyse-fev-repair,Repair>> |*Debug ▸ Failure Effects* |Puts the selected failed block or event back to working.
-|<<cmd-help-report-issue,Report Issue>> |*Help ▸ Support* |Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in.
+|<<cmd-help-report-issue,Report Issue>> |*Help ▸ Support* |Opens a new report on the project's GitHub page in your browser, with the Swallowtail version, the operating system and the Python version filled in.
 |<<cmd-analyse-fev-erase-all,Reset All>> |*Debug ▸ Failure Effects* |Puts everything back to working order and, in a model with phases, returns to the first phase.
-|<<cmd-view-reset-layout,Reset Layout>> |*Arrange ▸ Layout* |Puts the *panels* back where they were when RAPTOR Studio first started: docked, open and at full size.
+|<<cmd-view-reset-layout,Reset Layout>> |*Arrange ▸ Layout* |Puts the *panels* back where they were when Swallowtail first started: docked, open and at full size.
 |<<ctl-resource-pools,Resources…>> |*Data ▸ Reliability Data* |Opens the <<dialog-resource-pools,Resource Pools>> dialog.
 |<<cmd-sim-restart-step,Restart>> |*Debug ▸ Step* |Throws the stepped run away and starts it again at time 0.
 |<<cmd-view-results-toggle,Results>> |*View ▸ Panels* |Shows or hides the <<panel-results,Results>> panel.
@@ -251,7 +251,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cli-optimise-resources,`raptor optimise resources`>> |Finds the smallest number of crews or tools that meets a target.
 |<<cli-optimise-spares,`raptor optimise spares`>> |Finds the cheapest stock of spares that meets an availability target, or the whole curve of cost against availability.
 |<<cli-recommend,`raptor recommend`>> |Finds the blocks that cause the most downtime, proposes one change for each, and tests every change.
-|<<cli-register-file-types,`raptor register-file-types`>> |Makes a double-click on a model file open RAPTOR Studio, for the current user.
+|<<cli-register-file-types,`raptor register-file-types`>> |Makes a double-click on a model file open Swallowtail, for the current user.
 |<<cli-render,`raptor render`>> |Draws one level of the diagram to a PNG or SVG file.
 |<<cli-report,`raptor report`>> |Prints a report from a run that was kept with `raptor run --workspace`.
 |<<cli-run,`raptor run`>> |Simulates a model and prints a summary of the results.

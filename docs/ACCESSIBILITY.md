@@ -1,6 +1,6 @@
 # Accessibility and interface scaling
 
-RAPTOR Studio aims to be usable without a mouse, in bright rooms, on
+Swallowtail aims to be usable without a mouse, in bright rooms, on
 high-DPI screens, and by people with low vision.
 
 ## Interface scale

@@ -203,7 +203,7 @@ def main() -> int:
             if src_name.startswith("generated:"):
                 continue
             source = REPO / src_name
-            built = SITE / "raptor-studio" / entry["module"] / entry["page"].replace(".adoc", ".html")
+            built = SITE / "swallowtail" / entry["module"] / entry["page"].replace(".adoc", ".html")
             if not source.is_file() or not built.is_file():
                 continue
             text = source.read_text(encoding="utf-8", errors="replace")

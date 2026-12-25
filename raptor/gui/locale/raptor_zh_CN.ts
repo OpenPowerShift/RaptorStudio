@@ -274,8 +274,8 @@
       <translation>退出</translation>
     </message>
     <message>
-      <source>Quit RAPTOR Studio (Ctrl+Q)</source>
-      <translation>退出 RAPTOR Studio (Ctrl+Q)</translation>
+      <source>Quit Swallowtail (Ctrl+Q)</source>
+      <translation>退出 Swallowtail (Ctrl+Q)</translation>
     </message>
     <message>
       <source>Print…</source>
@@ -1462,8 +1462,8 @@
       <translation>关于</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio — version, credits and licence</source>
-      <translation>关于 RAPTOR Studio — 版本、致谢和许可证</translation>
+      <source>About Swallowtail — version, credits and licence</source>
+      <translation>关于 Swallowtail — 版本、致谢和许可证</translation>
     </message>
     <message>
       <source>Report Issue</source>
@@ -1485,12 +1485,12 @@
   <context>
     <name>Gui</name>
     <message>
-      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
-      <translation>RAPTOR Studio 遇到意外错误 {details}。模型可能未保存。详细信息已写入 {log}；请考虑另存为新文件。</translation>
+      <source>Swallowtail hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
+      <translation>Swallowtail 遇到意外错误 {details}。模型可能未保存。详细信息已写入 {log}；请考虑另存为新文件。</translation>
     </message>
     <message>
-      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved; consider saving to a new file.</source>
-      <translation>RAPTOR Studio 遇到意外错误 {details}。模型可能未保存；请考虑另存为新文件。</translation>
+      <source>Swallowtail hit an unexpected error {details}. Your model may not be saved; consider saving to a new file.</source>
+      <translation>Swallowtail 遇到意外错误 {details}。模型可能未保存；请考虑另存为新文件。</translation>
     </message>
     <message>
       <source>Unexpected Error</source>
@@ -2285,8 +2285,8 @@
       <translation>学习</translation>
     </message>
     <message>
-      <source>Show this page when RAPTOR Studio starts</source>
-      <translation>RAPTOR Studio 启动时显示此页面</translation>
+      <source>Show this page when Swallowtail starts</source>
+      <translation>Swallowtail 启动时显示此页面</translation>
     </message>
     <message>
       <source>Did you know?</source>
@@ -3465,8 +3465,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>导入失败</translation>
     </message>
     <message>
-      <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
-      <translation>此文件不是 Raptor Studio 调试规则导出文件（缺少断点列表）。未做任何更改。</translation>
+      <source>This file is not a Swallowtail debug-rules export (missing the breakpoints list). Nothing was changed.</source>
+      <translation>此文件不是 Swallowtail 调试规则导出文件（缺少断点列表）。未做任何更改。</translation>
     </message>
     <message>
       <source>{name} changes</source>
@@ -4917,8 +4917,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>界面缩放：</translation>
     </message>
     <message>
-      <source>Enlarges text, spacing and controls together for a high-DPI or low-vision display. 100% is the design size; takes effect after you restart RAPTOR Studio.</source>
-      <translation>为高 DPI 或低视力显示同时放大文本、间距和控件。100% 为设计尺寸；重新启动 RAPTOR Studio 后生效。</translation>
+      <source>Enlarges text, spacing and controls together for a high-DPI or low-vision display. 100% is the design size; takes effect after you restart Swallowtail.</source>
+      <translation>为高 DPI 或低视力显示同时放大文本、间距和控件。100% 为设计尺寸；重新启动 Swallowtail 后生效。</translation>
     </message>
     <message>
       <source>High-contrast colours</source>
@@ -5545,8 +5545,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>不限</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to apply the interface scale and language</source>
-      <translation>首选项已保存——重启 RAPTOR Studio 以应用界面缩放和语言</translation>
+      <source>Preferences saved — restart Swallowtail to apply the interface scale and language</source>
+      <translation>首选项已保存——重启 Swallowtail 以应用界面缩放和语言</translation>
     </message>
     <message>
       <source>antithetic</source>
@@ -5617,12 +5617,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>单点故障</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to change language</source>
-      <translation>首选项已保存——重启 RAPTOR Studio 以更改语言</translation>
+      <source>Preferences saved — restart Swallowtail to change language</source>
+      <translation>首选项已保存——重启 Swallowtail 以更改语言</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to apply the interface scale</source>
-      <translation>首选项已保存——重启 RAPTOR Studio 以应用界面缩放</translation>
+      <source>Preferences saved — restart Swallowtail to apply the interface scale</source>
+      <translation>首选项已保存——重启 Swallowtail 以应用界面缩放</translation>
     </message>
     <message>
       <source>Preferences saved</source>
@@ -6013,8 +6013,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>保存精简的 RAPTOR 模型</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Models (*.rbds)</source>
-      <translation>RAPTOR Studio 模型 (*.rbds)</translation>
+      <source>Swallowtail Models (*.rbds)</source>
+      <translation>Swallowtail 模型 (*.rbds)</translation>
     </message>
     <message>
       <source>Export PDF</source>
@@ -6489,8 +6489,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>已创建新模型——单击“添加块”，然后单击画布，即可构建你的图</translation>
     </message>
     <message>
-      <source>RAPTOR Studio</source>
-      <translation>RAPTOR Studio</translation>
+      <source>Swallowtail</source>
+      <translation>Swallowtail</translation>
     </message>
     <message>
       <source>Open RBD File</source>
@@ -6525,12 +6525,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>{n} 个监视表达式</translation>
     </message>
     <message>
-      <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
-      <translation>所有 RAPTOR 模型 (*.rbds *.rbdz *.rbd);;RAPTOR Studio 模型 (*.rbds);;RAPTOR Studio 模型和结果 (*.rbdz);;经典 RAPTOR (*.rbd)</translation>
+      <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;Swallowtail Models (*.rbds);;Swallowtail Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
+      <translation>所有 RAPTOR 模型 (*.rbds *.rbdz *.rbd);;Swallowtail 模型 (*.rbds);;Swallowtail 模型和结果 (*.rbdz);;经典 RAPTOR (*.rbd)</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
-      <translation>RAPTOR Studio 模型 (*.rbds);;RAPTOR Studio 模型和结果 (*.rbdz);;经典 RAPTOR (*.rbd)</translation>
+      <source>Swallowtail Models (*.rbds);;Swallowtail Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
+      <translation>Swallowtail 模型 (*.rbds);;Swallowtail 模型和结果 (*.rbdz);;经典 RAPTOR (*.rbd)</translation>
     </message>
     <message>
       <source>Protected File</source>
@@ -6697,8 +6697,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>打开版本失败</translation>
     </message>
     <message>
-      <source>File Changed Outside RAPTOR Studio</source>
-      <translation>文件在 RAPTOR Studio 外部发生更改</translation>
+      <source>File Changed Outside Swallowtail</source>
+      <translation>文件在 Swallowtail 外部发生更改</translation>
     </message>
     <message>
       <source>The results saved in the file are not kept in History; restoring removes them.</source>
@@ -6937,8 +6937,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>正在打开 GitHub 问题跟踪器</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio</source>
-      <translation>关于 RAPTOR Studio</translation>
+      <source>About Swallowtail</source>
+      <translation>关于 Swallowtail</translation>
     </message>
     <message>
       <source>The PDF manual is not installed with this copy.</source>
@@ -6949,16 +6949,16 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>未找到 PDF 手册</translation>
     </message>
     <message>
-      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+      <source>The PDF manual is not installed with this copy of Swallowtail.
 
-Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
-      <translation>此 RAPTOR Studio 副本未安装 PDF 手册。
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/swallowtail-manual.pdf.</source>
+      <translation>此 Swallowtail 副本未安装 PDF 手册。
 
-请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。</translation>
+请从文档站点下载最新版本，或从包含 manual/swallowtail-manual.pdf 的安装包重新安装。</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Help</source>
-      <translation>RAPTOR Studio 帮助</translation>
+      <source>Swallowtail Help</source>
+      <translation>Swallowtail 帮助</translation>
     </message>
     <message>
       <source>Find in page  (Enter=next, Shift+Enter=previous)</source>
@@ -9075,8 +9075,8 @@ Continue?</source>
       <translation>选择文件…</translation>
     </message>
     <message>
-      <source>RAPTOR Studio model (*.rbds)</source>
-      <translation>RAPTOR Studio 模型 (*.rbds)</translation>
+      <source>Swallowtail model (*.rbds)</source>
+      <translation>Swallowtail 模型 (*.rbds)</translation>
     </message>
     <message>
       <source>Repeat the selected block, or add a copy or a part type…</source>
@@ -17827,8 +17827,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>黄色 %</translation>
     </message>
     <message>
-      <source>The PDF manual is not installed with this copy of RAPTOR Studio. Download it from the documentation site.</source>
-      <translation>此 RAPTOR Studio 安装未包含 PDF 手册。请从文档网站下载。</translation>
+      <source>The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.</source>
+      <translation>此 Swallowtail 安装未包含 PDF 手册。请从文档网站下载。</translation>
     </message>
     <message>
       <source>Arrange</source>
@@ -17927,8 +17927,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>退出</translation>
     </message>
     <message>
-      <source>Quit RAPTOR Studio (Ctrl+Q)</source>
-      <translation>退出 RAPTOR Studio (Ctrl+Q)</translation>
+      <source>Quit Swallowtail (Ctrl+Q)</source>
+      <translation>退出 Swallowtail (Ctrl+Q)</translation>
     </message>
     <message>
       <source>Print diagrams, simulation results and the Weak Link analysis with a project title block (Ctrl+P)</source>
@@ -18839,8 +18839,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>关于</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio — version, credits and licence</source>
-      <translation>关于 RAPTOR Studio — 版本、致谢和许可证</translation>
+      <source>About Swallowtail — version, credits and licence</source>
+      <translation>关于 Swallowtail — 版本、致谢和许可证</translation>
     </message>
     <message>
       <source>Report Issue</source>
@@ -21215,8 +21215,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>精简 AWB 模型导出</translation>
     </message>
     <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR Studio 图</translation>
+      <source>Swallowtail diagram</source>
+      <translation>Swallowtail 图</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -21431,8 +21431,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>缩放 (%)：</translation>
     </message>
     <message>
-      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
-      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio 是一款源码公开的可靠性仿真工具，可将系统建模为可靠性框图，并仿真数千次任务试验，以生成可靠性、可用性、维修性以及成本、容量、备件配置和薄弱环节结果。&lt;/p&gt;&lt;p&gt;&lt;b&gt;致谢。&lt;/b&gt;RAPTOR 最初由 Chuck Carter、Steve Brown、Tony Malerich 和 Elizabeth Grimes 在 ARINC 创建。感谢 &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; 依据 &lt;b&gt;Booz Allen Public License&lt;/b&gt; 公开发布 RAPTOR，没有这次发布，就没有这个移植版本。&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证。&lt;/b&gt;源自 Raptor 7 的材料依据 &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; 授权（© ARINC / Booz Allen Hamilton）；此移植版本中的新代码依据 &lt;b&gt;Apache License 2.0&lt;/b&gt; 授权（© 2026 OpenPowerShift）。使用 Qt for Python (LGPL-3.0) 构建。请参阅发行版中的 LICENSE、NOTICE.md 和 THIRD_PARTY_NOTICES.md。&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
+      <source>&lt;h3&gt;Swallowtail %1&lt;/h3&gt;&lt;p&gt;Swallowtail is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
+      <translation>&lt;h3&gt;Swallowtail %1&lt;/h3&gt;&lt;p&gt;Swallowtail 是一款源码公开的可靠性仿真工具，可将系统建模为可靠性框图，并仿真数千次任务试验，以生成可靠性、可用性、维修性以及成本、容量、备件配置和薄弱环节结果。&lt;/p&gt;&lt;p&gt;&lt;b&gt;致谢。&lt;/b&gt;RAPTOR 最初由 Chuck Carter、Steve Brown、Tony Malerich 和 Elizabeth Grimes 在 ARINC 创建。感谢 &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; 依据 &lt;b&gt;Booz Allen Public License&lt;/b&gt; 公开发布 RAPTOR，没有这次发布，就没有这个移植版本。&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证。&lt;/b&gt;源自 Raptor 7 的材料依据 &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; 授权（© ARINC / Booz Allen Hamilton）；此移植版本中的新代码依据 &lt;b&gt;Apache License 2.0&lt;/b&gt; 授权（© 2026 OpenPowerShift）。使用 Qt for Python (LGPL-3.0) 构建。请参阅发行版中的 LICENSE、NOTICE.md 和 THIRD_PARTY_NOTICES.md。&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
       <source>The User Guide: reliability simulation from scratch</source>
@@ -22267,8 +22267,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>这些结果未启用薄弱环节分析。请在运行面板的“分析”部分启用，然后重新运行以查看每个元素自身的度量。</translation>
     </message>
     <message>
-      <source>RAPTOR Studio report</source>
-      <translation>RAPTOR Studio 报告</translation>
+      <source>Swallowtail report</source>
+      <translation>Swallowtail 报告</translation>
     </message>
     <message>
       <source>the printer could not be opened</source>
@@ -23593,8 +23593,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>入口</translation>
     </message>
     <message>
-      <source>RAPTOR Studio %1</source>
-      <translation>RAPTOR Studio %1</translation>
+      <source>Swallowtail %1</source>
+      <translation>Swallowtail %1</translation>
     </message>
     <message>
       <source>Could not open %1: %2</source>
@@ -25651,8 +25651,8 @@ Click to select it on the diagram</source>
       <translation>.rbd 已按此布局保存，但%1</translation>
     </message>
     <message>
-      <source>%1 is open in another RAPTOR Studio window. Close that window or save to a different file.</source>
-      <translation>%1 已在另一个 RAPTOR Studio 窗口中打开。请关闭该窗口或保存到其他文件。</translation>
+      <source>%1 is open in another Swallowtail window. Close that window or save to a different file.</source>
+      <translation>%1 已在另一个 Swallowtail 窗口中打开。请关闭该窗口或保存到其他文件。</translation>
     </message>
     <message>
       <source>Could not create a new model:
@@ -25747,10 +25747,10 @@ Continue?</source>
     <message>
       <source>The Help page %1 is missing from this installation.
 
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
+From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall Swallowtail from a package that includes help-site.zip.</source>
       <translation>此安装中缺少帮助页面 %1。
 
-如果使用源代码检出，请运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）以重建离线帮助。否则，请使用包含 help-site.zip 的安装包重新安装 RAPTOR Studio。</translation>
+如果使用源代码检出，请运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）以重建离线帮助。否则，请使用包含 help-site.zip 的安装包重新安装 Swallowtail。</translation>
     </message>
     <message>
       <source>%1 not found</source>
@@ -27877,8 +27877,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>%1 造成了 %2 的系统停机时间。</translation>
     </message>
     <message>
-      <source>%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (RAPTOR Studio's own canvas has no edge). Split the model into hierarchies to fit it.</source>
-      <translation>%1 个元素位于 Raptor 7 的 150 x 100 画布之外，因此 Raptor 7 无法显示它们（RAPTOR Studio 自身的画布没有边界）。请将模型拆分为层级以适应画布。</translation>
+      <source>%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (Swallowtail's own canvas has no edge). Split the model into hierarchies to fit it.</source>
+      <translation>%1 个元素位于 Raptor 7 的 150 x 100 画布之外，因此 Raptor 7 无法显示它们（Swallowtail 自身的画布没有边界）。请将模型拆分为层级以适应画布。</translation>
     </message>
     <message>
       <source>Annotation %1</source>

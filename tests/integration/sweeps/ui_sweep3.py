@@ -1,4 +1,4 @@
-"""RAPTOR Studio UI smoke test (offscreen).
+"""Swallowtail UI smoke test (offscreen).
 
 Covers Focus-on-event stepping, Sim Options dialog, Copy View to
 clipboard, hi-res bitmap, speed buttons, Recent menu button, event

@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from raptor.core.former_name import is_format
 from raptor.core.atomic_io import atomic_write_text
 from raptor.core.fileio.untrusted import load_json
 
@@ -194,16 +195,16 @@ class Library:
         return None
 
     def to_dict(self) -> dict[str, Any]:
-        return {"format": "raptor-studio-part-library", "version": 1,
+        return {"format": "swallowtail-part-library", "version": 1,
                 "name": self.name,
                 "parts": [part.to_dict() for part in self.parts.values()]}
 
     @classmethod
     def from_dict(cls, doc: dict[str, Any], *, path: str = "") -> Library:
         if not isinstance(doc, dict) or \
-                doc.get("format") != "raptor-studio-part-library":
+                not is_format(doc.get("format"), "swallowtail-part-library"):
             raise ValueError(
-                "not a raptor-studio-part-library file; import .rbl/.json "
+                "not a swallowtail-part-library file; import .rbl/.json "
                 "with 'raptor library import'")
         parts = {}
         for row in doc.get("parts") or ():

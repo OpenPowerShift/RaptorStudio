@@ -359,7 +359,7 @@ def test_closing_one_window_leaves_the_others_recovery_copy(
     second = win._spawn_window()
     for w in (win, second):
         _use_real_recovery_paths(monkeypatch, original_recovery_path, w)
-    d = tmp_path / "raptor-studio" / "recovery"
+    d = tmp_path / "swallowtail" / "recovery"
     d.mkdir(parents=True, exist_ok=True)
     for w in (win, second):
         Path(w._recovery_path()).write_text("x")
@@ -371,7 +371,7 @@ def test_closing_one_window_leaves_the_others_recovery_copy(
 
 @pytest.fixture
 def recovery_dir(tmp_path):
-    d = tmp_path / "raptor-studio" / "recovery"
+    d = tmp_path / "swallowtail" / "recovery"
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy(B, d / "unsaved_recovery.rbds")
     shutil.copy("new_docs/models/Bakery1.rbds", d / "unsaved_recovery-2.rbds")
@@ -455,8 +455,8 @@ def test_the_state_folder_is_private_and_in_the_users_profile(monkeypatch, tmp_p
     from raptor.gui.state_dir import state_dir
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
     folder = state_dir("recovery")
-    assert folder == tmp_path / "raptor-studio" / "recovery"
+    assert folder == tmp_path / "swallowtail" / "recovery"
     if os.name == "posix":
         assert stat.S_IMODE(folder.stat().st_mode) == 0o700
-    assert state_dir("other", create=False) == tmp_path / "raptor-studio" / "other"
-    assert not (tmp_path / "raptor-studio" / "other").exists()
+    assert state_dir("other", create=False) == tmp_path / "swallowtail" / "other"
+    assert not (tmp_path / "swallowtail" / "other").exists()

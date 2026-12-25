@@ -2,8 +2,8 @@
 
 `pyproject.toml` is what gets built and published, `raptor/__init__.py` is
 what the app and the CLI print, `server.json` is what the MCP Registry
-lists, `packaging/raptor-studio-mcp/pyproject.toml` is the companion
-package (its version and its `raptor-studio[mcp]==` pin), and
+lists, `packaging/swallowtail-mcp/pyproject.toml` is the companion
+package (its version and its `swallowtail[mcp]==` pin), and
 `.release-please-manifest.json` is the base release-please bumps from, and
 `uv.lock` records the project's own version (it had gone stale at 0.8.0
 while everything else said 0.9.0; release-please now updates it too).
@@ -52,19 +52,19 @@ def test_release_please_manifest_matches():
 
 def test_the_mcp_companion_package_matches_and_pins_the_release():
     project = tomllib.loads(
-        (REPO / "packaging" / "raptor-studio-mcp" / "pyproject.toml").read_text())["project"]
+        (REPO / "packaging" / "swallowtail-mcp" / "pyproject.toml").read_text())["project"]
     assert project["version"] == _pyproject()
-    assert f"raptor-studio[mcp]=={_pyproject()}" in project["dependencies"], (
-        "the companion must pin exactly this release of raptor-studio, or "
-        "`uvx raptor-studio-mcp` installs a different version")
+    assert f"swallowtail[mcp]=={_pyproject()}" in project["dependencies"], (
+        "the companion must pin exactly this release of swallowtail, or "
+        "`uvx swallowtail-mcp` installs a different version")
 
 
 def test_uv_lock_records_the_same_version():
     lock = tomllib.loads((REPO / "uv.lock").read_text())
     own = [package["version"] for package in lock["package"]
-           if package["name"] == "raptor-studio"]
+           if package["name"] == "swallowtail"]
     assert own == [_pyproject()], (
-        "uv.lock records a different raptor-studio version. release-please cannot "
+        "uv.lock records a different swallowtail version. release-please cannot "
         "edit uv.lock (its TOML updater has no filter support), so on the "
         "release PR's branch .github/workflows/release-please.yml runs "
         "`python tools/sync_uv_lock_version.py` and commits it; run that by hand "
@@ -80,7 +80,7 @@ def test_release_please_updates_every_versioned_file():
     config = json.loads((REPO / "release-please-config.json").read_text())
     paths = {entry["path"] for entry in config["packages"]["."]["extra-files"]}
     assert {"server.json", "raptor/__init__.py",
-            "packaging/raptor-studio-mcp/pyproject.toml"} <= paths
+            "packaging/swallowtail-mcp/pyproject.toml"} <= paths
     assert "uv.lock" not in paths, "a no-op entry would look like coverage"
     assert (REPO / "tools" / "sync_uv_lock_version.py").is_file()
 
@@ -93,13 +93,13 @@ def test_the_uv_lock_sync_script_rewrites_only_the_own_version(tmp_path):
     spec.loader.exec_module(mod)
     (tmp_path / "pyproject.toml").write_text('[project]\nversion = "0.10.0"\n')
     lock = ('version = 1\n\n[[package]]\nname = "other"\nversion = "0.9.0"\n\n'
-            '[[package]]\nname = "raptor-studio"\nversion = "0.9.0"\n')
+            '[[package]]\nname = "swallowtail"\nversion = "0.9.0"\n')
     (tmp_path / "uv.lock").write_text(lock)
     assert mod.sync(tmp_path, write=False) == ("0.9.0", "0.10.0")
     assert (tmp_path / "uv.lock").read_text() == lock
     assert mod.sync(tmp_path) == ("0.9.0", "0.10.0")
     assert (tmp_path / "uv.lock").read_text() == lock.replace(
-        'raptor-studio"\nversion = "0.9.0"', 'raptor-studio"\nversion = "0.10.0"')
+        'swallowtail"\nversion = "0.9.0"', 'swallowtail"\nversion = "0.10.0"')
     assert mod.sync(tmp_path) == ("0.10.0", "0.10.0")
 
 

@@ -2,7 +2,7 @@
 
 ## Our commitment
 
-We want RAPTOR Studio to be a useful, respectful place to report problems,
+We want Swallowtail to be a useful, respectful place to report problems,
 ask questions and contribute. Participants are expected to treat each other
 with courtesy, assume good faith, and keep criticism focused on the work.
 

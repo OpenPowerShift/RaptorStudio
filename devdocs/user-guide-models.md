@@ -98,7 +98,7 @@ so the rule is 2 of 2. About three warning-level rises a year.
 **Gauge design: Gauge3** (R = 0.820), not Gauge1. Gauge1 (0.750) is the
 pre-satellite station; the story since ch-dependency has every gauge with
 both modems and the shared converter, and ch-voting Q2 already computes
-the warning from Gauge3 ("RAPTOR Studio checks your 0.914"). The
+the warning from Gauge3 ("Swallowtail checks your 0.914"). The
 ch-dependency fixes (option B, better converter) are not assumed fitted:
 the better converter is this chapter's "improve each gauge" alternative.
 The old spec's Gauge1 numbers (R(2 of 3) = 0.844) are dropped.

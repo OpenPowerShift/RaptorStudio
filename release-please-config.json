@@ -7,7 +7,7 @@
   "force-tag-creation": true,
   "packages": {
     ".": {
-      "package-name": "raptor-studio",
+      "package-name": "swallowtail",
       "extra-files": [
         {
           "type": "json",
@@ -25,7 +25,7 @@
         },
         {
           "type": "generic",
-          "path": "packaging/raptor-studio-mcp/pyproject.toml"
+          "path": "packaging/swallowtail-mcp/pyproject.toml"
         }
       ]
     }

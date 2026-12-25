@@ -57,7 +57,7 @@ from raptor.core.history import (
 
 VERSIONS_DIR = "versions/"
 INDEX_NAME = VERSIONS_DIR + "index.json"
-INDEX_FORMAT = "raptor-studio-versions"
+INDEX_FORMAT = "swallowtail-versions"
 INDEX_VERSION = 1
 VERSION_MODEL = "model.rbds"
 VERSION_RESULTS = "results/"
@@ -175,7 +175,7 @@ def _index_rows(zf: zipfile.ZipFile, entries: dict[str, zipfile.ZipInfo]
     try:
         if int(doc.get("version") or 0) > INDEX_VERSION:
             raise _z.RbdzError(
-                "the versions were written by a newer RAPTOR Studio")
+                "the versions were written by a newer Swallowtail")
     except (TypeError, ValueError, OverflowError):
         raise _z.RbdzError("the versions index has an invalid version") \
             from None
@@ -726,7 +726,7 @@ def _replace_atomic(target: Path, write: Callable[[zipfile.ZipFile], None]
 
 def _top_model(source: _Source) -> _Item:
     if _z.MODEL_NAME not in source.top:
-        raise _z.RbdzError(f"not a RAPTOR Studio archive: no {_z.MODEL_NAME}")
+        raise _z.RbdzError(f"not a Swallowtail archive: no {_z.MODEL_NAME}")
     return _Item(_z.MODEL_NAME, raw=_raw(source, source.top[_z.MODEL_NAME]))
 
 
@@ -869,9 +869,9 @@ def _version_archive(source: _Source, vid: str, target: Path, *,
 def _generator() -> str:
     try:
         from raptor import __version__ as v
-        return f"RAPTOR Studio {v}"
+        return f"Swallowtail {v}"
     except Exception:                 # pragma: no cover - metadata only
-        return "RAPTOR Studio"
+        return "Swallowtail"
 
 
 def restore_in_place(path: str | os.PathLike, vid: str) -> None:

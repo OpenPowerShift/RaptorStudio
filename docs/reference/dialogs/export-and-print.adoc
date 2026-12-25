@@ -75,13 +75,13 @@ the model as it is on screen, including unsaved edits.
 |*Select None* |button |Clears every tick.
 |*Defaults* |button |Ticks the tables that the export recommends: the model's summary tables and the result tables, but not *Blocks (file columns)* and not the long reports.
 |*Excel workbook (.xlsx) — one tab per table* |tick box |One workbook with a tab per table, number formats, filters, frozen headers, a glossary and print setup. On by default for a new installation; the last choice is remembered.
-|*OpenDocument spreadsheet (.ods) — one tab per table* |tick box |The same workbook for LibreOffice and other OpenDocument applications. Off by default. RAPTOR Studio remembers the choice.
-|*CSV — one file per table* |tick box |One comma-separated file per table, in UTF-8. Off by default. RAPTOR Studio remembers the choice.
-|*Text — one file per table* |tick box |One fixed-width text file per table. Off by default. RAPTOR Studio remembers the choice.
-|*Text — one combined report* |tick box |Every chosen table in one text file, with a contents list. Off by default. RAPTOR Studio remembers the choice.
+|*OpenDocument spreadsheet (.ods) — one tab per table* |tick box |The same workbook for LibreOffice and other OpenDocument applications. Off by default. Swallowtail remembers the choice.
+|*CSV — one file per table* |tick box |One comma-separated file per table, in UTF-8. Off by default. Swallowtail remembers the choice.
+|*Text — one file per table* |tick box |One fixed-width text file per table. Off by default. Swallowtail remembers the choice.
+|*Text — one combined report* |tick box |Every chosen table in one text file, with a contents list. Off by default. Swallowtail remembers the choice.
 |*Folder:* |text |Where the files are written. The default is a `Tables` folder beside the model file, or below the current directory for a model that has never been saved. The folder is created if it does not exist.
 |*Browse…* |button |Chooses the folder.
-|*Open the folder when done* |tick box |Off by default. RAPTOR Studio remembers the choice. When ticked, the folder opens after a successful export.
+|*Open the folder when done* |tick box |Off by default. Swallowtail remembers the choice. When ticked, the folder opens after a successful export.
 |Preview |read-only |States `N table(s) → M file(s) in <folder>`. When a file of the same name exists, a second line states how many files will be replaced.
 |*Export* |button |Accepts the dialog and writes the files. It is disabled while the selection is not valid.
 |*Cancel* |button |Closes the dialog and writes nothing.
@@ -115,7 +115,7 @@ Files are named `<model>_<table>.<ext>`, and workbooks and the combined
 report are named `<model>_tables.<ext>`. A workbook also writes the
 End-of-Run and interim cost reports as `.txt` files beside it, because they
 are text rather than tables. The workbook layout is the same as every other
-spreadsheet RAPTOR Studio writes; the manual describes it in full.
+spreadsheet Swallowtail writes; the manual describes it in full.
 ====
 
 *See also:* <<dialog-export-data-files>>,

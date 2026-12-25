@@ -1,6 +1,6 @@
 """Spreadsheet export: one design, two file formats.
 
-Every spreadsheet RAPTOR Studio writes (Export Tables, the analytical
+Every spreadsheet Swallowtail writes (Export Tables, the analytical
 export, Availability and Criticality, the command line and MCP) is a list
 of :class:`Sheet` objects handed to :func:`write_workbook`. This module makes
 every layout decision once -- the *plan* -- and a renderer turns the plan into

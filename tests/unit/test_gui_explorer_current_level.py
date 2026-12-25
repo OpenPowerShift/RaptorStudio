@@ -107,4 +107,4 @@ def test_a_long_name_is_elided_in_the_title_with_the_id_kept(win, monkeypatch):
 def test_no_model_has_no_level_in_the_title(win):
     win._close_file() if hasattr(win, "_close_file") else None
     if win._rbd is None:
-        assert win.windowTitle() == "RAPTOR Studio"
+        assert win.windowTitle() == "Swallowtail"

@@ -167,8 +167,8 @@ class TestDependencyHelp:
 class TestNamingAndTone:
     def test_server_identity(self):
         from raptor.mcp.server import mcp
-        assert mcp.name == "raptor-studio"  # identifier: kebab-case
-        assert mcp.title == "Raptor Studio"
+        assert mcp.name == "swallowtail"  # identifier: kebab-case
+        assert mcp.title == "Swallowtail"
         assert "Dependencies" in mcp.instructions
 
     def test_get_element_is_registered_read_only(self):

@@ -1,4 +1,4 @@
-"""The Raptor Studio clipboard payload: copy in one model, paste in another.
+"""The Swallowtail clipboard payload: copy in one model, paste in another.
 
 A copy is a `clipboard_plan.Buffer` (file rows). To cross a model boundary it
 is also written to the system clipboard as JSON under `MIME`, with a plain
@@ -40,10 +40,11 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.core.former_name import is_format
 from raptor.core.edit.clipboard_plan import Buffer, count_elements
 
-MIME = "application/x-raptor-studio-clip"
-FORMAT = "raptor-studio-clip"
+MIME = "application/x-swallowtail-clip"
+FORMAT = "swallowtail-clip"
 VERSION = 1
 
 #: Identifies this running copy of the app; a payload from the same process
@@ -102,13 +103,13 @@ def summary_text(buffer: Buffer, source_name: str = "") -> str:
     parts = [f"{n} {plural[k] if n != 1 else single.get(k, k)}"
              for k, n in counts.items()]
     src = f" from {source_name}" if source_name else ""
-    return f"Raptor Studio: {', '.join(parts) or 'nothing'}{src}"
+    return f"Swallowtail: {', '.join(parts) or 'nothing'}{src}"
 
 
 # ------------------------------------------------------------------ decode
 def decode(data: bytes | bytearray | memoryview | None) -> Payload | None:
     """The payload in `data`, or None for anything that is not a version-1
-    Raptor Studio clip. Never raises: the clipboard belongs to the user and
+    Swallowtail clip. Never raises: the clipboard belongs to the user and
     any program may have put anything on it."""
     if not data or len(data) > _MAX_BYTES:
         return None
@@ -116,7 +117,7 @@ def decode(data: bytes | bytearray | memoryview | None) -> Payload | None:
         doc = json.loads(bytes(data).decode("utf-8"))
     except (ValueError, UnicodeDecodeError, RecursionError):
         return None
-    if (not isinstance(doc, dict) or doc.get("format") != FORMAT
+    if (not isinstance(doc, dict) or not is_format(doc.get("format"), FORMAT)
             or doc.get("version") != VERSION):
         return None
     items = doc.get("items")

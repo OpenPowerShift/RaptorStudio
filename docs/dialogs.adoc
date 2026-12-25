@@ -37,5 +37,5 @@ Editing, finding and zooming::
   and discards them. Most changes to the model are one undo step.
 * The analysis dialogs run on a copy of the model. The open model changes only
   when you select *Apply* or a similar button.
-* *Preferences* and *Block Defaults* change settings of RAPTOR Studio, not of
+* *Preferences* and *Block Defaults* change settings of Swallowtail, not of
   the model, so they are not undo steps.

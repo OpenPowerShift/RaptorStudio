@@ -122,7 +122,7 @@ _PHASE_TOKEN_WIDTH: dict[str, int] = {
 #: `LINK_DATA.nomFlow`/`MaxFlow` -- they came from a capacity flow entered
 #: through the API as 133.76). `render_rbd` truncates these columns to whole
 #: numbers on the way out (matching `typed.row_int` and the engine, so the
-#: exported file means what RAPTOR Studio simulated), `input_rules` refuses
+#: exported file means what Swallowtail simulated), `input_rules` refuses
 #: a fractional value on entry, and `validate()` reports one already in a
 #: file. Note `SYSTEM_DATA.NumRuns` is deliberately absent -- the reader
 #: takes it with `ReadReal`, and real files write it as `10.000000`.
@@ -638,7 +638,7 @@ def _missing_part(parsed: RbdFile) -> str | None:
     """The first part no model can do without that the file lacks, or None.
 
     Raptor 7 writes every section, an empty one too, and reads them in turn
-    (only COMMENTS may be absent here: older RAPTOR Studio exports left it
+    (only COMMENTS may be absent here: older Swallowtail exports left it
     out). Any other column may be missing: it reads as its default."""
     for name in _END_MARKERS:
         if name not in parsed.sections:

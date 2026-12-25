@@ -109,7 +109,7 @@ class ClipboardMixin(_Base):
             return 0
 
     def _clipboard_payload(self) -> clipboard_payload.Payload | None:
-        """The Raptor Studio clip on the system clipboard, if there is one
+        """The Swallowtail clip on the system clipboard, if there is one
         (copied in another model, another window or another running app)."""
         mime = QApplication.clipboard().mimeData()
         if mime is None or not mime.hasFormat(clipboard_payload.MIME):

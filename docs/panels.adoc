@@ -7,7 +7,7 @@ kind of question: the Model Explorer shows where you are, the Inspector shows
 what is selected, the Data Tables show the model as rows, and the Results
 panel shows what a run produced.
 
-Panels can be docked, floated, tabbed together or hidden. RAPTOR Studio
+Panels can be docked, floated, tabbed together or hidden. Swallowtail
 remembers their positions between sessions. *View ▸ Panels* shows or hides each
 one. *Arrange ▸ Layout ▸ Reset Layout* puts them back where they start (also
 in *Run a Command…*, *Ctrl+Shift+P*).

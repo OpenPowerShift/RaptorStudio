@@ -1,4 +1,4 @@
-# `.rbdz` — RAPTOR Studio model archive (v1)
+# `.rbdz` — Swallowtail model archive (v1)
 
 `.rbds` stays the plain, diff-friendly model document. `.rbdz` is the
 **archive** form: the same model plus the result files it was run with,
@@ -34,7 +34,7 @@ plant.rbdz
 └── manifest.json                  format, version, entries, sizes, hashes
 ```
 
-`model.rbds` is required. Every archive written by RAPTOR Studio also
+`model.rbds` is required. Every archive written by Swallowtail also
 contains `manifest.json`, and every `results/` entry is optional, so a
 model-only archive is a valid `.rbdz`. A container with a model but no
 manifest still opens (it simply carries no version or result metadata), but
@@ -46,9 +46,9 @@ read by the same schema-checked reader; nothing in the archive is executable.
 
 ```json
 {
-  "format": "raptor-studio-archive",
+  "format": "swallowtail-archive",
   "version": 1,
-  "generator": "RAPTOR Studio 0.11.0",
+  "generator": "Swallowtail 0.11.0",
   "created": "2026-11-21T14:05:00",
   "compression": "balanced",
   "model": {
@@ -85,7 +85,7 @@ hold versions.
 
 ```json
 {
-  "format": "raptor-studio-versions",
+  "format": "swallowtail-versions",
   "version": 1,
   "versions": [
     {"id": "20261202T084517123456-bed7d0", "label": "Baseline for review",
@@ -167,7 +167,7 @@ files that dominate an archive.
 **Chosen:** ZIP with bzip2 for entries of 4 KB or more and deflate for
 small metadata. `compression="smallest"` selects LZMA for a deliberate
 long save, `compression="fast"` selects deflate throughout. All three use
-the standard library and are readable by 7-Zip and by RAPTOR Studio.
+the standard library and are readable by 7-Zip and by Swallowtail.
 Each entry is copied through a fixed-size buffer in both directions, so
 saving or reopening an archive with a 475 MB plot does not need 475 MB of
 RAM. Archives use a fixed 1980-01-01 entry timestamp, so two saves of the

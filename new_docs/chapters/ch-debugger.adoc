@@ -268,7 +268,7 @@ Gen_A carried the outage at hour 2,043.9. Its last rows before hour
 2,444 are its monthly test: *PM_is_due* and *PM* at hour 2,190.000, then
 *PM_complete*, *Good* and *Standby* at hour 2,190.500.
 
-RAPTOR Studio decides a set's next start when the set goes to standby
+Swallowtail decides a set's next start when the set goes to standby
 (<<ch-standby>>). At hour 2,190.5 that draw, a 3 % chance, came out as a
 failure: Gen_A's next switchover would be by hand, not automatic. *Try
 automatic switchover before manual* is ticked, so at hour 2,444.27 the
@@ -373,7 +373,7 @@ image::hospital3-fev.png["Failure Effects View on the Debug tab. On the canvas, 
 === One part that blacks out the bus: single-point failures
 
 A *single-point failure* is an element whose failure alone takes the
-system down, as the ATS did. To find them all, RAPTOR Studio fails each
+system down, as the ATS did. To find them all, Swallowtail fails each
 block in turn:
 
 . Select the *Results* tab, then click *Single-Point Failures*.

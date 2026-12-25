@@ -196,7 +196,7 @@ def _cell_xml(cell: Cell, styles: _Styles, link: str | None = None,
     if comment:
         paras = "".join(f"<text:p>{escape(line)}</text:p>"
                         for line in comment.split("\n"))
-        note = (f'<office:annotation><dc:creator>RAPTOR Studio'
+        note = (f'<office:annotation><dc:creator>Swallowtail'
                 f'</dc:creator>{paras}</office:annotation>')
     value = cell.value
     if value is None or value == "":
@@ -469,7 +469,7 @@ def _meta(plan: WorkbookPlan) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
         f"<office:document-meta {_NS}><office:meta>"
-        "<meta:generator>RAPTOR Studio</meta:generator>"
+        "<meta:generator>Swallowtail</meta:generator>"
         f"<dc:title>{escape(plan.info.title)}</dc:title>"
         f"<meta:creation-date>{when}</meta:creation-date>"
         "</office:meta></office:document-meta>")

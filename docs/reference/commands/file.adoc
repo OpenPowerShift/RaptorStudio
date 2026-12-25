@@ -19,7 +19,7 @@ Creates a model with a Start node, one block and an End node, already linked. Th
 
 * The model starts with the time unit and run settings chosen for new models in <<dialog-preferences,Preferences>>.
 * If this window holds a model that has a file or that you have edited, the new one opens in its own window. Otherwise this window is reused.
-* If *Preferences* keeps every model in one window, RAPTOR Studio asks about unsaved changes before it replaces the model.
+* If *Preferences* keeps every model in one window, Swallowtail asks about unsaved changes before it replaces the model.
 
 The File view's *New* page also has example models to start from.
 
@@ -42,7 +42,7 @@ Opens a model file: `.rbds` (the native format), `.rbdz` (a model with its resul
 * If this window holds a model that has a file or that you have edited, that model stays open and the file opens in a new window.
 * An `.rbdz`, or an old `.rbds` that holds results, shows its saved results at once, without a run.
 
-RAPTOR Studio asks about unsaved changes only when it is about to replace a model, and only after you have chosen a file.
+Swallowtail asks about unsaved changes only when it is about to replace a model, and only after you have chosen a file.
 
 *See also:* <<files>>, <<several-models>>, <<cmd-file-import-awb>>.
 
@@ -58,7 +58,7 @@ Undo:: Not undoable: the file on disk is replaced. Save a version first if you m
 Writes the model to its own file, in the file's own format. A model that has never been saved goes to *Save As* instead.
 
 * An `.rbdz` with *Save Results in File* on also stores the results on screen. The other formats keep the model only. To keep results, use <<cmd-file-save-as>> and choose `.rbdz`.
-* An `.rbd` cannot hold annotations, tags, rate definitions and some other data. RAPTOR Studio warns about each loss, but you can cancel only when it asks about the Part Library or about formulas and rates. After the other warnings, *OK* writes the file without that data. To keep everything, save as `.rbds`.
+* An `.rbd` cannot hold annotations, tags, rate definitions and some other data. Swallowtail warns about each loss, but you can cancel only when it asks about the Part Library or about formulas and rates. After the other warnings, *OK* writes the file without that data. To keep everything, save as `.rbds`.
 * Saving does not record a version. Use <<cmd-file-save-version>> for a checkpoint you can return to.
 
 If the file cannot be written, a *Save Failed* message gives the reason and the model stays open with its changes.
@@ -129,7 +129,7 @@ A legacy `.rbd` cannot hold versions. Save it as `.rbds` or `.rbdz` first.
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *File ▸ File*
 Available:: When the model has been saved to a file.
-Undo:: Restoring a version from this file can be reversed: RAPTOR Studio first saves the current state as a version, which you can restore. Deleting a version cannot.
+Undo:: Restoring a version from this file can be reversed: Swallowtail first saves the current state as a version, which you can restore. Deleting a version cannot.
 Terminal:: `raptor history MODEL`
 
 Opens <<dialog-version-history,Version History>>: the versions saved in this file, with their labels, sizes and what changed since each one. You can open a version as a copy, restore it, label it or delete it.
@@ -164,9 +164,9 @@ Where:: *File ▸ File*
 Shortcut:: *Ctrl+Q*
 Undo:: Not undoable.
 
-Closes every window and ends RAPTOR Studio. Each window with unsaved changes asks about them in turn. *Cancel* in any of them stops the quit; windows that have already closed stay closed. Results that no file saves are lost without a question, as in <<cmd-file-close-file>>.
+Closes every window and ends Swallowtail. Each window with unsaved changes asks about them in turn. *Cancel* in any of them stops the quit; windows that have already closed stay closed. Results that no file saves are lost without a question, as in <<cmd-file-close-file>>.
 
-If a run is in progress, RAPTOR Studio asks before it stops the run. Stop an animated run yourself first.
+If a run is in progress, Swallowtail asks before it stops the run. Stop an animated run yourself first.
 
 *See also:* <<cmd-file-close-file>>.
 
@@ -218,7 +218,7 @@ Available:: When no run is in progress.
 Undo:: Not undoable: the project opens as a new model.
 Terminal:: `raptor convert PROJECT.awb MODEL.rbds`
 
-Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model. Unlike *Open*, it replaces the model in this window. It asks about unsaved changes first, but results that are not saved in a file are lost.
+Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved Swallowtail model. Unlike *Open*, it replaces the model in this window. It asks about unsaved changes first, but results that are not saved in a file are lost.
 
 A summary then counts what was converted, and lists what was substituted, partly converted or left out. Select *Show Details* to read the list. Read it before you trust the model: a feature that did not survive the conversion can change the answer. Save the model as `.rbds` to keep it.
 
@@ -368,7 +368,7 @@ Where:: *File ▸ Print and Export*
 Available:: When a model is open.
 Terminal:: `raptor convert MODEL PROJECT.awb --normalize-out REDUCED.rbds`
 
-Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it. In both, repair laws become fixed times and unsupported failure laws become exponential, each with the same mean. A third file, ending in `.awb.raptor.json`, holds settings AWB cannot store.
+Writes a matching pair of files: a reduced Swallowtail model that keeps only what AWB can represent, and the `.awb` project made from it. In both, repair laws become fixed times and unsupported failure laws become exponential, each with the same mean. A third file, ending in `.awb.raptor.json`, holds settings AWB cannot store.
 
 Use the pair to compare the availability that the two programs calculate. Read the summary first. If it lists nothing that affects availability, a difference larger than the sampling error comes from the programs' calculations, not from a feature lost in the export. Costs and capacity are not in the AWB project. Do not use the reduced model for decisions about the real system.
 

@@ -25,11 +25,11 @@ around a large diagram.
 == Copy, cut and paste
 
 *Copy* and *Cut* need a selection. *Paste* needs something on the clipboard that
-RAPTOR Studio can use; other text pasted into the diagram does nothing.
+Swallowtail can use; other text pasted into the diagram does nothing.
 
 A copy holds the elements, the links between them, the annotations, and hierarchies
 with their contents. You can paste it into another model in the same window, or into
-another copy of RAPTOR Studio. The pasted elements get new IDs.
+another copy of Swallowtail. The pasted elements get new IDs.
 
 [cols="3,3,3",options="header"]
 |===
@@ -91,7 +91,7 @@ routing points along.
 
 
 The flow direction comes from *Arrange ▸ Auto Layout*'s direction when one
-is set; otherwise RAPTOR Studio reads it from the way the links run.
+is set; otherwise Swallowtail reads it from the way the links run.
 
 [NOTE]
 ====

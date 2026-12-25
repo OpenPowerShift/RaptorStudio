@@ -107,8 +107,8 @@ def add_parser(sub: Any) -> None:
 
     r = sub.add_parser(
         "register-file-types",
-        help="open .rbds and .rbd files with RAPTOR Studio (this user only)",
-        description="Associate .rbds and .rbd model files with RAPTOR Studio for "
+        help="open .rbds and .rbd files with Swallowtail (this user only)",
+        description="Associate .rbds and .rbd model files with Swallowtail for "
                     "the current user, so double-clicking one opens it: for a pip "
                     "or venv install, which has no installer to do it. .rbd is "
                     "Raptor 7's extension: it is left alone when another program "
@@ -334,7 +334,7 @@ def register_file_types_command(args: Any) -> int:
         print(note)
     if not todo.steps:
         if not todo.notes:
-            print("nothing to do: RAPTOR Studio is not registered for this user")
+            print("nothing to do: Swallowtail is not registered for this user")
         return X.OK
     for step in todo.steps:
         print(("would " if args.dry_run else "") + step.text)
@@ -347,7 +347,7 @@ def register_file_types_command(args: Any) -> int:
         print(f"left alone: {ext}; give --force to take it", file=sys.stderr)
     if not args.dry_run:
         print("unregistered" if args.unregister else
-              "registered: double-click a .rbds file to open it in RAPTOR Studio")
+              "registered: double-click a .rbds file to open it in Swallowtail")
     return X.OK
 
 
@@ -383,15 +383,15 @@ def help_command(args: Any) -> int:
 # ---- config ---------------------------------------------------------------
 
 def config_command(args: Any) -> int:  # noqa: C901
-    from PySide6.QtCore import QCoreApplication, QSettings
+    from PySide6.QtCore import QSettings
+
+    from raptor.gui.ui import settings
     # The GUI writes QSettings under this identity; a bare QSettings in
     # the CLI used to land in "Unknown Organization.conf".
-    QCoreApplication.setOrganizationName("OpenPowerShift")
-    QCoreApplication.setApplicationName("RAPTOR Studio")
+    settings.name_the_application()
     if args.action == "path":
         print(QSettings().fileName())
         return X.OK
-    from raptor.gui.ui import settings
     if args.action == "list":
         s = QSettings()
         for k in sorted(s.allKeys()):

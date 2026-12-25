@@ -1,4 +1,4 @@
-"""RAPTOR Studio UI smoke test (offscreen): feature checks.
+"""Swallowtail UI smoke test (offscreen): feature checks.
 
 Walks the features end-to-end the way a user would: connect rules,
 validation flow, stop-during-run, analyses checkboxes, results lifecycle,

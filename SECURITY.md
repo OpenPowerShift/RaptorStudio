@@ -13,7 +13,7 @@ Please report security problems privately, not in a public issue:
   *Security* tab (private vulnerability reporting), or
 - by email to info@openpowershift.com.
 
-Include the version (`raptor --version`), how RAPTOR Studio was installed and
+Include the version (`raptor --version`), how Swallowtail was installed and
 started (for the MCP server, its command line and transport), and the steps or
 the model file that reproduce the problem. We aim to acknowledge a report within
 five working days and to agree a disclosure date with you once a fix is ready.
@@ -22,7 +22,7 @@ five working days and to agree a disclosure date with you once a fix is ready.
 
 Of most interest:
 
-- the MCP server (`raptor-studio-mcp`): escaping the workspace or the
+- the MCP server (`swallowtail-mcp`): escaping the workspace or the
   `--allow-read`/`--allow-write` directories, getting around the HTTP bearer
   token or its lockout, or exhausting resources past the documented limits;
 - model files (`.rbd`, `.rbds`, `.rbl`) that crash the application, corrupt

@@ -4,7 +4,7 @@
  * Antora/Asciidoctor.js extension for the `opsmodel:Name[]` macro.
  *
  * `opsmodel:Name[]` is the in-app Help macro that opens a companion model in
- * RAPTOR Studio.  On the public documentation site there is no application
+ * Swallowtail.  On the public documentation site there is no application
  * scheme to hand the file to, so the same macro becomes a normal download
  * link.  The Antora content builder normally rewrites these macros to the
  * site's own attachment resource ID (`media:attachment$models/Name.rbds`);

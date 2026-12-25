@@ -169,7 +169,7 @@ class ExportMixin(_Base):
         path, _ = fdg.getSaveFileName(
             self, "Save Reduced RAPTOR Model",
             self._default_save_path(".awb.rbds"),
-            "RAPTOR Studio Models (*.rbds)")
+            "Swallowtail Models (*.rbds)")
         if not path:
             return
         norm = Path(path if str(path).lower().endswith(".rbds")
@@ -275,7 +275,7 @@ class ExportMixin(_Base):
         gen.setSize(QSize(w, h))
         gen.setViewBox(QRectF(0, 0, w, h))
         gen.setTitle(Path(self._current_file).stem
-                    if self._current_file else "RAPTOR Studio diagram")
+                    if self._current_file else "Swallowtail diagram")
         painter = QPainter()
         try:
             with qt_file(path) as device:

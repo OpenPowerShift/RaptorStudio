@@ -19,7 +19,7 @@ from raptor.core.fileio.typed import spare_pool_from_row
 
 def _model(tmp_path, **pool):
     doc = {
-        "format": "raptor-studio", "version": 1,
+        "format": "swallowtail", "version": 1,
         "system": {"units": "days"},
         "experiment": {"trials": 1, "termination_type": "TimeSim",
                        "term_condition": 200},

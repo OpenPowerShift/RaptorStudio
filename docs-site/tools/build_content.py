@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Antora content tree for the RAPTOR Studio documentation site.
+"""Build the Antora content tree for the Swallowtail documentation site.
 
 The repository keeps one canonical copy of every document:
 
@@ -34,7 +34,7 @@ NEW_DOCS = ROOT / "new_docs"
 DOCS = ROOT / "docs"
 BUILD = SITE / "build"
 
-COMPONENT = "raptor-studio"
+COMPONENT = "swallowtail"
 
 # ---------------------------------------------------------------------------
 # The map: canonical source -> Antora module/page
@@ -228,7 +228,7 @@ EXCLUDED: dict[str, str] = {
 }
 
 MODULE_TITLES = {
-    "ROOT": "RAPTOR Studio",
+    "ROOT": "Swallowtail",
     "user-guide-start": "User Guide: Getting started",
     "user-guide-modelling": "User Guide: Modelling",
     "user-guide-operations": "User Guide: Operations and systems",
@@ -295,7 +295,7 @@ MODULE_INTROS = {
     "reference-topics": (
         "How the parts work together: building a diagram, hierarchies, "
         "seeds and cores, reading results, choosing an analysis, stepping, "
-        "files, and where RAPTOR Studio follows standards and Raptor 7."
+        "files, and where Swallowtail follows standards and Raptor 7."
     ),
     "reference-cli": (
         "One entry for every raptor command: what it is for, its options, "
@@ -315,7 +315,7 @@ MODULE_INTROS = {
     ),
     "analytical": (
         "The exact static solver: what it can answer, what it refuses, how "
-        "to call it, and where RAPTOR Studio stands against IEC 61078."
+        "to call it, and where Swallowtail stands against IEC 61078."
     ),
     "engine": (
         "One page per group of engine procedures, naming the Raptor 7 "
@@ -893,14 +893,14 @@ def write_models_page(pages: list[Page]) -> None:
         "",
         "[.web-only]",
         "Every tutorial model is a `.rbds` file. Download one and open it in",
-        "RAPTOR Studio with **File → Open**; the User Guide chapter that",
+        "Swallowtail with **File → Open**; the User Guide chapter that",
         "uses it explains what it shows. The larger start-page examples",
         "HospitalPower and AirlinerMission do not have a chapter; open them",
         "from the application's File page.",
         "",
         "[.app-only]",
         "Every tutorial model is a `.rbds` file. Select one to open it in",
-        "RAPTOR Studio; the User Guide chapter that uses it explains what it",
+        "Swallowtail; the User Guide chapter that uses it explains what it",
         "shows. The larger start-page examples HospitalPower and",
         "AirlinerMission do not have a chapter; open them from the",
         "application's File page.",
@@ -1072,7 +1072,7 @@ def main() -> int:
     # antora.yml
     antora = f"""\
 name: {COMPONENT}
-title: RAPTOR Studio
+title: Swallowtail
 version: ~
 nav:
   - modules/ROOT/nav.adoc

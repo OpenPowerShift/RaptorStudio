@@ -8,7 +8,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "About",
-   "tooltip": "About RAPTOR Studio \u2014 version, credits and licence"
+   "tooltip": "About Swallowtail \u2014 version, credits and licence"
   },
   "_actual_size_action": {
    "checkable": false,
@@ -1315,7 +1315,7 @@
     "Ctrl+Q"
    ],
    "text": "Quit",
-   "tooltip": "Quit RAPTOR Studio (Ctrl+Q)"
+   "tooltip": "Quit Swallowtail (Ctrl+Q)"
   },
   "_rates_action": {
    "checkable": false,

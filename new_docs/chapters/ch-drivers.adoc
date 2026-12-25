@@ -12,7 +12,7 @@
 * Tell what *happened* (attribution) from what a *change would do*
   (importance, <<ch-weaklink>>).
 * Find a chart on the *Charts* tab: groups, *All charts* and search.
-* Send the answer to people who do not have RAPTOR Studio, as a report.
+* Send the answer to people who do not have Swallowtail, as a report.
 
 === You need
 
@@ -106,7 +106,7 @@ There are two rankings:
 
 * *Share of system downtime.* Each whole-farm outage is charged, for its
   whole length, to the block whose failure started it.
-* *Share of lost capacity.* RAPTOR Studio charges the energy that a
+* *Share of lost capacity.* Swallowtail charges the energy that a
   stopped turbine does not make to the block that stopped it. Blocks
   that are down together share it.
 
@@ -277,7 +277,7 @@ median.
 
 === Send the report
 
-The board does not have RAPTOR Studio. Send it a report.
+The board does not have Swallowtail. Send it a report.
 
 . Select *File → Print and Export → Export* (kbd:[Ctrl+E]).
 . Choose *PDF report*, type the name `Hillside-drivers.pdf` and save.

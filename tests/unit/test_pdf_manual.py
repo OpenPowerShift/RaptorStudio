@@ -18,7 +18,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 MANUAL = REPO / "manual"
-THEME = MANUAL / "theme" / "raptor-studio-theme.yml"
+THEME = MANUAL / "theme" / "swallowtail-theme.yml"
 
 
 def test_manual_inputs_are_present() -> None:
@@ -27,7 +27,7 @@ def test_manual_inputs_are_present() -> None:
         cwd=REPO, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr + result.stdout
     assert "book.adoc" in result.stdout
-    assert "raptor-studio-theme.yml" in result.stdout
+    assert "swallowtail-theme.yml" in result.stdout
 
 
 def test_theme_uses_the_brand_fonts_and_fallbacks() -> None:
@@ -64,13 +64,13 @@ def test_theme_has_accessible_contrast_tokens() -> None:
 
 def test_installers_carry_the_manual() -> None:
     spec = (REPO / "installer" / "raptor.spec").read_text(encoding="utf-8")
-    assert "raptor-studio-manual.pdf" in spec
+    assert "swallowtail-manual.pdf" in spec
     windows = (REPO / "installer" / "windows.iss").read_text(encoding="utf-8")
-    assert "RAPTOR Studio Manual" in windows
+    assert "Swallowtail Manual" in windows
     assert 'Parameters: "--manual"' in windows
     desktop = (REPO / "installer" / "linux" /
-               "raptor-studio-manual.desktop").read_text(encoding="utf-8")
-    assert "raptor-studio --manual" in desktop
+               "swallowtail-manual.desktop").read_text(encoding="utf-8")
+    assert "swallowtail --manual" in desktop
 
 
 def test_release_and_docs_workflows_build_the_pdf() -> None:
@@ -81,14 +81,14 @@ def test_release_and_docs_workflows_build_the_pdf() -> None:
     docs = (REPO / ".github" / "workflows" / "docs.yml").read_text(
         encoding="utf-8")
     assert "tools/build_manual_pdf.py --status unstable" in docs
-    assert "raptor-studio-manual-unstable.pdf" in docs
+    assert "swallowtail-manual-unstable.pdf" in docs
 
 
 def test_release_workflow_attaches_the_pdf() -> None:
     release = (REPO / ".github" / "workflows" / "release.yml").read_text(
         encoding="utf-8")
     assert "Attach the PDF to the Release" in release
-    assert "raptor-studio-manual-${V}.pdf" in release or         "raptor-studio-manual-$V.pdf" in release
+    assert "swallowtail-manual-${V}.pdf" in release or         "swallowtail-manual-$V.pdf" in release
 
 
 def test_book_adoc_names_all_theme_assets() -> None:
@@ -103,7 +103,7 @@ def test_book_adoc_names_all_theme_assets() -> None:
 def test_manual_is_not_accidentally_committed() -> None:
     """The PDF is a build product, not a source file in git."""
     gitignore = (REPO / ".gitignore").read_text(encoding="utf-8")
-    assert "manual/raptor-studio-manual*.pdf" in gitignore
+    assert "manual/swallowtail-manual*.pdf" in gitignore
     assert "manual/generated/" in gitignore
 
 
@@ -252,7 +252,7 @@ while i < len(args):
 assert out is not None
 lines = [
     "OpenPowerShift",
-    "RAPTOR Studio Manual",
+    "Swallowtail Manual",
     "Version " + attrs.get("manual-version", ""),
     attrs.get("manual-date", ""),
 ]
@@ -330,7 +330,7 @@ def test_document_header_has_no_blank_line() -> None:
         assert attribute in header, attribute
 
 
-GOOD_PAGES = ["RAPTOR Studio Manual\nVersion 1.2.3",
+GOOD_PAGES = ["Swallowtail Manual\nVersion 1.2.3",
               "Contents\n1. Welcome ... 6\n2. Your First Model ... 13",
               "header\nA page with enough words on it to read.",
               "header\nIndex\nalpha, 1  beta, 2  gamma, 3"]
@@ -371,7 +371,7 @@ def test_page_check_leaves_arithmetic_and_placeholders_alone() -> None:
 def test_page_check_misses_nothing_at_the_front_and_back() -> None:
     check = _load("check_manual_pdf")
     faults = "\n".join(check.find_faults(
-        ["RAPTOR Studio Manual", "header\nonly a few words on this page"], set()))
+        ["Swallowtail Manual", "header\nonly a few words on this page"], set()))
     assert "version" in faults
     assert "contents" in faults
     assert "index" in faults

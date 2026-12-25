@@ -233,7 +233,7 @@ uses its life only while it carries the load. Its repair runs from the
 moment that it ran out until it is full again. A fixed 48 hours is
 longer than most outages, so the model almost never lets a battery
 recharge in the dark (about 1 feeder or essential-board outage in 40
-lasts longer than 51 hours). RAPTOR Studio keeps a block's age from one
+lasts longer than 51 hours). Swallowtail keeps a block's age from one
 run of it to the next, so the monthly UPS check (the trigger
 *UPS_Check*, a PM of 0.25 hours) refills the battery.
 

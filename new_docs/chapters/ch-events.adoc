@@ -37,7 +37,7 @@ each*, how often does the finale actually land?
 Every block in this book fails and lives across *time* — a clock ticks,
 dice get redrawn, days pass. An **event** is different: it is a single
 Bernoulli coin flip, decided once, at the very start of the mission,
-and never touched again. RAPTOR Studio draws it as a **hexagon**, not
+and never touched again. Swallowtail draws it as a **hexagon**, not
 a rectangle, so you can tell the two apart on sight.
 
 [[fig-finale-loaded]]
@@ -178,7 +178,7 @@ yet combine with it in a worked example.
 
 * An event is a single Bernoulli decision, made once at the start of
   the mission — no operating clock, no distribution family to pick.
-* Events combine with the vote nodes you already know; RAPTOR Studio
+* Events combine with the vote nodes you already know; Swallowtail
   draws them as hexagons so you can spot them at a glance.
 * Time-based reports (Availability, MTBDE, MDT) go quiet for an
   events-only model; Reliability is the number that still means

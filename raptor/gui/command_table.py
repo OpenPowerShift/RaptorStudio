@@ -139,7 +139,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_quit_action",
         text="Quit",
         icon="close_x_icon:text",
-        tooltip="Quit RAPTOR Studio (Ctrl+Q)",
+        tooltip="Quit Swallowtail (Ctrl+Q)",
         handler="_quit_all",
         shortcut="Ctrl+Q"),
     CommandSpec(
@@ -1724,7 +1724,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_about_action",
         text="About",
         icon="about_icon:accent",
-        tooltip="About RAPTOR Studio — version, credits and licence",
+        tooltip="About Swallowtail — version, credits and licence",
         handler="_show_about"),
     CommandSpec(
         id="help.report_issue",

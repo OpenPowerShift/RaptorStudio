@@ -1,5 +1,5 @@
 name: Bug report
-description: Report something that did not work as expected in RAPTOR Studio.
+description: Report something that did not work as expected in Swallowtail.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -45,7 +45,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: RAPTOR Studio version
+      label: Swallowtail version
       description: Help > About shows this.
       placeholder: "0.11.0"
     validations:

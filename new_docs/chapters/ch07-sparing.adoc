@@ -68,7 +68,7 @@ Write down three guesses.
 
 === New idea: the spare pool
 
-Until now every repair found its part at once. RAPTOR Studio calls this
+Until now every repair found its part at once. Swallowtail calls this
 *Infinite spares*, and it is the default. A *spare pool* is one shelf that
 several blocks share. Each repair takes one spare from it. If the shelf is
 empty, the block waits, failed, until a spare arrives. A pool is refilled
@@ -235,7 +235,7 @@ or on the way.
 
 [[fig-pool-timeline]]
 .Timeline of a two-gearbox spare pool
-image::pool-timeline.svg["A timeline over 44 weeks for a pool of two spare gearboxes with 16-week orders, as RAPTOR Studio places them. T05 takes a spare at week 4 (order A) and T11 the last spare at week 10 (order B). T03 fails at week 15, finds the shelf empty and waits 5 weeks until order A arrives at week 20; only then is order C placed. B refills the shelf at week 26 and C at week 36"]
+image::pool-timeline.svg["A timeline over 44 weeks for a pool of two spare gearboxes with 16-week orders, as Swallowtail places them. T05 takes a spare at week 4 (order A) and T11 the last spare at week 10 (order B). T03 fails at week 15, finds the shelf empty and waits 5 weeks until order A arrives at week 20; only then is order C placed. B refills the shelf at week 26 and C at week 36"]
 
 A turbine waits only when more failures come within 16 weeks than there
 are spares. Predict first: does the second spare save as many hours as the
@@ -294,7 +294,7 @@ Hours a turbine a year: turbines waiting × 8,760 ÷ 12.
 |===
 
 Two and three spares agree with the simulation. One spare does not: 146
-hours in the 1,000-trial run, not 84. RAPTOR Studio keeps Raptor 7's rule
+hours in the 1,000-trial run, not 84. Swallowtail keeps Raptor 7's rule
 for a stock-level order: it goes out only when a spare is handed to a
 block, so a failure that finds the shelf empty places nothing. Its order
 waits until an earlier order arrives and goes to that turbine (in the
@@ -304,7 +304,7 @@ two or more spares this is rare.
 
 Real one-for-one ordering places the order at the failure. With one spare
 that gives about 84 hours, and the one-spare option would cost about
-$151,000 a year: slightly less than two spares. RAPTOR Studio's rule makes
+$151,000 a year: slightly less than two spares. Swallowtail's rule makes
 one spare look worse than it is.
 
 === Answer the owner
@@ -317,7 +317,7 @@ Each option, for the whole farm, each year, from 1,000-trial runs:
 |Other cost, $ |Total, $
 |Wait (0 spares) |4,280 |5,390 |323,000 |0 |*323,000*
 |Express (4 weeks) |1,100 |1,380 |83,000 |165,000 shipping |*248,000*
-|1 spare (RAPTOR Studio's rule) |1,750 |2,200 |132,000 |75,000 holding
+|1 spare (Swallowtail's rule) |1,750 |2,200 |132,000 |75,000 holding
 |*207,000*
 |1 spare (by hand, real one for one) |1,010 |1,270 |76,000 |75,000
 holding |*151,000*
@@ -333,7 +333,7 @@ Shipping: 1.65 express orders a year × $100,000. Holding: spares ×
 $75,000.
 ****
 
-With RAPTOR Studio's ordering, two spares are cheapest. With a supplier
+With Swallowtail's ordering, two spares are cheapest. With a supplier
 who ships against every failure, one spare (about $151,000) and two
 ($161,000) are nearly tied. Two spares win at a 10 % holding rate, and
 they protect far better if the lead time grows: at 26 weeks, one spare
@@ -402,7 +402,7 @@ part that is repaired without a spare, use *Infinite spares*.
 .Limits of this model
 [NOTE]
 ====
-* *RAPTOR Studio's stock-level rule.* An order is placed when a spare
+* *Swallowtail's stock-level rule.* An order is placed when a spare
   leaves the shelf, not when a failure finds it empty. With one spare this
   makes the wait longer than real one-for-one ordering, and it can change
   the decision: price one spare by hand too.
@@ -475,7 +475,7 @@ part that is repaired without a spare, use *Infinite spares*.
 
 === Going further: optimise spares
 
-RAPTOR Studio can search for the cheapest stock that meets an availability
+Swallowtail can search for the cheapest stock that meets an availability
 target. In your two-spare copy:
 
 . Select *Analyse → Spares…* (in the *Optimise* group). The *Optimise

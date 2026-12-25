@@ -25,13 +25,13 @@ def test_linux_registers_and_unregisters_in_the_users_data(tmp_path, monkeypatch
     # a default left by `xdg-mime default` is removed with the rest
     config.mkdir()
     (config / "mimeapps.list").write_text(
-        "[Default Applications]\napplication/x-raptor-rbds=raptor-studio.desktop\n"
+        "[Default Applications]\napplication/x-raptor-rbds=swallowtail.desktop\n"
         "text/plain=gedit.desktop\n")
     _apply(ft.linux_plan(unregister=True, data_home=data, config_home=config))
     assert not (data / "applications" / ft.DESKTOP_ID).exists()
     assert not (data / "mime" / "packages" / ft.MIME_FILE).exists()
     left = (config / "mimeapps.list").read_text()
-    assert "raptor-studio" not in left and "text/plain=gedit.desktop" in left
+    assert "swallowtail" not in left and "text/plain=gedit.desktop" in left
 
 
 def test_linux_leaves_another_programs_rbd_alone_unless_forced(tmp_path):
@@ -72,9 +72,9 @@ def test_windows_writes_hkcu_and_keeps_a_foreign_rbd():
     reg = FakeRegistry({"Software\\Classes\\.rbd": "OtherApp.Model"})
     plan = ft.windows_plan(registry=reg)
     _apply(plan)
-    assert reg.keys["Software\\Classes\\.rbds"] == "RaptorStudio.rbds"
+    assert reg.keys["Software\\Classes\\.rbds"] == "Swallowtail.rbds"
     assert reg.keys["Software\\Classes\\.rbd"] == "OtherApp.Model"       # left alone
-    assert reg.keys["Software\\Classes\\RaptorStudio.rbds\\shell\\open\\command"].endswith('"%1"')
+    assert reg.keys["Software\\Classes\\Swallowtail.rbds\\shell\\open\\command"].endswith('"%1"')
     assert plan.skipped == [".rbd (opened by OtherApp.Model)"] and reg.notified
     _apply(ft.windows_plan(unregister=True, registry=reg))
     assert reg.keys == {"Software\\Classes\\.rbd": "OtherApp.Model"}

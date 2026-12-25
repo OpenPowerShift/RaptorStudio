@@ -116,7 +116,7 @@ def test_json_as_deep_as_the_limit_is_read():
 def test_a_number_too_long_to_read_is_refused_in_words(tmp_path):
     path = tmp_path / "m.rbds"
     path.write_text(_model_text().rstrip()[:-1] + ', "x_n": ' + "9" * 5000 + "}")
-    with pytest.raises(ValueError, match="not a readable RAPTOR Studio .rbds model"):
+    with pytest.raises(ValueError, match="not a readable Swallowtail .rbds model"):
         load_model_file(path)
 
 
@@ -148,7 +148,7 @@ def test_hierarchy_levels_with_a_parent_cycle():
     (46, 0xee)])    # an entry name that is not UTF-8 (with the flag below)
 def test_a_damaged_zip_directory_is_the_readers_own_error(tmp_path, offset, value):
     archive = _zip(tmp_path / "m.rbdz", {
-        "manifest.json": '{"format": "raptor-studio-archive", "version": 1}',
+        "manifest.json": '{"format": "swallowtail-archive", "version": 1}',
         "model.rbds": _model_text(),
         "results/r.txt": "x"})
     book = _zip(tmp_path / "b.xlsx", XLSX)
@@ -224,8 +224,8 @@ def test_an_infinity_in_a_block_library(tmp_path, cell, column):
 
 @pytest.mark.parametrize("text", [
     "{", "[]", "[" * 5000 + "]" * 5000,
-    '{"format": "raptor-studio-block-library", "templates": [1]}',
-    '{"format": "raptor-studio-block-library", "templates": [{"row": []}]}'])
+    '{"format": "swallowtail-block-library", "templates": [1]}',
+    '{"format": "swallowtail-block-library", "templates": [{"row": []}]}'])
 def test_a_damaged_json_block_library_is_a_value_error(tmp_path, text):
     path = tmp_path / "lib.json"
     path.write_text(text)
@@ -235,7 +235,7 @@ def test_a_damaged_json_block_library_is_a_value_error(tmp_path, text):
 
 def test_an_infinite_dependency_in_a_json_block_library(tmp_path):
     path = tmp_path / "lib.json"
-    path.write_text(json.dumps({"format": "raptor-studio-block-library", "templates": [
+    path.write_text(json.dumps({"format": "swallowtail-block-library", "templates": [
         {"name": "A", "row": {"DepNum": "inf"}}]}))
     assert load_library(str(path))[0]["row"]["DepNum"] == "0"
 
@@ -564,7 +564,7 @@ def _sources(folder: Path) -> dict[str, tuple]:
     errors it declares."""
     texts = [rbds.render_rbds(load_rbd(str(m))).encode("utf-8") for m in MODELS]
     archives = [_zip(folder / f"{i}.rbdz", {
-        "manifest.json": '{"format": "raptor-studio-archive", "version": 1}',
+        "manifest.json": '{"format": "swallowtail-archive", "version": 1}',
         "model.rbds": text.decode("utf-8")}).read_bytes() for i, text in enumerate(texts)]
     library = LIBRARY.read_bytes()
     return {
@@ -611,9 +611,9 @@ def test_seeded_damage_meets_only_declared_errors(tmp_path, suffix):
 
 @pytest.mark.parametrize("data", [
     b"\xff\xfe\x00", b"[" * 100_000, b"[]", b"{", b'{"format": 1}',
-    b'{"format": "raptor-studio-part-library", "parts": [1]}',
-    b'{"format": "raptor-studio-part-library", "parts": 7}',
-    b'{"format": "raptor-studio-part-library", "parts": [{"fields": 3}]}',
+    b'{"format": "swallowtail-part-library", "parts": [1]}',
+    b'{"format": "swallowtail-part-library", "parts": 7}',
+    b'{"format": "swallowtail-part-library", "parts": [{"fields": 3}]}',
 ])
 def test_a_damaged_part_library_is_a_value_error(tmp_path, data):
     from raptor.api.library.model import read_library

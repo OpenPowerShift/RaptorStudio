@@ -7,8 +7,8 @@ current user only: opt-in, never at install time, and undone by
 `--unregister`.
 
 .rbd is Raptor 7's extension and other software may already open it. It is
-taken only when nothing else owns it, or with `force`; .rbds is RAPTOR
-Studio's own.
+taken only when nothing else owns it, or with `force`; .rbds is
+Swallowtail's own.
 
 Linux follows the freedesktop rules under `$XDG_DATA_HOME` (default
 `~/.local/share`): a shared-mime-info package, a desktop entry naming the
@@ -27,14 +27,17 @@ from pathlib import Path
 from typing import Any
 
 from raptor.core.atomic_io import atomic_write_text
+from raptor.core.former_name import NAME, OLD_NAME, OLD_PROG_ID
 
 #: (extension, MIME type, ProgID, description); .rbds first: it is ours.
-TYPES = ((".rbds", "application/x-raptor-rbds", "RaptorStudio.rbds", "RAPTOR Studio model"),
-         (".rbd", "application/x-raptor-rbd", "RaptorStudio.rbd", "Raptor 7 model"))
+TYPES = ((".rbds", "application/x-raptor-rbds", "Swallowtail.rbds", "Swallowtail model"),
+         (".rbd", "application/x-raptor-rbd", "Swallowtail.rbd", "Raptor 7 model"))
 
-DESKTOP_ID = "raptor-studio.desktop"
-MIME_FILE = "raptor-studio.xml"
-ICON_NAME = "raptor-studio"
+DESKTOP_ID = "swallowtail.desktop"
+MIME_FILE = "swallowtail.xml"
+ICON_NAME = "swallowtail"
+#: What earlier versions registered: ours to replace and to remove.
+OLD_DESKTOP_ID = DESKTOP_ID.replace(NAME, OLD_NAME)
 
 
 @dataclass
@@ -54,9 +57,9 @@ class Plan:
 
 def launcher() -> list[str]:
     """The command that opens a model in the window: the installed
-    `raptor-studio` script when it is on PATH, else this Python with
+    `swallowtail` script when it is on PATH, else this Python with
     `-m raptor.gui.app`."""
-    found = shutil.which("raptor-studio")
+    found = shutil.which("swallowtail")
     if found:
         return [found]
     return [sys.executable, "-m", "raptor.gui.app"]
@@ -85,7 +88,7 @@ def desktop_entry(command: list[str]) -> str:
         return '"' + "".join("\\" + c if c in '"`$\\' else c for c in part) + '"'
     exec_line = " ".join(quote(part) for part in command) + " %f"
     return "\n".join([
-        "[Desktop Entry]", "Type=Application", "Name=Raptor Studio",
+        "[Desktop Entry]", "Type=Application", "Name=Swallowtail",
         "GenericName=Reliability Simulation",
         "Comment=Reliability block diagram simulation",
         f"Exec={exec_line}", f"Icon={ICON_NAME}", "Terminal=false",
@@ -145,7 +148,7 @@ def _drop_defaults(mimeapps: Path) -> Callable[[], None]:
         kept = []
         for line in mimeapps.read_text(encoding="utf-8").splitlines():
             key, _, value = line.partition("=")
-            if key in {m for _e, m, _p, _c in TYPES} and value.strip(";") == DESKTOP_ID:
+            if key in {m for _e, m, _p, _c in TYPES} and value.strip(";") in (DESKTOP_ID, OLD_DESKTOP_ID):
                 continue
             kept.append(line)
         atomic_write_text(mimeapps, "\n".join(kept) + "\n")
@@ -159,10 +162,12 @@ def linux_plan(*, unregister: bool = False, force: bool = False,
     mime_path = data / "mime" / "packages" / MIME_FILE
     desktop_path = data / "applications" / DESKTOP_ID
     icon_path = data / "icons" / "hicolor" / "256x256" / "apps" / f"{ICON_NAME}.png"
+    files = (mime_path, desktop_path, icon_path)
+    old_files = tuple(p.with_name(p.name.replace(NAME, OLD_NAME)) for p in files)
     if unregister:
-        return _linux_unregister(data, (mime_path, desktop_path, icon_path),
+        return _linux_unregister(data, files + old_files,
                                  (config_home or _config_home()) / "mimeapps.list")
-    steps: list[Step] = []
+    steps = [Step(f"remove {path}", _unlink(path)) for path in old_files if path.exists()]
     skipped: list[str] = []
     steps.append(Step(f"write {mime_path}", _write(mime_path, mime_xml())))
     steps.append(Step(f"write {desktop_path}", _write(desktop_path, desktop_entry(launcher()))))
@@ -176,20 +181,21 @@ def linux_plan(*, unregister: bool = False, force: bool = False,
     take = []
     for ext, mime, _prog, _comment in TYPES:
         owner = default_of(mime)
-        if owner and owner != DESKTOP_ID and not force:
+        if owner and owner not in (DESKTOP_ID, OLD_DESKTOP_ID) and not force:
             skipped.append(f"{ext} (opened by {owner})")
         else:
             take.append(mime)
     if take and shutil.which("xdg-mime"):
-        steps.append(Step("make RAPTOR Studio the default for " + ", ".join(take),
+        steps.append(Step("make Swallowtail the default for " + ", ".join(take),
                           _call("xdg-mime", "default", DESKTOP_ID, *take)))
     return Plan(steps, skipped, [])
 
 
 def _linux_unregister(data: Path, files: tuple[Path, ...], mimeapps: Path) -> Plan:
     steps = [Step(f"remove {path}", _unlink(path)) for path in files if path.exists()]
-    if mimeapps.is_file() and DESKTOP_ID in mimeapps.read_text(encoding="utf-8"):
-        steps.append(Step(f"remove the RAPTOR Studio defaults from {mimeapps}",
+    named = mimeapps.read_text(encoding="utf-8") if mimeapps.is_file() else ""
+    if DESKTOP_ID in named or OLD_DESKTOP_ID in named:
+        steps.append(Step(f"remove the Swallowtail defaults from {mimeapps}",
                           _drop_defaults(mimeapps)))
     if steps:
         steps.append(Step("refresh the MIME and desktop databases",
@@ -263,8 +269,12 @@ def windows_plan(*, unregister: bool = False, force: bool = False,
     skipped: list[str] = []
     for ext, _mime, prog, description in TYPES:
         current = reg.get(f"{classes}\\{ext}")
+        old = f"{OLD_PROG_ID}{ext}"
+        if reg.get(f"{classes}\\{old}") is not None:
+            steps.append(Step(f"remove HKCU\\{classes}\\{old}",
+                              _reg_delete(reg, f"{classes}\\{old}")))
         if unregister:
-            if current == prog:
+            if current in (prog, old):
                 steps.append(Step(f"remove HKCU\\{classes}\\{ext}",
                                   _reg_delete(reg, f"{classes}\\{ext}")))
             steps.append(Step(f"remove HKCU\\{classes}\\{prog}",
@@ -276,7 +286,7 @@ def windows_plan(*, unregister: bool = False, force: bool = False,
             reg.set(f"{classes}\\{prog}\\DefaultIcon", f"{exe},0")
             reg.set(f"{classes}\\{prog}\\shell\\open\\command", open_cmd)
         steps.append(Step(f"write HKCU\\{classes}\\{prog} (open with {open_cmd})", register))
-        if current and current != prog and not force:
+        if current and current not in (prog, old) and not force:
             skipped.append(f"{ext} (opened by {current})")
             continue
         steps.append(Step(f"point {ext} at {prog}",

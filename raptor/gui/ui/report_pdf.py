@@ -247,7 +247,7 @@ def _add_results(content: ReportContent, win, opts: dict,
 
 def gather(win, opts: dict, folder: Path) -> ReportContent:
     """The report the options ask for, with images written to *folder*."""
-    name = opts.get("name") or "RAPTOR Studio report"
+    name = opts.get("name") or "Swallowtail report"
     content = ReportContent(
         title=name, revision=opts.get("revision", ""),
         date=opts.get("date", ""),

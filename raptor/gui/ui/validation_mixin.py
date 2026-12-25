@@ -164,7 +164,7 @@ class ValidationMixin(_Base):
         for issue in api_issues:
             if issue.severity != "error":
                 continue
-            msg = issue.message.split(" [RAPTOR Studio, ", 1)[0].rstrip()
+            msg = issue.message.rstrip()
             text = issue_line(issue.element, msg)
             if text not in issues:
                 issues.append(text)
@@ -179,7 +179,7 @@ class ValidationMixin(_Base):
             The API/MCP scrub the citation too, so dialogs and tool replies match;
             the Issues list must not quote source code at a modeller.
             """
-            return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
+            return msg.rstrip()
 
         from raptor.gui.ui.preflight import is_count_drift, issue_line
         # Header-count drift is file bookkeeping, not a model problem:

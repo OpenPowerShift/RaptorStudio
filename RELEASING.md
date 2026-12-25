@@ -1,4 +1,4 @@
-# Releasing RAPTOR Studio
+# Releasing Swallowtail
 
 Releases are cut from `main` with [release-please](https://github.com/googleapis/release-please) and published by
 `.github/workflows/release.yml`. Nothing reaches PyPI or the MCP Registry until a maintainer approves the `pypi` job,
@@ -18,9 +18,9 @@ installer, so the in-app Help viewer has the same search, diagrams and
 theme as the published site. The docs-site build is therefore a release
 input; do not remove `npm run build:app` from `release.yml`.
 
-The `manual-pdf` job builds the complete AsciiDoc manual with the RAPTOR
-Studio theme and the released version number, attaches
-`raptor-studio-manual.pdf` and the versioned copy to the Release, and
+The `manual-pdf` job builds the complete AsciiDoc manual with the
+Swallowtail theme and the released version number, attaches
+`swallowtail-manual.pdf` and the versioned copy to the Release, and
 uploads the artifact that every installer bundles.
 
 ## One-time setup
@@ -38,10 +38,10 @@ Already done for this repository; repeat only for a fork or a new maintainer.
 
    | Index | Project | Environment |
    |---|---|---|
-   | [PyPI](https://pypi.org/manage/account/publishing/) | `raptor-studio` | `pypi` |
-   | PyPI | `raptor-studio-mcp` | `pypi-mcp` |
-   | [TestPyPI](https://test.pypi.org/manage/account/publishing/) | `raptor-studio` | `testpypi` |
-   | TestPyPI | `raptor-studio-mcp` | `testpypi-mcp` |
+   | [PyPI](https://pypi.org/manage/account/publishing/) | `swallowtail` | `pypi` |
+   | PyPI | `swallowtail-mcp` | `pypi-mcp` |
+   | [TestPyPI](https://test.pypi.org/manage/account/publishing/) | `swallowtail` | `testpypi` |
+   | TestPyPI | `swallowtail-mcp` | `testpypi-mcp` |
 
    Once a project exists, its publisher is on the project's own page (Manage → Publishing). No API tokens are used
    anywhere.
@@ -90,10 +90,10 @@ From an up-to-date checkout of `main`:
 
 ```bash
 uv build --out-dir /tmp/rs-dist .
-uv build --out-dir /tmp/rs-dist packaging/raptor-studio-mcp
+uv build --out-dir /tmp/rs-dist packaging/swallowtail-mcp
 uvx twine check /tmp/rs-dist/*
 uv venv /tmp/rs-venv -p 3.13
-uv pip install -p /tmp/rs-venv/bin/python --find-links /tmp/rs-dist raptor-studio-mcp
+uv pip install -p /tmp/rs-venv/bin/python --find-links /tmp/rs-dist swallowtail-mcp
 /tmp/rs-venv/bin/python tools/release_smoke.py "$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
 ```
 
@@ -115,7 +115,7 @@ checks the current version; the release PR only changes the version number.
 3. Check the version is the one you expect and read the generated `CHANGELOG.md` entry; edit the PR if the wording
    needs it.
 4. Check the PR changes the version in all five places: `pyproject.toml`, `raptor/__init__.py`, `server.json` (twice)
-   and `packaging/raptor-studio-mcp/pyproject.toml` (the version **and** the `raptor-studio[mcp]==` pin). It does not
+   and `packaging/swallowtail-mcp/pyproject.toml` (the version **and** the `swallowtail[mcp]==` pin). It does not
    touch `RELEASE_CODENAME`; check that by hand at the same time.
 5. `uv.lock` is fixed for you. release-please cannot edit it, so the **Release Please** workflow runs
    `tools/sync_uv_lock_version.py` after every update of the release PR and commits the one-line change to its branch
@@ -136,10 +136,10 @@ In Actions → **Release** → the run for `vX.Y.Z`:
 
 1. **test** runs the full suite, about 30 minutes.
 2. **Build sdist + wheel** checks the built version matches the tag.
-3. **Publish raptor_studio / raptor_studio_mcp to TestPyPI** uploads each package from its own environment.
+3. **Publish swallowtail / swallowtail_mcp to TestPyPI** uploads each package from its own environment.
 4. **Smoke-test the TestPyPI upload** downloads both packages back from TestPyPI, checks they are byte-identical to
    the build, installs them in a clean environment (dependencies from PyPI) and runs `tools/release_smoke.py`.
-5. **Publish raptor-studio to PyPI (needs approval)** shows *Waiting*.
+5. **Publish swallowtail to PyPI (needs approval)** shows *Waiting*.
 
 If any step before the approval fails, nothing public has happened apart from the tag and the TestPyPI upload: the
 Release is still a draft and the previous version is still "Latest". Fix the cause on
@@ -148,14 +148,14 @@ Release and the tag and let release-please cut the next version.
 
 ### 5. Check TestPyPI yourself, then approve
 
-1. Open `https://test.pypi.org/project/raptor-studio/X.Y.Z/` and check the description renders.
+1. Open `https://test.pypi.org/project/swallowtail/X.Y.Z/` and check the description renders.
 2. Optionally install it on your own machine, from a checkout of the tag:
 
    ```bash
    python3 -m venv /tmp/rs-test
    /tmp/rs-test/bin/pip download --no-deps --dest /tmp/rs-testpypi \
-       --index-url https://test.pypi.org/simple/ raptor-studio==X.Y.Z raptor-studio-mcp==X.Y.Z
-   /tmp/rs-test/bin/pip install --find-links /tmp/rs-testpypi raptor-studio-mcp==X.Y.Z
+       --index-url https://test.pypi.org/simple/ swallowtail==X.Y.Z swallowtail-mcp==X.Y.Z
+   /tmp/rs-test/bin/pip install --find-links /tmp/rs-testpypi swallowtail-mcp==X.Y.Z
    /tmp/rs-test/bin/python tools/release_smoke.py X.Y.Z
    /tmp/rs-test/bin/raptor        # opens the desktop application
    ```
@@ -171,10 +171,10 @@ A PyPI version can never be uploaded twice, even after deleting it. Approve only
 
 These run on their own, about 30 minutes:
 
-- **Publish raptor-studio to PyPI**, then **Publish raptor-studio-mcp to PyPI**.
+- **Publish swallowtail to PyPI**, then **Publish swallowtail-mcp to PyPI**.
 - **Publish to the MCP Registry**: checks `server.json` matches the tag, then retries for up to five minutes while PyPI
   catches up.
-- **PDF manual**: `raptor-studio-manual.pdf` and `raptor-studio-manual-<version>.pdf`, attached to the Release and
+- **PDF manual**: `swallowtail-manual.pdf` and `swallowtail-manual-<version>.pdf`, attached to the Release and
   bundled into every installer.
 - **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
   Release, together with their CycloneDX SBOMs.
@@ -186,9 +186,9 @@ These run on their own, about 30 minutes:
 
 ```bash
 uv venv /tmp/rs-pypi -p 3.13
-uv pip install -p /tmp/rs-pypi/bin/python "raptor-studio-mcp==X.Y.Z"
+uv pip install -p /tmp/rs-pypi/bin/python "swallowtail-mcp==X.Y.Z"
 /tmp/rs-pypi/bin/python tools/release_smoke.py X.Y.Z
-uvx raptor-studio-mcp --help
+uvx swallowtail-mcp --help
 ```
 
 Then:
@@ -199,7 +199,7 @@ Then:
 - Install at least one installer on a clean machine. It should launch, open an example, simulate, export a PDF, and
   open help with **F1**, and open the PDF manual from the Start menu / application menu (or **Help ▸ PDF Manual**).
   The installers are unsigned, so expect the operating system's warning; the Release text says how to get past it.
-- Search for `raptor-studio` in the [MCP Registry](https://registry.modelcontextprotocol.io/) and check the version.
+- Search for `swallowtail` in the [MCP Registry](https://registry.modelcontextprotocol.io/) and check the version.
 
 ## When something goes wrong after approval
 

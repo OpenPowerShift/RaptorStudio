@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication
 from raptor.gui import i18n, taskbar
 
 #: How the window's plain title starts when a model is open.
-APP = "RAPTOR Studio"
+APP = "Swallowtail"
 _LEAD = f"{APP} — "
 #: Preference: say so when a run ends while another program is in use.
 SETTING = "execution/notify_when_done"

@@ -1,6 +1,6 @@
 """The open windows, one model each.
 
-RAPTOR Studio opens a second model in a second window rather than in tabs:
+Swallowtail opens a second model in a second window rather than in tabs:
 every dock (Explorer, Inspector, Data Tables, Results, Run) shows one
 model, and a window is the unit that already owns all of them, its undo
 stack and its run. This registry is what the windows share: which ones are

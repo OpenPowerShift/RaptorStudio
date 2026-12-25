@@ -20,7 +20,7 @@ DIR = Path(__file__).resolve().parents[1] / "ladder" / "LadL8B"
 
 def _body(path_or_lines) -> list[str]:
     # Ours: only the Raptor 7 part (the ***EXTENDED_RESULTS*** section that
-    # follows it is RAPTOR Studio's own); a capture is all Raptor 7.
+    # follows it is Swallowtail's own); a capture is all Raptor 7.
     lines = (legacy_lines(path_or_lines) if isinstance(path_or_lines, list)
              else read_capture_text(path_or_lines).splitlines())
     return [line.rstrip() for line in lines[3:] if line.strip()]

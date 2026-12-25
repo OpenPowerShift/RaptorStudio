@@ -18,7 +18,7 @@ Inserts what was last copied: elements, the links between them, and annotations.
 
 * Pasted elements get new ids but keep their names, so a paste into the same model makes duplicate names. Rename them, or use <<cmd-home-duplicate>>, which gives each block a new name. Tags and comments come with them.
 * *Ctrl+V* pastes at the mouse pointer when it is over the canvas; otherwise the copy goes one grid step below and to the right of the original, or to the middle of the view when it comes from another model.
-* You can paste into another model or another RAPTOR Studio window. A spare pool, resource or trigger that the target model does not have is dropped, and the status bar names it.
+* You can paste into another model or another Swallowtail window. A spare pool, resource or trigger that the target model does not have is dropped, and the status bar names it.
 * In the same model, a dependency on an element that was not copied is kept, so the copy depends on the same element as the original. In another model it is dropped.
 
 In a text field, *Paste* inserts text. In a Data Tables grid, it writes one value into the current column of every selected row.
@@ -277,7 +277,7 @@ Undo:: One undo step.
 
 Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to. The structure means the same as before, so availability should agree within sampling error.
 
-The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. RAPTOR Studio adds a neighbouring split or join node, or both, when that is enough, and the status bar names them. Otherwise it refuses, says why, and changes nothing.
+The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. Swallowtail adds a neighbouring split or join node, or both, when that is enough, and the status bar names them. Otherwise it refuses, says why, and changes nothing.
 
 To reverse it later, right-click the oval and choose *Dissolve hierarchy (keep contents)*.
 

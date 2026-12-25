@@ -73,7 +73,7 @@ Write down three guesses.
 === New idea: resources and their queue
 
 A spare is used up. A crane is not: a repair borrows it and gives it back
-when the repair ends. RAPTOR Studio calls such a thing a *resource*. A
+when the repair ends. Swallowtail calls such a thing a *resource*. A
 *resource pool* holds a number of identical resources: one crane, or two
 crews. A repair holds the number it needs, usually 1, for the hands-on
 repair time only. A repair uses one pool: here a heavy change borrows the

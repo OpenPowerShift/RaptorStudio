@@ -35,7 +35,7 @@ def _version_text() -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog=PROG,
-        description="RAPTOR Studio: reliability block diagram simulation. "
+        description="Swallowtail: reliability block diagram simulation. "
                     "With no command, or just a model file, opens the "
                     "desktop application.",
         epilog="Run 'raptor help TOPIC' for set-paths, formats, exit-codes. "
@@ -57,7 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "(same as RAPTOR_DEBUG=1)")
     g.add_argument("--config", metavar="PATH",
                    help="settings file (default "
-                        "$XDG_CONFIG_HOME/raptor-studio/config.toml)")
+                        "$XDG_CONFIG_HOME/swallowtail/config.toml)")
     g.add_argument("--no-config", action="store_true",
                    help="ignore the settings file and the RAPTOR_SEED and "
                         "RAPTOR_WORKSPACE defaults")

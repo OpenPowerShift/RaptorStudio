@@ -1,11 +1,11 @@
-# RAPTOR Studio documentation site
+# Swallowtail documentation site
 
 The public documentation site is built with [Antora](https://antora.org/)
 and published to GitHub Pages:
 
 <https://openpowershift.github.io/RaptorStudio/>
 
-It is one versionless Antora component (`raptor-studio`), built with
+It is one versionless Antora component (`swallowtail`), built with
 Antora 3.2.3 and the maintained default UI. The UI bundle is vendored as
 `ui-bundle.zip` (MPL-2.0, see `ui-bundle.LICENSE`) so a Pages build does
 not depend on a GitLab artifact's retention. The canonical prose stays
@@ -149,7 +149,7 @@ named in the table above.
   made by `tools/build_app_site.py`:
   - every example-model link (`opsmodel:Name[]`, and the Example models
     table) becomes `opsmodel://models/Name.rbds` and reads *Open
-    Name.rbds*, so a click opens the model in RAPTOR Studio; on the
+    Name.rbds*, so a click opens the model in Swallowtail; on the
     public site the same link reads *Download Name.rbds*;
   - text marked for one audience swaps. Put `[.web-only]` on a paragraph
     for the public site only and `[.app-only]` for the in-app Help only

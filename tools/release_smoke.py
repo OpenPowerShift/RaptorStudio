@@ -1,12 +1,12 @@
-"""Smoke-test an installed RAPTOR Studio, the way a user gets it from an index.
+"""Smoke-test an installed Swallowtail, the way a user gets it from an index.
 
-Run it with the Python of an environment where `raptor-studio-mcp` (and so
-`raptor-studio[mcp]`) has been installed from TestPyPI, PyPI or a local
+Run it with the Python of an environment where `swallowtail-mcp` (and so
+`swallowtail[mcp]`) has been installed from TestPyPI, PyPI or a local
 `dist/`. It checks the things a broken upload would break first:
 
 - `raptor --version` reports the expected version;
 - a bundled example model validates and simulates from the command line;
-- `raptor-studio-mcp` starts and answers an MCP handshake over stdio.
+- `swallowtail-mcp` starts and answers an MCP handshake over stdio.
 
 The release workflow runs it against TestPyPI before PyPI is touched, and
 `RELEASING.md` uses it for the local check before tagging.
@@ -74,7 +74,7 @@ def main(argv: list[str]) -> int:
     if "Green_Percent" not in report:
         sys.exit(f"simulation printed no results:\n{report}")
 
-    count = asyncio.run(asyncio.wait_for(_mcp_handshake(_tool("raptor-studio-mcp")), 120))
+    count = asyncio.run(asyncio.wait_for(_mcp_handshake(_tool("swallowtail-mcp")), 120))
     print(f"ok: raptor {expected}; example model simulated; MCP server answered with {count} tools")
     return 0
 

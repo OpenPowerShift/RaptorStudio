@@ -149,7 +149,7 @@ image::hexa1-loaded.png[Hexa1 loaded: three blocks in series, then six arms betw
 
 On the *General* tab of the *Inspector*, *Required good (k)* is 5 and
 *Total paths (n)* is 6; the canvas shows *5/6*. You can type a new *k*.
-RAPTOR Studio counts *n* from the links into the node.
+Swallowtail counts *n* from the links into the node.
 
 === Run the model and read the reliability
 
@@ -272,7 +272,7 @@ Use Failure Effects View to see this in the model:
 image::hexa1-fev.png[Failure Effects View on Hexa1: Arm_3 failed, the node Enough_Arms Degraded, and the system Yellow]
 
 The *Failure Effects* panel says *Yellow · 1 failed block*, and
-Enough_Arms is *Degraded*. RAPTOR Studio shows the system state in three
+Enough_Arms is *Degraded*. Swallowtail shows the system state in three
 colours: *Green* (everything works), *Yellow* (degraded) and *Red* (down).
 
 [start=4]
@@ -418,8 +418,8 @@ Now put the model back:
 . With _p_ = 0.820 and _q_ = 0.180:
   R = _p_^3^ + 3 × _p_^2^ × _q_ = 0.551 + 0.363 = 0.914. Two of three
   is better than one gauge (0.820), but worse than "any one of three":
-  1 − 0.180^3^ = 0.994. A later chapter builds this network, and RAPTOR
-  Studio checks your 0.914.
+  1 − 0.180^3^ = 0.994. A later chapter builds this network, and
+  Swallowtail checks your 0.914.
 . The card does not change (exact 0.99987501 against 0.99987407). Three
   arms must fail before the aircraft falls; that chance is about
   20 × _q_^3^, near 0. A second spare arm buys almost nothing when one is
@@ -444,7 +444,7 @@ and connects the copy between the same nodes.
 +
 The form counts only Arm_6 and its two copies, so it asks for k of 3 and
 says the group survives 2 failures. That is not true for the aircraft.
-Leave k at 1. RAPTOR Studio puts this k on Enough_Arms, and the canvas now
+Leave k at 1. Swallowtail puts this k on Enough_Arms, and the canvas now
 shows *1/8*. You set the correct k in the next step.
 . Select *Enough_Arms*. *Total paths (n)* is now 8, and *Required good
   (k)* is 1.
@@ -476,7 +476,7 @@ arms. With the lidar in wind, the hexacopter loses 1.62 aircraft per
 === What you learned
 
 * A *k-of-n* system works while at least _k_ of its _n_ parts work. Series
-  is _n_ of _n_, parallel is 1 of _n_. Set _k_ on the node; RAPTOR Studio
+  is _n_ of _n_, parallel is 1 of _n_. Set _k_ on the node; Swallowtail
   counts _n_.
 * The *binomial formula* gives the reliability of a k-of-n group of
   identical, independent parts. One spare part changes a first-order term

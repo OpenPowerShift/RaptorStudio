@@ -1,6 +1,6 @@
 """Which `mcp` SDK the server can run on.
 
-`raptor-studio[mcp]` pins `mcp>=2.2,<3` (pyproject.toml), but pip can leave an
+`swallowtail[mcp]` pins `mcp>=2.2,<3` (pyproject.toml), but pip can leave an
 older SDK in place (an environment that already has 1.x, or `--no-deps`), and
 then `raptor mcp` died with "cannot import name 'MCPServer' from
 'mcp.server'" while `raptor doctor` printed `ok mcp SDK: 1.30.0`. This module
@@ -34,12 +34,12 @@ def problem(version: str | None = ...) -> str | None:  # type: ignore[assignment
         version = installed()
     if version is None:
         return ("the mcp SDK is not installed; install the MCP extra: "
-                "pip install 'raptor-studio[mcp]'")
+                "pip install 'swallowtail[mcp]'")
     m = re.match(r"(\d+)\.(\d+)", version)
     if m is None:
         return None                     # a version we cannot read: don't block
     major_minor = (int(m.group(1)), int(m.group(2)))
     if _LOW <= major_minor < _HIGH:
         return None
-    return (f"mcp {version} is installed, but raptor-studio needs "
+    return (f"mcp {version} is installed, but swallowtail needs "
             f"mcp{REQUIRED}; upgrade it: pip install -U 'mcp{REQUIRED}'")

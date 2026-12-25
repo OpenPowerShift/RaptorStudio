@@ -154,7 +154,7 @@ the 1,000 runs, and the bands hold 8 runs in 10 and every run. The mean
 starts near 0.995 and falls for most of the 20 years.
 
 The availability so far changes slowly, because it carries all the earlier
-years with it. The next figure shows each year on its own. RAPTOR Studio
+years with it. The next figure shows each year on its own. Swallowtail
 does not draw this chart. We made it from the same run's recorded samples
 (*Export ▸ Save the recorded plot rows…* on the *Charts* tab): the mean of
 each year over the 1,000 runs.
@@ -188,7 +188,7 @@ trend.
 
 The average over 20 years mixes the honeymoon in. A longer run dilutes it,
 but never removes it. To measure the long run, leave the first years out
-of the statistics. RAPTOR Studio calls this *Statistics from*.
+of the statistics. Swallowtail calls this *Statistics from*.
 
 . In the *Run* panel, set *Statistics from* to **87600** (10 years). Do not
   change *Stop at* (175200).
