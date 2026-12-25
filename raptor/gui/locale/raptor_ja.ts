@@ -9131,6 +9131,10 @@ Continue?</source>
       <translation>説明の Markdown レンダリングプレビュー</translation>
     </message>
     <message>
+      <source>Preview:</source>
+      <translation>プレビュー：</translation>
+    </message>
+    <message>
       <source>Used by:</source>
       <translation>使用箇所：</translation>
     </message>

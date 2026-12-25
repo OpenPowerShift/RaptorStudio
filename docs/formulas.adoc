@@ -508,7 +508,8 @@ The Red-cause buckets are classified from the blocks that are down at each
 instant. When those blocks change state while the system is Red, the interval
 is split: a pre-repair logistics delay is logistics time and only hands-on
 repair is corrective. The buckets are corrective, PM, logistics/dependency,
-done and other. They are report data, not a change to the simulation.
+done and other. They are report data, not a change to the simulation. Like
+every other statistic, they count only from the statistics start time.
 
 Criticality is the unavailability removable by making a block perfect:
 
@@ -658,6 +659,22 @@ they lasted. Pooled over the runs, like DTCI.
 
 DECI restricted to outages whose initiator failed rather than going into
 planned maintenance.
+
+|Cause of the downtime
+|The state of the element *holding the system down*, at each instant of an
+outage
+
+The holder is the initiator while it, together with what was already down
+when the outage started, still stops the system. After that, take the
+elements still down in the order they went down: the holder is the one that,
+with those before it, stops the system. An element the system can do without
+never holds it down. The block diagram's own logic decides this; where it
+cannot (a phased model, or a standby still switching in), the holder is the
+initiator while it is down, then the element that went down last.
+
+A wait for a spare, or for people or equipment, that follows a pre-repair
+logistics delay is counted as that wait. The event log has no line for its
+start, as in Raptor 7, so the line that ends the wait gives its kind.
 
 |Share of lost capacity (proportional)
 |stem:[L(t) = max(0, F_"gen" - F(t))], then

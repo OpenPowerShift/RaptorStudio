@@ -52,10 +52,13 @@ class RunSummariser:
     def __init__(self, rbd: Any, options: SummaryFactory) -> None:
         self.options = options
         self._phases: Any = None
+        self._paths: Any = None
         self._capacity: Any = None
         if options.attribution:
             from raptor.api.insight.attribution import model_phases
+            from raptor.api.insight.outage_holder import SystemPaths
             self._phases = model_phases(rbd)
+            self._paths = SystemPaths(rbd)
             if options.capacity:
                 from raptor.api.insight.capacity_attribution import CapacityFold
                 fold = CapacityFold(rbd)
@@ -80,7 +83,7 @@ class RunSummariser:
         track = (self._capacity.track(cap_lines)
                  if self._capacity is not None else None)
         return attribute_trial(logs, self.options.start_stats, track,
-                               self._phases)
+                               self._phases, self._paths)
 
 
 class ReportSoFar:

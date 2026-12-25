@@ -36,6 +36,7 @@ from raptor.api.rates import (
 )
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui.external_links import OfflineBrowser, confirm_open_link
+from raptor.core import rate_links
 from raptor.core.expr_eval import resolve, ExpressionError
 
 
@@ -60,16 +61,23 @@ class RatesCmd(QUndoCommand):
         self._new = [dict(r) for r in new]
         self._old_f = dict(old_formulas or {})
         self._new_f = dict(new_formulas or {})
+        #: the linked cells as they were before the change
+        self._cells: dict[str, str] = {}
 
-    def _apply(self, rows, formulas):
+    def _apply(self, rows, formulas, cells=None):
         self._rbd.rates = [dict(r) for r in rows]
         self._rbd.formulas = {k: dict(v) for k, v in formulas.items()}
         # Every field linked to a rate takes the rate's value. It used to
         # keep the old number -- the Inspector showed "@GenMTBF" beside a
         # figure from the previous value, and a run used that figure. A
-        # function of rates + formulas, so undo is "old library, propagate".
+        # function of rates + formulas, so undo is "old library, propagate";
+        # `undo` then puts back a linked cell that held another number.
         from raptor.api.rates import propagate_rates
         changed = propagate_rates(self._rbd)
+        for key, (row, column) in rate_links.link_cells(
+                self._rbd, cells or ()).items():
+            changed += row[column] != cells[key]
+            row[column] = cells[key]
         if self._v is not None:
             if changed:
                 self._v._rebuild_scene(keep_view=True)     # block faces show the values
@@ -77,10 +85,13 @@ class RatesCmd(QUndoCommand):
                 self._v.model_changed.emit()
 
     def redo(self):
+        self._cells = {
+            key: row[column] for key, (row, column) in rate_links.link_cells(
+                self._rbd, {**self._old_f, **self._new_f}).items()}
         self._apply(self._new, self._new_f)
 
     def undo(self):
-        self._apply(self._old, self._old_f)
+        self._apply(self._old, self._old_f, self._cells)
 
 
 def attach_rate_autocomplete(edit: QLineEdit,
@@ -226,7 +237,7 @@ class RatesDialog(QDialog):
         self.desc_preview.setAccessibleName("Description preview")
         self.desc_preview.setToolTip(
             "Rendered Markdown preview of the description")
-        self.form.addRow("", self.desc_preview)
+        self.form.addRow("Preview:", self.desc_preview)
         #: Preview redraws are debounced: a description typed at speed
         #: re-rendered Markdown on every keystroke (#459).
         self._preview_timer = QTimer(self)
