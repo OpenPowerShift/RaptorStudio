@@ -772,6 +772,44 @@ def windfarm8() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ WindFarm9
+# ch-testing-fixes ("Prove the Fix Before You Pay"): WindFarm8 after the
+# board approved the transformer-sharing scheme of ch-weaklink (a mobile
+# transformer: Substation_TX repair mean 240 h, SD 72 h, $12,000 a year,
+# not in the model), with one more rate so that a crew-response proposal
+# is one edit: Crew_response = 18 h, linked to the mean of the pre-repair
+# delay of the 48 crew blocks (pitch, converter, control, yaw). The SD
+# stays 24 h: a faster call-out shortens the routine wait, not the storms.
+# Everything else is WindFarm8's (1,000 trials, 20 years, statistics from
+# year 10, the 97 % capacity target, event log for run 1).
+#
+# The board's three proposals are edits the reader tests with What If:
+# a third crew (resource:Crews.units=3, $180,000 a year), a priority
+# call-out contract (rate:Crew_response=9, $500 extra a crew job, about
+# 50 jobs a year), drivetrain condition monitoring on the 36 crane parts
+# (rate:Crane_mobilisation=0: the crane is booked before the part fails;
+# $3,000 a turbine a year). Hand checks are in the chapter.
+SCHEME_REPAIR = (240, 72)     # mobile transformer: connect and commission
+CREW_RESPONSE = 18            # mean wait for a crew at the turbine, hours
+
+
+def windfarm9() -> dict:
+    spec = windfarm8()
+    spec["name"] = "WindFarm9"
+    spec["rates"] = [*spec["rates"], {
+        "name": "Crew_response", "expr": str(CREW_RESPONSE),
+        "description": "Mean wait from a fault to a crew at the turbine, "
+                       "hours (day shifts; lognormal, SD 24 h)"}]
+    for block in spec["blocks"]:
+        part = block["name"].rsplit("_", 1)[0]
+        if block["name"] == "Substation_TX":
+            block.update(**_rep(*SCHEME_REPAIR))
+        elif part in CREW_PARTS:
+            block["pre_ldt_params"] = ["@Crew_response",
+                                       block["pre_ldt_params"][1]]
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -987,6 +1025,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
           "WindFarm7": windfarm7, "WindFarm8": windfarm8,
+          "WindFarm9": windfarm9,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:
