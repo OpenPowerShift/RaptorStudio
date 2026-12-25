@@ -155,14 +155,14 @@ Run 2000 trials:
 
 [[fig-flight1-results]]
 .Flight1 results at a glance
-image::flight1-results.png[Flight1 Overview tab: 96.1% availability, 82.2% reliability, 2.9% degraded, 3.9% down]
+image::flight1-results.png[Flight1 Overview tab: 96.1% availability, 82.2% reliability, 3.0% degraded, 3.9% down]
 
 [cols="3,2",options="header"]
 |===
 |Measure |This build
 |Reliability |about 82%
 |Availability |about 96.1%
-|Degraded (Yellow) time |about 2.9%
+|Degraded (Yellow) time |about 3.0%
 |Fully down (Red) time |about 3.9%
 |Weather scrubs |about 1.9% of flights
 |===

@@ -725,8 +725,9 @@ Phase 3 only).
   it out orphans `prodline-loaded.png` and `prodline1-results.png`
   (check_links). Chapter count 28 → 29 (README, ch00, MCP reference).
   ch-cost now ends with a "Next chapter" line to C1. Follow-ups:
-  - Decide the fate of ch-capstone-line (retire it with its two images,
-    or move it to a later part); the plan's C1 row replaces it.
+  - ch-capstone-line: retired (2026-12-25, the user's decision) with its
+    two images and capture blocks 12-13; ProdLine0/1 stay as bundled
+    examples and registry rows.
   - Code: `raptor diff` does not report a change of the result targets
     (`targets.capacity`): WindFarm7 against WindFarm8 lists only the
     recording fields.

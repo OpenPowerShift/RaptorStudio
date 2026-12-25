@@ -332,7 +332,14 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
     # status line (color change or repeated-Red) comes from the lazy
     # check that `conduct_phase_change` arms afterwards (2026-09-23/24:
     # 99 -> 75, then 36 -> 31 runs differing, no regressions).
-    self._phase_change_dirtied = not self._quiet_phase_boundary
+    #
+    # Issue 780: a node changed by the phase sets `SystemStateChange` too, and may have
+    # brought the system back or moved the flow. Raptor 7 prints nothing when
+    # only a node changed and the system stays Red, so that is left out.
+    stays_red = (self.system_state.color is SystemColor.RED
+                 and analyze_system(self.system_state) is SystemColor.RED)
+    self._phase_change_dirtied = (
+        not self._quiet_phase_boundary or (self._system_state_changed and not stays_red))
     _mission_begins = phase.mission and self.system_state.mission_status == MissionStatus.NON_MISSION
     if _mission_begins:
         # Source's own pre-mission `AnalyzeSystem`.
