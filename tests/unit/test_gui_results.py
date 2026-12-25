@@ -1213,6 +1213,38 @@ def test_the_availability_explainer_draws_the_ladder(real_results):
     assert not dock._explainer._ladder.isHidden()
 
 
+@pytest.mark.parametrize("points", [9, 18])
+def test_the_ladder_rungs_do_not_overlap(qapp, points):
+    """Each percentage was drawn over the next rung's label, and the last
+    one below the widget's edge."""
+    from raptor.gui.ui.measure_explainer import LadderBar
+
+    bar = LadderBar()
+    font = bar.font()
+    font.setPointSize(points)
+    bar.setFont(font)
+    bar.set_ladder({key: {"value": 0.98687651} for key, _l, _c in bar.ROWS})
+    bar.resize(284, bar.minimumSizeHint().height())
+    rects = [rect for rung in bar._rungs() for rect in rung]
+    assert len(rects) == 9
+    for i, rect in enumerate(rects):
+        assert bar.rect().contains(rect)
+        assert not any(rect.intersects(other) for other in rects[i + 1:])
+
+
+def test_a_short_explainer_scrolls_to_its_last_line(qapp):
+    from raptor.gui.ui.measure_explainer import MeasureExplainer
+
+    panel = MeasureExplainer()
+    panel.show_measure("mmt", ladder={"inherent": {"value": 0.9}})
+    panel.resize(312, 200)
+    qapp.processEvents()
+    assert panel.height() == 200
+    assert panel._scroll.verticalScrollBar().maximum() > 0
+    assert panel._body.height() >= panel._body.heightForWidth(
+        panel._body.width())
+
+
 def test_double_clicking_a_row_label_explains_it(qapp):
     lines = [
         "Final_Results_Report for x.rbd  fixed",
