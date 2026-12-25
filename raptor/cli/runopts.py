@@ -129,14 +129,27 @@ def _apply_run_options(ws: Any, model_id: str, args: Any) -> dict[str, Any]:
     # A distribution and its parameters go in together (`fail_dist=weibull
     # fail_params=1.5,500`): one at a time, the new law was checked
     # against the old law's parameters and refused.
-    for group in paths.assignment_groups(texts):
-        t = " ".join(group)
+    groups = paths.assignment_groups(texts)
+    if groups:
+        # One batch: the input rules are checked once, when every --set is
+        # in, so a dependency mix (dep_nothing + dep_fail + ...) that adds
+        # up to 100 only together is accepted. Checked field by field, the
+        # first set on its own would never add up.
+        from raptor.core.input_rules import InputRuleViolation
         try:
-            changes.extend(paths.apply_group(ws, model_id, group))
-        except paths.PathError as exc:
-            raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
-        except Exception as exc:       # BuildError / ElementNotFound / ...
-            raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
+            with ws.batch(model_id):
+                for group in groups:
+                    t = " ".join(group)
+                    try:
+                        changes.extend(paths.apply_group(ws, model_id, group))
+                    except paths.PathError as exc:
+                        raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
+                    except Exception as exc:  # BuildError / ElementNotFound
+                        raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
+        except CliError:
+            raise
+        except InputRuleViolation as exc:    # refused at the batch's save
+            raise CliError(f"--set: {exc}", USAGE) from exc
     if changes:
         applied["set"] = texts
     if getattr(args, "save_model", None):

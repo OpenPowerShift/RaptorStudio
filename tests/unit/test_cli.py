@@ -362,6 +362,24 @@ def test_set_file_lines_and_toml(capsys, tmp_path):
     assert json.loads(out)["options"]["runs"] == 3
 
 
+def test_run_set_dependency_mix_applies_together(capsys, tmp_path):
+    # Casing starts at dep_idle=100. Each new percentage alone breaks the
+    # sum-to-100 rule; together they make a valid mix.
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "run", MOTOR, "-n", "1", "-f", "none",
+                           "--set", "block:Casing.dep_idle=0",
+                           "--set", "block:Casing.dep_nothing=80",
+                           "--set", "block:Casing.dep_fail=20",
+                           "--save-model", str(out))
+    assert code == 0, err
+    got = {}
+    for field in ("dep_nothing", "dep_idle", "dep_pm", "dep_fail"):
+        _, v, _ = run_cli(capsys, "get", str(out), f"block:Casing.{field}")
+        got[field] = float(v.strip())
+    assert got == {"dep_nothing": 80.0, "dep_idle": 0.0,
+                   "dep_pm": 0.0, "dep_fail": 20.0}
+
+
 # --- reports are the real-format files --------------------------------------
 
 def test_reports_match_the_api_text_exactly(capsys, tmp_path):
