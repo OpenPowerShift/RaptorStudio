@@ -37,12 +37,12 @@ each:
   repair times are all Fixed can stay in step for ever. They are then not
   independent, and the long-run availability depends on how they started.
   Trust the simulation.
-- **A block or event linked straight into a hierarchy**, when the hierarchy
-  has other links into it, or leads on to several places. The simulation, like
-  Raptor 7, passes that block's failure only to the first place the hierarchy
-  leads to. It can report a system as up when the diagram says it is down, or
-  the reverse. This solver follows the diagram. Put a node between the block
-  and the hierarchy, and the two agree.
+- **Several blocks or events linked straight into one hierarchy** that leads
+  to one place. The simulation, like Raptor 7, then needs all of them, although
+  the diagram needs only one, and can report a system as down when the diagram
+  says it is up. This solver follows the diagram. Bring the links together at a
+  node before the hierarchy, and the two agree. (Validation already warns that
+  only one link can connect to a hierarchy item.)
 
 A negative time drawn from a distribution (a Normal with a large standard
 deviation, for example) counts as zero in both.

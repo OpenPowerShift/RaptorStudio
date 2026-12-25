@@ -100,8 +100,13 @@ AVAILABILITY = (
 
 #: Blocks with only Fixed times keep in step, so they are not independent and
 #: the solver's answer does not apply. It must say so.
-LOCKSTEP = tuple(f"tests/golden/{name}/input.rbd" for name in (
-    "SPFProbe", "SimStartLdtProbe", "SimStartProbe", "TieOrderProbe"))
+LOCKSTEP = (
+    *(f"tests/fixtures/hierarchy_exits/{name}" for name in (
+        "PumpStation.rbd", "PumpStation.rbds",
+        "PumpStationWithNode.rbd", "PumpStationWithNode.rbds")),
+    *(f"tests/golden/{name}/input.rbd" for name in (
+        "SPFProbe", "SimStartLdtProbe", "SimStartProbe", "TieOrderProbe")),
+)
 
 NOT_COMPARED = {
     "tests/data/models/Truck1.rbd":
@@ -365,14 +370,7 @@ def _feed_into_hierarchy(node_between: bool) -> dict:
     }
 
 
-@pytest.mark.parametrize("node_between", [
-    True,
-    pytest.param(False, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason=(
-        "the engine copies Raptor 7 (RunEFPA uses EFPAConnectTo[1] only): it "
-        "passes Feed's failure to the first exit of the hierarchy and "
-        "reports an availability of 1"))),
-])
+@pytest.mark.parametrize("node_between", [True, False])
 def test_block_straight_into_a_hierarchy_with_two_exits(node_between):
     rbd = build_from_spec(_feed_into_hierarchy(node_between))
     built = build(load_model(rbd), mode="availability")
@@ -382,11 +380,10 @@ def test_block_straight_into_a_hierarchy_with_two_exits(node_between):
 
 
 @pytest.mark.parametrize("node_between", [True, False])
-def test_solver_warns_when_the_engine_misreads_a_hierarchy(node_between):
+def test_solver_does_not_warn_when_a_hierarchy_has_two_exits(node_between):
     model = load_model(build_from_spec(_feed_into_hierarchy(node_between)))
     built = build(model, mode="availability")
-    assert node_between != any("straight into hierarchy 'H'" in text
-                               for text in built.warnings)
+    assert not any("straight into" in text for text in built.warnings)
 
 
 # --------------------------------------------------------- random diagrams

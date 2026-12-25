@@ -40,9 +40,10 @@ def _law(rng: random.Random, mean: float) -> Law:
 
 
 class _Diagram:
-    def __init__(self, seed: int, repaired: bool) -> None:
+    def __init__(self, seed: int, repaired: bool, direct: bool) -> None:
         self.rng = random.Random(seed)
         self.repaired = repaired
+        self.direct = direct
         self.next_id = 0
         self.blocks: list[dict[str, Any]] = []
         self.events: list[dict[str, Any]] = []
@@ -97,9 +98,8 @@ class _Diagram:
 
     def branch(self, a: str, b: str, parent: int, depth: int) -> None:
         """One path from ``a`` to ``b``: one or two elements, and sometimes
-        a hierarchy after them. A node goes in front of the hierarchy: the
-        engine misreads an element linked straight into one (see
-        `test_block_straight_into_a_hierarchy_with_two_exits`)."""
+        a hierarchy after them, behind a node of its own unless ``direct``.
+        Either way every other part keeps its id and its numbers."""
         here = a
         for _ in range(self.rng.choice([1, 1, 2])):
             element = self.element(parent)
@@ -107,8 +107,11 @@ class _Diagram:
             here = element
         if depth < 2 and self.rng.random() < 0.15:
             _, before = self.node(2, parent)
-            self.link(here, before)
-            here = before
+            if self.direct:
+                self.nodes.pop()
+            else:
+                self.link(here, before)
+                here = before
             hier = self._id()
             enter, _ = self.node(4, hier)
             leave, _ = self.node(5, hier)
@@ -145,9 +148,11 @@ class _Diagram:
         self.link(earlier[-1], b)
 
 
-def network(seed: int, *, repaired: bool) -> dict[str, Any]:
-    """A random diagram as a `build_from_spec` spec."""
-    diagram = _Diagram(seed, repaired)
+def network(seed: int, *, repaired: bool,
+            direct: bool = False) -> dict[str, Any]:
+    """A random diagram as a `build_from_spec` spec. ``direct`` links an
+    element straight into each hierarchy, with no node between them."""
+    diagram = _Diagram(seed, repaired, direct)
     _, start = diagram.node(1, 0)
     _, end = diagram.node(3, 0)
     diagram.stage(start, end, 0, 0, inner=diagram.rng.randint(2, 4))

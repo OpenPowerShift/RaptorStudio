@@ -564,7 +564,7 @@ def index_node_dependents(
     by_block: dict[int, list[RBDBlock]] = {}
     for block in all_blocks:
         link = links_by_id.get(block.downstream_link_id)
-        own = link.connect_to_id if link is not None else None
+        own = link.landing_node_id if link is not None else None
         target = resolve_dependency_node_id(block, end_node_id, own)
         if target is not None:
             by_block.setdefault(target, []).append(block)
@@ -706,7 +706,7 @@ def back_flow_dependencies_from_node(
         # have a valid link (same reasoning as `resend_back_flow_would_
         # apply`'s own `_resolved_target` helper).
         link = links_by_id.get(dep_block.downstream_link_id)
-        own_node_id = link.connect_to_id if link is not None else None
+        own_node_id = link.landing_node_id if link is not None else None
         target_id = resolve_dependency_node_id(dep_block, end_node_id, own_node_id)
         if target_id != node.id:
             continue
@@ -1038,7 +1038,7 @@ def resend_back_flow_would_apply(
         # requiring every block to have a valid link) keeps this function
         # usable without a fully-wired model.
         link = links_by_id.get(block.downstream_link_id)
-        own_node_id = link.connect_to_id if link is not None else None
+        own_node_id = link.landing_node_id if link is not None else None
         return resolve_dependency_node_id(block, end_node_id, own_node_id) if end_node_id is not None else None
 
     # Node-side "down-like" targets, covering locDepend/positive-DepNum+
