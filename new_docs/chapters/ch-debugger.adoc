@@ -517,5 +517,5 @@ panel]).
 * *Single-Point Failures* lists the drawn parts that take the system
   down alone. Here it is the ATS, about 70 % of the dark time.
 
-Next chapter: an element with no life and no repair. An *event* works
-or fails at the one moment that the system needs it (<<ch-events>>).
+Next chapter: the capstone of Part III. The board asks what a theatre
+sees, and you carry the model on to the theatres (<<ch-capstone>>).

@@ -132,7 +132,7 @@ says each of those failures now costs less than half as much time.
 
 Now the number the plant manager actually asked about. Both files
 carry a System red cost of $8 000 per down-hour
-(<<ch-cost>>'s field, same one DC1/DC2 used):
+(<<ch-cost>>'s field):
 
 [cols="4,2,2",options="header"]
 |===

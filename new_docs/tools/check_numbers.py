@@ -377,6 +377,21 @@ REGISTRY = [
     ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor: Gen_C alone back at the default data (exponential 100 h, lognormal 10 h sd 2), 2.48 min: no change, Gen_C runs about 7 min in 20 years", {"block": {"Gen_C": {"FParam1": 100, "RParam1": 10, "RParam2": 2}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999531, 0.000002, None, "ch-advisor Q5: Gen_A Auto Time 0.1 h (6 min), 24.7 min a year (hand 4 x 6 = 24, about 1 % of outages end sooner, + ATS 1.75 = about 25); MDT 0.10 h", {"link": {"Gen_A": {"AutoTime": 0.1}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.99984, 0.000002, None, "ch-advisor: the ATS call-out alone back in, 84 min = 1.4 h +- 6 min (hand 8,760 / 150,000 x 24 h = 1.4 h)", {"block": {"ATS": {"Pre-LDTDist": 7, "Param1#1": 24, "Param2#1": 12}}}),
+    # ch-capstone: Hospital4, the theatres' supply as built (N), and
+    # Hospital4AB, the 2N design. 1,000 runs (the files' own), 1 core; dark
+    # minutes a year = (1 - A) x 525,600. The What If rows of the chapter
+    # (`raptor whatif -j 1`, 1,000 paired trials) are plain runs with the
+    # change, so each scenario is a row with its override. About 3.5 min a
+    # run on one core (Hospital4AB about 6).
+    ("Hospital4.rbds", "Availability", 0.9998744, 0.0000003, None, "ch-capstone: the plant as built (N), 66.0 min a year +- 2.45 (SEM 0.00000466); hand 67.5 (IPS panels 54.1, Theatre_DB 5.7, Feeder 4.7, Ess_Board 2.8, UPS 0.2)"),
+    ("Hospital4.rbds", "MDT", 22.03, 0.1, None, "ch-capstone: N, each dark spell about 22 h; about one in 20 years (0.98 in 20)"),
+    ("Hospital4.rbds", "Availability", 0.9999565, 0.0000003, None, "ch-capstone: a spare isolating transformer on the shelf (rate IPS_delivery 0), 22.8 min +- 1.09; paired gain 43.2 (SE 2.6), hand 43.3", {"rate": {"IPS_delivery": 0}}),
+    ("Hospital4.rbds", "Availability", 0.9998732, 0.0000003, None, "ch-capstone: N+1 ceiling, a perfect UPS, 66.7 min +- 2.46; paired gain -0.7 (SE 3.4): noise, hand 0.2", {"block": {"UPS": {"FParam1": 999999999}}}),
+    ("Hospital4.rbds", "Availability", 0.9998901, 0.0000003, None, "ch-capstone: 2N ceiling, a perfect Feeder and Theatre_DB, 57.8 min +- 2.28; paired gain 8.2 (SE 3.3), hand 10.4", {"block": {"Feeder": {"FParam1": 999999999}, "Theatre_DB": {"FParam1": 999999999}}}),
+    ("Hospital4AB.rbds", "Availability", 0.9998783, 0.0000003, None, "ch-capstone: 2N, 64.0 min +- 2.40; against N 2.0 (SE 3.4, not paired), hand 59.8"),
+    ("Hospital4AB.rbds", "Availability", 0.9999694, 0.0000003, None, "ch-capstone: 2N with the spare, 16.1 min +- 0.67; against N with the spare 6.7 (SE 1.3), hand 16.5", {"rate": {"IPS_delivery": 0}}),
+    ("Hospital4AB.rbds", "Availability", 0.9999514, 0.0000003, None, "ch-capstone: 2N with the spare and Changeover_1..6 at 1,000,000 h, 25.6 min (SE 0.76; hand 26.2): worse than N with the spare (22.8); break-even about 1.2 million h", {"rate": {"IPS_delivery": 0}, "block": {f"Changeover_{i}": {"FParam1": 1000000} for i in range(1, 7)}}),
+    ("Hospital4.rbds", "Availability", 0.9999476, 0.0000003, None, "ch-capstone: N with the spare and the IPS panels failing 1.5 times as often (MTTF 1,750,000 / 1.5), 27.6 min (SE 1.13; hand 29.6: panels 16.2 + shared 13.4): the margin is gone", {"rate": {"IPS_delivery": 0}, "block": {f"IPS_{i}": {"FParam1": 1750000 / 1.5} for i in range(1, 7)}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),

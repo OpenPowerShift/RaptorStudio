@@ -27,7 +27,7 @@ ch-cost: cost > worked example; life-cycle cost
 ch-weaklink: weak links; Pareto > failures
 ch-events: events > worked example
 ch-phasing: phases > worked example; mission profile
-ch-capstone: target > designing to; data centre example
+ch-capstone: target > designing to; N+1 and 2N; UPS > ride-through
 ch-debugger: stepping > worked example; debugger > worked example
 ch-mcp: AI assistant > setting up; MCP server > setting up
 ch-advisor: Advisor > worked example; model > checking

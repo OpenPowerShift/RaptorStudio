@@ -63,11 +63,11 @@ include::chapters/ch-testing-fixes.adoc[]
 include::chapters/ch-advisor.adoc[]
 include::chapters/ch-debugger.adoc[]
 
+include::chapters/ch-capstone-hospital.adoc[]
+
 include::chapters/ch-events.adoc[]
 
 include::chapters/ch-phasing.adoc[]
-
-include::chapters/ch14-capstone.adoc[]
 
 
 include::chapters/ch16-mcp.adoc[]
