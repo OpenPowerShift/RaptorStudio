@@ -836,6 +836,8 @@ class ElementEditMixin(_Base):
         except (ValueError, KeyError):
             return False
         old = dict(row)
+        formulas = getattr(self._rbd_ref, "formulas", None)
+        links = dict(formulas or {})
         real, loading = self._stack, self._loading
         store[oid] = obj
         self._stack = QUndoStack()
@@ -846,6 +848,10 @@ class ElementEditMixin(_Base):
         finally:
             store.pop(oid, None)
             self._stack, self._loading = real, loading
+            # `RowEditCmd` drops the broken rate links itself, undoably
+            if formulas is not None and formulas != links:
+                formulas.clear()
+                formulas.update(links)
         new = dict(row)
         row.clear()
         row.update(old)

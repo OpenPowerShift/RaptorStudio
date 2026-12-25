@@ -1704,9 +1704,19 @@ class ChartsPage(QWidget):
         # between partial results, so it never updated.
         scoped_per_run = (hier.per_run(attribution, row) if row is not None
                           else scalar_rows)
-        scoped_label = ("share of system downtime" if row is not None
-                        else measure.replace("_", " ").capitalize())
         scoped_target = None if row is not None else target
+        if (row is None and target is None and self._capacity_target is not None
+                and measure == "availability"
+                and any(r.get("capacity_weighted_availability") is not None
+                        for r in scalar_rows)):
+            # the only target is on capacity: the answer charts follow the
+            # Story's headline, not the time the system delivers anything
+            measure = "capacity_weighted_availability"
+            scoped_target = self._capacity_target
+        scoped_label = ("share of system downtime" if row is not None
+                        else "Delivered capacity fraction"
+                        if measure == "capacity_weighted_availability"
+                        else measure.replace("_", " ").capitalize())
         # The ladder, the waterfall and the year charts are availability
         # whatever the headline measure is: a dependability target is not
         # drawn on them.

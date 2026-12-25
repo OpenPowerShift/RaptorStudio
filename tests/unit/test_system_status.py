@@ -436,3 +436,28 @@ def test_pre_post_logistics_is_not_counted_as_hands_on_repair() -> None:
     # Inherent is the repair-only rung: the pre/post logistics delays are
     # outside it, so it must beat the operational availability.
     assert first.inherent_availability > first.availability
+
+
+def test_warm_up_red_time_is_not_in_the_availability_split():
+    """The statistics reset clears the Red-time split too (#699): repairs in
+    the warm-up put inherent below operational availability."""
+    from itertools import pairwise
+
+    from raptor.api import build
+    from raptor.core.engine.runner import run_simulation_with_reports
+
+    names = ["Start", "A", "End"]
+    rbd = build.build_from_spec({
+        "blocks": [{"name": "A", "fail_dist": "Fixed", "fail_params": [10, 0, 0],
+                    "repair_dist": "Fixed", "repair_params": [4, 0, 0]}],
+        "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+        "links": [{"from": a, "to": b} for a, b in pairwise(names)],
+        "experiment": {"trials": 1, "termination_type": "TimeSim",
+                       "term_condition": 40, "start_stats": 12}})
+    rows: list = []
+    run_simulation_with_reports(rbd, report_sink=rows, collect_logs=False)
+    first = rows[0]
+    # down 10..14 (open at the reset at 12), 24..28 and 38..40
+    assert first.downtime == pytest.approx(8.0)
+    assert first.red_corrective_time == pytest.approx(8.0)
+    assert first.inherent_availability == pytest.approx(first.operational_availability)

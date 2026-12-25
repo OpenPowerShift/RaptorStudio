@@ -454,17 +454,18 @@ simulation.
   cause*.
 
 The chart follows the lost flow from the left: into each turbine (T01 to
-T12) and *Not in this selection*. Each turbine's lost flow then splits by
-cause: *Logistics delay* or *Hands-on repair*.
+T12) and *Not in this selection*. Each part then splits by cause: *Hands-on
+repair*, *Logistics delay*, *Waiting for a spare* or *Waiting for people or
+equipment*.
 
 [[fig-windfarm5-sankey]]
 .The lost flow of 1,000 trials, by turbine and cause
-image::windfarm5-sankey.png["The Charts tab, Lost capacity by hierarchy and cause. Lost capacity on the left flows to Not in this selection, 20.8 %, and to T01 to T12, each about 6.6 %, and then to Logistics delay, 48.3 %, and Hands-on repair, 30.8 %. The caption below says the lost flow is 113,477,278 flow × time a run, 3 % of the generated flow"]
+image::windfarm5-sankey.png["The Charts tab, Lost capacity by hierarchy and cause. Lost capacity on the left flows to Not in this selection, 20.8 %, and to T01 to T12, each about 6.6 %, and then to Hands-on repair, 51.7 %, Logistics delay, 44.9 %, Waiting for a spare, 2.62 %, and Waiting for people or equipment, 0.845 %. The caption below says the lost flow is 113,477,278 flow × time a run, 3 % of the generated flow"]
 
 The caption counts the statistics window, as the other results do:
 113,477,278 kWh a run, which is 1,295 kW for 87,600 hours. *Not in this
 selection* is the feeders, the transformer and the grid. More than half
-of each turbine's lost flow is waiting (*Logistics delay*), not repair:
+of each turbine's lost flow is delay and waiting, not repair:
 the crane and the spares of <<ch-crews>> and <<ch-sparing>>.
 
 From the command line:

@@ -128,8 +128,9 @@ async def optimise_pm(
 ) -> CallToolResult:
     """Is planned maintenance worthwhile on each block, and at what interval.
 
-    Screens each block (`blocks`, default every block with a life law) with
-    the age-replacement formula: PM pays only for a wearing-out part (Weibull
+    Screens each block (`blocks`, default every block whose PM is on; with
+    PM off the model does not say what a PM is) with the age-replacement
+    formula: PM pays only for a wearing-out part (Weibull
     shape above 1) whose planned job is cheaper than a failure. Then it
     simulates no PM and 0.5 to 2 times the formula's interval with paired
     trials, on `objective` 'availability' or 'cost'. The recommendation

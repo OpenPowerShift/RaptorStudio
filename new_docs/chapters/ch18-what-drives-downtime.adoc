@@ -71,7 +71,9 @@ Attribution replays the event log; it does not change a result. For every
 system outage it records the element whose state change started it and what
 the time was spent on: hands-on repair, waiting for a spare, waiting for
 people or equipment, logistics, planned maintenance, or being held by
-another element.
+another element. When the first element is back but the system is still down,
+the time goes to the element that is still stopping it, never to a unit the
+system can do without.
 
 Three indices answer three different questions:
 

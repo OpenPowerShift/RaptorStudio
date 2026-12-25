@@ -310,7 +310,7 @@ raptor optimise pm [options] MODEL
 |===
 |Option |What it does
 
-|`--blocks` `NAMES` |Comma list of block names (default: every block).
+|`--blocks` `NAMES` |Comma list of block names (default: every block whose planned maintenance is on).
 |`--objective` `availability\|cost` |What to optimise (default availability).
 |`-n`, `--trials` `N` |Runs per point (default: the model's own).
 |`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
