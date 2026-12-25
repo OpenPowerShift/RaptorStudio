@@ -892,6 +892,13 @@ CASES: list[Case] = [
          "would do. Never down.",
          standby(block("A", 50, 100), block("B", NEVER), block("C", NEVER), group={"k_star": 2}),
          {"B": "0 Good", "C": "0 Standby, 50 Good"}, 1.00),
+    Case("ExtraPathIsReplacedAtOnce", "standby",
+         "When a group loses its extra path, the next standby starts to switch on straight away.",
+         "One is needed and two are kept running. A fails at 50 and C, which needs 8, is on at 58. "
+         "So when B fails at 60, C carries on alone. Never down.",
+         standby(block("A", 50, 100), block("B", 60, 100), block("C", NEVER),
+                 switch={"auto_time": 8.0}, group={"k_star": 2}),
+         {"B": "0 Good, 60 Repairing", "C": "0 Standby, 58 Good"}, 1.00),
     Case("SwitchThatCannotWork", "standby",
          "A standby that cannot be switched on is passed over for the next one.",
          "A fails at 50. B's switch never works and has no manual way round it. C's switch "

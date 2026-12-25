@@ -186,7 +186,12 @@ if _real_home is not None:
     os.environ["HOME"] = _real_home
 app.processEvents()
 
-# 1. empty app, first launch look (after closing the start page)
+# 1. empty app, first launch look (after closing the start page). The
+# docks come back from the File page before the window lays them out
+# again (the Inspector came out about 120 px wide): give them the app's
+# designed first-load sizes first, as load() does.
+w._give_canvas_room(force=True)
+app.processEvents()
 shot("app-first-look")
 
 # 2. river-gauge station loaded (ch-first-model)
@@ -239,15 +244,6 @@ shot("finale-loaded")
 # 10. ch-phasing: Track_Motor (plain) + Blower (phased, hatched).
 load("CarWash1")
 shot("carwash-loaded")
-
-# 12. ch-capstone-line: the 14-station bottling line, just-loaded diagram.
-load("ProdLine1")
-shot("prodline-loaded")
-
-# 13. ch-capstone-line: ProdLine1 (after the ops review) run, Overview tab.
-trials(200)
-run()
-shot("prodline1-results")
 
 # 14. ch-capstone-flight: the reference solution, just-loaded diagram.
 load("Flight1")
