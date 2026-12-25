@@ -65,7 +65,6 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch11-capacity",
         "ch12-cost",
         "ch-capstone-windfarm",
-        "ch-capstone-line",
     ],
     "user-guide-analysis": [
         "ch13-weaklink",
@@ -859,7 +858,6 @@ def write_module_index(module: str, pages: list[Page]) -> None:
 #: send a reader who wants to learn the model.
 EXPLICIT_MODEL_CHAPTERS = {
     "CarCare0": "ch09-preventive.adoc",
-    "ProdLine0": "ch-capstone-line.adoc",
 }
 
 

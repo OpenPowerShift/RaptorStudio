@@ -245,15 +245,6 @@ shot("finale-loaded")
 load("CarWash1")
 shot("carwash-loaded")
 
-# 12. ch-capstone-line: the 14-station bottling line, just-loaded diagram.
-load("ProdLine1")
-shot("prodline-loaded")
-
-# 13. ch-capstone-line: ProdLine1 (after the ops review) run, Overview tab.
-trials(200)
-run()
-shot("prodline1-results")
-
 # 14. ch-capstone-flight: the reference solution, just-loaded diagram.
 load("Flight1")
 shot("flight1-loaded")
