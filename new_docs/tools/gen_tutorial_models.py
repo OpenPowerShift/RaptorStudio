@@ -31,7 +31,7 @@ from tools.relayout_examples import relayout  # noqa: E402
 
 OUT = os.path.join(ROOT, "new_docs", "models")
 
-EXP, LOGN, WEIB = 4, 7, 15
+EXP, LOGN, WEIB, FIXED = 4, 7, 15, 19
 YEAR = 8760
 
 
@@ -665,6 +665,81 @@ def windfarm6() -> dict:
     return spec
 
 
+# ------------------------------------------------- FeederRadial, FeederRing
+# ch-capacity, Going further: switching time. Feeder_A of the farm by
+# itself, drawn as its six cable sections, Substation -> Tower 1 -> ... ->
+# Tower 6. Six turbines that never fail, so that only the cable shows.
+#
+# * Cable_1..6: exponential, mean 210,000 h each, so the six together fail
+#   as often as Feeder_A does (35,000 h, one fault in 4 years).
+# * FeederRadial: a section is back after its repair, lognormal 48/24 h
+#   (Feeder_A's). Until then the towers beyond it are off.
+# * FeederRing: a tie from the far end feeds the towers beyond the fault
+#   once it is closed, lognormal 8/2 h after the fault. That is the time
+#   on the Cable blocks; the 48 h repair no longer stops a turbine. The
+#   other feeder's cable is assumed to carry the extra load.
+# * Switching_1..6: the whole feeder is off while section i is found and
+#   isolated, lognormal 4/1 h. Their own life is Fixed, 1,000,000 h, longer
+#   than the run, so they never fail by themselves: each depends on its
+#   Cable, Failure % 100 (an induced failure). They sit in the hierarchy
+#   Switching, in series, to keep the top level on one row.
+# * 10 years, 1,000 trials. k = 1 at Export: Red means no output.
+#
+# Hand check, turbine-hours lost per fault (4 h x 6 turbines, then the
+# towers beyond the fault, 3.5 on average): radial 24 + 3.5 x 44 = 178,
+# ring 24 + 3.5 x 4 = 38, against 6 x 48 = 288 with no switching.
+def _right_angle_links(rbd) -> None:
+    """View > Link style > Right-angle, saved in the file."""
+    rbd.view = {**rbd.view, "link_routing": "orthogonal"}
+
+
+def _feeder(name: str, back: dict) -> dict:
+    n = 6
+    blocks = [{"id": i, "name": f"Cable_{i}", "fail_dist": EXP,
+               "fail_params": [210000], **back} for i in range(1, n + 1)]
+    blocks += [{"id": n + i, "name": f"Switching_{i}", "fail_dist": FIXED,
+                "fail_params": [1000000], **_rep(4, 1),
+                "dep_type": "Block", "dep_num": i, "dep_nothing": 0.0,
+                "dep_idle": 0.0, "dep_pm": 0.0, "dep_fail": 100.0,
+                "parent": 100}
+               for i in range(1, n + 1)]
+    nodes = [{"id": 1, "name": "start", "type": "start"},
+             *({"id": 1 + i, "name": f"Tower_{i}", "type": "regular"}
+               for i in range(1, n + 1)),
+             {"id": n + 2, "name": "Export", "type": "regular", "k": 1,
+              "n": n, "full_flow": 0},
+             {"id": n + 3, "name": "end", "type": "end"},
+             {"id": 101, "name": "Switching_In", "type": "in", "parent": 100},
+             {"id": 102, "name": "Switching_Out", "type": "out", "parent": 100}]
+    hiers = [{"id": 100, "name": "Switching", "in_id": 101, "out_id": 102}]
+    chain = ["Switching_In", *(f"Switching_{i}" for i in range(1, n + 1)),
+             "Switching_Out"]
+    links = [{"from": "start", "to": "Switching"},
+             {"from": "Switching", "to": "Cable_1"}]
+    links += [{"from": x, "to": y} for x, y in pairwise(chain)]
+    for i in range(1, n + 1):
+        links += [{"from": f"Cable_{i}", "to": f"Tower_{i}"},
+                  {"from": f"Tower_{i}", "to": "Export",
+                   "max_flow": TURBINE_FLOW}]
+        if i < n:
+            links.append({"from": f"Tower_{i}", "to": f"Cable_{i + 1}"})
+    links.append({"from": "Export", "to": "end"})
+    system = _system(1000, 10 * YEAR)
+    system["flow_generated"] = n * TURBINE_FLOW
+    return {"name": name, "system": system,
+            "experiment": {"analyses": ["capacity"]},
+            "blocks": blocks, "nodes": nodes, "hierarchies": hiers,
+            "links": links, "_post": _right_angle_links}
+
+
+def feeder_radial() -> dict:
+    return _feeder("FeederRadial", _rep(48, 24))
+
+
+def feeder_ring() -> dict:
+    return _feeder("FeederRing", _rep(8, 2))
+
+
 # ------------------------------------------------------------ WindFarm7
 # ch-cost: WindFarm5 with the owner's price list, and Cost analysis on.
 # Illustrative prices in $, typical in size for a 3.6 MW onshore turbine,
@@ -986,6 +1061,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
+          "FeederRadial": feeder_radial, "FeederRing": feeder_ring,
           "WindFarm7": windfarm7, "WindFarm8": windfarm8,
           "Hospital1": hospital1, "Hospital2": hospital2}
 

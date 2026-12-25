@@ -1036,6 +1036,16 @@ subprocess.run([sys.executable, "-m", "raptor.cli", "render",
                 os.path.join(MODELS, "WindFarm6.rbds"),
                 "-o", os.path.join(IMG, "windfarm6-diagram.png")], check=True)
 print("shot windfarm6-diagram")
+# The first three of FeederRadial's six cable sections: the whole row is
+# too wide to read on a page. `raptor render` has no link style, so this
+# calls its worker.
+subprocess.run([sys.executable, "-m", "raptor.render.worker",
+                os.path.join(MODELS, "FeederRadial.rbds"),
+                os.path.join(IMG, "feeder-radial-diagram.png"),
+                "--routing", "orthogonal", "--margin", "40", "--zoom-to",
+                "start,Switching,Cable_1,Tower_1,Cable_2,Tower_2,Cable_3,Tower_3"],
+               check=True)
+print("shot feeder-radial-diagram")
 
 # 65-70. ch-cost: WindFarm7 (WindFarm5 with the owner's price list, Cost
 # on, the interim cost report once a year). Generator_01's Costs tab,
