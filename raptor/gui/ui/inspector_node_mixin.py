@@ -671,7 +671,10 @@ class InspectorNodeMixin(_Base):
                 name = row.get("blockName", "")
                 # Whitespace-delimited rows can carry blank names; an
                 # unnamed master is invalid input, so skip those entries.
-                if not name or not name.strip():
+                # ID 0 is the file's template row ("unnamed block"): as a
+                # master it means "independent", so with it first in the
+                # list the first click on "Dependent on:" jumped back.
+                if bid <= 0 or not name or not name.strip():
                     continue
                 blocks.append((bid, name))
         blocks.sort()

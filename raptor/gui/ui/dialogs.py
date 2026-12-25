@@ -2083,8 +2083,9 @@ def on_mass_edit(win):
                 continue
             name_ = row.get("blockName", "")
             # Same unnamed-master guard as the Inspector's own
-            # _dependency_group -- blank names aren't valid masters.
-            if not name_ or not name_.strip():
+            # _dependency_group -- blank names aren't valid masters, and
+            # ID 0 is the file's template row, not a block.
+            if bid_ <= 0 or not name_ or not name_.strip():
                 continue
             dep_blocks.append((bid_, name_))
     dep_blocks.sort()
