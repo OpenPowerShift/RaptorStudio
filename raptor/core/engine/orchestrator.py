@@ -639,7 +639,7 @@ class _Cascade:
                 and block.op_status == BlockStatus.RUNNING):
             # `ChangeBlockState`: a block that stays Cut/Linked but comes back to Running
             # (a repair finished while Cut) marks its cold node for `CheckColds` -- "may need to go to standby".
-            _cold_node = self.model.nodes_by_id[self.model.links_by_id[block.downstream_link_id].connect_to_id]
+            _cold_node = self.model.nodes_by_id[self.model.links_by_id[block.downstream_link_id].landing_node_id]
             if _cold_node.cold_standby:
                 self._cold_change_group.setdefault(_cold_node.id)
         _fail_delta = block_fail_count_delta(old_op_status, block.op_status)
@@ -684,7 +684,7 @@ class _Cascade:
                                   fev=self.fev, dependents=dependents)
 
         link = self.model.links_by_id[block.downstream_link_id]
-        node = self.model.nodes_by_id[link.connect_to_id]
+        node = self.model.nodes_by_id[link.landing_node_id]
         # `ReconfigureNode`'s first arm is gated `(NOT coldStandby) OR
         # (higherCold)`: a cold node whose `higherCold`
         # is set aggregates and logs inline like an ordinary node; only a
@@ -871,7 +871,7 @@ class _Cascade:
 
         if abs(run_change) + abs(fail_change) == 2:
             link = self.model.links_by_id[event.downstream_link_id]
-            node = self.model.nodes_by_id[link.connect_to_id]
+            node = self.model.nodes_by_id[link.landing_node_id]
             result = reconfigure_node(
                 node, self.model.links_by_id, run_change, fail_change, 0, 0, 0,
                 event.downstream_link_id, sim_time, events_file=True, hier_name=self._hier_names_by_node_id.get(node.id),
@@ -895,7 +895,7 @@ class _Cascade:
         if (fail_change == 1 and self.fev is None
                 and not (event.uses_phasing and self.model.phases)):
             link = self.model.links_by_id[event.downstream_link_id]
-            node = self.model.nodes_by_id[link.connect_to_id]
+            node = self.model.nodes_by_id[link.landing_node_id]
             pd_lines = reconfigure_system(
                 node, self.model.nodes_by_id, self.model.links_by_id, event.downstream_link_id, sim_time, events_file=True,
             )
@@ -1044,9 +1044,10 @@ class _Cascade:
                     result = reconfigure_node(
                         downstream_node, self.model.links_by_id, *node_deltas, path_link, sim_time,
                         events_file=True, hier_name=self._hier_names_by_node_id.get(downstream_node.id),
-                        on_link_status_change=self._mark_cap_link_change,
+                        sb_link_rng=self.sb_link_rng, on_link_status_change=self._mark_cap_link_change,
                         mark_cold_changed=self._mark_node_cold_changed,
                         interrupt_switch=self._interrupt_switch_from_reconfigure,
+                        on_cold_link_down=self._demote_running_cold_source,
                     )
                     if result is None or result.log_line is None:
                         continue

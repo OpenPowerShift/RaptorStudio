@@ -21,7 +21,7 @@ from raptor.core.engine.system_status import (
     SystemColor, SystemState, red_change_line,
 )
 from raptor.core.fileio.rbd import load_rbd
-from raptor.core.model import ActiveStatus, BlockStatus
+from raptor.core.model import ActiveStatus, BlockStatus, Link
 
 GOLD = pathlib.Path(__file__).resolve().parents[1] / "golden"
 DEPENDENCY_FIXTURES = sorted(
@@ -85,7 +85,7 @@ def test_the_index_lists_dependents_in_model_order():
                                downstream_link_id=link)
     blocks = [dep(1, 7), dep(2, -2), dep(3, 7), dep(4, 5, "RBDBlock"),
               dep(5, -1, link=9)]
-    links = {9: SimpleNamespace(connect_to_id=7)}
+    links = {9: Link(connect_to_id=7)}
     by_block, by_node = index_node_dependents(blocks, None, links, end_node_id=3)
     assert [b.id for b in by_block[7]] == [1, 3, 5]
     assert [b.id for b in by_block[3]] == [2]

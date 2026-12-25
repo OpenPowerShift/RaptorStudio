@@ -825,3 +825,79 @@ Phase 3 only).
     outcome and Chance of reaching a value show availability too).
   - A model with only a capacity target gets no Story headline or dots.
   - "Capacity across all runs" caption: "4.178e+04 of 4.32e+04".
+- 2026-12-24: Chapter 19, ch-testing-fixes "Prove the Fix Before You
+  Pay", drafted (before reviews), right after ch-drivers in Part III. It
+  replaces ch18-what-drives-downtime.adoc (`ch-what-if`), which is
+  removed from the book, the nav and CHAPTER_MODULES; every xref to
+  `ch-what-if` now points at ch-testing-fixes (ch01, ch06, ch13,
+  ch-transients) or ch-drivers (the glossary's Attribution entry). The
+  count stays 30; the MCP chapter is now chapter 28 (docs/MCP*.md
+  regenerated). New model WindFarm9 (`gen_tutorial_models.py
+  WindFarm9`): WindFarm8 with the approved transformer-sharing scheme
+  (repair 240 h, SD 72) and the rate Crew_response (18 h) on the 48
+  crew blocks' pre-repair wait. Story: $40,000 a year and three
+  proposals: a third crew ($180,000), priority call-out (mean wait
+  18 → 9 h, $500 a job × 52 = $26,000), drivetrain monitoring (crane
+  booked before the failure: Crane_mobilisation 0, $36,000). New ideas:
+  tested changes (Recommend, What If on paired trials, the SE of a
+  difference) and sensitivity; precision through the Stop early row.
+  Headline numbers (1,000 trials, 2 or more cores): base 0.97311 (SE
+  0.00009), 236 whole-farm h a year, 858 of 1,000 met 97 %; third crew
+  +0.2 h (SE 1.1): noise, less than 2.4 h; call-out +39.5 h (SE 1.1,
+  hand 39), $35,800 for $26,000, 985 of 1,000; monitoring +20.7 h (hand
+  20), $18,800 for $36,000; both +59 h. Recommend proposes only
+  balance-of-plant levers (TX and grid repair halved, TX life doubled;
+  4 h a year each). Sensitivity on the energy screens only the balance
+  of plant and Pitch_01 (widest: grid repair, 0.161 points). Dropped:
+  the Part Library section (Part Library assemblies are taught in
+  ch-hierarchy; part types still need a home), the DTCI/DECI/FCI table
+  (the glossary names them; ch-drivers teaches attribution without the
+  index names), "How many spares" as a section (optimise spares cannot
+  target the delivered capacity fraction; the capstone sizes the spares
+  by What If). Screenshots: capture block "# 83-86. ch-testing-fixes"
+  (windfarm9-precision, -recommend, -whatif, -sensitivity). Follow-ups
+  (code):
+  - The What If window shows only Availability, and its caption judges
+    only availability, for a capacity model: all three proposals read
+    "not clear of the noise" while the delivered capacity fraction moves
+    by 20 to 37 SE. The chapter sends the reader to *Copy*.
+  - Recommend ranks by system downtime (DTCI) and judges on
+    availability even with capacity analysis on; its Cost column shows
+    the paired grand-total change without its SE (about $80,000 here).
+  - What If: the caption's ± is 2 SE, the table's 1 SE; "Pairing cut the
+    variance by" reports the first scenario only; "Mean downtime change"
+    is the MDT (time down per outage).
+  - The Overview's Stop early row does not refresh its line or the card
+    margins when changed there (`results.set_stop_when` returns early);
+    the Run panel's row does.
+  - `raptor optimise spares --target 'system.capacity>=0.97'` crashes
+    in the text output (TypeError); JSON says the metric is unknown.
+  - The Sensitivity caption names the metric capacity_weighted_availability.
+- 2026-12-25: Chapter 19, ch-testing-fixes, revised after the writing,
+  training and reliability reviews (prose about 3,400 words before,
+  3,600 after: the reviews' cuts are in, and so are the teaching fixes
+  they asked for). Written for the product after PR #718 (What If leads
+  with the delivered capacity fraction, its ± is 2 SE, last column
+  "Change in time down per outage"; the *Copy* workaround is gone) and
+  the coming fix to What If/Recommend *Apply* for a `rate:` change (it
+  wrote 9 into the 48 blocks but left the rate at 18). The Apply steps
+  select the row in the results table and answer *Discard results &
+  edit*. Limits cite issue #717 (Recommend on availability, its cost
+  without an SE, the Overview's Stop early row) and #719 (Sensitivity
+  skips delays and rates). The text no longer says that pairing saves
+  trials here: it says why the shared stream falls out of step
+  (#719 B), and it does not recommend Separate Streams (#719 A). Stop
+  early: the reader sets ± 1 % first; the default ± 10 % is met at 50
+  trials (#719 D). Recommend sees only the grid and the transformer
+  (16 h a year); a feeder does not stop the farm. New quotes: the
+  2 SE table values (+0.451 ± 0.025, +0.236 ± 0.024, +0.00193 ± 0.024),
+  the call-out's own pairing cut 1.76 %, the pays test for all three
+  proposals (SE $950), the third crew's queue (1 in 1,300, 0.01 h a
+  year), the call-out's break-even (6.6 h a job, mean under 11.4 h,
+  waits over 48 h 7 % → 3 %), monitoring's (one gearbox exchange in
+  50 made an up-tower repair, $650,000 an exchange), Out of Service
+  Linked on Substation_TX (0.97409, 8.6 h, $7,800, 952 of 1,000; notes
+  only: check_numbers has no out-of-service override). The capture
+  block now sets the Stop early measure and ± 1 % in the Run panel
+  before the run. Pictures still show the screens before #718:
+  recapture after #718 and the Apply fix merge.

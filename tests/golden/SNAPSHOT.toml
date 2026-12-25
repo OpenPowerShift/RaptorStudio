@@ -896,6 +896,22 @@ fr_ext = "30:faebdc428b5dd343d309"
 sd = "54:4c0742a9eec50ffb6a1d"
 capacity = "0:e3b0c44298fc1c149afb"
 
+[model."tests/fixtures/hierarchy_exits/PumpStation.rbd"]
+events = "40:2448afca2d3e54ada2d3"
+eor = "52:f382efdd457ccefc88b0"
+fr = "49:1f714cda9c2ec381cf2c"
+fr_ext = "34:8525492d8d9c212c44ca"
+sd = "0:e3b0c44298fc1c149afb"
+capacity = "0:e3b0c44298fc1c149afb"
+
+[model."tests/fixtures/hierarchy_exits/PumpStationWithNode.rbd"]
+events = "40:2d7173f3d5f52b6ff8f8"
+eor = "52:6c388b852c286bd7f7fe"
+fr = "49:ecee4ec99cc5e24efab2"
+fr_ext = "34:8525492d8d9c212c44ca"
+sd = "0:e3b0c44298fc1c149afb"
+capacity = "0:e3b0c44298fc1c149afb"
+
 [model."tests/golden/AntitheticProbe/input.rbd"]
 events = "12398:b956856d3e26f21c80da"
 eor = "472:493e512ecfe4d987f3c1"
@@ -1144,6 +1160,14 @@ eor = "252:9712f8b236c63c08b9a0"
 fr = "49:5777129692bed6062467"
 fr_ext = "34:baa4aefdc618e7423dc2"
 sd = "7319:c3bbaa1b0f6eb1d000c0"
+capacity = "0:e3b0c44298fc1c149afb"
+
+[model."tests/golden/ColdBehindNode/input.rbd"]
+events = "1956:da7fe5ad4ad2a1729e56"
+eor = "202:e57c2b5306a604e41de3"
+fr = "49:718694dc2f6398200ad7"
+fr_ext = "34:5131916c2cff90668fbe"
+sd = "366:ecd4628fd975508d9d6b"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/ColdEventProbe/input.rbd"]
