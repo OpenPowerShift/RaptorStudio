@@ -260,14 +260,24 @@ def horizontal(ink: str, muted: str, dawn) -> tuple[str, str, float]:
 
 # --- app icon -------------------------------------------------------------
 
+#: The dawn colours faded, so the dark swallow is what you see first.
+ICON_DEFS = (
+    '<linearGradient id="dawn-pale" gradientUnits="userSpaceOnUse" x1="0" y1="130"'
+    ' x2="0" y2="890">'
+    '<stop offset="0" stop-color="#e58aa6"/><stop offset=".5" stop-color="#f7a68c"/>'
+    '<stop offset="1" stop-color="#ffcf94"/></linearGradient>'
+    '<radialGradient id="haze" gradientUnits="userSpaceOnUse" cx="622" cy="510" r="520">'
+    '<stop offset="0" stop-color="#fff" stop-opacity=".55"/>'
+    '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>')
+
+
 def app_icon() -> str:
-    """One swallow on a full square: no ring, flock or lettering, so it still
-    reads at 32 px."""
+    """One swallow filling a pale square: no sun, hills, ring or lettering, so it
+    still reads at 16 px. Its place is between the centre of its outline and the
+    centre of its mass, which is up and to the right."""
     box = "M242 130H1002V890H242Z"
-    return (f'<path fill="url(#sky)" d="{box}"/><path fill="url(#glow)" d="{box}"/>'
-            f'<circle cx="640" cy="738" r="82" fill="{SUN}"/>'
-            f'<path fill="{MIDNIGHT}" d="M242 748 340 734 470 776 622 732 790 770 1002 740V890H242Z"/>'
-            + put(655, 422, 1.14, 44, 1, .84, STURDY))
+    return (f'<path fill="url(#dawn-pale)" d="{box}"/><path fill="url(#haze)" d="{box}"/>'
+            + put(694, 446, 1.39, 44, 1, .84, STURDY))
 
 
 # --- output ---------------------------------------------------------------
@@ -297,7 +307,7 @@ def build() -> dict[str, str]:
             origin=(122, 80))
 
     out["emblem"] = svg(960, 650, name, scene(), SCENE_DEFS, origin=(142, 90))
-    out["app-icon"] = svg(760, 760, name, app_icon(), SCENE_DEFS, origin=(242, 130))
+    out["app-icon"] = svg(760, 760, name, app_icon(), ICON_DEFS, origin=(242, 130))
 
     art, defs, w = horizontal(WHITE, MUTED_DARK, DAWN)
     k = 1080 / w

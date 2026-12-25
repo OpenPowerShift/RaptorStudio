@@ -39,7 +39,8 @@ installed.
 - **Wordmark.** "Swallowtail" as one word: "Swallow" in Space Grotesk Bold, "tail" in Regular with the dawn gradient.
 - **Endorsement.** "from OpenPowerShift", with the three-wave mark unaltered from OpenPowerShift's own brand pack. Flush
   right under the wordmark in the horizontal logo, centred in the square and stacked ones.
-- **Application icon.** The near swallow alone, with thicker tail streamers so the fork shows at small sizes.
+- **Application icon.** The near swallow alone, filling a square of faded dawn colours, with no sun or hills. The tail
+  streamers are thicker, so the fork shows at small sizes.
 
 Keep clear space around the logo equal to the height of the "S". Below 240 px wide for the horizontal logo or 160 px
 for the stacked one, use the wordmark or the app icon: the flock and the endorsement stop being readable.
