@@ -212,3 +212,39 @@ def test_the_row_tee_passes_rows_on_and_keeps_them_until_taken():
     assert sink == ["header", "a", "b", "c"] and len(tee) == 4
     assert tee.take() == ["a", "b", "c"]
     assert tee.take() == [] and len(tee) == 4
+
+
+def test_a_live_view_needs_nothing_else_recorded():
+    rbd = load_rbd(str(GOLD / "Capacity1" / "input.rbd"))
+    told: list = []
+    plain = run_simulation(rbd, num_runs=2, num_workers=1, seed=11)
+    assert run_simulation(rbd, num_runs=2, num_workers=1, seed=11,
+                          early_factory=SummaryFactory(),
+                          on_early=told.append) == plain
+    assert len(told) == 2
+    assert all(s.ao == [] and s.cost == [] and s.cap for s in told)
+
+
+def test_a_worker_nobody_listens_to_makes_no_summary(monkeypatch):
+    monkeypatch.setattr(runner, "_EARLY_QUEUE", None)
+    maker = _BreaksAfterOne()
+    runner._EarlyRuns(maker, None).send("run")
+    assert maker.asked == 0
+
+
+def test_a_batch_that_has_enough_stops_without_anyone_asking_why(costed):
+    logs = run_simulation(costed, num_runs=50, num_workers=1, seed=11,
+                          enough_check=lambda done: True)
+    assert 0 < len(logs) < 50
+    assert logs == run_simulation(costed, num_runs=len(logs), num_workers=1,
+                                  seed=11)
+
+
+def test_a_worker_stopped_while_it_waits_for_a_core_keeps_its_runs(
+        costed, monkeypatch):
+    whole = _chunk(costed, None)
+    answers = iter([True, True, False])
+    monkeypatch.setattr(runner, "_take_run_permit", lambda: next(answers))
+    ao, cost = _chunk(costed, None)
+    assert 0 < len(ao) < len(whole[0]) and ao == whole[0][:len(ao)]
+    assert cost == whole[1][:len(cost)]
