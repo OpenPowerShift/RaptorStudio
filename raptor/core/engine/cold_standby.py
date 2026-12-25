@@ -827,12 +827,20 @@ def run_cold_logic(
         # Whether a model gets here depends on its priorities and times, so it
         # cannot be refused at load without refusing models that run.
         from raptor.core.engine.model_checks import ModelProblem
-        raise UnrunnableModel([ModelProblem(
-            f"node {node.report_name!r}",
-            f"at time {sim_time:g} its cold-standby paths are waiting for each other, so none can "
-            "take over. This shape is not supported, so the run is refused. Look for a block "
-            "on one path that depends on a block on another path into this node, and remove that "
-            "dependency.")])
+        if pm_paths:
+            # A standby finished its switch, but the group needs more paths than are
+            # ready, and the rest are in maintenance. No status fits.
+            why = (f"at time {sim_time:g} it needs {k_min} paths, but some are in maintenance and "
+                   "the standby paths that are ready are too few to take over. Raptor 7 stops here "
+                   "too, so the run is refused. This can happen when a phase raises the number of "
+                   "paths needed and a switch takes time. Make the switch instant, or move the "
+                   "maintenance away from the phase change.")
+        else:
+            why = (f"at time {sim_time:g} its cold-standby paths are waiting for each other, so none can "
+                   "take over. This shape is not supported, so the run is refused. Look for a block "
+                   "on one path that depends on a block on another path into this node, and remove that "
+                   "dependency.")
+        raise UnrunnableModel([ModelProblem(f"node {node.report_name!r}", why)])
 
     logs: list[str] = list(extra_logs)
     if events_file:
