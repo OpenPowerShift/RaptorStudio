@@ -1,346 +1,571 @@
 [[ch-capstone-flight]]
-== Capstone: The Flight, Phase by Phase (An Open-Ended Brief)
+== Capstone: Why Was the Flight Held?
 
-*Time: about 60–90 minutes.*
-*New idea: none. Every mechanism below is one you already own — twin
-engines and a shared limit (<<ch-capacity>>), a cold-start backup
-(<<ch-standby>>), one system quietly wired to another
-(<<ch-dependency>>), a one-shot go/no-go check (<<ch-events>>), a
-mission with stages (<<ch-phasing>>), a bill (<<ch-cost>>). What is
-new is doing it yourself, from a written brief, with nobody telling
-you which tool to reach for.*
+*Time: about 90 minutes, with six runs of about a minute each.*
+*New ideas: none. This chapter uses phases (<<ch-phasing>>) together
+with cold standby, dependency, What If, Out of Service and the exact
+solver, on more of the airliner of <<ch-phasing>>.*
+
+////
+Numbers: one core, 50 trials of 1,000 flights, the default seed
+(check_numbers rows "ch-capstone-flight"). Dispatch = Reliability /
+Conditional_Reliability; a year = 12 x 6 x 365 = 26,280 flights.
+- Airliner2 today: R 0.99472 (SEM 0.00059), C 0.999637 (SEM 0.000095);
+  dispatch 0.99508, 1 in 203, 129 a year, $1.94M. Hand 4.2e-3 (1 in 240).
+- Relief (Power_Need P002 = 2): R 0.99836 (SEM 0.00034), C 0.999759;
+  0.99860, 1 in 715, 37 a year.
+- Airliner2FC3: R 0.99634, C 0.999799; 0.99654, 1 in 289, 91 a year.
+  With the relief: R 0.99974, C 0.99986 (hand 1 in 2,300).
+- What If on Airliner2, 50 paired trials, 1 core (not gated): perfect
+  FC_1 and FC_2, Reliability 99.606 % (+0.134 pts +/- 0.074); perfect
+  APU, Gen_1 and Gen_2 99.876 % (+0.404 pts +/- 0.069). Its verdict line
+  ranks by Availability, which is not the measure here.
+- Relief, APU cut: C 0.999055 (1 in 1,060); exact (phase 8, 1.7 h,
+  ignore repairs, standby active, dependencies up) 0.999251305 (1 in
+  1,335). Gen_1 cut: C 0.998227 (1 in 564); exact 0.997893247 (1 in
+  475); standby absent 0; dependencies down 0.
+- If-your-number rows, 20 trials: no dependency R 0.89605 (1 in 10
+  held); standby logic off R 0.99315 (1 in 152).
+- Faults a year: APU 26,280 x 0.75 / 1,000 = 19.7; generators 26,280 x
+  2 x 1.8 / 5,000 = 18.9. Departures held for each fault (2.37, 1.87,
+  2.0, 4.67) from a fault time uniform over the running time and the
+  repair law (see gen_tutorial_models.py).
+////
 
 === You will learn
 
-* How to read a plain-English systems description and recognize which
-  chapter's mechanism each sentence is quietly asking for.
-* How to defend a modelling choice when two subsystems you built
-  separately turn out to interact in a way the brief never spelled out.
-* Why "the redundancy is on the canvas" and "the redundancy works" are
-  different claims — and why simulation, not inspection, is how you
-  tell them apart.
+* Turn a written description of an aircraft into phases, k of n, cold
+  standby and dependencies, and say what each choice assumes.
+* Find which system holds the most departures before you pay for a
+  change.
+* Compare a hardware change with a rule change: in dispatch
+  reliability, in money and in risk in flight.
 
 === You need
 
-* Every chapter so far. This capstone leans hardest on
-  <<ch-standby>>, <<ch-dependency>>, <<ch-events>>, <<ch-phasing>>,
-  <<ch-capacity>>, and <<ch-cost>>, in no particular order — the brief
-  below does not tell you which one applies where.
-* A blank model. Start `File → New` and build from the brief. (A
-  reference solution exists — `models/Flight1.rbds` — but it is
-  deliberately not linked here. Build first; the link is in
-  <<flight-worked-answer>>, below, once you have numbers of your own
-  to compare it against.)
+* Phases, the *Mission* flag, dispatch reliability, relief and
+  deferral: <<ch-phasing>>.
+* k of n: <<ch-voting>>.
+* Cold standby, *k**, *Priority*, *Auto Prob* and *Manual Time*:
+  <<ch-standby>>.
+* A dependency with *Idle %* 100: <<ch-dependency>>.
+* Repair times and pre-repair delays: <<ch-repair>> and <<ch-crews>>.
+* *What If* and *Out of Service*: <<ch-testing-fixes>>.
+* The exact solver, with its *Standby* and *Dependencies* treatments:
+  <<ch-exact>>.
+* The ceiling of a change, a perfect part: <<ch-capstone>>.
+* For the worked answer: `models/Airliner2.rbds` and
+  `models/Airliner2FC3.rbds`.
++
+opsmodel:Airliner2[]
++
+opsmodel:Airliner2FC3[]
 
 === The brief
 
-You are the reliability engineer for a short regional hop, gate to
-gate. Two hours, four phases: **Taxi** (12 minutes), **Climb** (18
-minutes), **Cruise** (78 minutes), **Approach** (12 minutes). Build
-the mission as one continuous run — this is a single flight, not a
-shift that repeats.
+The airline of <<ch-phasing>> now uses the hydraulic relief, with a
+repair on the same day. A large partner airline wants to buy seats on
+its flights. The head of operations sends you this memo:
 
-Before pushback, dispatch runs a weather and load check. It clears the
-flight to depart 98% of the time; the other 2% the flight is scrubbed
-at the gate before anything else happens.
+____
+From next year, the partner contract sets a technical dispatch
+reliability of 99.75 %: at most 1 departure in 400 held for a technical
+fault. Our records say that we hold about 1 in 200.
 
-Propulsion is two engines, feeding a common thrust requirement. The
-flight plan calls for 150 units of combined thrust; each engine is
-rated for 75 nominal but can be pushed to 100 in an emergency. Both
-engines wear out — Weibull, shape 2.0, characteristic life 8 operating
-hours — and work hardest in **Climb** (call it ×1.8 the baseline wear
-rate), easiest in **Cruise** (×0.6), with **Taxi** and **Approach** in
-between (×1.0 and ×1.4). A dead engine cannot be restarted in flight.
+The maker of the aircraft offers a third flight computer: $250,000 for
+each aircraft, $3 million for the fleet. Their sales engineer says that
+it "removes the main cause of technical holds".
 
-Hydraulic System 1 is driven off Engine 1's accessory gearbox —
-Exponential, mean 50 hours, and a crew can reset it to a backup
-circuit in about 3 minutes when it acts up.
+Does the third computer bring us to 99.75 %? If it does not, what does?
+What does each choice cost us?
+____
 
-Electrical power comes from an engine-driven Main Generator
-(Weibull, shape 2.0, characteristic life 10 hours, no in-flight
-repair) backed by an Auxiliary Power Unit that sits cold and
-unstressed until it is needed, then spins up in about 72 seconds
-(Exponential once running, mean 15 hours, no in-flight repair
-either). The Avionics Suite downstream of the bus fails on its own
-schedule too — Exponential, mean 40 hours, about a 72-second
-circuit-breaker reset when it trips.
+A held flight costs about $15,000, as in <<ch-phasing>>. A diversion to
+another airport costs about $40,000 (assumed: fuel, passenger care, and
+a crew and an aircraft in the wrong place).
 
-Cost analysis is on: $50 000 for every hour the aircraft is fully
-grounded, $2 000 for every unit of thrust the engines fall short of
-the 150-unit plan, for every hour the shortfall lasts.
+=== The aircraft
 
-=== Your task
+Read the description. Draw the blocks and the phases on paper before
+you open a model. The time unit of the model is the hour.
 
-Build it. Some starting questions, not a checklist to tick in order:
+*The schedule.* Each of the 12 aircraft flies 6 flights a day, about
+26,280 flights a year. A cycle is a turnaround at the gate (0.7 h),
+then the flight: pushback 0.05 h, taxi out 0.2 h, take-off 0.05 h,
+climb 0.3 h, cruise 0.7 h, descent 0.3 h, landing 0.1 h and taxi in
+0.1 h. The flight takes 1.8 hours from gate to gate.
 
-* Which of <<ch-voting>>'s vote and <<ch-capacity>>'s flow limits does
-  "two engines, a combined thrust requirement, emergency headroom"
-  actually describe? They are not the same mechanism, and they do not
-  produce the same story when one engine dies.
-* The dispatch check happens once, at the gate, with no operating
-  clock. What kind of element in this engine matches that description,
-  and how is it different from a block?
-* Which failures in the brief can a crew address in the air, and which
-  cannot? The brief tells you this for every system — assigning a
-  repair distribution (or none) to each block *is* the decision, even
-  if you make it without noticing you made it.
-* Read the hydraulic paragraph again. Is anything in this model
-  described as depending on anything else?
-* Set the mission to 2000 trials before you trust a single number —
-  <<ch-trials>>'s own rule, and this chapter's headline metric is a
-  coin-flip one.
+*Engines.* Two engines, Eng_1 and Eng_2. An engine shuts down in flight
+about once in 50,000 engine hours (exponential). At the gate, the
+engines are off. Work on an engine fault starts after 4 hours (an
+engine specialist and parts), then takes about 8 hours (lognormal,
+standard deviation 4 h).
 
-[TIP]
-====
-This is a go/no-go mission, not a system that cycles up and down for
-a shift. Which of this book's metrics — Availability or Reliability —
-answers "did the flight complete," and which Run panel setting
-makes the run last exactly one flight?
-====
+*Electrical power.* Each engine drives a generator, Gen_1 and Gen_2
+(5,000 hours each). The auxiliary power unit (APU) drives a third
+generator (1,000 hours of APU running). The APU supplies the aircraft
+at the gate and runs until the engines are started at pushback. In
+flight it is off, and it does not age. When a source fails, the APU
+starts by itself 9 times in 10, at once. If it does not start, the crew
+starts it by hand in 15 minutes (0.25 h).
 
-=== Before you run it
+*Hydraulics.* Three systems, as in <<ch-phasing>>. The pumps of Hyd_1
+and Hyd_2 are driven by the engines; Hyd_3 has an electric pump. Each
+system fails about once in 3,000 hours. At the gate, the hydraulic
+systems are not loaded.
 
-Write down two numbers before you press F5 for real:
+*Flight computers.* Two flight computers, FC_1 and FC_2, 15,000 hours
+each. They run all the time, at the gate too. Either one can fly the
+aircraft.
 
-. Your guess at Reliability, as a percentage, for 2000 trials.
-. A prediction: does losing Engine 1 alone cost the flight the same
-  as losing Engine 2 alone, or a different amount? Say why, in one
-  sentence, before you have data.
+*Repairs.* Each fault, except an engine fault, gets a line repair: work
+starts after 2 hours, then takes about 3 hours (lognormal, standard
+deviation 1.5 h). Each station has an engineer.
 
-Keep both. You will want them in a few minutes.
+*The dispatch rules (the MEL today).* To leave the gate, the aircraft
+needs both engines, all three electrical sources, 2 of the 3 hydraulic
+systems (the relief of <<ch-phasing>>) and both flight computers. With
+a third flight computer, it needs 2 of the 3.
 
-=== Check your build
+*The flight.* The aircraft needs both engines from pushback to the
+landing, and one engine for the taxi in. It needs 2 of the 3 hydraulic
+systems for the taxi out, the take-off and the landing, and 1 in the
+climb, the cruise and the descent. One flight computer is enough in
+flight. The company rule for electrical power is: *with only one source
+left, land at the nearest suitable airport.* That is a diversion, and
+the flight does not end normally. The taxi in needs one source.
 
-A few low-spoiler sanity numbers, not the full answer:
+*The relief that nobody uses.* The master MEL (MMEL) of the aircraft
+type allows dispatch with one of the three electrical sources
+inoperative: the APU, or one engine generator if the APU runs for the
+whole flight. It is Category C: repair within 10 calendar days. The
+airline's own MEL does not use this relief today. The relief is
+simplified for the example.
 
-* Weather scrubs should land near 2% of your 2000 runs. If you see
-  roughly 98% instead, you have the event's convention backwards: its
-  *Success probability* (<<ch-events>>) is the chance that it works, so
-  a 2 % scrub is 0.98. It is easy to wire that upside down.
-* With both engines healthy, most of your mission time should read
-  Green. If you see heavy Yellow time even with nothing failed, check
-  your thrust numbers against the brief's 150-unit demand — a mistyped
-  capacity value shows up as a permanent, not occasional, shortfall.
-* If Reliability comes back at 0.00 or 1.00 across all 2000 trials,
-  something upstream is wired wrong (usually the dispatch event, or a
-  link direction) — not a single block in this brief is that certain
-  or that safe on its own.
+=== Predict first
 
-Get real numbers before reading on.
+. Which part holds the most departures today: the flight computers, the
+  APU, the generators or the engines?
+. Does the third flight computer meet 1 in 400?
+. With one electrical source inoperative for 10 days at a time, about
+  how many diversions a year does the fleet get: 0.1, 1 or 10?
+
+=== Your study
+
+Do the study yourself before you read the worked answer.
+
+. *The model.* Build the aircraft from the description, or open
+  `models/Airliner2.rbds` and compare it with your sketch. For each
+  sentence of the description, say which element or cell models it.
+. *Today.* Run it. Give the dispatch reliability, the held flights a
+  year and their cost. Check the number by hand.
+. *Where the holds come from.* Find the share of the holds for each
+  system, by hand and with ceilings in *What If*.
+. *The third computer.* Model it. Does it meet 1 in 400?
+. *The relief.* Model the MMEL electrical relief. Does it meet 1 in 400?
+. *The price in flight.* With one source inoperative, what is the
+  chance of a diversion on each flight? For how long can the aircraft
+  fly like that?
+. *The answer.* Write to the head of operations: what to do, what it
+  costs, how sure you are, and what the model leaves out.
 
 [[flight-worked-answer]]
-=== One worked answer
+=== A worked answer
 
-There is no single correct file for an open brief like this one — two
-careful readers can make different, equally defensible choices about
-the questions in "Your task" and land on different numbers. What
-follows is *one* valid build, not *the* answer key. Use it to check
-whether your numbers are in the same neighborhood, and more
-importantly, whether the *shape* of your result — which failures cost
-the flight and which merely cost money — matches what the brief
-actually described.
+The numbers below come from one core and 50 trials of 1,000 flights.
+Each run takes about 75 seconds. To get the same numbers, set *Cores*
+to 1 on the *Run* panel (<<ch-trials>>).
 
-opsmodel:Flight1[]
+==== Step 1: the model
 
-[[fig-flight1-loaded]]
-.Flight1: dispatch, engines, hydraulic and avionics system
-image::flight1-loaded.png[Flight1 loaded: dispatch event, twin engines into a thrust manifold, hydraulic pump, generator cold-standby pair, avionics]
+. Select *File → Open* and open `models/Airliner2.rbds`.
+. Select *File → Save As* and save a copy as `MyAirliner2.rbds`.
 
-Thirteen elements: one dispatch event, two engines feeding a
-capacity-limited thrust manifold, a dependent hydraulic pump, a
-cold-standby generator pair, and an avionics block, strung through
-four fixed-length phases.
+[[fig-airliner2-diagram]]
+.Airliner2: four groups in series
+image::airliner2-diagram.png["The Airliner2 diagram, in one row from start to end: Eng_Split, then Eng_1 and Eng_2 into the node Eng_Need (2/2); Power_Split, then Gen_1, Gen_2 and APU into Power_Need (2/3); Hyd_Split, then Hyd_1, Hyd_2 and Hyd_3 into Hyd_Need (2/3); FC_Split, then FC_1 and FC_2 into FC_Need (1/2). Gen_1, Gen_2, Hyd_1 and Hyd_2 have a small D, for a dependency. Each block shows its MTTF and MTTR, and the other details"]
 
-Run 2000 trials:
+Each sentence of the description becomes one mechanism:
 
-[[fig-flight1-results]]
-.Flight1 results at a glance
-image::flight1-results.png[Flight1 Overview tab: 96.1% availability, 82.2% reliability, 3.0% degraded, 3.9% down]
-
-[cols="3,2",options="header"]
+[cols="4,5",options="header"]
 |===
-|Measure |This build
-|Reliability |about 82%
-|Availability |about 96.1%
-|Degraded (Yellow) time |about 3.0%
-|Fully down (Red) time |about 3.9%
-|Weather scrubs |about 1.9% of flights
-|===
-
-Now the question this chapter was actually built to ask. Split the
-2000 runs by which engine failed:
-
-[cols="3,2,2",options="header"]
-|===
-|Which engine failed |Share of all flights |Still completed the mission
-|Engine 1 alone |about 4.6% |0% — every single one
-|Engine 2 alone |about 4.5% |about 88%
-|Both |about 0.3% |0%
-|Neither |about 90.5% |about 86%
+|The description says |The model has
+|A turnaround, then eight stages of the flight |Nine phases. Turnaround
+has *Mission* No; Pushback to Taxi_In have *Mission* Yes. A mission is
+one flight, and the first instant of Pushback is the dispatch rule
+(<<ch-phasing>>).
+|At the gate, the engines are off |Eng_1 and Eng_2 are *Cut* in
+Turnaround. Eng_Need is *Linked* there.
+|Each engine drives a generator and a hydraulic pump |Gen_1 and Hyd_1
+depend on Eng_1, and Gen_2 and Hyd_2 on Eng_2, with *Idle %* 100. At the
+gate, Gen_1 and Gen_2 are Idle, so the APU is the only source.
+|The APU is off in flight and does not age |Power_Need has *Engage
+standby logic for this node* ticked, *k** 2, and the priorities Gen_1
+10, Gen_2 20, APU 30. The APU has *Standby stress* 0.
+|The APU starts 9 times in 10, else 15 minutes by hand |The link from
+the APU into Power_Need: *Auto Prob* 0.9, *Auto Time* 0, *Manual Time*
+0.25.
+|All three sources to leave; one source left is a diversion
+|Power_Need: k=1 in Turnaround, k=3 at Pushback, k=2 from Taxi_Out to
+Landing, k=1 in Taxi_In.
+|The hydraulic systems are not loaded at the gate |Hyd_1 to Hyd_3 have
+a stress of 0 in Turnaround.
+|Both flight computers to leave, one in flight |FC_Need: Linked, then
+k=2 at Pushback and k=1 after.
 |===
 
-Check your "before you run it" prediction now. If you guessed "the
-same amount either way," the capacity manifold's own logic agrees with
-you — 100 units from one healthy engine against a 150-unit plan is the
-same 50-unit shortfall no matter which engine survives. The actual
-numbers disagree, completely. Read one Engine-1-alone run's event log
-to see why:
+The cold standby node gives the APU its two jobs. At the gate,
+Power_Need needs 1 source, and only the APU is not Idle, so the APU
+runs. At Pushback the node needs 3, so the generators come back and the
+APU keeps running. From Taxi_Out it needs 2, so the input with the
+lowest priority, the APU, goes back to standby. When a generator fails
+in flight, the APU starts again.
 
-----
-0.500000   Block   Engine_1        Failed    Operating_time=0.565413
-0.565413   Block   Engine_1        Done      No_repair
-0.565413   Block   Hydraulic_Pump  Idle      Dependence
-0.565413   Node    Thrust_Manifold Degraded  1-1/2_df5_ur6
-0.565413   System  State_change    Red       _d1
-----
+. Select *Data*, then click *Phases…*. Select the *Nodes* tab.
 
-The manifold does exactly what it was built to do — `Degraded`, not
-`Bad`, because one engine is still delivering. But `Hydraulic_Pump`
-goes `Idle` on the same event, tagged `Dependence`, and *that* is what
-drags the whole system to `Red`. The brief's own sentence — "Hydraulic
-System 1 is driven off Engine 1's accessory gearbox" — was the
-dependency the whole time. It does not appear as a warning label. It
-reads exactly like the rest of the systems description, and it costs
-the flight in series, with no capacity margin or vote left to forgive
-it, the moment Engine 1 specifically is the one that dies.
+[[fig-airliner2-phases]]
+.The needs of Power_Need, phase by phase
+image::airliner2-phases.png["The Phases window for Airliner2. On the left, the table Phases (duration & mission) lists nine phases with Mission, Dist and Params (the duration in hours): 1 Turnaround, No, Fixed, 0.7; 2 Pushback, Yes, Fixed, 0.05; 3 Taxi_Out, 0.2; 4 Take_Off, 0.05; 5 Climb, 0.3; 6 Cruise, 0.7; 7 Descent, 0.3; 8 Landing, 0.1; 9 Taxi_In, 0.1. On the right, the Nodes tab is selected. The row Power_Need has Phased ticked and the cells k=1, k=3, k=2, k=2, k=2, k=2, k=2, k=2 and k=1. The other rows are the other nodes"]
 
-If your own file shows this same asymmetry, you caught the gearbox
-sentence and modelled it. If your two engines behave symmetrically,
-you built a real, coherent aircraft — just not quite this one, and
-that is a legitimate outcome for an open brief. Go check which is
-true of your file before reading further: is Engine 1 special in your
-model, the way the brief's prose says it should be?
+. Close the window with *Cancel*.
+
+==== Step 2: today
+
+. Press kbd:[F5].
+. In the *Results* panel, select *Tables*, then *Summary*.
+
+*Reliability* is about *0.99472* (SEM 0.0006), and *Conditional
+reliability* is about *0.99964* (SEM 0.0001). So:
+
+****
+Dispatch reliability = 0.99472 / 0.99964 = about 0.9951
+
+About 1 departure in 203 is held. For the fleet, that is about 129
+flights a year, about $1.9 million.
+****
+
+The records of the airline say 1 in 200. The model agrees with them,
+so you can use it to compare changes.
+
+*Check it by hand.* For each part, multiply its faults in a cycle by
+the departures that each fault holds. A line repair ends about 5 hours
+after the fault (2 hours plus a mean of 3), and the departures are 2.5
+hours apart. So a fault holds the next departure and often the one
+after it. The departures held for each fault come from the repair time
+and from when the fault occurs in the cycle (a short calculation, not
+shown).
+
+[cols="3,4,2,2",options="header"]
+|===
+|Part |Faults in a cycle |Departures held for each fault |Held in a
+cycle
+|APU |0.75 h / 1,000 h |2.37 |1.78 × 10^-3^
+|Gen_1, Gen_2 |2 × 1.8 h / 5,000 h |1.87 |1.35 × 10^-3^
+|FC_1, FC_2 |2 × 2.5 h / 15,000 h |2.0 |0.67 × 10^-3^
+|Eng_1, Eng_2 |2 × 1.8 h / 50,000 h |4.67 |0.34 × 10^-3^
+|Hydraulics |two systems down at the same time | |about 0.1 × 10^-3^
+|*Total* | | |*4.2 × 10^-3^, 1 in 240*
+|===
+
+By hand the answer is 1 in 240, and the simulation gives 1 in 203. The
+difference is a little more than 1 SE of the simulation: 50,000 flights
+see only about 250 holds.
+
+The *Conditional reliability* is not 1: about 1 flight in 2,750 does
+not end normally. An engine shuts down, or a generator fails and the
+APU does not start by itself, so for 15 minutes only one source is
+left.
+
+==== Step 3: where the holds come from
+
+The table answers the first prediction. Together, the APU and the
+generators cause about three quarters of the holds. The flight
+computers cause about one sixth.
+
+Test this with ceilings, as in <<ch-capstone>>. A perfect part shows
+the most that any change to it can give.
+
+. On the ribbon, select the *Analyse* tab. In the *What If* group,
+  click *What If…*.
+. Add a scenario *Perfect flight computers* with two changes:
+  `block:FC_1.fail_params=999999999` and
+  `block:FC_2.fail_params=999999999`.
+. Add a scenario *Perfect APU and generators* with the same change for
+  APU, Gen_1 and Gen_2.
+. Set *Trials* to 50 and click *Run*.
+
+Read the *Reliability* rows. The *Availability* rows count hours, not
+flights, so they do not answer the question. The sentence under the
+table ranks the scenarios by availability: do not use it here.
+
+[cols="4,3,3",options="header"]
+|===
+|Scenario |Reliability |Change vs Base (± 2 SE)
+|Base |99.472 % |
+|Perfect flight computers |99.606 % |+0.134 pts ± 0.074
+|Perfect APU and generators |99.876 % |+0.404 pts ± 0.069
+|===
+
+With perfect flight computers, the dispatch reliability is about
+0.99606 / 0.99964 = 0.9964, 1 in 280. *No flight computer, however
+good, meets 1 in 400.* The sales engineer is wrong: the flight
+computers are not the main cause of the holds.
+
+==== Step 4: the third flight computer
+
+`models/Airliner2FC3.rbds` adds FC_3 (15,000 hours) to the group.
+FC_Need needs 2 of 3 at Pushback and 1 of 3 in flight.
+
+. Open `models/Airliner2FC3.rbds` and press kbd:[F5].
+
+*Reliability* is about 0.99634, and *Conditional reliability* about
+0.99980. The dispatch reliability is about *0.9965, 1 in 289*: about 91
+holds a year. The third computer saves about 38 holds a year, about
+$570,000. It pays back the $3 million in more than 5 years, and the
+airline still misses the contract.
+
+FC_3 is a new block, so the two models do not use the same random
+numbers, and their difference has the noise of both runs (about
+0.0008). The paired ceiling of Step 3 gives the same answer.
+
+==== Step 5: the electrical relief
+
+With the relief, the aircraft can leave with 2 of the 3 sources.
+
+. Open `MyAirliner2.rbds`. Select *Data*, then click *Phases…*, and
+  select the *Nodes* tab.
+. Double-click the *Pushback* cell of *Power_Need*. Set *Value* to 2 and
+  click *OK*.
+. Click *OK* to close the window, and press kbd:[F5].
+
+*Reliability* is about 0.99836, and *Conditional reliability* about
+0.99976. The dispatch reliability is about *0.9986, 1 in 715*: about 37
+holds a year. The relief saves about 92 holds a year, about $1.4
+million, and it meets the contract.
+
+How sure is this? The SEM of the Reliability is about 0.00034, so
+99.86 % is about 3 SE above 99.75 %. As in <<ch-capstone>>, that margin
+is only the noise of the trials. It does not cover data that is wrong.
+
+Most of the holds that are left come from the flight computers and the
+engines. With the third computer *and* the relief, about 1 departure in
+2,300 is held (hand: the engines' 0.34 × 10^-3^, and two faults at the
+same time). After the relief, the third computer saves about 18 holds
+a year, about $260,000: more than 11 years to pay back.
+
+==== Step 6: the price in flight
+
+The relief keeps the flight out of the hold, but the aircraft flies
+with one source less. The model repairs each fault about 5 hours after
+it occurs, as before. But the MMEL lets the aircraft fly for 10 days
+with the source inoperative. So find the chance of a diversion on each
+of those flights.
+
+. On the canvas, right-click *APU* and select *Out of Service → Cut —
+  down for the whole run*.
+. Press kbd:[F5]. *Conditional reliability* is about 0.99906, 1 in
+  1,060.
+. Right-click *APU* and select *Out of Service → In Service*. Do the
+  same steps for *Gen_1*: *Conditional reliability* is about 0.99823,
+  1 in 564.
+
+Check these numbers with the exact solver (<<ch-exact>>). With Gen_1
+Cut:
+
+. Select *Analyse → Analytical…*.
+. Tick *Ignore: Repairs*. Set *Phase* to *8. Landing* and *Mission
+  time* to 1.7 hours: the landing ends 1.7 hours after the pushback
+  starts.
+. Set *Standby* to *Treat as fully in service* and *Dependencies* to
+  *Treat as up*. Click *Compute*.
+
+[[fig-airliner2-gen1-exact]]
+.The exact solver: one flight with Gen_1 inoperative
+image::airliner2-gen1-exact.png["The Analytical Analysis window for Airliner2 with Gen_1 out of service. Settings: Mode Reliability — no repairs, R(t); Mission time 1.7 hours; Ignore: Repairs ticked; Phase 8. Landing; Standby Treat as fully in service; Dependencies Treat as up. A note says that phase 8 (Landing) is analysed as if the system stayed in it the whole time, with standby paths fully in service, every dependency up and repairs ignored. The Summary tab shows Reliability at 1.7 hours 0.99789 (99.79 %), and the other measures"]
+
+The solver gives *0.997893*, 1 in 475. By hand, the flight fails if
+Gen_2, the APU or an engine fails in 1.7 hours:
+
+****
+exp(−1.7 / 5,000 − 1.7 / 1,000 − 2 × 1.7 / 50,000) = 0.997894
+****
+
+With the APU Cut, the solver gives 0.999251, 1 in 1,335 (by hand,
+exp(−2 × 1.7 / 5,000 − 2 × 1.7 / 50,000)).
+
+Here, the two treatments are not free choices:
+
+* *Treat as up* is exact for this dependency. The generators depend on
+  the engines, but the engines are in series before them: when an
+  engine fails, the aircraft is already down. *Treat as down* removes
+  the generators and gives 0.
+* *Treat as fully in service* gives the APU its life for all of the 1.7
+  hours. With Gen_1 inoperative, the APU runs for the whole flight, so
+  that is correct. *Treat as absent* gives 0: with only Gen_2, one
+  source is left.
+
+The simulation agrees within 2 SE (1 in 1,060 and 1 in 564). It also
+counts the taxi in and the other systems.
+
+Now the deferral. The fleet has about 19.7 APU faults a year (26,280 ×
+0.75 / 1,000) and 18.9 generator faults (26,280 × 2 × 1.8 / 5,000).
+Diversions a year = faults a year × flights with the source
+inoperative ÷ the N of "1 in N" (1,335 for the APU, 475 for a
+generator):
+
+[cols="4,2,3,2",options="header"]
+|===
+|The source stays inoperative for |Flights |Diversions a year (APU +
+generators) |Cost a year
+|The next repair, about 5 hours |2 |0.03 + 0.08 = 0.1 |$4,000
+|The rest of the day |3 |0.04 + 0.12 = 0.2 |$6,000
+|3 days |18 |0.27 + 0.72 = 1.0 |$40,000
+|The MMEL's 10 days |60 |0.89 + 2.39 = 3.3 |$130,000
+|===
+
+A diversion is not an accident: the aircraft can fly on one generator.
+The real danger is the loss of all three sources. With Gen_1 inoperative, that needs Gen_2 and the APU to
+fail in the same flight: about (1.7 / 5,000) × (1.7 / 1,000) = 5.8 ×
+10^-7^. With 10-day deferrals, that is about once in 1,500 years for
+the fleet.
+
+==== Step 7: if your numbers differ
+
+Your own model can give other numbers. Before you trust them, find out
+why:
+
+* *About 99.5 % (1 in 200):* your model agrees with this one.
+* *About 99.6 % (1 in 240):* near the hand check. That is noise, or a
+  small difference in the data. It does not change the answer.
+* *About 89.7 % (1 in 10):* the generators do not depend on the
+  engines, or the engines are not Cut at the gate. Then the generators
+  supply the gate and the APU waits in cold standby. At each Pushback,
+  all three sources must be up at the first instant, and the automatic
+  start of the APU fails 1 time in 10. Add the dependency
+  (<<ch-dependency>>).
+* *About 99.3 % (1 in 130 to 150):* *Engage standby logic for this
+  node* is not ticked on Power_Need. Then the APU runs for the whole
+  flight: 2.5 hours a cycle, not 0.75, so it fails three times as
+  often.
+* *A dispatch reliability of 1, or a Conditional reliability equal to
+  the Reliability:* examine the *Mission* flags. Turnaround must have
+  *Mission* No, and Pushback *Mission* Yes.
+
+=== Answer the head of operations
+
+____
+*Do not buy the third flight computer to meet the contract.* The model
+of the fleet agrees with our records: today we hold about 1 departure
+in 200, about 130 flights a year ($1.9 million). Three quarters of the
+holds come from the electrical system: the APU and the two generators.
+The flight computers cause about one sixth. With the third computer we
+would hold about 1 in 290, and still miss 1 in 400. Even a flight
+computer that never fails gives only 1 in 280.
+
+*Adopt the MMEL relief for one electrical source, with a company limit
+of 3 days.* With it, we hold about 1 departure in 715 (99.86 %, about 3
+SE above the target). That saves about 92 held flights a year, about
+$1.4 million. Each flight with a generator inoperative has a chance of
+about 1 in 475 of a diversion (1 in 1,335 with the APU inoperative). At
+3 days, that is about 1 diversion a year ($40,000); at the full 10 days,
+about 3. A loss of all electrical power stays below once in 1,000 years
+for the fleet.
+
+*Buy the third computer later, if at all.* After the relief, it saves
+about 18 holds a year, about $260,000, against $3 million.
+____
+
+The numbers come from 50,000 simulated flights on one core, and the
+data are assumed. The safety department of the airline, not the model,
+decides which deferral risk it accepts.
 
 .Limits of this model
 [NOTE]
 ====
-Two things worth stating plainly rather than discovering by surprise.
-First, Reliability here is zero-tolerance, exactly like every earlier
-reliability chapter: the Main-Generator-fails-APU-recovers case still
-counts as a failed mission even though the bus is back up in 72
-seconds and the flight finishes the leg without another incident — a
-transient Red excursion is still a Red excursion. Second, the
-dependency mechanic only supports the all-or-nothing case this book
-has shown since <<ch-dependency>> (100% Idle) — a real hydraulic
-crossfeed would likely degrade Hydraulic System 1 partially, not idle
-it completely, so this brief's numbers are as pessimistic on that
-point as the engine can currently express. And as with every earlier
-capstone: every failure here is drawn independently, the dollar
-figures are teaching numbers chosen to make the arithmetic legible,
-not real aircraft economics, and no fault-tree detail from an actual
-airworthiness process is anywhere in this thirteen-element model.
+* *The model repairs a deferred source in about 5 hours.* The 3-day and
+  10-day deferrals were calculated by hand. During a long deferral, a
+  second fault holds the aircraft: a few more holds a year that the
+  model does not show.
+* *No nights and no base.* The aircraft flies one flight after another,
+  and each station has an engineer and parts.
+* *The electric pump of Hyd_3 does not depend on electrical power*, and
+  the APU does not depend on fuel or a battery. The emergency generator
+  and the battery of a real aircraft are not in the model. They make a
+  loss of all power less likely than the model says.
+* *Each engine fault holds the most departures*, but the engine repair
+  time (4 h plus 8 h) is a guess. A spare engine at the base changes it.
+* *A source works or it does not.* A generator that trips and resets
+  is not in the model.
+* *Assumed data.* Real rates, MEL conditions and times come from the
+  records of the operator and the maker. The MEL relief here is
+  simplified.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |The brief leaves some numbers undetermined — you had to just pick
-a value with nothing in the prose to anchor it. Name two such choices
-in your own file, and say which direction the headline Reliability
-would move if you had picked differently.
-|2 |Why does this model need two separate dollar rates (`redcost` and
-`lostcost`) instead of one? What real cost does each represent for
-this specific flight?
-|3 |Suppose the brief's author made an error, and Hydraulic System 1
-is actually crossfed from *both* engines, independent of which one
-fails. Which numbers in the worked-answer table would you expect to
-change, and in which direction?
-|4 |Name the field that keeps the APU at zero stress while it waits
-unused, and what would happen to this model's realism if that field
-were 1.0 instead.
-|===
+. Why is the APU the biggest cause of holds, though it runs for less
+  than an hour in each cycle?
+. In Airliner2, Turnaround has *Mission* No. A generator fails at the
+  gate. Does that lower the *Conditional reliability*?
+. With the relief, the airline lets Gen_1 stay inoperative for the full
+  10 days. Why does the dispatch reliability of the simulation not show
+  the cost?
+. *In the tool:* in the *Phases* window of Airliner2, set the cells of
+  Power_Need from Taxi_Out to Landing to 1. Predict the dispatch
+  reliability and the *Conditional reliability*, then run.
+. The maker also offers an APU that fails once in 3,000 hours, for
+  $40,000 an aircraft. By hand, about how many holds a year does it
+  save, without the relief? Does it meet 1 in 400?
 
 .Answers
 [%collapsible]
 ====
-This chapter has no single answer key — two honest builds can
-legitimately disagree. What follows discusses the reference build's
-own choices, not a scorecard for yours.
-
-. The brief pins down most of the numbers — the engines' 8-hour
-   characteristic life, the 72-second APU spin-up, the 3-minute
-   hydraulic reset — so the open choices are about *how*, not *how
-   much*. Two from the reference build: how hard the hydraulic pump
-   depends on Engine 1 ("driven off the accessory gearbox" says
-   nothing about what is left when the engine stops; this build makes
-   the pump go fully Idle, the most pessimistic reading — a partial
-   dependency would push Reliability up), and whether anything but
-   the engines wears faster in Climb (the brief gives stress factors
-   only for the engines; this build leaves the generators and the pump
-   at a steady rate — phase stress on them too would push Reliability
-   down). Your own file almost certainly made at least one choice of
-   the same kind: something the brief left to your judgement.
-. `redcost` prices the hours the *whole aircraft* is grounded — a
-   fixed, lump consequence, modelled as an hourly rate the way every
-   earlier capstone has done. `lostcost` prices something continuous
-   and partial: thrust actually missing from the 150-unit plan,
-   which can happen *without* the aircraft being fully down at all
-   (one engine out, still flying, still short). One flight can rack
-   up either cost alone, or both at once — they are not
-   interchangeable, and collapsing them into one rate would erase
-   the very distinction <<ch-capacity>> exists to teach.
-. Reliability should rise, and the Engine-1/Engine-2 asymmetry in the
-   worked-answer table should vanish: with the dependency gone,
-   losing either engine alone becomes an ordinary capacity shortfall
-   — Yellow, a `lostcost` bill, and (usually) a completed flight,
-   for both engines symmetrically. The reference build's ~82% is a
-   pessimistic number *because* of the gearbox sentence; remove it
-   and the true redundancy the manifold was built to provide finally
-   shows up in the numbers.
-. `SbStress` (0.0 in the reference build, and a new block's
-   default). At 1.0, the APU would age at full rate while sitting
-   parked and unused — a *hot* standby, not the cold one the brief
-   actually described ("sits cold and unstressed until it is
-   needed"). The model would quietly become less realistic: an APU
-   that has been wearing out the whole flight even though it never
-   ran would fail more often than a real cold-stowed unit ever would.
+. *It fails often, and its faults occur at the gate.* A generator lasts
+  five times as long. A fault of the APU at the gate holds the next
+  departure at once, and often the one after it: 2.37 on average.
+. *No.* A fault at the gate can hold the flight. A held flight does not
+  begin, and the Conditional reliability counts only the flights that
+  leave.
+. *The model repairs Gen_1 about 5 hours after the fault.* The 10 days
+  are only in the deferral table of Step 6.
+. *Dispatch about 99.5 %; Conditional reliability nearer 1.* The
+  dispatch rule does not change, but the diversions with one source left
+  are no longer counted. The run shows what the company rule costs, not
+  what is safe.
+. *About 31 holds a year, about $470,000, for $480,000.* The APU's holds
+  are 1.78 × 10^-3^ a flight, about 47 a year. An APU that lasts three
+  times as long has a third of the faults. *No:* 4.2 − 1.2 = 3.0 ×
+  10^-3^, 1 in 330.
 ====
 
-=== Exercise
+=== Going further: the study from the command line
 
-The airline wants one more nine of reliability, without adding any new
-redundancy — no third engine, no second APU. You have three honest,
-single-number levers already on the table: the engines' characteristic
-life, the hydraulic pump's dependency, and the generator's bus-transfer
-delay. Pick one, write one sentence defending why you picked it over
-the other two, change only that number, and run 2000 trials. Did you
-clear 90%? If not, name what is still costing you reliability that a
-single-number change on your chosen lever could never reach.
+[source,bash]
+----
+raptor run MyAirliner2.rbds -j 1 --metrics Reliability,Conditional_Reliability
+raptor whatif MyAirliner2.rbds -j 1 --name "Perfect flight computers" \
+    --change block:FC_1.fail_params=999999999 --change block:FC_2.fail_params=999999999
+raptor edit MyAirliner2.rbds out-of-service Gen_1 --in-place
+raptor analytic MyAirliner2.rbds --phase 8 --ignore repairs --at 1.7 \
+    --standby active --dependencies up
+raptor edit MyAirliner2.rbds out-of-service Gen_1 --state in-service --in-place
+----
 
-.Answer
-[%collapsible]
-====
-Of the three levers, the dependency is the one that costs
-nothing physically to fix (rewiring a hydraulic crossfeed line is a
-paperwork and routing change, not a heavier engine or a faster
-switch) and it is also the single biggest lever on the table — the
-worked answer's own numbers show Engine-1 losses going from 0%
-survival to something close to Engine-2's ~88% the moment the
-dependency is removed, which alone is worth several points of
-Reliability. Characteristic life and switch delay both move the
-number too, but neither erases an entire failure mode the way
-finding and cutting one bad dependency does — the same lesson
-<<ch-dependency>> taught with two blocks, now worth defending with
-thirteen.
-====
+The `--set` option of `raptor run` cannot change a phase cell. Change
+the need at Pushback in the *Phases* window, then run.
 
 === What you learned
 
-* A brief, not a click-path, is what reliability work actually looks
-  like — <<ch-phasing>> through <<ch-cost>>'s techniques do not
-  announce themselves; a plain sentence in a systems description is
-  the only signal you get.
-* Two subsystems that look independent on the canvas can be wired
-  together by one sentence in a systems description, and that single
-  sentence can silently cancel out redundancy you built somewhere else
-  entirely — <<ch-dependency>>'s own lesson, this time costing you a
-  weak-link investigation to notice instead of being handed to you on
-  page one.
-* "Defend the answer" means checking that your numbers are the ones
-  *your own* modelling choices predict — not that they match this
-  chapter's table. Two careful engineers can read the same brief and
-  ship two different, equally honest aircraft.
+* A brief becomes a model one sentence at a time: a phase, a k, a cold
+  standby, a dependency or a Cut. Write the list, and compare it with
+  the model.
+* Find where the holds come from before you buy a fix. A ceiling in
+  *What If* shows the most that a change can give.
+* A rule change can do more than hardware. The relief moves the risk
+  from the gate into the flight, so the length of the deferral sets its
+  price.
+* Use the exact solver to check one flight. Choose its standby and
+  dependency treatments from how the aircraft works.
 
-That is the whole toolbox, spent on one last machine with nobody
-holding your hand. Go point it at something that matters to you.
+This is the last chapter of the guide. The appendices give the
+glossary and the background of reliability block diagrams.
