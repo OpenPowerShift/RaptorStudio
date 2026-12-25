@@ -26,7 +26,6 @@
 *** xref:user-guide-operations:ch11-capacity.adoc[Megawatts, Not Just Up or Down]
 *** xref:user-guide-operations:ch12-cost.adoc[What an Outage Costs]
 *** xref:user-guide-operations:ch-capstone-windfarm.adoc[Capstone: The O&M Contract]
-*** xref:user-guide-operations:ch-capstone-line.adoc[Capstone: The Line That Paid for Its Spares]
 ** xref:user-guide-analysis:index.adoc[Analysis and insight]
 *** xref:user-guide-analysis:ch13-weaklink.adoc[Weak Links: Blame the Right Part]
 *** xref:user-guide-analysis:ch-drivers.adoc[What Took It Down?]

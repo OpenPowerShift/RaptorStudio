@@ -8,11 +8,11 @@ Raptor 7 workbook: new structure, new examples, new model files. Written in Simp
 
     book.adoc            master chapter list (reading order; used by the
                          Antora build, link checks and MCP reference generation)
-    chapters/            30 chapters (ch00–ch18 + ch-dependency
+    chapters/            29 chapters (ch00–ch18 + ch-dependency
                          + ch-events + ch-phasing + ch-transients
                          + ch-exact + ch-gauge-network + ch-crews
                          + ch-capstone-windfarm + ch-drivers
-                         + ch-capstone-line + ch-capstone-flight)
+                         + ch-capstone-flight)
                          + 3 appendices (glossary,
                          IEC 61078, developer options) — reading order
                          is book.adoc's own include:: list, not filename
