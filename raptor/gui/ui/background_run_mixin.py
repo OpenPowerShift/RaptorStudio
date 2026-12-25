@@ -959,6 +959,9 @@ class BackgroundRunMixin(_Base):
             (logs, eor, fin, report_data, report_notes, ao_lines, cap_lines,
              cost_lines, units) = state["result"]
             self._push_weak_settings()
+            # Same out-of-service note as the synchronous path: without it a
+            # what-if run (F5 runs here) looked like the model as built.
+            self._note_out_of_service(report_notes)
             # Same safety-bound surfacing as the synchronous path.
             if state.get("run_metadata", {}).get("hit_safety_bound"):
                 report_notes.append(
