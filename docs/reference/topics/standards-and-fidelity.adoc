@@ -81,6 +81,13 @@ only if the order of those events changes.
 
 **Where this port differs on purpose.**
 
+* *A result that differs.* A block or event linked straight into a hierarchy
+  that leads on to several places stops all of them when it fails. Raptor 7
+  stops only the first, and can report a system as up when nothing feeds it
+  (https://github.com/OpenPowerShift/RaptorStudio/issues/764[issue 764] works
+  one out by hand). To get the right answer in Raptor 7, put a node between the
+  block and the hierarchy. This is the only case we know of where the two are
+  meant to give different numbers for the same model.
 * The Fixed failure law is offered, although Raptor 7's list lacks it.
   Raptor 7 runs files that use it.
 * Collapse Selection reconnects the links around the group; Raptor 7
