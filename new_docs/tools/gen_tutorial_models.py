@@ -1181,6 +1181,210 @@ def hospital3_fixed() -> dict:
     return _hospital3("Hospital3Fixed", fixed=True)
 
 
+# ---------------------------------------------- Hospital4, Hospital4AB
+# ch-capstone ("What Does a Theatre See?"): Hospital3Fixed (the
+# essential bus as ch-advisor and ch-debugger left it, 2.5 min dark a
+# year) carried on downstream to the six operating theatres. The board's
+# target is 99.995 % for the theatre supply: the minutes in which any
+# theatre is without its critical supply, about 26 a year.
+#
+# Hospital4 is the plant as built ("N": one of each):
+# * Ess_Board: the essential switchboard's theatre section (busbar and
+#   main breaker). Exponential 4,000,000 h (once in about 460 years);
+#   repair lognormal 24 h, sd 12 (isolate, repair, test: about a day).
+# * Feeder: the outgoing breaker and about 200 m of cable in the riser to
+#   the theatre plant room. Exponential 1,460,000 h (once in about 170
+#   years); repair lognormal 16 h, sd 12 (find the fault, then a joint or
+#   a temporary cable).
+# * The theatre UPS, online double conversion, in three parts:
+#   - Battery: its life is its autonomy, fixed 3 h of running at the
+#     theatre load; it runs only while its input is dark (cold standby
+#     in the node Ride_Through, behind Feeder, priority return, Auto
+#     Prob 1, Auto Time 0: the inverter never sees the gap). Its repair
+#     is the time until it is full again, counted from when it ran out:
+#     the rest of the outage that emptied it, then the charge. Fixed
+#     48 h, longer than nearly every outage, so the battery never
+#     recharges in the dark. RAPTOR keeps a block's age between runs,
+#     so the monthly UPS check (trigger UPS_Check, PM 0.25 h) puts it
+#     back to a full 3 h; between checks the short gaps add up (a few
+#     minutes a month at most).
+#   - UPS: rectifier, inverter, controls, fans and capacitors. Exponential
+#     70,000 h (once in 8 years); the maker's engineer, pre-repair
+#     delay lognormal 24 h, sd 12 (the call-out of ch-advisor's firm);
+#     repair lognormal 4 h, sd 2. The load goes to the static bypass.
+#   - Bypass: the static bypass switch, cold standby in the node UPS_Out
+#     (priority 20). Auto Prob 0.95: about 1 UPS failure in 20 drops
+#     the load before the switch closes; then the electrician closes the
+#     maintenance bypass, Manual Time 0.5 h (as with the ATS bypass).
+#     Exponential 500,000 h; repair lognormal 4 h, sd 2.
+# * Theatre_DB: the UPS-backed theatre distribution board. Exponential
+#   2,200,000 h (once in about 250 years); repair lognormal 24 h, sd 12.
+# * IPS_1 to IPS_6: each theatre's isolated power supply panel (the
+#   isolating transformer, its breakers and the insulation monitor), the
+#   IT supply of a group 2 medical location. Exponential 1,750,000 h
+#   each (once in 200 years a panel; six of them: once in 33 years);
+#   repair lognormal 6 h, sd 3, after a pre-repair delay fixed at the
+#   rate IPS_delivery, 24 h: the hospital holds no spare transformer and
+#   the maker delivers next day. The option "a spare on the shelf" is
+#   rate:IPS_delivery=0 (one spare, re-ordered after use; a second
+#   failure within the four-week re-order is about 1 in 400, left out).
+# * All_Theatres: 6 of 6, as the board counts a minute in which any
+#   theatre is dark (the Advisor's M-STR-003 is ignored with that
+#   reason). The board's 99.995 % is saved as the availability target.
+# The values are typical of published survey data for power equipment,
+# rounded for teaching; not data for any product.
+#
+# Hospital4AB is the "2N" design: Ess_Board feeds two paths, A and B,
+# each with its own Feeder, Battery, UPS, Bypass and Theatre_DB (the
+# same data). Each theatre's IPS panel takes either path through an
+# automatic changeover (Changeover_1..6: exponential 4,400,000 h, repair
+# lognormal 4 h, sd 2). Both paths are live, so a node Either_n (1 of 2,
+# not cold) stands for the changeover's switching; its transfer time
+# (under 0.5 s) is left out. Ess_Board stays common to both.
+# Run: 20 years, 1,000 trials (the downstream failures are rare).
+THEATRES = 6
+THEATRE_TARGET = 0.99995
+IPS_DELIVERY = 24
+UPS_BATTERY = {"fail_dist": 19, "fail_params": [3.0],
+               "repair_dist": 19, "repair_params": [48.0],
+               **{k: v for k, v in TEST_PM.items()},
+               "pm_params": [0.25, 0, 0], "pm_triggered": 1,
+               "pm_trig": "UPS_Check", "pm_refresh": 1}
+BATTERY_REASON = ("The battery's life is its autonomy: 3 h of running at "
+                  "the theatre load. Its repair is the time until it is "
+                  "full again, counted from when it ran out: the rest of "
+                  "the outage that emptied it, then the charge.")
+ALL_THEATRES_REASON = ("The board counts a minute in which any of the six "
+                       "theatres is without its critical supply, so all 6 "
+                       "are needed.")
+
+
+def _theatre_path(sfx: str, feed: str) -> tuple[list, list, list]:
+    """Feeder, battery, UPS, bypass and theatre board from `feed`; names
+    end in `sfx` ("" for the one path of Hospital4, "_A"/"_B")."""
+    def n(base: str) -> str:
+        return base + sfx
+    blocks = [
+        {"name": n("Feeder"), "fail_dist": EXP, "fail_params": [1_460_000],
+         **_rep(16, 12)},
+        {"name": n("Battery"), **UPS_BATTERY},
+        {"name": n("UPS"), "fail_dist": EXP, "fail_params": [70_000],
+         **_rep(4, 2), "pre_ldt_dist": LOGN, "pre_ldt_params": [24, 12]},
+        {"name": n("Bypass"), "fail_dist": EXP, "fail_params": [500_000],
+         **_rep(4, 2)},
+        {"name": n("Theatre_DB"), "fail_dist": EXP,
+         "fail_params": [2_200_000], **_rep(24, 12)},
+    ]
+    cold = {"type": "regular", "k": 1, "n": 2, "k_star": 1, "cold": 1,
+            "pr": 1, "autos": 1}
+    nodes = [{"name": n("Ride_Through"), **cold},
+             {"name": n("UPS_Split"), "type": "regular"},
+             {"name": n("UPS_Out"), **cold}]
+    instant = {"a_prob": 1, "auto_time": 0, "man_time": 0}
+    links = [
+        {"from": feed, "to": n("Feeder")},
+        {"from": n("Feeder"), "to": n("Ride_Through"), "cold_pri": 10,
+         **instant},
+        {"from": "Supply_Split", "to": n("Battery")},
+        {"from": n("Battery"), "to": n("Ride_Through"), "cold_pri": 20,
+         **instant},
+        {"from": n("Ride_Through"), "to": n("UPS_Split")},
+        {"from": n("UPS_Split"), "to": n("UPS")},
+        {"from": n("UPS_Split"), "to": n("Bypass")},
+        {"from": n("UPS"), "to": n("UPS_Out"), "cold_pri": 10, **instant},
+        {"from": n("Bypass"), "to": n("UPS_Out"), "cold_pri": 20,
+         "a_prob": 0.95, "auto_time": 0, "man_time": 0.5},
+        {"from": n("UPS_Out"), "to": n("Theatre_DB")},
+    ]
+    return blocks, nodes, links
+
+
+def _hospital4(name: str, two_n: bool) -> dict:
+    spec = _hospital3(name, fixed=True)
+    spec["system"]["num_runs"] = 1000
+    spec["triggers"] = [*HOSPITAL_TESTS,
+                        {"name": "UPS_Check", "dist": 19,
+                         "params": [730, 0, 0], "init_used": 100}]
+    spec["rates"] = [{"name": "IPS_delivery", "expr": str(IPS_DELIVERY),
+                      "description": "Wait for a new isolating transformer, "
+                                     "hours (no spare held: the maker's "
+                                     "next-day delivery; 0 with a spare "
+                                     "on the shelf)"}]
+    spec["blocks"].append({"name": "Ess_Board", "fail_dist": EXP,
+                           "fail_params": [4_000_000], **_rep(24, 12)})
+    nodes = [n for n in spec["nodes"] if n["type"] != "end"]
+    links = [lk for lk in spec["links"] if lk["to"] != "end"]
+    links.append({"from": "ATS", "to": "Ess_Board"})
+    if two_n:
+        nodes.append({"name": "Board_Split", "type": "regular"})
+        links.append({"from": "Ess_Board", "to": "Board_Split"})
+        for sfx in ("_A", "_B"):
+            b, n, lk = _theatre_path(sfx, "Board_Split")
+            spec["blocks"] += b
+            nodes += [*n, {"name": "DB_Split" + sfx, "type": "regular"}]
+            links += [*lk, {"from": "Theatre_DB" + sfx,
+                            "to": "DB_Split" + sfx}]
+    else:
+        b, n, lk = _theatre_path("", "Ess_Board")
+        spec["blocks"] += b
+        nodes += [*n, {"name": "IPS_Split", "type": "regular"}]
+        links += [*lk, {"from": "Theatre_DB", "to": "IPS_Split"}]
+    for i in range(1, THEATRES + 1):
+        ips = f"IPS_{i}"
+        spec["blocks"].append(
+            {"name": ips, "fail_dist": EXP, "fail_params": [1_750_000],
+             **_rep(6, 3), "pre_ldt_dist": 19,
+             "pre_ldt_params": ["@IPS_delivery"]})
+        if two_n:
+            either, change = f"Either_{i}", f"Changeover_{i}"
+            nodes.append({"name": either, "type": "regular", "k": 1, "n": 2})
+            spec["blocks"].append(
+                {"name": change, "fail_dist": EXP,
+                 "fail_params": [4_400_000], **_rep(4, 2)})
+            links += [{"from": "DB_Split_A", "to": either},
+                      {"from": "DB_Split_B", "to": either},
+                      {"from": either, "to": change},
+                      {"from": change, "to": ips}]
+        else:
+            links.append({"from": "IPS_Split", "to": ips})
+        links.append({"from": ips, "to": "All_Theatres"})
+    nodes += [{"name": "All_Theatres", "type": "regular", "k": THEATRES,
+               "n": THEATRES},
+              {"name": "end", "type": "end"}]
+    for i, node in enumerate(nodes, 1):
+        node["id"] = i
+    spec["nodes"] = nodes
+    spec["links"] = [*links, {"from": "All_Theatres", "to": "end"}]
+    spec["_post"] = _theatre_post
+    return spec
+
+
+def _theatre_post(rbd) -> None:
+    """The board's 99.995 % as the availability target (it draws the
+    target line and the Story's verdict; it never changes the run), and
+    the three findings ignored with their reasons."""
+    from raptor.api.advisor import ignore
+    rbd.targets = {**(getattr(rbd, "targets", None) or {}),
+                   "availability": THEATRE_TARGET}
+    _ignore_test_advice(rbd)
+    for row in rbd.sections["BLOCK_DATA"].rows:
+        if row["blockName"].startswith("Battery"):
+            for rule in ("M-DAT-002", "M-VAL-000"):
+                ignore.ignore(rbd, rule, f"block:{row['ID']}", BATTERY_REASON)
+    for row in rbd.sections["NODE_DATA"].rows:
+        if row["Name"] == "All_Theatres":
+            ignore.ignore(rbd, "M-STR-003", f"node:{row['ID']}",
+                          ALL_THEATRES_REASON)
+
+
+def hospital4() -> dict:
+    return _hospital4("Hospital4", two_n=False)
+
+
+def hospital4_ab() -> dict:
+    return _hospital4("Hospital4AB", two_n=True)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1196,7 +1400,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm7": windfarm7, "WindFarm8": windfarm8,
           "WindFarm9": windfarm9,
           "Hospital1": hospital1, "Hospital2": hospital2,
-          "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed}
+          "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed,
+          "Hospital4": hospital4, "Hospital4AB": hospital4_ab}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

@@ -1,0 +1,521 @@
+[[ch-debugger]]
+== Watch It Fail, Step by Step
+
+*Time: about 40 minutes, with one run of about a minute.*
+*New ideas: a stepped run (one step is one calendar entry that changes
+something), and a breakpoint. Also: single-point failures.*
+
+////
+Step values, checked twice: in the window (capture block 91-95 in
+new_docs/tools/capture_screens.py, and a scratch session with Continue
+Runs) and with `raptor step models/Hospital3Fixed.rbds` (`--until`,
+`--break`, `--run 10`). Run 1 of the batch, default seed:
+- t = 0: Gen_A, Gen_B, Gen_C Standby Too_many_on. F6 #2: 243.000
+  Trigger Test_C Fired. Two more F6: Gen_C PM_is_due, then
+  Source_Select Degraded (status bar). Shift+F6: 243.500.
+- Run to 1321: 1321.112418 Mains Failed. F6: Mains Repairing,
+  Source_Select Bad 0/4, end Bad, System Red (status "Node end -> Bad").
+  F6: 1321.115196 Gen_A Good Prior=Standby, Source_Select Degraded, end
+  Good (0.002778 h = 10.0 s later). F6: System Yellow. Shift+F6:
+  1327.960297 Mains Repaired MaintTime=6.847879, Gen_A Standby, Green.
+- Gen_A's test: 2190.000 Test_A Fired, 2190.500 Gen_A Standby; the
+  link's switch status is "manual" from 2190.5 to 2920.5 (engine
+  check), so its start would fail.
+- Breakpoint entered(block("Gen_B"), Running): Continue stops at
+  2444.274321 (Mains failed 2444.271543), then 2681.141601, then
+  19434.114611. Gen_A carries again at 5666.120255.
+- Breakpoint on Gen_C, Continue Runs: run 10, t = 8916.171315 (Mains
+  failed 8916.168537; back 8916.350343). Hand: 0.03 x 0.03 x 80 = 0.07 a
+  run, one run in 14.
+- Finish: Availability 0.999995277 (= the check_numbers row for
+  Hospital3Fixed, 1 core, 200 runs), about a minute.
+- Failure Effects: a click on Gen_A in Standby changes nothing; Mains,
+  Gen_A, Mains, Mains: "Yellow · 2 failed blocks", Gen_B Running;
+  Gen_B, Gen_C: Red, 4 failed; Reset All, ATS: "Red · 1 failed block".
+- Single-Point Failures and `raptor spf`: ATS (Block #5) only.
+- Step (F6) passes over calendar entries that write no log line
+  (step_mixin._on_step loops until the log grows); `raptor step --fine`
+  stops at those too ([1]-[6] at t = 0, [58], [62]).
+- Mains repair 6.85 h here, 0.73 h in Hospital1's trial 1: same Mains data
+  (exponential 2,190 h; lognormal 2, 3), all blocks on shared stream 203;
+  the first failure is the same draw; the repair draw comes later in the
+  stream, after draws that differ between the models (a third set).
+- Finish runs StepSession.finish_all in the window's process: the
+  one-core random numbers whatever the Cores setting (a reviewer saw
+  0.999995277 on 16 cores too).
+////
+
+
+=== You will learn
+
+* Step through one trial of the hospital, and read each step on the
+  canvas, in the Live Log and in the status bar.
+* Say what one step is, and when to use *Step*, *Next Time* and *Run
+  to*.
+* Make a breakpoint, and use *Continue* and *Continue Runs* to reach the
+  moment that you ask about.
+* Fail parts by hand in Failure Effects View, and list the single-point
+  failures.
+
+=== You need
+
+* <<ch-standby>> (cold standby and the switchover rule), <<ch-pm>> (the
+  monthly test run) and <<ch-advisor>> (the corrected model). You met
+  Failure Effects View in <<ch-dependency>>.
+* The model `models/Hospital3Fixed.rbds`: the hospital after the fixes
+  of <<ch-advisor>>.
++
+opsmodel:Hospital3Fixed[]
+
+=== The story
+
+You sent the corrected model to the board. The essential bus is dark
+about 2.5 minutes a year (SE 0.12 minutes, 200 trials), inside the
+target of 10 minutes. The board chair is not an engineer, and writes
+back:
+
+____
+Thank you. Before we sign off, tell me in plain words what happens when
+the grid goes down. The test log says that a set fails to start about 3
+times in 100. What happens then? And is there one thing that can black
+out the theatres on its own?
+____
+
+In this chapter you run one trial of the model slowly, and stop where
+the chair's questions are. A *trial* (a *run* on the screens) is one
+20-year life of the plant. The time unit is hours. Each set takes 10
+seconds to start and take the load, so its *Auto Time* is 0.002778
+hours.
+
+=== Predict first
+
+Write down three guesses.
+
+. When the mains fails, does everything happen in one change, or in a
+  sequence of changes? How long is the bus dark?
+. The mains fails, and the lead set's next start would fail. Is the bus
+  dark for more than 10 seconds in this model?
+. Which part, if it fails alone, makes the bus dark?
+
+=== New idea: a stepped run
+
+A simulation keeps a *calendar*: the list of things that are due to
+happen, each with its time. Some windows call an item a *scheduler
+entry*. Failures, repairs, test triggers and the ends of switchovers are all
+calendar entries. The simulation does the next entry, which can put new
+entries on the calendar, and then the one after.
+
+A *stepped run* does the same, but pauses after each entry that changes
+something. One *step* is one such entry: entries that write nothing to
+the log are passed over. Several entries can have the
+same time: a failure is one entry, and the changes it causes are
+entries at the same moment, one after the other. The tools on the
+*Debug* tab that do this are the *debugger*.
+
+It is the first of the model's 200 trials (*Run 1 of 200* on the screen), with the same random numbers
+as trial 1 of a normal run on one core.
+
+=== Take the first steps
+
+. Select *File → Open* and open `models/Hospital3Fixed.rbds`.
+. Select *File → Save As* and save a copy as `MyHospitalSteps.rbds`.
+  Breakpoints are saved in the model, so you change the copy. Save it
+  (kbd:[Ctrl+S]) to keep them.
+. Select the *Debug* tab.
+. Click *Focus Event* to turn it off. When on, it moves the canvas to each
+  element that changes, which helps only in a large model.
+. Press kbd:[F6] (*Step*).
+
+The run starts. The *Live Log* tab opens at the right: it lists each
+calendar entry as the run does it. The *Breakpoints* panel opens at the
+left. The status bar says *Run 1 of 200*, *t = 0.000* and *Node
+Source_Select → Good*. The three sets are blue: *Standby*. In the Live
+Log, each set has the line *Standby*, with *Too_many_on* in the *Detail*
+column, as in <<ch-standby>>: the node needs one source, and the mains
+is that source. Time has not moved yet.
+
+With *Focus Event* off, the Live Log stays where you put it: after each
+step, scroll to its foot to see the new rows. The values after the state are in the *Detail* column: scroll
+right, or widen the panel.
+
+[start=6]
+. Press kbd:[F6] again.
+
+The clock jumps to *t = 243.000*, and the status bar says *Trigger
+Test_C → Fired*. That entry was only the trigger: the start of Gen_C's monthly test (<<ch-pm>>).
+
+[start=7]
+. Press kbd:[F6] two more times.
+
+Gen_C turns orange: *PM* (preventive maintenance, here the test). The
+status bar says *Node Source_Select → Degraded*. The bus is live, but
+one of the four sources is out. Each press did one entry at hour 243.
+
+[start=8]
+. Press kbd:[Shift+F6] (*Next Time*).
+
+*Next Time* does every entry at the next moment. The clock reads *t = 243.500*: the half-hour
+test is over, and Gen_C is blue again. Use *Step* to see how something
+happens, and *Next Time* to see only the result.
+
+=== Watch the grid fail
+
+In <<ch-standby>>, trial 1 showed the mains fail at hour 1,321.11. The
+mains draws its first failure from the same random numbers here, so it
+fails at the same hour.
+
+. In the *Step Settings* group, set *Run to (hours)* to **1321**.
+. Click *More Steps → Run to 1321 hours…*.
+
+The run pauses at the first entry at or after hour 1,321: *t =
+1321.112*, *Block Mains → Failed*. Mains is still green: the next entry changes its state.
+
+[start=3]
+. Press kbd:[F6]. Scroll to the foot of the Live Log.
+
+[[fig-hospital3-step-dark]]
+.The bus goes dark at hour 1,321.112 of trial 1
+image::hospital3-step-dark.png["The Debug tab during a stepped run. On the canvas, Mains is red; Gen_A, Gen_B and Gen_C are blue (Standby); the node Source_Select and the end node are red, and the links from Source_Select through the ATS to the end are red. The ATS block is green. The Live Log at the right ends with five rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Node end Bad, System State_change Red; the last four are tinted. The status bar reads Run 1 of 200, t = 1321.112, Node end → Bad"]
+
+This one entry made four changes, all at the same time, the red system
+colour among them. Mains goes into repair, with no crew from the model
+(*No_resources_used* in *Detail*). *Source_Select* goes *Bad*: none of its four inputs is
+running (*0/4*). The end node goes *Bad*, and the system turns red. The
+ATS is green: it has not failed, but it has nothing to pass on.
+
+[start=4]
+. Press kbd:[F6].
+
+The clock reads *t = 1321.115*. Gen_A has the row *Good*, with
+*Prior=Standby* in *Detail* (the text runs on into *Stress=…*): Gen_A
+came from standby and carries the load. Check the gap:
+
+****
+1,321.115196 − 1,321.112418 = 0.002778 hours = 10.0 seconds
+****
+
+That is Gen_A's *Auto Time*. The mains failure put the end of the
+switchover on the calendar, 10 seconds ahead.
+
+[start=5]
+. Press kbd:[F6].
+
+The time does not change. The status bar says *System State_change →
+Yellow*. Here the change of system colour is an entry of its own: the
+bus is live, but it runs on a backup. (At the failure, the red came in
+the same entry as the dark bus.)
+
+[start=6]
+. Press kbd:[Shift+F6].
+
+The clock jumps to *t = 1327.960*. *Mains Repaired*, with
+*MaintTime=6.847879*: the outage lasted 6.85 hours, against 0.73 in
+<<ch-standby>>. All blocks share one stream of random numbers, and the
+repair is drawn later, after draws that differ between the models. Gen_A goes back to
+*Standby*, because *Return alternates to standby once the primary is
+repaired* is ticked (<<ch-standby>>). The system is green again.
+
+Your first guess: the outage is a sequence of entries at two moments.
+The bus goes dark at hour 1,321.112 and is live again 10 seconds later.
+Gen_A then carries the load for 6.85 hours.
+
+==== A sanity check on the 2.5 minutes
+
+You have now seen the 10 seconds of dark that every outage costs. That
+is the *Starts* line of the hand estimate in <<ch-advisor>>: about 4
+outages a year × 10 s = 0.67 minutes. With the ATS, about 2.4 of the
+2.5 minutes simulated, within one SE (0.12 minutes).
+
+=== New idea: a breakpoint
+
+The chair's second question is about a set that does not start. When does Gen_B carry the load? Instead of pressing kbd:[F6] thousands
+of times, tell the debugger what to look for.
+
+A *breakpoint* is a condition that the debugger checks after each
+calendar entry. *Continue* runs at full speed and pauses when the
+condition becomes true.
+
+. On the canvas, right-click *Gen_B*. Select *Breakpoints →
+  Breakpoint…*.
+. In *Name*, type **Gen_B takes the load**.
+. Keep *Preset* at *Element condition* and *When* at *one element
+  enters a state*. *Element* is already *Block — Gen_B*.
+. Under *States*, clear *Failed (any failure)* and tick *Running*.
+
+[[fig-hospital3-breakpoint]]
+.A breakpoint: pause when Gen_B starts to run
+image::hospital3-breakpoint.png["The New breakpoint window. Name: Gen_B takes the load. Enabled is ticked. Condition: Simple. Preset: Element condition. Element: Block — Gen_B. When: one element enters a state. Under States, only Running is ticked; the other states are clear. When matched: Pause the run. Trigger: When it becomes true (rising edge). Runs: All runs. Buttons OK, Cancel and Help"]
+
+[start=5]
+. Click *OK*. The breakpoint is in the *Breakpoints* panel, and a small
+  mark is at the top-right corner of Gen_B.
+. On the *Debug* tab, click *Continue*.
+. When the run pauses, scroll to the foot of the Live Log.
+
+[[fig-hospital3-skipped]]
+.Gen_B takes the load at hour 2,444.274, and Gen_A waits in standby
+image::hospital3-skipped.png["The Debug tab, paused. On the canvas, Mains is red, Gen_B is green and has a breakpoint mark, Gen_A and Gen_C are blue (Standby); Source_Select is yellow and the end node is green. The Breakpoints panel at the left has one row, Gen_B takes the load, entered(block(Gen_B), Running), tinted, with Paused/Matched 1/1. The Live Log at the right starts with 2190.500000 Block Gen_A Standby and ends with the rows at 2444.271543 (Mains Failed and Repairing, Source_Select Bad, end Bad, System Red) and 2444.274321 (Gen_B Good, Source_Select Degraded, end Good). The status bar reads Run 1 of 200, t = 2444.274, Paused — Gen_B takes the load: entered(block(Gen_B), Running)"]
+
+At hour 2,444.27 the mains failed again, and Gen_B started. But Gen_A
+is blue, in *Standby*: it has not failed and is not in its test. It was
+not tried.
+
+Find out why:
+
+. In the Live Log, type **Gen_A** in the *Find* box.
+
+Gen_A carried the outage at hour 2,043.9. Its last rows before hour
+2,444 are its monthly test: *PM_is_due* and *PM* at hour 2,190.000, then
+*PM_complete*, *Good* and *Standby* at hour 2,190.500.
+
+RAPTOR Studio decides a set's next start when the set goes to standby
+(<<ch-standby>>). At hour 2,190.5 that draw, a 3 % chance, came out as a
+failure: Gen_A's next switchover would be by hand, not automatic. *Try
+automatic switchover before manual* is ticked, so at hour 2,444.27 the
+node skipped Gen_A and started the next set whose automatic start would
+succeed, Gen_B. A set like this is *hidden* (<<ch-standby>>): it cannot
+start by itself, and nothing on the screen says so.
+
+[start=2]
+. Clear the *Find* box.
+. Click *Continue* again.
+
+The run pauses at hour 2,681.14: the next outage, and Gen_B again. If
+you click *Continue* once
+more, the run pauses at hour 19,434. Between hours 2,681 and 19,434,
+Gen_A carried every outage, for example the one at hour 5,666.12.
+
+Your second guess: no, not in this model. The cost of the failed start
+is hidden. From hour 2,190.5 to 2,920.5, a month, Gen_A could not start
+by itself (only by hand, after the 1-hour *Manual Time*), so the bus
+rested on Gen_B and Gen_C, and nothing said so. A real ATS would have
+tried Gen_A at 2,444 and found the fault that day; in the model it stays
+hidden until its next test, 20 days later. This is why the monthly tests were
+worth 2.1 minutes a year in <<ch-advisor>>: without them, a hidden set
+does not go to standby again, so its next start is never decided again
+and it stays hidden.
+
+=== Hunt for a rare moment: Continue Runs
+
+When are both Gen_A and Gen_B hidden, so that Gen_C carries the load?
+By hand: at each outage, each set is hidden with
+a chance of about 3 %, and the mains fails about 80 times in a trial:
+
+****
+0.03 × 0.03 × 80 = 0.07 outages a trial that Gen_C carries, so about
+one trial in 14 has one
+****
+
+*Continue* pauses at a breakpoint or at the end of the current run.
+*Continue Runs* goes on through all the remaining runs until a
+breakpoint pauses it.
+
+. In the *Breakpoints* panel, clear the check box of *Gen_B takes the
+  load*. It stays in the model but does not stop the run.
+. Right-click *Gen_C* and make a breakpoint in the same way. Name it
+  **Gen_C takes the load**, and tick only *Running*.
+. Click *Continue Runs*. It takes less than half a minute.
+. In the Live Log, choose *Run 10 of 200 (stepping)* in the run list,
+  and scroll to its foot.
+
+The status bar reads *Run 10 of 200*, *t = 8916.171*, *Paused — Gen_C
+takes the load*. Gen_A and Gen_B are both blue. With one trial in 14, the
+first hit comes by trial 10 about half the time, so trial 10 is no
+surprise.
+
+=== End the stepped run
+
+A stepped run stays open until you end it. There are three ways:
+
+* *Finish* (kbd:[F8]) does the rest of this run and every remaining run
+  at full speed, and shows the results. Breakpoints do not stop it.
+* *Terminate* (kbd:[Shift+F5]) ends now, with results for the time so
+  far only.
+* *Restart* (kbd:[Ctrl+Shift+F5]) goes back to hour 0 of run 1.
+
+. Press kbd:[F8]. The 200 runs take about a minute.
+. Click *Arrange → Reset Layout* to give the canvas its room back. It
+  also closes the *Breakpoints* panel and the Live Log.
+
+*Availability* is about 0.9999953 (200 trials): (1 − 0.9999953) ×
+525,600 = 2.5 minutes a year, the result of <<ch-advisor>>. Finish
+gives the one-core result whatever the *Cores* setting.
+
+=== What still carries the load: Failure Effects View
+
+The chair's last question is about one failure on its own. First, see
+what the plant does when two things go wrong: Gen_A is out for repair,
+and then the grid fails. *Failure Effects View* (<<ch-dependency>>)
+puts the plant in the state you choose. No time passes.
+
+. On the *Debug* tab, click *Failure Effects*.
+. Click *Gen_A*. Nothing changes. A cold set has no failure clock in
+  standby (<<ch-standby>>).
+. Click *Mains*. Gen_A turns green: it carries the load. In this view a
+  switchover takes no time.
+. Click *Gen_A*. It turns red, and Gen_B carries the load.
+. Click *Mains* to repair it. Gen_B goes back to standby. Gen_A is still
+  red: it is out for repair.
+. Click *Mains* again. The grid fails while Gen_A is out.
+
+[[fig-hospital3-fev]]
+.Failure Effects View: the grid fails while Gen_A is out for repair
+image::hospital3-fev.png["Failure Effects View on the Debug tab. On the canvas, Mains and Gen_A are red, Gen_B is green and carries the load, Gen_C is blue (Standby); Source_Select is yellow and the ATS and the end node are green. Gen_B and Gen_C have breakpoint marks. The Failure Effects panel at the right has the badge YELLOW and the headline Yellow · 2 failed blocks. Under System: Status Yellow, The system is degraded. Under Failures: Mains Repairing, Failed block; Gen_A Repairing, Failed block. Under Effects: Source_Select Degraded, Node. Under Capacity: Not analysed, Capacity analysis is off. The status bar reads Mains — System Yellow"]
+
+[start=7]
+. Click *Gen_B*. Gen_C carries the load.
+. Click *Gen_C*. The panel turns red: through its sources, the bus
+  needs four failures to go dark.
+. Click *Reset All*.
+. Click *ATS*. The *Failure Effects* panel says *Red · 1 failed block*.
+. Click *Failure Effects* again to leave the view.
+
+=== One part that blacks out the bus: single-point failures
+
+A *single-point failure* is an element whose failure alone takes the
+system down, as the ATS did. To find them all, RAPTOR Studio fails each
+block in turn:
+
+. Select the *Results* tab, then click *Single-Point Failures*.
+
+[[fig-hospital3-spf]]
+.The single-point failures of the hospital
+image::hospital3-spf.png["The Single Point Failure File window. It says: 1 failure takes the system down on its own (found by failing each component in Failure Effects View, so dependencies and standby count). The list has one row, ATS (Block #5). Buttons: Help, Export… and Close"]
+
+The *Single Point Failure File* window has one row, *ATS*. It says
+nothing about how often: the ATS fails about once in 17 years, and the
+electrician moves the load to the bypass in about half an hour. That is
+1.75 of the 2.5 minutes a year, about 70 %, and no number of sets
+changes it. A
+faster move to the bypass cuts the 1.75 minutes in proportion.
+
+The list covers only what is drawn. The model ends at the ATS: the bus,
+the feeders to the theatres and the theatres' own UPS are not in it, and
+each of them could be a single point of failure in the plant. Nor does an empty list
+mean that the plant is safe: two failures together, or a common cause
+not drawn, can still take the bus down. Events, which you meet in <<ch-events>>, are not
+listed in a model without phases: test each one in Failure Effects
+View.
+
+=== Answer the board
+
+____
+When the grid fails, a set takes the load in about 10 seconds, about 4
+times a year: 0.67 of the 2.5 minutes. In the outage we watched, one set
+carried the load for 6.85 hours (the mean mains repair is 2 hours).
+
+When a set will not start, the switch starts the next. In the plant that
+costs tens of seconds to a minute more, depending on the start sequence,
+and raises an alarm; the model leaves that out (about 4 × 0.03 failed
+starts a year). The monthly tests find such a set: keep them.
+
+In our model, one device can black out the bus on its own: the automatic
+transfer switch, 1.75 of the 2.5 minutes. The model ends at the
+essential bus; the theatres' own UPS (in a real hospital, a supply for
+the critical theatre loads within 0.5 seconds) is not in it. For less
+than 2.5 minutes, look at the transfer path, such as a second switch or
+a split bus, not at more sets.
+____
+
+Your third guess: the ATS.
+
+.Limits of the debugger and of this model
+[NOTE]
+====
+* *The debugger shows what the model does, not what the plant does.*
+  Checking that the run does what you meant is *verification*. Asking
+  whether the model behaves like the plant is *validation*: compare what
+  you step through with the operators' account and with field data
+  (test logs, outage records). The hidden start that you saw is a place
+  where the model departs from the plant. The debugger found it; how
+  much it matters is a validation question.
+* *One trial is one story.* The average comes from the 200 trials.
+* *A set whose next start will fail is never tried* (<<ch-standby>>).
+  The debugger shows the skipped set, not the decision.
+* *Failure Effects View has no time.* A switchover there is immediate,
+  and a cold set in standby cannot be failed.
+* *Single-Point Failures fails one drawn block at a time.* It misses a
+  common cause that is not drawn, such as one fuel tank or a flooded
+  basement.
+====
+
+=== Check your understanding
+
+. Why do the mains failure and the dark bus have the same time, but
+  Gen_A's start 10 seconds later?
+. You want to see how a repair crew is called, entry by entry. Do you
+  use *Step* or *Next Time*? When is *Run to* better than both?
+. A breakpoint is *Gen_B enters Failed (any failure)*. Does it pause at
+  hour 2,444.27? Why or why not?
+. *By hand:* the ATS fails about once in 17 years. A breakpoint is *ATS
+  enters Failed (any failure)*. You click *Continue Runs* again after
+  each pause. About how many pauses do you count in the 200 trials?
+. *In the tool:* in Failure Effects View, click *Mains*, then *ATS*.
+  Then click *Mains* again to repair it. Predict the system colour
+  before each click.
+
+.Answers
+[%collapsible]
+====
+. The failure is one calendar entry. The changes it causes (the repair
+  starts, the node and the end go Bad, the system turns red) are the
+  next entry, at the same moment: nothing in the model delays them. The
+  end of the switchover went on the calendar *Auto Time* (0.002778
+  hours) later.
+. *Step* shows each entry; *Next Time* only the result. *Run to* is better when you know the time of
+  the moment, as you knew hour 1,321 from <<ch-standby>>.
+. No. At hour 2,444.27 Gen_B starts; it does not fail.
+. 175,200 ÷ 150,000 = 1.17 ATS failures a trial, so about 235 in 200
+  trials, give or take about 15 (the scatter of a count of that size).
+. *Mains*: yellow (Gen_A carries the load). *ATS*: red. *Mains*
+  repaired: still red, as the ATS is in series.
+  Click *Reset All* after.
+====
+
+=== Going further: the debugger from the command line
+
+The same tools with no window:
+
+[source,bash]
+----
+raptor step MyHospitalSteps.rbds --until 1328 -f text
+raptor step MyHospitalSteps.rbds -f text --break 'entered(block("Gen_B"), Running)'
+raptor step MyHospitalSteps.rbds -f text --run 10 --break 'entered(block("Gen_C"), Running)'
+raptor spf MyHospitalSteps.rbds
+raptor fev MyHospitalSteps.rbds --fail Mains --fail Gen_A
+----
+
+* A stop of `raptor step` is one change, as *More Steps → Step to next
+  change* (kbd:[F10]); the first listing ends at the first change after
+  hour 1,328.
+* `--break` takes the condition shown in the *Breakpoints* panel, and
+  `--run 10` steps trial 10.
+* `raptor fev` refuses `--fail Gen_A` alone: Gen_A is in standby.
+* The MCP tools are `failure_effects` and `single_point_failures`
+  (<<ch-mcp>>).
+
+In the *New breakpoint* window, *Advanced* takes a typed condition,
+such as two sets down at once, and *Write a log message* makes a
+*logpoint*, which writes to the Live Log without pausing
+(xref:reference-dialogs:debugger.adoc#dialog-breakpoint[New breakpoint
+and Edit breakpoint]). In the *Breakpoints* panel, *Watch* shows an
+expression at each pause, and *Scope* limits the breakpoints to part of
+a hierarchy (xref:reference-window:debug-panels.adoc#panel-breakpoints[Breakpoints
+panel]).
+
+=== What you learned
+
+* A stepped run goes through the model's trials from run 1, with the
+  same random numbers as a one-core run. One step is one calendar entry
+  that changes something, and several entries can share one moment.
+* *Step* shows each entry, *Next Time* each moment, and *Run to* goes to
+  a time that you know.
+* A breakpoint pauses the run when its condition becomes true.
+  *Continue* searches one run, and *Continue Runs* all of them.
+* Failure Effects View sets a state that you choose, with no time and no
+  random numbers.
+* *Single-Point Failures* lists the drawn parts that take the system
+  down alone. Here it is the ATS, about 70 % of the dark time.
+
+Next chapter: the capstone of Part III. The board asks what a theatre
+sees, and you carry the model on to the theatres (<<ch-capstone>>).
