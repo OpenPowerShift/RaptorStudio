@@ -35,8 +35,8 @@ BASIS_TAG = {"heuristic": "estimate", "statistical": "statistical", "exact": ""}
 BASIS_TIP = {
     "heuristic": "An estimate from the model's data under simplifying assumptions. "
                  "The simulation is the real answer.",
-    "statistical": "From averages over the runs, such as the downtime attribution, "
-                   "with a fixed confidence; not from the spread between runs.",
+    "statistical": "Worked out from the results of the runs: their averages, or the "
+                   "spread between them. It carries a confidence.",
 }
 
 EMPTY_TEXT = ("Nothing to report. The Advisor checks the model as you build it: redundancy "

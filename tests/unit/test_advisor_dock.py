@@ -70,15 +70,23 @@ def test_estimate_tag_only_on_heuristic_findings(panel):
     assert not panel.cards[1].tag.isVisible()
 
 
-def test_statistical_tag_explains_averages_not_spread(panel):
-    """#763: run rules read averages (e.g. the downtime attribution) with
-    a fixed confidence; they do not derive their confidence from spread."""
+def test_statistical_tag_explains_averages_and_spread(panel):
+    """#763: most run rules read averages (the downtime attribution);
+    R-QUA-001, R-REQ-001 and R-DRV-006 use the spread between runs."""
     panel.set_findings([finding(basis="statistical")])
     tag = panel.cards[0].tag
     assert tag.text() == "statistical"
     tip = tag.toolTip()
-    assert "averages over the runs" in tip and "downtime attribution" in tip
-    assert "not from the spread between runs" in tip
+    assert "averages" in tip and "spread between them" in tip
+    assert "confidence" in tip
+
+
+def test_a_link_finding_offers_show_on_its_node(panel):
+    """A link cannot be selected; the node whose Inspector holds the
+    switchover table can."""
+    panel.set_findings([finding(targets=(
+        Target("link", 8, "A → S", "auto_time"), Target("node", 2, "S")))])
+    assert not panel.cards[0].show_button.isHidden()
 
 
 def test_why_reveals_reasoning_and_evidence(panel):

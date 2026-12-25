@@ -175,9 +175,8 @@ Test_A, Test_B and Test_C, about ten days apart, and forgot to use
 them. Make the change by hand:
 
 . Select *Gen_A*. Click the *Inspector* tab, then select the *PM* tab.
-. Tick *Triggered by a PM trigger*. The Advisor shows a problem until
-  you choose the trigger.
-. In *Trigger name*, select *Test_A*.
+. Tick *Triggered by a PM trigger*. *Trigger name* changes to the first
+  trigger, *Test_A*, which is the one for this set.
 . Do the same for *Gen_B* with *Test_B*, and for *Gen_C* with
   *Test_C*.
 . Click the *Advisor* tab.
@@ -366,9 +365,9 @@ tab, in the *Bulk Edit* group, click *Project Health*.
 image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: Share-safe copy…, Locate, Close and Help"]
 
 It lists what stops a run (your colleague's file showed the Advisor's
-dependency error), elements with no name, shared block names and unused
-pools. It counts the triggers, but does not say whether a block uses
-them. In your colleague's file, none did.
+dependency error), elements with no name, shared block names, and pools
+and triggers that no block uses. In your colleague's file, it lists all
+three triggers.
 
 *Share-safe copy…* writes a copy for outside the hospital. It replaces
 the element names and removes comments, annotations, rate names and

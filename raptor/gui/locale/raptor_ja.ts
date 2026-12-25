@@ -8543,6 +8543,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>緑／黄と黄／赤のバンドを更新しました</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>現在は実行できません</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>弱点オーバーレイでのみ使用されます。現在キャンバス上のオーバーレイはこれらのバンドを使用しません。「表示」で「弱点（独自指標）」を選択すると、これらで色分けされます。</translation>
     </message>
@@ -19257,8 +19261,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>単純化した仮定のもとでモデルデータから求めた推定値です。正しい答えはシミュレーションです。</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>実行間のばらつきから求めているため、信頼度が付いています。</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>各実行の結果（平均、または実行間のばらつき）から求めています。信頼度が付いています。</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23181,8 +23185,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>すべてが必要な並列経路</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>自動切替が手動切替より遅い</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>ノードは、n 個の入力のうち k 個以上が稼働しているときに稼働します。k が n に等しい場合、入力を 1 つでも失うとノードがダウンするため、ここには冗長性がありません。</translation>
+    </message>
+    <message>
+      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -26165,6 +26177,10 @@ Residual risk:
       <translation>キャンバス上に ID %2 の%1が見つかりませんでした</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>実行できません：%1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> （他 %1 件）</translation>
     </message>
@@ -27519,6 +27535,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 は %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>待機切替 %1 は自動では %2、手動では %3 かかります。自動起動が手動起動より遅い場合は、たいてい単位の間違いです。</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

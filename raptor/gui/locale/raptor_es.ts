@@ -8543,6 +8543,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Bandas Verde/Amarillo y Amarillo/Rojo actualizadas</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Ejecutar no está disponible en este momento</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Solo la usa la capa Eslabón débil; la capa actual del lienzo no utiliza estas bandas. Elija Eslabón débil (métrica propia) en Mostrar para colorear con ellas.</translation>
     </message>
@@ -19257,8 +19261,8 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Una estimación a partir de los datos del modelo con supuestos simplificadores. La respuesta real es la simulación.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Obtenido de la dispersión entre ejecuciones, por lo que lleva un nivel de confianza.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Obtenido de los resultados de las ejecuciones: sus promedios o la dispersión entre ellas. Lleva un nivel de confianza.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23181,8 +23185,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Caminos en paralelo que son todos necesarios</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Conmutación automática más lenta que la manual</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Un nodo está operativo cuando lo están al menos k de sus n entradas. Con k igual a n, perder cualquiera de ellas lo deja inactivo, así que aquí no hay redundancia.</translation>
+    </message>
+    <message>
+      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Un arranque automático no debería tardar más que uno manual. Un Tiempo automático mayor que el Tiempo manual suele indicar que el valor se escribió en la unidad equivocada, por ejemplo segundos en un campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -26165,6 +26177,10 @@ Riesgo residual:
       <translation>No se encontró %1 con id %2 en el lienzo</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Ejecutar no está disponible: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (y %1 más)</translation>
     </message>
@@ -27519,6 +27535,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 necesita %2 de sus %3 entradas, es decir, todas: está dibujado en paralelo, pero se comporta como una disposición en serie.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>La conmutación de espera %1 tarda %2 en automático, pero %3 a mano: un arranque automático más lento que uno manual suele ser un error de unidades.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

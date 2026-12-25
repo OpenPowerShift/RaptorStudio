@@ -249,7 +249,8 @@ class ModelContext:
 
     @cached_property
     def links(self) -> list[dict]:
-        """`LINK_DATA` rows in friendly names, with both endpoints named.
+        """`LINK_DATA` rows in friendly names, with both endpoints named and
+        the node each one leads into (``to_node``: its row, or None).
 
         `_friendly_rows` keeps the stored `from_type`/`to_type` words but
         not the endpoint ids; the switchover rules need to name the
@@ -268,6 +269,7 @@ class ModelContext:
                      for h in _friendly_rows(self.rbd, "HIERARCHY_DATA")
                      if h.get("id")},
         }
+        nodes = {int(n["id"]): n for n in self.nodes}
         for link, raw in zip(rows, sec.rows):
             ends = []
             for side in ("From", "To"):
@@ -279,6 +281,7 @@ class ModelContext:
                 ends.append(names.get(kind, {}).get(oid)
                             or f"{kind.lower() or 'element'} {oid}")
             link["from"], link["to"] = ends
+            link["to_node"] = nodes.get(oid) if kind == "Node" else None
         return rows
 
     # ---- distributions ---------------------------------------------------

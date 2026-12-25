@@ -2060,10 +2060,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _show_run_unavailable(self) -> None:
         """Say in the status bar why F5 did nothing while Run is disabled."""
-        action = getattr(self, "_run_action", None)
-        suffix = str(action.property("unmetSuffix") or "") if action is not None else ""
-        marker = "Unavailable:"
-        reason = suffix.split(marker, 1)[1].strip() if marker in suffix else ""
+        reason = str(self._run_action.property("unmetReason") or "")
         if reason:
             self._statusbar.showMessage(
                 f"Run is unavailable: {reason}", 6000)

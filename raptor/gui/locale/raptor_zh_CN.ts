@@ -8543,6 +8543,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>绿/黄与黄/红分界值已更新</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>当前无法运行</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>仅供薄弱环节叠加层使用；画布上当前的叠加层不使用这些分界值。在“显示”中选择“薄弱环节（自身指标）”即可按其着色。</translation>
     </message>
@@ -19257,8 +19261,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>在简化假设下根据模型数据得出的估计。真正的答案以仿真为准。</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>根据各次运行之间的离散程度得出，因此带有置信度。</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>根据各次运行的结果得出：取其平均值，或各次运行之间的离散程度。带有置信度。</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23181,8 +23185,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>全部都需要的并联路径</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>自动切换比手动切换慢</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>节点的 n 个输入中至少有 k 个工作时，节点才工作。k 等于 n 时，失去任何一个输入都会使节点停机，因此这里没有冗余。</translation>
+    </message>
+    <message>
+      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>自动启动所需时间不应长于手动启动。自动时间大于手动时间，通常说明数值的单位输错了，例如在以小时为单位的字段中输入了秒数。</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -26165,6 +26177,10 @@ Residual risk:
       <translation>画布上找不到 ID 为 %2 的%1</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>无法运行：%1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> （以及另外 %1 个）</translation>
     </message>
@@ -27519,6 +27535,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 需要其 %3 个输入中的全部 %2 个：虽画成并联，但其行为等同于串联。</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>待机切换 %1 自动需要 %2，手动只需 %3：自动启动比手动启动慢，通常是单位错误。</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

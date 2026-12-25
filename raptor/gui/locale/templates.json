@@ -1116,6 +1116,7 @@
 201
 ],
 "Rule %1": [],
+"Run is unavailable: %1": [],
 "Run length unit: %1": [
 201
 ],
@@ -1285,6 +1286,10 @@
 ],
 "The simulation could not be continued:\n\n%1": [
 201
+],
+"The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.": [
+-2,
+-3
 ],
 "The step could not be executed:\n\n%1": [],
 "The system %1 written out exactly. %2_name is that element's %3 at the mission time; (1 - %4_name) means it has failed. Each bracketed term is one distinct way the system can work, and the terms never overlap, so adding them gives the system %5.": [],

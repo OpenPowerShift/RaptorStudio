@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from raptor.core.fileio.typed import row_int
+from raptor.core.fileio.typed import cell_truthy, row_int
 
 _SECTIONS = (
     ("blocks", "BLOCK_DATA"), ("nodes", "NODE_DATA"),
@@ -176,12 +176,10 @@ def report(rbd: Any) -> HealthReport:  # noqa: C901, PLR0912, PLR0915
     # A trigger is used by a block whose preventive maintenance is on and
     # whose PM is triggered by its name (the same rule the Triggers dialog
     # summarises by). A leftover name on an untriggered block does not count.
-    def _on(value: Any) -> bool:
-        return str(value or "").strip().lower() in ("1", "true", "yes")
     used_triggers = {
         str(r.get("pmTrig") or "").strip().casefold()
         for r in rows.get("blocks", [])
-        if _on(r.get("usesPM")) and _on(r.get("pmTriggered"))
+        if cell_truthy(r.get("usesPM")) and cell_truthy(r.get("pmTriggered"))
         and str(r.get("pmTrig") or "").strip()
     }
     for trigger in rows.get("triggers", []):
