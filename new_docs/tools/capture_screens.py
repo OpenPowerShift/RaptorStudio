@@ -237,10 +237,6 @@ trials(1000)
 run()
 shot("windfarm-results")
 
-# 9. ch-events: five Shell hexagons feeding a need-3-of-5 vote node.
-load("FinaleShow1")
-shot("finale-loaded")
-
 # 10. ch-phasing: Track_Motor (plain) + Blower (phased, hatched).
 load("CarWash1")
 shot("carwash-loaded")
@@ -1679,6 +1675,50 @@ _wif.grab().save(os.path.join(IMG, "hospital4-whatif.png"), "PNG")
 print("shot hospital4-whatif")
 _wif.close()
 w._give_canvas_room(force=True)
+
+# 100-102. ch-events: Hospital5Lead, today's plant on one mains failure
+# (two events, drawn at hour 0 of each trial; a timed run lasts its 1 h).
+# The diagram with Start_Lead selected and the Inspector's General tab
+# (Success probability); then the model's 10,000 trials on one core
+# (about 6 s), the Overview; then Hospital5 (the 20-year model) with the
+# ATS selected and its Deps tab (Dependent on Mains, Nothing 99.8 %,
+# Failure 0.2 %), cropped to the Inspector.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital5Lead")
+v = w._diagram_dock.view
+_ev = next(eid for eid in v.events if v.events[eid].name == "Start_Lead")
+v.scene().clearSelection()
+v._event_items[_ev].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(0)
+_settle(0.5)
+shot("hospital5lead-event")
+v.scene().clearSelection()
+run(timeout=600)
+_settle(0.5)
+shot("hospital5lead-results")
+w._give_canvas_room(force=True)
+load("Hospital5")
+v = w._diagram_dock.view
+_ats = next(bid for bid in v.blocks if v.blocks[bid].name == "ATS")
+v.scene().clearSelection()
+v._block_items[_ats].setSelected(True)
+_settle(1.0)
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Deps" in _tabs.tabText(i)))
+_settle(0.5)
+_full = w.grab()
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+_insp = _full.copy(_left, _top, w._inspector.width(), w._inspector.height())
+_insp.save(os.path.join(IMG, "hospital5-deps.png"), "PNG")
+print("shot hospital5-deps")
+v.scene().clearSelection()
 
 if CHECK:
     stale = []

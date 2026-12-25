@@ -1,0 +1,137 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "Hospital5Lead.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 10000,
+  "termination_type": "TimeSim",
+  "term_condition": 1.0,
+  "start_stats": 0.0,
+  "analyses": [],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 5,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Event",
+    3
+   ]
+  },
+  {
+   "id": 6,
+   "from": [
+    "Event",
+    3
+   ],
+   "to": [
+    "Event",
+    4
+   ]
+  },
+  {
+   "id": 7,
+   "from": [
+    "Event",
+    4
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 8.75,
+    "y": 92.5
+   }
+  ],
+  "events": [
+   {
+    "id": 3,
+    "name": "Start_Lead",
+    "parent": 0,
+    "x": 3.75,
+    "y": 92.5,
+    "prob": 0.97
+   },
+   {
+    "id": 4,
+    "name": "ATS_Transfer",
+    "parent": 0,
+    "x": 6.25,
+    "y": 92.5,
+    "prob": 0.998
+   }
+  ],
+  "hierarchies": []
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "view_transform": {
+  "scale": 72.0,
+  "origin_x": 0.0,
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

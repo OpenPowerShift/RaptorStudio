@@ -1385,6 +1385,115 @@ def hospital4_ab() -> dict:
     return _hospital4("Hospital4AB", two_n=True)
 
 
+# ------------------------------- Hospital5Lead, Hospital5Demand, Hospital5
+# ch-events ("When the Lights Go Out"): the board's risk register asks for
+# a chance per demand: when the mains fails, is the essential bus back
+# within 10 seconds (the probability of failure on demand)? And
+# ch-standby's Limits left out the ATS's failure to transfer, about 1
+# demand in 500, which keeps all three sets off the bus at once.
+#
+# One demand, with no time: Bernoulli events, each drawn once at hour 0
+# of a trial. A timed run of an events-only diagram lasts its run length
+# (1 h here, as Raptor 7), so a failed trial is down for its whole hour
+# and Availability equals Reliability; MDT is the run length.
+#
+# Hospital5Lead is today's plant: the ATS starts the lead set, and tries
+# the next only after the lead set's crank attempts fail (longer than
+# 10 s, ch-standby, ch-debugger). So within 10 s only the lead set counts:
+# Start_Lead 0.97 (a set tested monthly fails to start on about 3 % of
+# demands: 1 % at the start itself, 2 % hidden faults found by the
+# monthly test, ch-standby) in series with ATS_Transfer 0.998
+# (controller, sensing or contactor faults: about 1 in 500, typical of
+# published survey figures). Hand R = 0.998 x 0.97 = 0.96806 (1 in 31).
+#
+# Hospital5Demand is the option "start all three at once and close the
+# first set that is ready" (a simultaneous-start controller): Start_A,
+# Start_B, Start_C 0.97 into Any_Set (1 of 3: either set carries the
+# 750 kW), then ATS_Transfer. Hand R = 0.998 x (1 - 0.03^3) = 0.997973
+# (1 in 490), the exact solver the same. It holds only if the starts fail
+# independently; a common cause (beta factor) is the chapter's
+# Common_Start event, added by the reader (0.9994 for beta 2 %).
+# Hospital5Common is Hospital5Demand with that event, Common_Start 0.9994
+# in series after Any_Set (the reader's model at the end of the step):
+# a common cause fails all three starts on beta x 3 % = 0.06 % of
+# demands. Exact 0.997374 (1 in 381); with ATS_Transfer 0.9995, 0.998873
+# (1 in 888): the line is met only if beta <= about 1.6 %.
+# Options: the dual-controller ATS is ATS_Transfer 0.9995; weekly tests
+# are the starts at 0.985 (ch-standby's hand estimate). 10,000 trials.
+#
+# Hospital5 is Hospital3Fixed (20 years) with the failure to transfer at
+# each mains failure: the ATS depends on Mains with the Effects Nothing
+# 99.8 %, Failure 0.2 %. Each time the mains fails, the ATS draws once:
+# 1 in 500 it fails, and the electrician closes the bypass (the bypass-
+# isolation ATS's repair, lognormal 0.5 h, sd 0.25). The ATS keeps its
+# own failures. Auto Prob stays on each set's link (its failure to
+# start); the transfer, common to all sets, cannot go there. Hand: 4
+# outages a year x 0.002 x 30 min = 0.24 min a year on top of
+# Hospital3Fixed's 2.5.
+DEMAND_EVENTS = (("Start_A", 0.97), ("Start_B", 0.97), ("Start_C", 0.97),
+                 ("ATS_Transfer", 0.998))
+ATS_TRANSFER_FAIL = 0.2   # % of mains failures
+
+
+def hospital5_lead() -> dict:
+    return {
+        "name": "Hospital5Lead",
+        "system": _system(10000, 1),
+        "events": [{"name": "Start_Lead", "prob": 0.97},
+                   {"name": "ATS_Transfer", "prob": 0.998}],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "end", "type": "end"}],
+        "links": [{"from": "start", "to": "Start_Lead"},
+                  {"from": "Start_Lead", "to": "ATS_Transfer"},
+                  {"from": "ATS_Transfer", "to": "end"}],
+    }
+
+
+def hospital5_demand() -> dict:
+    links = [{"from": "start", "to": "Set_Split"}]
+    for name, _p in DEMAND_EVENTS[:3]:
+        links += [{"from": "Set_Split", "to": name},
+                  {"from": name, "to": "Any_Set"}]
+    links += [{"from": "Any_Set", "to": "ATS_Transfer"},
+              {"from": "ATS_Transfer", "to": "end"}]
+    return {
+        "name": "Hospital5Demand",
+        "system": _system(10000, 1),
+        "events": [{"name": n, "prob": p} for n, p in DEMAND_EVENTS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Set_Split", "type": "regular"},
+                  {"id": 3, "name": "Any_Set", "type": "regular",
+                   "k": 1, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+    }
+
+
+COMMON_START = 0.9994   # beta 2 % of a 3 % failure to start
+
+
+def hospital5_common() -> dict:
+    spec = hospital5_demand()
+    spec["name"] = "Hospital5Common"
+    spec["events"].insert(3, {"name": "Common_Start", "prob": COMMON_START})
+    spec["links"] = [lk for lk in spec["links"] if lk["from"] != "Any_Set"]
+    spec["links"] += [{"from": "Any_Set", "to": "Common_Start"},
+                      {"from": "Common_Start", "to": "ATS_Transfer"}]
+    return spec
+
+
+def hospital5() -> dict:
+    spec = _hospital3("Hospital5", fixed=True)
+    mains = next(i for i, b in enumerate(spec["blocks"], 1)
+                 if b["name"] == "Mains")
+    for block in spec["blocks"]:
+        if block["name"] == "ATS":
+            block.update(dep_type="RBDBlock", dep_num=mains,
+                         dep_nothing=100 - ATS_TRANSFER_FAIL, dep_idle=0,
+                         dep_pm=0, dep_fail=ATS_TRANSFER_FAIL)
+    return spec
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1401,7 +1510,10 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm9": windfarm9,
           "Hospital1": hospital1, "Hospital2": hospital2,
           "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed,
-          "Hospital4": hospital4, "Hospital4AB": hospital4_ab}
+          "Hospital4": hospital4, "Hospital4AB": hospital4_ab,
+          "Hospital5Lead": hospital5_lead,
+          "Hospital5Demand": hospital5_demand,
+          "Hospital5Common": hospital5_common, "Hospital5": hospital5}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

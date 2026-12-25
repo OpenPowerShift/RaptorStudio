@@ -1075,3 +1075,70 @@ Phase 3 only).
   segment); board answer and Limits reworked (unseen battery failure,
   insulation monitoring, the monthly check during an outage,
   maintenance of an N plant, the spare's 1 in 400 per failure).
+- 2026-12-25: ch-events "When the Lights Go Out" (`ch-events.adoc`)
+  rewritten (before reviews) on the hospital, right after the capstone.
+  FinaleShow1 stays as a test and start-page fixture (README); its
+  picture finale-loaded.png and capture block 9 are gone. Design: a
+  RAPTOR event is drawn once in a trial at hour 0 (and again only at a
+  phase start of type F or A), so it cannot be "fail to start at each
+  outage"; the chapter teaches it on ONE demand (the board's risk
+  register: the bus back within 10 s on 999 demands in 1,000, a PFD),
+  then where a demand failure goes in a 20-year model: an event (once a
+  trial), Auto Prob (per link, each time the input goes to standby), or
+  a dependency with a mix of Effects (plan follow-up (a)): the ATS
+  depends on Mains with Nothing 99.8 % / Failure 0.2 %, a draw at each
+  mains failure common to all sets (follow-up (c)). Rejected: nested
+  standby (the ATS switch on a node-sourced cold link: PrepForSwitch on
+  a node or event source is not ported, NotImplementedError), the event
+  in series in the 20-year model (shown as the wrong way: one draw in 20
+  years), the transfer folded into each set's Auto Prob (three
+  transfers; a failing one is skipped). Old terms (warranty trap,
+  bathtub) and the Vendo1 citations are gone (follow-ups (b)). New
+  models (`gen_tutorial_models.py Hospital5Demand Hospital5`):
+  Hospital5Demand (Start_A/B/C 0.97, Any_Set 1 of 3, ATS_Transfer 0.998,
+  10,000 trials, run length 1 h) and Hospital5 (Hospital3Fixed + the
+  dependency). Numbers (1 core): R 0.9978 (SEM 0.00047; hand and exact
+  0.997973, PFD 1 in 490, ATS_Transfer criticality 0.9867); weekly tests
+  0.9978 (same draws); dual controller ($35,000, 0.9995) 0.9997 (exact
+  0.999473, 1 in 1,900); Hospital5 2.55 min (SE 0.12) against 2.48,
+  noise, hand +0.24; check with Failure 20 %, 20 runs, 25.2 min (hand
+  26.5). check_numbers gained an "event" override (failVal). Capture
+  block "# 100-102. ch-events" (hospital5demand-event, -results,
+  hospital5-deps), under a minute. The reference's Add Event no longer
+  gives a standby generator as its example. ch-capstone-flight's
+  FinaleShow1 note now names the event's Success probability.
+  Follow-ups (code), to file:
+  - The Overview sentence says "the system was working 0.0% of the time
+    and completely down 0.0%" for a model whose runs take no time
+    (Availability 1.0000): open Hospital5Demand (or FinaleShow1), F5
+    (`raptor/gui/ui/results.py`, green_percent None read as 0).
+  - The Final Results MTTFF note says the run length is used for runs
+    with no system failure, but MTTFF is 0 for an events-only model:
+    `raptor run new_docs/models/Hospital5Demand.rbds -n 3 -r final`.
+  - `raptor run --set` cannot change a dependency mix: each path is
+    checked alone ("The dependency percentages must add up to 100"):
+    `-s block:ATS.dep_nothing=80 -s block:ATS.dep_fail=20` on Hospital5.
+  - The "Dependent on:" tooltip says the element idles when its master
+    goes down; with a mix of Effects it draws one effect.
+  - A failed event's log row says "Permanently_Down Out_of_spares"
+    (check against Raptor 7 before calling it a port bug).
+  - Feature: a per-demand draw for a failure common to several standby
+    inputs (an ATS's failure to transfer) has no element of its own;
+    the dependency on the mains is the workaround. Its draw uses the
+    dependent block's own stream, so a change of the mix is not paired.
+- 2026-12-25 (ch-events, review round 1): the demand model now follows the
+  plant. Today is lead-first (Hospital5Lead: Start_Lead 0.97 → ATS_Transfer
+  0.998, 1 in 31, the lead set 94 % of it); the 1-of-3 model
+  (Hospital5Demand) is the offer "start all three at once" ($50,000, 1 in
+  490, the transfer 99 %); Hospital5Common adds a beta-factor event
+  Common_Start 0.9994 (beta 2 %: dual 1 in 888, fails; the line holds only
+  for beta <= about 1.6 %). The answer: start all three + dual controller,
+  with weekly tests unless the common share is shown to be small. New
+  check_numbers rows for all three (1 core, 10,000 runs); the exact
+  values are quoted from `raptor analytic`. Pictures renamed to
+  hospital5lead-event/-results (the capture block opens Hospital5Lead);
+  hospital5-deps recaptured after the merge of origin/main. After
+  6f85d4a2 an events-only timed run lasts its run length, so the
+  "0.0 %" Overview follow-up above is gone: Availability = Reliability,
+  MDT = the run length. "What the theatres see" is cut; its point is in
+  the board answer.
