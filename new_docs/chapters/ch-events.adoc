@@ -162,7 +162,7 @@ Press kbd:[F5]. The run takes a few seconds.
 
 [[fig-hospital5lead-results]]
 .The answer for one demand, today
-image::hospital5lead-results.png["The Results panel after 10,000 trials on one core. The sentence says: Across 10000 runs, the system was working 96.7% of the time and completely down 3.3%. It went fully down about once every 31 runs. Each run simulated 1 hours. Runs with no system failure (reliability): 96.7%. The cards: Availability 0.9674 and Reliability 0.9674, each plus or minus 0.0035 (95 %); MTBDE more than 0.9674 hours; MDT more than 1 hours; MTBM more than 1 hours; MMT N/A; System Failures 0.0326. The Advisor is open at the right"]
+image::hospital5lead-results.png["The Results panel after 10,000 trials on one core. The sentence says: Across 10000 runs, the system was working 96.7% of the time and completely down 3.3%. It went fully down about once every 31 runs. Each run simulated 1 hours. Runs with no system failure (reliability): 96.7%. The cards: Availability 0.9674 and Reliability 0.9674, each plus or minus 0.0035 (95 %); MTBDE more than 0.9674 hours; MDT more than 1 hours; MTBM more than 1 hours; MMT N/A; the System Failures card begins below them. The Advisor is open at the right"]
 
 *Reliability* is the share of trials with no system failure. Here a trial
 is one demand, so it is the chance that one demand succeeds: about
@@ -414,7 +414,7 @@ electrician, about half an hour.
 
 [[fig-hospital5-deps]]
 .The failure to transfer, drawn at each mains failure
-image::hospital5-deps.png["The Inspector for the block ATS (ID 5), Deps tab. Dependency: Dependent on: is selected, with Mains block - 001 in the list. Default Dependency Action: Operating state. Effects (%): Nothing 99.80, Idle 0.00, PM 0.00, Failure 0.20, PM threshold 75.000, and the Apply dependency button"]
+image::hospital5-deps.png["The Inspector for the block ATS (ID 5), Deps tab. Dependency: Dependent on: is selected, with Mains block - 001 in the list. Default Dependency Action: Operating state. Effects (%): Nothing 99.80, Idle 0.00, PM 0.00, Failure 0.20, PM threshold 75.000"]
 
 Your copy is now `models/Hospital5.rbds`. *Auto Prob* stays the failure
 to start of each set. In *Auto Prob* the transfer would become three
