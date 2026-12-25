@@ -117,3 +117,53 @@ def test_worthwhile_needs_a_paired_gain_beyond_noise():
     mean, sem = _paired_stat([0.9, 0.9, 0.9], [0.91, 0.89, 0.92])
     assert mean == pytest.approx(0.00667, rel=1e-2)
     assert sem is not None and mean < 2 * sem      # not told from noise
+
+
+def _pump(**fields):
+    return build.build_from_spec(
+        {**SPEC, "blocks": [{**SPEC["blocks"][0], **fields}]})
+
+
+def test_a_block_whose_pm_is_off_is_not_studied(tmp_path):
+    """#628: PM off leaves the default PM (1 h, as good as new) in the
+    fields, and the study recommended that made-up PM."""
+    from raptor.api.optimise.pm import PM_OFF, optimise_pm
+    second = {**SPEC["blocks"][0], "name": "Motor", "uses_pm": 0,
+              "pm_params": [1, 0, 0]}
+    spec = {**SPEC, "blocks": [SPEC["blocks"][0], second],
+            "links": [{"from": "Start", "to": "Pump"},
+                      {"from": "Pump", "to": "Motor"},
+                      {"from": "Motor", "to": "End"}]}
+    ws = Workspace(tmp_path)
+    mid = ws.register_model(build.build_from_spec(spec), name="m")["model_id"]
+    result = optimise_pm(ws, mid, trials=3, seed=2)
+    motor = next(a for a in result["advice"] if a["block"] == "Motor")
+    assert motor["reason"] == PM_OFF and motor["interval"] is None
+    assert {row["block"] for row in result["rows"]} == {"Pump"}
+    assert "Motor: not studied, because PM is off" in result["caption"]
+    with pytest.raises(ValueError, match="PM is off"):
+        optimise_pm(ws, mid, blocks=["Motor"], trials=3, seed=2)
+
+
+def test_a_named_block_with_a_pm_duration_is_studied_with_pm_off():
+    rbd = _pump(uses_pm=0)
+    assert screen(rbd)[0].interval is None
+    assert screen(rbd, ["Pump"])[0].worthwhile is True
+
+
+def test_the_screen_reads_what_the_pm_renews():
+    old = screen(_pump(pm_refresh=0))[0]
+    assert old.worthwhile is False and "as old as it was" in old.reason
+    half = screen(_pump(pm_refresh=0, restoration_type=2,
+                        restoration_factor=0.5))[0]
+    assert half.worthwhile is True and "restores 50%" in half.reason
+
+
+def test_the_caption_names_every_worthwhile_block():
+    from raptor.api.optimise.pm import _caption
+    recs = [{"block": name, "option": "1.00 x optimum", "worthwhile": True,
+             "mean": mean, "options_simulated": 5}
+            for name, mean in (("Gearbox", 0.98), ("Bearing", 0.97))]
+    text = _caption(recs, "availability")
+    assert "Gearbox, 1.00 x optimum (0.98)" in text
+    assert "Bearing, 1.00 x optimum (0.97)" in text

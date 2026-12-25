@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from raptor.api.distributions import scale_mean, scales_with_mean
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 
 #: How many block-derived inputs to offer before model-wide ones.
 DEFAULT_LIMIT = 12
@@ -287,7 +288,7 @@ def tornado(
     metric: str = "availability",
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,
     asked: int | None = None,

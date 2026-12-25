@@ -13,10 +13,12 @@ import os
 import signal
 import subprocess
 import sys
+import threading
+import time
 from typing import NoReturn, cast
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QTimer
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 from raptor import __version__
 from raptor.gui.ui.main_window import MainWindow
@@ -114,16 +116,83 @@ def _enable_crash_backtrace() -> None:
             "crash backtraces are not available", exc_info=True)
 
 
+class _ErrorDialog(QObject):
+    """Shows the "Unexpected Error" box, always on the GUI thread and only
+    one at a time. A failure that repeats (a paint event raises again as
+    soon as the box over it closes) would otherwise stack boxes, or bring
+    one back for ever, and the model could not be saved. What is not shown
+    is still in the error log."""
+
+    #: The same failure is not shown again for this long, in seconds.
+    REPEAT_S = 60.0
+
+    _wanted = Signal(object)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._lock = threading.Lock()
+        self._busy = False                  # a box is open or on its way
+        self._last: dict[tuple, float] = {}
+        self._wanted.connect(self._show, Qt.ConnectionType.QueuedConnection)
+
+    def report(self, exc_type: type[BaseException], exc_value: object,
+               where: tuple, log_path: Path | None) -> None:
+        """Show the failure, from any thread; `where` identifies it."""
+        app = QApplication.instance()
+        if app is None or QApplication.closingDown():
+            return
+        with self._lock:
+            last = self._last.get(where)
+            if self._busy or (last is not None and
+                              time.monotonic() - last < self.REPEAT_S):
+                return
+            self._busy = True
+        request = (where, f"({exc_type.__name__}: {exc_value})", log_path)
+        if (threading.current_thread() is threading.main_thread()
+                and app.thread().loopLevel() == 0):
+            # Before the event loop runs, or after it: nothing would
+            # deliver a queued request.
+            self._show(request)
+        else:
+            self._wanted.emit(request)
+
+    def _show(self, request: tuple) -> None:
+        where, details, log_path = request
+        from raptor.gui import i18n
+        try:
+            if log_path is not None:
+                template = i18n.tr(
+                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Your model may not be saved. The details have been "
+                    "written to {log}; consider saving to a new file.")
+            else:
+                template = i18n.tr(
+                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Your model may not be saved; consider saving to "
+                    "a new file.")
+            msgbox.critical(
+                None, i18n.tr("Unexpected Error"),
+                template.format(details=details, log=log_path))
+        finally:
+            with self._lock:
+                self._last[where] = time.monotonic()
+                self._busy = False
+
+
 def _install_excepthook() -> None:
     """Surface uncaught exceptions instead of silently crossing the Qt
     slot boundary. Without this a failure in any slot (e.g. a PDF export
     or a deferred callback) printed only to a possibly-invisible stderr
     and PySide6 could abort the process, taking the unsaved model with
-    it."""
+    it. Covers worker threads too: they log here, and the dialog opens on
+    the GUI thread."""
     original = sys.excepthook
+    original_threading = threading.excepthook
+    dialog = _ErrorDialog()
 
-    def _hook(exc_type, exc_value, exc_tb):
-        original(exc_type, exc_value, exc_tb)
+    def _report(exc_type, exc_value, exc_tb):
+        if sys.is_finalizing():
+            return
         try:
             import traceback
             detail = "".join(
@@ -131,30 +200,52 @@ def _install_excepthook() -> None:
             logging.getLogger("raptor.gui").error(
                 "uncaught exception:\n%s", detail)
             log_path = _append_error_log(detail)
-            from PySide6.QtWidgets import QApplication
-            if QApplication.instance() is not None:
-                from raptor.gui import i18n
-                if log_path is not None:
-                    template = i18n.tr(
-                        "RAPTOR Studio hit an unexpected error {details}. "
-                        "Your model may not be saved. The details have been "
-                        "written to {log}; consider saving to a new file.")
-                else:
-                    template = i18n.tr(
-                        "RAPTOR Studio hit an unexpected error {details}. "
-                        "Your model may not be saved; consider saving to "
-                        "a new file.")
-                msgbox.critical(
-                    None, i18n.tr("Unexpected Error"),
-                    template.format(
-                        details=f"({exc_type.__name__}: {exc_value})",
-                        log=log_path))
+            frames = traceback.extract_tb(exc_tb)
+            where = (exc_type.__name__,
+                     *((frames[-1].filename, frames[-1].lineno)
+                       if frames else ()))
+            dialog.report(exc_type, exc_value, where, log_path)
         except Exception:
             # Never let the handler itself raise -- that would recurse
             # through the excepthook.
             pass
 
+    def _hook(exc_type, exc_value, exc_tb):
+        original(exc_type, exc_value, exc_tb)
+        if not issubclass(exc_type, KeyboardInterrupt):
+            _report(exc_type, exc_value, exc_tb)
+
+    def _threading_hook(args):
+        original_threading(args)
+        if not issubclass(args.exc_type, SystemExit):
+            _report(args.exc_type, args.exc_value, args.exc_traceback)
+
     sys.excepthook = _hook
+    threading.excepthook = _threading_hook
+
+
+def _start_interrupt_pump() -> QTimer:
+    """Let Ctrl+C reach Python. Qt's C++ event loop never lets the
+    interpreter run while blocked in `app.exec()`, so Python's usual SIGINT
+    check never happens; a periodic no-op timer returns control to it often
+    enough. Until there is a window to close (`_close_on_interrupt`),
+    Ctrl+C ends the process."""
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    pump = QTimer()
+    pump.timeout.connect(lambda: None)
+    pump.start(200)
+    return pump
+
+
+def _close_on_interrupt(window: MainWindow) -> None:
+    """Ctrl+C in the terminal closes the program as File ▸ Exit does, with
+    its questions about unsaved work. A second one ends the process."""
+    def _interrupted(_signum, _frame):
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        # Not from here: the handler runs between any two instructions.
+        QTimer.singleShot(0, window._quit_all)
+
+    signal.signal(signal.SIGINT, _interrupted)
 
 
 def _schedule_startup_actions(window, args) -> None:
@@ -311,7 +402,6 @@ def leave(code: int) -> NoReturn:
     once part of it had been swapped out: every page was read back first.
     """
     import atexit
-    import threading
 
     from PySide6.QtCore import QSettings
     try:
@@ -339,8 +429,12 @@ def _run(app: QApplication) -> int:
     except KeyboardInterrupt:
         return 0
     finally:
+        # From here Ctrl+C ends the process: there is no window to close.
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
         from raptor.gui.ui.help_service import close_help_viewer
+        from raptor.gui.ui.window_support import end_jobs
         close_help_viewer()
+        end_jobs()
 
 
 def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
@@ -393,14 +487,7 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     # "core dumped" comes with where it happened.
     _enable_crash_backtrace()
 
-    # Qt's C++ event loop never lets the Python interpreter run while
-    # blocked in `app.exec()`, so Python's usual SIGINT check never
-    # happens. A periodic no-op timer returns control to Python often
-    # enough for the signal to be delivered, so Ctrl+C closes the app.
-    signal.signal(signal.SIGINT, signal.SIG_DFL)
-    sigint_pump = QTimer()
-    sigint_pump.timeout.connect(lambda: None)
-    sigint_pump.start(200)
+    interrupt_pump = _start_interrupt_pump()  # noqa: F841 -- lives until the loop ends
 
     # Workers run with cyclic GC off; the GUI thread collects for them.
     from raptor.gui.ui.window_support import collect_for_workers
@@ -417,6 +504,7 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
 
     window = MainWindow()
     window.enable_layout_persistence()
+    _close_on_interrupt(window)
     # A pre-existing QApplication (a test harness's) has no `attach`.
     getattr(app, "attach", lambda _w: None)(window)
     _schedule_startup_actions(window, args)

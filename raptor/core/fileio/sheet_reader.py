@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
+from raptor.core.fileio.untrusted import ZIP_READ_ERRORS, open_zip
+
 MAX_ROWS = 20_000
 MAX_COLUMNS = 512
 #: A workbook can name cell SR1 in every row with ~50 bytes: padding to
@@ -595,7 +597,8 @@ def _xml_part(zf: zipfile.ZipFile, name: str, filename: str) -> ET.Element:
             "read it")
     try:
         return ET.fromstring(zf.read(name))
-    except (ET.ParseError, zipfile.BadZipFile) as exc:
+    except (ET.ParseError, LookupError, ValueError, *ZIP_READ_ERRORS) as exc:
+        # `LookupError` and `ValueError`: an XML encoding Python cannot read
         raise SheetError(f"{filename}: {name} is not readable: {exc}") from exc
 
 
@@ -752,7 +755,7 @@ def _xlsx_rows(sheet_data: ET.Element, shared: list[str],
 def _read_xlsx(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
     if not zipfile.is_zipfile(path):
         raise SheetError(f"{path.name} is not an Excel workbook")
-    with zipfile.ZipFile(path) as zf:
+    with open_zip(path) as zf:
         sheets, active = _xlsx_workbook(zf, path.name)
         if not sheets:
             raise SheetError(f"{path.name} has no worksheets")
@@ -824,7 +827,7 @@ def _ods_cell(cell_node: ET.Element) -> Cell:
 def _read_ods(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
     if not zipfile.is_zipfile(path):
         raise SheetError(f"{path.name} is not an OpenDocument spreadsheet")
-    with zipfile.ZipFile(path) as zf:
+    with open_zip(path) as zf:
         root = _xml_part(zf, "content.xml", path.name)
         tables = root.findall("of:body/of:spreadsheet/table:table", _NS)
         if not tables:

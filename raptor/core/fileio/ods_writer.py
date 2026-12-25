@@ -15,7 +15,7 @@ it in LibreOffice when it is installed.
 from __future__ import annotations
 
 import zipfile
-from pathlib import Path
+from typing import IO
 from xml.sax.saxutils import escape, quoteattr
 
 from raptor.core.fileio.workbook import (
@@ -492,10 +492,10 @@ _MANIFEST = (
     "</manifest:manifest>")
 
 
-def render_ods(path: Path, plan: WorkbookPlan) -> None:
-    """Write `plan` to `path` as an OpenDocument spreadsheet."""
+def render_ods(out: IO[bytes], plan: WorkbookPlan) -> None:
+    """Write `plan` to `out` as an OpenDocument spreadsheet."""
     content, _styles_used = _content(plan)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         # The mimetype entry comes first and is stored uncompressed, so
         # the file type can be read from fixed offsets (ODF 1.3, 3.3).
         z.writestr(zipfile.ZipInfo("mimetype"), _MIME,

@@ -273,6 +273,12 @@ Expected shape (trimmed):
 `summary` has min, mean, max, standard deviation and SEM for every metric.
 Read `truncated`: a partial batch is noisier than requested.
 
+Leave `seed` out and the seed saved in the model decides, as in the desktop
+app: none (Raptor 7's fixed seeds), a number, or *New each run*, which draws
+one for each `simulate` or `start_run`. The result's `seed` is the one used;
+pass it back to repeat the run. `compare_models`, `sweep_parameter` and the
+studies never draw one: they keep the fixed seeds, so they can be repeated.
+
 **Read the report:**
 
 ```json
@@ -771,6 +777,12 @@ entry, the best entry per metric, and a Markdown table:
 }
 ```
 
+Both use the model's own number of runs when `num_runs` is left out, lowered
+to `--max-runs` with a warning when that is less, and both take `seed`,
+`workers` and `timeout_s` (for the whole call, 1800 s by default). With the
+same settings they give the same numbers as `raptor compare` and
+`raptor sweep`.
+
 Each row carries its `run_id` and `runs` count. If every row is bit-identical,
 `all_rows_identical` is true and `warnings` says so — that usually means the
 field was never applied, not that the model is insensitive.
@@ -1032,7 +1044,8 @@ The estimate exceeded `timeout_s` (default 1800 s). Reduce `num_runs`, use
 
 ### The runtime estimate seems off
 
-`estimate_runtime` times a real pilot and extrapolates. Models whose failure
+`estimate_runtime` times a real pilot and extrapolates, for the model's own
+number of runs unless you pass `num_runs`. Models whose failure
 rate changes over time (growth/decay, phases) can have non-uniform per-run
 cost, so the pilot can land off. A multi-core batch is also faster than the
 estimate's single-core baseline; the estimate accounts for `workers` with a

@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QLabel, QPushButton, QSizePolicy, QStyle, QVBoxLa
 
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.dots import meets
-from raptor.api.insight.story import Story
+from raptor.api.insight.story import Story, verdict_is_headline
 from raptor.gui import i18n
 from raptor.gui.i18n import full_stop, tr, translate_source
 from raptor.gui.resources.design_tokens import active_colour
@@ -262,9 +262,14 @@ class StoryPage(QWidget):
             self.headline.setText(
                 f"<b>{html.escape(label)}</b> {html.escape(head.value_text)}"
                 f" — {html.escape(target_text)}")
-            self.target.setText(f"{translate_source(head.gap_text)} · "
-                                f"{translate_source(story.proportion)}"
-                                + (f" · {self._target_note}" if self._target_note else ""))
+            # the capacity verdict below says the gap and the share itself
+            said = ([] if verdict_is_headline(story.to_dict()) else
+                    [translate_source(head.gap_text),
+                     translate_source(story.proportion)])
+            note = " · ".join([*said, *([self._target_note]
+                                        if self._target_note else [])])
+            self.target.setText(note)
+            self.target.setVisible(bool(note))
         self.dots.set_story(story if has_target else None)
         self.capacity_verdict.setText(story.capacity_verdict)
         self.capacity_verdict.setVisible(bool(story.capacity_verdict))

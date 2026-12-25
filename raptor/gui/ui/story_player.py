@@ -24,6 +24,7 @@ from raptor.gui.ui import chart_i18n
 from raptor.gui.ui.chart_motion import RevealClock
 from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.dialog_help import help_button
+from raptor.gui.ui.export_files import replacing
 
 #: The position slider's steps for one chart's drawing.
 POSITIONS = 1000
@@ -243,7 +244,9 @@ class StoryPlayer(QDialog):
 
     def save_web_page(self, path: str) -> str:
         from raptor.render import story_html
-        return story_html.write(self._story, self._scenes, path)
+        with replacing(path) as part:
+            story_html.write(self._story, self._scenes, part)
+        return str(path)
 
     def _ask_save(self) -> None:
         from raptor.gui.ui import msgbox

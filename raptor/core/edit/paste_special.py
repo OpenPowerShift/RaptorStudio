@@ -37,6 +37,7 @@ from raptor.core import tags as tag_model
 from raptor.core.edit.clipboard_plan import DATA_GROUPS, Buffer
 from raptor.core.fileio.comments import comment_text, find_comment_row
 from raptor.core.fileio.typed import row_int
+from raptor.core.rate_links import drop_links, keys_broken_by_cells
 
 #: Dependency and phasing columns of a BLOCK_DATA row.
 DEPENDENCY_COLUMNS = ("DepNum", "DepNothing", "DepIdle", "DepPM", "DepFail",
@@ -284,6 +285,9 @@ class SpecialPlan:
     targets: int = 0
     unchanged: int = 0
     notes: list[str] = field(default_factory=list)
+    #: rate links (`RbdFile.formulas` keys) on the targets that the pasted
+    #: numbers replace
+    unlinked: list[str] = field(default_factory=list)
 
     @property
     def fields(self) -> int:
@@ -420,6 +424,7 @@ def plan_special(rbd: Any, source: Source, targets: Sequence[Target],
     data_groups = [g for g in chosen if g in BLOCK_ONLY]
     if data_groups and source.kind == "block":
         touched |= _plan_cells(plan, source, effective, data_groups)
+        plan.unlinked = keys_broken_by_cells(rbd, plan.cells)
     if "Tags" in chosen:
         touched |= _plan_tags(plan, rbd, source, effective, tag_mode)
     if "Comment" in chosen:
@@ -475,6 +480,7 @@ def apply_plan(rbd: Any, plan: SpecialPlan) -> int:
     written."""
     for change in plan.cells:
         change["row"][change["column"]] = change["new"]
+    drop_links(rbd, plan.unlinked)
     if plan.tags_after is not None:
         rbd.tags, rbd.tag_info = plan.tags_after
     for change in plan.comments:

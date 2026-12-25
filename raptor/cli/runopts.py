@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from raptor.cli.common import eprint, load_set_file
+from raptor.cli.common import eprint, load_set_file, writing
 from raptor.cli.exitcodes import USAGE, CliError
 
 
@@ -142,6 +142,7 @@ def _apply_run_options(ws: Any, model_id: str, args: Any) -> dict[str, Any]:
     if getattr(args, "save_model", None):
         dest = args.save_model
         fmt = "rbd" if dest.lower().endswith(".rbd") else "rbds"
-        res = ws.save_model_as(model_id, dest, fmt=fmt)
+        with writing(dest):
+            res = ws.save_model_as(model_id, dest, fmt=fmt)
         eprint(f"saved changed model: {res.get('path', dest)}")
     return applied

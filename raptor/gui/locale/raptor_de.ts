@@ -2109,6 +2109,10 @@
       <translation>Wiederherstellungskopie gefunden</translation>
     </message>
     <message>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ Automatisches Speichern fehlgeschlagen</translation>
+    </message>
+    <message>
       <source>Open Failed</source>
       <translation>Öffnen fehlgeschlagen</translation>
     </message>
@@ -6029,14 +6033,6 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>SVG-Dateien (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>Diagrammexport fehlgeschlagen</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>SVG-Export des Diagramms fehlgeschlagen</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>PNG-Bilder (*.png)</translation>
     </message>
@@ -6067,6 +6063,14 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
     <message>
       <source>Workbook export failed</source>
       <translation>Export der Arbeitsmappe fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>Diagrammexport fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>SVG-Export des Diagramms fehlgeschlagen</translation>
     </message>
     <message>
       <source>AND</source>
@@ -9125,6 +9129,10 @@ Fortfahren?</translation>
     <message>
       <source>Rendered Markdown preview of the description</source>
       <translation>Dargestellte Markdown-Vorschau der Beschreibung</translation>
+    </message>
+    <message>
+      <source>Preview:</source>
+      <translation>Vorschau:</translation>
     </message>
     <message>
       <source>Used by:</source>
@@ -19501,6 +19509,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Nicht jetzt</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>Automatisches Speichern konnte die Wiederherstellungskopie nicht schreiben</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>Weitermachen</translation>
     </message>
@@ -19783,6 +19795,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
     <message>
       <source>A3 landscape</source>
       <translation>A3 quer</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>das PDF konnte nicht zum Zeichnen geöffnet werden</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22255,6 +22271,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>RAPTOR-Studio-Bericht</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>der Drucker konnte nicht geöffnet werden</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>Ein einzelner Lauf kann nicht zeigen, ob ein Unterschied mehr als Zufall ist. Führen Sie dazu mehr Versuche aus.</translation>
     </message>
@@ -23871,6 +23891,14 @@ Für dieses Modell zu diesem Zeitpunkt nicht definiert (zum Beispiel unendlicher
       <translation>%1% der Systeme fallen bis zu dieser Zeit aus</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>Die Wiederherstellungskopie konnte nicht geschrieben werden; bei einem Absturz gingen Ihre nicht gespeicherten Änderungen verloren. Speichern Sie das Modell selbst.
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -25469,18 +25497,6 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>AWB-Projekt gespeichert: %1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>Die SVG-Datei konnte nicht geschrieben werden:
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>%1 konnte nicht geschrieben werden</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25509,6 +25525,14 @@ Klicken, um es im Diagramm auszuwählen</translation>
 
 %1</source>
       <translation>Die Arbeitsmappe konnte nicht geschrieben werden:
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>Die SVG-Datei konnte nicht geschrieben werden:
 
 %1</translation>
     </message>

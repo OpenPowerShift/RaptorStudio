@@ -16,6 +16,8 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
+
 
 @dataclass(frozen=True)
 class PmAdvice:
@@ -113,7 +115,41 @@ def _ratio_inputs(ctx: Any, b: dict[str, Any], objective: str
     return cp, cf
 
 
-def screen(rbd: Any, blocks: Sequence[str] | None = None,
+#: Why a block whose PM is off has no intervals simulated.
+PM_OFF = ("not studied: its PM is off, so the model does not say how long the "
+          "work takes or what it renews. Turn PM on and set both")
+
+
+def _has_pm_plan(b: dict[str, Any], named: bool) -> bool:
+    """Whether the model says what a PM of this block is. With PM off the
+    fields keep their defaults (1 hour, as good as new), and a study of
+    those recommended a PM nobody had described (#628). A block asked for by
+    name may have its PM off when its duration was set."""
+    if int(b.get("uses_pm") or 0):
+        return True
+    duration = [float(v or 0) for v in (b.get("pm_params") or [])]
+    is_default = (int(b.get("pm_duration_dist") or 19) == 19
+                  and duration[:1] == [1.0])
+    return named and not is_default
+
+
+def _pm_renewal(b: dict[str, Any]) -> tuple[float, str]:
+    """(share of the age a PM takes away, a caution for the reason)."""
+    if int(b.get("pm_refresh") or 0):
+        return 1.0, ""
+    factor = min(1.0, max(0.0, float(b.get("restoration_factor") or 0.0)))
+    kind = int(b.get("restoration_type") or 0)
+    if kind not in (1, 2) or factor <= 0:
+        return 0.0, ""
+    if factor >= 1:
+        return 1.0, ""
+    return factor, (f"; the formula assumes a PM as good as new, and this one "
+                    f"restores {factor:.0%} (Type {'I' * kind}), so expect a "
+                    f"shorter best interval")
+
+
+def screen(  # noqa: C901 - one verdict per block, kept together
+           rbd: Any, blocks: Sequence[str] | None = None,
            objective: str = "availability") -> list[PmAdvice]:
     """Analytic advice per block: worthwhile, first interval, and why.
 
@@ -146,7 +182,12 @@ def screen(rbd: Any, blocks: Sequence[str] | None = None,
                 "not worthwhile: an exponential life has a constant failure "
                 "rate, so replacing early buys nothing", cp, cf))
             continue
-        if code != 15 or len(params) < 2 or params[1] <= 0:
+        weibull = code == 15 and len(params) >= 2 and params[1] > 0
+        if not weibull and not _has_pm_plan(b, name in wanted):
+            out.append(PmAdvice(name, block_id, None, None, None, None,
+                                PM_OFF, cp, cf))
+            continue
+        if not weibull:
             out.append(PmAdvice(
                 name, block_id, None, None, None,
                 mean if mean and mean > 0 else None,
@@ -159,6 +200,18 @@ def screen(rbd: Any, blocks: Sequence[str] | None = None,
             out.append(PmAdvice(
                 name, block_id, shape, scale, False, None,
                 "not worthwhile: constant or falling failure rate", cp, cf))
+            continue
+        if not _has_pm_plan(b, name in wanted):
+            out.append(PmAdvice(name, block_id, shape, scale, None, None,
+                                PM_OFF, cp, cf))
+            continue
+        renewed, caution = _pm_renewal(b)
+        if renewed <= 0:
+            out.append(PmAdvice(
+                name, block_id, shape, scale, False, None,
+                "not worthwhile: the PM leaves the part as old as it was "
+                "(refresh and restoration are off), so it prevents nothing",
+                cp, cf))
             continue
         if cp <= 0 and cf <= 0:
             out.append(PmAdvice(
@@ -176,8 +229,36 @@ def screen(rbd: Any, blocks: Sequence[str] | None = None,
             interval += max(location, 0.0)
             out.append(PmAdvice(
                 name, block_id, shape, scale, True, interval,
-                f"analytic optimum about {interval:.4g}", cp, cf))
+                f"analytic optimum about {interval:.4g}{caution}", cp, cf))
     return out
+
+
+def _options(studied: Sequence[Any]) -> tuple[
+        list[dict[str, Any]], list[tuple[str, str, list[str]]]]:
+    """The variants to simulate (the base first), and each one's block,
+    label and changes."""
+    variants: list[dict[str, Any]] = [{"label": "Base", "assignments": []}]
+    plan: list[tuple[str, str, list[str]]] = []
+    for item in studied:
+        intervals: list[tuple[str, float | None]] = [("no PM", None)]
+        if item.interval:
+            # around the formula's optimum, or (no closed form) the mean life
+            anchor = "optimum" if item.worthwhile else "mean life"
+            for factor in (0.5, 0.75, 1.0, 1.5, 2.0):
+                intervals.append((f"{factor:.2f} x {anchor}",
+                                  item.interval * factor))
+        for label, interval in intervals:
+            if interval is None:
+                assignments = [
+                    f"block:{item.block_id}.uses_pm=false"]
+            else:
+                assignments = [
+                    f"block:{item.block_id}.uses_pm=true",
+                    f"block:{item.block_id}.pm_freq={interval:.10g}"]
+            variants.append({"label": f"{item.block}: {label}",
+                             "assignments": assignments})
+            plan.append((item.block, label, assignments))
+    return variants, plan
 
 
 def optimise_pm(  # noqa: C901, PLR0912
@@ -189,7 +270,7 @@ def optimise_pm(  # noqa: C901, PLR0912
     trials: int | None = None,
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     progress: Any = None,
     abort: Any = None,
 ) -> dict[str, Any]:
@@ -212,28 +293,16 @@ def optimise_pm(  # noqa: C901, PLR0912
                          "(raptor set MODEL system.cost=true) or use the "
                          "availability objective")
     advice = screen(rbd, blocks, objective)
+    studied = [item for item in advice if item.reason != PM_OFF]
+    if not studied:
+        names = ", ".join(item.block for item in advice[:4])
+        raise ValueError(
+            f"PM is off on every block this study could act on ({names}"
+            + (" and others" if len(advice) > 4 else "")
+            + "): turn PM on and set its duration and what it renews first"
+            if advice else "no block has a life law PM could act on")
     metric = "grand_total" if objective == "cost" else "availability"
-    variants = [{"label": "Base", "assignments": []}]
-    plan: list[tuple[str, str, list[str]]] = []
-    for item in advice:
-        intervals: list[tuple[str, float | None]] = [("no PM", None)]
-        if item.interval:
-            # around the formula's optimum, or (no closed form) the mean life
-            anchor = "optimum" if item.worthwhile else "mean life"
-            for factor in (0.5, 0.75, 1.0, 1.5, 2.0):
-                intervals.append((f"{factor:.2f} x {anchor}",
-                                  item.interval * factor))
-        for label, interval in intervals:
-            if interval is None:
-                assignments = [
-                    f"block:{item.block_id}.uses_pm=false"]
-            else:
-                assignments = [
-                    f"block:{item.block_id}.uses_pm=true",
-                    f"block:{item.block_id}.pm_freq={interval:.10g}"]
-            variants.append({"label": f"{item.block}: {label}",
-                             "assignments": assignments})
-            plan.append((item.block, label, assignments))
+    variants, plan = _options(studied)
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
         timeout_s=timeout_s, seed=seed, progress=progress, abort=abort,
@@ -280,7 +349,8 @@ def optimise_pm(  # noqa: C901, PLR0912
         # PATH=VALUE edits for the recommendations worth making
         "changes": [c for r in recommendations for c in r["changes"]],
         "caption": ((short + " " if short else "")
-                    + _caption(recommendations, objective)),
+                    + _caption(recommendations, objective, [
+                        item.block for item in advice if item.reason == PM_OFF])),
         "cut_short": short,
         "note": ("The analytic screen assumes age replacement on one block; "
                  "the recommendation comes from the paired simulation, not "
@@ -351,15 +421,25 @@ def _paired(base: list[float], other: list[float]) -> float | None:
     return sum(other[i] - base[i] for i in range(n)) / n
 
 
-def _caption(recommendations: list[dict[str, Any]], objective: str) -> str:
+def _names(blocks: list[str]) -> str:
+    return ", ".join(blocks[:4]) + (f" and {len(blocks) - 4} more"
+                                    if len(blocks) > 4 else "")
+
+
+def _caption(recommendations: list[dict[str, Any]], objective: str,
+             pm_off: Sequence[str] = ()) -> str:
     useful = [row for row in recommendations if row["worthwhile"]]
     if not recommendations:
         return "No block could be screened."
     tried = [row for row in recommendations if row.get("options_simulated")]
-    if useful:
+    if len(useful) == 1:
         best = useful[0]
         text = (f"{best['block']}: {best['option']} is worthwhile on "
                 f"{objective} ({best['mean']:.5g}).")
+    elif useful:
+        text = (f"Worthwhile on {objective}, each tested on its own: "
+                + "; ".join(f"{row['block']}, {row['option']} "
+                            f"({row['mean']:.5g})" for row in useful) + ".")
     elif tried:
         text = ("No simulated interval beat running to failure; keep the "
                 "current plan.")
@@ -370,8 +450,10 @@ def _caption(recommendations: list[dict[str, Any]], objective: str) -> str:
     ruled_out = [row["block"] for row in recommendations
                  if not row.get("options_simulated")]
     if ruled_out:
-        names = ", ".join(ruled_out[:4]) + (f" and {len(ruled_out) - 4} more"
-                                            if len(ruled_out) > 4 else "")
-        text += (f" {names}: the formula rules PM out (a constant or falling "
-                 "failure rate), so no interval was simulated.")
+        text += (f" {_names(ruled_out)}: the formula rules PM out, so no "
+                 "interval was simulated.")
+    if pm_off:
+        text += (f" {_names(list(pm_off))}: not studied, because PM is off "
+                 "there. Turn PM on and set its duration and what it renews "
+                 "to include them.")
     return text

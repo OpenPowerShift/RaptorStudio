@@ -538,6 +538,20 @@ def _require_dist_code(col: str, value: Any) -> None:
 
 def _set_field(rbd: RbdFile, section: str, row: dict, kind: str,
                col: str, value: Any) -> None:
+    before = row.get(col)
+    _write_field(rbd, section, row, kind, col, value)
+    if rbd.formulas:
+        # A plain number over a rate-linked field unlinks it: the next load
+        # would write the rate's value back over it (#630).
+        from raptor.core.rate_links import is_stale
+        key = f"{kind}:{row.get('ID', '0')}:{_rbds.inspector_formula_field(col)}"
+        if key in rbd.formulas and is_stale(rbd.formulas[key], before,
+                                            row.get(col)):
+            del rbd.formulas[key]
+
+
+def _write_field(rbd: RbdFile, section: str, row: dict, kind: str,
+                 col: str, value: Any) -> None:
     if col not in row:
         raise BuildError(
             f"{section} row has no column {col!r} -- known columns: "
@@ -2998,6 +3012,8 @@ def delete_element(
     sync_counts(rbd)
     from raptor.core.fileio import out_of_service
     out_of_service.prune(rbd)
+    from raptor.core.rate_links import prune_missing
+    prune_missing(rbd)
     workspace.save(model_id)
     return {"deleted": selector, "kind": kind, "id": elem_id,
             "links_removed": links_removed}

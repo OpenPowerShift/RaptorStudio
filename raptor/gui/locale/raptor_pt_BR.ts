@@ -2109,6 +2109,10 @@
       <translation>Cópia de recuperação encontrada</translation>
     </message>
     <message>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ Falha no salvamento automático</translation>
+    </message>
+    <message>
       <source>Open Failed</source>
       <translation>Falha ao abrir</translation>
     </message>
@@ -6029,14 +6033,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivos SVG (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>Falha na exportação do diagrama</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>A exportação do diagrama SVG falhou</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>Imagens PNG (*.png)</translation>
     </message>
@@ -6067,6 +6063,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Workbook export failed</source>
       <translation>A exportação da pasta de trabalho falhou</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>Falha na exportação do diagrama</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>A exportação do diagrama SVG falhou</translation>
     </message>
     <message>
       <source>AND</source>
@@ -9125,6 +9129,10 @@ Continuar?</translation>
     <message>
       <source>Rendered Markdown preview of the description</source>
       <translation>Prévia renderizada em Markdown da descrição</translation>
+    </message>
+    <message>
+      <source>Preview:</source>
+      <translation>Pré-visualização:</translation>
     </message>
     <message>
       <source>Used by:</source>
@@ -19501,6 +19509,10 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Agora não</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>o salvamento automático não conseguiu gravar a cópia de recuperação</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>Continuar assim</translation>
     </message>
@@ -19783,6 +19795,10 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>A3 landscape</source>
       <translation>A3 paisagem</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>não foi possível abrir o PDF para desenho</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22255,6 +22271,10 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Relatório do RAPTOR Studio</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>não foi possível abrir a impressora</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>Uma única execução não pode dizer se uma diferença é mais que acaso. Execute mais ensaios para saber.</translation>
     </message>
@@ -23871,6 +23891,14 @@ Não definido para este modelo neste tempo (por exemplo, uma média infinita ou 
       <translation>%1% dos sistemas falham até este tempo</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>Não foi possível gravar a cópia de recuperação; uma falha do programa faria perder as alterações não salvas. Salve o modelo manualmente.
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -25469,18 +25497,6 @@ Clique para selecioná-lo no diagrama</translation>
       <translation>Projeto AWB salvo: %1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>Não foi possível gravar o SVG em:
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>Não foi possível gravar %1</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25509,6 +25525,14 @@ Clique para selecioná-lo no diagrama</translation>
 
 %1</source>
       <translation>Não foi possível gravar a pasta de trabalho:
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>Não foi possível gravar o SVG em:
 
 %1</translation>
     </message>

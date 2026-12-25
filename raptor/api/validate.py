@@ -19,9 +19,11 @@ from typing import Any
 
 from raptor.core.distro_rules import (
     draw_count_error,
+    undrawable_error,
     validate_distro_params,
 )
 from raptor.core.fileio.rbd import RbdFile
+from raptor.core.fileio.typed import row_int
 
 
 @dataclass
@@ -175,9 +177,9 @@ def issues(rbd: RbdFile) -> list[Issue]:
 def _stored_params(row: dict, which: str) -> list[float]:
     """A block's failure (`which="F"`) or repair (`"R"`) parameters, as many
     as its count column says. A row has three parameter columns, whatever
-    the count claims (a file can hold 1e308; Empirical counts its points)."""
-    count = min(3, int(float(row.get(f"#{which}Param", "0"))))
-    return [float(row.get(f"{which}Param{i}", "0")) for i in range(1, count + 1)]
+    the count claims (a file can hold 1e100; Empirical counts its points)."""
+    count = min(3, int(float(row.get(f"#{which}Param") or 0)))
+    return [float(row.get(f"{which}Param{i}") or 0) for i in range(1, count + 1)]
 
 
 def _check_life_against_repair(rbd: RbdFile) -> list[Issue]:
@@ -203,8 +205,8 @@ def _check_life_against_repair(rbd: RbdFile) -> list[Issue]:
             bid = int(float(row.get("ID", "0")))
             if bid == 0:
                 continue
-            f_code = int(float(row.get("FDist", "0")))
-            r_code = int(float(row.get("RDist", "0")))
+            f_code = int(float(row.get("FDist") or 0))
+            r_code = int(float(row.get("RDist") or 0))
             f_params = _stored_params(row, "F")
             r_params = _stored_params(row, "R")
             life = describe_dist(f_code, f_params).get("mean")
@@ -484,6 +486,24 @@ def _units(rbd: RbdFile) -> str:
     return model_units(rbd)
 
 
+#: Uniform Integer, Uniform and Triangular: their rule compares parameters.
+_WHOLE_LAWS = (9, 10, 14)
+
+
+def _law_error(dist: int, params: list[float], count: int, use: str,
+               units: str | None) -> str | None:
+    """The message for a block's failure or repair law, or None. The rules
+    apply to as many of the three parameters as the count column says (a
+    law with a rule across several needs them all); the engine draws with
+    all three, whatever the count says."""
+    err = None
+    if count > 0:
+        checked = params if dist in _WHOLE_LAWS else params[:count]
+        err = validate_distro_params(dist, checked, use, units)
+    return (err or draw_count_error(dist, params, use)
+            or undrawable_error(dist, params, use, units))
+
+
 def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
     """Check fail/repair distribution parameter ranges for every block."""
     result: list[Issue] = []
@@ -503,35 +523,29 @@ def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
 
         # Fail distribution
         try:
-            dist = int(float(row.get("FDist", "0")))
-            params = [float(row.get(f"FParam{i}", "0")) for i in (1, 2, 3)]
-            n_params = int(float(row.get("#FParam", "0")))
+            dist = int(float(row.get("FDist") or 0))
+            params = [float(row.get(f"FParam{i}") or 0) for i in (1, 2, 3)]
+            n_params = row_int(row.get("#FParam"), 0)
         except (ValueError, TypeError):
             continue
         if dist == 16:
             result += _check_empirical(row, "FEmp", element, "fail")
         elif dist != 0:
-            # The engine draws with all three, whatever the count says.
-            err = (validate_distro_params(dist, params[:n_params], "failure",
-                                          _units(rbd)) if n_params > 0 else None
-                   ) or draw_count_error(dist, params, "failure")
+            err = _law_error(dist, params, n_params, "failure", _units(rbd))
             if err:
                 result.append(Issue("error", element, err))
 
         # Repair distribution
         try:
-            dist = int(float(row.get("RDist", "0")))
-            params = [float(row.get(f"RParam{i}", "0")) for i in (1, 2, 3)]
-            n_params = int(float(row.get("#RParam", "0")))
+            dist = int(float(row.get("RDist") or 0))
+            params = [float(row.get(f"RParam{i}") or 0) for i in (1, 2, 3)]
+            n_params = row_int(row.get("#RParam"), 0)
         except (ValueError, TypeError):
             continue
         if dist == 16:
             result += _check_empirical(row, "REmp", element, "repair")
         elif dist != 0:
-            # The engine draws with all three, whatever the count says.
-            err = (validate_distro_params(dist, params[:n_params], "repair",
-                                          _units(rbd)) if n_params > 0 else None
-                   ) or draw_count_error(dist, params, "repair")
+            err = _law_error(dist, params, n_params, "repair", _units(rbd))
             if err:
                 result.append(Issue("error", element, err))
 
@@ -539,9 +553,9 @@ def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
 
 
 def _check_delay_draw_counts(rbd: RbdFile) -> list[Issue]:
-    """The draw-count limit for a block's other laws: the delays before and
-    after repair and the PM duration, whose parameters no other rule here
-    checks."""
+    """Values nothing can be drawn from in a block's other laws: the delays
+    before and after repair and the PM duration, whose parameters no other
+    rule here checks."""
     result: list[Issue] = []
     sec = rbd.sections.get("BLOCK_DATA")
     for row in (sec.rows if sec else []):
@@ -553,11 +567,12 @@ def _check_delay_draw_counts(rbd: RbdFile) -> list[Issue]:
             if col == "Dist" and not _truthy(row.get("usesPM", "0")):
                 continue
             try:
-                dist = int(float(row.get(col, "0")))
-                params = [float(row.get(f"Param{i}#{group}", "0")) for i in (1, 2, 3)]
+                dist = int(float(row.get(col) or 0))
+                params = [float(row.get(f"Param{i}#{group}") or 0) for i in (1, 2, 3)]
             except (ValueError, TypeError):
                 continue
-            err = draw_count_error(dist, params, use)
+            err = (draw_count_error(dist, params, use)
+                   or undrawable_error(dist, params, use, _units(rbd)))
             if err:
                 name = row.get("blockName") or f"Block {row.get('ID')}"
                 result.append(Issue("error", f"Block {row.get('ID')} '{name}'", err))
@@ -593,8 +608,8 @@ def _check_event_dist_params(rbd: RbdFile) -> list[Issue]:
         element = f"Event {eid} '{name}'"
 
         try:
-            dist = int(float(row.get("Distro", "0")))
-            prob = float(row.get("failVal", "0"))
+            dist = int(float(row.get("Distro") or 0))
+            prob = float(row.get("failVal") or 0)
         except (ValueError, TypeError):
             continue
         if dist != 0:
@@ -619,8 +634,8 @@ def _check_section_dist_params(rbd: RbdFile, section_name: str,
 
     for row in sec.rows:
         try:
-            dist = int(float(row.get("Dist", "0")))
-            params = [float(row.get(f"Param{i}", "0")) for i in (1, 2, 3)]
+            dist = int(float(row.get("Dist") or 0))
+            params = [float(row.get(f"Param{i}") or 0) for i in (1, 2, 3)]
         except (ValueError, TypeError):
             continue
         if dist == 0:
@@ -658,10 +673,7 @@ def _check_sim_start_types(rbd: RbdFile) -> list[Issue]:
             continue
         if bid == 0:
             continue
-        try:
-            sim_start = int(float(row.get("SimStart", "3")))
-        except (ValueError, TypeError):
-            sim_start = 3
+        sim_start = row_int(row.get("SimStart"), 0)      # as the engine reads it
         if sim_start not in START_TYPES:
             name = row.get("blockName") or f"Block {bid}"
             result.append(Issue(
@@ -884,8 +896,8 @@ def _check_fail_mean_undefined(rbd: RbdFile, result: list[Issue]) -> None:
             continue
 
         try:
-            fail_distro = int(float(row.get("FDist", "0")))
-            fail_values = [float(row.get(f"FParam{i}", "0")) for i in (1, 2, 3)]
+            fail_distro = int(float(row.get("FDist") or 0))
+            fail_values = [float(row.get(f"FParam{i}") or 0) for i in (1, 2, 3)]
         except (ValueError, TypeError):
             continue
 

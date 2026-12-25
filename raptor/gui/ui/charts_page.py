@@ -57,6 +57,7 @@ from raptor.gui.ui.chart_group_overview import (
 )
 from raptor.gui.ui.chart_motion import RevealClock
 from raptor.gui.ui.chart_widget import ChartWidget
+from raptor.gui.ui.export_files import try_export
 from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
 from raptor.gui.ui.partial_results import PARTIAL_REFRESH
@@ -1703,9 +1704,19 @@ class ChartsPage(QWidget):
         # between partial results, so it never updated.
         scoped_per_run = (hier.per_run(attribution, row) if row is not None
                           else scalar_rows)
-        scoped_label = ("share of system downtime" if row is not None
-                        else measure.replace("_", " ").capitalize())
         scoped_target = None if row is not None else target
+        if (row is None and target is None and self._capacity_target is not None
+                and measure == "availability"
+                and any(r.get("capacity_weighted_availability") is not None
+                        for r in scalar_rows)):
+            # the only target is on capacity: the answer charts follow the
+            # Story's headline, not the time the system delivers anything
+            measure = "capacity_weighted_availability"
+            scoped_target = self._capacity_target
+        scoped_label = ("share of system downtime" if row is not None
+                        else "Delivered capacity fraction"
+                        if measure == "capacity_weighted_availability"
+                        else measure.replace("_", " ").capitalize())
         # The ladder, the waterfall and the year charts are availability
         # whatever the headline measure is: a dependability target is not
         # drawn on them.
@@ -3493,15 +3504,15 @@ class ChartsPage(QWidget):
 
     def _ask_svg(self) -> None:
         if path := self._ask("Save chart", "SVG image", ".svg"):
-            self.save_svg(path)
+            try_export(self, path, lambda: self.save_svg(path))
 
     def _ask_png(self) -> None:
         if path := self._ask("Save chart", "PNG image", ".png"):
-            self.save_png(path)
+            try_export(self, path, lambda: self.save_png(path))
 
     def _ask_pdf(self) -> None:
         if path := self._ask("Save chart", "PDF document", ".pdf"):
-            self.save_pdf(path)
+            try_export(self, path, lambda: self.save_pdf(path))
 
     def show_all_items(self) -> bool:
         """The table of every item behind the ranking in view."""
@@ -3515,7 +3526,7 @@ class ChartsPage(QWidget):
 
     def _ask_csv(self) -> None:
         if path := self._ask("Save chart data", "CSV", ".csv"):
-            self.save_csv(path)
+            try_export(self, path, lambda: self.save_csv(path))
 
     def _ask_raw(self) -> None:
         key = self.selected_key() or ""

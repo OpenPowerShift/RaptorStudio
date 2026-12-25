@@ -649,17 +649,31 @@ def estimate(
     workspace: Workspace,
     model_id: str,
     *,
-    num_runs: int = 10,
+    num_runs: int | None = None,
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
     collect_events: bool = False,
     stop_check: Callable[[], bool] | None = None,
+    validated: bool = False,
 ) -> Estimate:
-    """Estimate wall-clock time and disk for *num_runs* simulations (see
-    `_estimate_timing` for the timing method). `stop_check` is polled while
-    the pilot runs, also inside a replication; once it returns true the
-    estimate is given up with an `EstimateError`."""
+    """Estimate wall-clock time and disk for *num_runs* simulations (default:
+    the model's own number of runs; see `_estimate_timing` for the timing
+    method). `stop_check` is polled while the pilot runs, also inside a
+    replication; once it returns true the estimate is given up with an
+    `EstimateError`. A model with validation errors is refused
+    (`raptor.api.preflight`); `validated` says the caller has checked it."""
+    if num_runs is None:
+        from raptor.api.run import model_num_runs
+        num_runs = model_num_runs(workspace.get(model_id).rbd)
+        if num_runs is None:
+            raise ValueError(
+                "the model has no valid NumRuns; pass num_runs explicitly")
+    if num_runs < 1:
+        raise ValueError("num_runs must be at least 1")
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(workspace.get(model_id).rbd)
     est = _estimate_timing(workspace, model_id, num_runs=num_runs,
                            run_length=run_length, workers=workers,
                            importance=importance,
@@ -678,7 +692,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
     workspace: Workspace,
     model_id: str,
     *,
-    num_runs: int = 10,
+    num_runs: int,
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
@@ -703,7 +717,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
     model_id : str
         Handle returned by :meth:`Workspace.create_model` / ``open_model``.
     num_runs : int
-        Number of runs to estimate for (default 10).
+        Number of runs to estimate for.
     run_length : float | None
         If given, overrides the model's ``system_config.term_condition``.
         The override is applied to a deep copy, so the live model is
@@ -719,8 +733,6 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
         includes the baseline batch AND the per-block variant batches, so
         it is the time until the whole operation finishes.
     """
-    if num_runs < 1:
-        raise ValueError("num_runs must be at least 1")
     if run_length is not None and not (
             1e-6 <= float(run_length) <= 999_999_999.999999):
         raise ValueError(

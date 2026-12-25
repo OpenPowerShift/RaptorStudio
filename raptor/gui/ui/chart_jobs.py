@@ -38,7 +38,10 @@ class _Job(WorkerRunnable):
             error = str(exc)
         except Exception as exc:      # noqa: BLE001 - shown on the page
             error = str(exc)
-        self._signal.emit(self._key, self._token, spec, error)
+        try:
+            self._signal.emit(self._key, self._token, spec, error)
+        except RuntimeError:
+            pass            # the page closed meanwhile: nobody is waiting
 
 
 class ChartJobs(QObject):

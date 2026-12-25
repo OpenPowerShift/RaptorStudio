@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+from raptor.core.atomic_io import atomic_write_text
+from raptor.core.fileio.untrusted import load_json
 
 #: Friendly block fields a part type carries, in a stable order.
 PART_FIELDS: tuple[str, ...] = (
@@ -315,12 +316,17 @@ def _legacy_part(entry: dict[str, Any]) -> PartType:
 
 
 def read_library(path: str | Path) -> Library:
-    text = Path(path).read_text(encoding="utf-8")
+    """Read a library file; `ValueError` when it is damaged or not one."""
+    data = Path(path).read_bytes()
     try:
-        doc = json.loads(text)
-    except json.JSONDecodeError as exc:
+        doc = load_json(data.decode("utf-8"))
+    except ValueError as exc:
         raise ValueError(f"{path}: not a library file ({exc})") from exc
-    return Library.from_dict(doc, path=str(path))
+    try:
+        return Library.from_dict(doc, path=str(path))
+    except (TypeError, AttributeError) as exc:
+        # A value of the wrong kind where a part belongs.
+        raise ValueError(f"{path}: a damaged library file ({exc})") from exc
 
 
 def write_library(library: Library, path: str | Path) -> str:
@@ -329,24 +335,7 @@ def write_library(library: Library, path: str | Path) -> str:
     Shared libraries are written immediately while a model is open, so a
     disk-full/permission failure must leave the previous file intact.
     """
-    target = Path(path)
-    text = json.dumps(library.to_dict(), indent=1) + "\n"
-    mode = (target.stat().st_mode & 0o777) if target.exists() else 0o644
-    handle, temporary = tempfile.mkstemp(
-        prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            stream.write(text)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.chmod(temporary, mode)
-        os.replace(temporary, target)
-    except BaseException:
-        try:
-            os.unlink(temporary)
-        except OSError:
-            pass
-        raise
+    atomic_write_text(path, json.dumps(library.to_dict(), indent=1) + "\n")
     return str(path)
 
 

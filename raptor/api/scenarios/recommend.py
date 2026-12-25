@@ -44,6 +44,7 @@ from typing import Any
 
 from raptor.api.distributions import scale_mean, scales_with_mean
 from raptor.api.insight.attribution import CAUSE_LABELS
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 
 #: The chance, across ALL the changes tested together, of calling one
 #: better by luck; each change needs P(better) >= 1 - FAMILY_ERROR / k.
@@ -461,7 +462,7 @@ def recommend(
     trials: int | None = None,
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     min_gain: float | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,
