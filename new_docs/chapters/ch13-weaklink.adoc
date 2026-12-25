@@ -379,7 +379,7 @@ the transformer now loses 0.034 × 240 h = 8.2 whole-farm hours a year,
 about as much as the grid connection (8 h). There is no single weak
 link now. The next target is a family: the gearboxes or the pitch
 systems, about 23 % and 21 % of the loss that is left. Test such a fix
-in the model before you pay for it (<<ch-what-if>>).
+in the model before you pay for it (<<ch-testing-fixes>>).
 
 === Answer the owner
 

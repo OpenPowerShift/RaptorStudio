@@ -348,7 +348,7 @@ person who uses the number knows what it does not include.
   is *common-cause failure*. <<ch-dependency>> returns to it.
 * *Uncertain data.* The mean lives are estimates. If the modem's true mean
   life is half or double 15,000 h, the gauge reliability is about 0.65 or
-  0.81. <<ch-what-if>> shows how to find the inputs that matter most.
+  0.81. <<ch-testing-fixes>> shows how to find the inputs that matter most.
 * *Constant failure rate.* The exponential law says that a battery is as
   good on day 89 as on day 1. That is wrong for an old battery.
 * *Energy.* The model has no weather. A week of dark days can empty a good
