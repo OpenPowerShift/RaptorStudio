@@ -258,12 +258,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 23-24. ch-capstone (data centre): home level, then inside Power_sub.
-load("DC1")
-shot("dc-loaded")
-descend("Power_sub")
-shot("dc-power-inside")
-
 # 28-31. ch-trials: Gauge4. The Simulate tab with the Cores box; Final
 # Results after 1,000 trials on one core (Reliability 0.849, SEM 0.0113);
 # the Run panel with More options open and Seed set to New each run (put
@@ -1616,6 +1610,79 @@ w._spof_action.trigger()                      # Results > Single-Point Failures
 _dialogs_mod.exec_dialog = _exec_dialog
 app.processEvents()
 
+
+# 96-99. ch-capstone: Hospital4, the theatres' supply as built (N). The
+# diagram as loaded; the Debug tab with Focus Event off, Run to 1321
+# hours and one Step: the mains fails at 1,321.112 h of trial 1 and the
+# battery takes the theatres (the system yellow, not red). The stepped
+# session is then ended (as Terminate does, without its partial results)
+# and the model's 1,000 trials run on 4 cores (any count above one gives
+# the same numbers; about a minute): the Drivers tab, the Results panel
+# alone, made tall; What If with the spare and the two ceilings (1,000
+# paired trials on 4 cores, about 4 minutes).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital4")
+shot("hospital4-loaded")
+tab("_debug_page_index")
+w._focus_event_action.setChecked(False)
+w._run_to_time_spin.setValue(1321)
+app.processEvents()
+w._run_to_action.trigger()           # More Steps > Run to 1321 hours...
+app.processEvents()
+w._step_action.trigger()             # F6: the bus dark, the battery on
+app.processEvents()
+w._live_log_panel.tree.scrollToBottom()
+app.processEvents()
+shot("hospital4-ride-through")
+w._end_step_session()
+w.reset_layout()
+tab("_simulate_page_index")
+_settle(0.5)
+run_cores(4, timeout=3600)
+w._advisor_dock.hide()
+_tabs = w._results._tabs
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [780], _Qt.Orientation.Vertical)
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Drivers"))
+_settle(1)
+w._results_dock.grab().save(os.path.join(IMG, "hospital4-drivers.png"), "PNG")
+print("shot hospital4-drivers")
+tab("_analyse_page_index")
+_wif = w._open_whatif_dialog()
+for _name, _change in (
+        ("Spare transformer", ["rate:IPS_delivery=0"]),
+        ("N+1 ceiling: perfect UPS", ["block:UPS.fail_params=999999999"]),
+        ("2N ceiling: perfect feeder and board",
+         ["block:Feeder.fail_params=999999999",
+          "block:Theatre_DB.fail_params=999999999"])):
+    _wif.add_scenario(_name, _change)
+import time as _t96  # noqa: E402
+import __main__ as _m96  # noqa: E402
+_main96 = _m96.__dict__.pop("__file__", None)
+_chosen96 = _cores.chosen
+_cores.chosen = lambda: 4
+try:
+    _wif.start()
+    _settle(1)
+    _deadline96 = _t96.monotonic() + 3600
+    while (_t96.monotonic() < _deadline96 and _wif._job is not None
+           and not _wif._job.done):
+        app.processEvents()
+        _t96.sleep(0.1)
+    _settle(1)
+finally:
+    _cores.chosen = _chosen96
+    if _main96 is not None:
+        _m96.__file__ = _main96
+_settle(0.5)
+_wif.grab().save(os.path.join(IMG, "hospital4-whatif.png"), "PNG")
+print("shot hospital4-whatif")
+_wif.close()
+w._give_canvas_room(force=True)
 
 if CHECK:
     stale = []

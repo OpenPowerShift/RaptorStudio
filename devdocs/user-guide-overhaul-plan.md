@@ -55,7 +55,7 @@ workbook's order and adds both.
 | **T0** | **River-gauge telemetry station**: solar panel, charge controller, battery, data logger, radio. Visited every 90 days, so nothing is repaired between visits. | Unattended remote sites are a classic non-repairable mission. | Part I |
 | **One-off** | **Survey hexacopter**: needs 5 of its 6 motors. Flight controllers really do fly on with one motor out. | k-of-n with real hardware | ch-voting |
 | **T1** | **Hillside Wind Farm**: 12 turbines (each a hierarchy of pitch, gearbox, generator, converter, yaw and control), 2 collector feeders, 1 substation transformer and the grid connection; one crane contract; weather limits access. | Wind O&M is a standard RAM case: long-lead gearboxes, crane waits, weather windows, energy-based availability. | Part II, Part III, capstone C1 |
-| **T2** | **Hospital emergency power**: grid supply, 3 diesel generators (2 of 3 carry the essential load), automatic transfer switch, day tanks, UPS. | Standby, fail-to-start on demand, targets of five nines. | ch-standby, ch-advisor, ch-debugger, ch-events, capstone C2 |
+| **T2** | **Hospital emergency power**: grid supply, 3 diesel generators (2 of 3 carry the essential load), automatic transfer switch, day tanks, UPS. | Standby, fail-to-start on demand, a 99.995 % theatre target. | ch-standby, ch-advisor, ch-debugger, ch-events, capstone C2 |
 | **T3** | **Regional airliner flight**: taxi, take-off, climb, cruise, approach and landing, with dual flight computers, 2 engines and 3 hydraulic systems. | Phased missions | ch-phasing, capstone C3 |
 | **T4** | **Desert solar farm**: an open brief. The reader builds it from a written description: strings, combiners, inverters, trackers, transformer; output only in daylight (phases); soiling and cleaning PM. | Tests everything, including automation. | capstone C4 |
 
@@ -107,7 +107,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 19 | Prove the Fix Before You Pay ★ (`ch-testing-fixes`) | Three upgrade proposals and one budget | Recommend, What If, sensitivity | sweeps, compare, Out of service |
 | 20 | Is My Model Right? (`ch-advisor`) ✎ | A colleague's hospital model with five mistakes | Advisor, Project Health | ignore with reason |
 | 21 | Watch It Fail, Step by Step (`ch-debugger`) ✎ | Trace a grid outage | stepping, Failure Effects, single points | `raptor step`, `spf` |
-| C2 | Capstone: Five Nines for the Theatres (`ch-capstone`) ✎ | Hospital to 99.995 %, N / N+1 / 2N | — | — |
+| C2 | Capstone: What Does a Theatre See? (`ch-capstone`) ✎ | Hospital to 99.995 %, N / N+1 / 2N | — | — |
 
 ### Part IV — Missions and Demands (T2, T3)
 
@@ -999,3 +999,78 @@ Phase 3 only).
   - After Finish, the Results panel keeps most of the window; Clear
     Results does not give the room back (the chapter uses Arrange →
     Reset Layout).
+- 2026-12-25: Capstone C2, ch-capstone "What Does a Theatre See?"
+  (`ch-capstone-hospital.adoc`), drafted (before reviews), right after
+  ch-debugger in Part III. It replaces ch14-capstone.adoc (the DC1/DC2
+  data centre), which is removed (`git rm`, with its pictures
+  dc-loaded.png and dc-power-inside.png and capture block 23-24) from the
+  book, the nav and CHAPTER_MODULES; the anchor `ch-capstone` moves to the
+  new file. DC1/DC2 stay as test and start-page example fixtures (README
+  table; the models page no longer maps DC1 to a chapter). ch-phasing's
+  "next chapter" now names ch-mcp, ch-debugger's the capstone, and the
+  capstone's ch-events. The count stays 30 and the MCP chapter is still
+  chapter 29 (`gen_mcp_reference.py --check` exit 0). New models
+  Hospital4 (N) and Hospital4AB (2N), `gen_tutorial_models.py Hospital4
+  Hospital4AB`: Hospital3Fixed carried on through the essential board, a
+  feeder, the theatre UPS (Battery: life fixed 3 h of running, cold
+  standby behind the feeder in Ride_Through with Auto Time 0, repair
+  fixed 48 h, reset by the monthly trigger UPS_Check; UPS with the
+  maker's 24 h call-out; Bypass in UPS_Out, Auto Prob 0.95, Manual Time
+  0.5 h), the theatre board and six IPS panels (a fixed wait at the rate
+  IPS_delivery, 24 h: no spare held), All_Theatres 6 of 6; target
+  0.99995 saved; the battery warnings and M-STR-003 ignored with
+  reasons. Story: the chair asks what a theatre sees; the board's target
+  is 99.995 % (26.3 min) for any theatre; the consulting engineer offers
+  N+1 UPS ($120,000) and 2N ($650,000). Results (1 core, 1,000 trials):
+  N 66.0 min (SE 2.45; hand 67.5), the spare (rate 0) 22.8 (1.09), the
+  N+1 ceiling (perfect UPS) gain −0.7 (SE 3.4; hand 0.2), the 2N ceiling
+  (perfect feeder and board) 8.2 (3.3; hand 10.4); 2N 64.0 (2.40), 2N
+  with the spare 16.1 (0.67), 6.7 (SE 1.3) better than the spare alone.
+  Years: about 1 in 22 has a dark spell of hours in every design. Taught
+  on the way: the UPS ride-through as a cold standby battery whose life
+  is its autonomy (checked by stepping trial 1 at 1,321.112 h: the
+  system turns yellow, not red); the Drivers tab charges a feeder outage
+  to the battery (it starts the system outage when it runs out); Single-
+  Point Failures misses the feeder (Failure Effects has no time); a
+  perfect part is the ceiling of any redundancy for it. Capture block
+  "# 96-99. ch-capstone" (hospital4-loaded, -ride-through, -drivers,
+  -whatif), about 6 minutes on 4 cores.
+  Follow-ups (code), to file:
+  - The Drivers/`explain` year sentence rounds to 4 significant digits:
+    with `--below 0.99995` it says "fall below 100 %", and "one in twenty
+    is below 100 %" when the fifth percentile is 100 % exactly (fewer
+    than 1 in 20 years lose any time). Repro: `raptor explain
+    new_docs/models/Hospital4.rbds -j 1 --below 0.99995`
+    (`raptor/api/insight/periods.py` `sentence`).
+  - A cold standby input whose switch is drawn "none" (Manual Time −1,
+    Auto Prob < 1) never returns to standby after a later PM: the block
+    runs (Good) beside the primary, fails every life and repairs, for
+    the rest of the trial (17,000 component failures a trial in the
+    prototype). Repro: Hospital4 with the Battery link Auto Prob 0.99,
+    Manual Time −1 (check_numbers override {"link": {"Battery":
+    {"AProb": 0.99, "ManTime": -1}}}), 20 runs: Yellow 44 % against
+    0.36 %; after a failed switch (Ride_Through Switch_Failed) the next
+    UPS_Check PM leaves the battery Good, not Standby. Check against
+    Raptor 7 before calling it a port bug.
+  - The status bar still says "Model OK · 1 warning" for a validation
+    warning that the Advisor ignores with a reason (the battery's life
+    shorter than its repair).
+  Review fixes (same day, three reviews: writing, GUI training,
+  reliability): retitled "What Does a Theatre See?" (99.995 % is not
+  five nines); N, N+1 and 2N and the *ceiling* moved before the plant
+  (the two sets of ch-standby were already N+1); the plant table holds
+  every datum of the study (Changeover_n row, the second path's data,
+  the spare's price); Step 5 is now numbered drawing steps that give
+  Hospital4AB (rename _A, Board_Split, copy and paste, the links paste
+  leaves out, DB_Split_B, Add Block and Add Node on a link for the
+  changeovers and Either nodes, the battery ignore, Auto Layout); the 2N
+  result reads "about 7.7 minutes by hand, with or without the spare;
+  1,000 trials resolve it only with the spare", and it depends on the
+  changeovers (new row: at 1,000,000 h each, 2N with the spare 25.6 min,
+  SE 0.76, worse than N with the spare; break-even about 1.2 million
+  h); the margin's dependence on the data (new row: IPS panels failing
+  1.5 times as often, N with the spare 27.6 min, SE 1.13); pairing on
+  one core against several (64 fixed chunks, each with its own stream
+  segment); board answer and Limits reworked (unseen battery failure,
+  insulation monitoring, the monthly check during an outage,
+  maintenance of an N plant, the spare's 1 in 400 per failure).

@@ -1,0 +1,647 @@
+[[ch-capstone]]
+== Capstone: What Does a Theatre See?
+
+*Time: about 90 minutes, with five runs of a few minutes each.*
+*New ideas: none. This chapter uses Part III together: Drivers,
+single-point failures, What If and the SE of a difference, on the
+hospital that you built from <<ch-standby>> to <<ch-debugger>>. On the
+way you meet the names N, N+1 and 2N.*
+
+////
+Numbers: one core, 1,000 trials, the default seed (check_numbers rows
+"ch-capstone"); minutes a year = (1 - A) x 525,600.
+- Hospital4: A 0.999874445, SEM 0.00000466: 66.0 min (SE 2.45); MDT
+  22.0 h; R 0.373. Hand 67.5.
+- What If on Hospital4, 1,000 paired trials, 1 core (raptor whatif -j 1;
+  = plain runs): spare (rate:IPS_delivery=0) 0.999956537 = 22.8 min (SE
+  1.09), gain 43.2 (SE 2.6); perfect UPS 0.999873186 = 66.7, gain -0.7
+  (SE 3.4); perfect feeder and board 0.999890055 = 57.8, gain 8.2 (SE
+  3.3). Pairing cut the variance by 3 % on one core.
+- Hospital4AB: 0.999878296 = 64.0 (SE 2.40); with the spare 0.999969362
+  = 16.1 (SE 0.67). With the spare and Changeover_1..6 at 1,000,000 h:
+  0.999951389 = 25.6 min (SE 0.76; hand 26.2).
+- Hospital4 with the spare and IPS_1..6 MTTF / 1.5: 0.999947571 = 27.6 min (SE 1.13; hand 29.6: panels 16.2 + shared 13.4).
+- Hand: N 67.5 (IPS 54.1, Theatre_DB 5.7, Feeder 4.7, Ess_Board 2.8, UPS
+  0.2); spare 24.2; 2N removes 10.6 and adds 2.9: 59.8, spare 16.5.
+  Changeover break-even 6 x 8,760 x 4 x 60 / 10.6 = 1.19 million h.
+- Stepping trial 1 of Hospital4: 1321.112418 Mains Failed; the next entry
+  Feeder Standby, Battery Good Prior=Standby, Ride_Through Degraded,
+  System Yellow; 1321.115196 Gen_A Good, Feeder Good, Battery Standby.
+- raptor spf: Hospital4 Theatre_DB, IPS_1..6; Hospital4AB IPS_1..6 and
+  Changeover_1..6.
+- raptor explain --below 0.99995 -j 1: N 916 of 20,000 years below,
+  worst 98.79 % (106 h); N+spare 919, worst 99.29 % (62 h), 7.6 h a run
+  in 0.98 outages; 2N+spare 856, worst 99.27 % (64 h).
+////
+
+=== You will learn
+
+* Turn a description of a plant into blocks, and model a battery that
+  carries the load through a gap. Say what that model assumes.
+* Find what drives the dark time when the single-point list and the
+  downtime shares disagree.
+* Name a design N, N+1 or 2N, and find the most that it can give before
+  you draw it.
+* Compare designs with the SE of the difference, and answer a board in
+  minutes, money and years.
+
+=== You need
+
+* Part III: <<ch-weaklink>>, <<ch-drivers>>, <<ch-testing-fixes>>,
+  <<ch-advisor>> and <<ch-debugger>>. Also cold standby and its
+  switchover data (<<ch-standby>>), calendar triggers (<<ch-pm>>), k of n
+  (<<ch-voting>>), and pre-repair delays and rates (<<ch-crews>>).
+* The model `models/Hospital4.rbds`: Hospital3Fixed, the hospital as
+  <<ch-debugger>> left it, extended to the six operating theatres.
++
+opsmodel:Hospital4[]
+* For the worked solution: `models/Hospital4AB.rbds`, the 2N design.
++
+opsmodel:Hospital4AB[]
+
+=== The brief
+
+You sent the board your answer from <<ch-debugger>>: the essential bus
+is dark about 2.5 minutes a year, and only the ATS can black it out
+alone. The chair of the board writes back:
+
+____
+Thank you. But our target is not for the bus. It is for the operating
+theatres: 99.995 %. The model stops at the ATS, so what does a theatre
+see?
+
+Our estates manager says that the theatre UPS covers the generator
+start. Our consulting engineer offers two upgrades:
+
+* *N+1 UPS*: a second UPS module beside the first, either of which
+  carries the theatres. About $120,000.
+* *2N*: a second, separate path from the essential board to the
+  theatres, with its own feeder, UPS and theatre board, and an
+  automatic changeover at each theatre. The second path has the same
+  data as the first. About $650,000.
+
+Which of them, if any, do we need to meet the target? And how sure are
+you?
+____
+
+A year has 525,600 minutes, so the target allows:
+
+****
+(1 − 0.99995) × 525,600 = *26.3 minutes a year*
+****
+
+The board counts a minute as lost when *any* of the six theatres is
+without its critical supply: a patient can be on the table in any of
+them.
+
+=== N, N+1 and 2N
+
+Designers of power systems and data centres use three names for
+redundancy:
+
+* *N*: just enough of each part for the load. Hospital4 is N.
+* *N+1*: one more of a part than the load needs, as the two sets of
+  <<ch-standby>>, either of which carries the bus: a 1-of-2 node, or k
+  of k+1 in general (<<ch-voting>>). The third set made the bus N+2.
+* *2N*: two complete, separate paths, either of which carries the whole
+  load.
+
+A perfect part is the *ceiling* of any redundancy for it: no second
+module or second path can do better than a part that never fails.
+
+=== The plant
+
+Read the description, and draw the blocks on paper before you open the
+model. This translation is the hard part of the study.
+
+The essential bus of <<ch-debugger>> feeds the *essential board*
+(Ess_Board). One section of it feeds the theatres through an outgoing
+breaker and about 200 m of cable in a riser: the *feeder*. The feeder
+ends at the theatre plant room, at the input of the *theatre UPS*
+(uninterruptible power supply).
+
+The UPS is the online type: its inverter feeds the load all the time.
+When the input goes dark, the battery feeds the inverter with no gap,
+for about 3 hours at the theatre load (its *autonomy*), so the theatres
+*ride through* the gap. When the UPS itself fails, a *static bypass*
+switch connects the load to the input in milliseconds. If that switch
+does not close, the electrician closes the *maintenance bypass* by
+hand.
+
+The UPS feeds the *theatre board*, and the board feeds six *IPS panels*,
+one for each theatre. An IPS (isolated power supply) panel has an
+isolating transformer and an insulation monitor, and makes an IT
+(isolated-earth) supply: a first fault to earth sounds an alarm but
+does not trip. IEC 60364-7-710 requires this in theatres. Each panel
+feeds its theatre's operating light, anaesthesia and life support.
+
+The hospital holds no spare isolating transformer. The maker delivers
+one the next day. A spare costs about $15,000, and about $2,000 a year
+to hold.
+
+[cols="2,4,4",options="header"]
+|===
+|Block |Data (hours) |Why
+|Ess_Board |Exponential, mean 4,000,000; repair lognormal, mean 24, sd
+12 |A busbar or breaker fault in the theatre section about once in 460
+years; a day to isolate, repair and test.
+|Feeder |Exponential, mean 1,460,000; repair lognormal, mean 16, sd 12
+|The breaker, the cable and its joints: once in 170 years. Find the
+fault, then joint it or lay a temporary cable.
+|Battery |Life fixed 3 h of running; repair fixed 48 h |The autonomy at
+the theatre load: IEC 60364-7-710 asks that a supply which switches in
+0.5 s or less (theatre lights, life support) lasts at least 3 hours.
+The repair is the time until the battery is full again; 48 hours is on
+the slow side.
+|UPS |Exponential, mean 70,000; pre-repair delay lognormal, mean 24, sd
+12; repair lognormal, mean 4, sd 2 |Rectifier, inverter, controls, fans
+and capacitors: once in 8 years. The maker's engineer comes in about a
+day, like the ATS firm of <<ch-advisor>>.
+|Bypass |Exponential, mean 500,000; repair lognormal, mean 4, sd 2.
+Switchover: *Auto Prob* 0.95, *Manual Time* 0.5 |About 1 UPS failure in
+20 finds the static switch stuck, and the load drops. Then the
+electrician closes the maintenance bypass in about half an hour.
+|Theatre_DB |Exponential, mean 2,200,000; repair lognormal, mean 24, sd
+12 |The UPS-backed theatre board: once in 250 years.
+|IPS_1 to IPS_6 |Exponential, mean 1,750,000 each; pre-repair delay
+fixed 24 (the rate *IPS_delivery*); repair lognormal, mean 6, sd 3
+|A panel fails about once in 200 years, so one of the six fails about
+once in 33 years. Wait for the delivery, then fit and test.
+|Changeover_1 to Changeover_6 (2N only) |Exponential, mean 4,400,000
+each; repair lognormal, mean 4, sd 2 |Only the failures that cut the
+supply: once in 500 years. A small final-circuit changeover is simpler
+than the main ATS.
+|===
+
+The values are rounded from published survey data for power equipment,
+not data for any product. The run is 20 years with 1,000 trials,
+because these failures are rare.
+
+=== Predict first
+
+. The bus is dark about 2.5 minutes a year. How much of that reaches
+  the theatres?
+. Which offer meets 26.3 minutes: N+1, 2N, both, or neither?
+. Which part causes most of the theatres' dark time?
+
+=== Your study
+
+Do the study yourself before you read the worked solution. Use the
+tools of Part III.
+
+. *The model.* Open `models/Hospital4.rbds` and save a copy as
+  `MyHospital4.rbds`. Compare its diagram with your sketch. How does it
+  make the battery carry the load through a gap? What does that
+  assume?
+. *The baseline.* Run it. Give the dark minutes a year with their SE,
+  and check them by hand.
+. *What drives it.* Read the *Drivers* tab and the *Single-Point
+  Failures* list. Where do they disagree, and why?
+. *The ceilings.* Before you draw a design, find the most that it can
+  give: test each offer with a perfect part in *What If*. Look for a
+  cheaper change too.
+. *The design.* Draw the 2N design, or open `models/Hospital4AB.rbds`.
+  Compare it with the baseline, with the SE of the difference.
+. *The answer.* Write to the board: which design, what it costs, how
+  sure you are, and what the model leaves out.
+
+=== A worked solution
+
+==== Step 1: the model, and the ride-through
+
+. Select *File → Open* and open `models/Hospital4.rbds`.
+. Select *File → Save As* and save a copy as `MyHospital4.rbds`.
+
+[[fig-hospital4-loaded]]
+.Hospital4: the essential bus extended to the six theatres
+image::hospital4-loaded.png["The Hospital4 diagram. From the left: start, Supply_Split, then Mains, Gen_A, Gen_B and Gen_C into the node Source_Select (1/4), then ATS, Ess_Board and Feeder in series. A long link from Supply_Split goes to the Battery block at the top and on to the node Ride_Through (1/2), which also takes Feeder. Then UPS_Split, with UPS and Bypass in parallel into the node UPS_Out (1/2), then Theatre_DB, then IPS_Split, six blocks IPS_1 to IPS_6 in parallel, and the node All_Theatres (6/6) before the end. The Model Explorer at the left lists the blocks Mains (1) to IPS_6 (17). The status bar says: Loaded: Hospital4.rbds — 17 blocks, 9 nodes, 0 events, 35 links, and Model OK · 1 warning"]
+
+The left half is Hospital3Fixed. The rest is the plant: two cold standby
+nodes and one k-of-n node.
+
+* *Ride_Through* takes *Feeder* (priority 10) and *Battery* (priority
+  20), with *Auto Prob* 1 and *Auto Time* 0: the battery takes the load
+  at once. *Return alternates to standby once the primary is repaired*
+  is ticked, so it waits again when the feeder is back.
+* *UPS_Out* takes *UPS* (priority 10) and *Bypass* (priority 20), with
+  the bypass switchover data of the table.
+* *All_Theatres* needs 6 of 6: the board's count.
+
+The battery's life is its autonomy: 3 hours of running. A block in cold
+standby does not age while it waits (<<ch-standby>>), so the battery
+uses its life only while it carries the load. Its repair runs from the
+moment that it ran out until it is full again. A fixed 48 hours is
+longer than most outages, so the model almost never lets a battery
+recharge in the dark (about 1 feeder or essential-board outage in 40
+lasts longer than 51 hours). RAPTOR Studio keeps a block's age from one
+run of it to the next, so the monthly UPS check (the trigger
+*UPS_Check*, a PM of 0.25 hours) refills the battery.
+
+The battery sits before the UPS block. For an outage of the input that
+is the same as the plant; while the UPS is on bypass it is not (see
+*Limits*).
+
+The *Advisor* warns twice that the battery's repair is longer than its
+life, and advises that *All_Theatres* acts as a series arrangement. All
+three are ignored, each with its reason (<<ch-advisor>>); *Show 4
+ignored* also lists the test-run advice of <<ch-advisor>>. The model
+check still counts one warning: *Model OK · 1 warning*.
+
+*Check it with the debugger.* Do this before you trust the trick.
+
+. Select the *Debug* tab.
+. Turn off *Focus Event* (<<ch-debugger>>).
+. In the *Step Settings* group, set *Run to (hours)* to **1321**.
+. Click *More Steps → Run to 1321 hours…*.
+. Press kbd:[F6].
+
+[[fig-hospital4-ride-through]]
+.The mains fails, and the battery takes the theatres
+image::hospital4-ride-through.png["The Debug tab during a stepped run of Hospital4 at hour 1,321.112 of trial 1. On the canvas, Mains is red, the three sets are blue (Standby), and the links from Source_Select through ATS, Ess_Board and Feeder are red; Feeder is blue, Battery green and Ride_Through yellow; everything after it is green. The Live Log ends with rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Block Feeder Standby, Block Battery Good, Node Ride_Through Degraded. The status bar reads Run 1 of 1,000, t = 1321.112, Node Ride_Through → Degraded"]
+
+The mains fails at hour 1,321.112, the hour of <<ch-standby>> and
+<<ch-debugger>>. The bus is dark. In the same entry *Ride_Through*
+switches: *Battery* goes *Good* (scroll right: the *Detail* column says
+*Prior=Standby*), and *Feeder* goes to *Standby*. The end node stays
+green.
+
+[start=6]
+. Press kbd:[F6].
+
+The press adds one row at the same time, t = 1321.112: the system goes
+*Yellow*, not red.
+
+[start=7]
+. Press kbd:[F6] again.
+
+Ten seconds later Gen_A carries the bus, *Feeder* is *Good* again, and
+*Battery* goes back to *Standby*. It used 10 seconds of its 3 hours.
+
+Your first guess: the 10-second gaps no longer reach the theatres. Of
+the bus's 2.5 minutes, only an outage longer than 3 hours could reach
+them, and the bus has almost none (the ATS bypass takes half an hour).
+
+==== Step 2: the baseline
+
+. Select the *Simulate* tab and press kbd:[F5].
+
+kbd:[F5] uses all cores unless you set *Cores*. The book's numbers come
+from one core (3 to 5 minutes); on several cores yours, and the
+pictures, differ by about 1 to 2 SE.
+
+The *Availability* card shows about *0.999874*. *Report Text → Final
+Results* gives its SEM, about 0.0000047 (*Tables → Summary* rounds it):
+
+****
+Dark time = (1 − 0.999874) × 525,600 ≈ *66 minutes a year*
+
+SE = 0.0000047 × 525,600 ≈ 2.5 minutes
+****
+
+That is two and a half times the target. The theatres go dark about
+once in 20 years, for about 22 hours each time (*MDT*).
+
+[cols="3,3,2,2",options="header"]
+|===
+|Cause |Failures a year |Dark hours each |Minutes a year
+|An IPS panel (six) |6 × 0.0050 = 0.030 |24 + 6 = 30 |54.1
+|Theatre_DB |0.0040 |24 |5.7
+|Feeder |0.0060 |16 − 3 = 13 |4.7
+|Ess_Board |0.0022 |24 − 3 = 21 |2.8
+|The UPS drops the load |0.125 × 0.05 = 0.0063 |0.5 |0.2
+|The bus (sets, ATS) |about 4 |under 3 h |0.0
+|*Total* | | |*67.5*
+|===
+
+The battery takes the first 3 hours of each feeder and essential-board
+outage. For their repair laws, the mean time beyond 3 hours is 13.0 and
+21.0 hours. The hand total agrees with the simulation within 1 SE.
+
+==== Step 3: what drives it
+
+. In the *Results* panel, select the *Drivers* tab.
+. Select the *Results* tab on the ribbon, then click *Single-Point
+  Failures*.
+
+[[fig-hospital4-drivers]]
+.What starts the theatres' outages
+image::hospital4-drivers.png["The Drivers tab after 1,000 trials on 4 cores. The top line: 3 elements cause 43.3 % of system downtime: IPS_6 14.5 %, IPS_3 14.4 %, IPS_2 14.4 %; others 56.7 %. Where the downtime goes: Hands-on repair 36 %, Logistics delay 64 %, Planned maintenance 0.0016 %. What starts the outages: IPS_6 14.5 %, IPS_3 14.4 %, IPS_2 14.4 %, IPS_1 13.5 %, IPS_5 12.1 %, IPS_4 11.3 %, Battery 10.9 %, Theatre_DB 8.62 %, each about ± 2 to 2.7 %; the IPS bars are mostly logistics delay, the Battery and Theatre_DB bars hands-on repair. The footer: system down 21.89 hours a run in 0.986 outages."]
+
+The *Drivers* tab charges each outage to the block whose failure starts
+it (<<ch-drivers>>). The six IPS panels start about 80 % of the dark
+time, each one 11 % to 15 %: no single panel looks large. For each
+panel, about 80 % of its time is *logistics delay*: the wait for the
+delivery.
+
+Then comes *Battery*, about 11 %, as *hands-on repair*. A battery does
+not fail here; it runs out. A feeder or essential-board outage turns
+red only when the battery is empty, 3 hours after it started, so the
+Drivers tab charges the outage to the battery. Ask what emptied it: the
+feeder and the essential board.
+
+*Single-Point Failures* lists *Theatre_DB* and the six IPS panels, but
+not the ATS, Ess_Board, Feeder or UPS. Failure Effects View has no time
+(<<ch-debugger>>): there the battery carries the load for ever. So the
+list cannot say that a feeder fault stops the theatres 3 hours later.
+Use the two together: the list says which parts stop the theatres at
+once, and the Drivers tab says how much time each part costs, and why.
+
+Six panels in series, a day's wait and a battery that hides the bus
+make the panels dominant. In a real plant, switching errors and trips
+compete with them. Next-day delivery is optimistic: with a week's wait,
+the case for a spare is stronger.
+
+Your third guess: the six IPS panels, through the wait for a
+transformer. The ATS, the only single point of the bus, is not one for
+the theatres.
+
+==== Step 4: what each offer can give
+
+N+1 can at best remove the UPS's own failures. 2N can at best remove the
+feeder and the theatre board (and the UPS's 0.2 minutes), before you
+count the changeovers that it adds. Test the ceilings, and the cheap
+change that the Drivers tab points at: a spare transformer on the
+shelf, so the wait is 0.
+
+. On the ribbon, select the *Analyse* tab.
+. In the *What If* group, click *What If…*.
+. Click *Add blank*. In the new row, replace *Scenario* with **Spare
+  transformer**, and in *Changes (separate with ;)* type
+  **rate:IPS_delivery=0**.
+. Add two more blank rows: **N+1 ceiling: perfect UPS** with
+  **block:UPS.fail_params=999999999**, and **2N ceiling: perfect feeder
+  and board** with **block:Feeder.fail_params=999999999;
+  block:Theatre_DB.fail_params=999999999**.
+. Leave *Trials* at 1,000. Click *Run*. It takes about 4 minutes on 4
+  cores.
+
+[[fig-hospital4-whatif]]
+.Two ceilings and the spare, on paired trials
+image::hospital4-whatif.png["The What If window after 1,000 trials on 4 cores, with three scenarios: Spare transformer (rate:IPS_delivery=0), N+1 ceiling: perfect UPS (block:UPS.fail_params=999999999) and 2N ceiling: perfect feeder and board (block:Feeder.fail_params=999999999; block:Theatre_DB.fail_params=999999999). Results, as Availability, Change vs Base and Chance better: Base 99.988 %; Spare transformer 99.996 %, +0.00807 pts ± 0.00072, 100 %; N+1 ceiling 99.987 %, -0.000263 pts ± 0.0012, 33 %; 2N ceiling 99.989 %, +0.00177 pts ± 0.0010, 100 %. The caption says that Spare transformer gives the largest gain in availability."]
+
+The picture's ± is about 2 SE. In minutes a year, from one core:
+
+[cols="4,2,2,2",options="header"]
+|===
+|Scenario |Minutes a year (SE) |Gain (paired SE) |Gain by hand
+|Hospital4 (N) |66.0 (2.5) |— |—
+|Spare transformer |22.8 (1.1) |43.2 (2.6) |43.3
+|N+1 ceiling: perfect UPS |66.7 (2.5) |−0.7 (3.4) |0.2
+|2N ceiling: perfect feeder and board |57.8 (2.3) |8.2 (3.3) |10.4
+|===
+
+*N+1 buys nothing in this model.* The perfect UPS gives −0.7 minutes,
+SE 3.4: noise, so the gain is less than about 6 minutes. The hand value
+is sharper: the UPS drops the load about once in 160 years, for half an
+hour, 0.2 minutes a year. The bypass already does the work of a second
+module.
+
+*2N can give at most about 10 minutes*, a quarter of the 40 minutes that
+the target needs.
+
+*The spare does the most*: 43 minutes, about 17 SE. With it the
+theatres are dark about 23 minutes a year (SE 1.1), under the target.
+
+On one core pairing cut the variance by only a few per cent: one stream
+runs on from trial to trial, so a change soon puts the trials out of
+step (<<ch-testing-fixes>>). Several cores run the trials in fixed
+chunks, each from its own part of the stream, so pairing cut more on
+the 4 cores of the picture. The SEs are honest either way.
+
+==== Step 5: 2N distribution, drawn
+
+The 2N offer doubles the *distribution*, from the essential board to
+the theatre boards; the sources, ATS, Ess_Board, changeovers and IPS
+panels stay single. To draw it:
+
+. Save `MyHospital4.rbds` as `MyHospital4AB.rbds`.
+. Rename *Feeder*, *Battery*, *Ride_Through*, *UPS_Split*, *UPS*,
+  *Bypass*, *UPS_Out* and *Theatre_DB* with _A, as in
+  `models/Hospital4AB.rbds`. Rename *IPS_Split* to *DB_Split_A*.
+. Select *Model → Add Node* and click the link from *Ess_Board* to
+  *Feeder_A*. Press kbd:[Q]. Rename the node *Board_Split*.
+. Select *Feeder_A* to *Theatre_DB_A*, with *Battery_A* and the nodes
+  between them. Copy and paste them.
+. Drag the copy below the original. The copies keep the names: rename
+  them with _B.
+. Paste copies only the links inside the selection. Link *Board_Split*
+  to *Feeder_B*, and *Supply_Split* to *Battery_B*, as the first
+  battery is linked.
+. A block has one output, so *Theatre_DB_B* needs a split node, as
+  *Theatre_DB_A* has *DB_Split_A*. Select *Model → Add Node*, click an
+  empty place to the right of *Theatre_DB_B*, and press kbd:[Q]. Link
+  *Theatre_DB_B* to the node, and rename it *DB_Split_B*.
+. Select *Model → Add Block* and click each link from *DB_Split_A* to an
+  IPS panel. Rename the six new blocks *Changeover_1* to *Changeover_6*,
+  and give them the data of the table. Press kbd:[Q].
+. Select *Model → Add Node* and click each link from *DB_Split_A* to a
+  changeover. Rename the six nodes *Either_1* to *Either_6*. Each needs
+  1 input of its 2 (the default *k* is 1). Press kbd:[Q].
+. Link *DB_Split_B* to each *Either* node.
+. In the *Advisor*, ignore the two battery warnings on *Battery_B* with
+  the same reason (<<ch-advisor>>).
+. Click an empty place on the canvas, so that nothing is selected.
+  Select *Arrange → Auto Layout* (kbd:[Ctrl+L]). If two elements land on
+  top of each other, drag them apart.
+
+Both paths are live, so the 1-of-2 nodes are not cold.
+
+. Open `models/Hospital4AB.rbds`, or your copy, and press kbd:[F5]. On
+  one core the run takes 5 to 7 minutes.
+. In *What If*, test **rate:IPS_delivery=0** on it too.
+
+[cols="4,2,2",options="header"]
+|===
+|Design |Minutes a year (SE) |By hand
+|N |66.0 (2.5) |67.5
+|2N distribution |64.0 (2.4) |59.8
+|N, spare transformer |22.8 (1.1) |24.2
+|2N distribution, spare transformer |16.1 (0.7) |16.5
+|===
+
+The two models have different blocks, so their trials are not paired.
+Use the SE of a difference of independent runs, √(SE₁² + SE₂²)
+(<<ch-trials>>):
+
+****
+2N against N: 66.0 − 64.0 = 2.0 minutes, SE √(2.5² + 2.4²) = 3.4
+
+2N against N, both with the spare: 22.8 − 16.1 = 6.7 minutes, SE
+√(1.1² + 0.7²) = 1.3
+****
+
+By hand, 2N removes 10.6 minutes (the feeder, the theatre board and the
+UPS's 0.2) and adds 2.9 for six changeovers, each a new single point
+(*Single-Point Failures* now lists them with the IPS panels). So it
+saves about 7.7 minutes, with or without the spare. Without the spare,
+1,000 trials cannot resolve that (SE 3.4; 2.0 is a low draw, and
+several cores give nearer 7.5). With the spare the SE falls to 1.3, and
+the saving shows: 6.7 minutes.
+
+This gain depends on the changeovers. Below about 1.2 million hours
+each (once in 140 years), or with a day's wait for the maker, the six
+changeovers add more than 2N removes. With 1,000,000 hours each, 2N
+with the spare gives 25.6 minutes (SE 0.8), worse than N with the
+spare.
+
+Your second guess: neither offer alone meets the target. N misses it by
+40 minutes, 2N alone by more than 30. The spare meets it alone.
+
+==== Step 6: how sure, and year by year
+
+Run the model with the rate *IPS_delivery* at 0, and the *Overview*
+story says *met*. It then puts *Battery* first ("Shorter repairs help
+most"): read that as the feeder and essential-board outages.
+
+With the spare, N gives 22.8 minutes, SE 1.1: 3.5 minutes, about 3 SE,
+under 26.3. The 3 SE are the trials' noise only. If all the failure
+rates are about 15 % higher than assumed, the margin is gone; if only
+the panels fail 1.5 times as often, the run gives 27.6 minutes (SE
+1.1). Hospital records of panel and board failures would test this.
+
+And 99.995 % is an average over 20 years, not a promise for each year.
+`raptor explain --below 0.99995` (*Going further*) counts the years,
+here from one core:
+
+[cols="3,3,3",options="header"]
+|===
+|Design |Years below 99.995 % |Worst year
+|N |916 of 20,000 (4.6 %) |98.79 % (106 hours)
+|N, spare transformer |919 of 20,000 (4.6 %) |99.29 % (62 hours)
+|2N distribution, spare transformer |856 of 20,000 (4.3 %) |99.27 % (64 hours)
+|===
+
+The SE of each share is about 0.15 points, so 4.3 % and 4.6 % do not
+differ. A year with a dark spell of hours fails the target many times over; a
+year without one loses nothing. About 1 year in 22, whatever the
+design, a theatre loses its supply (the Drivers tab rounds the
+99.995 % to "100 %"). With the spare, a spell lasts about 8 hours
+(*System down* 7.6 hours a run in 0.98 outages). No design here makes
+it much rarer, because each theatre has one IPS panel; a second panel
+for each theatre (two IT systems) would.
+
+=== Answer the board
+
+____
+The bus's 2.5 minutes do not reach the theatres. The theatre UPS
+carries them through any bus outage shorter than 3 hours. The
+theatres' dark time comes from the parts after the bus: about 66
+minutes a year (SE 2.5), two and a half times the target. Four fifths
+of it follows a failure of one of the six IPS panels, and two thirds of
+it is the wait for a new isolating transformer.
+
+. *Buy a spare isolating transformer*: about $15,000, and $2,000 a year
+  to hold. The theatres are then dark about 23 minutes a year (SE 1.1),
+  3 SE inside the target. That margin is the trials' noise only:
+  failure rates 15 % higher than assumed would use it up.
+. *Do not buy N+1 for the UPS.* In this model the bypass already covers
+  a failed module: N+1 could save at most 0.2 minutes a year. The model
+  leaves out a battery that fails unseen, which N+1 would cover.
+. *2N distribution does not meet the target alone.* With the spare it
+  saves about 7 minutes (SE 1.3) more, for $650,000: about $100,000 for
+  each minute a year ($70,000 to $160,000 within 2 SE), and only if the
+  changeovers fail less than once in 140 years. Buy it for maintenance
+  or margin, not for the target. The prices are illustrative.
+. *The target is an average.* The chance of at least one dark spell in
+  20 years is about 2 in 3, with or without the spare; the spare makes
+  each spell shorter (about 8 hours). The worst simulated year lost
+  about 4 days with N, 2½ with the spare.
+. *The model leaves out* switching errors, insulation faults, common
+  causes such as a fire, and planned shutdowns.
+____
+
+.Limits of this model
+[NOTE]
+====
+* *The battery holds a fixed 3 hours and never fails.* An old battery
+  holds less: below 1 hour a set started by hand reaches the theatres,
+  below half an hour the ATS bypass too. A weak battery string is often
+  found only when the mains fails, and then a 10-second generator start
+  drops the theatres. At one such failure in 5 to 20 years, that is
+  about as many (short) interruptions as the IPS panels cause. N+1 or 2N
+  with separate batteries covers it; this model cannot show that.
+* *The battery is refilled only at the monthly check*: slightly
+  pessimistic. A check that falls while the battery carries the load
+  (about 1 outage in 250) stops it for 15 minutes: the tiny *Planned
+  maintenance* bar on the Drivers tab.
+* *A UPS on bypass is not protected.* While it waits for the maker's
+  engineer (about 28 hours, once in 8 years), a 10-second gap of the bus
+  reaches the theatres. The model's battery still carries it: about a
+  thousandth of a minute a year.
+* *Switching is instant.* A changeover that does not switch is not
+  modelled; the static switch that does not close is the UPS's 1 in 20.
+* *Insulation monitoring.* A first earth fault only sounds the alarm; a
+  second trips the supply, and a failed monitor hides the first. The
+  model counts only panel failures that cut the supply.
+* *Common cause and people.* A fire in the switch room or plant room
+  stops both paths of 2N, and Ess_Board is common to both. Switching
+  errors and a breaker left open after a test are not modelled.
+* *Maintenance.* To service the theatre board, an N plant shuts all six
+  theatres; while the UPS is serviced, they run unprotected on the
+  maintenance bypass. A 2N plant services one path while the other
+  carries the load (*concurrent maintenance*), as N for that time.
+* *The spare.* After a panel fails, the chance that another fails within
+  the four-week reorder is about 1 in 400: once in 15,000 years, a tenth
+  of a minute a year. It is left out.
+====
+
+=== Check your understanding
+
+. The board changes its count: a minute is lost only for the theatre
+  that is dark. By hand, what does one theatre see in N, without the
+  spare? Does N meet 26.3 minutes then?
+. In N without the spare, give each theatre a second IPS panel, either
+  of which carries it (1 of 2). By hand, about how many minutes a year
+  are left?
+. *In the tool:* open *Failure Effects* on the *Debug* tab. Fail
+  *Feeder*, then *Battery*. Predict the colour of *Ride_Through* and of
+  the system after each click.
+. The estates manager wants the battery cut to 10 minutes to save
+  space. What reaches the theatres then that does not now?
+
+.Answers
+[%collapsible]
+====
+. *About 22 minutes: yes.* One panel: 0.0050 × 30 h = 9.0 minutes; the
+  shared parts: 13.4. The count is part of the target: agree it before
+  you design.
+. *About 13 minutes.* A second failure within the 30 hours of the first
+  is about 1 in 60,000 (0.0050 × 30 / 8,760), so the panels' 54.1
+  minutes almost vanish, and the shared parts' 13.4 are left. Any
+  changeover between the panels adds its own minutes.
+. *Yellow, then red.* With *Feeder* failed, *Ride_Through* is degraded:
+  the battery carries the load, for ever here. With *Battery* failed
+  too, it is down: what the run reaches 3 hours into a feeder fault.
+. *The ATS bypass (half an hour) and a set started by hand (an hour,
+  <<ch-standby>>).* Each feeder or essential-board outage also costs
+  nearly 3 hours more.
+====
+
+=== Going further: the study from the command line
+
+[source,bash]
+----
+raptor whatif MyHospital4.rbds -n 1000 -j 1 --name Spare --change rate:IPS_delivery=0
+raptor whatif MyHospital4.rbds -n 1000 -j 1 --name "Perfect UPS" --change block:UPS.fail_params=999999999
+raptor explain MyHospital4.rbds -j 1 --below 0.99995
+raptor spf MyHospital4.rbds
+----
+
+Each `whatif` line takes about 8 minutes on one core; `-j 4` is faster,
+with numbers about 1 to 2 SE different. `--below 0.99995` counts the
+years below the target.
+
+=== What you learned
+
+* A ride-through battery is a cold standby block whose life is its
+  autonomy. Check the trick with the debugger.
+* The single-point list has no time; the Drivers tab charges an outage
+  to the block that starts it. Use both.
+* Test the ceiling, a perfect part, before you draw a redundancy.
+* N+1 and 2N help only where the dark time is. Here a spare on the
+  shelf did more.
+* A margin of 3 SE is the trials' noise, not the data's. A 20-year
+  target is an average: say what a bad year looks like.
+
+Next chapter: an element with no life and no repair. An *event* works
+or fails at the one moment that the system needs it (<<ch-events>>).
