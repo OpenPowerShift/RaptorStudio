@@ -86,6 +86,65 @@ def test_M_STR_003_silent():
     assert "M-STR-003" not in rules_fired(series_spec(block("A"), block("B")))
 
 
+def _switchover_spec(auto: float, manual: float, cold: int = 1) -> dict:
+    """Two sets into a cold-standby node, with the A link's switch times."""
+    return {
+        "blocks": [block("A"), block("B")],
+        "nodes": [{"name": "Start", "type": 1},
+                  {"name": "Source_Select", "type": 2, "k": 1,
+                   "cold_standby": cold, "k_star": 1 if cold else 2},
+                  {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"},
+                  {"from": "Start", "to": "B"},
+                  {"from": "A", "to": "Source_Select",
+                   "auto_time": auto, "man_time": manual},
+                  {"from": "B", "to": "Source_Select",
+                   "auto_time": 0.5, "man_time": 1},
+                  {"from": "Source_Select", "to": "End"}],
+        "experiment": {"trials": 200, "termination_type": "TimeSim",
+                       "term_condition": 8760},
+    }
+
+
+def test_M_STR_004_fires_when_automatic_start_is_slower_than_manual():
+    """#763: Auto Time 10 h against Manual Time 1 h is a units slip."""
+    f = one(_switchover_spec(10, 1), "M-STR-004")
+    assert f.severity == "warning" and f.basis == "exact"
+    assert f.targets[0].kind == "link"
+    assert f.targets[0].name == "A → Source_Select"
+    assert f.targets[0].path().endswith(".auto_time")
+    # Show needs something selectable: the node with the switchover table
+    assert [(t.kind, t.name) for t in f.targets[1:]] == [("node", "Source_Select")]
+    assert "10 h automatically" in f.message and "1 h by hand" in f.message
+    assert f.evidence == {"auto_time": 10.0, "manual_time": 1.0}
+
+
+def test_M_STR_004_silent():
+    assert "M-STR-004" not in rules_fired(_switchover_spec(0.5, 1))
+    assert "M-STR-004" not in rules_fired(_switchover_spec(1, 1))
+    # Manual Time 0 is an immediate manual switch (or -1 is none), not a
+    # slower automatic start; only a positive manual time is compared.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(2, 0))
+    assert "M-STR-004" not in rules_fired(_switchover_spec(2, -1))
+    # The engine reads the times of a cold-standby node's paths only.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, cold=0))
+
+
+def test_M_STR_004_finds_hospital3s_ten_hour_starts_and_not_the_fixed_copy():
+    from pathlib import Path
+    from raptor.core.fileio.rbds import load_rbds
+    models = Path(__file__).resolve().parents[3] / "new_docs" / "models"
+    before = [f for f in advise_model(load_rbds(str(models / "Hospital3.rbds")))
+              if f.rule == "M-STR-004"]
+    assert len(before) == 3
+    assert {f.targets[0].name for f in before} == {
+        "Gen_A → Source_Select", "Gen_B → Source_Select",
+        "Gen_C → Source_Select"}
+    after = [f for f in advise_model(load_rbds(str(models / "Hospital3Fixed.rbds")))
+             if f.rule == "M-STR-004"]
+    assert after == []
+
+
 # ---- data ----------------------------------------------------------------------
 
 def test_M_DAT_001_fires_once_for_all_default_blocks():

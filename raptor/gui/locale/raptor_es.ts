@@ -23193,8 +23193,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Caminos en paralelo que son todos necesarios</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Conmutación automática más lenta que la manual</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Un nodo está operativo cuando lo están al menos k de sus n entradas. Con k igual a n, perder cualquiera de ellas lo deja inactivo, así que aquí no hay redundancia.</translation>
+    </message>
+    <message>
+      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Un arranque automático no debería tardar más que uno manual. Un Tiempo automático mayor que el Tiempo manual suele indicar que el valor se escribió en la unidad equivocada, por ejemplo segundos en un campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -27539,6 +27547,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 necesita %2 de sus %3 entradas, es decir, todas: está dibujado en paralelo, pero se comporta como una disposición en serie.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>La conmutación de espera %1 tarda %2 en automático, pero %3 a mano: un arranque automático más lento que uno manual suele ser un error de unidades.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>
