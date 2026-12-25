@@ -84,7 +84,7 @@ def load(path: str) -> Any:
     return load_model_file(path)
 
 
-def report(rbd: Any) -> HealthReport:  # noqa: C901, PLR0912
+def report(rbd: Any) -> HealthReport:  # noqa: C901, PLR0912, PLR0915
     """The health of *rbd*, including the validator's findings."""
     out = HealthReport()
     sections = getattr(rbd, "sections", None) or {}
@@ -173,6 +173,22 @@ def report(rbd: Any) -> HealthReport:  # noqa: C901, PLR0912
         if name and name.casefold() not in used_resources:
             out.issues.append(HealthIssue(
                 "info", f"resource pool {name!r} is not used by any block"))
+    # A trigger is used by a block whose preventive maintenance is on and
+    # whose PM is triggered by its name (the same rule the Triggers dialog
+    # summarises by). A leftover name on an untriggered block does not count.
+    def _on(value: Any) -> bool:
+        return str(value or "").strip().lower() in ("1", "true", "yes")
+    used_triggers = {
+        str(r.get("pmTrig") or "").strip().casefold()
+        for r in rows.get("blocks", [])
+        if _on(r.get("usesPM")) and _on(r.get("pmTriggered"))
+        and str(r.get("pmTrig") or "").strip()
+    }
+    for trigger in rows.get("triggers", []):
+        name = str(trigger.get("TriggerName") or "").strip()
+        if name and name.casefold() not in used_triggers:
+            out.issues.append(HealthIssue(
+                "info", f"trigger {name!r} is not used by any block"))
 
     out.issues.sort(key=lambda i: ({"error": 0, "warning": 1, "info": 2}
                                    .get(i.severity, 3), i.message))

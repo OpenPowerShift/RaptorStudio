@@ -45,6 +45,7 @@ one exists, a fix. This page is the catalogue; the tutorial chapter
 | `M-SPR-009` | warning | Emergency orders and stock-level reordering together | exact
 | `M-STR-002` | warning | Backup depends on the unit it backs up | exact
 | `M-STR-003` | advice | Parallel paths that are all required | exact
+| `M-STR-004` | warning | Automatic switchover slower than manual | exact
 | `M-VAL-000` | error | Model validation | exact
 | `R-CAP-101` | info | Some demand is not delivered | statistical
 | `R-CAP-102` | advice | Downtime share and capacity share disagree | statistical

@@ -70,6 +70,17 @@ def test_estimate_tag_only_on_heuristic_findings(panel):
     assert not panel.cards[1].tag.isVisible()
 
 
+def test_statistical_tag_explains_averages_not_spread(panel):
+    """#763: run rules read averages (e.g. the downtime attribution) with
+    a fixed confidence; they do not derive their confidence from spread."""
+    panel.set_findings([finding(basis="statistical")])
+    tag = panel.cards[0].tag
+    assert tag.text() == "statistical"
+    tip = tag.toolTip()
+    assert "averages over the runs" in tip and "downtime attribution" in tip
+    assert "not from the spread between runs" in tip
+
+
 def test_why_reveals_reasoning_and_evidence(panel):
     panel.set_findings([finding()])
     card = panel.cards[0]
@@ -254,6 +265,38 @@ def test_show_selects_the_element(window, qapp):
     assert window._advisor_locate(card(window, "M-SPR-002").finding) is True
     system_only = finding(targets=(Target("system", None, "System", "runs"),))
     assert window._advisor_locate(system_only) is False
+
+
+def test_show_brings_the_inspector_to_the_front(window, qapp):
+    """#763: Show selected the element but left the Advisor tab in front
+    of the Inspector, so the user had to switch tabs before fixing it."""
+    from PySide6.QtWidgets import QTabBar
+    window._show_advisor()
+    qapp.processEvents()
+
+    def right_tab():
+        return next(bar for bar in window.findChildren(QTabBar)
+                    if bar.isVisible() and "Inspector" in
+                    [bar.tabText(i) for i in range(bar.count())])
+
+    window._advisor_dock.raise_()
+    qapp.processEvents()
+    assert right_tab().tabText(right_tab().currentIndex()).startswith("Advisor")
+    assert window._advisor_locate(card(window, "M-SPR-002").finding) is True
+    qapp.processEvents()
+    assert right_tab().tabText(right_tab().currentIndex()) == "Inspector"
+
+
+def test_cards_wrap_to_the_default_dock_width(window, qapp):
+    """#763: a long fix label forced the cards wider than the dock's
+    viewport; with the horizontal bar off, text was cut off on the right."""
+    panel = window._advisor_panel
+    viewport = panel._scroll.viewport().width()
+    assert panel._scroll.horizontalScrollBar().maximum() == 0
+    assert panel._host.width() <= viewport
+    for card in panel.cards:
+        assert card.geometry().right() <= viewport
+        assert card.message.geometry().right() <= card.width()
 
 
 def test_an_edit_refreshes_the_findings(window, qapp):

@@ -223,3 +223,23 @@ def test_f1_on_the_canvas_opens_help_when_a_child_dialog_has_its_own(win):
     QTest.keyClick(view, Qt.Key.Key_F1)
     QApplication.processEvents()
     assert opened, "F1 on the canvas opened nothing"
+
+
+def test_f5_on_an_invalid_model_says_why_in_the_status_bar(win):
+    """#763: with Run disabled its QAction shortcut fired nothing, so F5
+    was silent; the status bar now gives the tooltip's reason."""
+    from PySide6.QtTest import QTest
+    from raptor.core.fileio.rbds import load_rbds
+    win._load_into_app(load_rbds("new_docs/models/Hospital3.rbds"),
+                       "new_docs/models/Hospital3.rbds")
+    QApplication.processEvents()
+    assert not win._run_action.isEnabled()
+    win._statusbar.clearMessage()
+    view = win._diagram_dock.view
+    view.setFocus()
+    QApplication.processEvents()
+    QTest.keyClick(view.viewport(), Qt.Key.Key_F5)
+    QApplication.processEvents()
+    message = win._statusbar.currentMessage()
+    assert "Run is unavailable" in message
+    assert "model has errors" in message

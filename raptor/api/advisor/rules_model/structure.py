@@ -90,3 +90,29 @@ def k_equals_n(ctx: ModelContext) -> Iterable[Finding]:
             fixes=(Fix(f"Need only {group.n - 1} of {group.n}",
                        (f"node:{int(node['id'])}.k={group.n - 1}",)),),
             doc="advisor.html#M-STR-003")
+
+
+@rule("M-STR-004", title="Automatic switchover slower than manual",
+      category="redundancy", basis="exact", severity="warning")
+def automatic_switch_slower(ctx: ModelContext) -> Iterable[Finding]:
+    """A standby start that takes longer automatically than by hand is
+    almost always a units mistake (10 seconds typed into an hours field)."""
+    for link in ctx.links:
+        auto = float(link.get("auto_time") or 0.0)
+        manual = float(link.get("man_time") or 0.0)
+        if manual <= 0.0 or auto <= manual:
+            continue
+        target = ctx.link_target(link, "auto_time")
+        yield Finding(
+            rule="M-STR-004", severity="warning", category="redundancy",
+            title="Automatic switchover slower than manual",
+            message=(f"The standby switchover {target.name} takes "
+                     f"{text.fmt_time(auto, ctx.units)} automatically but "
+                     f"{text.fmt_time(manual, ctx.units)} by hand: an automatic "
+                     "start slower than a manual one is usually a units mistake."),
+            why="An automatic start should take no longer than a manual one. "
+                "A larger Auto Time than Manual Time often means the value was "
+                "typed in the wrong unit, such as seconds entered in an hours field.",
+            targets=(target,),
+            evidence={"auto_time": auto, "manual_time": manual},
+            basis="exact", impact=0.5, doc="advisor.html#M-STR-004")
