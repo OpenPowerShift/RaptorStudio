@@ -1146,6 +1146,14 @@ fr_ext = "34:baa4aefdc618e7423dc2"
 sd = "7319:c3bbaa1b0f6eb1d000c0"
 capacity = "0:e3b0c44298fc1c149afb"
 
+[model."tests/golden/ColdBehindNode/input.rbd"]
+events = "1956:da7fe5ad4ad2a1729e56"
+eor = "202:e57c2b5306a604e41de3"
+fr = "49:718694dc2f6398200ad7"
+fr_ext = "34:5131916c2cff90668fbe"
+sd = "366:ecd4628fd975508d9d6b"
+capacity = "0:e3b0c44298fc1c149afb"
+
 [model."tests/golden/ColdEventProbe/input.rbd"]
 events = "5889:6a150f92f5148ae583ea"
 eor = "812:2a513fd92b75e9af2d38"
