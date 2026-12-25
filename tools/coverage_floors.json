@@ -9,6 +9,7 @@
   "raptor/core/engine/cascade_dependency.py": 95.8,
   "raptor/core/engine/cascade_phase.py": 96.0,
   "raptor/core/engine/cascade_status.py": 88.6,
+  "raptor/core/engine/chart_tallies.py": 94.7,
   "raptor/core/engine/cold_standby.py": 84.9,
   "raptor/core/engine/conditional_life.py": 95.0,
   "raptor/core/engine/costs.py": 98.0,

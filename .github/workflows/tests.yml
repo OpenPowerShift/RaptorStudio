@@ -410,9 +410,10 @@ jobs:
         run: python tools/gen_engine_docs.py --check
 
   engine-coverage:
+    name: engine-coverage (${{ matrix.shard }}/4)
     needs: [changed, typecheck, ui-sweeps, mcp-e2e, docs-html]
-    # Not on pull requests (~50 min, and it re-runs the engine tier that
-    # `test` already ran), but on normal merges to main as well as nightly:
+    # Not on pull requests (it re-runs the engine tier that `test`
+    # already ran, several times slower), but on normal merges to main as well as nightly:
     # a floor broken by a merge turns that merge commit red the same day,
     # not the next morning with no commit attached (#29). Release-metadata
     # merges skip it with the rest of the matrix.
@@ -421,10 +422,15 @@ jobs:
       && needs.changed.outputs.skip_matrix != 'true'
       && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
           || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-    # Branch coverage of the engine tier. Fails if any engine module drops
-    # below tools/coverage_floors.json; the HTML report (with
-    # per-test contexts: "which test covers this line?") is uploaded.
+    # Branch coverage of the engine tier, a quarter of the tests a runner;
+    # `engine-coverage-report` puts the parts together. Without the `long`
+    # tests: see MARKERS in tools/engine_coverage.py.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -436,14 +442,17 @@ jobs:
           extras: "dev,mcp"
 
       - name: Engine coverage
-        run: python tools/engine_coverage.py run --check-floors --html coverage-html --worst 40
+        env:
+          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
+        run: python tools/engine_coverage.py measure --data .coverage.engine${{ matrix.shard }}
 
-      - name: Upload coverage report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: engine-coverage-html
-          path: coverage-html
+          name: engine-cov-${{ matrix.shard }}
+          path: .coverage.engine${{ matrix.shard }}
+          include-hidden-files: true
+          if-no-files-found: error
 
       # The per-test watchdog (tests/conftest.py) writes the hung test's
       # stack here before it exits the worker.
@@ -451,9 +460,37 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: engine-coverage-hang-dump
+          name: engine-coverage-hang-dump-${{ matrix.shard }}
           path: /tmp/pytest_hang*.dump
           if-no-files-found: ignore
+
+  engine-coverage-report:
+    # Fails if any engine module drops below tools/coverage_floors.json, or a
+    # part is missing; the HTML report (with per-test contexts: "which test
+    # covers this line?") is uploaded.
+    needs: engine-coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-qt
+        with:
+          python-version: "3.13"
+          extras: "dev,mcp"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: engine-cov-*
+          merge-multiple: true
+      - name: Check the floors
+        run: >-
+          python tools/engine_coverage.py combine --expect 4 .coverage.engine*
+          --check-floors --html coverage-html --worst 40
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: engine-coverage-html
+          path: coverage-html
 
   ci-gate:
     # The one required check on main. It fails if any matrix job failed and
@@ -463,7 +500,8 @@ jobs:
     name: ci-gate
     if: always()
     needs: [changed, test, fidelity, long-checks, ui-sweeps, mcp-e2e,
-            docs-html, typecheck, engine-coverage]
+            docs-html, typecheck, engine-coverage,
+            engine-coverage-report]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -486,9 +524,9 @@ jobs:
             | select(.value.result == "skipped")
             | .key' <<< "$NEEDS")
           # Engine coverage is deliberately PR-free (it re-runs the engine
-          # tier, ~50 min). It still runs on main, nightly and dispatch.
+          # tier). It still runs on main, nightly and dispatch.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            skipped=$(sed '/^engine-coverage$/d' <<< "$skipped")
+            skipped=$(sed -E '/^engine-coverage(-report)?$/d' <<< "$skipped")
           fi
           if [ -n "$skipped" ] \
              && [ "${{ needs.changed.outputs.run }}" != "false" ] \
