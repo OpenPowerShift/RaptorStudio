@@ -1065,13 +1065,13 @@ CASES: list[Case] = [
          {"B": "0 Standby, 45 Repairing", "C": "0 Standby, 55 Good"}, 0.95),
     Case("SwitchTowardsTheExtraPath", "standby",
          "A switch under way carries on while the group has fewer paths than it keeps running.",
-         "One is needed and two are kept running. A is down 40-45 and B from 42, so C starts to "
-         "switch at 42. A is back at 45, which would be enough, but C still comes on at 50. "
+         "One is needed and two are kept running. A fails at 40, so C starts to switch. B fails at "
+         "42. A is back at 45, which would be enough, but C still comes on at 48. "
          "Down 42-45, 3 of 100.",
          group([block("A", 40, 5), block("B", 42, 100), block("C", NEVER)],
                [switched("A", 10, takes=8.0), switched("B", 20, takes=8.0), switched("C", 30, takes=8.0)],
                k_star=2),
-         {"C": "0 Standby, 50 Good"}, 0.97),
+         {"C": "0 Standby, 48 Good"}, 0.97),
     Case("SwitchingBlockIgnoresItsGroup", "standby",
          "A block that is switching on does not go idle with the group it is joining.",
          "A fails at 50 and B, which idles when the group is down, needs 8 to switch on. C fails at "
