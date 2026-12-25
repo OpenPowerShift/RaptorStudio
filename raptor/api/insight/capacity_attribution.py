@@ -628,7 +628,7 @@ class _FastCapacity:
             link = self.model.links_by_id.get(block.downstream_link_id)
             if link is None:
                 return False
-            node = self.model.nodes_by_id.get(link.connect_to_id)
+            node = self.model.nodes_by_id.get(link.landing_node_id)
             if node is None or node.good_paths >= len(node.in_paths_array):
                 return False          # one failure would take the node down
         return True

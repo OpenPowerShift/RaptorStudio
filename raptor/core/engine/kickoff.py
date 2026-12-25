@@ -553,7 +553,7 @@ def _start_processes(self: SingleRunDriver, start_cond_by_block, initial_fail_ti
                 spawn_order_a_spare=spawn_order_a_spare, spawn_order_stock=spawn_order_stock,
             ),
             on_transition=cascade.make_on_transition(block),
-            own_node=model.nodes_by_id[model.links_by_id[block.downstream_link_id].connect_to_id],
+            own_node=model.nodes_by_id[model.links_by_id[block.downstream_link_id].landing_node_id],
             initial_fail_time_left=initial_fail_time_left_by_block[block.id],
             initial_start_cond=start_cond_by_block[block.id],
         ).run()

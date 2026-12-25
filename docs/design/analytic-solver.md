@@ -211,7 +211,9 @@ correctly gives `A_ss = 0`.
 
 - `mode`: reliability or availability;
 - `warnings`: capacity analysis ignored, unreachable elements, start
-  failures ignored, non-repairable blocks in availability mode. (Shared
+  failures ignored, non-repairable blocks in availability mode, several
+  blocks with only Fixed times, and several links straight into a hierarchy
+  that the engine reads differently (see `docs/ANALYTICAL.md`). (Shared
   random streams are deliberately not a warning: independence is an
   assumption stated in the docs.);
 - `errors`: unsupported shape.

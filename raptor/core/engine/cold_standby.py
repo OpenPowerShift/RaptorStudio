@@ -366,7 +366,7 @@ def run_cold_logic(
         has_dependent = any(
             resolve_dependency_node_id(
                 b, end_node_id if end_node_id is not None else -1,
-                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
+                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
             ) == node.id
             for b in blocks_by_id.values()
         )
@@ -395,7 +395,7 @@ def run_cold_logic(
                 # this cold node itself (an Idle-because-of-this-node case,
                 # where promoting would fight the dependency that put it
                 # there), checked via `resolve_dependency_node_id`.
-                own_node_id = links_by_id[candidate.downstream_link_id].connect_to_id if candidate.downstream_link_id in links_by_id else -1
+                own_node_id = links_by_id[candidate.downstream_link_id].landing_node_id if candidate.downstream_link_id in links_by_id else -1
                 target_id = resolve_dependency_node_id(
                     candidate, end_node_id if end_node_id is not None else -1, own_node_id,
                 )
@@ -594,7 +594,7 @@ def run_cold_logic(
         if any(
             resolve_dependency_node_id(
                 b, end_node_id if end_node_id is not None else -1,
-                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
+                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
             ) == node.id
             for b in blocks_by_id.values()
         ):
@@ -702,7 +702,7 @@ def run_cold_logic(
                         if any(
                             resolve_dependency_node_id(
                                 b, end_node_id if end_node_id is not None else -1,
-                                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
+                                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
                             ) == source_node.id
                             for b in blocks_by_id.values()
                         ) or any(
