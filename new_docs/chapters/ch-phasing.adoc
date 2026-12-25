@@ -240,6 +240,4 @@ someone fixes the counter.
   ignores the downtime you scheduled on purpose, so it can tell you
   about the downtime you didn't.
 
-Next chapter: put every tool in this book to work on one serious
-system — a data centre engineered to a standard, then tuned until it
-meets its number.
+Next chapter: the same tools from an AI assistant (<<ch-mcp>>).
