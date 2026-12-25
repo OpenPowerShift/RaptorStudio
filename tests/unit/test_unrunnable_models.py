@@ -11,10 +11,12 @@ Every fixture in the corpus must still load, apart from the one real cannot run.
 """
 from __future__ import annotations
 
+import pickle
 from pathlib import Path
 
 import pytest
 
+from raptor.api.build import build_from_spec
 from raptor.api.validate import issues
 from raptor.core.engine.errors import UnrunnableModel
 from raptor.core.engine.load import load_model
@@ -188,3 +190,39 @@ def test_no_other_fixture_is_refused(fixture: Path) -> None:
         pass
     else:
         assert fixture.name not in REFUSED
+
+
+def _path_through_a_node(preferred: str) -> RbdFile:
+    """A goes through node N into cold node J, and depends on B, the other path."""
+    first = {"A": 10, "B": 20} if preferred == "A" else {"A": 20, "B": 10}
+    switch = {"to": "J", "a_prob": 1.0, "auto_time": 0.0, "man_time": -1.0}
+    life = {"fail_dist": 19, "fail_params": [50.0], "repair_dist": 19, "repair_params": [10.0]}
+    return build_from_spec({
+        "system": {"run_length": 100.0, "num_runs": 4, "termination": "TimeSim"},
+        "blocks": [{"name": "A", **life, "dep_type": "RBDBlock", "dep_num": 2, "dep_idle": 100.0},
+                   {"name": "B", **life}],
+        "nodes": [{"name": "Start", "type": 1, "n": 0, "out": 1}, {"name": "N", "type": 2, "k": 1},
+                  {"name": "J", "type": 2, "k": 1, "cold": 1, "k_star": 1, "pr": 1, "autos": 0},
+                  {"name": "End", "type": 3, "n": 1, "out": 0}],
+        "links": [{"from": "Start", "to": "A"}, {"from": "Start", "to": "B"}, {"from": "A", "to": "N"},
+                  {"from": "N", "cold_pri": first["A"], **switch}, {"from": "B", "cold_pri": first["B"], **switch},
+                  {"from": "J", "to": "End"}],
+    }, auto_layout=False)
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_cold_paths_that_wait_for_each_other_are_refused_mid_run(workers: int) -> None:
+    """Raptor 7 stops with "Error in node status logic (cold logic)!". The message
+    must also read the same when it comes back from a worker process."""
+    with pytest.raises(UnrunnableModel, match=r"^node 'J': at time 0 its cold-standby paths .* is refused"):
+        run_simulation(_path_through_a_node("A"), num_runs=4, num_workers=workers)
+
+
+def test_the_same_shape_with_the_other_path_preferred_still_runs() -> None:
+    assert run_simulation(_path_through_a_node("B"), num_runs=1)
+
+
+def test_a_refusal_keeps_its_message_between_processes() -> None:
+    refusal = UnrunnableModel(["block 'A': is refused", "node 'J': is refused"])
+    copy = pickle.loads(pickle.dumps(refusal))
+    assert (str(copy), copy.problems) == (str(refusal), refusal.problems)
