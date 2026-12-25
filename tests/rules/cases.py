@@ -6,7 +6,10 @@ Each `Case` holds:
 * `working`: the arithmetic that gives the expected answer;
 * `spec`: the smallest model that shows the rule (`build_from_spec` form);
 * `expect`: for each object named, its state history as "time State, ...";
-* `availability`: the fraction of the run the system is not Red.
+* `availability`: the fraction of the run the system is not Red;
+* `figures`: numbers from the End of Run report, for rules about cost, flow
+  or time in each state;
+* `raptor7_wrong`: set only where the original program gives a wrong answer.
 
 Every time is fixed, so no case uses a random number and each answer can be
 checked with a pencil. Read `README.md` before adding one.
@@ -32,6 +35,11 @@ class Case:
     spec: dict[str, Any] = field(repr=False)
     expect: dict[str, str] = field(repr=False)
     availability: float
+    #: Report row to its values, e.g. {"Grand_Total": "80.00"}. A row name that
+    #: appears in several tables is written "TABLE row".
+    figures: dict[str, str] = field(default_factory=dict, repr=False)
+    #: What Raptor 7 says instead, and why it is wrong.
+    raptor7_wrong: str = ""
 
 
 def block(name: str, life: float, repair: float = 10.0, **extra: Any) -> dict[str, Any]:
@@ -115,6 +123,50 @@ def depends(kind: str, number: int, *, idle: float = 0.0, fail: float = 0.0,
     """What this block does, in percent, when the thing it depends on goes down."""
     return {"dep_type": kind, "dep_num": number, "dep_idle": idle, "dep_fail": fail,
             "dep_pm": maintain, "dep_nothing": nothing, **extra}
+
+
+#: Every price a block has. A new block starts with 1 in each, so a case sets
+#: all of them to nothing and then names the one it is about.
+PRICES = ("initial", "running_cost", "standby_cost", "idle_cost", "rep_hold_cost",
+          "rep_per_time_cost", "rep_fixed_cost", "done_per_time", "done_fixed", "pm_hold_cost",
+          "pm_cost", "pm_fixed_cost", "per_spare_cost", "emer_ship_cost")
+COST = {"cost": 1, "red_cost": 0.0, "lost_cost": 0.0}
+WEAK = {"weak_link": 1}
+
+
+def priced(**prices: float) -> dict[str, float]:
+    """Block prices: the ones named, and nothing for the rest."""
+    return dict.fromkeys(PRICES, 0.0) | prices
+
+
+def flow(amount: int, **extra: Any) -> dict[str, Any]:
+    """Capacity analysis with *amount* offered at the Start."""
+    return {"capacity": 1, "flow_generated": amount, **extra}
+
+
+def limited(link: str, most: int) -> dict[str, Any]:
+    """A link "From>To" that can carry at most *most*."""
+    start, end = link.split(">")
+    return {"from": start, "to": end, "nom_flow": most, "max_flow": most}
+
+
+def two_feeds(k: int, each: int, *blocks: dict, **system: Any) -> dict[str, Any]:
+    """Two blocks side by side into node J, each able to pass *each* of 100."""
+    links: list[Any] = [f"Start>{b['name']}" for b in blocks]
+    return model(list(blocks), [node("J", k, full_flow=0)],
+                 [*links, *(limited(f"{b['name']}>J", each) for b in blocks), "J>End"],
+                 system=flow(100, **system))
+
+
+def boxed(first: dict, second: dict, outside: dict, around: list[str]) -> dict[str, Any]:
+    """Two blocks side by side in a hierarchy H that needs one of them, and
+    one block outside it."""
+    return model([{**first, "parent": 1}, {**second, "parent": 1}, outside],
+                 [{"id": 11, "name": "In", "type": 4, "parent": 1}, node("M", parent=1),
+                  {"id": 12, "name": "Out", "type": 5, "parent": 1}],
+                 [*around, *(f"In>{b['name']}" for b in (first, second)),
+                  *(f"{b['name']}>M" for b in (first, second)), "M>Out"],
+                 hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}])
 
 
 CASES: list[Case] = [
@@ -464,4 +516,255 @@ CASES: list[Case] = [
          series(block("A", 20, 10), block("B", NEVER, 10, **pm(30, 5),
                                           **depends("RBDBlock", 1, idle=100)), length=50.0),
          {"B": "0 Good, 20 Idle, 30 Good, 40 PM, 45 Good"}, 0.70),
+    # ---- Cost ---------------------------------------------------------------
+    Case("RunningCost", "cost",
+         "Running cost is charged for the hours a block runs, not for its downtime.",
+         "A runs 0-50 and 60-100, 90 hours at 2 an hour: 180.",
+         series(block("A", 50, 10, **priced(running_cost=2.0)), system=COST),
+         {}, 0.90, {"Grand_Total": "180.00"}),
+    Case("RepairCost", "cost",
+         "A repair costs its fixed price once and its hourly price for each hour.",
+         "One repair of 10 hours: 50 + 10 x 3 = 80.",
+         series(block("A", 50, 10, **priced(rep_fixed_cost=50.0, rep_per_time_cost=3.0)),
+                system=COST),
+         {}, 0.90, {"Grand_Total": "80.00"}),
+    Case("SparePrice", "cost",
+         "Each failure buys one spare.",
+         "Down 30-35 and 65-70. Two spares at 20 each: 40. Down 10 of 80.",
+         series(block("A", 30, 5, **priced(per_spare_cost=20.0)), length=80.0,
+                system=COST),
+         {}, 0.875, {"Grand_Total": "40.00"}),
+    Case("PurchaseAndDisposal", "cost",
+         "A block is bought once and disposed of once in a run.",
+         "Purchase 100 and disposal 30: 130.",
+         series(block("A", 50, 10, add_done=1, **priced(initial=100.0, done_fixed=30.0)),
+                system=COST),
+         {}, 0.90, {"Grand_Total": "130.00"}),
+    Case("StandbyCost", "cost",
+         "Standby cost is charged for the hours a block waits, not for its repair.",
+         "B waits 0-50. A, repaired by 60, waits 60-100. 90 hours at 0.50: 45.",
+         standby(block("A", 50, 10, **priced(standby_cost=0.5)),
+                 block("B", NEVER, 10, **priced(standby_cost=0.5)), system=COST),
+         {}, 1.00, {"Grand_Total": "45.00"}),
+    Case("IdleCost", "cost",
+         "Idle cost is charged for the hours a block is idle.",
+         "B idles 50-60 while A is down: 10 hours at 4: 40.",
+         series(block("A", 50, 10, **priced()),
+                block("B", NEVER, 10, **priced(idle_cost=4.0), **depends("RBDBlock", 1, idle=100)),
+                system=COST),
+         {}, 0.90, {"Grand_Total": "40.00"}),
+    Case("MaintenanceCost", "cost",
+         "Maintenance costs its fixed price once and its hourly price for each hour.",
+         "Maintenance 40-45 and 85-90: 2 x (7 + 5 x 4) = 54.",
+         series(block("A", NEVER, 10, **pm(40, 5), **priced(pm_fixed_cost=7.0, pm_cost=4.0)),
+                system=COST),
+         {}, 0.90, {"Grand_Total": "54.00"}),
+    Case("WaitingCost", "cost",
+         "Hours spent waiting for a spare have their own price.",
+         "Fails at 50, waits to 62: 12 hours at 2: 24.",
+         series(block("A", 50, 5, sp_type="Custom", stock=0, rso=0, slo=0, eso=1, emer_time=12.0,
+                      **priced(rep_hold_cost=2.0)), system=COST),
+         {}, 0.83, {"Grand_Total": "24.00"}),
+    Case("EmergencyShippingCost", "cost",
+         "An emergency spare costs its own price and the shipping.",
+         "One emergency order: 20 + 30 = 50.",
+         series(block("A", 50, 5, sp_type="Custom", stock=0, rso=0, slo=0, eso=1, emer_time=12.0,
+                      **priced(per_spare_cost=20.0, emer_ship_cost=30.0)), system=COST),
+         {}, 0.83, {"Grand_Total": "50.00"}),
+    Case("CrewCost", "cost",
+         "A crew costs a call-out for each job and an hourly price while it works.",
+         "Two repairs of 10 hours: 2 x (40 + 10 x 3) = 140.",
+         parallel(1, block("A", 50, 10, **CREW, **priced()), block("B", 55, 10, **CREW, **priced()),
+                  system=COST,
+                  resources=[{"name": "Crew", "num_in": 1, "spare_cost": 0.0, "fixed_per_use": 40.0,
+                              "per_time_unit": 3.0}]),
+         {}, 0.95, {"Grand_Total": "140.00"}),
+    Case("ShelfSpareCost", "cost",
+         "A shelf's spares are paid for when bought: the first stock and each delivery.",
+         "One in stock and one delivered at 60, at 25 each, used or not: 50.",
+         series(block("A", NEVER, 5, **SHELF, **priced()), system=COST,
+                **pool(1, rso=1, new_spares=1, arrive_every=60.0, spare_cost=25.0, emer_ship_cost=0.0)),
+         {}, 1.00, {"Grand_Total": "50.00"}),
+    Case("DowntimeCost", "cost",
+         "Each hour the system is Red has its own price.",
+         "Red 50-60 at 7 an hour: 70.",
+         series(block("A", 50, 10, **priced()), system=COST | {"red_cost": 7.0}),
+         {}, 0.90, {"Grand_Total": "70.00"}),
+    Case("LostFlowCost", "cost",
+         "Flow that does not get through is charged by the unit.",
+         "100 an hour lost for 10 hours at 0.05: 50.",
+         series(block("A", 50, 10, **priced()), system=COST | flow(100, lost_cost=0.05)),
+         {}, 0.90, {"Grand_Total": "50.00"}),
+    # ---- Capacity -----------------------------------------------------------
+    Case("LinkLimitsFlow", "capacity",
+         "A link passes no more than its limit.",
+         "100 offered, 60 passes while A runs, 90 hours: 5400.",
+         model([block("A", 50, 10)], [node("J", full_flow=0)],
+               ["Start>A", limited("A>J", 60), "J>End"], system=flow(100)),
+         {}, 0.90, {"UnitsProduced": "5400.00"}),
+    Case("HalfTheFeedsHalfTheFlow", "capacity",
+         "Losing one of two feeds loses the flow it carried, while the system stays up.",
+         "Two feeds of 50. A down 50-60 loses 50 an hour: 10000 - 500 = 9500.",
+         two_feeds(1, 50, block("A", 50, 10), block("B", NEVER)),
+         {"System": "0 Green, 50 Yellow, 60 Green"}, 1.00, {"UnitsProduced": "9500.00"}),
+    Case("OtherFeedTakesMore", "capacity",
+         "A feed with room to spare takes over flow from a failed one, up to its limit.",
+         "Two feeds of 80 share 100. A down 50-60: B passes 80, so 20 an hour is lost. "
+         "10000 - 200 = 9800.",
+         two_feeds(1, 80, block("A", 50, 10), block("B", NEVER)),
+         {}, 1.00, {"UnitsProduced": "9800.00"}),
+    Case("NoFlowWhileRed", "capacity",
+         "Nothing is delivered while the system is Red, even if a path could carry flow.",
+         "J needs both feeds. A down 50-60 makes the system Red though B runs: 90 x 100 = 9000.",
+         two_feeds(2, 50, block("A", 50, 10), block("B", NEVER)),
+         {"System": "0 Green, 50 Red, 60 Green"}, 0.90, {"UnitsProduced": "9000.00"}),
+    Case("TightestLinkDecides", "capacity",
+         "With limits in series, the smallest one sets the flow.",
+         "80 then 60: 60 for 100 hours is 6000.",
+         model([block("A", NEVER), block("B", NEVER)], [node("J", full_flow=0), node("K", full_flow=0)],
+               ["Start>A", limited("A>J", 80), "J>B", limited("B>K", 60), "K>End"], system=flow(100)),
+         {}, 1.00, {"UnitsProduced": "6000.00"}),
+    # ---- Weak link ----------------------------------------------------------
+    Case("EachBlocksAvailability", "weak link",
+         "The weak-link table gives each block its own availability and reliability.",
+         "A down 50-60 of 100: 0.9, and it failed, so reliability 0. B never fails: 1 and 1.",
+         series(block("A", 50, 10), block("B", NEVER), system=WEAK),
+         {}, 0.90, {"BLOCK_RESULTS A": "0.900000000 0.900000000 0.000000000",
+                    "BLOCK_RESULTS B": "1.000000000 1.000000000 1.000000000"}),
+    Case("TimeInEachState", "weak link",
+         "The state table splits a block's time between running, repair and waiting.",
+         "Fails at 50, waits 12, repaired in 5: 83% running, 5% repairing, 12% waiting.",
+         series(block("A", 50, 5, sp_type="Custom", stock=0, rso=0, slo=0, eso=1, emer_time=12.0),
+                system=WEAK),
+         {}, 0.83, {"%Running A": "83.000000 0.000000 0.000000 5.000000 12.000000 0.000000 "
+                                  "0.000000 0.000000"}),
+    # ---- More rules ---------------------------------------------------------
+    Case("TwoCrewsWorkAtOnce", "repair",
+         "With two crews, two failures are repaired at the same time.",
+         "A 50-60 and B 55-65: both down 55-60, 5 of 100.",
+         parallel(1, block("A", 50, 10, **CREW), block("B", 55, 10, **CREW), **crew(2)),
+         {"B": "0 Good, 55 Repairing, 65 Good"}, 0.95),
+    Case("PmHoldsUntilCrewFree", "maintenance",
+         "With defer off, a block due for maintenance stops and waits for the crew.",
+         "B has the crew 20-40 and 60-80. A is due at 30 and waits to 40, back at 45. Due again "
+         "at 75 and waits to 80, back at 85. Both down 30-40 and 75-80, 15 of 100.",
+         parallel(1, block("A", NEVER, 10, **CREW, **pm(30, 5)),
+                  block("B", 20, 20, **CREW), **crew()),
+         {"A": "0 Good, 30 pmHold, 40 PM, 45 Good, 75 pmHold, 80 PM, 85 Good"}, 0.85),
+    Case("PmUsesASpare", "maintenance",
+         "Maintenance that needs a spare takes it from the same shelf as repairs.",
+         "One spare. Maintenance 30-35 uses it. The 50 life ends at 55 with none left. "
+         "Down 5 + 45 = 50 of 100.",
+         series(block("A", 50, 10, **SHELF, **pm(30, 5, pm_spare=1)), **pool(1)),
+         {"A": "0 Good, 30 PM, 35 Good, 55 Done"}, 0.50),
+    Case("PmWaitsForMissionEnd", "maintenance",
+         "Maintenance set to avoid missions waits for a phase that is not one.",
+         "Due at 30 in a mission phase that ends at 40; done 40-45 in the gap. Due again at 75, "
+         "in a mission that lasts to the end. Down 5 of 100.",
+         series(block("A", NEVER, 10, **pm(30, 5, pm_mis_defer=1)),
+                phases=[{"name": "Fly", "mission": 1, "dist": FIXED, "params": [40.0]},
+                        {"name": "Ground", "mission": 0, "dist": FIXED, "params": [20.0]},
+                        {"name": "FlyAgain", "mission": 1, "dist": FIXED, "params": [40.0]}]),
+         {"System": "0 Green, 40 Red, 45 Green"}, 0.95),
+    Case("ManualSwitch", "standby",
+         "When the automatic switch cannot work, the manual one is used and takes its own time.",
+         "The automatic switch never works. A fails at 50; B is on by hand at 56. Down 6 of 100.",
+         standby(block("A", 50, 100), block("B", NEVER),
+                 switch={"a_prob": 0.0, "auto_time": 1.0, "man_time": 6.0}, group={"autos": 1}),
+         {"B": "0 Standby, 56 Good"}, 0.94),
+    Case("StandbyCanFailWaiting", "standby",
+         "A standby at full stress ages as if running and can fail while it waits.",
+         "B fails at 45, back at 55. A fails at 50 with nothing to take over until 55. "
+         "Down 5 of 100.",
+         standby(block("A", 50, 100), block("B", 45, 10, standby_stress=1.0)),
+         {"B": "0 Standby, 45 Repairing, 55 Good", "System": "0 Green, 45 Yellow, 50 Red, 55 Yellow"}, 0.95),
+    Case("StandbyBehindANode", "standby",
+         "A standby starts when a node ahead of the group goes down.",
+         "The preferred path needs both A and B. A fails at 50, so C starts. Never down.",
+         model([block("A", 50, 10), block("B", NEVER), block("C", NEVER)],
+               [node("N", 2), node("J", 1, cold=1, k_star=1, pr=0, autos=0)],
+               ["Start>A", "Start>B", "Start>C", "A>N", "B>N",
+                {"from": "N", "to": "J", "cold_pri": 10, "a_prob": 1.0, "auto_time": 0.0},
+                {"from": "C", "to": "J", "cold_pri": 20, "a_prob": 1.0, "auto_time": 0.0}, "J>End"]),
+         {"C": "0 Standby, 50 Good"}, 1.00),
+    Case("ZeroStressPhase", "phases",
+         "A block does not age in a phase with no stress.",
+         "A uses 40 of 50 by 40, nothing 40-70, and the last 10 by 80. Back at 90. "
+         "Down 10 of 100.",
+         series(block("A", 50, 10), **phases(("One", 40), ("Two", 30), ("Three", 30)),
+                phase_states={"A": ["A: 1.000", "A: 0.000", "A: 1.000"]}),
+         {"A": "0 Good, 80 Repairing, 90 Good"}, 0.90),
+    Case("EndsAfterTwoCycles", "run control",
+         "A run set to a number of cycles repeats its phases that many times.",
+         "One cycle is 30 + 10 = 40, so two end at 80. A down 50-60, 10 of 80.",
+         series(block("A", 50, 10), **phases(("One", 30), ("Two", 10)), length=2,
+                system={"termination": "CycleSim"}),
+         {"A": "0 Good, 50 Repairing, 60 Good"}, 0.875),
+    Case("FailedEventLosesItsPath", "events",
+         "An event that fails takes its path away for the whole run.",
+         "E fails at 0, leaving only A. A down 50-60, 10 of 100.",
+         model([block("A", 50, 10)], [node("J")], ["Start>A", "Start>E", "A>J", "E>J", "J>End"],
+               events=[{"name": "E", "dist": FIXED, "failVal": 0.0}]),
+         {"System": "0 Yellow, 50 Red, 60 Yellow"}, 0.90),
+    Case("HierarchyInHierarchy", "hierarchy",
+         "A failure inside a hierarchy inside a hierarchy reaches the system.",
+         "A, two levels down, is down 50-60. Down 10 of 100.",
+         model([block("A", 50, 10, parent=2)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1},
+                {"id": 12, "name": "Out", "type": 5, "parent": 1},
+                {"id": 21, "name": "In2", "type": 4, "parent": 2},
+                {"id": 22, "name": "Out2", "type": 5, "parent": 2}],
+               ["Start>H", "In>H2", "In2>A", "A>Out2", "H2>Out", "H>End"],
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12},
+                            {"id": 2, "name": "H2", "in_id": 21, "out_id": 22, "parent": 1,
+                             "level": 2}]),
+         {"System": "0 Green, 50 Red, 60 Green"}, 0.90),
+    Case("IdleWhileHierarchyDown", "hierarchy",
+         "A block can follow a hierarchy, and goes idle when that is down.",
+         "Inside H one of A and B is needed. A down 50-70, B 60-80, so H is down 60-70 and C "
+         "is idle then. Down 10 of 100.",
+         boxed(block("A", 50, 20), block("B", 60, 20),
+               block("C", NEVER, 10, **depends("RBDHier", 12, idle=100)),
+               ["Start>H", "H>C", "C>End"]),
+         {"C": "0 Good, 60 Idle, 70 Good"}, 0.90),
+    Case("FailureIntoTwoBranches", "hierarchy",
+         "A block feeding a hierarchy takes down every branch inside it.",
+         "A feeds H, where B and C are side by side and never fail. A down 50-60, 10 of 100.",
+         boxed(block("B", NEVER), block("C", NEVER), block("A", 50, 10),
+               ["Start>A", "A>H", "H>End"]),
+         {"System": "0 Green, 50 Red, 60 Green"}, 0.90),
+    Case("FailurePastASplitHierarchy", "hierarchy",
+         "A block feeding a hierarchy takes down every path that leaves it.",
+         "J needs two of three paths. A feeds H, whose exit splits at S into two of them: "
+         "through B, and straight on. C is the third. A down 50-60 leaves only C. "
+         "Down 10 of 100.",
+         model([block("A", 50, 10), block("B", NEVER), block("C", NEVER)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1},
+                {"id": 12, "name": "Out", "type": 5, "parent": 1}, node("F"), node("S"),
+                node("J", 2)],
+               ["Start>F", "F>A", "F>C", "A>H", "In>E", "E>Out", "H>S", "S>B", "B>J", "S>J",
+                "C>J", "J>End"],
+               events=[{"name": "E", "dist": FIXED, "failVal": 1.0, "parent": 1}],
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}]),
+         {"System": "0 Green, 50 Red, 60 Green"}, 0.90,
+         raptor7_wrong="It passes the failure down the first path only, so the system stays up "
+                       "and availability reads 1. Only C is left, so J cannot be up (issue 764)."),
+    Case("BothFailAndShareACrew", "combined",
+         "A failure caused by another block joins the queue for the crew behind it.",
+         "A fails at 50 and takes B with it. A is repaired 50-60, then B 60-80. Both down 50-60.",
+         parallel(1, block("A", 50, 10, **CREW),
+                  block("B", NEVER, 20, **CREW, **depends("RBDBlock", 1, fail=100)), **crew()),
+         {"A": "0 Good, 50 Repairing, 60 Good",
+          "B": "0 Good, 50 RepHold, 60 Repairing, 80 Good"}, 0.90),
+    Case("CannotFailInMaintenance", "combined",
+         "A block already down for maintenance does not fail with another.",
+         "B is in maintenance 45-55 when A fails at 50. B is back at 55. Both down 50-55.",
+         parallel(1, block("A", 50, 10),
+                  block("B", NEVER, 20, **pm(45, 10), **depends("RBDBlock", 1, fail=100))),
+         {"B": "0 Good, 45 PM, 55 Good"}, 0.95),
+    Case("RepairedIntoIdle", "combined",
+         "A block repaired while the one it follows is down goes idle, not back to work.",
+         "B is down 45-55. A is down 50-60, so B idles 55-60. Down 45-60, 15 of 100.",
+         series(block("A", 50, 10), block("B", 45, 10, **depends("RBDBlock", 1, idle=100))),
+         {"B": "0 Good, 45 Repairing, 55 Idle, 60 Good"}, 0.85),
 ]
