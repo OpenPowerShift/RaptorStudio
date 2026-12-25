@@ -23185,16 +23185,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>すべてが必要な並列経路</translation>
     </message>
     <message>
-      <source>Automatic switchover slower than manual</source>
-      <translation>自動切替が手動切替より遅い</translation>
-    </message>
-    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>ノードは、n 個の入力のうち k 個以上が稼働しているときに稼働します。k が n に等しい場合、入力を 1 つでも失うとノードがダウンするため、ここには冗長性がありません。</translation>
-    </message>
-    <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
-      <translation>自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -27535,10 +27527,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 は %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
-    </message>
-    <message>
-      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
-      <translation>待機切替 %1 は自動では %2、手動では %3 かかります。自動起動が手動起動より遅い場合は、たいてい単位の間違いです。</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>
