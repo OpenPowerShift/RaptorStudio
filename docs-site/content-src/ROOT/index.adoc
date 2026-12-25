@@ -17,7 +17,7 @@ xref:user-guide-start:ch00-welcome.adoc[Start the User Guide]
 xref:reference:manual.adoc[Open the Reference Manual]
 xref:ROOT:manual.adoc[Download the PDF manual]
 
-image::media:app-first-look.png[RAPTOR Studio showing a reliability block diagram and results, width=100%]
+image::media:app-first-look.png[The RAPTOR Studio window when it opens: the Model ribbon tab, the Model Explorer at the left, an empty canvas and the Inspector at the right, width=100%]
 
 [.home-cards]
 == Find what you need

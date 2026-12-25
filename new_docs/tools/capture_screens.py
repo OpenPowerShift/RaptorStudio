@@ -186,7 +186,12 @@ if _real_home is not None:
     os.environ["HOME"] = _real_home
 app.processEvents()
 
-# 1. empty app, first launch look (after closing the start page)
+# 1. empty app, first launch look (after closing the start page). The
+# docks come back from the File page before the window lays them out
+# again (the Inspector came out about 120 px wide): give them the app's
+# designed first-load sizes first, as load() does.
+w._give_canvas_room(force=True)
+app.processEvents()
 shot("app-first-look")
 
 # 2. river-gauge station loaded (ch-first-model)
