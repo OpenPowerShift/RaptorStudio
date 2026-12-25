@@ -75,7 +75,8 @@ RELIABILITY = (
     *(f"new_docs/models/{name}.rbds" for name in (
         "Drone1", "Espresso1", "FinaleShow1", "Gauge1", "Gauge2", "Gauge3",
         "Gauge3Mast", "Gauge3TwoCell", "Gauge3Wrong", "Gauge4", "Gauge4Old",
-        "Gauge4Sealed", "GaugeNet1", "GaugeUpper", "Hexa1", "Lantern1",
+        "Gauge4Sealed", "GaugeNet1", "GaugeUpper", "Hexa1", "Hospital5Common",
+        "Hospital5Demand", "Hospital5Lead", "Lantern1",
         "Octo1", "Quad1", "Toaster_Expo", "Toaster_Fixed",
         "Toaster_Weibull")),
     "tests/data/models/Ch14_Problem5.rbd",
