@@ -2,7 +2,7 @@
 
 ## Choice: Qt Linguist (`.ts` → `.qm`)
 
-RAPTOR Studio uses Qt's own translation system: source strings go through
+Swallowtail uses Qt's own translation system: source strings go through
 `QCoreApplication.translate`, catalogues are edited in Qt Linguist, and the
 compiled `.qm` file is loaded at start-up. It is the best fit because it is
 already in the Qt runtime, understands message contexts, and shipped with

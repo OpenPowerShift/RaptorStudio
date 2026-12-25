@@ -10,7 +10,7 @@ structures, and two families of evaluation:
 * **quantitative** — Boolean methods, binary decision diagrams and
   analytical availability/reliability formulae.
 
-RAPTOR Studio uses the same diagram vocabulary but evaluates a model by
+Swallowtail uses the same diagram vocabulary but evaluates a model by
 **Monte Carlo simulation**. That is a deliberate difference: simulation
 handles repair, spares, phases, dependencies and limited resources that
 the standard's simple closed-form formulae do not.

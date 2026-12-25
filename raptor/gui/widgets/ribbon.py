@@ -1,4 +1,4 @@
-"""Ribbon widgets for RAPTOR Studio.
+"""Ribbon widgets for Swallowtail.
 
 Built on QWidget/QAction — no proprietary ribbon dependency. Actions are
 the single command source for menus, shortcuts, and ribbon controls.

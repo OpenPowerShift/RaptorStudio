@@ -611,7 +611,7 @@ _CSS = """
   margin: 20mm 16mm 18mm 16mm;
   @top-left { content: string(doctitle); }
   @top-right { content: string(chapter); }
-  @bottom-left { content: "RAPTOR Studio"; }
+  @bottom-left { content: "Swallowtail"; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); }
 }
 @page :first { @top-left { content: none; } @top-right { content: none; } }
@@ -726,7 +726,7 @@ def _copyright_notice() -> str:
     application started, nor when the model was created -- so a printout
     made in a later year carries that later year."""
     year = datetime.now().year
-    return (f"Made with RAPTOR Studio. Copyright © {year} OpenPowerShift.")
+    return (f"Made with Swallowtail. Copyright © {year} OpenPowerShift.")
 
 
 def build_html(content: ReportContent) -> str:

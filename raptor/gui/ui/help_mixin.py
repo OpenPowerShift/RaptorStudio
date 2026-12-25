@@ -63,8 +63,8 @@ class HelpMixin(_Base):
             msg.setIcon(QMessageBox.Icon.Warning)
             msg.setWindowTitle("PDF manual not found")
             msg.setText(
-                "The PDF manual is not installed with this copy of RAPTOR "
-                "Studio.\n\nDownload the latest edition from the "
+                "The PDF manual is not installed with this copy of "
+                "Swallowtail.\n\nDownload the latest edition from the "
                 "documentation site, or reinstall from a package that "
                 "includes manual/raptor-studio-manual.pdf.")
             msg.setModal(False)
@@ -138,7 +138,7 @@ class HelpMixin(_Base):
             f"The Help page {name} is missing from this installation.\n\n"
             "From a checkout, run `python tools/setup_help.py` (or "
             "`npm run build:app` in docs-site/) to rebuild the offline "
-            "bundle. Otherwise reinstall RAPTOR Studio from a package that "
+            "bundle. Otherwise reinstall Swallowtail from a package that "
             "includes help-site.zip.")
         msg.setModal(False)
         msg.show()
@@ -195,7 +195,7 @@ class HelpMixin(_Base):
             "## Actual behaviour\n\n"
             "<!-- What happened instead? Include the exact message. -->\n\n"
             "## Environment\n\n"
-            "- RAPTOR Studio version: " + version + "\n"
+            "- Swallowtail version: " + version + "\n"
             "- Platform: " + platform.platform() + "\n"
             "- Python: " + platform.python_version() + "\n\n"
             "## Attachments\n\n"
@@ -213,8 +213,8 @@ class HelpMixin(_Base):
         from raptor.gui import i18n
         version = getattr(raptor, "__version__", "dev")
         body = i18n.tr(
-            "<h3>RAPTOR Studio %1</h3>"
-            "<p>RAPTOR Studio is a source-available reliability simulation tool for "
+            "<h3>Swallowtail %1</h3>"
+            "<p>Swallowtail is a source-available reliability simulation tool for "
             "modelling systems as reliability block diagrams and simulating "
             "thousands of mission trials to produce Reliability, Availability, "
             "Maintainability and cost, capacity, sparing and weak-link results.</p>"
@@ -232,7 +232,7 @@ class HelpMixin(_Base):
             "<p><a href='%2'>%2</a></p>",
             "Gui",
         ).replace("%1", version).replace("%2", self.GITHUB_REPO_URL)
-        msgbox.about(self, "About RAPTOR Studio", body)
+        msgbox.about(self, "About Swallowtail", body)
 
     def _open_context_help(self) -> None:
         """F1: open the reference section for the focused surface.

@@ -13,7 +13,7 @@ def load_model_file(path: str | Path) -> RbdFile:
 
     An `.rbds` is checked against the format's JSON Schema on the way in
     (`rbds_schema`): an error raises `RbdsFormatError` naming the element and
-    field, a file from a newer RAPTOR Studio raises `ValueError` saying which
+    field, a file from a newer Swallowtail raises `ValueError` saying which
     version saved it, and warnings (unknown keys) are left on
     `RbdFile.format_warnings` for `validate` to report.  An `.rbdz` is the
     same document inside a ZIP archive, with result files beside it; its

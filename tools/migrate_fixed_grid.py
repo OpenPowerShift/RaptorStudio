@@ -5,7 +5,7 @@
     python tools/migrate_fixed_grid.py one.rbds --dry-run
     python tools/migrate_fixed_grid.py one.rbds --write --relayout
 
-Opening a model in RAPTOR Studio already converts it; this tool does the
+Opening a model in Swallowtail already converts it; this tool does the
 same for files or folders without opening them. By default each position
 is converted to the fixed scale so the drawing looks exactly as it did.
 `--relayout` instead re-lays every hierarchy level on the fixed 2.5-unit

@@ -1,4 +1,4 @@
-"""`.rbds` — RAPTOR Studio JSON model format (see docs/RBDS_FORMAT.md).
+"""`.rbds` — Swallowtail JSON model format (see docs/RBDS_FORMAT.md).
 
 Design in one paragraph: a `.rbds` file is ONE JSON document. Each element
 object carries its common settings as friendly snake_case fields and every
@@ -724,7 +724,7 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
     # workspace stores models under its own file names); without it the
     # reader uses the file's own name.
     doc: dict[str, Any] = {"format": FORMAT_ID, "version": VERSION,
-                           "meta": {"generator": f"RAPTOR Studio {__version__}",
+                           "meta": {"generator": f"Swallowtail {__version__}",
                                     **(meta or {})}}
     system, experiment = _emit_system(rbd)
     doc["system"] = system
@@ -1220,7 +1220,7 @@ def _read_project_meta(doc: dict) -> dict | None:
 
 
 def newer_version_message(doc: dict, version: int) -> str:
-    """Why a file from a newer RAPTOR Studio will not open, and what to do."""
+    """Why a file from a newer Swallowtail will not open, and what to do."""
     generator = (doc.get("meta") or {}).get("generator") if isinstance(doc.get("meta"), dict) else None
     from raptor import __version__
     # a generator naming this very version (a copied or hand-edited file)
@@ -1228,9 +1228,9 @@ def newer_version_message(doc: dict, version: int) -> str:
     saved_by = (f"was saved by {generator}"
                 if isinstance(generator, str) and generator
                 and __version__ not in generator
-                else "was saved by a newer RAPTOR Studio")
+                else "was saved by a newer Swallowtail")
     return (f"This file {saved_by} in .rbds format version {version}, which is "
-            f"newer than this RAPTOR Studio {__version__} reads (up to version "
+            f"newer than this Swallowtail {__version__} reads (up to version "
             f"{VERSION}). Open it with that version or later, or ask for a copy "
             f"saved as .rbd, which every version opens.")
 
@@ -1265,15 +1265,15 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
         # the parser's own "Expecting value: line 1 column 1 (char 0)"
         # meant nothing to someone who picked the wrong file
         raise ValueError(
-            "not a RAPTOR Studio .rbds model: the file is not JSON "
+            "not a Swallowtail .rbds model: the file is not JSON "
             f"(line {exc.lineno}, column {exc.colno}: {exc.msg})") from exc
     except ValueError as exc:
         raise ValueError(
-            f"not a readable RAPTOR Studio .rbds model: {exc}") from exc
+            f"not a readable Swallowtail .rbds model: {exc}") from exc
     if not isinstance(doc, dict) or doc.get("format") != FORMAT_ID:
         fmt = doc.get("format") if isinstance(doc, dict) else None
         raise ValueError(
-            "not a RAPTOR Studio .rbds model: "
+            "not a Swallowtail .rbds model: "
             + (f'its "format" is {fmt!r}, not "{FORMAT_ID}"' if fmt is not None
                else f'it has no "format": "{FORMAT_ID}" entry'))
     from raptor.core import tags as _tags
@@ -1416,6 +1416,6 @@ def load_rbds(path: str) -> RbdFile:
             text = f.read()
         except UnicodeDecodeError as exc:
             raise ValueError(
-                "not a RAPTOR Studio .rbds model: the file is not UTF-8 text "
+                "not a Swallowtail .rbds model: the file is not UTF-8 text "
                 f"(byte {exc.start}: {exc.reason})") from exc
     return parse_rbds(text, default_name=os.path.basename(path))

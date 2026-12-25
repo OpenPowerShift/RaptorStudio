@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for the RAPTOR Studio installers (all three OSes).
+# PyInstaller spec for the Swallowtail installers (all three OSes).
 # Built from the repo root:  pyinstaller installer/raptor.spec --noconfirm
 # Produces dist/raptor-studio/ (onedir bundle) plus, on macOS,
-# dist/RAPTOR Studio.app.
+# dist/Swallowtail.app.
 import glob
 import importlib.metadata
 import os
@@ -186,17 +186,17 @@ coll = COLLECT(
 if sys.platform == "darwin":
     app = BUNDLE(
         coll,
-        name="RAPTOR Studio.app",
+        name="Swallowtail.app",
         icon=str(ROOT / "installer" / "raptor-studio.icns"),
         bundle_identifier="org.openpowershift.raptor-studio",
         info_plist={
             "NSHighResolutionCapable": True,
-            "CFBundleDisplayName": "RAPTOR Studio",
+            "CFBundleDisplayName": "Swallowtail",
             "LSMinimumSystemVersion": "13.0",
             # Finder's double-click / "Open with" for the two model formats.
             "CFBundleDocumentTypes": [
                 {
-                    "CFBundleTypeName": "RAPTOR Studio model",
+                    "CFBundleTypeName": "Swallowtail model",
                     "CFBundleTypeRole": "Editor",
                     "LSHandlerRank": "Owner",
                     "LSItemContentTypes": [
@@ -214,7 +214,7 @@ if sys.platform == "darwin":
             "UTExportedTypeDeclarations": [
                 {
                     "UTTypeIdentifier": "org.openpowershift.raptor-studio.rbds",
-                    "UTTypeDescription": "RAPTOR Studio model",
+                    "UTTypeDescription": "Swallowtail model",
                     "UTTypeConformsTo": ["public.json", "public.data"],
                     "UTTypeTagSpecification": {
                         "public.filename-extension": ["rbds"]},

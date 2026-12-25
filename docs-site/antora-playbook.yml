@@ -1,5 +1,5 @@
 site:
-  title: RAPTOR Studio Documentation
+  title: Swallowtail Documentation
   url: https://openpowershift.github.io/RaptorStudio
   start_page: raptor-studio::index.adoc
   robots: allow

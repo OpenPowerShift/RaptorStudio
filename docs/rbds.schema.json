@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "urn:raptor-studio:rbds",
- "title": "RAPTOR Studio model (.rbds)",
+ "title": "Swallowtail model (.rbds)",
  "description": "Generated from raptor/core/fileio/rbds.py; see docs/RBDS_FORMAT.md.",
  "type": "object",
  "required": [

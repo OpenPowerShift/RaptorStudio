@@ -203,7 +203,7 @@ def build_schema() -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": SCHEMA_ID,
-        "title": "RAPTOR Studio model (.rbds)",
+        "title": "Swallowtail model (.rbds)",
         "description": "Generated from raptor/core/fileio/rbds.py; see docs/RBDS_FORMAT.md.",
         "type": "object",
         "required": ["format", "version"],

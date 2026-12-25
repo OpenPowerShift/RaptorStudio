@@ -1,4 +1,4 @@
-"""RAPTOR Studio application entry point.
+"""Swallowtail application entry point.
 
 Creates QApplication, sets organisation metadata, constructs and shows the
 main window, and enters the Qt event loop.
@@ -162,12 +162,12 @@ class _ErrorDialog(QObject):
         try:
             if log_path is not None:
                 template = i18n.tr(
-                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Swallowtail hit an unexpected error {details}. "
                     "Your model may not be saved. The details have been "
                     "written to {log}; consider saving to a new file.")
             else:
                 template = i18n.tr(
-                    "RAPTOR Studio hit an unexpected error {details}. "
+                    "Swallowtail hit an unexpected error {details}. "
                     "Your model may not be saved; consider saving to "
                     "a new file.")
             msgbox.critical(
@@ -330,7 +330,7 @@ class _VersionAction(argparse.Action):
     def __call__(self, parser: argparse.ArgumentParser,
                  namespace: argparse.Namespace, values: object,
                  option_string: str | None = None) -> None:
-        text = f"RAPTOR Studio {__version__}"
+        text = f"Swallowtail {__version__}"
         # Write the file first: a broken console/pipe must not deny CI the
         # one channel a windowed Windows build can use.
         target = os.environ.get("RAPTOR_VERSION_FILE")
@@ -351,7 +351,7 @@ def _open_manual() -> int:
     path = manual_pdf()
     if path is None:
         print("The PDF manual is not installed with this copy of "
-              "RAPTOR Studio. Download it from the documentation site.",
+              "Swallowtail. Download it from the documentation site.",
               file=sys.stderr)
         return 1
     try:
@@ -475,6 +475,8 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     from raptor.gui.ui.main_window import ensure_fusion
     ensure_fusion(app)
     app.setOrganizationName("OpenPowerShift")
+    # The name saved settings are filed under, not shown: it keeps the old
+    # product name so that nobody loses their preferences.
     app.setApplicationName("RAPTOR Studio")
     from raptor.gui.taskbar import name_the_launcher
     name_the_launcher()

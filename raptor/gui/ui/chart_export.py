@@ -79,7 +79,7 @@ def save_pdf(spec: ChartSpec, path: str, page: str) -> None:
 def _draw_pdf(spec: ChartSpec, writer: QPdfWriter, page: str) -> None:
     w_mm, h_mm = page_mm(page)
     writer.setTitle(spec.title)
-    writer.setCreator("RAPTOR Studio")
+    writer.setCreator("Swallowtail")
     writer.setPageLayout(QPageLayout(
         QPageSize(QSizeF(w_mm, h_mm), QPageSize.Unit.Millimeter, spec.title),
         QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))

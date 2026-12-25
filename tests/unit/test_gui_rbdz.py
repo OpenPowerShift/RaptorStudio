@@ -115,9 +115,9 @@ def test_archive_summary_names_the_run_and_keeps_its_time(
 
 def test_save_dialog_filter_chooses_its_own_extension():
     assert _suffix_for_filter(
-        "RAPTOR Studio Models and Results (*.rbdz)", ".rbds") == ".rbdz"
+        "Swallowtail Models and Results (*.rbdz)", ".rbds") == ".rbdz"
     assert _suffix_for_filter(
-        "RAPTOR Studio Models (*.rbds)", ".rbdz") == ".rbds"
+        "Swallowtail Models (*.rbds)", ".rbdz") == ".rbds"
     assert _suffix_for_filter("Classic RAPTOR (*.rbd)", ".rbds") == ".rbd"
     assert _suffix_for_filter("", ".rbds") == ".rbds"
 

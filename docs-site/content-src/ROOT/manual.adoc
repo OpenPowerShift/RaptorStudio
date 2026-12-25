@@ -1,6 +1,6 @@
-= RAPTOR Studio Manual (PDF)
+= Swallowtail Manual (PDF)
 :toc: no
-:description: Download the complete RAPTOR Studio manual as a PDF: tutorial, reference, keyboard shortcuts, formulas and appendices.
+:description: Download the complete Swallowtail manual as a PDF: tutorial, reference, keyboard shortcuts, formulas and appendices.
 
 The complete manual is available as one PDF: the tutorial book, the
 field-by-field reference, every keyboard shortcut, every reported formula,

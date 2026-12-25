@@ -94,7 +94,7 @@ def _read_document(path: str | os.PathLike) -> dict[str, Any]:
     except ValueError as exc:
         raise HistoryError(f"{file.name} is not valid JSON: {exc}") from exc
     if not isinstance(doc, dict) or doc.get("format") != _r.FORMAT_ID:
-        raise HistoryError(f"{file.name} is not a RAPTOR Studio .rbds model")
+        raise HistoryError(f"{file.name} is not a Swallowtail .rbds model")
     return doc
 
 
@@ -180,8 +180,8 @@ def _block(doc: dict[str, Any]) -> dict[str, Any]:
         raise HistoryError("the versions block has an invalid version") \
             from None
     if version > INDEX_VERSION:
-        raise HistoryError("the versions were written by a newer RAPTOR "
-                           "Studio")
+        raise HistoryError("the versions were written by a newer "
+                           "Swallowtail")
     models = raw.get(MODELS_KEY)
     rows = raw.get("versions")
     if models is None:
@@ -308,7 +308,7 @@ def _model_from_bytes(data: bytes | str, suffix: str | None = None
         raise HistoryError(f"the version's model is not valid JSON: {exc}") \
             from exc
     if not isinstance(doc, dict) or doc.get("format") != _r.FORMAT_ID:
-        raise HistoryError("the version's model is not a RAPTOR Studio .rbds "
+        raise HistoryError("the version's model is not a Swallowtail .rbds "
                            "document")
     return model_doc(doc)
 

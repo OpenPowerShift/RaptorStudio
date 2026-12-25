@@ -264,7 +264,7 @@ def test_save_works_on_a_model_never_saved(win, qapp, monkeypatch):
 
 def test_an_unsaved_model_says_so_in_the_title(win, qapp):
     win._new_file()
-    assert win.windowTitle().startswith("RAPTOR Studio — Untitled")
+    assert win.windowTitle().startswith("Swallowtail — Untitled")
     assert "Untitled*" not in win.windowTitle()
     win._mark_dirty()
     assert "Untitled*" in win.windowTitle()

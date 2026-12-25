@@ -1435,7 +1435,7 @@ def build_final_results_report(
     lines.extend(_build_fr_capacity_section(all_run_data, summary=summary))
     lines.extend(_build_fr_cost_section(all_run_data, summary=summary))
     lines.extend(_build_fr_weak_section(all_run_data, summary=summary))
-    # Raptor Studio's own measures, after every Raptor 7 section. The
+    # Swallowtail's own measures, after every Raptor 7 section. The
     # fidelity tests compare only the part before the banner
     # (`extended_results.legacy_lines`).
     lines.extend(build_extended_results_section(all_run_data, summary=summary))

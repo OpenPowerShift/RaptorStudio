@@ -27,7 +27,7 @@ simulated life rushed past as a finished report. But sometimes you
 want to *watch*. Why did the system go red at 181 hours? What exactly
 happened in the half-second the transfer switch was thinking?
 
-RAPTOR Studio has a debugger, the same way program editors do. You
+Swallowtail has a debugger, the same way program editors do. You
 step. The machine processes one scheduler entry (a batch of simultaneous
 events). The diagram re-colours. The
 status bar narrates. You are watching the simulation think.

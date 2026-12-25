@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# What the RAPTOR Studio manual adds to Asciidoctor PDF.  The build loads it
+# What the Swallowtail manual adds to Asciidoctor PDF.  The build loads it
 # with `-r`; colours, sizes and spacing stay in raptor-studio-theme.yml.
 #
 # * Part openers: a band with the part's name, then a list of its chapters.

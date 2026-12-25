@@ -4,7 +4,7 @@
 :sectnums:
 :stem: asciimath
 
-Every metric that RAPTOR Studio reports, as an equation. Keep this open while
+Every metric that Swallowtail reports, as an equation. Keep this open while
 you read a report and want to know exactly what a number means. The
 xref:user-guide-start:ch00-welcome.adoc[User Guide] teaches the ideas with
 worked examples, and the xref:reference:manual.adoc[Reference Manual] says what
@@ -793,6 +793,6 @@ report and MCP show the same numbers.
   one that wins.
 
 ++++
-<div class="copyright-footer">Copyright © 2026 OpenPowerShift · RAPTOR Studio.<br>
+<div class="copyright-footer">Copyright © 2026 OpenPowerShift · Swallowtail.<br>
 Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — thanks, BAH! New code in this port: Apache License 2.0.</div>
 ++++

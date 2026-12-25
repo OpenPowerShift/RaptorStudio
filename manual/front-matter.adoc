@@ -3,9 +3,9 @@
 = About This Manual
 
 [.part-lead]
-RAPTOR Studio answers questions such as "how often will this system stop?",
+Swallowtail answers questions such as "how often will this system stop?",
 "how many spares should we hold?" and "which part should we improve first?"
-You draw the system as a reliability block diagram, RAPTOR Studio simulates it
+You draw the system as a reliability block diagram, Swallowtail simulates it
 thousands of times, and you read the answer with its uncertainty. This manual
 covers all of it.
 
@@ -19,7 +19,7 @@ covers all of it.
 |are new to reliability simulation
 |<<ch-first-model>>, then the rest of <<part-user-guide,Part I>> in order
 
-|know the subject, but not RAPTOR Studio
+|know the subject, but not Swallowtail
 |<<ch-first-model>>, then <<part-working,Part II>>
 
 |have used Raptor 7
@@ -50,7 +50,7 @@ The parts go from learning, through understanding, to looking things up.
 |<<part-user-guide,I. User Guide>>
 |A course of worked examples. Read it in order.
 
-|<<part-working,II. How RAPTOR Studio Works>>
+|<<part-working,II. How Swallowtail Works>>
 |Explanations that join the features together. Read the chapter you need.
 
 |<<part-commands,III. Commands>>, <<part-window,IV. Panels>>, <<part-dialogs,V. Dialogs>>
@@ -67,8 +67,8 @@ The parts go from learning, through understanding, to looking things up.
 |===
 
 The same text is in the Help window and on the
-link:{manual-site-url}[documentation site], where you can search it. In RAPTOR
-Studio, press *F1* to open the page for the panel, dialog or ribbon tab you are
+link:{manual-site-url}[documentation site], where you can search it. In
+Swallowtail, press *F1* to open the page for the panel, dialog or ribbon tab you are
 using.
 
 [[conventions]]

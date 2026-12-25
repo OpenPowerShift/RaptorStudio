@@ -2,7 +2,7 @@
   "name": "raptor-studio-docs",
   "version": "1.0.0",
   "private": true,
-  "description": "Antora documentation site for RAPTOR Studio",
+  "description": "Antora documentation site for Swallowtail",
   "engines": {
     "node": ">=20"
   },

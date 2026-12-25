@@ -1,4 +1,4 @@
-"""The Raptor Studio clipboard payload: copy in one model, paste in another.
+"""The Swallowtail clipboard payload: copy in one model, paste in another.
 
 A copy is a `clipboard_plan.Buffer` (file rows). To cross a model boundary it
 is also written to the system clipboard as JSON under `MIME`, with a plain
@@ -102,13 +102,13 @@ def summary_text(buffer: Buffer, source_name: str = "") -> str:
     parts = [f"{n} {plural[k] if n != 1 else single.get(k, k)}"
              for k, n in counts.items()]
     src = f" from {source_name}" if source_name else ""
-    return f"Raptor Studio: {', '.join(parts) or 'nothing'}{src}"
+    return f"Swallowtail: {', '.join(parts) or 'nothing'}{src}"
 
 
 # ------------------------------------------------------------------ decode
 def decode(data: bytes | bytearray | memoryview | None) -> Payload | None:
     """The payload in `data`, or None for anything that is not a version-1
-    Raptor Studio clip. Never raises: the clipboard belongs to the user and
+    Swallowtail clip. Never raises: the clipboard belongs to the user and
     any program may have put anything on it."""
     if not data or len(data) > _MAX_BYTES:
         return None

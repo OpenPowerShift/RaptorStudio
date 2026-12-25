@@ -1,4 +1,4 @@
-= RAPTOR Studio Reference Manual
+= Swallowtail Reference Manual
 :toc: left
 :toclevels: 3
 :source-highlighter: none
@@ -23,12 +23,12 @@ model per chapter and explains why each feature exists.
 |What a dialog asks for |xref:reference:dialogs.adoc[Dialogs]
 |What a panel shows |xref:reference:panels.adoc[Panels]
 |How several features work together |Topics: xref:reference-topics:building-diagrams.adoc[building a diagram], xref:reference-topics:hierarchies.adoc[hierarchies], xref:reference-topics:running.adoc[runs, cores and seeds], xref:reference-topics:reading-results.adoc[reading results], xref:reference-topics:choosing-an-analysis.adoc[choosing an analysis], xref:reference-topics:stepping.adoc[stepping], xref:reference-topics:files.adoc[files], xref:reference-topics:standards-and-fidelity.adoc[standards and fidelity]
-|How to run RAPTOR Studio from a terminal or script |xref:reference-cli:conventions.adoc[Command-line conventions], then the chapter for the command
+|How to run Swallowtail from a terminal or script |xref:reference-cli:conventions.adoc[Command-line conventions], then the chapter for the command
 |What a word or abbreviation means |xref:user-guide-appendices:appendix-glossary.adoc[Glossary]
 |How a figure is calculated |xref:formulas:formulas.adoc[Formulas]
 |===
 
-In RAPTOR Studio, press *F1* to open the entry for the panel, dialog or ribbon
+In Swallowtail, press *F1* to open the entry for the panel, dialog or ribbon
 tab you are using. xref:reference:help.adoc[Getting help] describes the other
 ways in.
 
@@ -64,6 +64,6 @@ conventions:
   of data, or private information that you cannot take back after you share it.
 
 ++++
-<div class="copyright-footer">Copyright © 2026 OpenPowerShift · RAPTOR Studio.<br>
+<div class="copyright-footer">Copyright © 2026 OpenPowerShift · Swallowtail.<br>
 Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — with thanks to BAH. New code in this port: Apache License 2.0.</div>
 ++++

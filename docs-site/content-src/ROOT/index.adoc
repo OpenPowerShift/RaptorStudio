@@ -1,29 +1,29 @@
-= RAPTOR Studio Documentation
-:description: User guide, reference manual, formulas, MCP server, file formats, analytical solver and engine design for RAPTOR Studio.
+= Swallowtail Documentation
+:description: User guide, reference manual, formulas, MCP server, file formats, analytical solver and engine design for Swallowtail.
 :keywords: reliability block diagram, RBD, simulation, availability, RAM, RAPTOR, OpenPowerShift
 :page-role: home
 
 [.home-hero]
 == Predict when things break, before they do
 
-RAPTOR Studio is a source-available reliability block diagram simulator for
+Swallowtail is a source-available reliability block diagram simulator for
 Windows, macOS and Linux. Draw a system, run thousands of simulated
 futures, and read availability, reliability, maintenance, spares and cost
 numbers like an engineer.
 
 [.button-group]
-xref:ROOT:install.adoc[Install RAPTOR Studio]
+xref:ROOT:install.adoc[Install Swallowtail]
 xref:user-guide-start:ch00-welcome.adoc[Start the User Guide]
 xref:reference:manual.adoc[Open the Reference Manual]
 xref:ROOT:manual.adoc[Download the PDF manual]
 
-image::media:app-first-look.png[RAPTOR Studio showing a reliability block diagram and results, width=100%]
+image::media:app-first-look.png[Swallowtail showing a reliability block diagram and results, width=100%]
 
 [.home-cards]
 == Find what you need
 
 [.home-card]
-=== I am new to RAPTOR Studio
+=== I am new to Swallowtail
 Start with the hands-on tutorial. Each short chapter adds one idea and
 gives you a model you can open and run.
 

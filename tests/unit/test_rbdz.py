@@ -108,7 +108,7 @@ def test_a_newer_archive_version_is_refused(tmp_path):
         zf.writestr(rbdz.MANIFEST_NAME,
                     json.dumps({"format": rbdz.FORMAT_ID,
                                 "version": rbdz.VERSION + 1}))
-    with pytest.raises(rbdz.RbdzError, match="newer RAPTOR Studio"):
+    with pytest.raises(rbdz.RbdzError, match="newer Swallowtail"):
         rbdz.read_archive(archive)
 
 

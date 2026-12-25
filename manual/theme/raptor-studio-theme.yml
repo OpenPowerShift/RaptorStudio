@@ -1,6 +1,6 @@
-# RAPTOR Studio manual theme
+# Swallowtail manual theme
 # ---------------------------------------------------------------------------
-# Core colours are the OpenPowerShift / RAPTOR Studio design tokens from
+# Core colours are the OpenPowerShift / Swallowtail design tokens from
 # raptor/gui/resources/design_tokens.py; the pale panel tints (EDF2F7,
 # F1F5F9, F8FAFC, D7E0E8) are the documentation-site surface colours:
 #   navy        #0B2340   ink        #132238   blue      #1371BB
@@ -226,14 +226,14 @@ footer:
   border_width: 0.3
   recto:
     left:
-      content: 'RAPTOR Studio Manual · Version {manual-version} · {manual-date}'
+      content: 'Swallowtail Manual · Version {manual-version} · {manual-date}'
     right:
       content: '*{page-number}*'
   verso:
     left:
       content: '*{page-number}*'
     right:
-      content: 'RAPTOR Studio Manual · Version {manual-version} · {manual-date}'
+      content: 'Swallowtail Manual · Version {manual-version} · {manual-date}'
 
 # A cross-reference is followed by its page number, and an outside link has
 # the `external` role, which underlines it: neither relies on colour alone.

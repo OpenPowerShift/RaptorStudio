@@ -439,7 +439,7 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|About |About RAPTOR Studio — version, credits and licence |
+|About |About Swallowtail — version, credits and licence |
 |Report Issue |Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue |
 |===
 
@@ -465,7 +465,7 @@ documentation.
 |Save Version Now… |Save the current state as a named version inside this file |
 |Version History… |Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file |
 |Close |Close the current model (with save prompt); with other models open, close this window and switch to another (Ctrl+W) |Ctrl+W
-|Quit |Quit RAPTOR Studio (Ctrl+Q) |Ctrl+Q
+|Quit |Quit Swallowtail (Ctrl+Q) |Ctrl+Q
 |Differences… |What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run. |
 |===
 

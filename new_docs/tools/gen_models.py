@@ -1,4 +1,4 @@
-"""Generate the .rbds model files for the RAPTOR Studio tutorial book.
+"""Generate the .rbds model files for the Swallowtail tutorial book.
 
 Every file is a small teaching example written for this book. Regenerate
 with:
@@ -10,8 +10,8 @@ Every level is then placed on the fixed drawing grid (see
 Layout button. `tools/relayout_examples.py` applies that engine to the
 committed files without rebuilding the models.
 
-All files land in new_docs/models/ as .rbds (RAPTOR Studio JSON), so they
-open both in RAPTOR Studio (this port's GUI) and the real Raptor 7 under
+All files land in new_docs/models/ as .rbds (Swallowtail JSON), so they
+open both in Swallowtail (this port's GUI) and the real Raptor 7 under
 Wine.
 """
 import os
@@ -98,7 +98,7 @@ def split_marker_fanout(blocks, nodes, events, hiers, links):
 def write(fname, term, runs, units, blocks, nodes, links, analtype="Availability",
           hiers=None, events=None, phases=None, pools=None, term_type="TimeSim",
           layout=True, **sys_kw):
-    # The old writer defaults ESO=1, but that trips RAPTOR Studio's
+    # The old writer defaults ESO=1, but that trips Swallowtail's
     # preflight "emergency spare ordering" gate for blocks that never
     # use a spare pool; write 0 so tutorial models run out of the box.
     # A block that uses Pooled/Custom sparing keeps whatever ESO its own

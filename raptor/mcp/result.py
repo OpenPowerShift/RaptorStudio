@@ -243,8 +243,8 @@ _CLASSIFY: tuple[tuple[type, str, str | None, bool], ...] = (
      "Use one of the 'Kind:N' selectors the message lists (Block:N, Node:N, "
      "Event:N or Hier:N).", False),
     (InputRuleViolation, "invalid_argument",
-     "RAPTOR Studio refuses this value or link; the model was left unchanged. "
-     "The message is RAPTOR Studio's own; change the value and try again.", False),
+     "Swallowtail refuses this value or link; the model was left unchanged. "
+     "The message is Swallowtail's own; change the value and try again.", False),
     (BuildError, "invalid_argument", None, False),
     (ValueError, "invalid_argument", None, False),
     (TypeError, "invalid_argument", None, False),

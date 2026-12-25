@@ -1,11 +1,11 @@
 [[ch-mcp]]
 == RAPTOR from an AI Assistant
 
-*Time: about 20 minutes. You need: RAPTOR Studio, and an MCP-capable AI
+*Time: about 20 minutes. You need: Swallowtail, and an MCP-capable AI
 assistant (Claude Code, Claude Desktop, OpenCode, or any other MCP
 client).*
 
-RAPTOR Studio can act as an *MCP server* (Model Context Protocol), letting
+Swallowtail can act as an *MCP server* (Model Context Protocol), letting
 an AI assistant build, simulate, analyse, and compare reliability models
 on your behalf. You describe what you want in plain language; the
 assistant drives the engine and brings back numbers, tables, and a block
@@ -23,7 +23,7 @@ catalogue of every tool, parameter, return field and example is
 === Prerequisites
 
 * *Python 3.12+* installed and on your PATH.
-* *RAPTOR Studio* installed (`pip install "raptor-studio[mcp]"`) or
+* *Swallowtail* installed (`pip install "raptor-studio[mcp]"`) or
   running from a development checkout.
 * An AI client that speaks MCP (Claude Code, Claude Desktop, OpenCode, or
   any client listed at https://modelcontextprotocol.io/clients).
@@ -89,7 +89,7 @@ server can also serve MCP over HTTP; see <<mcp-http>>.
 .From the app
 [NOTE]
 ====
-*File ▸ AI Assistant* in RAPTOR Studio opens the Reference Manual's
+*File ▸ AI Assistant* in Swallowtail opens the Reference Manual's
 xref:reference-topics:standards-and-fidelity.adoc#ai-assistant[AI assistant section], with links
 to this chapter and the generated MCP reference. The installer build does
 not include the server; install the `[mcp]` extra shown above.
@@ -1399,7 +1399,7 @@ Save it where I can open it in the app.
 ____
 
 The assistant calls `save_model_as`, which writes `.rbds` by default. Open
-that file in RAPTOR Studio — it loads, renders, and runs. Asking for
+that file in Swallowtail — it loads, renders, and runs. Asking for
 `format="rbd"` exports the older `.rbd` format, which validates first and
 refuses on any structural error.
 
@@ -1699,14 +1699,14 @@ for a cleaner pilot.
 
 === Frequently asked questions
 
-*Does this replace the RAPTOR Studio GUI?*
+*Does this replace the Swallowtail GUI?*
 No. The MCP server is a second front door to the same engine. Both share
 the same core simulation code. Use whichever is convenient — or both on
 the same model.
 
 *Can I open a model in the GUI that I built with the assistant?*
 Yes. Save it with `save_model_as` (or let the assistant autosave). The
-file is standard `.rbds` and opens in RAPTOR Studio directly.
+file is standard `.rbds` and opens in Swallowtail directly.
 
 *Can I use the MCP server and the GUI at the same time on the same model?*
 Not on the same file simultaneously. The MCP server works on its own

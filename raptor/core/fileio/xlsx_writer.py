@@ -140,7 +140,7 @@ def _cells(ws: Worksheet, sp: SheetPlan, fmt: _Formats) -> None:
         ws.write_string(note_row + i, 0, note, fmt(Style("note")))
     for (r, c), text in sp.comments.items():
         ws.write_comment(top + r, c, text, {
-            "author": "RAPTOR Studio", "x_scale": 2.2,
+            "author": "Swallowtail", "x_scale": 2.2,
             "y_scale": 1 + text.count("\n") * 0.6 + len(text) / 120})
 
 
@@ -215,8 +215,8 @@ def render_xlsx(out: IO[bytes], plan: WorkbookPlan) -> None:
         "strings_to_urls": False, "nan_inf_to_errors": False})
     try:
         book.set_properties({
-            "title": plan.info.title, "author": "RAPTOR Studio",
-            "comments": "Written by RAPTOR Studio",
+            "title": plan.info.title, "author": "Swallowtail",
+            "comments": "Written by Swallowtail",
             "created": plan.info.written})
         book.set_size(1600, 1000)
         fmt = _Formats(book)

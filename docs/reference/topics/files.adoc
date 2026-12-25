@@ -9,7 +9,7 @@ survives a conversion.
 
 * `.rbds` — the **native** format (JSON). Save / Save As write it by
   default; it is the only base model format that keeps annotations and a
-  few other RAPTOR Studio fields. An `.rbdz` archive wraps an `.rbds`, so
+  few other Swallowtail fields. An `.rbdz` archive wraps an `.rbds`, so
   it keeps them too.
 * `.rbdz` — a **model archive**: the model plus the run's result files in
   one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
@@ -43,7 +43,7 @@ A progress bar
   does the same headless. The conversion always prints a summary of the
   features the destination cannot represent, with a count; `--strict`
   writes nothing when that list is not empty. AWB's demonstration mode can
-  open and simulate a project but not save or export it; RAPTOR Studio writes the
+  open and simulate a project but not save or export it; Swallowtail writes the
   `.awb` file directly, so no AWB licence is needed to create one.
 * Export Library / Import Library — reuse blocks across models.
 * Open / New / the examples — each opens in a new window when the current
@@ -151,7 +151,7 @@ Baseline (…), not saved)*.
 [[spreadsheets]]
 == How the spreadsheets are laid out
 
-Every spreadsheet RAPTOR Studio writes has the same layout, in Excel and
+Every spreadsheet Swallowtail writes has the same layout, in Excel and
 OpenDocument alike. This includes Export Tables, the File view's workbook
 commands, the analytical solver's Export, and Availability and Criticality's
 Export:

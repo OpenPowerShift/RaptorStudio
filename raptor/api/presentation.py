@@ -361,7 +361,7 @@ def run_info(rbd: Any, *, model: str = "", file: str = "", runs: int = 0,
                      if start else ""),
         units=units,
         run_at=(run_at or datetime.now()).strftime("%Y-%m-%d %H:%M"),
-        software=f"RAPTOR Studio {__version__}")
+        software=f"Swallowtail {__version__}")
     m = manifest or {}
     if m.get("trials") and not runs:
         info.runs = int(m["trials"])

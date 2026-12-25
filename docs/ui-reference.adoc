@@ -4,8 +4,8 @@
 
 [[ui-reference]]
 This page lists every ribbon tab, group, and control, with the tooltip that
-RAPTOR Studio shows and the control's shortcut. The page is generated from
-RAPTOR Studio, so it matches the controls in your version.
+Swallowtail shows and the control's shortcut. The page is generated from
+Swallowtail, so it matches the controls in your version.
 
 Each command has an entry with more detail. Find it in the
 xref:reference:command-index.adoc[Command index], or in the chapter for its

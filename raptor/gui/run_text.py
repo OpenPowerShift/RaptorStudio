@@ -132,6 +132,6 @@ def disk_full_text(exc: BaseException) -> str | None:
         "• run fewer runs, or turn off the outputs you do not need "
         "(Detailed event log, Interim Cost, availability/capacity plots) "
         "in the Run panel, or\n"
-        "• start RAPTOR Studio with TMPDIR pointing at a folder on a disk "
+        "• start Swallowtail with TMPDIR pointing at a folder on a disk "
         f"with more room (it is now {os.environ.get('TMPDIR') or 'not set'})."
         "\n\nNo model data was lost; the model is unchanged.")

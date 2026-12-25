@@ -1,4 +1,4 @@
-= RAPTOR Studio Manual: User Guide, Reference and Formulas
+= Swallowtail Manual: User Guide, Reference and Formulas
 // The document header ends at the first blank line, and settings after it are
 // too late for the contents list and the cover: keep this block unbroken.
 //
@@ -19,9 +19,9 @@ ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/
 :author: OpenPowerShift
 :email: info@openpowershift.com
 :copyright: Copyright © 2026 OpenPowerShift
-:subject: RAPTOR Studio reliability block diagram simulation: user guide, reference and formulas
-:keywords: reliability, availability, RBD, Monte Carlo, RAPTOR Studio, OpenPowerShift, RAM analysis
-:description: The complete RAPTOR Studio manual: a hands-on user guide, the reference for every command, panel, dialog and option, and every reported formula.
+:subject: Swallowtail reliability block diagram simulation: user guide, reference and formulas
+:keywords: reliability, availability, RBD, Monte Carlo, Swallowtail, OpenPowerShift, RAM analysis
+:description: The complete Swallowtail manual: a hands-on user guide, the reference for every command, panel, dialog and option, and every reported formula.
 :revnumber: {manual-version}
 :revdate: {manual-date}
 :revremark: {manual-status}
@@ -72,7 +72,7 @@ reliability block diagrams.
 include::generated/tutorial-includes.adoc[]
 
 [[part-working]]
-= Part II — How RAPTOR Studio Works
+= Part II — How Swallowtail Works
 
 The User Guide showed each feature once, in one model. This part explains how
 the features fit together, for models of your own: how to build and nest
@@ -147,7 +147,7 @@ include::generated/lists-includes.adoc[]
 [[part-appendices]]
 = Appendices
 
-The words this manual uses, how RAPTOR Studio relates to IEC 61078, the
+The words this manual uses, how Swallowtail relates to IEC 61078, the
 settings meant for developers, and who made it.
 
 [.part-contents]
@@ -158,9 +158,9 @@ include::generated/appendix-includes.adoc[]
 :sectnums!:
 
 [[about-openpowershift]]
-== About RAPTOR Studio and OpenPowerShift
+== About Swallowtail and OpenPowerShift
 
-OpenPowerShift builds open, practical engineering tools. RAPTOR Studio carries
+OpenPowerShift builds open, practical engineering tools. Swallowtail carries
 on from Raptor 7, the simulator that Chuck Carter, Steve Brown, Tony Malerich
 and Elizabeth Grimes created at ARINC. Booz Allen Hamilton released its source
 under the Booz Allen Public License.

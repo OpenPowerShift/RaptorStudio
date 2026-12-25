@@ -1,1 +1,1 @@
-"""RAPTOR Studio MCP server — program interface for AI assistants."""
+"""Swallowtail MCP server — program interface for AI assistants."""

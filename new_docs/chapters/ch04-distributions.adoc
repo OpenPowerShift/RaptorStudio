@@ -227,7 +227,7 @@ Make the change yourself, from Gauge3. The finished model is
 . In the *Inspector*, select the *Failure* tab.
 . In the *Type* list, select *Weibull*.
 +
-RAPTOR Studio fills in *Failure Shape* 1 and *Failure Scale (hours)*
+Swallowtail fills in *Failure Shape* 1 and *Failure Scale (hours)*
 40000: the same law as before, now written as a Weibull. *Mean (hours)*
 still shows 40,000.
 . Set *Failure Shape* to **4**.
@@ -319,7 +319,7 @@ opsmodel:Gauge4Old[]
 . In the *Inspector*, select the *General* tab.
 
 In the *Simulation* group, *Start age* shows 35040: the battery is 35,040
-hours old at the start of the run. RAPTOR Studio draws its life as the
+hours old at the start of the run. Swallowtail draws its life as the
 life of a battery that has already survived 4 years. (Leave *Amount
 exhausted* at 0.) Cell_Modem has a start age of 8760. The other parts
 have a start age of 0. With the exponential law, age does not matter, so
@@ -535,7 +535,7 @@ results again if the window asks.
 Suppose that the service had no records yet. The technicians still know
 a lot. Ask them two questions about the batteries, and they say: "About
 one in ten is dead by 3 years, and about half by four and a half."
-RAPTOR Studio turns these answers into a law.
+Swallowtail turns these answers into a law.
 
 . Open your copy of Gauge4.
 . Select the Battery block.

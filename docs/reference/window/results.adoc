@@ -152,7 +152,7 @@ A model that does not count time
 (miles or cycles, for example) has no years: its runs are cut into equal round
 lengths, such as 1,000 miles, and the bars count downtime in that unit.
 
-RAPTOR Studio calculates the drivers automatically when the tab is shown, with
+Swallowtail calculates the drivers automatically when the tab is shown, with
 a progress dialog that can be cancelled. If the run has no detailed event log,
 the tab says which recording to turn on and offers to turn it on and run
 again.
@@ -208,7 +208,7 @@ A finding about a setting, such as a pool or a resource, has no element to mark.
 stays in the Advisor panel. *Focus* keeps the marked elements. `raptor advise` and
 the MCP tool `advise` give the same findings.
 +
-All three layers can be drawn without RAPTOR Studio, as an SVG with a legend:
+All three layers can be drawn without Swallowtail, as an SVG with a legend:
 `raptor render MODEL -o layer.svg --layer downtime-share` (or
 `lost-capacity`) runs the model with attribution and draws it, and the MCP
 tool `render_diagram_svg` takes `layer` with a run's `run_id`.

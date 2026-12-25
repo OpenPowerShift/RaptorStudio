@@ -107,8 +107,8 @@ def add_parser(sub: Any) -> None:
 
     r = sub.add_parser(
         "register-file-types",
-        help="open .rbds and .rbd files with RAPTOR Studio (this user only)",
-        description="Associate .rbds and .rbd model files with RAPTOR Studio for "
+        help="open .rbds and .rbd files with Swallowtail (this user only)",
+        description="Associate .rbds and .rbd model files with Swallowtail for "
                     "the current user, so double-clicking one opens it: for a pip "
                     "or venv install, which has no installer to do it. .rbd is "
                     "Raptor 7's extension: it is left alone when another program "
@@ -334,7 +334,7 @@ def register_file_types_command(args: Any) -> int:
         print(note)
     if not todo.steps:
         if not todo.notes:
-            print("nothing to do: RAPTOR Studio is not registered for this user")
+            print("nothing to do: Swallowtail is not registered for this user")
         return X.OK
     for step in todo.steps:
         print(("would " if args.dry_run else "") + step.text)
@@ -347,7 +347,7 @@ def register_file_types_command(args: Any) -> int:
         print(f"left alone: {ext}; give --force to take it", file=sys.stderr)
     if not args.dry_run:
         print("unregistered" if args.unregister else
-              "registered: double-click a .rbds file to open it in RAPTOR Studio")
+              "registered: double-click a .rbds file to open it in Swallowtail")
     return X.OK
 
 

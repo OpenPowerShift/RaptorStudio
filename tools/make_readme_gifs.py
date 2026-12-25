@@ -397,7 +397,7 @@ def make_mcp() -> None:
         d.rectangle([0, 0, W, 34], fill=(27, 38, 58))
         for i, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
             d.ellipse([16 + i * 22, 11, 28 + i * 22, 23], fill=c)
-        d.text((W // 2, 17), "an AI assistant talking to the RAPTOR Studio MCP server", fill=colours["dim"],
+        d.text((W // 2, 17), "an AI assistant talking to the Swallowtail MCP server", fill=colours["dim"],
                font=font, anchor="mm")
         rows: list[tuple[str, tuple, str]] = []
         for label, col, lines in visible:

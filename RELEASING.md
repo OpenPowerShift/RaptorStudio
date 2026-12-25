@@ -1,4 +1,4 @@
-# Releasing RAPTOR Studio
+# Releasing Swallowtail
 
 Releases are cut from `main` with [release-please](https://github.com/googleapis/release-please) and published by
 `.github/workflows/release.yml`. Nothing reaches PyPI or the MCP Registry until a maintainer approves the `pypi` job,
@@ -18,8 +18,8 @@ installer, so the in-app Help viewer has the same search, diagrams and
 theme as the published site. The docs-site build is therefore a release
 input; do not remove `npm run build:app` from `release.yml`.
 
-The `manual-pdf` job builds the complete AsciiDoc manual with the RAPTOR
-Studio theme and the released version number, attaches
+The `manual-pdf` job builds the complete AsciiDoc manual with the
+Swallowtail theme and the released version number, attaches
 `raptor-studio-manual.pdf` and the versioned copy to the Release, and
 uploads the artifact that every installer bundles.
 

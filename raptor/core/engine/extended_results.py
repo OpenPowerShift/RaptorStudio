@@ -1,7 +1,7 @@
 """The ``***EXTENDED_RESULTS***`` section of the Final Results report.
 
 Raptor 7's report ends after its own sections (SUMMARY through
-WEAK_LINK_ANALYSIS). Everything Raptor Studio adds goes after them, under
+WEAK_LINK_ANALYSIS). Everything Swallowtail adds goes after them, under
 one banner, so the report is complete for the reader and the legacy part
 can still be checked against reports captured from real Raptor:
 `legacy_lines` cuts the report at the banner and the fidelity tests

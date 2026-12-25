@@ -1,4 +1,4 @@
-"""Smoke-test an installed RAPTOR Studio, the way a user gets it from an index.
+"""Smoke-test an installed Swallowtail, the way a user gets it from an index.
 
 Run it with the Python of an environment where `raptor-studio-mcp` (and so
 `raptor-studio[mcp]`) has been installed from TestPyPI, PyPI or a local

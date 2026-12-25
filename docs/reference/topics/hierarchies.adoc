@@ -64,7 +64,7 @@ showing.
 
 [NOTE]
 ====
-The after-run average DSI is a RAPTOR Studio extension. Raptor 7 turns
+The after-run average DSI is a Swallowtail extension. Raptor 7 turns
 the DSI lime green when a run completes; the body still carries the
 run's final state until the next run.
 ====

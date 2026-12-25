@@ -79,14 +79,14 @@ Write down three guesses.
 
 === New idea: flow through the network
 
-Until now RAPTOR Studio asked one question: is there a path from Start to
+Until now Swallowtail asked one question: is there a path from Start to
 End? *Capacity analysis* asks a second one: how much gets through?
 
 * The *Flow generated* goes into the model at Start. Here it is
   43,200 kW, the full output of the 12 turbines.
 * A node with *Unrestricted flow* off limits each link into it. *Max
   Flow* is the most that a link can carry. *Nominal Flow* is the normal
-  load of the link. RAPTOR Studio fills each link to its Nominal Flow
+  load of the link. Swallowtail fills each link to its Nominal Flow
   first. If flow remains, it fills the links up to their Max Flow.
 * Flow follows only the paths that work. A failed turbine carries
   nothing, so its 3,600 kW is lost. A failed feeder cuts six turbines, so

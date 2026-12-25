@@ -1,11 +1,11 @@
 /* ==========================================================================
-   RAPTOR Studio documentation — OpenPowerShift / RAPTOR theme
+   Swallowtail documentation — OpenPowerShift / RAPTOR theme
    Overlays the Antora default UI. Keeps the default responsive navigation,
    then applies the application's own navy, blue and tangerine palette.
    ========================================================================== */
 
 :root {
-  /* RAPTOR Studio application palette (raptor/gui/resources/design_tokens.py) */
+  /* Swallowtail application palette (raptor/gui/resources/design_tokens.py) */
   color-scheme: light;
   --raptor-navy: #0b2340;
   --raptor-navy-deep: #081a31;

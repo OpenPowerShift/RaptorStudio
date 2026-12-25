@@ -13,7 +13,7 @@
  * a click must still follow it. Add the `no-lightbox` role to opt one out:
  *
  *   [.no-lightbox]
- *   image::logo.png[RAPTOR Studio]
+ *   image::logo.png[Swallowtail]
  */
 module.exports = function () {
   this.treeProcessor(function () {

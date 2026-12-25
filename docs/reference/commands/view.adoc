@@ -265,7 +265,7 @@ Draws a stripe above each tagged element in the colour of its tag, for up to thr
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *View ▸ Appearance*
 Shortcut:: *Ctrl+,*
-Undo:: Not an undo step: it changes settings of RAPTOR Studio, not the model.
+Undo:: Not an undo step: it changes settings of Swallowtail, not the model.
 Terminal:: `raptor config list` lists them; `raptor config set KEY VALUE` changes one.
 
 Opens <<dialog-preferences,Preferences>>: what a new model starts with, the look and size of the interface, how files open, and options for advanced users.
@@ -285,7 +285,7 @@ How links are drawn. A _port_ is the point on the edge of an element where a lin
 * *Angled* starts and ends with a short line straight out of the port, with a sloping line between them.
 * *Right-angle* uses only right angles and steers round other elements.
 
-No element moves, and results do not change. The style is saved with the model, so RAPTOR Studio marks the model as changed.
+No element moves, and results do not change. The style is saved with the model, so Swallowtail marks the model as changed.
 
 *See also:* <<layout-and-appearance>>.
 
@@ -335,7 +335,7 @@ Where:: <<cmd-view-command-search,Run a Command>> and the shortcut
 Shortcut:: *Ctrl+Shift+H*
 Available:: When a model is open.
 
-Opens <<dialog-undo-history,Undo History>>: the edits you can take back, with the current position. Select a step and choose *Go to step* to go straight to it. Going to a step discards the results on screen; RAPTOR Studio asks first. You cannot do it during a run or a stepped run.
+Opens <<dialog-undo-history,Undo History>>: the edits you can take back, with the current position. Select a step and choose *Go to step* to go straight to it. Going to a step discards the results on screen; Swallowtail asks first. You cannot do it during a run or a stepped run.
 
 *See also:* <<cmd-home-undo>>.
 

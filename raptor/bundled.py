@@ -47,7 +47,7 @@ def data_root() -> Path:
 
 @cache
 def manual_pdf() -> Path | None:
-    """The bundled RAPTOR Studio PDF manual, or None when not installed.
+    """The bundled Swallowtail PDF manual, or None when not installed.
 
     The wheel installs it under the data directory, PyInstaller under the
     bundle root.  A source checkout finds it after

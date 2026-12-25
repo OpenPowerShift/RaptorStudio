@@ -1,1 +1,1 @@
-"""RAPTOR Studio GUI package."""
+"""Swallowtail GUI package."""

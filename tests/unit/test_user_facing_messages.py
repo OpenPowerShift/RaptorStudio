@@ -35,7 +35,7 @@ def test_validation_messages_have_no_source_citation():
     found = issues(rbd)
     assert found, "expected at least one issue from the broken graph"
     for issue in found:
-        assert "[RAPTOR Studio," not in issue.message
+        assert "[Swallowtail," not in issue.message
         assert not CITATION.search(issue.message), issue.message
 
 

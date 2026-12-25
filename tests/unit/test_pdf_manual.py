@@ -66,7 +66,7 @@ def test_installers_carry_the_manual() -> None:
     spec = (REPO / "installer" / "raptor.spec").read_text(encoding="utf-8")
     assert "raptor-studio-manual.pdf" in spec
     windows = (REPO / "installer" / "windows.iss").read_text(encoding="utf-8")
-    assert "RAPTOR Studio Manual" in windows
+    assert "Swallowtail Manual" in windows
     assert 'Parameters: "--manual"' in windows
     desktop = (REPO / "installer" / "linux" /
                "raptor-studio-manual.desktop").read_text(encoding="utf-8")
@@ -252,7 +252,7 @@ while i < len(args):
 assert out is not None
 lines = [
     "OpenPowerShift",
-    "RAPTOR Studio Manual",
+    "Swallowtail Manual",
     "Version " + attrs.get("manual-version", ""),
     attrs.get("manual-date", ""),
 ]
@@ -330,7 +330,7 @@ def test_document_header_has_no_blank_line() -> None:
         assert attribute in header, attribute
 
 
-GOOD_PAGES = ["RAPTOR Studio Manual\nVersion 1.2.3",
+GOOD_PAGES = ["Swallowtail Manual\nVersion 1.2.3",
               "Contents\n1. Welcome ... 6\n2. Your First Model ... 13",
               "header\nA page with enough words on it to read.",
               "header\nIndex\nalpha, 1  beta, 2  gamma, 3"]
@@ -371,7 +371,7 @@ def test_page_check_leaves_arithmetic_and_placeholders_alone() -> None:
 def test_page_check_misses_nothing_at_the_front_and_back() -> None:
     check = _load("check_manual_pdf")
     faults = "\n".join(check.find_faults(
-        ["RAPTOR Studio Manual", "header\nonly a few words on this page"], set()))
+        ["Swallowtail Manual", "header\nonly a few words on this page"], set()))
     assert "version" in faults
     assert "contents" in faults
     assert "index" in faults

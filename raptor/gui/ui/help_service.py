@@ -1,6 +1,6 @@
 """Process-level ownership of the one in-app Help window.
 
-RAPTOR Studio opens one model per window (see `raptor.gui.open_models`).
+Swallowtail opens one model per window (see `raptor.gui.open_models`).
 Help belongs to the process, not to whichever window happened to invoke it:
 closing one model window must leave Help open while another remains, and the
 next Help action in another window must reuse the same viewer (and its

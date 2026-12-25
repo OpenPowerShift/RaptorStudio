@@ -141,7 +141,7 @@ def test_the_text_flavour_is_a_summary(two):
     _select(va, {"Attitude", "Thermal"})
     va.copy_selection()
     assert QApplication.clipboard().text().startswith(
-        "Raptor Studio: 2 blocks")
+        "Swallowtail: 2 blocks")
 
 
 def test_same_model_paste_keeps_its_dependency(two):

@@ -35,7 +35,7 @@ def _version_text() -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog=PROG,
-        description="RAPTOR Studio: reliability block diagram simulation. "
+        description="Swallowtail: reliability block diagram simulation. "
                     "With no command, or just a model file, opens the "
                     "desktop application.",
         epilog="Run 'raptor help TOPIC' for set-paths, formats, exit-codes. "

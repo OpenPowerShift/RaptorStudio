@@ -1,4 +1,4 @@
-"""PyInstaller entry point for the RAPTOR Studio installers.
+"""PyInstaller entry point for the Swallowtail installers.
 
 Frozen-app glue only: multiprocessing/WebEngine need freeze_support on
 Windows, and the bundled GTK runtime (Windows-only, for WeasyPrint's

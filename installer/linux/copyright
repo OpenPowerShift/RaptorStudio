@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: RAPTOR Studio
+Upstream-Name: Swallowtail
 Upstream-Contact: OpenPowerShift <info@openpowershift.com>
 Source: https://github.com/openpowershift/RaptorStudio
 Comment: The bundled third-party components (Qt/PySide6, WeasyPrint and its

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-raptor-rbds">
-    <comment>RAPTOR Studio model</comment>
+    <comment>Swallowtail model</comment>
     <glob pattern="*.rbds"/>
     <icon name="raptor-studio"/>
   </mime-type>

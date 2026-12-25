@@ -1,6 +1,6 @@
 # Third-party notices
 
-RAPTOR Studio itself is licensed as described in `NOTICE.md` (Booz Allen Public
+Swallowtail itself is licensed as described in `NOTICE.md` (Booz Allen Public
 License v1.0 for the RAPTOR-derived portions, Apache License 2.0 for new code).
 
 The Python packages (`pip install raptor-studio`) depend on, but do not contain,

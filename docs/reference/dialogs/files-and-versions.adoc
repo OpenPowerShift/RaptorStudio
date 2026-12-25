@@ -363,7 +363,7 @@ numerical data, so it still runs. Your own file is never changed.
 |===
 
 *Choose file…* opens a save dialog titled *Share-safe Copy*, starting at
-`shared-model.rbds` in the model's folder. The filter is `RAPTOR Studio model
+`shared-model.rbds` in the model's folder. The filter is `Swallowtail model
 (*.rbds)`, and the dialog adds `.rbds` when the name has no extension. The
 write is atomic. The copy must not overwrite the source model; trying that
 gives `Could not write the copy:` and the reason.

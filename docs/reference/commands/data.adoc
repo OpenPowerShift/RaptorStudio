@@ -78,7 +78,7 @@ Opens the <<dialog-triggers,Triggers>> dialog. A trigger is a schedule that star
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Data ▸ Bulk Edit*
 Available:: When a model is open.
-Undo:: Not an undo step: it changes a setting of RAPTOR Studio, not the model.
+Undo:: Not an undo step: it changes a setting of Swallowtail, not the model.
 
 Opens <<dialog-new-block,New block>>, which sets the failure law, repair law and sparing that every *new* block starts with. Blocks already in the diagram do not change. To change those, use *Mass Edit…*.
 

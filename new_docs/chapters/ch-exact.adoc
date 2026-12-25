@@ -214,8 +214,8 @@ parts, not from the part itself. Check two values by hand:
   0.875 × (1 − 0.9172) = 0.072. The backup hides it.
 
 NOTE: Textbooks use the name *structural importance* for the Birnbaum
-value with every part at a reliability of 0.5: the diagram alone. RAPTOR
-Studio's Birnbaum column uses the parts' real reliabilities at the mission
+value with every part at a reliability of 0.5: the diagram alone.
+Swallowtail's Birnbaum column uses the parts' real reliabilities at the mission
 time.
 
 *Criticality* is the share of the gauge's failures in which the part has

@@ -215,7 +215,7 @@ make that 3 % untrue, and in this model the bus would be dark longer
 .An ignored finding, with its reason (the Advisor panel widened)
 image::hospital3-ignored.png["After the three fixes. Gen_C's label now reads MTTF 1,000 hours and MTTR 24 hours, and the status bar says Model OK. The Advisor says 1 note: Spares are unlimited everywhere. At the foot, under Hide 1 ignored: Maintenance cannot reduce random failures. Ignored because: The monthly test run finds a failed starter before a mains outage does, and the 3 % failed-start chance (Auto Prob 0.97) assumes it. It is not meant to reduce running failures. A Restore button is at the right"]
 
-RAPTOR Studio saves the reason in the model file, for whoever opens it
+Swallowtail saves the reason in the model file, for whoever opens it
 next. *Restore* brings the finding back. An ignored finding is not a
 fixed one: nothing in the model changed. You decided that the rule does
 not apply, and you wrote down why. When you review someone else's

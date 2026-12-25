@@ -166,7 +166,7 @@ see the state, and the results say so ("Out of service: …" in the notes, the
 status bar, the CLI's warnings and MCP's `warnings`). Nodes cannot be taken
 out of service; cut the elements on a path instead.
 
-How it runs: RAPTOR Studio has no "never fails" distribution, so a linked block runs
+How it runs: Swallowtail has no "never fails" distribution, so a linked block runs
 with a Fixed time to failure of 10^15^, and a cut block starts failed with no
 repair (Done from time zero); either way its preventive maintenance,
 dependency and phasing are off. An event is certain to succeed (linked) or

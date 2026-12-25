@@ -1,6 +1,6 @@
 """Regression tests against worked examples in IEC 61078:2016.
 
-The standard's numerical examples are analytical; RAPTOR Studio evaluates
+The standard's numerical examples are analytical; Swallowtail evaluates
 the same structure by Monte Carlo simulation.  These tests therefore use
 a fixed seed, a large enough sample, and a tolerance that covers sampling
 error.  They are cross-checks of the RBD semantics, not a claim of

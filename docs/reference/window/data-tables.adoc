@@ -40,13 +40,13 @@ Selecting several rows and editing one cell applies the change to that column
 on every selected row, in one undo step. A message above the table says “N
 rows selected. Editing a cell will change all N.” Rows hidden by a filter are
 not changed. With *Whole model* ticked, only rows of the open level change
-unless *Edit all levels* is ticked. The first time in a session, RAPTOR Studio
+unless *Edit all levels* is ticked. The first time in a session, Swallowtail
 asks you to confirm the change.
 
 The Blocks tab is a table. The filter row accepts text, phrases
 (`"main pump"`), wildcards (`Pump*`, `?`), comparisons (`>0.9`, `5..10`),
 `blank` and `nonblank`. Separate terms with a space for AND, or with `|` or `,`
-for OR. A filter that RAPTOR Studio cannot parse turns red, and the table
+for OR. A filter that Swallowtail cannot parse turns red, and the table
 stays unfiltered.
 
 An empty table says what it is empty of, for example *No blocks on this

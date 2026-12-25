@@ -83,7 +83,7 @@ Where:: *Results ▸ Keep*
 Available:: When there are results on screen.
 Undo:: Not undoable. Run again: the same model and seed give the same results.
 
-Empties the Results panel and removes any result colouring. If the file saves its results, the next *Save* removes them from the file too, so RAPTOR Studio asks first.
+Empties the Results panel and removes any result colouring. If the file saves its results, the next *Save* removes them from the file too, so Swallowtail asks first.
 
 *See also:* <<cmd-file-remove-results>>.
 

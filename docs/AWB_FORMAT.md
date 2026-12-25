@@ -3,7 +3,7 @@
 **Status:** import/export implemented in `raptor/core/fileio/awb.py`; format
 checked against Availability Workbench 5.0 (AWB, Isograph).
 
-RAPTOR Studio can read and write the project file of Isograph's Availability
+Swallowtail can read and write the project file of Isograph's Availability
 Workbench 5.0 (`.awb`).  The conversion is designed for RBD/AvSim projects:
 blocks, nodes, links, hierarchies, failure models and corrective tasks.  It
 does **not** try to be a universal AWB database converter.  Everything the

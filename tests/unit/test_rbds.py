@@ -153,7 +153,7 @@ def test_unknown_keys_preserved():
 
 
 def test_rejects_wrong_format_and_future_version():
-    with pytest.raises(ValueError, match="not a RAPTOR Studio .rbds model"):
+    with pytest.raises(ValueError, match="not a Swallowtail .rbds model"):
         parse_rbds(json.dumps({"format": "other", "version": 1}))
     with pytest.raises(ValueError, match="format version 99, which is newer than"):
         parse_rbds(json.dumps({"format": FORMAT_ID, "version": 99,
@@ -404,7 +404,7 @@ def test_numbers_are_written_as_numbers():
     for key in ("id", "parent", "fail_dist", "repair_dist", "fail_stream", "dep_num"):
         assert isinstance(blk[key], int), key
     assert blk["uses_phasing"] is True
-    assert json.loads(render_rbds(rbd))["meta"]["generator"].startswith("RAPTOR Studio")
+    assert json.loads(render_rbds(rbd))["meta"]["generator"].startswith("Swallowtail")
 
 
 def test_the_defaults_row_is_not_an_element_and_keeps_its_place():

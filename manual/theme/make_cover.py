@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the RAPTOR Studio manual cover art.
+"""Paint the Swallowtail manual cover art.
 
 The cover is deliberately text-free.  Asciidoctor PDF draws the title,
 subtitle, author and edition as real text over it, so the title page stays
@@ -8,7 +8,7 @@ searchable and screen-reader friendly.  Run this script from anywhere:
     python3 manual/theme/make_cover.py
 
 It writes ``cover-background.png`` and ``cover-emblem.png`` beside itself.
-The palette is the OpenPowerShift/RAPTOR Studio palette in
+The palette is the OpenPowerShift/Swallowtail palette in
 ``raptor/gui/resources/design_tokens.py``.
 """
 from __future__ import annotations

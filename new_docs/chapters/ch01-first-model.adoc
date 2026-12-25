@@ -110,7 +110,7 @@ parallel can be in series in an RBD, if the system needs both of them.
 
 === The tool you need: mean life and the exponential law
 
-To simulate a part, RAPTOR Studio must know how long the part lasts.
+To simulate a part, Swallowtail must know how long the part lasts.
 Identical parts fail at different ages, so we describe the spread of lives
 with a *life law*. A life law is a probability distribution.
 
@@ -183,7 +183,7 @@ it stays failed until the end of the mission.
 
 === Open the model
 
-. In RAPTOR Studio, select *File → Open* (kbd:[Ctrl+O]).
+. In Swallowtail, select *File → Open* (kbd:[Ctrl+O]).
 . Select `models/Gauge1.rbds`.
 +
 opsmodel:Gauge1[]
@@ -241,7 +241,7 @@ joins. <<ch-redundancy>> shows the first node.
 
 [NOTE]
 ====
-*Units.* RAPTOR Studio does not convert units. Use one unit, here hours, for
+*Units.* Swallowtail does not convert units. Use one unit, here hours, for
 every number in a model. The unit name in *Project Settings* is only a
 label.
 ====
@@ -449,9 +449,9 @@ gauge a *repaired* system, and repaired systems are the subject of
 
 === Going further
 
-==== The exact answer from RAPTOR Studio
+==== The exact answer from Swallowtail
 
-You calculated 0.750 by hand. RAPTOR Studio can also calculate it, without
+You calculated 0.750 by hand. Swallowtail can also calculate it, without
 simulation, for any system that is made only of series and parallel parts
 with known life laws. From the `new_docs` folder:
 
@@ -494,7 +494,7 @@ commands.
 
 ==== With an AI assistant
 
-If an AI assistant is connected to the RAPTOR Studio MCP server
+If an AI assistant is connected to the Swallowtail MCP server
 (<<ch-mcp>>), you can ask it to build this gauge. It calls `build_model`
 with the blocks, their life laws and the links, and then `simulate`. Two
 details cause most first-time errors:

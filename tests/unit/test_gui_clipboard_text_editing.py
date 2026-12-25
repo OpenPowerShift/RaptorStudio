@@ -94,7 +94,7 @@ def test_a_raptor_clip_pastes_as_its_text_summary_into_the_editor(win):
     view.copy_selection()
     before = len(view.blocks)
     win._edit_paste()
-    assert item.toPlainText().startswith("Raptor Studio: 1 block")
+    assert item.toPlainText().startswith("Swallowtail: 1 block")
     assert len(view.blocks) == before
 
 

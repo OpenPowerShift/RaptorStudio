@@ -536,7 +536,7 @@ class TestServerIdentityOverTheWire:
             init = srv.initialize()
             info = init["serverInfo"]
             assert info["name"] == "raptor-studio"
-            assert info.get("title") == "Raptor Studio"
+            assert info.get("title") == "Swallowtail"
             assert "dependen" in init.get("instructions", "").lower()
 
     def test_get_element_over_the_wire(self):

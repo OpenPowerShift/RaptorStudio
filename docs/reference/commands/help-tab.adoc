@@ -1,6 +1,6 @@
 = Help tab
 
-The *Help* tab opens the documentation and the support pages. All of the documentation is installed with RAPTOR Studio and needs no network connection. For help on the thing in front of you, press *F1*.
+The *Help* tab opens the documentation and the support pages. All of the documentation is installed with Swallowtail and needs no network connection. For help on the thing in front of you, press *F1*.
 
 [[group-help-tab-documentation]]
 == Documentation
@@ -85,6 +85,6 @@ Shows the version number, the credits and the licences. Quote the version when y
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Help ▸ Support*
 
-Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in. Nothing is sent until you submit it there, which needs a GitHub account. The report is public, so do not attach a confidential model; make a *Share-safe Copy* first.
+Opens a new report on the project's GitHub page in your browser, with the Swallowtail version, the operating system and the Python version filled in. Nothing is sent until you submit it there, which needs a GitHub account. The report is public, so do not attach a confidential model; make a *Share-safe Copy* first.
 
 *See also:* <<help-report-issue>>, <<cmd-file-share-safe>>.

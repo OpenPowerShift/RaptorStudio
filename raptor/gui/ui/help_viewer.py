@@ -1,4 +1,4 @@
-"""In-app help viewer for RAPTOR Studio.
+"""In-app help viewer for Swallowtail.
 
 Renders the bundled Antora Help site (new_docs/site, or the extracted
 new_docs/help-site.zip in a wheel/installer) inside a QtWebEngine view
@@ -50,7 +50,7 @@ except ImportError:                     # pragma: no cover - env dependent
 
 
 #: Custom scheme emitted by the opsmodel:: AsciiDoc macro; clicking it
-#: in the help viewer opens the model in RAPTOR Studio (see
+#: in the help viewer opens the model in Swallowtail (see
 #: MainWindow.open_model_from_help). Must be registered before the
 #: QApplication (and therefore the WebEngine runtime) is constructed.
 OPS_MODEL_SCHEME = "opsmodel"
@@ -489,7 +489,7 @@ if WEBENGINE_OK:
 
         def __init__(self, parent=None, open_model=None, switch_to_app=None):
             super().__init__(parent)
-            self.setWindowTitle("RAPTOR Studio Help")
+            self.setWindowTitle("Swallowtail Help")
             self.setModal(False)
             self.resize(1100, 800)
             self._view: QWebEngineView
@@ -674,7 +674,7 @@ if WEBENGINE_OK:
                 self._document_loaded(False, info.url())
 
         def _on_title(self, title: str) -> None:
-            self.setWindowTitle(f"{title} — RAPTOR Studio Help")
+            self.setWindowTitle(f"{title} — Swallowtail Help")
 
         def _open_in_system_browser(self) -> None:
             url = self._view.url()

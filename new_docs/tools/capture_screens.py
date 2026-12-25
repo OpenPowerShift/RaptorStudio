@@ -1,4 +1,4 @@
-"""Capture tutorial screenshots from RAPTOR Studio (offscreen Qt).
+"""Capture tutorial screenshots from Swallowtail (offscreen Qt).
 
 Writes PNGs into new_docs/images/. Run from repo root:
     .venv/bin/python new_docs/tools/capture_screens.py

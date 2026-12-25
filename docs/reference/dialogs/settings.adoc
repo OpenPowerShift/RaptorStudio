@@ -89,7 +89,7 @@ row of `COMMENTS`. There is no *Apply*: *OK* is the only commit, and
 == Preferences
 
 *View ▸ Appearance ▸ Preferences…* (*Ctrl+,*) changes settings that apply to
-RAPTOR Studio. Settings stored in a model file (display unit and currency)
+Swallowtail. Settings stored in a model file (display unit and currency)
 belong in *Model ▸ Project Settings*, not here. The dialog is one scrolling
 page: the list on the left jumps to a section, and the filter hides settings
 that do not match.
@@ -116,7 +116,7 @@ that do not match.
 |*Live figures* |tick box |*Roll the figures to their new values*, on by default. While a batch runs, the digits on the Results *Overview* cards roll up or down as the figures change. When it is off, or *Reduce motion* is on, each number changes at once.
 |*Highlight changes* |choice |*Off*, *Any visible change* (the default), *Changes over 1%* or *Changes over 5%*. While a batch runs, the numbers in the Results *Tables* that the last update changed are tinted for about a second. *Reduce motion* turns it off.
 |*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
-|*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
+|*Language* |choice |*System language* or a shipped translation. Takes effect when you restart Swallowtail.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
 |===
 
@@ -240,7 +240,7 @@ own template block row, not from here.
 |===
 
 The factory values appear the first time you open the dialog. After you press
-*OK*, RAPTOR Studio remembers your values between sessions.
+*OK*, Swallowtail remembers your values between sessions.
 
 *OK* is disabled while the failure or repair parameters are refused. The
 message above the buttons names the first problem. Changing a distribution

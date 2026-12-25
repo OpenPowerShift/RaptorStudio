@@ -40,7 +40,7 @@ The preview line reads `Nothing would change: all N already match.` when the cho
 
 *Paste* writes every chosen group as one undo step. *Cancel* leaves the model untouched. The dialog remembers the last accepted choice for the rest of the session, so the next paste starts with the same groups and modes.
 
-NOTE: *Add to existing tags*, *Replace tags*, and the comment mode are available only while *Tags* or *Comment* is ticked. RAPTOR Studio takes one source element from the clipboard, in this order: a block, then an event, then a hierarchy, then a node.
+NOTE: *Add to existing tags*, *Replace tags*, and the comment mode are available only while *Tags* or *Comment* is ticked. Swallowtail takes one source element from the clipboard, in this order: a block, then an event, then a hierarchy, then a node.
 
 *See also:* <<dialog-select-elements>>, <<panel-canvas,The canvas>>.
 
@@ -178,13 +178,13 @@ With an empty query, the dialog groups the list by area. If you have run command
 
 The *File* heading holds the file commands that do not appear on a ribbon page. Each ribbon page has its own heading: *Model*, *Arrange*, *Data*, *Simulate*, *Analyse*, *Debug*, *Results*, *View*, and *Help*. A command that appears on a ribbon page takes that page's heading. Every other command is grouped with the commands it belongs to. A recently used command appears only under *Recent commands*, not again in its area heading.
 
-RAPTOR Studio sorts the commands in each area heading alphabetically. The *Recent commands* section lists its commands most recent first. When the current canvas level has a block, node, or event, *On this canvas* is last. It lists the blocks, nodes, and events at that level in alphabetical order.
+Swallowtail sorts the commands in each area heading alphabetically. The *Recent commands* section lists its commands most recent first. When the current canvas level has a block, node, or event, *On this canvas* is last. It lists the blocks, nodes, and events at that level in alphabetical order.
 
 Typing a query replaces the headings with a single list in relevance order. The rows are not in area order while you search. When two commands match equally well, the most recently used command is first.
 
 Double-click a command row, or press *Enter*, to close the dialog and run the command. Double-click an element row, or press *Enter*, to close the dialog and locate the element on the current canvas level.
 
-A command that cannot run stays in the list, disabled, with the same reason in its tooltip. The reason is the one RAPTOR Studio shows for the command, for example that no model is open.
+A command that cannot run stays in the list, disabled, with the same reason in its tooltip. The reason is the one Swallowtail shows for the command, for example that no model is open.
 
 If nothing matches, the list is empty. *Enter* does nothing. *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
 
@@ -237,7 +237,7 @@ each kind of crossing is treated.
 |*Shared spare / resource pools:* |choice |*Give it the whole pool* (the default), *Share by the fraction of users inside*, or *Refuse (stop if any)*.
 |*Shared random streams:* |choice |*Keep the random streams* (the default) or *Give shared draws their own streams*.
 |Boundary report |read-only |One entry per crossing (hazard): its kind, the elements involved, a detail line, and the treatment in force. Shows `Nothing crosses the hierarchy's boundary.` when there are none.
-|*Open the extract in this window after saving* |tick box |Ticked by default. After a successful save, the extract replaces the model in this window. If the window has unsaved changes, RAPTOR Studio asks before it replaces the model.
+|*Open the extract in this window after saving* |tick box |Ticked by default. After a successful save, the extract replaces the model in this window. If the window has unsaved changes, Swallowtail asks before it replaces the model.
 |*Save* |button |Accepts the choices and opens the `Save the extracted hierarchy as` file dialog. The suggested name is `<model>_<hierarchy>.rbds`, and the filters are `RBDS files (*.rbds)` and `RBD files (*.rbd)`. A name without an extension gets `.rbds`.
 |*Cancel* |button |Closes the dialog and saves nothing.
 |*Help* |button |Opens this section.
@@ -358,7 +358,7 @@ The page renders in the application, not in a browser. Links in the page open in
 
 There are no *OK*, *Apply* or *Cancel* buttons, and the window saves nothing. Close it when you have finished. Press *Escape* or use the window's close button.
 
-If the shortcut file is not found beside RAPTOR Studio, no window opens. The status bar says `KEYBOARD_SHORTCUTS.md not found`.
+If the shortcut file is not found beside Swallowtail, no window opens. The status bar says `KEYBOARD_SHORTCUTS.md not found`.
 
 The window has no *Help* button. Press *F1* in it to open the Keyboard
 shortcuts section of the Help page.

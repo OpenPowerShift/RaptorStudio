@@ -117,7 +117,7 @@
 
 * MCP server
 ** xref:mcp:index.adoc[MCP overview]
-** xref:mcp:mcp-guide.adoc[RAPTOR Studio MCP server guide]
+** xref:mcp:mcp-guide.adoc[Swallowtail MCP server guide]
 ** xref:mcp:mcp-reference.adoc[MCP tool reference]
 
 * File formats
@@ -130,7 +130,7 @@
 * Analytical solver
 ** xref:analytical:index.adoc[Analytical solver overview]
 ** xref:analytical:analytical.adoc[Analytical solver guide]
-** xref:analytical:iec61078.adoc[IEC 61078:2016 in RAPTOR Studio]
+** xref:analytical:iec61078.adoc[IEC 61078:2016 in Swallowtail]
 ** xref:analytical:design-analytic-solver.adoc[Design note: analytical solver]
 
 * Engine design

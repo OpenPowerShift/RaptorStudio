@@ -1951,7 +1951,7 @@ class BreakpointMixin(_Base):
             from raptor.gui.ui import msgbox
             msgbox.critical(
                 self, "Import failed",
-                "This file is not a Raptor Studio debug-rules export "
+                "This file is not a Swallowtail debug-rules export "
                 "(missing the breakpoints list). Nothing was changed.")
             return
         idx = self._debug_index()

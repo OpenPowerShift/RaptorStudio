@@ -50,7 +50,7 @@ Open `models/CarWash1.rbds`. Two blocks in series, same shape as
 .CarWash1: Track_Motor and the phased Blower
 image::carwash-loaded.png[CarWash1: Track_Motor and a hatched, phased Blower block]
 
-The diagonal hatching on **Blower** is RAPTOR Studio's marker for a
+The diagonal hatching on **Blower** is Swallowtail's marker for a
 *phased* block. Select it and scroll its **General** tab to the
 *Phasing* group: a "Phased" checkbox, and one dropdown-plus-value pair
 per phase, named after the phase itself:
@@ -73,7 +73,7 @@ every block in earlier chapters. Phasing is opt-in, block by block.
 not run and it never logs a breakdown — it is deliberately parked, the
 scheduled equivalent of a mechanic unplugging a machine on purpose. A
 Failed block, by contrast, is *supposed* to be running and isn't.
-RAPTOR Studio treats both the same way for one purpose only: the path
+Swallowtail treats both the same way for one purpose only: the path
 through either one is unavailable right now.
 ====
 

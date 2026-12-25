@@ -7,8 +7,8 @@ current user only: opt-in, never at install time, and undone by
 `--unregister`.
 
 .rbd is Raptor 7's extension and other software may already open it. It is
-taken only when nothing else owns it, or with `force`; .rbds is RAPTOR
-Studio's own.
+taken only when nothing else owns it, or with `force`; .rbds is
+Swallowtail's own.
 
 Linux follows the freedesktop rules under `$XDG_DATA_HOME` (default
 `~/.local/share`): a shared-mime-info package, a desktop entry naming the
@@ -29,7 +29,7 @@ from typing import Any
 from raptor.core.atomic_io import atomic_write_text
 
 #: (extension, MIME type, ProgID, description); .rbds first: it is ours.
-TYPES = ((".rbds", "application/x-raptor-rbds", "RaptorStudio.rbds", "RAPTOR Studio model"),
+TYPES = ((".rbds", "application/x-raptor-rbds", "RaptorStudio.rbds", "Swallowtail model"),
          (".rbd", "application/x-raptor-rbd", "RaptorStudio.rbd", "Raptor 7 model"))
 
 DESKTOP_ID = "raptor-studio.desktop"
@@ -85,7 +85,7 @@ def desktop_entry(command: list[str]) -> str:
         return '"' + "".join("\\" + c if c in '"`$\\' else c for c in part) + '"'
     exec_line = " ".join(quote(part) for part in command) + " %f"
     return "\n".join([
-        "[Desktop Entry]", "Type=Application", "Name=Raptor Studio",
+        "[Desktop Entry]", "Type=Application", "Name=Swallowtail",
         "GenericName=Reliability Simulation",
         "Comment=Reliability block diagram simulation",
         f"Exec={exec_line}", f"Icon={ICON_NAME}", "Terminal=false",
@@ -181,7 +181,7 @@ def linux_plan(*, unregister: bool = False, force: bool = False,
         else:
             take.append(mime)
     if take and shutil.which("xdg-mime"):
-        steps.append(Step("make RAPTOR Studio the default for " + ", ".join(take),
+        steps.append(Step("make Swallowtail the default for " + ", ".join(take),
                           _call("xdg-mime", "default", DESKTOP_ID, *take)))
     return Plan(steps, skipped, [])
 
@@ -189,7 +189,7 @@ def linux_plan(*, unregister: bool = False, force: bool = False,
 def _linux_unregister(data: Path, files: tuple[Path, ...], mimeapps: Path) -> Plan:
     steps = [Step(f"remove {path}", _unlink(path)) for path in files if path.exists()]
     if mimeapps.is_file() and DESKTOP_ID in mimeapps.read_text(encoding="utf-8"):
-        steps.append(Step(f"remove the RAPTOR Studio defaults from {mimeapps}",
+        steps.append(Step(f"remove the Swallowtail defaults from {mimeapps}",
                           _drop_defaults(mimeapps)))
     if steps:
         steps.append(Step("refresh the MIME and desktop databases",

@@ -250,8 +250,8 @@ def page(name: str, parser: argparse.ArgumentParser, *, section: int = 1,
     gets its own synopsis and options (the top page only lists them, each
     command has its own page)."""
     title = name.upper()
-    out = [f'.TH "{title}" {section} "{DATE}" "RAPTOR Studio" '
-           f'"RAPTOR Studio Manual"',
+    out = [f'.TH "{title}" {section} "{DATE}" "Swallowtail" '
+           f'"Swallowtail Manual"',
            ".SH NAME",
            f"{_esc(name)} \\- {_esc(summary or description.split(chr(10))[0])}",
            ".SH SYNOPSIS", _synopsis(prog, parser),
@@ -389,8 +389,8 @@ def _exit_and_env() -> str:
 def _set_paths_page() -> str:
     from raptor.api.paths import SYSTEM_FIELDS, help_text
     body = help_text()
-    out = ['.TH "RAPTOR-SET-PATHS" 7 "' + DATE + '" "RAPTOR Studio" '
-           '"RAPTOR Studio Manual"',
+    out = ['.TH "RAPTOR-SET-PATHS" 7 "' + DATE + '" "Swallowtail" '
+           '"Swallowtail Manual"',
            ".SH NAME", "raptor\\-set\\-paths \\- how to name a model field",
            ".SH DESCRIPTION",
            _esc("The --set options of raptor run, raptor sweep and "
@@ -404,8 +404,8 @@ def _set_paths_page() -> str:
 
 
 def _config_page() -> str:
-    out = ['.TH "RAPTOR-CONFIG" 5 "' + DATE + '" "RAPTOR Studio" '
-           '"RAPTOR Studio Manual"',
+    out = ['.TH "RAPTOR-CONFIG" 5 "' + DATE + '" "Swallowtail" '
+           '"Swallowtail Manual"',
            ".SH NAME", "raptor\\-config \\- the settings of the raptor command",
            ".SH DESCRIPTION",
            _esc("Settings are looked up in this order, highest first: the "

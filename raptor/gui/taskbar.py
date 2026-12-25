@@ -243,7 +243,7 @@ class Notifier:
         for mark, safe in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;")):
             body = body.replace(mark, safe)
         subprocess.Popen(
-            [tool, "--app-name=RAPTOR Studio", f"--icon={ICON_PATH}",
+            [tool, "--app-name=Swallowtail", f"--icon={ICON_PATH}",
              f"--hint=string:desktop-entry:{DESKTOP_ID.removesuffix('.desktop')}",
              f"--urgency={'critical' if problem else 'normal'}", "--", title, body],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

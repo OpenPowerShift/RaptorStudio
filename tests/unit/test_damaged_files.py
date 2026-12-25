@@ -116,7 +116,7 @@ def test_json_as_deep_as_the_limit_is_read():
 def test_a_number_too_long_to_read_is_refused_in_words(tmp_path):
     path = tmp_path / "m.rbds"
     path.write_text(_model_text().rstrip()[:-1] + ', "x_n": ' + "9" * 5000 + "}")
-    with pytest.raises(ValueError, match="not a readable RAPTOR Studio .rbds model"):
+    with pytest.raises(ValueError, match="not a readable Swallowtail .rbds model"):
         load_model_file(path)
 
 

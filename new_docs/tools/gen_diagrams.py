@@ -647,7 +647,7 @@ def wx(week):
 
 ORDER_COLOUR, FAIL_COLOUR, WAIT_FILL = "#257de0", "#c0392b", "#fadbd8"
 t4 = (f'<text x="{PW/2}" y="32" text-anchor="middle" font-size="18" font-weight="bold" '
-      f'fill="{INK}">Two spare gearboxes, 16-week orders, as RAPTOR Studio places them</text>')
+      f'fill="{INK}">Two spare gearboxes, 16-week orders, as Swallowtail places them</text>')
 # order bars
 for row, (label, start) in enumerate((("order A", 4), ("order B", 10), ("order C", 20))):
     y = 62 + row * 30

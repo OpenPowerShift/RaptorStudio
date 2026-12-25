@@ -96,7 +96,7 @@ number follows the choice: hours, system failures, or phase cycles.
 |*Statistics from* |The point from which the run collects statistics.
 |*More options* |*Model scope* (the whole model, or one hierarchy run on its
 own — see <<extract-hierarchy>>), *Cores*, *Seed*, and *Streams*. It starts
-closed; RAPTOR Studio remembers whether you left it open. Its heading always
+closed; Swallowtail remembers whether you left it open. Its heading always
 says the scope and cores (*More options: Whole model · 8 cores*), plus the seed
 and streams when they are not the default, and choosing a hierarchy opens it.
 

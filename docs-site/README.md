@@ -1,4 +1,4 @@
-# RAPTOR Studio documentation site
+# Swallowtail documentation site
 
 The public documentation site is built with [Antora](https://antora.org/)
 and published to GitHub Pages:
@@ -149,7 +149,7 @@ named in the table above.
   made by `tools/build_app_site.py`:
   - every example-model link (`opsmodel:Name[]`, and the Example models
     table) becomes `opsmodel://models/Name.rbds` and reads *Open
-    Name.rbds*, so a click opens the model in RAPTOR Studio; on the
+    Name.rbds*, so a click opens the model in Swallowtail; on the
     public site the same link reads *Download Name.rbds*;
   - text marked for one audience swaps. Put `[.web-only]` on a paragraph
     for the public site only and `[.app-only]` for the in-app Help only

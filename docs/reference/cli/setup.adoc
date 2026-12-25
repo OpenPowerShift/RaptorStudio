@@ -146,7 +146,7 @@ raptor doctor [options]
 raptor doctor
 ----
 
-Run it first when RAPTOR Studio will not start, and include its output when you report a problem.
+Run it first when Swallowtail will not start, and include its output when you report a problem.
 
 [[cli-completion]]
 == raptor completion
@@ -177,7 +177,7 @@ eval "$(raptor completion bash)"
 [[cli-register-file-types]]
 == raptor register-file-types
 
-Makes a double-click on a model file open RAPTOR Studio, for the current user. The installers do this for you; it is for an installation made with `pip`.
+Makes a double-click on a model file open Swallowtail, for the current user. The installers do this for you; it is for an installation made with `pip`.
 
 // BEGIN GENERATED register-file-types
 [source,console]

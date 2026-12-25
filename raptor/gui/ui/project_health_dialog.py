@@ -214,7 +214,7 @@ class ShareSafeDialog(QDialog):
         start = self._default_path or "shared-model.rbds"
         path, _filter = filedialogs.getSaveFileName(
             self, "Share-safe Copy", start,
-            "RAPTOR Studio model (*.rbds)")
+            "Swallowtail model (*.rbds)")
         if not path:
             return
         if not path.lower().endswith(".rbds"):

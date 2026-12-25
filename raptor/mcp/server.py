@@ -1,4 +1,4 @@
-"""RAPTOR Studio MCP server.
+"""Swallowtail MCP server.
 
 Exposes the RAPTOR simulation engine as MCP tools that an AI assistant
 can call.  Transport: stdio (v1).
@@ -27,7 +27,7 @@ from raptor.mcp.result import READ_ONLY, ok
 
 #: Shown to the model by MCP clients when the server connects.
 INSTRUCTIONS = """\
-Raptor Studio builds, edits and simulates reliability block diagrams (RBDs).
+Swallowtail builds, edits and simulates reliability block diagrams (RBDs).
 
 Typical flow: open_model / build_model -> validate_model -> simulate ->
 get_report.  Use get_element to read one block, node, event or link back in
@@ -99,7 +99,7 @@ _enable_strict_tool_arguments()
 #: MCP servers); `title` is the display name clients show to people.
 mcp = MCPServer(
     "raptor-studio",
-    title="Raptor Studio",
+    title="Swallowtail",
     description="Reliability, availability and maintainability simulation "
                 "for reliability block diagrams.",
     instructions=INSTRUCTIONS,
@@ -330,7 +330,7 @@ def _build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     p = argparse.ArgumentParser(
         prog="raptor-studio-mcp",
-        description="Raptor Studio — MCP server for AI assistants",
+        description="Swallowtail — MCP server for AI assistants",
     )
     p.add_argument(
         "--workspace",

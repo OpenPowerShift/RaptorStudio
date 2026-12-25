@@ -1,4 +1,4 @@
-"""`.rbdz` — the RAPTOR Studio model archive.
+"""`.rbdz` — the Swallowtail model archive.
 
 An `.rbdz` is the model **and the results it was run with** in one file: a
 ZIP container holding the same `.rbds` JSON document and the same result
@@ -357,9 +357,9 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
     if generator is None:
         try:
             from raptor import __version__ as _v
-            generator = f"RAPTOR Studio {_v}"
+            generator = f"Swallowtail {_v}"
         except Exception:          # pragma: no cover - version metadata only
-            generator = "RAPTOR Studio"
+            generator = "Swallowtail"
 
     doc = dict(manifest or {})
     doc.update({
@@ -492,7 +492,7 @@ def _check_manifest(manifest: dict[str, Any]) -> None:
         raise RbdzError("the archive manifest has an invalid version") from None
     if archived_version > VERSION:
         raise RbdzError(
-            "the archive was written by a newer RAPTOR Studio "
+            "the archive was written by a newer Swallowtail "
             f"(version {manifest.get('version')}); this build reads "
             f"version {VERSION}")
 
@@ -549,7 +549,7 @@ def read_archive(path: str | os.PathLike, *, with_results: bool = True,
             entries = _entries(zf)
             if MODEL_NAME not in entries:
                 raise RbdzError(
-                    f"not a RAPTOR Studio archive: no {MODEL_NAME}")
+                    f"not a Swallowtail archive: no {MODEL_NAME}")
             # Only the entries this call reads count against the size cap:
             # a model-only open must not be refused because the archive
             # also carries a legitimate large plot.
@@ -664,7 +664,7 @@ def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
             entries = _entries(zf)
             if MODEL_NAME not in entries:
                 raise RbdzError(
-                    f"not a RAPTOR Studio archive: no {MODEL_NAME}")
+                    f"not a Swallowtail archive: no {MODEL_NAME}")
             info = entries[MODEL_NAME]
             if info.file_size > MAX_MODEL_BYTES:
                 raise RbdzError(f"{MODEL_NAME} is too large")

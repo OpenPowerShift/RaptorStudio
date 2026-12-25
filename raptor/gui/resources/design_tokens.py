@@ -1,4 +1,4 @@
-"""Design tokens for RAPTOR Studio — geometry, typography, colour, icon sizing.
+"""Design tokens for Swallowtail — geometry, typography, colour, icon sizing.
 
 The simulation-state colours come from Raptor 7's block-status CASE.
 ThemeManager provides light/dark switching with live stylesheet updates.

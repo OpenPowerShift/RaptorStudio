@@ -171,7 +171,7 @@ def _title_literals(cls: type) -> set[str]:
 #: Titles that are deliberately not reference surfaces: application
 #: windows, progress indicators and message boxes.
 NON_REFERENCE_TITLES = {
-    "RAPTOR Studio",
+    "Swallowtail",
     "Export in progress",
     "Simulation in progress",
     "Unsaved Changes",
@@ -179,7 +179,7 @@ NON_REFERENCE_TITLES = {
     "Model Not Ready to Run",
     "Remove Results from File",
     "Help page not found",
-    "RAPTOR Studio Help",
+    "Swallowtail Help",
     "Failure Effects View",
     "Downtime drivers",
     "Importance measures in progress",

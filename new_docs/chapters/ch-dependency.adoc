@@ -178,7 +178,7 @@ alone stops the gauge, like the battery or the logger.
 
 There is a second honest way to draw the gauge. Keep the converter in the
 cellular branch, where the wiring has it, and tell the satellite modem
-that it needs the converter. In RAPTOR Studio this is a *dependency*.
+that it needs the converter. In Swallowtail this is a *dependency*.
 
 A *dependent* block follows another element, its *master*. When the
 master goes down, the dependent block goes *Idle*: not failed, but not

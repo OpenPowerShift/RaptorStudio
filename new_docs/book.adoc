@@ -11,7 +11,7 @@
 :figure-caption: Figure
 :stem: asciimath
 
-A hands-on introduction to reliability simulation with RAPTOR Studio,
+A hands-on introduction to reliability simulation with Swallowtail,
 the free, open reliability block diagram modeller and simulator.
 
 include::chapters/ch00-welcome.adoc[]
@@ -81,6 +81,6 @@ include::chapters/appendix-iec61078.adoc[]
 include::chapters/appendix-developer-options.adoc[]
 
 ++++
-<div class="copyright-footer">Copyright © 2026 OpenPowerShift · RAPTOR Studio.<br>
+<div class="copyright-footer">Copyright © 2026 OpenPowerShift · Swallowtail.<br>
 Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — thanks, BAH! New code in this port: Apache License 2.0.</div>
 ++++

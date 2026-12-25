@@ -1,4 +1,4 @@
-"""RAPTOR Studio main window — QMainWindow shell with ribbon, docks, and diagram.
+"""Swallowtail main window — QMainWindow shell with ribbon, docks, and diagram.
 
 Assembles the full application shell: ribbon bar, model explorer dock (left),
 diagram canvas (center), inspector dock (right). Status-bar readouts and the
@@ -369,7 +369,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Recovery notice (auto-save of never-saved models): surface a
         # leftover recovery copy shortly after startup.
         QTimer.singleShot(600, self._check_recovery)
-        self.setWindowTitle("RAPTOR Studio")
+        self.setWindowTitle("Swallowtail")
         from raptor.gui.ui.splash import app_icon
         self.setWindowIcon(app_icon())
         self.resize(self._initial_window_size())
@@ -3465,10 +3465,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         star = "*" if self._has_unsaved_changes() else ""
         level = self._level_title()
         if self._rbd is None:
-            self.setWindowTitle("RAPTOR Studio")
+            self.setWindowTitle("Swallowtail")
         elif self._current_file is None:
             # Name a never-saved model too, with its unsaved mark: it used
-            # to show plain "RAPTOR Studio", the one model state with no
+            # to show plain "Swallowtail", the one model state with no
             # cue that Save As is needed.
             stem = Path(str(getattr(self._rbd, "file_name", "") or "")).stem
             copy_of = getattr(self, "_copy_of", None)
@@ -3479,14 +3479,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 name = (f"{stem} (not saved)"
                         if stem and stem not in ("NewModel", "Untitled")
                         else "Untitled")
-            self.setWindowTitle(f"RAPTOR Studio — {name}{star}{level}")
+            self.setWindowTitle(f"Swallowtail — {name}{star}{level}")
         else:
             filename = Path(self._current_file).name
             basis = self._version_basis_title()
             if basis:
                 # The version the model on screen is (or is based on).
                 filename = f"{filename} — {basis}"
-            self.setWindowTitle(f"RAPTOR Studio — {filename}{star}{level}")
+            self.setWindowTitle(f"Swallowtail — {filename}{star}{level}")
         results = getattr(self, "_results_dock", None)
         if results is not None and results.isFloating():
             results.setWindowTitle(self._results_window_title())
@@ -5125,8 +5125,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     # ------------------------------------------------------------------
     #: QSettings key, same pattern as `_BLOCK_DEF_KEY` above: a user
     #: preference, not model data, so it lives with the app's settings
-    #: rather than in the .rbds (which must stay portable between Raptor
-    #: Studio installs and plain Raptor).
+    #: rather than in the .rbds (which must stay portable between
+    #: Swallowtail installs and plain Raptor).
     _ANNOTATION_DEF_KEY = "editing/annotation_style_defaults"
 
     def _annotation_style_defaults(self) -> dict[str, dict]:

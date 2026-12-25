@@ -85,7 +85,7 @@ A hierarchy can hold other hierarchies. Here, each gauge holds two:
 
 Level_Logger sits between them, on the gauge's own level. So the river
 has three levels: the *home level* with the gauges, each gauge, and Power
-and Comms inside each gauge. RAPTOR Studio allows up to eight levels of
+and Comms inside each gauge. Swallowtail allows up to eight levels of
 hierarchy below the home level.
 
 A hierarchy is a drawing tool. The simulation sees the same blocks, links
@@ -104,7 +104,7 @@ Level_Logger, then Comms.
 . Drag a box around Solar_Panel, Charge_Controller and Battery to select
   them.
 . On the *Model* tab, select *Collapse Selection* (kbd:[Ctrl+G]).
-  RAPTOR Studio moves the three blocks into a new hierarchy, named
+  Swallowtail moves the three blocks into a new hierarchy, named
   *Hierarchy_1*, and draws one oval where they were.
 . Select the oval. In the *Inspector*, change its *Name* to **Power**.
 . Drag a box around DC_DC_Converter, Radio_Split, Cell_Modem, Sat_Modem
@@ -120,7 +120,7 @@ The home level now shows Start, one oval and End.
 
 TIP: A hierarchy takes one link in and one out. If you select only
 DC_DC_Converter and the two modems, the paths enter and leave the
-selection three times, and RAPTOR Studio refuses: "Include the node where
+selection three times, and Swallowtail refuses: "Include the node where
 the paths split and the node where they join". Select the two nodes too.
 
 === Go in and come back out
@@ -182,7 +182,7 @@ as you need.
 . The new ovals are called Upper_2 and Upper_3. Rename Upper_2 to
   **Middle** and Upper_3 to **Lower**.
 
-When it inserts an assembly, RAPTOR Studio gives each copy's blocks and
+When it inserts an assembly, Swallowtail gives each copy's blocks and
 hierarchies new names, so that no two have the same name. The second
 gauge has *Battery_2*, *Power_2* and *Comms_2*, and the third has
 *Battery_3* and so on. The original keeps the plain names.
@@ -198,7 +198,7 @@ End node only one link in, so the paths split after Start and join before
 End.
 
 . Select *Model → Add Node*.
-. Click the link from Start to Upper. RAPTOR Studio puts a node on it.
+. Click the link from Start to Upper. Swallowtail puts a node on it.
 . Click the link from Upper to End. This puts a second node on it.
 . Press kbd:[Q] to stop adding nodes.
 . Name the first node **Gauge_Split** and the second **Flood_Warning**.
@@ -270,7 +270,7 @@ Put _q_ = 1 − _p_ and the formula becomes a short one for 2 of 3:
 R = 3__p__^2^ − 2__p__^3^ = 3 × 0.672 − 2 × 0.551 = 0.914
 ****
 
-This is your answer to question 2 in <<ch-voting>>. Now RAPTOR Studio
+This is your answer to question 2 in <<ch-voting>>. Now Swallowtail
 checks it. The exact solver follows hierarchies:
 
 . Select *Analyse → Analytical…*. The solver window opens.

@@ -281,7 +281,7 @@ Mean on order = 1.39 × 2,688 h ÷ 8,760 h = 0.43
 
 Two spares against three: 7 hours by hand, about 9 simulated. One spare
 against two: 50 hours by hand, about 85 simulated. The difference comes
-from RAPTOR Studio's rule for a stock-level order (<<ch-sparing>>). With
+from Swallowtail's rule for a stock-level order (<<ch-sparing>>). With
 one spare:
 
 . A gearbox fails. It takes the spare, and the pool orders one.

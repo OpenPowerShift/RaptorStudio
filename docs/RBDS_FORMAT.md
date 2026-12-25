@@ -1,4 +1,4 @@
-# `.rbds` — RAPTOR Studio Model Format (v1)
+# `.rbds` — Swallowtail Model Format (v1)
 
 **Status:** default save format for new models. Legacy `.rbd` files open
 exactly as before and are re-saved as `.rbd` unless you explicitly Save
@@ -140,7 +140,7 @@ rather than left to auto-assignment.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | id | int | required | unique among Blocks (NOT globally -- a Node/Event/Hierarchy may legitimately share this same number; real Raptor allows it, every reference elsewhere pairs an id with its kind, e.g. `"Block:2"`) |
-| name | str | "unnamed" | no spaces, at most 20 characters (RAPTOR Studio refuses longer names) |
+| name | str | "unnamed" | no spaces, at most 20 characters (Swallowtail refuses longer names) |
 | parent | int | 0 | hierarchy id this block lives in |
 | x, y | float | 0,0 | canvas position (model units) |
 | fail_dist | int | 4 | distribution code (see table) |
@@ -271,7 +271,7 @@ several branches therefore needs an ordinary node first:
 Start -> Split -> (A | B | C)
 ```
 
-`build_model` enforces this with RAPTOR Studio's own message; a spec that
+`build_model` enforces this with Swallowtail's own message; a spec that
 links a Start/In marker to two elements is refused.
 
 **Fan-in/fan-out only happens through a Node.** A Block or Event allows
@@ -531,7 +531,7 @@ way to suppress a border, and the two compose: a null colour always wins.
 "Set as Default for New Rectangles" remembers the style for each kind in
 the application's own settings (QSettings), not in the `.rbds`: it is a
 personal preference for new shapes, not model data, and a `.rbds` has to
-stay portable between Raptor Studio installs and plain Raptor. Only the
+stay portable between Swallowtail installs and plain Raptor. Only the
 fields that kind actually has are kept (a text box stores no line style,
 an arrow stores no font or fill), and a default saved for one kind never
 applies to another.
@@ -901,7 +901,7 @@ writes and validates it.
 
 ## Saved results (old files only)
 
-RAPTOR Studio no longer writes results into an `.rbds`: it keeps the model
+Swallowtail no longer writes results into an `.rbds`: it keeps the model
 only, and an `.rbdz` keeps results. The key is still read, and an old file
 that holds results keeps them when saved until they are removed (File ▸
 Remove Results from File). An `.rbds` could carry the results that were on
@@ -1028,7 +1028,7 @@ extension namespace: kept, and never warned about.
   version 3 a factor of 0 meant off and a factor without a type meant Type I;
   a reader reads an older file that way, and a version-3 reader would read a
   version-4 factor with the type left out (off) as Type I. A
-  reader refuses a `version` newer than its own, saying which RAPTOR Studio
+  reader refuses a `version` newer than its own, saying which Swallowtail
   saved the file.
 * Writers emit one value per setting and never a value the reader computes
   (see "Element objects").

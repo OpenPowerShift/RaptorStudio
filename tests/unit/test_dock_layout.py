@@ -161,7 +161,7 @@ def test_reset_layout_restores_the_results_tab_title(qapp):
     """Re-docking the Results window directly left the floating title
     ('Results — model') on the tab."""
     w = _shown(qapp)
-    w.setWindowTitle("RAPTOR Studio — input.rbd")
+    w.setWindowTitle("Swallowtail — input.rbd")
     w._float_results_properly(w._results_dock, True)
     for _ in range(4):
         qapp.processEvents()

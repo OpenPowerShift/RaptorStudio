@@ -1,4 +1,4 @@
-# RAPTOR Studio terminology
+# Swallowtail terminology
 
 Use this list for consistency across the User Guide, the reference pages and
 the in-app help. When the application uses a different label, the label on
@@ -9,7 +9,7 @@ prose.
 
 | Term | Meaning | Notes |
 | --- | --- | --- |
-| RAPTOR Studio | The application | Not “RAPTOR”, “the app”, “the tool” in prose |
+| Swallowtail | The application | Not “RAPTOR”, “the app”, “the tool” in prose |
 | Raptor 7 | The predecessor simulator | Not “Raptor”, “Raptor7” |
 | model | One reliability block diagram and its data | Not “project”, “system” when the model is meant |
 | system | The thing the model represents | Use only when the engineering system is meant |

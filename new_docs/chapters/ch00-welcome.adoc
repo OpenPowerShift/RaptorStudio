@@ -9,7 +9,7 @@ This book teaches you how to predict when things break — before they do.
 You will build small models of real machines, run them through thousands
 of possible futures, and read the results like an engineer.
 
-You will use **RAPTOR Studio**, a free, open program for building
+You will use **Swallowtail**, a free, open program for building
 reliability block diagrams and simulating them.
 
 The book has thirty short chapters, from this welcome to the
@@ -23,7 +23,7 @@ reliability target.
 === How to use this book
 
 . Read the story at the start of a chapter. It sets up one problem.
-. Build the model in RAPTOR Studio, or open the ready-made `.rbds` file
+. Build the model in Swallowtail, or open the ready-made `.rbds` file
    from the `models` folder.
 . Run the simulation. Compare your numbers with the book's numbers.
 . Answer the *Check yourself* questions, then open the *Answers* box
@@ -62,7 +62,7 @@ engine rolls dice. Different dice rolls give slightly different answers.
 
 === Meet the workbench
 
-Start RAPTOR Studio. It opens on the **File** page: a blank model and some
+Start Swallowtail. It opens on the **File** page: a blank model and some
 of this guide's example models to begin from, the files you used
 recently, and this guide one click away.
 
@@ -75,8 +75,8 @@ empty workbench. The workbench is a ribbon with tabs, a canvas in the
 middle, and dockable panels around it:
 
 [[fig-app-first-look]]
-.The RAPTOR Studio main window
-image::app-first-look.png[The RAPTOR Studio main window]
+.The Swallowtail main window
+image::app-first-look.png[The Swallowtail main window]
 
 * **Model Explorer** (left): a list of every part of your model. **Select**
   chooses elements by kind, tag and a `*` / `?` name pattern, so a large
@@ -187,7 +187,7 @@ match?
 .Answers
 [%collapsible]
 ====
-. RAPTOR Studio, the open Python program you are using. It carries on
+. Swallowtail, the open Python program you are using. It carries on
    from Raptor 7, opens its models, and reads and writes `.rbds` files.
 . Parts (blocks), connection rules (links and nodes), and failure and
    repair rules (distributions).
@@ -203,7 +203,7 @@ corner handle to resize shapes. Right-click an annotation for
 bold/italic). Delete with the Del key as usual.
 
 Annotations are saved in the native `.rbds` format. The older
-`.rbd` format cannot store them — RAPTOR Studio warns before
+`.rbd` format cannot store them — Swallowtail warns before
 dropping them if you save as `.rbd`.
 
 Annotations can be anchored so they travel with the diagram. Select one

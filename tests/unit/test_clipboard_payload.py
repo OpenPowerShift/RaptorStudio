@@ -40,7 +40,7 @@ def test_garbage_and_foreign_payloads_are_ignored():
 def test_summary_text_is_readable():
     text = cp.summary_text([("block", {}), ("block", {}), ("hier", {}),
                             ("link", {})], "m.rbd")
-    assert text == "Raptor Studio: 2 blocks, 1 hierarchy, 1 link from m.rbd"
+    assert text == "Swallowtail: 2 blocks, 1 hierarchy, 1 link from m.rbd"
 
 
 def test_same_model_paste_is_unchanged():

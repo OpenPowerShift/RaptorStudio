@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the RAPTOR Studio PDF manual from the canonical AsciiDoc sources.
+"""Build the Swallowtail PDF manual from the canonical AsciiDoc sources.
 
 The checked-in master, ``manual/book.adoc``, is ordinary AsciiDoc.  This
 script does the small amount of preparation a single-document PDF needs:
@@ -17,7 +17,7 @@ script does the small amount of preparation a single-document PDF needs:
 * it leaves out what only a web page needs, such as raw HTML blocks;
 * it gives the headings the index terms in ``manual/index-terms.txt``.
 
-Then it runs Asciidoctor PDF with the RAPTOR Studio theme and its extension,
+Then it runs Asciidoctor PDF with the Swallowtail theme and its extension,
 ``manual/theme/raptor_pdf.rb``, and writes the requested PDF.
 
 Usage::
@@ -1046,7 +1046,7 @@ def main() -> int:
         # a relative --output is relative to the repository, not that cwd.
         output = (REPO / output).resolve()
 
-    print(f"RAPTOR Studio manual {version} ({status}), {date}")
+    print(f"Swallowtail manual {version} ({status}), {date}")
     if args.check:
         print(f"book: {BOOK.relative_to(REPO)}")
         print(f"theme: {THEME.relative_to(REPO)}")

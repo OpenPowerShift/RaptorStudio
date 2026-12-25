@@ -15,7 +15,7 @@
 * Calculate the downtime of a system from the frequency and the duration of
   its failures.
 * Explain why the average year and the typical year can be very different,
-  and read the spread of years in RAPTOR Studio.
+  and read the spread of years in Swallowtail.
 
 === You need
 
@@ -56,7 +56,7 @@ to 98 % of the year. Write down your guesses:
 
 === New idea: repair
 
-A *repaired* part returns to work after a repair. In RAPTOR Studio, a block
+A *repaired* part returns to work after a repair. In Swallowtail, a block
 has two laws:
 
 * the *failure* law: how long the part works before it fails, and
@@ -153,7 +153,7 @@ usually fixes it.
 |===
 
 The model runs for **one year (8,760 h)** with **1,000 trials**. Each trial
-is one possible first year of the turbine. RAPTOR Studio calls a trial a
+is one possible first year of the turbine. Swallowtail calls a trial a
 *run*.
 
 ==== Run the model
@@ -375,7 +375,7 @@ Look at the transformer line again. It fails in about one year in 30. But
 when it fails, the farm is down for about six weeks. Those few years hold
 about half of the farm's average downtime.
 
-You can see this in RAPTOR Studio in three places:
+You can see this in Swallowtail in three places:
 
 * The *Availability* card shows the *min*: the worst simulated year.
 * In the *Results* panel, select the *Charts* tab, then *The answer*, then
@@ -529,7 +529,7 @@ its value. <<ch-cost>> puts all of this in money.
 ==== Time between outages: MTBDE
 
 The *MTBDE* card gives the *mean time between downing events*: the working
-time between outages. RAPTOR Studio calculates it in each run and then
+time between outages. Swallowtail calculates it in each run and then
 averages the runs. That average is too high when outages are rare:
 
 * A run with one outage near its start scores almost the whole year.

@@ -1,4 +1,4 @@
-# The RAPTOR Studio PDF manual
+# The Swallowtail PDF manual
 
 `manual/book.adoc` is the master AsciiDoc for the single-file PDF:
 
@@ -6,7 +6,7 @@
   software is for, the limits of its results, and where to start;
 * Part I, User Guide — the tutorials (`new_docs/chapters/`, in the order in
   `new_docs/book.adoc`);
-* Part II, How RAPTOR Studio Works — `docs/reference/topics/`;
+* Part II, How Swallowtail Works — `docs/reference/topics/`;
 * Parts III to VI — commands, the window and its panels, dialogs and the
   command line, from the other folders of `docs/reference/`;
 * Part VII — formulas, the Advisor's rules, shortcuts, ribbon controls and the

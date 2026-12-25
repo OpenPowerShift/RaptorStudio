@@ -1,4 +1,4 @@
-"""RAPTOR Studio UI smoke test (offscreen). Test-and-report only.
+"""Swallowtail UI smoke test (offscreen). Test-and-report only.
 
 Harness (modal stubs, Recorder, the `TOTAL:` footer) comes from
 `_sweep_base.py`; the checks below are this sweep's own.

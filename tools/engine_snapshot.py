@@ -11,7 +11,7 @@ own `NumRuns` and records a SHA-256 (plus line count) of each artifact:
 * ``eor``/``fr`` -- the End-of-Run report and the Raptor 7 part of the
   Final Results report (everything before ``***EXTENDED_RESULTS***``)
 * ``fr_ext``   -- the Final Results' ``***EXTENDED_RESULTS***`` section,
-  Raptor Studio's own measures. Kept apart so a change to them never moves
+  Swallowtail's own measures. Kept apart so a change to them never moves
   the ``fr`` hash of the legacy text.
 * ``sd``       -- the `/sd` draw log (every random draw, in order)
 * ``capacity`` -- capacity-plot lines (empty for most models)

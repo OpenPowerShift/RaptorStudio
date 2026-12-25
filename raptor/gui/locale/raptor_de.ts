@@ -274,8 +274,8 @@
       <translation>Beenden</translation>
     </message>
     <message>
-      <source>Quit RAPTOR Studio (Ctrl+Q)</source>
-      <translation>RAPTOR Studio beenden (Ctrl+Q)</translation>
+      <source>Quit Swallowtail (Ctrl+Q)</source>
+      <translation>Swallowtail beenden (Ctrl+Q)</translation>
     </message>
     <message>
       <source>Print…</source>
@@ -1462,8 +1462,8 @@
       <translation>Info</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio — version, credits and licence</source>
-      <translation>Über RAPTOR Studio — Version, Mitwirkende und Lizenz</translation>
+      <source>About Swallowtail — version, credits and licence</source>
+      <translation>Über Swallowtail — Version, Mitwirkende und Lizenz</translation>
     </message>
     <message>
       <source>Report Issue</source>
@@ -1485,12 +1485,12 @@
   <context>
     <name>Gui</name>
     <message>
-      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
-      <translation>In RAPTOR Studio ist ein unerwarteter Fehler aufgetreten {details}. Ihr Modell ist möglicherweise nicht gespeichert. Die Einzelheiten stehen in {log}; speichern Sie am besten in einer neuen Datei.</translation>
+      <source>Swallowtail hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
+      <translation>In Swallowtail ist ein unerwarteter Fehler aufgetreten {details}. Ihr Modell ist möglicherweise nicht gespeichert. Die Einzelheiten stehen in {log}; speichern Sie am besten in einer neuen Datei.</translation>
     </message>
     <message>
-      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved; consider saving to a new file.</source>
-      <translation>In RAPTOR Studio ist ein unerwarteter Fehler aufgetreten {details}. Ihr Modell ist möglicherweise nicht gespeichert; speichern Sie am besten in einer neuen Datei.</translation>
+      <source>Swallowtail hit an unexpected error {details}. Your model may not be saved; consider saving to a new file.</source>
+      <translation>In Swallowtail ist ein unerwarteter Fehler aufgetreten {details}. Ihr Modell ist möglicherweise nicht gespeichert; speichern Sie am besten in einer neuen Datei.</translation>
     </message>
     <message>
       <source>Unexpected Error</source>
@@ -2285,8 +2285,8 @@
       <translation>Lernen</translation>
     </message>
     <message>
-      <source>Show this page when RAPTOR Studio starts</source>
-      <translation>Diese Seite beim Start von RAPTOR Studio anzeigen</translation>
+      <source>Show this page when Swallowtail starts</source>
+      <translation>Diese Seite beim Start von Swallowtail anzeigen</translation>
     </message>
     <message>
       <source>Did you know?</source>
@@ -3465,8 +3465,8 @@ Am Ende jedes Zeitpunkts: Es wird gewartet, bis alles abgeschlossen ist, was zur
       <translation>Import fehlgeschlagen</translation>
     </message>
     <message>
-      <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
-      <translation>Diese Datei ist kein Debugregel-Export von Raptor Studio (die Haltepunktliste fehlt). Es wurde nichts geändert.</translation>
+      <source>This file is not a Swallowtail debug-rules export (missing the breakpoints list). Nothing was changed.</source>
+      <translation>Diese Datei ist kein Debugregel-Export von Swallowtail (die Haltepunktliste fehlt). Es wurde nichts geändert.</translation>
     </message>
     <message>
       <source>{name} changes</source>
@@ -4917,8 +4917,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Oberflächenskalierung:</translation>
     </message>
     <message>
-      <source>Enlarges text, spacing and controls together for a high-DPI or low-vision display. 100% is the design size; takes effect after you restart RAPTOR Studio.</source>
-      <translation>Vergrößert Text, Abstände und Bedienelemente gemeinsam für hochauflösende Bildschirme oder bei Sehschwäche. 100% ist die Entwurfsgröße; wirkt nach dem Neustart von RAPTOR Studio.</translation>
+      <source>Enlarges text, spacing and controls together for a high-DPI or low-vision display. 100% is the design size; takes effect after you restart Swallowtail.</source>
+      <translation>Vergrößert Text, Abstände und Bedienelemente gemeinsam für hochauflösende Bildschirme oder bei Sehschwäche. 100% ist die Entwurfsgröße; wirkt nach dem Neustart von Swallowtail.</translation>
     </message>
     <message>
       <source>High-contrast colours</source>
@@ -5545,8 +5545,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Unbegrenzt</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to apply the interface scale and language</source>
-      <translation>Einstellungen gespeichert — starten Sie RAPTOR Studio neu, um Skalierung und Sprache der Oberfläche zu übernehmen</translation>
+      <source>Preferences saved — restart Swallowtail to apply the interface scale and language</source>
+      <translation>Einstellungen gespeichert — starten Sie Swallowtail neu, um Skalierung und Sprache der Oberfläche zu übernehmen</translation>
     </message>
     <message>
       <source>antithetic</source>
@@ -5617,12 +5617,12 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Einzelausfallstellen</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to change language</source>
-      <translation>Einstellungen gespeichert — starten Sie RAPTOR Studio neu, um die Sprache zu ändern</translation>
+      <source>Preferences saved — restart Swallowtail to change language</source>
+      <translation>Einstellungen gespeichert — starten Sie Swallowtail neu, um die Sprache zu ändern</translation>
     </message>
     <message>
-      <source>Preferences saved — restart RAPTOR Studio to apply the interface scale</source>
-      <translation>Einstellungen gespeichert — starten Sie RAPTOR Studio neu, um die Oberflächenskalierung zu übernehmen</translation>
+      <source>Preferences saved — restart Swallowtail to apply the interface scale</source>
+      <translation>Einstellungen gespeichert — starten Sie Swallowtail neu, um die Oberflächenskalierung zu übernehmen</translation>
     </message>
     <message>
       <source>Preferences saved</source>
@@ -6013,8 +6013,8 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Reduziertes RAPTOR-Modell speichern</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Models (*.rbds)</source>
-      <translation>RAPTOR-Studio-Modelle (*.rbds)</translation>
+      <source>Swallowtail Models (*.rbds)</source>
+      <translation>Swallowtail-Modelle (*.rbds)</translation>
     </message>
     <message>
       <source>Export PDF</source>
@@ -6489,8 +6489,8 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Neues Modell erstellt — klicken Sie auf „Block hinzufügen“ und dann auf die Zeichenfläche, um Ihr Diagramm aufzubauen</translation>
     </message>
     <message>
-      <source>RAPTOR Studio</source>
-      <translation>RAPTOR Studio</translation>
+      <source>Swallowtail</source>
+      <translation>Swallowtail</translation>
     </message>
     <message>
       <source>Open RBD File</source>
@@ -6525,12 +6525,12 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>{n} Überwachungsausdruck/-ausdrücke</translation>
     </message>
     <message>
-      <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
-      <translation>Alle RAPTOR-Modelle (*.rbds *.rbdz *.rbd);;RAPTOR-Studio-Modelle (*.rbds);;RAPTOR-Studio-Modelle mit Ergebnissen (*.rbdz);;Klassisches RAPTOR (*.rbd)</translation>
+      <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;Swallowtail Models (*.rbds);;Swallowtail Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
+      <translation>Alle RAPTOR-Modelle (*.rbds *.rbdz *.rbd);;Swallowtail-Modelle (*.rbds);;Swallowtail-Modelle mit Ergebnissen (*.rbdz);;Klassisches RAPTOR (*.rbd)</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
-      <translation>RAPTOR-Studio-Modelle (*.rbds);;RAPTOR-Studio-Modelle mit Ergebnissen (*.rbdz);;Klassisches RAPTOR (*.rbd)</translation>
+      <source>Swallowtail Models (*.rbds);;Swallowtail Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
+      <translation>Swallowtail-Modelle (*.rbds);;Swallowtail-Modelle mit Ergebnissen (*.rbdz);;Klassisches RAPTOR (*.rbd)</translation>
     </message>
     <message>
       <source>Protected File</source>
@@ -6697,8 +6697,8 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
       <translation>Öffnen der Version fehlgeschlagen</translation>
     </message>
     <message>
-      <source>File Changed Outside RAPTOR Studio</source>
-      <translation>Datei außerhalb von RAPTOR Studio geändert</translation>
+      <source>File Changed Outside Swallowtail</source>
+      <translation>Datei außerhalb von Swallowtail geändert</translation>
     </message>
     <message>
       <source>The results saved in the file are not kept in History; restoring removes them.</source>
@@ -6937,8 +6937,8 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
       <translation>Der GitHub-Issue-Tracker wird geöffnet</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio</source>
-      <translation>Über RAPTOR Studio</translation>
+      <source>About Swallowtail</source>
+      <translation>Über Swallowtail</translation>
     </message>
     <message>
       <source>The PDF manual is not installed with this copy.</source>
@@ -6949,16 +6949,16 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
       <translation>PDF-Handbuch nicht gefunden</translation>
     </message>
     <message>
-      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+      <source>The PDF manual is not installed with this copy of Swallowtail.
 
 Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
-      <translation>Das PDF-Handbuch ist bei dieser Installation von RAPTOR Studio nicht enthalten.
+      <translation>Das PDF-Handbuch ist bei dieser Installation von Swallowtail nicht enthalten.
 
 Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder installieren Sie ein Paket, das manual/raptor-studio-manual.pdf enthält.</translation>
     </message>
     <message>
-      <source>RAPTOR Studio Help</source>
-      <translation>Hilfe zu RAPTOR Studio</translation>
+      <source>Swallowtail Help</source>
+      <translation>Hilfe zu Swallowtail</translation>
     </message>
     <message>
       <source>Find in page  (Enter=next, Shift+Enter=previous)</source>
@@ -9075,8 +9075,8 @@ Fortfahren?</translation>
       <translation>Datei wählen…</translation>
     </message>
     <message>
-      <source>RAPTOR Studio model (*.rbds)</source>
-      <translation>RAPTOR-Studio-Modell (*.rbds)</translation>
+      <source>Swallowtail model (*.rbds)</source>
+      <translation>Swallowtail-Modell (*.rbds)</translation>
     </message>
     <message>
       <source>Repeat the selected block, or add a copy or a part type…</source>
@@ -17827,8 +17827,12 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Gelb %</translation>
     </message>
     <message>
-      <source>The PDF manual is not installed with this copy of RAPTOR Studio. Download it from the documentation site.</source>
-      <translation>Das PDF-Handbuch ist in dieser Installation von RAPTOR Studio nicht enthalten. Laden Sie es von der Dokumentationsseite herunter.</translation>
+      <source>RAPTOR Studio</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.</source>
+      <translation>Das PDF-Handbuch ist in dieser Installation von Swallowtail nicht enthalten. Laden Sie es von der Dokumentationsseite herunter.</translation>
     </message>
     <message>
       <source>Arrange</source>
@@ -17927,8 +17931,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Beenden</translation>
     </message>
     <message>
-      <source>Quit RAPTOR Studio (Ctrl+Q)</source>
-      <translation>RAPTOR Studio beenden (Ctrl+Q)</translation>
+      <source>Quit Swallowtail (Ctrl+Q)</source>
+      <translation>Swallowtail beenden (Ctrl+Q)</translation>
     </message>
     <message>
       <source>Print diagrams, simulation results and the Weak Link analysis with a project title block (Ctrl+P)</source>
@@ -18839,8 +18843,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Info</translation>
     </message>
     <message>
-      <source>About RAPTOR Studio — version, credits and licence</source>
-      <translation>Über RAPTOR Studio — Version, Mitwirkende und Lizenz</translation>
+      <source>About Swallowtail — version, credits and licence</source>
+      <translation>Über Swallowtail — Version, Mitwirkende und Lizenz</translation>
     </message>
     <message>
       <source>Report Issue</source>
@@ -21215,8 +21219,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Reduzierter AWB-Modellexport</translation>
     </message>
     <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR-Studio-Diagramm</translation>
+      <source>Swallowtail diagram</source>
+      <translation>Swallowtail-Diagramm</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -21431,8 +21435,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Zoom (%):</translation>
     </message>
     <message>
-      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
-      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio ist ein Werkzeug zur Zuverlässigkeitssimulation mit offen einsehbarem Quellcode. Es modelliert Systeme als Zuverlässigkeitsblockdiagramme und simuliert Tausende von Missionsversuchen; daraus entstehen Ergebnisse zu Zuverlässigkeit, Verfügbarkeit und Instandhaltbarkeit sowie zu Kosten, Kapazität, Ersatzteilversorgung und Schwachstellen.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Mitwirkende.&lt;/b&gt; RAPTOR wurde ursprünglich bei ARINC von Chuck Carter, Steve Brown, Tony Malerich und Elizabeth Grimes entwickelt. Unser Dank gilt &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; für die öffentliche Freigabe von RAPTOR unter der &lt;b&gt;Booz Allen Public License&lt;/b&gt;; ohne sie gäbe es diese Portierung nicht.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Lizenz.&lt;/b&gt; Das von Raptor 7 abgeleitete Material steht unter der &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); der neue Code dieser Portierung steht unter der &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Erstellt mit Qt for Python (LGPL-3.0). Siehe LICENSE, NOTICE.md und THIRD_PARTY_NOTICES.md in der Distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
+      <source>&lt;h3&gt;Swallowtail %1&lt;/h3&gt;&lt;p&gt;Swallowtail is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
+      <translation>&lt;h3&gt;Swallowtail %1&lt;/h3&gt;&lt;p&gt;Swallowtail ist ein Werkzeug zur Zuverlässigkeitssimulation mit offen einsehbarem Quellcode. Es modelliert Systeme als Zuverlässigkeitsblockdiagramme und simuliert Tausende von Missionsversuchen; daraus entstehen Ergebnisse zu Zuverlässigkeit, Verfügbarkeit und Instandhaltbarkeit sowie zu Kosten, Kapazität, Ersatzteilversorgung und Schwachstellen.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Mitwirkende.&lt;/b&gt; RAPTOR wurde ursprünglich bei ARINC von Chuck Carter, Steve Brown, Tony Malerich und Elizabeth Grimes entwickelt. Unser Dank gilt &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; für die öffentliche Freigabe von RAPTOR unter der &lt;b&gt;Booz Allen Public License&lt;/b&gt;; ohne sie gäbe es diese Portierung nicht.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Lizenz.&lt;/b&gt; Das von Raptor 7 abgeleitete Material steht unter der &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); der neue Code dieser Portierung steht unter der &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Erstellt mit Qt for Python (LGPL-3.0). Siehe LICENSE, NOTICE.md und THIRD_PARTY_NOTICES.md in der Distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
       <source>The User Guide: reliability simulation from scratch</source>
@@ -22267,8 +22271,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Für diese Ergebnisse war die Schwachstellenanalyse ausgeschaltet. Schalten Sie sie im Abschnitt „Analyse“ des Ausführungsbereichs ein und führen Sie das Modell erneut aus, um die Kennzahlen jedes Elements zu sehen.</translation>
     </message>
     <message>
-      <source>RAPTOR Studio report</source>
-      <translation>RAPTOR-Studio-Bericht</translation>
+      <source>Swallowtail report</source>
+      <translation>Swallowtail-Bericht</translation>
     </message>
     <message>
       <source>the printer could not be opened</source>
@@ -23593,8 +23597,8 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>In</translation>
     </message>
     <message>
-      <source>RAPTOR Studio %1</source>
-      <translation>RAPTOR Studio %1</translation>
+      <source>Swallowtail %1</source>
+      <translation>Swallowtail %1</translation>
     </message>
     <message>
       <source>Could not open %1: %2</source>
@@ -25651,8 +25655,8 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>Die .rbd-Datei wurde mit diesem Layout gespeichert, aber %1</translation>
     </message>
     <message>
-      <source>%1 is open in another RAPTOR Studio window. Close that window or save to a different file.</source>
-      <translation>%1 ist in einem anderen RAPTOR-Studio-Fenster geöffnet. Schließen Sie dieses Fenster oder speichern Sie in einer anderen Datei.</translation>
+      <source>%1 is open in another Swallowtail window. Close that window or save to a different file.</source>
+      <translation>%1 ist in einem anderen Swallowtail-Fenster geöffnet. Schließen Sie dieses Fenster oder speichern Sie in einer anderen Datei.</translation>
     </message>
     <message>
       <source>Could not create a new model:
@@ -25747,10 +25751,10 @@ Fortfahren?</translation>
     <message>
       <source>The Help page %1 is missing from this installation.
 
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
+From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall Swallowtail from a package that includes help-site.zip.</source>
       <translation>Die Hilfeseite %1 fehlt in dieser Installation.
 
-Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `npm run build:app` in docs-site/), um die Offline-Hilfe neu zu erstellen. Installieren Sie RAPTOR Studio andernfalls aus einem Paket neu, das help-site.zip enthält.</translation>
+Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `npm run build:app` in docs-site/), um die Offline-Hilfe neu zu erstellen. Installieren Sie Swallowtail andernfalls aus einem Paket neu, das help-site.zip enthält.</translation>
     </message>
     <message>
       <source>%1 not found</source>
@@ -27877,8 +27881,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>%1 verursacht %2 der Systemausfallzeit.</translation>
     </message>
     <message>
-      <source>%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (RAPTOR Studio's own canvas has no edge). Split the model into hierarchies to fit it.</source>
-      <translation>%1 Element(e) liegen außerhalb der 150 x 100 großen Zeichenfläche von Raptor 7, daher kann Raptor 7 sie nicht anzeigen (die Zeichenfläche von RAPTOR Studio hat keinen Rand). Teilen Sie das Modell in Hierarchien auf, damit es passt.</translation>
+      <source>%1 element(s) lie outside Raptor 7's 150 x 100 canvas, so Raptor 7 cannot show them (Swallowtail's own canvas has no edge). Split the model into hierarchies to fit it.</source>
+      <translation>%1 Element(e) liegen außerhalb der 150 x 100 großen Zeichenfläche von Raptor 7, daher kann Raptor 7 sie nicht anzeigen (die Zeichenfläche von Swallowtail hat keinen Rand). Teilen Sie das Modell in Hierarchien auf, damit es passt.</translation>
     </message>
     <message>
       <source>Annotation %1</source>

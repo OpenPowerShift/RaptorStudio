@@ -51,7 +51,7 @@ class _Window(QMainWindow):
 def run(qapp):                                              # noqa: F811
     """A window with a bar and a beacon, a run begun and under way."""
     win = _Window()
-    win.setWindowTitle("RAPTOR Studio — WindFarm7.rbds*")
+    win.setWindowTitle("Swallowtail — WindFarm7.rbds*")
     win.bar = QProgressBar(win)
     win.bar.setRange(0, 100)
     win.bar.setValue(100)                                   # left by the last run
@@ -68,13 +68,13 @@ def test_the_title_leads_with_the_progress_and_the_model(run):
     run.bar.setValue(43)
     run.beacon.note_eta("≈ 12 min left")
     run.beacon.refresh()
-    assert run.windowTitle() == "43% · ≈ 12 min left · WindFarm7.rbds* — RAPTOR Studio"
+    assert run.windowTitle() == "43% · ≈ 12 min left · WindFarm7.rbds* — Swallowtail"
     # saving the model meanwhile keeps the progress
-    run.setWindowTitle("RAPTOR Studio — WindFarm7.rbds")
-    assert run.windowTitle() == "43% · ≈ 12 min left · WindFarm7.rbds — RAPTOR Studio"
+    run.setWindowTitle("Swallowtail — WindFarm7.rbds")
+    assert run.windowTitle() == "43% · ≈ 12 min left · WindFarm7.rbds — Swallowtail"
     run._run_in_progress = False
     run.beacon.refresh()
-    assert run.windowTitle() == "RAPTOR Studio — WindFarm7.rbds"
+    assert run.windowTitle() == "Swallowtail — WindFarm7.rbds"
     assert run.beacon._button.log[-1] is None
 
 
@@ -123,7 +123,7 @@ def test_a_finished_run_tells_a_user_who_is_elsewhere(run, monkeypatch):
     run.beacon.completed(10000, "97.2 %")
     assert run.beacon._notifier.sent == [
         ("WindFarm7.rbds: 10,000 runs finished", "Availability 97.2 %", False)]
-    assert run.windowTitle() == "RAPTOR Studio — WindFarm7.rbds*"
+    assert run.windowTitle() == "Swallowtail — WindFarm7.rbds*"
 
 
 @pytest.mark.parametrize("why", ["looking", "short", "switched off"])

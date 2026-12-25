@@ -95,7 +95,7 @@ control is disabled. Messages that matter stay longer.
 |Run clock |*Run 3 of 10*, the simulated time while *Animate* is on, the run
 mode (*Running (8 cores)*, *Paused*, *Stopping (8 cores)*) and the time left.
 Hover for the full sentence and the expected completion time. The time left
-appears after about 5 seconds. RAPTOR Studio works it out again every 5 seconds
+appears after about 5 seconds. Swallowtail works it out again every 5 seconds
 from the speed of the last 30 seconds, and counts the time it takes to add the
 finished runs to the results.
 |Progress |The run's percentage and, during a save or export, the same kind of
@@ -117,21 +117,21 @@ has. Click to change it.
 |===
 
 A message that is passing never pushes the run's numbers off the bar: the
-readouts step aside until the message clears. On a narrow window, RAPTOR Studio
+readouts step aside until the message clears. On a narrow window, Swallowtail
 removes the run mode first, then the *Run* and *t =* captions.
 
 [[run-progress-minimized]]
 === Following a run with the window minimised
 
-You do not have to open RAPTOR Studio to see how a run is going:
+You do not have to open Swallowtail to see how a run is going:
 
 * *The window title* leads with the progress, for example *43% · ≈ 12 min left ·
-WindFarm7.rbds — RAPTOR Studio*. Most desktops show the title when you point at
+WindFarm7.rbds — Swallowtail*. Most desktops show the title when you point at
 the taskbar button. After the last run it reads *Preparing results*.
 * *The taskbar button* shows the same progress. On Windows the button fills up,
 and turns yellow while the run is paused and red if it fails. On macOS the Dock
 icon carries the percentage. KDE's task manager and Ubuntu's dock draw a small
-bar when RAPTOR Studio's launcher is installed: the Linux packages install it,
+bar when Swallowtail's launcher is installed: the Linux packages install it,
 and `raptor register-file-types` does so for a pip install. Other desktops,
 plain GNOME included, show no bar.
 * *A notification* says when the run finishes, fails or needs an answer, if you
@@ -154,7 +154,7 @@ does the same.
 History…*, *Preferences…*, *About*, *Close*, *Quit*, *Differences…*, and the AI
 Assistant link. The page also holds the recent files, *More examples*, *All
 recent files*, the *Learn* buttons, the *Did you know?* tip card, and *Show this
-page when RAPTOR Studio starts*.
+page when Swallowtail starts*.
 |*New* |Starting examples in *Basics*, *Advanced*, and *Tutorial Examples*.
 Each card names the feature it exercises.
 |*Recent* |The recent files, with a search field and *Browse…*. Right-click a
@@ -189,7 +189,7 @@ right-click the title bar and choose *Float Window*, to put it in its own
 window. To dock it again, click *Redock* in its title bar or double-click the
 title bar; right-clicking a floating bottom panel also offers *Dock at Bottom*.
 +
-Where the desktop lets RAPTOR Studio see the drop (Windows, macOS,
+Where the desktop lets Swallowtail see the drop (Windows, macOS,
 Linux on X11), dropping the window on the main window also docks it: a side
 panel goes to the nearer side, a bottom panel to the bottom. On a Linux
 Wayland desktop the window manager moves the window, so use *Redock* instead.
@@ -204,7 +204,7 @@ docked and open, and forgets the saved layout (also in *Run a Command…*,
 *Ctrl+Shift+P*).
 * A side panel closed with its title-bar ✕ collapses to a rotated label;
 click the label, or the panel's ribbon button, to open it again.
-* RAPTOR Studio saves the layout when the window closes and restores it next
+* Swallowtail saves the layout when the window closes and restores it next
 time.
 
 The Results panel can be floated with *Results ▸ Float Window*. Closing that
@@ -220,7 +220,7 @@ nothing in it, or with a new model you have not touched, is reused
 instead. If the file you choose is already open, that window is brought
 forward rather than opening it twice.
 
-Each window is a whole RAPTOR Studio window with its own model, undo
+Each window is a whole Swallowtail window with its own model, undo
 history and results. To keep the older behaviour, where opening a model
 replaces the one in the window, set *Preferences ▸ Working ▸ Open another
 model in* to *this window*.

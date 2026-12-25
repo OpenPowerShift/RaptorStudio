@@ -1,12 +1,12 @@
 ---
 name: RAPTOR reference documentation
-description: Use this skill whenever you write, review, restructure or fix RAPTOR Studio reference documentation or in-app context-sensitive help: docs/manual.adoc, docs/reference/ (commands, window, dialogs, topics, cli), docs/help.adoc, the Help ribbon, F1 targets, dialog Help buttons, reference anchors, or the Reference section of the Antora site. It defines the required structure, the two-expert review gate (technical reference review and technical English review), and the checks that must pass before a page is accepted.
+description: Use this skill whenever you write, review, restructure or fix Swallowtail reference documentation or in-app context-sensitive help: docs/manual.adoc, docs/reference/ (commands, window, dialogs, topics, cli), docs/help.adoc, the Help ribbon, F1 targets, dialog Help buttons, reference anchors, or the Reference section of the Antora site. It defines the required structure, the two-expert review gate (technical reference review and technical English review), and the checks that must pass before a page is accepted.
 ---
 
 # RAPTOR reference documentation
 
 This skill is the house style and quality gate for the reference layer of
-RAPTOR Studio's documentation. The reference layer answers one question:
+Swallowtail's documentation. The reference layer answers one question:
 **"What is this control, what does it do, and what happens when I use it?"**
 It is not a tutorial and not a design essay. A reader arrives with the
 application open, a specific control in front of them, and no patience for
