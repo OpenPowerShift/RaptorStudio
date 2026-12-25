@@ -32,6 +32,16 @@ The aim is for these cases to carry the proof that the golden models carry now.
 Do not delete a golden model because a case here looks similar: first show that the cases catch
 the same deliberate faults.
 
+## Showing that the cases catch faults
+
+`python tools/fault_trial.py nodes pool -n 60 -j 8` breaks the named engine modules on purpose, one small
+fault at a time, and says which tests notice first: the rule cases, `tests/behaviour`, or only a
+golden model. A fault that only a golden model catches names a missing case. Nothing on disk is changed,
+but do not edit the repository while it runs. All the faults in one module take 3 to 10 minutes; `-n 60` takes a sample.
+
+A fault that nothing catches is not always a gap. Many make no difference, such as `>` for `>=` where
+the two values cannot be equal.
+
 ## Adding a case
 
 1. Pick one rule. If the sentence needs "and", it is probably two cases.
@@ -42,6 +52,11 @@ the same deliberate faults.
    options, on the *Files & Reports* tab, tick *Final results*, *End of run* and *Detailed event log*.
    Run it, and save the three files as `final.txt`, `endofrun.txt` and `events.txt` in `DIR/<name>/`.
 5. Run `python -m tests.rules.captures store DIR`.
+
+## Rules that are not one model
+
+`test_direct_rules.py` holds the few rules that a single model cannot show: about every pair of
+node states, every run after the first, every way to share out flow, and chance.
 
 ## Reading an answer
 
