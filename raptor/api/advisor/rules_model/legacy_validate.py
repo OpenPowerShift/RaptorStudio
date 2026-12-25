@@ -14,7 +14,23 @@ from raptor.api.advisor.finding import Finding, Target
 from raptor.api.advisor.registry import rule
 
 _ELEMENT = re.compile(r"^(Block|Node|Event|Hierarchy) (\d+) '(.*)'$")
+#: The engine's run checks (raptor/core/engine/model_checks.py) name an
+#: element without its id: "block 'Gen_A'".
+_NAMED = re.compile(r"^(block|node) '(.*)'$")
 _KINDS = {"Block": "block", "Node": "node", "Event": "event", "Hierarchy": "hier"}
+
+
+def _target(ctx: ModelContext, element: str) -> tuple[Target, ...]:
+    m = _ELEMENT.match(element)
+    if m:
+        return (Target(_KINDS[m.group(1)], int(m.group(2)), m.group(3)),)
+    m = _NAMED.match(element)
+    if m:
+        rows = ctx.blocks if m.group(1) == "block" else ctx.nodes
+        hits = [r for r in rows if str(r.get("name", "")) == m.group(2)]
+        if len(hits) == 1:
+            return (Target(m.group(1), int(hits[0]["id"]), m.group(2)),)
+    return ()
 
 
 @rule("M-VAL-000", title="Model validation", category="structure",
@@ -25,12 +41,9 @@ def validation(ctx: ModelContext) -> Iterable[Finding]:
         from raptor.api.validate import issues
         found = issues(ctx.rbd)
     for issue in found:
-        targets: tuple[Target, ...] = ()
         # every element kind gets a target, so Show can go to it (only
         # blocks did: overlapping nodes or events could not be found)
-        m = _ELEMENT.match(issue.element or "")
-        if m:
-            targets = (Target(_KINDS[m.group(1)], int(m.group(2)), m.group(3)),)
+        targets = _target(ctx, issue.element or "")
         is_error = issue.severity == "error"
         stacked = "is drawn on top of" in issue.message
         message = issue.message.split(" [RAPTOR Studio, ", 1)[0].rstrip()
