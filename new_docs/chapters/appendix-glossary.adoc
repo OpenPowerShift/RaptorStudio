@@ -27,7 +27,7 @@ what `system.ao` and the "Availability (Ao)" row report.
 replaying the run's event log. It gives the downtime, outage and failure
 shares (DTCI, DECI, FCI) and the cause of each (hands-on repair, waiting
 for a spare, waiting for a crew, planned maintenance). See
-<<ch-what-if>>.
+<<ch-drivers>>.
 
 |Availability
 |Fraction of time a system works. Answers: "is it selling soda right

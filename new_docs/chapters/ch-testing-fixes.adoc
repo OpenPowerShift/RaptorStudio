@@ -1,0 +1,479 @@
+[[ch-testing-fixes]]
+== Prove the Fix Before You Pay
+
+*Time: about 90 minutes, with runs of 40 minutes in all on 8
+cores.*
+*New ideas: tested changes on paired trials (Recommend and What If),
+and sensitivity.*
+
+=== You will learn
+
+* Say how precise a run is before you use it to compare.
+* Let *Recommend* propose and test changes, and see what it cannot see.
+* Test your own proposals with *What If*, and read the SE of a
+  difference.
+* Tell a real gain from noise, and a real gain from a gain that pays.
+* Find which inputs move the answer with *Sensitivity*.
+
+=== You need
+
+* <<ch-drivers>> finished. You also use the SE of a difference
+  (<<ch-trials>>), rates (<<ch-big-models>>), the crews and the crane
+  (<<ch-crews>>), and the price of a lost whole-farm hour, $907
+  (<<ch-cost>>).
+* The model `models/WindFarm9.rbds`: WindFarm8 with the approved
+  transformer-sharing scheme of <<ch-weaklink>> (repair 240 h, SD 72 h)
+  and one more rate, *Crew_response* (18 h). This rate is the mean wait
+  for a crew, and the 48 pitch, converter, control and yaw blocks use
+  it.
++
+opsmodel:WindFarm9[]
+
+=== The story
+
+The board read the report of <<ch-drivers>>: half of the lost energy is
+waiting, not hands-on work. Now the board has $40,000 a year for one
+more project, and three proposals:
+
+[cols="2,4,2",options="header"]
+|===
+|Proposal |What it does |Cost a year
+|A third crew (the site technician)
+|A third team of two technicians and a van.
+|$180,000
+|Priority call-out (the O&M contractor)
+|A crew on call out of hours and at weekends, where the site's safety
+rules allow a climb. The mean wait falls from 18 h to 9 h.
+|$500 extra a crew job × 52 jobs: $26,000
+|Drivetrain monitoring (the asset manager)
+|Vibration and oil sensors on each gearbox, main bearing and generator.
+Damage shows weeks before most such parts fail, so the crane is booked
+and rigged before the turbine stops: the 72 h mobilisation is no longer
+downtime.
+|$3,000 a turbine: $36,000
+|===
+
+A proposal pays when it gives back more energy than it costs. At $907 a
+whole-farm hour, it must save its cost ÷ $907 whole-farm hours a year:
+198 h for the third crew, 29 h for the call-out and 40 h for
+monitoring.
+
+As before, a *trial* is one 20-year life of the farm, with statistics
+from year 10 to year 20; the screens call it a *run*. Times are in
+hours. *Energy* is the delivered capacity fraction.
+
+=== Predict first
+
+Write down your guesses.
+
+. Which proposals save more whole-farm hours than they cost?
+. A third crew: more than 10 whole-farm hours a year, or fewer?
+. Drivetrain monitoring acts on the gearbox family, the largest loss
+  (<<ch-drivers>>). Does it pay?
+
+=== Run the model, and see how precise it is
+
+. Select *File → Open* and open `models/WindFarm9.rbds`.
+. Select the *Run* tab at the bottom of the window. In the row *Stop
+  early when*, select *Delivered capacity fraction*, and set the target
+  to **± 1 %**. Do not tick the box.
+. Leave *Trials* at **1,000**. Press kbd:[F5]. If the *Long simulation*
+  window opens, select *Run*. The run takes about 3 minutes on 8 cores.
+. Select the *Results* tab, then the *Overview* tab. The same row is
+  under the summary.
+
+[[fig-windfarm9-precision]]
+.How precise the run is
+image::windfarm9-precision.png["The Overview tab of Results after 1,000 runs. Under the summary, the row: Stop early when (not ticked), Delivered capacity fraction, is within ± 1.0 %, at 95 % confidence. The line under it says: Delivered capacity fraction is within ± 0.652 % of the lost flow after 1,000 runs. That is precise enough. The cards: Availability 0.998181195 ± 0.0001 (95 %); Delivered capacity fraction 0.973108128 ± 0.00018 (95 %), min 0.956890378, max 0.979611778; Reliability 0.0000; MTBDE 4.602k hours; MDT 7.964 hours; MTBM 150.9 hours; MMT 17.65 hours; System Failures 20.1."]
+
+The line under the row says that the energy "is within ± 0.652 % of
+the lost flow after 1,000 runs". The lost energy is 1 − 0.9731 =
+0.0269, and 0.65 % of it is 0.00018, as on the card: 1.5 whole-farm
+hours a year. This is the *margin* of the run, about 2 SE.
+
+The farm loses 0.0269 × 8,760 = 236 whole-farm hours a year
+($214,000), against 262 h without the scheme. Scroll down to the
+*Story*: "858 of 1000 runs (85.8 %) met the capacity target". The 97 %
+is counted over each ten-year trial; a yearly guarantee varies more
+(<<ch-capstone-windfarm>>).
+
+If you tick *Stop early when*, the next run stops when it reaches the
+target. Set the target first. The default, ± 10 % of the lost flow, is
+± 24 whole-farm hours a year, and this model meets it at 50 trials, the
+fewest that a run does. ± 1 % is ± 2.4 h. For a comparison, keep a
+fixed trial count.
+
+=== New idea: a tested change
+
+A finding such as "the transformer starts most of the downtime" is not
+a decision. A decision needs the change, its measured gain and its
+cost. Two tools test changes on a copy of the model: *Recommend*
+chooses the changes, and *What If* tests the changes that you choose.
+
+Both use *paired trials*. They run the model (*Base*) and each changed
+copy with the same seed, so trial 1 of the copy starts from the random
+numbers of trial 1 of Base (*common random numbers*). The mean of the
+trial-by-trial differences is the gain, and their SE is the *SE of the
+difference*.
+
+A gain is real when it is more than about 2 SE from zero. It pays when
+the saving minus the cost is more than about 2 SE above zero. With
+several changes, ask for a little more, because one of many can pass
+2 SE by chance: Recommend uses about 2.4 SE for four changes.
+
+A change in a fraction is given in *points*: one point is 0.01, so a
+gain of 0.451 points takes 97.311 % to 97.762 %. For the energy, 0.01
+points (0.0001) is 0.0001 × 8,760 = 0.88 whole-farm hours a year, or
+$795.
+
+==== Recommend
+
+. On the ribbon, select the *Analyse* tab. In the *What If* group, click
+  *Recommend…*.
+. Leave *Top drivers* at 3, *Trials* at 1,000 and *Material gain* as it
+  is. Click *Run*. It takes about 16 minutes on 8 cores.
+
+[[fig-windfarm9-recommend]]
+.Recommend: a change for each top driver, tested
+image::windfarm9-recommend.png["The Recommend changes window after the run: Top drivers 3, Trials 1,000, Material gain 5 % of downtime. The table has the columns Change, Measured effect, Availability gain, Downtime a run and Cost, with four rows: Substation_TX: halve the repair time, clearly helps, +0.0451 pts ± 0.0056 (P better 100 %), 39.5 hours less a run, run cost -$10,097; Grid_Connection: halve the repair time, clearly helps, +0.045 pts ± 0.0074 (P better 100 %), 39.5 hours less a run, run cost -$27,577.6; Substation_TX: a part that lasts twice as long, clearly helps, +0.0389 pts ± 0.0064 (P better 100 %), 34.1 hours less a run, run cost -$121,926; Feeder_B: halve the repair time, may help; run more trials, +0.00447 pts ± 0.0074 (P better 73 %), 3.91 hours less a run, run cost -$23,917.6. The caption under the table starts: Clearly helps: Substation_TX: halve the repair time, availability +0.0451 points (± 0.0056), downtime 39.5 hours less a run. 2 more change(s) clearly help. Measured, not priced: weigh each gain against its cost. The bar under it says: Done: 4 change(s) tested, 1,000 paired trials each. The buttons are Help, Apply, Copy, Play before and after, Run, Stop and Close."]
+
+Recommend takes the blocks that start the most *system downtime*
+(<<ch-drivers>>). For each, it tests one fixed step against the main
+cause of its outages, for example half the repair time or one more
+spare. *Clearly helps* means that the gain is real and removes at least
+5 % of the system downtime. No verdict weighs cost.
+
+Three changes *clearly help*: a shorter transformer repair (+0.0451
+availability points, SE 0.0056), a shorter grid repair, and a
+transformer that lasts twice as long. *Downtime a run* is the system
+downtime saved in a ten-year trial. *Cost* is the change in a trial's
+grand total, lost energy included. The screen gives no SE for it, but
+here the SE of a grand total is about $85,000, so these costs are
+noise.
+
+Two things limit this answer for Hillside:
+
+* *Recommend sees only what stops the whole farm.* Only the grid
+  connection and the transformer do that: about 8 + 8 = 16 hours a year
+  (by hand; the Availability card gives 0.001819 × 8,760 = 15.9 h). A
+  feeder fault cuts off six turbines, 6 whole-farm hours a year each,
+  but the farm still exports through the other feeder. The other 220 h
+  are lost one turbine or one feeder at a time, and Recommend cannot see
+  them. Feeder_B is in the list only because the turbine parts score
+  zero; its gain is noise. So Recommend never proposes a change to the
+  crews or the crane.
+* *The verdict is on availability,* the share of the time that the farm
+  sends any energy: the wrong measure for an owner who sells energy
+  (<<ch-weaklink>>).
+
+So use Recommend to find levers, and read their gains in your own
+measure. Halving the transformer repair saves 39.5 h of system downtime
+in a ten-year trial: 4 whole-farm hours a year, or $3,600.
+
+==== What If
+
+*What If* runs Base and each *scenario* that you type, on paired
+trials.
+
+. In the *What If* group, click *What If…*.
+. Click *Add blank*. In the new row, replace *Scenario* with **Third
+  crew**, and in *Changes (separate with ;)* type
+  **resource:Crews.units=3**.
+. Add two more blank rows: **Priority call-out** with
+  **rate:Crew_response=9**, and **Drivetrain monitoring** with
+  **rate:Crane_mobilisation=0**.
+. Leave *Trials* at 1,000. Click *Run*. It takes about 8 minutes on 8
+  cores.
+
+A rate change sets every field that uses the rate: the wait of all 48
+crew blocks, or the mobilisation of all 36 crane blocks.
+
+[[fig-windfarm9-whatif]]
+.What If with the board's three proposals
+image::windfarm9-whatif.png["The What If window. At the top: Scope Whole model, Block, Change, Add scenario, Add blank and Remove. The scenario table: Third crew with resource:Crews.units=3, Priority call-out with rate:Crew_response=9, Drivetrain monitoring with rate:Crane_mobilisation=0. Trials 1,000. The results table has the columns Scenario, Delivered capacity fraction, Change vs Base, Chance better and Change in time down per outage: Base 97.311 %; Third crew 97.313 %, +0.00193 pts ± 0.024, 56 %, +0.2035; Priority call-out 97.762 %, +0.451 pts ± 0.025, 100 %, -0.03961; Drivetrain monitoring 97.547 %, +0.236 pts ± 0.024, 100 %, -0.2765. The caption says: Priority call-out gives the largest gain in delivered capacity fraction: +0.451 points. With several scenarios, each is compared with Base; the largest is not a league table of noise. The buttons are Help, Copy, Play before and after, Run, Stop, Apply and Close."]
+
+The results table gives each scenario's *Delivered capacity fraction*,
+its *Change vs Base* in points, the *Chance better* that it is really
+better than Base, and the change in the time down per outage. The ± in
+the table is about 2 SE. The call-out gives +0.451 points ± 0.025, the
+monitoring +0.236 ± 0.024, and the third crew +0.002 ± 0.024: noise.
+
+=== Read the gain, and its noise
+
+[cols="3,3,3,2",options="header"]
+|===
+|Proposal |Whole-farm hours a year (SE) |Energy saved a year (SE) |Cost a year
+|Third crew |+0.2 (1.1) |$150 ($950) |$180,000
+|Priority call-out |+39.5 (1.1) |$35,800 ($950) |$26,000
+|Drivetrain monitoring |+20.7 (1.1) |$18,800 ($950) |$36,000
+|===
+
+One SE, 0.00012, is 0.00012 × 8,760 × $907 = $950 a year. The cost is
+fixed, so the saving minus the cost has the same SE:
+
+* *Third crew:* −$179,850. It does not pay.
+* *Priority call-out:* +$9,800, ten SE above zero. It pays.
+* *Drivetrain monitoring:* −$17,200, 18 SE below zero. It does not pay
+  on energy alone.
+
+That answers guess 1: only the call-out pays.
+
+*Copy* gives every measure of each scenario as text. Each *Grand total*
+there has an SE of about $85,000 a ten-year trial, because the costs of
+the gearbox exchanges and crane jobs change from trial to trial. No
+proposal changes how often a part fails, so price the energy saved, as
+in the table.
+
+==== Check it by hand
+
+****
+Priority call-out. The crews fix 52 faults a year (pitch 23.9, control
+17.5, converter 6.0, yaw 4.8). Each fault waits 9 h less and stops 1
+turbine of 12: 52 × 9 h ÷ 12 = 39 whole-farm hours a year.
+
+Drivetrain monitoring. Each turbine has 0.28 crane jobs a year: gearbox
+0.117, generator 0.10 and main bearing 0.064 (<<ch-weaklink>>). Each
+job waits 72 h less: 12 × 0.28 × 72 h ÷ 12 = 20 whole-farm hours a
+year.
+
+A third crew. The crews do 345 h of hands-on repair a year (6.6 h a
+job), so the crew pool is busy 345 ÷ 8,760 = 0.039 of the time. A fault
+finds both crews busy about 1 time in 1,300 (0.039² ÷ 2), and then
+waits about 3 h for the first crew to be free: in all, 0.01
+whole-farm hours a year. The 18 h is the wait for the shift, the drive
+and the weather, not a queue for a crew.
+****
+
+All three agree with the simulation within 1 SE. That answers guess 2:
+far fewer than 10 hours.
+
+The monitoring figure is a best case: it assumes that the sensors find
+every failure in time, the generator's too. A planned lift window could
+also save some of the wait without sensors. Either way the gain is 20
+to 30 h a year, under the 40 h that the monitoring costs. That answers
+guess 3: no, not on energy.
+
+==== A difference within noise is not a result
+
+The third crew gives +0.2 whole-farm hours a year, SE 1.1 h: less than
+1 SE. Do not report "+0.2 h", because another seed can give −0.5 h.
+Report what the trials can say: the gain is less than 2.4 h a year (the
+mean plus 2 SE), worth at most $2,200, for $180,000.
+
+In the *Copy* text, the availability of each scenario moves by a few
+thousandths of a point, but no proposal touches the transformer or the
+grid. That is what noise looks like.
+
+==== The SE of a difference, and the cost of more trials
+
+For two runs that are not paired, the SE of the difference is
+√(SE₁² + SE₂²) (<<ch-trials>>). For the call-out, that is
+√(0.0000894² + 0.0000854²) = 0.000124. The paired SE is 0.000123: the
+pairing removed only 1.76 % of the variance.
+
+In <<ch-trials>>, pairing saved most of the trials, because each part
+drew one life a trial. Here every block draws its failure and repair
+times from one shared stream (as in Raptor 7), and the stream runs on
+from one trial to the next. A change that moves one event, for example
+a crew wait in the first weeks of trial 1, moves every draw after it.
+So the two copies soon draw different numbers.
+
+The SE comes from the trial-by-trial differences, so it is honest
+whether pairing helped or not. Compare with the same seed, the same
+trials and the same number of cores.
+
+To halve an SE, run four times the trials: here 4,000 a scenario, about
+30 minutes. Do that only when the saving minus the cost is within 2 SE
+of zero.
+
+=== New idea: sensitivity
+
+Which other inputs move the answer? *Sensitivity* moves one input of
+one block at a time to a low and a high value (a mean × 0.5 and × 2, a
+stock or a crew ± 1). It runs each value on paired trials, and draws
+the swings as a *tornado*, widest at the top.
+
+. In the *Sensitivity* group, click *Sensitivity…*.
+. In *Metric*, select *Delivered capacity fraction*.
+. Leave *Inputs* at 10. Set *Trials* to **200**. Click *Run*. It takes
+  about 9 minutes on 8 cores.
+
+[[fig-windfarm9-sensitivity]]
+.Which inputs move the energy
+image::windfarm9-sensitivity.png["The Sensitivity window: Metric Delivered capacity fraction, Inputs 10, Trials 200. A tornado with the labels worse to the left and better to the right; light bars are the input at its low value, dark at its high value, hollow not distinguishable from no effect. Ten rows, widest first: Grid_Connection repair swing 0.161 pts, Substation_TX life 0.145, Substation_TX repair 0.143, Feeder_B repair 0.112, Feeder_A life 0.111, Feeder_B life 0.111, Grid_Connection life 0.111, Feeder_A repair 0.102, and Pitch_01 repair 0.0345 and Pitch_01 life 0.0193, both hollow. The caption says: Of the inputs screened, Grid_Connection repair has the largest swing on capacity_weighted_availability (0.161 pts from a base of 97.32 %). One-at-a-time: each input is shown alone. It cannot show interactions between inputs. Screened 10 of the 177 inputs that can be varied, chosen by this run's downtime share; ask for more to screen the rest."]
+
+The window chose its 10 inputs by their share of the system downtime:
+the grid connection, the transformer, the feeders, then Pitch_01. The
+widest bar, the grid repair, swings 0.161 points (14 whole-farm hours a
+year). The network operator does that repair, so it is a risk to watch,
+not a lever. The hollow Pitch_01 bars cannot be told from no effect.
+
+Sensitivity varies lives, repairs, maintenance intervals, stocks, pools
+and resources. It never varies a delay or a rate, so it cannot find the
+crew wait or the crane mobilisation. It also cannot find a family: the
+call-out moves all 48 crew blocks and gives 0.45 points, larger than
+any single input. To test a family, link its blocks to a rate
+(<<ch-big-models>>) and test the rate with *What If*.
+
+=== Answer the board
+
+[quote]
+____
+Fund the priority call-out. In 1,000 paired ten-year trials, it gives
+back 39.5 whole-farm hours a year (SE 1.1 h): $35,800 of energy for
+$26,000, a net gain of $9,800 a year, within the budget. The ten-year
+periods that meet 97 % rise from 858 in 1,000 to 985. It pays while the
+contractor cuts the mean wait to under about 11 h, at no more than
+about $650 a job.
+
+Drivetrain monitoring gives back 21 h a year ($18,800) for $36,000. It
+pays only if it also turns about one gearbox exchange in 50 into an
+up-tower repair (an exchange costs about $650,000). Ask the vendor for
+that record.
+
+A third crew gives back less than 2.4 h a year for $180,000: the crews
+do not queue.
+____
+
+To keep the change:
+
+. In *What If*, select *Priority call-out* in the results table (the
+  lower table).
+. Click *Apply*. If asked, select *Discard results & edit*. The change
+  is one undo step.
+. Press kbd:[F5]. The Story now says "985 of 1000 runs (98.5 %) met the
+  capacity target".
+
+Attribution says what happened in the design that you ran; only a
+tested change says what a fix gives. Here the transformer starts most
+of the system downtime, but the crew wait is the change that pays.
+
+.Limits of this model
+[NOTE]
+====
+* *Costs by hand.* The proposals' costs, and the scheme's $12,000 a
+  year, are not in the model (<<ch-capstone-windfarm>>).
+* *Energy, not repairs.* Monitoring can also find damage before it
+  spreads, and turn some exchanges into cheaper repairs. The model does
+  not count that: ask for the evidence before you count it.
+* *The call-out.* The model halves the mean wait and keeps its SD of
+  24 h, so the long waits fall too: waits over 48 h go from 7 % to 3 %
+  of the jobs. A real contract can cut the short waits and leave the
+  storms. It pays only if it cuts more than 6.6 h a job (a mean under
+  11.4 h). $500 a job is on the low side for night and weekend work.
+* *Only noise.* The SE covers the trial-to-trial noise, not whether the
+  contractor keeps the promise. Write the 9 h and the $500 a job into
+  the contract.
+* *The crews' other work.* The model's crews only repair. Real crews
+  also drive, service and inspect, so they queue a little more, but
+  not enough for a third crew to give 198 h.
+* *The tools.* Recommend judges on availability and gives no SE for its
+  cost. The line under *Stop early when* on the *Overview* does not
+  change when you change the measure there, so choose it in the *Run*
+  tab (issue #717). Sensitivity skips delays and rates (issue #719).
+* *One at a time.* *Sensitivity* cannot show inputs that matter only
+  together.
+* *Constant wind,* as in <<ch-capacity>>.
+====
+
+=== Check your understanding
+
+. A colleague writes "a third crew gives back 0.2 hours a year". What
+  should the board paper say?
+. Recommend says that halving the transformer repair *clearly helps*.
+  Is that a reason to fund it? How much energy is it worth a year?
+. At 9 h, up to what price a crew job does the priority call-out pay?
+. In *What If*, test the call-out and the monitoring together: one row,
+  with both changes separated by `;`. Before you run, predict: is the
+  gain more than, equal to, or less than the sum of the two?
+. Why is no gearbox in the *Sensitivity* tornado? How do you test the
+  gearbox family?
+
+
+.Answers
+[%collapsible]
+====
+. *An upper limit, not a gain:* less than 2.4 h a year (the mean plus
+  2 SE), worth at most $2,200 a year, for $180,000.
+. *No, not alone.* Recommend measures availability and does not weigh
+  cost. The change saves 39.5 h of system downtime in a ten-year trial:
+  4 whole-farm hours a year, or $3,600. A faster transformer repair
+  pays only if it costs less than that.
+. *About $690 a job.* 39.5 h × $907 = $35,800 a year, ÷ 52 jobs = $690.
+  With a margin of 2 SE ($1,900 a year), about $650.
+. *About the sum.* The run gives +0.673 points ± 0.024: 58.9 whole-farm
+  hours a year, against 39.5 + 20.7 = 60.2 h. The gap of 1 h is within
+  1 SE: noise. The two act on different jobs, so they add. When two
+  parts of one turbine are down at the same time, the farm loses that
+  energy once, but that overlap is under 1 h a year.
+. *Sensitivity chooses its inputs by their share of the system
+  downtime, and no turbine part stops the whole farm.* Also, one gearbox
+  is 1/12 of the family. Link the 12 gearboxes to a rate
+  (*Gearbox_scale* already sets their life, <<ch-big-models>>), and
+  test the rate with *What If*.
+====
+
+=== Going further: sweeps, Compare and Out of Service
+
+*Sweep.* What wait must the call-out contract promise? Select
+*Analyse*, then *Sweep…* in the *Sensitivity* group. In *Change*,
+select *Rate @Crew_response*. In the *From* row, type 6 to 18 in 5
+values. Click *Columns…* and tick *Delivered capacity fraction*, then
+click *Run*. It takes about 10 minutes at 1,000 trials; set *Trials
+each* to 200 for a quick look. The table gives no SE of the difference,
+so test the value that you choose with *What If*.
+
+[source,bash]
+----
+raptor sweep models/WindFarm9.rbds --vary rate:Crew_response=6:18:3 --metric Capacity_Weighted_Availability -j 8
+----
+
+*Compare.* Click *Compare…*, then *Add models ▸ From a file…*, choose
+`models/WindFarm8.rbds`, and click *Run* (about 4 minutes). The first
+column, *This model*, is WindFarm9. The best value is in bold, but a
+bold number can be noise (<<ch-trials>>).
+
+[source,bash]
+----
+raptor compare models/WindFarm8.rbds models/WindFarm9.rbds --metric Capacity_Weighted_Availability -j 8
+----
+
+*Out of Service.* What is the most that any transformer project can
+give? Right-click Substation_TX and select *Out of Service → Linked —
+never fails*. Press kbd:[F5] and select *Run Without Saving*. The mark
+on the canvas shows that the block is out of service; the results do
+not. The energy goes from 0.97311 to 0.97409: 8.6 whole-farm hours a
+year, or $7,800, and 952 of 1,000 trials meet 97 %. That is the cap on
+any transformer project. *Out of Service → In Service* puts the block
+back.
+
+*The command line.* `raptor recommend`, `raptor whatif` and `raptor
+sensitivity` do what the three windows do. Give `-j 8` for this
+chapter's numbers. `raptor sensitivity` chooses its inputs from the
+blocks' data, not from a run, so its list is different.
+
+[source,bash]
+----
+raptor recommend models/WindFarm9.rbds -j 8
+raptor whatif models/WindFarm9.rbds --change rate:Crew_response=9 --name "Priority call-out" -j 8
+raptor sensitivity models/WindFarm9.rbds --metric capacity_weighted_availability -n 200 -j 8
+----
+
+An AI assistant uses the MCP tools `recommend_changes`, `what_if` and
+`sensitivity`.
+
+=== What you learned
+
+* Set the stop-early target, and read the margin of a run before you
+  compare.
+* *Recommend* tests a fixed step for each top driver of the system
+  downtime. It cannot see a loss that never stops the whole system.
+* *What If* compares changes on paired trials. Read the gain in the
+  owner's measure, with its SE.
+* A gain within 2 SE of zero is not a result, but its upper limit can
+  still decide. A real gain pays only when it is more than its cost.
+* *Sensitivity* moves one input of one block at a time. To test a
+  family, use a rate and *What If*.
+
+Next chapter: an element with no life and no repair. An *event* works
+or fails at the one moment that the system needs it (<<ch-events>>).
