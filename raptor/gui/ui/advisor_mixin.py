@@ -216,7 +216,7 @@ class AdvisorMixin:
         from raptor.api.validate import Issue
         from raptor.gui.ui.preflight import issue_line
         known = {issue_line(i.element,
-                            i.message.split(" [RAPTOR Studio, ", 1)[0].rstrip())
+                            i.message.rstrip())
                  for i in validation if i.severity == "error"}
         return [Issue("error", "", line) for line in cached[1] if line not in known]
 

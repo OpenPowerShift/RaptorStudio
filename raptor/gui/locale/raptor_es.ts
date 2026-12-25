@@ -6951,10 +6951,10 @@ Los valores de los elementos se quedan como están, pero los elementos vinculado
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail.
 
-Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/swallowtail-manual.pdf.</source>
       <translation>El manual en PDF no está instalado con esta copia de Swallowtail.
 
-Descargue la última edición del sitio de documentación, o reinstale desde un paquete que incluya manual/raptor-studio-manual.pdf.</translation>
+Descargue la última edición del sitio de documentación, o reinstale desde un paquete que incluya manual/swallowtail-manual.pdf.</translation>
     </message>
     <message>
       <source>Swallowtail Help</source>
@@ -17825,10 +17825,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Yellow %</source>
       <translation>Amarillo %</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio</source>
-      <translation type="unfinished" />
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.</source>

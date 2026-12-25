@@ -9,7 +9,7 @@ Source revision {manual-revision}
 ifeval::["{manual-channel}" == "unstable"]
 This edition is built from the development version. It can describe features
 that are not in a release yet. The edition for the latest release is
-link:{manual-latest-url}[raptor-studio-manual.pdf].
+link:{manual-latest-url}[swallowtail-manual.pdf].
 endif::[]
 ifeval::["{manual-channel}" != "unstable"]
 This edition describes Swallowtail {manual-version}. If *Help → About* shows

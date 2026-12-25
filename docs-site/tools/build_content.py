@@ -34,7 +34,7 @@ NEW_DOCS = ROOT / "new_docs"
 DOCS = ROOT / "docs"
 BUILD = SITE / "build"
 
-COMPONENT = "raptor-studio"
+COMPONENT = "swallowtail"
 
 # ---------------------------------------------------------------------------
 # The map: canonical source -> Antora module/page

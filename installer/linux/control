@@ -1,7 +1,9 @@
-Package: raptor-studio
+Package: swallowtail
 Version: __VERSION__
 Section: science
 Priority: optional
+Conflicts: raptor-studio
+Replaces: raptor-studio
 Architecture: amd64
 Maintainer: OpenPowerShift <info@openpowershift.com>
 Depends: libegl1, libgl1, libxkbcommon0, libdbus-1-3, libfontconfig1,

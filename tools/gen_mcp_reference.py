@@ -31,7 +31,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 # Running this file as a script puts tools/ on sys.path, not the checkout
-# root, so an installed raptor-studio could shadow the checkout being
+# root, so an installed swallowtail could shadow the checkout being
 # documented.  The docs must describe this tree.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -875,7 +875,7 @@ def render() -> str:  # noqa: C901
         "# MCP tool reference",
         "",
         f"This is the exhaustive catalogue generated from the live "
-        f"`raptor-studio` server: **{len(tools)} tools** "
+        f"`swallowtail` server: **{len(tools)} tools** "
         f"({n_without_render} with `--no-render`), **"
         f"{len(fixed) + len(templates)} resources** and "
         f"**{len(prompts)} prompts**.  For installation, client setup, "

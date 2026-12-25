@@ -5173,7 +5173,7 @@
   "The Continue worker could not start:\n\n%1": "无法启动“继续”进程：\n\n%1",
   "The Help page %1 is missing from this installation.\n\nFrom a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall Swallowtail from a package that includes help-site.zip.": "此安装中缺少帮助页面 %1。\n\n如果使用源代码检出，请运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）以重建离线帮助。否则，请使用包含 help-site.zip 的安装包重新安装 Swallowtail。",
   "The Okabe–Ito set; repair is vermillion rather than pure red.": "Okabe–Ito 配色；修复为朱红色而非纯红色。",
-  "The PDF manual is not installed with this copy of Swallowtail.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "此 Swallowtail 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。",
+  "The PDF manual is not installed with this copy of Swallowtail.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/swallowtail-manual.pdf.": "此 Swallowtail 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/swallowtail-manual.pdf 的安装包重新安装。",
   "The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.": "此 Swallowtail 安装未包含 PDF 手册。请从文档网站下载。",
   "The PDF manual is not installed with this copy.": "此副本未安装 PDF 手册。",
   "The User Guide: reliability simulation from scratch": "用户指南：从零开始学习可靠性仿真",

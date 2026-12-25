@@ -157,10 +157,10 @@ def test_rejects_wrong_format_and_future_version():
         parse_rbds(json.dumps({"format": "other", "version": 1}))
     with pytest.raises(ValueError, match="format version 99, which is newer than"):
         parse_rbds(json.dumps({"format": FORMAT_ID, "version": 99,
-                               "meta": {"generator": "RAPTOR Studio 9.9.9"}}))
-    with pytest.raises(ValueError, match="saved by RAPTOR Studio 9.9.9.*saved as .rbd"):
+                               "meta": {"generator": "Swallowtail 9.9.9"}}))
+    with pytest.raises(ValueError, match="saved by Swallowtail 9.9.9.*saved as .rbd"):
         parse_rbds(json.dumps({"format": FORMAT_ID, "version": 99,
-                               "meta": {"generator": "RAPTOR Studio 9.9.9"}}))
+                               "meta": {"generator": "Swallowtail 9.9.9"}}))
 
 
 def test_gui_save_path_writes_and_reads_rbds(qapp, tmp_path):

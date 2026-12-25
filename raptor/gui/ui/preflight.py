@@ -346,7 +346,7 @@ def preflight_warnings(rbd) -> list[str]:
         The API/MCP no longer append the source location either (the same
         scrub applies to every user-facing surface); the Issues list must not quote source code at a modeller.
         """
-        return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
+        return msg.rstrip()
 
     return [issue_line(i.element, user_text(i.message))
             for i in for_user(issues(rbd))

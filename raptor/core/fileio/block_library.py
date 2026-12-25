@@ -4,7 +4,7 @@ Raptor 7's `.rbl` text format is read and written by `raptor.core.fileio.rbl` (b
 Raptor 7's own export and to its shipped `ch20.rbl`); that is the default here. A JSON format is
 kept as well, chosen by a `.json` extension::
 
-    {"format": "raptor-studio-block-library", "version": 1,
+    {"format": "swallowtail-block-library", "version": 1,
      "templates": [{"name": "SolarP_500W", "row": {..BLOCK_DATA..}}]}
 
 Each template row written is a full BLOCK_DATA row (the same dicts the .rbd
@@ -19,10 +19,11 @@ from __future__ import annotations
 
 import json
 
+from raptor.core.former_name import is_format
 from raptor.core.atomic_io import atomic_write, atomic_write_text
 from raptor.core.fileio.untrusted import load_json
 
-FORMAT_ID = "raptor-studio-block-library"
+FORMAT_ID = "swallowtail-block-library"
 VERSION = 1
 
 
@@ -90,7 +91,7 @@ def load_library(path: str) -> list[dict]:
             doc = load_json(f.read().decode("utf-8"))
         except ValueError as exc:
             raise ValueError(f"{path}: not a {FORMAT_ID} file ({exc})") from exc
-    if not isinstance(doc, dict) or doc.get("format") != FORMAT_ID:
+    if not isinstance(doc, dict) or not is_format(doc.get("format"), FORMAT_ID):
         raise ValueError(f"{path}: not a {FORMAT_ID} file")
     templates = doc.get("templates", [])
     if not isinstance(templates, list) or not all(

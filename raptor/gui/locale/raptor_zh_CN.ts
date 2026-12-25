@@ -6951,10 +6951,10 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail.
 
-Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/swallowtail-manual.pdf.</source>
       <translation>此 Swallowtail 副本未安装 PDF 手册。
 
-请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。</translation>
+请从文档站点下载最新版本，或从包含 manual/swallowtail-manual.pdf 的安装包重新安装。</translation>
     </message>
     <message>
       <source>Swallowtail Help</source>
@@ -17825,10 +17825,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Yellow %</source>
       <translation>黄色 %</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio</source>
-      <translation type="unfinished" />
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.</source>

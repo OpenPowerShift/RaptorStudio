@@ -40,10 +40,11 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.core.former_name import is_format
 from raptor.core.edit.clipboard_plan import Buffer, count_elements
 
-MIME = "application/x-raptor-studio-clip"
-FORMAT = "raptor-studio-clip"
+MIME = "application/x-swallowtail-clip"
+FORMAT = "swallowtail-clip"
 VERSION = 1
 
 #: Identifies this running copy of the app; a payload from the same process
@@ -116,7 +117,7 @@ def decode(data: bytes | bytearray | memoryview | None) -> Payload | None:
         doc = json.loads(bytes(data).decode("utf-8"))
     except (ValueError, UnicodeDecodeError, RecursionError):
         return None
-    if (not isinstance(doc, dict) or doc.get("format") != FORMAT
+    if (not isinstance(doc, dict) or not is_format(doc.get("format"), FORMAT)
             or doc.get("version") != VERSION):
         return None
     items = doc.get("items")

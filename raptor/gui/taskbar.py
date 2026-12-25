@@ -103,7 +103,7 @@ class WindowsTaskbar(Taskbar):
 class LauncherTaskbar(Taskbar):
     """The Unity launcher signal, which KDE and Ubuntu's dock listen for."""
 
-    PATH = "/org/openpowershift/RaptorStudio"
+    PATH = "/org/openpowershift/Swallowtail"
     INTERFACE = "com.canonical.Unity.LauncherEntry"
 
     def __init__(self) -> None:

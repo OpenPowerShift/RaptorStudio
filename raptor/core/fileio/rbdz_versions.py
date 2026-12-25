@@ -57,7 +57,7 @@ from raptor.core.history import (
 
 VERSIONS_DIR = "versions/"
 INDEX_NAME = VERSIONS_DIR + "index.json"
-INDEX_FORMAT = "raptor-studio-versions"
+INDEX_FORMAT = "swallowtail-versions"
 INDEX_VERSION = 1
 VERSION_MODEL = "model.rbds"
 VERSION_RESULTS = "results/"

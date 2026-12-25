@@ -37,7 +37,7 @@ def _library(win, tmp_path, names, fparam1="777"):
         row["FParam1"] = fparam1
         templates.append({"name": name, "row": row})
     path = tmp_path / "lib.json"
-    path.write_text(json.dumps({"format": "raptor-studio-block-library",
+    path.write_text(json.dumps({"format": "swallowtail-block-library",
                                 "version": 1, "templates": templates}))
     return str(path)
 

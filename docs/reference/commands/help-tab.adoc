@@ -52,7 +52,7 @@ Opens the User Guide, this Reference Manual and the formulas as one PDF file, fo
 Where:: *Help ▸ Documentation* and *File* view
 Terminal:: `raptor mcp` starts the server.
 
-Opens the guide to connecting an AI assistant through the Model Context Protocol (MCP). The assistant can then build, check and run models for you, through a small server program. That program is an optional extra of the Python package (`pip install "raptor-studio[mcp]"`); the installer does not include it. The File view has it as well. It opens documentation only; it connects nothing.
+Opens the guide to connecting an AI assistant through the Model Context Protocol (MCP). The assistant can then build, check and run models for you, through a small server program. That program is an optional extra of the Python package (`pip install "swallowtail[mcp]"`); the installer does not include it. The File view has it as well. It opens documentation only; it connects nothing.
 
 *See also:* <<ai-assistant>>.
 

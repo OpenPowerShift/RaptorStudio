@@ -3,11 +3,11 @@
   <mime-type type="application/x-raptor-rbds">
     <comment>Swallowtail model</comment>
     <glob pattern="*.rbds"/>
-    <icon name="raptor-studio"/>
+    <icon name="swallowtail"/>
   </mime-type>
   <mime-type type="application/x-raptor-rbd">
     <comment>Raptor 7 model</comment>
     <glob pattern="*.rbd"/>
-    <icon name="raptor-studio"/>
+    <icon name="swallowtail"/>
   </mime-type>
 </mime-info>

@@ -14,17 +14,17 @@ the glossary, the IEC 61078 appendix and the licence and credits.
 |Built from the development branch on every documentation change. It may
 describe a feature that is not in the latest release.
 +
-link:https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf[Download the unstable PDF]
+link:https://openpowershift.github.io/RaptorStudio/manual/swallowtail-manual-unstable.pdf[Download the unstable PDF]
 
 |*Latest published*
 |The edition attached to the most recent GitHub Release. It has no
 `-unstable` suffix and matches the released application.
 +
-link:https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf[Download the latest published PDF]
+link:https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/swallowtail-manual.pdf[Download the latest published PDF]
 |===
 
 Earlier published editions stay attached to their GitHub Releases as
-`raptor-studio-manual-<version>.pdf`.
+`swallowtail-manual-<version>.pdf`.
 
 The PDF is also installed with the Windows, macOS and Linux desktop
 applications. On Windows it is in the Start menu; on Linux it has its own

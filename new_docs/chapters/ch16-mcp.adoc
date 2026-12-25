@@ -23,7 +23,7 @@ catalogue of every tool, parameter, return field and example is
 === Prerequisites
 
 * *Python 3.12+* installed and on your PATH.
-* *Swallowtail* installed (`pip install "raptor-studio[mcp]"`) or
+* *Swallowtail* installed (`pip install "swallowtail[mcp]"`) or
   running from a development checkout.
 * An AI client that speaks MCP (Claude Code, Claude Desktop, OpenCode, or
   any client listed at https://modelcontextprotocol.io/clients).
@@ -44,15 +44,15 @@ Optional:
 
 [source,bash]
 ----
-pip install "raptor-studio[mcp]"
+pip install "swallowtail[mcp]"
 ----
 
 The `[mcp]` extra installs the MCP SDK (`mcp>=2.2,<3`) and pydantic, and
-the `raptor-studio-mcp` console command. Verify it works:
+the `swallowtail-mcp` console command. Verify it works:
 
 [source,bash]
 ----
-raptor-studio-mcp --help
+swallowtail-mcp --help
 ----
 
 ==== From a development checkout
@@ -74,9 +74,9 @@ There are three equivalent entry points, all leading to the same server:
 
 [source,bash]
 ----
-raptor-studio-mcp --workspace ~/raptor-models
+swallowtail-mcp --workspace ~/raptor-models
 python -m raptor.mcp --workspace ~/raptor-models
-raptor-studio --mcp --workspace ~/raptor-models
+swallowtail --mcp --workspace ~/raptor-models
 ----
 
 === Configuring your AI client
@@ -102,14 +102,14 @@ server with:
 
 [source,bash]
 ----
-claude mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models
+claude mcp add swallowtail -- swallowtail-mcp --workspace ~/raptor-models
 ----
 
 Or, from a development checkout without installing:
 
 [source,bash]
 ----
-claude mcp add raptor-studio -- uv run python -m raptor.mcp --workspace ~/raptor-models
+claude mcp add swallowtail -- uv run python -m raptor.mcp --workspace ~/raptor-models
 ----
 
 Verify the server is registered:
@@ -119,14 +119,14 @@ Verify the server is registered:
 claude mcp list
 ----
 
-You should see `raptor-studio` in the list. Start a new Claude Code session and
+You should see `swallowtail` in the list. Start a new Claude Code session and
 ask it about RAPTOR — it will discover the available tools automatically.
 
 To remove the server:
 
 [source,bash]
 ----
-claude mcp remove raptor-studio
+claude mcp remove swallowtail
 ----
 
 ==== Claude Desktop
@@ -143,23 +143,23 @@ Add the `raptor` server:
 ----
 {
   "mcpServers": {
-    "raptor-studio": {
-      "command": "raptor-studio-mcp",
+    "swallowtail": {
+      "command": "swallowtail-mcp",
       "args": ["--workspace", "/home/you/raptor-models"]
     }
   }
 }
 ----
 
-If `raptor-studio-mcp` is not on your PATH (for example, in a virtual
+If `swallowtail-mcp` is not on your PATH (for example, in a virtual
 environment), use the full path:
 
 [source,json]
 ----
 {
   "mcpServers": {
-    "raptor-studio": {
-      "command": "/path/to/venv/bin/raptor-studio-mcp",
+    "swallowtail": {
+      "command": "/path/to/venv/bin/swallowtail-mcp",
       "args": ["--workspace", "/home/you/raptor-models"]
     }
   }
@@ -172,7 +172,7 @@ From a development checkout with `uv`:
 ----
 {
   "mcpServers": {
-    "raptor-studio": {
+    "swallowtail": {
       "command": "uv",
       "args": [
         "run", "--directory", "/path/to/RaptorStudio",
@@ -198,10 +198,10 @@ OpenCode supports MCP servers via its configuration. Add the server under
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "raptor-studio": {
+      "swallowtail": {
         "type": "local",
         "command": [
-          "raptor-studio-mcp",
+          "swallowtail-mcp",
           "--workspace", "/home/you/raptor-models"
         ]
       }
@@ -218,7 +218,7 @@ Or, from a development checkout:
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "raptor-studio": {
+      "swallowtail": {
         "type": "local",
         "command": [
           "uv", "run", "--directory", "/path/to/RaptorStudio",
@@ -235,7 +235,7 @@ Or let OpenCode write the entry for you:
 
 [source,bash]
 ----
-opencode mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models
+opencode mcp add swallowtail -- swallowtail-mcp --workspace ~/raptor-models
 opencode mcp list
 ----
 
@@ -248,7 +248,7 @@ Any client that speaks MCP over stdio (or HTTP) will work. The generic recipe is
 
 [source,bash]
 ----
-raptor-studio-mcp --workspace /path/to/workspace
+swallowtail-mcp --workspace /path/to/workspace
 ----
 
 For clients that need a JSON config, the minimal form is:
@@ -256,7 +256,7 @@ For clients that need a JSON config, the minimal form is:
 [source,json]
 ----
 {
-  "command": "raptor-studio-mcp",
+  "command": "swallowtail-mcp",
   "args": ["--workspace", "/path/to/workspace"]
 }
 ----
@@ -265,7 +265,7 @@ For clients that need a JSON config, the minimal form is:
 
 [source,bash]
 ----
-npx @modelcontextprotocol/inspector raptor-studio-mcp --workspace ~/raptor-models
+npx @modelcontextprotocol/inspector swallowtail-mcp --workspace ~/raptor-models
 ----
 
 This opens the MCP Inspector, where you can call every tool by hand and
@@ -278,7 +278,7 @@ inspect its inputs and outputs.
 | Flag | Default | Description
 
 | `--workspace PATH`
-| `~/.local/share/raptor-studio/mcp`
+| `~/.local/share/swallowtail/mcp`
 | Directory where models, runs, and renders are stored.
 
 | `--transport {stdio,http}`
@@ -341,7 +341,7 @@ A token is required. Make one and keep it private:
 ----
 head -c 32 /dev/urandom | base64 > ~/.raptor-token
 chmod 600 ~/.raptor-token
-raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
+swallowtail-mcp --transport http --port 8765 --token-file ~/.raptor-token
 ----
 
 The endpoint is `http://127.0.0.1:8765/mcp` by default. The server is
@@ -1592,7 +1592,7 @@ echo units in every result, and `configure_system` can set a
 [[mcp-troubleshooting]]
 === Troubleshooting
 
-==== `raptor-studio-mcp: command not found`
+==== `swallowtail-mcp: command not found`
 
 The server is not on your PATH. If you installed into a virtual environment,
 activate it first (`source .venv/bin/activate`, or `.venv\Scripts\activate` on
@@ -1600,7 +1600,7 @@ Windows). Otherwise use the full path to the executable, or add it:
 
 [source,bash]
 ----
-which raptor-studio-mcp
+which swallowtail-mcp
 # Or use python -m
 python -m raptor.mcp --help
 ----
@@ -1617,10 +1617,10 @@ into a virtual environment with a short path instead:
 [source,bat]
 ----
 py -m venv C:\raptor
-C:\raptor\Scripts\pip install "raptor-studio[mcp]"
+C:\raptor\Scripts\pip install "swallowtail[mcp]"
 ----
 
-or use `uvx raptor-studio-mcp` (or `uv tool install "raptor-studio[mcp]"`),
+or use `uvx swallowtail-mcp` (or `uv tool install "swallowtail[mcp]"`),
 or enable long paths in Windows as pip's hint describes.
 
 ==== `No module named mcp`
@@ -1629,7 +1629,7 @@ Install the MCP dependencies:
 
 [source,bash]
 ----
-pip install "raptor-studio[mcp]"
+pip install "swallowtail[mcp]"
 ----
 
 ==== `No module named raptor` (development checkout)
@@ -1646,7 +1646,7 @@ Or use `uv run` to pick up the checkout automatically.
 ==== Server starts but tools do not appear in the client
 
 . Restart the client after adding the server configuration.
-. Check the server starts cleanly: `raptor-studio-mcp --help` should print
+. Check the server starts cleanly: `swallowtail-mcp --help` should print
   the available flags.
 . Check the client's MCP logs (Claude Code: `claude mcp list`; Claude
   Desktop: the developer console).
@@ -1673,7 +1673,7 @@ one of those directories was replaced while the server ran; restart it.
 ==== Models from the GUI do not show up in the workspace
 
 The MCP server uses its own workspace directory (by default
-`~/.local/share/raptor-studio/mcp`). Open a GUI model by path instead:
+`~/.local/share/swallowtail/mcp`). Open a GUI model by path instead:
 
 [source,text]
 ----
@@ -1731,7 +1731,7 @@ Yes. Start the server with `--no-render` (or on a machine where Qt cannot start)
 Every analysis tool works; only the diagram image is unavailable.
 
 *How do I update the server?*
-Reinstall: `pip install --upgrade raptor-studio`. Or, from a checkout:
+Reinstall: `pip install --upgrade swallowtail`. Or, from a checkout:
 `git pull && pip install -e ".[mcp]"`. Restart your AI client session.
 
 *Is my data sent anywhere?*
@@ -1778,14 +1778,14 @@ whole workspace is fine.
 
 [source,bash]
 ----
-claude mcp add raptor-studio \
-  -- raptor-studio-mcp --workspace ~/raptor-models
+claude mcp add swallowtail \
+  -- swallowtail-mcp --workspace ~/raptor-models
 
-claude mcp add raptor-studio \
+claude mcp add swallowtail \
   -- uv run python -m raptor.mcp --workspace ~/raptor-models
 
 claude mcp list
-claude mcp remove raptor-studio
+claude mcp remove swallowtail
 ----
 
 ==== Claude Desktop (full config)
@@ -1794,8 +1794,8 @@ claude mcp remove raptor-studio
 ----
 {
   "mcpServers": {
-    "raptor-studio": {
-      "command": "raptor-studio-mcp",
+    "swallowtail": {
+      "command": "swallowtail-mcp",
       "args": ["--workspace", "/home/you/raptor-models"]
     }
   }
@@ -1810,16 +1810,16 @@ claude mcp remove raptor-studio
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "raptor-studio": {
+      "swallowtail": {
         "type": "local",
-        "command": ["raptor-studio-mcp", "--workspace", "/home/you/raptor-models"]
+        "command": ["swallowtail-mcp", "--workspace", "/home/you/raptor-models"]
       }
     }
   }
 }
 ----
 
-This is the OpenCode 2 layout. On OpenCode 1 put the `raptor-studio` entry
+This is the OpenCode 2 layout. On OpenCode 1 put the `swallowtail` entry
 directly under `mcp`; see the
 https://opencode.ai/docs/mcp-servers/[OpenCode MCP documentation]. Give
 the workspace as an absolute path, since `~` is not expanded here.
@@ -1828,7 +1828,7 @@ the workspace as an absolute path, since `~` is not expanded here.
 
 [source,bash]
 ----
-npx @modelcontextprotocol/inspector raptor-studio-mcp --workspace ~/raptor-models
+npx @modelcontextprotocol/inspector swallowtail-mcp --workspace ~/raptor-models
 ----
 
 Opens the MCP Inspector (it needs Node.js), where you can browse tools,

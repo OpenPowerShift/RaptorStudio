@@ -66,7 +66,7 @@ class HelpMixin(_Base):
                 "The PDF manual is not installed with this copy of "
                 "Swallowtail.\n\nDownload the latest edition from the "
                 "documentation site, or reinstall from a package that "
-                "includes manual/raptor-studio-manual.pdf.")
+                "includes manual/swallowtail-manual.pdf.")
             msg.setModal(False)
             msg.show()
             return

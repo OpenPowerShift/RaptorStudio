@@ -249,13 +249,12 @@ def stacked(ink: str, muted: str, dawn) -> tuple[str, str]:
             SCENE_DEFS + tail)
 
 
-def horizontal(ink: str, muted: str, dawn,
-               end_right: bool = False) -> tuple[str, str, float]:
-    """The wide lockup; `end_right` sets the endorsement flush right."""
+def horizontal(ink: str, muted: str, dawn) -> tuple[str, str, float]:
+    """The wide lockup, with the endorsement flush right."""
     word, w, tail = wordmark(210, ink, dawn=dawn)
     end, ew = endorsement(62, ink, muted, STEEL_WAVES)
     body = (at(-96, -62, scene(), 0.74) + at(765, 285, word)
-            + at(765 + (w - ew if end_right else 0), 412, end))
+            + at(765 + w - ew, 412, end))
     return body, SCENE_DEFS + tail, 765 + w + 24
 
 
@@ -300,7 +299,7 @@ def build() -> dict[str, str]:
     out["emblem"] = svg(960, 650, name, scene(), SCENE_DEFS, origin=(142, 90))
     out["app-icon"] = svg(760, 760, name, app_icon(), SCENE_DEFS, origin=(242, 130))
 
-    art, defs, w = horizontal(WHITE, MUTED_DARK, DAWN, end_right=True)
+    art, defs, w = horizontal(WHITE, MUTED_DARK, DAWN)
     k = 1080 / w
     tag, tbox = outline("Find what drives the downtime. Test the fix.",
                         "Regular", 40)

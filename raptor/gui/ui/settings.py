@@ -42,9 +42,13 @@ Design rules, each learned the hard way:
 """
 from __future__ import annotations
 
+import contextlib
+from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QCoreApplication, QSettings
+
+from raptor.core.former_name import OLD_SETTINGS_NAME
 
 #: Bumped whenever the on-disk shape changes. `_migrate` runs any pending
 #: steps below this value.
@@ -331,6 +335,34 @@ def _migrate_to_2(s) -> None:
     having changed, and so a stale global key is cleaned up rather than
     lingering confusingly."""
     s.remove("project_meta")
+
+
+def name_the_application() -> None:
+    """Set the name settings are filed under. The first time, bring over what
+    was saved under the application's former name, then clear it there."""
+    QCoreApplication.setOrganizationName("OpenPowerShift")
+    QCoreApplication.setApplicationName("Swallowtail")
+    new = QSettings()
+    old = QSettings(new.format(), QSettings.Scope.UserScope, "OpenPowerShift",
+                    OLD_SETTINGS_NAME)
+    # neither store may answer for the other, nor for the whole organisation
+    new.setFallbacksEnabled(False)
+    old.setFallbacksEnabled(False)
+    keys = old.allKeys()
+    if not keys:
+        return
+    for key in keys:
+        if not new.contains(key):
+            new.setValue(key, old.value(key))
+    new.sync()
+    if new.status() != QSettings.Status.NoError:
+        return                 # not saved: keep the old copy and try next time
+    old.clear()
+    old.sync()
+    file = Path(old.fileName())
+    if file.is_file():         # the registry on Windows has no file
+        with contextlib.suppress(OSError):
+            file.unlink()
 
 
 def ensure_migrated() -> None:

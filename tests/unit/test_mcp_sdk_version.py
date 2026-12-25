@@ -1,6 +1,6 @@
 """An `mcp` SDK outside the supported range is reported, not crashed on (#4 item 1).
 
-`pip install --no-deps raptor-studio` next to mcp 1.30.0 made `raptor mcp` fail
+`pip install --no-deps swallowtail` next to mcp 1.30.0 made `raptor mcp` fail
 with "cannot import name 'MCPServer' from 'mcp.server'" while `raptor doctor`
 printed `ok mcp SDK: 1.30.0`.
 """
@@ -29,7 +29,7 @@ def test_other_versions_are_named_with_the_fix(version):
 
 
 def test_a_missing_sdk_says_to_install_the_extra():
-    assert "raptor-studio[mcp]" in sdk.problem(None)
+    assert "swallowtail[mcp]" in sdk.problem(None)
 
 
 def test_a_version_that_cannot_be_read_does_not_block():
@@ -44,7 +44,7 @@ def test_the_range_matches_pyproject():
 
 def test_every_entry_point_goes_through_the_launcher():
     scripts = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["scripts"]
-    assert scripts["raptor-studio-mcp"] == "raptor.mcp.launch:main"
+    assert scripts["swallowtail-mcp"] == "raptor.mcp.launch:main"
     assert "launch" in (ROOT / "raptor/mcp/__main__.py").read_text()
     assert "launch" in (ROOT / "raptor/cli/cmd_mcp.py").read_text()
 

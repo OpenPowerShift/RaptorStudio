@@ -133,7 +133,7 @@ The server is an optional extra:
 
 [source,bash]
 ----
-pip install "raptor-studio[mcp]"
+pip install "swallowtail[mcp]"
 ----
 
 *File ▸ AI Assistant* (a top level entry in the File view, repeated on
@@ -150,18 +150,18 @@ Over stdio the client starts the server itself:
 
 [source,bash]
 ----
-raptor-studio-mcp --workspace ~/raptor-models
+swallowtail-mcp --workspace ~/raptor-models
 ----
 
 To keep one server running for several clients, use Streamable HTTP:
 
 [source,bash]
 ----
-raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
+swallowtail-mcp --transport http --port 8765 --token-file ~/.raptor-token
 ----
 
 The token (at least 16 characters) is required; the User Guide's MCP chapter
 shows how to make one.
 
 The installer build of Swallowtail does not include the MCP server; use
-the `raptor-studio[mcp]` Python package.
+the `swallowtail[mcp]` Python package.

@@ -48,9 +48,9 @@ def test_help_targets_resolve_inside_the_antora_site():
 
 def test_model_links_open_in_the_app_not_as_attachments():
     site = _built_site()
-    for page in (site / "raptor-studio" / "user-guide-start" / "ch01-first-model.html",
+    for page in (site / "swallowtail" / "user-guide-start" / "ch01-first-model.html",
                  # A component-root page: its links have no ``../`` prefix.
-                 site / "raptor-studio" / "models.html"):
+                 site / "swallowtail" / "models.html"):
         text = page.read_text(encoding="utf-8")
         assert 'href="opsmodel://models/' in text, page
         assert "media/_attachments/models/" not in text, page
@@ -132,5 +132,5 @@ def test_built_help_does_not_request_the_missing_text_grammar():
 def test_legacy_single_page_names_do_not_resolve():
     """There is no fallback outside the Antora tree, and `..` cannot escape it."""
     for name in ("book.html", "manual.html", "formulas.html",
-                 "site/raptor-studio/../../../etc/passwd"):
+                 "site/swallowtail/../../../etc/passwd"):
         assert _resolve_doc(name) is None, name

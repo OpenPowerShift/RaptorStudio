@@ -46,9 +46,9 @@ read by the same schema-checked reader; nothing in the archive is executable.
 
 ```json
 {
-  "format": "raptor-studio-archive",
+  "format": "swallowtail-archive",
   "version": 1,
-  "generator": "RAPTOR Studio 0.11.0",
+  "generator": "Swallowtail 0.11.0",
   "created": "2026-11-21T14:05:00",
   "compression": "balanced",
   "model": {
@@ -85,7 +85,7 @@ hold versions.
 
 ```json
 {
-  "format": "raptor-studio-versions",
+  "format": "swallowtail-versions",
   "version": 1,
   "versions": [
     {"id": "20261202T084517123456-bed7d0", "label": "Baseline for review",

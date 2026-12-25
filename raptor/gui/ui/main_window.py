@@ -96,7 +96,7 @@ def _items_phrase(count: int, *, selected: bool = False) -> str:
 def _engine_version() -> str:
     """The version string recorded in a run manifest, so a result can be
     traced back to the engine that produced it."""
-    return f"raptor-studio {_APP_VERSION}"
+    return f"swallowtail {_APP_VERSION}"
 
 
 from raptor.gui.key_tips import FILE_KEY_TIP, TAB_KEY_TIPS  # noqa: E402

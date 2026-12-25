@@ -1,5 +1,5 @@
-"""Regenerate installer/raptor-studio.ico (Windows exe + document icon) and
-installer/raptor-studio.icns (macOS app bundle) from the app icon PNG.
+"""Regenerate installer/swallowtail.ico (Windows exe + document icon) and
+installer/swallowtail.icns (macOS app bundle) from the app icon PNG.
 
     python installer/make_icons.py
 """
@@ -20,9 +20,9 @@ def _square(img: Image.Image) -> Image.Image:
 
 def main() -> None:
     img = _square(Image.open(SRC).convert("RGBA"))
-    img.save(HERE / "raptor-studio.ico",
+    img.save(HERE / "swallowtail.ico",
              sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
-    img.resize((1024, 1024), Image.LANCZOS).save(HERE / "raptor-studio.icns")
+    img.resize((1024, 1024), Image.LANCZOS).save(HERE / "swallowtail.icns")
 
 
 if __name__ == "__main__":

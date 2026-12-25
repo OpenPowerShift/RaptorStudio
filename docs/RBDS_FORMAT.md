@@ -25,9 +25,9 @@ As `.rbds`.
 
 ```json
 {
-  "format": "raptor-studio",
+  "format": "swallowtail",
   "version": 3,
-  "meta":       { "generator": "RAPTOR Studio 0.9.0", "file_name": "..." },
+  "meta":       { "generator": "Swallowtail 0.9.0", "file_name": "..." },
   "system":     { ...mission-wide settings (not the run settings)... },
   "experiment": { ...the run settings: trials, termination, analyses... },
   "elements": {
@@ -51,7 +51,7 @@ As `.rbds`.
   "targets": {"availability": 0.995, "capacity": 0.98},
   "currency": "€",
   "versions": {
-    "format": "raptor-studio-versions", "version": 1,
+    "format": "swallowtail-versions", "version": 1,
     "models": {"<sha256>": {...}},
     "versions": [{"id": "...", "model_hash": "<sha256>", "...": "..."}]
   },
@@ -813,7 +813,7 @@ the same file. The parts stay in the library file; the model only
 remembers which files it uses. A missing path is not fatal: the dock shows
 it as missing and offers *Locate missing library…*, *Reload attached
 libraries* and *Forget this library*. The `.rbdlib` document itself is
-`{"format": "raptor-studio-part-library", "version": 1, "name": "...",
+`{"format": "swallowtail-part-library", "version": 1, "name": "...",
 "parts": [...]}` (see `raptor.api.library.model`).
 
 The legacy `.rbd` format has no place for either key. Saving an `.rbds`
@@ -864,7 +864,7 @@ writes and validates it.
 
 ```json
 "versions": {
-  "format": "raptor-studio-versions",
+  "format": "swallowtail-versions",
   "version": 1,
   "models": {
     "<sha256>": { "...an ordinary .rbds document..." }
@@ -915,7 +915,7 @@ string, the file's text.
 
 ```json
 "results": {
-  "summary.json": {"format": "raptor-studio-results", "version": 2,
+  "summary.json": {"format": "swallowtail-results", "version": 2,
                    "run_id": "a1b2c3d4e5f6", "num_runs": 400, "...": "..."},
   "per_run.json": [{"availability": 0.9931, "...": "..."}],
   "final_results.txt": "...Raptor 7's Final_Results text...",
@@ -1040,7 +1040,7 @@ links. This example is part of the parser's own regression suite and validates c
 
 ```json
 {
-  "format": "raptor-studio",
+  "format": "swallowtail",
   "version": 3,
   "elements": {
     "blocks": [

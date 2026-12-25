@@ -54,10 +54,10 @@ def manual_pdf() -> Path | None:
     ``python tools/build_manual_pdf.py``.
     """
     for root in candidate_roots():
-        for relative in ("manual/raptor-studio-manual.pdf",
-                         "manual/raptor-studio-manual-unstable.pdf",
-                         "new_docs/manual/raptor-studio-manual.pdf",
-                         "docs/raptor-studio-manual.pdf"):
+        for relative in ("manual/swallowtail-manual.pdf",
+                         "manual/swallowtail-manual-unstable.pdf",
+                         "new_docs/manual/swallowtail-manual.pdf",
+                         "docs/swallowtail-manual.pdf"):
             path = root / relative
             if path.is_file():
                 return path
@@ -75,7 +75,7 @@ def help_site_root() -> Path | None:
     """
     for root in candidate_roots():
         site = root / "new_docs" / "site"
-        if (site / "raptor-studio" / "index.html").is_file():
+        if (site / "swallowtail" / "index.html").is_file():
             return site
         archive = root / "new_docs" / "help-site.zip"
         if not archive.is_file():
@@ -113,7 +113,7 @@ def _extract_help_site(archive: Path) -> Path:
     cache = folder / "site"
     marker = cache / ".archive"
     try:
-        if ((cache / "raptor-studio" / "index.html").is_file()
+        if ((cache / "swallowtail" / "index.html").is_file()
                 and marker.read_text(encoding="utf-8") == stamp):
             return cache
     except OSError:
@@ -130,7 +130,7 @@ def _extract_help_site(archive: Path) -> Path:
             staging.rename(cache)
         except OSError:
             # Another instance won the swap; use its tree if complete.
-            if (cache / "raptor-studio" / "index.html").is_file():
+            if (cache / "swallowtail" / "index.html").is_file():
                 return cache
             raise
     finally:

@@ -57,7 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "(same as RAPTOR_DEBUG=1)")
     g.add_argument("--config", metavar="PATH",
                    help="settings file (default "
-                        "$XDG_CONFIG_HOME/raptor-studio/config.toml)")
+                        "$XDG_CONFIG_HOME/swallowtail/config.toml)")
     g.add_argument("--no-config", action="store_true",
                    help="ignore the settings file and the RAPTOR_SEED and "
                         "RAPTOR_WORKSPACE defaults")

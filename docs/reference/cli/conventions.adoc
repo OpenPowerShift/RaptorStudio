@@ -37,7 +37,7 @@ These go before the command name, for example `raptor -q run plant.rbds`.
 |`--log-level` `LEVEL` |debug\|info\|warning\|error (default warning).
 |`--log-file` `PATH` |Also write the log to PATH.
 |`--debug` |Debug tracing and a native-crash backtrace (same as RAPTOR_DEBUG=1).
-|`--config` `PATH` |Settings file (default $XDG_CONFIG_HOME/raptor-studio/config.toml).
+|`--config` `PATH` |Settings file (default $XDG_CONFIG_HOME/swallowtail/config.toml).
 |`--no-config` |Ignore the settings file and the RAPTOR_SEED and RAPTOR_WORKSPACE defaults.
 |`--color` `auto\|always\|never` |Colour errors and warnings on a terminal (honours NO_COLOR).
 |`--dev-features` `LIST` |Enable developer options: comma list, 'all' or 'none' (same as RAPTOR_DEV_FEATURES).
@@ -212,7 +212,7 @@ Some commands differ:
 
 The value of an option comes from the first of these that has one: the command line, an environment variable, the settings file, the model, the built-in default.
 
-*The settings file* holds options you would otherwise type every time. It is `raptor-studio/config.toml` in `$XDG_CONFIG_HOME`, or in `~/.config` when that is not set. It does not exist until you write it:
+*The settings file* holds options you would otherwise type every time. It is `swallowtail/config.toml` in `$XDG_CONFIG_HOME`, or in `~/.config` when that is not set. It does not exist until you write it:
 
 [source,toml]
 ----

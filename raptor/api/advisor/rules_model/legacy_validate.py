@@ -46,7 +46,7 @@ def validation(ctx: ModelContext) -> Iterable[Finding]:
         targets = _target(ctx, issue.element or "")
         is_error = issue.severity == "error"
         stacked = "is drawn on top of" in issue.message
-        message = issue.message.split(" [RAPTOR Studio, ", 1)[0].rstrip()
+        message = issue.message.rstrip()
         if issue.element and not message.startswith(issue.element):
             message = f"{issue.element}: {message}"
         yield Finding(

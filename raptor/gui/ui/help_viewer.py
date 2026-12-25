@@ -807,7 +807,7 @@ def _resolve_doc(name: str) -> Path | None:
     """Resolve a Help target inside the bundled Antora tree.
 
     ``name`` is normally a path from ``help_targets`` such as
-    ``site/raptor-studio/reference/manual.html``.  The ``site/`` prefix is
+    ``site/swallowtail/reference/manual.html``.  The ``site/`` prefix is
     optional; anything outside the Help tree is rejected.
     """
     site = help_site_root()

@@ -106,7 +106,7 @@ def main() -> int:
                         help="only write the zip, not new_docs/site")
     args = parser.parse_args()
 
-    if not (SITE / "raptor-studio" / "index.html").is_file():
+    if not (SITE / "swallowtail" / "index.html").is_file():
         raise SystemExit("docs-site/build/site is missing; run `npm run build` first")
 
     if OUT.exists():

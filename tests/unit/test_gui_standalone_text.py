@@ -22,7 +22,7 @@ ALLOWED = (
     ("ui/main_window.py", "Licence."),
     # Help page URLs, not prose: chapter slugs like "ch07" are part of the
     # Antora paths and are never shown to the user.
-    ("ui/help_targets.py", "site/raptor-studio/"),
+    ("ui/help_targets.py", "site/swallowtail/"),
 )
 
 

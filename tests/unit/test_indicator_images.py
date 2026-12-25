@@ -19,8 +19,8 @@ def test_glyph_images_go_to_one_reused_folder(monkeypatch):
     first = images._folder()
     monkeypatch.setattr(images, "_dir", None)
     assert images._folder() == first
-    assert not first.name.startswith("raptor-studio-qss-")
-    assert not str(first).startswith(tempfile.gettempdir() + os.sep + "raptor-studio-qss-")
+    assert not first.name.startswith("swallowtail-qss-")
+    assert not str(first).startswith(tempfile.gettempdir() + os.sep + "swallowtail-qss-")
 
 
 def test_a_glyph_is_written_whole(monkeypatch, tmp_path):

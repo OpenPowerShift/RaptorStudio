@@ -2460,7 +2460,7 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
             f"AWB project description: {_text(project.get('Description'))}")
 
     doc = {
-        "format": "raptor-studio",
+        "format": "swallowtail",
         "version": 4,
         "meta": {"generator": "Swallowtail AWB importer"},
         "system": {"units": "hours"},

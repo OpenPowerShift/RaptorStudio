@@ -37,7 +37,8 @@ installed.
 - **Swallows.** A barn swallow in silhouette, banking over the hills, with five small ones following. The birds are
   plain silhouettes: no diagrams, symbols or eyes inside them.
 - **Wordmark.** "Swallowtail" as one word: "Swallow" in Space Grotesk Bold, "tail" in Regular with the dawn gradient.
-- **Endorsement.** "from OpenPowerShift", with the three-wave mark unaltered from OpenPowerShift's own brand pack.
+- **Endorsement.** "from OpenPowerShift", with the three-wave mark unaltered from OpenPowerShift's own brand pack. Flush
+  right under the wordmark in the horizontal logo, centred in the square and stacked ones.
 - **Application icon.** The near swallow alone, with thicker tail streamers so the fork shows at small sizes.
 
 Keep clear space around the logo equal to the height of the "S". Below 240 px wide for the horizontal logo or 160 px
@@ -50,8 +51,7 @@ background, or the reverse.
 
 Write **Swallowtail**: one word, one capital. Not "SwallowTail", "Swallow Tail" or "SWALLOWTAIL".
 
-The application was called RAPTOR Studio until this name replaced it. "Raptor 7" and "RAPTOR" still refer to the
-original program from ARINC and Booz Allen Hamilton, which Swallowtail is ported from.
+"Raptor 7" and "RAPTOR" refer to the original program from ARINC and Booz Allen Hamilton, which Swallowtail is ported from.
 
 ## Fonts
 

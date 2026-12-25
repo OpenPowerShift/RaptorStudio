@@ -7,7 +7,7 @@ say which version it is, did any markup get printed, is a page nearly empty.
 
 Usage::
 
-    python tools/check_manual_pdf.py manual/raptor-studio-manual-unstable.pdf
+    python tools/check_manual_pdf.py manual/swallowtail-manual-unstable.pdf
 
 It needs ``pdftotext`` and ``pdfimages`` (poppler-utils).
 """

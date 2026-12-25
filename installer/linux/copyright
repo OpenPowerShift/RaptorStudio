@@ -4,8 +4,8 @@ Upstream-Contact: OpenPowerShift <info@openpowershift.com>
 Source: https://github.com/openpowershift/RaptorStudio
 Comment: The bundled third-party components (Qt/PySide6, WeasyPrint and its
  dependencies, MathJax, Python) and their licences are listed in
- /usr/lib/raptor-studio/_internal/THIRD_PARTY_NOTICES.md; their licence
- texts are in /usr/lib/raptor-studio/_internal/third_party_licenses/.
+ /usr/lib/swallowtail/_internal/THIRD_PARTY_NOTICES.md; their licence
+ texts are in /usr/lib/swallowtail/_internal/third_party_licenses/.
 
 Files: *
 Copyright: 2026 OpenPowerShift
@@ -13,6 +13,6 @@ Copyright: 2026 OpenPowerShift
 License: LicenseRef-BAPL-1.0 and Apache-2.0
  Portions derived from RAPTOR are under the Booz Allen Public License v1.0;
  new code is under the Apache License 2.0. The full texts are in
- /usr/lib/raptor-studio/_internal/LICENSE and
- /usr/lib/raptor-studio/_internal/LICENSES/Apache-2.0.txt; attribution in
- /usr/lib/raptor-studio/_internal/NOTICE.md.
+ /usr/lib/swallowtail/_internal/LICENSE and
+ /usr/lib/swallowtail/_internal/LICENSES/Apache-2.0.txt; attribution in
+ /usr/lib/swallowtail/_internal/NOTICE.md.

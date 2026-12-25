@@ -5,7 +5,7 @@ and published to GitHub Pages:
 
 <https://openpowershift.github.io/RaptorStudio/>
 
-It is one versionless Antora component (`raptor-studio`), built with
+It is one versionless Antora component (`swallowtail`), built with
 Antora 3.2.3 and the maintained default UI. The UI bundle is vendored as
 `ui-bundle.zip` (MPL-2.0, see `ui-bundle.LICENSE`) so a Pages build does
 not depend on a GitLab artifact's retention. The canonical prose stays

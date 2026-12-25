@@ -42,11 +42,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any
 
+from raptor.core.former_name import is_format
 from raptor.core.fileio.untrusted import ZIP_READ_ERRORS, load_json, open_zip
 
-FORMAT_ID = "raptor-studio-archive"
+FORMAT_ID = "swallowtail-archive"
 #: ``results/summary.json``'s own format id (not the archive's).
-RESULTS_FORMAT_ID = "raptor-studio-results"
+RESULTS_FORMAT_ID = "swallowtail-results"
 VERSION = 1
 RESULTS_VERSION = 2
 
@@ -482,10 +483,11 @@ def _open_entry(zf: zipfile.ZipFile, info: zipfile.ZipInfo, *,
 
 
 def _check_manifest(manifest: dict[str, Any]) -> None:
-    if manifest.get("format") not in (None, FORMAT_ID):
+    found = manifest.get("format")
+    if found is not None and not is_format(found, FORMAT_ID):
         raise RbdzError(
             "the archive manifest is for another product: "
-            f"{manifest.get('format')!r}")
+            f"{found!r}")
     try:
         archived_version = int(manifest.get("version") or 0)
     except (TypeError, ValueError, OverflowError):

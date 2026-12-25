@@ -6951,10 +6951,10 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail.
 
-Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/swallowtail-manual.pdf.</source>
       <translation>Das PDF-Handbuch ist bei dieser Installation von Swallowtail nicht enthalten.
 
-Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder installieren Sie ein Paket, das manual/raptor-studio-manual.pdf enthält.</translation>
+Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder installieren Sie ein Paket, das manual/swallowtail-manual.pdf enthält.</translation>
     </message>
     <message>
       <source>Swallowtail Help</source>
@@ -17825,10 +17825,6 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>Yellow %</source>
       <translation>Gelb %</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio</source>
-      <translation type="unfinished" />
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of Swallowtail. Download it from the documentation site.</source>

@@ -179,9 +179,9 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
 }
 
 FILES = [
-    ("$XDG_CONFIG_HOME/raptor-studio/config.toml",
+    ("$XDG_CONFIG_HOME/swallowtail/config.toml",
      "settings file (see raptor-config(5))"),
-    ("$XDG_DATA_HOME/raptor-studio/mcp", "default MCP server workspace"),
+    ("$XDG_DATA_HOME/swallowtail/mcp", "default MCP server workspace"),
 ]
 
 ENVIRONMENT = [

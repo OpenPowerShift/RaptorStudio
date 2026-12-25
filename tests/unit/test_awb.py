@@ -15,7 +15,7 @@ from raptor.core.fileio.rbds import parse_rbds, save_rbds
 
 def _model(**overrides):
     doc = {
-        "format": "raptor-studio",
+        "format": "swallowtail",
         "version": 4,
         "meta": {"generator": "test"},
         "system": {"units": "hours"},
@@ -122,7 +122,7 @@ def test_exact_failure_laws_survive_the_round_trip(tmp_path):
     links.append({"id": 200, "from": ["Block", len(blocks)],
                   "to": ["Node", 91]})
     doc = {
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 1000.0},
@@ -147,7 +147,7 @@ def test_exact_failure_laws_survive_the_round_trip(tmp_path):
 def test_export_report_names_raptor_features_awb_cannot_use(tmp_path):
     # Add an event, PM, dependency and a non-exponential repair law.
     rbd = parse_rbds(json.dumps({
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "days"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 10.0, "analyses": ["capacity"]},
@@ -258,7 +258,7 @@ def test_truncated_file_is_a_clear_error(tmp_path):
 def test_cli_strict_refuses_to_write_a_lossy_awb(tmp_path, capsys):
     from raptor.cli.main import main
     doc = {
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours"},
         "experiment": {"trials": 1, "termination_type": "TimeSim",
                        "term_condition": 100.0},
@@ -315,7 +315,7 @@ def test_cli_convert_awb_round_trip(tmp_path, capsys):
 
 def test_pm_spares_resources_phases_and_out_of_service_round_trip(tmp_path):
     doc = {
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 1000.0},
@@ -395,7 +395,7 @@ def test_pm_spares_resources_phases_and_out_of_service_round_trip(tmp_path):
 
 def test_sidecar_preserves_raptor_only_metadata(tmp_path):
     doc = {
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours", "capacityAnalysis": "1"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 1000.0},
@@ -449,7 +449,7 @@ def test_dry_run_writes_nothing(tmp_path):
 
 def test_normalize_replaces_unsupported_repair_and_clears_extras(tmp_path):
     doc = {
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours", "capacityAnalysis": "1"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 1000.0},
@@ -603,7 +603,7 @@ def _twins(**extra):
     """Two blocks with the same failure and repair laws, plus *extra*
     per-block fields (a list of two dicts)."""
     doc = json.loads(json.dumps({
-        "format": "raptor-studio", "version": 4,
+        "format": "swallowtail", "version": 4,
         "system": {"units": "hours"},
         "experiment": {"trials": 10, "termination_type": "TimeSim",
                        "term_condition": 1000.0},

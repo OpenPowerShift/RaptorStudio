@@ -27,11 +27,11 @@ def test_round_trip_keeps_rows_in_order():
 
 def test_garbage_and_foreign_payloads_are_ignored():
     for bad in (None, b"", b"not json", b"[1,2]", b'{"format":"x"}',
-                b'{"format":"raptor-studio-clip","version":2,"items":[]}',
-                b'{"format":"raptor-studio-clip","version":1,"items":[]}',
-                b'{"format":"raptor-studio-clip","version":1,'
+                b'{"format":"swallowtail-clip","version":2,"items":[]}',
+                b'{"format":"swallowtail-clip","version":1,"items":[]}',
+                b'{"format":"swallowtail-clip","version":1,'
                 b'"items":[["spaceship",{}]]}',
-                b'{"format":"raptor-studio-clip","version":1,'
+                b'{"format":"swallowtail-clip","version":1,'
                 b'"items":[["block",{"ID":7}]]}',
                 b"\xff\xfe\x00", b"[" * 100000):
         assert cp.decode(bad) is None

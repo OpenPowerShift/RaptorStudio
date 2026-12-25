@@ -383,15 +383,15 @@ def help_command(args: Any) -> int:
 # ---- config ---------------------------------------------------------------
 
 def config_command(args: Any) -> int:  # noqa: C901
-    from PySide6.QtCore import QCoreApplication, QSettings
+    from PySide6.QtCore import QSettings
+
+    from raptor.gui.ui import settings
     # The GUI writes QSettings under this identity; a bare QSettings in
     # the CLI used to land in "Unknown Organization.conf".
-    QCoreApplication.setOrganizationName("OpenPowerShift")
-    QCoreApplication.setApplicationName("RAPTOR Studio")
+    settings.name_the_application()
     if args.action == "path":
         print(QSettings().fileName())
         return X.OK
-    from raptor.gui.ui import settings
     if args.action == "list":
         s = QSettings()
         for k in sorted(s.allKeys()):

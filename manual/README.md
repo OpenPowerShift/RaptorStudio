@@ -60,11 +60,11 @@ python tools/build_manual_pdf.py                 # 0.12.0-unstable
 python tools/build_manual_pdf.py --status published --version 0.12.0
 python tools/build_manual_pdf.py --check         # inputs only
 python tools/build_manual_pdf.py --only stepping # one chapter, in seconds
-python tools/check_manual_pdf.py manual/raptor-studio-manual-unstable.pdf
+python tools/check_manual_pdf.py manual/swallowtail-manual-unstable.pdf
 ```
 
-The output is `manual/raptor-studio-manual-unstable.pdf` (or
-`manual/raptor-studio-manual.pdf` for a published build). `--strict`
+The output is `manual/swallowtail-manual-unstable.pdf` (or
+`manual/swallowtail-manual.pdf` for a published build). `--strict`
 turns Asciidoctor warnings into a failed build. `check_manual_pdf.py` reads
 the finished pages and fails if one shows raw HTML or markup, if the contents,
 index or version is missing, or if a page is nearly empty (it needs
@@ -79,7 +79,7 @@ shebang that does not exist, the script retries with
 * `theme/raptor_pdf.rb` — what the theme cannot do: part and chapter openers,
   the facts panel, page numbers on cross-references and index entries.
   `theme/table_numbers.rb` finds the columns of numbers.
-* `theme/raptor-studio-theme.yml` — the Asciidoctor PDF theme. Colours
+* `theme/swallowtail-theme.yml` — the Asciidoctor PDF theme. Colours
   are the design tokens in `raptor/gui/resources/design_tokens.py` and
   the OpenPowerShift tangerine `#FB923C`.
 * `theme/fonts/` — Space Grotesk (headings), IBM Plex Sans (body), IBM
@@ -91,7 +91,7 @@ shebang that does not exist, the script retries with
   the waves, grid and emblem edges are anti-aliased. The cover has no
   baked-in text: Asciidoctor PDF draws the title, subtitle, author and
   edition as real, selectable text.
-* `theme/raptor-studio-theme.yml` sets page headers, footers, tables,
+* `theme/swallowtail-theme.yml` sets page headers, footers, tables,
   callouts, TOC, PDF metadata and the title page from those assets. The
   cover carries the revision byline (`Version <version>, <date>: <status>`)
   and every page footer repeats the version and date.
@@ -106,15 +106,15 @@ title page, footer, PDF metadata and the front-matter version table all
 use that value. CI builds:
 
 * every push/PR to the docs site: `0.x.y-unstable`, published at
-  <https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf>;
+  <https://openpowershift.github.io/RaptorStudio/manual/swallowtail-manual-unstable.pdf>;
 * every GitHub Release: the published version, attached to the Release as
-  `raptor-studio-manual.pdf` and `raptor-studio-manual-<version>.pdf`, and
+  `swallowtail-manual.pdf` and `swallowtail-manual-<version>.pdf`, and
   bundled into the Windows, macOS and Linux installers.
 
 ## Distribution
 
 `installer/raptor.spec` bundles the published PDF at `manual/`. The
 Windows installer creates a Start-menu shortcut; the Linux package
-installs `/usr/share/doc/raptor-studio/raptor-studio-manual.pdf` and a
-`raptor-studio-manual.desktop` entry. The app's **Help ▸ PDF Manual**
+installs `/usr/share/doc/swallowtail/swallowtail-manual.pdf` and a
+`swallowtail-manual.desktop` entry. The app's **Help ▸ PDF Manual**
 command opens the bundled file on every platform.

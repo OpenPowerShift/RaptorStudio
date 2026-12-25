@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # What the Swallowtail manual adds to Asciidoctor PDF.  The build loads it
-# with `-r`; colours, sizes and spacing stay in raptor-studio-theme.yml.
+# with `-r`; colours, sizes and spacing stay in swallowtail-theme.yml.
 #
 # * Part openers: a band with the part's name, then a list of its chapters.
 # * Chapter openers: the chapter number as a small label above the title.
@@ -14,7 +14,7 @@
 
 require_relative 'table_numbers'
 
-module RaptorStudioManual
+module SwallowtailManual
   NBSP = "\u00a0"
 
   # A page number inside a line of text is not known until the whole book has

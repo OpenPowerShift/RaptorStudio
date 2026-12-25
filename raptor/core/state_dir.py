@@ -9,9 +9,11 @@ import os
 import sys
 from pathlib import Path
 
+from raptor.core.former_name import app_folder
+
 
 def state_dir(*parts: str, create: bool = True) -> Path:
-    """`<user state dir>/raptor-studio/<parts>`, created private unless
+    """`<user state dir>/swallowtail/<parts>`, created private unless
     `create` is false."""
     if sys.platform.startswith("win"):
         base = Path(os.environ.get("LOCALAPPDATA")
@@ -21,7 +23,7 @@ def state_dir(*parts: str, create: bool = True) -> Path:
     else:
         base = Path(os.environ.get("XDG_STATE_HOME")
                     or Path.home() / ".local" / "state")
-    folder = base.joinpath("raptor-studio", *parts)
+    folder = app_folder(base).joinpath(*parts)
     if not create:
         return folder
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)

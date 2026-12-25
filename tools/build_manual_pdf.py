@@ -48,7 +48,7 @@ REPO = Path(__file__).resolve().parents[1]
 MANUAL = REPO / "manual"
 GENERATED = MANUAL / "generated"
 SRC = GENERATED / "src"
-THEME = MANUAL / "theme" / "raptor-studio-theme.yml"
+THEME = MANUAL / "theme" / "swallowtail-theme.yml"
 THEMESDIR = MANUAL / "theme"
 EXTENSION = THEMESDIR / "raptor_pdf.rb"
 INDEX_TERMS = MANUAL / "index-terms.txt"
@@ -509,8 +509,8 @@ def _online_url(page: str) -> str | None:
         return None
     name = re.sub(r"\.(adoc|md)$", ".html", name)
     if module == "ROOT":
-        return f"{{manual-site-url}}raptor-studio/{name}"
-    return f"{{manual-site-url}}raptor-studio/{module}/{name}"
+        return f"{{manual-site-url}}swallowtail/{name}"
+    return f"{{manual-site-url}}swallowtail/{module}/{name}"
 
 
 def _rewrite_xrefs(text: str, warnings: list[str]) -> str:
@@ -1005,7 +1005,7 @@ def main() -> int:
                         help="build channel (default: unstable)")
     parser.add_argument("--date", help="build date shown on the cover")
     parser.add_argument("--output", type=Path,
-                        help="PDF path (default: manual/raptor-studio-manual[-unstable].pdf)")
+                        help="PDF path (default: manual/swallowtail-manual[-unstable].pdf)")
     parser.add_argument("--asciidoctor-pdf",
                         help="path to the asciidoctor-pdf executable")
     parser.add_argument("--check", action="store_true",
@@ -1039,8 +1039,8 @@ def main() -> int:
                 if epoch else dt.datetime.now(dt.timezone.utc))
         date = when.strftime("%d %B %Y").lstrip("0")
     output = args.output or (MANUAL / (
-        "raptor-studio-manual-unstable.pdf" if channel == "unstable"
-        else "raptor-studio-manual.pdf"))
+        "swallowtail-manual-unstable.pdf" if channel == "unstable"
+        else "swallowtail-manual.pdf"))
     if not output.is_absolute():
         # asciidoctor-pdf runs with cwd=manual/ so its include paths resolve;
         # a relative --output is relative to the repository, not that cwd.
@@ -1073,10 +1073,10 @@ def main() -> int:
         "manual-site-url": "https://openpowershift.github.io/RaptorStudio/",
         "manual-unstable-url": (
             "https://openpowershift.github.io/RaptorStudio/manual/"
-            "raptor-studio-manual-unstable.pdf"),
+            "swallowtail-manual-unstable.pdf"),
         "manual-latest-url": (
             "https://github.com/OpenPowerShift/RaptorStudio/releases/latest/"
-            "download/raptor-studio-manual.pdf"),
+            "download/swallowtail-manual.pdf"),
         "manual-issues-url": f"{REPO_URL}/issues",
         "imagesdir": str(GENERATED / "images"),
         "pdf-theme": str(THEME),

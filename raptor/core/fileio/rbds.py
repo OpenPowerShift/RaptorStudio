@@ -17,6 +17,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from raptor.core.former_name import is_format
 from raptor.core.fileio.rbd import RbdFile, RbdSection
 from raptor.core.fileio.untrusted import load_json
 from raptor.core.run_experiment import (
@@ -24,7 +25,7 @@ from raptor.core.run_experiment import (
     from_system_row, normalise, with_system_row,
 )
 
-FORMAT_ID = "raptor-studio"
+FORMAT_ID = "swallowtail"
 #: 2: maintenance, sparing and the other API-named columns are friendly
 #: fields, and an element leaves out every field equal to the file's own
 #: `defaults` entry and is read starting from it (version 1 read every
@@ -1270,7 +1271,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
     except ValueError as exc:
         raise ValueError(
             f"not a readable Swallowtail .rbds model: {exc}") from exc
-    if not isinstance(doc, dict) or doc.get("format") != FORMAT_ID:
+    if not isinstance(doc, dict) or not is_format(doc.get("format"), FORMAT_ID):
         fmt = doc.get("format") if isinstance(doc, dict) else None
         raise ValueError(
             "not a Swallowtail .rbds model: "

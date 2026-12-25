@@ -26,7 +26,7 @@ REPO = Path(__file__).resolve().parents[1]
 DOCS_SITE = REPO / "docs-site"
 SITE = REPO / "new_docs" / "site"
 ARCHIVE = REPO / "new_docs" / "help-site.zip"
-INDEX = SITE / "raptor-studio" / "index.html"
+INDEX = SITE / "swallowtail" / "index.html"
 NODE_MAJOR = 20
 
 

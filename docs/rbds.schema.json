@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "urn:raptor-studio:rbds",
+ "$id": "urn:swallowtail:rbds",
  "title": "Swallowtail model (.rbds)",
  "description": "Generated from raptor/core/fileio/rbds.py; see docs/RBDS_FORMAT.md.",
  "type": "object",
@@ -10,7 +10,10 @@
  ],
  "properties": {
   "format": {
-   "const": "raptor-studio"
+   "enum": [
+    "swallowtail",
+    "raptor-studio"
+   ]
   },
   "version": {
    "type": "integer",

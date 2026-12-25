@@ -2,7 +2,7 @@
 
 # Finds the columns of numbers in a table and lines them up.  Used by
 # raptor_pdf.rb; it needs nothing but Ruby, so the tests can call it alone.
-module RaptorStudioManual
+module SwallowtailManual
   FIGURE_SPACE = "\u2007"      # as wide as a digit
   PUNCTUATION_SPACE = "\u2008" # as wide as a full stop
 

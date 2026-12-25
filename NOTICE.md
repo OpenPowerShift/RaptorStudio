@@ -1,6 +1,6 @@
 # NOTICE
 
-This product, **Swallowtail** (formerly RAPTOR Studio), is a Python port of the
+This product, **Swallowtail**, is a Python port of the
 RAPTOR reliability simulation tool (Raptor 7).
 
 ## Original RAPTOR

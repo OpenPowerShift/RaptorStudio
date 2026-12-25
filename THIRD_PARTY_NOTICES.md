@@ -3,7 +3,7 @@
 Swallowtail itself is licensed as described in `NOTICE.md` (Booz Allen Public
 License v1.0 for the RAPTOR-derived portions, Apache License 2.0 for new code).
 
-The Python packages (`pip install raptor-studio`) depend on, but do not contain,
+The Python packages (`pip install swallowtail`) depend on, but do not contain,
 the components below. The Windows, macOS and Linux installers **bundle** them;
 each installer carries the licence texts the components ship with in the
 `third_party_licenses/` folder next to this file, and the GNU LGPL 2.1, LGPL 3.0 and GPL 3.0

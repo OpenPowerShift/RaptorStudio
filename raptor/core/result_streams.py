@@ -25,7 +25,7 @@ import tempfile
 
 
 class ResultStream:
-    _HEADER_NOTE = "raptor-studio stream file"
+    _HEADER_NOTE = "swallowtail stream file"
 
     def __init__(self, kind: str, header: str | None = None,
                  directory: str | None = None):

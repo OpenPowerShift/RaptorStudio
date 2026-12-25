@@ -101,7 +101,7 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          BRANCH: release-please--branches--main--components--raptor-studio
+          BRANCH: release-please--branches--main--components--swallowtail
         run: |
           set -euo pipefail
           if ! gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" --silent 2>/dev/null; then
@@ -120,7 +120,7 @@ jobs:
           sha = subprocess.check_output(["git", "rev-parse", "HEAD:uv.lock"], text=True).strip()
           print(json.dumps({
               "message": f"chore: record {version} in uv.lock",
-              "branch": "release-please--branches--main--components--raptor-studio",
+              "branch": "release-please--branches--main--components--swallowtail",
               "sha": sha,
               "content": base64.b64encode(open("uv.lock", "rb").read()).decode(),
           }))

@@ -69,7 +69,7 @@ def _configure_debug_tracing() -> None:
     and the DEBUG-level trace calls along diagram.py's model-loading
     path record which element was being built.
     """
-    # A windowless launch (the `raptor-studio` gui-script on Windows, pythonw)
+    # A windowless launch (the `swallowtail` gui-script on Windows, pythonw)
     # has no stderr at all: `sys.stderr` is None.
     handlers: list[logging.Handler] = (
         [logging.StreamHandler(sys.stderr)] if sys.stderr is not None else [])
@@ -99,7 +99,7 @@ def _enable_crash_backtrace() -> None:
 
     It writes to stderr, but a windowless launch has none (`sys.stderr` is
     None) and `faulthandler.enable()` then raises "RuntimeError: sys.stderr is
-    None" -- which stopped `raptor-studio.exe` from starting at all. There the
+    None" -- which stopped `swallowtail.exe` from starting at all. There the
     backtrace goes to the debug log file instead, and a failure to set it up
     is never fatal: a crash backtrace is a nicety, not a reason to not start.
     """
@@ -474,14 +474,11 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     # platforms consistent.
     from raptor.gui.ui.main_window import ensure_fusion
     ensure_fusion(app)
-    app.setOrganizationName("OpenPowerShift")
-    # The name saved settings are filed under, not shown: it keeps the old
-    # product name so that nobody loses their preferences.
-    app.setApplicationName("RAPTOR Studio")
+    from raptor.gui.ui import settings as _settings
+    _settings.name_the_application()
     from raptor.gui.taskbar import name_the_launcher
     name_the_launcher()
     from raptor.api.insight import palette as _palette
-    from raptor.gui.ui import settings as _settings
     _palette.set_active(str(_settings.get("appearance/chart_palette", _palette.DEFAULT)))
     _install_excepthook()
     # A native crash (segfault) prints the Python stack of every thread

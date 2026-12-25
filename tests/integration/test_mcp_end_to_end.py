@@ -535,7 +535,7 @@ class TestServerIdentityOverTheWire:
         with MCPServer() as srv:
             init = srv.initialize()
             info = init["serverInfo"]
-            assert info["name"] == "raptor-studio"
+            assert info["name"] == "swallowtail"
             assert info.get("title") == "Swallowtail"
             assert "dependen" in init.get("instructions", "").lower()
 

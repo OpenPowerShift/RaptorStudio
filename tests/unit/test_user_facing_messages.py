@@ -1,6 +1,6 @@
 """User-facing text must not carry developer source citations.
 
-Errors used to be shown as "… [RAPTOR Studio, Raptor 7]". Those
+Errors used to be shown as "… [Swallowtail, Raptor 7]". Those
 locations are useful in the rule definitions, not in a dialog, an MCP
 response or the published docs.
 """

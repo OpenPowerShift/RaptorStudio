@@ -51,7 +51,7 @@ raptor mcp [options]
 |===
 |Option |What it does
 
-|`--workspace` `WORKSPACE` |Directory where models/runs/renders live. Default: ${XDG_DATA_HOME:-~/.local/share}/raptor-studio/mcp.
+|`--workspace` `WORKSPACE` |Directory where models/runs/renders live. Default: ${XDG_DATA_HOME:-~/.local/share}/swallowtail/mcp.
 |`--transport` `stdio\|http` |Transport: stdio (default) or http (MCP Streamable HTTP).
 |`--host` `HOST` |http: bind address (default 127.0.0.1). A non-loopback address requires a token.
 |`-p`, `--port` `PORT` |http: TCP port (default 8765; 0 = pick a free one and print it as the first stdout line).

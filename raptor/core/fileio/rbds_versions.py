@@ -9,7 +9,7 @@ naming or describing the same state twice costs no extra model bytes.
 Layout (see ``docs/RBDS_FORMAT.md``)::
 
     "versions": {
-      "format": "raptor-studio-versions",
+      "format": "swallowtail-versions",
       "version": 1,
       "models": {"<sha256>": { ...an ordinary model document... }},
       "versions": [
@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from raptor.core.former_name import is_format
 from raptor.core.fileio import rbds as _r
 from raptor.core.fileio.version_edits import (
     KIND_BEFORE_RESTORE, KIND_MANUAL, KINDS, NewVersion, VersionEdits,
@@ -50,7 +51,7 @@ from raptor.core.history import (
     clean_label, format_bytes)
 
 VERSIONS_KEY = "versions"
-INDEX_FORMAT = "raptor-studio-versions"
+INDEX_FORMAT = "swallowtail-versions"
 INDEX_VERSION = 1
 MODELS_KEY = "models"
 MAX_VERSIONS = 10_000
@@ -93,7 +94,7 @@ def _read_document(path: str | os.PathLike) -> dict[str, Any]:
         doc = json.loads(text)
     except ValueError as exc:
         raise HistoryError(f"{file.name} is not valid JSON: {exc}") from exc
-    if not isinstance(doc, dict) or doc.get("format") != _r.FORMAT_ID:
+    if not isinstance(doc, dict) or not is_format(doc.get("format"), _r.FORMAT_ID):
         raise HistoryError(f"{file.name} is not a Swallowtail .rbds model")
     return doc
 
@@ -307,7 +308,7 @@ def _model_from_bytes(data: bytes | str, suffix: str | None = None
     except ValueError as exc:
         raise HistoryError(f"the version's model is not valid JSON: {exc}") \
             from exc
-    if not isinstance(doc, dict) or doc.get("format") != _r.FORMAT_ID:
+    if not isinstance(doc, dict) or not is_format(doc.get("format"), _r.FORMAT_ID):
         raise HistoryError("the version's model is not a Swallowtail .rbds "
                            "document")
     return model_doc(doc)

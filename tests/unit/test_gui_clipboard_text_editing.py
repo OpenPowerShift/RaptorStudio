@@ -82,7 +82,7 @@ def test_copying_text_leaves_text_only_on_the_clipboard(win):
     win._edit_copy()
     mime = QApplication.clipboard().mimeData()
     assert mime.text() == "hello" and not mime.hasFormat(
-        "application/x-raptor-studio-clip")
+        "application/x-swallowtail-clip")
     win._edit_cut()
     assert item.toPlainText() == ""
 

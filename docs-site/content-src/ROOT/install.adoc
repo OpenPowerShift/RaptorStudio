@@ -15,27 +15,27 @@ https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
 |===
 | File | Platform | Install
 
-| `raptor-studio-*-windows-setup.exe`
+| `swallowtail-*-windows-setup.exe`
 | Windows 10/11 (x64)
 | Double-click and follow the wizard.
 
-| `raptor-studio-*-windows-portable.zip`
+| `swallowtail-*-windows-portable.zip`
 | Windows 10/11 (x64)
-| Unzip anywhere and run `raptor-studio.exe`.
+| Unzip anywhere and run `swallowtail.exe`.
 
-| `raptor-studio-*-macos-arm64.dmg`
+| `swallowtail-*-macos-arm64.dmg`
 | macOS 13+ (Apple Silicon)
 | Open the DMG and drag Swallowtail to Applications.
 
-| `raptor-studio-*-macos-x64.dmg`
+| `swallowtail-*-macos-x64.dmg`
 | macOS 13+ (Intel)
 | Open the DMG and drag Swallowtail to Applications.
 
-| `raptor-studio-*-linux-amd64.deb`
+| `swallowtail-*-linux-amd64.deb`
 | Debian/Ubuntu (x64)
 | Double-click, or run `sudo apt install ./…deb`.
 
-| `raptor-studio-*-linux-x86_64.AppImage`
+| `swallowtail-*-linux-x86_64.AppImage`
 | Most Linux distributions (x64)
 | `chmod +x` the file, then run it.
 |===
@@ -50,7 +50,7 @@ The Windows installer, macOS app and `.deb` register `.rbds` and `.rbd` so
 a double-click opens the model in Swallowtail. On a machine with Raptor 7,
 `.rbd` keeps opening Raptor 7 by default and Swallowtail is added under
 **Open with**. The AppImage cannot register file types system-wide; run
-`raptor-studio model.rbds` or use **File → Open**.
+`swallowtail model.rbds` or use **File → Open**.
 
 === macOS and Windows notes
 
@@ -66,22 +66,22 @@ your PC", choose **More info**, then **Run anyway**.
 
 [source,bash]
 ----
-pip install raptor-studio              # the application and command line
-pip install "raptor-studio[mcp]"       # plus the MCP server for AI assistants
+pip install swallowtail              # the application and command line
+pip install "swallowtail[mcp]"       # plus the MCP server for AI assistants
 ----
 
 Or install it isolated from your system Python:
 
 [source,bash]
 ----
-pipx install "raptor-studio[mcp]"
+pipx install "swallowtail[mcp]"
 ----
 
-For the assistant server alone, `uvx raptor-studio-mcp --workspace ~/raptor-models`
+For the assistant server alone, `uvx swallowtail-mcp --workspace ~/raptor-models`
 runs it without an install step.
 
-Then run `raptor-studio` for the application, `raptor --help` for the
-command line, or `raptor-studio-mcp` for the assistant server. pip puts
+Then run `swallowtail` for the application, `raptor --help` for the
+command line, or `swallowtail-mcp` for the assistant server. pip puts
 these commands in the environment's `bin` folder (`Scripts` on Windows),
 so activate the virtual environment first or give the full path.
 

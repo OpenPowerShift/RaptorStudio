@@ -11,8 +11,8 @@ ifndef::manual-channel[:manual-channel: unstable]
 ifndef::manual-revision[:manual-revision: unknown]
 ifndef::manual-source-url[:manual-source-url: https://github.com/OpenPowerShift/RaptorStudio]
 ifndef::manual-site-url[:manual-site-url: https://openpowershift.github.io/RaptorStudio/]
-ifndef::manual-unstable-url[:manual-unstable-url: https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf]
-ifndef::manual-latest-url[:manual-latest-url: https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf]
+ifndef::manual-unstable-url[:manual-unstable-url: https://openpowershift.github.io/RaptorStudio/manual/swallowtail-manual-unstable.pdf]
+ifndef::manual-latest-url[:manual-latest-url: https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/swallowtail-manual.pdf]
 ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/RaptorStudio/issues]
 :doctype: book
 :lang: en
@@ -39,7 +39,7 @@ ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/
 :kbd-role: kbd
 :xrefstyle: basic
 :imagesdir: ../new_docs/images
-:pdf-theme: {docdir}/theme/raptor-studio-theme.yml
+:pdf-theme: {docdir}/theme/swallowtail-theme.yml
 :pdf-themesdir: {docdir}/theme
 :pdf-fontsdir: {docdir}/theme/fonts
 
@@ -176,10 +176,10 @@ under the Booz Allen Public License.
 |link:{manual-source-url}[github.com/OpenPowerShift/RaptorStudio]
 
 |This manual, for the latest release
-|link:{manual-latest-url}[raptor-studio-manual.pdf]
+|link:{manual-latest-url}[swallowtail-manual.pdf]
 
 |This manual, for the development version
-|link:{manual-unstable-url}[raptor-studio-manual-unstable.pdf]
+|link:{manual-unstable-url}[swallowtail-manual-unstable.pdf]
 |===
 
 The manual is set in Space Grotesk, IBM Plex Sans and IBM Plex Mono, with Noto

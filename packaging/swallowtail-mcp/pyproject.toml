@@ -1,12 +1,12 @@
 # The MCP Registry launches a PyPI server as `uvx <package>`, which runs the
-# executable named after the package. `raptor-studio` is the GUI (a windowed
+# executable named after the package. `swallowtail` is the GUI (a windowed
 # script on Windows, with no stdio), so the registry lists this companion
-# instead: it holds no code, pins the matching `raptor-studio[mcp]` and names
-# the `raptor-studio-mcp` command. Built and published by release.yml next to
+# instead: it holds no code, pins the matching `swallowtail[mcp]` and names
+# the `swallowtail-mcp` command. Built and published by release.yml next to
 # the main package; release-please bumps both version lines below.
 
 [project]
-name = "raptor-studio-mcp"
+name = "swallowtail-mcp"
 version = "0.12.0"  # x-release-please-version
 description = "MCP server for Swallowtail: build, validate and simulate reliability block diagrams from an AI assistant"
 readme = "README.md"
@@ -23,11 +23,11 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "raptor-studio[mcp]==0.12.0",  # x-release-please-version
+    "swallowtail[mcp]==0.12.0",  # x-release-please-version
 ]
 
 [project.scripts]
-raptor-studio-mcp = "raptor.mcp.server:main"
+swallowtail-mcp = "raptor.mcp.server:main"
 
 [tool.setuptools]
 packages = []

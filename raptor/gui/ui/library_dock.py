@@ -50,7 +50,7 @@ from raptor.gui.ui import msgbox
 from raptor.gui.ui.diagram_commands import _ViewCmd
 
 #: Drag payload: {"source": ..., "id": ...} as JSON.
-PART_MIME = "application/x-raptor-studio-part"
+PART_MIME = "application/x-swallowtail-part"
 
 #: Tree groups, in display order: (kind, heading).
 GROUPS = (

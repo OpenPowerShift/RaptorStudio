@@ -1,6 +1,6 @@
 """The command line's settings file: defaults for the options of `raptor`.
 
-A TOML file, by default `$XDG_CONFIG_HOME/raptor-studio/config.toml`. A table
+A TOML file, by default `$XDG_CONFIG_HOME/swallowtail/config.toml`. A table
 is named after a command and gives that command's options by their long name;
 `[defaults]` gives an option for every command that has it::
 
@@ -45,7 +45,8 @@ def config_path() -> Path:
     if named:
         return Path(named).expanduser()
     base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "raptor-studio" / "config.toml"
+    from raptor.core.former_name import app_folder
+    return app_folder(Path(base).expanduser()) / "config.toml"
 
 
 def read(path: str | None = None) -> tuple[Path, dict[str, dict[str, Any]]]:

@@ -1,8 +1,8 @@
 {
- "format": "raptor-studio",
+ "format": "swallowtail",
  "version": 4,
  "meta": {
-  "generator": "RAPTOR Studio 0.12.0"
+  "generator": "Swallowtail 0.12.0"
  },
  "system": {
   "node_anal_type": "Reliability",

@@ -159,11 +159,11 @@ jobs:
           V=${{ steps.ver.outputs.version }}
           mkdir -p dist-manual
           python3 tools/build_manual_pdf.py --status published --version "$V" \
-            --strict --output dist-manual/raptor-studio-manual.pdf
+            --strict --output dist-manual/swallowtail-manual.pdf
           python3 tools/check_manual_pdf.py --version "$V" \
-            dist-manual/raptor-studio-manual.pdf
-          cp dist-manual/raptor-studio-manual.pdf \
-            "dist-manual/raptor-studio-manual-$V.pdf"
+            dist-manual/swallowtail-manual.pdf
+          cp dist-manual/swallowtail-manual.pdf \
+            "dist-manual/swallowtail-manual-$V.pdf"
           ls -lh dist-manual
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -209,20 +209,20 @@ jobs:
           name: manual-pdf
           path: manual
       # Two distributions: the application, and the code-free
-      # `raptor-studio-mcp` companion the MCP Registry lists (see
-      # packaging/raptor-studio-mcp/pyproject.toml). Each needs its own
+      # `swallowtail-mcp` companion the MCP Registry lists (see
+      # packaging/swallowtail-mcp/pyproject.toml). Each needs its own
       # trusted publisher on PyPI and on TestPyPI.
       - name: Build sdist + wheel
         run: |
           pip install "build==1.6.0" "twine==7.0.0"
           python -m build
-          python -m build packaging/raptor-studio-mcp --outdir dist
+          python -m build packaging/swallowtail-mcp --outdir dist
           twine check dist/*
       - name: Verify the wheel carries the offline Help bundle
         run: |
           python - <<'PY'
           import glob, zipfile
-          wheel = glob.glob("dist/raptor_studio-*.whl")[0]
+          wheel = glob.glob("dist/swallowtail-*.whl")[0]
           names = zipfile.ZipFile(wheel).namelist()
           matches = [n for n in names if n.endswith("new_docs/help-site.zip")]
           if not matches:
@@ -232,7 +232,7 @@ jobs:
       - name: Check the version matches the tag
         run: |
           V="${GITHUB_REF_NAME#v}"
-          ls dist/raptor_studio-"$V"-py3-none-any.whl dist/raptor_studio_mcp-"$V"-py3-none-any.whl \
+          ls dist/swallowtail-"$V"-py3-none-any.whl dist/swallowtail_mcp-"$V"-py3-none-any.whl \
             || { echo "built version does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
@@ -258,9 +258,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - package: raptor_studio
+          - package: swallowtail
             environment: testpypi
-          - package: raptor_studio_mcp
+          - package: swallowtail_mcp
             environment: testpypi-mcp
     # No reviewers on these: the gate is the `pypi` job below.
     environment: ${{ matrix.environment }}
@@ -271,7 +271,7 @@ jobs:
         with:
           name: dist
           path: dist/
-      # `raptor_studio-*` does not match `raptor_studio_mcp-*`.
+      # `swallowtail-*` does not match `swallowtail_mcp-*`.
       - name: Select this package's files
         run: mkdir upload && mv dist/${{ matrix.package }}-* upload/ && ls upload
       # `skip-existing` so a re-run after a later failure can still go on.
@@ -322,10 +322,10 @@ jobs:
           for i in 1 2 3 4 5 6 7 8 9 10; do
             pip download --no-deps --dest from-testpypi \
               --index-url https://test.pypi.org/simple/ \
-              "raptor-studio==$V" "raptor-studio-mcp==$V" && break
+              "swallowtail==$V" "swallowtail-mcp==$V" && break
             echo "attempt $i: not on TestPyPI yet"; sleep 30
           done
-          ls from-testpypi/raptor_studio-"$V"-py3-none-any.whl from-testpypi/raptor_studio_mcp-"$V"-py3-none-any.whl
+          ls from-testpypi/swallowtail-"$V"-py3-none-any.whl from-testpypi/swallowtail_mcp-"$V"-py3-none-any.whl
           for f in from-testpypi/*.whl; do
             cmp "$f" "built/$(basename "$f")" || { echo "$f differs from the build"; exit 1; }
           done
@@ -333,13 +333,13 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#v}"
           python -m venv /tmp/smoke
-          /tmp/smoke/bin/pip install --find-links from-testpypi "raptor-studio-mcp==$V"
+          /tmp/smoke/bin/pip install --find-links from-testpypi "swallowtail-mcp==$V"
       - name: Smoke test
         run: /tmp/smoke/bin/python tools/release_smoke.py "${GITHUB_REF_NAME#v}"
 
   # ---------------------------------------------------------------- pypi
   pypi:
-    name: Publish raptor-studio to PyPI (needs approval)
+    name: Publish swallowtail to PyPI (needs approval)
     needs: testpypi-smoke
     runs-on: ubuntu-latest
     # The `pypi` environment has required reviewers (Settings ->
@@ -354,7 +354,7 @@ jobs:
           name: dist
           path: dist/
       - name: Select this package's files
-        run: mkdir upload && mv dist/raptor_studio-* upload/ && ls upload
+        run: mkdir upload && mv dist/swallowtail-* upload/ && ls upload
       # Safe here because these are the build's own files: a re-run after a
       # partial upload skips what is already there instead of failing.
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
@@ -363,7 +363,7 @@ jobs:
           skip-existing: true
 
   pypi-mcp:
-    name: Publish raptor-studio-mcp to PyPI
+    name: Publish swallowtail-mcp to PyPI
     # Runs only after the approved `pypi` job; its own environment has no
     # reviewers, so one approval releases both packages.
     needs: pypi
@@ -377,7 +377,7 @@ jobs:
           name: dist
           path: dist/
       - name: Select this package's files
-        run: mkdir upload && mv dist/raptor_studio_mcp-* upload/ && ls upload
+        run: mkdir upload && mv dist/swallowtail_mcp-* upload/ && ls upload
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: upload/
@@ -401,9 +401,9 @@ jobs:
           V="${GITHUB_REF_NAME#v}"
           jq -e --arg v "$V" '.version == $v and .packages[0].version == $v' server.json \
             || { echo "server.json version does not match tag $GITHUB_REF_NAME"; exit 1; }
-          grep -q "^version = \"$V\"" packaging/raptor-studio-mcp/pyproject.toml \
-            && grep -q "raptor-studio\[mcp\]==$V\"" packaging/raptor-studio-mcp/pyproject.toml \
-            || { echo "raptor-studio-mcp does not match tag $GITHUB_REF_NAME"; exit 1; }
+          grep -q "^version = \"$V\"" packaging/swallowtail-mcp/pyproject.toml \
+            && grep -q "swallowtail\[mcp\]==$V\"" packaging/swallowtail-mcp/pyproject.toml \
+            || { echo "swallowtail-mcp does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Install mcp-publisher
         run: |
           curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
@@ -596,8 +596,8 @@ jobs:
           choco install innosetup --version=6.7.1 -y --no-progress
           & "C:\Program Files (x86)\Inno Setup 6\iscc.exe" `
             /DAppVersion=${{ steps.ver.outputs.version }} installer\windows.iss
-          Compress-Archive -Path dist\raptor-studio\* `
-            -DestinationPath dist\raptor-studio-${{ steps.ver.outputs.version }}-windows-portable.zip
+          Compress-Archive -Path dist\swallowtail\* `
+            -DestinationPath dist\swallowtail-${{ steps.ver.outputs.version }}-windows-portable.zip
 
       # ---- macOS: unsigned DMG (arm64 + x64 variants) -----------------
       - name: Build macOS DMG
@@ -608,71 +608,71 @@ jobs:
           rm -rf dist/dmg-root
           mkdir -p dist/dmg-root
           cp -R "dist/Swallowtail.app" dist/dmg-root/
-          cp manual/raptor-studio-manual.pdf dist/dmg-root/
+          cp manual/swallowtail-manual.pdf dist/dmg-root/
           hdiutil create -volname "Swallowtail" \
             -srcfolder dist/dmg-root -ov -format UDZO \
-            dist/raptor-studio-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.dmg
+            dist/swallowtail-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.dmg
 
       # ---- Linux: .deb + AppImage ------------------------------------
       - name: Build Linux .deb
         if: matrix.platform == 'linux'
         run: |
           V=${{ steps.ver.outputs.version }}
-          KB=$(du -sk dist/raptor-studio | cut -f1)
+          KB=$(du -sk dist/swallowtail | cut -f1)
           mkdir -p staging/DEBIAN staging/usr/bin \
-                   staging/usr/lib/raptor-studio \
+                   staging/usr/lib/swallowtail \
                    staging/usr/share/applications \
                    staging/usr/share/mime/packages \
                    staging/usr/share/icons/hicolor/256x256/apps
-          cp -a dist/raptor-studio/. staging/usr/lib/raptor-studio/
-          printf '#!/bin/sh\nexec /usr/lib/raptor-studio/raptor-studio "$@"\n' \
-            > staging/usr/bin/raptor-studio
-          chmod +x staging/usr/bin/raptor-studio
-          cp installer/linux/raptor-studio.desktop staging/usr/share/applications/
-          cp installer/linux/raptor-studio-manual.desktop \
+          cp -a dist/swallowtail/. staging/usr/lib/swallowtail/
+          printf '#!/bin/sh\nexec /usr/lib/swallowtail/swallowtail "$@"\n' \
+            > staging/usr/bin/swallowtail
+          chmod +x staging/usr/bin/swallowtail
+          cp installer/linux/swallowtail.desktop staging/usr/share/applications/
+          cp installer/linux/swallowtail-manual.desktop \
              staging/usr/share/applications/
-          cp installer/linux/raptor-studio-mime.xml \
-             staging/usr/share/mime/packages/raptor-studio.xml
+          cp installer/linux/swallowtail-mime.xml \
+             staging/usr/share/mime/packages/swallowtail.xml
           install -m 755 installer/linux/postinst installer/linux/postrm \
              staging/DEBIAN/
-          mkdir -p staging/usr/share/doc/raptor-studio
-          cp installer/linux/copyright staging/usr/share/doc/raptor-studio/
-          cp manual/raptor-studio-manual.pdf \
-             staging/usr/share/doc/raptor-studio/raptor-studio-manual.pdf
+          mkdir -p staging/usr/share/doc/swallowtail
+          cp installer/linux/copyright staging/usr/share/doc/swallowtail/
+          cp manual/swallowtail-manual.pdf \
+             staging/usr/share/doc/swallowtail/swallowtail-manual.pdf
           cp raptor/gui/resources/raptor_icon.png \
-             staging/usr/share/icons/hicolor/256x256/apps/raptor-studio.png
+             staging/usr/share/icons/hicolor/256x256/apps/swallowtail.png
           sed -e "s/__VERSION__/$V/" -e "s/__INSTALLED_KB__/$KB/" \
             installer/linux/control > staging/DEBIAN/control
           dpkg-deb --build --root-owner-group staging \
-            "dist/raptor-studio-$V-linux-amd64.deb"
+            "dist/swallowtail-$V-linux-amd64.deb"
 
       - name: Build Linux AppImage
         if: matrix.platform == 'linux'
         run: |
           V=${{ steps.ver.outputs.version }}
           mkdir -p AppDir/usr/lib
-          cp -a dist/raptor-studio AppDir/usr/lib/raptor-studio
+          cp -a dist/swallowtail AppDir/usr/lib/swallowtail
           mkdir -p AppDir/usr/bin
-          printf '#!/bin/sh\nexec "$(dirname "$0")/../lib/raptor-studio/raptor-studio" "$@"\n' \
-            > AppDir/usr/bin/raptor-studio
-          chmod +x AppDir/usr/bin/raptor-studio
+          printf '#!/bin/sh\nexec "$(dirname "$0")/../lib/swallowtail/swallowtail" "$@"\n' \
+            > AppDir/usr/bin/swallowtail
+          chmod +x AppDir/usr/bin/swallowtail
           # Recent appimagetool builds refuse an AppDir without AppRun.
-          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/lib/raptor-studio/raptor-studio" "$@"\n' \
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/lib/swallowtail/swallowtail" "$@"\n' \
             > AppDir/AppRun
           chmod +x AppDir/AppRun
-          cp installer/linux/raptor-studio.desktop \
-             AppDir/raptor-studio.desktop
+          cp installer/linux/swallowtail.desktop \
+             AppDir/swallowtail.desktop
           mkdir -p AppDir/usr/share/applications
-          cp installer/linux/raptor-studio-manual.desktop \
+          cp installer/linux/swallowtail-manual.desktop \
              AppDir/usr/share/applications/
-          cp raptor/gui/resources/raptor_icon.png AppDir/raptor-studio.png
+          cp raptor/gui/resources/raptor_icon.png AppDir/swallowtail.png
           curl -sSLo appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
           echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" \
             | sha256sum -c -
           chmod +x appimagetool
           APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool AppDir \
-            "dist/raptor-studio-$V-linux-x86_64.AppImage"
+            "dist/swallowtail-$V-linux-x86_64.AppImage"
 
       # ---- Smoke-test the packaged application -----------------------
       - name: Smoke-test the Windows installer
@@ -681,7 +681,7 @@ jobs:
         timeout-minutes: 15
         run: |
           $V = "${{ steps.ver.outputs.version }}"
-          $setup = "dist\raptor-studio-$V-windows-setup.exe"
+          $setup = "dist\swallowtail-$V-windows-setup.exe"
           $dir = Join-Path $env:RUNNER_TEMP "raptor-smoke"
           $p = Start-Process -FilePath $setup -PassThru -ArgumentList `
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir"
@@ -697,7 +697,7 @@ jobs:
           $versionFile = Join-Path $env:RUNNER_TEMP "raptor-version.txt"
           Remove-Item $versionFile -ErrorAction SilentlyContinue
           $env:RAPTOR_VERSION_FILE = $versionFile
-          $app = Start-Process -FilePath (Join-Path $dir "raptor-studio.exe") `
+          $app = Start-Process -FilePath (Join-Path $dir "swallowtail.exe") `
             -ArgumentList '--version' -PassThru
           if (-not $app.WaitForExit(120000)) {
             $app.Kill(); throw "installed app did not exit within 2 minutes"
@@ -715,7 +715,7 @@ jobs:
         timeout-minutes: 10
         run: |
           V="${{ steps.ver.outputs.version }}"
-          dmg="dist/raptor-studio-$V-${{ matrix.platform }}.dmg"
+          dmg="dist/swallowtail-$V-${{ matrix.platform }}.dmg"
           mnt="$RUNNER_TEMP/raptor-dmg"
           mkdir -p "$mnt"
           hdiutil attach "$dmg" -nobrowse -mountpoint "$mnt" >/dev/null
@@ -723,7 +723,7 @@ jobs:
           vf="$RUNNER_TEMP/raptor-version-macos.txt"
           rm -f "$vf"
           RAPTOR_VERSION_FILE="$vf" \
-            "$mnt/Swallowtail.app/Contents/MacOS/raptor-studio" --version
+            "$mnt/Swallowtail.app/Contents/MacOS/swallowtail" --version
           out=$(cat "$vf")
           [ "$out" = "Swallowtail $V" ] \
             || { echo "unexpected version: $out" >&2; exit 1; }
@@ -736,22 +736,22 @@ jobs:
           V="${{ steps.ver.outputs.version }}"
           root="$RUNNER_TEMP/raptor-deb"
           rm -rf "$root"
-          dpkg-deb -x "dist/raptor-studio-$V-linux-amd64.deb" "$root"
+          dpkg-deb -x "dist/swallowtail-$V-linux-amd64.deb" "$root"
           vf="$RUNNER_TEMP/raptor-version-deb.txt"
           rm -f "$vf"
           RAPTOR_VERSION_FILE="$vf" \
-            "$root/usr/lib/raptor-studio/raptor-studio" --version
+            "$root/usr/lib/swallowtail/swallowtail" --version
           out=$(cat "$vf")
           [ "$out" = "Swallowtail $V" ] \
             || { echo "deb: unexpected version: $out" >&2; exit 1; }
-          app="$PWD/dist/raptor-studio-$V-linux-x86_64.AppImage"
+          app="$PWD/dist/swallowtail-$V-linux-x86_64.AppImage"
           chmod +x "$app"
           rm -rf "$RUNNER_TEMP/squashfs-root"
           (cd "$RUNNER_TEMP" && "$app" --appimage-extract >/dev/null)
           vf="$RUNNER_TEMP/raptor-version-appimage.txt"
           rm -f "$vf"
           RAPTOR_VERSION_FILE="$vf" \
-            "$RUNNER_TEMP/squashfs-root/usr/lib/raptor-studio/raptor-studio" --version
+            "$RUNNER_TEMP/squashfs-root/usr/lib/swallowtail/swallowtail" --version
           out=$(cat "$vf")
           [ "$out" = "Swallowtail $V" ] \
             || { echo "AppImage: unexpected version: $out" >&2; exit 1; }
@@ -762,10 +762,10 @@ jobs:
         run: |
           V=${{ steps.ver.outputs.version }}
           case "${{ matrix.platform }}" in
-            windows)      FILES="dist/raptor-studio-$V-windows-setup.exe dist/raptor-studio-$V-windows-portable.zip" ;;
-            macos-arm64)  FILES="dist/raptor-studio-$V-macos-arm64.dmg" ;;
-            macos-x64)    FILES="dist/raptor-studio-$V-macos-x64.dmg" ;;
-            linux)        FILES="dist/raptor-studio-$V-linux-amd64.deb dist/raptor-studio-$V-linux-x86_64.AppImage" ;;
+            windows)      FILES="dist/swallowtail-$V-windows-setup.exe dist/swallowtail-$V-windows-portable.zip" ;;
+            macos-arm64)  FILES="dist/swallowtail-$V-macos-arm64.dmg" ;;
+            macos-x64)    FILES="dist/swallowtail-$V-macos-x64.dmg" ;;
+            linux)        FILES="dist/swallowtail-$V-linux-amd64.deb dist/swallowtail-$V-linux-x86_64.AppImage" ;;
           esac
           echo "files=$FILES" >> "$GITHUB_OUTPUT"
           # attest-build-provenance takes a comma- or newline-separated list.
@@ -848,12 +848,12 @@ jobs:
           | File | Platform |
           |---|---|
           | `*-windows-setup.exe` | Windows 10/11 x64 — double-click |
-          | `*-windows-portable.zip` | Windows — unzip, run `raptor-studio.exe` |
+          | `*-windows-portable.zip` | Windows — unzip, run `swallowtail.exe` |
           | `*-macos-arm64.dmg` | macOS 13+ Apple Silicon |
           | `*-macos-x64.dmg` | macOS 13+ Intel |
           | `*-linux-amd64.deb` | Debian/Ubuntu x64 — `sudo apt install ./…deb` |
           | `*-linux-x86_64.AppImage` | Most Linux distros x64 — `chmod +x`, run |
-          | `raptor-studio-manual.pdf` | Complete manual (tutorial, reference, shortcuts, formulas) |
+          | `swallowtail-manual.pdf` | Complete manual (tutorial, reference, shortcuts, formulas) |
 
           The manual is also installed with the desktop apps: Start menu on Windows, application menu on Linux, or **Help ▸ PDF Manual** in the app.
 
@@ -861,7 +861,7 @@ jobs:
 
           **Windows (unsigned build):** SmartScreen may warn — **More info** → **Run anyway**.
 
-          Verify downloads with `SHA256SUMS.txt`. PyPI: `pip install raptor-studio`.'
+          Verify downloads with `SHA256SUMS.txt`. PyPI: `pip install swallowtail`.'
           gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" \
             --json body -q .body > body.md
           # Once only: a manual re-run must not add the table again.
@@ -892,7 +892,7 @@ jobs:
           # Always true after a tag run. A manual run skips the PyPI jobs, so
           # it must not publish a draft whose version was never approved.
           V="${RELEASE_TAG#v}"
-          for package in raptor-studio raptor-studio-mcp; do
+          for package in swallowtail swallowtail-mcp; do
             curl -fsS --retry 5 --retry-delay 15 --retry-all-errors -o /dev/null \
               "https://pypi.org/pypi/$package/$V/json" \
               || { echo "$package $V is not on PyPI; the Release stays a draft"; exit 1; }

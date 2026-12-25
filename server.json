@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.OpenPowerShift/raptor-studio",
+  "name": "io.github.OpenPowerShift/swallowtail",
   "title": "Swallowtail",
   "description": "Build, validate and simulate reliability block diagrams (RAM analysis) from an AI assistant.",
   "repository": {
@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "raptor-studio-mcp",
+      "identifier": "swallowtail-mcp",
       "version": "0.12.0",
       "runtimeHint": "uvx",
       "transport": {

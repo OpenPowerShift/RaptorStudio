@@ -54,7 +54,7 @@ from raptor import __version__
 def _engine_version() -> str:
     """The version string recorded in a run manifest, so a result can be
     traced back to the engine that produced it."""
-    return f"raptor-studio {__version__}"
+    return f"swallowtail {__version__}"
 
 
 #: `SYSTEM_DATA` column -> its human label. Used when a disabled analysis

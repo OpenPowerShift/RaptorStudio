@@ -20,7 +20,7 @@ def test_gui_files_and_reports_wiring(qtbot=None):
     from PySide6.QtCore import QSettings
     app = QApplication.instance() or QApplication([])
     app.setOrganizationName("OpenPowerShift")
-    app.setApplicationName("RAPTOR Studio")
+    app.setApplicationName("Swallowtail")
     QSettings().clear()
     from raptor.gui.ui.main_window import MainWindow
     w = MainWindow()

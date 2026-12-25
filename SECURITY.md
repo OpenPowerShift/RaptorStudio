@@ -22,7 +22,7 @@ five working days and to agree a disclosure date with you once a fix is ready.
 
 Of most interest:
 
-- the MCP server (`raptor-studio-mcp`): escaping the workspace or the
+- the MCP server (`swallowtail-mcp`): escaping the workspace or the
   `--allow-read`/`--allow-write` directories, getting around the HTTP bearer
   token or its lockout, or exhausting resources past the documented limits;
 - model files (`.rbd`, `.rbds`, `.rbl`) that crash the application, corrupt
