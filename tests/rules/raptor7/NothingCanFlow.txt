@@ -1,0 +1,121 @@
+=== events ===
+0.000000          	System   	Begin_Run_1           	--               	--
+0.000000          	Event    	E                     	Armed            	Initialize
+0.000000          	Event    	E                     	Failed           	Fired
+0.000000          	Node     	J                     	Bad              	0-1/1_df2
+0.000000          	Node     	end                   	Bad              	0-1/1_df3
+0.000000          	System   	State_change          	Red              	system_change_status
+0.000000          	System   	Permanently_Down      	Out_of_spares    	System_change
+100.000000        	Event    	E                     	Armed            	End_sim
+100.000000        	System   	Phase_change          	Mission_failure  	Finished_a_mission
+100.000000        	System   	Simulation_Terminate  	--               	--
+
+=== endofrun ===
+***Run_1*********************************************************************
+
+
+***SUMMARY***
+
+Availability               0.000000000
+MTBDE                      0.000000
+MDT                        100.000000
+Reliability                0.000000000
+ConditionalReliability     0.000000000
+EndingSimTime              100.000000
+NumberOfSystemFailures     1
+NumberOfComponentFailures  0
+
+
+
+***LOGISTICS***
+
+MTBM                  N/A
+MTBMu                 N/A
+MTBMs                 N/A
+MMT                   N/A
+MMTu                  N/A
+MMTs                  N/A
+GreenPercent          0.000000
+YellowPercent         0.000000
+RedPercent            100.000000
+
+                                Minimum           Mean        Maximum         St.Dev
+TBDE                           0.000000       0.000000       0.000000            N/A
+DT                           100.000000     100.000000     100.000000            N/A
+No Component Failures!
+No Component Repairs!
+
+
+
+***CAPACITY***
+
+FlowGenerated                 100
+UnitsProduced                0.00
+
+FlowLoss              MinLostFlow  AveLostFlow  MaxLostFlow
+                              100       100.00          100
+
+                          MinFlow      AveFlow      MaxFlow    UsageRate    MinCapacity  AveCapacity  MaxCapacity  CapableRate
+SystemCapacity                  0         0.00            0         0.00              0         0.00            0         0.00
+
+NodeCapacity
+                          MinFlow      AveFlow      MaxFlow    UsageRate    MinCapacity  AveCapacity  MaxCapacity  CapableRate
+end                            0         0.00            0          N/A            N/A          N/A          N/A          N/A
+J                              0         0.00            0         0.00              0         0.00            0         0.00
+
+=== final ===
+Results from 1 run of sim time 100.000000:
+
+***SUMMARY***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+Units_Produced           0.00            0.00            0.00            N/A             N/A
+Mean_Flow                0.000000        0.000000        0.000000        N/A             N/A
+Mean_Capacity            0.000000        0.000000        0.000000        N/A             N/A
+Availability             0.000000000     0.000000000     0.000000000     N/A             N/A
+MTBDE                    0.000000        0.000000        0.000000        N/A             N/A
+MDT                      100.000000      100.000000      100.000000      N/A             N/A
+Reliability              0.000000000     0.000000000     0.000000000     N/A             N/A
+Conditional_Reliability  0.000000000     0.000000000     0.000000000     N/A             N/A
+System_Failures          1               1.000000        1               N/A             N/A
+
+
+
+
+
+***LOGISTICS***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+MTBM                     N/A             N/A             N/A             N/A             N/A
+MTBMu                    N/A             N/A             N/A             N/A             N/A
+MTBMs                    N/A             N/A             N/A             N/A             N/A
+MMT                      N/A             N/A             N/A             N/A             N/A
+MMTu                     N/A             N/A             N/A             N/A             N/A
+MMTs                     N/A             N/A             N/A             N/A             N/A
+Green_Percent            0.000000        0.000000        0.000000        N/A             N/A
+Yellow_Percent           0.000000        0.000000        0.000000        N/A             N/A
+Red_Percent              100.000000      100.000000      100.000000      N/A             N/A
+
+
+
+
+
+
+
+
+
+***CAPACITY***
+
+FlowGenerated                 100
+UnitsProduced                0.00
+
+FlowLoss              MinLostFlow  AveLostFlow  MaxLostFlow
+                           100.00       100.00       100.00
+
+                          MinFlow      AveFlow      MaxFlow    UsageRate    MinCapacity  AveCapacity  MaxCapacity  CapableRate
+SystemCapacity               0.00         0.00         0.00         0.00           0.00         0.00         0.00         0.00
+
+NodeCapacity
+                          MinFlow      AveFlow      MaxFlow    UsageRate    MinCapacity  AveCapacity  MaxCapacity  CapableRate
+end                          0.00         0.00         0.00          N/A            N/A          N/A          N/A          N/A
+J                            0.00         0.00         0.00         0.00           0.00         0.00         0.00         0.00

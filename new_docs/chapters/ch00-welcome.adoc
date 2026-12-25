@@ -17,8 +17,8 @@ last capstone. Each chapter adds
 exactly one new idea. Each chapter has a small, complete example you
 build or open yourself. The examples are everyday objects: a camping
 lantern, an espresso machine, a delivery drone, a toaster, a soda
-vending machine — building up to a data centre engineered to a
-reliability target.
+vending machine — building up to a hospital's operating theatres
+engineered to a reliability target.
 
 === How to use this book
 

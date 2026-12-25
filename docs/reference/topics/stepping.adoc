@@ -223,5 +223,5 @@ the text that *Log* writes.
 Failure Effects View and a simulation are separate. *Run*, or any step command,
 leaves the view and starts the simulation, and editing the model closes the view.
 From a terminal, `raptor fev` applies the same actions. The User Guide's
-xref:user-guide-analysis:ch15-debugger.adoc[debugger chapter] walks through an
+xref:user-guide-analysis:ch-debugger.adoc[debugger chapter] walks through an
 example.

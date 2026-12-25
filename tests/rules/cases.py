@@ -50,14 +50,14 @@ def block(name: str, life: float, repair: float = 10.0, **extra: Any) -> dict[st
 
 def model(blocks: list[dict], nodes: list[dict], links: list[Any], *,
           length: float = 100.0, system: dict[str, Any] | None = None,
-          **sections: Any) -> dict[str, Any]:
+          start: dict[str, Any] | None = None, **sections: Any) -> dict[str, Any]:
     """A one-run model. A link is "From>To", or a dict when it needs settings."""
     rows = [dict(zip(("from", "to"), link.split(">"))) if isinstance(link, str) else link
             for link in links]
     return {"system": {"run_length": length, "num_runs": 1, "termination": "TimeSim",
                        **(system or {})},
             "blocks": blocks,
-            "nodes": [{"name": "Start", "type": 1, "n": 0, "out": 1}, *nodes,
+            "nodes": [{"name": "Start", "type": 1, "n": 0, "out": 1, **(start or {})}, *nodes,
                       {"name": "End", "type": 3, "n": 1, "out": 0}],
             "links": rows, **sections}
 
@@ -167,6 +167,30 @@ def boxed(first: dict, second: dict, outside: dict, around: list[str]) -> dict[s
                  [*around, *(f"In>{b['name']}" for b in (first, second)),
                   *(f"{b['name']}>M" for b in (first, second)), "M>Out"],
                  hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}])
+
+
+def switched(name: str, preference: int, *, takes: float = 0.0, works: float = 1.0) -> dict[str, Any]:
+    """The link from a block to cold-standby node J, and how it switches on."""
+    return {"from": name, "to": "J", "cold_pri": preference, "a_prob": works, "auto_time": takes,
+            "man_time": -1.0}
+
+
+#: A Start that shares its flow by priority ("Use any available path" is off).
+#: Otherwise it fills its paths one after another, in the order they were drawn.
+SHARES = {"div_flow": 0}
+
+
+def branches(*paths: tuple[str, dict], first: str = "",
+             fails: tuple[float, float] = (NEVER, 10.0)) -> dict[str, Any]:
+    """Blocks side by side, each to a node of its own ("ToA"), with 100 offered.
+    The first block has the life and repair in *fails*; *first* is preferred."""
+    names = [name for name, _ in paths]
+    links: list[Any] = [{"from": "Start", "to": n, "cap_pri": 1 if n == first or not first else 2}
+                        for n in names]
+    for name, limits in paths:
+        links += [{"from": name, "to": f"To{name}", **limits}, f"To{name}>End"]
+    return model([block(n, *(fails if n == names[0] else (NEVER, 10.0))) for n in names],
+                 [node(f"To{n}", full_flow=0) for n in names], links, system=flow(100), start=SHARES)
 
 
 CASES: list[Case] = [
@@ -767,4 +791,203 @@ CASES: list[Case] = [
          "B is down 45-55. A is down 50-60, so B idles 55-60. Down 45-60, 15 of 100.",
          series(block("A", 50, 10), block("B", 45, 10, **depends("RBDBlock", 1, idle=100))),
          {"B": "0 Good, 45 Repairing, 55 Idle, 60 Good"}, 0.85),
+    # ---- Cases the fault trial asked for (tools/fault_trial.py) --------------
+    Case("ShelfEmergencyOrder", "spares",
+         "An empty shelf with emergency ordering orders one spare when a block asks.",
+         "Fails at 50; the spare arrives at 62; repaired by 67. The spare is 20 and its "
+         "shipping 30: 50. It is used as it arrives, so it never rests on the shelf. "
+         "Down 17 of 100.",
+         series(block("A", 50, 5, **SHELF, **priced()), system=COST,
+                **pool(0, eso=1, emer_time=12.0, spare_cost=20.0, emer_ship_cost=30.0)),
+         {"A": "0 Good, 50 RepHold, 62 Repairing, 67 Good"}, 0.83,
+         {"Grand_Total": "50.00", "SparePool_Sparing_Information Shelf": "0 1 0 0.00 0 0 1"}),
+    Case("ShelfOrdersABatch", "spares",
+         "A shelf down to its order level orders its set quantity at once.",
+         "Stock 1, order 2 at level 0, lead time 30. A uses the spare at 40 and is back at 45. "
+         "Two arrive at 70. A fails at 85, uses one, and is back at 90. Three spares bought at "
+         "20: 60. Down 10 of 100.",
+         series(block("A", 40, 5, **SHELF, **priced()), system=COST,
+                **pool(1, slo=1, level=0, quan=2, slo_time=30.0, spare_cost=20.0,
+                       emer_ship_cost=0.0)),
+         {"A": "0 Good, 40 Repairing, 45 Good, 85 Repairing, 90 Good"}, 0.90,
+         {"Grand_Total": "60.00"}),
+    Case("RoutineBatchCost", "cost",
+         "A block's own routine delivery is paid for by the number in it.",
+         "One delivery of 3 at 60, at 20 each: 60.",
+         series(block("A", NEVER, 5, sp_type="Custom", stock=0, rso=1, new_spares=3,
+                      arrive_every=60.0, eso=0, slo=0, **priced(per_spare_cost=20.0)), system=COST),
+         {}, 1.00, {"Grand_Total": "60.00"}),
+    Case("ReorderBatchCost", "cost",
+         "A block's own stock order is paid for by the number in it.",
+         "One in stock at 20, used at 50. That orders 3, which arrive at 60: 20 + 60 = 80.",
+         series(block("A", 50, 5, sp_type="Custom", stock=1, rso=0, eso=0, slo=1, level=0, quan=3,
+                      slo_time=10.0, **priced(per_spare_cost=20.0)), system=COST),
+         {}, 0.95, {"Grand_Total": "80.00"}),
+    Case("ShelfStockOverTime", "spares",
+         "The spare table gives a shelf's least, average, most and last stock.",
+         "Two in stock. A takes one at 50, and a delivery adds one at 80: 2 for 50 hours, 1 for "
+         "30, 2 for 20 is an average of 1.7.",
+         series(block("A", 50, 5, **SHELF), **pool(2, rso=1, new_spares=1, arrive_every=80.0)),
+         {}, 0.95, {"SparePool_Sparing_Information Shelf": "2 1 1 1.70 2 2 0"}),
+    Case("CrewUseOverTime", "repair",
+         "The resource table gives a crew pool's least, average and most free, and the waits.",
+         "One crew, busy 50-70: free for 80 hours of 100. B had to wait once.",
+         parallel(1, block("A", 50, 10, **CREW), block("B", 55, 10, **CREW), **crew()),
+         {}, 0.95, {"Resource_Information Crew": "1 0 0.80 1 1 1"}),
+    Case("NodeLinkedAndCutByPhase", "phases",
+         "A node can be bypassed in one phase and break the path in another.",
+         "A never fails. The node is cut 20-30 and 50-60, and linked 10-20, 30-40 and 60-70. "
+         "Down 20 of 100.",
+         parallel(1, block("A", NEVER),
+                  **phases(("P1", 10), ("P2", 10), ("P3", 10), ("P4", 10), ("P5", 10), ("P6", 10),
+                           ("P7", 10), ("P8", 30)),
+                  phase_states={"J": [1, 0, -1, 0, 1, -1, 0, 1]}),
+         {"System": "0 Green, 20 Red, 30 Green, 50 Red, 60 Green"}, 0.80),
+    Case("LinkedNodeHidesAFailure", "phases",
+         "A failure behind a linked node counts only once the node is needed again.",
+         "A is down 30-70. The node is linked 20-40, needed 40-60, cut 60-80 and needed again. "
+         "Down 40-80, 40 of 100.",
+         parallel(1, block("A", 30, 40),
+                  **phases(("One", 20), ("Two", 20), ("Three", 20), ("Four", 20), ("Five", 20)),
+                  phase_states={"J": [1, 0, 1, -1, 1]}),
+         {"System": "0 Green, 30 Yellow, 40 Red, 80 Green"}, 0.60),
+    Case("PhaseCutsAndRestoresFlow", "phases",
+         "Cutting a node for one phase takes its flow away for that phase only.",
+         "Two paths of 50. One is cut 40-60: 80 hours at 100 and 20 at 50 is 9000.",
+         model([block("A", NEVER), block("B", NEVER)],
+               [node("J", full_flow=0), node("K", full_flow=0)],
+               ["Start>A", "Start>B", limited("A>J", 50), limited("B>K", 50), "J>End", "K>End"],
+               system=flow(100), **phases(("One", 40), ("Two", 20), ("Three", 40)),
+               phase_states={"J": [1, -1, 1]}),
+         {"System": "0 Green"}, 1.00, {"UnitsProduced": "9000.00"}),
+    Case("StandbyNeedGrowsByPhase", "standby",
+         "A phase that needs more paths starts a standby.",
+         "One path is needed to 50 and two after it, so B starts at 50. Never down.",
+         standby(block("A", NEVER), block("B", NEVER), **phases(("One", 50), ("Two", 50)),
+                 phase_states={"J": [1, 2]}),
+         {"B": "0 Standby, 50 Good"}, 1.00),
+    Case("KeepsMoreRunningThanNeeded", "standby",
+         "A group can keep more paths running than it needs.",
+         "One is needed and two are kept running. A fails at 50, so C starts, though B alone "
+         "would do. Never down.",
+         standby(block("A", 50, 100), block("B", NEVER), block("C", NEVER), group={"k_star": 2}),
+         {"B": "0 Good", "C": "0 Standby, 50 Good"}, 1.00),
+    Case("SwitchThatCannotWork", "standby",
+         "A standby that cannot be switched on is passed over for the next one.",
+         "A fails at 50. B's switch never works and has no manual way round it. C's switch "
+         "takes 5, so C is on at 55. Down 5 of 100.",
+         model([block("A", 50, 100), block("B", NEVER), block("C", NEVER)],
+               [node("J", cold=1, k_star=1, pr=0, autos=1)],
+               ["Start>A", "Start>B", "Start>C", switched("A", 10), switched("B", 20, works=0.0),
+                switched("C", 30, takes=5.0), "J>End"]),
+         {"B": "0 Standby", "C": "0 Standby, 55 Good"}, 0.95),
+    Case("RepairedBeforeSwitchEnds", "standby",
+         "A switch under way is called off when the failed block is back first.",
+         "A is down 30-34, 64-68 and from 98. B needs 10 to switch on, so it never starts. "
+         "Down 4 + 4 + 2 = 10 of 100.",
+         model([block("A", 30, 4), block("B", NEVER)], [node("J", cold=1, k_star=1, pr=0, autos=1)],
+               ["Start>A", "Start>B", switched("A", 10), switched("B", 20, takes=10.0), "J>End"]),
+         {"A": "0 Good, 30 Repairing, 34 Good, 64 Repairing, 68 Good, 98 Repairing",
+          "B": "0 Standby"}, 0.90),
+    Case("StandbyFailsWhileSwitching", "standby",
+         "A standby that fails while it is being switched on must be switched again once repaired.",
+         "A fails at 50 and B's switch starts. B, at full stress, fails at 55 and is back at 60. "
+         "It runs from then, but a new switch of 10 must end before it counts, at 70. Down 50-70, "
+         "20 of 100.",
+         standby(block("A", 50, 100), block("B", 55, 5, standby_stress=1.0),
+                 switch={"auto_time": 10.0}, group={"autos": 1}),
+         {"B": "0 Standby, 55 Repairing, 60 Good", "System": "0 Green, 50 Red, 70 Yellow"}, 0.80),
+    Case("IdleWhileSwitching", "dependency",
+         "A block that follows a standby group is idle while the group switches.",
+         "A fails at 50 and B is on at 54, so C idles 50-54. Down 4 of 100.",
+         model([block("A", 50, 100), block("B", NEVER),
+                block("C", NEVER, 10, **depends("RBDNode", 2, idle=100))],
+               [{**node("J", cold=1, k_star=1, pr=0, autos=1), "id": 2}],
+               ["Start>A", "Start>B", switched("A", 10, takes=4.0), switched("B", 20, takes=4.0),
+                "J>C", "C>End"]),
+         {"C": "0 Good, 50 Idle, 54 Good"}, 0.96),
+    Case("NodeTimeInEachState", "weak link",
+         "The node table splits a node's time between up, maintenance and idle.",
+         "N follows B, in maintenance 30-40 and 80-90 and idle 50-60 while A is down: 70% up, "
+         "20% maintenance, 10% idle. It never failed, so its dependability is 1. One path is "
+         "always up.",
+         model([block("A", 50, 10),
+                block("B", NEVER, 10, **pm(30, 10), **depends("RBDBlock", 1, idle=100)),
+                block("C", NEVER)], [node("N"), node("J")],
+               ["Start>A", "Start>B", "Start>C", "B>N", "A>J", "N>J", "C>J", "J>End"], system=WEAK),
+         {"N": "0 Good, 30 NodePM, 40 Good, 50 Idle, 60 Good, 80 NodePM, 90 Good"}, 1.00,
+         {"NODE_RESULTS N": "0.700000000 1.000000000 0.000000000 70.000000 0.000000 0.000000 "
+                            "20.000000 0.000000 10.000000"}),
+    Case("HierarchyDownEvents", "weak link",
+         "The hierarchy table counts maintenance and failures alike as down events.",
+         "A, inside H, is in maintenance 45-55 and fails at 60, back at 70. Up 80 hours over two "
+         "events is 40 between them, and 20 down over two is 10 each. Dependability leaves out "
+         "the maintenance: 80 of 90.",
+         model([block("A", 50, 10, **pm(45, 10), parent=1)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1},
+                {"id": 12, "name": "Out", "type": 5, "parent": 1}],
+               ["Start>H", "In>A", "A>Out", "H>End"], system=WEAK,
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}]),
+         {"A": "0 Good, 45 PM, 55 Good, 60 Repairing, 70 Good"}, 0.80,
+         {"HIERARCHY_RESULTS H": "0.800000000 0.888888889 0.000000000 40.00000 10.000"}),
+    Case("FlowSplitsEvenly", "capacity",
+         "Equal paths share the flow evenly, in whole units.",
+         "100 over three: a third is 33, half of the 67 left is 33.5 and rounds up to 34, and "
+         "the last path takes 33. Each could carry 100.",
+         branches(("A", {}), ("B", {}), ("C", {})),
+         {}, 1.00, {"NodeCapacity ToA": "33 33.00 33 0.33 100 100.00 100 1.00",
+                    "NodeCapacity ToB": "34 34.00 34 0.34 100 100.00 100 1.00",
+                    "NodeCapacity ToC": "33 33.00 33 0.33 100 100.00 100 1.00"}),
+    Case("PreferredPathFillsFirst", "capacity",
+         "Flow fills the preferred path before the next one.",
+         "A's path carries 60 and B's 80. A gets 60 and B 40. While A is down, 50-60, B gets 80: "
+         "9000 + 800 = 9800.",
+         branches(("A", {"nom_flow": 60, "max_flow": 60}), ("B", {"nom_flow": 80, "max_flow": 80}),
+                  first="A", fails=(50, 10)),
+         {}, 1.00, {"UnitsProduced": "9800.00",
+                    "NodeCapacity ToA": "0 54.00 60 1.00 0 54.00 60 0.90",
+                    "NodeCapacity ToB": "40 44.00 80 0.55 80 80.00 80 1.00"}),
+    Case("NominalBeforeMaximum", "capacity",
+         "Every path is filled to its nominal flow before any goes above it.",
+         "Nominal 30 and 50 take 80 of the 100. The 20 left is shared, 10 each: 40 and 60.",
+         branches(("A", {"nom_flow": 30, "max_flow": 80}), ("B", {"nom_flow": 50, "max_flow": 80})),
+         {}, 1.00, {"NodeCapacity ToA": "40 40.00 40 0.50 80 80.00 80 1.00",
+                    "NodeCapacity ToB": "60 60.00 60 0.75 80 80.00 80 1.00"}),
+    Case("RoomLeftIsUsed", "capacity",
+         "What one path cannot carry of its even share goes to a path with room.",
+         "Each path is offered 50. A's carries 20, so the 30 left goes to B's, 80 in all.",
+         branches(("A", {"nom_flow": 20, "max_flow": 20}), ("B", {"nom_flow": 80, "max_flow": 80})),
+         {}, 1.00, {"UnitsProduced": "10000.00",
+                    "NodeCapacity ToA": "20 20.00 20 1.00 20 20.00 20 1.00",
+                    "NodeCapacity ToB": "80 80.00 80 1.00 80 80.00 80 1.00"}),
+    Case("RoomLeftIntoOneNode", "capacity",
+         "Unequal feeds into one node fill up in the same way.",
+         "Each feed is offered 50. The first carries 20 and the second takes the 30 left: "
+         "100 for 100 hours is 10000.",
+         model([block("A", NEVER), block("B", NEVER)], [node("J", full_flow=0)],
+               ["Start>A", "Start>B", limited("A>J", 20), limited("B>J", 80), "J>End"],
+               system=flow(100), start=SHARES),
+         {}, 1.00, {"UnitsProduced": "10000.00"}),
+    Case("FlowTurnedBackGoesElsewhere", "capacity",
+         "Flow that a path cannot pass on is offered to the others.",
+         "Each path is offered 50. After J only 30 can pass, so 20 goes back and K takes 70. "
+         "While C is down, 50-60, J passes nothing and K takes all 100.",
+         model([block("A", NEVER), block("B", NEVER), block("C", 50, 10)],
+               [node("J", full_flow=0), node("K", full_flow=0), node("L", full_flow=0)],
+               ["Start>A", "Start>B", "A>J", "B>K", "J>C", limited("C>L", 30), "L>End", "K>End"],
+               system=flow(100), start=SHARES),
+         {}, 1.00, {"UnitsProduced": "10000.00",
+                    "NodeCapacity J": "0 27.00 30 0.27 100 100.00 100 1.00",
+                    "NodeCapacity K": "70 73.00 100 0.73 100 100.00 100 1.00"}),
+    Case("LimitSetToAnEvenShare", "capacity",
+         "A link set to its even share carries the flow divided by the number of feeds.",
+         "Two feeds of 100 / 2 = 50. A down 50-60 loses 50 an hour: 10000 - 500 = 9500.",
+         two_feeds(1, -2, block("A", 50, 10), block("B", NEVER)),
+         {}, 1.00, {"UnitsProduced": "9500.00"}),
+    Case("NothingCanFlow", "capacity",
+         "A node that never has a path up shows no flow, no capacity and no usage.",
+         "The event never succeeds, so all 100 hours are down and nothing passes J.",
+         model([], [node("J", full_flow=0)], ["Start>E", "E>J", "J>End"],
+               events=[{"name": "E", "dist": FIXED, "failVal": 0.0}], system=flow(100)),
+         {}, 0.00, {"UnitsProduced": "0.00", "NodeCapacity J": "0 0.00 0 0.00 0 0.00 0 0.00"}),
 ]

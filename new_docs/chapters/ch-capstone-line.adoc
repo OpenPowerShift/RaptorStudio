@@ -36,7 +36,7 @@ link and the whole line stops.
 
 [[fig-prodline-loaded]]
 .ProdLine1: a fourteen-station production line
-image::prodline-loaded.png[ProdLine1 loaded: fourteen stations in a straight series chain]
+image::prodline-loaded.png[ProdLine1 loaded: fourteen stations in one series chain, drawn in two rows]
 
 The plant manager has a budget question, not an engineering one: the
 line carries a modest spares shelf and a maintenance contract that
@@ -132,7 +132,7 @@ says each of those failures now costs less than half as much time.
 
 Now the number the plant manager actually asked about. Both files
 carry a System red cost of $8 000 per down-hour
-(<<ch-cost>>'s field, same one DC1/DC2 used):
+(<<ch-cost>>'s field):
 
 [cols="4,2,2",options="header"]
 |===

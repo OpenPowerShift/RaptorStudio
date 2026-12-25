@@ -487,5 +487,6 @@ xref:reference:advisor.adoc[The Advisor: is my model right?].
 * A wrong but possible number needs a hand estimate: here it was worth
   7 hours a year.
 
-Next chapter: an element with no life and no repair. An *event* works
-or fails at the one moment that the system needs it (<<ch-events>>).
+Next chapter: the board asks what happens when the grid goes down. You
+watch it happen in the corrected model, one step at a time
+(<<ch-debugger>>).

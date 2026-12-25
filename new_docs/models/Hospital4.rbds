@@ -1,0 +1,1026 @@
+{
+ "format": "swallowtail",
+ "version": 4,
+ "meta": {
+  "generator": "Swallowtail 0.12.0",
+  "file_name": "Hospital4.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "targets": {
+  "availability": 0.99995
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 175200.0,
+  "start_stats": 0.0,
+  "analyses": [
+   "weak"
+  ],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "event_log_all_runs": false,
+   "event_log_runs": 1,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 18,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 19,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 20,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 10
+  },
+  {
+   "id": 21,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 22,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 20,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 23,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 24,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 30,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 25,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 26,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 40,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 27,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 28,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Block",
+    6
+   ]
+  },
+  {
+   "id": 29,
+   "from": [
+    "Block",
+    6
+   ],
+   "to": [
+    "Block",
+    7
+   ]
+  },
+  {
+   "id": 30,
+   "from": [
+    "Block",
+    7
+   ],
+   "to": [
+    "Node",
+    4
+   ],
+   "cold_pri": 10
+  },
+  {
+   "id": 31,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    8
+   ]
+  },
+  {
+   "id": 32,
+   "from": [
+    "Block",
+    8
+   ],
+   "to": [
+    "Node",
+    4
+   ],
+   "cold_pri": 20
+  },
+  {
+   "id": 33,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 34,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Block",
+    9
+   ]
+  },
+  {
+   "id": 35,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Block",
+    10
+   ]
+  },
+  {
+   "id": 36,
+   "from": [
+    "Block",
+    9
+   ],
+   "to": [
+    "Node",
+    6
+   ],
+   "cold_pri": 10
+  },
+  {
+   "id": 37,
+   "from": [
+    "Block",
+    10
+   ],
+   "to": [
+    "Node",
+    6
+   ],
+   "cold_pri": 20,
+   "a_prob": 0.95,
+   "man_time": 0.5
+  },
+  {
+   "id": 38,
+   "from": [
+    "Node",
+    6
+   ],
+   "to": [
+    "Block",
+    11
+   ]
+  },
+  {
+   "id": 39,
+   "from": [
+    "Block",
+    11
+   ],
+   "to": [
+    "Node",
+    7
+   ]
+  },
+  {
+   "id": 40,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    12
+   ]
+  },
+  {
+   "id": 41,
+   "from": [
+    "Block",
+    12
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 42,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    13
+   ]
+  },
+  {
+   "id": 43,
+   "from": [
+    "Block",
+    13
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 44,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    14
+   ]
+  },
+  {
+   "id": 45,
+   "from": [
+    "Block",
+    14
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 46,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    15
+   ]
+  },
+  {
+   "id": 47,
+   "from": [
+    "Block",
+    15
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 48,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    16
+   ]
+  },
+  {
+   "id": 49,
+   "from": [
+    "Block",
+    16
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 50,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    17
+   ]
+  },
+  {
+   "id": 51,
+   "from": [
+    "Block",
+    17
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 52,
+   "from": [
+    "Node",
+    8
+   ],
+   "to": [
+    "Node",
+    9
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Mains",
+    "parent": 0,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     2190.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     2.0,
+     3.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Gen_A",
+    "parent": 0,
+    "x": 6.25,
+    "y": 90.0,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ],
+    "uses_pm": true,
+    "pm_freq": 730.0,
+    "pm_params": [
+     0.5,
+     0.0,
+     0.0
+    ],
+    "pm_triggered": true,
+    "pm_trigger": "Test_A",
+    "pm_spare": false
+   },
+   {
+    "id": 3,
+    "name": "Gen_B",
+    "parent": 0,
+    "x": 6.25,
+    "y": 87.5,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ],
+    "uses_pm": true,
+    "pm_freq": 730.0,
+    "pm_params": [
+     0.5,
+     0.0,
+     0.0
+    ],
+    "pm_triggered": true,
+    "pm_trigger": "Test_B",
+    "pm_spare": false
+   },
+   {
+    "id": 4,
+    "name": "Gen_C",
+    "parent": 0,
+    "x": 6.25,
+    "y": 85.0,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ],
+    "uses_pm": true,
+    "pm_freq": 730.0,
+    "pm_params": [
+     0.5,
+     0.0,
+     0.0
+    ],
+    "pm_triggered": true,
+    "pm_trigger": "Test_C",
+    "pm_spare": false
+   },
+   {
+    "id": 5,
+    "name": "ATS",
+    "parent": 0,
+    "x": 11.25,
+    "y": 90.0,
+    "fail_params": [
+     150000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     0.5,
+     0.25,
+     0.0
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Ess_Board",
+    "parent": 0,
+    "x": 13.75,
+    "y": 90.0,
+    "fail_params": [
+     4000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Feeder",
+    "parent": 0,
+    "x": 16.25,
+    "y": 90.0,
+    "fail_params": [
+     1460000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Battery",
+    "parent": 0,
+    "x": 6.25,
+    "y": 96.25,
+    "fail_dist": 19,
+    "fail_params": [
+     3.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 19,
+    "repair_params": [
+     48.0,
+     0.0,
+     0.0
+    ],
+    "uses_pm": true,
+    "pm_freq": 730.0,
+    "pm_params": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "pm_triggered": true,
+    "pm_trigger": "UPS_Check",
+    "pm_spare": false
+   },
+   {
+    "id": 9,
+    "name": "UPS",
+    "parent": 0,
+    "x": 23.75,
+    "y": 92.5,
+    "fail_params": [
+     70000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 10,
+    "name": "Bypass",
+    "parent": 0,
+    "x": 23.75,
+    "y": 90.0,
+    "fail_params": [
+     500000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     2.0,
+     0.0
+    ]
+   },
+   {
+    "id": 11,
+    "name": "Theatre_DB",
+    "parent": 0,
+    "x": 28.75,
+    "y": 90.0,
+    "fail_params": [
+     2200000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 12,
+    "name": "IPS_1",
+    "parent": 0,
+    "x": 33.75,
+    "y": 97.5,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 13,
+    "name": "IPS_2",
+    "parent": 0,
+    "x": 33.75,
+    "y": 95.0,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 14,
+    "name": "IPS_3",
+    "parent": 0,
+    "x": 33.75,
+    "y": 92.5,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 15,
+    "name": "IPS_4",
+    "parent": 0,
+    "x": 33.75,
+    "y": 90.0,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 16,
+    "name": "IPS_5",
+    "parent": 0,
+    "x": 33.75,
+    "y": 87.5,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 17,
+    "name": "IPS_6",
+    "parent": 0,
+    "x": 33.75,
+    "y": 85.0,
+    "fail_params": [
+     1750000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 90.0
+   },
+   {
+    "id": 2,
+    "name": "Supply_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 3.75,
+    "y": 90.0
+   },
+   {
+    "id": 3,
+    "name": "Source_Select",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 90.0,
+    "k": 1,
+    "cold_standby": true,
+    "priority_return": true,
+    "k_star": 1
+   },
+   {
+    "id": 4,
+    "name": "Ride_Through",
+    "type": 2,
+    "parent": 0,
+    "x": 18.75,
+    "y": 92.5,
+    "k": 1,
+    "cold_standby": true,
+    "priority_return": true,
+    "k_star": 1
+   },
+   {
+    "id": 5,
+    "name": "UPS_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 21.25,
+    "y": 90.0
+   },
+   {
+    "id": 6,
+    "name": "UPS_Out",
+    "type": 2,
+    "parent": 0,
+    "x": 26.25,
+    "y": 90.0,
+    "k": 1,
+    "cold_standby": true,
+    "priority_return": true,
+    "k_star": 1
+   },
+   {
+    "id": 7,
+    "name": "IPS_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 31.25,
+    "y": 90.0
+   },
+   {
+    "id": 8,
+    "name": "All_Theatres",
+    "type": 2,
+    "parent": 0,
+    "x": 36.25,
+    "y": 90.0,
+    "k": 6
+   },
+   {
+    "id": 9,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 38.75,
+    "y": 90.0
+   }
+  ],
+  "events": [],
+  "hierarchies": []
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [
+  {
+   "name": "Test_A",
+   "dist": 19,
+   "legacy": {
+    "Param1": "730",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Test_B",
+   "init_used": 243.0,
+   "dist": 19,
+   "legacy": {
+    "Param1": "730",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Test_C",
+   "init_used": 487.0,
+   "dist": 19,
+   "legacy": {
+    "Param1": "730",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "UPS_Check",
+   "init_used": 100.0,
+   "dist": 19,
+   "legacy": {
+    "Param1": "730",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  }
+ ],
+ "phases": [],
+ "advisor": {
+  "ignored": [
+   {
+    "rule": "M-DAT-007",
+    "target": "",
+    "reason": "The monthly test run finds a failed starter before a mains outage does, and the 3 % failed-start chance (Auto Prob 0.97) assumes it. It is not meant to reduce running failures."
+   },
+   {
+    "rule": "M-DAT-002",
+    "target": "block:8",
+    "reason": "The battery's life is its autonomy: 3 h of running at the theatre load. Its repair is the time until it is full again, counted from when it ran out: the rest of the outage that emptied it, then the charge."
+   },
+   {
+    "rule": "M-VAL-000",
+    "target": "block:8",
+    "reason": "The battery's life is its autonomy: 3 h of running at the theatre load. Its repair is the time until it is full again, counted from when it ran out: the rest of the outage that emptied it, then the charge."
+   },
+   {
+    "rule": "M-STR-003",
+    "target": "node:8",
+    "reason": "The board counts a minute in which any of the six theatres is without its critical supply, so all 6 are needed."
+   }
+  ]
+ },
+ "rates": [
+  {
+   "name": "IPS_delivery",
+   "expr": "24",
+   "description": "Wait for a new isolating transformer, hours (no spare held: the maker's next-day delivery; 0 with a spare on the shelf)"
+  }
+ ],
+ "formulas": {
+  "block:12:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  },
+  "block:13:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  },
+  "block:14:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  },
+  "block:15:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  },
+  "block:16:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  },
+  "block:17:PreLDTParam1": {
+   "rate": "IPS_delivery"
+  }
+ },
+ "view_transform": {
+  "scale": 72.0,
+  "origin_x": 0.0,
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

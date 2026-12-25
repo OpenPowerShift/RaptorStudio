@@ -783,7 +783,7 @@ report and MCP show the same numbers.
 * **The model runs ≠ the model is right.** Verification (does the
   simulation do what the model says?) and validation (does the model
   match reality?) are different questions. The stepping debugger
-  (see xref:user-guide-analysis:ch15-debugger.adoc[the debugger chapter]) is a verification tool — it shows you
+  (see xref:user-guide-analysis:ch-debugger.adoc[the debugger chapter]) is a verification tool — it shows you
   the model doing exactly what you told it to, which is not the same
   as telling it the right thing.
 * **The simulator certifies nothing.** Industry tier ratings and
