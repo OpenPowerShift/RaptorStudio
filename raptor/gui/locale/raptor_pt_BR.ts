@@ -9131,6 +9131,10 @@ Continuar?</translation>
       <translation>Prévia renderizada em Markdown da descrição</translation>
     </message>
     <message>
+      <source>Preview:</source>
+      <translation>Pré-visualização:</translation>
+    </message>
+    <message>
       <source>Used by:</source>
       <translation>Usado por:</translation>
     </message>

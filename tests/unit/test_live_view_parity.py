@@ -185,6 +185,27 @@ def test_fev_recolours_only_the_failed_paths_not_every_link_at_a_node(qapp):
     assert by_num[24].pen().color().name() == muted    # 900path -> Power
 
 
+def test_the_flow_layer_keeps_a_links_live_colour_and_stack(qapp):
+    """#585: a paused Failure Effects View paints once, so putting the flow
+    layer's widths on (or off) must not wipe its state colours."""
+    from raptor.gui.ui.diagram_link_items import _LIVE_LINK_Z
+    view = DiagramView()
+    view.load_rbd(load_rbd(MODEL))
+    link = view._links[0]
+    red = QColor(APPENDIX_D_STATE_COLOURS["repairing"]).name()
+    link.set_live_fill(red)
+    for width, shown in ((7.0, 7.0), (None, 2.5)):
+        link.set_flow_width(width, "flow")
+        assert link.pen().color().name() == red
+        assert link.pen().widthF() == shown
+        assert link.zValue() == _LIVE_LINK_Z[red]
+    link.set_flow_width(6.0)
+    link.set_live_fill(QColor(APPENDIX_D_STATE_COLOURS["idle"]).name())
+    assert link.pen().widthF() == 6.0
+    view.retheme()                      # leaving the live view clears it
+    assert link.pen().color().name() == QColor(COLOUR["muted"]).name()
+
+
 def test_every_live_link_state_colour_has_a_paint_stack():
     """A future link state colour must get an entry in `_LIVE_LINK_Z`, or
     a Down link could be hidden by it again. Up is the resting -1."""

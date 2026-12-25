@@ -283,7 +283,8 @@ def _capacity_verdict(per_run: list[dict], units: str,
 
 
 def _headline(per_run: list[dict], units: str, requirements: list[dict],
-              has_capacity: bool, has_phases: bool) -> StoryHeadline | None:
+              has_capacity: bool, has_phases: bool,
+              capacity_target: float | None = None) -> StoryHeadline | None:
     if per_run:
         if requirements:
             req = requirements[0]
@@ -296,8 +297,9 @@ def _headline(per_run: list[dict], units: str, requirements: list[dict],
         if has_capacity:
             values = _values(per_run, "capacity_weighted_availability")
             if values:
-                return _headline_for(per_run, units,
-                                     "capacity_weighted_availability", "", None, None)
+                return _headline_for(
+                    per_run, units, "capacity_weighted_availability", "",
+                    capacity_target, None if capacity_target is None else ">=")
         timeless = not (_mean(_values(per_run, "ending_sim_time"))
                         or _mean(_values(per_run, "total_time")))
         if has_phases or timeless:
@@ -726,7 +728,7 @@ def _build(
     if cost_on is None:
         cost_on = any(row.get("grand_total") is not None for row in per_run)
     headline = _headline(per_run, units, requirements, bool(has_capacity),
-                         bool(has_phases))
+                         bool(has_phases), capacity_target)
     values = _values(per_run, headline.field) if headline else []
     dots = quantile_dots(values, 40)
     target = headline.target if headline else None
@@ -771,6 +773,16 @@ def _build(
         phases=_phase_lines(attribution),
         capacity_target=capacity_target,
         capacity_verdict=_capacity_verdict(per_run, units, capacity_target))
+
+
+def verdict_is_headline(story: dict[str, Any]) -> bool:
+    """`story` (a `Story` as a dict): the capacity verdict sentence says all
+    that the headline's target, gap and share of runs say, as it does when
+    the capacity target is the only one."""
+    head = story.get("headline") or {}
+    return bool(story.get("capacity_verdict")
+                and head.get("field") == "capacity_weighted_availability"
+                and head.get("target") == story.get("capacity_target"))
 
 
 def from_run(workspace: Any, run_id: str,
@@ -821,7 +833,11 @@ def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
     """The Story as plain text (the command line's `explain --story`)."""
     lines: list[str] = []
     head = story.headline
-    if head is not None:
+    if head is not None and verdict_is_headline(
+            {"headline": asdict(head), "capacity_verdict": story.capacity_verdict,
+             "capacity_target": story.capacity_target}):
+        lines.append(f"{head.label}: {head.value_text}")
+    elif head is not None:
         lines.append(f"{head.target_text or head.label}: {head.value_text}"
                      + (f"  ({story.proportion})" if story.proportion else ""))
         if head.target_text and head.met is not None:

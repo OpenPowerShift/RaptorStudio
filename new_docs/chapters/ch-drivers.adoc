@@ -75,12 +75,14 @@ It adds what the cards do not say:
 
 [[fig-windfarm8-story]]
 .The Story under the key-number cards
-image::windfarm8-story.png["The Overview tab of Results, scrolled down: the cards MTBDE 4.513k hours, MDT 21.28 hours, MTBM 150.4 hours, MMT 18.17 hours and System Failures 20.3; System health: Fully working 74.4 %, Degraded 25.1 %, Fully down 0.5 %. Under them the Play the story button and the Story: Capacity delivered 97.01 % against the capacity target 97 %: on the line: 0.00824 points above the target, but these runs only resolve ± 0.0453 points; 681 of 1000 runs (68.1 %) met the capacity target. What drives the lost capacity: Substation_TX 12.9 % (hands-on repair), Grid_Connection 2.98 % (hands-on repair), Feeder_B 2.34 % (hands-on repair), others 81.8 %, Open Drivers. By hierarchy (lost capacity): T12 6.69 % (logistics delay), T09 6.68 %, T07 6.67 %, T10 6.66 %, +8 more. Warning: Availability is 99.51 % but only 97 % of the capacity is delivered; Substation_TX loses the most. Advice: Substation_TX: the 344 h of system downtime it starts in an average run is all hands-on repair. Shorter repairs help most. Advice: Substation_TX causes 13 % of the lost capacity but 81 % of the system downtime: other elements lose most of the flow without taking the system down, so the downtime ranking overstates it for energy."]
+image::windfarm8-story.png["The Overview tab of Results, scrolled down: the cards MMT 18.17 hours and System Failures 20.3; System health: Fully working 74.4 %, Degraded 25.1 %, Fully down 0.5 %. Under them the Play the story button and the Story: Delivered capacity fraction 97.01 %, target >= 97 %; a row of 40 dots, each 1 run in 40, from about 94.8 % to 97.8 %, with the target 97 % as a dashed red line, 13 hollow dots below it and 27 filled dots above it. Capacity delivered 97.01 % against the capacity target 97 %: on the line: 0.00824 points above the target, but these runs only resolve ± 0.0453 points; 681 of 1000 runs (68.1 %) met the capacity target. What drives the lost capacity: Substation_TX 12.9 % (hands-on repair), Grid_Connection 2.98 % (hands-on repair), Feeder_B 2.34 % (hands-on repair), others 81.8 %, Open Drivers. By hierarchy (lost capacity): T12 6.69 % (logistics delay), T09 6.68 %, T07 6.67 %, T10 6.66 %, +8 more. Warning: Availability is 99.51 % but only 97 % of the capacity is delivered; Substation_TX loses the most. Advice: Substation_TX: the 344 h of system downtime it starts in an average run is all hands-on repair. Shorter repairs help most. Advice: Substation_TX causes 13 % of the lost capacity but 81 % of the system downtime: other elements lose most of the flow without taking the system down, so the downtime ranking overstates it for energy."]
 
 * *The verdict.* The energy, 97.01 %, is *on the line*: only 0.008
   points above the target, and the 95 % interval (about 2 SE) is
   ± 0.045 points. So the mean cannot say "met" or "missed". 681 of
   1,000 ten-year trials (68 %) met the target.
+* *The dots.* Each is 1 run in 40, at its delivered energy. The hollow
+  dots missed the target; the long tail on the left is the bad trials.
 * *What drives the lost capacity.* The blocks that lose the most energy,
   each with its main cause.
 * *By hierarchy.* Each turbine loses about 6.6 %. The 12 turbines are
@@ -114,15 +116,15 @@ There are two rankings:
 
 [[fig-windfarm8-drivers]]
 .System downtime on the Drivers tab
-image::windfarm8-drivers.png["The Drivers tab. On the left, the list of its sections: Where the downtime goes (selected), What starts the outages, How the outages unfold, Downtime year by year, Lost capacity, Downtime against lost capacity. The text at the top: 2 elements cause 100 % of system downtime: Substation_TX 81 %, Grid_Connection 18.9 %; others 0.0377 %. All of Substation_TX's downtime is hands-on repair. A typical year has availability 99.92 %; one in twenty is below 99.66 % and the worst seen was 45.8 %. Weighted by capacity, a typical year delivers 97.48 % of the flow, one in twenty less than 94.88 %. Where the downtime goes: one bar, Hands-on repair 100 %, Logistics delay 0.05 %. What starts the outages (share of system downtime): Substation_TX 81 % ± 1.8 %, Grid_Connection 18.9 % ± 1.8 %, Feeder_A 0.0298 %, Feeder_B 0.00783 %, with error bars. How the outages unfold: Substation_TX, hands-on repair, 81 %. The footer: 1,000 runs, system down 425.1 hours a run in 20.3 outages, error bars are ± 2 standard errors."]
+image::windfarm8-drivers.png["The Drivers tab. On the left, the list of its sections: Where the downtime goes (selected), What starts the outages, How the outages unfold, Downtime year by year, Lost capacity, Downtime against lost capacity. The text at the top: 2 elements cause 99.96 % of system downtime: Substation_TX 81 %, Grid_Connection 18.9 %; others 0.0377 %. All of Substation_TX's downtime is hands-on repair. A typical year has availability 99.92 %; one in twenty is below 99.66 % and the worst seen was 45.8 %. Weighted by capacity, a typical year delivers 97.48 % of the flow, one in twenty less than 94.88 %. Where the downtime goes: one bar, Hands-on repair 100 %. What starts the outages (share of system downtime): Substation_TX 81 % ± 1.8 %, Grid_Connection 18.9 % ± 1.8 %, Feeder_A 0.0298 %, Feeder_B 0.00783 %, with error bars. How the outages unfold: Substation_TX, hands-on repair, 81 %. The footer: 1,000 runs, system down 425.1 hours a run in 20.3 outages, error bars are ± 2 standard errors."]
 
 Answer to guess 1: two blocks start almost all of the system downtime,
 Substation_TX 81 % ± 1.8 % (2 SE) and Grid_Connection 19 %. The footer
 gives about 425 h of system downtime a trial, in about 20 outages.
 
-*Where the downtime goes* shows a logistics delay of 0.05 %. It is a
-turbine part that failed during a transformer outage and was charged
-by mistake (issue #699). It does not hold the farm down.
+*Where the downtime goes* shows hands-on repair only. Turbine parts also
+fail during a transformer outage, but the farm can do without them, so
+they are not charged with holding it down.
 
 ==== Check it by hand
 
@@ -188,7 +190,7 @@ year (see *Answer the board*).
 
 [cols="3,2,2,3",options="header"]
 |===
-|Family |Lost energy |Whole-farm hours a year |Logistics delay (not hands-on)
+|Family |Lost energy |Whole-farm hours a year |Delay and waiting (not hands-on)
 |Gearbox |20 % |52 |47 %
 |Pitch |18 % |47 |75 %
 |Substation_TX |13 % |34 |0
@@ -202,10 +204,11 @@ The hours agree with <<ch-weaklink>> (gearbox 53 h, pitch 48 h,
 transformer 34 h).
 
 Answer to guess 3: the *Lost capacity by cause* chart
-(<<fig-windfarm8-capacity-waterfall>>) gives hands-on repair 51.5 % and
-logistics delay 48.5 %. So about half of the lost energy is logistics
-delay, not hands-on repair: mostly waiting, plus the 24 h
-recommissioning after a crane job.
+(<<fig-windfarm8-capacity-waterfall>>) gives hands-on repair 51.5 %,
+logistics delay 45 %, waiting for a spare 2.7 % and waiting for people or
+equipment (the crane) 0.8 %. So about half of the lost energy, 48.5 %, is
+not hands-on repair: mostly delay, plus the 24 h recommissioning after a
+crane job.
 
 Check one family by hand. A pitch fault waits about 18 h before the work
 starts (the next shift, the drive out, wind low enough to climb), and
@@ -248,7 +251,7 @@ The search box filters the list. To draw one turbine, select it in the
 
 [[fig-windfarm8-capacity-waterfall]]
 .The lost energy, by cause
-image::windfarm8-capacity-waterfall.png["The chart Lost capacity by cause, with the button Capacity target: 97 % above it: each step is a cause's share of the lost energy. Hands-on repair 51.5 %, then Logistics delay 48.5 %. The caption says: The largest loss is hands-on repair (51.5 % of lost energy). Delivered 97 % of the generated flow: it is on the line against the capacity target 97 %: 0.0082 points above it, but these runs only resolve ± 0.045 points."]
+image::windfarm8-capacity-waterfall.png["The chart Lost capacity by cause, with the button Capacity target: 97 % above it: each step is a cause's share of the lost energy. Hands-on repair 51.5 %, then Logistics delay 45 %, Waiting for a spare 2.65 % and Waiting for people or equipment 0.837 %. The caption says: The largest loss is hands-on repair (51.5 % of lost energy). Delivered 97 % of the generated flow: it is on the line against the capacity target 97 %: 0.0082 points above it, but these runs only resolve ± 0.045 points."]
 
 The caption agrees with the Story: on the line.
 
@@ -288,8 +291,8 @@ The board does not have RAPTOR Studio. Send it a report.
 . Select *OK*.
 
 The report has a cover of key figures, then the Story with its charts
-and captions, then the diagram. The cover leads with the availability,
-not the energy (issue #699), so point the board to the Story. The
+and captions, then the diagram. The model has a capacity target, so the
+cover leads with the energy and its verdict against the 97 %. The
 cover's *Reliability* is 0 % because the grid trips about twice a year,
 so no ten-year trial is free of outages. Its total cost, about $20.3
 million, is for the ten contract years, without the fixed fees of
@@ -327,13 +330,6 @@ ____
 * *The first failure takes the whole outage,* even when a second block
   keeps the farm down longer. Here this moves the shares by less than
   0.5 %.
-* *Waits after a delay.* In this model, every user of a spare or a
-  resource has a pre-repair delay, and a wait after that delay counts
-  as *logistics delay*. So *Waiting for a spare* and *Waiting for people
-  or equipment* are always empty, the waterfall has two steps, and there
-  is no advice on spares. These waits are about a sixth of the gearbox
-  downtime and 2 % to 3 % of the generator and bearing downtime; the
-  crews never queue (issue #699).
 * *Year by year needs hours.* The GUI draws year charts only for a
   model in hours; one in days, years or cycles gets none.
   `raptor explain --year-length T` cuts periods in the model's own
@@ -359,7 +355,7 @@ ____
   first?
 . On the *Charts* tab, find the chart that counts how many times each
   component fails. In which group is it? Find it with the search box.
-. A colleague says: "Logistics delay is half of the lost energy, so if
+. A colleague says: "Delay is half of the lost energy, so if
   we halve the crews' response time, we save a quarter of the loss." By
   hand, about how many whole-farm hours a year would halving the 18 h
   wait of the pitch, control, converter and yaw faults save?
@@ -380,14 +376,14 @@ ____
   6.69 %, differ by noise.
 . *Why it goes down*, as *Which components fail most often?* Type
   *fail* in the search box.
-. *About 38 h, not 64 h.* The colleague halves all the logistics delay:
+. *About 38 h, not 64 h.* The colleague halves all the delay and waiting:
   half of 48.5 % of 262 h is about 64 h. But the crews' wait is only in
   the pitch, control, converter and yaw families: 47 + 30 + 15 + 14 =
   106 whole-farm hours a year, of which about 77 h is delay. Half of
-  that is about 38 h. The logistics delay of the crane families
-  (gearbox, generator, bearing) is the crane's mobilisation and lift
-  window, the waits for the crane and a spare, and recommissioning; a
-  faster crew does not change it. Test the change in the model.
+  that is about 38 h. For the crane families (gearbox, generator,
+  bearing), the time that is not hands-on is the crane's mobilisation and
+  lift window, the waits for the crane and a spare, and recommissioning;
+  a faster crew does not change it. Test the change in the model.
 ====
 
 === Going further: the same answer from the command line

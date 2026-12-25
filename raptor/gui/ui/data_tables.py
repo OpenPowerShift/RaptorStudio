@@ -38,7 +38,7 @@ from raptor.gui.model_edit import (
     POOLED_COST_TIP)
 from raptor.gui.ui.distro_combo import distro_display_name, fill_distro_combo
 from raptor.gui.ui.export_files import replacing
-from raptor.gui.ui.table_export import RAW_VALUE_ROLE
+from raptor.gui.ui.table_export import RAW_VALUE_ROLE, cell_text
 from raptor.gui.ui.table_filter_bar import FilterBar
 from raptor.gui.ui import param_entry
 from raptor.core.distro_rules import (
@@ -53,6 +53,7 @@ from raptor.gui.ui.data_tables_common import (  # noqa: F401  (names tests and c
     _LAZY_ROWS,
     _LAZY_MARGIN,
     _COMMON_COL_TIPS,
+    _CellEdit,
     _DataTable,
     _SortItem,
     _NUM_PARAMS,
@@ -613,17 +614,6 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         table = self._tabs.currentWidget()
         return table if isinstance(table, QTableWidget) else None
 
-    def _cell_text(self, table: QTableWidget, row: int, col: int) -> str:
-        """What a cell shows, from its editor widget or its item."""
-        widget = table.cellWidget(row, col)
-        if widget is not None:
-            from PySide6.QtWidgets import QLineEdit
-            edit = widget.findChild(QLineEdit)
-            if edit is not None:
-                return edit.text()
-        item = table.item(row, col)
-        return item.text() if item is not None else ""
-
     def _fit_columns(self) -> None:
         """Size every table's columns to its current contents."""
         for table in getattr(self, "_all_tables", ()):
@@ -644,12 +634,17 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             self._stats.setText("")
             return
         values = []
+        pending = (self._lazy_pending.get(table)
+                   if table is self._blocks_table else None)
         for row in range(table.rowCount()):
             if table.isRowHidden(row):
                 continue
-            text = self._cell_text(table, row, col).strip()
+            text = cell_text(table, row, col).strip()
+            if not text and pending:
+                text = self._block_cell(table, row, col,
+                                        self._row_key(table, row))[0]
             try:
-                values.append(float(text))
+                values.append(float(text.replace(",", "")))
             except ValueError:
                 continue
         if not values:
@@ -697,39 +692,9 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         add_help_button(dlg, form)
         form.addRow(run, cancel)
 
-        def targets() -> list[tuple[int, int, Any]]:
-            needle = find.text()
-            if not needle:
-                return []
-            found = []
-            for row in range(table.rowCount()):
-                if table.isRowHidden(row):
-                    continue
-                for col in range(table.columnCount()):
-                    widget = table.cellWidget(row, col)
-                    from PySide6.QtWidgets import QLineEdit
-                    edit = (widget.findChild(QLineEdit)
-                            if widget is not None else None)
-                    item = table.item(row, col)
-                    if edit is None and (
-                            item is None or not (
-                                item.flags() & Qt.ItemFlag.ItemIsEditable)):
-                        continue
-                    if edit is not None:
-                        text = edit.text()
-                    elif item is not None:
-                        text = item.text()
-                    else:
-                        continue
-                    hay = text if sensitive.isChecked() else text.lower()
-                    key = needle if sensitive.isChecked() else needle.lower()
-                    if (hay == key if whole.isChecked() else key in hay):
-                        found.append((row, col, edit if edit is not None
-                                      else item))
-            return found
-
         def update_count() -> None:
-            n = len(targets())
+            n = len(self._matching_cells(
+                table, find.text(), whole.isChecked(), sensitive.isChecked()))
             count.setText(f"{n} match(es)")
 
         find.textChanged.connect(update_count)
@@ -749,36 +714,70 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
                 else f"Replaced in {changed} cell{'s' if changed != 1 else ''}."
                 if changed else "Nothing to replace: no cell changed.", 5000)
 
+    @staticmethod
+    def _edit_target(table: QTableWidget, row: int, col: int) -> Any:
+        """The text a user can edit in a cell: its entry field, its editable
+        item, or None."""
+        from PySide6.QtWidgets import QLineEdit
+        widget = table.cellWidget(row, col)
+        edit = widget.findChild(QLineEdit) if widget is not None else None
+        if edit is not None:
+            return edit if edit.isEnabled() else None
+        item = table.item(row, col)
+        if item is not None and item.flags() & Qt.ItemFlag.ItemIsEditable:
+            return item
+        return None
+
+    def _matching_cells(self, table: QTableWidget, needle: str, whole: bool,
+                        case: bool) -> list[tuple[int, int]]:
+        """The editable cells that hold `needle`, in the rows the filter
+        shows. A row whose editors are not built yet (they are built as it
+        scrolls into view) is read from the model, so it is not missed."""
+        if not needle:
+            return []
+        key = needle if case else needle.lower()
+        pending = self._lazy_pending.get(table, set())
+        found = []
+        for row in range(table.rowCount()):
+            if table.isRowHidden(row):
+                continue
+            bid = self._row_key(table, row) if pending else None
+            unbuilt = (self._unbuilt_texts(table, row, bid)
+                       if bid is not None and bid in pending else {})
+            for col in range(table.columnCount()):
+                if col in unbuilt:
+                    text = unbuilt[col]
+                else:
+                    target = self._edit_target(table, row, col)
+                    if target is None:
+                        continue
+                    text = target.text()
+                hay = text if case else text.lower()
+                if hay == key if whole else key in hay:
+                    found.append((row, col))
+        return found
+
+    def _unbuilt_texts(self, table: QTableWidget, row: int,
+                       bid: int) -> dict[int, str]:
+        """What the entry fields of a row not built yet will show."""
+        if not self._can_edit("block", bid):
+            return {}
+        if table is self._sparing_table:
+            return self._sparing_texts(bid)
+        return {col: self._block_cell(table, row, col, bid)[0]
+                for col in (3, 4, 5, 8, 9, 10, 12)}
+
     def _replace_cells(self, table: QTableWidget, needle: str,
                        replacement: str, whole: bool, case: bool) -> int:
         """Replace in the visible editable cells; one undo macro."""
         if not needle:
             return 0
-        from PySide6.QtWidgets import QLineEdit
-        targets: list[Any] = []
-        for row in range(table.rowCount()):
-            if table.isRowHidden(row):
-                continue
-            for col in range(table.columnCount()):
-                widget = table.cellWidget(row, col)
-                edit = (widget.findChild(QLineEdit)
-                        if widget is not None else None)
-                item = table.item(row, col)
-                if edit is None and (
-                        item is None or not (
-                            item.flags() & Qt.ItemFlag.ItemIsEditable)):
-                    continue
-                if edit is not None:
-                    text = edit.text()
-                elif item is not None:
-                    text = item.text()
-                else:
-                    continue
-                hay = text if case else text.lower()
-                key = needle if case else needle.lower()
-                if hay == key if whole else key in hay:
-                    target: Any = edit if edit is not None else item
-                    targets.append(target)
+        cells = self._matching_cells(table, needle, whole, case)
+        if table in self._lazy_pending:
+            # a match may be in a row whose editors are not built yet
+            self._realize_rows(table, sorted({row for row, _col in cells}))
+        targets = [target for row, col in cells
+                   if (target := self._edit_target(table, row, col)) is not None]
         edits: list[tuple[Any, str]] = []
         for target in targets:
             text = target.text()
@@ -2135,13 +2134,13 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         display_unit = getattr(self, "_display_unit", None) if is_time \
             else None
         w = QWidget()
-        from PySide6.QtWidgets import QHBoxLayout, QLineEdit
+        from PySide6.QtWidgets import QHBoxLayout
         lay = QHBoxLayout(w)
         lay.setContentsMargins(2, 0, 2, 0)
         shown0 = shown_value if on_commit_entry is not None else (
             native_to_display(value, native_units, display_unit)
             if is_time else value)
-        edit = QLineEdit(f"{shown0:.6g}")
+        edit = _CellEdit(f"{shown0:.6g}")
         align_editor(table, col, edit)
         edit.setValidator(QDoubleValidator())
         edit.setFrame(False)
@@ -2190,7 +2189,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         if self._view is None:
             t.setUpdatesEnabled(True)
             return
-        from PySide6.QtWidgets import QHBoxLayout, QLineEdit
+        from PySide6.QtWidgets import QHBoxLayout
         from PySide6.QtGui import QIntValidator
         src = self._active_src()
         event_ids = sorted(src.events)
@@ -2213,7 +2212,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             w = QWidget()
             lay = QHBoxLayout(w)
             lay.setContentsMargins(2, 0, 2, 0)
-            edit = QLineEdit(f"{event.fail_mean:.6g}")
+            edit = _CellEdit(f"{event.fail_mean:.6g}")
             align_editor(t, 3, edit)
             edit.setValidator(QDoubleValidator())
             edit.setFrame(False)
@@ -2241,7 +2240,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             ws = QWidget()
             lays = QHBoxLayout(ws)
             lays.setContentsMargins(2, 0, 2, 0)
-            edits = QLineEdit(str(event.fail_stream))
+            edits = _CellEdit(str(event.fail_stream))
             align_editor(t, 4, edits)
             validator = QIntValidator()
             validator.setBottom(0)
@@ -2274,11 +2273,11 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         own QLineEdit-in-QWidget pattern) -- used where the value doesn't
         fit a combo/checkbox and a whole-row itemChanged dispatcher would
         be more bookkeeping than it's worth for just two-three columns."""
-        from PySide6.QtWidgets import QHBoxLayout, QLineEdit
+        from PySide6.QtWidgets import QHBoxLayout
         w = QWidget()
         lay = QHBoxLayout(w)
         lay.setContentsMargins(2, 0, 2, 0)
-        edit = QLineEdit(value)
+        edit = _CellEdit(value)
         align_editor(table, col, edit)
         edit.setFrame(False)
         committed = {"v": value}
@@ -2389,11 +2388,11 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
 
     def _k_cell(self, table, row, node):
         w = QWidget()
-        from PySide6.QtWidgets import QHBoxLayout, QLineEdit
+        from PySide6.QtWidgets import QHBoxLayout
         from PySide6.QtGui import QIntValidator
         lay = QHBoxLayout(w)
         lay.setContentsMargins(2, 0, 2, 0)
-        edit = QLineEdit(str(node.good_paths))
+        edit = _CellEdit(str(node.good_paths))
         align_editor(table, 3, edit)
         validator = QIntValidator()
         validator.setBottom(1)

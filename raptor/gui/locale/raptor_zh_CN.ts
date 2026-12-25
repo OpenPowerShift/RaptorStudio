@@ -9131,6 +9131,10 @@ Continue?</source>
       <translation>说明的 Markdown 渲染预览</translation>
     </message>
     <message>
+      <source>Preview:</source>
+      <translation>预览：</translation>
+    </message>
+    <message>
       <source>Used by:</source>
       <translation>使用者：</translation>
     </message>

@@ -437,6 +437,13 @@ class _Cascade:
         # monitors but skips CompPMMon, so post-reset MTBM/MTBMs keep
         # counting PMs from the whole run.
         ss.total_red_cost = 0.0
+        # The Red-time split restarts with the Red time it splits: warm-up
+        # repairs left in it put inherent below operational availability
+        # (#699). An outage open now is charged from here on.
+        ss.red_corrective_time = ss.red_pm_time = ss.red_logistics_time = 0.0
+        ss.red_done_time = ss.red_other_time = 0.0
+        if ss.red_cause_since is not None:
+            ss.red_cause_since = sim_time
         # `ZeroInitCost:=TRUE` -- suppress the initial
         # (purchase) cost in the post-reset cost report.
         ss.zero_init_cost = True
