@@ -767,4 +767,21 @@ CASES: list[Case] = [
          "B is down 45-55. A is down 50-60, so B idles 55-60. Down 45-60, 15 of 100.",
          series(block("A", 50, 10), block("B", 45, 10, **depends("RBDBlock", 1, idle=100))),
          {"B": "0 Good, 45 Repairing, 55 Idle, 60 Good"}, 0.85),
+    Case("NodeLinkedAndCutByPhase", "phases",
+         "A node can be bypassed in one phase and break the path in another.",
+         "A never fails. The node is cut 20-30 and 50-60, and linked 10-20, 30-40 and 60-70. "
+         "Down 20 of 100.",
+         parallel(1, block("A", NEVER),
+                  **phases(("P1", 10), ("P2", 10), ("P3", 10), ("P4", 10), ("P5", 10), ("P6", 10),
+                           ("P7", 10), ("P8", 30)),
+                  phase_states={"J": [1, 0, -1, 0, 1, -1, 0, 1]}),
+         {"System": "0 Green, 20 Red, 30 Green, 50 Red, 60 Green"}, 0.80),
+    Case("LinkedNodeHidesAFailure", "phases",
+         "A failure behind a linked node counts only once the node is needed again.",
+         "A is down 30-70. The node is linked 20-40, needed 40-60, cut 60-80 and needed again. "
+         "Down 40-80, 40 of 100.",
+         parallel(1, block("A", 30, 40),
+                  **phases(("One", 20), ("Two", 20), ("Three", 20), ("Four", 20), ("Five", 20)),
+                  phase_states={"J": [1, 0, 1, -1, 1]}),
+         {"System": "0 Green, 30 Yellow, 40 Red, 80 Green"}, 0.60),
 ]
