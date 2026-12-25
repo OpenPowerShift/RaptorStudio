@@ -223,7 +223,11 @@ jobs:
     # jobs. They are excluded by `addopts`, and passing `-m` here replaces
     # that expression, as the comment in tests/conftest.py explains.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45, not the matrix's usual 30: the docs gate's 1,000-trial wind-farm
+    # rows cost up to 50 core-minutes each on a runner, and a hash split
+    # cannot balance a handful of cases that size. Shards take 8 to 23
+    # minutes; one that draws two of the WindFarm9 rows needs about 31.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
