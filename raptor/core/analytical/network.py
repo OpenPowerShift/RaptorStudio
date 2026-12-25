@@ -441,11 +441,11 @@ def build(model: SimulationModel, *, mode: str = "reliability",  # noqa: C901, P
     bypassed = _bypassed_hierarchies(model, incoming)
     if bypassed:
         warnings.append(
-            "a block or event is linked straight into "
+            "several links, some of them from a block or event, go straight into "
             + ", ".join(f"hierarchy {name!r}" for name in bypassed)
             + ". This answer follows the diagram, but the simulation can "
-            "give a different one for this wiring. Put a node between the "
-            "block and the hierarchy, and the two agree")
+            "give a different one for this wiring. Bring the links together "
+            "at a node before the hierarchy, and the two agree")
     if model.ignore_start_fail:
         warnings.append(
             "the model ignores start failures; the analytical R(0) still "
@@ -987,11 +987,10 @@ def _bypassed_hierarchies(model: SimulationModel, incoming: dict,
     """Hierarchies the engine reads differently from the diagram, because a
     block or event is linked straight into them.
 
-    The engine, like Raptor 7, sends such an element's failure past the
-    hierarchy to the *first* place its Out node leads to (`graph.py`, the
-    In-node fix-up). So of several elements side by side it needs all of them
-    (captured in `tests/golden/LadL7Hier`), and when the Out node leads to
-    several places, the others never hear of the failure.
+    When the hierarchy leads to one place, the engine, like Raptor 7, sends
+    such an element's failure straight there (`graph.py`, the In-node fix-up).
+    So of several elements side by side it needs all of them, although the
+    diagram needs one (captured in `tests/golden/LadL7Hier`).
     """
     names = []
     for hier in model.hiers_by_id.values():
@@ -1000,8 +999,8 @@ def _bypassed_hierarchies(model: SimulationModel, incoming: dict,
                    for link in links):
             continue
         out = model.nodes_by_id.get(hier.out_id)
-        if len(links) > 1 or (
-                out is not None and len(out.propagates_to_link_ids) > 1):
+        if len(links) > 1 and (
+                out is None or len(out.propagates_to_link_ids) == 1):
             names.append(hier.name)
     return names
 

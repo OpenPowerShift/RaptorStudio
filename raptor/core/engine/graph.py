@@ -635,13 +635,13 @@ def build_efpa_graph(
     # TESTFAIL-computed EFPAConnectTo/Path arrays, Raptor 7),
     # so the rewrites are DEFERRED to just below Pass 2 -- deferring
     # is also why the In node check here carries no cost.
-    deferred_in_landings: list[tuple[RBDBlock | RBDEvent, RBDHier]] = []
+    deferred_in_landings: list[tuple[RBDBlock | RBDEvent, RBDHier, int]] = []
     for block in blocks_by_id.values():
         node_id, link_id = _walk_forward(
             "RBDBlock", block.id, outgoing, hiers_by_id, names, forward_memo)
         if nodes_by_id[node_id].type_node == 4:
             deferred_in_landings.append(
-                (block, hiers_by_id[nodes_by_id[node_id].parent_id]))
+                (block, hiers_by_id[nodes_by_id[node_id].parent_id], link_id))
         else:
             block.downstream_link_id = link_id
 
@@ -650,7 +650,7 @@ def build_efpa_graph(
             "RBDEvent", event.id, outgoing, hiers_by_id, names, forward_memo)
         if nodes_by_id[node_id].type_node == 4:
             deferred_in_landings.append(
-                (event, hiers_by_id[nodes_by_id[node_id].parent_id]))
+                (event, hiers_by_id[nodes_by_id[node_id].parent_id], link_id))
         else:
             event.downstream_link_id = link_id
 
@@ -692,7 +692,7 @@ def build_efpa_graph(
     # in_paths aggregation. An OUT node with no EFPA connection means the
     # hierarchy's output isn't wired, so this raises a message that names the
     # fix rather than the raw crash.
-    for element, hier in deferred_in_landings:
+    for element, hier, landing_link_id in deferred_in_landings:
         out_node = nodes_by_id[hier.out_id]
         if not out_node.propagates_to_link_ids:
             raise UnrunnableModel([ModelProblem(
@@ -700,7 +700,28 @@ def build_efpa_graph(
                 f"{type(element).__name__} {element.id} connects into it, but its Out node "
                 f"(id {out_node.id}) has no outgoing connection. Wire the hierarchy's output, "
                 "or remove the hierarchy.")])
-        element.downstream_link_id = out_node.propagates_to_link_ids[0]
+        if len(out_node.propagates_to_link_ids) == 1:
+            element.downstream_link_id = out_node.propagates_to_link_ids[0]
+            continue
+        # DELIBERATE DIFFERENCE FROM RAPTOR 7, whose answer is wrong here.
+        #
+        # Raptor 7 uses `EFPAConnectTo[1]`/`EFPAConnectPath[1]` alone, so
+        # when the hierarchy leads to several places the element's failure
+        # reaches only the first of them. The rest stay up, although nothing
+        # feeds them, and the system can look better than it is: in
+        # `tests/fixtures/hierarchy_exits` Raptor 7 reports an availability
+        # of 1 where the diagram gives 2/3 (issue 764).
+        #
+        # An element has one downstream link, but a node has a list. So the
+        # element feeds the hierarchy's In node, which passes the failure on
+        # to everything the Out node leads to, as a node drawn between the
+        # element and the hierarchy does (in Raptor 7 too). With one exit
+        # nothing is lost, so the code above stays exactly Raptor 7's.
+        in_node = nodes_by_id[hier.in_id]
+        in_node.good_paths = in_node.min_good_paths_required = 1  # a marker has no k
+        in_node.propagates_to_node_ids = list(out_node.propagates_to_node_ids)
+        in_node.propagates_to_link_ids = list(out_node.propagates_to_link_ids)
+        element.downstream_link_id = landing_link_id
 
     # Port of RunEFPA's depLink/siblings registration
     #  -- runs for every model, not capacity-gated (it lives at the
