@@ -5,7 +5,7 @@ from collections.abc import Iterable
 
 from raptor.api.advisor import text
 from raptor.api.advisor.context import ModelContext, on
-from raptor.api.advisor.finding import Finding, Fix
+from raptor.api.advisor.finding import Finding, Fix, Target
 from raptor.api.advisor.registry import rule
 
 #: A PM interval this many times the mean life is rarely reached.
@@ -146,3 +146,19 @@ def pm_rarely_reached(ctx: ModelContext) -> Iterable[Finding]:
                 targets=(ctx.block_target(b, "pm_freq"),),
                 evidence={"pm_freq": freq, "mean_life": life},
                 basis="exact", impact=0.3, doc="advisor.html#M-PM-004")
+
+
+@rule("M-PM-006", title="PM trigger not used",
+      category="pm", basis="exact", severity="advice")
+def unused_trigger(ctx: ModelContext) -> Iterable[Finding]:
+    for trigger in ctx.triggers:
+        name = str(trigger.get("name"))
+        if not ctx.trigger_members.get(name):
+            yield Finding(
+                rule="M-PM-006", severity="advice", category="pm",
+                title="PM trigger not used",
+                message=f"Trigger {name} is defined but starts no block's maintenance.",
+                why="A trigger only matters when a block uses preventive maintenance, "
+                    "has Triggered by a PM trigger ticked, and names it.",
+                targets=(Target("trigger", None, name),), basis="exact", impact=0.1,
+                doc="advisor.html#M-PM-006")

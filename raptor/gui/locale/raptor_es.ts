@@ -23045,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Intervalo de mantenimiento más largo que la vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Activador de MP no utilizado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>El reloj de mantenimiento cuenta tiempo de funcionamiento. Si el primero vence después de terminar la ejecución, el ajuste no afecta a los resultados.</translation>
     </message>
@@ -23059,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>El mantenimiento preventivo solo ayuda a un elemento que se desgasta si llega antes de la mayoría de los fallos. Un intervalo de varias veces la vida media rara vez se alcanza.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Un activador solo importa cuando un bloque usa mantenimiento preventivo, tiene marcada la opción «Se activa con un activador de MP» y lo nombra.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -27431,6 +27439,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 recibe mantenimiento cada %2, pero dura %3 de media: la mayoría de las unidades falla antes de que venza su mantenimiento.</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>El activador %1 está definido, pero no inicia el mantenimiento de ningún bloque.</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

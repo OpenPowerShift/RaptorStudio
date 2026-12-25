@@ -23045,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>保全間隔が寿命より長い</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM トリガーが使用されていません</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>保全の時計は稼働時間を数えます。最初の保全の期日が実行の終了後になる場合、この設定は結果に影響しません。</translation>
     </message>
@@ -23059,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>予防保全が摩耗する品目に役立つのは、大半の故障より前に行われる場合だけです。平均寿命の数倍の間隔には、めったに達しません。</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>トリガーは、ブロックが予防保全を使用し、「PM トリガーによって起動する」にチェックがあり、そのトリガーを指定している場合にのみ意味を持ちます。</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -27431,6 +27439,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 は %2 ごとに保全されますが、平均寿命は %3 です：ほとんどのユニットが保全の期日より前に故障します。</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>トリガー %1 は定義されていますが、どのブロックの保全も開始しません。</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

@@ -66,10 +66,10 @@ Write down three guesses.
 
 [[fig-hospital3-advisor]]
 .The colleague's model, before any run (the Advisor panel widened)
-image::hospital3-advisor.png["The canvas: Mains and the sets Gen_A, Gen_B and Gen_C in parallel into the node Source_Select, then the ATS. Gen_A is selected and has a dependency badge; Gen_C's label reads MTTF 100 hours, MTTR 10 hours. The Advisor, widened at the right, says 1 problem, 5 warnings, 4 suggestions, 1 note. The first cards: The model cannot run; Backup depends on the unit it backs up, with the button Remove the dependency; then Maintenance never counts on a standby unit, once for each set, with the button Give it a small standby stress. At the foot: Show 6 more. The status bar says Invalid: 1 problem"]
+image::hospital3-advisor.png["The canvas: Mains and the sets Gen_A, Gen_B and Gen_C in parallel into the node Source_Select, then the ATS. Gen_A is selected and has a dependency badge; Gen_C's label reads MTTF 100 hours, MTTR 10 hours. The Advisor, widened at the right, says 1 problem, 5 warnings, 7 suggestions, 1 note. The first cards: The model cannot run; Backup depends on the unit it backs up, with the button Remove the dependency; then Maintenance never counts on a standby unit, once for each set, with the button Give it a small standby stress. At the foot: Show 9 more. The status bar says Invalid: 1 problem"]
 
-The summary says *1 problem · 5 warnings · 4 suggestions · 1 note*.
-Click *Show 6 more* to see all eleven.
+The summary says *1 problem · 5 warnings · 7 suggestions · 1 note*.
+Click *Show 9 more* to see all fourteen.
 
 === New idea: a finding
 
@@ -152,7 +152,7 @@ The Advisor checks only that the values are not the defaults.
 
 === Mistake 3: tests that never happen
 
-Four cards come from one cause. *Maintenance never counts on a standby
+Seven cards come from one cause. *Maintenance never counts on a standby
 unit* appears once for each set (three warnings):
 
 ____
@@ -165,14 +165,15 @@ This is the trap of <<ch-pm>>. A frequency PM counts running hours, and
 a cold set does not run, so the test never happens. The suggestion
 *Redundant blocks maintained together* has the tag *estimate*: the
 Advisor works out the due dates from the PM data, under simple
-assumptions.
+assumptions. The other three suggestions, *PM trigger not used*, name
+the triggers Test_A, Test_B and Test_C.
 
 The fix *Give it a small standby stress* would make the PM clock count.
 But each set would then get standby failures that the 3 % failed-start
 chance already counts, and all three would be tested on the same day.
-Do not use it. Your colleague made three calendar triggers (<<ch-pm>>),
-Test_A, Test_B and Test_C, about ten days apart, and forgot to use
-them. Make the change by hand:
+Do not use it. The three trigger cards show what your colleague meant:
+calendar tests (<<ch-pm>>), about ten days apart. Your colleague made
+the triggers and forgot to use them. Make the change by hand:
 
 . Select *Gen_A*. Click the *Inspector* tab, then select the *PM* tab.
 . Tick *Triggered by a PM trigger*. *Trigger name* changes to the first
@@ -181,7 +182,7 @@ them. Make the change by hand:
   *Test_C*.
 . Click the *Advisor* tab.
 
-The four cards go away. A fix acts on the cause that the rule can see.
+The seven cards go away. A fix acts on the cause that the rule can see.
 That is not always the cause in the plant.
 
 === Ignore a finding, with a reason

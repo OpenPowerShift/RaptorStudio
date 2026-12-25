@@ -23045,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>维修间隔长于寿命</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM 触发器未使用</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>维修计时按工作时间累计。如果首次维修在运行结束后才到期，则此设置对结果没有影响。</translation>
     </message>
@@ -23059,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>只有在大多数故障之前进行，预防性维修才对会磨损的部件有帮助。间隔为平均寿命数倍时很少能达到。</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>只有当某个块使用预防性维修、勾选了“由 PM 触发器触发”并指定了该触发器时，该触发器才起作用。</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -27431,6 +27439,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 每 %2 维修一次，但平均仅维持 %3：大多数单元在维修到期之前就已故障。</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>触发器 %1 已定义，但不会启动任何块的维修。</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

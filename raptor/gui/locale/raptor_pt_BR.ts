@@ -23045,6 +23045,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Intervalo de manutenção maior que a vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Gatilho de MP não usado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>O relógio de manutenção conta tempo de operação. Se a primeira vence depois do fim da execução, a configuração não afeta os resultados.</translation>
     </message>
@@ -23059,6 +23063,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>A manutenção preventiva só ajuda um item que se desgasta se vier antes da maioria das falhas. Um intervalo de várias vezes a vida média raramente é atingido.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Um gatilho só importa quando um bloco usa manutenção preventiva, tem “Acionado por um gatilho de MP” marcado e o menciona.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -27431,6 +27439,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 recebe manutenção a cada %2, mas dura %3 em média: a maioria das unidades falha antes de a manutenção vencer.</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>O gatilho %1 está definido, mas não inicia a manutenção de nenhum bloco.</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

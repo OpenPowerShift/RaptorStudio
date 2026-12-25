@@ -301,6 +301,29 @@ def test_M_RES_005_fires_and_is_silent():
 
 # ---- preventive maintenance ----------------------------------------------------
 
+def test_M_PM_006_fires_and_is_silent():
+    triggers = [{"name": "Test_A"}]
+    pm = {"uses_pm": 1, "pm_freq": 730}
+    f = one(series_spec(block("A", **pm), triggers=triggers), "M-PM-006")
+    assert "Test_A" in f.message and f.severity == "advice"
+    used = block("A", **pm, pm_triggered=1, pm_trigger="Test_A")
+    assert "M-PM-006" not in rules_fired(series_spec(used, triggers=triggers))
+    # A name left on a block that is not triggered, or has no PM, is no use.
+    for stale in ({**pm, "pm_triggered": 0}, {"uses_pm": 0, "pm_triggered": 1}):
+        left = block("A", **stale, pm_trigger="Test_A")
+        assert "M-PM-006" in rules_fired(series_spec(left, triggers=triggers))
+
+
+def test_M_PM_006_finds_the_colleagues_three_triggers():
+    """The Advisor and Project Health agree on the unused triggers (#763)."""
+    from pathlib import Path
+    from raptor.core.fileio.rbds import load_rbds
+    models = Path(__file__).resolve().parents[3] / "new_docs" / "models"
+    names = [[f.targets[0].name for f in advise_model(load_rbds(str(models / m)))
+              if f.rule == "M-PM-006"] for m in ("Hospital3.rbds", "Hospital3Fixed.rbds")]
+    assert names == [["Test_A", "Test_B", "Test_C"], []]
+
+
 def test_M_PM_001_fires_and_is_silent():
     f = one(series_spec(block("A", WEAROUT, uses_pm=True, pm_freq=10000)), "M-PM-001")
     assert f.evidence == {"first_pm": 10000.0, "run_length": 8760.0}
