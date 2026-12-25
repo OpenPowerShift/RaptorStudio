@@ -128,6 +128,14 @@ class _Heard:
 
 # The same, in this process: a sequential batch, and a worker's own code.
 
+def _undated(rows):
+    """Cost rows without the report's heading: it holds the time of day, so
+    two equal batches differ when a second passes between them."""
+    kept = [row for row in rows if not row.startswith("Interim Cost Report for ")]
+    assert len(kept) < len(rows)
+    return kept
+
+
 def _alone(rbd, **early):
     ao: list[str] = []
     rows: list = []
@@ -135,7 +143,7 @@ def _alone(rbd, **early):
     logs = run_simulation(rbd, num_runs=3, num_workers=1, seed=11, _ao_sink=ao,
                           _cost_sink=cost, _report_sink=rows,
                           _capacity_sink=[], **early)
-    return logs, ao, cost, [row.availability for row in rows]
+    return logs, ao, _undated(cost), [row.availability for row in rows]
 
 
 @pytest.fixture(scope="module")
@@ -182,7 +190,7 @@ def _chunk(rbd, factory):
     head = (render_rbds(rbd), 3, 1000, 10.0, 720.0, False, 0, "",
             None, None, None, None, None)
     result = runner._run_chunk_worker((*head, True, factory))
-    return result["ao"], result["cost"]
+    return result["ao"], _undated(result["cost"])
 
 
 def test_a_view_that_breaks_in_a_worker_leaves_its_chunk_alone(costed, monkeypatch):
