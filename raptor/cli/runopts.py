@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from raptor.cli.common import eprint, load_set_file, writing
+from raptor.cli.common import apply_together, eprint, load_set_file, writing
 from raptor.cli.exitcodes import USAGE, CliError
 
 
@@ -44,7 +44,7 @@ def apply_run_options(ws: Any, model_id: str, args: Any) -> dict[str, Any]:
 
 
 def _apply_run_options(ws: Any, model_id: str, args: Any) -> dict[str, Any]:
-    from raptor.api import build, paths
+    from raptor.api import build
 
     applied: dict[str, Any] = {}
     cfg: dict[str, Any] = {}
@@ -125,31 +125,7 @@ def _apply_run_options(ws: Any, model_id: str, args: Any) -> dict[str, Any]:
     texts = list(getattr(args, "sets", []) or [])
     if getattr(args, "set_file", None):
         texts = load_set_file(args.set_file) + texts
-    changes = []
-    # A distribution and its parameters go in together (`fail_dist=weibull
-    # fail_params=1.5,500`): one at a time, the new law was checked
-    # against the old law's parameters and refused.
-    groups = paths.assignment_groups(texts)
-    if groups:
-        # One batch: the input rules are checked once, when every --set is
-        # in, so a dependency mix (dep_nothing + dep_fail + ...) that adds
-        # up to 100 only together is accepted. Checked field by field, the
-        # first set on its own would never add up.
-        from raptor.core.input_rules import InputRuleViolation
-        try:
-            with ws.batch(model_id):
-                for group in groups:
-                    t = " ".join(group)
-                    try:
-                        changes.extend(paths.apply_group(ws, model_id, group))
-                    except paths.PathError as exc:
-                        raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
-                    except Exception as exc:  # BuildError / ElementNotFound
-                        raise CliError(f"--set {t!r}: {exc}", USAGE) from exc
-        except CliError:
-            raise
-        except InputRuleViolation as exc:    # refused at the batch's save
-            raise CliError(f"--set: {exc}", USAGE) from exc
+    changes = apply_together(ws, model_id, texts, label="--set ")
     if changes:
         applied["set"] = texts
     if getattr(args, "save_model", None):
