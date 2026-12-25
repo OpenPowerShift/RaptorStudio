@@ -1,7 +1,8 @@
-"""Rules that one small model cannot show: about every pair of states, about
-every run after the first, and about chance."""
+"""Rules that one small model cannot show: about every pair of states, every
+run after the first, every way to share out flow, and chance."""
 from __future__ import annotations
 
+import random
 from itertools import product
 
 import pytest
@@ -10,7 +11,8 @@ from raptor.core.engine.nodes import _node_change_state_deltas
 from raptor.core.model import ActiveStatus, NodeStatus
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, Case, block, standby
+from .cases import CASES, NEVER, SHARES, Case, block, flow, model, node, standby
+from .check import figure
 
 #: What a node counts as, to the nodes after it, while it is in use.
 COUNTS_AS = {NodeStatus.ALL_UP: "run", NodeStatus.DEGRADED: "run", NodeStatus.DOWN: "fail",
@@ -36,6 +38,45 @@ def test_a_second_run_starts_afresh(case: Case):
     reports = "\n".join(run(case.spec, runs=2).eor).split("***Run_")[1:]
     first, second = (report.split("\n", 1)[1].rstrip() for report in reports)
     assert second == first
+
+
+def _layout(rng: random.Random) -> tuple[dict, dict[str, int]]:
+    """Two or three feeds into one or more nodes, some with a second limit after
+    them. Returns the model and the most that each node can pass."""
+    def limit() -> dict[str, int]:
+        most = rng.choice([10, 20, 35, 50, 80, 100])
+        return {"nom_flow": rng.randint(5, most), "max_flow": most}
+
+    feeds = "ABC"[:rng.randint(2, 3)]
+    blocks, nodes, links, room = [], [], [], {}
+    for feed in feeds:
+        into = f"J{rng.randrange(len(feeds))}"
+        blocks.append(block(feed, NEVER))
+        links += [{"from": "Start", "to": feed, "cap_pri": rng.choice([1, 1, 2])},
+                  {"from": feed, "to": into, **(feed_limit := limit())}]
+        room[into] = room.get(into, 0) + feed_limit["max_flow"]
+    for name in room:
+        nodes.append(node(name, full_flow=0))
+        if rng.random() < 0.5:
+            blocks.append(block(f"Z{name}", NEVER))
+            nodes.append(node(f"K{name}", full_flow=0))
+            links += [f"{name}>Z{name}", {"from": f"Z{name}", "to": f"K{name}", **(after := limit())},
+                      f"K{name}>End"]
+            room[name] = min(room[name], after["max_flow"])
+        else:
+            links.append(f"{name}>End")
+    return model(blocks, nodes, links, length=1.0, system=flow(100), start=SHARES), room
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_flow_fills_every_path_that_has_room(seed):
+    """With nothing failed, the system delivers the smaller of what is offered
+    and what its paths can carry, however the limits are arranged."""
+    spec, room = _layout(random.Random(seed))
+    result = run(spec)
+    assert float(figure(result, "UnitsProduced")) == min(100, sum(room.values()))
+    for name, most in room.items():
+        assert int(figure(result, f"NodeCapacity {name}").split()[2]) <= most
 
 
 @pytest.mark.parametrize("works", [0.3, 0.8])

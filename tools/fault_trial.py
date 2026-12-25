@@ -32,9 +32,11 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parent.parent
 ENGINE = REPO / "raptor" / "core" / "engine"
@@ -105,7 +107,7 @@ def find_faults(module: str) -> list[Fault]:
     for line in source.splitlines(keepends=True):
         starts.append(starts[-1] + len(line))
 
-    def span(node: ast.AST) -> slice:
+    def span(node: Any) -> slice:
         return slice(starts[node.lineno - 1] + node.col_offset,
                      starts[node.end_lineno - 1] + node.end_col_offset)
 
@@ -113,7 +115,7 @@ def find_faults(module: str) -> list[Fault]:
         return source[span(node)].decode()
 
     found: list[Fault] = []
-    waiting: list[ast.AST] = [part for part in ast.parse(source).body
+    waiting: list[Any] = [part for part in ast.parse(source).body
                               if isinstance(part, (ast.FunctionDef, ast.ClassDef))]
     while waiting:
         node = waiting.pop()
@@ -209,7 +211,7 @@ def reach_map(workers: int) -> dict[str, dict]:
 
 # ---- The trial ---------------------------------------------------------------
 
-def attempt(fault: Fault, suite: str, limit: float, keys: list[str] = ()) -> str:
+def attempt(fault: Fault, suite: str, limit: float, keys: Sequence[str] = ()) -> str:
     """"missed", or how the suite noticed."""
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / f"{fault.module}.py"
@@ -228,7 +230,8 @@ def attempt(fault: Fault, suite: str, limit: float, keys: list[str] = ()) -> str
 
 def snapshot_keys(fault: Fault, reach: dict[str, dict], budget: float) -> list[str]:
     """The models that run the changed line, quickest first, up to *budget* seconds."""
-    chosen, spent = [], 0.0
+    chosen: list[str] = []
+    spent = 0.0
     for key, entry in sorted(reach.items(), key=lambda item: item[1]["seconds"]):
         if fault.line in entry["lines"].get(fault.module, ()):
             spent += entry["seconds"]

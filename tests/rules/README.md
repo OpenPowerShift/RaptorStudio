@@ -56,7 +56,7 @@ the two values cannot be equal.
 ## Rules that are not one model
 
 `test_direct_rules.py` holds the few rules that a single model cannot show: about every pair of
-node states, about every run after the first, and about chance.
+node states, every run after the first, every way to share out flow, and chance.
 
 ## Reading an answer
 
