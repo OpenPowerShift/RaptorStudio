@@ -953,3 +953,49 @@ Phase 3 only).
     failed-start chance; card parts renamed Severity and Subject. The
     chapter is written for the Advisor fixes in PR #761; its four
     pictures are to be recaptured in CI after #761 merges.
+- 2026-12-25: Chapter 21, ch-debugger "Watch It Fail, Step by Step",
+  drafted (before reviews), right after ch-advisor in Part III. It
+  replaces ch15-debugger.adoc (the Bakery1 walk-through), which is
+  removed (`git rm`) from the book, the nav and CHAPTER_MODULES; the
+  anchor `ch-debugger` moves to the new file, and the reference's
+  stepping page and formulas.adoc link the new page. Bakery1 stays a
+  test and example fixture. The count stays 30 and the MCP chapter is
+  still chapter 29. No new model: the chapter steps Hospital3Fixed, the
+  model ch-advisor ends with. Story: the board chair asks what happens
+  when the grid goes down, what happens when a set fails to start, and
+  whether one thing can black out the theatres. New ideas: a stepped run
+  (one step is one calendar entry; Step, Next Time, Run to) and a
+  breakpoint (the Simple builder: Gen_B enters Running; Continue,
+  Continue Runs); also single-point failures. Failure Effects View is
+  reused from ch-dependency. Trial 1: Mains fails at 1,321.112 h (the
+  hour of ch-standby's Event Log), the bus dark, Gen_A on 0.002778 h
+  later, Mains back at 1,327.960 h; Gen_A's next start is drawn to fail
+  when its test ends at 2,190.5 h, so Gen_B carries the outages at
+  2,444.274 and 2,681.142 h until the test at 2,920.5 h: the switch rule
+  of ch-standby seen on the canvas. Continue Runs on Gen_C finds run 10
+  (8,916.171 h; hand 0.03² × 80 = one trial in 14). Finish = the
+  1-core result (0.999995277, 2.5 min a year). Failure Effects: a cold
+  set in standby cannot be failed (fail Mains first); Gen_A out, then a
+  mains outage: Gen_B carries; four failures through the sources, one
+  (the ATS) alone. Single-Point Failures: ATS only, 1.75 of the 2.5
+  min. Step values are recorded in the chapter's hidden comment (checked
+  in the window and with `raptor step`); the one registry row is
+  Hospital3Fixed's availability (note now names ch-debugger). Capture
+  block "# 91-95. ch-debugger" (hospital3-step-dark, -breakpoint,
+  -skipped, -fev, -spf), about a minute (Finish runs the 200 trials);
+  the old blocks 25-27 and 33 and their four pictures are gone.
+  Follow-ups (code), to file:
+  - Focus Event centres the canvas on the last changed element even
+    when the whole diagram is already in view, so a step hides part of
+    a small diagram (the chapter has the reader turn it off).
+  - With Focus Event off, the Live Log does not keep its newest row in
+    view (the panel reference says it does).
+  - The status bar names the last non-System row of a step ("Node end →
+    Bad"), not the cause (Mains Failed).
+  - In Failure Effects View a click on a cold standby block changes
+    nothing and says nothing (Fail says "is Standby; nothing to fail").
+  - `raptor step` prints "system up (Red)" at a stop between a change
+    and the entry that sets the system colour.
+  - After Finish, the Results panel keeps most of the window; Clear
+    Results does not give the room back (the chapter uses Arrange →
+    Reset Layout).
