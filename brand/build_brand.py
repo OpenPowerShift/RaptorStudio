@@ -141,7 +141,7 @@ RING = ("M180.2 725A468 468 0 1 1 1063.8 725H1044.6"
 BODY = "M190 725A459 459 0 1 1 1054 725Z"
 SKY = "M163.5 592A459 459 0 1 1 1080.5 592Z"
 #: Amber rather than pale yellow, so the sun sits behind the swallow.
-SUN = "#ffc25e"
+SUN = "#ffb457"
 RIDGE = "M163 566 262 538 380 572 498 588 622 562 742 587 842 544 962 580 1081 552V640H163Z"
 FRONT = "M163 612 300 590 452 630 640 604 800 636 948 602 1081 620 1054 725H190Z"
 #: The others: x, y, size, heading, left wing, right wing.
@@ -149,7 +149,7 @@ OTHERS = ((366, 284, .135, 46, 1, .74), (290, 366, .11, 51, .88, 1),
           (264, 458, .085, 43, .95, .85), (858, 246, .08, 39, 1, .8),
           (922, 330, .105, 47, .84, 1))
 #: The near bird: x, y, size, heading, left wing, right wing.
-LEAD = (655, 334, .74, 44, 1, .84)
+LEAD = (650, 374, .6, 44, 1, .84)
 
 SCENE_DEFS = (
     '<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="120"'
@@ -174,7 +174,7 @@ def scene() -> str:
     return "".join((
         f'<path fill="{MIDNIGHT}" d="{BODY}"/>',
         f'<path fill="url(#sky)" d="{SKY}"/><path fill="url(#glow)" d="{SKY}"/>',
-        f'<circle cx="622" cy="565" r="76" fill="{SUN}"/>',
+        f'<circle cx="636" cy="566" r="44" fill="{SUN}"/>',
         f'<path fill="#1b0e40" d="{RIDGE}"/><path fill="{MIDNIGHT}" d="{FRONT}"/>',
         *(put(*bird) for bird in (*OTHERS, LEAD)),
         f'<path fill="url(#ring)" d="{RING}"/>'))
@@ -265,7 +265,7 @@ def app_icon() -> str:
     reads at 32 px."""
     box = "M242 130H1002V890H242Z"
     return (f'<path fill="url(#sky)" d="{box}"/><path fill="url(#glow)" d="{box}"/>'
-            f'<circle cx="622" cy="736" r="112" fill="{SUN}"/>'
+            f'<circle cx="640" cy="738" r="82" fill="{SUN}"/>'
             f'<path fill="{MIDNIGHT}" d="M242 748 340 734 470 776 622 732 790 770 1002 740V890H242Z"/>'
             + put(655, 422, 1.14, 44, 1, .84, STURDY))
 

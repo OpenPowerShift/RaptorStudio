@@ -77,7 +77,7 @@ If these cannot be installed, use Arial and Consolas. Never use a fallback to re
 | Magenta | `#EA316C` | Start of the dawn gradient |
 | Ember | `#F65943` | Middle of the dawn gradient |
 | Tangerine | `#FB923C` | Accent shared with OpenPowerShift |
-| Sun | `#FFC25E` | The sun; small highlights only |
+| Sun | `#FFB457` | The sun; small highlights only |
 | Navy | `#0B2340` | Text and headings on light, application chrome |
 | Blue | `#1371BB` | Links and buttons |
 | Mist | `#EDF2F7` | Light panels |
