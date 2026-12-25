@@ -361,6 +361,36 @@ Storm check (72 h, no repairs, Auto Time 0): perfect switch 20,000 trials
 Decision: bypass-isolation ATS ($90k) meets the 10-minute target; weekly
 tests next; a third set ($650k) only for load growth.
 
+### Hospital3, Hospital3Fixed — a colleague's model to check (ch-advisor)
+
+Built by `new_docs/tools/gen_tutorial_models.py Hospital3 Hospital3Fixed`.
+Hospital2 (three sets, priorities 20/30/40) with the decisions of
+ch-standby and ch-pm: the bypass-isolation ATS (repair lognormal 0.5 h,
+sd 0.25) and a monthly 0.5 h test run of each set from three calendar
+triggers, Test_A, Test_B and Test_C (Fixed 730 h, offsets 0, 243 and
+487 h: about ten days apart; no spare needed). 200 trials, 20 years.
+Hospital3 has five mistakes, each a real modeller's slip:
+
+| Mistake | How it is found |
+|---|---|
+| Gen_A depends on Mains, forced idle 100 % (meant "wait while the mains is up") | Before a run: M-VAL-000 (the run is refused) and M-STR-002 |
+| Gen_C drawn new and left at the default data (exponential 100 h; lognormal 10 h, sd 2) | Before a run: M-DAT-001 |
+| The tests on PM Frequency 730 h, not "Triggered by a PM trigger" (the triggers exist, unused) | Before a run: M-PM-005 on each set, M-PM-003 (estimate) |
+| The service firm's call-out (pre-repair delay lognormal 24 h, sd 12) on the ATS, though the bypass puts the load back in 0.5 h | After a run: R-LOG-101, R-DRV-002 at the ATS |
+| Auto Time 10 on the three set links: 10 s typed into a field in hours | No rule: the dark time and MDT against a hand estimate |
+
+M-DAT-007 (constant rate under PM) fires on each set and is correct in
+general; the test finds a failed starter, so the chapter ignores it with
+a reason. Hospital3Fixed has all five fixed and that dismissal saved.
+Results (200 trials, 1 core): the colleague's figure (Gen_A
+independent) 8.9 h a year (MDT 2.19 h); the three model fixes 8.9 h; no
+call-out 7.4 h (MDT 1.81 h, 4 dark spells a year); Hospital3Fixed 2.48
+min (SE 0.12; MDT 0.0102 h; hand ATS 1.75 + starts 0.67 + all three
+starts fail 4 × 0.03³ × 47 min = 0.005, ≈ 2.4). Each mistake alone in Hospital3Fixed: Gen_C default 2.48 (Gen_C
+Running 0.000067 %, about 7 min in 20 years), tests never happen (or turned off) 4.6
+(0.24), call-out 84 (6), Auto Time 10 h 441 (5). Gen_A Auto Time 0.1 h:
+24.7 min.
+
 Planned for later T2 chapters (not yet built): the ATS's failure to
 transfer on demand (ch-events, p(transfer) about 0.998); a fuel transfer
 pump (exponential 20,000 h; generators idle without fuel when the 8 h day

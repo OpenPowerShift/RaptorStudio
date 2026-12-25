@@ -1,0 +1,491 @@
+[[ch-advisor]]
+== Is My Model Right?
+
+*Time: about 45 minutes, with four runs of about 30 seconds.*
+*New ideas: the Advisor's findings (before and after a run), and a
+finding ignored with a reason. Also: Project Health.*
+
+=== You will learn
+
+* Read a finding, before and after a run.
+* Apply a fix, or make the change by hand when the fix is wrong.
+* Ignore a finding that does not apply, with a reason.
+* Check by hand what the Advisor cannot see, and use *Project Health*
+  before you send a model.
+
+=== You need
+
+* <<ch-standby>> and <<ch-pm>>: the hospital, its standby sets and the
+  monthly test run. You also use MDT (<<ch-repair>>) and the SE
+  (<<ch-trials>>).
+* The model `models/Hospital3.rbds`: a colleague's version of the
+  hospital.
++
+opsmodel:Hospital3[]
+* The model `models/Hospital3Fixed.rbds`: the same model after this
+  chapter's fixes, for you to compare at the end.
++
+opsmodel:Hospital3Fixed[]
+
+=== The story
+
+The site engineer, your colleague, built the plant's model for the
+board: three sets (as in Hospital2), the bypass-isolation ATS of
+<<ch-standby>> and a monthly test of each set (<<ch-pm>>), with the
+three tests about ten days apart. The colleague sends it with a note:
+
+____
+The essential bus is dark about 9 hours a year, against the board's
+target of 10 minutes. Three sets are not enough: I propose a fourth set
+($650,000). Can you check the model before Friday? Last night I tied
+Gen_A to the mains, so that it runs only in an outage. I have not run
+it since.
+____
+
+Your own model at the end of <<ch-pm>> had two sets and was dark about
+2.5 minutes a year. A third set can only help. So 9 hours is about 200
+times too much. As in <<ch-standby>>, a *trial* (a *run* on the screens)
+is one 20-year life of the plant, and the time unit is hours.
+
+=== Predict first
+
+Write down three guesses.
+
+. The model has five mistakes. How many will the Advisor find?
+. When you act on every finding of the Advisor, is the bus dark for
+  about 2.5 minutes a year?
+. Does the hospital need the fourth set?
+
+=== Open the model
+
+. Select *File → Open* and open `models/Hospital3.rbds`.
+. Select *File → Save As* and save a copy as `MyHospital3.rbds`. You
+  change the copy.
+. If the Advisor is not open, select the *View* tab, then click
+  *Advisor*.
+
+[[fig-hospital3-advisor]]
+.The colleague's model, before any run (the Advisor panel widened)
+image::hospital3-advisor.png["The canvas: Mains and the sets Gen_A, Gen_B and Gen_C in parallel into the node Source_Select, then the ATS. Gen_A is selected and has a dependency badge; Gen_C's label reads MTTF 100 hours, MTTR 10 hours. The Advisor, widened at the right, says 1 problem, 5 warnings, 4 suggestions, 1 note. The first cards: The model cannot run; Backup depends on the unit it backs up, with the button Remove the dependency; then Maintenance never counts on a standby unit, once for each set, with the button Give it a small standby stress. At the foot: Show 6 more. The status bar says Invalid: 1 problem"]
+
+The summary says *1 problem · 5 warnings · 4 suggestions · 1 note*.
+Click *Show 6 more* to see all eleven.
+
+=== New idea: a finding
+
+The *Advisor* checks a model against a reliability engineer's rules.
+Each result is a *finding*, shown as a card with five parts:
+
+* *Severity.* The mark at the left; point at it to see the word. A
+  *Problem* stops the run. A *Warning* means that the result is probably
+  wrong. A *Suggestion* is advice. A *Note* says what the results
+  assume.
+* *Rule.* A fixed id, for example *M-STR-002*. Point at the card's
+  title, or click *Why?*, to see it. *Why?* also gives the reasoning.
+* *Basis.* How the rule knows. An *exact* finding follows from the model
+  file alone. It has no tag. An *estimate* comes from the model's data
+  under simple assumptions. A *statistical* finding comes from the run
+  results, so it carries the noise of the trials.
+* *Subject.* What the finding is about. *Show* selects it on the canvas.
+* *Fix.* A button that makes the change, or opens the tool that can.
+
+The *model* rules (ids that start with *M*) read the file, so the
+Advisor runs them after each edit. The *run* rules (*R*) read the
+results, so they appear only after a run.
+
+=== Mistake 1: a dependency that defeats the backup
+
+The first two cards:
+
+____
+*The model cannot run.* block 'Gen_A': it is one of the cold-standby
+paths into node 'Source_Select' and depends on 'Mains', another path
+into the same node. This shape is not supported, so it is refused.
+Remove the dependency, or take the block out of the cold-standby node.
+
+*Backup depends on the unit it backs up.* Gen_A backs up Mains at
+Source_Select but depends on it: when Mains goes down, Gen_A reacts
+every time (forced idle), so the pair gives no redundancy.
+____
+
+Your colleague meant "Gen_A waits while the mains is up". The standby
+logic of Source_Select already does that (<<ch-standby>>). A dependency
+does the opposite: Gen_A goes idle exactly when the mains fails
+(<<ch-dependency>>). In a real plant it exists when a set's fuel pump
+is fed from the mains side: a design fault, not a way to model standby.
+
+. Look at the *Run* button on the *Simulate* tab. It is greyed out: a
+  problem stops the run. Point at it, or click *✗ Invalid: 1 problem*
+  in the status bar, to see why.
+. On the second card, click *Show*. Gen_A is selected. The badge at its
+  corner marks the dependency.
+. Click *Remove the dependency*.
+
+The fix is one edit: kbd:[Ctrl+Z] takes it back. The two cards go
+away, and the status bar no longer says *Invalid*.
+
+=== Mistake 2: a set with no data
+
+Find this card:
+
+____
+*Default failure and repair data.* 1 block still has the default
+failure and repair data: Gen_C.
+____
+
+Your colleague added Gen_C from the toolbar and did not enter its data:
+the canvas shows *MTTF 100 hours*, *MTTR 10 hours*. The fix, *Open Mass
+Edit*, only opens a tool, because the Advisor cannot know the right
+values. Gen_C is the same type of set as Gen_A, so type Gen_A's values.
+
+. On the card, click *Show*. Gen_C is selected.
+. Click the *Inspector* tab at the foot of the right-hand panel. The
+  Advisor is the tab beside it.
+. Select the *Failure* tab.
+. Set *Failure Mean (hours)* to **1000**.
+. Select the *Repair* tab.
+. Set *Repair Mean (hours)* to **24**.
+. Set *Repair Standard Dev (hours)* to **12**.
+. Click the *Advisor* tab. The card is gone.
+
+The Advisor checks only that the values are not the defaults.
+
+=== Mistake 3: tests that never happen
+
+Four cards come from one cause. *Maintenance never counts on a standby
+unit* appears once for each set (three warnings):
+
+____
+Gen_A is maintained every 730 h but has standby stress 0: while it
+waits as a path into Source_Select, its maintenance clock does not
+advance.
+____
+
+This is the trap of <<ch-pm>>. A frequency PM counts running hours, and
+a cold set does not run, so the test never happens. The suggestion
+*Redundant blocks maintained together* has the tag *estimate*: the
+Advisor works out the due dates from the PM data, under simple
+assumptions.
+
+The fix *Give it a small standby stress* would make the PM clock count.
+But each set would then get standby failures that the 3 % failed-start
+chance already counts, and all three would be tested on the same day.
+Do not use it. Your colleague made three calendar triggers (<<ch-pm>>),
+Test_A, Test_B and Test_C, about ten days apart, and forgot to use
+them. Make the change by hand:
+
+. Select *Gen_A*. Click the *Inspector* tab, then select the *PM* tab.
+. Tick *Triggered by a PM trigger*. The Advisor shows a problem until
+  you choose the trigger.
+. In *Trigger name*, select *Test_A*.
+. Do the same for *Gen_B* with *Test_B*, and for *Gen_C* with
+  *Test_C*.
+. Click the *Advisor* tab.
+
+The four cards go away. A fix acts on the cause that the rule can see.
+That is not always the cause in the plant.
+
+=== Ignore a finding, with a reason
+
+Three suggestions are left, one for each set, from rule *M-DAT-007*:
+
+____
+*Maintenance cannot reduce random failures.* Gen_A fails at a constant
+rate: scheduled preventive maintenance cannot reduce its failures and
+takes about 120 h of maintenance time over the run.
+____
+
+The rule is right in general (<<ch-pm>>). But a test run is not there
+to prevent running failures. It finds a failed starter before the next
+mains outage does, and the 3 % failed-start chance (*Auto Prob* 0.97)
+assumes it. The fix *Turn off preventive maintenance* would
+make that 3 % untrue, and in this model the bus would be dark longer
+(see the table below). Keep the tests, and record why:
+
+. On one of the three cards, click *Ignore*.
+. Select *Ignore every M-DAT-007 in this model…*.
+. In the *Ignore finding* window, type the reason: **The monthly test
+  run finds a failed starter before a mains outage does, and the 3 %
+  failed-start chance (Auto Prob 0.97) assumes it. It is not meant to
+  reduce running failures.**
+. Click *OK*.
+. At the foot of the panel, click *Show 1 ignored*.
+
+[[fig-hospital3-ignored]]
+.An ignored finding, with its reason (the Advisor panel widened)
+image::hospital3-ignored.png["After the three fixes. Gen_C's label now reads MTTF 1,000 hours and MTTR 24 hours, and the status bar says Model OK. The Advisor says 1 note: Spares are unlimited everywhere. At the foot, under Hide 1 ignored: Maintenance cannot reduce random failures. Ignored because: The monthly test run finds a failed starter before a mains outage does, and the 3 % failed-start chance (Auto Prob 0.97) assumes it. It is not meant to reduce running failures. A Restore button is at the right"]
+
+RAPTOR Studio saves the reason in the model file, for whoever opens it
+next. *Restore* brings the finding back. An ignored finding is not a
+fixed one: nothing in the model changed. You decided that the rule does
+not apply, and you wrote down why. When you review someone else's
+model, read its ignored list first.
+
+Only the note *Spares are unlimited everywhere* is left. That is true:
+the service firm brings the parts.
+
+=== Run it, and read the run findings
+
+The model checks are clear. Predict: is the bus now dark for about 2.5
+minutes a year?
+
+. Select *File → Save*.
+. Press kbd:[F5]. If the *Long simulation* window opens, click *Run*.
+  The 200 trials take about 30 seconds on one core, and less on more
+  cores.
+
+*Availability* is about 0.99899: (1 − 0.99899) × 8,760 h ≈ 8.9 hours a
+year dark (SE 0.13 h). The three fixes changed almost nothing. Now the
+run findings appear:
+
+[[fig-hospital3-run-findings]]
+.The findings after the run (the Advisor panel widened)
+image::hospital3-run-findings.png["The Advisor, widened, after 200 runs: 3 suggestions and 2 notes, all tagged statistical except the last. Where a top contributor's time goes (Mains: 148 h of system downtime in an average run, all hands-on repair); Logistics delay costs availability (16 % of system downtime, mostly at ATS); Where a top contributor's time goes (ATS: 28.9 h, 98 % logistics delay); A few elements cause most of the downtime (Mains 84 %); Spares are unlimited everywhere. At the foot: Show 1 ignored. The status bar reads Ao 0.998987600 and MDT 2.193 hours"]
+
+These findings are *statistical*, so your numbers can differ a little
+from the picture. *In an average run* means the mean over the trials:
+divide by 20 for a year.
+
+=== Mistake 4: a call-out that does not darken the bus
+
+Read the ATS findings as an engineer, not as a list of tasks:
+
+____
+*Logistics delay costs availability.* Logistics delay before and after
+repairs causes 16 % of system downtime. Mostly at ATS.
+____
+
+Select the ATS. Click the *Inspector* tab, then select the *Spares*
+tab. Under *Logistical Constraints*, the *Pre-repair delay (LDT)* is
+lognormal with a mean of 24 hours: the service firm's call-out. But the
+duty electrician puts the load on the bypass in about half an hour (the
+ATS repair, mean 0.5 h). In this model the ATS repair is the time that
+the bus is dark, so the call-out does not belong there. The finding is
+true of the model; the model is wrong.
+
+By hand: the ATS fails 8,760 ÷ 150,000 = 0.058 times a year × 24 hours
+= 1.4 hours a year. The ATS finding *Where a top contributor's time
+goes* gives 28.9 h a run ÷ 20 = 1.4 hours a year too.
+
+. On the *Spares* tab, set *Pre-repair delay (LDT)* to *Fixed*. If
+  asked, select *Discard results & edit*.
+. Set *Pre-LDT Constant (hours)* to **0**.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
+
+The bus is dark about 7.4 hours a year (SE 0.08 h). Two run findings
+are left, both about Mains. One says that Mains causes all the
+downtime. The other says that the 146 h of downtime that Mains starts in
+an average run is all hands-on repair. You cannot repair the grid
+faster. But the sets are there so that a mains outage costs 10 seconds.
+146 hours a run says that the sets do not take the load. Keep that in
+mind.
+
+=== Mistake 5: what no rule can see
+
+"No findings" does not mean "the model is right". Use a hand estimate
+(<<ch-standby>>, <<ch-pm>>):
+
+****
+ATS: 8,760 ÷ 150,000 × 0.5 h = 0.029 h = 1.75 minutes a year
+
+Starts: 4 mains outages a year × 10 s = 40 s = 0.67 minutes a year
+
+All three starts fail: 4 × 0.03^3^ × 47 minutes = 0.005 minutes a year
+
+Total: about 2.4 minutes a year
+****
+
+The model gives 7.4 hours: about 180 times more. On the *Overview*,
+*System Failures* is about 81 in 20 years: one at each mains outage, as
+expected. But *MDT* is about 1.8 hours, not 10 seconds: about as long
+as a mains outage (mean 2 hours). Look at how fast a set takes the
+load:
+
+. Select the node *Source_Select*. Click the *Inspector* tab, then
+  select the *Standby* tab.
+. Read the table under *Incoming link switchover*.
+
+*Auto Time* is **10** for each set, and *Manual Time* is **1**. An
+automatic start ten times slower than a start by hand is a sign of
+wrong units. Your colleague typed the building code's 10 seconds into a
+field in hours, so each set takes 10 hours to start. That is a valid
+model of very slow generators, so no rule fires.
+
+. In the table, set *Auto Time* to **0.002778** for Gen_A, Gen_B and
+  Gen_C (10 s ÷ 3,600 = 0.002778 h). If asked, select *Discard results
+  & edit*.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
+
+The bus is dark about 2.5 minutes a year (SE 0.12): the hand estimate,
+within one SE. MDT is about 0.0102 hours (37 seconds). Most dark spells
+are the 10-second starts, but about one ATS fault a trial (30 minutes
+to the bypass) makes about 70 % of the dark time and lifts the mean.
+
+=== Why the numbers are what they are
+
+Each row puts one mistake back into the corrected model (200 trials,
+one core):
+
+[cols="4,4,2",options="header"]
+|===
+|Mistake |Found by |Dark minutes a year (SE)
+|None: the corrected model |— |2.5 (0.12)
+|Gen_A depends on the mains |The Advisor, before a run (a problem) |The
+model cannot run
+|Gen_C has the default data |The Advisor, before a run |2.5 (0.12)
+|The tests never happen |The Advisor, before a run |4.6 (0.24)
+|The firm's call-out darkens the bus |The Advisor, after a run |84 (6)
+|Auto Time 10 hours |Your hand estimate |441 (5)
+|===
+
+Gen_C's data changes nothing here. Gen_C runs about 7 minutes in 20
+years (*Running* 0.00007 %), almost only when both other sets fail to
+start, so even a 100-hour MTTF gives about one failure in a thousand
+trials. Fix it anyway.
+
+The missing tests cost about 2.1 minutes a year (SE 0.27). In the
+model, a set whose start would fail is skipped and stays hidden until
+every start fails (<<ch-standby>>). Each test sends the set back to
+standby, so its next start is decided again. In the plant, the test
+finds a failed starter on a test day, and keeps the chance of a failed
+start at the 3 % that *Auto Prob* assumes.
+
+The size of a mistake does not follow from the level of its finding.
+The model rules found three mistakes: one stopped the run, and the
+other two together cost about 2 minutes a year in this model. A run
+rule found one that cost 1.4 hours. No rule found the one that cost
+more than 7 hours.
+
+=== Before you send it: Project Health
+
+*Project Health* sums up the file before a hand-over. On the *Data*
+tab, in the *Bulk Edit* group, click *Project Health*.
+
+[[fig-hospital3-health]]
+.Project Health for the corrected model
+image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: Share-safe copy…, Locate, Close and Help"]
+
+It lists what stops a run (your colleague's file showed the Advisor's
+dependency error), elements with no name, shared block names and unused
+pools. It counts the triggers, but does not say whether a block uses
+them. In your colleague's file, none did.
+
+*Share-safe copy…* writes a copy for outside the hospital. It replaces
+the element names and removes comments, annotations, rate names and
+formulas, and project metadata. By default it also clears the Advisor
+notes: your reasons for ignored findings.
+
+=== Answer the colleague
+
+____
+The model had five mistakes. With them fixed, the essential bus is dark
+about 2.5 minutes a year (SE 0.12, 200 trials), inside the target of 10
+minutes. Most of the 9 hours came from Auto Time: you entered 10 in
+hours, so each start took 10 hours. The call-out on the ATS added 1.4
+hours, but with the bypass the bus is not dark while the firm travels.
+
+A fourth set would save almost nothing: the 2.5 minutes are the ATS and
+the 10-second starts. In your model it too would take 10 hours to
+start. Buy one for load growth, not for this target. Another set also
+does not fix a common cause or an ATS that fails to transfer, which the
+model leaves out.
+
+Keep the monthly tests: the 3 % chance of a failed start assumes them.
+In this model, without them a failed start stays hidden and the bus is
+dark about 4.6 minutes a year.
+____
+
+Your guesses: the Advisor found four of the five mistakes. After you
+acted on all its findings, the bus was still dark for 7.4 hours. The
+hospital does not need the $650,000 for this target.
+
+Select *File → Save*. Open `models/Hospital3Fixed.rbds` and compare it
+with your copy.
+
+.Limits of this model and of the Advisor
+[NOTE]
+====
+* *The Advisor checks the model against its rules, not against the
+  plant.* It finds no number that is wrong but possible, such as a
+  10-hour start. Check results against a hand estimate.
+* *Two fixes here would make the model less true to the plant*: the
+  standby stress, and turning off the tests.
+* *A failed start is never tried* (<<ch-standby>>), so the tests are
+  worth 2.1 minutes in the model.
+* *While the ATS waits on the bypass for the firm* (about 24 h), there
+  is no automatic transfer. A mains outage falls in that window about
+  1 % of the time.
+* *No fail-to-transfer and no common cause* between the sets, as in
+  <<ch-standby>>.
+====
+
+=== Check your understanding
+
+. Why can the Advisor find a default-data block before any run, but the
+  logistics share of the downtime only after a run?
+. *Maintenance cannot reduce random failures* is a correct rule. Why
+  ignore it here, and not turn off the tests?
+. A colleague writes "The Advisor shows no warnings, so the model is
+  right". What do you answer?
+. *By hand:* if the bypass-isolation ATS were not installed (ATS repair
+  8 hours), about how many minutes a year would the ATS add?
+. *In the tool:* in your copy, set *Auto Time* for Gen_A to **0.1** (6
+  minutes) and run. Predict the dark time first. Set it back to
+  **0.002778** after.
+
+.Answers
+[%collapsible]
+====
+. The default values are in the file. The logistics share depends on
+  what happens in the runs.
+. The rule assumes that maintenance is there to reduce failures. The
+  test finds a failed starter, and the 3 % failed-start chance assumes
+  it. Ignore the rule, and write that reason in the model.
+. Here the model had no warnings and was 180 times too dark. Compare
+  the result with a hand estimate.
+. 8,760 ÷ 150,000 × 8 h = 0.47 h, or 28 minutes a year, as in
+  <<ch-standby>>.
+. About 25 minutes a year (200 trials). 4 outages a year × 6 minutes =
+  24 minutes (only about 1 % of outages end sooner), plus the ATS's 1.75
+  minutes: about 25. That is above the target: a slow start costs time
+  at every outage.
+====
+
+=== Going further: the Advisor on the command line and in CI
+
+`raptor advise` runs the same rules on a file, with no window:
+
+[source,bash]
+----
+raptor advise models/Hospital3.rbds
+raptor advise MyHospital3.rbds --simulate
+raptor advise MyHospital3.rbds --strict --target 'system.ao>=0.99998'
+raptor health MyHospital3.rbds
+----
+
+The first command exits with status 3, because the model has a
+problem. `--simulate` adds the run findings. `--strict` exits with
+status 3 on a warning too, so a CI pipeline can stop a doubtful model.
+But the model with the 10-hour starts passes `--strict` alone.
+`--target` judges the run against the board's 10 minutes a year: on
+that model it gives the warning *Target missed*, so `--strict` stops
+it. `--ignore RULE --reason TEXT` and `--restore RULE` work as in the
+window. An assistant uses the MCP tools
+`advise`, `apply_fix`, `ignore_finding` and `project_health`
+(<<ch-mcp>>). Every rule, with its basis, is in
+xref:reference:advisor.adoc[The Advisor: is my model right?].
+
+=== What you learned
+
+* A finding has a severity, a rule id, a basis, a subject and a fix.
+* Model findings appear as you edit; run findings appear after a run
+  and change from batch to batch.
+* A fix is one undoable edit, but it acts on the cause that the rule can
+  see. When the plant's cause is different, change the model by hand.
+* Ignore a finding only with a reason that a reviewer can check. The
+  reason stays in the model.
+* A wrong but possible number needs a hand estimate: here it was worth
+  7 hours a year.
+
+Next chapter: an element with no life and no repair. An *event* works
+or fails at the one moment that the system needs it (<<ch-events>>).
