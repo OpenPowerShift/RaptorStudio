@@ -1,8 +1,8 @@
 {
- "format": "swallowtail",
+ "format": "raptor-studio",
  "version": 2,
  "meta": {
-  "generator": "Swallowtail 0.8.0"
+  "generator": "RAPTOR Studio 0.8.0"
  },
  "system": {
   "red_cost": 0.0,
