@@ -242,8 +242,13 @@ jobs:
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/6
           # A `long` case is one simulation of minutes; side by side on a
           # shared runner a 20-year wind-farm case passed the default 300 s
-          # watchdog (tests/conftest.py) and its worker was killed.
-          RAPTOR_TEST_TIMEOUT: "900"
+          # watchdog (tests/conftest.py) and its worker was killed; 900 s
+          # was then passed by 1,000-trial wind-farm rows sharing a runner.
+          RAPTOR_TEST_TIMEOUT: "1500"
+          # A docs-gate row asking for 4 worker processes gets 2: the
+          # rows already share the cores (-n auto), and the numbers are
+          # the same for any count above 1 (new_docs/tools/check_numbers.py).
+          RAPTOR_DOCS_MAX_JOBS: "2"
         # -n auto: the runner's cores run the cases side by side. Each
         # simulation still runs on one core, so no number changes; the
         # docs number gate alone is about 109 simulations, some 2 minutes
