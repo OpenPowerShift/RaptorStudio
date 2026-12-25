@@ -21,6 +21,7 @@ Files go in a folder named ``Tables`` next to the model by default
 from __future__ import annotations
 
 import csv
+import io
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ from typing import Any
 from raptor.api.glossary import TERMS
 from raptor.api.presentation import RunInfo, table_kinds
 from raptor.api.tables import INPUTS, RESULTS, Table
+from raptor.core.atomic_io import atomic_write_text
 from raptor.core.fileio.workbook import Sheet, WorkbookInfo, write_workbook
 
 #: The folder tables are written to, beside the model file. Also the name of
@@ -245,11 +247,12 @@ def _csv_safe(value: Any) -> str:
 
 
 def _write_csv(table: Table, path: Path) -> None:
-    with open(path, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
-        w.writerow([_csv_safe(h) for h in table.headers])
-        for row in table.rows:
-            w.writerow([_csv_safe(v) for v in row])
+    f = io.StringIO(newline="")
+    w = csv.writer(f)
+    w.writerow([_csv_safe(h) for h in table.headers])
+    for row in table.rows:
+        w.writerow([_csv_safe(v) for v in row])
+    atomic_write_text(path, f.getvalue(), encoding="utf-8-sig", newline="")
 
 
 def _run_info_sheet(info: RunInfo) -> Sheet:
@@ -355,13 +358,13 @@ def export_tables(tables: Sequence[Table], folder: str | Path,
         if options.txt_files:
             p = folder / f"{stem}_{slug}.txt"
             tell(p.name)
-            p.write_text(format_table_text(t) + "\n", encoding="utf-8")
+            atomic_write_text(p, format_table_text(t) + "\n")
             result.files.append(p)
     if options.txt_report:
         p = folder / f"{stem}_tables.txt"
         tell(p.name)
-        p.write_text(format_report_text(tables, model_name or stem, info),
-                     encoding="utf-8")
+        atomic_write_text(p, format_report_text(
+            tables, model_name or stem, info))
         result.files.append(p)
     if options.workbook_types():
         result.files += _write_workbooks(
@@ -414,7 +417,7 @@ def _write_workbooks(tables: Sequence[Table], folder: Path, stem: str,
             if x.key in TEXT_REPORTS:
                 tp = folder / f"{stem}_{_file_slug(x.key)}.txt"
                 tell(tp.name)
-                tp.write_text("\n".join(str(r[-1]) for r in x.rows) + "\n",
-                              encoding="utf-8")
+                atomic_write_text(
+                    tp, "\n".join(str(r[-1]) for r in x.rows) + "\n")
                 written.append(tp)
     return written

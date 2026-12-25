@@ -26,6 +26,7 @@ from raptor.api.insight.axes import (
 )
 from raptor.api.insight import palette as _palette
 from raptor.api.insight.charts import ChartSpec
+from raptor.core.atomic_io import atomic_write_text
 
 WIDTH = 760
 HEIGHT = 400
@@ -2355,6 +2356,5 @@ def write(spec: ChartSpec, path: str | Any, *, page: str | None = None) -> str:
     """Write the SVG (at a `PAGES` size when `page` is given) and return
     the path as text."""
     text = render(spec, page=page)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
+    atomic_write_text(path, text)
     return str(path)

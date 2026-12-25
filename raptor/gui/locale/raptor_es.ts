@@ -2101,12 +2101,20 @@
       <translation>Preferencias ▸ Trabajo ▸ Volver a mostrar todas las confirmaciones la recupera</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>Se recuperó un modelo no guardado; use Guardar como para conservarlo</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>Copia de recuperación encontrada</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>Se recuperó un modelo no guardado; use Guardar como para conservarlo</translation>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ Error de autoguardado</translation>
+    </message>
+    <message>
+      <source>Open Failed</source>
+      <translation>No se pudo abrir</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -6025,14 +6033,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Archivos SVG (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>La exportación del diagrama falló</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>La exportación SVG del diagrama falló</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>Imágenes PNG (*.png)</translation>
     </message>
@@ -6063,6 +6063,14 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>Workbook export failed</source>
       <translation>La exportación del libro falló</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>La exportación del diagrama falló</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>La exportación SVG del diagrama falló</translation>
     </message>
     <message>
       <source>AND</source>
@@ -9141,10 +9149,6 @@ Continue?</source>
     <message>
       <source>Example Not Found</source>
       <translation>Ejemplo no encontrado</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>No se pudo abrir</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -19501,6 +19505,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Ahora no</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>el autoguardado no pudo escribir la copia de recuperación</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>Seguir</translation>
     </message>
@@ -19783,6 +19791,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>A3 landscape</source>
       <translation>A3 horizontal</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>no se pudo abrir el PDF para dibujar</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22255,6 +22267,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Informe de RAPTOR Studio</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>no se pudo abrir la impresora</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>Una sola ejecución no puede decir si una diferencia es algo más que azar. Ejecute más ensayos para saberlo.</translation>
     </message>
@@ -23549,6 +23565,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>por lo que cada mantenimiento se omite o queda a la espera de uno</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>duración del MP</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>No hay ningún camino de Inicio a Fin -- el flujo del modelo está interrumpido (compruebe las conexiones y los enlaces de las jerarquías)</translation>
     </message>
@@ -23867,6 +23887,14 @@ No está definido para este modelo en este tiempo (por ejemplo, una media infini
       <translation>%1% de los sistemas falla antes de este tiempo</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>No se pudo escribir la copia de recuperación, así que un cierre inesperado perdería sus cambios sin guardar. Guarde el modelo usted mismo.
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -23893,6 +23921,14 @@ Open it now?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>Copia de recuperación guardada automáticamente — %1 (restaurada automáticamente tras un cierre inesperado)</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>No se pudo abrir %1:
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25457,18 +25493,6 @@ Haga clic para seleccionarlo en el diagrama</translation>
       <translation>Proyecto AWB guardado: %1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>No se pudo escribir el SVG en:
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>No se pudo escribir %1</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25497,6 +25521,14 @@ Haga clic para seleccionarlo en el diagrama</translation>
 
 %1</source>
       <translation>No se pudo escribir el libro:
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>No se pudo escribir el SVG en:
 
 %1</translation>
     </message>
@@ -25687,14 +25719,6 @@ Continue and save plain values only?</source>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1: no hay resultados guardados en este archivo comprimido</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>No se pudo abrir %1:
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

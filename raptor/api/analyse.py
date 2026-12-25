@@ -5,14 +5,17 @@ Wraps engine functions into MCP-friendly calls.  No Qt imports.
 """
 from __future__ import annotations
 
-import copy
 import functools
 import itertools
 import threading
+import time
+from pathlib import Path
 from typing import Any
 
-from raptor.api.run import (run, run_dir, section_path, RunResult,
-                            RunNotFoundError, RunCancelledError)
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S, MAX_MODEL_NAME
+from raptor.api.run import (check_seed, model_num_runs, run, run_dir,
+                            section_path, RunResult, RunNotFoundError,
+                            RunCancelledError, StudyTimeoutError)
 from raptor.api.results import CAPACITY_FIELDS, COST_FIELDS, Metric
 from raptor.api.workspace import Workspace, UnknownHandle
 
@@ -42,9 +45,18 @@ def _serialised(fn):
 # Single Point Failures
 # ---------------------------------------------------------------------------
 
+def spf_cache_path(workspace: Workspace, model_id: str) -> Path:
+    """Where the Single Point Failure rows of this model are cached. "v2":
+    only a model that passed validation is stored."""
+    from raptor.api.run import model_hash as _hash
+    digest = _hash(workspace.get(model_id).rbd)
+    return workspace.root / ".spf_cache" / f"{digest}.v2.json"
+
+
 def single_point_failures(workspace: Workspace, model_id: str, *,
                           workers: int | None = None,
-                          use_cache: bool = True) -> list[dict]:
+                          use_cache: bool = True,
+                          validated: bool = False) -> list[dict]:
     """The Single Point Failure rows, found as Raptor 7 does: each Running or
     Standby block is failed in Failure Effects View and the system tested
     (`raptor.core.engine.spf_fev`), so dependencies and cold standby count.
@@ -56,14 +68,14 @@ def single_point_failures(workspace: Workspace, model_id: str, *,
     no edit returns without re-testing 3,000+ candidates.  `workers > 1`
     parallelises the independent candidate tests on an unphased model;
     left out, a large model is split across several cores automatically.
+
+    A model with validation errors is refused (`raptor.api.preflight`);
+    `validated` says the caller has checked it.
     """
     import json
 
-    from raptor.api.run import model_hash as _hash
     handle = workspace.get(model_id)
-    digest = _hash(handle.rbd)
-    cache_dir = workspace.root / ".spf_cache"
-    cache_path = cache_dir / f"{digest}.json"
+    cache_path = spf_cache_path(workspace, model_id)
     if use_cache:
         try:
             cached = json.loads(cache_path.read_text())
@@ -71,11 +83,14 @@ def single_point_failures(workspace: Workspace, model_id: str, *,
                 return cached
         except (OSError, ValueError):
             pass
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(handle.rbd)
     from raptor.core.engine.spf_fev import single_point_failures as _spf
     rows = _spf(handle.rbd, workers=workers)
     if use_cache:
         try:
-            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
             cache_path.write_text(json.dumps(rows))
         except OSError:
             pass
@@ -535,17 +550,44 @@ def _result_from_run(workspace: Workspace, run_id: str) -> RunResult:
     )
 
 
+def _runs_for(rbd: Any, name: str, num_runs: int | None,
+              max_runs: int | None) -> tuple[int, str | None]:
+    """`(run count, warning)` for a study on `rbd`: `num_runs` when given,
+    else the model's own number of runs, lowered to `max_runs` with a
+    warning that says so."""
+    if num_runs is not None:
+        if num_runs < 1:
+            raise ValueError("num_runs must be at least 1")
+        return num_runs, None
+    own = model_num_runs(rbd)
+    if own is None or own < 1:
+        raise ValueError(
+            f"{name} has no valid NumRuns; pass num_runs explicitly")
+    if max_runs is not None and own > max_runs:
+        return max_runs, (f"{name} asks for {own:,} runs; {max_runs:,} were "
+                          "run, the server cap (--max-runs)")
+    return own, None
+
+
 @_serialised
 def compare(
     workspace: Workspace,
     models_or_runs: list[str],
     *,
-    num_runs: int = 5,
+    num_runs: int | None = None,
     metrics: list[str] | None = None,
+    seed: int | None = None,
+    workers: int = 1,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
+    max_runs: int | None = None,
     abort: Any = None,
     progress: Any = None,
 ) -> dict:
     """Compare two or more models (run afresh) or completed runs (cached).
+
+    Each model is run `num_runs` times, or its own number of runs (at most
+    `max_runs`) when that is left out, so the numbers are those of `raptor
+    compare` with the same settings. `timeout_s` covers the whole comparison.
 
     Returns per-metric values, deltas against the first entry, and the
     best entry per metric.
@@ -554,9 +596,12 @@ def compare(
         # Caller-input error (not a model-state problem): ValueError maps to
         # the MCP "invalid_argument" code, unlike AnalysisError.
         raise ValueError("need at least 2 models or runs to compare")
-    if num_runs < 1:
+    if num_runs is not None and num_runs < 1:
         raise ValueError("num_runs must be at least 1")
+    check_seed(seed)
 
+    deadline = time.monotonic() + timeout_s
+    limits: list[str] = []
     results: list[RunResult] = []
     for step, ref in enumerate(models_or_runs):
         if abort is not None and abort.is_set():
@@ -564,17 +609,28 @@ def compare(
         if progress is not None:
             progress(step, len(models_or_runs))
         try:
-            workspace.get(ref)
-            is_model = True
+            handle = workspace.get(ref)
         except UnknownHandle:
-            is_model = False
-
-        if is_model:
-            results.append(run(workspace, ref, num_runs=num_runs,
-                               timeout_s=120, confirm_long_run=True,
-                               abort=abort))
-        else:
             results.append(_result_from_run(workspace, ref))
+            continue
+        wanted_runs, capped = _runs_for(handle.rbd, handle.name, num_runs,
+                                        max_runs)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise StudyTimeoutError(
+                f"the comparison's time limit (timeout_s={timeout_s:g} s) ran "
+                f"out before {handle.name} ran; give a larger timeout_s or "
+                "fewer runs")
+        result = run(workspace, ref, num_runs=wanted_runs, seed=seed,
+                     workers=workers, timeout_s=remaining,
+                     confirm_long_run=True, abort=abort)
+        results.append(result)
+        if capped and capped not in limits:
+            limits.append(capped)
+        if result.num_runs < wanted_runs:
+            limits.append(
+                f"{handle.name} ran {result.num_runs:,} of {wanted_runs:,} "
+                f"runs before the time limit (timeout_s={timeout_s:g} s)")
 
     # Human-readable labels for the raw model_id/run_id refs in
     # `models_or_runs` -- both branches above populate `model_name` (a
@@ -631,7 +687,7 @@ def compare(
             if base is not None and other is not None:
                 deltas[f"{name}_delta_{keys[i]}"] = other - base
 
-    warnings: list[str] = []
+    warnings: list[str] = list(limits)
     for label, result in zip(labels, results):
         warnings.extend(f"{label}: {warning}" for warning in result.warnings)
     # Grand_Total includes the lost-flow cost only when capacity analysis
@@ -715,66 +771,59 @@ def sweep(
     field: str,
     values: list[Any],
     *,
-    num_runs: int = 5,
+    num_runs: int | None = None,
     metrics: list[str] | None = None,
+    seed: int | None = None,
+    workers: int = 1,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
+    max_runs: int | None = None,
     abort: Any = None,
     progress: Any = None,
 ) -> dict:
-    """Sweep a parameter across values, on copies of the model."""
+    """Sweep a parameter across values, on copies of the model.
+
+    The runs are `raptor.api.batch.run_variants`, as for `raptor sweep`, so
+    the same settings give the same numbers. Left out, `num_runs` is the
+    model's own number of runs, at most `max_runs`. `timeout_s` covers the
+    whole sweep; a value it left no time for has a row with `runs` 0 and no
+    metrics, and `warnings` says so."""
+    from raptor.api.batch import cut_short, require_measured, run_variants
     from raptor.api.build import update_element
 
     if not values:
         raise ValueError("sweep needs at least one value")
-    if num_runs < 1:
-        raise ValueError("num_runs must be at least 1")
     source = workspace.get(model_id)
+    num_runs, capped = _runs_for(source.rbd, source.name, num_runs, max_runs)
+
+    def edit(value: Any) -> Any:
+        # `update_element`, so a value Raptor 7 would refuse is refused here
+        return lambda ws, copy_id: update_element(
+            ws, copy_id, selector, {field: value})
+
+    results = run_variants(
+        workspace, model_id,
+        [{"label": f"{field}={val}", "assignments": [], "edit": edit(val),
+          "name": f"sweep_{selector}_{val}"[:MAX_MODEL_NAME]}
+         for val in values],
+        num_runs=num_runs, workers=workers, timeout_s=timeout_s, seed=seed,
+        progress=progress and (lambda done, total, _label:
+                               progress(done, total)),
+        abort=abort, raise_errors=True)
+    if abort is not None and abort.is_set():
+        raise RunCancelledError("sweep was cancelled")
+    short = cut_short(results, timeout_s)
+    require_measured(short, any("summary" in r for r in results))
+    wanted = {m.lower() for m in metrics} if metrics else None
     rows: list[dict] = []
-    created: list[str] = []
-    try:
-        for step, val in enumerate(values):
-            if abort is not None and abort.is_set():
-                raise RunCancelledError("sweep was cancelled")
-            if progress is not None:
-                progress(step, len(values))
-            copy_result = workspace.create_model(
-                f"sweep_{selector}_{val}", template="blank"
-            )
-            copy_id = copy_result["model_id"]
-            created.append(copy_id)
-            copy_handle = workspace.get(copy_id)
-            copy_handle.rbd = copy.deepcopy(source.rbd)
-            copy_handle.rbd.file_name = f"sweep_{val}"
-            # A copy, not an edit: the source's own state is not re-judged.
-            # The swept value itself goes through `update_element` below,
-            # so a value Raptor 7 would refuse is refused for the sweep too.
-            workspace.save(copy_id, check_rules=False)
-
-            update_element(workspace, copy_id, selector, {field: val})
-            result = run(workspace, copy_id, num_runs=num_runs,
-                         timeout_s=120, confirm_long_run=True,
-                         abort=abort)
-
-            # Provenance: the run that produced this row, and how many
-            # replications it actually completed (a sweep row whose runs
-            # < num_runs was silently truncated by the timeout).
-            row: dict[str, Any] = {"value": val, "run_id": result.run_id,
-                                   "runs": result.num_runs}
-            wanted = {m.lower() for m in metrics} if metrics else None
-            for m in result.metrics:
-                if wanted is None or m.name.lower() in wanted:
-                    row[m.name] = m.mean
-            rows.append(row)
-            workspace.close(copy_id, delete=True)
-            created.remove(copy_id)
-    finally:
-        # Never leave THIS call's sweep copies behind on error. A name
-        # prefix is not ownership: a user model called sweep_Casing_1
-        # must not be deleted by an unrelated sweep.
-        for cid in created:
-            try:
-                workspace.close(cid, delete=True)
-            except Exception:
-                pass
+    for val, result in zip(values, results, strict=True):
+        # Provenance: the run that produced this row, and how many
+        # replications it actually completed.
+        row: dict[str, Any] = {"value": val, "run_id": result.get("run_id"),
+                               "runs": result.get("num_runs") or 0}
+        for name, stats in result.get("summary", {}).items():
+            if wanted is None or name.lower() in wanted:
+                row[name] = stats["mean"]
+        rows.append(row)
 
     monotonic = _is_monotonic(rows)
     warnings: list[str] = []
@@ -785,13 +834,7 @@ def sweep(
             "parameter genuinely has no effect, or it was not applied. "
             "Check the per-row run_id and the field name."
         )
-    short = [r for r in rows if r.get("runs") is not None and r["runs"] < num_runs]
-    if short:
-        warnings.append(
-            f"{len(short)} of {len(rows)} rows completed fewer than "
-            f"{num_runs} runs (timeout); their estimates are noisier than "
-            f"requested."
-        )
+    warnings.extend(note for note in (capped, short) if note)
     return {
         "selector": selector,
         "field": field,

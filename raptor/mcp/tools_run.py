@@ -16,6 +16,7 @@ from typing import Any, Literal
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult
 
+from raptor.api.limits import DEFAULT_RUN_TIMEOUT_S, DEFAULT_STUDY_TIMEOUT_S
 from raptor.mcp import context
 from raptor.mcp.jobs import run_job
 from raptor.mcp.result import ADDITIVE, READ_ONLY, guarded, markdown_table, ok
@@ -43,6 +44,16 @@ def resolve_workers(workers: int | None, rbd, runs: int) -> tuple[int, bool]:
     return min(AUTO_WORKERS_MAX, max(2, (os.cpu_count() or 1) // 2)), True
 
 
+def _own_runs(rbd: Any) -> int:
+    """The model's own number of runs, for a call that names none."""
+    from raptor.api.run import model_num_runs
+    runs = model_num_runs(rbd, strict=True)
+    if runs is None:
+        raise ValueError(
+            "the model has no valid NumRuns; pass num_runs explicitly")
+    return runs
+
+
 def _validate_run_args(timeout_s: float | None, date: str | None,
                        workers: int | None = 1) -> None:
     """Refuse values that would otherwise fail silently or misleadingly."""
@@ -67,6 +78,16 @@ def _validate_run_args(timeout_s: float | None, date: str | None,
             raise ValueError(
                 "date must be an ISO date/time or a valid date string"
             ) from None
+
+
+def _check_batch_args(num_runs: int | None, timeout_s: float,
+                      workers: int | None) -> int:
+    """Check a sweep's or comparison's arguments; return the server's cap."""
+    _validate_run_args(timeout_s, None, workers)
+    cap = context.max_runs()
+    if num_runs is not None and num_runs > cap:
+        raise ValueError(f"num_runs={num_runs} exceeds the server cap of {cap}")
+    return cap
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -139,7 +160,7 @@ def _group_messages(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 @mcp.tool(annotations=READ_ONLY("Estimate runtime"))
 @guarded
-def estimate_runtime(model_id: str, num_runs: int = 10,
+def estimate_runtime(model_id: str, num_runs: int | None = None,
                      run_length: float | None = None,
                      workers: int | None = None,
                      importance: Literal["none", "improvement", "risk",
@@ -147,6 +168,9 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
                      collect_events: bool = False
                      ) -> CallToolResult:
     """Estimate wall-clock time for a simulation before running it.
+
+    `num_runs` left out is the model's own number of runs. A model with
+    validation errors is refused, as `simulate` refuses it.
 
     Times a real pilot and extrapolates.  `workers` is taken into account
     with a contention-aware speed-up: parallel replications on a large
@@ -176,6 +200,8 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
     from raptor.api.limits import MAX_WORKERS
     if workers is not None and not 1 <= int(workers) <= MAX_WORKERS:
         raise ValueError(f"workers must be between 1 and {MAX_WORKERS}")
+    if num_runs is None:
+        num_runs = _own_runs(ws.get(model_id).rbd)
     workers, _auto = resolve_workers(workers, ws.get(model_id).rbd, num_runs)
     est = estimate(ws, model_id, num_runs=num_runs, run_length=run_length,
                    workers=workers, importance=importance,
@@ -228,7 +254,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     event_log_runs: int | None = None,
     workers: int | None = None,
     date: str | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_RUN_TIMEOUT_S,
     confirm_long_run: bool = False,
     seed: int | None = None,
     block_streams: Literal["model", "separate"] | None = None,
@@ -299,9 +325,12 @@ async def simulate(  # noqa: PLR0912, PLR0915
     two together reproduce a result on any surface (the desktop app's
     Cores box, `raptor run -j`).
 
-    `seed` (optional, non-negative) re-rolls the batch reproducibly;
-    leaving it unset keeps the engine's fixed seeds, under which the same
-    model and run count always return byte-identical numbers.
+    `seed` (0 to 2147483646) re-rolls the batch reproducibly. Left out, the
+    seed saved in the model (the desktop app's Run panel ▸ Seed) decides: a
+    Number is used as it is, "New each run" draws a fresh one, and otherwise
+    the engine's fixed seeds apply, under which the same model and run count
+    always return byte-identical numbers. `seed` in the result is the one
+    used (0 = the fixed seeds): pass it to repeat the run.
 
     `block_streams`: `separate` gives every block that shares a random
     stream (by default all of them share one, as in Raptor 7) a failure
@@ -315,7 +344,11 @@ async def simulate(  # noqa: PLR0912, PLR0915
     `precision` runs in growing batches until the watched metric is
     precise enough, instead of a fixed count: `{relative: 0.1, metric:
     "system.ao", on: "auto" | "unavailability" | "value", confidence:
-    0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `on` "auto" (the
+    0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `max_trials` left
+    out is lowered to the server's `--max-runs` when that is less
+    (`max_trials_capped` in the result says so); one given above it is
+    refused. A run length or date given beside it applies to every batch; a
+    run count is ignored, with a warning, since the target decides it. `on` "auto" (the
     default) watches 1 - value for a probability (system.ao, system.r,
     system.capacity) and the value for a time (system.mtbde, system.mdt).
     The result carries a `precision` object with the reached interval
@@ -338,15 +371,19 @@ async def simulate(  # noqa: PLR0912, PLR0915
     # bypass a 5000 cap; 0/negative also slipped through as a successful
     # empty batch.
     from raptor.api.run import (
-        model_num_runs, model_units, run as api_run, run_isolated)
+        model_units, run as api_run, run_isolated, seed_for_run)
     from raptor.api.markdown import summary_table
     from raptor.api.results import metrics_to_dict
 
-    effective_runs = (num_runs if num_runs is not None
-                      else model_num_runs(handle.rbd, strict=True))
-    if effective_runs is None:
-        raise ValueError(
-            "the model has no valid NumRuns; pass num_runs explicitly")
+    wanted, capped = None, False
+    if precision is not None:
+        if hierarchy is not None:
+            raise ValueError("precision and hierarchy cannot be combined yet")
+        wanted, capped = context.precision_for(precision)
+    # a precision run sizes itself: neither run count applies to it
+    effective_runs = (wanted.max_trials if wanted is not None
+                      else num_runs if num_runs is not None
+                      else _own_runs(handle.rbd))
     if effective_runs < 1:
         raise ValueError("num_runs must be at least 1")
     if effective_runs > cap:
@@ -361,59 +398,33 @@ async def simulate(  # noqa: PLR0912, PLR0915
     # Validate the model that will actually run. For an isolated run that
     # is the extracted hierarchy, not the whole source: the rest of the
     # model may be mid-edit, and its parent-level wiring is never used.
-    from raptor.api.validate import issues
-    found = [] if hierarchy is not None else issues(handle.rbd)
-    errors = [e for e in found if e.severity == "error"]
-    if errors:
+    from raptor.api.preflight import require_valid
+    validation_warnings = ([] if hierarchy is not None
+                           else require_valid(handle.rbd))
+
+    if importance is not None and hierarchy is not None:
         raise ValueError(
-            "model failed validation; fix these before running:\n"
-            + "\n".join(str(e) for e in errors[:10])
-        )
-    validation_warnings = [str(e) for e in found if e.severity == "warning"]
-
-
-    # Importance measures are an experiment setting, so they travel with the
-    # model into `run()` -- including through `run_isolated`, which builds
-    # its extract from this handle. Requested per call so an assistant can
-    # ask for them without editing the model first.
-    if importance is not None:
-        if hierarchy is not None:
-            raise ValueError(
-                "importance measures are not available for an isolated "
-                "hierarchy; run the whole model")
-        from raptor.core import run_experiment as _rx
-        experiment = dict(getattr(handle.rbd, "experiment", None) or {})
-        experiment["importance"] = importance
-        handle.rbd.experiment = _rx.normalise(experiment)
+            "importance measures are not available for an isolated "
+            "hierarchy; run the whole model")
+    seed = seed_for_run(handle.rbd, seed)
 
     def _go(abort, progress):
-        if precision is not None:
-            if hierarchy is not None:
-                raise ValueError(
-                    "precision and hierarchy cannot be combined yet")
-            from raptor.api.scenarios import Precision, run_to_precision
-            try:
-                wanted = Precision(**precision)
-                wanted.field()
-            except TypeError as exc:
-                raise ValueError(f"bad precision object: {exc}") from exc
-            except ValueError as exc:
-                raise ValueError(str(exc)) from exc
-            if wanted.max_trials > cap:
-                raise ValueError(
-                    f"precision.max_trials={wanted.max_trials} exceeds the "
-                    f"server cap of {cap}; lower it or raise the cap")
+        if wanted is not None:
+            from raptor.api.scenarios import run_to_precision
             outcome = run_to_precision(
                 ws, model_id, wanted, workers=workers, seed=seed,
                 progress=lambda done, _total, _text: progress(done, _total),
                 abort=abort, timeout_s=timeout_s,
                 confirm_long_run=confirm_long_run, collect_events=collect_events,
-                event_log_runs=event_log_runs,
+                event_log_runs=event_log_runs, run_length=run_length, date=date,
                 availability_plot=availability_plot, interim_cost=interim_cost,
                 attribution=attribution, capacity_rule=capacity_rule,
-                block_streams=block_streams)
+                block_streams=block_streams, importance=importance,
+                validated=True)
             result = outcome.result
-            result.precision = outcome.to_dict()
+            result.precision = {**outcome.to_dict(),
+                                "max_trials": wanted.max_trials,
+                                "max_trials_capped": capped}
             return result
         kwargs = dict(
             num_runs=num_runs, run_length=run_length, workers=workers,
@@ -430,10 +441,18 @@ async def simulate(  # noqa: PLR0912, PLR0915
             except isolate.IsolationError as exc:
                 raise ValueError(str(exc)) from exc
         return api_run(ws, model_id, attribution=attribution,
-                       capacity_rule=capacity_rule, **kwargs)
+                       capacity_rule=capacity_rule, importance=importance,
+                       validated=True, **kwargs)
 
     result = await run_job(ctx, _go, label="Simulating")
     warnings = list(result.warnings) + validation_warnings
+    if wanted is not None and num_runs is not None:
+        warnings.append(f"num_runs={num_runs} was ignored: with `precision` the "
+                        "run count follows from the target")
+    if capped and wanted is not None and result.precision["stopped"] == "max trials":
+        warnings.append(
+            f"Stopped at {wanted.max_trials} trials, the server cap "
+            "(--max-runs), before the precision target was reached")
     # `requested` must come from the caller or the model's own configured
     # run count -- falling back to `result.num_runs` would make the
     # truncation check vacuous whenever `num_runs` is omitted.
@@ -529,7 +548,7 @@ def start_run(
     num_runs: int | None = None,
     run_length: float | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_RUN_TIMEOUT_S,
     collect_events: bool = False,
     event_log_runs: int | None = None,
     seed: int | None = None,
@@ -559,7 +578,11 @@ def start_run(
     `workers` defaults as it does for `simulate`: a large model run 20+ times
     uses several cores unless you pass `workers=1`.
 
-    Returns {job_id, state, phase, setup, requested_runs, ...}. `run_status`
+    `seed` left out follows the model's saved seed, as for `simulate`;
+    `seed` in the answer is the one the job uses (0 = the engine's fixed
+    seeds).
+
+    Returns {job_id, state, phase, setup, requested_runs, seed, ...}. `run_status`
     shows `phase` (`setting_up` while a big model is being prepared, then
     `simulating`) and `setup` progress, so a long quiet start is not a hang.
     """
@@ -567,11 +590,7 @@ def start_run(
     ws = context.workspace()
     handle = ws.get(model_id)
     cap = context.max_runs()
-    from raptor.api.run import model_num_runs
-    effective_runs = (num_runs if num_runs is not None
-                      else model_num_runs(handle.rbd, strict=True))
-    if effective_runs is None:
-        raise ValueError("the model has no valid NumRuns; pass num_runs explicitly")
+    effective_runs = num_runs if num_runs is not None else _own_runs(handle.rbd)
     if effective_runs < 1:
         raise ValueError("num_runs must be at least 1")
     if effective_runs > cap:
@@ -579,15 +598,12 @@ def start_run(
             f"num_runs={effective_runs} exceeds the server cap of {cap} "
             f"(--max-runs). Lower num_runs or raise the cap.")
 
-    from raptor.api.validate import issues
-    errors = [e for e in issues(handle.rbd) if e.severity == "error"]
-    if errors:
-        raise ValueError(
-            "model failed validation; fix these before running:\n"
-            + "\n".join(str(e) for e in errors[:10]))
+    from raptor.api.preflight import require_valid
+    require_valid(handle.rbd)
 
-    from raptor.api.run import run as api_run
+    from raptor.api.run import resolve_seed, run as api_run, seed_for_run
     from raptor.mcp import async_runs
+    seed = seed_for_run(handle.rbd, seed)
 
     workers, workers_auto = resolve_workers(workers, handle.rbd, effective_runs)
 
@@ -609,9 +625,12 @@ def start_run(
     data = job.snapshot()
     data["workers"] = workers
     data["workers_auto"] = workers_auto
+    data["seed"] = (seed if seed is not None
+                    else resolve_seed(getattr(handle.rbd, "experiment", None)))
     md = (f"Started job `{job.job_id}` for {effective_runs} run(s) of "
           f"{run_length or 'the model'}'s run length"
           + (f" on {workers} cores" if workers_auto else "")
+          + (f" with seed {data['seed']}" if data["seed"] else "")
           + ". Poll `run_status` with that id.")
     return ok(data, markdown=md)
 
@@ -861,7 +880,7 @@ def single_point_failures(model_id: str, workers: int = 1,
     `limit` pages the response (default 100, use 0 for all); the full row
     set is still computed and cached by model content, so later pages and
     repeated calls are instant. `workers > 1` parallelises the candidate
-    tests on an unphased model.
+    tests on an unphased model. A model with validation errors is refused.
     """
     import time as _time
 
@@ -871,11 +890,8 @@ def single_point_failures(model_id: str, workers: int = 1,
     if int(limit) < 0 or int(offset) < 0:
         raise ValueError("limit and offset must be non-negative")
     ws = context.workspace()
-    from raptor.api.analyse import single_point_failures as spf
-    from raptor.api.run import model_hash as _hash
-    cache_path = (ws.root / ".spf_cache"
-                  / f"{_hash(ws.get(model_id).rbd)}.json")
-    cached = cache_path.is_file()
+    from raptor.api.analyse import single_point_failures as spf, spf_cache_path
+    cached = spf_cache_path(ws, model_id).is_file()
     started = _time.monotonic()
     rows = spf(ws, model_id, workers=workers)
     elapsed = _time.monotonic() - started
@@ -998,11 +1014,22 @@ def failure_effects_batch(
 @guarded
 async def compare_models(
     models: list[str],
-    num_runs: int = 5,
+    num_runs: int | None = None,
     metrics: list[str] | None = None,
+    seed: int | None = None,
+    workers: int | None = None,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Compare 2–5 models or runs side by side.
+
+    A model is run afresh `num_runs` times; left out, each model's own
+    number of runs is used, lowered to the server's `--max-runs` when that
+    is less (`warnings` says so). `seed`, `workers` (default 1) and
+    `timeout_s` (for the whole comparison) are as for `simulate`, except
+    that a model saved with "New each run" keeps the engine's fixed seeds
+    here, so the comparison can be repeated. The numbers are those of
+    `raptor compare` with the same settings.
 
     Returns per-metric values (`metrics`, in `models`/`labels` order),
     deltas against the first entry, and which entry is best per metric,
@@ -1023,13 +1050,12 @@ async def compare_models(
 
     if len(models) > 5:
         raise ValueError("compare_models accepts at most 5 models or runs")
-    cap = context.max_runs()
-    if num_runs > cap:
-        raise ValueError(f"num_runs={num_runs} exceeds the server cap of {cap}")
+    cap = _check_batch_args(num_runs, timeout_s, workers)
     result = await run_job(
         ctx,
         lambda abort, progress: compare(
-            ws, models, num_runs=num_runs, metrics=metrics,
+            ws, models, num_runs=num_runs, metrics=metrics, seed=seed,
+            workers=workers or 1, timeout_s=timeout_s, max_runs=cap,
             abort=abort, progress=progress),
         label="Comparing",
     )
@@ -1048,11 +1074,23 @@ async def sweep_parameter(
     selector: str,
     field: str,
     values: list[Any],
-    num_runs: int = 5,
+    num_runs: int | None = None,
     metrics: list[str] | None = None,
+    seed: int | None = None,
+    workers: int | None = None,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Sweep a parameter across values and measure the impact.
+
+    `num_runs` is the runs per value; left out, the model's own number of
+    runs is used, lowered to the server's `--max-runs` when that is less
+    (`warnings` says so). `seed`, `workers` (default 1) and `timeout_s` (for
+    the whole sweep; a value it left no time for has `runs` 0 and no
+    metrics) are as for `simulate`, except that every value is run with one
+    seed, and a model saved with "New each run" keeps the engine's fixed
+    seeds here. The numbers are those of `raptor sweep` with the same
+    settings.
 
     Works on copies — the original model is untouched.  `field` may be a
     friendly field or an indexed form like `repair_params[0]`.  Each row
@@ -1071,14 +1109,13 @@ async def sweep_parameter(
 
     if len(values) > 12:
         raise ValueError("a sweep accepts at most 12 values")
-    cap = context.max_runs()
-    if num_runs > cap:
-        raise ValueError(f"num_runs={num_runs} exceeds the server cap of {cap}")
+    cap = _check_batch_args(num_runs, timeout_s, workers)
     result = await run_job(
         ctx,
         lambda abort, progress: sweep(
             ws, model_id, selector, field, values,
-            num_runs=num_runs, metrics=metrics,
+            num_runs=num_runs, metrics=metrics, seed=seed,
+            workers=workers or 1, timeout_s=timeout_s, max_runs=cap,
             abort=abort, progress=progress),
         label="Sweeping",
     )
@@ -1193,7 +1230,7 @@ async def what_if(
     precision: dict | None = None,
     requirements: list[dict] | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Compare a changed model with Base using paired trials.
@@ -1210,12 +1247,12 @@ async def what_if(
 
     `trials` sets the fixed count; `precision` (`{relative: 0.1,
     min_trials: 50, max_trials: 20000}`) sizes Base first with
-    run-to-precision. `requirements` are `{metric, op, value, label}` rows
+    run-to-precision; `max_trials` left out is lowered to the server's
+    `--max-runs` when that is less (`max_trials_capped` says so). `requirements` are `{metric, op, value, label}` rows
     judged for Base and the scenario. Long runs report progress and can be
     cancelled by the client.
     """
     ws = context.workspace()
-    cap = context.max_runs()
     context.check_batch(changes, "changes")
     if not changes:
         # an empty list ran Base against itself and "succeeded"
@@ -1225,20 +1262,8 @@ async def what_if(
         context.check_study(model_id, trials, timeout_s, workers=workers)
     else:
         _validate_run_args(timeout_s, None, workers)
-    wanted = None
-    if precision is not None:
-        from raptor.api.scenarios.stopping import Precision
-        try:
-            wanted = Precision(**precision)
-            wanted.field()
-        except TypeError as exc:
-            raise ValueError(f"bad precision object: {exc}") from exc
-        except ValueError as exc:
-            raise ValueError(str(exc)) from exc
-        if wanted.max_trials > cap:
-            raise ValueError(
-                f"precision.max_trials={wanted.max_trials} exceeds the server "
-                f"cap of {cap}")
+    wanted, capped = ((None, False) if precision is None
+                      else context.precision_for(precision))
     from raptor.api.scenarios import Scenario, compare
 
     def work(abort, progress):
@@ -1262,7 +1287,14 @@ async def what_if(
         raise ValueError(f"The scenario did not run: {failed}")
     data = comparison.to_dict()
     data["caption"] = comparison.caption
-    return ok(data, _what_if_markdown(comparison))
+    md = _what_if_markdown(comparison)
+    if wanted is not None:
+        data["max_trials"] = wanted.max_trials
+        data["max_trials_capped"] = capped
+        if capped and comparison.trials >= wanted.max_trials:
+            md += (f"\n\nBase ran to {wanted.max_trials} trials, the server cap "
+                   "(--max-runs): the precision target may not have been reached.")
+    return ok(data, md)
 
 
 @mcp.tool(annotations=ADDITIVE("Recommend changes"))
@@ -1274,7 +1306,7 @@ async def recommend_changes(
     trials: int | None = None,
     seed: int | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     min_gain: float | None = None,
     ctx: Context | None = None,
 ) -> CallToolResult:
@@ -1370,7 +1402,7 @@ async def sensitivity(
     metric: str = "availability",
     seed: int | None = None,
     workers: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """One-at-a-time tornado: which inputs the answer is most sensitive to.

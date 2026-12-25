@@ -75,6 +75,20 @@ DISTRO_PARAM_LABELS = {
 
 _LIMIT = 999999999.999999
 
+#: The most uniforms one draw may take from a parameter that is a loop
+#: count: `RandomGen` loops once per Erlang, Chi-square or Gamma shape and
+#: once per Binomial trial, and a stop request is not seen inside a draw.
+#: A draw at this limit takes under a second; at Raptor 7's own field limit
+#: (`_LIMIT`) it would take minutes. Raptor 7 has no such rule, so this is
+#: far above any model it was captured on (the largest shape is 1,000).
+MAX_DRAW_COUNT = 1_000_000
+
+#: Which parameters (by index) are such counts, by distribution code. Beta,
+#: Pearson 5 and Pearson 6 draw Gammas with their shapes. Weibull's shape is
+#: an exponent and Poisson's mean uses a normal above 6: neither loops.
+_DRAW_COUNTS = {1: (0, 1), 2: (0,), 3: (0,), 5: (0,), 6: (0,), 11: (0,),
+                12: (0, 1)}
+
 #: Hours in each time unit Raptor knows how to convert, smallest first. The
 #: same factors as `gui/ui/units_conv.HOURS_PER_UNIT` (pinned by a test): the
 #: hint below is core code and must not import the GUI package.
@@ -99,6 +113,37 @@ def larger_unit_hint(v: float, units: str | None) -> str:
     return " No larger time unit brings it in range."
 
 
+def draw_count_error(distro: int, values: list[float], use: str) -> str | None:
+    """The `MAX_DRAW_COUNT` rule alone: a message for the first parameter
+    that would make a single draw loop for minutes, or None. For a law the
+    other rules are not applied to (a delay, a PM duration)."""
+    for i in _DRAW_COUNTS.get(distro, ()):
+        if i < len(values) and values[i] > MAX_DRAW_COUNT:
+            return (f"{use} {DISTRO_PARAM_LABELS[distro][i]} must be at most "
+                    f"{MAX_DRAW_COUNT:,}: every {DISTRO_NAMES[distro]} draw "
+                    "repeats that many times")
+    return None
+
+
+def undrawable_error(distro: int, values: list[float], use: str,
+                     units: str | None = None) -> str | None:
+    """The message for values no number can be drawn from (a Lognormal mean
+    of 0 or 1e308), or None. Also for a law the other rules are not applied
+    to: a value that is merely outside Raptor 7's range is not reported.
+    Check `draw_count_error` first; this one makes a trial draw."""
+    problem = validate_distro_params(distro, values, use, units)
+    if problem is None:
+        return None
+    from raptor.core.rng import Distribution, RandomGen, RaptorStream
+    if any(values[i] < 0.0 and values[i] % 1.0 for i in _DRAW_COUNTS.get(distro, ())):
+        return problem                # a Gamma draw would never end
+    try:
+        RandomGen(RaptorStream(1)).draw_number(Distribution(distro), values)
+    except (ArithmeticError, ValueError):
+        return problem
+    return None
+
+
 def param_error(distro: int, idx: int, v: float, use: str,
                 units: str | None = None) -> str | None:
     """The rules `validate_distro_params` applies to ONE parameter on its
@@ -118,6 +163,8 @@ def param_error(distro: int, idx: int, v: float, use: str,
     if v > _LIMIT:
         return (f"{use} {label} must be less than 999,999,999.999999"
                 + larger_unit_hint(v, units))
+    if v > MAX_DRAW_COUNT and idx in _DRAW_COUNTS.get(distro, ()):
+        return draw_count_error(distro, [0.0] * idx + [v], use)
     key = label.lower()
     if key in ("mean", "scale", "n trials", "standard dev", "shape", "shape2"):
         if v < 0.000001:
@@ -193,11 +240,12 @@ def params_for_mean(code: int, mean: float) -> list[float] | None:
     distribution with parameters has an entry: Binomial had none, so a
     change from an Empirical with no points kept an empty list and the
     Inspector crashed indexing it. None only for Empirical (its points come
-    from the data dialog) and None (no parameters)."""
+    from the data dialog) and None (no parameters). Chi-square and Binomial
+    stop at `MAX_DRAW_COUNT`, so a larger mean than that is not kept."""
     m = float(mean)
-    n = max(1, round(m))
+    n = min(MAX_DRAW_COUNT, max(1, round(m)))
     # Binomial: N about twice the mean, p = mean / N (so 0.25 is N 1, p 0.25)
-    bn = max(1, round(2 * m))
+    bn = min(MAX_DRAW_COUNT, max(1, round(2 * m)))
     return {
         1: [2.0, 2.0, 0.0],                  # Beta: two shapes
         2: [float(n), 0.0, 0.0],             # Chi-square: degrees of freedom

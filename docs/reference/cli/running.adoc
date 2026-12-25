@@ -147,7 +147,7 @@ raptor estimate [options] MODEL
 |===
 |Option |What it does
 
-|`-n`, `--runs` `N` |How many runs to estimate the time for (default 100).
+|`-n`, `--runs` `N` |How many runs to estimate the time for (default: the model's).
 |`-t`, `--length` `T` |Run length (default: the model's own).
 |`--events` |Include the event log in the pilot, as 'raptor run `-r` events' will.
 |`-f`, `--format` `text\|json` |Output format (default text).

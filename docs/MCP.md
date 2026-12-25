@@ -273,6 +273,12 @@ Expected shape (trimmed):
 `summary` has min, mean, max, standard deviation and SEM for every metric.
 Read `truncated`: a partial batch is noisier than requested.
 
+Leave `seed` out and the seed saved in the model decides, as in the desktop
+app: none (Raptor 7's fixed seeds), a number, or *New each run*, which draws
+one for each `simulate` or `start_run`. The result's `seed` is the one used;
+pass it back to repeat the run. `compare_models`, `sweep_parameter` and the
+studies never draw one: they keep the fixed seeds, so they can be repeated.
+
 **Read the report:**
 
 ```json
@@ -524,13 +530,16 @@ and the pass history). Availability and reliability are watched as the part
 lost (1 − value) unless `on` says otherwise; a time such as `system.mdt` is
 watched as itself. The stop rule is half-width ≤ r/(1+r) × mean with
 Student's t at `confidence` (0.95). `max_trials` is held to the server's
-`--max-runs`.
+`--max-runs`: left out, it is lowered to that (`max_trials_capped` says so);
+one given above it is refused. `run_length` and `date` apply to every pass;
+`num_runs` is ignored, with a warning.
 
 `what_if`, `sensitivity`, `recommend_changes` and the optimisers are held
 to the same limits as a run: `trials` (or the model's own NumRuns when it
 is left out) within `--max-runs`, a finite `timeout_s` up to a day, and a
 bounded number of variants. Their scratch copies and intermediate runs are
-removed when they finish.
+removed when they finish. These, `compare_models` and `sweep_parameter`
+refuse a model with validation errors, as `simulate` does.
 
 Use `simulate` for a batch that fits in one tool call, and `start_run` when
 it does not:
@@ -767,6 +776,12 @@ entry, the best entry per metric, and a Markdown table:
   "num_runs": 20
 }
 ```
+
+Both use the model's own number of runs when `num_runs` is left out, lowered
+to `--max-runs` with a warning when that is less, and both take `seed`,
+`workers` and `timeout_s` (for the whole call, 1800 s by default). With the
+same settings they give the same numbers as `raptor compare` and
+`raptor sweep`.
 
 Each row carries its `run_id` and `runs` count. If every row is bit-identical,
 `all_rows_identical` is true and `warnings` says so — that usually means the
@@ -1029,7 +1044,8 @@ The estimate exceeded `timeout_s` (default 1800 s). Reduce `num_runs`, use
 
 ### The runtime estimate seems off
 
-`estimate_runtime` times a real pilot and extrapolates. Models whose failure
+`estimate_runtime` times a real pilot and extrapolates, for the model's own
+number of runs unless you pass `num_runs`. Models whose failure
 rate changes over time (growth/decay, phases) can have non-uniform per-run
 cost, so the pilot can land off. A multi-core batch is also faster than the
 estimate's single-core baseline; the estimate accounts for `workers` with a

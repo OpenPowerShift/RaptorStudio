@@ -23,6 +23,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from raptor.api.batch import Deadline, cut_short, run_variants
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.api.run import run_dir
 from raptor.api.run_tables import read_per_run
 
@@ -199,18 +200,23 @@ def compare(
     precision: Any = None,
     workers: int = 1,
     seed: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     requirements: list[dict[str, Any]] | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,
+    validated: bool = False,
 ) -> Comparison:
     """Run Base and each scenario with paired seeds and compare the metrics.
 
     `trials` sets the fixed count. `precision` (a
     `raptor.api.scenarios.stopping.Precision`) first sizes Base with
     `run_to_precision`, then runs everyone at that count. `progress` receives
-    `(done, total, label)`.
+    `(done, total, label)`. A base model with validation errors is refused
+    (`raptor.api.preflight`); `validated` says the caller has checked it.
     """
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(workspace.get(model_id).rbd)
     parsed = [scenario if isinstance(scenario, Scenario)
               else Scenario.from_dict(scenario) for scenario in scenarios]
     started = time.monotonic()
@@ -220,7 +226,7 @@ def compare(
         sized = run_to_precision(workspace, model_id, precision,
                                  workers=workers, seed=seed,
                                  progress=None, abort=limit,
-                                 timeout_s=timeout_s)
+                                 timeout_s=timeout_s, validated=True)
         trials = sized.trials
     variants = [{"label": "Base", "assignments": []}]
     variants += [{"label": scenario.name,
@@ -229,7 +235,7 @@ def compare(
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
         timeout_s=max(1e-3, timeout_s - (time.monotonic() - started)),
-        seed=seed, progress=progress, abort=limit)
+        seed=seed, progress=progress, abort=limit, validated=True)
     short = cut_short(results, timeout_s)
     base_row = results[0] if results else {}
     base_data = _per_run(workspace, base_row)

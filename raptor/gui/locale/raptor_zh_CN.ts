@@ -2101,12 +2101,20 @@
       <translation>可通过“首选项 ▸ 工作方式 ▸ 重新显示所有确认”恢复</translation>
     </message>
     <message>
+      <source>Recovered unsaved model — Save As to keep it</source>
+      <translation>已恢复未保存的模型 — 另存为即可保留</translation>
+    </message>
+    <message>
       <source>Recovery Copy Found</source>
       <translation>找到恢复副本</translation>
     </message>
     <message>
-      <source>Recovered unsaved model — Save As to keep it</source>
-      <translation>已恢复未保存的模型 — 另存为即可保留</translation>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ 自动保存失败</translation>
+    </message>
+    <message>
+      <source>Open Failed</source>
+      <translation>打开失败</translation>
     </message>
     <message>
       <source>Run did not finish normally</source>
@@ -6025,14 +6033,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>SVG 文件 (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>导出图失败</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>图 SVG 导出失败</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>PNG 图像 (*.png)</translation>
     </message>
@@ -6063,6 +6063,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Workbook export failed</source>
       <translation>工作簿导出失败</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>导出图失败</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>图 SVG 导出失败</translation>
     </message>
     <message>
       <source>AND</source>
@@ -9141,10 +9149,6 @@ Continue?</source>
     <message>
       <source>Example Not Found</source>
       <translation>未找到示例</translation>
-    </message>
-    <message>
-      <source>Open Failed</source>
-      <translation>打开失败</translation>
     </message>
     <message>
       <source>Recommend changes</source>
@@ -19501,6 +19505,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>以后再说</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>自动保存无法写入恢复副本</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>继续进行</translation>
     </message>
@@ -19783,6 +19791,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>A3 landscape</source>
       <translation>A3 横向</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>无法打开 PDF 进行绘制</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -22255,6 +22267,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>RAPTOR Studio 报告</translation>
     </message>
     <message>
+      <source>the printer could not be opened</source>
+      <translation>无法打开打印机</translation>
+    </message>
+    <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
       <translation>仅凭一次运行无法判断差异是否只是偶然。请运行更多试验来判断。</translation>
     </message>
@@ -23549,6 +23565,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>因此每次维修都会被跳过或等待一件</translation>
     </message>
     <message>
+      <source>PM duration</source>
+      <translation>PM 持续时间</translation>
+    </message>
+    <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
       <translation>没有从开始到结束的路径 -- 模型的流向中断（请检查层级的连接）</translation>
     </message>
@@ -23867,6 +23887,14 @@ Not defined for this model at this time (for example an infinite mean or a point
       <translation>到此时间有 %1% 的系统故障</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>无法写入恢复副本，如果程序崩溃，未保存的更改将会丢失。请手动保存模型。
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -23893,6 +23921,14 @@ Open it now?
     <message>
       <source>Auto-saved recovery copy — %1 (restored automatically after a crash)</source>
       <translation>自动保存的恢复副本 — %1（崩溃后自动恢复）</translation>
+    </message>
+    <message>
+      <source>Could not open %1:
+
+%2</source>
+      <translation>无法打开 %1：
+
+%2</translation>
     </message>
     <message>
       <source>Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.</source>
@@ -25457,18 +25493,6 @@ Click to select it on the diagram</source>
       <translation>已保存 AWB 项目：%1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>无法将 SVG 写入：
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>无法写入 %1</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25497,6 +25521,14 @@ Click to select it on the diagram</source>
 
 %1</source>
       <translation>无法写入工作簿：
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>无法将 SVG 写入：
 
 %1</translation>
     </message>
@@ -25687,14 +25719,6 @@ Continue and save plain values only?</source>
     <message>
       <source>%1: no saved results in this archive</source>
       <translation>%1：此归档中没有保存的结果</translation>
-    </message>
-    <message>
-      <source>Could not open %1:
-
-%2</source>
-      <translation>无法打开 %1：
-
-%2</translation>
     </message>
     <message>
       <source>%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.

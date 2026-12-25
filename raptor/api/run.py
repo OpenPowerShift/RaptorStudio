@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable, Iterable, Sequence
 
+from raptor.api.limits import DEFAULT_RUN_TIMEOUT_S
 from raptor.api.results import (aggregate_metrics, analysis_flags,
                                 capacity_values, cost_values,
                                 metrics_to_dict, Metric)
@@ -254,6 +255,36 @@ def resolve_seed(experiment: dict | None) -> int:
     Raptor 7's fixed table, its Number, or a fresh one for New."""
     from raptor.core import run_experiment as _rx
     return int(_rx.resolve_seed(experiment or {}))
+
+
+def check_seed(seed: int | None) -> int | None:
+    """`seed` as a whole number, or None when it is None. Raises `ValueError`
+    outside 0 to `raptor.core.run_experiment.SEED_MAX`, the range the engine's
+    random streams have: the one limit for the API, the CLI and MCP."""
+    if seed is None:
+        return None
+    from raptor.core.run_experiment import SEED_MAX
+    value = int(seed)
+    if not 0 <= value <= SEED_MAX:
+        # caller-input error -> MCP "invalid_argument"
+        raise ValueError(
+            f"seed must be a non-negative integer, at most {SEED_MAX}, "
+            f"got {seed}")
+    return value
+
+
+def seed_for_run(rbd: RbdFile, seed: int | None = None) -> int | None:
+    """The seed to pass to `run` for one run a person asked for: `seed` when
+    given, a fresh one when the model's saved Seed is "New each run", else
+    None (`run` then uses the saved Number, or Raptor 7's table).
+
+    `run` itself never draws one, because a study calls it once per variant
+    and a fresh seed each time would unpair them."""
+    if seed is not None:
+        return check_seed(seed)
+    from raptor.core import run_experiment as _rx
+    experiment = _rx.normalise(getattr(rbd, "experiment", None) or {})
+    return resolve_seed(experiment) if experiment["seed_mode"] == "new" else None
 
 
 def run_dir(workspace: Workspace, run_id: str) -> Path:
@@ -590,7 +621,7 @@ def run(
     num_runs: int | None = None,
     run_length: float | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_RUN_TIMEOUT_S,
     collect_events: bool = False,
     event_log_runs: int | None = None,
     confirm_long_run: bool = False,
@@ -608,6 +639,8 @@ def run(
     capacity_rule: str = "proportional",
     insight_progress: Any = None,
     block_streams: str | None = None,
+    importance: str | None = None,
+    validated: bool = False,
 ) -> RunResult:
     """Execute a simulation and persist artefacts to ``runs/<run_id>/``.
 
@@ -664,22 +697,42 @@ def run(
     (`raptor.core.edit.own_streams.separated_for_run`), the same numbers as
     the GUI. ``None`` (default) follows the model.
 
-    ``seed`` (optional, non-negative) salts every random stream so a batch
-    can be re-rolled reproducibly; ``None`` (default) keeps the engine's
-    fixed RAPTOR seed table, under which the same model and run count
-    always returns the same numbers.
+    ``importance`` ("none", "improvement", "risk" or "both") overrides the
+    model's saved importance setting for this run, on the run's copy.
+    ``None`` (default) follows the model.
+
+    A model with validation errors is refused
+    (`raptor.api.preflight.InvalidModelError`). ``validated`` says the caller
+    has already checked it: a study checks its base model once and not each
+    variant, since the check is seconds on a large model.
+
+    ``timeout_s`` covers the pre-run estimate as well as the run.
+
+    ``seed`` (see `check_seed` for its range) salts every random stream so a
+    batch can be re-rolled reproducibly. ``None`` (default) uses the seed
+    number saved in the model, else the engine's fixed RAPTOR seed table;
+    either way the same model and run count return the same numbers. A model
+    saved with "New each run" uses the table here: `seed_for_run` draws one.
     """
-    if seed is not None:
-        seed = int(seed)
-        if seed < 0:
-            # caller-input error -> MCP "invalid_argument"
-            raise ValueError(f"seed must be a non-negative integer, got {seed}")
+    seed = check_seed(seed)
+    if num_runs is not None and int(num_runs) < 1:
+        raise ValueError(f"num_runs must be at least 1, got {num_runs}")
+    from raptor.api.insight.capacity_attribution import RULES
+    if capacity_rule not in RULES:
+        raise ValueError(f"capacity_rule must be one of {', '.join(RULES)}, "
+                         f"got {capacity_rule!r}")
     if run_length is not None and not (
             1e-6 <= float(run_length) <= 999_999_999.999999):
         raise ValueError(
             "The run length must be between 0.000001 and "
             "999,999,999.999999.")
     handle = workspace.get(model_id)
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(handle.rbd)
+    # Before the estimate: its pilot is a real replication, and a slow one
+    # would otherwise run on past the time limit.
+    deadline = time.monotonic() + timeout_s
     if seed is None:
         # A seed saved with the model (Run panel ▸ Seed ▸ Number, #292).
         # "New each run" is not honoured here: a study calls this once per
@@ -704,6 +757,17 @@ def run(
             sim_rbd = copy.copy(sim_rbd)   # the experiment only; rows shared
         sim_rbd.experiment = {**(getattr(sim_rbd, "experiment", None) or {}),
                               "streams": mode}
+    if importance is not None:
+        from raptor.core import run_experiment as _rx
+        wanted = str(importance).strip().lower()
+        if wanted not in _rx.IMPORTANCE_MODES:
+            raise ValueError(
+                f"importance must be one of {', '.join(_rx.IMPORTANCE_MODES)}, "
+                f"got {importance!r}")
+        if sim_rbd is handle.rbd:
+            sim_rbd = copy.copy(sim_rbd)   # the experiment only; rows shared
+        sim_rbd.experiment = {**(getattr(sim_rbd, "experiment", None) or {}),
+                              "importance": wanted}
 
     # The model's own Experiment recording intervals govern sampling, as
     # they do in the GUI. Ignoring them wrote availability at 10 and cost
@@ -746,11 +810,16 @@ def run(
                       and float(run_length) <= _SHORT_RUN_SKIP_ESTIMATE_S
                       and importance_mode in ("", "none"))
     if not confirm_long_run and effective_runs and not short_explicit:
+        def _pilot_stop() -> bool:
+            return (time.monotonic() >= deadline
+                    or (abort is not None and abort.is_set()))
+
         try:
             from raptor.api.estimate import estimate as est_fn
             est = est_fn(workspace, model_id, num_runs=effective_runs,
                          run_length=run_length, workers=workers,
-                         importance=importance_mode)
+                         importance=importance_mode, stop_check=_pilot_stop,
+                         validated=True)
             est_wall = est.wall_seconds_est
             estimate_seconds = float(
                 getattr(est, "estimate_seconds", 0.0) or 0.0)
@@ -763,6 +832,11 @@ def run(
                 "Use fewer runs, a shorter run_length, or "
                 "confirm_long_run=True."
             )
+        if abort is not None and abort.is_set():
+            raise RunCancelledError("Simulation was cancelled")
+        if time.monotonic() >= deadline:
+            raise RunTimeoutError(
+                f"Simulation did not complete within {timeout_s}s")
 
     # --- run the simulation ---
     # The availability plot is one row per sample interval per run. Held in
@@ -822,7 +896,8 @@ def run(
         timed_out.set()
         abort.set()
 
-    timer = threading.Timer(timeout_s, _on_timeout)
+    # what the estimate left of the time limit
+    timer = threading.Timer(max(0.0, deadline - time.monotonic()), _on_timeout)
     timer.daemon = True
     timer.start()
 
@@ -1368,7 +1443,8 @@ def run_isolated(
         extracted, name=f"{handle.name}__{record.hierarchy}",
         source=f"isolated hierarchy {record.hierarchy} of {handle.name}")
     try:
-        result = run(workspace, info["model_id"], **run_kwargs)
+        result = run(workspace, info["model_id"],
+                     **{**run_kwargs, "validated": True})
     finally:
         workspace.close(info["model_id"], delete=True)
     result.model_id = model_id

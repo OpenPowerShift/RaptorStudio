@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio.rbd import RbdFile, RbdSection
+from raptor.core.fileio.untrusted import load_json
 from raptor.core.run_experiment import (
     RUN_DEFAULTS,
     from_system_row, normalise, with_system_row,
@@ -477,7 +478,7 @@ def _apply_friendly(row: dict, obj: dict, field_map: ColumnMap) -> None:
 def _row_id(row: dict) -> int:
     try:
         return int(float(row.get("ID") or row.get("objectNum") or 0))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0
 
 
@@ -585,7 +586,7 @@ def _emit_element(row: dict, section: str, inferred_pid: int | None = None,
                          int(float(row["ToID"]))]
             for c in _LINK_ENDPOINT_COLS:
                 legacy.pop(c, None)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             obj.pop("from", None)
     obj.update(friendly)
     if legacy:
@@ -1020,11 +1021,16 @@ def _default_rows(base: RbdFile) -> dict[str, dict]:
     }
 
 
+def _legacy_cells(obj: dict) -> dict[str, str]:
+    """An object's `legacy` columns as cells. A cell is text; the format
+    also lets a hand-written file give a number (`"P 001": 0`)."""
+    return {column: str(value) for column, value in (obj.get("legacy") or {}).items()}
+
+
 def _build_row(obj: dict, section: str, start: dict | None) -> dict:
     """defaults <- legacy <- friendly (a friendly value only where it
     differs from what is already there)."""
-    legacy = obj.get("legacy") or {}
-    row = {**(start or {}), **legacy}
+    row = {**(start or {}), **_legacy_cells(obj)}
     _apply_friendly(row, obj, _MAPS.get(section, {}))
     if section == "LINK_DATA" and "from" in obj and "to" in obj:
         ft, fi = obj["from"]
@@ -1073,7 +1079,7 @@ def _shared_parent(link: dict, parents: dict) -> int | None:
         return None
     try:
         return int(float(ends[0]))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
@@ -1106,7 +1112,7 @@ def _derive(sections: dict, link_pid_missing: list[dict]) -> None:
                                     ("RDist", "#RParam")):
             try:
                 dist = int(float(row.get(dist_col, "")))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
             if dist != _EMPIRICAL:
                 row[count_col] = str(dist_param_count(dist))
@@ -1130,27 +1136,26 @@ def _derive(sections: dict, link_pid_missing: list[dict]) -> None:
                  if _row_id(r) != 0]
     by_id = {str(r.get("ID")): r for r in hier_rows}
     levels: dict[str, int] = {}
-
-    def _level(hid: str, seen: frozenset[str] = frozenset()) -> int:
-        if hid in levels:
-            return levels[hid]
-        row = by_id[hid]
-        parent = str(row.get("Parent", "0"))
-        if parent in ("0", "", hid) or parent not in by_id or parent in seen:
-            levels[hid] = 1
-        else:
-            levels[hid] = _level(parent, seen | {hid}) + 1
-        return levels[hid]
+    for hid in by_id:
+        # Walked, not recursed: a long parent chain hit the recursion limit.
+        chain: dict[str, None] = {}
+        at = hid
+        while at in by_id and at not in levels and at not in chain:
+            chain[at] = None
+            at = str(by_id[at].get("Parent", "0"))
+        above = levels.get(at, 0)
+        for depth, seen in enumerate(reversed(chain), start=above + 1):
+            levels[seen] = depth
 
     for row in hier_rows:
-        row["level"] = str(_level(str(row.get("ID"))))
+        row["level"] = str(levels[str(row.get("ID"))])
 
 
 def _read_system(doc: dict, base: RbdFile) -> tuple[RbdSection, dict]:
     system_section = base.sections["SYSTEM_DATA"]
     source_row = dict(next(iter(system_section.rows)))
     sysd = doc.get("system") or {}
-    source_row.update(sysd.get("legacy") or {})
+    source_row.update(_legacy_cells(sysd))
     _apply_friendly(source_row, sysd, _SYSTEM_FILE_MAP)
     if "sys_streams" in sysd:
         text = " ".join(str(int(x)) for x in sysd["sys_streams"])
@@ -1235,7 +1240,7 @@ def _restoration_v3(row: dict) -> None:
     try:
         factor = float(row.get("_RestoreFactor", 0.0) or 0.0)
         rtype = int(float(row.get("_RestoreType", 0) or 0))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return
     if factor <= 0.0:
         # Off is the default (the template has no such column), so drop
@@ -1250,13 +1255,16 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
     subsystem already consumes. `default_name` is the model's name when
     the file does not carry one."""
     try:
-        doc = json.loads(text)
+        doc = load_json(text)
     except json.JSONDecodeError as exc:
         # the parser's own "Expecting value: line 1 column 1 (char 0)"
         # meant nothing to someone who picked the wrong file
         raise ValueError(
             "not a RAPTOR Studio .rbds model: the file is not JSON "
             f"(line {exc.lineno}, column {exc.colno}: {exc.msg})") from exc
+    except ValueError as exc:
+        raise ValueError(
+            f"not a readable RAPTOR Studio .rbds model: {exc}") from exc
     if not isinstance(doc, dict) or doc.get("format") != FORMAT_ID:
         fmt = doc.get("format") if isinstance(doc, dict) else None
         raise ValueError(
@@ -1399,4 +1407,10 @@ def load_rbds(path: str) -> RbdFile:
     import os
     # utf-8-sig: a BOM (Notepad, PowerShell `>`) is read past, not refused
     with open(path, encoding="utf-8-sig") as f:
-        return parse_rbds(f.read(), default_name=os.path.basename(path))
+        try:
+            text = f.read()
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                "not a RAPTOR Studio .rbds model: the file is not UTF-8 text "
+                f"(byte {exc.start}: {exc.reason})") from exc
+    return parse_rbds(text, default_name=os.path.basename(path))

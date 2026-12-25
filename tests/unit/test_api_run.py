@@ -242,6 +242,7 @@ class TestEstimateWarning:
 
     def test_actual_over_three_x_estimate_warns(self, workspace, motor_model,
                                                 monkeypatch):
+        import itertools
         import time as real_time
         import types
 
@@ -255,9 +256,9 @@ class TestEstimateWarning:
             estimate_module, "estimate",
             lambda *a, **k: _FakeEstimate(),
         )
-        # The run compares two `time.monotonic()` readings; fake a 10 s
-        # actual run so the 3x rule is exercised without sleeping.
-        ticks = iter([0.0, 10.0])
+        # Each clock reading is 10 s after the last, so the actual run takes
+        # at least 10 s and the 3x rule is exercised without sleeping.
+        ticks = itertools.count(0.0, 10.0)
         fake_time = types.SimpleNamespace(
             monotonic=lambda: next(ticks),
             monotonic_ns=real_time.monotonic_ns,
@@ -266,7 +267,7 @@ class TestEstimateWarning:
         )
         monkeypatch.setattr(run_module, "time", fake_time)
         result = run(workspace, motor_model, num_runs=1,
-                     timeout_s=60, confirm_long_run=False)
+                     timeout_s=600, confirm_long_run=False)
         assert any(
             "3x" in w or "estimate" in w.lower()
             for w in result.warnings

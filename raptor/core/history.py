@@ -19,7 +19,6 @@ import json
 import os
 import re
 import shutil
-import stat
 import tempfile
 import threading
 import time
@@ -29,6 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from raptor.core.atomic_io import atomic_write as _atomic_write, new_file_mode
 from raptor.core.state_dir import state_dir
 
 _fcntl: Any
@@ -57,7 +57,6 @@ MAX_LABEL = 200
 #: metadata in the index, never part of the snapshot bytes or their hash.
 MAX_DESCRIPTION = 20_000
 
-_umask_lock = threading.Lock()
 
 
 def file_digest(path: str | Path) -> str:
@@ -221,63 +220,6 @@ class Snapshot:
                               "description": self.description})
 
 
-def _new_file_mode() -> int:
-    """The mode a normal `open(..., "w")` would give a new file."""
-    with _umask_lock:
-        mask = os.umask(0)
-        os.umask(mask)
-    return 0o666 & ~mask
-
-
-def _atomic_write(path: Path, data: bytes) -> None:
-    # Write through a symlink rather than replacing the link itself.
-    path = Path(os.path.realpath(path))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        previous = path.stat()
-    except OSError:
-        previous = None
-    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".part",
-                               dir=str(path.parent))
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        if previous is not None:
-            # Preserve the owner's read/write/execute bits, including a
-            # group-shared model's group permissions, but never carry
-            # setuid/setgid/sticky bits onto the replacement.
-            try:
-                os.chmod(tmp, stat.S_IMODE(previous.st_mode) & 0o777)
-            except OSError:
-                pass
-            try:
-                os.chown(tmp, previous.st_uid, previous.st_gid)
-            except (AttributeError, OSError):
-                pass
-        else:
-            try:
-                os.chmod(tmp, _new_file_mode())
-            except OSError:
-                pass
-        os.replace(tmp, path)
-        try:
-            dir_fd = os.open(path.parent, os.O_RDONLY)
-            try:
-                os.fsync(dir_fd)
-            finally:
-                os.close(dir_fd)
-        except OSError:
-            pass
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
-
-
 def _stage_copy(path: Path, folder: Path, progress: Any = None
                 ) -> tuple[Path, str, int]:
     """Stream *path* into a temp file in *folder*, hashing as it goes.
@@ -304,7 +246,7 @@ def _stage_copy(path: Path, folder: Path, progress: Any = None
             out.flush()
             os.fsync(out.fileno())
         try:
-            os.chmod(tmp, _new_file_mode())
+            os.chmod(tmp, new_file_mode())
         except OSError:
             pass
     except OSError as exc:

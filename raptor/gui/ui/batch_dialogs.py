@@ -14,8 +14,6 @@ uses the model as it was when you pressed Run.
 from __future__ import annotations
 
 import os
-import tempfile
-import threading
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,6 +29,8 @@ from PySide6.QtWidgets import (
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
+from raptor.gui.ui.export_files import replacing, try_export, write_text
+from raptor.gui.ui.window_support import FolderJob
 
 #: Metrics offered, in the order the Results dock shows them, with whether
 #: more is better (for "best" highlighting and the chart's caption).
@@ -302,7 +302,7 @@ def sweep_values(lo: float, hi: float, points: int, integer: bool) -> list[str]:
 # The worker
 
 
-class BatchJob:
+class BatchJob(FolderJob):
     """Runs variants one at a time in a thread; the GUI polls `results`.
 
     Each variant is its own `run_variants` call so finished points can be
@@ -311,29 +311,17 @@ class BatchJob:
 
     def __init__(self, models: list[tuple[str, Any, list[str]]], *,
                  num_runs: int | None, workers: int):
+        super().__init__("raptor-batch-")
         # models: [(label, rbd copy, assignments)]
         self._models = models
         self.num_runs = num_runs
         self.workers = workers
         self.results: list[dict] = []
         self.current = ""
-        self.done = False
-        self.abort = threading.Event()
-        self._tmp = tempfile.TemporaryDirectory(prefix="raptor-batch-")
-        self._thread = threading.Thread(target=self._work, daemon=True)
 
     @property
     def total(self) -> int:
         return len(self._models)
-
-    def start(self) -> None:
-        self._thread.start()
-
-    def stop(self) -> None:
-        self.abort.set()
-
-    def is_running(self) -> bool:
-        return self._thread.is_alive()
 
     def _work(self) -> None:
         from raptor.api import batch
@@ -356,21 +344,13 @@ class BatchJob:
                 if self.abort.is_set():
                     # Stopped part-way: a point with no results is not a
                     # failure, just not run; keep one that has some.
-                    if "error" in entry:
+                    # The window that was closed shows what it had by then.
+                    if "error" in entry or self._released:
                         break
                     entry["stopped"] = True
                 self.results.append(entry)
         finally:
             self.done = True
-
-    def cleanup(self) -> None:
-        if self.is_running():
-            self.abort.set()
-            self._thread.join(timeout=30)
-        try:
-            self._tmp.cleanup()
-        except OSError:
-            pass
 
 
 # --------------------------------------------------------------------------
@@ -451,7 +431,7 @@ class _BatchDialog(QDialog):
         pass
 
     def _start(self) -> None:
-        if self._job is not None and self._job.is_running():
+        if self._job is not None and not self._job.done:
             return
         if self._win._rbd is None:
             self._plan.setText("Open a model first.")
@@ -531,8 +511,9 @@ class _BatchDialog(QDialog):
         if not path:
             return
         headers, rows = self._csv()
-        with open(path, "w", encoding="utf-8", newline="") as fh:
-            fh.write(grid_to_csv(headers, rows))
+        if not try_export(self, path, lambda: write_text(
+                path, grid_to_csv(headers, rows), newline="")):
+            return
         self._progress.setFormat(f"Saved {os.path.basename(path)}")
 
     def closeEvent(self, event):                          # noqa: N802
@@ -1062,10 +1043,10 @@ class SweepDialog(_BatchDialog):
         headers, rows = self._csv()
         try:
             if path.lower().endswith(".xlsx"):
-                write_xlsx(Path(path), [Sheet("Sweep", headers, rows)])
+                with replacing(path) as part:
+                    write_xlsx(Path(part), [Sheet("Sweep", headers, rows)])
             else:
-                with open(path, "w", encoding="utf-8", newline="") as fh:
-                    fh.write(grid_to_csv(headers, rows))
+                write_text(path, grid_to_csv(headers, rows), newline="")
         except Exception as exc:      # noqa: BLE001 - file I/O
             msgbox.critical(self, "Export Failed",
                             f"Could not write the sweep table:\n\n{exc}")

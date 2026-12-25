@@ -1377,8 +1377,10 @@ Parameter notes:
 
 Configure system-level simulation settings.
 
-run_length: simulation duration (hours unless `units` says otherwise).
-termination: 'TimeSim' or 'CycleSim'.  display_unit overrides the
+termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of
+system failures) or 'CycleSim' (a number of cycles).  run_length: the
+time (hours unless `units` says otherwise), failures or cycles that
+`termination` counts.  display_unit overrides the
 display unit without changing stored values.  capacity=true enables
 capacity analysis; `flow_generated` sets its demand (the flow the
 system is asked to deliver).  `availability_target` and
@@ -1407,7 +1409,7 @@ Returns {applied, previous}.
 | `run_length` | number \| null | no | `null` | — |
 | `start_stats` | number \| null | no | `null` | — |
 | `system_streams` | string \| null | no | `null` | — |
-| `termination` | string \| null | no | `null` | `TimeSim`, `CycleSim` |
+| `termination` | string \| null | no | `null` | `TimeSim`, `FailSim`, `CycleSim` |
 | `units` | string \| null | no | `null` | — |
 | `weak_link` | boolean \| null | no | `null` | — |
 | `yr_threshold` | number \| null | no | `null` | — |
@@ -1417,11 +1419,12 @@ Parameter notes:
 - `availability_target` — `availability_target` and `capacity_target` (fractions, e.g. 0.995; 0 clears) are the result targets the Charts tab saves in the model: `run_chart` and `run_story` use them when no target is passed.
 - `capacity_target` — `availability_target` and `capacity_target` (fractions, e.g. 0.995; 0 clears) are the result targets the Charts tab saves in the model: `run_chart` and `run_story` use them when no target is passed.
 - `currency` — `currency` ("$", "€", "AUD"; at most 8 characters, "" resets to the default "$") is printed in front of money in the cost charts, the Story and the report; it never changes a cost.
-- `flow_generated` — Configure system-level simulation settings. run_length: simulation duration (hours unless `units` says otherwise). termination: 'TimeSim' or 'CycleSim'. display_unit overrides the display unit without changing stored values. capacity=true enables capacity analysis; `flow_generated` sets its demand…
+- `flow_generated` — Configure system-level simulation settings. termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of system failures) or 'CycleSim' (a number of cycles). run_length: the time (hours unless `units` says otherwise), failures or cycles that `termination` counts. display_unit overrides…
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `num_runs` — Replications (trials). Leave out to use the model's own setting.
 - `run_length` — Simulated time per run, in the model's units. Leave out for the model's own setting.
-- `units` — Configure system-level simulation settings. run_length: simulation duration (hours unless `units` says otherwise). termination: 'TimeSim' or 'CycleSim'. display_unit overrides the display unit without changing stored values. capacity=true enables capacity analysis; `flow_generated` sets its demand…
+- `termination` — Configure system-level simulation settings. termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of system failures) or 'CycleSim' (a number of cycles). run_length: the time (hours unless `units` says otherwise), failures or cycles that `termination` counts. display_unit overrides…
+- `units` — Configure system-level simulation settings. termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of system failures) or 'CycleSim' (a number of cycles). run_length: the time (hours unless `units` says otherwise), failures or cycles that `termination` counts. display_unit overrides…
 
 **Returns**
 
@@ -1677,7 +1680,7 @@ Returns {deleted: [{selector, kind}], links_removed}.
 | Parameter | Type | Required | Schema default | Enum / allowed values |
 | --- | --- | --- | --- | --- |
 | `model_id` | string | yes | — | — |
-| `reconnect` | boolean | no | `false` | — |
+| `reconnect` | boolean | no | `true` | — |
 | `selectors` | array<string> | yes | — | — |
 
 Parameter notes:
@@ -3975,7 +3978,7 @@ each spof is {kind, id, name, crit} plus `phase` for a phased model.
 `limit` pages the response (default 100, use 0 for all); the full row
 set is still computed and cached by model content, so later pages and
 repeated calls are instant. `workers > 1` parallelises the candidate
-tests on an unphased model.
+tests on an unphased model. A model with validation errors is refused.
 
 **Parameters**
 
@@ -4440,6 +4443,14 @@ Parameter notes:
 
 Compare 2–5 models or runs side by side.
 
+A model is run afresh `num_runs` times; left out, each model's own
+number of runs is used, lowered to the server's `--max-runs` when that
+is less (`warnings` says so). `seed`, `workers` (default 1) and
+`timeout_s` (for the whole comparison) are as for `simulate`, except
+that a model saved with "New each run" keeps the engine's fixed seeds
+here, so the comparison can be repeated. The numbers are those of
+`raptor compare` with the same settings.
+
 Returns per-metric values (`metrics`, in `models`/`labels` order),
 deltas against the first entry, and which entry is best per metric,
 plus a Markdown comparison table. `labels` gives each entry's model
@@ -4459,13 +4470,19 @@ runs.
 | --- | --- | --- | --- | --- |
 | `metrics` | array<string> \| null | no | `null` | — |
 | `models` | array<string> | yes | — | — |
-| `num_runs` | integer | no | `5` | — |
+| `num_runs` | integer \| null | no | `null` | — |
+| `seed` | integer \| null | no | `null` | — |
+| `timeout_s` | number | no | `1800.0` | — |
+| `workers` | integer \| null | no | `null` | — |
 
 Parameter notes:
 
 - `metrics` — Returns per-metric values (`metrics`, in `models`/`labels` order), deltas against the first entry, and which entry is best per metric, plus a Markdown comparison table.
 - `models` — Returns per-metric values (`metrics`, in `models`/`labels` order), deltas against the first entry, and which entry is best per metric, plus a Markdown comparison table.
-- `num_runs` — Replications (trials); 5 when left out.
+- `num_runs` — A model is run afresh `num_runs` times; left out, each model's own number of runs is used, lowered to the server's `--max-runs` when that is less (`warnings` says so).
+- `seed` — `seed`, `workers` (default 1) and `timeout_s` (for the whole comparison) are as for `simulate`, except that a model saved with "New each run" keeps the engine's fixed seeds here, so the comparison can be repeated.
+- `timeout_s` — `seed`, `workers` (default 1) and `timeout_s` (for the whole comparison) are as for `simulate`, except that a model saved with "New each run" keeps the engine's fixed seeds here, so the comparison can be repeated.
+- `workers` — `seed`, `workers` (default 1) and `timeout_s` (for the whole comparison) are as for `simulate`, except that a model saved with "New each run" keeps the engine's fixed seeds here, so the comparison can be repeated.
 
 **Returns**
 
@@ -4501,6 +4518,9 @@ Parameter notes:
 
 Estimate wall-clock time for a simulation before running it.
 
+`num_runs` left out is the model's own number of runs. A model with
+validation errors is refused, as `simulate` refuses it.
+
 Times a real pilot and extrapolates.  `workers` is taken into account
 with a contention-aware speed-up: parallel replications on a large
 model scale at roughly ``w / (1 + 0.25 (w - 1))``, not ``w`` (8 workers
@@ -4531,7 +4551,7 @@ sampled at the model's own interval on every run).
 | `collect_events` | boolean | no | `false` | — |
 | `importance` | string \| null | no | `null` | `none`, `improvement`, `risk`, `both` |
 | `model_id` | string | yes | — | — |
-| `num_runs` | integer | no | `10` | — |
+| `num_runs` | integer \| null | no | `null` | — |
 | `run_length` | number \| null | no | `null` | — |
 | `workers` | integer \| null | no | `null` | — |
 
@@ -4540,7 +4560,7 @@ Parameter notes:
 - `collect_events` — Keep the event log of every run (larger output; needed for event-level analysis).
 - `importance` — `importance` overrides the model experiment's importance setting for the estimate.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `num_runs` — Replications (trials); 10 when left out.
+- `num_runs` — `num_runs` left out is the model's own number of runs.
 - `run_length` — Simulated time per run, in the model's units. Leave out for the model's own setting.
 - `workers` — `workers` is taken into account with a contention-aware speed-up: parallel replications on a large model scale at roughly ``w / (1 + 0.25 (w - 1))``, not ``w`` (8 workers measured 2.8x on an 8-core box).
 
@@ -5165,9 +5185,12 @@ the same for any worker count above one) and `seed` the salt used: the
 two together reproduce a result on any surface (the desktop app's
 Cores box, `raptor run -j`).
 
-`seed` (optional, non-negative) re-rolls the batch reproducibly;
-leaving it unset keeps the engine's fixed seeds, under which the same
-model and run count always return byte-identical numbers.
+`seed` (0 to 2147483646) re-rolls the batch reproducibly. Left out, the
+seed saved in the model (the desktop app's Run panel ▸ Seed) decides: a
+Number is used as it is, "New each run" draws a fresh one, and otherwise
+the engine's fixed seeds apply, under which the same model and run count
+always return byte-identical numbers. `seed` in the result is the one
+used (0 = the fixed seeds): pass it to repeat the run.
 
 `block_streams`: `separate` gives every block that shares a random
 stream (by default all of them share one, as in Raptor 7) a failure
@@ -5181,7 +5204,11 @@ cut short by `timeout_s`, `runs` is below the requested count and
 `precision` runs in growing batches until the watched metric is
 precise enough, instead of a fixed count: `{relative: 0.1, metric:
 "system.ao", on: "auto" | "unavailability" | "value", confidence:
-0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `on` "auto" (the
+0.95, min_trials: 50, max_trials: 20000, batch: 50}`. `max_trials` left
+out is lowered to the server's `--max-runs` when that is less
+(`max_trials_capped` in the result says so); one given above it is
+refused. A run length or date given beside it applies to every batch; a
+run count is ignored, with a warning, since the target decides it. `on` "auto" (the
 default) watches 1 - value for a probability (system.ao, system.r,
 system.capacity) and the value for a time (system.mtbde, system.mdt).
 The result carries a `precision` object with the reached interval
@@ -5305,7 +5332,11 @@ starts, so a structural error is reported here rather than asynchronously.
 `workers` defaults as it does for `simulate`: a large model run 20+ times
 uses several cores unless you pass `workers=1`.
 
-Returns {job_id, state, phase, setup, requested_runs, ...}. `run_status`
+`seed` left out follows the model's saved seed, as for `simulate`;
+`seed` in the answer is the one the job uses (0 = the engine's fixed
+seeds).
+
+Returns {job_id, state, phase, setup, requested_runs, seed, ...}. `run_status`
 shows `phase` (`setting_up` while a big model is being prepared, then
 `simulating`) and `setup` progress, so a long quiet start is not a hang.
 
@@ -5341,7 +5372,7 @@ Parameter notes:
 - `num_runs` — Defaults to the model's configured `NumRuns`.
 - `run_length` — Simulated time per run, in the model's units. Leave out for the model's own setting.
 - `run_length` — Defaults to the model's configured run length.
-- `seed` — Non-negative seed that re-rolls the batch reproducibly.
+- `seed` — `seed` left out follows the model's saved seed, as for `simulate`; `seed` in the answer is the one the job uses (0 = the engine's fixed seeds).
 - `timeout_s` — Wall-clock limit for the call, in seconds.
 - `workers` — `workers` defaults as it does for `simulate`: a large model run 20+ times uses several cores unless you pass `workers=1`.
 - `workers` — Defaults to automatic selection: 1, or for a large model run 20+ times, half the machine's cores (at most 8, at least 2).
@@ -5361,6 +5392,7 @@ Parameter notes:
 | `phase` | string | yes |
 | `requested_runs` | integer | yes |
 | `run_id` | string \| null | yes |
+| `seed` | integer | yes |
 | `setup` | object \| null | yes |
 | `state` | string | yes |
 | `summary` | object \| null | yes |
@@ -5387,6 +5419,15 @@ Parameter notes:
 
 Sweep a parameter across values and measure the impact.
 
+`num_runs` is the runs per value; left out, the model's own number of
+runs is used, lowered to the server's `--max-runs` when that is less
+(`warnings` says so). `seed`, `workers` (default 1) and `timeout_s` (for
+the whole sweep; a value it left no time for has `runs` 0 and no
+metrics) are as for `simulate`, except that every value is run with one
+seed, and a model saved with "New each run" keeps the engine's fixed
+seeds here. The numbers are those of `raptor sweep` with the same
+settings.
+
 Works on copies — the original model is untouched.  `field` may be a
 friendly field or an indexed form like `repair_params[0]`.  Each row
 carries the `run_id` and the `runs` count that produced it.  Returns
@@ -5405,16 +5446,22 @@ one batch both succeed.
 | `field` | string | yes | — | — |
 | `metrics` | array<string> \| null | no | `null` | — |
 | `model_id` | string | yes | — | — |
-| `num_runs` | integer | no | `5` | — |
+| `num_runs` | integer \| null | no | `null` | — |
+| `seed` | integer \| null | no | `null` | — |
 | `selector` | string | yes | — | — |
+| `timeout_s` | number | no | `1800.0` | — |
 | `values` | array<any> | yes | — | — |
+| `workers` | integer \| null | no | `null` | — |
 
 Parameter notes:
 
 - `field` — `field` may be a friendly field or an indexed form like `repair_params[0]`.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `num_runs` — Replications (trials); 5 when left out.
+- `num_runs` — `num_runs` is the runs per value; left out, the model's own number of runs is used, lowered to the server's `--max-runs` when that is less (`warnings` says so).
+- `seed` — `seed`, `workers` (default 1) and `timeout_s` (for the whole sweep; a value it left no time for has `runs` 0 and no metrics) are as for `simulate`, except that every value is run with one seed, and a model saved with "New each run" keeps the engine's fixed seeds here.
 - `selector` — One element: its name, or Kind:id such as Block:3, Node:2, Event:1, Hier:4 or Link:7.
+- `timeout_s` — `seed`, `workers` (default 1) and `timeout_s` (for the whole sweep; a value it left no time for has `runs` 0 and no metrics) are as for `simulate`, except that every value is run with one seed, and a model saved with "New each run" keeps the engine's fixed seeds here.
+- `workers` — `seed`, `workers` (default 1) and `timeout_s` (for the whole sweep; a value it left no time for has `runs` 0 and no metrics) are as for `simulate`, except that every value is run with one seed, and a model saved with "New each run" keeps the engine's fixed seeds here.
 
 **Returns**
 
@@ -5466,7 +5513,8 @@ open model is never modified.
 
 `trials` sets the fixed count; `precision` (`{relative: 0.1,
 min_trials: 50, max_trials: 20000}`) sizes Base first with
-run-to-precision. `requirements` are `{metric, op, value, label}` rows
+run-to-precision; `max_trials` left out is lowered to the server's
+`--max-runs` when that is less (`max_trials_capped` says so). `requirements` are `{metric, op, value, label}` rows
 judged for Base and the scenario. Long runs report progress and can be
 cancelled by the client.
 
@@ -5488,11 +5536,11 @@ Parameter notes:
 
 - `changes` — `changes` are PATH=VALUE edits (the grammar of `raptor set`), e.g. `["block:Pump.repair_params=8,0,0"]`.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `precision` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision.
+- `precision` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision; `max_trials` left out is lowered to the server's `--max-runs` when that is less (`max_trials_capped` says so).
 - `requirements` — `requirements` are `{metric, op, value, label}` rows judged for Base and the scenario.
 - `seed` — Non-negative seed that re-rolls the batch reproducibly.
 - `timeout_s` — Wall-clock limit for the call, in seconds.
-- `trials` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision.
+- `trials` — `trials` sets the fixed count; `precision` (`{relative: 0.1, min_trials: 50, max_trials: 20000}`) sizes Base first with run-to-precision; `max_trials` left out is lowered to the server's `--max-runs` when that is less (`max_trials_capped` says so).
 - `workers` — Worker processes. Leave out for the server default (several cores for a large model); 1 gives the sequential numbers.
 
 **Returns**

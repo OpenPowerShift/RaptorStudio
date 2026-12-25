@@ -10,7 +10,7 @@ from typing import Any
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
     eprint, emit_json, load_set_file, open_model, refuse_archive,
-    save_model_back, workspace_for, write_text,
+    save_model_back, workspace_for, write_text, writing,
 )
 from raptor.cli.exitcodes import CliError
 
@@ -302,8 +302,11 @@ def set_command(args: Any) -> int:  # noqa: C901
                 raise CliError(f"{t!r}: {exc}", X.USAGE) from exc
         dest = Path(args.output) if args.output else src
         if args.in_place and args.backup:
-            shutil.copy2(src, src.with_name(src.name + ".bak"))
-        dest.parent.mkdir(parents=True, exist_ok=True)
+            backup = src.with_name(src.name + ".bak")
+            with writing(backup):
+                shutil.copy2(src, backup)
+        with writing(dest):
+            dest.parent.mkdir(parents=True, exist_ok=True)
         try:
             save_model_back(ws, mid, str(dest), in_place=True)
         except ValueError as exc:
@@ -413,8 +416,9 @@ def _convert_to_awb(args: Any, src: Path, dest: Path) -> int:
         if norm is not None:
             nmid = ws.register_model(rbd, name=norm.stem,
                                      source=str(src))["model_id"]
-            ws.save_model_as(nmid, str(norm), fmt=(
-                "rbd" if norm.suffix.lower() == ".rbd" else "rbds"))
+            with writing(norm):
+                ws.save_model_as(nmid, str(norm), fmt=(
+                    "rbd" if norm.suffix.lower() == ".rbd" else "rbds"))
             eprint(f"wrote normalized model {norm}")
     try:
         written_report = awb_api.export(rbd, dest, source=args.input,
@@ -461,8 +465,7 @@ def _convert_from_awb(args: Any, src: Path, dest: Path, fmt: str) -> int:
 
 def _print_awb_report(report: Any, args: Any) -> None:
     if getattr(args, "report", None):
-        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.report).write_text(report.summary_markdown(), encoding="utf-8")
+        write_text(Path(args.report), report.summary_markdown())
     if getattr(args, "format", "text") == "json":
         emit_json(report.as_dict(), None)
     elif getattr(args, "format", "text") == "markdown":

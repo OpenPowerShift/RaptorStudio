@@ -93,6 +93,10 @@ built-in template; they still open unchanged.)
 Precedence on read: start row ← `legacy` ← friendly fields. A friendly
 field always wins over the same column in `legacy`.
 
+A number in `legacy` is read as its text (`0` as `"0"`). A phased block's or
+event's `P 001`… cell needs both parts, `"A: 1.000"`; validation reports any
+cell a run could not read, naming the element and the column.
+
 **A value is never written twice.** Raptor 7 does not always spell a
 number the same way (`"1"` in one file, `"1.000000"` in another). When
 the reader would not rebuild a column's exact text from a friendly value,
@@ -466,6 +470,11 @@ analysis reports nothing useful.
 11 Pearson V · 12 Pearson VI · 13 Poisson · 14 Triangular · 15 Weibull ·
 16 Empirical · 17 Point Estimate · 18 None · 19 Fixed ·
 20 Exp. Power · 21 Extreme Value · 22 Laplace
+
+A parameter that says how many random numbers one draw uses is at most
+1,000,000: Binomial's N Trials and the shapes of Erlang, Chi-square,
+Gamma, Beta, Pearson V and Pearson VI. A larger one is a validation error,
+because a single draw would take minutes and could not be stopped.
 
 ## Annotations (.rbds only)
 
@@ -983,7 +992,12 @@ generated from the reader's own field maps (`tools/gen_rbds_schema.py`;
 * **Errors stop the load**, naming the element and field: a value of the
   wrong type (`elements.blocks[1] "Fuel_Day_Tank".pm_freq: must be a
   number; got 'abc'`), an element or link without its `id`, a link
-  without `from`/`to`, an unknown distribution name.
+  without `from`/`to`, an unknown distribution name, a `NaN` or infinite
+  run setting, annotation or view number.
+* **A `NaN` or infinity in an element, table or `system` field** (JSON has
+  neither, but some writers emit `NaN`, `Infinity` or `1e999`) does not
+  stop the load, so the file can be opened and corrected. `validate`
+  reports each one as an error, as it does for the same cell in a `.rbd`.
 * **Warnings** are unknown keys: kept and written back, but not used, so a
   misspelt field would otherwise be silently ignored. They name the
   nearest real field (`fial_dist: unknown key, kept but not used; did

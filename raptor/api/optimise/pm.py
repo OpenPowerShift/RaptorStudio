@@ -16,6 +16,8 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
+
 
 @dataclass(frozen=True)
 class PmAdvice:
@@ -189,7 +191,7 @@ def optimise_pm(  # noqa: C901, PLR0912
     trials: int | None = None,
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     progress: Any = None,
     abort: Any = None,
 ) -> dict[str, Any]:
@@ -201,6 +203,8 @@ def optimise_pm(  # noqa: C901, PLR0912
     if objective not in ("cost", "availability"):
         raise ValueError("objective must be 'cost' or 'availability'")
     rbd = workspace.get(model_id).rbd
+    from raptor.api.preflight import require_valid
+    require_valid(rbd)
     if objective == "cost" and str(
             rbd.section("SYSTEM_DATA").rows[0].get("costAnalysis") or "0"
             ).strip().upper() in ("0", "F", "FALSE", ""):
@@ -234,7 +238,8 @@ def optimise_pm(  # noqa: C901, PLR0912
             plan.append((item.block, label, assignments))
     results = run_variants(
         workspace, model_id, variants, num_runs=trials, workers=workers,
-        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort)
+        timeout_s=timeout_s, seed=seed, progress=progress, abort=abort,
+        validated=True)
     short = cut_short(results, timeout_s)
 
     def rows_for(result: dict) -> list[dict]:

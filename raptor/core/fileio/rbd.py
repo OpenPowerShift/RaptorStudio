@@ -45,6 +45,8 @@ import os
 import re
 from dataclasses import dataclass, field
 
+from raptor.core.atomic_io import atomic_write
+
 log = logging.getLogger(__name__)
 
 _COUNT_LINE = re.compile(r"^(\w+)=\s*(\d+)\s*$")
@@ -571,7 +573,7 @@ def store_distribution_values(row: dict[str, str], which: str, dist: int,
 def _as_int(text: str | None) -> int:
     try:
         return int(float(text or "0"))
-    except ValueError:
+    except (ValueError, OverflowError):
         return 0
 
 
@@ -594,6 +596,10 @@ def load_rbd(path: str) -> RbdFile:
         # and then fail later on a bare KeyError naming a section
         raise ValueError(f"{os.path.basename(path)} looks truncated: "
                          f"{short}; the file ends before the model does")
+    lacking = _missing_part(parsed)
+    if lacking:
+        raise ValueError(f"{os.path.basename(path)} is not a complete .rbd "
+                         f"model: {lacking}")
     # Raptor 7's reports title themselves with the DISK filename that was
     # opened, not the header's internal file_name. The internal name is
     # only a fallback when no path is known (GUI paste).
@@ -615,6 +621,28 @@ def _missing_rows(parsed: RbdFile) -> str | None:
             return f"the header lists {declared} {key.lower()} but there is no {section} section"
         if have < declared:
             return f"the header lists {declared} {key.lower()} but {section} has {max(have, 0)}"
+    return None
+
+
+#: Sections whose rows other rows refer to by their `ID` column.
+_ID_SECTIONS = ("HIERARCHY_DATA", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA", "LINK_DATA")
+
+
+def _missing_part(parsed: RbdFile) -> str | None:
+    """The first part no model can do without that the file lacks, or None.
+
+    Raptor 7 writes every section, an empty one too, and reads them in turn
+    (only COMMENTS may be absent here: older RAPTOR Studio exports left it
+    out). Any other column may be missing: it reads as its default."""
+    for name in _END_MARKERS:
+        if name not in parsed.sections:
+            return f"it has no {name} section"
+    if not parsed.sections["SYSTEM_DATA"].rows:
+        return "its SYSTEM_DATA section has no row"
+    for name in _ID_SECTIONS:
+        section = parsed.sections[name]
+        if section.rows and "ID" not in section.columns:
+            return f"its {name} section has no ID column"
     return None
 
 
@@ -1000,5 +1028,4 @@ def save_rbd(f: RbdFile, path: str) -> None:
         # Encoded before the file is opened, so a refusal leaves no 0-byte
         # file behind, and the message names what cannot be stored.
         raise ValueError(_latin1_refusal(out)) from None
-    with open(path, "wb") as fh:
-        fh.write(data)
+    atomic_write(path, data)

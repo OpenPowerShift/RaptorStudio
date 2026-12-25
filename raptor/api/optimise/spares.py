@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.api.scenarios.stopping import t_critical
 
 METRICS = ("availability", "reliability", "mdt")
@@ -294,7 +295,7 @@ def optimise_spares(  # noqa: C901, PLR0912
     seed: int | None = None,
     workers: int = 1,
     confidence: float = 0.95,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     progress: Any = None,
     abort: Any = None,
 ) -> dict[str, Any]:
@@ -310,6 +311,8 @@ def optimise_spares(  # noqa: C901, PLR0912
     if mode == "meet" and target is None:
         raise ValueError("mode='meet' needs a target")
     rbd = workspace.get(model_id).rbd
+    from raptor.api.preflight import require_valid
+    require_valid(rbd)
     warnings = unrepairable_warnings(rbd, pools)
     selected = pools_from_model(rbd, pools)
     if not selected:
@@ -595,7 +598,7 @@ def _evaluate(workspace: Any, model_id: str,
         workspace, model_id,
         [{"label": "point", "assignments": assignments}],
         num_runs=trials, workers=workers, timeout_s=timeout_s, seed=seed,
-        abort=abort)
+        abort=abort, validated=True)       # `optimise_spares` checked it
     from raptor.api.batch import discard_runs
     row = results[0] if results else {}
     if row.get("error") or not row.get("run_id"):

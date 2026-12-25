@@ -2,8 +2,9 @@ name: Release Please
 
 # Maintains a Release PR from conventional commits: bumps
 # pyproject.toml's version, keeps CHANGELOG.md, and on merge cuts the
-# vX.Y.Z tag + GitHub Release that trigger release.yml (PyPI publish +
-# installers).
+# vX.Y.Z tag and a DRAFT GitHub Release. The tag triggers release.yml, which
+# runs every check, publishes to PyPI, builds the installers and only then
+# makes the Release public.
 on:
   push:
     branches: [main]
@@ -84,7 +85,7 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
-          # A release made with the default GITHUB_TOKEN does not trigger
+          # A tag made with the default GITHUB_TOKEN does not trigger
           # release.yml, so set RELEASE_PLEASE_TOKEN (a fine-grained PAT or
           # GitHub App token) for releases to publish automatically.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}

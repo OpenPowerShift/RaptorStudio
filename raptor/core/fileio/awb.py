@@ -25,6 +25,7 @@ from pathlib import Path
 from collections.abc import Iterable
 from typing import Any
 
+from raptor.core.atomic_io import atomic_write, atomic_write_text
 from raptor.core.fileio.rbd import RbdFile, RbdSection
 from raptor.core.units_conv import HOURS_PER_UNIT
 
@@ -395,8 +396,7 @@ def write_awb(path: str | Path, tables: dict[str, AwbTable]) -> None:
                     out += struct.pack("<d", float(value))
                 else:
                     out.append(int(value) & 0xFF)
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_bytes(bytes(out))
+    atomic_write(path, bytes(out))
 
 
 # ---------------------------------------------------------------------------
@@ -698,7 +698,7 @@ def write_sidecar(awb_path: str | Path, payload: dict[str, Any]) -> Path:
         "data": payload,
     }
     path = sidecar_path(target)
-    path.write_text(json.dumps(doc, indent=1, default=str) + "\n")
+    atomic_write_text(path, json.dumps(doc, indent=1, default=str) + "\n")
     return path
 
 

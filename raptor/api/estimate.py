@@ -30,6 +30,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 from raptor.api.workspace import Workspace
@@ -648,18 +649,36 @@ def estimate(
     workspace: Workspace,
     model_id: str,
     *,
-    num_runs: int = 10,
+    num_runs: int | None = None,
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
     collect_events: bool = False,
+    stop_check: Callable[[], bool] | None = None,
+    validated: bool = False,
 ) -> Estimate:
-    """Estimate wall-clock time and disk for *num_runs* simulations (see
-    `_estimate_timing` for the timing method)."""
+    """Estimate wall-clock time and disk for *num_runs* simulations (default:
+    the model's own number of runs; see `_estimate_timing` for the timing
+    method). `stop_check` is polled while the pilot runs, also inside a
+    replication; once it returns true the estimate is given up with an
+    `EstimateError`. A model with validation errors is refused
+    (`raptor.api.preflight`); `validated` says the caller has checked it."""
+    if num_runs is None:
+        from raptor.api.run import model_num_runs
+        num_runs = model_num_runs(workspace.get(model_id).rbd)
+        if num_runs is None:
+            raise ValueError(
+                "the model has no valid NumRuns; pass num_runs explicitly")
+    if num_runs < 1:
+        raise ValueError("num_runs must be at least 1")
+    if not validated:
+        from raptor.api.preflight import require_valid
+        require_valid(workspace.get(model_id).rbd)
     est = _estimate_timing(workspace, model_id, num_runs=num_runs,
                            run_length=run_length, workers=workers,
                            importance=importance,
-                           collect_events=collect_events)
+                           collect_events=collect_events,
+                           stop_check=stop_check)
     try:
         (est.storage_bytes_est, est.event_log_bytes_est,
          est.storage_note) = storage_for(
@@ -673,11 +692,12 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
     workspace: Workspace,
     model_id: str,
     *,
-    num_runs: int = 10,
+    num_runs: int,
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
     collect_events: bool = False,
+    stop_check: Callable[[], bool] | None = None,
 ) -> Estimate:
     """Estimate wall-clock time for *num_runs* simulations.
 
@@ -697,7 +717,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
     model_id : str
         Handle returned by :meth:`Workspace.create_model` / ``open_model``.
     num_runs : int
-        Number of runs to estimate for (default 10).
+        Number of runs to estimate for.
     run_length : float | None
         If given, overrides the model's ``system_config.term_condition``.
         The override is applied to a deep copy, so the live model is
@@ -713,8 +733,6 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
         includes the baseline batch AND the per-block variant batches, so
         it is the time until the whole operation finishes.
     """
-    if num_runs < 1:
-        raise ValueError("num_runs must be at least 1")
     if run_length is not None and not (
             1e-6 <= float(run_length) <= 999_999_999.999999):
         raise ValueError(
@@ -819,17 +837,26 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
                                   else _SINGLE_RUN_BAIL_SECONDS))
 
     def _stop_check() -> bool:
-        return sink.bail
+        return sink.bail or (stop_check is not None and stop_check())
+
+    def _setup_progress(_stage: str, _done: int, _total: int) -> None:
+        # set-up of a large model can take minutes; raising here stops it
+        if stop_check is not None and stop_check():
+            raise EstimateError("it was stopped during set-up")
 
     try:
         _run_like_a_batch(rbd, num_runs=pilot_runs, report_sink=sink,
                           stop_check=_stop_check,
+                          setup_progress=_setup_progress,
                           collect_events=collect_events)
     except Exception as exc:
         raise EstimateError(f"Pilot run failed: {exc}") from exc
     batch_total = time.monotonic() - t_batch_start
 
     pilot_times = sink.times
+    if len(pilot_times) < pilot_runs and not sink.bail:
+        # given up part way: not a fit worth caching
+        raise EstimateError("The pilot was stopped before it finished.")
     if not pilot_times:
         raise EstimateError("Pilot produced no completed replications.")
 

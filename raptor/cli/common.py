@@ -7,10 +7,11 @@ import math
 import os
 import sys
 import tempfile
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
+from raptor.api.limits import DEFAULT_CLI_RUN_TIMEOUT_S
 from raptor.cli.exitcodes import INVALID, OUTPUT, REFUSED, USAGE, CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
 
@@ -24,18 +25,20 @@ def seed_arg(text: str) -> int:
     result can report it and be repeated with `--seed <that number>`."""
     import argparse
 
-    from raptor.core import run_experiment
+    from raptor.api.run import check_seed, resolve_seed
     if str(text).strip().lower() == "new":
-        return run_experiment.resolve_seed({"seed_mode": "new"})
+        return resolve_seed({"seed_mode": "new"})
     try:
         value = int(text)
     except ValueError:
         raise argparse.ArgumentTypeError(
             f"expected a whole number or 'new', got {text!r}") from None
-    if not 0 <= value <= run_experiment.SEED_MAX:
-        raise argparse.ArgumentTypeError(
-            f"the seed must be 0..{run_experiment.SEED_MAX}")
+    try:
+        check_seed(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
     return value
+
 
 def positive_int(text: str) -> int:
     """An argparse type for a count of at least 1 (`-j`): `-j 0` and
@@ -128,16 +131,20 @@ def require_runnable(ws: Any, model_id: str, strict: bool = False) -> list[str]:
     errors = [i for i in found if i.severity == "error"]
     warns = [str(i) for i in found if i.severity == "warning"]
     if errors:
-        refused = [e for e in errors if _is_refusal(e)]
-        text = "\n".join(str(e) for e in errors)
-        raise CliError(
-            f"the model has {len(errors)} error(s):\n{text}",
-            REFUSED if refused and len(refused) == len(errors) else INVALID)
+        raise invalid_model(errors)
     if strict and warns:
         raise CliError(
             f"the model has {len(warns)} warning(s) (--strict):\n"
             + "\n".join(warns), INVALID)
     return warns
+
+
+def invalid_model(errors: list[Any]) -> CliError:
+    """The error that names a model's validation errors, with its exit code
+    (see `require_runnable`)."""
+    text = "\n".join(str(e) for e in errors)
+    return CliError(f"the model has {len(errors)} error(s):\n{text}",
+                    REFUSED if all(_is_refusal(e) for e in errors) else INVALID)
 
 
 def _is_refusal(issue: Any) -> bool:
@@ -170,13 +177,75 @@ def _scrub(obj: Any) -> Any:
     return obj
 
 
-def write_text(path: Path, text: str) -> None:
-    from raptor.cli.exitcodes import OUTPUT
+@contextlib.contextmanager
+def writing(path: str | Path) -> Iterator[None]:
+    """Around code that writes `path`: a failure to write is exit 6."""
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="")
+        yield
     except OSError as exc:
         raise CliError(f"cannot write {path}: {exc}", OUTPUT) from exc
+
+
+def write_text(path: Path, text: str) -> None:
+    write_bytes(path, text.encode("utf-8"))
+
+
+def write_bytes(path: Path, data: bytes) -> None:
+    """Write an output file in one step, so a full disk or a crash leaves the
+    previous file whole. Exit 6 when it cannot be written."""
+    from raptor.core.atomic_io import atomic_write
+    path = Path(path).expanduser()
+    with writing(path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if (str(path).startswith(("/dev/", "/proc/"))
+                or (path.exists() and not path.is_file())):
+            # /dev/stdout, a named pipe: there is nothing to replace
+            with path.open("wb") as handle:
+                handle.write(data)
+        else:
+            atomic_write(path, data)
+
+
+@contextlib.contextmanager
+def staged_output(path: str | Path) -> Iterator[Path]:
+    """For a writer that opens its own file: yields a temporary path with the
+    same name, and puts what was written there at `path` with `write_bytes`
+    (in one step; exit 6 when it cannot)."""
+    with tempfile.TemporaryDirectory(prefix="raptor-cli-") as tmp:
+        staged = Path(tmp) / Path(path).name
+        with writing(path):
+            yield staged
+        write_bytes(Path(path), staged.read_bytes())
+
+
+def duration_text(seconds: float) -> str:
+    """A default time limit as `--timeout` takes it: `10m`."""
+    return f"{seconds / 60:g}m"
+
+
+#: `--timeout` of run, sweep, compare, tables and explain when not given.
+RUN_TIMEOUT = duration_text(DEFAULT_CLI_RUN_TIMEOUT_S)
+
+
+def resolve_metrics(metrics: list[str] | None, known_names: Iterable[str],
+                    option: str) -> list[str] | None:
+    """The metric names given to `option`, matched to the run's own and
+    ignoring case. A run that has none of them is exit 2; one it lacks among
+    others is a warning."""
+    if not metrics:
+        return metrics
+    names = list(known_names)
+    known = {name.lower(): name for name in names}
+    found = [known[m.lower()] for m in metrics if m.lower() in known]
+    unknown = [m for m in metrics if m.lower() not in known]
+    if unknown:
+        listing = ", ".join(names)
+        if not found:
+            raise CliError(f"{option}: no metric named {', '.join(unknown)}; "
+                           f"this run has: {listing}", USAGE)
+        eprint(f"warning: {option}: no metric named {', '.join(unknown)} "
+               f"(this run has: {listing})")
+    return found
 
 
 def out(stream: TextIO | None = None) -> TextIO:
@@ -230,7 +299,10 @@ def add_run_options(p: Any) -> None:
                    help="salt every random stream: a number repeats a run "
                         "(a GUI run's seed with -j 1 for Cores 1, -j 2 for "
                         "more); 'new' draws one and reports it (default: "
-                        "the model's saved seed, else Raptor's fixed table)")
+                        "the model's saved seed, else Raptor's fixed table; "
+                        "a model saved with a new seed each run gets one from "
+                        "'raptor run', and the other commands keep the fixed "
+                        "table so that they can be repeated)")
     g.add_argument("--block-streams", choices=("model", "separate"),
                    dest="block_streams",
                    help="separate: every block that shares a random stream "
@@ -241,8 +313,9 @@ def add_run_options(p: Any) -> None:
     g.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N",
                    help="parallel workers (default 1; N>1 is reproducible "
                         "but not draw-identical to 1)")
-    g.add_argument("--timeout", metavar="DURATION", default="10m",
-                   help="give up after DURATION, e.g. 90s, 10m (default 10m); "
+    g.add_argument("--timeout", metavar="DURATION", default=RUN_TIMEOUT,
+                   help="give up after DURATION, e.g. 90s, 10m "
+                        f"(default {RUN_TIMEOUT}); "
                         "partial results are kept")
     g.add_argument("--analysis", metavar="LIST",
                    help="weak,cost,capacity (replaces the model's setting); "

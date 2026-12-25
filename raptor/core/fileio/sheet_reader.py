@@ -13,9 +13,9 @@ macro access. Anything outside that subset raises :class:`FormulaError`
 naming the formula; it is never silently treated as zero.
 
 The reader is bounded on purpose: a sheet is at most `MAX_ROWS` rows by
-`MAX_COLUMNS` columns, a single XML part at most `MAX_XML_BYTES`, and a
-formula at most `MAX_FORMULA_LEN` characters. A malformed archive (bad
-ZIP, bad XML) raises :class:`SheetError`, never a raw parser exception.
+`MAX_COLUMNS` columns and `MAX_CELLS` cells, a single XML part at most
+`MAX_XML_BYTES`, and a formula at most `MAX_FORMULA_LEN` characters. A
+malformed archive (bad ZIP, bad XML) raises :class:`SheetError`, never a raw parser exception.
 """
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
+
+from raptor.core.fileio.untrusted import ZIP_READ_ERRORS, open_zip
 
 MAX_ROWS = 20_000
 MAX_COLUMNS = 512
@@ -40,6 +42,9 @@ MAX_CELLS = 2_000_000
 MAX_XML_BYTES = 64 * 1024 * 1024
 #: Reject a pathological formula before `ast.parse` recurses on it.
 MAX_FORMULA_LEN = 10_000
+#: The longest text a formula may produce (Excel's own cell limit). Chained
+#: doubling (`=A1+A1`, `=A2+A2`, ...) would otherwise grow without bound.
+MAX_TEXT_LEN = 32_767
 
 
 class SheetError(Exception):
@@ -153,6 +158,21 @@ _ALLOWED_CALLS = {
 }
 
 
+#: The operators of the arithmetic subset; `*` and `^` have already become
+#: function calls (`_PowToPower`). Python has more that a spreadsheet does
+#: not: a shift (`1<<20000000000`) would allocate gigabytes.
+_ALLOWED_OPERATORS = (ast.Add, ast.Sub, ast.Div, ast.UAdd, ast.USub, ast.Eq,
+                      ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE)
+
+
+def _fits_float(value: int | float) -> bool:
+    """False for a NaN, an infinity or an integer larger than any float."""
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _short(text: str, limit: int = 80) -> str:
     """A formula as it appears in an error message: long formulas would
     otherwise fill the review dialog with one line."""
@@ -222,12 +242,22 @@ class _IfToTernary(ast.NodeTransformer):
         return node
 
 
+class _Pending(Exception):
+    """A formula read cells whose own formulas are not evaluated yet."""
+
+    def __init__(self, keys: list[tuple[int, int]]) -> None:
+        super().__init__(keys)
+        self.keys = keys
+
+
 class _Formula:
     """Translate a spreadsheet formula to Python, validate it, run it."""
 
     def __init__(self, sheet: Sheet):
         self.sheet = sheet
-        self._resolving: set[tuple[int, int]] = set()
+        #: Formula cells already evaluated (to a value or an error), so none
+        #: is evaluated again however many others read it.
+        self._done: set[tuple[int, int]] = set()
 
     def cell_value(self, row: int, col: int) -> Any:
         cell = self.sheet.cell(row, col)
@@ -235,25 +265,46 @@ class _Formula:
             return 0.0
         if cell.error:
             raise FormulaError(cell.error)
-        if cell.formula and cell.value is None:
-            self._resolve(row, col)
+        if cell.formula and cell.value is None and (row, col) not in self._done:
+            raise _Pending([(row, col)])
         return cell.value
 
-    def _resolve(self, row: int, col: int) -> Any:
-        cell = self.sheet.cell(row, col)
-        if cell is None or not cell.formula:
-            return None if cell is None else cell.value
-        key = (row, col)
-        if key in self._resolving:
-            raise FormulaError("a formula refers to itself indirectly")
-        self._resolving.add(key)
-        try:
-            cell.value = self.evaluate(cell.formula)
-            return cell.value
-        finally:
-            self._resolving.discard(key)
+    def resolve(self, row: int, col: int) -> None:
+        """Evaluate one formula cell and every formula it reads, storing a
+        value or an error on each.
 
-    def evaluate(self, formula: str) -> Any:
+        The chain is walked with a list, not by recursion: a cell that
+        reads unevaluated ones is set aside, those are evaluated first, and
+        the cell is then run again. Each cell is translated once and its
+        outcome kept, so a chain takes time in proportion to its length
+        whether it succeeds or fails."""
+        # cell -> its compiled formula, or None while it only waits its
+        # turn. The last one is worked on next; a compiled one further back
+        # is waiting for it, so reading that one is a circular reference.
+        chain: dict[tuple[int, int], Any] = {(row, col): None}
+        while chain:
+            key, code = next(reversed(chain.items()))
+            cell = self.sheet.cell(*key)
+            assert cell is not None and cell.formula    # only such are chained
+            try:
+                if code is None:
+                    code = chain[key] = self._compile(cell.formula)
+                cell.value = self._run(code, cell.formula)
+            except _Pending as pending:
+                if not any(chain.get(k) for k in pending.keys):
+                    for k in pending.keys:
+                        chain.pop(k, None)       # to the end: worked on next
+                        chain[k] = None
+                    continue
+                cell.error = "a formula refers to itself indirectly"
+            except FormulaError as exc:
+                cell.error = str(exc)
+            except RecursionError:
+                cell.error = f"formula {_short(cell.formula)!r} is nested too deeply"
+            del chain[key]
+            self._done.add(key)
+
+    def _compile(self, formula: str) -> Any:
         text = formula.strip()
         if text.lower().startswith("of:="):
             text = text[3:]
@@ -262,9 +313,6 @@ class _Formula:
         text = re.sub(r"\b_xlfn\.", "", text)
         if not text:
             raise FormulaError("an empty formula")
-        return self._eval_text(text)
-
-    def _eval_text(self, text: str) -> Any:
         if len(text) > MAX_FORMULA_LEN:
             raise FormulaError(
                 f"formula is longer than {MAX_FORMULA_LEN} characters")
@@ -279,11 +327,18 @@ class _Formula:
         ast.fix_missing_locations(tree)
         self._validate(tree)
         try:
-            return eval(compile(tree, "<formula>", "eval"),  # noqa: S307
+            return compile(tree, "<formula>", "eval")
+        except (ValueError, MemoryError) as exc:
+            raise FormulaError(
+                f"cannot read formula {_short(text)!r}") from exc
+
+    def _run(self, code: Any, formula: str) -> Any:
+        try:
+            value = eval(code,  # noqa: S307
                         {"__builtins__": {}},
                         {"CELL": self._cell, "RANGE": self._range,
                          "SUM": _fn_sum, "MIN": _fn_min, "MAX": _fn_max,
-                         "AVERAGE": _fn_average, "ABS": abs, "ROUND": round,
+                         "AVERAGE": _fn_average, "ABS": abs, "ROUND": _fn_round,
                          "IF": _fn_if, "AND": _fn_and, "OR": _fn_or,
                          "NOT": _fn_not, "SQRT": _fn_sqrt, "EXP": _fn_exp,
                          "LN": _fn_ln, "LOG": _fn_log, "LOG10": _fn_log10,
@@ -293,7 +348,14 @@ class _Formula:
         except (ArithmeticError, ValueError, TypeError, NameError,
                 RecursionError, MemoryError) as exc:
             raise FormulaError(
-                f"formula {_short(text)!r} did not evaluate: {exc}") from exc
+                f"formula {_short(formula.strip().lstrip('='))!r} did not "
+                f"evaluate: {exc}") from exc
+        # Bound what the next formula in a chain starts from.
+        if isinstance(value, str) and len(value) > MAX_TEXT_LEN:
+            raise FormulaError("the formula result is too long")
+        if isinstance(value, (int, float)) and not _fits_float(value):
+            raise FormulaError("the formula result is too large")
+        return value
 
     def _translate(self, text: str) -> str:
         # Replace references with opaque placeholders before any function
@@ -350,7 +412,7 @@ class _Formula:
         return text
 
     @staticmethod
-    def _validate(tree: ast.AST) -> None:
+    def _validate(tree: ast.AST) -> None:  # noqa: C901
         called = {node.func.id for node in ast.walk(tree)
                   if isinstance(node, ast.Call)
                   and isinstance(node.func, ast.Name)}
@@ -373,9 +435,13 @@ class _Formula:
                     raise FormulaError("a formula string literal is too long")
                 continue
             elif isinstance(node, (ast.Expression, ast.Load, ast.UnaryOp,
-                                   ast.BinOp, ast.Compare, ast.IfExp,
-                                   ast.operator, ast.unaryop, ast.cmpop)):
+                                   ast.BinOp, ast.Compare, ast.IfExp)
+                            + _ALLOWED_OPERATORS):
                 continue
+            elif isinstance(node, (ast.operator, ast.unaryop, ast.cmpop)):
+                raise FormulaError(
+                    "formula uses an operator the import evaluator does not "
+                    "support (only + - * / ^ % and comparisons)")
             elif isinstance(node, ast.keyword):
                 raise FormulaError("named arguments are not supported")
             else:
@@ -394,9 +460,14 @@ class _Formula:
         if (hi_r - lo_r + 1) * (hi_c - lo_c + 1) > 100_000:
             raise FormulaError("a formula range is too large")
         numbers: list[float] = []
+        pending: list[tuple[int, int]] = []
         for r in range(lo_r, hi_r + 1):
             for c in range(lo_c, hi_c + 1):
-                value = self.cell_value(r, c)
+                try:
+                    value = self.cell_value(r, c)
+                except _Pending as exc:
+                    pending += exc.keys      # ask for them all at once
+                    continue
                 # SUM/AVERAGE in Excel ignore blank and text cells rather
                 # than failing the whole formula; follow that here.
                 if isinstance(value, bool):
@@ -405,6 +476,8 @@ class _Formula:
                     number = float(value)
                     if math.isfinite(number):
                         numbers.append(number)
+        if pending:
+            raise _Pending(pending)
         return numbers
 
 
@@ -469,6 +542,15 @@ def _fn_log10(value: Any) -> float:
     return math.log10(float(value))
 
 
+def _fn_round(value: Any, digits: Any = 0) -> Any:
+    """Excel's ROUND. Never on an int: Python's `round(5, -20000000000)`
+    would build an integer of 20 billion digits."""
+    places = int(digits)
+    if isinstance(value, int) and places >= 0:
+        return value
+    return round(float(value), places)
+
+
 def _fn_mul(left: Any, right: Any) -> Any:
     if isinstance(left, str) or isinstance(right, str):
         raise FormulaError("a text value cannot be multiplied")
@@ -515,7 +597,8 @@ def _xml_part(zf: zipfile.ZipFile, name: str, filename: str) -> ET.Element:
             "read it")
     try:
         return ET.fromstring(zf.read(name))
-    except (ET.ParseError, zipfile.BadZipFile) as exc:
+    except (ET.ParseError, LookupError, ValueError, *ZIP_READ_ERRORS) as exc:
+        # `LookupError` and `ValueError`: an XML encoding Python cannot read
         raise SheetError(f"{filename}: {name} is not readable: {exc}") from exc
 
 
@@ -639,17 +722,26 @@ def _xlsx_row(row_node: ET.Element, shared: list[str],
     return row
 
 
+def _too_many_cells(filename: str) -> SheetError:
+    return SheetError(
+        f"{filename} expands to more than {MAX_CELLS:,} cells, the import limit")
+
+
 def _xlsx_rows(sheet_data: ET.Element, shared: list[str],
                filename: str) -> tuple[list[list[Cell]], list[int]]:
     """The rows of one worksheet and their spreadsheet row numbers."""
     rows: list[list[Cell]] = []
     row_numbers: list[int] = []
+    cells = 0
     for row_node in sheet_data.findall("main:row", _NS):
         try:
             number = int(row_node.get("r", ""))
         except ValueError:
             number = 0
         trimmed = _trim(_xlsx_row(row_node, shared, filename))
+        cells += len(trimmed)
+        if cells > MAX_CELLS:
+            raise _too_many_cells(filename)
         if trimmed:                   # a blank row is not a header or data
             rows.append(trimmed)
             row_numbers.append(number)
@@ -663,7 +755,7 @@ def _xlsx_rows(sheet_data: ET.Element, shared: list[str],
 def _read_xlsx(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
     if not zipfile.is_zipfile(path):
         raise SheetError(f"{path.name} is not an Excel workbook")
-    with zipfile.ZipFile(path) as zf:
+    with open_zip(path) as zf:
         sheets, active = _xlsx_workbook(zf, path.name)
         if not sheets:
             raise SheetError(f"{path.name} has no worksheets")
@@ -735,7 +827,7 @@ def _ods_cell(cell_node: ET.Element) -> Cell:
 def _read_ods(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
     if not zipfile.is_zipfile(path):
         raise SheetError(f"{path.name} is not an OpenDocument spreadsheet")
-    with zipfile.ZipFile(path) as zf:
+    with open_zip(path) as zf:
         root = _xml_part(zf, "content.xml", path.name)
         tables = root.findall("of:body/of:spreadsheet/table:table", _NS)
         if not tables:
@@ -751,6 +843,7 @@ def _read_ods(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
             table = tables[0]
         name = table.get(f"{{{_NS['table']}}}name", "Sheet1")
         rows: list[list[Cell]] = []
+        cells = 0
         # `table.iter` is document order, so a header wrapped in
         # <table:table-header-rows> stays ahead of the data rows.
         for row_node in table.iter(_TABLE_ROW):
@@ -784,7 +877,13 @@ def _read_ods(path: Path, sheet: str | None) -> Sheet:  # noqa: C901, PLR0912
                 repeat_rows = min(repeat_rows, 1)
             if not row:
                 continue
-            for _ in range(min(repeat_rows, MAX_ROWS - len(rows))):
+            repeat_rows = min(repeat_rows, MAX_ROWS - len(rows))
+            # Counted before expanding: a few hundred bytes can ask for
+            # 20,000 rows of 512 repeated cells.
+            cells += repeat_rows * len(row)
+            if cells > MAX_CELLS:
+                raise _too_many_cells(path.name)
+            for _ in range(repeat_rows):
                 rows.append([Cell(raw=c.raw, formula=c.formula,
                                   cached=c.cached, text=c.text, kind=c.kind,
                                   value=c.value, error=c.error) for c in row])
@@ -811,16 +910,10 @@ def _repeat(value: str | None) -> int:
 def _resolve_formulas(sheet: Sheet) -> None:
     """Evaluate formula cells that had no workbook cache, once."""
     evaluator = _Formula(sheet)
-    for row in sheet.rows:
-        for cell in row:
+    for r, row in enumerate(sheet.rows):
+        for c, cell in enumerate(row):
             if cell.formula and cell.value is None and not cell.error:
-                try:
-                    cell.value = evaluator.evaluate(cell.formula)
-                except FormulaError as exc:
-                    cell.error = str(exc)
-                except RecursionError:
-                    cell.error = ("a chain of formulas refers to itself too "
-                                  "deeply to evaluate")
+                evaluator.resolve(r, c)
 
 
 def read_sheet(path: str | Path, sheet: str | None = None) -> Sheet:

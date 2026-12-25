@@ -44,6 +44,7 @@ from typing import Any
 
 from raptor.api.distributions import scale_mean, scales_with_mean
 from raptor.api.insight.attribution import CAUSE_LABELS
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 
 #: The chance, across ALL the changes tested together, of calling one
 #: better by luck; each change needs P(better) >= 1 - FAMILY_ERROR / k.
@@ -461,7 +462,7 @@ def recommend(
     trials: int | None = None,
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     min_gain: float | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,
@@ -480,6 +481,8 @@ def recommend(
     import time
 
     from raptor.api.batch import Deadline
+    from raptor.api.preflight import require_valid
+    require_valid(workspace.get(model_id).rbd)
     started = time.monotonic()
     limit = Deadline(abort, timeout_s)
     rbd = workspace.get(model_id).rbd
@@ -495,7 +498,7 @@ def recommend(
             result = run_model(workspace, model_id, num_runs=trials, seed=seed,
                                workers=workers, timeout_s=timeout_s,
                                attribution=True, abort=limit,
-                               confirm_long_run=True)
+                               confirm_long_run=True, validated=True)
         except RunCancelledError:
             if limit.cancelled():
                 raise
@@ -520,7 +523,7 @@ def recommend(
         trials=trials, seed=seed, workers=workers,
         timeout_s=max(1e-3, timeout_s - (time.monotonic() - started)),
         progress=(lambda done, total, label: progress(done, total, label))
-        if progress else None, abort=limit)
+        if progress else None, abort=limit, validated=True)
     base_rows = _per_run(workspace, comparison.base.get("run_id"))
     base_availability = (comparison.base.get("metrics") or {}).get("availability") or {}
     base_mean = base_availability.get("mean")
