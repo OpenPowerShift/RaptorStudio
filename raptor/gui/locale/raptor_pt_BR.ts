@@ -538,8 +538,8 @@
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Os blocos após o 49º usam o fluxo comum. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -5185,8 +5185,8 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Novos blocos:</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>Ativado: um bloco adicionado, colado ou duplicado recebe fluxos aleatórios de falha e reparo que nenhum outro bloco usa (reutilizados após 49 blocos), em vez do fluxo compartilhado que o Raptor 7 dá a todo bloco. Alterar um bloco então não desloca as amostras de nenhum outro. Os blocos já presentes no modelo mantêm os seus: Dados ▸ Edição em massa ▸ Separar fluxos altera esses.</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>Ativado: um bloco adicionado, colado ou duplicado recebe fluxos aleatórios de falha e reparo que nenhum outro bloco usa (para até 49 blocos), em vez do fluxo compartilhado que o Raptor 7 dá a todo bloco. Alterar um bloco então não desloca as amostras de nenhum outro. Os blocos já presentes no modelo mantêm os seus: Dados ▸ Edição em massa ▸ Separar fluxos altera esses.</translation>
     </message>
     <message>
       <source>Working</source>
@@ -18139,8 +18139,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Separar fluxos</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Após 49 blocos, os fluxos são reutilizados. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dê a cada bloco que compartilha um fluxo aleatório um fluxo de falha e reparo próprio, salvo no modelo, para que alterar um bloco não desloque as amostras dos outros. Em um modelo com hierarquias, marque Em todas as hierarquias para fazer todos os níveis de uma vez. Os blocos após o 49º usam o fluxo comum. Os resultados mudam, e o Raptor 7 dá os mesmos novos resultados com o modelo salvo. Para experimentar sem editar o modelo, use a opção Fluxos do Painel de execução. Pode ser desfeito</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -22635,8 +22635,8 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>. Aumente um intervalo de amostragem ou desmarque um registro para reduzir isso.</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>Nesta execução, cada bloco que compartilha um fluxo recebe fluxos próprios de falha e de reparo (reutilizados após 49 blocos), de modo que mudar um bloco não desloca os sorteios dos demais. O modelo não é editado. Os resultados deixam de corresponder aos do Raptor 7. raptor run --block-streams separate e o Assistente de IA (block_streams) dão os mesmos números.</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>Nesta execução, cada bloco que compartilha um fluxo recebe fluxos próprios de falha e de reparo (para até 49 blocos), de modo que mudar um bloco não desloca os sorteios dos demais. O modelo não é editado. Os resultados deixam de corresponder aos do Raptor 7. raptor run --block-streams separate e o Assistente de IA (block_streams) dão os mesmos números.</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -26373,28 +26373,28 @@ Aguarde o término da exportação.</translation>
       <translation>%1: nenhum elemento tem parcela nesta execução (nenhuma interrupção do sistema).</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 bloco(s) compartilham um par de fluxos com outro bloco (há %2 pares)</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 bloco(s) usam o fluxo comum (há %2 pares)</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1: %2 bloco(s) mudam%3.</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>, %1 compartilhando um par</translation>
+      <source>, %1 on the common stream</source>
+      <translation>, %1 no fluxo comum</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>Não é possível separar mais; %1 bloco(s) ainda compartilham um par de fluxos</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>Não é possível separar mais; %1 bloco(s) ainda usam o fluxo comum</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>Este modelo tem %1 bloco(s) em %2 nível(is) de hierarquia; há %3 pares de fluxos.</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>, então %1 compartilharão um par com outro bloco</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>, então %1 usarão o fluxo comum</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26409,8 +26409,8 @@ Aguarde o término da exportação.</translation>
       <translation>%1 bloco(s) agora têm fluxos aleatórios separados</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>Os fluxos dos novos blocos recomeçaram do início: %1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>Não há mais pares de fluxos: %1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>

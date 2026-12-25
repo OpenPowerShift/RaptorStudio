@@ -467,7 +467,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "repair stream of its own, saved in the model, so a change to "
             "one block does not shift the others' draws. In a model with "
             "hierarchies, tick In all hierarchies to do every level at "
-            "once. After 49 blocks the streams are reused. Results change, "
+            "once. Blocks after the 49th use the common stream. Results change, "
             "and Raptor 7 gives the same new ones from the saved model. To try it without editing the "
             "model, use the Run panel's Streams option. Undoable"),
         handler="_give_blocks_own_streams",

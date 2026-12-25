@@ -7,10 +7,9 @@ Unsupported Markdown is shown as plain text.
 
 Wrapping works on the *visible* text and carries each run's style across
 a line break, so a bold phrase never leaves literal ``**`` markers at the
-start of the next line (#461). Widths come from a small per-character
-table rather than one average factor: ``W`` and ``M`` are much wider than
-``i`` and ``.``, and a flat estimate let long uppercase runs overflow the
-box.
+start of the next line (#461). Widths come from a per-character table
+rather than one average factor: ``W`` and ``M`` are much wider than ``i``
+and ``.``, and a flat estimate let long uppercase runs overflow the box.
 """
 from __future__ import annotations
 
@@ -33,10 +32,52 @@ Run = tuple[str, bool, bool, bool]
 #: line count close to the canvas.
 LINE_HEIGHT = 1.33
 
-#: Relative glyph widths, in em. A conservative default keeps a line from
-#: overflowing when the SVG has no font metrics to measure with.
-_NARROW = set("iljI.,:;!'|`()[]{}")
-_WIDE = set("MW@%&")
+#: Glyph widths, in hundredths of an em: for each character the widest of
+#: DejaVu Sans, Noto Sans and Liberation Sans, the usual sans-serif fonts of
+#: the viewers an SVG or PDF is opened in. The SVG has no font metrics, so a
+#: narrower estimate let lines overflow the box in the wider fonts (#461).
+_ASCII_WIDTHS = {
+    28: "'ijl",
+    32: " ,.",
+    34: ":;I",
+    36: "f",
+    37: "-",
+    38: "/\\",
+    40: "()[]t",
+    41: "!",
+    42: "r",
+    46: "\"",
+    50: "J`",
+    53: "sz",
+    55: "c",
+    56: "*?L_|",
+    58: "k",
+    60: "vxy",
+    62: "FTaeo",
+    64: "$0123456789bdghnpqu{}",
+    67: "EKPSY",
+    69: "ABVXZ",
+    73: "CR",
+    74: "U",
+    76: "HN",
+    77: "D",
+    78: "&G",
+    79: "OQ",
+    82: "w",
+    84: "#+<=>^~",
+    91: "M",
+    96: "%",
+    98: "m",
+    99: "W",
+    102: "@",
+}
+_WIDTHS = {ch: width / 100 for width, chars in _ASCII_WIDTHS.items()
+           for ch in chars}
+#: Bold text is this much wider (DejaVu Sans, the widest of the three).
+_BOLD = 1.14
+#: How much narrower a narrow font sets the same text. Used only to keep a
+#: whole note in view when the wide estimate would cut its end.
+_NARROW_FONT = 1.1
 #: Punctuation that is much wider than the Latin default in common UI
 #: fonts (and is East Asian "ambiguous").
 _WIDE_PUNCT = set("\u2014\u2013\u2026\u2022")
@@ -46,21 +87,18 @@ _CODE_WIDTH = 0.62
 
 def glyph_width(ch: str) -> float:
     """Approximate one character's advance as a share of the font size."""
+    known = _WIDTHS.get(ch)
+    if known is not None:
+        return known
     if ch.isspace():
-        return 0.3
+        return 0.32
     if unicodedata.east_asian_width(ch) in ("W", "F"):
         return 1.0
     if ch in _WIDE_PUNCT:
         return 0.9
     if unicodedata.east_asian_width(ch) == "A":
         return 0.7
-    if ch in _NARROW:
-        return 0.3
-    if ch in _WIDE:
-        return 0.9
-    if ch.isupper():
-        return 0.66
-    return 0.55
+    return 0.72 if ch.isupper() else 0.62
 
 
 def text_width(text: str, font_size: float = 10.0) -> float:
@@ -113,8 +151,7 @@ def run_width(run: Run, font_size: float) -> float:
         width = len(text) * _CODE_WIDTH * float(font_size)
     else:
         width = text_width(text, font_size)
-    # Bold is slightly wider; a tight caption must not overflow.
-    return width * (1.04 if bold else 1.0)
+    return width * (_BOLD if bold else 1.0)
 
 
 def _runs_width(runs: Iterable[Run], font_size: float) -> float:
@@ -289,19 +326,26 @@ def wrap_runs(text: str, width: float, font_size: float = 10.0,
     Each line is a list of runs; a run's style survives a line break, so
     the caller can draw bold/italic/code without re-parsing Markdown.
     When *height* cuts the text, the last visible line ends in an
-    ellipsis.
+    ellipsis. Text that fits when a narrow font is assumed is not cut: a
+    line that may be a little too wide is better than a lost sentence.
     """
     limit = max(4.0, float(width))
     size = max(1.0, float(font_size))
-    out: list[list[Run]] = []
-    for raw in str(text or "").splitlines():
-        out.extend(_wrap_paragraph(raw, limit, size, strip_block))
-    if not out:
-        out = [[]]
+
+    def wrapped(room: float) -> list[list[Run]]:
+        lines: list[list[Run]] = []
+        for raw in str(text or "").splitlines():
+            lines.extend(_wrap_paragraph(raw, room, size, strip_block))
+        return lines or [[]]
+
+    out = wrapped(limit)
     if height is not None:
         max_lines = max(1, int((max(0.0, float(height)) - 2.0)
                                // (size * LINE_HEIGHT)))
         if len(out) > max_lines:
+            tighter = wrapped(limit * _NARROW_FONT)
+            if len(tighter) <= max_lines:
+                return tighter
             keep = out[:max_lines - 1]
             keep.append(_elide_runs(out[max_lines - 1:], limit, size))
             out = keep

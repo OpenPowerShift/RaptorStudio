@@ -136,9 +136,11 @@ their own; none touches a block that already has its own pair.
   duplicate gets separate streams.
 
 Raptor 7 has 110 independent streams and the System streams use 11, so
-there are 49 pairs. From the 50th block the pairs are reused, least-used
-first, and the status bar says how many blocks share one. Sharing a pair
-is still sound, and better than every block sharing one stream. With
+there are 49 pairs. Once they are gone, the remaining blocks use the
+common stream (System stream C) and take turns on it, as every block does
+by default; the status bar says how many. A pair is never given to two
+blocks, because two blocks on one pair would draw the same numbers and,
+with the same settings, fail at the same moments. With
 the run-only option the numbers no longer match Raptor 7's; the saved
 *Data ▸ Bulk Edit* assignment is ordinary block data, so Raptor 7
 reproduces it. Events and the System streams are never changed.
