@@ -1044,9 +1044,10 @@ class _Cascade:
                     result = reconfigure_node(
                         downstream_node, self.model.links_by_id, *node_deltas, path_link, sim_time,
                         events_file=True, hier_name=self._hier_names_by_node_id.get(downstream_node.id),
-                        on_link_status_change=self._mark_cap_link_change,
+                        sb_link_rng=self.sb_link_rng, on_link_status_change=self._mark_cap_link_change,
                         mark_cold_changed=self._mark_node_cold_changed,
                         interrupt_switch=self._interrupt_switch_from_reconfigure,
+                        on_cold_link_down=self._demote_running_cold_source,
                     )
                     if result is None or result.log_line is None:
                         continue
