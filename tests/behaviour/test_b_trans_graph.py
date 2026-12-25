@@ -775,7 +775,10 @@ def test_a_mission_that_outlives_the_run_closes_as_a_success():
     line anywhere else after t=60 -- the t=60 boundary closed the third phase's
     mission as a success while the system was `Green`, and the t=90 line is the
     run's own. The `Green -> Green` at t=40 and t=60 are the two mission
-    boundaries whose colour did not move.
+    boundaries, written before the instant's own failure is taken into account.
+    Where a block fails at that same instant (B at t=20, A at t=60) the colour
+    follows at once with `Green -> Yellow`. Raptor 7 prints this same log, line
+    for line; the expected timeline here used to leave those changes out.
 
     Source: Raptor 7 (`EndSimulation`'s closing `ChangeStatus(DDone,
     NonMission)`; raptor/core/engine/driver.py:383-397), Raptor 7
@@ -796,9 +799,11 @@ def test_a_mission_that_outlives_the_run_closes_as_a_success():
             (20, 'Node', 'Join', '--', 'Degraded'),
             (20, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
             (20, 'System', 'State_change', 'Mission', 'Green'),
+            (20, 'System', 'State_change', 'Green', 'Yellow'),
             (25, 'Block', 'B', 'Repairing', 'Repaired'),
             (25, 'Block', 'B', 'Repaired', 'Good'),
             (25, 'Node', 'Join', 'Degraded', 'Good'),
+            (25, 'System', 'State_change', 'Yellow', 'Green'),
             (40, 'System', 'Phase_change', 'Mission_success', 'Phase_change'),
             (40, 'System', 'Phase_change', 'Phase_change', 'Mission'),
             (40, 'System', 'State_change', 'Green', 'Green'),
@@ -816,12 +821,13 @@ def test_a_mission_that_outlives_the_run_closes_as_a_success():
             (60, 'Node', 'Join', 'Good', 'Degraded'),
             (60, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
             (60, 'System', 'State_change', 'Green', 'Green'),
+            (60, 'System', 'State_change', 'Green', 'Yellow'),
             (70, 'Block', 'B', 'Good', 'Failed'),
             (70, 'System', 'Phase_change', 'Mission_success', 'Phase_change'),
             (70, 'Block', 'B', 'Failed', 'Repairing'),
             (70, 'Node', 'Join', 'Degraded', 'Bad'),
             (70, 'Node', 'end', '--', 'Bad'),
-            (70, 'System', 'State_change', 'Green', 'Red'),
+            (70, 'System', 'State_change', 'Yellow', 'Red'),
             (75, 'Block', 'B', 'Repairing', 'Repaired'),
             (75, 'Block', 'B', 'Repaired', 'Good'),
             (75, 'Node', 'Join', 'Bad', 'Degraded'),
