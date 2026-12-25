@@ -25,7 +25,7 @@ ch-big-models: big models; hierarchies > in big models
 ch-capacity: capacity > worked example; flow; lost capacity
 ch-cost: cost > worked example; life-cycle cost
 ch-weaklink: weak links; Pareto > failures
-ch-events: events > worked example
+ch-events: events > worked example; failure on demand; probability of failure on demand; PFD (probability of failure on demand); dependency > mix of effects; transfer switch > failure to transfer; common cause > beta factor; beta factor; generator > lead-first start
 ch-phasing: phases > worked example; mission profile
 ch-capstone: target > designing to; N+1 and 2N; UPS > ride-through
 ch-debugger: stepping > worked example; debugger > worked example

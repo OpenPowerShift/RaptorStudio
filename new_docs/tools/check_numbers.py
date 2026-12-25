@@ -47,6 +47,7 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 #    "pool": {pool name: {column: value}},
 #    "resource": {resource name: {column: value}}, "rate": {name: value},
 #    "block": {block name: {column: value}}, "node": {node name: {column: value}},
+#    "event": {event name: {column: value}},
 #    "link": {block name: {column: value}}}
 # They change the loaded copy only, as the reader's Save As copy does.
 # "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
@@ -378,7 +379,7 @@ REGISTRY = [
     ("Hospital3.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: and the ATS call-out delay removed, 441 min = 7.35 h +- 5 min = 0.08 h (SEM 0.0000094); the same as Hospital3Fixed with Auto Time 10 h on the three sets; run findings (raptor advise --simulate): R-DRV-002 Mains 146 h a run, all hands-on repair; R-DRV-001 Mains 100 %; with --target system.ao>=0.99998 R-REQ-001 Target missed, --strict exits 3", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
     ("Hospital3.rbds", "MDT", 1.81, 0.01, None, "ch-advisor: Auto Time 10 h, each dark spell about 1.8 h, about as long as a mains outage (mean 2 h, cut at 10 h)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
     ("Hospital3.rbds", "System_Failures", 81.3, 0.5, None, "ch-advisor: Auto Time 10 h, about 4 dark spells a year (81.3 in 20 years), one at each mains outage", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor, ch-debugger (after Finish on the stepped session, the same 0.999995277): all five fixed, 2.48 min a year +- 0.12 (SEM 0.00000023); hand ATS 1.75 + starts 0.67 + all three starts fail 4 x 0.03^3 x 47 min = 0.005, sum 2.4 (within one SE); the same with Gen_C at the default data (Gen_C %Running 0.000067, about 7 min in 20 years)"),
+    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor, ch-debugger, ch-events (after Finish on the stepped session, the same 0.999995277): all five fixed, 2.48 min a year +- 0.12 (SEM 0.00000023); hand ATS 1.75 + starts 0.67 + all three starts fail 4 x 0.03^3 x 47 min = 0.005, sum 2.4 (within one SE); the same with Gen_C at the default data (Gen_C %Running 0.000067, about 7 min in 20 years)"),
     ("Hospital3Fixed.rbds", "MDT", 0.0102, 0.0005, None, "ch-advisor: all five fixed, each dark spell about 0.0102 h (37 s): most spells are the 10 s starts, but about one ATS fault a trial (0.5 h to the bypass, 1.75 of the 2.48 min) lifts the mean"),
     ("Hospital3Fixed.rbds", "System_Failures", 81.2, 0.5, None, "ch-advisor: all five fixed, about 4 dark spells a year"),
     ("Hospital3Fixed.rbds", "Availability", 0.9999912, 0.000002, None, "ch-advisor: the tests alone back on PM Frequency (never happen), 4.6 min +- 0.24; 2.1 min more than with tests (SE of the difference 0.27), a model effect: a set whose start would fail is skipped and stays hidden until every start fails (ch-standby)", {"block": {"Gen_A": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}, "Gen_B": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}, "Gen_C": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}}}),
@@ -401,6 +402,23 @@ REGISTRY = [
     ("Hospital4AB.rbds", "Availability", 0.9999694, 0.0000003, None, "ch-capstone: 2N with the spare, 16.1 min +- 0.67; against N with the spare 6.7 (SE 1.3), hand 16.5", {"rate": {"IPS_delivery": 0}}),
     ("Hospital4AB.rbds", "Availability", 0.9999514, 0.0000003, None, "ch-capstone: 2N with the spare and Changeover_1..6 at 1,000,000 h, 25.6 min (SE 0.76; hand 26.2): worse than N with the spare (22.8); break-even about 1.2 million h", {"rate": {"IPS_delivery": 0}, "block": {f"Changeover_{i}": {"FParam1": 1000000} for i in range(1, 7)}}),
     ("Hospital4.rbds", "Availability", 0.9999476, 0.0000003, None, "ch-capstone: N with the spare and the IPS panels failing 1.5 times as often (MTTF 1,750,000 / 1.5), 27.6 min (SE 1.13; hand 29.6: panels 16.2 + shared 13.4): the margin is gone", {"rate": {"IPS_delivery": 0}, "block": {f"IPS_{i}": {"FParam1": 1750000 / 1.5} for i in range(1, 7)}}),
+    # ch-events: one mains failure with no time (events only; a timed run
+    # lasts its 1 h, so Availability = Reliability and MDT is 1 h).
+    # Hospital5Lead is today's lead-first plant, Hospital5Demand the
+    # "start all three at once" option, Hospital5Common that with a
+    # common-cause event; then Hospital5, Hospital3Fixed with the ATS's
+    # failure to transfer as a dependency on the mains.
+    ("Hospital5Lead.rbds", "Reliability", 0.9674, 0.0001, None, "ch-events: today, lead set first, 10,000 runs 1 core 0.9674 (326 failures, SEM 0.0018; first failed run 8); hand and exact 0.998 x 0.97 = 0.96806 (PFD 3.2 %, 1 in 31); Start_Lead criticality 0.937; Availability 0.9674 and MDT 1 h (the run length)"),
+    ("Hospital5Lead.rbds", "Reliability", 0.9830, 0.0001, None, "ch-events: today with weekly tests (Start_Lead 0.985), 0.9830 (SEM 0.0013), the failures a subset of the base's; hand 0.98303 (1.7 %, 1 in 59)", {"event": {"Start_Lead": {"failVal": 0.985}}}),
+    ("Hospital5Lead.rbds", "Reliability", 0.9692, 0.0001, None, "ch-events: today with the dual controller (ATS_Transfer 0.9995), 0.9692 (SEM 0.0017); hand 0.969515 (3.05 %, 1 in 33)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Demand.rbds", "Reliability", 0.9978, 0.0001, None, "ch-events: start all three at once, 10,000 runs 1 core 0.9978 (22 failures, SEM 0.00047; PFD 0.22 %); hand and exact 0.998 x (1 - 0.03^3) = 0.997973 (PFD 0.203 %, 1 in 490); ATS_Transfer criticality 0.987, each start 0.0133"),
+    ("Hospital5Demand.rbds", "Reliability", 0.9997, 0.0001, None, "ch-events: the dual-controller ATS (ATS_Transfer 0.9995), 10,000 runs 0.9997 (3 failures, SEM 0.00017; the same draws as the base, so 19 fewer); exact 0.999473 (PFD 0.053 %, 1 in 1,900)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Demand.rbds", "Reliability", 0.9978, 0.0001, None, "ch-events: weekly tests (Start_A/B/C 0.985), 10,000 runs 0.9978, the same 22 failures (every one a failed transfer); exact 0.997997 (1 in 500)", {"event": {"Start_A": {"failVal": 0.985}, "Start_B": {"failVal": 0.985}, "Start_C": {"failVal": 0.985}}}),
+    ("Hospital5Common.rbds", "Reliability", 0.9972, 0.0001, None, "ch-events: start all three with a common cause (Common_Start 0.9994, beta 2 %), 10,000 runs 0.9972 (SEM 0.00053); exact 0.997374 (1 in 381); ATS_Transfer criticality 0.761, Common_Start 0.228"),
+    ("Hospital5Common.rbds", "Reliability", 0.9993, 0.0001, None, "ch-events: start all three, beta 2 %, dual controller (ATS_Transfer 0.9995), 0.9993 (SEM 0.00026); exact 0.998873 (1 in 888: fails the line; the line holds only if the common share is under 0.047 %, beta 1.6 %, 1 in 2,100; beta 1 % 1 in 1,210, 5 % 1 in 494)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Common.rbds", "Reliability", 0.9994, 0.0001, None, "ch-events: start all three, dual controller and weekly tests, beta 2 % (starts 0.985, Common_Start 0.9997), 0.9994 (SEM 0.00024); hand 0.9995 x (1 - 0.015^3) x 0.9997 = 0.999197 (1 in 1,240)", {"event": {"ATS_Transfer": {"failVal": 0.9995}, "Common_Start": {"failVal": 0.9997}, "Start_A": {"failVal": 0.985}, "Start_B": {"failVal": 0.985}, "Start_C": {"failVal": 0.985}}}),
+    ("Hospital5.rbds", "Availability", 0.9999951, 0.0000002, None, "ch-events: the failure to transfer at each mains failure, 200 runs 1 core 0.99999514 = 2.55 min a year (SEM 0.00000023 = 0.12 min) against Hospital3Fixed 2.48 (+0.07, SE 0.18 unpaired: noise; hand +0.24 = 4 x 0.002 x 30 min)"),
+    ("Hospital5.rbds", "Availability", 0.999952, 0.000002, 20, "ch-events: the check with an exaggerated value (Nothing 80 %, Failure 20 %), 20 runs 1 core 0.999952 = 25 min a year (SE 1.8; hand 2.5 + 4 x 0.2 x 30 = 26.5)", {"block": {"ATS": {"DepNothing": 80, "DepFail": 20}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -493,14 +511,18 @@ def _apply_trigger_overrides(f, triggers):
 
 
 def _apply_element_overrides(f, overrides):
-    """"block" and "node" take file columns by element name; "link" takes
+    """"block", "node" and "event" take file columns by element name (an
+    event's Success probability is failVal, ch-events); "link" takes
     the columns of the link that leaves the named block (the standby
     switch data of a cold-standby node's input), as the Inspector does
     (ch-standby)."""
     blocks = {row.get("blockName"): row for row in f.sections["BLOCK_DATA"].rows}
     nodes = {row.get("Name"): row for row in f.sections["NODE_DATA"].rows}
+    events = {row.get("eventName"): row
+              for row in getattr(f.sections.get("EVENT_DATA"), "rows", [])}
     for kind, rows, table in (("block", blocks, overrides.get("block", {})),
-                              ("node", nodes, overrides.get("node", {}))):
+                              ("node", nodes, overrides.get("node", {})),
+                              ("event", events, overrides.get("event", {}))):
         for name, columns in table.items():
             if name not in rows:
                 raise KeyError(f"no {kind} named {name}")

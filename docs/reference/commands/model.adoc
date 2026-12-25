@@ -232,9 +232,9 @@ Shortcut:: *Ctrl+4*
 Available:: When a model is open.
 Undo:: One undo step per placement.
 
-Places an event: something that is tried once in each trial and either works or does not, such as a standby generator that must start when it is called, or a rocket stage that must separate. A new event succeeds with a probability of 0.5, so set the real value in the Inspector.
+Places an event: something that is tried once in each trial and either works or does not, such as a transfer switch at one demand, or a rocket stage that must separate. A new event succeeds with a probability of 0.5, so set the real value in the Inspector.
 
-Click empty canvas, a link (series) or a connected element (parallel), as for *Add Block*. An event has no repair. For something that wears or fails over time, use a block.
+Click empty canvas, a link (series) or a connected element (parallel), as for *Add Block*. An event has no repair. It is drawn once in each trial, at the start (and again at a phase that fires it), not at each demand during a run. For something that wears or fails over time, use a block.
 
 *See also:* <<canvas-editing>>, <<panel-inspector>>.
 

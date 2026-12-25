@@ -114,10 +114,9 @@ Keep both. You will want them in a few minutes.
 A few low-spoiler sanity numbers, not the full answer:
 
 * Weather scrubs should land near 2% of your 2000 runs. If you see
-  roughly 98% instead, you have the Bernoulli success/failure
-  convention backwards — <<ch-events>>'s FinaleShow1 note applies
-  here too: the draw equal to the failure value is the one that stops
-  the block, and it is easy to wire that upside down.
+  roughly 98% instead, you have the event's convention backwards: its
+  *Success probability* (<<ch-events>>) is the chance that it works, so
+  a 2 % scrub is 0.98. It is easy to wire that upside down.
 * With both engines healthy, most of your mission time should read
   Green. If you see heavy Yellow time even with nothing failed, check
   your thrust numbers against the brief's 150-unit demand — a mistyped
