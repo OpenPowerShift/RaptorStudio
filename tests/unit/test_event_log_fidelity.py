@@ -56,6 +56,7 @@ BYTE_EXACT_FIXTURES = [
     "Capacity2",
     "Capacity3",
     "Ch07Dependent",
+    "ColdBehindNode",
     "ColdEventProbe",
     "ColdPhasedKStarProbe",
     "ColdPriorityTieProbe",

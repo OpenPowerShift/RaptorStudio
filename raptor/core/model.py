@@ -654,3 +654,11 @@ class Link:
     auto_switch_time: float = 0.0
     manual_switch_time: float = 0.0
     switch_time: float = 0.0
+
+    @property
+    def landing_node_id(self) -> int:
+        """The node this link ends at: a hierarchy's In node when the link is
+        drawn into the hierarchy's box, whose own id is `connect_to_id`."""
+        if self.connect_t_ref == "RBDHier":
+            return self.resolved_to_id
+        return self.connect_to_id

@@ -392,3 +392,61 @@ def test_a_fixed_run_finding_clears_until_the_next_run(window, qapp, monkeypatch
     assert window._run_findings() == []
     results._report_data = [object()]          # a new run
     assert window._run_findings() == [found]
+
+
+# ---- fixes whose fields the window edits ------------------------------------------
+
+def _window_for(qapp, spec):
+    from raptor.gui.ui.main_window import MainWindow
+    w = MainWindow()
+    w.resize(1400, 900)
+    w.show()
+    w._load_into_app(build.build_from_spec(spec), None)
+    qapp.processEvents()
+    w._show_advisor()
+    qapp.processEvents()
+    return w
+
+
+def test_remove_the_dependency_applies_and_undoes_in_one_step(qapp):
+    """M-STR-002's fix sets dep_type=None and dep_num=0. The window had no
+    edit for dep_num, so the click only said it "cannot be applied from
+    here yet"."""
+    spec = {**SPEC, "nodes": [{"name": "Start", "type": 1}, {"name": "S", "type": 2, "k": 1},
+                              {"name": "J", "type": 2, "k": 1}, {"name": "End", "type": 3}]}
+    w = _window_for(qapp, spec)
+    try:
+        assert "M-STR-002" in rules(w)
+        view = w._diagram_dock.view
+        b = view.blocks[card(w, "M-STR-002").finding.targets[0].id]
+        before = (b.dependency_num, b.dep_type)
+        assert before[1] == "RBDBlock"
+        depth = view._stack.index()
+        button = card(w, "M-STR-002").fix_buttons[0]
+        assert button.text() == "Remove the dependency"
+        button.click()
+        qapp.processEvents()
+        assert (b.dependency_num, b.dep_type) == (0, "None")
+        assert "M-STR-002" not in rules(w)
+        assert view._stack.index() == depth + 1
+        view._stack.undo()
+        qapp.processEvents()
+        w._refresh_advisor()
+        assert (b.dependency_num, b.dep_type) == before and "M-STR-002" in rules(w)
+    finally:
+        w._dirty = False
+        w.close()
+        w.deleteLater()
+
+
+def test_an_engine_run_check_finding_can_be_shown(qapp):
+    """The engine's run checks name an element "block 'Pump_B'", with no id:
+    M-VAL-000 had no target, so its card had no Show button."""
+    from raptor.api.advisor.context import ModelContext
+    from raptor.api.advisor.rules_model.legacy_validate import _target
+    ctx = ModelContext(build.build_from_spec(SPEC))
+    (target,) = _target(ctx, "block 'Pump_B'")
+    assert (target.kind, target.name) == ("block", "Pump_B")
+    assert target.id == next(int(b["id"]) for b in ctx.blocks if b["name"] == "Pump_B")
+    assert _target(ctx, "block 'Nobody'") == ()
+    assert _target(ctx, "Block 7 'X'")[0].id == 7

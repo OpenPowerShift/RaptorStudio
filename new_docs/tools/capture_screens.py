@@ -1335,6 +1335,94 @@ for _key, _name in (("capacity-waterfall", "windfarm8-capacity-waterfall"),
     _results_shot(_name)
 w._give_canvas_room(force=True)
 
+# 83-86. ch-testing-fixes: WindFarm9 (WindFarm8 with the transformer-sharing
+# scheme and the rate Crew_response), the model's 1,000 trials on 8 cores
+# (= `raptor run -j 8`; any count above one gives the chapter's numbers).
+# The Stop early row set to the delivered capacity fraction, target
+# ± 1 %, in the Run panel before the run, as the chapter's steps say;
+# Recommend (top 3 drivers, 1,000 paired trials); What If with the board's
+# three proposals (1,000 paired trials); Sensitivity on the delivered
+# capacity fraction (10 inputs, 200 trials), ranked by the run's
+# attribution. The studies run on 8 cores too, with the main module's
+# file hidden from the spawned workers as in run_cores.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm9")
+# The measure and the target are chosen in the Run panel's Stop early row,
+# as the chapter says: chosen on the Overview's own row, the line under it
+# kept the old measure (issue #717). Not ticked: the run does all 1,000.
+w._show_run_panel()
+_settle(0.5)
+_sw = w._run_panel._stop_when
+_sw.measure.setCurrentIndex(_sw.measure.findData("system.capacity"))
+_sw.within.setValue(1.0)
+_sw.within.editingFinished.emit()
+_settle(1)
+trials(1000)
+run_cores(8, timeout=3600)
+w._advisor_dock.hide()
+_res = w._results
+_tabs = _res._tabs
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [520], _Qt.Orientation.Vertical)
+_tabs.setCurrentIndex(0)    # Overview
+_settle(1)
+_results_shot("windfarm9-precision")
+
+
+def _study(dlg, start, timeout=4 * 3600):
+    """Press Run in an analysis window on 8 cores and wait for its result."""
+    import time
+    import __main__
+    main_file = __main__.__dict__.pop("__file__", None)
+    chosen = _cores.chosen
+    _cores.chosen = lambda: 8
+    try:
+        start()
+        _settle(1)
+        deadline = time.monotonic() + timeout
+        while (time.monotonic() < deadline and dlg._job is not None
+               and not dlg._job.done):
+            app.processEvents()
+            time.sleep(0.1)
+        _settle(1)
+    finally:
+        _cores.chosen = chosen
+        if main_file is not None:
+            __main__.__file__ = main_file
+
+
+def _dialog_shot(dlg, name):
+    _settle(0.5)
+    dlg.grab().save(os.path.join(IMG, name + ".png"), "PNG")
+    print("shot", name)
+
+
+tab("_analyse_page_index")
+_rec = w._open_recommend_dialog()
+_rec.resize(1100, 460)
+_study(_rec, _rec._start)
+_dialog_shot(_rec, "windfarm9-recommend")
+_rec.close()
+_wif = w._open_whatif_dialog()
+for _name, _change in (("Third crew", "resource:Crews.units=3"),
+                       ("Priority call-out", "rate:Crew_response=9"),
+                       ("Drivetrain monitoring", "rate:Crane_mobilisation=0")):
+    _wif.add_scenario(_name, [_change])
+_study(_wif, _wif.start)
+_dialog_shot(_wif, "windfarm9-whatif")
+_wif.close()
+_tor = w._open_sensitivity_dialog()
+_tor._metric.setCurrentIndex(
+    _tor._metric.findData("capacity_weighted_availability"))
+_tor._trials.setValue(200)
+_study(_tor, _tor.start)
+_dialog_shot(_tor, "windfarm9-sensitivity")
+_tor.close()
+w._give_canvas_room(force=True)
+
 
 if CHECK:
     stale = []

@@ -24,6 +24,11 @@ toc::[]
 
 *Context.* Several models are legal in the file format but unusual. *Decision.* Refuse (`UnrunnableModel`, an error in `validate`) only where real Raptor itself crashes: a cold-standby path that depends on another path into the same cold node, a cycle-terminated run with no phases, capacity analysis with no Start or End node, a hierarchy whose output is unwired. Dependency cycles, which real runs, only warn. *Why.* Refusing a model real runs would make the port less capable than the product it reproduces.
 
+[[hierarchy-exits]]
+=== A failure into a hierarchy reaches every exit, unlike Raptor 7
+
+*Context.* A block or event feeds one path (`EFPAnode`/`EFPAlink`). When it is linked straight into a hierarchy, Raptor 7's `RunEFPA` points that path at `EFPAConnectTo[1]` of the hierarchy's Out node, the first place it leads to, and forgets the rest. With several exits the others never hear of the failure. In `tests/fixtures/hierarchy_exits/PumpStation.rbd` Raptor 7 reports an availability of 1 (issue 764); by hand, and by the exact solver, it is 2/3. *Decision.* With more than one exit, the element feeds the hierarchy's In node, and that node passes the failure to everything the Out node leads to (`graph.build_efpa_graph`, the comment "DELIBERATE DIFFERENCE FROM RAPTOR 7"). It applies to `.rbd` and `.rbds` alike. *Why.* The diagram has one reading, and Raptor 7 itself gives it once a node is drawn between the block and the hierarchy: its log of `PumpStationWithNode` matches ours line for line. A node already handles several exits, so nothing else in the engine changes. *Consequence.* The log of such a model has lines for the In node. A block that depends on its own node follows the In node, as it would follow the drawn one. With one exit Raptor 7's rule is kept, including its reading of several blocks side by side as all needed (`LadL7Hier`), which validation warns about. No model with a Raptor 7 capture has the shape, so no golden result moved.
+
 [[trace]]
 == A worked trace
 
