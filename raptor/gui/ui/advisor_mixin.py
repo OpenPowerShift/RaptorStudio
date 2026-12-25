@@ -33,6 +33,14 @@ _FIELD_EDITS: dict[tuple[str, str], tuple[str, Any, Any]] = {
                            lambda o, t: t.strip().lower() not in _FALSE),
     ("block", "pm_stagger_time"): ("PM stagger", lambda o: o.pm_stagger,
                                    lambda o, t: float(t)),
+    # dep_num=0 travels with dep_type=None (M-STR-002's Remove the
+    # dependency); alone, 0 also means "no dependency"
+    ("block", "dep_num"): ("block dependency",
+                           lambda o: (o.dependency_num, o.dep_type),
+                           lambda o, t: ((int(float(t)), o.dep_type) if int(float(t))
+                                         else (0, "None"))),
+    ("block", "standby_stress"): ("block standby stress", lambda o: o.sb_stress,
+                                  lambda o, t: float(t)),
     ("block", "stock"): ("initial stock", lambda o: o.init_stock, lambda o, t: int(float(t))),
     ("node", "k"): ("node k", lambda o: o.good_paths, lambda o, t: int(float(t))),
 }
@@ -251,7 +259,10 @@ class AdvisorMixin:
                 return False
             edits.append(edit)
         from raptor.gui.ui.diagram_commands import ParamsCmd
-        changed = [e for e in edits if e[0] != "experiment" and e[3] != e[4]]
+        # two assignments can make the same edit (dep_type=None and
+        # dep_num=0 both clear the dependency): push it once
+        changed = list(dict.fromkeys(
+            e for e in edits if e[0] != "experiment" and e[3] != e[4]))
         stack = view._stack
         if changed:
             stack.beginMacro(fix.label)
