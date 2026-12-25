@@ -117,9 +117,12 @@ is fed from the mains side: a design fault, not a way to model standby.
 . Look at the *Run* button on the *Simulate* tab. It is greyed out: a
   problem stops the run. Point at it, or click *✗ Invalid: 1 problem*
   in the status bar, to see why.
-. On the second card, click *Show*. Gen_A is selected. The badge at its
-  corner marks the dependency.
-. Click *Remove the dependency*.
+. On the second card, click *Show*. Gen_A is selected, and the
+  Inspector comes to the front with its properties. The badge at the
+  corner of Gen_A marks the dependency.
+. Click the *Advisor* tab at the foot of the right-hand panel. The
+  Inspector is the tab beside it.
+. On the second card, click *Remove the dependency*.
 
 The fix is one edit: kbd:[Ctrl+Z] takes it back. The two cards go
 away, and the status bar no longer says *Invalid*.
@@ -138,9 +141,7 @@ the canvas shows *MTTF 100 hours*, *MTTR 10 hours*. The fix, *Open Mass
 Edit*, only opens a tool, because the Advisor cannot know the right
 values. Gen_C is the same type of set as Gen_A, so type Gen_A's values.
 
-. On the card, click *Show*. Gen_C is selected.
-. Click the *Inspector* tab at the foot of the right-hand panel. The
-  Advisor is the tab beside it.
+. On the card, click *Show*. Gen_C is selected in the Inspector.
 . Select the *Failure* tab.
 . Set *Failure Mean (hours)* to **1000**.
 . Select the *Repair* tab.
