@@ -16,7 +16,7 @@ import time
 import weakref
 from typing import Any, cast
 from pathlib import Path
-from PySide6.QtCore import (Qt, QTimer, QObject, QPoint, QEvent, QEventLoop)
+from PySide6.QtCore import (Qt, QElapsedTimer, QTimer, QObject, QPoint, QEvent, QEventLoop)
 from PySide6.QtGui import (QColor, QCursor, QKeySequence, QAction, QShortcut)
 from PySide6.QtWidgets import (
     QApplication, QToolTip, QDoubleSpinBox, QMainWindow, QDockWidget, QFileDialog, QMessageBox,
@@ -114,6 +114,8 @@ _ANALYSIS_ICONS = {
 #: still feels immediate, and well under the ~9 ms rebuild on a large
 #: model, so it removes the per-click cost without adding perceived lag.
 INSPECTOR_SELECT_DEBOUNCE_MS = 80
+#: A model refresh waits at most this long for the mouse button to come up.
+VIEW_REFRESH_MAX_WAIT_MS = 3000
 
 
 class _FloatedResultsCloser(QObject):
@@ -3141,9 +3143,41 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if getattr(self, "_view_refresh_pending", False):
             return
         self._view_refresh_pending = True
-        QTimer.singleShot(0, self._do_view_refresh)
+        self._view_refresh_waited = QElapsedTimer()
+        self._view_refresh_waited.start()
+        QTimer.singleShot(0, self._refresh_views_when_released)
 
-    def _do_view_refresh(self):
+    def _refresh_views_when_released(self):
+        """Run the scheduled refresh, but not in the middle of a click.
+
+        Pressing the mouse takes the focus from an Inspector field, which
+        commits its edit and schedules this refresh. Rebuilding the Explorer
+        or the Inspector before the button is released would delete the
+        widget that was pressed, and the click with it (#262). The wait has
+        a limit because a window system can swallow a release.
+
+        After a click, the Explorer's rows also stay for the time of a
+        double-click: a second press on a rebuilt row would be a first one."""
+        if (QApplication.mouseButtons() != Qt.MouseButton.NoButton
+                and self._view_refresh_waited.elapsed()
+                < VIEW_REFRESH_MAX_WAIT_MS):
+            self._view_refresh_clicked = True
+            QTimer.singleShot(15, self._refresh_views_when_released)
+            return
+        clicked = getattr(self, "_view_refresh_clicked", False)
+        self._view_refresh_clicked = False
+        self._do_view_refresh(explorer=not clicked)
+        if clicked:
+            QTimer.singleShot(QApplication.doubleClickInterval(),
+                              self._refresh_explorer)
+
+    def _refresh_explorer(self):
+        try:
+            self._explorer.refresh()
+        except Exception:
+            pass
+
+    def _do_view_refresh(self, *, explorer: bool = True):
         self._view_refresh_pending = False
         if getattr(self, "_view_refresh_busy", False):
             return
@@ -3164,10 +3198,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     self._refresh_inspector()
                 except Exception:
                     pass
-            try:
-                self._explorer.refresh()
-            except Exception:
-                pass
+            if explorer:
+                self._refresh_explorer()
             # Data Tables are model-derived too. This was missing, so a
             # rename/parameter edit made in the Inspector or undone from
             # the canvas left the grid showing the old value.

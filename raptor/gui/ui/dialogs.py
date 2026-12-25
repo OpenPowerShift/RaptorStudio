@@ -1008,7 +1008,7 @@ def show_preferences(win):
     _pref_row(
         work_form, "New blocks:", new_streams,
         "On: a block you add, paste or duplicate gets failure and repair "
-        "random streams no other block uses (reused after 49 blocks), "
+        "random streams no other block uses (for up to 49 blocks), "
         "instead of the shared stream Raptor 7 gives every block. Changing "
         "one block then shifts no other block's draws. Blocks already in "
         "the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams "
@@ -2083,8 +2083,9 @@ def on_mass_edit(win):
                 continue
             name_ = row.get("blockName", "")
             # Same unnamed-master guard as the Inspector's own
-            # _dependency_group -- blank names aren't valid masters.
-            if not name_ or not name_.strip():
+            # _dependency_group -- blank names aren't valid masters, and
+            # ID 0 is the file's template row, not a block.
+            if bid_ <= 0 or not name_ or not name_.strip():
                 continue
             dep_blocks.append((bid_, name_))
     dep_blocks.sort()
