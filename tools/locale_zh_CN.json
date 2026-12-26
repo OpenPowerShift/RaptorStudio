@@ -3474,6 +3474,7 @@
   "Not analysed": "未分析",
   "Not anchored": "未锚定",
   "Not applicable to this node type": "不适用于此节点类型",
+  "Not applied yet: %1. %2. Applied once the other fields make it valid.": "尚未应用：%1。%2。其他字段使其有效后即应用。",
   "Not attributed": "未归因",
   "Not available": "不可用",
   "Not available for the results on screen.": "屏幕上的结果不支持此操作。",

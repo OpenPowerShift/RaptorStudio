@@ -25865,6 +25865,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1 必须介于 %2 之间</translation>
     </message>
     <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>尚未应用：%1。%2。其他字段使其有效后即应用。</translation>
+    </message>
+    <message>
       <source>Enter data… (%1)</source>
       <translation>输入数据… (%1)</translation>
     </message>

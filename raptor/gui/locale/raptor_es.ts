@@ -25865,6 +25865,10 @@ Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm
       <translation>%1 debe estar entre %2</translation>
     </message>
     <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Aún no aplicado: %1. %2. Se aplica cuando los demás campos lo hagan válido.</translation>
+    </message>
+    <message>
       <source>Enter data… (%1)</source>
       <translation>Introducir datos… (%1)</translation>
     </message>

@@ -3474,6 +3474,7 @@
   "Not analysed": "未分析",
   "Not anchored": "アンカーなし",
   "Not applicable to this node type": "このノードタイプには適用されません",
+  "Not applied yet: %1. %2. Applied once the other fields make it valid.": "未適用: %1。%2。他のフィールドが有効になると適用されます。",
   "Not attributed": "未帰属",
   "Not available": "利用できません",
   "Not available for the results on screen.": "画面の結果では利用できません。",

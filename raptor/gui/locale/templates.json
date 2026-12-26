@@ -1007,6 +1007,7 @@
 ],
 "Node ID %1: %2 (type=%3)": [],
 "Nodes (%1)": [],
+"Not applied yet: %1. %2. Applied once the other fields make it valid.": [],
 "Not available: %1.": [],
 "Not found: %1. %2": [],
 "Not used by this row's %1 distribution": [],

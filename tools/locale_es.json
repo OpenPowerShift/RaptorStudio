@@ -3423,6 +3423,7 @@
   "Not analysed": "No analizado",
   "Not anchored": "Sin anclar",
   "Not applicable to this node type": "No aplicable a este tipo de nodo",
+  "Not applied yet: %1. %2. Applied once the other fields make it valid.": "Aún no aplicado: %1. %2. Se aplica cuando los demás campos lo hagan válido.",
   "Not attributed": "Sin atribuir",
   "Not available": "No disponible",
   "Not available for the results on screen.": "No disponible para los resultados en pantalla.",

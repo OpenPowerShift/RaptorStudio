@@ -25865,6 +25865,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1は %2 の間でなければなりません</translation>
     </message>
     <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>未適用: %1。%2。他のフィールドが有効になると適用されます。</translation>
+    </message>
+    <message>
       <source>Enter data… (%1)</source>
       <translation>データを入力… (%1)</translation>
     </message>

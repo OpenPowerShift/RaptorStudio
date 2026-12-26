@@ -3423,6 +3423,7 @@
   "Not analysed": "Nicht analysiert",
   "Not anchored": "Nicht verankert",
   "Not applicable to this node type": "Bei diesem Knotentyp nicht anwendbar",
+  "Not applied yet: %1. %2. Applied once the other fields make it valid.": "Noch nicht übernommen: %1. %2. Wird übernommen, sobald die anderen Felder es gültig machen.",
   "Not attributed": "Nicht zugeordnet",
   "Not available": "Nicht verfügbar",
   "Not available for the results on screen.": "Für die angezeigten Ergebnisse nicht verfügbar.",

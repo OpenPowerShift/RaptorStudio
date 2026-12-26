@@ -25865,6 +25865,10 @@ Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `
       <translation>%1 muss zwischen %2 liegen</translation>
     </message>
     <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Noch nicht übernommen: %1. %2. Wird übernommen, sobald die anderen Felder es gültig machen.</translation>
+    </message>
+    <message>
       <source>Enter data… (%1)</source>
       <translation>Daten eingeben… (%1)</translation>
     </message>
