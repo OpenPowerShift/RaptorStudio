@@ -1,0 +1,629 @@
+[[ch-cli]]
+== Automate the Study
+
+*Time: about 45 minutes, with about 10 minutes of runs on 2 cores.*
+*New ideas: the command line as a study that you can repeat, and a
+regression gate.*
+
+////
+Checks (2026-12-27), raptor 0.12.0, scratch copy of models/WindFarm9.rbds,
+every run --no-config -n 200 -j 2 (any -j from 2 up gives the same
+digits; -j 1 gives another sample). Idle machine: about 50 s a run,
+sweep about 4 min; under load 168 s a run, and the sweep passed the
+10-minute default timeout.
+- Hillside.rbds (WindFarm9 + rate:Crew_response=9): CWA 0.977454
+  (SE 0.000178), Availability 0.998192 (SE 0.000117); lost
+  (1 - 0.977454) x 8,760 = 197.5 whole-farm h a year.
+- Hillside-2027Q1.rbds (+ 12 Pitch fail mean 3,500 h): CWA 0.976442
+  (SE 0.000213), Availability 0.998003 (SE 0.000130); 206.4 h.
+  Change -0.001012 = -8.9 h a year, SE sqrt(0.000178^2 + 0.000213^2)
+  = 0.000278 = 2.4 h; 3.6 SE; $907 x 8.9 = $8,000 a year (2 SE range
+  4.1 to 13.7 h, about $4,000 to $12,000). Availability -0.00019,
+  SE 0.000175: 1.1 SE, noise. Trial correlation of the two runs about
+  0.05 (reliability review).
+- Hand: pitch faults 12 x 8,760 / 4,400 = 23.9 a year, / 3,500 = 30.0
+  (+6.14); each 9 h pre-repair wait + 6 h repair on 1 of 12 equal
+  turbine links: 6.14 x 15 / 12 = 7.7 h a year (0.5 SE from 8.9).
+  Data: 90 faults in 315,360 turbine-hours = 3,504 h; 71.7 expected;
+  Garwood 95 % 72.4 to 110.6 faults, life 2,850 to 4,360 h;
+  P(N >= 90 | 71.7) about 0.02.
+- Crew jobs: 12 x 8,760 x (1/4,400 + 1/17,600 + 1/6,000 + 1/22,000)
+  = 52.2 a year (pitch, converter, control, yaw); with pitch 3,500 h
+  58.3; 58.3 / 12 = 4.9 h a year an hour of wait.
+- Sweep of Hillside-2027Q1, rate:Crew_response=9:27:6: 9 0.976442 (the
+  plain run), 15 0.97376, 21 0.970157, 27 0.967309. Margin at 9 h:
+  0.00644 x 8,760 = 56 h a year. 97 % crossed at 21 + 6 x 0.000157 /
+  0.002848 = 21.3 h. Slope 0.0005074 an hour = 4.4 h a year ($4,000).
+  Without --timeout under load: 27 h at 85 of 200 trials (0.967185),
+  exit 5, CSV with no mark.
+- Gate: FAIL on Hillside-2027Q1 (exit 1), PASS on Hillside (+0.0 h,
+  SE 2.2 h).
+- Notebook (pandas 3.1.2, matplotlib 3.11.2) on hillside-2027Q1.json:
+  196 of 200 trials >= 0.97 (min 0.9616); 5th percentile 0.9711,
+  median 0.977.
+////
+
+=== You will learn
+
+* Run a study from the command line, and read one number from its
+  JSON results.
+* Fix what makes a run repeat: the trials, the seed, the cores and the
+  settings file.
+* Change a model with a reviewable file, and check it before you run.
+* Write a regression gate that fails, with a non-zero exit code, when a
+  number drifts by more than the noise.
+* Send a sweep to a CSV file for a dashboard.
+
+=== You need
+
+* <<ch-testing-fixes>> finished: the board funded the priority
+  call-out, so the mean wait for a crew is now 9 h. You also use the SE
+  of a difference and the cores note (<<ch-trials>>), rates and set
+  files (<<ch-big-models>>), and the price of a lost whole-farm hour,
+  $907 (<<ch-cost>>).
+* The model `models/WindFarm9.rbds`. You make the approved model from
+  it in the first step.
++
+opsmodel:WindFarm9[]
+* A bash shell (Linux, macOS, or Git Bash or WSL on Windows) in which
+  `raptor --version` works, and Python 3. Work in a new, empty folder,
+  and copy the `models` folder into it.
+
+=== The story
+
+Every quarter, the O&M contractor sends the Hillside asset owner a data
+pack: the failure counts of the last three years. The reliability
+engineer then does the study again. In the GUI, this takes an
+afternoon, and nobody can see later which fields changed. The owner
+asks for three things:
+
+* The delivered capacity fraction of each study in the owner's own
+  dashboard, as a file that a program can read.
+* A warning at once if a model change makes the farm look worse.
+* How late the crews can be before the farm misses the 97 % guarantee.
+
+This quarter the data pack says: *90 pitch faults in the last three
+years*. The 12 pitch systems ran 12 × 26,280 = 315,360 turbine-hours,
+so the mean life is 315,360 ÷ 90 = 3,504 h, about **3,500 h**. The
+model has 4,400 h. With that life, it expects 315,360 ÷ 4,400 = 71.7
+faults in three years.
+
+A *trial* is one 20-year life of the farm, with statistics over the
+last 10 years. The Hillside run units are hours, but run units are not
+always time: a model can count flights or cycles (<<ch-phasing>>). The
+scripts in this chapter divide by 8,760 h a year; for other units,
+change that number.
+
+=== Predict first
+
+Write down your guesses.
+
+. The new pitch life adds about 6 pitch faults a year. How many
+  whole-farm hours a year does the farm lose? More than 5, or fewer?
+. The difference between two 200-trial runs has an SE of about 2.4
+  whole-farm hours a year. Is the change larger than 2 SE?
+. The contractor promises a mean wait of 9 h. How long can the mean
+  wait be before the farm misses the 97 % guarantee?
+
+=== New idea: a study that you can repeat
+
+A *study* is a model file and one line of options: text that you can
+save, review and run again. If the file, the options (with the same `-j` class: 1, or 2
+and up) and the version of RAPTOR Studio are the same, the run gives
+the same digits on every computer.
+
+Four things fix the digits. You met the first three in <<ch-trials>>.
+
+* *The trials*, `-n`. Give it every time: the default is the count
+  saved in the model.
+* *The seed*, `--seed`. Hillside has no saved seed, so the run uses the
+  default seeds of RAPTOR Studio, which are the same on every run. A
+  model saved with *New each run* needs `--seed` with a number.
+* *The cores*, `-j`. `-j 1` gives one sample; any count from 2 up gives
+  another, equally valid, the same for 2 or 16 cores.
+* *The settings file*. A settings file (for example a `[run]` table
+  with `seed`) and the variable `RAPTOR_SEED` can change the defaults.
+  In a script, give `--no-config`.
+
+In the listings below, `...` marks output that is left out.
+
+=== Make the approved model
+
+. Make the model with the funded call-out. `raptor set` writes a new
+  file; the old file does not change.
++
+[source,bash]
+----
+raptor set models/WindFarm9.rbds rate:Crew_response=9 -o Hillside.rbds
+----
++
+----
+wrote Hillside.rbds (1 change(s))
+----
+. Read the change back. The rate also sets the pre-repair wait of the
+  48 crew blocks (lognormal, mean 9 h, SD 24 h, location 0).
++
+[source,bash]
+----
+raptor get Hillside.rbds rate:Crew_response block:Pitch_01.pre_params
+----
++
+----
+rate:Crew_response={"name": "Crew_response", "expr": "9", "description": "Mean wait from a fault to a crew at the turbine, hours (day shifts; lognormal, SD 24 h)", "value": 9.0}
+block:Pitch_01.pre_params=9,24,0
+----
+. Check the model as a run would, without a run:
++
+[source,bash]
+----
+raptor validate Hillside.rbds
+echo $?
+----
++
+----
+Hillside.rbds: 0 error(s), 0 warning(s)
+0
+----
+
+`echo $?` prints the *exit code* of the last command. A script and a
+*build server* (a computer that runs checks on each change to the
+files, for example a CI service) read the exit code, not the text. `raptor help exit-codes` lists them. This chapter
+uses 0 (success), 1 (the gate failed), 2 (usage error), 3 (model
+invalid) and 5 (timed out; partial results written).
+
+=== Run it and read the answer
+
+. Run the approved model, and write the full results to a JSON file:
++
+[source,bash]
+----
+raptor --no-config run Hillside.rbds -n 200 -j 2 --metrics Capacity_Weighted_Availability,Availability --json hillside.json
+----
++
+----
+Hillside: 200 run(s), 47.8s, parallel streams
+
+metric                                    mean            min            max          stdev            sem
+Availability                          0.998192       0.991619       0.999648     0.00165567    0.000117074
+Capacity_Weighted_Availability        0.977454       0.970982       0.984445        0.00252    0.000178191
+----
++
+The run takes 1 to 3 minutes. *Parallel streams* means `-j` of 2 or
+more.
+
+*Capacity_Weighted_Availability* is the delivered capacity fraction:
+about 0.9775 (SE 0.00018). The farm loses (1 − 0.97745) × 8,760 =
+197.5 whole-farm hours a year.
+
+`--metrics` trims the table on the screen; the JSON file keeps every
+measure. Part of it:
+
+----
+{
+  "schema": "raptor-results/1",
+  "model": {
+    ...
+    "units": "hours"
+  },
+  ...
+  "summary": {
+    ...
+    "Capacity_Weighted_Availability": {
+      "name": "Capacity_Weighted_Availability",
+      "min": 0.970982412469351,
+      "mean": 0.9774542708054522,
+      "max": 0.9844453343837997,
+      "stdev": 0.0025200037179975714,
+      "sem": 0.00017819117176113948,
+      "censored": false,
+      "censored_at": null
+    },
+    ...
+  },
+  "runs": [ ... ],
+  ...
+  "versions": {
+    "raptor": "0.12.0",
+    "python": "3.14.4"
+  }
+}
+----
+
+`runs` has one entry for each trial, so the file is large: about
+30 MB. `model.units` gives the run units. To read one number:
+
+[source,bash]
+----
+python3 -c "import json; print(json.load(open('hillside.json'))['summary']['Capacity_Weighted_Availability']['mean'])"
+----
+
+----
+0.9774542708054522
+----
+
+=== The quarterly update
+
+Put the change in a set file, one `PATH=VALUE` line for each field
+(as in <<ch-big-models>>), that a reviewer can read.
+
+. Write the file:
++
+[source,bash]
+----
+for i in $(seq -w 1 12); do echo "block:Pitch_$i.fail_params[0]=3500"; done > update-2027Q1.txt
+----
+. Apply it to a new file:
++
+[source,bash]
+----
+raptor set Hillside.rbds --set-file update-2027Q1.txt -o Hillside-2027Q1.rbds
+----
++
+----
+wrote Hillside-2027Q1.rbds (12 change(s))
+----
+. See what changed, and check the new model:
++
+[source,bash]
+----
+raptor diff Hillside.rbds Hillside-2027Q1.rbds
+raptor validate Hillside-2027Q1.rbds
+----
++
+----
+A: Hillside.rbds
+B: Hillside-2027Q1.rbds
+ignoring: derived, layout
+connectivity: same wiring
+
+Elements:
+element               field    A                                    B
+Block T01 / Pitch_01  failure  Exponential (mean 4400, location 0)  Exponential (mean 3500, location 0)
+Block T02 / Pitch_02  failure  Exponential (mean 4400, location 0)  Exponential (mean 3500, location 0)
+...
+Block T12 / Pitch_12  failure  Exponential (mean 4400, location 0)  Exponential (mean 3500, location 0)
+Hillside-2027Q1.rbds: 0 error(s), 0 warning(s)
+----
+
+If a path has an error, `raptor set` stops and writes nothing. There
+is no Pitch_13:
+
+[source,bash]
+----
+raptor set Hillside.rbds 'block:Pitch_13.fail_params[0]=3500' -o x.rbds
+echo $?
+----
+
+----
+raptor: 'block:Pitch_13.fail_params[0]=3500': No element named 'Pitch_13'.  Near matches: ['Pitch_12', 'Pitch_11', 'Pitch_10', 'Pitch_03', 'Pitch_01']
+2
+----
+
+Quote a path with `[0]` in it, so that the shell leaves the brackets.
+
+Now run the new model with the same options:
+
+[source,bash]
+----
+raptor --no-config run Hillside-2027Q1.rbds -n 200 -j 2 --metrics Capacity_Weighted_Availability,Availability --json hillside-2027Q1.json
+----
+
+----
+Hillside-2027Q1: 200 run(s), 53.4s, parallel streams
+
+metric                                    mean            min            max          stdev            sem
+Availability                          0.998003       0.990046       0.999636     0.00183745    0.000129927
+Capacity_Weighted_Availability        0.976442       0.961636       0.982169      0.0030174    0.000213362
+----
+
+==== Read the change, and its noise
+
+[cols="3,2,2,2",options="header"]
+|===
+|Model |Delivered capacity fraction (SE) |Lost, whole-farm hours a year |Availability (SE)
+|Hillside |0.97745 (0.00018) |197.5 |0.99819 (0.00012)
+|Hillside-2027Q1 |0.97644 (0.00021) |206.4 |0.99800 (0.00013)
+|===
+
+The update costs 0.001012 × 8,760 = 8.9 whole-farm hours a year, or
+$8,000 at $907 an hour. The SE of the difference is
+√(0.000178² + 0.000213²) = 0.000278, or 2.4 h a year (<<ch-trials>>).
+The runs share the seed, but the new pitch draws shift every later
+draw, so their trials are almost uncorrelated (0.05). The change is
+3.6 SE: real.
+
+A pitch fault never stops the whole farm, so it cannot change the
+availability: its change of 1.1 SE is noise from the shifted draws.
+
+==== Check it by hand
+
+****
+Pitch faults a year: 12 × 8,760 ÷ 4,400 = 23.9 before, and
+12 × 8,760 ÷ 3,500 = 30.0 after: 6.14 more.
+
+Each fault stops one turbine for the pre-repair wait (mean 9 h) and the
+repair (mean 6 h): 15 h. The delivered capacity fraction counts 12
+equal turbines, so one turbine-hour is 1/12 of a whole-farm hour:
+6.14 × 15 h ÷ 12 = 7.7 whole-farm hours a year.
+****
+
+That answers guess 1: more than 5 h; the hand figure is 0.5 SE from
+the simulation. Guess 2: yes, more than 2 SE.
+
+=== New idea: a regression gate
+
+A *regression gate* is a check that a build server runs on every change
+to the model. It runs the study, compares the answer with a *baseline*
+(the last approved answer), and fails when the answer is worse by more
+than the noise. Then a person must look before the number goes to the
+owner.
+
+Any change to the model changes the draws, so the digits move even when
+the change does nothing. So the gate fails only when the new answer is
+lower than the baseline by more than 2 SE of the difference.
+
+. Save the baseline from the approved model. `-f csv` prints only the
+  measures in `--metrics`, with their SE:
++
+[source,bash]
+----
+raptor --no-config run Hillside.rbds -n 200 -j 2 -f csv --metrics Capacity_Weighted_Availability > baseline.csv
+cat baseline.csv
+----
++
+----
+metric,mean,min,max,stdev,sem
+Capacity_Weighted_Availability,0.9774542708054522,0.970982412469351,0.9844453343837997,0.0025200037179975714,0.00017819117176113948
+----
+. Save this script as `gate.py`:
++
+[source,python]
+----
+"""Fail when the farm's energy falls by more than 2 SE."""
+import csv
+import math
+import subprocess
+import sys
+
+model, baseline = sys.argv[1], sys.argv[2]
+run = subprocess.run(
+    ["raptor", "--no-config", "run", model, "-n", "200", "-j", "2",
+     "-f", "csv", "--metrics", "Capacity_Weighted_Availability"],
+    capture_output=True, text=True)
+if run.returncode != 0:          # a model error (3), a timeout (5), ...
+    sys.stderr.write(run.stderr)
+    sys.exit(run.returncode)
+new = next(csv.DictReader(run.stdout.splitlines()))
+with open(baseline) as file:
+    old = next(csv.DictReader(file))
+
+change = float(new["mean"]) - float(old["mean"])
+se = math.hypot(float(new["sem"]), float(old["sem"]))
+print(f"energy {float(new['mean']):.5f}, was {float(old['mean']):.5f}: "
+      f"{change * 8760:+.1f} h a year (SE {se * 8760:.1f} h)")
+if change < -2 * se:
+    sys.exit("FAIL: the farm looks worse by more than 2 SE")
+print("PASS")
+----
+. Run the gate on the new model, and on the approved model:
++
+[source,bash]
+----
+python3 gate.py Hillside-2027Q1.rbds baseline.csv
+echo $?
+python3 gate.py Hillside.rbds baseline.csv
+echo $?
+----
++
+----
+energy 0.97644, was 0.97745: -8.9 h a year (SE 2.4 h)
+FAIL: the farm looks worse by more than 2 SE
+1
+energy 0.97745, was 0.97745: +0.0 h a year (SE 2.2 h)
+PASS
+0
+----
+
+The unchanged model gives the same digits. The update fails with exit
+code 1. The engineer checks it by hand, the owner accepts it, and the
+engineer saves a new baseline from Hillside-2027Q1.
+
+A build server runs a *job*: commands that must each give exit code 0.
+For Hillside:
+
+[source,bash]
+----
+raptor --no-config validate --strict Hillside-2027Q1.rbds
+raptor diff Hillside.rbds Hillside-2027Q1.rbds
+python3 gate.py Hillside-2027Q1.rbds baseline.csv
+----
+
+`--strict` also fails on warnings. At 2 SE, the gate gives a false
+alarm in about 1 change in 40 that does nothing. To halve the SE, run
+four times the trials (<<ch-trials>>).
+
+=== A sweep for the dashboard
+
+<<ch-testing-fixes>> swept the wait in the GUI before the call-out.
+Now sweep the updated model, and save the result for the dashboard
+(the owner's third question). `9:27:6` is 9 h to 27 h in steps of 6 h.
+
+[source,bash]
+----
+raptor --no-config sweep Hillside-2027Q1.rbds --vary rate:Crew_response=9:27:6 --metric Capacity_Weighted_Availability -n 200 -j 2 --timeout 30m -f csv > sweep.csv
+echo $?
+cat sweep.csv
+----
+
+----
+0
+rate:Crew_response,Capacity_Weighted_Availability
+9,0.976442
+15,0.97376
+21,0.970157
+27,0.967309
+----
+
+The sweep takes about 4 minutes on an idle computer. On a slower or
+busy computer, it can pass the default of 10 minutes: `--timeout`
+covers the whole sweep, not each value. Then it prints:
+
+----
+warning: partial results: --timeout 10m ran out; rate:Crew_response=27 ran 85 of 200 trials
+----
+
+The exit code is 5, but `sweep.csv` looks complete: its last row comes
+from 85 trials. Read the exit code before you send a file on.
+
+Each point is one 200-trial run, SE about 0.0002 (1.9 h a year):
+
+* At 9 h, the farm has a margin of (0.97644 − 0.97) × 8,760 = 56
+  whole-farm hours a year.
+* At 21 h, it is 0.00016 above 97 %, less than 1 SE: at the limit. The
+  farm misses 97 % at a mean wait of about 21 h.
+* Each hour of mean wait costs about 4.4 whole-farm hours a year, or
+  about $4,000.
+
+By hand: the crews do 12 × 8,760 × (1/4,400 + 1/17,600 + 1/6,000 +
+1/22,000) = 52 jobs a year, 58.3 after the update; 58.3 ÷ 12 = 4.9 h.
+
+That answers guess 3: about 21 h. This is the limit for the 97 %
+guarantee; the limit for the call-out to pay for itself is about 11 h
+(<<ch-testing-fixes>>).
+
+=== Answer the owner
+
+[quote]
+____
+The 2027 Q1 data pack lowers the pitch life from 4,400 h to 3,500 h
+(90 faults in three years). The farm delivers about 97.6 % of its
+energy, against about 97.7 %: 8.9 whole-farm hours a year less
+(SE 2.4 h), about $8,000 a year. A hand check agrees (7.7 h).
+
+On average, the farm still meets 97 %, with a margin of 56 whole-farm
+hours a year (4 trials in 200 fall below), while the mean crew wait
+stays under about 21 h. Each hour over 9 h costs about $4,000 a year:
+use that figure for the call-out penalty. If the next pack confirms the
+pitch life, a campaign that restores 4,400 h is worth about $8,000 a
+year (95 % range about $4,000 to $12,000 from the trials alone).
+____
+
+The script, the update file, the baseline and the model go into
+version control. Next quarter, anyone can see what changed and run the
+study again.
+
+.Limits of this model
+[NOTE]
+====
+* *Only the noise of the trials.* 90 faults is itself a count with
+  noise. At 95 % confidence the true mean count is about 72 to 111, so
+  the pitch life is about 2,850 h to 4,360 h. With a 4,400 h life, a
+  pack of 90 or more faults comes about 1 time in 50: evidence, not
+  proof. Watch the next quarter before you pay for a campaign.
+* *Two separate batches.* The gate's runs are not paired. For a change
+  that you can write as `PATH=VALUE` lines, `raptor whatif` pairs the
+  trials (<<ch-testing-fixes>>).
+* *One measure.* A change can make the cost worse and pass. Each
+  measure that you add is one more chance of a false alarm.
+* *A new version of RAPTOR Studio* can draw other numbers. Keep the
+  `versions` entry of the JSON with the baseline, and save a new
+  baseline after an upgrade.
+* *Constant wind* and the other limits of <<ch-testing-fixes>>.
+====
+
+=== Check your understanding
+
+. A colleague runs the gate with `-j 8` and gets your digits. Another
+  runs it with `-j 1`, and a third has `RAPTOR_SEED` set; both get
+  other digits. Is one of them wrong? What must the baseline and the
+  gate share?
+. A change moves the energy by −3 h a year, with an SE of the
+  difference of 2.4 h. Does the gate pass? How could you see a real
+  drift of 3 h?
+. *By hand:* next quarter, the data pack says 100 pitch faults in three
+  years. What is the new pitch life? About how many whole-farm hours a
+  year does it cost against Hillside-2027Q1? Does the gate fail it?
+
+.Answers
+[%collapsible]
+====
+. *No result is wrong:* each is another sample, equally valid
+  (<<ch-trials>>); `--no-config` ignores `RAPTOR_SEED`. The baseline
+  and the gate must share the seed, the trials, the core class
+  (`-j 1`, or `-j 2` and up) and the version of RAPTOR Studio.
+. *It passes:* −3 h is within 2 SE (4.8 h). With 800 trials in both runs, the SE of the difference is
+  about 1.2 h, so a real drift of 3 h is 2.5 SE: the gate fails it in
+  about 7 runs in 10. Each run takes four times as long.
+. *About 3,150 h, and about 4 h a year.* 315,360 ÷ 100 = 3,154 h. The
+  pitch faults go from 12 × 8,760 ÷ 3,500 = 30.0 to 12 × 8,760 ÷ 3,154
+  = 33.3 a year: 3.3 more, each 15 h on one turbine of 12: 3.3 × 15 ÷
+  12 = 4.1 whole-farm hours a year. That is less than 2 SE (4.8 h), so
+  the gate usually passes it; with the noise, it fails about 2 runs
+  in 5.
+====
+
+=== Going further: a notebook, and the tool kit
+
+*A notebook.* A Jupyter notebook reads the same files. Install the
+libraries with `python3 -m pip install pandas matplotlib`; the code
+also runs as a plain script:
+
+[source,python]
+----
+import json
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sweep = pd.read_csv("sweep.csv")
+sweep.columns = ["wait_h", "energy"]
+ax = sweep.plot(x="wait_h", y="energy", marker="o", legend=False)
+ax.axhline(0.97, linestyle="--", color="grey")
+ax.set_xlabel("Mean wait for a crew (h)")
+ax.set_ylabel("Delivered capacity fraction")
+plt.savefig("sweep.png")
+
+with open("hillside-2027Q1.json") as file:
+    runs = pd.DataFrame(json.load(file)["runs"])
+energy = runs["capacity_weighted_availability"]
+print(len(runs), "trials,", (energy >= 0.97).sum(), "at or above 97 %")
+print(energy.quantile([0.05, 0.5]).round(4).to_dict())
+----
+
+----
+200 trials, 196 at or above 97 %
+{0.05: 0.9711, 0.5: 0.977}
+----
+
+The chart shows the sweep crossing 97 % at about 21 h. The trials show
+what the mean hides: 4 of 200 fall below 97 %. The columns of `runs`
+are mostly the measures' names in lower case.
+
+*More commands for scripts:*
+
+* `raptor info MODEL -f json` lists the elements. This counts the pitch
+  blocks, and prints 12:
++
+[source,bash]
+----
+raptor info Hillside.rbds -f json | python3 -c "import json, sys; print(sum(b['name'].startswith('Pitch_') for b in json.load(sys.stdin)['block_names']))"
+----
+* `raptor doctor` checks the installation. Run it first on a new build
+  server.
+* `raptor help` lists every command; the Reference Manual describes
+  each option.
+
+=== What you learned
+
+* A study on the command line is a model file and one line of options.
+  Give the trials, the cores and `--no-config`, and the digits repeat.
+* `raptor set` with a set file makes a reviewable change; `raptor diff`
+  shows it, and `raptor validate` checks it before a run.
+* `--json` writes every measure with its SE; `-f csv` writes only the
+  measures that you ask for. A script reads the exit code first.
+* A regression gate compares with a baseline and fails only when the
+  change is worse by more than 2 SE of the difference.
+* `raptor sweep -f csv` gives a dashboard the shape of the answer, but
+  not its SE.
+
+Next chapter: an AI assistant runs the same studies for you
+(<<ch-mcp>>).
