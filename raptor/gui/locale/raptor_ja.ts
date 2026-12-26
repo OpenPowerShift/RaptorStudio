@@ -17367,20 +17367,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最初のモデル：直列の部品</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>冗長化：ポンプ 2 台のほうが 1 台より良い</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>冗長化：携帯回線モデムの横に衛星モデム</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>多数決冗長：モーターが故障しても飛行を続ける</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>多数決冗長：6 基中 5 基のモーターで飛行を続ける</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>コールドスタンバイ：2 台目のオーブン</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>修復：アベイラビリティ、MTBDE、MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>容量：ネットワーク内のフロー</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>コールドスタンバイ：商用電源の停電で起動する発電機</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17399,76 +17399,76 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フェーズで必要なものが変わる：離陸には両エンジン</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>予防保全：計画なしの基準</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>依存関係：1 台の変換器が両方のモデムに給電する</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>予防保全：同じエンジンを PM 計画で運用</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>階層：1 本の川にある 3 つの観測所</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>フェーズ：洗浄サイクルごとに異なる信頼性</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>分布：同じ平均、異なるばらつき</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>階層：電力・冷却・IT が独立したサブシステム</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>修復：12 基のタービンと送電線</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>依存関係：バリスタの故障でマシンがアイドル状態になる</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>予備品：リードタイム、在庫切れ、緊急発注</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>イベント：確率付きの 1 回限りのミッションイベント</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>リソース：タービンがクレーンと天候を待つ</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>フェーズ、階層、コールドスタンバイ、出発許可イベントを組み合わせ</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>コールドスタンバイ：起動失敗と手動切替</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>過渡状態：ワイブル摩耗と統計開始時刻</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>予防保全：摩耗する軸受を間に合ううちに交換する</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>長い直列ラインでの予備品とリソース制限</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>容量：稼働か停止かだけでなく、失われた出力</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>運用レビューと予備品変更後の同じライン</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>コスト：失われた収益と運用保守費</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>カスタム予備品供給：在庫、補充、緊急配送</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>総合演習：クレーン、予備品、保証</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>分布：一定寿命、ばらつきなし</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>What If 分析：費用を払う前に対策を確かめる</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>分布：一定故障率、大きなばらつき</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>Advisor：モデルの誤りを見つける</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>分布：形状と尺度を持つ摩耗</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>デバッガー：停止を一歩ずつ追う</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>階層：車両内のサブシステム</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>総合演習：手術室から見た停電は？</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>比較用：階層なしの同じバン</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>イベント：要求ごとに 1 回、成功か失敗が決まる起動</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>修復分布：故障ごとに異なる分布</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>依存関係：商用電源の停電時に抽選される故障</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>コスト分析：購入、修復、ダウンタイム、損失フロー</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>フェーズ：出発信頼性とミッション信頼性</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19083,24 +19083,24 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ブレークポイントを有効にするか、見つからない要素を修正してください</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>キャンプ用ランタン</translation>
+      <source>River gauge</source>
+      <translation>河川水位観測所</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>エスプレッソバー</translation>
+      <source>River gauge — two links home</source>
+      <translation>河川水位観測所 — 2 つの通信経路</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>ドローン</translation>
+      <source>Survey hexacopter</source>
+      <translation>測量用ヘキサコプター</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>ベーカリー</translation>
+      <source>Wind turbine</source>
+      <translation>風力タービン</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>町の水道</translation>
+      <source>Hospital generators</source>
+      <translation>病院の発電機</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19119,76 +19119,76 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>旅客機のフライト</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>原付バイク — PM なし</translation>
+      <source>River gauge — shared converter</source>
+      <translation>河川水位観測所 — 共用の変換器</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>原付バイク — PM あり</translation>
+      <source>Network of gauges</source>
+      <translation>水位観測所のネットワーク</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>洗車場</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>河川水位観測所 — 電池・ロガー・無線</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>データセンター — 基準</translation>
+      <source>Wind farm — first year</source>
+      <translation>ウィンドファーム — 最初の 1 年</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>エスプレッソバー — 依存関係</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>ウィンドファーム — 増速機の予備品</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>花火のフィナーレ</translation>
+      <source>Wind farm — one crane</source>
+      <translation>ウィンドファーム — クレーン 1 台</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>旅客機のフライト — 総合演習</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>病院の発電機 — 切替</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>コインランドリー</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>風力タービン — 軸受の保全</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>生産ライン — 建設時</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>ウィンドファーム — メガワット</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>生産ライン — レビュー後</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>ウィンドファーム — 停止のコスト</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>タコスの移動販売車</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>ウィンドファーム — O&amp;M 契約</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>トースター — 固定寿命</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>ウィンドファーム — 3 つの改善案</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>トースター — 指数分布</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>病院モデル — 5 つの誤り</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>トースター — ワイブル分布</translation>
+      <source>Hospital model — fixed</source>
+      <translation>病院モデル — 修正版</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>配送バン — 階層構造</translation>
+      <source>Hospital theatres</source>
+      <translation>病院の手術室</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>配送バン — 単層</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>病院 — 要求時の失敗</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>自動販売機</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>病院 — 切替開閉器</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>町の水道 — コスト付き</translation>
+      <source>Airliner hydraulics</source>
+      <translation>旅客機の油圧系統</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

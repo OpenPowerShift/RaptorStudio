@@ -1582,6 +1582,170 @@ def airliner1_relief() -> dict:
     return _airliner("Airliner1Relief", 2)
 
 
+# ------------------------------------------------- Airliner2, Airliner2FC3
+# ch-capstone-flight ("The Flight"): the aircraft of ch-phasing with the
+# rest of the systems that decide a dispatch: the two engines, the
+# electrical sources (two engine generators and the APU), the three
+# hydraulic systems with ch-phasing's decision (dispatch 2 of 3) and two
+# flight computers. The question: will a third flight computer bring the
+# technical dispatch reliability to the partner contract's 99.75 %?
+#
+# Phases: ch-phasing's flight, with the 45-minute turnaround split into
+# Turnaround (42 min, not mission time) and Pushback (3 min, the start of
+# the mission: the engines start on APU air, and the dispatch check is
+# the system state at its first instant). From Taxi_Out on, each need is
+# what the flight needs.
+#
+# Engines Eng_1, Eng_2: an in-flight shutdown or a failed start about once
+# in 50,000 engine hours (assumed, a typical order for a regional
+# turbofan, rounded); repair: 4 h to reach the aircraft and find the
+# fault, then lognormal mean 8 h, sd 4. Cut in Turnaround (engines off):
+# no wear, and their dependents stop. The cell is "C: 0.000": the engine
+# ages a Cut block at the value that the cell carries, and the Phases
+# window keeps the old stress (1.000) hidden when a cell is set to Cut,
+# so "C: 1.000" would wear the engines at the gate (reported; the
+# results differ by noise only). Eng_Need 2 of 2 from Pushback to
+# Landing (an engine shutdown ends a flight early: a return, a diversion
+# or a landing on one engine), 1 of 2 in Taxi_In.
+#
+# Gen_1, Gen_2 (engine-driven generator and its control unit): about once
+# in 5,000 h; Hyd_1, Hyd_2 (engine-driven pumps): ch-phasing's 3,000 h.
+# Each depends on its engine (Idle 100 %): with the engine off at the gate
+# or shut down, it stops. Hyd_3 has an electric pump (stress 0 at the
+# gate, as in ch-phasing; Hyd_1 and Hyd_2 keep their 0 too, which the
+# dependency makes moot).
+#
+# APU: about once in 1,000 APU running hours (pessimistic: it includes
+# faults found at the start). Power_Need is a cold standby node, k* 2:
+# Gen_1 (priority 10), Gen_2 (20), APU (30). At the gate (k 1) the
+# generators are idle, so the APU carries the aircraft and wears (0.7 h a
+# cycle; plus Pushback when the dispatch rule needs all three). From the
+# taxi it waits in standby (SB stress 0) and starts when a generator stops:
+# Auto Prob 0.9 (an in-flight start of a cold-soaked APU, assumed), Auto
+# Time 0, Manual Time 0.25 h (a second try, too late for the rule). The
+# flight needs 2 sources (company rule: with one source left, land at the
+# nearest suitable airport); Taxi_In 1.
+#
+# Dispatch (the Pushback cell): today's MEL needs all three sources
+# (Power_Need 3); the MMEL relief (the APU, or one generator with the APU
+# running for the whole flight) is 2 of 3. Hyd_Need 2 (ch-phasing).
+# FC_Need 2 of 2 (no MMEL relief; RNP approaches need both); 1 in flight.
+# FC_1, FC_2: about once in 15,000 h each; both run whenever the aircraft
+# has power, the gate included (no phase cells). Airliner2FC3 adds FC_3,
+# with dispatch 2 of 3 and 1 of 3 in flight.
+#
+# Repair of every LRU: ch-phasing's 2 h plus lognormal mean 3 h, sd 1.5.
+# 50 trials of 1,000 flights.
+#
+# Hand checks (per cycle; departures held per fault from a fault time
+# uniform over the running time and the repair law: a fault at the gate
+# 2.37, in flight 1.87, a flight computer 2.00, an engine 4.67): APU 0.75 /
+# 1000 x 2.31 = 1.73e-3 (2.37 for the 0.70 h at the gate; a fault in the
+# 0.05 h of Pushback loses that flight); generators 2 x 1.8 / 5000 x 1.87
+# = 1.35e-3; flight computers 2 x 2.5 / 15000 x 2.00 = 0.67e-3; engines
+# 2 x 1.8 / 50000 x 4.67 = 0.34e-3; two hydraulic systems about 0.005e-3;
+# the first Pushback of each run 0.1 / 1000 = 0.1e-3 (at t=0 the cold
+# standby check parks the APU, so only the first Pushback of a run draws
+# its Auto Prob; Raptor 7 does the same; only where Pushback needs 3).
+# Total 4.2e-3, 1 in 240. Power_Need has Return alternates (PR) ticked:
+# without it the APU keeps running after Pushback (1 in 236). Flight with the APU inoperative: exp(-2 x 1.7 / 5000)
+# for the generators, exp(-2 x 1.7 / 50000) for the engines. With Gen_1
+# inoperative (the APU running): Gen_2, the APU and the engines over 1.7 h.
+AIRLINER2_PHASES = (("Turnaround", 0, 0.7), ("Pushback", 1, 0.05),
+                    ("Taxi_Out", 1, 0.2), ("Take_Off", 1, 0.05),
+                    ("Climb", 1, 0.3), ("Cruise", 1, 0.7),
+                    ("Descent", 1, 0.3), ("Landing", 1, 0.1),
+                    ("Taxi_In", 1, 0.1))
+AIRLINER2_NEED = {
+    "Eng_Need":   ("L", "2", "2", "2", "2", "2", "2", "2", "1"),
+    "Power_Need": ("1", "3", "2", "2", "2", "2", "2", "2", "1"),
+    "Hyd_Need":   ("L", "2", "2", "2", "1", "1", "1", "2", "1"),
+    "FC_Need":    ("L", "2", "1", "1", "1", "1", "1", "1", "1"),
+}
+LINE_REPAIR = {**_rep(3, 1.5), "pre_ldt_dist": FIXED,
+               "pre_ldt_params": [2, 0, 0]}
+ENGINE_REPAIR = {**_rep(8, 4), "pre_ldt_dist": FIXED,
+                 "pre_ldt_params": [4, 0, 0]}
+APU_START = {"a_prob": 0.9, "auto_time": 0, "man_time": 0.25}
+
+
+def _airliner2(name: str, computers: int) -> dict:
+    fcs = [f"FC_{i}" for i in range(1, computers + 1)]
+    blocks = [
+        *({"name": f"Eng_{i}", "fail_dist": EXP, "fail_params": [50000],
+           **ENGINE_REPAIR} for i in (1, 2)),
+        *({"name": f"Gen_{i}", "fail_dist": EXP, "fail_params": [5000],
+           **LINE_REPAIR} for i in (1, 2)),
+        {"name": "APU", "fail_dist": EXP, "fail_params": [1000],
+         **LINE_REPAIR, "sb_stress": 0},
+        *({"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+           **LINE_REPAIR} for hyd in HYD_SYSTEMS),
+        *({"name": fc, "fail_dist": EXP, "fail_params": [15000],
+           **LINE_REPAIR} for fc in fcs),
+    ]
+    ids = {b["name"]: i for i, b in enumerate(blocks, 1)}
+    for i in (1, 2):
+        for dep in (f"Gen_{i}", f"Hyd_{i}"):
+            blocks[ids[dep] - 1].update(
+                dep_type="RBDBlock", dep_num=ids[f"Eng_{i}"], dep_nothing=0,
+                dep_idle=100, dep_pm=0, dep_fail=0)
+    groups = (("Eng_Split", ["Eng_1", "Eng_2"], "Eng_Need"),
+              ("Power_Split", ["Gen_1", "Gen_2", "APU"], "Power_Need"),
+              ("Hyd_Split", list(HYD_SYSTEMS), "Hyd_Need"),
+              ("FC_Split", fcs, "FC_Need"))
+    nodes = [{"name": "start", "type": "start"}]
+    links = []
+    prev = "start"
+    for split, members, need in groups:
+        nodes.append({"name": split, "type": "regular"})
+        node = {"name": need, "type": "regular", "k": 2, "n": len(members)}
+        if need == "Power_Need":
+            node.update(k_star=2, cold=1, pr=1, autos=1)
+        if need == "FC_Need":
+            node["k"] = 1
+        nodes.append(node)
+        links.append({"from": prev, "to": split})
+        for pri, member in enumerate(members, 1):
+            links.append({"from": split, "to": member})
+            out = {"from": member, "to": need}
+            if need == "Power_Need":
+                out.update(cold_pri=10 * pri,
+                           **(APU_START if member == "APU" else
+                              {"a_prob": 1, "auto_time": 0, "man_time": 0}))
+            links.append(out)
+        prev = need
+    nodes.append({"name": "end", "type": "end"})
+    links.append({"from": prev, "to": "end"})
+    for i, node in enumerate(nodes, 1):
+        node["id"] = i
+    need = {k: list(v) for k, v in AIRLINER2_NEED.items()}
+    if computers == 3:
+        need["FC_Need"][1] = "2"
+    off_at_gate = ["A: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+    states = {**need,
+              **{eng: ["C: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+                 for eng in ("Eng_1", "Eng_2")},
+              **{hyd: off_at_gate for hyd in HYD_SYSTEMS}}
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 50},
+        "blocks": blocks, "nodes": nodes, "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER2_PHASES],
+        "phase_states": states,
+        "_post": _mission_flags,
+    }
+
+
+def airliner2() -> dict:
+    return _airliner2("Airliner2", 2)
+
+
+def airliner2_fc3() -> dict:
+    return _airliner2("Airliner2FC3", 3)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1602,7 +1766,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Hospital5Lead": hospital5_lead,
           "Hospital5Demand": hospital5_demand,
           "Hospital5Common": hospital5_common, "Hospital5": hospital5,
-          "Airliner1": airliner1, "Airliner1Relief": airliner1_relief}
+          "Airliner1": airliner1, "Airliner1Relief": airliner1_relief,
+          "Airliner2": airliner2, "Airliner2FC3": airliner2_fc3}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

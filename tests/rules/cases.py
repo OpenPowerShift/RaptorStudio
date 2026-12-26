@@ -158,7 +158,8 @@ def two_feeds(k: int, each: int, *blocks: dict, **system: Any) -> dict[str, Any]
                  system=flow(100, **system))
 
 
-def boxed(first: dict, second: dict, outside: dict, around: list[str]) -> dict[str, Any]:
+def boxed(first: dict, second: dict, outside: dict, around: list[str],
+          **options: Any) -> dict[str, Any]:
     """Two blocks side by side in a hierarchy H that needs one of them, and
     one block outside it."""
     return model([{**first, "parent": 1}, {**second, "parent": 1}, outside],
@@ -166,7 +167,18 @@ def boxed(first: dict, second: dict, outside: dict, around: list[str]) -> dict[s
                   {"id": 12, "name": "Out", "type": 5, "parent": 1}],
                  [*around, *(f"In>{b['name']}" for b in (first, second)),
                   *(f"{b['name']}>M" for b in (first, second)), "M>Out"],
-                 hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}])
+                 hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}], **options)
+
+
+def one_in_box(only: dict, by_phase: list[int]) -> dict[str, Any]:
+    """Block A alone in a hierarchy, for a phase of 40 and one of 60. *by_phase* is
+    what the hierarchy counts as in each: 1 as it is, 0 bypassed, -1 cut."""
+    return model([{**only, "parent": 1}],
+                 [{"id": 11, "name": "In", "type": 4, "parent": 1},
+                  {"id": 12, "name": "Out", "type": 5, "parent": 1}],
+                 ["Start>H", "In>A", "A>Out", "H>End"],
+                 hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}],
+                 **phases(("One", 40), ("Two", 60)), phase_states={"Out": by_phase})
 
 
 def switched(name: str, preference: int, *, takes: float = 0.0, works: float = 1.0) -> dict[str, Any]:
@@ -1248,6 +1260,103 @@ CASES: list[Case] = [
                system=flow(100), start=SHARES),
          {}, 1.00, {"UnitsProduced": "10000.00",
                     "NodeCapacity J": "30 30.00 30 1.00 30 30.00 30 1.00"}),
+    # ---- What a phase or an event does from the start --------------------------
+    Case("PhaseChangeNearTheEnd", "phases",
+         "A phase that begins just before the run ends still counts.",
+         "A is cut from 99.5. Down 0.5 of 100.",
+         series(block("A", NEVER), **phases(("One", 99.5), ("Two", 50)),
+                phase_states={"A": ["A: 1.000", "C: 1.000"]}),
+         {"System": "0 Green, 99.5 Red"}, 0.995),
+    Case("HierarchyBypassedFirst", "phases",
+         "A hierarchy bypassed in the first phase cannot bring the system down in it.",
+         "A, alone in H, is down 20-30, 50-60 and 80-90. H is bypassed to 40, so only the last "
+         "two count: 20 of 100.",
+         one_in_box(block("A", 20, 10), [0, 1]),
+         {"System": "0 Green, 20 Yellow, 30 Green, 50 Red, 60 Green, 80 Red, 90 Green"}, 0.80),
+    Case("HierarchyCutFirst", "phases",
+         "A hierarchy cut in the first phase breaks the path from the start.",
+         "Nothing fails. H is cut to 40. Down 40 of 100.",
+         one_in_box(block("A", NEVER), [-1, 1]),
+         {"System": "0 Red, 40 Green"}, 0.60),
+    Case("EventBypassedFirst", "phases",
+         "An event bypassed in the first phase does its harm when it is first used.",
+         "E always fails, but is bypassed to 40. Down 40-100, 60 of 100.",
+         model([], [], ["Start>E", "E>End"], events=[{"name": "E", "dist": FIXED, "failVal": 0.0}],
+               **phases(("One", 40), ("Two", 60)), phase_states={"E": ["L: 0.0", "A: 0.0"]}),
+         {"System": "0 Green, 40 Red"}, 0.40),
+    Case("FollowsAFailedEvent", "dependency",
+         "A block that follows an event is idle from the start when the event fails.",
+         "E fails at 0, so B is idle for the whole run. C keeps the system up.",
+         model([block("B", NEVER, 10, **depends("RBDEvent", 1, idle=100)), block("C", NEVER)],
+               [node("J")], ["Start>E", "Start>B", "Start>C", "E>J", "B>J", "C>J", "J>End"],
+               events=[{"id": 1, "name": "E", "dist": FIXED, "failVal": 0.0}]),
+         {"B": "0 Idle"}, 1.00),
+    Case("TriggerPartUsed", "maintenance",
+         "A trigger that starts part-used fires early once, then at its full interval.",
+         "10 of the 35 is used, so it fires at 25, 60 and 95, with 5 of maintenance each time. "
+         "Down 15 of 100.",
+         series(block("A", NEVER, 10, **pm(20, 5, pm_triggered=1, pm_trig="T")),
+                triggers=[{"name": "T", "init_used": 10.0, "dist": FIXED,
+                           "params": [35.0, 0.0, 0.0], "repeats": 1}]),
+         {"A": "0 Good, 25 PM, 30 Good, 60 PM, 65 Good, 95 PM"}, 0.85),
+    Case("HierarchyDegraded", "weak link",
+         "A hierarchy is Yellow while something in it is down that it can stand.",
+         "Inside H one of A and B is needed. A down 50-60: Yellow 10%, Green 90%.",
+         boxed(block("A", 50, 10), block("B", NEVER), block("C", NEVER),
+               ["Start>H", "H>C", "C>End"], system=WEAK),
+         {"System": "0 Green, 50 Yellow, 60 Green"}, 1.00,
+         {"HIERARCHY_RESULTS %Yellow H": "90.000000 10.000000 0.000000 0.000000 0.000000 0.000000"}),
+    # ---- Maintenance that has to wait, and what a run counts --------------------
+    Case("SpareForMaintenanceComesLater", "maintenance",
+         "A block told to keep running until its maintenance spare comes does so.",
+         "Deliveries at 40 and 80. Due at 30, done 40-45; due again at 75, done 80-85. "
+         "Down 10 of 100, two spares used.",
+         series(block("A", NEVER, 10, **pm(30, 5, pm_spare=1, pm_req_defer=1), sp_type="Custom",
+                      stock=0, rso=1, new_spares=1, arrive_every=40.0, eso=0, slo=0)),
+         {"A": "0 Good, 30 pmReqDefer, 40 PM, 45 Good, 75 pmReqDefer, 80 PM, 85 Good"}, 0.90,
+         {"Spare_Utilization A": "0 Custom 2"}),
+    Case("MaintenanceOrdersAnEmergencySpare", "maintenance",
+         "Maintenance with an empty shelf orders an emergency spare each time it is due.",
+         "An emergency spare takes 10. Due at 30, held to 40, done at 45. Due again at 75, held "
+         "to 85, done at 90. Down 30 of 100.",
+         series(block("A", NEVER, 10, **SHELF, **pm(30, 5, pm_spare=1)),
+                **pool(0, eso=1, emer_time=10.0)),
+         {"A": "0 Good, 30 pmHold, 40 PM, 45 Good, 75 pmHold, 85 PM, 90 Good"}, 0.70,
+         {"Spare_Utilization A": "0 Shelf 2"}),
+    Case("NotMaintainedDuringAMission", "dependency",
+         "Maintenance set to avoid missions is not done early when another block goes down.",
+         "The whole run is a mission. B is past its threshold when A fails at 50, but carries on "
+         "and fails at 80. Down 50-60 and 80-90, 20 of 100.",
+         series(block("A", 50, 10),
+                block("B", 80, 10, **pm(500, 5, pm_refresh=1, pm_mis_defer=1),
+                      **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=50.0)),
+                **phases(("Fly", 200))),
+         {"B": "0 Good, 80 Repairing, 90 Good"}, 0.80),
+    Case("TriggerAlreadyUsedUp", "maintenance",
+         "A trigger that starts with its whole interval used fires at once.",
+         "40 of the 35 is used. It fires at the start, then every 35, with 5 of maintenance each "
+         "time. Down 15 of 100.",
+         series(block("A", NEVER, 10, **pm(20, 5, pm_triggered=1, pm_trig="T")),
+                triggers=[{"name": "T", "init_used": 40.0, "dist": FIXED,
+                           "params": [35.0, 0.0, 0.0], "repeats": 1}]),
+         {"A": "0 Good, 1e-05 PM, 5.00001 Good, 35 PM, 40 Good, 70 PM, 75 Good"}, 0.85),
+    Case("StatisticsStartAfterACycle", "run control",
+         "A run that ends on cycles can leave the first ones out of its statistics.",
+         "One cycle is 40. Three end at 120, and counting starts after the first. A is down 50-60 "
+         "and 110-120, 20 of 80.",
+         series(block("A", 50, 10), **phases(("One", 30), ("Two", 10)), length=3,
+                system={"termination": "CycleSim", "start_stats": 1.0}),
+         {"A": "0 Good, 50 Repairing, 60 Good, 110 Repairing"}, 0.75),
+    Case("HierarchyDownAtTheEnd", "weak link",
+         "A hierarchy still down when the run ends has had one down event.",
+         "A, alone in H, fails at 95. One event: 95 up and 5 down.",
+         model([block("A", 95, 10, parent=1)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1},
+                {"id": 12, "name": "Out", "type": 5, "parent": 1}],
+               ["Start>H", "In>A", "A>Out", "H>End"], system=WEAK,
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}]),
+         {"System": "0 Green, 95 Red"}, 0.95,
+         {"HIERARCHY_RESULTS H": "0.950000000 0.950000000 0.000000000 95.00000 5.0000"}),
     Case("MissionBeginsWithoutTheNode", "weak link",
          "A node that is down when a mission begins has not made that mission.",
          "Missions run 0-30 and 40-80. A is down 35-50, so N makes the first and not the second: "

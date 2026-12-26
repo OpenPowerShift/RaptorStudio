@@ -17367,20 +17367,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>你的第一个模型：串联部件</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>冗余：两台泵胜过一台</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>冗余：蜂窝调制解调器旁加一台卫星调制解调器</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>表决：在失去电机时仍能运行</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>表决：六台电机中五台仍可继续飞行</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>冷待机：第二台烤箱</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>修复：可用度、MTBDE 和 MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>容量：网络中的流量</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>冷待机：市电故障时启动的发电机</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17399,76 +17399,76 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>阶段改变所需条件：起飞时需要两台发动机</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>预防性维修：无计划的基线</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>依赖关系：一个变换器为两台调制解调器供电</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>预防性维修：同一发动机采用 PM 计划</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>层级：同一条河上的三个站点</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>阶段：每个洗涤程序的可靠性不同</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>分布：均值相同，离散度不同</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>层级：电力、冷却和 IT 作为独立子系统</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>修复：十二台风机和送出线路</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>依赖关系：咖啡师故障会使机器空闲</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>备件：交货期、缺货和紧急订货</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>事件：带概率的一次性任务事件</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>资源：风机等待起重机和天气</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>阶段、层级、冷待机和调度事件共同作用</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>冷待机：启动失败和手动切换</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>瞬态：威布尔耗损与统计开始时间</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>预防性维修：及时更换磨损的轴承</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>长串联生产线中的备件和资源限制</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>容量：损失的出力，而不只是运行或停机</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>经过运营审查和备件调整后的同一生产线</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>成本：损失的收入与运维支出</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>自定义备件配置：库存、补货和紧急运输</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>综合练习：起重机、备件和一项保证</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>分布：恒定寿命，无离散度</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>假设分析：付钱之前先验证改进</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>分布：恒定故障率，离散度较大</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>Advisor：找出模型中的错误</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>分布：带形状和尺度参数的耗损型寿命</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>调试器：一步一步观察一次停运</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>层级：车辆内部的子系统</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>综合练习：手术室看到的是什么？</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>不带层级的同一辆厢式车，用于比较</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>事件：每次需求时成功或失败一次的启动</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>修复分布：不同故障采用不同修复分布</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>依赖关系：市电故障时抽取的一次故障</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>成本分析：采购、修复、停机时间和损失流量</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>阶段：签派可靠性和任务可靠性</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19083,24 +19083,24 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>请启用一个断点，或修复其缺失的元素</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>露营灯</translation>
+      <source>River gauge</source>
+      <translation>河流水位站</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>咖啡吧</translation>
+      <source>River gauge — two links home</source>
+      <translation>河流水位站 — 两条通信链路</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>无人机</translation>
+      <source>Survey hexacopter</source>
+      <translation>测绘六旋翼无人机</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>面包店</translation>
+      <source>Wind turbine</source>
+      <translation>风力发电机</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>城镇供水</translation>
+      <source>Hospital generators</source>
+      <translation>医院发电机</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19119,76 +19119,76 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>客机航班</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>轻便摩托车 — 无 PM</translation>
+      <source>River gauge — shared converter</source>
+      <translation>河流水位站 — 共用变换器</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>轻便摩托车 — 有 PM</translation>
+      <source>Network of gauges</source>
+      <translation>水位站网络</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>洗车场</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>河流水位站 — 电池、记录仪、无线电</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>数据中心 — 基准</translation>
+      <source>Wind farm — first year</source>
+      <translation>风电场 — 第一年</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>咖啡吧 — 依赖关系</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>风电场 — 齿轮箱备件</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>压轴烟花</translation>
+      <source>Wind farm — one crane</source>
+      <translation>风电场 — 一台起重机</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>客机航班 — 综合练习</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>医院发电机 — 切换</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>自助洗衣店</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>风力发电机 — 轴承维修</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>生产线 — 初始设计</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>风电场 — 兆瓦</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>生产线 — 评审后</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>风电场 — 停运的代价</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>塔可餐车</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>风电场 — 运维合同</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>烤面包机 — 固定寿命</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>风电场 — 三项改进</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>烤面包机 — 指数分布</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>医院模型 — 五个错误</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>烤面包机 — 威布尔分布</translation>
+      <source>Hospital model — fixed</source>
+      <translation>医院模型 — 已修正</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>送货车 — 分层</translation>
+      <source>Hospital theatres</source>
+      <translation>医院手术室</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>送货车 — 单层</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>医院 — 需求时失效</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>自动售货机</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>医院 — 转换开关</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>城镇供水 — 含成本</translation>
+      <source>Airliner hydraulics</source>
+      <translation>客机液压系统</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

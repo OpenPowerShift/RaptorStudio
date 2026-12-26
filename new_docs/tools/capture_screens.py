@@ -237,15 +237,6 @@ trials(1000)
 run()
 shot("windfarm-results")
 
-# 14. ch-capstone-flight: the reference solution, just-loaded diagram.
-load("Flight1")
-shot("flight1-loaded")
-
-# 15. ch-capstone-flight: Flight1 run, Overview tab (Reliability ~0.82).
-trials(2000)
-run()
-shot("flight1-results")
-
 # 28-31. ch-trials: Gauge4. The Simulate tab with the Cores box; Final
 # Results after 1,000 trials on one core (Reliability 0.849, SEM 0.0113);
 # the Run panel with More options open and Seed set to New each run (put
@@ -1785,6 +1776,61 @@ _exact.grab().save(os.path.join(IMG, "airliner1relief-exact.png"), "PNG")
 print("shot airliner1relief-exact")
 _exact.close()
 _oos103.set_states(v, [("block", _h2)], None)
+w._give_canvas_room(force=True)
+
+# 107-109. ch-capstone-flight: Airliner2, the twin airliner with its
+# electrical, hydraulic and flight-computer systems (a turnaround and
+# eight flight phases; 50 trials of 1,000 flights). The diagram, drawn
+# by `raptor render`; the Phases window on its Nodes tab (Power_Need k=1 at the
+# gate, k=3 at Pushback, k=2 in the flight, k=1 in Taxi_In); then Gen_1
+# out of service (Cut) and the exact solver: Ignore Repairs, Phase 8.
+# Landing, Mission time 1.7 h, Standby treated as fully in service,
+# Dependencies as up (0.997893).
+from raptor.gui.ui.phasing_dialog import PhasingDialog as _Ph107  # noqa: E402
+from raptor.gui.ui import diagram_out_of_service as _oos107  # noqa: E402
+from raptor.gui.ui.analytic_dialog import open_analytic_dialog as _exact107  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Airliner2")
+# The diagram at a readable size: the canvas shot of the row is too small.
+import subprocess  # noqa: E402
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "Airliner2.rbds"),
+                "-o", os.path.join(IMG, "airliner2-diagram.png")], check=True)
+print("shot airliner2-diagram")
+_ph = _Ph107(w)
+_ph.resize(1340, 560)
+_ph.show()
+_ph._tabs.setCurrentIndex(_ph._kinds.index("node"))
+_nt = _ph._tables["node"]
+_nt.setCurrentCell(next(r for r in range(_nt.rowCount())
+                        if _nt.item(r, 0).text().startswith("Power_Need")), 3)
+_settle(0.5)
+_ph.grab().save(os.path.join(IMG, "airliner2-phases.png"), "PNG")
+print("shot airliner2-phases")
+_ph.reject()
+_settle(0.3)
+v = w._diagram_dock.view
+_g1 = next(bid for bid in v.blocks if v.blocks[bid].name == "Gen_1")
+_oos107.set_states(v, [("block", _g1)], "cut")    # Out of Service > Cut
+_settle(0.3)
+_exact = _exact107(w)
+_exact.resize(960, 760)
+_exact._ignore.setChecked(True)                   # Ignore: Repairs
+_exact._phase.setCurrentIndex(_exact._phase.findData(8))   # 8. Landing
+_exact._at.setValue(1.7)
+_exact._standby.setCurrentIndex(_exact._standby.findData("active"))
+_exact._dependencies.setCurrentIndex(_exact._dependencies.findData("up"))
+_exact.compute()
+_exact.wait_for_result()
+_exact.show_tab(_exact._tab_summary)
+_settle(0.5)
+_exact.grab().save(os.path.join(IMG, "airliner2-gen1-exact.png"), "PNG")
+print("shot airliner2-gen1-exact")
+_exact.close()
+_oos107.set_states(v, [("block", _g1)], None)
 w._give_canvas_room(force=True)
 
 if CHECK:
