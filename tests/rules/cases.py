@@ -1422,4 +1422,26 @@ CASES: list[Case] = [
          "phases: 2.5 rounds. A is down from 50.",
          series(block("A", 50, 100), **phases(("One", 30), ("Two", 10))),
          {"A": "0 Good, 50 Repairing"}, 0.50),
+    # ---- Several blocks changing at the same moment --------------------------
+    Case("BackupFailsDuringTheSwitch", "standby",
+         "A backup that fails while the switch to it is being made does not take over.",
+         "A is down 20-30 and 50-60, and a switch takes 5. B waits warm and fails at 22 and, back from 32, at 54, "
+         "each time before the switch is done. Down 20 of 65.",
+         standby(block("A", 20), block("B", 22, standby_stress=1.0), switch={"auto_time": 5.0}, length=65),
+         {"A": "0 Good, 20 Repairing, 30 Good, 50 Repairing, 60 Good",
+          "B": "0 Standby, 22 Repairing, 32 Standby, 54 Repairing, 64 Standby"}, 45 / 65),
+    Case("RepairBeatsTheSwitch", "standby",
+         "No switch happens when the main block is back by the time the switch is made.",
+         "A runs 15 and is down 5: 15-20, 35-40, 55-60. The switch to B also takes 5, so the system is down "
+         "each time: 15 of 60. B waits warm and fails at 25 and, back from 30, at 55.",
+         standby(block("A", 15, 5), block("B", 25, 5, standby_stress=1.0), switch={"auto_time": 5.0}, length=60),
+         {"A": "0 Good, 15 Repairing, 20 Good, 35 Repairing, 40 Good, 55 Repairing",
+          "B": "0 Standby, 25 Repairing, 30 Standby, 55 Repairing"}, 0.75),
+    Case("MaintenanceStartedFirstStands", "dependency",
+         "A block already in maintenance is not failed by a block it depends on.",
+         "A fails at 10, just as B and C go into maintenance. B would fail with A but has started. "
+         "All are back at 15: down 5 of 20.",
+         parallel(1, block("A", 10, 5), block("B", NEVER, **pm(10, 5), **depends("RBDBlock", 1, fail=100)),
+                  block("C", NEVER, **pm(10, 5)), length=20),
+         {"B": "0 Good, 10 PM, 15 Good", "C": "0 Good, 10 PM, 15 Good"}, 0.75),
 ]
