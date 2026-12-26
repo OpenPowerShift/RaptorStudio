@@ -34,9 +34,10 @@ multi-switching-technology setups with no fixture here. Ported:
   `RunColdLogic`. Scoped to `checkAutosFirst=True` with a single `"auto"`-
   status candidate.
 - `RBDNode`-sourced cold links: a demoted/promoted `RBDNode` candidate gets no
-  direct state change here, only `SetHigherCold`+`BackFlowDependencies`
-  (`NodeStandby` on switch-off, `AllUp` on switch-on). Those dispatches are
-  guarded and raise if the source node genuinely has a dependent.
+  direct state change here. Switch-on does `SetHigherCold(FALSE)` and
+  `BackFlowDependencies(AllUp)`, which raises if the source node genuinely has a
+  dependent. Switch-off does nothing: Raptor 7 freezes a source that is itself a
+  standby group, wrongly (issue 821).
 
 Also ported since: `"too many switching"` cancellation, manual-only and `"none"`-status
 switching (`Switch_Failed`), the phased `kMax` clamp, `IdAndSortColds`'s
@@ -504,28 +505,20 @@ def run_cold_logic(
                 # unconditional on `switch_status`'s value: it matters only
                 # that the link is UP and not the one being kept.
                 if _src_ref(link) == "RBDNode":
-                    # Port of Raptor 7: an RBDNode-sourced cold
-                    # candidate losing its slot is not itself transitioned (no
-                    # ChangeNodeState call here, unlike the RBDBlock branch's
-                    # ChangeBlockState); the source node's own aggregate status
-                    # still tracks its own inbound links untouched. What does
-                    # happen: (1) if the source is itself a cold-standby group
-                    # leader, freeze its own independent switching
-                    # (`SetHigherCold(TRUE)`); (2) `BackFlowDependencies
-                    # (NodeStandby)` on the source node, which propagates to
-                    # whatever genuinely depends on that source. Both are no-ops
-                    # for the checked-in fixtures' candidates; this raises
-                    # rather than guesses where they would not be.
-                    if nodes_by_id is None:
-                        raise EngineInvariantError(
-                            "run_cold_logic needs nodes_by_id to resolve an RBDNode-sourced cold link"
-                        )
-                    source_node = nodes_by_id[_src_id(link)]
-                    if source_node.cold_standby:
-                        source_node.higher_cold = True
-                    # BackFlowDependencies(NodeStandby) on an RBDNode-sourced cold
-                    # candidate's dependents is a no-op dispatch: a Standby
-                    # node/block is still counted for availability.
+                    # A node that is not needed has no state of its own to change:
+                    # its blocks keep running, and its status still follows its
+                    # own links. (Source's `BackFlowDependencies(NodeStandby)` here
+                    # does nothing: a Standby path still counts as available.)
+                    #
+                    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 821), whose answer
+                    # is wrong here. When the source is itself a cold-standby group,
+                    # Raptor 7 also freezes its switching (`SetHigherCold(TRUE)`).
+                    # Only a link that has gone Standby is unfrozen (the switch-on
+                    # branch below), and this link stays Up, so the group's own spare
+                    # never takes over: Raptor 7 reports a system down with a working
+                    # spare, or stops with "Error in node status logic (cold logic)!".
+                    # So the group is left to look after itself. A plain node drawn
+                    # between the two groups does the same in Raptor 7.
                     continue
                 if _src_ref(link) == "RBDEvent":
                     # Port of Raptor 7: `SetStuckOn(TRUE); coldsAffected:=TRUE`.

@@ -200,6 +200,21 @@ def group(blocks: list[dict], switches: list[dict], k: int = 1, **options: Any) 
                  [*(f"Start>{switch['from']}" for switch in switches), *switches, "J>End"], **options)
 
 
+def standby_in_standby(main: tuple[float, float], backup: tuple[float, float],
+                       spare: tuple[float, float] = (NEVER, 10.0), *, between: bool = False) -> dict[str, Any]:
+    """Main, or failing that the group G: Backup, which has a Spare. G and J are
+    both cold-standby nodes, and every switch is instant and always works.
+    *between* puts a plain node between G and J, which changes nothing."""
+    instant = {"cold": 1, "k_star": 1, "pr": 0, "autos": 0}
+    path = ["G>Plain", switched("Plain", 20)] if between else [switched("G", 20)]
+    return model([block("Main", *main), block("Backup", *backup), block("Spare", *spare)],
+                 [{**node("J", **instant), "id": 20}, {**node("G", **instant), "id": 21},
+                  *([node("Plain")] if between else [])],
+                 ["Start>Main", "Start>Backup", "Start>Spare",
+                  {**switched("Backup", 10), "to": "G"}, {**switched("Spare", 20), "to": "G"},
+                  switched("Main", 10), *path, "J>End"])
+
+
 #: A Start that shares its flow by priority ("Use any available path" is off).
 #: Otherwise it fills its paths one after another, in the order they were drawn.
 SHARES = {"div_flow": 0}
@@ -1387,4 +1402,18 @@ CASES: list[Case] = [
                   block("A", 25, 5, **pm(20, 5, pm_fail_reset=1),
                         **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=0.0)), length=40),
          {"A": "0 Good, 10 PM, 15 Good, 30 Repairing, 35 Good"}, 0.75),
+    # ---- One standby group behind another -------------------------------------
+    Case("BackupFailsInUse", "standby",
+         "A backup that fails while it is in use hands over to its own spare.",
+         "Main is down 50-80 and Backup 60-70. Spare takes over at 60, so the system never stops.",
+         standby_in_standby((50, 30), (60, 10)),
+         {"Spare": "0 Standby, 60 Good", "System": "0 Green, 50 Yellow, 80 Green"}, 1.00,
+         raptor7_wrong="The outer group stops the inner one from switching, and nothing starts it again. "
+                       "Spare waits until Backup is repaired at 70: down 60-70, 0.90 (issue 821)."),
+    Case("BackupFailsWhileWaiting", "standby",
+         "A backup that fails before it is needed has its spare ready when it is.",
+         "Backup is down from 30, so Spare stands in. Main is down 50-60 and Spare carries it. "
+         "Raptor 7 agrees only because of the plain node between the groups.",
+         standby_in_standby((50, 10), (30, 100), between=True),
+         {"Spare": "0 Standby, 30 Good", "System": "0 Green, 30 Yellow"}, 1.00),
 ]
