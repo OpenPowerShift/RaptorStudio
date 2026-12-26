@@ -17367,20 +17367,20 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Ihr erstes Modell: Teile in Reihe</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>Redundanz: Zwei Pumpen sind besser als eine</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>Redundanz: ein Satellitenmodem neben dem Mobilfunkmodem</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>Mehrheitsentscheid: den Verlust von Motoren überstehen</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>Mehrheitsentscheid: mit fünf von sechs Motoren weiterfliegen</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>Kaltreserve: der zweite Ofen</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>Reparatur: Verfügbarkeit, MTBDE und MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>Kapazität: Fluss durch das Netz</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>Kaltreserve: Generatoren, die bei Netzausfall anlaufen</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17399,76 +17399,76 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Phasen ändern, was gebraucht wird: beide Triebwerke beim Start</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>Vorbeugende Instandhaltung: die Vergleichsbasis ohne Plan</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>Abhängigkeiten: ein Wandler versorgt beide Modems</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>Vorbeugende Instandhaltung: derselbe Motor mit PM-Plan</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>Hierarchien: drei Stationen an einem Fluss</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>Phasen: unterschiedliche Zuverlässigkeit in jedem Waschgang</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>Verteilungen: gleicher Mittelwert, andere Streuung</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>Hierarchien: Strom, Kühlung und IT als eigene Teilsysteme</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>Reparatur: zwölf Turbinen und die Exportleitung</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>Abhängigkeiten: Fällt der Barista aus, steht die Maschine im Leerlauf</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>Ersatzteile: Lieferzeiten, Fehlbestände und Eilbestellungen</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>Ereignisse: ein einmaliges Missionsereignis mit einer Wahrscheinlichkeit</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>Ressourcen: Turbinen warten auf den Kran und das Wetter</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>Phasen, Hierarchie, Kaltreserve und ein Startfreigabe-Ereignis zusammen</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>Kaltreserve: Startausfälle und manuelle Umschaltung</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>Anlaufvorgänge: Weibull-Verschleiß und ein Beginn der Statistik</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>Vorbeugende Instandhaltung: ein verschleißendes Lager rechtzeitig tauschen</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>Ersatzteile und Ressourcengrenzen in einer langen Reihenlinie</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>Kapazität: entgangene Leistung, nicht nur in Betrieb oder ausgefallen</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>Dieselbe Linie nach Betriebsprüfung und Änderungen bei den Ersatzteilen</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>Kosten: entgangene Erlöse gegen Betriebs- und Wartungskosten</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>Eigene Ersatzteilversorgung: Bestand, Nachschub und Eilversand</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>Abschlussprojekt: Kran, Ersatzteile und eine Garantie</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>Verteilungen: konstante Lebensdauer, keine Streuung</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>Was wäre wenn: eine Abhilfe prüfen, bevor man sie bezahlt</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>Verteilungen: konstante Ausfallrate, breite Streuung</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>Der Advisor: finden, was an einem Modell falsch ist</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>Verteilungen: Verschleiß mit Form und Skala</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>Der Debugger: einen Ausfall Schritt für Schritt verfolgen</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>Hierarchien: Teilsysteme im Fahrzeug</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>Abschlussprojekt: Was sieht ein Operationssaal?</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>Derselbe Transporter ohne Hierarchie, zum Vergleich</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>Ereignisse: ein Start, der bei jeder Anforderung einmal gelingt oder versagt</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>Reparaturverteilungen: je nach Ausfall eine andere</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>Abhängigkeiten: ein Ausfall, der bei Netzausfall gezogen wird</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>Kostenanalyse: Anschaffung, Reparatur, Ausfallzeit und entgangener Fluss</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>Phasen: Abfertigungs- und Missionszuverlässigkeit</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19083,24 +19083,24 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>aktivieren Sie einen Haltepunkt oder korrigieren Sie sein fehlendes Element</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>Campinglaterne</translation>
+      <source>River gauge</source>
+      <translation>Pegelmessstation</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>Espressobar</translation>
+      <source>River gauge — two links home</source>
+      <translation>Pegelmessstation — zwei Verbindungen</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>Drohne</translation>
+      <source>Survey hexacopter</source>
+      <translation>Vermessungs-Hexakopter</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>Bäckerei</translation>
+      <source>Wind turbine</source>
+      <translation>Windturbine</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>Städtische Wasserversorgung</translation>
+      <source>Hospital generators</source>
+      <translation>Krankenhausgeneratoren</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19119,76 +19119,76 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Linienflug</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>Moped — ohne PM</translation>
+      <source>River gauge — shared converter</source>
+      <translation>Pegelmessstation — gemeinsamer Wandler</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>Moped — mit PM</translation>
+      <source>Network of gauges</source>
+      <translation>Netz von Pegelstationen</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>Autowaschanlage</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>Pegelmessstation — Batterie, Logger, Funk</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>Rechenzentrum — Ausgangsfall</translation>
+      <source>Wind farm — first year</source>
+      <translation>Windpark — erstes Jahr</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>Espressobar — Abhängigkeit</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>Windpark — Getriebe-Ersatzteile</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>Feuerwerksfinale</translation>
+      <source>Wind farm — one crane</source>
+      <translation>Windpark — ein Kran</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>Linienflug — Abschlussprojekt</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>Krankenhausgeneratoren — Umschaltung</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>Waschsalon</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>Windturbine — Lager-Instandhaltung</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>Produktionslinie — wie gebaut</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>Windpark — Megawatt</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>Produktionslinie — überprüft</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>Windpark — was ein Ausfall kostet</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>Taco-Truck</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>Windpark — der Wartungsvertrag</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>Toaster — feste Lebensdauer</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>Windpark — drei Verbesserungen</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>Toaster — exponentiell</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>Krankenhausmodell — fünf Fehler</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>Toaster — Weibull</translation>
+      <source>Hospital model — fixed</source>
+      <translation>Krankenhausmodell — korrigiert</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>Lieferwagen — hierarchisch</translation>
+      <source>Hospital theatres</source>
+      <translation>Krankenhaus-OP-Säle</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>Lieferwagen — flach</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>Krankenhaus — Versagen bei Anforderung</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>Verkaufsautomat</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>Krankenhaus — Umschalter</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>Städtische Wasserversorgung — mit Kosten</translation>
+      <source>Airliner hydraulics</source>
+      <translation>Hydraulik eines Verkehrsflugzeugs</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

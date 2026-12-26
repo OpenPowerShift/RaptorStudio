@@ -21,17 +21,22 @@ class Example:
     advanced: bool = False
 
 
-#: Basics: one idea each, from the User Guide's chapters, in teaching order.
+#: Basics: one idea each, from the User Guide's first chapters, in teaching order.
 #: Advanced: bigger, realistic systems with several features at once and a
 #: Rates library behind the numbers (`new_docs/tools/gen_advanced_models.py`
 #: builds the hospital, water and airliner models; the data centre is the
 #: guide's capstone).
 EXAMPLES: tuple[Example, ...] = (
-    Example("Lantern1.rbds", "Camping lantern", "Your first model: parts in series"),
-    Example("Espresso1.rbds", "Espresso bar", "Redundancy: two pumps are better than one"),
-    Example("Drone1.rbds", "Drone", "Voting: survive losing motors"),
-    Example("Bakery1.rbds", "Bakery", "Cold standby: the second oven"),
-    Example("Water1.rbds", "Town water", "Capacity: flow through the network"),
+    Example("Gauge1.rbds", "River gauge",
+            "Your first model: parts in series"),
+    Example("Gauge2.rbds", "River gauge — two links home",
+            "Redundancy: a satellite modem beside the cellular one"),
+    Example("Hexa1.rbds", "Survey hexacopter",
+            "Voting: fly on with five motors of six"),
+    Example("Turbine1.rbds", "Wind turbine",
+            "Repair: availability, MTBDE and MDT"),
+    Example("Hospital1.rbds", "Hospital generators",
+            "Cold standby: generators that start when the mains fails"),
     Example("HospitalPower.rbds", "Hospital emergency power",
             "Generators, UPS and PM; every figure from Rates", True),
     Example("WaterTreatment.rbds", "Water treatment works",
@@ -42,45 +47,46 @@ EXAMPLES: tuple[Example, ...] = (
             "Phases change what is needed: both engines for take-off", True),
 )
 
-#: Guided exercises from the User Guide, beyond the first-lesson examples.
+#: The User Guide's other exercises, in book order: the model each chapter
+#: has the reader open (`opsmodel:` in `new_docs/chapters/`).
 #: These open only from the New page's "Tutorial Examples" section.
 TUTORIALS: tuple[Example, ...] = (
-    Example("CarCare0.rbds", "Moped — no PM",
-            "Preventive maintenance: the baseline with no schedule"),
-    Example("CarCare1.rbds", "Moped — with PM",
-            "Preventive maintenance: the same engine on a PM plan"),
-    Example("CarWash1.rbds", "Car wash",
-            "Phasing: different reliability in each wash cycle"),
-    Example("DC1.rbds", "Data centre — baseline",
-            "Hierarchies: power, cooling and IT as separate subsystems"),
-    Example("EspressoDep1.rbds", "Espresso bar — dependency",
-            "Dependencies: a barista failure idles the machine"),
-    Example("FinaleShow1.rbds", "Finale show",
-            "Events: a one-shot mission event with a probability"),
-    Example("Flight1.rbds", "Airliner flight — capstone",
-            "Phases, hierarchy, cold standby and a dispatch event together"),
-    Example("Laundromat1.rbds", "Laundromat",
-            "Transients: Weibull wear-out and a statistics start time"),
-    Example("ProdLine0.rbds", "Production line — as built",
-            "Spares and resource limits in a long series line"),
-    Example("ProdLine1.rbds", "Production line — reviewed",
-            "The same line after an ops review and spares changes"),
-    Example("TacoTruck1.rbds", "Taco truck",
-            "Custom sparing: stock, replenishment and emergency shipping"),
-    Example("Toaster_Fixed.rbds", "Toaster — fixed life",
-            "Distributions: a constant life, no spread"),
-    Example("Toaster_Expo.rbds", "Toaster — exponential",
-            "Distributions: constant failure rate, wide spread"),
-    Example("Toaster_Weibull.rbds", "Toaster — Weibull",
-            "Distributions: wear-out with shape and scale"),
-    Example("Van1.rbds", "Delivery van — hierarchical",
-            "Hierarchies: subsystems inside the vehicle"),
-    Example("VanFlat.rbds", "Delivery van — flat",
-            "The same van without hierarchy, for comparison"),
-    Example("Vendo1.rbds", "Vending machine",
-            "Repair laws: different repair distributions by failure"),
-    Example("Water2.rbds", "Town water — with costs",
-            "Cost analysis: purchase, repair, downtime and lost flow"),
+    Example("Gauge3.rbds", "River gauge — shared converter",
+            "Dependencies: one converter feeds both modems"),
+    Example("GaugeNet1.rbds", "Network of gauges",
+            "Hierarchies: three stations on one river"),
+    Example("Gauge4.rbds", "River gauge — battery, logger, radio",
+            "Distributions: the same mean, a different spread"),
+    Example("WindFarm1.rbds", "Wind farm — first year",
+            "Repair: twelve turbines and the export line"),
+    Example("WindFarm2.rbds", "Wind farm — gearbox spares",
+            "Spares: lead times, stock-outs and emergency orders"),
+    Example("WindFarm3.rbds", "Wind farm — one crane",
+            "Resources: turbines wait for the crane and the weather"),
+    Example("Hospital2.rbds", "Hospital generators — switchover",
+            "Cold standby: start failures and manual switchover"),
+    Example("Turbine2.rbds", "Wind turbine — bearing PM",
+            "Preventive maintenance: replace a wearing bearing in time"),
+    Example("WindFarm4.rbds", "Wind farm — megawatts",
+            "Capacity: lost output, not only up or down"),
+    Example("WindFarm7.rbds", "Wind farm — what an outage costs",
+            "Cost: lost revenue against O&M spending"),
+    Example("WindFarm8.rbds", "Wind farm — the O&M contract",
+            "Capstone: crane, spares and a guarantee"),
+    Example("WindFarm9.rbds", "Wind farm — three upgrades",
+            "What If: prove a fix before you pay for it"),
+    Example("Hospital3.rbds", "Hospital model — five mistakes",
+            "The Advisor: find what is wrong with a model"),
+    Example("Hospital3Fixed.rbds", "Hospital model — fixed",
+            "The debugger: watch an outage step by step"),
+    Example("Hospital4.rbds", "Hospital theatres",
+            "Capstone: what does an operating theatre see?"),
+    Example("Hospital5Lead.rbds", "Hospital — failure on demand",
+            "Events: a start that works or fails once a demand"),
+    Example("Hospital5.rbds", "Hospital — transfer switch",
+            "Dependencies: a failure drawn when the mains fails"),
+    Example("Airliner1.rbds", "Airliner hydraulics",
+            "Phases: dispatch and mission reliability"),
 )
 
 THUMB_DIR = Path(__file__).resolve().parent / "resources" / "examples"
