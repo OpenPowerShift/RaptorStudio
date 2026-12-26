@@ -528,3 +528,22 @@ def test_running_banner_names_cores_as_the_setting_still_live(win, monkeypatch):
     assert "Run settings are locked until it finishes." in \
         win._run_panel._readiness.text()
     monkeypatch.undo()          # before `win` closes: no run is left "on"
+
+
+def test_a_background_run_with_an_element_cut_says_so(win, monkeypatch):
+    """F5 runs in the background; its results carry the out-of-service note
+    as the synchronous path's do, so a what-if is not taken for the model
+    as built."""
+    from raptor.core.fileio import out_of_service
+    from raptor.gui import cores
+    monkeypatch.setattr(cores, "chosen", lambda: 1)
+    bid = int(float(win._rbd.sections["BLOCK_DATA"].rows[1]["ID"]))
+    out_of_service.set_state(win._rbd, "block", bid, "cut")
+    win._live_sim_action.setChecked(False)
+    win._run_count_spin.setValue(20)
+    win._run_count_spin.editingFinished.emit()
+    win._dirty = False
+    win._on_run()
+    _wait(lambda: not win._run_in_progress)
+    assert any(n.startswith("Note: Out of service:")
+               for n in win._results._notes)
