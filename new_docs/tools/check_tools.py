@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Check that the book's MCP tool table matches the live tool set.
+"""Check that the MCP docs name only real tools, and miss none.
 
-`ch16-mcp.adoc` documents the tool catalogue in prose tables and quotes
-the tool count in two separate places.  Nothing gated either, so they
-drifted: the chapter said "32 tools" in one paragraph and "42" in
-another, and stayed that way.
+The tool catalogue lives in two hand-written places and one generated one:
+
+* `docs/MCP.md`, the MCP server guide (install, concepts, task guides),
+  must mention every tool the server registers, so a new tool cannot be
+  added without a line of documentation;
+* `new_docs/chapters/ch16-mcp.adoc`, the User Guide chapter, shows real
+  tool calls in its listings (``name(arg=..., ...)``). Every call it shows
+  must name a live tool, so a renamed or removed tool cannot leave a
+  recipe that no longer works;
+* `docs/MCP-reference.md` is generated from the live server
+  (`tools/gen_mcp_reference.py`, checked by its own test).
+
+The "N tools" figures quoted in the chapter and in the guide must match the
+live count.  Nothing gated these once, and the chapter said "32 tools" in
+one paragraph and "42" in another for a long time.
 
 This is the docs-side counterpart of
 `test_manual_reference_matches_live_gui`, which does the same job for the
 GUI's control list in `docs/manual-reference.adoc`.
-
-Two checks:
-
-1. every tool name in ch16's tables exists in the live tool set, and every
-   tool in the live set is mentioned in ch16 (so a new tool cannot be
-   added without a line of documentation);
-2. the "N tools" figure(s) quoted in the chapter match the live count.
 
 Run directly for a report, or let `tests/unit/test_docs_quality_gates.py`
 call `main()`.
@@ -28,27 +32,32 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH16 = os.path.join(ROOT, "new_docs", "chapters", "ch16-mcp.adoc")
+GUIDE = os.path.join(ROOT, "docs", "MCP.md")
 
-#: Inline code spans holding a bare tool name, e.g. `add_block`.
-_TOOL_SPAN = re.compile(r"`([a-z][a-z0-9_]*)`")
-#: "the full v1 catalogue of 32 tools" / "42 including ..."
+#: Inline code spans that start with a bare identifier, e.g. `add_block` or
+#: `simulate(model_id, num_runs)`.
+_TOOL_SPAN = re.compile(r"`([a-z][a-z0-9_]*)")
+#: A tool call at the start of a listing line: `start_run(model_id=...`.
+_CALL = re.compile(r"^\s*([a-z][a-z0-9_]*)\(")
+#: "the server has 111 tools" / "111 including ..."
 _COUNT = re.compile(r"\b(\d+)\s+(?:tools?\b|including\b)")
 
-#: Names that look like tool names but are not, so the "every live tool is
-#: documented" half does not chase prose words.
-_NOT_TOOLS = {
-    "rbds", "rbd", "adoc", "json", "yaml", "asciidoc",
-    "true", "false", "null", "none", "yes", "no",
-}
-
 #: `render_diagram` is not registered when the server runs with
-#: `--no-render`, so a chapter may legitimately quote either count.
+#: `--no-render`, so a page may legitimately quote either count.
 _OPTIONAL_TOOLS = 1
 
 
-def chapter_text() -> str:
-    with open(CH16, encoding="utf-8") as fh:
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as fh:
         return fh.read()
+
+
+def chapter_text() -> str:
+    return _read(CH16)
+
+
+def guide_text() -> str:
+    return _read(GUIDE)
 
 
 def live_tool_names() -> set[str]:
@@ -73,56 +82,82 @@ def live_tool_names() -> set[str]:
 
 
 def mentioned_names(text: str) -> set[str]:
-    """Every bare identifier the chapter writes in an inline code span.
+    """Every identifier a page starts an inline code span with.
 
-    No attempt is made to tell a tool name from a field name here.  That
-    matters for the two directions separately: for "is this live tool
-    documented?" a tool name is unambiguous, so a plain code-span match is
-    exact and has no false positives.  The reverse direction (a documented
-    name that is no longer a tool) cannot be made reliable -- the chapter
-    legitimately writes `model_id`, `nom_flow` and `num_runs` in backticks,
-    which no name-shape test separates from `get_element` -- so it is not
-    checked, and the tool list is kept honest by the forward direction.
+    No attempt is made to tell a tool name from a field name: for "is this
+    live tool documented?" a tool name is unambiguous, so a plain code-span
+    match is exact.  The reverse direction cannot be made reliable for
+    prose (a page legitimately writes `model_id` and `num_runs` in
+    backticks), so it is checked only for the calls a listing shows.
     """
-    return set(_TOOL_SPAN.findall(text)) - _NOT_TOOLS
+    return set(_TOOL_SPAN.findall(text))
+
+
+def listing_calls(text: str) -> list[tuple[int, str]]:
+    """``(line number, name)`` of every tool call in the chapter's listings.
+
+    A listing is a block between two ``----`` lines; a call is a line that
+    starts with ``name(``.  The chapter writes its tool calls this way and
+    its results without it.
+    """
+    calls: list[tuple[int, str]] = []
+    inside = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.strip() == "----":
+            inside = not inside
+            continue
+        if inside:
+            match = _CALL.match(line)
+            if match:
+                calls.append((number, match.group(1)))
+    return calls
 
 
 def quoted_counts(text: str) -> list[int]:
-    """Every "N tools" figure quoted in the chapter."""
+    """Every "N tools" figure quoted on a page."""
     return [int(m) for m in _COUNT.findall(text)]
 
 
 def main() -> int:
-    text = chapter_text()
     live = live_tool_names()
-    mentioned = mentioned_names(text)
-
-    undocumented = sorted(live - mentioned)
-
-    counts = quoted_counts(text)
-    stale = [c for c in counts
-             if abs(c - len(live)) > _OPTIONAL_TOOLS]
-
+    chapter = chapter_text()
+    guide = guide_text()
     problems: list[str] = []
+
+    undocumented = sorted(live - mentioned_names(guide))
     if undocumented:
         problems.append(
             f"{len(undocumented)} live tool(s) are not mentioned in "
-            f"ch16-mcp.adoc: {', '.join(undocumented)}")
-    if stale:
+            f"docs/MCP.md: {', '.join(undocumented)}")
+
+    calls = listing_calls(chapter)
+    unknown = [(n, name) for n, name in calls if name not in live]
+    if unknown:
         problems.append(
-            f"ch16-mcp.adoc quotes tool count(s) {sorted(set(stale))} but "
-            f"the server registers {len(live)} "
-            f"({sorted(counts)} found in the text)")
+            "ch16-mcp.adoc shows calls to tools the server does not have: "
+            + ", ".join(f"{name} (line {n})" for n, name in unknown))
+    if not calls:
+        problems.append("ch16-mcp.adoc shows no tool calls; the listing "
+                        "pattern `name(arg=...)` no longer matches")
+
+    for label, text in (("ch16-mcp.adoc", chapter), ("docs/MCP.md", guide)):
+        counts = quoted_counts(text)
+        stale = [c for c in counts if abs(c - len(live)) > _OPTIONAL_TOOLS]
+        if stale:
+            problems.append(
+                f"{label} quotes tool count(s) {sorted(set(stale))} but "
+                f"the server registers {len(live)} "
+                f"({sorted(counts)} found in the text)")
 
     if problems:
         print("check_tools: FAILED")
         for p in problems:
             print(f"  - {p}")
-        print("  Fix ch16-mcp.adoc, or add the tool to the catalogue table.")
+        print("  Fix the page, or document the tool in docs/MCP.md.")
         return 1
 
-    print(f"check_tools: OK ({len(live)} live tools, all documented; "
-          f"quoted counts {sorted(set(counts))} consistent)")
+    print(f"check_tools: OK ({len(live)} live tools, all in docs/MCP.md; "
+          f"{len(calls)} tool calls in ch16-mcp.adoc, all live)")
     return 0
 
 

@@ -1,1835 +1,531 @@
 [[ch-mcp]]
-== RAPTOR from an AI Assistant
+== Working with an AI Assistant
 
-*Time: about 20 minutes. You need: RAPTOR Studio, and an MCP-capable AI
-assistant (Claude Code, Claude Desktop, OpenCode, or any other MCP
-client).*
+*Time: about 40 minutes, with about 3 minutes of runs on 2 cores (and 6
+more in Going further).*
+*New ideas: an assistant that drives the same tools, and how to ask and
+check.*
 
-RAPTOR Studio can act as an *MCP server* (Model Context Protocol), letting
-an AI assistant build, simulate, analyse, and compare reliability models
-on your behalf. You describe what you want in plain language; the
-assistant drives the engine and brings back numbers, tables, and a block
-diagram.
+////
+Checks (2026-12-27), raptor 0.12.0. Server: raptor mcp --workspace WS
+--allow-read DIR (stdio), driven by a Python MCP client (mcp 2.3.0):
+initialize, tools/list (111 tools), tools/call. DIR holds Hillside.rbds
+(WindFarm9 + rate:Crew_response=9, ch-cli) and update-2027Q1.txt. Every
+call and result in this chapter is from that session; the model and run
+ids are its own.
+- open_model("Hillside.rbds"): 88 blocks, 30 nodes. estimate_runtime
+  (200 runs, workers 2): 52.51 s.
+- start_run(num_runs=200, workers=2, attribution=true): done in 52.7 s.
+  CWA 0.9774542708054522, Availability 0.998191851794671: the ch-cli
+  digits (raptor run -n 200 -j 2). run_status summary: means, no SE.
+- downtime_drivers(top=5): system down 158.4 h a run (10 counted years)
+  in 20.6 outages; Grid_Connection 51.5 %, Substation_TX 48.4 % of system
+  downtime. Lost capacity: Grid 4.06 %, Substation_TX 3.82 %, Feeder_A
+  2.99 %, Feeder_B 2.87 %, Gearbox_05 2.53 %; causes: repair 54.9 %,
+  logistics delay 40.3 %, spare 3.65 %, people or equipment 1.2 %.
+  Hierarchies (run_story, all 12): 7.52 + 7.38 + 7.34 + 7.29 + 7.27 +
+  7.19 + 7.16 + 7.12 + 7.04 + 7.03 + 6.98 + 6.94 = 86.26 %; with 4.06 +
+  3.82 + 2.99 + 2.87 = 13.74 %: 100 %. Hand: Grid 87,600 / 4,400 = 19.9
+  failures x 4 h = 80 h a trial (story: 81.6 h of downtime; lost energy
+  3,464,628 / 43,200 = 80.2 h), 8.0 h a year / 197.5 = 4.05 % (4.06 %). 158.4 / 10 = 15.8 h a year of whole-farm outage = 8 %
+  of 197.5.
+- simulate(num_runs=200), workers left out: workers 1, sequential,
+  88.7 s; CWA 0.9775653 (SE 0.000201), Markdown 0.9776; against 0.977454:
+  +0.000111, SE sqrt(0.000178^2 + 0.000201^2) = 0.000268, 0.4 SE.
+- what_if(12 pitch changes, trials 200, workers 2), 101 s: base = the
+  ch-cli Hillside digits, scenario CWA 0.9764424637944786 (the ch-cli
+  Hillside-2027Q1 digits); delta -0.0010118 (SE 0.000271; "± 0.0271" pts
+  in the Markdown is 1 SE), P(better) 0.0125 %; x 8,760 = 8.9 h a year,
+  SE 2.4 h, 3.7 SE; $907 x 8.9 = $8,000. Availability -0.000189 (SE
+  0.000168): 1.1 SE, P(better) 13.2 %. Pairing cut the variance 4.76 %
+  (CWA), 7.18 % (availability). Unpaired SE (ch-cli) 0.000278.
+- annual_availability(below=0.97) on the start_run: availability: 25 of
+  2,000 years (1.25 %) below 97 % (text). Capacity (structured
+  capacity.pooled only): below 300, p_below 0.15 (95 % 0.135 to 0.166),
+  p50 0.97915, p5 0.95888, mean 0.977454. 0.15 x 10 = 1.5 years in a
+  ten-year contract; a P5 year loses (1 - 0.9589) x 8,760 = 360 h.
+- render_diagram: 1184 x 1600 px, label 6.1 px, legible false.
+  render_diagram_svg(run_id, layer=lost-capacity): 4 elements marked, 12
+  hierarchies rolled up; every element drawn red (the colour scale is the
+  largest element share, 4.06 %; each turbine's sum is about 7 %).
+- recommend_changes(run_id, top 3, trials 200, workers 2), 244 s: Base
+  rerun r_dde7ad14 seed 0; Substation_TX repair 240 -> 120 h: availability
+  +0.0499 points (SE 0.0106), 43.7 h less downtime a run,
+  lost_flow_avoided 21.69: 21.69 / 43,200 = 0.000502 CWA = 4.4
+  whole-farm h a year = $4,000; Grid repair halved +0.0496 (SE 0.014),
+  22.2; Grid life doubled +0.0345 (SE 0.016) "may help"; Feeder_A repair
+  halved +0.0029 "no measurable gain". what_if(block:Substation_TX.
+  repair_params=120,36, trials 200, workers 2), 97 s: CWA +0.000502 (SE
+  0.000146), x 8,760 = 4.4 h a year (SE 1.3 h), $907 x 4.4 = $4,000.
+- annual: a year is 8,760 h of the counted window after the 10-year
+  warm-up; 200 trials x 10 = 2,000. Reliability review: lag-1 correlation
+  of the years -0.04; 29 of 200 trials (14.5 %) miss no year, against
+  0.85^10 = 19.7 %; counted by trial the interval is 13.7 to 16.3 %.
+////
 
-This chapter covers installation, configuration for popular clients, the
-full tool catalogue, and worked examples.
+=== You will learn
 
-The server exposes *111 tools* (including the `ping` health check), a set of
-resources, and three prompts. A standalone guide to installing, connecting,
-concepts and task recipes is `docs/MCP.md`; the exhaustive, generated
-catalogue of every tool, parameter, return field and example is
-`docs/MCP-reference.md`, both in the repository.
+* Say what an AI assistant can do with RAPTOR Studio, and connect one
+  to the MCP server.
+* Give an assistant a study in plain words, and read the tool calls that
+  it makes.
+* Check an assistant's answer: the measure, the trials, the cores and the
+  SE.
 
-=== Prerequisites
+=== You need
 
-* *Python 3.12+* installed and on your PATH.
-* *RAPTOR Studio* installed (`pip install "raptor-studio[mcp]"`) or
-  running from a development checkout.
-* An AI client that speaks MCP (Claude Code, Claude Desktop, OpenCode, or
-  any client listed at https://modelcontextprotocol.io/clients).
+* <<ch-cli>> and <<ch-model-management>> finished. You also use the
+  two rankings of <<ch-drivers>>, the paired what-if of
+  <<ch-testing-fixes>>, the SE of a difference (<<ch-trials>>) and the
+  price of a lost whole-farm hour, $907 (<<ch-cost>>).
++
+opsmodel:WindFarm9[]
+* The folder of <<ch-cli>> that holds `Hillside.rbds` (WindFarm9 with
+  the funded call-out, a mean crew wait of 9 h) and `update-2027Q1.txt`.
+  This chapter calls it `~/hillside`.
+* An AI assistant that can use MCP servers, for example Claude Code or
+  Claude Desktop, and Python 3.12 or later.
 
-Optional:
+=== The story
 
-* *Qt's system libraries* — PySide6 is installed with the package, but
-  `render_diagram` (block diagram images) also needs the Qt runtime
-  libraries the operating system provides. On a headless server without
-  them the server still works; you just will not get images, and every
-  number still arrives as Markdown and JSON.
-* *uv* — recommended for running from a development checkout without
-  installing.
+The independent engineer (IE) of <<ch-model-management>> now has the
+model files, and sends more questions every week. To answer faster, the reliability engineer tries
+an AI assistant. The engineer still signs every answer, so a wrong
+number is the engineer's error.
 
-=== Installing the MCP server
+This week the IE asks four things:
 
-==== From PyPI
+. Where does the farm lose its energy?
+. Is the change from the 2027 Q1 data pack real, or noise?
+. The O&M contract checks 97 % each year. How often does a year miss it?
+. A diagram of the farm for the IE's report.
 
+=== Predict first
+
+. You ask the assistant to run Hillside with 200 trials. Does it give
+  the 0.977454 of <<ch-cli>>?
+. The assistant says that the data pack "is within the noise". Can that
+  be true for one measure and false for another?
+. A ten-year trial delivers about 97.7 % on average. How many years in
+  100 deliver less than 97 %: about 1, 5 or 15?
+
+=== New idea: an assistant that drives the same tools
+
+An *MCP server* (Model Context Protocol) is a program that gives an AI
+assistant a set of *tools*. A tool is one command with named arguments,
+for example `simulate(model_id, num_runs)`. The assistant chooses the
+tool and the arguments; the server runs it and sends back the result,
+as data and as text.
+
+The RAPTOR Studio MCP server uses the same engine as the GUI and the
+`raptor` command. So the assistant need not calculate a result itself:
+it asks the engine, and you can repeat each tool call. Some numbers in
+an answer are the assistant's own arithmetic on a result, for example a
+sum, a share or hours a year. Check those numbers yourself. The server
+has 111 tools in nine groups: workspace and lifecycle, build and edit,
+analysis, part types and libraries, simulation and what-if, diagram and
+annotations, results and tables, meta and documentation, and project
+health, sharing and versions. `read_doc` and `search_docs` read this
+book and the manuals, and `start_run` sends a long run to the
+background. The
+xref:mcp:mcp-reference.adoc[MCP tool reference] lists every tool.
+
+The assistant is a language model. It can misread the question, pick
+the wrong measure, drop the SE, or say more than the result shows. The
+server cannot know what you meant. That check is yours. The server calls
+a trial a *run* (`num_runs`), and the number of cores *workers*.
+
+=== Connect an assistant
+
+. Install the server: `python3 -m pip install "raptor-studio[mcp]"`
+  (on a system Python, use a virtual environment, or
+  `pipx install "raptor-studio[mcp]"`; see the MCP server guide). The
+  installers of the app do not include it.
+. Make a folder for the server's own copies of the models, for
+  example `~/raptor-models`. It never changes your files.
+. Connect your assistant. For Claude Code, give `~/hillside` with
+  `--allow-read`. Tool paths are then relative to it: `open_model`
+  refuses an absolute path and `~`. `claude mcp add` registers the
+  server for one folder: run it in the folder where you will start
+  Claude Code, or add `-s user`.
++
 [source,bash]
 ----
-pip install "raptor-studio[mcp]"
+claude mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models --allow-read ~/hillside
+----
+. Start a new session, and ask: "Ping RAPTOR." The `ping` tool answers
+  `pong`.
+
+*File → AI Assistant* in the app opens the
+xref:mcp:mcp-guide.adoc[MCP server guide]: other clients, options,
+HTTP and troubleshooting.
+
+In this chapter, a *request* is what the engineer types. We made each
+*tool call* with an MCP client, to show the calls that an assistant
+makes for the request. The calls and their *results* are real, but a
+real assistant can choose other calls or arguments. `...` marks text
+that is left out of a call or a result, and your ids differ. The boxes
+titled *An answer an assistant might give* are examples that we wrote.
+They are not output.
+
+=== Recipe 1: where does the farm lose its energy?
+
+Request:
+
+----
+Open Hillside.rbds. Run 200 trials on 2 cores in the background, with
+attribution. Where does the farm lose its energy? Give the share of the
+lost energy, not of the downtime, and show me the tool calls.
 ----
 
-The `[mcp]` extra installs the MCP SDK (`mcp>=2.2,<3`) and pydantic, and
-the `raptor-studio-mcp` console command. Verify it works:
+An assistant can open the model and start a background run with:
 
-[source,bash]
 ----
-raptor-studio-mcp --help
-----
-
-==== From a development checkout
-
-[source,bash]
-----
-cd /path/to/RaptorStudio
-pip install -e ".[mcp]"
+open_model(path="Hillside.rbds")
+start_run(model_id="m_5c356f1c", num_runs=200, workers=2, attribution=true)
 ----
 
-Or, without installing (using `uv`):
-
-[source,bash]
 ----
-uv run python -m raptor.mcp --help
+Started job `job_478b30376b` for 200 run(s) of the model's run length. Poll `run_status` with that id.
 ----
 
-There are three equivalent entry points, all leading to the same server:
+Then it asks for the progress until the job is done, about 50 s later:
 
-[source,bash]
 ----
-raptor-studio-mcp --workspace ~/raptor-models
-python -m raptor.mcp --workspace ~/raptor-models
-raptor-studio --mcp --workspace ~/raptor-models
+run_status(job_id="job_478b30376b")
 ----
 
-=== Configuring your AI client
+----
+Job `job_478b30376b`: **running** — 79/200 runs, 20.0s elapsed, about 30s left
+----
 
-By default the MCP server communicates over *stdio*: your AI client
-launches the server as a child process and speaks JSON-RPC to it.
-Configuration means telling the client the command and arguments. The
-server can also serve MCP over HTTP; see <<mcp-http>>.
+----
+run_status(job_id="job_478b30376b")
+----
 
-.From the app
+----
+Job `job_478b30376b`: **done** — 200/200 runs, 52.7s elapsed, run `r_909443fb`
+----
+
+Then the drivers:
+
+----
+downtime_drivers(run_id="r_909443fb", top=5)
+----
+
+----
+2 elements cause 99.9 % of system downtime: Grid_Connection 51.5 %, Substation_TX 48.4 %; others 0.11 %. ...
+
+System down 158.4 hours a run in 20.6 outages (200 runs)
+...
+Lost energy 85,320,254 (flow x time) a run, from 200 runs
+By cause: hands-on repair 54.9 %, logistics delay 40.3 %, waiting for a spare 3.65 %, waiting for people or equipment 1.2 %
+
+Element                  Lost capacity     Share
+Grid_Connection              3,464,628     4.06%
+Substation_TX                3,261,114     3.82%
+Feeder_A                     2,549,184     2.99%
+Feeder_B                     2,448,491     2.87%
+Gearbox_05                   2,160,955     2.53%
+----
+
+For the turbines, the Story of the run:
+
+----
+run_story(run_id="r_909443fb")
+----
+
+----
+Delivered capacity fraction: 97.75 %
+...
+By hierarchy (share of lost capacity):
+  T05                       7.52 %  7 inside, 0 started an outage
+  T10                       7.38 %  7 inside, 0 started an outage
+...
+  T08                       6.94 %  7 inside, 0 started an outage
+----
+
+Together, the 12 turbines cause 86.3 % of the lost energy.
+
+.An answer an assistant might give (an example, not output)
+====
+The turbines cause 86 % of the lost energy, about 7 % each, and the
+grid connection, the substation and the two feeders cause 14 %. Of the lost
+energy, 55 % is hands-on repair and 40 % the waits before and after a
+repair. Run `r_909443fb`, 200 trials, 2 workers.
+====
+
+*What the engineer checks:*
+
+* *The run.* The structured result of `run_status` has
+  `summary.Capacity_Weighted_Availability` 0.9774542708 (the text does
+  not show it): the digits of `raptor run -n 200 -j 2` in <<ch-cli>>.
+* *The ranking.* The first line is the share of *system downtime*
+  (the whole farm exports nothing). The answer uses the lost-energy
+  ranking, as asked; the first line would point the IE at the wrong part
+  (<<ch-drivers>>).
+* *A hand check.* The grid connection fails every 4,400 h on average
+  and is repaired in 4 h. In the 87,600 h that a trial counts, that is
+  87,600 ÷ 4,400 × 4 = 80 h with the whole farm out (the run: 81.6 h
+  of downtime, 80.2 h of lost energy), or 8.0 whole-farm hours a year.
+  Of the 197.5 whole-farm hours lost a year ((1 − 0.977454) × 8,760,
+  <<ch-cli>>), that is 4.05 %: the tool says 4.06 %.
+
+Whole-farm outages (158.4 ÷ 10 = 15.8 h a year) are only 8 % of the
+lost energy: the rest goes while the farm runs on fewer turbines.
+
+=== Recipe 2: is the data pack outside the noise?
+
+Request:
+
+----
+Apply update-2027Q1.txt to Hillside as a what-if: 200 paired trials on
+2 cores. Is the change outside the noise?
+----
+
+An assistant can read the file (Claude Code reads local files itself)
+and give its 12 lines to `what_if`:
+
+----
+what_if(model_id="m_5c356f1c", name="2027 Q1 data pack", trials=200, workers=2,
+        changes=["block:Pitch_01.fail_params[0]=3500", ..., "block:Pitch_12.fail_params[0]=3500"])
+----
+
+----
+| Metric | Base | Scenario | Change | P(better) |
+|---|---|---|---|---|
+| Availability | 99.819 % | 99.8 % | -0.0189 pts ± 0.0168 | 13.2 % |
+...
+| Delivered capacity fraction | 97.745 % | 97.644 % | -0.101 pts ± 0.0271 | 0.0125 % |
+| Lost flow | 973.976 | 1,017.69 | +43.7101 ± 11.7 | 0.0125 % |
+
+No scenario improves delivered capacity fraction; the least harmful, 2027 Q1 data pack, changes it by -0.101 points.
+Pairing cut the variance by 7.18 % (availability), ... 4.76 % (delivered capacity fraction) and 4.76 % (lost flow).
+----
+
+It took 101 s. Each ± is one SE.
+
+.An answer an assistant might give (an example, not output)
+====
+The change is within the noise: the availability falls by only 0.019
+points, about 1 SE.
+====
+
+*What the engineer catches.* The answer is true for the availability,
+and the availability is the wrong measure. A pitch fault never stops
+the whole farm, so the availability cannot see it: its −0.019 points,
+1.1 SE, is noise from the shifted random numbers (<<ch-cli>>). The
+request did not name the measure, and the assistant took the first
+row. Asked again for the delivered capacity fraction, in whole-farm
+hours a year with its SE, the same result answers:
+
+* −0.00101 × 8,760 = 8.9 whole-farm hours a year, SE 0.00027 × 8,760 =
+  2.4 h: 3.7 SE, real. At $907 an hour, about $8,000 a year (SE about
+  $2,000).
+* Base and scenario are the two runs of <<ch-cli>>, to the digit. The
+  paired SE (0.00027) is close to the 0.00028 of <<ch-cli>>: 3.7 SE
+  here, 3.6 SE there. Pairing cut the variance by only 5 %.
+
+That answers guess 2: yes. The same change can be noise in one measure
+and real in another.
+
+=== New idea: ask well, and check
+
+A good request names what you would give the command line:
+
+* *The measure*: availability, delivered capacity fraction, cost, ...
+* *The trials and the cores.* Left out, the server uses the trials in
+  the model (Hillside holds 1,000, about 7 minutes on one core) and, for
+  a model of this size, one core. One core gives
+  another sample (<<ch-trials>>). Here, `simulate(num_runs=200)` with no
+  cores gives 0.977565 (SE 0.00020), not 0.977454: 0.4 SE apart, and
+  neither is wrong. Ask for `workers=2` to get the digits of `-j 2` and
+  of the GUI on more than one core. That answers guess 1: only if you
+  ask for it.
+* *The SE with every mean*, and the SE of the difference with every
+  difference.
+* *The tool calls*, so that you can repeat any number.
+
+Then check the answer against the result, not against the words:
+
+* Is the measure the one that you asked for?
+* Do the trials, the cores and the run id agree with the request?
+* Does a hand figure agree with the result, allowing for the SE?
+* Does the answer say more than the result? A ranking says what
+  happened, not what a change would do.
+
+The text of a result rounds (`simulate` prints 0.9776). For digits, ask
+for the structured result.
+
+=== Recipe 3: the guarantee, year by year
+
+Request:
+
+----
+Use run r_909443fb. The contract checks the delivered capacity fraction
+each year against 97 %. What share of years misses it? Give the
+interval.
+----
+
+----
+annual_availability(run_id="r_909443fb", below=0.97)
+----
+
+----
+A typical year has availability 99.92 %; one in twenty is below 99.7 % and the worst seen was 94.21 %. 25 of the 2,000 years (1.25 %) fall below 97 %; ...
+Weighted by capacity, a typical year delivers 97.91 % of the flow, one in twenty less than 95.89 %.
+...
+----
+
+A *year* here is 8,760 h of the counted window, after the 10-year
+warm-up: 10 years in each of the 200 trials. The text gives the share
+below 97 % for the availability only. The structured result has it for
+the energy too:
+
+----
+"capacity": {"pooled": {"n": 2000, "mean": 0.977454..., ..., "p5": 0.95887..., ..., "p50": 0.97914..., ...,
+  "below": 300, "p_below": 0.15, "p_below_low": 0.13502..., "p_below_high": 0.16631..., ...}, ...}
+----
+
+.An answer an assistant might give (an example, not output)
+====
+About 15 % of contract years deliver less than 97 % (95 % interval
+13.5 % to 16.6 %): about 1.5 years in a ten-year contract. The 1.25 %
+in the summary is the availability, not the energy.
+====
+
+*What the engineer checks.* The request named the measure, so the
+right field was read. Without it, "1.25 %" was the easy answer, twelve
+times too small. The mean of the years is 0.977454, the
+run's own figure. The mean hides the bad
+years: 1 year in 20 delivers less than 95.9 %, that is, loses more than
+360 whole-farm hours. That answers guess 3: about 15.
+
+=== Recipe 4: a diagram for the report
+
+Request:
+
+----
+Draw the Hillside diagram for the IE's report.
+----
+
+----
+render_diagram(model_id="m_5c356f1c")
+----
+
+----
+Diagram of **Hillside** — 1184×1600 px, 22 element(s) in view. Label text ≈ 6.1 px (NOT legible — zoom in on a subsystem with zoom_to). ...
+----
+
+The PNG is in the workspace. Its labels are too small, so a good
+assistant draws parts again with `zoom_to`, or a turbine with
+`hierarchy`. `render_diagram_svg` with `layer="lost-capacity"` and the
+run id prints each element's share of the lost energy, red from 2/3 of
+the largest block share. Each turbine's sum (about 7 %) is above the
+largest block (4.06 %), so all is red: read the numbers, not the
+colours.
+
+=== Decide what the assistant may do alone
+
+The engineer writes the rule for the team:
+
+[cols="3,2,3",options="header"]
+|===
+|Work |The assistant alone? |What a person checks
+|Run a named study, read a report, draw a diagram, read the docs |Yes |One number a week, again with `raptor`
+|Rank causes, test a change with `what_if` |Drafts |The measure, the ranking, the SE
+|Change a model, make a share-safe copy |Proposes |`raptor diff` before the file is kept
+|Words to the IE, the owner or the board |Drafts |A person reads the results and signs
+|===
+
+This week's reply, each number checked against its tool call: the
+turbines cause 86 % of the lost energy; the data pack costs 8.9
+whole-farm hours a year (SE 2.4 h), about $8,000; about 15 % of years
+miss 97 %.
+
+.Limits of these tools
 [NOTE]
 ====
-*File ▸ AI Assistant* in RAPTOR Studio opens the Reference Manual's
-xref:reference-topics:standards-and-fidelity.adoc#ai-assistant[AI assistant section], with links
-to this chapter and the generated MCP reference. The installer build does
-not include the server; install the `[mcp]` extra shown above.
+* *The model's limits stay*: those of <<ch-cli>> (constant wind, one
+  data pack).
+* *Summaries put availability first.* The first line of
+  `downtime_drivers`, the text of `annual_availability` and the
+  verdicts of `recommend_changes` describe the whole-farm outages. For
+  an energy question, ask for the lost-capacity fields.
+* *The conversation leaves your computer.* The server runs locally, but
+  its results go to the assistant's provider, and a result can carry
+  the model's notes, such as Hillside's rate descriptions. If a contract
+  forbids that, give the assistant the share-safe copy of
+  <<ch-model-management>>: it gives the same digits.
+* *Words are not results.* Keep the run ids and tool calls with the
+  answer.
 ====
 
-==== Claude Code
+=== Check your understanding
 
-Claude Code is Anthropic's terminal-based coding agent. Register the
-server with:
+. The assistant reports a delivered capacity fraction of 0.977565 for
+  Hillside. A colleague's `raptor run -n 200 -j 2` gives 0.977454. Is
+  one wrong? What do you ask the assistant?
+. An assistant answers Recipe 1 with "the grid and the substation cause
+  99.9 % of it". Which ranking did it read? What share of the lost
+  energy do the two lose?
+. *By hand:* the contract checks each of its 10 years. With 15 % of
+  years below 97 %, how many years do you expect to miss? Why can you
+  not say "the chance of no missed year is 0.85^10^"?
 
-[source,bash]
+.Answers
+[%collapsible]
+====
+. *Neither.* It is the one-core sample, the server's default for this
+  model. The difference, 0.00011, is 0.4 SE of the difference. Ask for
+  `workers=2` to get the digits of `-j 2`, and for the tool call.
+. *The share of system downtime.* Of the lost energy, the grid and the
+  substation lose 4.06 % + 3.82 % = 7.9 %.
+. *About 1.5 years* (10 × 0.15). 0.85^10^ = 0.20 assumes the years
+  are independent. Do not assume it: count the trials. With
+  `include_runs=true`, 29 of the 200 trials (about 15 %) miss no year.
+====
+
+=== Going further: let the assistant propose the fixes
+
+`recommend_changes` proposes one change for each top driver of a run,
+and tests each with paired trials:
+
 ----
-claude mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models
-----
-
-Or, from a development checkout without installing:
-
-[source,bash]
-----
-claude mcp add raptor-studio -- uv run python -m raptor.mcp --workspace ~/raptor-models
-----
-
-Verify the server is registered:
-
-[source,bash]
-----
-claude mcp list
-----
-
-You should see `raptor-studio` in the list. Start a new Claude Code session and
-ask it about RAPTOR — it will discover the available tools automatically.
-
-To remove the server:
-
-[source,bash]
-----
-claude mcp remove raptor-studio
-----
-
-==== Claude Desktop
-
-Claude Desktop is Anthropic's GUI application. Edit the configuration file
-directly:
-
-* *macOS:* `~/Library/Application Support/Claude/claude_desktop_config.json`
-* *Windows:* `%APPDATA%\Claude\claude_desktop_config.json`
-
-Add the `raptor` server:
-
-[source,json]
-----
-{
-  "mcpServers": {
-    "raptor-studio": {
-      "command": "raptor-studio-mcp",
-      "args": ["--workspace", "/home/you/raptor-models"]
-    }
-  }
-}
+recommend_changes(model_id="m_5c356f1c", run_id="r_909443fb", top=3, trials=200, workers=2)
 ----
 
-If `raptor-studio-mcp` is not on your PATH (for example, in a virtual
-environment), use the full path:
-
-[source,json]
 ----
-{
-  "mcpServers": {
-    "raptor-studio": {
-      "command": "/path/to/venv/bin/raptor-studio-mcp",
-      "args": ["--workspace", "/home/you/raptor-models"]
-    }
-  }
-}
+Substation_TX: halve the repair time  [clearly helps]
+  change: block:Substation_TX.repair_params=120,36
+  gain:   availability +0.0499 points (± 0.011, P(better) 100 %)
+          downtime 43.7 hours less a run
+...
+Feeder_A: halve the repair time  [no measurable gain]
+...
 ----
 
-From a development checkout with `uv`:
-
-[source,json]
-----
-{
-  "mcpServers": {
-    "raptor-studio": {
-      "command": "uv",
-      "args": [
-        "run", "--directory", "/path/to/RaptorStudio",
-        "python", "-m", "raptor.mcp",
-        "--workspace", "/home/you/raptor-models"
-      ]
-    }
-  }
-}
-----
-
-Restart Claude Desktop after editing the config. The *raptor* server will
-appear under the MCP icon.
-
-==== OpenCode
-
-OpenCode supports MCP servers via its configuration. Add the server under
-`mcp.servers` in your `opencode.json`:
-
-[source,json]
-----
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "raptor-studio": {
-        "type": "local",
-        "command": [
-          "raptor-studio-mcp",
-          "--workspace", "/home/you/raptor-models"
-        ]
-      }
-    }
-  }
-}
-----
-
-Or, from a development checkout:
-
-[source,json]
-----
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "raptor-studio": {
-        "type": "local",
-        "command": [
-          "uv", "run", "--directory", "/path/to/RaptorStudio",
-          "python", "-m", "raptor.mcp",
-          "--workspace", "/home/you/raptor-models"
-        ]
-      }
-    }
-  }
-}
-----
-
-Or let OpenCode write the entry for you:
-
-[source,bash]
-----
-opencode mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models
-opencode mcp list
-----
-
-OpenCode reloads its configuration when the file is saved; there is no
-need to restart the session.
-
-==== Other MCP clients
-
-Any client that speaks MCP over stdio (or HTTP) will work. The generic recipe is:
-
-[source,bash]
-----
-raptor-studio-mcp --workspace /path/to/workspace
-----
-
-For clients that need a JSON config, the minimal form is:
-
-[source,json]
-----
-{
-  "command": "raptor-studio-mcp",
-  "args": ["--workspace", "/path/to/workspace"]
-}
-----
-
-*Development / Inspector.* To test the server interactively (needs Node.js):
-
-[source,bash]
-----
-npx @modelcontextprotocol/inspector raptor-studio-mcp --workspace ~/raptor-models
-----
-
-This opens the MCP Inspector, where you can call every tool by hand and
-inspect its inputs and outputs.
-
-=== Command-line options
-
-[cols="1,1,3",options="header"]
-|===
-| Flag | Default | Description
-
-| `--workspace PATH`
-| `~/.local/share/raptor-studio/mcp`
-| Directory where models, runs, and renders are stored.
-
-| `--transport {stdio,http}`
-| `stdio`
-| Transport protocol. `http` serves MCP Streamable HTTP; see <<mcp-http>>.
-
-| `--read-only`
-| off
-| Refuse every tool that would create, edit or delete a model, or export a
-  file. Opening models, analysing them and running simulations stay
-  allowed (they never change your source files), so `--read-only` is the
-  right mode for exploring the examples safely.
-
-| `--no-render`
-| off
-| Do not expose `render_diagram`. Use on machines without Qt/PySide6, or
-  when you do not want PNG output. `render_diagram_svg` needs no Qt and
-  stays available; everything else still works.
-
-| `--allow-write PATH`
-| (none)
-| Extra directory `save_model_as` may write to, outside the workspace. Can
-  be repeated.
-
-| `--allow-read PATH`
-| (none)
-| Extra directory `open_model` may read model files from. The workspace and
-  bundled examples are always readable; without this, arbitrary host paths
-  are refused. Can be repeated.
-
-| `--retain-days N`
-| 30
-| Days to keep run and render artefacts before automatic cleanup. Models
-  are kept indefinitely.
-
-| `--max-runs N`
-| 5000
-| Hard cap on `num_runs` per `simulate`, `sweep_parameter`, and
-  `compare_models` call.
-
-| `--log-level LEVEL`
-| `INFO`
-| Logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
-|===
-
-Nothing outside the workspace is ever written unless `--allow-write`
-permits it; `open_model` only reads the workspace, bundled examples and
-`--allow-read` directories. Over stdio the server listens on no network
-port.
-
-[[mcp-http]]
-==== Serving over HTTP
-
-Use HTTP when several clients share one server, or the server runs in a
-container:
-
-A token is required. Make one and keep it private:
-
-[source,bash]
-----
-head -c 32 /dev/urandom | base64 > ~/.raptor-token
-chmod 600 ~/.raptor-token
-raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
-----
-
-The endpoint is `http://127.0.0.1:8765/mcp` by default. The server is
-careful about what it exposes:
-
-* It refuses to start without a bearer token (`--token-file FILE` or
-  `--token-env VAR`, at least 16 characters). `--allow-unauthenticated` waives
-  this on loopback for a single-user machine, because any local process can
-  then reach the workspace; it never applies to another `--host`.
-* It binds to the loopback address unless you give `--host`.
-* Every request must carry `Authorization: Bearer <token>`; others get 401.
-  A client address that sends ten wrong tokens in a minute is locked out for a
-  minute (429).
-* All clients of one server share one workspace: run one server (and token)
-  per person or project.
-* Browser cross-origin calls are blocked unless you list the origin with
-  `--allow-origin`, and the Host header is checked against DNS rebinding.
-* `--tls-cert` and `--tls-key` together serve HTTPS. A non-loopback bind
-  refuses plaintext HTTP unless you explicitly pass
-  `--allow-insecure-http`; without TLS the bearer token and model data
-  would cross the network in clear text.
-* Request bodies are capped (8 MiB) and at most two long-running jobs
-  (simulate, sweep, compare, `start_run`) run at once. At most four
-  `start_run` jobs may be queued or running; a fifth is refused with
-  `limit_exceeded`.
-* `--port 0` picks a free port and prints the URL as the first line of
-  output, which is handy in scripts.
-
-[cols="1,1,3",options="header"]
-|===
-| Flag | Default | Description
-
-| `--host HOST` | `127.0.0.1` | Bind address.
-| `-p`, `--port PORT` | `8765` | TCP port.
-| `--path PATH` | `/mcp` | Endpoint path.
-| `--token-file FILE`, `--token-env VAR` | none | Bearer token source (required).
-| `--allow-origin ORIGIN` | none | Allowed browser origin; repeatable.
-| `--tls-cert FILE`, `--tls-key FILE` | none | Serve HTTPS.
-| `--allow-unauthenticated` | off | Serve loopback with no token (single-user machines only).
-| `--allow-insecure-http` | off | Permit plaintext HTTP on a non-loopback bind (not recommended).
-|===
-
-=== Verifying the server works
-
-. *Check the tool list.* Ask your assistant "What RAPTOR tools do you
-  have?" or, in the MCP Inspector, click *Tools*. You should see the tools
-  listed below: 111 including `render_diagram`, `render_diagram_svg` and
-  `ping`, or 110 when `--no-render` hides the PNG diagram tool.
-
-. *Ping the server.* Ask the assistant to "ping RAPTOR" or call the `ping`
-  tool manually. It should return `"pong"`.
-
-. *List distributions.* Ask "What distributions does RAPTOR support?" or
-  call `list_distributions`. You should get all 22 supported distributions
-  with parameter names and valid ranges.
-
-If the server does not appear, see <<mcp-troubleshooting>>.
-
-[[mcp-tools]]
-=== Available tools
-
-The tables below are the task tour. The generated
-`docs/MCP-reference.md` is the authoritative catalogue for every parameter,
-default, return field and example; it is built from the live server and
-checked in CI. Use this chapter to choose a workflow, and the reference when
-you need the exact argument shape.
-
-==== Workspace and lifecycle
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `list_models`
-| List open models (and bundled examples) with their `model_id`,
-  block/node counts, and source.
-
-| `open_model`
-| Copy a `.rbds`/`.rbd` file into the workspace and return a handle. Also
-  accepts an example name like `MotorDemo`. The original file is never
-  mutated.
-
-| `create_model`
-| Create a new model from a template: `blank`, `series`, `parallel`, or
-  `k_of_n`.
-
-| `save_model_as`
-| Save a model to a path inside the workspace (or an `--allow-write`
-  directory). `.rbds` by default; `.rbd` export validates first and
-  refuses on error.
-
-| `export_awb`
-| Write an Isograph Availability Workbench `.awb` project. `dry_run`
-  reports substitutions/partial mappings/drops without writing; `sidecar`
-  preserves RAPTOR-only metadata; `normalize_out` writes a matched reduced
-  RAPTOR model for a fair comparison.
-
-| `import_awb`
-| Open an `.awb` project as a model. A matching `.awb.raptor.json` sidecar
-  restores RAPTOR-only metadata when the file hash still matches.
-
-| `close_model`
-| Close one or more models (a single id or a list), optionally deleting
-  their files irreversibly.
-
-| `delete_file`
-| Delete a file previously exported with `save_model_as` (inside the
-  workspace or an `--allow-write` directory).
-
-| `workspace_info`
-| Return the workspace root, allowed write directories, retention and
-  limits. Relative `save_model_as` paths resolve against the root.
-|===
-
-==== Building and editing
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `build_model`
-| Create a whole model in one call from a friendly `.rbds` JSON spec
-  (`blocks`, `nodes`, `events`, `hierarchies`, `links`, `system`, `experiment`, `rates`,
-  `spare_pools`, `resources`, `triggers`, `phases`, `annotations`). Ids are
-  assigned, links wired, counts synced, auxiliary sections and annotations
-  placed, and the result validated. Check `validation.runnable` — a
-  structurally successful build can still carry engine-gate errors.
-  `.rbds` is the preferred format; only export `.rbd` when explicitly
-  asked. For a large spec pass `spec_path`, a JSON file inside the workspace,
-  instead of the inline `spec` (exactly one of the two).
-
-| `describe_model`
-| Read back the model: counts and topology (`summary`), or every element
-  including links (from/to + `nom_flow`/`max_flow`), node `type`/`k`/`n`/
-  `full_flow`/`div_flow`, and system settings (`full`).
-
-| `list_hierarchies`
-| List every hierarchy level with its id, name, parent id, depth and block
-  count. Use the id as `parent`/`level` or as `Hier:<id>`; id 0 is the top
-  level.
-
-| `get_element`
-| Read one block, node, event, hierarchy or link back in full, using the
-  same friendly names `update_element` accepts. A block returns its
-  upstream/downstream neighbours, `failure` and `repair` (distribution
-  name, named parameters, mean and standard deviation), any delay before
-  or after repair, `sparing`, `maintenance` and `dependency`. `detail=full`
-  adds costs, growth/decay and standby stress.
-
-| `diff_models`
-| Say what is different between two open models: elements added, removed,
-  renamed or changed (distributions are described in words), connections
-  added or removed, hierarchy moves, k-of-n changes, and system settings,
-  rates, spare pools, resources, triggers and phases. It compares the
-  models themselves and runs nothing; `compare_models` compares their
-  *results*. Layout and file-reader bookkeeping are left out unless
-  `ignore` is `[]`. `detail=summary` caps the field changes at 50
-  (`truncated` says whether there are more); `detail=full` returns all of them.
-
-| `add_elements`
-| Add many blocks, nodes or events with one save. Each item is a `kind`
-  (`block`, `node` or `event`) plus the same fields its single add tool
-  takes. Items are created in list order, so a later item's `after` can
-  wire it to an earlier one. The batch is atomic: a refused item restores
-  the model.
-
-| `add_block`
-| Add a block. `parent` is the id of the hierarchy to put it *inside*
-  (0, the default, is the top level) — read the ids from the
-  `Hierarchies` table `describe_model(detail='full')` prints. `after`
-  wires the new block downstream of an existing element, so you can lay a
-  chain in one call instead of `add_block` + `connect`.
-  `fail_dist`/`repair_dist` are codes from `list_distributions` (a
-  `Binomial` is code 3 and takes `(trials, probability)`, not a mean) and
-  must be given with their `+*_params+`. Leave them out and the block takes
-  the model's own block defaults, or your workspace's
-  `configure_block_defaults` if you set one.
-  A new block inherits *nothing* from other blocks — not another
-  component's distributions, and not its hierarchy. Duplicate names and
-  unknown distribution codes are refused outright; recoverable problems
-  (a `parent` naming no hierarchy) come back in `warnings`.
-
-| `add_node`
-| Add a `start`/`regular`/`end`/`in`/`out` node, with `k` for k-of-n. A
-  node's `n` comes from its incoming links, so wire the voting blocks
-  *into* the node and set `k` explicitly; `-1` is the "never set" sentinel
-  and behaves as 1-of-N (not "all paths").
-
-| `add_event`
-| Add an event with a probability.
-
-| `add_hierarchy`
-| Create an empty hierarchy — a sub-model boundary — *with its In and Out
-  markers already correct*. Doing that by hand through `build_model` means
-  declaring `in_id`/`out_id`, two marker nodes whose own `parent` is the
-  hierarchy's id (not the enclosing level), and their link counts; get any
-  of it wrong and the engine crashes on load with an unhelpful `KeyError`.
-  The hierarchy starts empty: add contents with
-  `add_block(parent=<hier_id>)`, then `connect` the In marker to the first
-  element and the last element to the Out marker.
-
-| `collapse_selection`
-| Wrap elements you *already have* into a new hierarchy in one call — the
-  API counterpart of the GUI's *Collapse Selection*. Internal links travel
-  down a level untouched; each boundary link is split so the outside half
-  keeps its id and an inside half is added off the In/Out marker. Start,
-  End and In/Out nodes are refused. This is the fastest way to produce
-  the "three ovals" figures of <<ch-hierarchy>>.
-
-| `connect`
-| Link two elements (by name or `["Block", id]`).
-
-| `connect_many`
-| Create many links with one save. Endpoints use the same forms as
-  `connect`; the batch is atomic and the model is written once. Returns
-  the new link ids with their from/to endpoints.
-
-| `update_element`
-| Update any friendly `.rbds` field on a `Block`/`Node`/`Event`/`Link`
-  (links carry capacity: `nom_flow`, `max_flow`, `cap_pri`), including
-  sparing, PM, dependency, costs, and indexed forms like
-  `repair_params[0]`. Returns a compact `{changed, warnings, element}`;
-  `full=true` returns the whole row.
-
-| `update_elements`
-| Update many elements with one save, using the same `selector`/`patch`
-  semantics as `update_element`. On a large model this turns one write
-  per element into one write for the batch. Atomic: any refused item
-  restores the model and writes nothing.
-
-| `delete_element`
-| Delete an element; with `reconnect=true`, rewire adjacent links.
-
-| `delete_elements`
-| Delete many elements with one save. `reconnect` behaves as for
-  `delete_element`; a refused selector restores the model. Returns the
-  deleted selectors and the number of links removed.
-
-| `delete_link`
-| Delete one link by id, leaving both elements (and their other links)
-  in place.
-
-| `move_element`
-| Move a block, node, event or hierarchy to another hierarchy level
-  (`parent=0` for the top level). A hierarchy cannot be moved into
-  itself or a descendant.
-
-| `undo_last_edit`
-| Step one edit back (multi-step: call again to go further back).
-
-| `redo_last_edit`
-| Step one edit forward again after `undo_last_edit`.
-|===
-
-==== Model features
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `configure_sparing`
-| Set a block's sparing mode (`infinite`, `custom`, `pool`) with stock,
-  restock interval, emergency time, and SLO.
-
-| `configure_maintenance`
-| Configure preventive maintenance: interval, duration distribution,
-  trigger, and deferral flags.
-
-| `configure_phases`
-| Define mission phases and per-element per-phase states (always built
-  through the builder, never hand-written). `mode=replace` (default)
-  rewrites the list, `mode=add` appends a phase, `mode=remove` deletes
-  the phases named in `remove`; `unassign` clears an element's phasing
-  and phase cells.
-
-| `manage_spare_pools`
-| Create, list, edit or delete the spare pools `configure_sparing(mode="pool")`
-  draws from: stock, restock interval, emergency shipping time, SLO and
-  costs. The pool's stock is what governs a pooled block.
-
-| `manage_resources`
-| Create, list, edit or delete resource pools (shared crew/equipment) with
-  `num_in` and cost fields — the names a block's `resource_name` points at.
-
-| `manage_triggers`
-| Create, list, edit or delete triggers used by triggered preventive
-  maintenance.
-
-| `configure_system`
-| System-level settings: run length, number of runs, termination type,
-  units, weak-link/cost/capacity analysis, GY/YR thresholds, random
-  streams, and `display_unit`.
-
-| `manage_rates`
-| Maintain the model's named Rates library: list, add, update, delete or
-  rename reusable expressions with a human-readable basis. A rename
-  rewrites the field and rate links recorded under the old name.
-
-| `configure_block_defaults`
-| Set the distributions `add_block` uses when you don't name any — the
-  MCP equivalent of the GUI's *Block Defaults* button. `list` shows the
-  current settings, `set` stores the fields you supply, `clear` forgets
-  them. Set your house values once instead of restating four numbers on
-  every `add_block`. Precedence at placement time: your `add_block`
-  arguments, then these defaults, then the model's own block template row.
-|===
-
-==== Annotations
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `add_annotation`
-| Add a drawing annotation — `text`, `rect`, `ellipse` or `arrow`. Place it
-  next to an element or another annotation with `adjacent_to` (a
-  block/node/event/hierarchy name, `Kind:id`, `Annotation:<id>` or a unique
-  annotation label) plus `location`
-  (`right`/`left`/`above`/`below`/`center`, default `above`) and `gap` — it is anchored,
-  and moves with the target when it is dragged or `auto_layout` runs.
-  `center` puts it over the target and ignores `gap`. Or place it by
-  coordinates with `x`/`y`, in scene pixels or, with `units="model"`, the
-  model's own coordinates. An arrow connects two things with
-  `from_`/`to` (an element or `Annotation:<id>`); each end is independent,
-  so name one and give the other as `x2`/`y2` (or `x1`/`y1`) to leave it
-  free. An attached end stops at its target's edge, not its centre. Styling (colours, border,
-  font, `line_style`) goes in `style`. Annotations exist only in `.rbds`;
-  `.rbd` export drops them.
-
-| `add_comment_note`
-| Turn an element's stored Comment into a canvas text note with a
-  `comment_of` link, as the GUI does. One note per element; calling again
-  returns the existing note id. Works for blocks, nodes, events and
-  hierarchies.
-
-| `list_annotations`
-| List a model's annotations, optionally filtered by hierarchy `parent`,
-  with geometry and any `anchor` (target/location/gap, or from/to).
-
-| `update_annotation`
-| Patch one annotation's text/style/geometry, or re-anchor it (supply
-  `adjacent_to` or `from_`/`to`; `location`/`gap` alone keeps the existing
-  anchor).
-
-| `delete_annotation`
-| Delete one annotation by id.
-|===
-
-==== Analysis
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `validate_model`
-| Structural and parameter pre-flight. Returns errors, warnings, and a
-  runnable flag. Warns about an annotation whose anchor no longer leads
-  anywhere (target deleted or renamed ambiguously, empty, or a cycle).
-
-| `analytical_analysis`
-| Exact static solution for the subset where it exists: series, parallel,
-  mixed, k-of-n, bridge networks and hierarchies. `mode="reliability"` is
-  non-repairable `R(t)` with PDF, hazard, MTTF, BX life and exact importance;
-  `mode="availability"` is steady-state availability with independent,
-  perfectly repaired components. Refuses PM, spares, resources and
-  non-Bernoulli events, and refuses dependencies, standby or phases until a
-  treatment is given: `dependencies="up"\|"down"`, `standby="active"\|"absent"`
-  or `phase=N`. Names the first offender.
-
-| `advise`
-| Say what looks wrong or unwise in a model, most important first: redundancy
-  that cannot work, placeholder data, spares or crews that cannot meet
-  demand, maintenance that cannot pay off, too few runs. With `run_id`, add
-  what the run says (precision, what drives the downtime) and judge it
-  against `targets`. Each finding has a rule id, a method (exact,
-  statistical or an estimate) and, where there is one, a fix.
-
-| `list_advisor_rules`
-| List every Advisor rule with its level, method and phase.
-
-| `apply_fix`
-| Apply one finding's suggested fix as a single undoable edit.
-
-| `ignore_finding`
-| Dismiss a finding that does not apply to this model (one target, or every
-  finding of a rule), with the reason; or bring it back with
-  `restore=True`. The entry is saved in the model, so `advise` and the
-  application stop showing it for everyone and list it under `ignored`.
-
-| `downtime_drivers`
-| For a run made with `attribution=True`: each element's share of system
-  downtime, of outages and of failures, split by cause (repair, waiting for
-  a spare, waiting for people or equipment, logistics, maintenance), and the
-  commonest outage paths.
-
-| `annual_availability`
-| For a run made with `attribution=True`: availability year by year (or for
-  any period length) with percentiles, pooled and by year number, the worst
-  periods, and how often a period falls below a given availability.
-
-| `run_story`
-| The answer-first Story of a finished run: headline against target, the
-  run-to-run dots, the top drivers, the top findings, six key numbers and
-  provenance. The same object the application's Story tab paints and
-  `raptor explain --story` prints.
-
-| `run_chart`
-| One chart of a finished run as a `ChartSpec`, with its numbers in the
-  text; `render_svg=True` adds the figure as SVG. Names include `trial-outcome`, `ecdf`,
-  `convergence`, `availability-ladder`, and, with `attribution=True`,
-  `downtime-pareto`, `downtime-waterfall`, `outage-histogram`,
-  `frequency-duration`, `downtime-treemap`, `outage-anatomy` and
-  `ensemble-ribbon`.
-
-| `what_if`
-| Compare a changed model with Base using paired trials: each metric's
-  scenario value, the paired difference with its standard error, the chance
-  the scenario is better, the variance pairing cut, and requirement
-  verdicts. The open model is never modified.
-
-| `recommend_changes`
-| One tested change for each of the `top` downtime drivers, chosen from the
-  cause behind its outages: the `PATH=VALUE` change, the paired availability
-  gain with its standard error and chance of being better, the downtime
-  saved per run, the unit cost the model holds (null when it holds none)
-  and a verdict. The open model is never modified.
-
-| `optimise_spares`, `optimise_pm`, `optimise_resources`
-| The optimisers of `raptor optimise`: the cheapest spare stock that meets a
-  target, whether PM is worthwhile and at what interval, and how many crews
-  are needed. Each searches with paired simulation and returns its
-  recommendation as `changes` (`PATH=VALUE`) to apply with the editing
-  tools. The open model is never modified.
-
-| `fit_from_experience`
-| A Weibull, lognormal or exponential law from shares and ages known from experience ("one
-  in ten fail by 100 hours, half by 300"), with no data: the parameters,
-  mean, the law's own ages at 1 to 99 % and what its shape means. Given a
-  `block`, also the `changes` and the `update_element` fields that give it
-  the law. Changes nothing itself.
-
-| `replace_in_table`
-| Find and replace in one model table column, with whole-cell and case
-  options. Name columns use the manual-rename rules and a refused set
-  changes nothing.
-
-| `duplicate_elements`, `copy_element_data`
-| Duplicate a selection with fresh ids and names, or Paste Special: copy
-  one element's chosen groups (Failure, Repair, logistics delays, repair
-  crews, spares, PM, costs, dependency, phasing, tags, comment) onto other
-  elements. Tags can be added or replaced, the comment replaced, appended
-  or filled only where empty. One save; name, position, links and id are
-  never changed.
-
-| `set_out_of_service`
-| Take blocks, events or hierarchies out of service for a what-if: `cut`
-  (down for the whole run) or `linked` (never fails), or put them back with
-  `in_service`. Their data is unchanged; every later run says what was out.
-
-| `list_part_types`, `apply_part_type`, `save_part_type`, `sync_part_types`
-| Reuse an element's data as a named part type (block, node, event,
-  hierarchy or annotation): list parts from a `.rbdlib` file or the model,
-  apply one (recording the link), save an element as a part, and show or
-  apply the changes a library has made while respecting overrides.
-
-| `save_assembly`, `insert_assembly`
-| Save a selection (a hierarchy with everything inside it, a node with its
-  blocks, events, a whole redundant group) as an assembly in a `.rbdlib`
-  file or the model's own list, and insert a fresh copy later: new ids,
-  free names, internal links kept, links to elements outside it dropped,
-  and spare pools or resources the target lacks reset as a paste resets
-  them.
-
-| `sensitivity`
-| One-at-a-time tornado: up to `top` inputs varied low and high against
-  Base with the same seed, each effect paired with its standard error, the
-  swing, elasticity and whether it is distinguishable. A screening view; it
-  cannot show interactions.
-
-| `describe_metrics`
-| List the result metrics and their units (availability, reliability,
-  dependability, MTBDE/MDT, MTBM variants, MMT variants, failures and
-  G/Y/R percentages). With `run_id`, also return that run's sample count,
-  min/mean/max, standard deviation and standard error. For the
-  definitions, call `read_doc('formulas')`; this tool does not repeat
-  them.
-
-| `export_analytical`
-| The same exact solve, written to a spreadsheet in the workspace
-  (`Tables/<model>` by default). `modes=["reliability", "availability"]`
-  puts both in one workbook, a set of sheets each, named
-  `<model>_analytical_reliability_availability.xlsx`. Takes the same
-  settings as `analytical_analysis`.
-
-| `estimate_runtime`
-| Predict wall-clock time from a real pilot at the real horizon. Returns a
-  point estimate, a range, per-run ms, advice, and `slow_factors`: a
-  plain-language list of the model features that make it slow (pooled
-  spares, hierarchies, capacity, dependents, phases, triggers, resources,
-  importance and event logging).
-
-| `simulate`
-| Run a Monte Carlo simulation. Validates the model first and refuses on
-  structural errors. Returns structured metrics (availability,
-  reliability, MTBDE, MDT, MTBM/MMT variants, G/Y/R percent, system and
-  component failures) plus a Markdown table. Estimates first and refuses
-  over-budget runs unless `confirm_long_run=true`. If a run is cut short,
-  `truncated` is true and `runs` is below `requested_runs`. `seed` (optional)
-  re-rolls the batch reproducibly; unset keeps the engine's fixed seeds.
-  Leave `workers` out and a large model (500+ blocks, events and nodes) run
-  20+ times uses several cores, reported as `workers` and `workers_auto`;
-  pass `workers=1` for the sequential numbers. `importance` (`improvement`, `risk` or `both`) also estimates the
-  IEC 61078 Annex D importance measures by re-simulation: one extra batch
-  per block, two for `both`. Read them with `get_report(section="importance")`.
-
-| `start_run`
-| Start a simulation in the background and return a `job_id` immediately.
-  Takes the same arguments as `simulate` (minus hierarchy isolation and
-  importance), validates the model and checks the batch size before the
-  job starts, then runs on a daemon thread. Use it when a batch outlives
-  one tool call; the completed run is an ordinary workspace run. `workers`
-  defaults as for `simulate`.
-
-| `run_status`
-| Progress of a `start_run` job: `state` (`queued`, `running`, `done`,
-  `cancelled`, `failed`), completed/requested runs, percent, elapsed
-  time, and — once available — the `run_id` and metric summary. `phase`
-  says what a running job is doing: `setting_up` while a large model is
-  prepared (`setup` gives the stage and how far through it is; the first
-  replication can be minutes away) and then `simulating`. Jobs are
-  in-process only; after a server restart the run remains, the job id
-  does not.
-
-| `cancel_run`
-| Ask a background job to stop between replications (or during a long
-  model set-up, when it has nothing to keep), keeping the
-  completed ones as a truncated run. Poll `run_status` until `state` is
-  `cancelled`.
-
-| `get_report`
-| Paginated sections of a stored report: `final_results`, `end_of_run`,
-  `events`, `capacity`, `cost`, `weak_link`, `importance` (when the run asked
-  for it), or `availability_plot`.
-  `run_number` selects one replication where the section is per-run.
-
-| `single_point_failures`
-| Elements whose failure alone takes the system down.
-
-| `failure_effects`
-| Failure Effects View on the model (nothing is
-  simulated): fail/repair blocks or events, optionally in a chosen phase, and
-  get the system status and the Failure Effects text (failed, induced, idle
-  and PM components, down and degraded nodes).
-
-| `failure_effects_batch`
-| Many Failure Effects scenarios in one call (up to 2000
-  `{fail, repair, phase}` objects), on one model set-up. Each starts from the
-  all-good state, as a separate `failure_effects` call does. A scenario that
-  cannot be applied is reported with its `error` and the rest still run;
-  `include_log` adds the Failure Effects text to each result.
-
-| `extract_hierarchy`
-| Build a standalone model from one
-  hierarchy (its input always available), or list what crosses its boundary
-  with `report_only`. `simulate` also takes `hierarchy` to run one on its own;
-  the result carries an `isolation` record.
-
-| `compare_models`
-| Compare 2–5 models (run afresh) or completed runs (cached), side by
-  side, with deltas and the best entry per metric.
-|===
-
-==== What-if
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `sweep_parameter`
-| Vary one parameter across up to 12 values and measure the impact. Works
-  on copies — the original model is untouched. Each row carries the
-  `run_id` and `runs` that produced it; `all_rows_identical` is true (with
-  a `warnings` note) when the metric never changed, which cannot be told
-  apart from "the value was never applied". Concurrent sweeps are
-  serialised.
-|===
-
-==== Diagram
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `render_diagram`
-| Render the block diagram as a PNG image (the *only* tool that returns an
-  image). Renders the model's stored coordinates (layout is a separate,
-  explicit step). `level` is a **hierarchy id** (0 = whole model), not a
-  depth index; `zoom_to` frames a legible close-up on named/id'd elements
-  (with `margin` padding) and the result reports `effective_label_px` /
-  `legible`; `highlight` outlines elements (for example the single
-  points of failure); `include_annotations` draws the overlays. Light/dark
-  theme and a pixel cap.
-
-| `render_diagram_svg`
-| Draw one level as SVG text without Qt. Same `level`/`zoom_to`/`margin`/
-  `highlight`/`include_annotations` options as `render_diagram`, plus
-  `hierarchy` to select a level by name or id instead of `level`. Available
-  even when `--no-render` hides the PNG tool, and useful when SVG text is
-  easier to inspect than an image. Fonts are not measured, so long names
-  are shortened (the full name is in each element's `<title>`). With
-  `layer` and the `run_id` of a run made with attribution it draws the
-  share-of-downtime or lost-capacity layer, with a legend;
-  `layer="advisor"` marks the Advisor's findings and needs no run.
-
-| `auto_layout`
-| Re-arrange the diagram onto the shared layered grid and save the
-  positions. This is the *only* layout step: `build_model` runs it by
-  default, and `render_diagram` never re-lays-out. Use it after building a
-  model by hand. A whole-model layout also makes room for anchored
-  annotations: gaps between stacked elements are stretched so notes
-  anchored `above`/`below` fit, and a note that would still land on an
-  element or another note is nudged clear. A note a user dragged away keeps
-  its offset.
-|===
-
-==== Results and time series
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `get_run_results`
-| One completed run as a single assessable bundle: metric means and
-  per-replication figures, the capacity summary, and the weakest elements
-  (`weak_link`). `top` caps the weak-link list. Use `get_table` or
-  `export_tables` when you need a whole table or a workbook.
-
-| `get_timeseries`
-| Time-series data (`availability`, `capacity`, or `cost`) from a
-  completed run, decimated for the client to plot. `runs` is `mean`
-  (default, with a min/max envelope), `all`, or a run number.
-|===
-
-==== Tables
-
-The same tables the desktop app's *Export Tables* dialog offers: the
-model's **Inputs** (system settings, blocks, nodes, events, hierarchies,
-links, spare pools, resources, triggers, phases) and, given a `run_id`, a
-run's **Results** (every section of the Final Results report, the per-run
-figures, capacity samples, and the long ones -- event log, end-of-run
-report, interim cost). A table is named by a key such as `inputs.blocks`
-or `results.summary`.
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `list_tables`
-| The tables that exist for a model (and a run, if `run_id` is given),
-  with row counts. Result tables show as unavailable, with the reason,
-  until a run is supplied. The long tables are not ticked by default.
-
-| `get_table`
-| One table's headers and a page of its rows (at most 200 per call;
-  `offset` / `next_offset` to page).
-
-| `export_tables`
-| Writes tables to the workspace: `xlsx` (one workbook, a tab per table,
-  real numbers -- the default), `csv` (one file per table), `txt` (one
-  fixed-width file per table) and `txt_report` (one combined report), in
-  any combination. Files go to `Tables/<model>` in the workspace unless a
-  workspace-relative `folder` is given.
-
-| `export_report`
-| Writes the run report a decision maker reads: `.pdf` or one
-  self-contained `.html`. By default the diagram and the plain-English
-  story; add `results` and `data_tables` in `sections` for the tables.
-  The file goes to `Reports/<model>_<run>.pdf` unless a workspace-relative
-  `path` is given.
-|===
-
-==== Tags, imports, versions and sharing
-
-Tags are labels on elements, with an optional colour and description;
-they may span hierarchies, overlap and never change the simulation. A *version* is a checkpoint you save on purpose (the desktop
-app's *File ▸ Save Version Now...*); the tools use the word snapshot only
-in ``snapshot_version``'s name. See the Version History and Project Health
-guides in `docs/` for the full story.
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `list_tags`
-| The model's tags with colour, description and element count. `within`
-  (a hierarchy id) counts only the elements inside that hierarchy.
-
-| `tag_elements`
-| Set, add or remove tags on elements (`mode` is `replace`, `add` or
-  `remove`), named by selectors such as `Block:3` or `Hier:900`.
-
-| `describe_tag`
-| Set a tag's `colour` and `description`; a tag no element carries yet is
-  created. The model is saved.
-
-| `rename_tag`
-| Rename a tag on every element; renaming onto an existing tag merges the
-  two.
-
-| `delete_tag`
-| Remove a tag from every element. The elements are kept.
-
-| `preview_table_import`
-| Say exactly what an `.xlsx` or `.ods` sheet would change, row by row,
-  before anything is written. An `error` blocks the import; a `warning`
-  does not.
-
-| `import_table_data`
-| Apply the sheet's changes and save the model. A plan with any error is
-  refused, so a mistyped row cannot half-edit the model. One edit step;
-  `undo_last_edit` is the way back.
-
-| `project_health`
-| What is in the model and what a reviewer should tidy: element counts,
-  validator findings, unnamed or duplicate names, unused pools and the
-  prose a share-safe copy would remove. Nothing is run or changed.
-
-| `share_safe_copy`
-| Write a copy with the identifying prose removed and the data intact.
-  Group and tag names become `Group_N` and `tag_N`, group descriptions are
-  dropped, and colours and membership are kept.
-
-| `snapshot_version`
-| Record the model's file as a version now, with an optional `label` and
-  Markdown `description`. The version is saved inside an `.rbds` or
-  `.rbdz`; a legacy `.rbd` asks you to save as one of those first.
-  Ordinary saves record none.
-
-| `list_versions`
-| The versions kept inside the model's file, newest first, with the space
-  they take and whether they are over the file's soft limit.
-
-| `label_version`
-| Name a version or give it a Markdown description; the content is
-  unchanged.
-
-| `restore_version`
-| Write a version to a new file in the workspace. The open model is not
-  changed; open the written file with `open_model`.
-|===
-
-==== Reference
-
-[cols="1,3",options="header"]
-|===
-| Tool | What it does
-
-| `list_distributions`
-| Every distribution: code, name, parameter names in order, valid ranges,
-  and an example mean/stdev.
-
-| `search_docs`
-| Search the tutorial book for passages matching a query. Multi-word
-  queries match passages containing all the terms.
-
-| `read_doc`
-| Read a documentation source as paginated text: `rbds` (the format guide),
-  `mcp-docs` (the standalone human guide), `mcp-reference` (the generated
-  tool catalogue), `mcp-guide` (this chapter), or a chapter such as
-  `ch11-capacity`.
-
-| `ping`
-| Health check. Returns `"pong"`.
-|===
-
-==== Resources
-
-Read-only URIs a client can browse or read:
-
-[cols="1,2",options="header"]
-|===
-| Resource URI | What it returns
-
-| `raptor://examples`
-| JSON list of bundled example models.
-
-| `raptor://models`
-| JSON index of the open models.
-
-| `raptor://runs`
-| JSON index of the completed runs kept in the workspace, newest first.
-
-| `raptor://examples/{name}`
-| A bundled example as `.rbds` text.
-
-| `raptor://models/{model_id}`
-| The live model as `.rbds` text.
-
-| `raptor://runs/{run_id}/{section}`
-| A full report section for a completed run.
-
-| `raptor://docs/{chapter}`
-| A chapter of this book. `raptor://docs/mcp-guide` returns this chapter.
-
-| `raptor://renders/{name}`
-| A rendered diagram PNG.
-|===
-
-==== Prompts
-
-Conversation starters that appear in your client's prompt menu:
-
-[cols="1,1,3",options="header"]
-|===
-| Prompt | Arguments | What it does
-
-| `new_availability_study`
-| `system_description`, `mission_hours`
-| Build → validate → estimate → simulate → render → report.
-
-| `explain_model`
-| `model_id`
-| Walk the topology in plain English and flag single points of failure.
-
-| `improve_availability`
-| `model_id`, `target`
-| Run, find the weak link, sweep or edit copies, and compare.
-|===
-
-[[mcp-examples]]
-=== Worked examples
-
-The assistant discovers the tools automatically — you do not need to name
-them. These examples show what a conversation looks like.
-
-==== Explore the distribution reference
-
-[quote, You]
-____
-What distributions does RAPTOR support for failure modelling?
-____
-
-The assistant calls `list_distributions` and summarises the results:
-
-[quote, Assistant]
-____
-RAPTOR supports 22 distributions. For failures, the most common are:
-
-* *Exponential* (code 4): 2 params — mean, location. Mean must be > 0.
-* *Weibull* (code 15): 3 params — shape, scale, location. Shape > 0,
-  scale > 0.
-* *Lognormal* (code 7): 2 params — mean, stdev. Both must be > 0.
-
-For repairs, *Lognormal* is the standard choice (mean and standard
-deviation of repair time in hours).
-____
-
-This prevents the common mistake of getting parameter order wrong.
-
-==== Build a pump station from a description
-
-[quote, You]
-____
-Build a pump station: three pumps of which two must run, exponential
-failures with a 1000-hour mean, 8-hour lognormal repairs, mission 8760
-hours, 500 runs.
-____
-
-The assistant calls `build_model` with a friendly `.rbds` spec:
-
-[source,json]
-----
-{
-  "blocks": [
-    {"name": "PumpA", "fail_dist": 4, "fail_params": [1000, 0],
-     "repair_dist": 7, "repair_params": [8, 2]},
-    {"name": "PumpB", "fail_dist": 4, "fail_params": [1000, 0],
-     "repair_dist": 7, "repair_params": [8, 2]},
-    {"name": "Standby", "fail_dist": 4, "fail_params": [1000, 0],
-     "repair_dist": 7, "repair_params": [8, 2]}
-  ],
-  "nodes": [{"name": "Start", "type": "start"},
-            {"name": "rail", "type": "regular", "k": 1},
-            {"name": "join", "type": "regular", "k": 2},
-            {"name": "End", "type": "end"}],
-  "links": [
-    {"from_type": "Node", "from": "Start", "to_type": "Node", "to": "rail"},
-    {"from_type": "Node", "from": "rail", "to_type": "Block", "to": "PumpA"},
-    {"from_type": "Node", "from": "rail", "to_type": "Block", "to": "PumpB"},
-    {"from_type": "Node", "from": "rail", "to_type": "Block", "to": "Standby"},
-    {"from_type": "Block", "from": "PumpA", "to_type": "Node", "to": "join"},
-    {"from_type": "Block", "from": "PumpB", "to_type": "Node", "to": "join"},
-    {"from_type": "Block", "from": "Standby", "to_type": "Node", "to": "join"},
-    {"from_type": "Node", "from": "join", "to_type": "Node", "to": "End"}
-  ],
-  "system": {"term_condition": 8760, "num_runs": 500}
-}
-----
-
-`build_model` assigns ids, wires links, syncs counts, and validates. It
-returns a `model_id` and a `validation` block. The assistant can also
-build piece by piece with `add_block`, `add_node`, and `connect`.
-
-Every block must be wired through the split/merge nodes: a block is a
-two-terminal element (one input, one output), so a block left unconnected
-or fanned directly in/out is a structural error — the engine cannot build
-the RBD graph and `validate_model` reports it. This is the model's
-topology/wiring rule for connecting multiple blocks: to converge two or
-more paths (parallel branches reconverging) or diverge one block's output
-to several downstream elements, `connect` each block to an intermediate
-regular `Node` instead of block-to-block or block-to-many -- never two
-blocks feeding the same block, node, or End directly. See "Node" in the
-`.rbds` format guide (`read_doc("rbds")`) for the exact `k`/`n` fields.
-
-==== Validate, estimate, then run
-
-[quote, You]
-____
-Validate it, then tell me how long 500 runs will take before you run them.
-____
-
-The assistant calls `validate_model`, then `estimate_runtime`:
-
-[quote, Assistant]
-____
-The model is runnable (0 errors). Estimated *6.2 seconds* for 500 runs
-(range 4.3–8.2 s), based on a 10-replication pilot at 12.4 ms per
-replication. This is an estimate, not a promise; enabling event-log
-collection would add I/O.
-____
-
-Only then does it call `simulate`, which returns structured metrics plus a
-Markdown table:
-
-[cols="1,1,1,1,1,1",options="header"]
-|===
-| Metric | Min | Mean | Max | St.Dev | SEM
-
-| Availability | 0.9978 | 0.9998 | 1.0000 | 0.0003 | 0.00002
-| MTBDE (hours) | 2913.6 | 8434.5 | 8760.0 | 1170.5 | 52.3
-| MDT (hours) | 0.1 | 4.0 | 10.4 | 2.3 | 0.18
-|===
-
-==== Show the block diagram
-
-[quote, You]
-____
-Show me the diagram.
-____
-
-The assistant calls `render_diagram`. An image appears, rendered from the
-model's *content* area at 4× supersampling and downscaled so text stays
-legible. This is the one and only image tool — results are always Markdown
-and JSON.
-
-==== Which single failure takes the system down?
-
-[quote, You]
-____
-Which single component failure takes the whole station down?
-____
-
-The assistant calls `single_point_failures` and lists the results. It can
-then call `render_diagram` with `highlight` set to those elements to
-outline them on the picture.
-
-==== What-if analysis with sweep
-
-[quote, You]
-____
-What if repairs take 24 hours instead of 8? Sweep 4, 8, 12, 16, 20, and
-24 hours.
-____
-
-The assistant calls `sweep_parameter` on copies of the model:
-
-[cols="1,1",options="header"]
-|===
-| repair_params[0] (PumpA) | Availability
-
-| 4  | 0.99985
-| 8  | 0.99981
-| 12 | 0.99974
-| 16 | 0.99968
-| 20 | 0.99961
-| 24 | 0.99958
-|===
-
-Best result: *4 hours*. Only PumpA's repair time is swept here, so the whole
-effect is small: two pumps are still enough. The original model is never
-modified.
-
-==== Compare models and add spares
-
-[quote, You]
-____
-Add a spare pool with 2 spares on a copy, and compare it with the
-original.
-____
-
-The assistant copies the model, calls `configure_sparing` on the copy
-(`mode="custom"`, `stock=2`), runs both, and calls `compare_models` for a
-side-by-side table with deltas and which entry is best per metric.
-
-==== What changed between two versions?
-
-[quote, You]
-____
-What is different between `pump_v1.rbds` and `pump_v2.rbds`?
-____
-
-The assistant opens both files with `open_model`, then calls `diff_models`
-with the two model ids. Nothing is simulated; the answer is a list such as
-
-[cols="2,2,3,3",options="header"]
-|===
-| Element | Field | pump_v1 | pump_v2
-
-| Block Pump A | Failure distribution | Exponential (mean 2920) | Weibull (shape 1.3, scale 823)
-| Block Pump C | (added) | | present
-|===
-
-together with the connections that were added or removed and a one-line
-verdict such as "1 element added, 2 links added" (or "same wiring"). To
-check what you have changed since you last saved, open the file a second
-time and diff the two copies with `match="id"`. `compare_models` answers a
-different question: how the *results* of two models differ.
-
-==== Keep the derivation with rates
-
-[quote, You]
-____
-Define the pump failure rate as 0.00015 failures per km at 20,000 km a
-year, and use it for both pumps.
-____
-
-The assistant calls `manage_rates` to define `PumpRate`:
-
-[source,text]
-----
-0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr
-----
-
-then `update_element` with `fail_params: ["@PumpRate", 0, 0]` (or
-`"@PumpRate * 1.4"`). The model stores the resolved float *and* records
-the derivation in its `formulas`, so reopening the model shows the basis,
-not just a number. This is a port-only feature that an assistant is
-unusually well placed to use, because it knows the derivation.
-
-==== Save a model for the desktop app
-
-[quote, You]
-____
-Save it where I can open it in the app.
-____
-
-The assistant calls `save_model_as`, which writes `.rbds` by default. Open
-that file in RAPTOR Studio — it loads, renders, and runs. Asking for
-`format="rbd"` exports the older `.rbd` format, which validates first and
-refuses on any structural error.
-
-==== Availability over time
-
-[quote, You]
-____
-Show me availability over time for the last run.
-____
-
-The assistant calls `get_timeseries` with `series="availability"` and
-`runs="mean"`. It returns decimated `{t, values}` data plus a min/max
-envelope, and the client draws the chart (an artifact, a chart, or a CSV
-you open in a spreadsheet). The server sends no picture of a results pane.
-
-==== Dependencies: a backup that waits for the thing it backs up
-
-A block can be made *dependent* on another element. When what it follows
-goes down, the block reacts instead of carrying on with its own dice.
-`get_element` shows it, for example the Armature in MotorDemo:
-
-[source,json]
-----
-"dependency": {
-  "dependent": true,
-  "follows": {"kind": "block", "id": 5, "name": "PowerSupply"},
-  "effects_percent": {"nothing": 0, "idle": 100, "pm": 0, "failure": 0},
-  "meaning": "When block PowerSupply goes down, this block is: 100% forced Idle (paused: its failure clock stops and resumes when the target is back)."
-}
-----
-
-*What it follows* (`dep_type` and `dep_num`):
-
-* a specific block, node, event or hierarchy: `dep_type` is `RBDBlock`,
-  `RBDNode`, `RBDEvent` or `RBDHier`, and `dep_num` is that element's id.
-  For a hierarchy, `dep_num` must be the hierarchy's *Out* node id, not the
-  hierarchy id;
-* its own node ("local"): `dep_num = -1`;
-* the whole system: `dep_num = -2`.
-
-*What happens when it goes down* is a percentage split that adds up to 100:
-`dep_nothing` (no effect), `dep_idle` (forced Idle: paused, failure clock
-stopped, resumes when the target is back), `dep_pm` (sent for preventive
-maintenance) and `dep_fail` (induced to fail). All Idle is the usual case.
-
-Set a dependency with `update_element`, for example
-`{"dep_type": "RBDBlock", "dep_num": 5, "dep_nothing": 0, "dep_idle": 100,
-"dep_pm": 0, "dep_fail": 0}`, and check it with `get_element`. Clear it with
-`{"dep_type": "None", "dep_num": 0}`.
-
-*Watch for false redundancy.* A "backup" that depends on the unit it backs
-up sits idle exactly when it is needed, so the diagram shows two parallel
-boxes but the system behaves like one. The blue badge on a block in
-`render_diagram` marks a dependency (`D` for an element, `L` for local, `S`
-for system). The tutorial chapter "Dependency: The Backup That Wasn't"
-(`read_doc dependency`) works through the numbers.
-
-==== Capacity analysis: demand, caps, boundaries
-
-Capacity answers "how much flow still gets through?", which is not the
-same question as availability — a system can be fully available and still
-deliver reduced flow while elements are degraded.
-
-To model it:
-
-. **Set the demand.** `configure_system(capacity=true,
-  flow_generated=<n>)`, or `system.capacity_analysis: true` and
-  `system.flow_generated: <n>` in a `build_model` spec.
-. **Cap the links.** `update_element(model_id, "Link:N",
-  {nom_flow: <nominal>, max_flow: <maximum>})`. The friendly link fields
-  are `nom_flow`, `max_flow`, `cap_pri`, `cold_pri`, `a_prob`, `auto_time`
-  and `man_time`.
-. **Mark the boundary node(s).** A cap only binds on links entering a node
-  whose *unrestricted flow* is off. Set `full_flow: false` (and usually
-  `div_flow: false`) on the split/merge nodes where the limit should
-  apply. Without a boundary node every cap is ignored and the report shows
-  no lost flow.
-
-Capacity checklist:
-
-* demand (`flow_generated`) is greater than zero;
-* the caps are on the links that actually carry the flow;
-* at least one boundary node (`full_flow: false`) exists;
-* when a group is forced down, `AveLostFlow` becomes non-zero.
-
-`validate_model` warns when capacity is enabled but the demand is zero, no
-boundary node exists, or link caps are set with no boundary. `get_report`
-section `capacity` and `get_timeseries(series="capacity")` return the
-per-step flow/capacity trajectory (Markdown table and decimated series
-respectively).
-
-Node `k`-of-`n`: `n` is the number of incoming paths and `k` is how many
-must be good for the node to pass flow; `full_flow: false` makes the node
-a capacity boundary. Whole-unit renewal (replace the entire system when it
-goes down) is not modelled natively — model it as no-repair plus an
-external renewal, or a system-level repair pattern.
-
-=== How results are presented
-
-This is the one deliberate aesthetic decision in the MCP design:
-
-* *A diagram is a picture.* Topology genuinely needs pixels, so
-  `render_diagram` returns a PNG.
-* *Results are data.* Every number leaves the server as
-  `structuredContent` (full-precision JSON the assistant can reason about)
-  *and* as a Markdown body (tables with units in the headers, which you
-  can copy, paste, diff, and re-plot). You will never get a screenshot of
-  a results window.
-
-Markdown rules you can rely on:
-
-* Real tables with units in the header (`MTBDE (hours)`), honouring the
-  model's `display_unit` when one is set.
-* 4 significant figures for probabilities, 2 decimals for times and
-  costs; full precision stays in the JSON.
-* The report's *meaning* is preserved: a `>` marker means the true
-  value is at least the printed threshold, `N/A` means not computed, and
-  sample counts (`MDT(18-runs)`) become footnotes.
-* Element-level tables are sorted worst-first.
-* No tool returns more than about 200 lines or 8 KB inline. Larger reports
-  are written to the workspace and fetched on demand with `get_report`
-  (`offset`/`limit`) or read via a resource link.
-
-=== Errors, progress and tool hints
-
-*Structured errors.* A failed tool returns `isError: true`, a plain-English
-message for the assistant to read, and
-`structuredContent.error = {code, message, hint, retryable}`. The `code` is
-stable and safe to branch on:
-
-[cols="1,3"]
-|===
-| `invalid_argument` | The input is wrong; fix it and retry.
-| `not_found` | A model, run, element, example or file does not exist.
-| `permission_denied` | Blocked by `--read-only` or by workspace confinement.
-| `precondition_failed` | The input is valid but the model or state is not ready.
-| `limit_exceeded` | A server cap (runs, open models, disk) was hit.
-| `cancelled` / `timeout` | The client cancelled, or the time budget ran out.
-| `unavailable` | An optional capability (for example rendering) is missing.
-| `internal` | A server bug. The message is deliberately generic; see the server log.
-|===
-
-*Progress and cancellation.* `simulate`, `sweep_parameter` and
-`compare_models` send an MCP progress notification about once a second
-(so clients do not time out on long runs) and stop between replications if
-the client cancels the request. With `workers > 1` progress is coarser.
-
-*Tool hints.* Every tool carries MCP annotations (`readOnlyHint`,
-`destructiveHint`, `idempotentHint`, a title). Read-only tools such as
-`describe_model` and `get_report` can be auto-approved by a client;
-`delete_element`, `close_model`, `save_model_as` and `undo_last_edit` are
-flagged destructive.
-
-*Caveats.* `simulate` returns `caveats` (and puts them first in the
-Markdown) whenever validation found something that can make the numbers
-misleading, for example capacity analysis switched on with no boundary node.
-
-*Resources.* Besides the per-item URIs, `raptor://models` and
-`raptor://runs` list what is currently open and what has been run. Large
-run sections are truncated at 200,000 characters; page them with
-`get_report` instead.
-
-=== Tips and best practices
-
-*Let the assistant estimate before long runs.* If a simulation might take
-more than a few seconds, ask "how long will this take?" before "run it".
-The server runs a real pilot at the real horizon and gives an honest
-estimate with a range.
-
-*Always validate first.* `validate_model` catches structural errors and
-out-of-range parameters before the engine rejects them at runtime. Make it
-a habit: validate → estimate → simulate.
-
-*Ask for comparisons, not just single runs.* The real power of the MCP
-interface is what-if analysis: "compare this with and without a spare
-pool", "sweep repair time from 4 to 24 hours", "which component failure
-matters most?".
-
-*Keep derivations.* When you know where a number comes from, tell the
-assistant; it can define a named rate and keep the derivation as its
-description in the model.
-
-*Use `--read-only` for exploration.* If you only want to look at example
-models, start the server with `--read-only` so nothing can be modified.
-
-*Say units explicitly.* The engine is hours-native. The assistant will
-echo units in every result, and `configure_system` can set a
-`display_unit` (for example years) without changing stored values.
-
-[[mcp-troubleshooting]]
-=== Troubleshooting
-
-==== `raptor-studio-mcp: command not found`
-
-The server is not on your PATH. If you installed into a virtual environment,
-activate it first (`source .venv/bin/activate`, or `.venv\Scripts\activate` on
-Windows). Otherwise use the full path to the executable, or add it:
-
-[source,bash]
-----
-which raptor-studio-mcp
-# Or use python -m
-python -m raptor.mcp --help
-----
-
-==== `pip install` fails on Windows with a path that is too long
-
-`pip` stops with `OSError: [Errno 2] No such file or directory` on a file deep
-inside `PySide6`, and suggests enabling *Windows Long Path support*. Qt for
-Python installs some very deeply nested files, and the full path goes past
-Windows' 260-character limit; the Python from the Microsoft Store makes it
-likely, because its package folder alone is about 150 characters long. Install
-into a virtual environment with a short path instead:
-
-[source,bat]
-----
-py -m venv C:\raptor
-C:\raptor\Scripts\pip install "raptor-studio[mcp]"
-----
-
-or use `uvx raptor-studio-mcp` (or `uv tool install "raptor-studio[mcp]"`),
-or enable long paths in Windows as pip's hint describes.
-
-==== `No module named mcp`
-
-Install the MCP dependencies:
-
-[source,bash]
-----
-pip install "raptor-studio[mcp]"
-----
-
-==== `No module named raptor` (development checkout)
-
-Make sure the package is installed in editable mode:
-
-[source,bash]
-----
-pip install -e ".[mcp]"
-----
-
-Or use `uv run` to pick up the checkout automatically.
-
-==== Server starts but tools do not appear in the client
-
-. Restart the client after adding the server configuration.
-. Check the server starts cleanly: `raptor-studio-mcp --help` should print
-  the available flags.
-. Check the client's MCP logs (Claude Code: `claude mcp list`; Claude
-  Desktop: the developer console).
-
-==== `render_diagram` is missing from the tool list
-
-It is not exposed when `--no-render` is set or when Qt cannot start
-(for example on a headless server without Qt's system libraries). Every other tool still works.
-
-==== Path resolves outside the workspace
-
-`save_model_as` may only write inside the workspace. Pass
-`--allow-write /some/dir` to permit another directory, or save inside the
-workspace and copy the file out yourself.
-
-==== The server refuses to start: `is a symlink`
-
-One of the workspace's `models`, `runs` or `renders` directories is a
-symlink, which the server will not follow (see <<mcp-workspace-layout>>). Move
-its contents into a real directory of the same name, or point `--workspace`
-at the disk you want. `changed since start-up` means the workspace path or
-one of those directories was replaced while the server ran; restart it.
-
-==== Models from the GUI do not show up in the workspace
-
-The MCP server uses its own workspace directory (by default
-`~/.local/share/raptor-studio/mcp`). Open a GUI model by path instead:
-
-[source,text]
-----
-Open the model at /path/to/my/gui/model.rbds
-----
-
-The server copies the file into the workspace, so the original is never
-mutated.
-
-==== Simulation is refused as too long
-
-The server estimates first and refuses a run predicted to exceed
-`timeout_s` (default 120 s). Use fewer runs, a shorter `run_length`, or
-pass `confirm_long_run=true`. `--max-runs` (default 5000) is a hard cap.
-
-==== The runtime estimate seems off
-
-The estimate comes from a real pilot and is deliberately a *range*, not a
-promise. Per-run cost can be non-uniform for models with growth/decay or
-phases, `collect_events` adds I/O, and `workers > 1` changes timing (and
-is not bit-identical to a sequential batch). Ask again on a quiet machine
-for a cleaner pilot.
-
-=== Frequently asked questions
-
-*Does this replace the RAPTOR Studio GUI?*
-No. The MCP server is a second front door to the same engine. Both share
-the same core simulation code. Use whichever is convenient — or both on
-the same model.
-
-*Can I open a model in the GUI that I built with the assistant?*
-Yes. Save it with `save_model_as` (or let the assistant autosave). The
-file is standard `.rbds` and opens in RAPTOR Studio directly.
-
-*Can I use the MCP server and the GUI at the same time on the same model?*
-Not on the same file simultaneously. The MCP server works on its own
-workspace copies. Export from the server, then open the export in the GUI,
-or vice versa.
-
-*What is `.rbds` vs `.rbd`?*
-`.rbds` is the modern JSON format. It stores everything `.rbd` does
-(losslessly) plus rates, formulas, display units, annotations,
-and the frozen canvas transform. It is the default format for the MCP
-server. `.rbd` is the older fixed-column text format, supported for
-backward compatibility; exporting it validates first and refuses on error.
-
-*Does the assistant hallucinate parameters?*
-The server validates every model before running it. If the assistant sets
-a Weibull shape negative, or gives the wrong number of parameters,
-`validate_model` catches it with a specific message, and
-`list_distributions` gives the correct parameter names and ranges.
-
-*Can I run simulations without Qt installed?*
-Yes. Start the server with `--no-render` (or on a machine where Qt cannot start).
-Every analysis tool works; only the diagram image is unavailable.
-
-*How do I update the server?*
-Reinstall: `pip install --upgrade raptor-studio`. Or, from a checkout:
-`git pull && pip install -e ".[mcp]"`. Restart your AI client session.
-
-*Is my data sent anywhere?*
-The MCP server runs locally. Over stdio it is a child process of your AI
-client and uses no network; over HTTP it listens only on the loopback
-address unless you choose otherwise (and then it demands a token). Your
-model data stays on your machine. The AI client's own data policies apply
-to the conversation, but the RAPTOR server itself makes no external
-connections.
-
-[[mcp-workspace-layout]]
-=== Workspace layout
-
-[source,text]
-----
-<workspace>/
-  models/<model_id>/model.rbds       # the live model, autosaved
-  models/<model_id>/model.rbds.N.bak # up to 20 version backups
-  models/<model_id>/meta.json        # name, created, source
-  runs/<run_id>/final_results.txt
-  runs/<run_id>/end_of_run.txt
-  runs/<run_id>/events.txt           # only with collect_events=true
-  runs/<run_id>/capacity.txt
-  runs/<run_id>/cost.txt
-  runs/<run_id>/availability_plot.txt
-  runs/<run_id>/summary.json         # the structured numbers
-  renders/<hash>.png
-----
-
-Handles (`model_id`, `run_id`) are opaque tokens that map to these
-directories, so they survive a client restart. Run and render artefacts
-are swept after `--retain-days` (default 30); models are kept.
-
-`models/`, `runs/` and `renders/` must be real directories, not symlinks.
-The sweep deletes old entries under them, so a link to a directory outside
-the workspace, or from one of them to another, would let it delete files it
-does not own. The server refuses to start with such a link. To keep the
-workspace on another disk, point `--workspace` there; a symlink to the
-whole workspace is fine.
-
-=== Configuration reference
-
-==== Claude Code (full)
-
-[source,bash]
-----
-claude mcp add raptor-studio \
-  -- raptor-studio-mcp --workspace ~/raptor-models
-
-claude mcp add raptor-studio \
-  -- uv run python -m raptor.mcp --workspace ~/raptor-models
-
-claude mcp list
-claude mcp remove raptor-studio
-----
-
-==== Claude Desktop (full config)
-
-[source,json]
-----
-{
-  "mcpServers": {
-    "raptor-studio": {
-      "command": "raptor-studio-mcp",
-      "args": ["--workspace", "/home/you/raptor-models"]
-    }
-  }
-}
-----
-
-==== OpenCode (full config)
-
-[source,json]
-----
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "raptor-studio": {
-        "type": "local",
-        "command": ["raptor-studio-mcp", "--workspace", "/home/you/raptor-models"]
-      }
-    }
-  }
-}
-----
-
-This is the OpenCode 2 layout. On OpenCode 1 put the `raptor-studio` entry
-directly under `mcp`; see the
-https://opencode.ai/docs/mcp-servers/[OpenCode MCP documentation]. Give
-the workspace as an absolute path, since `~` is not expanded here.
-
-==== Development Inspector
-
-[source,bash]
-----
-npx @modelcontextprotocol/inspector raptor-studio-mcp --workspace ~/raptor-models
-----
-
-Opens the MCP Inspector (it needs Node.js), where you can browse tools,
-call them, and inspect raw JSON-RPC messages.
+It took 4 minutes. The drivers and verdicts are for system downtime,
+so no turbine part is in the list. The farm's full flow is 43,200 kW (<<ch-capacity>>). For the
+substation's faster repair, `lost_flow_avoided` is 21.7 kW of mean lost
+flow: 21.7 ÷ 43,200 = 0.0005, about 4.4 whole-farm hours a year, about
+$4,000. The row gives no SE for it, so test the change with `what_if`:
+SE 1.3 h. No verdict weighs the cost. Test a turbine fix with `what_if`
+too, as in Recipe 2.
+
+=== What you learned
+
+* An MCP server gives an assistant the tools of RAPTOR Studio. The
+  numbers come from the engine, so you can repeat each one with the
+  same call or with `raptor`.
+* Connect an assistant to the server, and check it with `ping`.
+* Name the measure, the trials, the cores and the SE in the request,
+  and ask for the tool calls.
+* Check the answer against the result: the measure, the run, a hand
+  figure, and what the result does not say.
+* Let the assistant run and draft. A person checks the measure and
+  signs what leaves the team.
+
+This is the last chapter of the book. The appendices follow: the
+<<appendix-glossary>>, <<appendix-iec61078>> and
+<<appendix-developer-options>>.

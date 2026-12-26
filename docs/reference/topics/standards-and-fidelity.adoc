@@ -137,14 +137,15 @@ pip install "raptor-studio[mcp]"
 ----
 
 *File ▸ AI Assistant* (a top level entry in the File view, repeated on
-the Help tab) opens the MCP server guide. Step-by-step setup for Claude Code, Claude
-Desktop, OpenCode and any other MCP client, with worked examples, is in
-the User Guide:
-xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]. The
-standalone guide, with concepts and task recipes, is
-xref:mcp:mcp-guide.adoc[the MCP server guide]; the generated catalogue of
-every tool, parameter and return field is
-xref:mcp:mcp-reference.adoc[the MCP tool reference].
+the Help tab) opens the MCP server guide,
+xref:mcp:mcp-guide.adoc[the MCP server guide]: step-by-step setup for
+Claude Code, Claude Desktop, OpenCode and any other MCP client, the
+options, concepts, task recipes and troubleshooting. The generated
+catalogue of every tool, parameter and return field is
+xref:mcp:mcp-reference.adoc[the MCP tool reference]. The User Guide
+chapter xref:user-guide-analysis:ch16-mcp.adoc[Working with an AI
+Assistant] shows how to ask an assistant for a study and how to check
+its answer.
 
 Over stdio the client starts the server itself:
 
