@@ -8,7 +8,8 @@ from itertools import product
 import pytest
 
 from raptor.api.build import build_from_spec
-from raptor.core.engine.dependency import draw_dependency_action
+from raptor.core.analytical.survival import sf
+from raptor.core.engine.dependency import distro_mean, draw_dependency_action
 from raptor.core.engine.load import load_model
 from raptor.core.engine.nodes import (
     NodeStatistics,
@@ -18,6 +19,7 @@ from raptor.core.engine.nodes import (
 )
 from raptor.core.engine.runner import run_simulation
 from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
+from raptor.core.rng import Distribution
 from tests.behaviour.harness import run
 
 from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, parallel, series, standby, two_feeds
@@ -203,3 +205,17 @@ def test_the_availability_plot_file_adds_up_the_time_in_each_colour(backed_up, r
     expected = list(zip((25, 50, 75, 90), rows))
     assert [[float(word) for word in row] for row in found] == [
         [time, *map(float, row.split())] for time, row in expected]
+
+
+@pytest.mark.parametrize(("law", "params"), [
+    ("BETA", [2.0, 3.0]), ("CHI_SQUARE", [4.0]), ("EXPONENTIAL", [10.0, 5.0]), ("ERLANG", [3.0, 2.0]),
+    ("GAMMA", [2.5, 4.0, 3.0]), ("LOGNORMAL", [10.0, 3.0]), ("NORMAL", [50.0, 5.0]),
+    ("UNIFORM_REAL", [10.0, 30.0]), ("PEARSON5", [6.0, 20.0, 2.0]), ("PEARSON6", [3.0, 6.0, 4.0]),
+    ("TRIANGULAR", [5.0, 10.0, 30.0]), ("WEIBULL", [2.0, 10.0, 5.0]),
+])
+def test_the_average_life_is_the_area_under_the_survival_curve(law, params):
+    """True of any life that cannot be negative. The engine uses the average to
+    start a block part-used, and for maintenance that waits for a share of it."""
+    code, step = int(Distribution[law]), 0.01
+    area = step * sum(sf(code, params, (i + 0.5) * step) for i in range(30_000))
+    assert distro_mean(code, params) == pytest.approx(area, rel=1e-3)
