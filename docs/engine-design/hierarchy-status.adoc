@@ -26,7 +26,7 @@ A hierarchy groups elements behind an In node and an Out node. To the outside it
 ....
 flowchart LR
     e["element inside fails"] --> n["hier.num_currently_failed += 1<br/>(and its parents')"]
-    n --> a["AnalyzeSystem, once per instant"]
+    n --> a["AnalyzeSystem, at the end of the instant<br/>(or at once, if the End node is lost)"]
     a -->|"failed > 0 and Out node AllUp"| d["Out node -> Degraded"]
     a -->|"failed = 0 and Out node Degraded"| u["Out node -> AllUp"]
     d --> w["hierarchy weak-link time: Yellow"]

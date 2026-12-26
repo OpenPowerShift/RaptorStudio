@@ -73,11 +73,10 @@ and from captures, and they reproduce every captured model exactly.
 They are
 fitted rules: they have not been shown to be the original's rules, so a
 model with a tie shape no captured model has could in principle order such
-events differently. This can only change the order of lines in the event log
-that carry the same time, or, in a rare tie, which of two blocks fails or is
-repaired first. It does not change the maths: availability, mean time between failures (MTBF), and the
-other results stay statistically the same, and any one run's results move
-only if the order of those events changes.
+events differently. With random times, exact ties are so rare that this does
+not matter. With fixed times, such as maintenance every 1000 hours or a phase
+schedule, they are common, and the order can decide whether the system counts
+as having failed. <<same-instant>> gives the rules.
 
 **Where this port differs on purpose.**
 
