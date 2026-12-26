@@ -231,9 +231,6 @@ class _Cascade:
         #: Source's `SystemStateChange`: any block
         #: transition this instant. Cleared by a full `_check_system_status`.
         self._system_state_changed: bool = False
-        #: True when the most recent phase-change boundary had zero
-        #: improve/degrade transitions -- suppresses repeated-Red emission.
-        self._quiet_phase_boundary: bool = False
         #: True while a `conduct_phase_change` body is in progress (spans
         #: its internal yields), mirroring source's `PhaseChangeInProgress`.
         #: While set, `_schedule_or_check_system_status` must not queue a

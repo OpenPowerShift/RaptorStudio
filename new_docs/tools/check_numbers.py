@@ -30,6 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
+ROW_SECONDS = os.path.join(os.path.dirname(__file__), "row_seconds.json")
+_SECONDS: dict = {}
 
 # (model file, metric name in the SUMMARY/scalar report, expected value in
 #  the metric's own units (a fraction for Reliability/Availability, a count
@@ -374,12 +376,12 @@ REGISTRY = [
     # (1 - A) x 525,600. The stages are the reader's edits, in order: the
     # file as sent cannot run (the dependency is refused), so the colleague's
     # figure is the model without it.
-    ("Hospital3.rbds", "Availability", 0.9989857, 0.000002, None, "ch-advisor: the colleague's figure, Hospital3 without the Gen_A dependency, 533 min = 8.9 h a year +- 9 min (SEM 0.0000172)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
-    ("Hospital3.rbds", "MDT", 2.19, 0.01, None, "ch-advisor: the colleague's model, each dark spell about 2.2 h", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
+    ("Hospital3.rbds", "Availability", 0.9989794, 0.000002, None, "ch-advisor: the colleague's figure, Hospital3 without the Gen_A dependency, 536 min = 8.9 h a year +- 9 min (SEM 0.0000172)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
+    ("Hospital3.rbds", "MDT", 2.20, 0.01, None, "ch-advisor: the colleague's model, each dark spell about 2.2 h", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
     ("Hospital3.rbds", "Availability", 0.9989876, 0.000002, None, "ch-advisor: the three model-phase fixes (Gen_A independent, Gen_C data, tests on the triggers), 532 min = 8.9 h +- 8 min; the run findings R-LOG-101 16 % at ATS, R-DRV-002 Mains 148 h a run", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}}}),
-    ("Hospital3.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: and the ATS call-out delay removed, 441 min = 7.35 h +- 5 min = 0.08 h (SEM 0.0000094); the same as Hospital3Fixed with Auto Time 10 h on the three sets; run findings (raptor advise --simulate): R-DRV-002 Mains 146 h a run, all hands-on repair; R-DRV-001 Mains 100 %; with --target system.ao>=0.99998 R-REQ-001 Target missed, --strict exits 3", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3.rbds", "MDT", 1.81, 0.01, None, "ch-advisor: Auto Time 10 h, each dark spell about 1.8 h, about as long as a mains outage (mean 2 h, cut at 10 h)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3.rbds", "System_Failures", 81.3, 0.5, None, "ch-advisor: Auto Time 10 h, about 4 dark spells a year (81.3 in 20 years), one at each mains outage", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: and the ATS call-out delay removed, 441 min = 7.35 h +- 5 min = 0.08 h (SEM 0.0000094); the same as Hospital3Fixed with Auto Time 10 h and Manual Time 60 h on the three sets; run findings (raptor advise --simulate): R-DRV-002 Mains 146 h a run, all hands-on repair; R-DRV-001 Mains 100 %; with --target system.ao>=0.99998 R-REQ-001 Target missed, --strict exits 3", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3.rbds", "MDT", 1.81, 0.01, None, "ch-advisor: Auto Time 10 h and Manual Time 60 h, each dark spell about 1.8 h, about as long as a mains outage (mean 2 h, cut at 10 h)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3.rbds", "System_Failures", 81.3, 0.5, None, "ch-advisor: Auto Time 10 h and Manual Time 60 h, about 4 dark spells a year (81.3 in 20 years), one at each mains outage", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor, ch-debugger, ch-events (after Finish on the stepped session, the same 0.999995277): all five fixed, 2.48 min a year +- 0.12 (SEM 0.00000023); hand ATS 1.75 + starts 0.67 + all three starts fail 4 x 0.03^3 x 47 min = 0.005, sum 2.4 (within one SE); the same with Gen_C at the default data (Gen_C %Running 0.000067, about 7 min in 20 years)"),
     ("Hospital3Fixed.rbds", "MDT", 0.0102, 0.0005, None, "ch-advisor: all five fixed, each dark spell about 0.0102 h (37 s): most spells are the 10 s starts, but about one ATS fault a trial (0.5 h to the bypass, 1.75 of the 2.48 min) lifts the mean"),
     ("Hospital3Fixed.rbds", "System_Failures", 81.2, 0.5, None, "ch-advisor: all five fixed, about 4 dark spells a year"),
@@ -387,6 +389,8 @@ REGISTRY = [
     ("Hospital3Fixed.rbds", "Availability", 0.9999912, 0.000002, None, "ch-advisor: M-DAT-007's fix applied (Turn off preventive maintenance on the three sets), 4.6 min, the same as tests that never happen", {"block": {"Gen_A": {"usesPM": 0}, "Gen_B": {"usesPM": 0}, "Gen_C": {"usesPM": 0}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor: Gen_C alone back at the default data (exponential 100 h, lognormal 10 h sd 2), 2.48 min: no change, Gen_C runs about 7 min in 20 years", {"block": {"Gen_C": {"FParam1": 100, "RParam1": 10, "RParam2": 2}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999531, 0.000002, None, "ch-advisor Q5: Gen_A Auto Time 0.1 h (6 min), 24.7 min a year (hand 4 x 6 = 24, about 1 % of outages end sooner, + ATS 1.75 = about 25); MDT 0.10 h", {"link": {"Gen_A": {"AutoTime": 0.1}}}),
+    ("Hospital3Fixed.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: both start times alone back in the wrong unit, 441 min +- 5 (Auto Time alone the same)", {"link": {"Gen_A": {"AutoTime": 10, "ManTime": 60}, "Gen_B": {"AutoTime": 10, "ManTime": 60}, "Gen_C": {"AutoTime": 10, "ManTime": 60}}}),
+    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor: Manual Time alone back in the wrong unit, 2.48 min: no change, used only when all three automatic starts fail", {"link": {"Gen_A": {"ManTime": 60}, "Gen_B": {"ManTime": 60}, "Gen_C": {"ManTime": 60}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.99984, 0.000002, None, "ch-advisor: the ATS call-out alone back in, 84 min = 1.4 h +- 6 min (hand 8,760 / 150,000 x 24 h = 1.4 h)", {"block": {"ATS": {"Pre-LDTDist": 7, "Param1#1": 24, "Param2#1": 12}}}),
     # ch-capstone: Hospital4, the theatres' supply as built (N), and
     # Hospital4AB, the 2N design. 1,000 runs (the files' own), 1 core; dark
@@ -603,6 +607,31 @@ def groups():
         label = name if ids[name] == 1 else f"{name}#{ids[name]}"
         result.append((label + ":" + ",".join(e[1] for e in rows), rows))
     return result
+
+
+def row_key(rows):
+    """Names one group of `groups()` by its model, trial count and overrides, so
+    a new row elsewhere in the registry does not rename it."""
+    import hashlib
+    import json
+    name, runs, overrides = rows[0][0], rows[0][4], rows[0][6] if len(rows[0]) > 6 else None
+    settings = json.dumps([runs, overrides], sort_keys=True)
+    return f"{name} {hashlib.md5(settings.encode(), usedforsecurity=False).hexdigest()[:8]}"
+
+
+def cost(rows):
+    """About how many seconds one group takes on one core, or None if its model
+    was never measured. CI shares the rows between its `long-checks` jobs by
+    this, so it only needs to be roughly right. `measure_row_seconds.py` writes
+    the file; a row added since gets the middle value of its model's rows."""
+    import json
+    import statistics
+    if not _SECONDS:
+        with open(ROW_SECONDS, encoding="utf-8") as fh:
+            _SECONDS.update(json.load(fh))
+    key = row_key(rows)
+    same_model = [seconds for other, seconds in _SECONDS.items() if other.split()[0] == rows[0][0]]
+    return _SECONDS.get(key, statistics.median(same_model) if same_model else None)
 
 
 def _run_summary(path, runs_override=None, overrides=None):

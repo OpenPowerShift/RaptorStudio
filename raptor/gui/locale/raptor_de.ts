@@ -23193,8 +23193,16 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Parallele Pfade, die alle erforderlich sind</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Automatische Umschaltung langsamer als manuelle</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Ein Knoten ist funktionsfähig, wenn mindestens k seiner n Eingänge es sind. Ist k gleich n, fällt der Knoten beim Verlust eines beliebigen Eingangs aus; hier besteht also keine Redundanz.</translation>
+    </message>
+    <message>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Ein automatischer Start dauert normalerweise nicht länger als ein manueller. Ist die Auto-Zeit größer als die Manuelle Zeit, wurde der Wert oft in der falschen Einheit eingegeben, etwa Sekunden in einem Stundenfeld.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -27539,6 +27547,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 benötigt alle %2 seiner %3 Eingänge: Es ist parallel gezeichnet, verhält sich aber wie eine Reihenanordnung.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>Die Standby-Umschaltung %1 dauert automatisch %2, von Hand aber %3: Ein automatischer Start, der langsamer ist als ein manueller, ist meist ein Einheitenfehler.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

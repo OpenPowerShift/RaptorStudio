@@ -1365,7 +1365,7 @@ w._give_canvas_room(force=True)
 # M-DAT-007 ignored with the chapter's reason, the Ignored list open;
 # then the model's 200 trials on one core (= check_numbers) and the run
 # findings; then the last two fixes (no call-out delay on the ATS, Auto
-# Time 10 s on the three sets) and Project Health. The Advisor dock is
+# Time 10 s and Manual Time 1 h on the three sets) and Project Health. The Advisor dock is
 # widened (the Inspector, its tab neighbour, hidden) so that its cards
 # are not cut at the right edge; the captions say "widened".
 w.reset_layout()
@@ -1437,6 +1437,8 @@ for _row in w._rbd.sections["LINK_DATA"].rows:
     if _row.get("FromType") == "Block" and int(_row["FromID"]) in _gen_ids:
         v.set_link_standby_field(int(_row["ID"]), "AutoTime",
                                  _row["AutoTime"], "0.002778")
+        v.set_link_standby_field(int(_row["ID"]), "ManTime",
+                                 _row["ManTime"], "1")
 v.write_back_to_rbd(w._rbd)
 from raptor.api import health as _health  # noqa: E402
 from raptor.gui.ui.project_health_dialog import ProjectHealthDialog  # noqa: E402

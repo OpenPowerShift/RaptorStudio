@@ -1111,10 +1111,12 @@ def hospital2() -> dict:
 #    pre-repair delay. With the bypass-isolation ATS the electrician puts
 #    the load on the bypass in about 0.5 h, so the bus is not dark while
 #    the firm travels. Found after a run: R-LOG-101 (statistical).
-# 5. Auto Time 10 on the three generator links: 10 seconds typed into a
-#    field in hours (the model's time unit), so each start takes 10 hours.
-#    No rule sees it; the reader finds it by comparing the dark time and
-#    the MDT with a hand estimate.
+# 5. Auto Time 10 and Manual Time 60 on the three generator links: 10
+#    seconds and 60 minutes typed into fields in hours (the model's time
+#    unit), so each start takes 10 hours. M-STR-004 (automatic slower
+#    than manual) is silent, because both have the same mistake; the
+#    reader finds it by comparing the dark time and the MDT with a hand
+#    estimate. With Manual Time put right (1 h) the rule fires.
 #
 # M-DAT-007 (constant failure rate under PM) fires on every set and is
 # correct in general but not here: the test finds a failed starter, it is
@@ -1162,7 +1164,7 @@ def _hospital3(name: str, fixed: bool) -> dict:
     if not fixed:
         for link in spec["links"]:
             if str(link["from"]).startswith("Gen_"):
-                link["auto_time"] = 10
+                link.update(auto_time=10, man_time=60)
     else:
         spec["_post"] = _ignore_test_advice
     return spec

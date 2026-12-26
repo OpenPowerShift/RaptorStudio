@@ -98,7 +98,7 @@ def _check_system_status(self: _Cascade, sim_time: float) -> None:
         self.scheduler.switch_off_tie_breaking()
     if sys_lines:
         self.logs.extend(sys_lines)
-    elif not self._quiet_phase_boundary:
+    else:
         red_line = red_change_line(self.system_state, sim_time, self._all_blocks, events_file=True,
                                    flagged_blocks=self.flagged_blocks())
         if red_line is not None:

@@ -262,6 +262,43 @@ class ModelContext:
                 out.setdefault(str(b.get("pm_trigger")), []).append(b)
         return out
 
+    @cached_property
+    def links(self) -> list[dict]:
+        """`LINK_DATA` rows in friendly names, with both endpoints named and
+        the node each one leads into (``to_node``: its row, or None).
+
+        `_friendly_rows` keeps the stored `from_type`/`to_type` words but
+        not the endpoint ids; the switchover rules need to name the
+        connection's ends in words a reader recognises.
+        """
+        rows = _friendly_rows(self.rbd, "LINK_DATA")
+        sec = self.rbd.sections.get("LINK_DATA")
+        if sec is None:
+            return rows
+        names = {
+            "Block": {int(b["id"]): str(b["name"]) for b in self.blocks},
+            "Node": {int(n["id"]): str(n["name"]) for n in self.nodes},
+            "Event": {int(e["id"]): str(e.get("name", "")) for e in self.events
+                      if e.get("id")},
+            "Hier": {int(h["id"]): str(h.get("name", ""))
+                     for h in _friendly_rows(self.rbd, "HIERARCHY_DATA")
+                     if h.get("id")},
+        }
+        nodes = {int(n["id"]): n for n in self.nodes}
+        for link, raw in zip(rows, sec.rows):
+            ends = []
+            for side in ("From", "To"):
+                kind = str(raw.get(f"{side}Type") or "")
+                try:
+                    oid = int(float(raw.get(f"{side}ID") or 0))
+                except (TypeError, ValueError):
+                    oid = 0
+                ends.append(names.get(kind, {}).get(oid)
+                            or f"{kind.lower() or 'element'} {oid}")
+            link["from"], link["to"] = ends
+            link["to_node"] = nodes.get(oid) if kind == "Node" else None
+        return rows
+
     # ---- distributions ---------------------------------------------------
     @staticmethod
     def dist_mean(code: Any, params: list) -> float | None:
@@ -321,6 +358,11 @@ class ModelContext:
     @staticmethod
     def node_target(n: dict, field: str | None = None) -> Target:
         return Target("node", int(n["id"]), str(n.get("name", "")), field)
+
+    @staticmethod
+    def link_target(link: dict, field: str | None = None) -> Target:
+        ends = f"{link.get('from', '')} → {link.get('to', '')}".strip(" →")
+        return Target("link", int(link["id"]), ends, field)
 
     def element_name(self, kind: str, id: int) -> str:
         if kind == "block" and id in self.block_by_id:
