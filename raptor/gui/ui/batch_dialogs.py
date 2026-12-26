@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
+from raptor.gui.ui.enter_key import not_on_enter
 from raptor.gui.ui.export_files import replacing, try_export, write_text
 from raptor.gui.ui.window_support import FolderJob
 
@@ -1091,6 +1092,7 @@ class CompareDialog(_BatchDialog):
         self._whats_diff.setEnabled(False)
         self._whats_diff.clicked.connect(self._open_differences)
         self._list.itemSelectionChanged.connect(self._on_selection)
+        not_on_enter(add, self._remove, self._whats_diff)
         side = QVBoxLayout()
         side.addWidget(add)
         side.addWidget(self._remove)

@@ -288,6 +288,10 @@ class PhasingDialog(QDialog):
         self.help_b = help_button(self)
         buttons.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
         root.addWidget(buttons)
+        # Enter in a cell finishes that cell: it never inserts, adds,
+        # deletes or closes the window with OK (#824).
+        from raptor.gui.ui.enter_key import enter_finishes_fields
+        enter_finishes_fields(self)
 
     # --------------------------------------------------------------
 

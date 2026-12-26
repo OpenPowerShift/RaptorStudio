@@ -310,6 +310,9 @@ class RatesDialog(QDialog):
         self._links_replaced = 0
         self.listw.currentRowChanged.connect(self._on_row_changed)
         self._reload_list(0)
+        # Enter in a field finishes that field, never clicks Add (#824).
+        from raptor.gui.ui.enter_key import enter_finishes_fields
+        enter_finishes_fields(self)
 
     # ------------------------------------------------------------------
     def _reload_list(self, select_row: int = 0):
