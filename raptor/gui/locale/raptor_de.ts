@@ -8543,6 +8543,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Bänder Grün/Gelb und Gelb/Rot aktualisiert</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Ausführen ist gerade nicht verfügbar</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Gilt nur für die Schwachstellenüberlagerung; die aktuelle Überlagerung verwendet diese Bänder nicht. Wählen Sie unter „Anzeigen“ „Schwachstelle (eigene Kennzahl)“, um danach einzufärben.</translation>
     </message>
@@ -19257,8 +19261,8 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Eine Schätzung aus den Modelldaten unter vereinfachenden Annahmen. Maßgeblich ist die Simulation.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Aus der Streuung zwischen den Läufen abgeleitet; daher mit einer Konfidenzangabe.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Aus den Ergebnissen der Läufe ermittelt: aus ihren Mittelwerten oder der Streuung zwischen ihnen. Mit einer Konfidenzangabe.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23041,6 +23045,10 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Instandhaltungsintervall länger als die Lebensdauer</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM-Auslöser nicht verwendet</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>Die Instandhaltungsuhr zählt Betriebszeit. Wenn die erste Wartung erst nach Laufende fällig ist, hat die Einstellung keine Wirkung auf die Ergebnisse.</translation>
     </message>
@@ -23055,6 +23063,10 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>Vorbeugende Instandhaltung hilft einem verschleißenden Teil nur, wenn sie vor den meisten Ausfällen erfolgt. Ein Intervall vom Mehrfachen der mittleren Lebensdauer wird selten erreicht.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Ein Auslöser wirkt nur, wenn ein Block vorbeugende Instandhaltung nutzt, „Durch einen PM-Auslöser ausgelöst“ angekreuzt ist und der Block ihn nennt.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -26165,6 +26177,10 @@ Restrisiko:
       <translation>%1 mit ID %2 wurde auf der Zeichenfläche nicht gefunden</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Ausführen ist nicht verfügbar: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (und %1 weitere)</translation>
     </message>
@@ -27423,6 +27439,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 wird alle %2 gewartet, hält im Mittel aber nur %3: Die meisten Einheiten fallen aus, bevor ihre Wartung fällig ist.</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>Auslöser %1 ist definiert, startet aber bei keinem Block die Instandhaltung.</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

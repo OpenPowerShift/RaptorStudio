@@ -8543,6 +8543,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>緑／黄と黄／赤のバンドを更新しました</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>現在は実行できません</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>弱点オーバーレイでのみ使用されます。現在キャンバス上のオーバーレイはこれらのバンドを使用しません。「表示」で「弱点（独自指標）」を選択すると、これらで色分けされます。</translation>
     </message>
@@ -19257,8 +19261,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>単純化した仮定のもとでモデルデータから求めた推定値です。正しい答えはシミュレーションです。</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>実行間のばらつきから求めているため、信頼度が付いています。</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>各実行の結果（平均、または実行間のばらつき）から求めています。信頼度が付いています。</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23041,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>保全間隔が寿命より長い</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM トリガーが使用されていません</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>保全の時計は稼働時間を数えます。最初の保全の期日が実行の終了後になる場合、この設定は結果に影響しません。</translation>
     </message>
@@ -23055,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>予防保全が摩耗する品目に役立つのは、大半の故障より前に行われる場合だけです。平均寿命の数倍の間隔には、めったに達しません。</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>トリガーは、ブロックが予防保全を使用し、「PM トリガーによって起動する」にチェックがあり、そのトリガーを指定している場合にのみ意味を持ちます。</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -26165,6 +26177,10 @@ Residual risk:
       <translation>キャンバス上に ID %2 の%1が見つかりませんでした</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>実行できません：%1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> （他 %1 件）</translation>
     </message>
@@ -27423,6 +27439,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 は %2 ごとに保全されますが、平均寿命は %3 です：ほとんどのユニットが保全の期日より前に故障します。</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>トリガー %1 は定義されていますが、どのブロックの保全も開始しません。</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

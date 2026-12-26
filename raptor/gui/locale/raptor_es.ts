@@ -8543,6 +8543,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Bandas Verde/Amarillo y Amarillo/Rojo actualizadas</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Ejecutar no está disponible en este momento</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Solo la usa la capa Eslabón débil; la capa actual del lienzo no utiliza estas bandas. Elija Eslabón débil (métrica propia) en Mostrar para colorear con ellas.</translation>
     </message>
@@ -19257,8 +19261,8 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Una estimación a partir de los datos del modelo con supuestos simplificadores. La respuesta real es la simulación.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Obtenido de la dispersión entre ejecuciones, por lo que lleva un nivel de confianza.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Obtenido de los resultados de las ejecuciones: sus promedios o la dispersión entre ellas. Lleva un nivel de confianza.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23041,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Intervalo de mantenimiento más largo que la vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Activador de MP no utilizado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>El reloj de mantenimiento cuenta tiempo de funcionamiento. Si el primero vence después de terminar la ejecución, el ajuste no afecta a los resultados.</translation>
     </message>
@@ -23055,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>El mantenimiento preventivo solo ayuda a un elemento que se desgasta si llega antes de la mayoría de los fallos. Un intervalo de varias veces la vida media rara vez se alcanza.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Un activador solo importa cuando un bloque usa mantenimiento preventivo, tiene marcada la opción «Se activa con un activador de MP» y lo nombra.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -26165,6 +26177,10 @@ Riesgo residual:
       <translation>No se encontró %1 con id %2 en el lienzo</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Ejecutar no está disponible: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (y %1 más)</translation>
     </message>
@@ -27423,6 +27439,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 recibe mantenimiento cada %2, pero dura %3 de media: la mayoría de las unidades falla antes de que venza su mantenimiento.</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>El activador %1 está definido, pero no inicia el mantenimiento de ningún bloque.</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

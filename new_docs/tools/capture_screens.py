@@ -1372,6 +1372,10 @@ _settle(0.5)
 _panel = w._advisor_panel
 _panel.cards[1].show_button.click()     # Backup depends on the unit it backs up
 _settle(0.5)
+w._show_advisor()               # Show brought the Inspector to the front
+w._inspector_dock.hide()
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
 w._fit_action.trigger()   # Show centred Gen_A: fit the whole diagram again
 _settle(0.3)
 shot("hospital3-advisor")

@@ -8543,6 +8543,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Faixas Verde/Amarelo e Amarelo/Vermelho atualizadas</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Executar não está disponível no momento</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual no diagrama não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.</translation>
     </message>
@@ -19257,8 +19261,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Uma estimativa a partir dos dados do modelo, com hipóteses simplificadoras. A simulação é a resposta real.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Obtido da dispersão entre as execuções, portanto tem um nível de confiança.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Obtido dos resultados das execuções: suas médias ou a dispersão entre elas. Tem um nível de confiança.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23041,6 +23045,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Intervalo de manutenção maior que a vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Gatilho de MP não usado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>O relógio de manutenção conta tempo de operação. Se a primeira vence depois do fim da execução, a configuração não afeta os resultados.</translation>
     </message>
@@ -23055,6 +23063,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>A manutenção preventiva só ajuda um item que se desgasta se vier antes da maioria das falhas. Um intervalo de várias vezes a vida média raramente é atingido.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Um gatilho só importa quando um bloco usa manutenção preventiva, tem “Acionado por um gatilho de MP” marcado e o menciona.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -26165,6 +26177,10 @@ Risco residual:
       <translation>%1 com id %2 não encontrado no diagrama</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Executar não está disponível: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (e mais %1)</translation>
     </message>
@@ -27423,6 +27439,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 recebe manutenção a cada %2, mas dura %3 em média: a maioria das unidades falha antes de a manutenção vencer.</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>O gatilho %1 está definido, mas não inicia a manutenção de nenhum bloco.</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

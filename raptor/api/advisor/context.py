@@ -163,6 +163,10 @@ class ModelContext:
         return _friendly_rows(self.rbd, "EVENT_DATA")
 
     @cached_property
+    def triggers(self) -> list[dict]:
+        return _friendly_rows(self.rbd, "TRIGGERS")
+
+    @cached_property
     def pools(self) -> list[dict]:
         return _friendly_rows(self.rbd, "SPARE_POOL_DATA")
 
@@ -245,6 +249,17 @@ class ModelContext:
         for b in self.blocks:
             if int(b.get("num_resources") or 0) > 0 and b.get("resource_name") not in (None, "None"):
                 out.setdefault(str(b["resource_name"]), []).append(b)
+        return out
+
+    @cached_property
+    def trigger_members(self) -> dict[str, list[dict]]:
+        """The blocks each trigger sends for maintenance: PM on, PM triggered
+        and the trigger named, as the engine subscribes them. A name left on
+        a block that is not triggered does not count."""
+        out: dict[str, list[dict]] = {}
+        for b in self.blocks:
+            if on(b.get("uses_pm")) and on(b.get("pm_triggered")):
+                out.setdefault(str(b.get("pm_trigger")), []).append(b)
         return out
 
     # ---- distributions ---------------------------------------------------
