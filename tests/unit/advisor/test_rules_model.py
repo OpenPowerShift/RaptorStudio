@@ -130,19 +130,21 @@ def test_M_STR_004_silent():
     assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, cold=0))
 
 
-def test_M_STR_004_finds_hospital3s_ten_hour_starts_and_not_the_fixed_copy():
+def test_M_STR_004_and_the_colleagues_two_unit_mistakes():
+    """Chapter 20: Hospital3 has 10 s and 60 min typed in hours. The rule
+    compares the two, so it is silent until one of them is put right."""
     from pathlib import Path
     from raptor.core.fileio.rbds import load_rbds
-    models = Path(__file__).resolve().parents[3] / "new_docs" / "models"
-    before = [f for f in advise_model(load_rbds(str(models / "Hospital3.rbds")))
-              if f.rule == "M-STR-004"]
-    assert len(before) == 3
-    assert {f.targets[0].name for f in before} == {
+    path = Path(__file__).resolve().parents[3] / "new_docs" / "models" / "Hospital3.rbds"
+    rbd = load_rbds(str(path))
+    assert "M-STR-004" not in {f.rule for f in advise_model(rbd)}
+    for row in rbd.sections["LINK_DATA"].rows:
+        if float(row["ManTime"]) == 60:
+            row["ManTime"] = "1"
+    found = [f for f in advise_model(rbd) if f.rule == "M-STR-004"]
+    assert [f.targets[0].name for f in found] == [
         "Gen_A → Source_Select", "Gen_B → Source_Select",
-        "Gen_C → Source_Select"}
-    after = [f for f in advise_model(load_rbds(str(models / "Hospital3Fixed.rbds")))
-             if f.rule == "M-STR-004"]
-    assert after == []
+        "Gen_C → Source_Select"]
 
 
 # ---- data ----------------------------------------------------------------------

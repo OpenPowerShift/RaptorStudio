@@ -306,15 +306,34 @@ load:
   select the *Standby* tab.
 . Read the table under *Incoming link switchover*.
 
-*Auto Time* is **10** for each set, and *Manual Time* is **1**. An
-automatic start ten times slower than a start by hand is a sign of
-wrong units. Your colleague typed the building code's 10 seconds into a
-field in hours, so each set takes 10 hours to start. That is a valid
-model of very slow generators, so no rule fires.
+*Auto Time* is **10** for each set, and *Manual Time* is **60**. Your
+colleague copied both from the plant's notes: 10 seconds to start, and
+60 minutes for the duty engineer to start a set by hand. But the fields
+are in hours. So each set takes 10 hours to start.
 
+The Advisor has a rule for a units mistake here, but it was silent. Put
+one of the two numbers right, and see what the rule does:
+
+. In the table, set *Manual Time* to **1** for Gen_A, Gen_B and Gen_C
+  (60 minutes = 1 hour). If asked, select *Discard results & edit*.
+. Click the *Advisor* tab. There are three new warnings, one for each
+  set:
+
+____
+*Automatic switchover slower than manual.* The standby switchover Gen_A
+→ Source_Select takes 10 h automatically but 1 h by hand: an automatic
+start slower than a manual one is usually a units mistake.
+____
+
+The rule compares the two times. While both had the same mistake, the
+automatic start was still the faster one, so the rule saw nothing wrong.
+A rule can compare the model with itself. It cannot compare the model
+with the plant.
+
+. On one of the three cards, click *Show*. *Source_Select* is selected
+  in the Inspector. Select the *Standby* tab.
 . In the table, set *Auto Time* to **0.002778** for Gen_A, Gen_B and
-  Gen_C (10 s ÷ 3,600 = 0.002778 h). If asked, select *Discard results
-  & edit*.
+  Gen_C (10 s ÷ 3,600 = 0.002778 h). The three warnings go away.
 . Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
 
 The bus is dark about 2.5 minutes a year (SE 0.12): the hand estimate,
@@ -336,7 +355,7 @@ model cannot run
 |Gen_C has the default data |The Advisor, before a run |2.5 (0.12)
 |The tests never happen |The Advisor, before a run |4.6 (0.24)
 |The firm's call-out darkens the bus |The Advisor, after a run |84 (6)
-|Auto Time 10 hours |Your hand estimate |441 (5)
+|Both start times are in the wrong unit |Your hand estimate |441 (5)
 |===
 
 Gen_C's data changes nothing here. Gen_C runs about 7 minutes in 20
@@ -354,8 +373,8 @@ start at the 3 % that *Auto Prob* assumes.
 The size of a mistake does not follow from the level of its finding.
 The model rules found three mistakes: one stopped the run, and the
 other two together cost about 2 minutes a year in this model. A run
-rule found one that cost 1.4 hours. No rule found the one that cost
-more than 7 hours.
+rule found one that cost 1.4 hours. No finding pointed to the one that
+cost more than 7 hours.
 
 === Before you send it: Project Health
 
@@ -381,9 +400,10 @@ notes: your reasons for ignored findings.
 ____
 The model had five mistakes. With them fixed, the essential bus is dark
 about 2.5 minutes a year (SE 0.12, 200 trials), inside the target of 10
-minutes. Most of the 9 hours came from Auto Time: you entered 10 in
-hours, so each start took 10 hours. The call-out on the ATS added 1.4
-hours, but with the bypass the bus is not dark while the firm travels.
+minutes. Most of the 9 hours came from Auto Time: you entered 10 seconds
+as 10 hours, and the 60-minute start by hand as 60 hours. The call-out
+on the ATS added 1.4 hours, but with the bypass the bus is not dark
+while the firm travels.
 
 A fourth set would save almost nothing: the 2.5 minutes are the ATS and
 the 10-second starts. In your model it too would take 10 hours to
@@ -407,8 +427,9 @@ with your copy.
 [NOTE]
 ====
 * *The Advisor checks the model against its rules, not against the
-  plant.* It finds no number that is wrong but possible, such as a
-  10-hour start. Check results against a hand estimate.
+  plant.* A wrong number that agrees with the rest of the model gives
+  no finding, such as a 10-hour start beside a 60-hour start by hand.
+  Check results against a hand estimate.
 * *Two fixes here would make the model less true to the plant*: the
   standby stress, and turning off the tests.
 * *A failed start is never tried* (<<ch-standby>>), so the tests are
@@ -467,7 +488,8 @@ raptor health MyHospital3.rbds
 The first command exits with status 3, because the model has a
 problem. `--simulate` adds the run findings. `--strict` exits with
 status 3 on a warning too, so a CI pipeline can stop a doubtful model.
-But the model with the 10-hour starts passes `--strict` alone.
+But the model with both start times in the wrong unit passes `--strict`
+alone.
 `--target` judges the run against the board's 10 minutes a year: on
 that model it gives the warning *Target missed*, so `--strict` stops
 it. `--ignore RULE --reason TEXT` and `--restore RULE` work as in the
@@ -485,8 +507,9 @@ xref:reference:advisor.adoc[The Advisor: is my model right?].
   see. When the plant's cause is different, change the model by hand.
 * Ignore a finding only with a reason that a reviewer can check. The
   reason stays in the model.
-* A wrong but possible number needs a hand estimate: here it was worth
-  7 hours a year.
+* A rule compares the model with itself, not with the plant. A wrong
+  number that agrees with the others needs a hand estimate: here it was
+  worth 7 hours a year.
 
 Next chapter: the board asks what happens when the grid goes down. You
 watch it happen in the corrected model, one step at a time
