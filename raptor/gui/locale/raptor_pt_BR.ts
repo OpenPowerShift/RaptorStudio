@@ -23193,8 +23193,16 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Caminhos paralelos que são todos necessários</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Comutação automática mais lenta que a manual</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Um nó está em operação quando pelo menos k de suas n entradas estão. Com k igual a n, perder qualquer entrada derruba o nó, então não há redundância aqui.</translation>
+    </message>
+    <message>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Uma partida automática normalmente não demora mais que uma manual. Um Tempo automático maior que o Tempo manual costuma indicar que o valor foi digitado na unidade errada, como segundos em um campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -27539,6 +27547,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 precisa de %2 de suas %3 entradas, ou seja, todas: está desenhado em paralelo, mas se comporta como um arranjo em série.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>A comutação de espera %1 leva %2 no automático, mas %3 à mão: uma partida automática mais lenta que uma manual costuma ser um erro de unidades.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>
