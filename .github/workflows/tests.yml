@@ -226,8 +226,8 @@ jobs:
     # 45, not the matrix's usual 30: the docs gate's 1,000-trial wind-farm
     # rows are slow and a runner can be busy. Shards should take about 20
     # minutes: the slow rows are dealt out evenly by their expected time
-    # (`SECONDS_PER_TRIAL` in new_docs/tools/check_numbers.py; before that,
-    # a hash put five of the slowest in shard 1, which needed 37 to 45).
+    # (new_docs/tools/row_seconds.json; before that, a hash put five of the
+    # slowest in shard 1, which needed 37 to 45).
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -258,7 +258,9 @@ jobs:
         # simulation still runs on one core, so no number changes; the
         # docs number gate alone is about 109 simulations, some 2 minutes
         # each, and a serial shard came within reach of the 30-minute limit.
-        run: pytest -q -x -n auto -p no:cacheprovider -m long --durations=10
+        # worksteal: a core that runs out of cases takes one waiting behind a
+        # slow case on another core.
+        run: pytest -q -x -n auto --dist worksteal -p no:cacheprovider -m long --durations=10
 
   ui-sweeps:
     needs: changed
