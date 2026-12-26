@@ -1527,4 +1527,22 @@ CASES: list[Case] = [
          "The system was never down for any time.",
          parallel(1, block("A", 20, 5), block("B", 20, 5, **depends("RBDBlock", 1, idle=100)), length=20),
          {"A": "0 Good", "B": "0 Good"}, 1.00, {"Spare_Utilization B": "1 Infinite 1"}),
+    # ---- Two things at the same instant -------------------------------------
+    Case("RepairLandsAsTheOtherFails", "same instant",
+         "A repair that ends at the instant the other block fails keeps the system up.",
+         "A is down 5-10 and B fails at 10. A failure takes a step to reach the node and a repair "
+         "does not, so A is back first: no failure.",
+         model([block("A", 5, 5), block("B", 10, 5)], [node("N")],
+               ["Start>A", "Start>B", "A>N", "B>N", "N>End"], length=14),
+         {"System": "0 Green, 5 Yellow"}, 1.00,
+         {"NumberOfSystemFailures": "0", "Reliability": "1.000000000"}),
+    Case("PhaseArrivesAsTheOtherFails", "same instant",
+         "A backup that a phase brings in at the instant the other block fails is a step late.",
+         "A fails at 10, when phase Two brings B in. The phase change acts last, so the system is "
+         "down for no time at all: available throughout, but one failure.",
+         model([block("A", 10, 50), block("B", NEVER)], [node("N")],
+               ["Start>A", "Start>B", "A>N", "B>N", "N>End"], length=20,
+               **phases(("One", 10), ("Two", 10)), phase_states={"B": ["C: 1.000", "A: 1.000"]}),
+         {"System": "0 Green, 10 Yellow"}, 1.00,
+         {"NumberOfSystemFailures": "1", "Reliability": "0.000000000"}),
 ]
