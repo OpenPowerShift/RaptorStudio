@@ -116,7 +116,7 @@ Read the description. Draw the blocks and the phases on paper before
 you open a model. The time unit of the model is the hour.
 
 *The schedule.* Each of the 12 aircraft flies 6 flights a day, about
-26,280 flights a year. As in <<ch-phasing>> (<<fig-airliner1-phases>>),
+26,280 flights a year. As in <<ch-phasing>>,
 a cycle is a turnaround at the gate, then a flight. Here the turnaround
 is 0.7 h and the flight is pushback 0.05 h, taxi out 0.2 h, take-off
 0.05 h, climb 0.3 h, cruise 0.7 h, descent 0.3 h, landing 0.1 h and taxi
