@@ -627,9 +627,36 @@ def _start_processes(self: SingleRunDriver, start_cond_by_block, initial_fail_ti
     # ported too, ahead of the node loop as in source's TELL order:
     # `apply_event` suppresses kickoff-time event dispatch (source's
     # `simInProgress` gate), so this is where an event already Failed at
-    # kickoff idles its dependents (`EventDepProbe`). The block-level
-    # copy is still not ported -- no fixture exercises it.
+    # kickoff idles its dependents (`EventDepProbe`).
+    #
+    # The block-level copy (IRunsim.mod, the second `FOREACH block IN
+    # blockGroup` after the Run TELLs: `IF ((opStatus=RepHold) OR
+    # (opStatus=Repairing) OR (opStatus=PM) OR (opStatus=PMhold) OR
+    # (opStatus=Done) OR (activeStatus=Cut)): TELL block TO
+    # InitTimeZeroDeps IN 0.0`) comes first, as source TELLs it first.
+    # The Initialize pass ran with `simInProgress` FALSE, so a block that
+    # starts the run Cut (phase 1 "C") or down never idled its direct
+    # dependents; without this they ran through the whole first phase
+    # (a generator on a Cut engine stayed Good, so its cold-standby node
+    # parked the APU and switched it on again at the next phase, drawing
+    # the switch). The test is taken here, right after the Run TELL loop,
+    # where source evaluates it; the dispatch itself runs in the second
+    # wave below, with the event and node copies.
+    _down_at_kickoff = [
+        block for block in all_blocks_list
+        if cascade._block_dependents.get(block.id)
+        and (block.op_status in (BlockStatus.REP_HOLD, BlockStatus.REPAIRING, BlockStatus.PM,
+                                 BlockStatus.PM_HOLD, BlockStatus.DONE)
+             or block.active_status == ActiveStatus.CUT)
+    ]
+
     def _kickoff_down_node_redispatch_and_check() -> None:
+        for block in _down_at_kickoff:
+            back_flow_dependencies(
+                "Down", block, all_blocks_list, cascade._dispatch_dependency, 0.0,
+                draw_action=cascade._draw_dependency_action, induce=cascade._induce_dependency,
+                dependents=cascade._block_dependents.get(block.id),
+            )
         for event in model.events_by_id.values():
             if event.op_status == EventStatus.FAILURE or event.active_status == ActiveStatus.CUT:
                 back_flow_dependencies(
