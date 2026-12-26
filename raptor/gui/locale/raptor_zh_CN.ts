@@ -17471,6 +17471,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>阶段：签派可靠性和任务可靠性</translation>
     </message>
     <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>综合练习：航班为何被延误？</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>不发生任何类型停运的概率，包括计划维修</translation>
     </message>
@@ -19189,6 +19193,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Airliner hydraulics</source>
       <translation>客机液压系统</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>客机机队 — 被延误的起飞</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

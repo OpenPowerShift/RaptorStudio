@@ -17471,6 +17471,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フェーズ：出発信頼性とミッション信頼性</translation>
     </message>
     <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>総合演習：なぜ便は保留されたのか？</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>あらゆる停止事象が発生しない確率（計画保全を含む）</translation>
     </message>
@@ -19189,6 +19193,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Airliner hydraulics</source>
       <translation>旅客機の油圧系統</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>旅客機の機材 — 出発の保留</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

@@ -87,6 +87,8 @@ TUTORIALS: tuple[Example, ...] = (
             "Dependencies: a failure drawn when the mains fails"),
     Example("Airliner1.rbds", "Airliner hydraulics",
             "Phases: dispatch and mission reliability"),
+    Example("Airliner2.rbds", "Airliner fleet — held departures",
+            "Capstone: why was the flight held?"),
 )
 
 THUMB_DIR = Path(__file__).resolve().parent / "resources" / "examples"

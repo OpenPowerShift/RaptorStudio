@@ -17471,6 +17471,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Fases: confiabilidade de despacho e de missão</translation>
     </message>
     <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>Projeto final: por que o voo foi retido?</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>chance de nenhuma interrupção de qualquer tipo, incluindo manutenção planejada</translation>
     </message>
@@ -19189,6 +19193,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Airliner hydraulics</source>
       <translation>Hidráulica de um avião comercial</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>Frota de aviões — partidas retidas</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
