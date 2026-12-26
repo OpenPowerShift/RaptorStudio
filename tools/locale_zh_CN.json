@@ -5492,6 +5492,7 @@
   "Tick each breakpoint that belongs to this group": "勾选属于此组的每个断点",
   "Tick what to paste.": "勾选要粘贴的内容。",
   "Ticked: every PM leaves the block as good as new, whatever its restoration setting. Unticked: the block resumes the life it had, or, with restoration Type I or II (Failure tab), has part of its age removed.": "勾选：无论恢复设置如何，每次 PM 后块都恢复如新。取消勾选：块继续使用原有寿命，或者在恢复类型为 I 或 II（“故障”选项卡）时，其部分役龄被扣除。",
+  "Ticked: time in this phase is mission time (for dependability and mission failures)": "勾选：此阶段的时间为任务时间（用于可信性和任务故障）",
   "Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page": "将大型图分块打印到这么多页上，每页都以相同的清晰比例打印，而不是将整个图缩小到一页",
   "Time": "时间",
   "Time (%1)": "时间 (%1)",

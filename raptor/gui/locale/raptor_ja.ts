@@ -8907,6 +8907,10 @@ Continue?</source>
       <translation>直結</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>チェックあり：このフェーズの時間はミッション時間です（ディペンダビリティとミッション故障の対象）</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>事前</translation>
     </message>

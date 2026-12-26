@@ -8907,6 +8907,10 @@ Continuar?</translation>
       <translation>Ligado direto</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Marcada: o tempo nesta fase é tempo de missão (para a dependabilidade e as falhas de missão)</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>Prévia</translation>
     </message>

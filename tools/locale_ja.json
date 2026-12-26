@@ -5492,6 +5492,7 @@
   "Tick each breakpoint that belongs to this group": "このグループに含めるブレークポイントにチェックしてください",
   "Tick what to paste.": "貼り付ける内容をチェックしてください。",
   "Ticked: every PM leaves the block as good as new, whatever its restoration setting. Unticked: the block resumes the life it had, or, with restoration Type I or II (Failure tab), has part of its age removed.": "チェック時：回復設定に関係なく、PM のたびにブロックは新品同様になります。チェックなし：ブロックは元の寿命から再開します。回復タイプ I または II（故障タブ）の場合は、寿命の一部が取り除かれます。",
+  "Ticked: time in this phase is mission time (for dependability and mission failures)": "チェックあり：このフェーズの時間はミッション時間です（ディペンダビリティとミッション故障の対象）",
   "Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page": "大きな図をこのページ数に分割し、全体を 1 ページに縮小する代わりに、各ページを同じ読みやすい縮尺で印刷します",
   "Time": "時間",
   "Time (%1)": "時間 (%1)",

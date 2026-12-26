@@ -8907,6 +8907,10 @@ Continue?</source>
       <translation>直连</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>勾选：此阶段的时间为任务时间（用于可信性和任务故障）</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>先验</translation>
     </message>

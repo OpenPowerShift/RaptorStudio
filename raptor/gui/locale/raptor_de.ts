@@ -8907,6 +8907,10 @@ Fortfahren?</translation>
       <translation>Verbunden</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Angekreuzt: Die Zeit in dieser Phase ist Missionszeit (für die Verlässlichkeit und Missionsausfälle)</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>Bedingt</translation>
     </message>

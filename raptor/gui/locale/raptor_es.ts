@@ -8907,6 +8907,10 @@ Continue?</source>
       <translation>Puenteado</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Marcada: el tiempo en esta fase es tiempo de misión (para la confiabilidad y los fallos de misión)</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>Previa</translation>
     </message>
