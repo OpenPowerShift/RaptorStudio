@@ -1368,4 +1368,12 @@ CASES: list[Case] = [
          {"A": "0 Good, 35 Repairing, 50 Good"}, 0.8125,
          {"NODE_RESULTS N": "0.812500000 0.812500000 0.500000000 81.250000 0.000000 18.750000 "
                             "0.000000 0.000000 0.000000"}),
+    Case("PeakStockLastsNoTime", "spares",
+         "The highest stock counts a spare that is taken at the moment it arrives.",
+         "A spare arrives every 10. A fails at 10 and takes it at once, so the stock goes 0, 1, 0: highest 1, "
+         "mean 0. The run ends at 15 with nothing on the shelf.",
+         series(block("A", 10, 3, **SHELF), length=15,
+                **pool(0, new_spares=1, arrive_every=10.0, rso=1)),
+         {"A": "0 Good, 10 Repairing, 13 Good"}, 0.8,
+         {"SparePool_Sparing_Information Shelf": "0 1 0 0.00 1 0 0"}),
 ]
