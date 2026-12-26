@@ -20,8 +20,8 @@ from raptor.core.engine.runner import run_simulation
 from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, two_feeds
-from .check import figure
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, standby_in_standby, two_feeds
+from .check import availability, figure, history
 
 #: What a node counts as, to the nodes after it, while it is in use.
 COUNTS_AS = {NodeStatus.ALL_UP: "run", NodeStatus.DEGRADED: "run", NodeStatus.DOWN: "fail",
@@ -174,3 +174,16 @@ def test_a_shared_out_dependency_goes_by_its_percentages(number, action):
         "RBDBlock", 1, nothing=20, idle=30, maintain=10, fail=40)))
     follower = load_model(build_from_spec(spec, auto_layout=False)).blocks_by_id[2]
     assert draw_dependency_action(follower, _Draws(number), 50.0) == action
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_a_plain_node_between_two_standby_groups_changes_nothing(seed):
+    """It has one way in and one way out, so it can only pass on what it is told.
+    With it Raptor 7 gives these answers too; without it Raptor 7 is wrong, or
+    stops (issue 821)."""
+    rng = random.Random(seed)
+    units = [(rng.randint(5, 60), rng.randint(5, 60)) for _ in range(3)]
+    joined, apart = (run(standby_in_standby(*units, between=between)) for between in (False, True))
+    for name in ("Main", "Backup", "Spare", "G", "J", "System"):
+        assert history(joined.events, name) == history(apart.events, name), (name, units)
+    assert availability(joined) == availability(apart)
