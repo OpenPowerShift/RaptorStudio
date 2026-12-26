@@ -1833,6 +1833,180 @@ _exact.close()
 _oos107.set_states(v, [("block", _g1)], None)
 w._give_canvas_room(force=True)
 
+# 110-112. ch-model-management: Hillside (WindFarm9 with the funded
+# call-out, rate:Crew_response=9, as ch-cli makes it) saved as
+# Hillside.rbdz in a scratch folder. 200 trials on 8 cores (= `raptor run
+# -n 200 -j 2`: CWA 0.977454, check_numbers); the Save Version window for
+# the board's version, label and description typed and the results
+# ticked; then the 2027 Q1 data pack (the 12 Pitch_NN Failure Param 1 set
+# to 3500 in the Data Tables, results cleared first), 200 trials again
+# (0.976442) and a second version; Version History with the board's
+# version selected (its preview lists the 12 pitch rows); the Share-safe
+# Copy window with Replace element and hierarchy names cleared, as the
+# chapter decides. Nothing is written outside the scratch folder.
+from raptor.gui.ui import save_version_dialog as _svd110  # noqa: E402
+from raptor.gui.ui import dialogs as _dlg110  # noqa: E402
+from raptor.gui.ui.project_health_dialog import ShareSafeDialog as _Share110  # noqa: E402
+from PySide6.QtWidgets import QLineEdit as _LineEdit110  # noqa: E402
+from PySide6.QtWidgets import QTableWidgetSelectionRange as _Range110  # noqa: E402
+from raptor.core.fileio import version_edits as _vedits110  # noqa: E402
+import datetime as _datetime110  # noqa: E402
+
+
+class _Clock110(_datetime110.datetime):
+    """The versions' clock, fixed so that the pictures repeat: each call
+    is one minute after the last, from 12 April 2027, 09:00 UTC."""
+    _next = [_datetime110.datetime(2027, 4, 12, 9, 0, tzinfo=_datetime110.timezone.utc)]
+
+    @classmethod
+    def now(cls, tz=None):
+        t = cls._next[0]
+        cls._next[0] = t + _datetime110.timedelta(minutes=1)
+        return t.astimezone(tz) if tz else t.replace(tzinfo=None)
+
+
+_vedits110.datetime = _Clock110
+# The window shows local times: UTC here, so that every machine agrees.
+import time as _time110  # noqa: E402
+_tz110 = os.environ.get("TZ")
+os.environ["TZ"] = "UTC"
+_time110.tzset()
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+_dir110 = tempfile.mkdtemp(prefix="raptor-hillside-")
+_src110 = os.path.join(_dir110, "Hillside.rbds")
+_zip110 = os.path.join(_dir110, "Hillside.rbdz")
+subprocess.run([sys.executable, "-m", "raptor.cli", "set",
+                os.path.join(MODELS, "WindFarm9.rbds"), "rate:Crew_response=9",
+                "-o", _src110], check=True)
+w._load_into_app(load_rbds(_src110), _src110)
+w._clear_results_action.trigger()
+w._give_canvas_room(force=True)
+_settle(0.5)
+# File > Save As, type RAPTOR Studio Models and Results (*.rbdz).
+_files110 = QFileDialog.selectedFiles
+QFileDialog.selectedFiles = lambda self: [_zip110]
+try:
+    w._save_file_as(".rbdz")
+finally:
+    QFileDialog.selectedFiles = _files110
+_settle(0.3)
+trials(200)
+_versions110 = [
+    ("Board approval: 9 h call-out",
+     "The model the board approved: priority call-out, mean crew wait "
+     "9 h. 200 trials: delivered capacity fraction 0.97745."),
+    ("2027 Q1 data pack",
+     "Pitch mean life 3,500 h from 90 faults in three years. 200 trials: "
+     "delivered capacity fraction 0.97644."),
+]
+_ask110 = _svd110.ask_save_version
+
+
+def _save_version110(picture=None):
+    """File > Save Version Now: type the label and description, tick the
+    results, press Save Version (the dialog, shot when asked)."""
+    label, text = _versions110.pop(0)
+
+    def ask(parent, **kw):
+        dlg = _svd110.SaveVersionDialog(parent, **kw)
+        dlg.label_edit.setText(label)
+        dlg.description_edit.setPlainText(text)
+        dlg.results_box.setChecked(True)
+        if picture:
+            dlg.show()
+            dlg.results_box.setFocus()      # no blinking text caret
+            _dialog_shot(dlg, picture)
+        choice = dlg.choice()
+        dlg.close()
+        dlg.deleteLater()
+        return choice
+    _svd110.ask_save_version = ask
+    try:
+        hist = w._history_dialog()
+        hist.show()
+        _settle(0.5)
+        hist._snapshot_now()
+        _settle(0.5)
+        print("version:", hist._note.text())   # Saved ... — with results
+        hist.close()
+        hist.deleteLater()
+    finally:
+        _svd110.ask_save_version = _ask110
+
+
+w._save_file()      # Save, at the Unsaved Changes question of F5
+run_cores(8, timeout=1800)
+w._advisor_dock.hide()
+print("dirty before the version:", w._dirty)
+_save_version110("hillside-save-version")
+# The data pack: Data Tables, Whole model, Edit all levels, Name filter
+# Pitch*, the 12 rows selected, Failure Param 1 = 3500 (one undo step).
+w._clear_results_action.trigger()
+_dt110 = w._data_tables
+w._data_tables_dock.show()
+w._data_tables_dock.raise_()
+_dt110._tabs.setCurrentWidget(_dt110._blocks_table)
+_dt110._whole_box.setChecked(True)
+_dt110._edit_all_box.setChecked(True)
+_settle(0.5)
+_bar110 = _dt110._filter_bars[_dt110._blocks_table]
+_bar110.set_shown(True)
+_bar110._editors[0].setText("Pitch*")
+_bar110.apply()
+_settle(0.5)
+_t110 = _dt110._blocks_table
+_rows110 = [r for r in range(_t110.rowCount()) if not _t110.isRowHidden(r)]
+_t110.clearSelection()
+_t110.setCurrentCell(_rows110[0], 0)
+_t110.setRangeSelected(_Range110(_rows110[0], 0, _rows110[-1], 0), True)
+_settle(0.3)
+_rows_ask110 = _dlg110.ask_apply_to_rows
+_dlg110.ask_apply_to_rows = lambda parent, n: (True, False)   # Change 12 rows
+try:
+    _ed110 = _t110.cellWidget(_rows110[0], 3).findChild(_LineEdit110)
+    _ed110.setText("3500")
+    _ed110.editingFinished.emit()
+    _settle(0.8)
+finally:
+    _dlg110.ask_apply_to_rows = _rows_ask110
+print("edit:", w._undo_stack.undoText())
+_bar110.clear()
+_bar110.set_shown(False)
+_dt110._edit_all_box.setChecked(False)
+_dt110._whole_box.setChecked(False)
+w._results_dock.raise_()
+w._save_file()
+run_cores(8, timeout=1800)
+w._advisor_dock.hide()
+_save_version110()
+# File > Version History, the board's version selected.
+_hist110 = w._history_dialog()
+_hist110.resize(1100, 600)
+_hist110.show()
+_settle(0.5)
+_hist110._list.setCurrentRow(2)
+_settle(0.8)
+_dialog_shot(_hist110, "hillside-history")
+_hist110.close()
+_hist110.deleteLater()
+# File > Print and Export > Share-safe Copy, names kept.
+_share110 = _Share110(w, os.path.join(_dir110, "shared-model.rbds"),
+                      source=_zip110)
+_share110._names.setChecked(False)
+_share110.show()
+_dialog_shot(_share110, "hillside-share-safe")
+_share110.reject()
+_vedits110.datetime = _datetime110.datetime
+if _tz110 is None:
+    os.environ.pop("TZ", None)
+else:
+    os.environ["TZ"] = _tz110
+_time110.tzset()
+w._give_canvas_room(force=True)
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):

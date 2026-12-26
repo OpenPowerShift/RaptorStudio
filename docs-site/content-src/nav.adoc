@@ -37,6 +37,7 @@
 *** xref:user-guide-analysis:ch-phasing.adoc[Taxi, Take-off, Cruise, Land]
 *** xref:user-guide-analysis:ch-capstone-flight.adoc[Capstone: Why Was the Flight Held?]
 *** xref:user-guide-analysis:ch-cli.adoc[Automate the Study]
+*** xref:user-guide-analysis:ch-model-management.adoc[Keep, Compare and Share]
 *** xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]
 ** xref:user-guide-appendices:index.adoc[Appendices]
 *** xref:user-guide-appendices:appendix-glossary.adoc[Glossary]

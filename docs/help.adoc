@@ -117,7 +117,7 @@ website too.
 [[help-topics]]
 == What each documentation set covers
 
-* **User Guide** — *Break It Before It Breaks*. Thirty short chapters
+* **User Guide** — *Break It Before It Breaks*. Thirty-one short chapters
   that build a model from a five-part river gauge to a phased airliner flight.
   Most modelling chapters have a companion model you can open from the page.
 * **Reference Manual** — the place to look something up. It has a chapter for

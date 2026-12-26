@@ -625,5 +625,5 @@ raptor info Hillside.rbds -f json | python3 -c "import json, sys; print(sum(b['n
 * `raptor sweep -f csv` gives a dashboard the shape of the answer, but
   not its SE.
 
-Next chapter: an AI assistant runs the same studies for you
-(<<ch-mcp>>).
+Next chapter: keep each version of the model with its results, see
+what changed, and send a share-safe copy (<<ch-model-management>>).

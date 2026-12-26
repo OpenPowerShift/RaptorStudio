@@ -77,6 +77,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch-phasing",
         "ch-capstone-flight",
         "ch-cli",
+        "ch-model-management",
         "ch16-mcp",
     ],
     "user-guide-appendices": [

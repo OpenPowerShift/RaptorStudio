@@ -1,0 +1,436 @@
+[[ch-model-management]]
+== Keep, Compare and Share
+
+*Time: about 40 minutes, with about 3 minutes of runs on 8 cores.*
+*New ideas: a version that keeps its results, and a share-safe copy.*
+
+////
+Checks (2026-12-27), raptor 0.12.0 with the AWB waits fix. Hillside.rbds
+= WindFarm9 + rate:Crew_response=9 (ch-cli). GUI walked offscreen
+(MainWindow, real dialogs): Save As .rbdz, Run panel Trials 200, run on
+2 and on 8 cores (any count above 1 gives the -j 2 digits), Save Version
+Now with the results ticked, the Data Tables edit (Pitch*, 12 rows,
+Failure Param 1 3500, "Results on screen" > Discard results & edit),
+second run and version, Version History preview and Open as Copy,
+Differences, Share-safe Copy, Save As Classic RAPTOR (*.rbd), Check
+Availability Workbench Export, Export to Availability Workbench, Undo
+History.
+- Board version: CWA 0.977454271, Availability 0.998191852 (the ch-cli
+  digits). Q1 version: CWA 0.976442464, Availability 0.998002718.
+  (0.977454 - 0.976442) x 8,760 = 8.9 h a year, SE 2.4 h (ch-cli).
+- Open as Copy of the board's version shows 0.977454271 with no run.
+- Sizes: Hillside.rbds 95,903 bytes; Hillside.rbdz with two versions
+  and their results 15.7 MB (7.5 MB and 8.1 MB). The version results
+  (summary.json, events.txt) hold the file's full local path.
+- Share-safe copy, names kept (raptor declassify --keep-names): "project
+  metadata cleared; 99 rate/formula record(s) removed"; no versions; 97 %
+  target removed; Crane 80000 a call-out and Gearboxes 500000 a spare
+  kept; tags and tag descriptions kept; grep for contract, fleet,
+  framework, board, approval: none. Runs of the copy and of its .rbd
+  (raptor run -n 200 -j 2): CWA 0.976442, Availability 0.998003.
+- .rbd: GUI warns tags and "recording choices" dropped. raptor diff of
+  the .rbds and .rbd: only recording.event_log_all_runs 0 -> 1 and
+  event_log_runs 1 -> 100 (positions move 1.25, layout, ignored).
+- AWB check of the copy: 5 kinds: repair simplified to a fixed duration
+  (10), capacity analysis (12), waits before and after repair (84),
+  block cost data (75), view settings (1). Read back (raptor convert
+  shared.awb back.rbds, sidecar beside it), raptor diff: 84/36 waits
+  Fixed 0; every block cost field 1; eso/rso/PM flags 1 -> 0;
+  growth_decay_limit 1 -> 0.5; start_stats 87600 -> 0; flow_generated
+  43200 -> 2050; red_cost 0 -> 13300; lost_cost 0.021 -> 6.48; Gearboxes
+  arrive_every 8760 -> 11448, emer_time and slo_time 2688 -> 11448;
+  resources spare_cost 0 -> 300 / 150; 12 links max_flow 3600 -> -1;
+  tags gone; Crane 80000 and spare 500000 kept. Run of the read-back
+  (-n 200 -j 2): Availability 0.998147 (SE 0.00008) and a "capacity"
+  equal to it (no flows). Diff ignores tags and targets.
+- The copy with every wait at 0 (-n 200 -j 2): CWA 0.986165, A 0.997973.
+  +0.009723 x 8,760 = 85 h a year; lost 0.023558 x 8,760 = 206 h, so 41 %;
+  availability -0.00003, SE 0.00018: 0.2 SE.
+////
+
+=== You will learn
+
+* Save versions with their results, and say which gave which number.
+* See what changed, and open an old version without a run.
+* Make a share-safe copy, and check what it keeps.
+* Say what a Raptor 7 `.rbd` and an Availability Workbench file lose.
+
+=== You need
+
+* <<ch-cli>> finished, and its file `Hillside.rbds`: WindFarm9 with the
+  funded call-out (mean crew wait 9 h). You also use the Data Tables
+  and *Differences* (<<ch-big-models>>), and the SE of a difference
+  (<<ch-trials>>).
++
+opsmodel:WindFarm9[]
+* If you did not do <<ch-cli>>: open `models/WindFarm9.rbds`, select
+  *Data → Rates…*, select *Crew_response*, set *Expression* to **9**,
+  click *Apply* and *Close*, and save the model as `Hillside.rbds`.
+
+=== The story
+
+The owner of Hillside wants to refinance the farm's loan. The lender
+sends an *independent engineer* (IE) to check the energy forecast. The
+IE asks for three things:
+
+. The board's number (the call-out model of <<ch-cli>>) and the number
+  with the 2027 Q1 data pack, and which model gave each.
+. What changed between the two models.
+. A model file that the IE's team can open. They work in Raptor 7, and
+  one reviewer works in Availability Workbench (AWB).
+
+The O&M contract does not let the owner pass on the contractor's notes:
+the rate descriptions say "framework contract: 3 days" and
+"Contractor's fleet records". The lender already has the O&M contract,
+so the copy can keep the prices.
+
+You also change the model often. Months later, you must be able to say
+which file gave 97.7 %.
+
+=== Predict first
+
+A *share-safe copy* is a copy of the model without its notes. Write
+down your guesses.
+
+. Does a share-safe copy give the same delivered capacity fraction as
+  your model, a different one, or none?
+. Which file can carry the delivered capacity fraction: the Raptor 7
+  `.rbd`, the AWB `.awb`, both, or neither?
+. A file with the model and the results of two 200-trial runs: about
+  100 KB, 1 MB or 15 MB?
+
+=== New idea: a version
+
+A *version* is a copy of the model that you save on purpose, with a
+label and a description, inside the model file. An ordinary *Save*
+does not make a version. Copy or send the file, and its versions go
+too.
+
+Versions in an `.rbds` keep the model only. Versions in an `.rbdz` can
+also keep the results on screen, so you see the number again without a
+run. A Raptor 7 `.rbd` keeps no versions.
+
+=== Keep the board's model as a version
+
+. Select *File → Open* and open `Hillside.rbds`.
+. Select *File → Save As*. In the type box, select *RAPTOR Studio
+  Models and Results* (`.rbdz`). Save the file as `Hillside.rbdz`.
+. In the *Run* panel, set *Trials* to **200**, as in <<ch-cli>>.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
+  The run takes less than a minute on 8 cores.
+. Read the *Delivered capacity fraction* card: about 0.977454. The GUI
+  uses more than one core, so it gives the same sample as `-j 2` in
+  <<ch-cli>>.
+. Select *File → Save Version Now…*. The *Save Version* window opens.
+. In *Label*, type `Board approval: 9 h call-out`.
+. In *Description*, type:
++
+----
+The model the board approved: priority call-out, mean crew wait 9 h. 200 trials: delivered capacity fraction 0.97745.
+----
+. Tick *Include the results on screen*. Click *Save Version*.
+
+[[fig-hillside-save-version]]
+.Save the board's model as a version, with its results
+image::hillside-save-version.png["The Save Version window. It says: The version is saved inside Hillside.rbdz. Label: Board approval: 9 h call-out. Description: The model the board approved: priority call-out, mean crew wait 9 h. 200 trials: delivered capacity fraction 0.97745. The box Include the results on screen (200 runs, about 9.1 MB) is ticked. Buttons: Save Version, Cancel and Help"]
+
+The *Save Version* window closes. The *Version History* window shows the
+new version. Click *Close*.
+
+=== Apply the data pack, and keep it too
+
+Now make the change of <<ch-cli>>: a pitch mean life of 3,500 h.
+
+. Select *View → Data Tables*, and select the *Blocks* tab.
+. Tick *Whole model* and *Edit all levels*.
+. Filter the *Name* column with `Pitch*`. The note says *Showing 12 of
+  88*.
+. Select the 12 rows.
+. Set *Failure Param 1* of one row to **3500**, and press kbd:[Enter].
+. Click *Change 12 rows*.
+. The *Results on screen* window opens: the results came from the
+  model before the edit. Click *Discard results & edit*. The board's
+  version keeps its own copy of the results.
+. Select *File → Save*.
+. Press kbd:[F5]. The *Delivered capacity fraction* is now about
+  0.976442.
+. Select *File → Save Version Now…*. Label it `2027 Q1 data pack`, with
+  the description:
++
+----
+Pitch mean life 3,500 h from 90 faults in three years. 200 trials: delivered capacity fraction 0.97644.
+----
+. Tick *Include the results on screen*, and click *Save Version*.
+
+=== Which version gave which number?
+
+Select *File → Version History…*. The list has three rows: *Current*,
+then the versions, the newest first. Select *Board approval: 9 h
+call-out*.
+
+[[fig-hillside-history]]
+.The two versions, and what changed after the board's version
+image::hillside-history.png["The Version History window. The list: Current, the same model as 2027 Q1 data pack; 2027 Q1 data pack, with results (8.1 MB); Board approval: 9 h call-out, with results (7.5 MB), selected. On the right: Model: 89 blocks · 30 nodes · 0 events · 12 hierarchies, the board's description, and the preview: for each pitch block, a failure law of mean 4400 in this version and 3500 open now. Under the list: File: 15.7 MB. Buttons include Open as Copy and Restore…"]
+
+The preview answers the IE's second question: the 12 pitch lives, and
+nothing else. It is the same comparison as *File → Differences…*
+(<<ch-big-models>>). (The window counts 89 blocks: one more than the
+model's 88.)
+
+The file is now 15.7 MB; the `.rbds` was 94 KB. That answers guess 3:
+nearly all of it is the results of the two versions. The *Save Version*
+window's "about 9.1 MB" is an estimate before compression.
+
+Click *Open as Copy*. A new window opens with the board's model and
+its results: the card says 0.977454, with no run. Close that window.
+Your file did not change.
+
+*Restore…* is different: it loads the version into this window as
+unsaved changes. *Undo History* (kbd:[Ctrl+Shift+H]) keeps only
+today's edits, not in the file.
+
+==== Check it by hand
+
+****
+The change is (0.977454 − 0.976442) × 8,760 h = 8.9 whole-farm hours a
+year (SE 2.4 h, <<ch-cli>>). The versions keep the results of the same
+runs as <<ch-cli>>, so the digits agree.
+****
+
+=== New idea: a share-safe copy
+
+A share-safe copy is a new `.rbds` file without the words that tell
+what the system is or whose it is: names (if you ask), comments,
+annotations, rate names, notes and formulas (each linked field keeps
+its number), and project metadata. It keeps the IDs, the links and the
+numbers, so it runs. Your own file does not change.
+
+Here the names are not secret, and the IE needs them; the notes are
+secret.
+
+. Select *File → Print and Export → Share-safe Copy…*.
+. Clear *Replace element and hierarchy names*. Leave the other boxes
+  ticked.
++
+[[fig-hillside-share-safe]]
+.The Share-safe Copy window, with the names kept
+image::hillside-share-safe.png["The Share-safe Copy window. It says: A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed. Replace element and hierarchy names is not ticked. Ticked: Remove element comments, Clear project metadata and preferences, Clear Advisor notes, and Remove rate names, descriptions and formulas. Annotations: Remove all annotations. Residual risk: the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing. Buttons: Choose file…, Cancel and Help"]
+. Click *Choose file…* and save the copy as `shared-model.rbds`.
+. Read the message: *project metadata cleared; 99 rate/formula
+  record(s) removed*.
+
+==== Check what the copy keeps
+
+Select *File → Open* and open `shared-model.rbds`. It opens in a new
+window.
+
+* *Data → Rates…* is empty. Each linked field keeps its number:
+  Pitch_01 still has a mean wait of 9 h.
+* The prices stay: the crane costs $80,000 a call-out, and a spare
+  gearbox $500,000. If prices are secret, change them in a copy of your
+  file before you make the share-safe copy, as the window says.
+* The 97 % target is gone: it is project metadata. Give it to the IE in
+  your letter.
+* The share-safe copy keeps no versions and no results. Never send the
+  `.rbdz`: its versions keep every label and description, and their
+  results hold the full path of the file on your computer.
+* The tags *crane* and *crews* stay, with their descriptions. With
+  *Replace element and hierarchy names* ticked, they become `tag_1` and
+  `tag_2`, without descriptions.
+
+Run the copy: it gives the same delivered capacity fraction, 0.976442,
+to the last digit. Names and notes do not change the random numbers.
+That answers guess 1.
+
+=== Send it to Raptor 7 and to AWB
+
+An *exchange file* is a model file for another program. Make each one
+from the share-safe copy.
+
+*Raptor 7.*
+
+. In the window of `shared-model.rbds`, select *File → Save As*, select
+  the type *Classic RAPTOR* (`.rbd`), and save `shared-model.rbd`.
+. Two warnings open: the tags and the recording choices of the *Run*
+  panel cannot be stored. Click *OK* for each.
+
+*AWB.*
+
+. Select *File → Open* and open `shared-model.rbds` again, so that the
+  export starts from the share-safe copy.
+. Select *File → Print and Export → Check Availability Workbench
+  Export…*. This check writes no file. The message says that 5 kinds of
+  feature have no equivalent.
+. Click *Show Details...*:
++
+----
+RAPTOR -> AWB interchange summary
+  ...
+  not represented in AWB:
+    substituted:
+      - repair distribution simplified to a fixed duration: 10 (Lognormal -> AWB task duration = its mean)
+    dropped:
+      - capacity analysis: 12 (AWB capacity flow and capacity targets are not populated)
+      - waits before and after repair: 84 (AWB tasks have no per-block logistic delay before or after the repair; the waits are not exported, so the AWB model repairs sooner)
+      - block cost data: 75 (AWB cost fields are not populated)
+      - view settings: 1 (AWB uses its own diagram view)
+  ...
+----
+. Select *File → Print and Export → Export to Availability
+  Workbench…*. It writes `shared-model.awb` and a *sidecar* file,
+  `shared-model.awb.raptor.json`, that keeps what AWB cannot hold. Made
+  from your own file, the sidecar would contain the contractor's notes.
+
+==== Read each file back
+
+Do not trust a summary alone:
+
+. Close the window of the `.rbd`. Right after *Save As* it still holds
+  the model in memory, and *Differences* finds nothing.
+. Open `shared-model.rbd`, or open the `.awb` with *File → Import →
+  Import Availability Workbench…*.
+. Select *File → Differences…*, select *Another model:*, and choose
+  `shared-model.rbds`.
+
+The `.rbd` shows two *System* rows only: `recording.event_log_all_runs`
+0 → 1 and `event_log_runs` 1 → 100. The positions also move by 1.25,
+which *Differences* ignores. In RAPTOR Studio, the `.rbd` gives the
+same digits, 0.976442.
+
+The `.awb` shows many more rows. *Differences* does not compare tags or
+targets; those rows in the table come from the save warnings and from
+the files.
+
+[cols="3,2,3",options="header"]
+|===
+|Content |Raptor 7 `.rbd` |AWB `.awb`
+|Blocks, links, hierarchies, failure laws |Yes |Yes
+|Repair laws |Yes |The mean, as a fixed time (in the summary)
+|Waits before and after repair |Yes |No: dropped (in the summary)
+|Delivered capacity fraction |Yes |No (in the summary)
+|The parts' repair prices |Yes |No: 1 when read back (in the summary)
+|Crane and spare gearbox prices |Yes |Yes
+|Spare lead times |Yes |No: the levels are summed, 11,448 h
+|Statistics from 10 years |Yes |No: 0
+|Tags, rate notes, the 97 % target, versions, results |No |No
+|===
+
+Only the `.rbd` carries the delivered capacity fraction: that answers
+guess 2. A read-back `.awb` even shows a *Delivered capacity fraction*
+card, but it equals the availability: the flows did not come back. It
+is not the energy.
+
+The lost waits matter. With every wait at 0, as in the `.awb`, the copy
+gives about 0.9862: 0.0097 more, about 85 whole-farm hours a year. That
+is about 40 % of the lost energy, and ten times the data pack's 8.9 h.
+The availability does not move (−0.00003, 0.2 SE): the waits stop one
+turbine, never the whole farm. So the `.awb` is good for the structure,
+the failure laws and the availability only.
+
+=== Answer the IE
+
+[quote]
+____
+The forecast comes from `Hillside.rbdz`, which keeps both models and
+their results. The board approved version *Board approval: 9 h
+call-out*: delivered capacity fraction about 97.75 % (200 trials). The
+2027 Q1 data pack changes only the 12 pitch lives, 4,400 h to 3,500 h.
+It gives about 97.64 %: 8.9 whole-farm hours a year less (SE 2.4 h),
+about $8,000 a year. The *2027 Q1 data pack* version is the record for
+the refinancing. The guarantee is 97 % of the farm's energy.
+
+We send `shared-model.rbds`, `shared-model.rbd` and `shared-model.awb`,
+without the contractor's notes. The `.rbds` and `.rbd` give the same
+digits as our file. Use the `.awb` for the structure, the failure laws
+and the availability only: the costs, the spare lead times, the
+statistics start and the waits do not travel. We also send its sidecar,
+`shared-model.awb.raptor.json`: it holds no notes, and the parts'
+prices in it are in the contract that you already have.
+____
+
+The IE's team can open the `.rbd` in Raptor 7. Raptor 7 uses its own
+random numbers, so it gives another sample. Expect it to agree within
+about 2 SE of the difference, not to the digit.
+
+.Limits of these tools
+[NOTE]
+====
+* *A share-safe copy is not anonymous.* The structure, 12 turbines of
+  eight parts, and the numbers can identify the farm without a name.
+* *Prices.* The crane and spare prices stay in every file. The `.awb`
+  drops the parts' repair prices, but its `.raptor.json` sidecar keeps
+  them: if prices are secret, send neither.
+* *The sidecar* keeps what AWB drops. Read it before you send it.
+* *Large files.* Each version with results adds about 8 MB here.
+  *Version History* has *Delete Version's Results…*.
+* *Exchange files change.* What they carry depends on the RAPTOR
+  Studio version. Read them back each time.
+====
+
+=== Check your understanding
+
+. You opened the board's version with *Open as Copy*, changed the crew
+  wait to 12 h and closed the window without saving. What changed in
+  `Hillside.rbdz`?
+. A colleague sends back the share-safe copy with one change, and says
+  "only the crane". How do you see the change without trusting them?
+. *By hand:* you read the `.awb` back into RAPTOR Studio and run 200
+  trials. The farm's availability is about 0.99815 (SE 0.00008); the
+  copy gives 0.99800 (SE 0.00013). Is the difference more than 2 SE?
+  Does this test show that the waits are lost?
+
+.Answers
+[%collapsible]
+====
+. *Nothing.* *Open as Copy* opens an unsaved model in a new window. The
+  version and the file do not change.
+. *Differences.* Open your `shared-model.rbds`, select *File →
+  Differences…*, *Another model:*, and choose their file. It lists the
+  changed element, link, system and rate fields, matched by name. It
+  does not compare tags or targets.
+. *No, and no.* The SE of the difference is √(0.00013² + 0.00008²) =
+  0.00015, and the difference is 0.00015: about 1 SE, noise. The runs
+  are not like for like either: the read-back's statistics start at 0.
+  And the availability cannot show the waits. Use *Differences* to find
+  a lost input.
+====
+
+=== Going further: the same work on the command line
+
+* `raptor history` lists the versions (`--snapshot` saves one):
++
+[source,bash]
+----
+raptor history Hillside.rbdz
+----
++
+----
+* ...  ...  manual      8.1 MB  2027 Q1 data pack  [described]
+  ...  ...  manual      7.5 MB  Board approval: 9 h call-out  [described]
+2 version(s), 15.7 MB in the file (identical files are stored once)
+----
++
+Your dates and IDs differ; the IDs are in UTC.
+* `raptor diff A B` lists the differences. An exchange file never
+  matches exactly: expect the two *System* rows of the `.rbd`, and many
+  rows for the `.awb`. Read the list.
+* `raptor declassify MODEL OUTPUT --keep-names` makes the share-safe
+  copy of this chapter.
+* `raptor convert shared-model.rbds shared-model.awb --strict` exits
+  with 4 when AWB cannot carry a feature; to an `.rbd`, `convert` needs
+  `--allow-lossy`.
+
+=== What you learned
+
+* A version is a checkpoint inside the file. In an `.rbdz` it keeps its
+  results too.
+* The *Version History* preview, and *Differences*, show what changed
+  between two models.
+* A share-safe copy removes notes, rate names and links, and project
+  metadata, and it can replace names. It keeps every number, so it
+  gives the same answer. It also keeps prices and the structure.
+* Make exchange files from the share-safe copy, read them back, and
+  say what each cannot carry.
+
+Next chapter: an AI assistant does this work for you, from versions to
+share-safe copies (<<ch-mcp>>).
