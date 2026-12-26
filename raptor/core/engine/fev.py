@@ -126,7 +126,7 @@ class _FevCascade(_Cascade):
         return None
 
     def _dispatch_dependency(self, dep_block: RBDBlock, new_status, comment: str,
-                             sim_time: float, *, wait_gated: bool = False) -> None:
+                             sim_time: float) -> None:
         # `ChangeBlockState` only: in FEV no block is waiting
         # (`FailWait`/`ZeroWait` are false after `fevReset`), so the
         # `Interrupt` / `BlockTrigger.Release` that follows it in a run is a no-op.

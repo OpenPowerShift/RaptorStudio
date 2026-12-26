@@ -1389,28 +1389,29 @@ def test_a_parked_block_is_backflowed_a_standby_from_its_cold_peer():
     ])
 
 
-def test_a_cold_peer_demoted_at_kickoff_backflows_standby_to_its_dependent():
-    """The survey's kickoff demotion back-flows `Dependence_Standby` into the
-    dependent's kickoff barrier.
+def test_a_cold_peer_demoted_at_kickoff_sends_its_dependent_to_standby_without_a_wake():
+    """The survey's kickoff demotion sends the dependent to Standby before its
+    first turn, and does not wake it.
 
     Why: every candidate block initialises `Running` and every link starts
     `"ready"`, so with `RunsRequired = 1` and two
     ready paths the survey demotes one at t=0 -- and a demotion is a state
-    change, which is a back-flow. This is the earliest a block can be woken
-    at all, and it is why `kickoff x Dependence_Standby` is a matrix row.
+    change, which is a back-flow. The dependent has not begun to wait for
+    its failure, and only a waiting block is woken.
 
     Setup: the same cold group, with `A` block-dependent on the peer the
     survey demotes at kickoff and a `Fixed(2e9)` life of its own.
 
-    Expected: `X Good -> Standby` at t=0 with `Too_many_on`, and `A`'s
-    kickoff barrier ends with `Dependence_Standby`.
+    Expected: `X Good -> Standby` at t=0 with `Too_many_on`, `A` follows
+    it, and `A`'s kickoff barrier still ends by itself.
 
     Source: raptor/core/engine/wait_sites.py `WaitSite.KICKOFF`,
       cold_standby.py `run_cold_logic`'s kickoff arm,
      cascade_dependency.py:71
     """
     result, log = observe(kickoff_standby_backflow())
-    assert_reached(log, "A", "kickoff", "Dependence_Standby")
+    assert_reached(log, "A", "kickoff", TIMER)
+    assert not reached(log, "kickoff", "Dependence_Standby", "A")
     assert_timeline(result, [
         (0.0, 'Block', 'Y', '--', 'Good'),
         (0.0, 'Block', 'X', '--', 'Good'),
@@ -2358,26 +2359,26 @@ def test_a_misdefer_pm_is_released_at_its_fail_wait():
     ])
 
 
-def test_a_dependency_dispatch_lands_in_the_misdefer_else_run_hop():
-    """`Dependence_Idle` reaches the `ELSE Run` hop, because that hop
-    spawns a fresh `Run` record.
+def test_a_dependency_dispatch_does_not_wake_the_misdefer_else_run_hop():
+    """A block that idles during the `ELSE Run` hop is not woken there.
 
     Why: `ELSE Run` is a nested re-entrant call, so
     for the duration of that round-trip the block is in neither `FailWait`
     nor `ZeroWait` -- and source's own `IF FailWait ... ELSIF ZeroWait ...
-    END IF` wake gate has nothing to match, which is why the dependency
-    reasons reach this site at all.
+    END IF` wake gate has nothing to match. The block goes Idle, and finds
+    that out when the hop ends by itself.
 
     Setup: `A` is a `pmMisDefer` block sysDepending on the End node whose PM
     comes due at t=50, inside the mission phase; `B` fails at exactly t=50.
 
-    Expected: the `pm_misdefer_run` hop's wake is `Dependence_Idle`.
+    Expected: the `pm_misdefer_run` hop ends by its timer.
 
     Source: raptor/core/engine/wait_sites.py `WaitSite.PM_MISDEFER_RUN`,
      cascade_dependency.py:120-126
     """
     result, log = observe(misdefer_run_dependence_idle())
-    assert_reached(log, "A", "pm_misdefer_run", "Dependence_Idle")
+    assert_reached(log, "A", "pm_misdefer_run", TIMER)
+    assert not reached(log, "pm_misdefer_run", "Dependence_Idle", "A")
     assert_timeline(result, [
         (0.0, 'System', 'State_change', '--', 'Mission'),
         (0.0, 'Block', 'A', '--', 'Good'),
@@ -2397,8 +2398,8 @@ def test_a_dependency_dispatch_lands_in_the_misdefer_else_run_hop():
 
 
 def test_an_induced_failure_lands_in_the_misdefer_else_run_hop():
-    """An induced failure reaches the `ELSE Run` hop, for the same reason a
-    dependency dispatch does.
+    """An induced failure reaches the `ELSE Run` hop, though a dependency's
+    idling does not.
 
     Why: `_induce_dependency` interrupts without applying a state change, so
     it has no `FailWait`/`ZeroWait` flag to check either -- and the hop is

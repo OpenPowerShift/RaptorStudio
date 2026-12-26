@@ -410,7 +410,7 @@ def run_cold_logic(
                     # `BackFlowDependencies` tail releases it (`IF FailWait:
                     # Interrupt(tempBlock,"Run") ELSIF ZeroWait: ASK
                     # BlockTrigger[seqNum] TO Release`), reached
-                    # in this port via `_dispatch_dependency_wait_gated`.
+                    # in this port via `_dispatch_dependency`.
 
         # `BackFlowDependencies(AllUp)` on this node ("prepping blocks for link survey"):
         # every Idle or Standby dependent of the cold node goes Running. Between the two prep loops.

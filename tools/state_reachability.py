@@ -525,12 +525,10 @@ def probes() -> list[Probe]:
 
     add("bh-dependence-standby",
         _cold_dependent(FAR, 500.0, a_dep=X_ID),
-        (("kickoff", "Dependence_Standby"),
-         ("beyond_horizon", "Dependence_All_Up")),
+        (("beyond_horizon", "Dependence_All_Up"),),
         "A block that block-depends on a cold-standby peer: the peer's "
         "`Too_many_on` Standby transition dispatches `Dependence_Standby` "
-        "(`cascade_dependency.py:71`). At kickoff that lands in the "
-        "dependent's kickoff barrier.")
+        "(`cascade_dependency.py:71`).")
 
     add("bh-dependence-standby-live",
         _cold_dependent(50.0, FAR, a_dep=Y_ID),
@@ -585,15 +583,13 @@ def probes() -> list[Probe]:
                *_chain("A"),
                **_phases([200.0, 400.0], mission=[1, 0])),
         (("pm_misdefer_run", TIMER),
-         ("pm_misdefer_run", "Dependence_Idle"),
          ("pm_misdefer_run", "Induced_Failure"),
          ("pm_scheduled_hop", TIMER)),
         "A `pmMisDefer` block whose PM comes due inside a mission phase: it "
         "takes the defer gate, joins `pmDeferGroup` and pays the `ELSE Run` "
         "hop (`block_lifecycle.py:2244`) instead of continuing to "
-        "`PerformPM`. The dependency reasons arrive at that hop because "
-        "`ELSE Run` spawns a fresh Run record, so the block is in neither "
-        "`FailWait` nor `ZeroWait` for the instant the dispatch runs.")
+        "`PerformPM`. The block is in neither `FailWait` nor `ZeroWait` for "
+        "that instant, so an ordinary dependency dispatch does not wake it.")
 
     # --- repair: a stale PM grant absorbed mid-repair --------------------
     add("repair-pool-available",
@@ -845,6 +841,11 @@ UNREACHABLE: dict[Cell, str] = {
         "`induce` reports `inhandles=False -> False` on the first (kickoff) "
         "dispatch and `True` on the deferred second one, by which time the "
         "block is at its `fail_wait`."),
+    ("kickoff", "Dependence_Standby"): (
+        "Delivery excluded. A cold-standby survey at t=0 can send a dependent "
+        "block to Standby before its first turn, but the block is in neither "
+        "`FailWait` nor `ZeroWait` yet, so it gets the state change and no "
+        "wake (`_dispatch_dependency`, as in Raptor 7)."),
     ("kickoff", "Dependence_SB_turnOn"): (
         "Delivery excluded, as for `kickoff x Dependence_Idle`. This reason "
         "additionally requires `was_standby` -- the dependent must already "

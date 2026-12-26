@@ -106,7 +106,6 @@ Regenerate with `python tools/gen_engine_docs.py --write`.
 | `flush_cold_changes` | `cascade_cold.py` | `CascadePort.flush_cold_changes`: `_flush_cold_changes`.
 | `_flush_cold_changes` | `cascade_cold.py` | Port of `CheckColds` -- drains `_cold_change_group`, running `run_cold_logic` (via `apply_cold_logic`) for every node marked since the last flush. If any ...
 | `_switch_interrupt` | `cascade_cold.py` | 
-| `_dispatch_dependency_wait_gated` | `cascade_dependency.py` | `_dispatch_dependency` with Raptor 7's own wait-site gate applied to the wake: wake only if the target is in `FailWait` (interrupt) or `ZeroWait` (release), ...
 | `_dispatch_dependency` | `cascade_dependency.py` | 
 | `_induce_dependency` | `cascade_dependency.py` | 
 | `_draw_dependency_action` | `cascade_dependency.py` | 
