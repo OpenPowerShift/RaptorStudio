@@ -378,18 +378,18 @@ Hospital3 has five mistakes, each a real modeller's slip:
 | Gen_C drawn new and left at the default data (exponential 100 h; lognormal 10 h, sd 2) | Before a run: M-DAT-001 |
 | The tests on PM Frequency 730 h, not "Triggered by a PM trigger" (the triggers exist, unused) | Before a run: M-PM-005 on each set, M-PM-003 (estimate) |
 | The service firm's call-out (pre-repair delay lognormal 24 h, sd 12) on the ATS, though the bypass puts the load back in 0.5 h | After a run: R-LOG-101, R-DRV-002 at the ATS |
-| Auto Time 10 on the three set links: 10 s typed into a field in hours | No rule: the dark time and MDT against a hand estimate |
+| Auto Time 10 and Manual Time 60 on the three set links: 10 s and 60 min typed into fields in hours | No finding (M-STR-004 compares the two, and both have the same mistake): the dark time and MDT against a hand estimate |
 
 M-DAT-007 (constant rate under PM) fires on each set and is correct in
 general; the test finds a failed starter, so the chapter ignores it with
 a reason. Hospital3Fixed has all five fixed and that dismissal saved.
 Results (200 trials, 1 core): the colleague's figure (Gen_A
-independent) 8.9 h a year (MDT 2.19 h); the three model fixes 8.9 h; no
+independent) 8.9 h a year (MDT 2.20 h); the three model fixes 8.9 h; no
 call-out 7.4 h (MDT 1.81 h, 4 dark spells a year); Hospital3Fixed 2.48
 min (SE 0.12; MDT 0.0102 h; hand ATS 1.75 + starts 0.67 + all three
 starts fail 4 × 0.03³ × 47 min = 0.005, ≈ 2.4). Each mistake alone in Hospital3Fixed: Gen_C default 2.48 (Gen_C
 Running 0.000067 %, about 7 min in 20 years), tests never happen (or turned off) 4.6
-(0.24), call-out 84 (6), Auto Time 10 h 441 (5). Gen_A Auto Time 0.1 h:
+(0.24), call-out 84 (6), both start times 441 (5; Auto Time alone the same, Manual Time alone 2.48). Gen_A Auto Time 0.1 h:
 24.7 min.
 
 Planned for later T2 chapters (not yet built): the ATS's failure to
