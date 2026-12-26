@@ -312,6 +312,7 @@ include = ["raptor*"]
 "raptor.gui.resources" = ["*.png", "examples/*.png"]
 "raptor.mcp" = ["output_schemas.json"]
 "raptor.core.fileio" = ["awb_tables.json"]
+"raptor.core.engine" = ["DEVIATIONS.md"]
 "raptor.gui.locale" = ["*.qm", "*.ts", "templates.json"]
 
 # The documentation sources, the tutorial models and the offline Antora Help
