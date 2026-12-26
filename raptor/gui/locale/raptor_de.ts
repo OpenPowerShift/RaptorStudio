@@ -17471,6 +17471,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Phasen: Abfertigungs- und Missionszuverlässigkeit</translation>
     </message>
     <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>Abschlussprojekt: Warum wurde der Flug zurückgehalten?</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>Wahrscheinlichkeit, dass es keinerlei Stillstand gibt, geplante Instandhaltung eingeschlossen</translation>
     </message>
@@ -19189,6 +19193,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>Airliner hydraulics</source>
       <translation>Hydraulik eines Verkehrsflugzeugs</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>Verkehrsflugzeugflotte — zurückgehaltene Abflüge</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
