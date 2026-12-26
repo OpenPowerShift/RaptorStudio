@@ -395,6 +395,29 @@ def _reset_flows(
         node.node_flow = 0
 
 
+def _hierarchy_exit_blocked(
+    node: RBDNode,
+    nodes_by_id: dict[int, RBDNode],
+    links_by_id: dict[int, Link],
+) -> bool:
+    """Whether *node* is a hierarchy's exit with no way on from it.
+
+    DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 823), whose answer is wrong here.
+    A failure before a hierarchy passes over it (`TestFail` goes from the In node
+    straight to the Out node), so only the links after the exit go down. A node
+    inside sees the exit itself, which stays up, and Raptor 7 goes on delivering
+    its flow although nothing feeds it. The same diagram without the hierarchy
+    delivers nothing on that path. So the exit counts as blocked when every way
+    on from it is, including through the exit of a hierarchy around this one.
+    """
+    return node.type_node == 5 and bool(node.propagates_to_node_ids) and all(
+        links_by_id[link_id].status != LinkStatus.UP
+        or nodes_by_id[target_id].status not in _UP_LIKE_NODE
+        or _hierarchy_exit_blocked(nodes_by_id[target_id], nodes_by_id, links_by_id)
+        for target_id, link_id in zip(node.propagates_to_node_ids, node.propagates_to_link_ids)
+    )
+
+
 def distribute_flow(
     node: RBDNode,
     sent: int,
@@ -426,7 +449,8 @@ def distribute_flow(
         for target_id, link_id in zip(node.propagates_to_node_ids, node.propagates_to_link_ids):
             link = links_by_id[link_id]
             target = nodes_by_id[target_id]
-            if link.status != LinkStatus.UP or target.status not in _UP_LIKE_NODE:
+            if (link.status != LinkStatus.UP or target.status not in _UP_LIKE_NODE
+                    or _hierarchy_exit_blocked(target, nodes_by_id, links_by_id)):
                 downstream_blockage += 1
         if downstream_blockage == len(node.propagates_to_node_ids):
             all_noms_filled = True
