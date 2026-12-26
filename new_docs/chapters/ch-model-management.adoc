@@ -432,5 +432,5 @@ Your dates and IDs differ; the IDs are in UTC.
 * Make exchange files from the share-safe copy, read them back, and
   say what each cannot carry.
 
-Next chapter: an AI assistant does this work for you, from versions to
-share-safe copies (<<ch-mcp>>).
+Next chapter: an AI assistant runs these studies for you, and you
+check its answers (<<ch-mcp>>).
