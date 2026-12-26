@@ -597,24 +597,38 @@ def _model_copy(win):
 
 class SweepChart(QWidget):
     """One metric against the swept value: a line, points, and a 95% band
-    (mean ± 1.96 standard errors), with the model's current value marked."""
+    (mean ± 1.96 standard errors), with the model's current value marked.
+
+    A point's standard error is ``None`` when the run gave none (one trial,
+    say). The band is drawn only when every point has one: a band that
+    pinched to nothing at some points would claim a certainty the data
+    does not give."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(360, 220)
-        self.points: list[tuple[float, float, float]] = []   # x, mean, sem
+        #: (x, mean, sem); sem is None where the run gave none.
+        self.points: list[tuple[float, float, float | None]] = []
         self.x_label = ""
         self.y_label = ""
         self.current_x: float | None = None
 
     def set_data(self, points, x_label, y_label, current_x):
-        self.points = sorted(points)
+        self.points = sorted(points, key=lambda pt: (pt[0], pt[1]))
         self.x_label, self.y_label, self.current_x = x_label, y_label, current_x
         self.update()
 
     _LEFT, _RIGHT, _TOP, _BOTTOM = 92, 36, 14, 44
 
+    def has_band(self) -> bool:
+        """Whether every point has a standard error to draw a band from."""
+        return bool(self.points) and all(
+            s is not None for _, _, s in self.points)
+
     def _bands(self):
+        if not self.has_band():
+            means = [m for _, m, _ in self.points]
+            return means, list(means)
         lows = [m - 1.96 * (s or 0) for _, m, s in self.points]
         highs = [m + 1.96 * (s or 0) for _, m, s in self.points]
         return lows, highs
@@ -640,19 +654,26 @@ class SweepChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor(c["surface"]))
-        plot = QRectF(self._LEFT, self._TOP,
-                      max(10, self.width() - self._LEFT - self._RIGHT),
+        ranges = None
+        y_ticks: tuple[float, ...] = ()
+        if self.points:
+            lows, highs = self._bands()
+            ranges = self._ranges(lows, highs)
+            y0, y1, pad = ranges[2], ranges[3], ranges[4]
+            y_ticks = (y0 + pad, (y0 + y1) / 2, y1 - pad)
+        left = self.left_margin(y_ticks)
+        plot = QRectF(left, self._TOP,
+                      max(10, self.width() - left - self._RIGHT),
                       max(10, self.height() - self._TOP - self._BOTTOM))
         p.setPen(QPen(QColor(c["border"]), 1))
         p.drawRect(plot)
         p.setPen(QColor(c["muted"]))
-        if not self.points:
+        if ranges is None:
             p.drawText(plot, Qt.AlignmentFlag.AlignCenter,
                        i18n.tr("Results appear here as each run finishes"))
             p.end()
             return
-        lows, highs = self._bands()
-        x0, x1, y0, y1, pad = self._ranges(lows, highs)
+        x0, x1, y0, y1, pad = ranges
 
         def X(v):  # noqa: N802
             return plot.left() + (v - x0) / (x1 - x0) * plot.width()
@@ -660,9 +681,17 @@ class SweepChart(QWidget):
         def Y(v):  # noqa: N802
             return plot.bottom() - (v - y0) / (y1 - y0) * plot.height()
 
-        self._draw_axes(p, c, plot, X, Y, (y0 + pad, (y0 + y1) / 2, y1 - pad))
+        self._draw_axes(p, c, plot, X, Y, y_ticks)
         self._draw_series(p, c, plot, X, Y, lows, highs)
         p.end()
+
+    def left_margin(self, y_ticks) -> int:
+        """Room left of the plot for the axis title and the widest tick
+        label: a cost such as 1.81663e+06 did not fit the fixed margin."""
+        fm = self.fontMetrics()
+        widest = max((fm.horizontalAdvance(fmt(v)) for v in y_ticks),
+                     default=0)
+        return max(self._LEFT, 26 + widest + 8)
 
     def _draw_axes(self, p, c, plot, X, Y, y_ticks):      # noqa: N803
         for v in y_ticks:
@@ -670,7 +699,7 @@ class SweepChart(QWidget):
             p.setPen(QPen(QColor(c["border"]), 1, Qt.PenStyle.DotLine))
             p.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             p.setPen(QColor(c["muted"]))
-            p.drawText(QRectF(26, y - 8, self._LEFT - 32, 16),
+            p.drawText(QRectF(26, y - 8, plot.left() - 32, 16),
                        Qt.AlignmentFlag.AlignRight
                        | Qt.AlignmentFlag.AlignVCenter, fmt(v))
         xs = [x for x, _, _ in self.points]
@@ -699,16 +728,17 @@ class SweepChart(QWidget):
         accent = QColor(c["accent"])
         xs = [x for x, _, _ in self.points]
         if len(self.points) > 1:
-            band = QPainterPath()
-            band.moveTo(X(xs[0]), Y(highs[0]))
-            for x, h in zip(xs[1:], highs[1:]):
-                band.lineTo(X(x), Y(h))
-            for x, lo in zip(reversed(xs), reversed(lows)):
-                band.lineTo(X(x), Y(lo))
-            band.closeSubpath()
-            fill = QColor(accent)
-            fill.setAlpha(46)
-            p.fillPath(band, fill)
+            if self.has_band():
+                band = QPainterPath()
+                band.moveTo(X(xs[0]), Y(highs[0]))
+                for x, h in zip(xs[1:], highs[1:]):
+                    band.lineTo(X(x), Y(h))
+                for x, lo in zip(reversed(xs), reversed(lows)):
+                    band.lineTo(X(x), Y(lo))
+                band.closeSubpath()
+                fill = QColor(accent)
+                fill.setAlpha(46)
+                p.fillPath(band, fill)
             line = QPainterPath()
             line.moveTo(X(xs[0]), Y(self.points[0][1]))
             for x, m, _ in self.points[1:]:
@@ -759,11 +789,10 @@ class SweepDialog(_BatchDialog):
         self._points.setValue(5)
         self._points.valueChanged.connect(self._update_plan)
         self._metric = QComboBox()
-        for key, label, _ in METRICS:
-            self._metric.addItem(label, key)
-        self._metric.currentIndexChanged.connect(self._show_results)
         #: The measures shown in the results table, in METRICS order.
         self._table_metrics = list(_TABLE_METRICS)
+        self._fill_plot_metrics()
+        self._metric.currentIndexChanged.connect(self._show_results)
         self._layout(self._build_form(), self._build_results())
         self._export_btn.setText("Export…")
         self._export_btn.setToolTip(
@@ -954,7 +983,30 @@ class SweepDialog(_BatchDialog):
         order = [k for k, _label, _higher in METRICS + OPTIONAL_METRICS]
         self._table_metrics = sorted(current, key=order.index)
         self._rebuild_headers()
+        self._fill_plot_metrics()
         self._show_results()
+
+    def plot_metrics(self) -> list[str]:
+        """The measures Plot offers: the standard ones, then each capacity
+        or cost measure added to the table with Columns… (#824)."""
+        return ([k for k, _label, _higher in METRICS]
+                + [k for k, _label, _higher in OPTIONAL_METRICS
+                   if k in self._table_metrics])
+
+    def _fill_plot_metrics(self) -> None:
+        """Keep Plot in step with the table's columns. The measure being
+        plotted stays chosen while it is offered; when its column is
+        taken away, Plot goes back to Availability."""
+        keep = self._metric.currentData()
+        self._metric.blockSignals(True)
+        try:
+            self._metric.clear()
+            for key in self.plot_metrics():
+                self._metric.addItem(_LABEL[key], key)
+            at = self._metric.findData(keep) if keep is not None else -1
+            self._metric.setCurrentIndex(max(at, 0))
+        finally:
+            self._metric.blockSignals(False)
 
     def _show_results(self) -> None:
         job = self._job
@@ -985,7 +1037,7 @@ class SweepDialog(_BatchDialog):
             if m is None:
                 continue
             try:
-                points.append((float(entry["label"]), m, _sem(entry, metric) or 0))
+                points.append((float(entry["label"]), m, _sem(entry, metric)))
             except (TypeError, ValueError):
                 continue
         t = getattr(self, "_swept", (self._target(), None))[0]

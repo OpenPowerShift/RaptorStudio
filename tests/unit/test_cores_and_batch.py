@@ -547,3 +547,80 @@ def test_a_background_run_with_an_element_cut_says_so(win, monkeypatch):
     _wait(lambda: not win._run_in_progress)
     assert any(n.startswith("Note: Out of service:")
                for n in win._results._notes)
+
+
+def _sweep_entry(label, cwa_sem, total_sem):
+    return {"label": label, "summary": {
+        "Availability": {"mean": 0.9, "sem": 0.01},
+        "Capacity_Weighted_Availability": {"mean": 0.8 + float(label) / 100,
+                                           "sem": cwa_sem},
+        "Grand_Total": {"mean": 1000.0 * float(label), "sem": total_sem}}}
+
+
+def _columns_action(d, label):
+    return next(a for a in d._columns_btn.menu().actions()
+                if a.text() == label)
+
+
+def test_sweep_plot_offers_the_measures_added_with_columns(win):
+    """#824: Plot offered only the standard measures, so a capacity or cost
+    measure added to the table with Columns... could not be plotted."""
+    from raptor.gui.ui.batch_dialogs import METRICS, SweepDialog
+    d = SweepDialog(win)
+    try:
+        standard = [k for k, _, _ in METRICS]
+        assert d.plot_metrics() == standard
+        _columns_action(d, "Delivered capacity fraction").setChecked(True)
+        _columns_action(d, "Grand total").setChecked(True)
+        offered = [d._metric.itemData(i) for i in range(d._metric.count())]
+        assert offered == standard + ["Capacity_Weighted_Availability",
+                                      "Grand_Total"]
+        assert d._metric.itemText(offered.index("Grand_Total")) == "Grand total"
+
+        d._job = _DoneJob([_sweep_entry("1", 0.002, 50.0),
+                           _sweep_entry("2", 0.004, 80.0)])
+        d._metric.setCurrentIndex(offered.index("Grand_Total"))
+        assert d._chart.y_label == "Grand total"
+        assert d._chart.points == [(1.0, 1000.0, 50.0), (2.0, 2000.0, 80.0)]
+        assert d._chart.has_band()
+        lows, highs = d._chart._bands()
+        assert lows == pytest.approx([1000 - 1.96 * 50, 2000 - 1.96 * 80])
+        assert highs == pytest.approx([1000 + 1.96 * 50, 2000 + 1.96 * 80])
+        d._chart.resize(400, 260)
+        assert not d._chart.grab().isNull()
+        # A cost's tick label fits left of the plot.
+        wide = d._chart.fontMetrics().horizontalAdvance("1.81663e+06")
+        assert d._chart.left_margin((1.81663e6,)) >= 26 + wide
+
+        # Unticking another column keeps the plotted measure chosen.
+        _columns_action(d, "Delivered capacity fraction").setChecked(False)
+        assert d._metric.currentData() == "Grand_Total"
+        assert "Capacity_Weighted_Availability" not in d.plot_metrics()
+        # Unticking the plotted one goes back to Availability.
+        _columns_action(d, "Grand total").setChecked(False)
+        assert d._metric.currentData() == "Availability"
+        assert d._chart.y_label == "Availability"
+    finally:
+        d.close()
+
+
+def test_sweep_plot_draws_no_band_for_a_measure_without_an_se(win):
+    """A measure whose runs give no standard error is a plain line: no
+    band is invented for it, not even a zero-width one at some points."""
+    from raptor.gui.ui.batch_dialogs import SweepDialog
+    d = SweepDialog(win)
+    try:
+        _columns_action(d, "Delivered capacity fraction").setChecked(True)
+        d._job = _DoneJob([_sweep_entry("1", None, None),
+                           _sweep_entry("2", 0.004, None)])
+        d._metric.setCurrentIndex(
+            d._metric.findData("Capacity_Weighted_Availability"))
+        assert [s for _, _, s in d._chart.points] == [None, 0.004]
+        assert not d._chart.has_band()
+        lows, highs = d._chart._bands()
+        means = [m for _, m, _ in d._chart.points]
+        assert lows == means and highs == means
+        d._chart.resize(400, 260)
+        assert not d._chart.grab().isNull()
+    finally:
+        d.close()
