@@ -8,6 +8,8 @@ from itertools import product
 import pytest
 
 from raptor.api.build import build_from_spec
+from raptor.core.engine.dependency import draw_dependency_action
+from raptor.core.engine.load import load_model
 from raptor.core.engine.nodes import (
     NodeStatistics,
     _node_change_state_deltas,
@@ -18,7 +20,7 @@ from raptor.core.engine.runner import run_simulation
 from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, SHARES, Case, block, flow, model, node, standby, two_feeds
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, two_feeds
 from .check import figure
 
 #: What a node counts as, to the nodes after it, while it is in use.
@@ -150,3 +152,25 @@ def test_the_lines_on_both_sides_of_a_block_take_the_same_colour():
                                  on_link_status_change=lambda: changes.append(1))
         assert (after.status, before.status, other.status) == (status, status, LinkStatus.UP)
     assert len(changes) == 4, "both lines, on leaving Up and on coming back, but not from Down to PM"
+
+
+class _Draws:
+    """A random source that gives one chosen number."""
+
+    def __init__(self, number: float) -> None:
+        self.number = number
+
+    def draw_number(self, _distribution, limits) -> float:
+        low, high = limits
+        return low + self.number * (high - low)
+
+
+@pytest.mark.parametrize(("number", "action"), [
+    (0.0, "DoNothing"), (0.199, "DoNothing"), (0.201, "GoIdle"), (0.499, "GoIdle"),
+    (0.501, "GoToPM"), (0.599, "GoToPM"), (0.601, "InducedFailure"), (0.999, "InducedFailure")])
+def test_a_shared_out_dependency_goes_by_its_percentages(number, action):
+    """20% nothing, 30% idle, 10% maintenance, 40% failure: one number decides."""
+    spec = series(block("A", 50), block("B", NEVER, 10, **depends(
+        "RBDBlock", 1, nothing=20, idle=30, maintain=10, fail=40)))
+    follower = load_model(build_from_spec(spec, auto_layout=False)).blocks_by_id[2]
+    assert draw_dependency_action(follower, _Draws(number), 50.0) == action
