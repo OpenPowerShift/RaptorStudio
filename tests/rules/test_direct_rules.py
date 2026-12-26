@@ -20,7 +20,7 @@ from raptor.core.engine.runner import run_simulation
 from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, two_feeds
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, parallel, series, standby, two_feeds
 from .check import figure
 
 #: What a node counts as, to the nodes after it, while it is in use.
@@ -174,3 +174,32 @@ def test_a_shared_out_dependency_goes_by_its_percentages(number, action):
         "RBDBlock", 1, nothing=20, idle=30, maintain=10, fail=40)))
     follower = load_model(build_from_spec(spec, auto_layout=False)).blocks_by_id[2]
     assert draw_dependency_action(follower, _Draws(number), 50.0) == action
+
+
+@pytest.mark.parametrize(("counted_from", "lives"), [(0.0, [50, 50, 50]), (100.0, [10, 50])])
+def test_each_time_to_failure_runs_from_the_last_recovery(counted_from, lives):
+    """A runs 50 and is repaired in 10, so it fails at 50, 110 and 170. When
+    counting starts at 100, the first life is only the 10 since then."""
+    reports: list = []
+    spec = series(block("A", 50, 10), length=200, system={"start_stats": counted_from})
+    run_simulation(build_from_spec(spec, auto_layout=False), _report_sink=reports)
+    assert reports[0].sys_fail_times == lives
+
+
+@pytest.mark.parametrize(("backed_up", "rows"), [
+    (False, ["0.8 0.8 0 0.2 0.8", "0.6 0.6 0 0.4 0.4", "0.533333 0.533333 0 0.466667 0.4", "0.555556 0.555556 0 0.444444"]),
+    (True, ["1 0.8 0.2 0 1", "1 0.6 0.4 0 1", "1 0.533333 0.466667 0 1", "1 0.555556 0.444444 0"]),
+])
+def test_the_availability_plot_file_adds_up_the_time_in_each_colour(backed_up, rows):
+    """A is down 20-40 and 60-80: 5 of the first 25, 20 of 50, 35 of 75 and 40 of
+    90. The columns are availability, Green, Yellow, Red, and availability since
+    the row before, which the last row leaves out. With B beside it, the time
+    A is down is Yellow and the system is never down."""
+    spec = parallel(1, block("A", 20, 20), block("B", NEVER), length=90) if backed_up else series(
+        block("A", 20, 20), length=90)
+    lines: list[str] = []
+    run_simulation(build_from_spec(spec, auto_layout=False), _ao_sink=lines, ao_plot_interval=25.0)
+    found = [line.split() for line in lines if line[:1].isdigit()]
+    expected = list(zip((25, 50, 75, 90), rows))
+    assert [[float(word) for word in row] for row in found] == [
+        [time, *map(float, row.split())] for time, row in expected]
