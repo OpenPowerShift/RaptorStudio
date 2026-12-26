@@ -37,10 +37,34 @@ def test_the_mcp_guide_has_the_opencode_v2_config():
     assert "MCP-reference.md" in text
 
 
-def test_the_user_guide_has_the_opencode_v2_config():
-    text = (ROOT / "new_docs" / "chapters" / "ch16-mcp.adoc").read_text(
-        encoding="utf-8")
-    opencode = text.split("==== OpenCode", 1)[1].split("====", 1)[0]
+def test_the_mcp_guide_keeps_the_client_setup_the_chapter_moved_there():
+    """The User Guide chapter keeps one client example and points to the
+    guide, which carries every client's set-up (OpenCode reloads its file,
+    so no restart is needed)."""
+    guide = (ROOT / "docs" / "MCP.md").read_text(encoding="utf-8")
+    opencode = guide.split("**OpenCode**", 1)[1].split("**Any other MCP client**", 1)[0]
     assert '"type": "local"' in opencode
     assert '"command": [' in opencode
-    assert "no\nneed to restart" in opencode
+    assert "no need to restart" in opencode
+    for needle in ("claude mcp list", "claude mcp remove",
+                   "claude_desktop_config.json", "OpenCode 1"):
+        assert needle in guide
+
+    chapter = (ROOT / "new_docs" / "chapters" / "ch16-mcp.adoc").read_text(
+        encoding="utf-8")
+    assert "claude mcp add raptor-studio" in chapter
+    assert "xref:mcp:mcp-guide.adoc" in chapter
+    assert "xref:mcp:mcp-reference.adoc" in chapter
+
+
+def test_read_doc_mcp_names_the_server_guide_and_mcp_guide_the_chapter():
+    """The chapter no longer carries the setup: `mcp` and `guide` open the
+    MCP server guide, `mcp-guide` the User Guide chapter."""
+    from raptor.mcp.docs import read_doc
+    for name in ("mcp", "guide", "mcp-docs"):
+        assert read_doc(name)["file"].endswith("docs/MCP.md")
+    assert read_doc("mcp-guide")["file"].endswith("ch16-mcp.adoc")
+
+    from raptor.mcp.resources import get_chapter
+    assert get_chapter("mcp").startswith("<!-- Hand-written")
+    assert get_chapter("mcp-guide").startswith("[[ch-mcp]]")

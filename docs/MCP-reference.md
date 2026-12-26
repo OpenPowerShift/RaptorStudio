@@ -6710,10 +6710,11 @@ Read a documentation source as text (paginated).
 
 `name` is 'rbds' (the `.rbds` format guide), 'rbds-schema' (its JSON
 Schema; open_model, build_model and validate_model check files against
-it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' (the
-human MCP setup guide), 'mcp-reference' (the generated catalogue of
-every tool, parameter, return and example), 'mcp-guide' (the tutorial
-chapter), a tutorial chapter stem like 'ch11-capacity', a chapter
+it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' or
+'mcp' (the MCP server guide: setup, options, task recipes),
+'mcp-reference' (the generated catalogue of every tool, parameter,
+return and example), 'mcp-guide' (the User Guide chapter on asking an
+assistant and checking its answers), a tutorial chapter stem like 'ch11-capacity', a chapter
 title fragment, or a path under `docs/` or `new_docs/`.  `offset`/
 `limit` page the lines (limit <= 400).  Returns {name, file,
 total_lines, offset, next_offset, text}.
@@ -6729,7 +6730,7 @@ total_lines, offset, next_offset, text}.
 Parameter notes:
 
 - `limit` — `offset`/ `limit` page the lines (limit <= 400).
-- `name` — `name` is 'rbds' (the `.rbds` format guide), 'rbds-schema' (its JSON Schema; open_model, build_model and validate_model check files against it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' (the human MCP setup guide), 'mcp-reference' (the generated catalogue of every tool, parameter,…
+- `name` — `name` is 'rbds' (the `.rbds` format guide), 'rbds-schema' (its JSON Schema; open_model, build_model and validate_model check files against it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' or 'mcp' (the MCP server guide: setup, options, task recipes), 'mcp-reference' (the generated c…
 - `offset` — `offset`/ `limit` page the lines (limit <= 400).
 
 **Returns**
@@ -7133,7 +7134,7 @@ Prompts are reusable starting points a client can offer as a slash command or te
 
 ## Book and guide
 
-The tutorial book has **29 chapters**; the MCP chapter is book chapter 28 of 29 (source `new_docs/chapters/ch16-mcp.adoc`).  The hand-written [MCP guide](MCP.md) covers install, client configuration, concepts and worked task recipes.
+The tutorial book has **31 chapters**; the MCP chapter is book chapter 31 of 31 (source `new_docs/chapters/ch16-mcp.adoc`).  The hand-written [MCP guide](MCP.md) covers install, client configuration, concepts and worked task recipes.
 
 ## Reporting problems
 

@@ -188,7 +188,7 @@ Export:
 
 An AI assistant using the MCP server can read and write the same tables
 with `list_tables`, `get_table` and `export_tables`; see the
-xref:user-guide-analysis:ch16-mcp.adoc[MCP chapter] of the User Guide.
+xref:mcp:mcp-guide.adoc[MCP server guide].
 
 [[awb-interchange]]
 == Availability Workbench interchange

@@ -770,3 +770,30 @@ def test_awb_branches_without_nodes_get_junction_nodes(tmp_path):
     junctions = [n for n in rbd.sections["NODE_DATA"].rows if n["Type"] == "2"]
     assert len(junctions) == 2
     assert all(n["k"] == "1" for n in junctions)        # any one path through
+
+
+def test_waits_before_and_after_repair_are_reported_and_normalized(tmp_path):
+    """AWB tasks carry no per-block logistic delay: the export must say so,
+    and the reduced model must drop the waits too, so the pair matches."""
+    from raptor.core.fileio.awb import normalize_for_awb
+    rbd = _model()
+    pump, valve = _rows(rbd, "BLOCK_DATA")
+    pump.update({"Pre-LDTDist": "7", "Param1#1": "9.0", "Param2#1": "24.0"})
+    valve.update({"Post-LDTDist": "19", "Param1#2": "2.0"})
+    report = export_awb(rbd, tmp_path / "waits.awb", sidecar=False)
+    losses = {x.feature: x.count for x in report.not_in_target}
+    assert losses.get("waits before and after repair") == 2
+    norm, actions = normalize_for_awb(rbd)
+    for row in _rows(norm, "BLOCK_DATA"):
+        assert row["Pre-LDTDist"] == row["Post-LDTDist"] == "19"
+        assert float(row["Param1#1"]) == float(row["Param1#2"]) == 0.0
+    assert "waits before and after repair -> none" in actions
+    again = export_awb(norm, tmp_path / "norm.awb", sidecar=False)
+    assert "waits before and after repair" not in {
+        x.feature for x in again.not_in_target}
+
+
+def test_a_model_without_waits_reports_none(tmp_path):
+    report = export_awb(_model(), tmp_path / "plain.awb", sidecar=False)
+    assert "waits before and after repair" not in {
+        x.feature for x in report.not_in_target}

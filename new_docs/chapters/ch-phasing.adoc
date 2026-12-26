@@ -574,6 +574,5 @@ raptor analytic MyInop.rbds --phase 7 --ignore repairs --at 1.45
   system inoperative has a lower mission reliability, so how long the
   aircraft flies with the fault decides the cost.
 
-Next chapter: the same tools from an AI assistant (<<ch-mcp>>). In the
-capstone of the flight (<<ch-capstone-flight>>), you build the rest of
-the aircraft from a brief.
+Next chapter: the capstone of the flight (<<ch-capstone-flight>>).
+You build the rest of the aircraft from a brief.

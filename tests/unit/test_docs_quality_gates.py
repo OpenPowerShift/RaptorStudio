@@ -91,8 +91,9 @@ def test_water_examples_ship_at_200_trials(name):
 
 
 def test_check_tools():
-    """Every tool the MCP server registers is documented in ch16, and the
-    tool counts the chapter quotes match the live tool set.
+    """Every tool the MCP server registers is documented in docs/MCP.md,
+    every tool call ch16 shows names a live tool, and the tool counts both
+    quote match the live tool set.
 
     Without this the chapter said "32 tools" in one paragraph and "42" in
     another indefinitely -- nothing compared either to reality.  See

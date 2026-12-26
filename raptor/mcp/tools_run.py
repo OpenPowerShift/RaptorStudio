@@ -758,7 +758,7 @@ def get_run_results(run_id: str, top: int = 10,
                                       "System_Failures", "Availability",
                                       "Units_Produced") and len(parts) > 2:
                 try:
-                    capacity[parts[0]] = float(parts[1])
+                    capacity[parts[0]] = float(parts[2])  # the Mean column
                 except ValueError:
                     pass
 

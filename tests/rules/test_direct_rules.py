@@ -24,6 +24,8 @@ from tests.behaviour.harness import run
 
 from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, parallel, series, standby, two_feeds
 from .check import figure
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, standby_in_standby, two_feeds
+from .check import availability, figure, history
 
 #: What a node counts as, to the nodes after it, while it is in use.
 COUNTS_AS = {NodeStatus.ALL_UP: "run", NodeStatus.DEGRADED: "run", NodeStatus.DOWN: "fail",
@@ -219,3 +221,14 @@ def test_the_average_life_is_the_area_under_the_survival_curve(law, params):
     code, step = int(Distribution[law]), 0.01
     area = step * sum(sf(code, params, (i + 0.5) * step) for i in range(30_000))
     assert distro_mean(code, params) == pytest.approx(area, rel=1e-3)
+@pytest.mark.parametrize("seed", range(40))
+def test_a_plain_node_between_two_standby_groups_changes_nothing(seed):
+    """It has one way in and one way out, so it can only pass on what it is told.
+    With it Raptor 7 gives these answers too; without it Raptor 7 is wrong, or
+    stops (issue 821)."""
+    rng = random.Random(seed)
+    units = [(rng.randint(5, 60), rng.randint(5, 60)) for _ in range(3)]
+    joined, apart = (run(standby_in_standby(*units, between=between)) for between in (False, True))
+    for name in ("Main", "Backup", "Spare", "G", "J", "System"):
+        assert history(joined.events, name) == history(apart.events, name), (name, units)
+    assert availability(joined) == availability(apart)

@@ -54,12 +54,9 @@ needs no cold group at all.
 block can only be sent to `Standby` by a repair/PM completion whose
 *depended node* refuses it (`dependency.py:856/862/869/873`), and the only
 way a node gets that state in this file is `higherCold` -- the flag
-`run_cold_logic` sets on a cold node whose own link *lost* its slot in a
-**higher** cold group (`cold_standby.py:621-644`, ported at
-`cold_standby.py:638-640`). That is why every model here is two cold
-groups deep with the first group's link into the second one deliberately
-the *lower* priority: the node-sourced candidate is the one that loses, and
-losing it is what freezes the first group. `_scaffold` is that shape, and
+`BackFlowDependencies(Down)` sets on a cold node that depends on a node
+which goes down. So in every model here the cold group depends on a feed
+that fails at 9. `_scaffold` is that shape, and
 every test below is the scaffold plus exactly one more mechanism.
 
 **Every model here is `Fixed` (distribution code 19)**, so each run is
@@ -156,12 +153,13 @@ class _Model:
         return self
 
     def node(self, name: str, n: int, *, k: int = 1, out: int = 1,
-             cold: bool = False) -> _Model:
+             cold: bool = False, **extra: Any) -> _Model:
         """Add a k-of-n node, cold-standby or not."""
         row: dict[str, Any] = {"name": name, "type": 2, "n": n, "out": out,
                                "k": k}
         if cold:
             row.update({"cold": 1, "k_star": k, "pr": 0, "autos": 0})
+        row.update(extra)
         self.nodes.append(row)
         return self
 
@@ -179,47 +177,35 @@ class _Model:
             ids[block["name"]] = index
         for index, node in enumerate(self.nodes, start=len(self.blocks) + 1):
             ids[node["name"]] = index
-        blocks = [
-            {**block, "dep_num": ids[block["dep_num"]]}
-            if isinstance(block.get("dep_num"), str) else dict(block)
-            for block in self.blocks
-        ]
+        blocks, nodes = (
+            [{**row, "dep_num": ids[row["dep_num"]]}
+             if isinstance(row.get("dep_num"), str) else dict(row) for row in rows]
+            for rows in (self.blocks, self.nodes))
         return {
             "system": {"run_length": self.length, "num_runs": 1,
                        "termination": "TimeSim"},
             "blocks": blocks,
-            "nodes": list(self.nodes),
+            "nodes": nodes,
             "links": list(self.links),
         }
 
 
 def _scaffold(length: float = 30.0, *, n1_into: str = "End") -> _Model:
-    """Two cold groups deep, the upper one frozen by `higherCold`.
+    """A cold group frozen by `higherCold`, and a block that depends on it.
 
-    `Cold1` is the cold group whose own link into `Cold2` is the **lower**
-    priority, so `Cold2`'s `run_cold_logic` keeps `G` and switches the
-    node-sourced path off. That arm is the only writer of `higherCold`
-    (`cold_standby.py:621-644`): the source of a losing node-sourced cold
-    link is frozen with `SetHigherCold(TRUE)`, and because `Cold1` is
-    itself a cold group it is exactly the flag the `higherCold` branch of
-    `run_cold_logic` reads (`cold_standby.py:323-338`) and the
-    `node.cold_standby and not node.higher_cold` test in `apply` inverts
-    (`orchestrator.py:565`) -- a `higherCold` node aggregates k-of-n inline
-    instead of deferring to its own switching.
+    `Cold1` depends on the node `Feed`. `G`, the only way into `Feed`, fails at
+    9 and is not back before the run ends, so from 9 on `Feed` is down and
+    `Cold1` is frozen: `BackFlowDependencies(Down)` sets `higherCold` on a cold
+    node that depends on what went down (`dependency.py`, the node loop). A
+    frozen node counts its paths k-of-n and does not switch. `H` is a path of
+    its own that never fails, so the system stays up throughout.
 
     `F` then hangs off `Cold1` and *depends on it*, which is the only way a
     running block is ever sent to `Standby` without having been failed
     first: `repair_completion_status` asks the dependency target, finds
-    `higherCold`, and answers `Standby` (`dependency.py:862-866`). With `A`
-    never failing, `F` fails at 10, repairs at 20, and completes into
-    `Standby`; the `1-of-1` node `N1` behind it then goes `Bad -> Standby`.
-
-    `A` must **not** fail. If it did, `Cold1` would lose its last running
-    path, aggregate to `Standby`, and cascade that into `Cold2`'s
-    node-sourced cold link -- a link whose `SetSwitchTime` needs
-    `SysStream[11]`, which the node-to-node cascade does not thread. That
-    is reported as an engine finding in this module's companion note, not
-    worked around here.
+    `higherCold`, and answers `Standby`. With `A` never failing, `F` fails at
+    10, repairs at 20, and completes into `Standby`; the `1-of-1` node `N1`
+    behind it then goes `Bad -> Standby`.
 
     `n1_into` names the node `N1` feeds -- `End` for the plain case, and the
     `k`-of-`n` node under test in the rows below. Every test that needs a
@@ -229,18 +215,19 @@ def _scaffold(length: float = 30.0, *, n1_into: str = "End") -> _Model:
     model = _Model(length)
     model.block(_block("A", 200.0))
     model.block(_block("P", 200.0))
-    model.block(_block("G", 200.0))
-    model.node("Cold1", 2, k=1, cold=True, out=2)
-    model.node("Cold2", 2, k=1, cold=True)
+    model.block(_block("G", 9.0, 200.0))
+    model.block(_block("H", 200.0))
+    model.node("Cold1", 2, k=1, cold=True, dep_type="RBDNode", dep_num="Feed")
+    model.node("Feed", 1, k=1)
     model.node("N1", 1, k=1)
     model.link("A", "Cold1", **_cold(10))
     model.link("P", "Cold1", **_cold(20))
-    model.link("Cold1", "Cold2", **_cold(20))
-    model.link("G", "Cold2", **_cold(10))
+    model.link("G", "Feed")
     model.link("Cold1", "F")
     model.link("F", "N1")
     model.link("N1", n1_into)
-    model.link("Cold2", "End")
+    model.link("Feed", "End")
+    model.link("H", "End")
     # `F` is added last so its dependency can name `Cold1`.
     model.block(_block("F", 10.0, 10.0, **_depends_on_node("Cold1")))
     return model
@@ -316,13 +303,12 @@ def test_a_node_whose_only_block_completes_its_repair_into_standby_goes_standby(
     `runs + standbys = 0 + 1 >= k = 1` with `runs = 0 < 1`
     (`nodes.py:290-291`). The block is only *allowed* to complete into
     `Standby` because it depends on a node with `higherCold` set
-    (`dependency.py:862-866`), which is what `_scaffold`'s two-level cold
-    group exists to produce.
+    (`dependency.py:862-866`), which is what `_scaffold` exists to
+    produce.
 
     Setup: `_scaffold()` alone -- `A` and `P` into a 1-of-1 cold `Cold1`,
-    `Cold1` linked into a second cold node `Cold2` at the *lower* priority
-    so it loses its slot and freezes itself, `F` depending on `Cold1`, and a
-    `1-of-1` node `N1` behind `F`. A 30-hour run.
+    `Cold1` depending on a feed that fails at 9, which freezes it,
+    `F` depending on `Cold1`, and a `1-of-1` node `N1` behind `F`. A 30-hour run.
 
     Expected: at kickoff `P` is switched off (`Too_many_on`) and `F` is
     `Good`; `F` fails at 10 and `N1` goes `Bad`; at 20 `F` repairs and
@@ -332,8 +318,8 @@ def test_a_node_whose_only_block_completes_its_repair_into_standby_goes_standby(
 
     Source: Raptor 7 (`repair_completion_status`'s
     `NodeStandby` / `higherCold` answers), dependency.py:846-873 (its port),
-    Raptor 7 (`SetHigherCold(TRUE)` on a losing node-sourced
-    cold link), cold_standby.py:621-644,
+    Raptor 7 (`SetHigherCold(TRUE)` on a cold node whose own
+    dependency goes down), dependency.py,
     Raptor 7 / nodes.py:290-291 (the node's standby arm),
     Raptor 7 / blocks.py:244-245 (the block's deltas);
     docs/engine-design/node-status-and-cold-standby.adoc
@@ -348,23 +334,27 @@ def test_a_node_whose_only_block_completes_its_repair_into_standby_goes_standby(
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'P', 'Good', 'Standby'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
-        (10, 'Node', 'end', '--', 'Degraded'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
+        (10, 'Node', 'end', 'Degraded', 'Degraded'),
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
         (20, 'Block', 'F', 'Repaired', 'Standby'),
         (20, 'Node', 'N1', 'Bad', 'Standby'),
-        (20, 'Node', 'end', 'Degraded', 'Good'),
-        (20, 'System', 'State_change', 'Yellow', 'Green'),
+        (20, 'Node', 'end', 'Degraded', 'Degraded'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'System', 'Phase_change', '--', 'Mission_success'),
         (30, 'System', 'Simulation_Terminate', '--', '--'),
@@ -562,6 +552,7 @@ def test_an_all_up_node_loses_its_last_running_path_to_a_standby_one() -> None:
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'W', '--', 'Good'),
         (0, 'Block', 'U', '--', 'Good'),
@@ -569,14 +560,17 @@ def test_an_all_up_node_loses_its_last_running_path_to_a_standby_one() -> None:
         (0, 'Block', 'J', '--', 'Good'),
         (0, 'Block', 'P', 'Good', 'Standby'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
         (0, 'Block', 'U', 'Good', 'Standby'),
         (0, 'Node', 'Cold3', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
-        (10, 'Node', 'end', '--', 'Degraded'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
+        (10, 'Node', 'end', 'Degraded', 'Degraded'),
         (12, 'Block', 'W', 'Good', 'Failed'),
         (12, 'Block', 'W', 'Failed', 'Repairing'),
         (12, 'Block', 'I', 'Good', 'Idle'),
@@ -597,11 +591,11 @@ def test_an_all_up_node_loses_its_last_running_path_to_a_standby_one() -> None:
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
         (20, 'Block', 'F', 'Repaired', 'Standby'),
         (20, 'Node', 'N1', 'Bad', 'Standby'),
-        (20, 'Node', 'end', 'Degraded', 'Good'),
-        (20, 'System', 'State_change', 'Yellow', 'Green'),
+        (20, 'Node', 'end', 'Degraded', 'Degraded'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'Block', 'W', 'Standby', 'Done'),
         (30, 'Block', 'U', 'Good', 'Done'),
@@ -657,6 +651,7 @@ def test_a_degraded_node_goes_standby_when_a_running_path_does() -> None:
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'W', '--', 'Good'),
         (0, 'Block', 'U', '--', 'Good'),
@@ -667,14 +662,17 @@ def test_a_degraded_node_goes_standby_when_a_running_path_does() -> None:
         (0, 'Block', 'P2', 'Good', 'Standby'),
         (0, 'Node', 'N2', '--', 'Good'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
         (0, 'Block', 'U', 'Good', 'Standby'),
         (0, 'Node', 'Cold3', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
         (10, 'Node', 'N2', 'Good', 'Degraded'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
         (12, 'Block', 'W', 'Good', 'Failed'),
         (12, 'Block', 'W', 'Failed', 'Repairing'),
         (12, 'Block', 'U', 'Standby', 'Good'),
@@ -684,7 +682,7 @@ def test_a_degraded_node_goes_standby_when_a_running_path_does() -> None:
         (13, 'Block', 'W', 'Good', 'Standby'),
         (13, 'Block', 'R', 'Good', 'Standby'),
         (13, 'Node', 'N2', 'Degraded', 'Standby'),
-        (13, 'Node', 'end', '--', 'Good'),
+        (13, 'Node', 'end', 'Degraded', 'Degraded'),
         (13, 'Node', 'Cold3', 'Degraded', 'Good'),
         (20, 'Block', 'Q', 'Good', 'Failed'),
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
@@ -696,10 +694,10 @@ def test_a_degraded_node_goes_standby_when_a_running_path_does() -> None:
         (25, 'Block', 'Q', 'Repairing', 'Repaired'),
         (25, 'Block', 'Q', 'Repaired', 'Standby'),
         (25, 'Node', 'N2', 'Standby', 'Standby'),
-        (25, 'System', 'State_change', 'Yellow', 'Green'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'Block', 'W', 'Standby', 'Done'),
         (30, 'Block', 'U', 'Good', 'Done'),
@@ -756,6 +754,7 @@ def test_a_node_in_standby_logs_standby_again_when_a_further_path_goes_standby()
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'P2', '--', 'Good'),
         (0, 'Block', 'Q', '--', 'Good'),
@@ -763,13 +762,16 @@ def test_a_node_in_standby_logs_standby_again_when_a_further_path_goes_standby()
         (0, 'Block', 'P2', 'Good', 'Standby'),
         (0, 'Node', 'N2', '--', 'Good'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
         (10, 'Node', 'N2', 'Good', 'Standby'),
-        (10, 'Node', 'end', '--', 'Good'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
+        (10, 'Node', 'end', 'Degraded', 'Degraded'),
         (20, 'Block', 'Q', 'Good', 'Failed'),
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
         (20, 'Block', 'F', 'Repaired', 'Standby'),
@@ -780,10 +782,10 @@ def test_a_node_in_standby_logs_standby_again_when_a_further_path_goes_standby()
         (25, 'Block', 'Q', 'Repairing', 'Repaired'),
         (25, 'Block', 'Q', 'Repaired', 'Standby'),
         (25, 'Node', 'N2', 'Standby', 'Standby'),
-        (25, 'System', 'State_change', 'Yellow', 'Green'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'Block', 'P2', 'Standby', 'Done'),
         (30, 'Block', 'Q', 'Standby', 'Done'),
@@ -843,21 +845,25 @@ def test_a_node_pm_goes_standby_when_its_pm_completes_into_standby() -> None:
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'M', '--', 'Good'),
         (0, 'Block', 'K', '--', 'Good'),
         (0, 'Block', 'P', 'Good', 'Standby'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'M', 'Good', 'PM_is_due'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
-        (10, 'Node', 'end', '--', 'Degraded'),
+        (10, 'Node', 'end', 'Degraded', 'Degraded'),
         (10, 'Block', 'M', 'PM_is_due', 'PM'),
         (10, 'Node', 'N4', '--', 'NodePM'),
         (10, 'Node', 'end', 'Degraded', 'Degraded'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
         (12, 'Block', 'M', 'PM', 'PM_complete'),
         (12, 'Block', 'M', 'PM_complete', 'Standby'),
         (12, 'Node', 'N4', 'NodePM', 'Standby'),
@@ -865,11 +871,11 @@ def test_a_node_pm_goes_standby_when_its_pm_completes_into_standby() -> None:
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
         (20, 'Block', 'F', 'Repaired', 'Standby'),
         (20, 'Node', 'N1', 'Bad', 'Standby'),
-        (20, 'Node', 'end', 'Degraded', 'Good'),
-        (20, 'System', 'State_change', 'Yellow', 'Green'),
+        (20, 'Node', 'end', 'Degraded', 'Degraded'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'Block', 'M', 'Standby', 'Done'),
         (30, 'Block', 'K', 'Good', 'Done'),
@@ -932,6 +938,7 @@ def test_a_node_idle_on_a_dependency_goes_standby_when_a_sibling_path_recovers()
         (0, 'Block', 'A', '--', 'Good'),
         (0, 'Block', 'P', '--', 'Good'),
         (0, 'Block', 'G', '--', 'Good'),
+        (0, 'Block', 'H', '--', 'Good'),
         (0, 'Block', 'F', '--', 'Good'),
         (0, 'Block', 'X2', '--', 'Good'),
         (0, 'Block', 'Y2', '--', 'Good'),
@@ -939,17 +946,20 @@ def test_a_node_idle_on_a_dependency_goes_standby_when_a_sibling_path_recovers()
         (0, 'Block', 'S2', '--', 'Good'),
         (0, 'Block', 'P', 'Good', 'Standby'),
         (0, 'Node', 'Cold1', '--', 'Good'),
-        (0, 'Node', 'Cold2', '--', 'Good'),
+        (9, 'Block', 'G', 'Good', 'Failed'),
+        (9, 'Block', 'G', 'Failed', 'Repairing'),
+        (9, 'Node', 'Feed', '--', 'Bad'),
+        (9, 'Node', 'end', '--', 'Degraded'),
+        (9, 'System', 'State_change', '--', 'Yellow'),
         (10, 'Block', 'F', 'Good', 'Failed'),
         (10, 'Block', 'F', 'Failed', 'Repairing'),
         (10, 'Node', 'N1', '--', 'Bad'),
         (10, 'Node', 'N5', '--', 'Degraded'),
-        (10, 'System', 'State_change', '--', 'Yellow'),
         (15, 'Block', 'S2', 'Good', 'Failed'),
         (15, 'Block', 'S2', 'Failed', 'Repairing'),
         (15, 'Block', 'Y2', 'Good', 'Idle'),
         (15, 'Node', 'N5', 'Degraded', 'Idle'),
-        (15, 'Node', 'end', '--', 'Degraded'),
+        (15, 'Node', 'end', 'Degraded', 'Degraded'),
         (15, 'Node', 'N5', 'Idle', 'Bad'),
         (15, 'Node', 'end', 'Degraded', 'Degraded'),
         (20, 'Block', 'F', 'Repairing', 'Repaired'),
@@ -961,13 +971,13 @@ def test_a_node_idle_on_a_dependency_goes_standby_when_a_sibling_path_recovers()
         (21, 'Block', 'S2', 'Repaired', 'Good'),
         (21, 'Block', 'Y2', 'Idle', 'Good'),
         (21, 'Node', 'N5', 'Idle', 'Standby'),
-        (21, 'Node', 'end', 'Degraded', 'Good'),
+        (21, 'Node', 'end', 'Degraded', 'Degraded'),
         (21, 'Node', 'N5', 'Standby', 'Good'),
-        (21, 'Node', 'end', 'Good', 'Good'),
-        (21, 'System', 'State_change', 'Yellow', 'Green'),
+        (21, 'Node', 'end', 'Degraded', 'Degraded'),
         (30, 'Block', 'A', 'Good', 'Done'),
         (30, 'Block', 'P', 'Standby', 'Done'),
-        (30, 'Block', 'G', 'Good', 'Done'),
+        (30, 'Block', 'G', 'Repairing', 'Done'),
+        (30, 'Block', 'H', 'Good', 'Done'),
         (30, 'Block', 'F', 'Standby', 'Done'),
         (30, 'Block', 'X2', 'Good', 'Done'),
         (30, 'Block', 'Y2', 'Good', 'Done'),

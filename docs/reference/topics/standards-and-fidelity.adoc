@@ -81,13 +81,19 @@ only if the order of those events changes.
 
 **Where this port differs on purpose.**
 
-* *A result that differs.* A block or event linked straight into a hierarchy
-  that leads on to several places stops all of them when it fails. Raptor 7
+* *Two results that differ.* These are the only cases we know of where the two
+  are meant to give different numbers for the same model.
+** A block or event linked straight into a hierarchy that leads on to several places stops all of them when it fails. Raptor 7
   stops only the first, and can report a system as up when nothing feeds it
   (https://github.com/OpenPowerShift/RaptorStudio/issues/764[issue 764] works
   one out by hand). To get the right answer in Raptor 7, put a node between the
-  block and the hierarchy. This is the only case we know of where the two are
-  meant to give different numbers for the same model.
+  block and the hierarchy.
+** A cold-standby node that feeds another cold-standby node keeps switching in
+  its own spares. Raptor 7 stops it, so a spare can sit idle while the system
+  is down, or the run stops with an error
+  (https://github.com/OpenPowerShift/RaptorStudio/issues/821[issue 821] works
+  one out by hand). To get the right answer in Raptor 7, put a node between the
+  two.
 * The Fixed failure law is offered, although Raptor 7's list lacks it.
   Raptor 7 runs files that use it.
 * Collapse Selection reconnects the links around the group; Raptor 7
@@ -137,14 +143,15 @@ pip install "raptor-studio[mcp]"
 ----
 
 *File ▸ AI Assistant* (a top level entry in the File view, repeated on
-the Help tab) opens the MCP server guide. Step-by-step setup for Claude Code, Claude
-Desktop, OpenCode and any other MCP client, with worked examples, is in
-the User Guide:
-xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]. The
-standalone guide, with concepts and task recipes, is
-xref:mcp:mcp-guide.adoc[the MCP server guide]; the generated catalogue of
-every tool, parameter and return field is
-xref:mcp:mcp-reference.adoc[the MCP tool reference].
+the Help tab) opens the MCP server guide,
+xref:mcp:mcp-guide.adoc[the MCP server guide]: step-by-step setup for
+Claude Code, Claude Desktop, OpenCode and any other MCP client, the
+options, concepts, task recipes and troubleshooting. The generated
+catalogue of every tool, parameter and return field is
+xref:mcp:mcp-reference.adoc[the MCP tool reference]. The User Guide
+chapter xref:user-guide-analysis:ch16-mcp.adoc[Working with an AI
+Assistant] shows how to ask an assistant for a study and how to check
+its answer.
 
 Over stdio the client starts the server itself:
 
