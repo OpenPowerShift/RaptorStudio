@@ -23201,7 +23201,7 @@ The command line's `raptor set` takes the same text.</source>
       <translation>ノードは、n 個の入力のうち k 個以上が稼働しているときに稼働します。k が n に等しい場合、入力を 1 つでも失うとノードがダウンするため、ここには冗長性がありません。</translation>
     </message>
     <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
       <translation>自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。</translation>
     </message>
     <message>

@@ -957,7 +957,8 @@ Phase 3 only).
   - 2026-12-26: rule M-STR-004 (automatic switchover slower than
     manual) would have found mistake 5, so Hospital3's *Manual Time* is
     now 60 (60 minutes typed in hours), the same slip as *Auto Time* 10.
-    The rule is silent until the reader puts one of the two right. The
+    The rule is silent until the reader puts *Manual Time* right (it
+    stays silent if only *Auto Time* is right). The
     results do not change after the first fixes; the colleague's figure
     is 0.9989794 (still 8.9 h).
 - 2026-12-25: Chapter 21, ch-debugger "Watch It Fail, Step by Step",

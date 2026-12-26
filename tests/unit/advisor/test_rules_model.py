@@ -86,7 +86,8 @@ def test_M_STR_003_silent():
     assert "M-STR-003" not in rules_fired(series_spec(block("A"), block("B")))
 
 
-def _switchover_spec(auto: float, manual: float, cold: int = 1) -> dict:
+def _switchover_spec(auto: float, manual: float, cold: int = 1,
+                     prob: float = 0.97) -> dict:
     """Two sets into a cold-standby node, with the A link's switch times."""
     return {
         "blocks": [block("A"), block("B")],
@@ -97,7 +98,7 @@ def _switchover_spec(auto: float, manual: float, cold: int = 1) -> dict:
         "links": [{"from": "Start", "to": "A"},
                   {"from": "Start", "to": "B"},
                   {"from": "A", "to": "Source_Select",
-                   "auto_time": auto, "man_time": manual},
+                   "auto_time": auto, "man_time": manual, "a_prob": prob},
                   {"from": "B", "to": "Source_Select",
                    "auto_time": 0.5, "man_time": 1},
                   {"from": "Source_Select", "to": "End"}],
@@ -128,11 +129,13 @@ def test_M_STR_004_silent():
     assert "M-STR-004" not in rules_fired(_switchover_spec(2, -1))
     # The engine reads the times of a cold-standby node's paths only.
     assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, cold=0))
+    # An automatic start that never fails never uses the Manual Time.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, prob=1))
 
 
 def test_M_STR_004_and_the_colleagues_two_unit_mistakes():
     """Chapter 20: Hospital3 has 10 s and 60 min typed in hours. The rule
-    compares the two, so it is silent until one of them is put right."""
+    compares the two, so it is silent until Manual Time is put right."""
     from pathlib import Path
     from raptor.core.fileio.rbds import load_rbds
     path = Path(__file__).resolve().parents[3] / "new_docs" / "models" / "Hospital3.rbds"

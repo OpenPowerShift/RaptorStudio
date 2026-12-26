@@ -96,7 +96,7 @@ def k_equals_n(ctx: ModelContext) -> Iterable[Finding]:
       category="redundancy", basis="exact", severity="warning")
 def automatic_switch_slower(ctx: ModelContext) -> Iterable[Finding]:
     """A standby start that takes longer automatically than by hand is
-    almost always a units mistake (10 seconds typed into an hours field).
+    usually a units mistake (10 seconds typed into an hours field).
     Only a link into a cold-standby node has switchover times the engine
     reads; the columns of any other link are left-overs."""
     for link in ctx.links:
@@ -105,7 +105,9 @@ def automatic_switch_slower(ctx: ModelContext) -> Iterable[Finding]:
             continue
         auto = float(link.get("auto_time") or 0.0)
         manual = float(link.get("man_time") or 0.0)
-        if manual <= 0.0 or auto <= manual:
+        # Auto Prob 1: every start is automatic, Manual Time is never used
+        if (manual <= 0.0 or auto <= manual
+                or float(link.get("a_prob") or 0.0) >= 1.0):
             continue
         target = ctx.link_target(link, "auto_time")
         yield Finding(
@@ -115,7 +117,7 @@ def automatic_switch_slower(ctx: ModelContext) -> Iterable[Finding]:
                      f"{text.fmt_time(auto, ctx.units)} automatically but "
                      f"{text.fmt_time(manual, ctx.units)} by hand: an automatic "
                      "start slower than a manual one is usually a units mistake."),
-            why="An automatic start should take no longer than a manual one. "
+            why="An automatic start usually takes no longer than a manual one. "
                 "A larger Auto Time than Manual Time often means the value was "
                 "typed in the wrong unit, such as seconds entered in an hours field.",
             # the node second: its Inspector holds the switchover table, and

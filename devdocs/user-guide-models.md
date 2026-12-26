@@ -389,7 +389,7 @@ call-out 7.4 h (MDT 1.81 h, 4 dark spells a year); Hospital3Fixed 2.48
 min (SE 0.12; MDT 0.0102 h; hand ATS 1.75 + starts 0.67 + all three
 starts fail 4 × 0.03³ × 47 min = 0.005, ≈ 2.4). Each mistake alone in Hospital3Fixed: Gen_C default 2.48 (Gen_C
 Running 0.000067 %, about 7 min in 20 years), tests never happen (or turned off) 4.6
-(0.24), call-out 84 (6), Auto Time 10 h 441 (5). Gen_A Auto Time 0.1 h:
+(0.24), call-out 84 (6), both start times 441 (5; Auto Time alone the same, Manual Time alone 2.48). Gen_A Auto Time 0.1 h:
 24.7 min.
 
 Planned for later T2 chapters (not yet built): the ATS's failure to

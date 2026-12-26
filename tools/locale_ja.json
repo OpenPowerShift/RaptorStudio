@@ -818,7 +818,7 @@
   "An animated run is in progress. Stop it (Simulate > Stop, or Esc), then close.": "アニメーション実行中です。停止して（シミュレーション > 停止、または Esc）から閉じてください。",
   "An annotation cannot be anchored to itself — click another element (Esc to cancel)": "注釈を自分自身にアンカーすることはできません — 別の要素をクリックしてください（Esc でキャンセル）",
   "An auto-saved recovery copy from a previous session exists.\n\nOpen it now?\n\n%1": "前回のセッションで自動保存されたリカバリコピーがあります。\n\n今すぐ開きますか？\n\n%1",
-  "An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.": "自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。",
+  "An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.": "自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。",
   "An element cannot be linked to itself — click a different target": "要素を自分自身にリンクすることはできません — 別の対象をクリックしてください",
   "An emergency order is meant to arrive sooner than waiting for the next routine delivery. Here it does not, so it only adds cost.": "緊急発注は、次の定期納入を待つより早く届くはずです。ここではそうならず、コストが増えるだけです。",
   "An estimate from the model's data under simplifying assumptions. The simulation is the real answer.": "単純化した仮定のもとでモデルデータから求めた推定値です。正しい答えはシミュレーションです。",

@@ -23201,8 +23201,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Un nodo está operativo cuando lo están al menos k de sus n entradas. Con k igual a n, perder cualquiera de ellas lo deja inactivo, así que aquí no hay redundancia.</translation>
     </message>
     <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
-      <translation>Un arranque automático no debería tardar más que uno manual. Un Tiempo automático mayor que el Tiempo manual suele indicar que el valor se escribió en la unidad equivocada, por ejemplo segundos en un campo de horas.</translation>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Un arranque automático no suele tardar más que uno manual. Un Tiempo automático mayor que el Tiempo manual suele indicar que el valor se escribió en la unidad equivocada, por ejemplo segundos en un campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>

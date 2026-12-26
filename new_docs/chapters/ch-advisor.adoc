@@ -281,7 +281,7 @@ faster. But the sets are there so that a mains outage costs 10 seconds.
 146 hours a run says that the sets do not take the load. Keep that in
 mind.
 
-=== Mistake 5: what no rule can see
+=== Mistake 5: what the rules did not see
 
 "No findings" does not mean "the model is right". Use a hand estimate
 (<<ch-standby>>, <<ch-pm>>):
@@ -304,18 +304,21 @@ load:
 
 . Select the node *Source_Select*. Click the *Inspector* tab, then
   select the *Standby* tab.
-. Read the table under *Incoming link switchover*.
+. Read the table under *Incoming link switchover*. If you cannot see
+  its five columns, widen the Inspector.
 
 *Auto Time* is **10** for each set, and *Manual Time* is **60**. Your
 colleague copied both from the plant's notes: 10 seconds to start, and
 60 minutes for the duty engineer to start a set by hand. But the fields
 are in hours. So each set takes 10 hours to start.
 
-The Advisor has a rule for a units mistake here, but it was silent. Put
-one of the two numbers right, and see what the rule does:
+The Advisor has a rule for a units mistake here, but it was silent.
+Correct only *Manual Time* first. Predict: does the Advisor speak when
+one of the two numbers is right?
 
 . In the table, set *Manual Time* to **1** for Gen_A, Gen_B and Gen_C
-  (60 minutes = 1 hour). If asked, select *Discard results & edit*.
+  (60 minutes = 1 hour). Leave the Mains row as it is. If asked, select
+  *Discard results & edit*.
 . Click the *Advisor* tab. There are three new warnings, one for each
   set:
 
@@ -325,15 +328,19 @@ ____
 start slower than a manual one is usually a units mistake.
 ____
 
-The rule compares the two times. While both had the same mistake, the
-automatic start was still the faster one, so the rule saw nothing wrong.
-A rule can compare the model with itself. It cannot compare the model
-with the plant.
+The rule compares the two times. While both were in the wrong unit, the
+automatic start (10) was still faster than the start by hand (60), so
+the rule saw nothing wrong. If you had corrected only *Auto Time*, it
+would have stayed silent, with 60 hours still in the model. A rule can
+compare the model with itself. It cannot compare the model with the
+plant.
 
+[start=3]
 . On one of the three cards, click *Show*. *Source_Select* is selected
   in the Inspector. Select the *Standby* tab.
 . In the table, set *Auto Time* to **0.002778** for Gen_A, Gen_B and
-  Gen_C (10 s ÷ 3,600 = 0.002778 h). The three warnings go away.
+  Gen_C (10 s ÷ 3,600 = 0.002778 h). On the *Advisor* tab, the three
+  warnings are gone.
 . Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
 
 The bus is dark about 2.5 minutes a year (SE 0.12): the hand estimate,
@@ -358,6 +365,10 @@ model cannot run
 |Both start times are in the wrong unit |Your hand estimate |441 (5)
 |===
 
+*Auto Time* causes all of the 441 minutes. The wrong *Manual Time* alone
+changes nothing that you can see: a start by hand is needed only when
+all three automatic starts fail. Correct it anyway.
+
 Gen_C's data changes nothing here. Gen_C runs about 7 minutes in 20
 years (*Running* 0.00007 %), almost only when both other sets fail to
 start, so even a 100-hour MTTF gives about one failure in a thousand
@@ -373,8 +384,8 @@ start at the 3 % that *Auto Prob* assumes.
 The size of a mistake does not follow from the level of its finding.
 The model rules found three mistakes: one stopped the run, and the
 other two together cost about 2 minutes a year in this model. A run
-rule found one that cost 1.4 hours. No finding pointed to the one that
-cost more than 7 hours.
+rule found one that cost 1.4 hours. In the model as sent, no finding
+pointed to the one that cost more than 7 hours.
 
 === Before you send it: Project Health
 
@@ -401,9 +412,10 @@ ____
 The model had five mistakes. With them fixed, the essential bus is dark
 about 2.5 minutes a year (SE 0.12, 200 trials), inside the target of 10
 minutes. Most of the 9 hours came from Auto Time: you entered 10 seconds
-as 10 hours, and the 60-minute start by hand as 60 hours. The call-out
-on the ATS added 1.4 hours, but with the bypass the bus is not dark
-while the firm travels.
+as 10 hours. Manual Time had the same kind of mistake, 60 minutes as 60
+hours. It costs almost nothing here, but I corrected it too. The
+call-out on the ATS added 1.4 hours, but with the bypass the bus is not
+dark while the firm travels.
 
 A fourth set would save almost nothing: the 2.5 minutes are the ATS and
 the 10-second starts. In your model it too would take 10 hours to
@@ -416,9 +428,11 @@ In this model, without them a failed start stays hidden and the bus is
 dark about 4.6 minutes a year.
 ____
 
-Your guesses: the Advisor found four of the five mistakes. After you
-acted on all its findings, the bus was still dark for 7.4 hours. The
-hospital does not need the $650,000 for this target.
+Your guesses: the Advisor found four of the five mistakes by itself. It
+flagged the fifth only after your hand estimate led you to the table and
+you corrected one of the two times. With the first four corrected, the
+bus was still dark for 7.4 hours a year. The hospital does not need the
+$650,000 for this target.
 
 Select *File → Save*. Open `models/Hospital3Fixed.rbds` and compare it
 with your copy.
@@ -427,8 +441,8 @@ with your copy.
 [NOTE]
 ====
 * *The Advisor checks the model against its rules, not against the
-  plant.* A wrong number that agrees with the rest of the model gives
-  no finding, such as a 10-hour start beside a 60-hour start by hand.
+  plant.* A wrong number that agrees with the rest of the model, such
+  as a 10-hour start beside a 60-hour start by hand, gives no finding.
   Check results against a hand estimate.
 * *Two fixes here would make the model less true to the plant*: the
   standby stress, and turning off the tests.
@@ -489,9 +503,8 @@ The first command exits with status 3, because the model has a
 problem. `--simulate` adds the run findings. `--strict` exits with
 status 3 on a warning too, so a CI pipeline can stop a doubtful model.
 But the model with both start times in the wrong unit passes `--strict`
-alone.
-`--target` judges the run against the board's 10 minutes a year: on
-that model it gives the warning *Target missed*, so `--strict` stops
+alone. `--target` judges the run against the board's 10 minutes a year:
+on that model it gives the warning *Target missed*, so `--strict` stops
 it. `--ignore RULE --reason TEXT` and `--restore RULE` work as in the
 window. An assistant uses the MCP tools
 `advise`, `apply_fix`, `ignore_finding` and `project_health`

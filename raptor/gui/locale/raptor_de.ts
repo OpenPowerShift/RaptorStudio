@@ -23201,8 +23201,8 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Ein Knoten ist funktionsfähig, wenn mindestens k seiner n Eingänge es sind. Ist k gleich n, fällt der Knoten beim Verlust eines beliebigen Eingangs aus; hier besteht also keine Redundanz.</translation>
     </message>
     <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
-      <translation>Ein automatischer Start sollte nicht länger dauern als ein manueller. Ist die Auto-Zeit größer als die Manuelle Zeit, wurde der Wert oft in der falschen Einheit eingegeben, etwa Sekunden in einem Stundenfeld.</translation>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Ein automatischer Start dauert normalerweise nicht länger als ein manueller. Ist die Auto-Zeit größer als die Manuelle Zeit, wurde der Wert oft in der falschen Einheit eingegeben, etwa Sekunden in einem Stundenfeld.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>

@@ -23201,8 +23201,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>节点的 n 个输入中至少有 k 个工作时，节点才工作。k 等于 n 时，失去任何一个输入都会使节点停机，因此这里没有冗余。</translation>
     </message>
     <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
-      <translation>自动启动所需时间不应长于手动启动。自动时间大于手动时间，通常说明数值的单位输错了，例如在以小时为单位的字段中输入了秒数。</translation>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>自动启动所需时间通常不会长于手动启动。自动时间大于手动时间，通常说明数值的单位输错了，例如在以小时为单位的字段中输入了秒数。</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>

@@ -23201,8 +23201,8 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Um nó está em operação quando pelo menos k de suas n entradas estão. Com k igual a n, perder qualquer entrada derruba o nó, então não há redundância aqui.</translation>
     </message>
     <message>
-      <source>An automatic start should take no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
-      <translation>Uma partida automática não deveria demorar mais que uma manual. Um Tempo automático maior que o Tempo manual costuma indicar que o valor foi digitado na unidade errada, como segundos em um campo de horas.</translation>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Uma partida automática normalmente não demora mais que uma manual. Um Tempo automático maior que o Tempo manual costuma indicar que o valor foi digitado na unidade errada, como segundos em um campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
