@@ -39,6 +39,7 @@
 *** xref:user-guide-analysis:ch-cli.adoc[Automate the Study]
 *** xref:user-guide-analysis:ch-model-management.adoc[Keep, Compare and Share]
 *** xref:user-guide-analysis:ch16-mcp.adoc[Working with an AI Assistant]
+*** xref:user-guide-analysis:ch-capstone-solar.adoc[Capstone: What Will the Desert Plant Deliver?]
 ** xref:user-guide-appendices:index.adoc[Appendices]
 *** xref:user-guide-appendices:appendix-glossary.adoc[Glossary]
 *** xref:user-guide-appendices:appendix-iec61078.adoc[Reliability block diagrams and IEC 61078]

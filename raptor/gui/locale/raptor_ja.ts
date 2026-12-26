@@ -17475,6 +17475,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>総合演習：なぜ便は保留されたのか？</translation>
     </message>
     <message>
+      <source>Capstone: what will the desert plant deliver?</source>
+      <translation>総合演習：砂漠の発電所はどれだけ電力を届けるか？</translation>
+    </message>
+    <message>
+      <source>Capstone: string inverters and their spares</source>
+      <translation>総合演習：ストリングインバーターとその予備品</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>あらゆる停止事象が発生しない確率（計画保全を含む）</translation>
     </message>
@@ -19197,6 +19205,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Airliner fleet — held departures</source>
       <translation>旅客機の機材 — 出発の保留</translation>
+    </message>
+    <message>
+      <source>Desert solar farm — central inverters</source>
+      <translation>砂漠の太陽光発電所 — セントラルインバーター</translation>
+    </message>
+    <message>
+      <source>Desert solar farm — string inverters</source>
+      <translation>砂漠の太陽光発電所 — ストリングインバーター</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

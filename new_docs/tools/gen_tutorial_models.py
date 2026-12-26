@@ -1746,6 +1746,231 @@ def airliner2_fc3() -> dict:
     return _airliner2("Airliner2FC3", 3)
 
 
+# ------------------------------------------- SolarFarm1, SolarFarmString
+# ch-capstone-solar ("The Solar Farm", the Part V capstone): Mirage Flats,
+# a desert plant of 50 MWac (about 65 MWdc, DC/AC 1.3) on single-axis
+# trackers, as ten power stations of 5,000 kWac on two 33 kV collector
+# feeders. The board's questions: the energy it can expect and how sure
+# that is; central or string inverters; how often to clean; the one change
+# worth paying for.
+#
+# Flow: kW of AC output in full sun (50,000 kW at Start). Each station's
+# own links cap its flow (10 x 500 kW or 20 x 250 kW into DC_Bus_NN, then the shares
+# below), so Export keeps unrestricted flow and k = 1.
+#
+# Day and night (ch-phasing): Day 12 h (Mission Yes) and Night 12 h
+# (Mission No), the year-round mean day length at any latitude. Export is
+# Cut at night, so the plant is down and every kW is lost then: exactly
+# half the flow-hours of the run. Daylight energy availability = 2 x the
+# delivered capacity fraction. Failures and repairs run on the clock, day
+# and night. The night is when the cleaning crews work: the Soil blocks'
+# PM is deferred until a non-mission phase.
+#
+# Partial losses as shares: a station's DC_Bus feeds its node Array_NN
+# three ways: straight (3,750 kW), through Tracker_NN (1,000 kW) and
+# through Soil_NN (250 kW). A failed block loses its share only.
+# * Tracker_NN: the station's tracker network controller. Down, the rows
+#   stay at their night stow (flat); a flat row makes about 20 % less over
+#   a day than a tracking one. Exponential 26,280 h (3 years), repair
+#   lognormal 24 / 12 h.
+# * Soil_NN: dust on the station. It "fails" when the station's soiling
+#   loss passes the O&M alarm, 4 % against the clean reference cells: at
+#   a mean 0.2 % a day, about 20 days (Weibull 2.5, scale 540 h, mean
+#   479 h; storms make it sooner, calm weeks later). Soiled, the station
+#   loses its 5 % share until a call-out wash (lognormal 48 / 24 h: crew,
+#   water bowser, the wash). PM: the scheduled cleaning, every
+#   @Clean_interval hours (336 = 14 days), 8 h, deferred to the night,
+#   refresh as new. The dust below the alarm (on average about 0.2 % a
+#   day x half the cycle) is not in the model: the chapter adds it by hand.
+#
+# Central (SolarFarm1): Comb_NN_01..10, combiner boxes of 40 strings
+# (500 kWac, about 650 kWdc, each): exponential 87,600 h (10 years; fuse,
+# switch, surge arrester, monitoring), repair lognormal 24 / 12 h by the
+# site technician. Ten, not twenty smaller boxes, so that a station's
+# column fits the canvas without folding; the lost share is the same. Inverter_NN, a 5 MVA central inverter: exponential 8,760 h
+# (a trip that needs the maker's technician about once a year), a wait
+# for him of @Inverter_response (lognormal mean 48 h, SD 24) and a repair
+# of lognormal 24 / 12 h. MV_TX_NN, the station's 33 kV transformer:
+# exponential 1,752,000 h (0.5 % a year), repair lognormal 720 / 240 h
+# (a regional spare, a month).
+#
+# String (SolarFarmString): the combiners and the central inverter are
+# replaced by SInv_NN_01..20, string inverters of 250 kW (their column
+# folds in two on the canvas), and AC_Panel_NN,
+# the station's LV switchboard. A string inverter fails about once in 20
+# years (175,200 h); the site technician swaps it from the pool
+# String_spares (stock 2, one for one, the maker's 6 weeks, 1,008 h; a
+# failure that finds the pool empty orders one at once, the same 6 weeks:
+# RAPTOR's emergency order, so stock 0 still gets units back) in
+# lognormal 8 / 4 h. AC_Panel_NN: exponential 175,200 h, repair 48 / 24 h.
+#
+# Plant: Grid_Connection (the utility's 132 kV line: 2 trips a year,
+# exponential 4,380 h, lognormal 3 / 2 h); Feeder_A, Feeder_B (33 kV
+# collector cables: exponential 43,800 h, a fault in 5 years each,
+# lognormal 48 / 24 h). The main 132 kV transformer is NOT in the model:
+# about once in 100 years and 9 months to replace, one-year trials see
+# it too rarely to measure (the chapter does it by hand).
+#
+# Run: one year (8,760 h), 100 trials. Hand checks are in the chapter.
+SOLAR_STATIONS = 10
+SOLAR_STATION_KW = 5000
+COMBINERS = 10                   # a station's combiner boxes, 500 kW each
+STRING_INVERTERS = 20            # or its string inverters, 250 kW each
+TRACKER_SHARE = 1000             # 20 % of a station: a flat row's loss
+SOIL_SHARE = 250                 # 5 % of a station: soiled past the alarm
+CLEAN_INTERVAL = 336             # h, a scheduled cleaning every 14 days
+INVERTER_RESPONSE = 48           # h, the maker's technician on site
+SOLAR_PHASES = (("Day", 1, 12), ("Night", 0, 12))
+CLEAN_COST = 800                 # $ a station, a scheduled night cleaning
+WASH_COST = 1500                 # $ a station, a call-out wash
+
+
+def _solar(name: str, strings: bool) -> dict:
+    units = STRING_INVERTERS if strings else COMBINERS
+    blocks = [
+        {"name": "Grid_Connection", "fail_dist": EXP, "fail_params": [4380],
+         **_rep(3, 2)},
+        {"name": "Feeder_A", "fail_dist": EXP, "fail_params": [43800],
+         **_rep(48, 24)},
+        {"name": "Feeder_B", "fail_dist": EXP, "fail_params": [43800],
+         **_rep(48, 24)},
+    ]
+    nodes = [{"name": "start", "type": "start"},
+             {"name": "MV_Bus", "type": "regular"},
+             {"name": "Feeder_A_Bus", "type": "regular"},
+             {"name": "Feeder_B_Bus", "type": "regular"},
+             {"name": "Export", "type": "regular", "k": 1,
+              "n": SOLAR_STATIONS},
+             {"name": "end", "type": "end"}]
+    links = [{"from": "start", "to": "Grid_Connection"},
+             {"from": "Grid_Connection", "to": "MV_Bus"},
+             {"from": "MV_Bus", "to": "Feeder_A"},
+             {"from": "MV_Bus", "to": "Feeder_B"},
+             {"from": "Feeder_A", "to": "Feeder_A_Bus"},
+             {"from": "Feeder_B", "to": "Feeder_B_Bus"}]
+    hiers = []
+    for s in range(1, SOLAR_STATIONS + 1):
+        k = f"{s:02d}"
+        hid, in_id, out_id = 100 + s, 1000 + 2 * s, 1001 + 2 * s
+        station = f"Station_{k}"
+        hiers.append({"id": hid, "name": station, "in_id": in_id,
+                      "out_id": out_id})
+        nodes += [
+            {"id": in_id, "name": f"{station}_In", "type": "in", "parent": hid},
+            {"id": out_id, "name": f"{station}_Out", "type": "out",
+             "parent": hid},
+            {"name": f"Strings_{k}", "type": "regular", "parent": hid},
+            {"name": f"DC_Bus_{k}", "type": "regular", "k": 1,
+             "n": units, "full_flow": 0, "parent": hid},
+            {"name": f"Array_{k}", "type": "regular", "k": 1, "n": 3,
+             "full_flow": 0, "parent": hid},
+        ]
+        links.append({"from": f"{station}_In", "to": f"Strings_{k}"})
+        for u in range(1, units + 1):
+            if strings:
+                unit = {"name": f"SInv_{k}_{u:02d}", "fail_dist": EXP,
+                        "fail_params": [175200], **_rep(8, 4),
+                        "sparing_type": "Pooled",
+                        "spare_pool": "String_spares"}
+            else:
+                unit = {"name": f"Comb_{k}_{u:02d}", "fail_dist": EXP,
+                        "fail_params": [87600], **_rep(24, 12)}
+            blocks.append({**unit, "parent": hid})
+            links += [{"from": f"Strings_{k}", "to": unit["name"]},
+                      {"from": unit["name"], "to": f"DC_Bus_{k}",
+                       "max_flow": SOLAR_STATION_KW // units}]
+        blocks += [
+            {"name": f"Tracker_{k}", "fail_dist": EXP, "fail_params": [26280],
+             **_rep(24, 12), "parent": hid},
+            {"name": f"Soil_{k}", "fail_dist": WEIB,
+             "fail_params": [2.5, 540, 0], **_rep(48, 24), "parent": hid,
+             "uses_pm": 1, "pm_freq": "@Clean_interval", "pm_dist": FIXED,
+             "pm_params": [8, 0, 0], "pm_refresh": 1, "pm_mis_defer": 1},
+        ]
+        if strings:
+            blocks.append({"name": f"AC_Panel_{k}", "fail_dist": EXP,
+                           "fail_params": [175200], **_rep(48, 24),
+                           "parent": hid})
+            conv = f"AC_Panel_{k}"
+        else:
+            blocks.append({"name": f"Inverter_{k}", "fail_dist": EXP,
+                           "fail_params": [8760], **_rep(24, 12),
+                           "pre_ldt_dist": LOGN,
+                           "pre_ldt_params": ["@Inverter_response", 24],
+                           "parent": hid})
+            conv = f"Inverter_{k}"
+        blocks.append({"name": f"MV_TX_{k}", "fail_dist": EXP,
+                       "fail_params": [1752000], **_rep(720, 240),
+                       "parent": hid})
+        direct = SOLAR_STATION_KW - TRACKER_SHARE - SOIL_SHARE
+        links += [
+            {"from": f"DC_Bus_{k}", "to": f"Array_{k}", "max_flow": direct},
+            {"from": f"DC_Bus_{k}", "to": f"Tracker_{k}"},
+            {"from": f"Tracker_{k}", "to": f"Array_{k}",
+             "max_flow": TRACKER_SHARE},
+            {"from": f"DC_Bus_{k}", "to": f"Soil_{k}"},
+            {"from": f"Soil_{k}", "to": f"Array_{k}", "max_flow": SOIL_SHARE},
+            {"from": f"Array_{k}", "to": conv},
+            {"from": conv, "to": f"MV_TX_{k}"},
+            {"from": f"MV_TX_{k}", "to": f"{station}_Out"},
+        ]
+        feeder = "Feeder_A_Bus" if s <= SOLAR_STATIONS // 2 else "Feeder_B_Bus"
+        links += [{"from": feeder, "to": station},
+                  {"from": station, "to": "Export"}]
+    links.append({"from": "Export", "to": "end"})
+    next_id = 1
+    for node in nodes:
+        if "id" not in node:
+            while next_id in {n.get("id") for n in nodes}:
+                next_id += 1
+            node["id"] = next_id
+            next_id += 1
+    rates = [{"name": "Clean_interval", "expr": str(CLEAN_INTERVAL),
+              "description": "Hours between scheduled cleanings of a "
+                             "station (336 = 14 days)"}]
+    if not strings:
+        rates.append({"name": "Inverter_response", "expr": str(INVERTER_RESPONSE),
+                      "description": "Mean wait for the inverter maker's "
+                                     "technician, hours (lognormal, SD 24 h)"})
+    for block in blocks:
+        block.update(dict.fromkeys(BLOCK_COST_KEYS, 0))
+        if block["name"].startswith("Soil_"):
+            block.update(pm_fixed_cost=CLEAN_COST, rep_fixed=WASH_COST)
+    spec = {
+        "name": name,
+        "system": {**_system(100), "flow_generated":
+                   SOLAR_STATIONS * SOLAR_STATION_KW,
+                   "currency": "$", "cost": 1, "red_cost": 0,
+                   "lost_cost": 0},
+        "experiment": {"analyses": ["capacity", "cost"],
+                       "recording": {"event_log": False}},
+        "rates": rates,
+        "blocks": blocks, "nodes": nodes, "hierarchies": hiers,
+        "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in SOLAR_PHASES],
+        "phase_states": {"Export": ["1", "C"]},
+        "_post": _mission_flags,
+    }
+    if strings:
+        spec["spare_pools"] = [{
+            "name": "String_spares", "stock": 2,
+            "eso": 1, "emer_time": 1008, "emer_ship_cost": 0,
+            "slo": 1, "level": 1, "quantity": 1, "slo_time": 1008,
+            "rso": 0, "new_spares": 1, "arrive_every": YEAR,
+            "spare_cost": 0,           # the maker replaces it (warranty)
+        }]
+    return spec
+
+
+def solar_farm1() -> dict:
+    return _solar("SolarFarm1", strings=False)
+
+
+def solar_farm_string() -> dict:
+    return _solar("SolarFarmString", strings=True)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1767,7 +1992,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Hospital5Demand": hospital5_demand,
           "Hospital5Common": hospital5_common, "Hospital5": hospital5,
           "Airliner1": airliner1, "Airliner1Relief": airliner1_relief,
-          "Airliner2": airliner2, "Airliner2FC3": airliner2_fc3}
+          "Airliner2": airliner2, "Airliner2FC3": airliner2_fc3,
+          "SolarFarm1": solar_farm1, "SolarFarmString": solar_farm_string}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

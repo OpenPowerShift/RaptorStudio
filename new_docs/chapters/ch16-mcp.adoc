@@ -526,6 +526,6 @@ too, as in Recipe 2.
 * Let the assistant run and draft. A person checks the measure and
   signs what leaves the team.
 
-This is the last chapter of the book. The appendices follow: the
-<<appendix-glossary>>, <<appendix-iec61078>> and
-<<appendix-developer-options>>.
+Next chapter: the last capstone. A board asks four questions about a
+desert solar plant, and you answer them with everything in the book
+(<<ch-capstone-solar>>).

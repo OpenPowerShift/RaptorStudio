@@ -89,6 +89,10 @@ TUTORIALS: tuple[Example, ...] = (
             "Phases: dispatch and mission reliability"),
     Example("Airliner2.rbds", "Airliner fleet — held departures",
             "Capstone: why was the flight held?"),
+    Example("SolarFarm1.rbds", "Desert solar farm — central inverters",
+            "Capstone: what will the desert plant deliver?"),
+    Example("SolarFarmString.rbds", "Desert solar farm — string inverters",
+            "Capstone: string inverters and their spares"),
 )
 
 THUMB_DIR = Path(__file__).resolve().parent / "resources" / "examples"
