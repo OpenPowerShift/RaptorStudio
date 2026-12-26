@@ -429,19 +429,28 @@ def pm_prereqs_tell_timer() -> dict:
     return model([block("A", 500.0, **pm())], *chain("A"), run_length=60.0)
 
 
-def pm_sync_handback() -> dict:
-    """A `pmMisDefer` PM borrowing a resource, with a phase change in
-    progress at the hand-back."""
+def pm_brought_forward_by_a_cut(**crew) -> dict:
+    """`A` and `B` side by side. Phase two cuts `B`, which brings `A`'s
+    `pmMisDefer` PM forward (OBPM) while the phase change is still in
+    progress. It is not `A`'s own schedule, so the first sync wait is not
+    taken and a later one parks. *crew* makes the PM borrow a resource."""
     return model(
-        [block("A", 500.0, num_res=1, resource_name="R", res1_pm_rep=1,
-               **pm(pm_mis_defer=True))],
-        *chain("A"),
-        phases=[{"name": "Ph1", "duration_dist": FIXED, "params": [50.0],
-                 "mission": 1},
-                {"name": "Ph2", "duration_dist": FIXED, "params": [400.0],
-                 "mission": 0}],
-        phase_states={"A": ["A: 0.5", "A: 1.0"]},
-        resources=[{"name": "R", "num_in": 1}], run_length=60.0)
+        [block("B", 500.0),
+         block("A", 500.0, **pm(pm_mis_defer=True), **crew, dep_type="RBDBlock", dep_num=1,
+               dep_pm=100.0, dep_idle=0.0, dep_fail=0.0, dep_nothing=0.0, dep_pm_thresh=0.0)],
+        [{"name": "Start", "type": 1, "n": 0, "out": 2}, {"name": "J", "type": 2, "n": 2, "k": 1, "out": 1},
+         {"name": "End", "type": 3, "n": 1, "out": 0}],
+        [{"from": a, "to": b} for a, b in
+         (("Start", "A"), ("Start", "B"), ("A", "J"), ("B", "J"), ("J", "End"))],
+        phases=[{"name": "Ph1", "duration_dist": FIXED, "params": [20.0], "mission": 1},
+                {"name": "Ph2", "duration_dist": FIXED, "params": [400.0], "mission": 0}],
+        phase_states={"B": ["A: 1.0", "C: 1.0"]}, run_length=30.0,
+        **({"resources": [{"name": "R", "num_in": 1}]} if crew else {}))
+
+
+def pm_sync_handback() -> dict:
+    """The PM brought forward borrows a resource, so it parks at its hand-back."""
+    return pm_brought_forward_by_a_cut(num_res=1, resource_name="R", res1_pm_rep=1)
 
 
 def pm_phase_change_at_perform_tell() -> dict:
@@ -491,10 +500,8 @@ def pm_sync_wait_run() -> dict:
 
 
 def pm_sync_wait_tail() -> dict:
-    """The same, with the pmMisDefer tail's own sync wait the one that parks."""
-    return model([block("A", 500.0, **pm(pm_mis_defer=True))],
-                 *chain("A"), **phases((1.0, 0.5), (50.0, 400.0)),
-                 run_length=60.0)
+    """The PM brought forward needs no resource, so it parks at its tail."""
+    return pm_brought_forward_by_a_cut()
 
 
 def pm_wait_custom_spare() -> dict:
@@ -2456,11 +2463,12 @@ def test_a_misdefer_pm_parking_on_the_sync_trigger_at_its_handback():
     annotation said no model reached the site; this one does, and the
     annotation is what a test is for.
 
-    Setup: one `pmMisDefer` block borrowing a one-unit `R` pool, phases of
-    50 h (mission) then 400 h, boundary at t=50.
+    Setup: `pm_brought_forward_by_a_cut` with a one-unit `R` pool. The phase
+    change at t=20 cuts `B`, and `A`'s PM starts because of that cut, so it
+    asks for its resource while the change is still in progress.
 
-    Expected: the block parks at the sync wait at t=50 and resumes at
-    t=55 when the phase change's own clock entry retires.
+    Expected: `A` parks at the sync wait at t=20, is released when the phase
+    change ends, still at t=20, and is maintained until t=25.
 
     Source: raptor/core/engine/wait_sites.py `WaitSite.PM_SYNC_WAIT_HANDBACK`,
      block_lifecycle.py:2696, kickoff.py:710
@@ -2469,21 +2477,26 @@ def test_a_misdefer_pm_parking_on_the_sync_trigger_at_its_handback():
     assert_reached(log, "A", "pm_sync_wait_handback", "Trigger_Fired")
     assert_timeline(result, [
         (0.0, 'System', 'State_change', '--', 'Mission'),
+        (0.0, 'Block', 'B', '--', 'Good'),
         (0.0, 'Block', 'A', '--', 'Good'),
-        (0.0, 'Block', 'A', 'Good', 'StessLevel'),
-        (50.0, 'System', 'Phase_change', '--', 'Phase_change'),
-        (50.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
-        (50.0, 'System', 'State_change', 'Mission', 'Green'),
-        (50.0, 'Block', 'A', 'StessLevel', 'PM_is_due'),
-        (50.0, 'Block', 'A', 'PM_is_due', 'PM'),
-        (50.0, 'Node', 'end', '--', 'NodePM'),
-        (50.0, 'System', 'State_change', 'Green', 'Red'),
-        (55.0, 'Block', 'A', 'PM', 'PM_complete'),
-        (55.0, 'Block', 'A', 'PM_complete', 'Good'),
-        (55.0, 'Node', 'end', 'NodePM', 'Good'),
-        (55.0, 'System', 'State_change', 'Red', 'Green'),
-        (60.0, 'Block', 'A', 'Good', 'Done'),
-        (60.0, 'System', 'Simulation_Terminate', '--', '--'),
+        (20.0, 'System', 'Phase_change', '--', 'Phase_change'),
+        (20.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
+        (20.0, 'System', 'State_change', 'Mission', 'Green'),
+        (20.0, 'Block', 'B', 'Good', 'Cut'),
+        (20.0, 'Node', 'J', '--', 'Degraded'),
+        (20.0, 'Block', 'A', 'Good', 'PM_is_due'),
+        (20.0, 'Block', 'A', 'PM_is_due', 'PM'),
+        (20.0, 'Node', 'J', 'Degraded', 'NodePM'),
+        (20.0, 'Node', 'end', '--', 'NodePM'),
+        (20.0, 'System', 'State_change', 'Green', 'Red'),
+        (25.0, 'Block', 'A', 'PM', 'PM_complete'),
+        (25.0, 'Block', 'A', 'PM_complete', 'Good'),
+        (25.0, 'Node', 'J', 'NodePM', 'Degraded'),
+        (25.0, 'Node', 'end', 'NodePM', 'Good'),
+        (25.0, 'System', 'State_change', 'Red', 'Green'),
+        (30.0, 'Block', 'B', 'Cut', 'Cut'),
+        (30.0, 'Block', 'A', 'Good', 'Done'),
+        (30.0, 'System', 'Simulation_Terminate', '--', '--'),
     ])
 
 
@@ -2497,7 +2510,7 @@ def test_a_misdefer_pm_pays_the_misdefer_tail_hop_at_the_handback():
 
     Setup: the same model as the claim above.
 
-    Expected: the hop is taken at t=50, by timer.
+    Expected: the hop is taken at t=20, by timer.
 
     Source: raptor/core/engine/wait_sites.py `WaitSite.PM_MISDEFER_HOP`
     """
@@ -2505,21 +2518,26 @@ def test_a_misdefer_pm_pays_the_misdefer_tail_hop_at_the_handback():
     assert_reached(log, "A", "pm_misdefer_hop", TIMER)
     assert_timeline(result, [
         (0.0, 'System', 'State_change', '--', 'Mission'),
+        (0.0, 'Block', 'B', '--', 'Good'),
         (0.0, 'Block', 'A', '--', 'Good'),
-        (0.0, 'Block', 'A', 'Good', 'StessLevel'),
-        (50.0, 'System', 'Phase_change', '--', 'Phase_change'),
-        (50.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
-        (50.0, 'System', 'State_change', 'Mission', 'Green'),
-        (50.0, 'Block', 'A', 'StessLevel', 'PM_is_due'),
-        (50.0, 'Block', 'A', 'PM_is_due', 'PM'),
-        (50.0, 'Node', 'end', '--', 'NodePM'),
-        (50.0, 'System', 'State_change', 'Green', 'Red'),
-        (55.0, 'Block', 'A', 'PM', 'PM_complete'),
-        (55.0, 'Block', 'A', 'PM_complete', 'Good'),
-        (55.0, 'Node', 'end', 'NodePM', 'Good'),
-        (55.0, 'System', 'State_change', 'Red', 'Green'),
-        (60.0, 'Block', 'A', 'Good', 'Done'),
-        (60.0, 'System', 'Simulation_Terminate', '--', '--'),
+        (20.0, 'System', 'Phase_change', '--', 'Phase_change'),
+        (20.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
+        (20.0, 'System', 'State_change', 'Mission', 'Green'),
+        (20.0, 'Block', 'B', 'Good', 'Cut'),
+        (20.0, 'Node', 'J', '--', 'Degraded'),
+        (20.0, 'Block', 'A', 'Good', 'PM_is_due'),
+        (20.0, 'Block', 'A', 'PM_is_due', 'PM'),
+        (20.0, 'Node', 'J', 'Degraded', 'NodePM'),
+        (20.0, 'Node', 'end', '--', 'NodePM'),
+        (20.0, 'System', 'State_change', 'Green', 'Red'),
+        (25.0, 'Block', 'A', 'PM', 'PM_complete'),
+        (25.0, 'Block', 'A', 'PM_complete', 'Good'),
+        (25.0, 'Node', 'J', 'NodePM', 'Degraded'),
+        (25.0, 'Node', 'end', 'NodePM', 'Good'),
+        (25.0, 'System', 'State_change', 'Red', 'Green'),
+        (30.0, 'Block', 'B', 'Cut', 'Cut'),
+        (30.0, 'Block', 'A', 'Good', 'Done'),
+        (30.0, 'System', 'Simulation_Terminate', '--', '--'),
     ])
 
 
@@ -2571,10 +2589,11 @@ def test_a_misdefer_tail_parks_on_the_sync_trigger():
     different places.
     A test that pinned only one would not say which one it meant.
 
-    Setup: as above, but with a *different* stress in each phase, so the tail
-    is the arm taken rather than the scheduled-PM hop.
+    Setup: `pm_brought_forward_by_a_cut` without a resource. The PM is not
+    `A`'s own scheduled one, so the tail is the arm taken rather than the
+    scheduled-PM hop.
 
-    Expected: the block parks at the tail's sync wait at t=50.
+    Expected: the block parks at the tail's sync wait at t=20.
 
     Source: raptor/core/engine/wait_sites.py `WaitSite.PM_SYNC_WAIT_TAIL`,
      kickoff.py:710
@@ -2583,21 +2602,26 @@ def test_a_misdefer_tail_parks_on_the_sync_trigger():
     assert_reached(log, "A", "pm_sync_wait_tail", "Trigger_Fired")
     assert_timeline(result, [
         (0.0, 'System', 'State_change', '--', 'Mission'),
+        (0.0, 'Block', 'B', '--', 'Good'),
         (0.0, 'Block', 'A', '--', 'Good'),
-        (50.0, 'System', 'Phase_change', '--', 'Phase_change'),
-        (50.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
-        (50.0, 'System', 'State_change', 'Mission', 'Green'),
-        (50.0, 'Block', 'A', 'Good', 'PM_is_due'),
-        (50.0, 'Block', 'A', 'PM_is_due', 'PM'),
-        (50.0, 'Node', 'end', '--', 'NodePM'),
-        (50.0, 'System', 'State_change', 'Green', 'Red'),
-        (55.0, 'Block', 'A', 'PM', 'PM_complete'),
-        (55.0, 'Block', 'A', 'PM_complete', 'Good'),
-        (55.0, 'Node', 'end', 'NodePM', 'Good'),
-        (55.0, 'Block', 'A', 'Good', 'StessLevel'),
-        (55.0, 'System', 'State_change', 'Red', 'Green'),
-        (60.0, 'Block', 'A', 'StessLevel', 'Done'),
-        (60.0, 'System', 'Simulation_Terminate', '--', '--'),
+        (20.0, 'System', 'Phase_change', '--', 'Phase_change'),
+        (20.0, 'System', 'Phase_change', 'Phase_change', 'Mission_success'),
+        (20.0, 'System', 'State_change', 'Mission', 'Green'),
+        (20.0, 'Block', 'B', 'Good', 'Cut'),
+        (20.0, 'Node', 'J', '--', 'Degraded'),
+        (20.0, 'Block', 'A', 'Good', 'PM_is_due'),
+        (20.0, 'Block', 'A', 'PM_is_due', 'PM'),
+        (20.0, 'Node', 'J', 'Degraded', 'NodePM'),
+        (20.0, 'Node', 'end', '--', 'NodePM'),
+        (20.0, 'System', 'State_change', 'Green', 'Red'),
+        (25.0, 'Block', 'A', 'PM', 'PM_complete'),
+        (25.0, 'Block', 'A', 'PM_complete', 'Good'),
+        (25.0, 'Node', 'J', 'NodePM', 'Degraded'),
+        (25.0, 'Node', 'end', 'NodePM', 'Good'),
+        (25.0, 'System', 'State_change', 'Red', 'Green'),
+        (30.0, 'Block', 'B', 'Cut', 'Cut'),
+        (30.0, 'Block', 'A', 'Good', 'Done'),
+        (30.0, 'System', 'Simulation_Terminate', '--', '--'),
     ])
 
 

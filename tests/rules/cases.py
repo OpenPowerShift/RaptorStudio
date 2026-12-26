@@ -1459,6 +1459,25 @@ CASES: list[Case] = [
          parallel(1, block("A", 10, 5), block("B", NEVER, **pm(10, 5), **depends("RBDBlock", 1, fail=100)),
                   block("C", NEVER, **pm(10, 5)), length=20),
          {"B": "0 Good, 10 PM, 15 Good", "C": "0 Good, 10 PM, 15 Good"}, 0.75),
+    Case("MaintenanceDueAsAPhaseBypassesIt", "maintenance",
+         "Maintenance put off during a mission is still done when it fell due just as a phase began.",
+         "Due at 10, as mission Two begins and bypasses A, so it is put off. Ground time starts at 20: "
+         "maintenance 20-25. Down 5 of 30.",
+         series(block("A", NEVER, 5, **pm(10, 5, pm_mis_defer=1)), length=30,
+                phases=[{"name": "One", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Two", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]}],
+                phase_states={"A": ["A: 1.000", "L: 1.000", "A: 1.000"]}),
+         {"System": "0 Green, 20 Red, 25 Green"}, 0.833333333),
+    Case("EarlyMaintenanceKeepsTheLife", "maintenance",
+         "Maintenance brought forward by another failure does not shorten the life that is left.",
+         "B fails at 10, so A is maintained 10-15 instead of at 20. A has used 10 of its life of 25 "
+         "and fails 15 later, at 30, back at 35. B is still down, so the system is down 10-15 and "
+         "30-35: 10 of 40.",
+         parallel(1, block("B", 10, 100),
+                  block("A", 25, 5, **pm(20, 5, pm_fail_reset=1),
+                        **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=0.0)), length=40),
+         {"A": "0 Good, 10 PM, 15 Good, 30 Repairing, 35 Good"}, 0.75),
     # ---- One standby group behind another -------------------------------------
     Case("BackupFailsInUse", "standby",
          "A backup that fails while it is in use hands over to its own spare.",
