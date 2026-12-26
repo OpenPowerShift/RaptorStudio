@@ -1368,4 +1368,14 @@ CASES: list[Case] = [
          {"A": "0 Good, 35 Repairing, 50 Good"}, 0.8125,
          {"NODE_RESULTS N": "0.812500000 0.812500000 0.500000000 81.250000 0.000000 18.750000 "
                             "0.000000 0.000000 0.000000"}),
+    Case("MaintenanceDueAsAPhaseBypassesIt", "maintenance",
+         "Maintenance put off during a mission is still done when it fell due just as a phase began.",
+         "Due at 10, as mission Two begins and bypasses A, so it is put off. Ground time starts at 20: "
+         "maintenance 20-25. Down 5 of 30.",
+         series(block("A", NEVER, 5, **pm(10, 5, pm_mis_defer=1)), length=30,
+                phases=[{"name": "One", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Two", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]}],
+                phase_states={"A": ["A: 1.000", "L: 1.000", "A: 1.000"]}),
+         {"System": "0 Green, 20 Red, 25 Green"}, 0.833333333),
 ]

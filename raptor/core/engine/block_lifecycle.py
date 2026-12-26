@@ -2341,9 +2341,7 @@ class BlockProcess:
             resume = yield 0.0
             self._observe_wake(WaitSite.PM_SCHEDULED_HOP, resume)
             if self.cascade.phase_change_in_progress:
-                self.cascade.park_for_pm_sync(block.id)
-                resume = yield _FAR_FUTURE
-                self._observe_wake(WaitSite.PM_SYNC_WAIT, resume)
+                yield from self._wait_for_phase_change(WaitSite.PM_SYNC_WAIT)
             sim_time = scheduler.time
         # Port of `DetermineNewState("PM is due")`'s pmMisDefer
         # defer-gate: a `pmMisDefer` block
@@ -2473,9 +2471,7 @@ class BlockProcess:
         resume = yield 0.0
         self._observe_wake(WaitSite.PM_TAIL_HOP, resume)
         if self.cascade.phase_change_in_progress:
-            self.cascade.park_for_pm_sync(block.id)
-            resume = yield _FAR_FUTURE
-            self._observe_wake(WaitSite.PM_SYNC_WAIT_TAIL, resume)
+            yield from self._wait_for_phase_change(WaitSite.PM_SYNC_WAIT_TAIL)
         step = scheduler.time
         if system_state is not None and system_state.mission_status is MissionStatus.MISSION:
             self._misdefer_give_back(step)
@@ -2485,6 +2481,21 @@ class BlockProcess:
             # in neither wait (`LadL8A` run 22: S5B3, postponed at 1770.355159, is silently released at 2441.342931).
             return _Turn.STOP
         return scheduler.time
+
+    def _wait_for_phase_change(self, site: WaitSite) -> Generator[float | Wait, Wake | None, None]:
+        """`WAIT FOR pmSyncTrigger TO Fire`: park until the phase change in progress ends.
+
+        The change can cut, bypass or stress this very block, and tells it so. Raptor 7 interrupts
+        a block only in its fail-wait or zero-wait, and this is neither, so such a wake is not an
+        end to the wait. The status it reports is already applied."""
+        if self.cascade is None:
+            raise EngineInvariantError("a phase change needs the cascade that runs it")
+        self.cascade.park_for_pm_sync(self.block.id)
+        while True:
+            resume = yield _FAR_FUTURE
+            self._observe_wake(site, resume)
+            if isinstance(resume, Wake) and resume.reason == InterruptReason.TRIGGER_FIRED:
+                return
 
     def _abandon_pm_attempt(self) -> None:
         """Give up this PM attempt (deferred, or skipped because no spare
@@ -2844,9 +2855,7 @@ class BlockProcess:
                 # `IF PhaseChangeInProgress: WAIT FOR pmSyncTrigger TO Fire`, for every PM path, not
                 # only the scheduled timer's own earlier copy: an OBPM that lands mid-phase-change is judged against
                 # the NEW mission status (`LadL8A` run 22 t=1770.355159: postponed, no `beginning_PM`).
-                self.cascade.park_for_pm_sync(block.id)
-                resume = yield _FAR_FUTURE
-                self._observe_wake(WaitSite.PM_SYNC_WAIT_HANDBACK, resume)
+                yield from self._wait_for_phase_change(WaitSite.PM_SYNC_WAIT_HANDBACK)
                 sim_time = scheduler.time
             # Port of `ObtainPMprereqs`' pmMisDefer tail
             # with phases active, a pmMisDefer block pays
