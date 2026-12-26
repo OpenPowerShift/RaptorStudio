@@ -1378,4 +1378,13 @@ CASES: list[Case] = [
                         {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]}],
                 phase_states={"A": ["A: 1.000", "L: 1.000", "A: 1.000"]}),
          {"System": "0 Green, 20 Red, 25 Green"}, 0.833333333),
+    Case("EarlyMaintenanceKeepsTheLife", "maintenance",
+         "Maintenance brought forward by another failure does not shorten the life that is left.",
+         "B fails at 10, so A is maintained 10-15 instead of at 20. A has used 10 of its life of 25 "
+         "and fails 15 later, at 30, back at 35. B is still down, so the system is down 10-15 and "
+         "30-35: 10 of 40.",
+         parallel(1, block("B", 10, 100),
+                  block("A", 25, 5, **pm(20, 5, pm_fail_reset=1),
+                        **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=0.0)), length=40),
+         {"A": "0 Good, 10 PM, 15 Good, 30 Repairing, 35 Good"}, 0.75),
 ]
