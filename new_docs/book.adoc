@@ -69,9 +69,11 @@ include::chapters/ch-events.adoc[]
 include::chapters/ch-phasing.adoc[]
 
 
-include::chapters/ch16-mcp.adoc[]
-
 include::chapters/ch-capstone-flight.adoc[]
+
+include::chapters/ch-cli.adoc[]
+
+include::chapters/ch16-mcp.adoc[]
 
 include::chapters/appendix-glossary.adoc[]
 

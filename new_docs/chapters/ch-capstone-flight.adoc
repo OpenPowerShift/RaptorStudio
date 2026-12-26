@@ -633,5 +633,5 @@ The first line gives 0.99474 and 0.999798. The `--set` option of
 * Check one flight with the exact solver, and choose its treatments from
   how the aircraft works.
 
-This is the last chapter of the guide. The appendices give the
-glossary and the background of reliability block diagrams.
+Next part: run the same studies from scripts, and repeat them every
+quarter (<<ch-cli>>).

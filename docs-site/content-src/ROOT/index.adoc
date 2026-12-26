@@ -89,7 +89,7 @@ Raptor 7 procedure each part reproduces.
 
 == What is in this documentation
 
-* **User Guide** — _Break It Before It Breaks_, 29 chapters from a
+* **User Guide** — _Break It Before It Breaks_, 30 chapters from a
   five-part river gauge to a phased airliner flight. Every chapter has a
   companion `.rbds` model you can download and open.
 * **Reference** — one entry for every command in the window and every

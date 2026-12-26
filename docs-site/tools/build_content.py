@@ -75,8 +75,9 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch-capstone-hospital",
         "ch-events",
         "ch-phasing",
-        "ch16-mcp",
         "ch-capstone-flight",
+        "ch-cli",
+        "ch16-mcp",
     ],
     "user-guide-appendices": [
         "appendix-glossary",
