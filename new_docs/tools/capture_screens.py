@@ -237,10 +237,6 @@ trials(1000)
 run()
 shot("windfarm-results")
 
-# 10. ch-phasing: Track_Motor (plain) + Blower (phased, hatched).
-load("CarWash1")
-shot("carwash-loaded")
-
 # 14. ch-capstone-flight: the reference solution, just-loaded diagram.
 load("Flight1")
 shot("flight1-loaded")
@@ -1385,6 +1381,10 @@ _settle(0.5)
 _panel = w._advisor_panel
 _panel.cards[1].show_button.click()     # Backup depends on the unit it backs up
 _settle(0.5)
+w._show_advisor()               # Show brought the Inspector to the front
+w._inspector_dock.hide()
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
 w._fit_action.trigger()   # Show centred Gen_A: fit the whole diagram again
 _settle(0.3)
 shot("hospital3-advisor")
@@ -1719,6 +1719,71 @@ _insp = _full.copy(_left, _top, w._inspector.width(), w._inspector.height())
 _insp.save(os.path.join(IMG, "hospital5-deps.png"), "PNG")
 print("shot hospital5-deps")
 v.scene().clearSelection()
+
+# 103-106. ch-phasing: Airliner1, one regional airliner flight after
+# flight (a turnaround and seven flight phases; 20 trials of 1,000
+# flights). The Phases window on its Nodes tab (Hyd_Need: Linked at the
+# gate, k=3 in Taxi_Out, ...); the model's 20 trials on one core (about
+# 10 s), Tables > Summary (Reliability, Conditional reliability); then
+# Airliner1Relief (taxi out 2 of 3) with Hyd_2 out of service (Cut), run
+# (about 10 s), Tables > Summary; then the exact solver on it: Ignore
+# Repairs, Phase 7. Landing, Mission time 1.65 h (0.998901).
+from raptor.gui.ui.phasing_dialog import PhasingDialog  # noqa: E402
+from raptor.gui.ui import diagram_out_of_service as _oos103  # noqa: E402
+from raptor.gui.ui.analytic_dialog import open_analytic_dialog as _exact103  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Airliner1")
+_ph = PhasingDialog(w)
+_ph.resize(1100, 520)
+_ph.show()
+_ph._tabs.setCurrentIndex(_ph._kinds.index("node"))
+_nt = _ph._tables["node"]
+_nt.setCurrentCell(next(r for r in range(_nt.rowCount())
+                        if _nt.item(r, 0).text().startswith("Hyd_Need")), 3)
+_settle(0.5)
+_ph.grab().save(os.path.join(IMG, "airliner1-phases.png"), "PNG")
+print("shot airliner1-phases")
+_ph.reject()
+_settle(0.3)
+run(timeout=600)
+w._advisor_dock.hide()
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Tables"))
+_settle(0.8)
+w._results_dock.grab().save(os.path.join(IMG, "airliner1-summary.png"), "PNG")
+print("shot airliner1-summary")
+_tabs.setCurrentIndex(0)
+w._give_canvas_room(force=True)
+load("Airliner1Relief")
+v = w._diagram_dock.view
+_h2 = next(bid for bid in v.blocks if v.blocks[bid].name == "Hyd_2")
+_oos103.set_states(v, [("block", _h2)], "cut")    # Out of Service > Cut
+_settle(0.3)
+run(timeout=600)
+w._advisor_dock.hide()
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Tables"))
+_settle(0.8)
+shot("airliner1relief-cut-summary")
+_tabs.setCurrentIndex(0)
+_exact = _exact103(w)
+_exact.resize(960, 760)
+_exact._ignore.setChecked(True)                   # Ignore: Repairs
+_exact._phase.setCurrentIndex(_exact._phase.findData(7))   # 7. Landing
+_exact._at.setValue(1.65)
+_exact.compute()
+_exact.wait_for_result()
+_exact.show_tab(_exact._tab_summary)
+_settle(0.5)
+_exact.grab().save(os.path.join(IMG, "airliner1relief-exact.png"), "PNG")
+print("shot airliner1relief-exact")
+_exact.close()
+_oos103.set_states(v, [("block", _h2)], None)
+w._give_canvas_room(force=True)
 
 if CHECK:
     stale = []

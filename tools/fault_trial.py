@@ -6,9 +6,9 @@
 For each fault:
 
 1. `tests/rules` runs. If it fails, the small cases catch the fault.
-2. If not, `tests/behaviour` runs, and so do the snapshot models
-   (`engine_snapshot.py`) that reach the changed line, quickest first, until
-   one moves.
+2. If not, three more run: the files in `tests/unit` that import the module,
+   `tests/behaviour`, and the snapshot models (`engine_snapshot.py`) that reach
+   the changed line, quickest first, until one moves.
 
 So the report shows what the small cases miss and who catches it instead. A
 fault that only a snapshot model catches names a missing case. A fault that
@@ -27,6 +27,7 @@ import importlib.util
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -60,6 +61,7 @@ class Fault:
     start: int = field(repr=False)
     end: int = field(repr=False)
     rules: str = ""
+    unit: str = ""
     behaviour: str = ""
     snapshot: str = ""
 
@@ -163,9 +165,19 @@ def _child(suite: str, module: str, path: str, keys: list[str]) -> int:
                 return 1
         return 0
     import pytest
+    if suite == "unit":
+        return int(pytest.main(["-q", "-x", "-p", "no:cacheprovider", "-p", "no:xdist",
+                                "--no-header", *unit_files(module)]) != 0)
     skipped = [f"--ignore=tests/behaviour/{name}" for name in NOT_BEHAVIOUR]
     return int(pytest.main(["-q", "-x", "-p", "no:cacheprovider", "-p", "no:xdist",
                             "--no-header", f"tests/{suite}", *skipped]) != 0)
+
+
+def unit_files(module: str) -> list[str]:
+    """The unit tests that import this engine module by name."""
+    imports = re.compile(rf"raptor\.core\.engine\.{module}\b|raptor\.core\.engine import .*\b{module}\b")
+    return [str(path.relative_to(REPO)) for path in sorted((REPO / "tests" / "unit").glob("*.py"))
+            if imports.search(path.read_text(encoding="utf-8"))]
 
 
 def _reach(key: str) -> dict:
@@ -253,6 +265,7 @@ def trial(faults: list[Fault], workers: int, budget: float) -> None:
         keys = snapshot_keys(fault, reach, budget)
         fault.snapshot = attempt(fault, "snapshot", budget * 4 + 30, keys) if keys else "no model reaches it"
         fault.behaviour = attempt(fault, "behaviour", 300)
+        fault.unit = attempt(fault, "unit", 300) if unit_files(fault.module) else "no file imports it"
 
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(rest, left))
@@ -267,20 +280,21 @@ def sound() -> bool:
 def verdict(fault: Fault) -> str:
     if fault.rules != "missed":
         return "rules"
-    behaviour, snapshot = (answer.startswith("caught") for answer in (fault.behaviour, fault.snapshot))
-    return {(True, True): "behaviour and snapshot", (True, False): "behaviour only",
-            (False, True): "snapshot only", (False, False): "nothing"}[behaviour, snapshot]
+    for suite in ("unit", "behaviour", "snapshot"):
+        if getattr(fault, suite).startswith("caught"):
+            return suite
+    return "nothing"
 
 
 def report(faults: list[Fault]) -> None:
     print("\nFirst caught by:")
     modules = sorted({fault.module for fault in faults})
     table = Counter((fault.module, verdict(fault)) for fault in faults)
-    columns = ["rules", "behaviour and snapshot", "behaviour only", "snapshot only", "nothing"]
-    print(f"{'':15}" + "".join(f"{name:>24}" for name in columns))
+    columns = ["rules", "unit", "behaviour", "snapshot", "nothing"]
+    print(f"{'':15}" + "".join(f"{name:>12}" for name in columns))
     for module in modules:
-        print(f"{module:15}" + "".join(f"{table[module, name]:24}" for name in columns))
-    for name in columns[3:] + columns[1:2]:
+        print(f"{module:15}" + "".join(f"{table[module, name]:12}" for name in columns))
+    for name in reversed(columns[1:]):
         print(f"\nMissed by the rule cases, caught by {name}:")
         for fault in faults:
             if verdict(fault) == name:

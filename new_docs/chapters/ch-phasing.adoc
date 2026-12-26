@@ -1,243 +1,579 @@
 [[ch-phasing]]
-== Phasing: The Wash That Doesn't Run All Shift
+== Taxi, Take-off, Cruise, Land
 
-*Time: about 30 minutes.*
-*New ideas: mission phases, a part switched out on a schedule, and the
-one metric that only exists for a phased model.*
+*Time: about 40 minutes, with three runs of under 20 seconds each on one
+core.*
+*New ideas: the phase, and mission reliability against dispatch
+reliability.*
+
+////
+Checks (2026-12-26), one core, default seed, 20 trials of 1,000 flights,
+engine with the phase-boundary fix (#781):
+- Airliner1 (no relief, taxi out 3 of 3): Reliability 0.9964 (SEM
+  0.00074), Conditional reliability 0.999648 (SEM 0.00017); dispatch
+  0.9964 / 0.999648 = about 0.9967. Hand: 3 x 1.75 / 3000 = 1 fault in
+  570 flights; each holds the next 1.84 departures on average (model
+  repair 2 h + lognormal(3, 1.5); departures every 2.5 h): 1 in 310.
+  Returns to the gate: 3 x 0.2 / 3000 = 1 in 5,000; sim 1 in 2,800
+  (0.9 SE).
+- Airliner1Relief (taxi out 2 of 3): 1.0000 and 1.0000.
+- Airliner1Relief, Hyd_2 Cut: Conditional 0.998895 (SEM 0.00031),
+  Reliability 0.9969 (1 in 500 held; hand 2 x 1.75 / 3000 x 1.84 = 1 in
+  465). raptor analytic --phase 7 --ignore repairs --at 1.65:
+  0.998900605 (1 in 910, does not end normally); --at 1.45: 0.9990338
+  (1 in 1,040, non-normal landing). Taxi: exp(-2 x 0.2 / 3000), 1 in
+  7,500 (return to the gate). One phase alone (--at its duration):
+  Taxi_Out 0.999866676, Take_Off 0.999966667, Landing 0.999933336, the
+  rest above 0.9999999; product 1 in 4,290.
+- All three in service: no relief, two faults in 1.45 h, 3p^2 - 2p^3,
+  p = 1 - exp(-1.45/3000): 1 in 1.43 million, 26,280 flights a year:
+  once in 54 years. Relief model, Landing at 1.65 h: 0.999999093 (1 in
+  1.1 million); one phase alone, product 1 in 57 million.
+- Fleet: 26,280 flights a year; 46 faults; 85 held (no relief); with
+  relief 85 flights with one system inoperative x 1/1,040 = 0.082 a
+  year (once in 12 years); 3 days: 46 x 18 = 830 flights, 0.80 a year
+  (planner's 1 in 10,000: 0.083, once in 12 years).
+- Deferral table (1 in 1,040 each): 3 flights 1 in 345; 18 flights 1
+  in 58.
+- Q2: exp(-2 x 2.15 / 3000) = 0.998568 (1 in 700).
+- Q5 (Turnaround k=3): 0.9964 and 0.999648, the same draws.
+////
 
 === You will learn
 
-* What a *phase* is, and how a model cycles through several of them.
-* How to take a block out of the circuit on a schedule, not by failing
-  it.
-* Why *Dependability* exists as its own number, separate from
-  Availability.
+* Say what a *phase* is, and read a phase list, its durations and the
+  need of each phase in the *Phases* window.
+* Change the need of one phase, and see what it does to the results.
+* Tell *dispatch reliability* from *mission reliability*, and find both
+  in the results of a phased model.
+* Explain why a mission whose need changes is less reliable than its
+  phases suggest, and check it with the exact solver.
 
 === You need
 
-* <<ch-first-model>> and <<ch-repair>> finished.
-* The file `models/CarWash1.rbds`.
+* <<ch-voting>> (k of n), <<ch-repair>> (repair and logistics delay),
+  <<ch-exact>> (the exact solver), <<ch-testing-fixes>> (*Out of
+  Service*) and <<ch-events>>.
+* `models/Airliner1.rbds`: today's rule, no relief.
+* `models/Airliner1Relief.rbds`: the same aircraft with the relief that
+  operations asks for.
 +
-opsmodel:CarWash1[]
+opsmodel:Airliner1[]
++
+opsmodel:Airliner1Relief[]
 
 === The story
 
-Your automatic car wash runs one car at a time through three stations:
-**Soap**, **Rinse**, **Dry**. Each station takes a couple of minutes,
-then the next car rolls in and the cycle starts again — all shift long.
-The dryer's blower has one job, and it is not needed during Soap: running
-it into a car covered in suds just blows foam everywhere. So the
-control system switches the blower **out of the circuit** for Soap,
-and back in for Rinse and Dry.
+A regional airline flies 12 twin-engine aircraft. Each aircraft flies
+about six flights a day: about 26,000 flights a year. One flight takes
+1 hour 45 minutes from gate to gate.
 
-Here is the billing question that matters to the owner: is a blower
-that is "down" for Soap actually *broken*? And if a customer complains
-the wash felt unreliable today, should the owner care about the whole
-shift, or just the two stations they actually paid to have work?
+Each aircraft has three independent hydraulic systems. Systems 1 and 2
+have pumps driven by the engines. System 3 has an electric pump. The
+hydraulic systems move the landing gear, the flaps, the brakes, the
+spoilers, the nose-wheel steering and the flight controls. Not every
+stage of a flight needs all of them:
 
-=== One new idea: the phase
+* For a normal take-off and a normal landing, the aircraft needs 2 of
+  the 3 systems.
+* In the climb, the cruise and the descent, only the flight controls
+  need hydraulic power: 1 of 3 is enough.
 
-Every model so far ran under one constant set of rules for its whole
-mission. A **phase** lets the model cycle through several *stages*,
-each with its own duration and its own rules for how individual parts
-behave — then wrap back to the first stage and repeat, for as long as
-the mission runs.
+With only one system, the aircraft can still land. But the landing is
+*non-normal*: the crew uses the alternate gear extension, lands with
+less flap on a longer runway, and the fire service stands by.
 
-Open `models/CarWash1.rbds`. Two blocks in series, same shape as
-<<ch-first-model>>'s lantern — except one of them looks different:
+In this chapter, a flight *does not end normally* if it must return to
+the gate, or if it makes a non-normal landing.
 
-[[fig-carwash-loaded]]
-.CarWash1: Track_Motor and the phased Blower
-image::carwash-loaded.png[CarWash1: Track_Motor and a hatched, phased Blower block]
+Today the airline does not dispatch an aircraft with a hydraulic system
+inoperative. The flight is *held*: it stays at the gate until an
+engineer repairs the system, and it is cancelled or very late. Each
+held flight costs about $15,000 (assumed: passenger care, rebooking and
+crew).
 
-The diagonal hatching on **Blower** is RAPTOR Studio's marker for a
-*phased* block. Select it and scroll its **General** tab to the
-*Phasing* group: a "Phased" checkbox, and one dropdown-plus-value pair
-per phase, named after the phase itself:
+The *minimum equipment list* (MEL) of this aircraft type gives relief:
+the aircraft may leave with one hydraulic system inoperative, and the
+system must be repaired within 3 calendar days (MEL Category B). An
+operator may set a shorter limit than its MEL, never a longer one. This
+relief is simplified for the example: real MMELs usually relieve one
+pump, not a whole system, and add (O) and (M) procedures.
 
-[cols="2,2,2",options="header"]
+The head of operations asks:
+
+____
+With one hydraulic system inoperative, can we dispatch? And may we use
+the full 3 days?
+____
+
+A planner did a quick check. With one system inoperative, only the
+take-off and the landing need both of the other two, for 3 and 6
+minutes. Each system fails about once in 3,000 flight hours. That gives
+about 1 chance in 10,000 of a non-normal landing for each flight. "Take
+the 3 days," says the planner.
+
+=== Predict first
+
+. Today, what share of departures does the airline hold because a
+  hydraulic system is inoperative: 1 in 30, 1 in 300 or 1 in 3,000?
+. With one system inoperative, is the chance of a non-normal landing
+  better or worse than the planner's 1 in 10,000? By how much?
+
+=== New idea: the phase
+
+Every model so far had one set of rules for its whole run. A flight
+does not. A *phase* is one stretch of a run with its own duration and
+its own rules for the elements. RAPTOR Studio runs the phases in their
+order. After the last phase it goes back to the first, until the run
+ends. So a phase list can be a turnaround and a flight, again and
+again.
+
+Each phase has three things:
+
+* a *duration*: a fixed time, or a distribution;
+* a *Mission* flag: *Yes* if the time in the phase counts as mission
+  time, *No* if it does not;
+* a cell for each *phased* element, which says what the element does
+  in that phase.
+
+[cols="2,7",options="header"]
 |===
-|Phase |Duration (Normal, minutes) |Blower's rule
-|Soap |mean 2.0, sd 0.1 |**Cut** — out of the circuit entirely
-|Rinse |mean 2.0, sd 0.1 |**Active** — normal stress, normal risk
-|Dry |mean 3.0, sd 0.15 |**Active** — normal stress, normal risk
-|===
-
-`Track_Motor`, which drives the car through all three stations, carries
-no phase settings at all — it just runs, the whole shift, exactly like
-every block in earlier chapters. Phasing is opt-in, block by block.
-
-[TIP]
-====
-"Cut" is not the same as "Failed." A Cut block's own failure clock does
-not run and it never logs a breakdown — it is deliberately parked, the
-scheduled equivalent of a mechanic unplugging a machine on purpose. A
-Failed block, by contrast, is *supposed* to be running and isn't.
-RAPTOR Studio treats both the same way for one purpose only: the path
-through either one is unavailable right now.
-====
-
-=== Run it
-
-Press F5. The very first lines of the log show the mission starting
-already Red — Soap is phase 1, so Blower starts Cut:
-
-----
-0.000000    Block   Track_Motor   Good   InitializeStress=1.000000
-0.000000    Block   Blower        Cut    Initialize
-0.000000    Node    end           Bad    0-1/1_df3
-0.000000    System  State_change  Red    _c2
-1.940641    System  Phase_change  Phase_change   Begin_phase_Rinse
-1.940641    Block   Blower        Good   Phase_ChangeStress=0.000000
-1.940641    Node    end           Good   1-1/1_ur3
-1.940641    System  State_change  Green  system_change_status
-1.940641    System  Phase_change  Mission        Began_a_mission
-----
-
-At `t = 1.94` — Soap's own draw from Normal(2.0, 0.1) — the wash
-enters Rinse, Blower rejoins as Good, and the system turns Green
-again. Watch a later cycle catch a *real* breakdown instead of a
-scheduled one:
-
-----
-361.948607   Block   Track_Motor   Failed       Operating_time=361.948607
-361.948607   Block   Track_Motor   Repairing    No_resources_used
-361.948607   Node    end           Bad          0-1/1_df3
-361.948607   System  State_change  Red          _d1
-365.733435   System  Phase_change  Mission_failure   Finished_a_mission
-----
-
-Same red health bar either way — but the *comment* differs. A
-scheduled Cut never produces a `Mission_failure` line; an actual
-breakdown during a mission phase does.
-
-[cols="3,2",options="header"]
-|===
-|Measure |Value (long-run)
-|Availability |about 0.70
-|Dependability |about 0.98
-|MTBDE / MDT |about 4.8 min / about 2.1 min
+|Element |What its cell can say for one phase
+|Block |A stress value, such as *1.000*: the block works, and its life
+is used at that rate (1 normal, 0 not at all). *Cut*: out of the
+circuit, as if failed; its life is not used. *Link*, such as
+*Link:1.000*: bypassed, as if perfect; its life is still used at the
+value in the cell.
+|Node |*k=* a number: the good inputs that the phase needs. *Linked*:
+always good. *Cut*: always bad.
+|Event |Drawn again at the start of the phase with its probability
+(<<ch-events>>), or *Fire*, *Prior*, *Link* or *Cut*.
 |===
 
-Availability counts *every* red minute — scheduled Soap pauses
-included — so it lands near 70%, dominated by the roughly 2 of every
-7 minutes the blower spends deliberately parked. Dependability tells a
-different story: about 0.98.
+A *phased mission* is a mission whose need changes from one phase to
+the next. A flight is one.
 
-=== One more idea: Dependability
+=== Open the model
 
-Look back at each phase's own `Mission` flag: Soap is `Mission=0`;
-Rinse and Dry are `Mission=1`. The engine keeps a *second* clock that
-only accumulates during `Mission=1` time, and **Dependability** is
-Green-plus-Yellow time on *that* clock, divided by *that* clock's own
-total — Soap's downtime never enters the calculation at all, in either
-the numerator or the denominator.
+. Select *File → Open*.
+. Open `models/Airliner1.rbds`.
+
+Three blocks, *Hyd_1*, *Hyd_2* and *Hyd_3*, are in parallel after the
+split node *Hyd_Split*, into the node *Hyd_Need*. The blocks have a
+hatched fill, which marks a phased element. *Hyd_Need* shows 2/3, its k
+outside the phase list; in a phased model the phase cells decide.
+
+[cols="2,3,5",options="header"]
+|===
+|Element |Data |Why
+|Hyd_1, Hyd_2, Hyd_3 |Exponential, mean 3,000 hours |A fault that makes
+one system inoperative (a pump, a leak, a low fluid level, an
+overheat). Assumed, and pessimistic: it includes leaks found at the
+walk-around. The ratios that this chapter teaches do not depend on the
+rate.
+|The repair of each system |*Pre-LDT* Fixed 2 hours, then lognormal,
+mean 3 hours, standard deviation 1.5 hours |The engineer and the part
+reach the aircraft, then the repair and the test. The 2 hours also make
+sure that a system never comes back in the flight in which it failed.
+|Hyd_Need |*k* changes by phase |The need of each phase, in the next
+table
+|===
+
+The time unit of the model is hours. A trial is 1,000 flights of one
+aircraft, one after another: the run stops after 1,000 phase cycles.
+The model has 20 trials, so 20,000 flights.
+
+Now look at the phases.
+
+. Select the *Data* tab of the ribbon.
+. Click *Phases…*. The *Phases* window opens.
+. On the right, select the *Nodes* tab (widen the window, or scroll
+  right, to see *Taxi_In*).
+
+[[fig-airliner1-phases]]
+.The phase list of Airliner1, and the need of each phase
+image::airliner1-phases.png["The Phases window. On the left, the table Phases (duration & mission) lists eight phases with Mission, Dist and Params: 1 Turnaround, No, Fixed, 0.75; 2 Taxi_Out, Yes, Fixed, 0.2; 3 Take_Off, Yes, Fixed, 0.05; 4 Climb, Yes, Fixed, 0.3; 5 Cruise, Yes, Fixed, 0.7; 6 Descent, Yes, Fixed, 0.3; 7 Landing, Yes, Fixed, 0.1; 8 Taxi_In, Yes, Fixed, 0.1. On the right, the Nodes tab is selected. The row Hyd_Need has Phased ticked and the cells Linked, k=3, k=2, k=1, k=1, k=1, k=2 and k=1. The row Hyd_Split is not phased"]
+
+[cols="3,2,2,6",options="header"]
+|===
+|Phase |Minutes |Hyd_Need |Why
+|Turnaround |45 |*Linked* |At the gate, with the engines off, nothing
+is needed. Not mission time.
+|Taxi_Out |12 |*k=3* |The dispatch rule: today, all three must work.
+A fault in the taxi sends the aircraft back to the gate.
+|Take_Off |3 |*k=2* |Brakes for a rejected take-off, gear up, flaps
+|Climb |18 |*k=1* |Flight controls only
+|Cruise |42 |*k=1* |Flight controls only
+|Descent |18 |*k=1* |Flight controls only
+|Landing |6 |*k=2* |From the final approach until the aircraft leaves
+the runway: gear down, flaps, brakes, spoilers
+|Taxi_In |6 |*k=1* |Brakes and steering
+|===
+
+The phase times are typical of a 300-nautical-mile flight, rounded. On
+the *Blocks* tab, each Hyd block shows *0.000* in Turnaround (the pumps
+do not run with the engines off) and *1.000* in the other phases.
+
+[start=4]
+. Click *Cancel*.
+
+=== New idea: dispatch reliability and mission reliability
+
+In a phased model, a *mission* starts each time that the run goes from
+a phase with *Mission* No to a phase with *Mission* Yes. Here, that is
+each Taxi_Out, so one mission is one flight. A mission is:
+
+* *attempted* when it starts;
+* *begun* if the system is not red at that moment;
+* *completed* if it is begun, and the system does not go red before the
+  mission time ends (here, at the next Turnaround).
+
+So Taxi_Out does two jobs. At its first instant, it is the dispatch
+rule: if Hyd_Need does not have 3 good inputs, the system is red and the
+flight is held. During its 12 minutes, it is the rule for the taxi.
+
+These counts answer two different questions:
+
+* *Dispatch reliability*: of the flights in the schedule, the share that
+  can leave the gate: begun / attempted.
+* *Mission reliability*: of the flights that leave, the share that end
+  normally: completed / begun. RAPTOR Studio calls this *Conditional
+  reliability*.
+
+In a phased model, *Reliability* is completed / attempted: the share of
+the scheduled flights that leave *and* end normally:
+
+****
+Reliability = dispatch reliability × Conditional reliability
+****
+
+This is exact in each trial. With the means of the *Summary*, it is
+only about right.
+
+=== Run it and read the answer
+
+The book's numbers come from one core. To match them, open the *Run*
+panel, expand *More options*, and set *Cores* to 1 (<<ch-trials>>). On
+more cores your numbers differ a little.
+
+. Press kbd:[F5]. On one core, the 20 trials take under 20 seconds.
+. In the *Results* panel, select the *Tables* tab, then *Summary*.
+
+[[fig-airliner1-summary]]
+.Today: 20,000 flights with no relief
+image::airliner1-summary.png["The Results panel, Tables tab, Summary: Results from 20 runs of 1000 cycles, with Minimum, Mean, Maximum, St. dev. and SEM for each measure. Reliability has mean 0.996400 and SEM 0.000738; Conditional reliability has mean 0.999648 and SEM 0.000168. The table also gives Availability, MTBDE, MDT, Dependability, System failures and the other measures"]
+
+*Reliability* is about *0.9964* (SEM 0.0007), and *Conditional
+reliability* is about *0.99965* (SEM 0.0002). So:
+
+****
+Dispatch reliability = 0.9964 / 0.99965 = about 0.9967
+
+About 1 departure in 310 is held, because a hydraulic system is
+inoperative.
+****
+
+Your first prediction: 1 in 300. For the fleet, that is about 85
+flights a year, or about $1.3 million.
+
+*Check it by hand.* Each flight uses 1.75 hours of each pump. So about
+3 × 1.75 / 3,000 of the flights, 1 flight in 570, have a fault in one
+of the three systems. The system is back about 5 hours later (2 hours,
+plus a mean of 3). The departures are 2.5 hours apart, so each fault
+holds usually 1 or 2 departures: on average 1.84. 1.84 / 570 is 1 in
+310.
+
+The Conditional reliability is not 1. Some flights return to the gate,
+because a system fails during the 12 minutes of the taxi. By hand:
+3 × 0.2 / 3,000, about 1 in 5,000. The simulation gives 1 in 2,800,
+within 1 SE: 20,000 flights see only a few returns.
 
 [NOTE]
 ====
-This is the first chapter where **Dependability** actually appears —
-the report row has been sitting there since <<ch-repair>>, unexplained,
-because it only ever prints for a phased model. Now you know why it
-exists: Availability answers "what fraction of the *whole shift* did
-the wash work," which is the wrong question when part of every cycle
-is deliberately, harmlessly offline. Dependability answers "what
-fraction of the *time we actually promised* did it work" — and for
-this wash, that number is 0.98, not 0.70.
+The Overview also shows *Availability*, and the *Summary* shows
+*Dependability*: shares of time in which the system was up. They do not
+answer the question, so do not use them here.
 ====
 
-=== Changing the phase list
+=== Change one thing: the relief
 
-The **Phases…** button on the Data ribbon opens the phase list on the left
-and, on the right, one grid per kind of element (blocks, nodes, events,
-hierarchies) with a column for every phase. Four buttons change the list:
+With the relief, the dispatch rule is 2 of 3. Predict first: what
+happens to the dispatch reliability, and to the Conditional
+reliability?
 
-* **Insert before selected** puts a new phase in front of the selected one,
-  and every later phase moves one place along. **Add at end** puts it last.
-* **Delete** removes the selected phase, and every later one moves up.
-* **Clear all** removes every phase. Elements keep their "phased" tick; it
-  means nothing until phases exist again.
+. Select *Data*, then click *Phases…*.
+. Select the *Nodes* tab.
+. Double-click the *Hyd_Need* cell under *Taxi_Out*. The *Phase value*
+  window opens.
+. Set *Value* to **2**, and click *OK*. The cell shows *k=2*.
+. Click *OK*. If the *Results on screen* window opens, click *Discard
+  results & edit*.
+. Select *File → Save As*, and save a copy as `MyAirliner1Relief.rbds`.
+. Press kbd:[F5].
 
-Each element's cells move with the phases, so nothing you set is lost. A new
-phase starts every phased element with a default cell: a block is *Active* at stress 1, an event is *Prior*, a node
-requires its own number of good paths (or is *Linked* if that number is 0),
-and a hierarchy is *Active*. The whole dialog is one undo step per button.
+Your copy is now the same as `models/Airliner1Relief.rbds`. In *Tables
+→ Summary*, *Reliability* and *Conditional reliability* are both
+*1.000000*. A flight is now held only if two systems are inoperative at
+the same time. The Conditional reliability also rose: a fault in the
+taxi leaves two systems, which the taxi now accepts, so the aircraft no
+longer returns to the gate.
 
-[NOTE]
-====
-A hierarchy has no phase columns of its own. Its Active, Linked and Cut
-cells are stored on its Out marker (the node they are read from), so editing the hierarchy tab edits that node.
-====
+The relief seems free. It is not: it lets an aircraft fly with one
+system inoperative, and 20,000 flights are too few to show the cost.
+Look at those flights alone.
 
-=== Check yourself
+=== The flight with one system inoperative
 
-[cols="1,4"]
+System 2 has a leak and has lost its fluid, and the aircraft is at a
+station with no engineer. The crew puts the MEL placard on it: *INOP*.
+In the model, that is *Out of Service*.
+
+. On the canvas, right-click *Hyd_2*.
+. Select *Out of Service → Cut — down for the whole run*. A red dashed
+  frame and the word *CUT* mark the block.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Run
+  Without Saving*.
+. Select the *Tables* tab, then *Summary*.
+
+[[fig-airliner1relief-cut-summary]]
+.With the relief and System 2 inoperative
+image::airliner1relief-cut-summary.png["The main window with Airliner1Relief. On the canvas, Hyd_2 has a red dashed frame and the label CUT, and the links to and from it are dashed. The Results panel shows the Tables tab, Summary, for 20 runs of 1000 cycles: Reliability mean 0.996900 and Conditional reliability mean 0.998895, with Availability, MDT, System failures and the other measures. A note under the table says that Hyd_2 is out of service (cut) and that the results are for that what-if"]
+
+*Conditional reliability* is about *0.99890* (SEM 0.0003): about 1
+flight in 910 does not end normally. *Reliability* is about 0.9969: now
+a flight is held when Hyd_1 or Hyd_3 is also inoperative, about 1
+departure in 500 (by hand, 1.84 × 2 × 1.75 / 3,000, 1 in 465).
+
+=== Why the number is what it is
+
+With Hyd_2 inoperative, the taxi out, the take-off and the landing need
+*both* of the other systems. The climb, the cruise and the descent need
+one. Look at a fault of Hyd_1 in the cruise. The cruise needs one
+system, so the system goes yellow, not red, and the flight continues.
+Then the landing needs two, and only one is left. The system goes red,
+and the mission fails.
+
+So a fault at any time from the start of the taxi to the end of the
+landing (1.65 hours) fails the flight:
+
+****
+R = exp(−2 × 1.65 / 3,000) = 0.998901: 1 flight in 910 does not end
+normally.
+****
+
+The simulation is within 0.1 SE of it. Split it by outcome. A fault in
+the taxi sends the aircraft back to the gate: 1 in 7,500. A fault from
+the take-off to the end of the landing (1.45 hours) means a non-normal
+landing:
+
+****
+exp(−2 × 1.45 / 3,000) = 0.99903: 1 flight in 1,040 makes a non-normal
+landing.
+****
+
+That is about 10 times worse than the planner's 1 in 10,000, which
+answers your second prediction.
+
+The planner gave each phase new equipment at its start, so the check
+did not see the faults in the climb, the cruise and the descent. These
+faults do no harm in their own phase, but they decide the landing.
+*When a later phase needs more than an earlier phase, the mission is
+less reliable than the product of its phases.*
+
+The exact solver shows both answers. The exact solver solves one phase
+as if all the time were spent in it. Tell it to ignore repairs: nobody
+repairs a system in flight.
+
+. Select *Analyse → Analytical…*.
+. Check that *Mode* is *Reliability — no repairs, R(t)*.
+. Beside *Ignore*, tick *Repairs*.
+. In *Phase*, select *3. Take_Off*.
+. Set *Mission time* to **0.05**, and click *Compute*.
+
+The *Summary* tab says *Reliability at 0.05 hours* *0.9999667*: 1 in
+30,000. The window also shows *2 warning(s) on the Assumptions tab*:
+the phase changes are ignored, and Hyd_2 is out of service. Do the same
+for the other phases, each at its own duration:
+
+[cols="4,3,2,3",options="header"]
 |===
-|1 |Why does Availability land near 70% when the blower is only ever
-Cut for about 2 of every 7 minutes?
-|2 |A scheduled Cut and a real Track_Motor breakdown both turn the
-health bar red. Name the one log comment that tells them apart.
-|3 |If Soap were marked `Mission=1` instead of `Mission=0`, what would
-happen to the gap between Availability and Dependability?
+|Phase |Mission time (hours) |Need |One phase alone
+|2. Taxi_Out |0.2 |2 of 2 |1 in 7,500
+|3. Take_Off |0.05 |2 of 2 |1 in 30,000
+|4. to 6. Climb, Cruise, Descent |0.3, 0.7, 0.3 |1 of 2 |less than 1 in
+10 million each
+|7. Landing |0.1 |2 of 2 |1 in 15,000
+|8. Taxi_In |0.1 |1 of 2 |1 in a billion
 |===
 
-.Answers
-[%collapsible]
-====
-. Availability counts every red minute, and a Soap-phase Cut turns
-   the system red for its entire ~2-minute duration, every single
-   cycle — about 2 of every 7 minutes (Soap+Rinse+Dry), which is
-   already close to 30% before a single real breakdown is counted.
-. `Mission_failure` (a real breakdown during a Mission=1 phase) versus
-   no such line at all for a scheduled Cut — the health bar goes red
-   either way, but only a genuine failure is tagged as one.
-. The gap would close to zero: with Soap counted as mission time too,
-   the same red minutes would land in both the Availability and the
-   Dependability calculation, and the two numbers would read
-   identically.
-====
+The product of the seven phases is 1 in 4,300. The truth is 1 in 910,
+about 5 times worse.
 
-=== Exercise
+Now give the need of the landing to all the time since the start of
+the taxi:
 
-Before running anything: predict what happens if you flip Soap's own
-`Mission` flag from 0 to 1 in the Phases tab, leaving everything else
-untouched. Then make the change and run 1000 trials. Did Dependability
-move — and if so, to what?
+[start=6]
+. In *Phase*, select *7. Landing*.
+. Set *Mission time* to **1.65**, and click *Compute*.
 
-.Answer
-[%collapsible]
-====
-Flipping Soap to `Mission=1` makes Dependability collapse to
-match Availability exactly (both about 0.697 at 1000 trials) — with no
-non-mission time left to exclude, the two metrics have nothing left to
-disagree about.
-====
+[[fig-airliner1relief-exact]]
+.The need of the landing, from the start of the taxi
+image::airliner1relief-exact.png["The Analytical Analysis window for Airliner1Relief. Settings: Mode Reliability — no repairs, R(t); Mission time 1.65 hours; Ignore: Repairs ticked; Phase 7. Landing. A note says that phase 7 (Landing) is analysed as if the system stayed in it the whole time, and that repairs are ignored. The Summary tab shows Reliability at 1.65 hours 0.99890 (99.89 %), with MTTF and the other measures"]
+
+The *Summary* tab says *0.99890*: the exact answer. Set *Mission time*
+to **1.45**, and click *Compute*: *0.999034*, the non-normal landings
+alone. This works for two reasons. A system that fails stays failed
+for the rest of the flight, and the landing is the last phase with the
+highest need. When the needs go up and down in a more complex way, use
+the simulation.
+
+[start=8]
+. Click *Close*.
+. On the canvas, right-click *Hyd_2*, and select *Out of Service → In
+  Service*.
+
+=== Answer the head of operations
+
+A *deferral* is the time that the aircraft flies with the system
+inoperative. Each flight in it has a chance of 1 in 1,040 of a
+non-normal landing:
+
+[cols="5,2,3",options="header"]
+|===
+|System 2 stays inoperative for |Flights |Chance of a non-normal landing
+|The model's 5-hour repair, at the next station with an engineer |1 or
+2 (1.84 on average) |1 in 1,040 for each flight
+|The rest of the day |3 |1 in 345
+|The full MEL interval: 3 days of 6 flights |18 |1 in 58
+|===
+
+For the fleet, there are about 46 faults a year (26,000 flights / 570):
+
+* *No relief:* about 85 flights a year are held, about $1.3 million. A
+  non-normal landing needs two faults in 1.45 hours: 1 flight in 1.43
+  million, about once in 54 years.
+* *Relief, and a repair at the next station with an engineer:* almost no
+  flights are held. About 85 flights a year fly with one system
+  inoperative. They add a non-normal landing about once in 12 years.
+* *Relief for the full 3 days:* about 830 flights a year fly with one
+  system inoperative. They add about *0.8 non-normal landings a year*.
+  With the planner's 1 in 10,000, it looked like one in 12 years.
+
+____
+*Yes, dispatch with one hydraulic system inoperative, but only to fly
+the aircraft to a station that can repair it, on the same day.* That
+removes about 85 held flights a year ($1.3 million). Do not use the full
+3 days. With one system inoperative, a flight has a chance of about 1
+in 1,040 of a non-normal landing, not 1 in 10,000. Three days of flying
+would bring about 0.8 non-normal landings a year to the fleet.
+____
+
+The safety department of the airline, not the model, decides which
+risk it accepts. The model gives it the numbers, with the limits below.
 
 .Limits of this model
 [NOTE]
 ====
-This chapter's own numbers hold up well — Availability and
-Dependability are both stable across thousands of trials. But building
-it surfaced a real, reproducible surprise: this book's usual headline
-number, **Reliability**, comes out nonsensical here (a reported spread
-that swings outside the 0–1 range a fraction is supposed to live in).
-The cause traces to how the engine counts "missions completed" — every
-Rinse-Dry pair in this model is its own small mission, dozens of them
-per run, and that per-run counter was never exercised by a model with
-more than one mission before. It is a genuine, newly-found gap, not a
-mistake in this chapter's own numbers — and a good reminder that even
-a well-tested engine can meet a combination nobody tried yet. Trust
-Availability and Dependability here; don't trust Reliability until
-someone fixes the counter.
+* *Faults common to two systems* (wrong fluid, contamination, a fire)
+  mostly affect the all-three case: if only 1 % of faults were common,
+  the 1 in 1.1 million would be about 1 in 160,000. The 1 in 910 hardly
+  changes. The power transfer unit and the brake accumulator, not in
+  the model, give back-up power, so they make a non-normal landing less
+  likely than the model says.
+* *The systems are not interchangeable* on a real aircraft: each powers
+  its own users. k of 3 is a simplification.
+* *No nights.* The aircraft flies one flight after another, so a fault
+  never waits for the morning. The dispatch numbers are only a guide
+  for a real schedule.
+* *With the relief, the model repairs the system about 5 hours after
+  the fault*, as without the relief. The 3-day deferral was calculated
+  by hand above.
+* *A non-normal landing is not an accident.* The aircraft is designed
+  to land on one system. The model counts how often the crew must do
+  it.
+* *Assumed data.* Real failure rates, MEL conditions and phase times
+  come from the records of the operator.
 ====
+
+=== Check your understanding
+
+. In Airliner1, a flight is held at the gate. Does it lower
+  *Reliability*, *Conditional reliability*, or both? Why?
+. *By hand:* on a longer flight, the landing ends 2.15 hours after the
+  start of the taxi. With one system inoperative, what is the chance
+  that the flight does not end normally?
+. A pilot says: "With one system inoperative, the cruise still has a
+  spare, so only the take-off and the landing are at risk." What is
+  wrong?
+. *By hand:* in Airliner1Relief, with all three systems working, why
+  is the chance that a flight does not end normally about 1 in 1.1
+  million, and not about 1 in 60 million, the product of the seven
+  phases?
+. *In the tool:* open Airliner1 (it opens in a second window). In the
+  *Phases* window, on the *Nodes* tab, right-click the *Hyd_Need* cell
+  under *Turnaround*, and select *k paths required*. Then double-click
+  the cell, and set *Value* to **3**. Click *OK* twice. Predict the
+  change in *Reliability* and *Conditional reliability*. Press kbd:[F5],
+  and click *Run Without Saving*. Then close the window, and click
+  *Discard*.
+
+.Answers
+[%collapsible]
+====
+. *Only Reliability.* The flight is attempted, but not begun. It counts
+  in the denominator of Reliability (attempted), not in the denominator
+  of Conditional reliability (begun).
+. *About 1 in 700.* exp(−2 × 2.15 / 3,000) = 0.998568.
+. A fault in the cruise does not stop the cruise, but it leaves only
+  one system for the landing, which needs two. Every minute from the
+  start of the taxi to the end of the landing is at risk.
+. Each phase alone needs two faults in a few minutes. The flight
+  fails if two of the three systems fail at any time in the 1.65 hours
+  before the end of the landing: 3p^2^ − 2p^3^ with p = 1 −
+  exp(−1.65 / 3,000), about 9 × 10^−7^.
+. *Nothing changes.* Turnaround is not mission time, so its colour does
+  not count in either measure: a flight is judged from the start of
+  Taxi_Out. Both numbers stay at 0.9964 and 0.99965, because the
+  random draws are the same.
+====
+
+=== Going further: the command line and an assistant
+
+[source,bash]
+----
+raptor run models/Airliner1.rbds -j 1 --metrics Reliability,Conditional_Reliability
+cp models/Airliner1Relief.rbds MyInop.rbds
+raptor edit MyInop.rbds out-of-service Hyd_2 --in-place
+raptor run MyInop.rbds -j 1 --metrics Reliability,Conditional_Reliability
+raptor analytic MyInop.rbds --phase 7 --ignore repairs --at 1.45
+----
+
+* `raptor edit MODEL out-of-service NAME --in-place` cuts an element in
+  the file, as the canvas menu does. `--state in-service` puts it back.
+* `raptor analytic --phase N` solves one phase. `--phase all` solves each
+  phase in turn, at the same `--at` time. In the application, *Phase*
+  has *All phases, one at a time*.
+* An assistant changes the phase list and the cells with the MCP tool
+  `configure_phases`, and cuts a block with `set_out_of_service`
+  (<<ch-mcp>>).
 
 === What you learned
 
-* A phase is a repeating mission stage with its own duration; a block
-  can be Cut, Active, or Linked differently in each one.
-* Cut is a schedule, not a failure — no breakdown line, no wear, just
-  "not needed right now."
-* Dependability exists for exactly this situation: a number that
-  ignores the downtime you scheduled on purpose, so it can tell you
-  about the downtime you didn't.
+* A phase is a stretch of a run with its own duration, its own
+  *Mission* flag and a cell for each phased element: a stress, *Cut* or
+  *Link* for a block, a k for a node.
+* A flight is a phased mission: the need of Hyd_Need goes from 3 at the
+  gate to 2 at take-off, 1 in the cruise and 2 at the landing.
+* Dispatch reliability (begun / attempted) and mission reliability
+  (*Conditional reliability*, completed / begun) answer different
+  questions. *Reliability* is their product.
+* When a later phase needs more, a fault that an earlier phase
+  tolerates still fails the mission. The mission is less reliable than
+  the product of its phases.
+* The relief raises the dispatch reliability. But each flight with a
+  system inoperative has a lower mission reliability, so how long the
+  aircraft flies with the fault decides the cost.
 
-Next chapter: the same tools from an AI assistant (<<ch-mcp>>).
+Next chapter: the same tools from an AI assistant (<<ch-mcp>>). In the
+capstone of the flight (<<ch-capstone-flight>>), you build the rest of
+the aircraft from a brief.

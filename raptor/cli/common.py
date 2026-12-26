@@ -412,6 +412,39 @@ def _toml_value(v: Any) -> str:
     return str(v)
 
 
+def apply_together(ws: Any, model_id: str, texts: list[str], *,
+                   label: str = "") -> list[dict]:
+    """Apply PATH=VALUE texts as one edit; CliError (exit 2) if refused.
+
+    One batch: the input rules are checked once, when every value is in, so
+    a dependency mix (dep_nothing + dep_fail + ...) that adds up to 100 only
+    together is accepted. Checked field by field, the first value on its own
+    never adds up. A mistake in one assignment (an unknown name, a value out
+    of range) is still reported against that assignment."""
+    from raptor.api import paths
+    changes: list[dict] = []
+    if not texts:
+        return changes
+    try:
+        with ws.batch(model_id):
+            # A distribution and its parameters stay one group
+            # (`fail_dist=weibull fail_params=1.5,500`): one at a time, the
+            # new law was checked against the old law's parameters.
+            for group in paths.assignment_groups(texts):
+                try:
+                    changes.extend(paths.apply_group(ws, model_id, group))
+                except Exception as exc:  # PathError / BuildError / ...
+                    raise CliError(f"{label}{' '.join(group)!r}: {exc}",
+                                   USAGE) from exc
+    except CliError:
+        raise
+    except Exception as exc:              # refused at the batch's one save
+        named = (", ".join(repr(t) for t in texts) if len(texts) <= 4
+                 else f"{len(texts)} changes together")
+        raise CliError(f"{label}{named}: {exc}", USAGE) from exc
+    return changes
+
+
 def refuse_archive(path: str) -> None:
     """An `.rbdz` holds saved results that belong to the model as it was, so
     the commands that change a model do not write one. Call this before any
