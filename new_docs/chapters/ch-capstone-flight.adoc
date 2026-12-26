@@ -13,10 +13,11 @@ solver, on more of the airliner of <<ch-phasing>>.*
 Numbers: one core, 50 trials of 1,000 flights, the default seed
 (check_numbers rows "ch-capstone-flight"). Dispatch = Reliability /
 Conditional_Reliability; a year = 12 x 6 x 365 = 26,280 flights.
-- Airliner2 today (after the cold-standby fixes #792/#794): R 0.99480
-  (SEM 0.00058), C 0.999738 (SEM 0.000081, 1 in 3,800); dispatch 0.99506,
-  1 in 202, 130 a year, $1.95M. Hand 4.2e-3 (1 in
-  240); 150 trials with another seed 1 in 227 (reviewer, not gated).
+- Airliner2 today (after the cold-standby fixes #792/#794 and the
+  run-start dependency fix #802): R 0.99474 (SEM about 0.0006), C
+  0.999798 (1 in 4,960); dispatch 0.99494, 1 in 198, 133 a year, $2.0M.
+  Hand 4.2e-3 (1 in 240), about 1.5 SE from the simulation. (Before
+  #802: R 0.99480, C 0.999738, 1 in 202.)
 - Hand table: APU 0.75/1000 x 2.31 = 1.73e-3; generators 1.35e-3;
   flight computers 0.67e-3; engines 0.34e-3; two hydraulic systems
   0.005e-3; the first Pushback of each run 0.1/1000 = 0.1e-3 (at t=0 the
@@ -26,36 +27,37 @@ Conditional_Reliability; a year = 12 x 6 x 365 = 26,280 flights.
   generator fault and APU start fails 1 in 15,000; a source or flight
   computer fails in the 3 minutes of Pushback 1 in 13,000 (really a
   return to the stand, about 2 a year).
-- Relief (Power_Need P002 = 2): R 0.99836 (SEM 0.00034), C 0.999759;
-  0.99860, 1 in 715, 37 a year.
-- Airliner2FC3: R 0.99632, C 0.999799; 0.99652, 1 in 287, 92 a year.
+- Relief (Power_Need P002 = 2): R 0.99838 (SEM 0.00034), C 0.999799;
+  0.99858, 1 in 704, 37 a year; saves 96 holds, $1.4M.
+- Airliner2FC3: R 0.99638, C 0.999839; 0.99654, 1 in 289, 91 a year;
+  saves 42 holds, $630,000.
   With the relief: hand 1 in 3,000 (engines 0.336e-3 + two faults
-  0.01e-3); simulation too few holds to measure (6 in 50,000; gate 20
-  trials R 0.99965). Third computer after the relief saves 0.667e-3 x
+  0.01e-3); simulation too few holds to measure (6 in 50,000; 50
+  trials R 0.99976, C 0.99988; gate 20 trials R 0.99975). Third computer after the relief saves 0.667e-3 x
   26,280 = 17.5 holds a year by hand, $263,000.
 - What If on Airliner2, 50 paired trials, 1 core (quoted as "about",
-  not gated): perfect FC_1 and FC_2, Reliability 99.614 % (+0.134 pts,
-  1 SE 0.072); perfect APU, Gen_1 and Gen_2 99.874 % (+0.394, 1 SE 0.064);
-  base 99.480 %.
-- Relief, APU cut: C 0.999055 (1 in 1,060); exact (phase 8, 1.7 h,
+  not gated): perfect FC_1 and FC_2, Reliability 99.594 % (+0.12 pts,
+  1 SE 0.070), C 0.999657, dispatch 0.99628, 1 in 269; perfect APU, Gen_1
+  and Gen_2 99.874 % (+0.40, 1 SE 0.061); base 99.474 %.
+- Relief, APU cut: C 0.999015 (1 in 1,015; 1.7 SE from exact); exact (phase 8, 1.7 h,
   ignore repairs, standby active, dependencies up) 0.999251305 (1 in
-  1,335). Gen_1 cut: C 0.998227 (1 in 564; another seed 1 in 513), R
-  0.99226, dispatch 1 in 167; exact 0.997893247 (1 in 475); standby
+  1,335). Gen_1 cut: C 0.998227 (1 in 564), R
+  0.99220, dispatch 1 in 166; exact 0.997893247 (1 in 475); standby
   absent 0; dependencies down 0.
 - Deferral: faults a year APU 19.7, generators 18.9. Diversions a year
   = faults x flights / N. Extra holds from the deferral (reviewer, hand):
   about 2 a year at 3 days, 7 at 10 days (dispatch 1 in 670, 1 in 600).
   Total loss of the three main sources: 8.0e-4 a year at 10 days (once
   in 1,250 years), once in 4,000 years at 3 days.
-- If-your-number rows: no dependency (20 trials) R 0.89605 (1 in 10
-  held); standby logic off (20) R 0.99315; k* 3 (50) R 0.99224, 1 in
-  132 (= standby logic off at 50); Return alternates off (50) R 0.99560,
-  C 0.999838, 1 in 236.
-- Robustness, with the relief (50 trials): FC 6,000 h 1 in 417, 7,500 h
-  1 in 420, 4,800 h 1 in 323; engine ground time 30 h (pre-repair 22) 1 in
-  476, 40 h 1 in 400, 60 h 1 in 288. Gates at 20 trials.
-- Q4 (Power_Need 1 from Taxi_Out to Landing): R 0.99486, C 0.999798,
-  dispatch 0.99506.
+- If-your-number rows (50 trials; gates at 20): no dependency R 0.89748,
+  dispatch 0.8977 (1 in 10 held); standby logic off R 0.99218, dispatch
+  0.99236, 1 in 131 (k* 3 gave the same before #802); Return alternates
+  off R 0.99602, C 0.999899, dispatch 0.99612, 1 in 258.
+- Robustness, with the relief (50 trials): FC 6,000 h 1 in 417, engine
+  ground time 40 h 1 in 397 (on the line). Before #802: 7,500 h 1 in 420,
+  4,800 h 1 in 323; 30 h 1 in 476, 60 h 1 in 288. Gates at 20 trials.
+- Q4 (Power_Need 1 from Taxi_Out to Landing): R 0.99480, C 0.999879
+  (1 in 8,240), dispatch 0.99492.
 ////
 
 === You will learn
@@ -298,14 +300,14 @@ image::airliner2-phases.png["The Phases window for Airliner2. On the left, the t
 Ignore the Advisor's *Need only 1 of 2* on Eng_Need: both engines are
 the rule.
 
-*Reliability* is about *0.99480* (SEM 0.0006), and *Conditional
-reliability* is about *0.99974* (SEM 0.0001). So:
+*Reliability* is about *0.99474* (SEM 0.0006), and *Conditional
+reliability* is about *0.99980* (SEM 0.0001). So:
 
 ****
-Dispatch reliability = 0.99480 / 0.99974 = about 0.9951
+Dispatch reliability = 0.99474 / 0.99980 = about 0.9949
 
-About 1 departure in 202 is held. For the fleet, that is about 130
-flights a year, about $1.9 million.
+About 1 departure in 198 is held. For the fleet, that is about 130
+flights a year, about $2 million.
 ****
 
 The records say 1 in 200, so you can use the model to compare changes.
@@ -330,8 +332,8 @@ fails |1 |about 0.1 × 10^-3^
 |*Total* | | |*4.2 × 10^-3^, 1 in 240*
 |===
 
-By hand the answer is 1 in 240, and the simulation gives 1 in 202:
-about 1.2 SE apart. 150 trials with another seed give 1 in 227. Holds
+By hand the answer is 1 in 240, and the simulation gives 1 in 198:
+about 1.5 SE apart. Holds
 come in clusters (an engine fault holds about 4.7 departures), so the
 SE, about 30 holds, is about twice the √250 = 16 of 250 single holds.
 
@@ -339,7 +341,7 @@ The last row is an effect of the start of a run: at the first gate,
 the APU starts only when the pushback asks for it, so its automatic
 start can fail there. Raptor 7 does the same.
 
-About 1 flight in 3,800 does not end normally (1 in 4,700 by hand): an
+About 1 flight in 5,000 does not end normally (1 in 4,700 by hand): an
 engine shuts down (1 in 15,000); a generator fails and the APU does not
 start by itself (1 in 15,000); or a source or a flight computer fails in
 the 3 minutes of Pushback, when all are needed (1 in 13,000).
@@ -368,13 +370,13 @@ sixth. Check the shares against the delay records by ATA chapter (22,
 [cols="4,3,3",options="header"]
 |===
 |Scenario |Reliability |Change vs Base (± 1 SE)
-|Base |99.480 % |
-|Perfect flight computers |about 99.61 % |+0.13 pts ± 0.07
-|Perfect APU and generators |about 99.87 % |+0.39 pts ± 0.06
+|Base |99.474 % |
+|Perfect flight computers |about 99.59 % |+0.12 pts ± 0.07
+|Perfect APU and generators |about 99.87 % |+0.40 pts ± 0.06
 |===
 
 With perfect flight computers, the dispatch reliability is about
-0.9961 / 0.9997 = 0.9964, 1 in 280. *No flight computer, however good,
+0.9959 / 0.9997 = 0.9963, 1 in 270. *No flight computer, however good,
 meets 1 in 400.* The sales engineer is wrong: the flight computers are
 not the main cause of the holds.
 
@@ -385,10 +387,10 @@ FC_Need needs 2 of 3 at Pushback and 1 of 3 in flight.
 
 . Open `models/Airliner2FC3.rbds` and press kbd:[F5].
 
-*Reliability* is about 0.99632, and *Conditional reliability* about
-0.99980. The dispatch reliability is about *0.9965, 1 in 287*: about 92
-holds a year. The third computer saves about 38 holds a year, about
-$570,000. It pays back the $3 million in more than 5 years, and the
+*Reliability* is about 0.99638, and *Conditional reliability* about
+0.99984. The dispatch reliability is about *0.9965, 1 in 289*: about 91
+holds a year. The third computer saves about 42 holds a year, about
+$630,000. It pays back the $3 million in about 5 years, and the
 airline still misses the contract.
 
 ==== Step 5: the electrical relief
@@ -403,17 +405,18 @@ With the relief, the aircraft can leave with 2 of the 3 sources.
   opens, select *Discard results & edit*.
 . Press kbd:[F5], and select *Save*.
 
-*Reliability* is about 0.99836, and *Conditional reliability* about
-0.99976. The dispatch reliability is about *0.9986, 1 in 715*: about 37
-holds a year. The relief saves about 93 holds a year, about $1.4
+*Reliability* is about 0.99838, and *Conditional reliability* about
+0.99980. The dispatch reliability is about *0.9986, 1 in 704*: about 37
+holds a year. The relief saves about 96 holds a year, about $1.4
 million, and it meets the contract.
 
 How sure is this? The SEM of the Reliability is about 0.00034, so
 99.86 % is about 3 SE above 99.75 %. That margin is only the noise of
 the trials. For the data: the relief still just meets 1 in 400 if the
 flight computers fail up to 2.5 times as often (6,000 hours: 1 in 417),
-or if an engine fault keeps the aircraft on the ground for about 40
-hours, not 12 (1 in 400). At 4,800 hours or 60 hours it misses.
+or if an engine fault keeps the aircraft on the ground for up to about
+40 hours, not 12 (1 in 397: on the line). At 4,800 hours or 60 hours it
+misses.
 
 With the third computer *and* the relief, about 1 departure in 3,000
 is held (by hand: nearly all from engine faults; 50,000 simulated
@@ -430,7 +433,7 @@ diversion on each flight of the deferral.
 . On the canvas, right-click *APU* and select *Out of Service → Cut —
   down for the whole run*.
 . Press kbd:[F5], and select *Run Without Saving*, so that the Cut is
-  not saved. *Conditional reliability* is about 0.99906, 1 in 1,060.
+  not saved. *Conditional reliability* is about 0.99902, 1 in 1,015.
   *Availability* and *System failures* count the gate, where the
   aircraft now has no power: read only the *Conditional reliability*.
 . Right-click *APU* and select *Out of Service → In Service*. Do the
@@ -500,11 +503,11 @@ Your own model can give another dispatch reliability (the percentages
 below). Before you trust it, find out why:
 
 * *About 99.5 % (1 in 200):* your model agrees with this one.
-* *About 99.6 %, and a Conditional reliability of about 0.9998:*
+* *About 99.6 %, and a Conditional reliability of about 0.9999:*
   *Return alternates to standby once the primary is repaired* is not
   ticked on Power_Need. The APU keeps running after Pushback and never
   needs a start in flight.
-* *About 89.7 % (1 in 10):* the generators do not depend on the
+* *About 89.8 % (1 in 10):* the generators do not depend on the
   engines, or the engines are not Cut at the gate. Then the APU waits in
   cold standby at the gate, and must start at the first instant of each
   Pushback: it fails 1 time in 10. Add the dependency
@@ -521,14 +524,14 @@ below). Before you trust it, find out why:
 ____
 *Do not buy the third flight computer to meet the contract.* The model
 of the fleet agrees with our records: today we hold about 1 departure
-in 200, about 130 flights a year ($1.9 million). Three quarters of the
+in 200, about 130 flights a year ($2 million). Three quarters of the
 holds come from the electrical system: the APU and the two generators.
 The flight computers cause about one sixth. With the third computer we
 would hold about 1 in 290, and still miss 1 in 400.
 
 *Adopt the MMEL relief for one electrical source, with a company limit
-of 3 days.* With it, we hold about 1 departure in 715 (99.86 %, about 3
-SE above the target). That saves about 93 held flights a year, about
+of 3 days.* With it, we hold about 1 departure in 700 (99.86 %, about 3
+SE above the target). That saves about 96 held flights a year, about
 $1.4 million. A flight with a generator inoperative has a chance of
 about 1 in 475 of a diversion. At 3 days, that is about 1 diversion a year ($40,000); at the full 10 days,
 about 3. Three days are enough to bring the aircraft to the base for
@@ -589,8 +592,8 @@ model, decides which deferral risk it accepts.
   fault at the gate.
 . *No.* The fault holds the next flight. A held flight does not begin,
   and the Conditional reliability counts only the flights that leave.
-. *Dispatch about 99.5 % (0.99506); Conditional reliability nearer 1
-  (0.99980, against 0.99974).* The dispatch rule does not change, but the diversions with
+. *Dispatch about 99.5 % (0.99492); Conditional reliability nearer 1
+  (0.99988, against 0.99980).* The dispatch rule does not change, but the diversions with
   one source left are no longer counted. The run shows what the company
   rule costs, not what is safe.
 . *About 30 holds a year, about $450,000, for $480,000.* The APU's holds
@@ -601,7 +604,7 @@ model, decides which deferral risk it accepts.
 
 === Going further: the study from the command line
 
-`MyAirliner2.rbds` now holds the relief (0.99836 and 0.999759), so start
+`MyAirliner2.rbds` now holds the relief (0.99838 and 0.999799), so start
 from a fresh copy of today's model.
 
 [source,bash]
@@ -616,7 +619,7 @@ raptor analytic CliAirliner2.rbds --phase 8 --ignore repairs --at 1.7 \
 raptor edit CliAirliner2.rbds out-of-service Gen_1 --state in-service --in-place
 ----
 
-The first line gives 0.99480 and 0.999738. The `--set` option of
+The first line gives 0.99474 and 0.999798. The `--set` option of
 `raptor run` cannot change a phase cell: use the *Phases* window.
 
 === What you learned
