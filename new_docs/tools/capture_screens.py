@@ -167,7 +167,7 @@ def descend(name):
 home = tempfile.mkdtemp(prefix="raptor-home-")
 os.makedirs(os.path.join(home, "Models"))
 recent = []
-for name in ("Bakery1", "Espresso1", "Water1", "Van1"):
+for name in ("WindFarm1", "Hospital1", "Gauge2", "Turbine1"):
     dst = os.path.join(home, "Models", name + ".rbds")
     shutil.copy(os.path.join(MODELS, name + ".rbds"), dst)
     recent.append(dst)
