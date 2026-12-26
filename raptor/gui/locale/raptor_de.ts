@@ -17479,8 +17479,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Abschlussprojekt: Was liefert das Wüstenkraftwerk?</translation>
     </message>
     <message>
-      <source>Capstone: string inverters and their spares</source>
-      <translation>Abschlussprojekt: Strangwechselrichter und ihre Ersatzteile</translation>
+      <source>Capstone: central or string inverters?</source>
+      <translation>Abschlussprojekt: Zentral- oder Strangwechselrichter?</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19207,12 +19207,12 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Verkehrsflugzeugflotte — zurückgehaltene Abflüge</translation>
     </message>
     <message>
-      <source>Desert solar farm — central inverters</source>
-      <translation>Solarpark in der Wüste — Zentralwechselrichter</translation>
+      <source>Desert solar plant — central inverters</source>
+      <translation>Solarkraftwerk in der Wüste — Zentralwechselrichter</translation>
     </message>
     <message>
-      <source>Desert solar farm — string inverters</source>
-      <translation>Solarpark in der Wüste — Strangwechselrichter</translation>
+      <source>Desert solar plant — string inverters</source>
+      <translation>Solarkraftwerk in der Wüste — Strangwechselrichter</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

@@ -1783,11 +1783,12 @@ def airliner2_fc3() -> dict:
 #   refresh as new. The dust below the alarm (on average about 0.2 % a
 #   day x half the cycle) is not in the model: the chapter adds it by hand.
 #
-# Central (SolarFarm1): Comb_NN_01..10, combiner boxes of 40 strings
-# (500 kWac, about 650 kWdc, each): exponential 87,600 h (10 years; fuse,
-# switch, surge arrester, monitoring), repair lognormal 24 / 12 h by the
-# site technician. Ten, not twenty smaller boxes, so that a station's
-# column fits the canvas without folding; the lost share is the same. Inverter_NN, a 5 MVA central inverter: exponential 8,760 h
+# Central (SolarFarm1): Comb_NN_01..05, DC combiner boxes of 80 strings
+# (1,000 kWac, about 1,300 kWdc, each): exponential 87,600 h (10 years;
+# fuse, switch, surge arrester, monitoring), repair lognormal 24 / 12 h by
+# the site technician. Five, not ten or twenty smaller boxes, so that the
+# fan from Strings_NN draws no link through a block; the lost energy is
+# the same (half as many faults, each twice the share). Inverter_NN, a 5 MVA central inverter: exponential 8,760 h
 # (a trip that needs the maker's technician about once a year), a wait
 # for him of @Inverter_response (lognormal mean 48 h, SD 24) and a repair
 # of lognormal 24 / 12 h. MV_TX_NN, the station's 33 kV transformer:
@@ -1799,25 +1800,32 @@ def airliner2_fc3() -> dict:
 # folds in two on the canvas), and AC_Panel_NN,
 # the station's LV switchboard. A string inverter fails about once in 20
 # years (175,200 h); the site technician swaps it from the pool
-# String_spares (stock 2, one for one, the maker's 6 weeks, 1,008 h; a
-# failure that finds the pool empty orders one at once, the same 6 weeks:
-# RAPTOR's emergency order, so stock 0 still gets units back) in
-# lognormal 8 / 4 h. AC_Panel_NN: exponential 175,200 h, repair 48 / 24 h.
+# String_spares in lognormal 8 / 4 h. The pool: stock 2, a stock-level
+# order at level 1 (the maker's 6 weeks, 1,008 h) and an emergency order
+# (the same 6 weeks) for a failure that finds the shelf empty, so stock 0
+# still gets units back. It is not one for one: the stock-level order
+# fires again at the next handover after an emergency order (Raptor 7's
+# rule), so the stock averages about 3.3. The chapter decides the spares
+# with a one-for-one Poisson count by hand. AC_Panel_NN: exponential 175,200 h, repair 48 / 24 h.
 #
 # Plant: Grid_Connection (the utility's 132 kV line: 2 trips a year,
 # exponential 4,380 h, lognormal 3 / 2 h); Feeder_A, Feeder_B (33 kV
 # collector cables: exponential 43,800 h, a fault in 5 years each,
-# lognormal 48 / 24 h). The main 132 kV transformer is NOT in the model:
+# lognormal 48 / 24 h; each rated 25,000 kW, its link capped there and its
+# bus with Unrestricted flow off, so that a feeder fault cuts its five
+# stations whichever way the engine treats a failure upstream of a
+# hierarchy, #823). The main 132 kV transformer is NOT in the model:
 # about once in 100 years and 9 months to replace, one-year trials see
 # it too rarely to measure (the chapter does it by hand).
 #
 # Run: one year (8,760 h), 100 trials. Hand checks are in the chapter.
 SOLAR_STATIONS = 10
 SOLAR_STATION_KW = 5000
-COMBINERS = 10                   # a station's combiner boxes, 500 kW each
+COMBINERS = 5                    # a station's combiner boxes, 1,000 kW each
 STRING_INVERTERS = 20            # or its string inverters, 250 kW each
 TRACKER_SHARE = 1000             # 20 % of a station: a flat row's loss
 SOIL_SHARE = 250                 # 5 % of a station: soiled past the alarm
+FEEDER_KW = 25000                # a 33 kV feeder's rating, half the plant
 CLEAN_INTERVAL = 336             # h, a scheduled cleaning every 14 days
 INVERTER_RESPONSE = 48           # h, the maker's technician on site
 SOLAR_PHASES = (("Day", 1, 12), ("Night", 0, 12))
@@ -1837,17 +1845,23 @@ def _solar(name: str, strings: bool) -> dict:
     ]
     nodes = [{"name": "start", "type": "start"},
              {"name": "MV_Bus", "type": "regular"},
-             {"name": "Feeder_A_Bus", "type": "regular"},
-             {"name": "Feeder_B_Bus", "type": "regular"},
+             {"name": "Feeder_A_Bus", "type": "regular", "full_flow": 0},
+             {"name": "Feeder_B_Bus", "type": "regular", "full_flow": 0},
              {"name": "Export", "type": "regular", "k": 1,
               "n": SOLAR_STATIONS},
              {"name": "end", "type": "end"}]
+    # Each 33 kV feeder is rated 25,000 kW, half the plant. The cap (and
+    # Unrestricted flow off on its bus) is also what makes a feeder fault
+    # cost its five stations: a failure upstream of a hierarchy does not
+    # cut the flow of the capacity nodes inside it (Raptor 7, #823).
     links = [{"from": "start", "to": "Grid_Connection"},
              {"from": "Grid_Connection", "to": "MV_Bus"},
              {"from": "MV_Bus", "to": "Feeder_A"},
              {"from": "MV_Bus", "to": "Feeder_B"},
-             {"from": "Feeder_A", "to": "Feeder_A_Bus"},
-             {"from": "Feeder_B", "to": "Feeder_B_Bus"}]
+             {"from": "Feeder_A", "to": "Feeder_A_Bus",
+              "max_flow": FEEDER_KW},
+             {"from": "Feeder_B", "to": "Feeder_B_Bus",
+              "max_flow": FEEDER_KW}]
     hiers = []
     for s in range(1, SOLAR_STATIONS + 1):
         k = f"{s:02d}"

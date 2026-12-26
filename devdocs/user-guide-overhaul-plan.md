@@ -127,7 +127,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | C4 | Capstone: What Will the Desert Plant Deliver? (`ch-capstone-solar`) ✎ | Open brief: build from a description, phases for day and night, cleaning PM, sweep the inverter strategy, report to the board |
 | App. | Glossary; ★ Hand-check formulas; IEC 61078; developer options | |
 
-Net: 31 chapters plus 4 appendices, 1.5–2.5k words each, with
+Net: 32 chapters plus 4 appendices, 1.5–2.5k words each, with
 capstones up to 3.5k.
 
 ## 5. Concept ladder (nothing used before it is taught)
@@ -1193,3 +1193,23 @@ Phase 3 only).
     mission phase, but a PM that falls due late in a non-mission phase
     starts at once and runs into the next mission phase (about 1.3 of
     the 8 cleaning hours in daylight; as Raptor 7? not checked).
+- 2026-12-27 (ch-capstone-solar, review round 1: writing, training,
+  reliability): the feeders now cost energy. Each 33 kV feeder is rated
+  25,000 kW (link cap) into a bus with Unrestricted flow off: before, a
+  feeder fault cost nothing, because a failure upstream of a hierarchy
+  does not cut the flow of capacity nodes inside it (Raptor 7, #823), so
+  the model is right on either engine (`raptor fev SolarFarm1.rbds --fail
+  Feeder_A --capacity`: 25,000 of 50,000). Five combiner boxes of
+  1,000 kW a station (was ten of 500 kW): the fan from Strings_NN drew
+  links through blocks. Every number rerun (today 98.82 -> 98.69 %,
+  string 99.53 -> 99.40 %; the option differences hold). Step 2's hand
+  sum now has the feeders and the cleanings that run past dawn (1.305 %
+  against the run's 1.307 %). The spares are decided by a one-for-one
+  Poisson count (the model's pool, ESO plus SLO, averages 3.3 in stock):
+  hold 2 or 3. String inverters net of 2 spares $384,000 against
+  $300,000; not worth it if a central inverter trips once in 18 months
+  (break-even 14.5 months). TIP: costs to 0 (Block Defaults, red cost,
+  lost flow), rates linked on Station_01 before copying (needs the
+  #824 GUI fixes), the PM boxes, Day first. GUI What If step for weekly
+  cleaning. Sweep pictures: Reliability, MTBDE, MDT, System failures
+  unticked so both added columns show.

@@ -528,5 +528,5 @@ too, as in Recipe 2.
   signs what leaves the team.
 
 Next chapter: the last capstone. A board asks four questions about a
-desert solar plant, and you answer them with everything in the book
-(<<ch-capstone-solar>>).
+desert solar plant, and you answer them with the tools of the whole
+book (<<ch-capstone-solar>>).

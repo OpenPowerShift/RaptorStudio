@@ -17479,8 +17479,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Proyecto final: ¿qué entregará la planta del desierto?</translation>
     </message>
     <message>
-      <source>Capstone: string inverters and their spares</source>
-      <translation>Proyecto final: inversores de string y sus repuestos</translation>
+      <source>Capstone: central or string inverters?</source>
+      <translation>Proyecto final: ¿inversores centrales o de string?</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19207,11 +19207,11 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Flota de aviones — salidas retenidas</translation>
     </message>
     <message>
-      <source>Desert solar farm — central inverters</source>
+      <source>Desert solar plant — central inverters</source>
       <translation>Planta solar en el desierto — inversores centrales</translation>
     </message>
     <message>
-      <source>Desert solar farm — string inverters</source>
+      <source>Desert solar plant — string inverters</source>
       <translation>Planta solar en el desierto — inversores de string</translation>
     </message>
     <message>

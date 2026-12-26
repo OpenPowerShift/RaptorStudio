@@ -2018,10 +2018,14 @@ w._give_canvas_room(force=True)
 # of `raptor run -j 2`, check_numbers): Rate @Inverter_response from 12
 # to 72 in 6 values, then Rate @Clean_interval from 168 to 672 in 4
 # values, 100 trials each, the Delivered capacity fraction and Grand
-# total columns ticked. The chart's Plot list offers only the default
-# measures, so it stays on Availability (flat: the nights). About 6 and
+# total columns ticked and Reliability, MTBDE, MDT and System failures
+# unticked, so the table shows Value, Availability, Delivered capacity
+# fraction and Grand total without scrolling. The chart's Plot list
+# offers only the default measures, so it stays on Availability (flat:
+# the nights). About 6 and
 # 4 runs of about 25 s each on 8 cores.
 from raptor.gui.ui.batch_dialogs import SweepDialog as _Sweep113  # noqa: E402
+from PySide6.QtWidgets import QSplitter as _Split113  # noqa: E402
 w.reset_layout()
 _settle(0.3)
 w._advisor_dock.hide()
@@ -2041,8 +2045,11 @@ for _rate113, _lo113, _hi113, _n113, _name113 in (
     _sw113._to.setValue(_hi113)
     _sw113._points.setValue(_n113)
     _sw113._trials.setValue(100)
+    for _m113 in ("Reliability", "MTBDE", "MDT", "System_Failures"):
+        _sw113._toggle_table_metric(_m113, False)   # Columns…, unticked
     _sw113._toggle_table_metric("Capacity_Weighted_Availability", True)
     _sw113._toggle_table_metric("Grand_Total", True)
+    _sw113.findChild(_Split113).setSizes([680, 500])
     _sw113.show()
     _study(_sw113, _sw113._start, timeout=1800)
     _sw113._show_results()
