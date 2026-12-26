@@ -73,6 +73,8 @@ include::chapters/ch-capstone-flight.adoc[]
 
 include::chapters/ch-cli.adoc[]
 
+include::chapters/ch-model-management.adoc[]
+
 include::chapters/ch16-mcp.adoc[]
 
 include::chapters/appendix-glossary.adoc[]

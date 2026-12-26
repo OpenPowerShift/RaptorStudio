@@ -7133,7 +7133,7 @@ Prompts are reusable starting points a client can offer as a slash command or te
 
 ## Book and guide
 
-The tutorial book has **30 chapters**; the MCP chapter is book chapter 30 of 30 (source `new_docs/chapters/ch16-mcp.adoc`).  The hand-written [MCP guide](MCP.md) covers install, client configuration, concepts and worked task recipes.
+The tutorial book has **31 chapters**; the MCP chapter is book chapter 31 of 31 (source `new_docs/chapters/ch16-mcp.adoc`).  The hand-written [MCP guide](MCP.md) covers install, client configuration, concepts and worked task recipes.
 
 ## Reporting problems
 

@@ -120,6 +120,20 @@ _SECONDS: dict = {}
 #
 # So the cheap rows got cheaper and the expensive rows are honest about
 # why they did not. `None` still means "use the file's own NumRuns".
+#: ch-model-management: what the AWB file keeps of Hillside's waits: none.
+#: Hillside-2027Q1 with every block's waits before and after repair set
+#: to a fixed 0 h (the reliability review's share-safe copy with its
+#: pre/post logistics delays removed). Crew_response 0, not 9: the rate
+#: links write the crew wait back into Param1#1 after the block columns.
+_NO_WAITS = {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0, "Param3#1": 0,
+             "Post-LDTDist": 19, "Param1#2": 0, "Param2#2": 0, "Param3#2": 0}
+_HILLSIDE_Q1_NO_WAITS = {
+    **{f"{part}_{t:02d}": dict(_NO_WAITS)
+       for part in ("Gearbox", "Bearing", "Generator", "Converter",
+                    "Control", "Yaw") for t in range(1, 13)},
+    **{f"Pitch_{t:02d}": {**_NO_WAITS, "FParam1": 3500} for t in range(1, 13)},
+}
+
 REGISTRY = [
     ("Lantern1.rbds", "Reliability", 0.38, 0.02, 2000, "README: reliability @48h"),
     ("Gauge1.rbds", "Reliability", 0.73, 0.01, None, "ch-first-model: reliability @2160h, 1000 trials (exact 0.750)"),
@@ -470,6 +484,17 @@ REGISTRY = [
     ("WindFarm9.rbds", "Mean_Flow", 42066.43, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=15: CWA 0.97376 (quoted)", {"rate": {"Crew_response": 15}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
     ("WindFarm9.rbds", "Mean_Flow", 41910.78, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=21: CWA 0.970157 (quoted; 0.00016 above 0.97, under 1 SE: on the line)", {"rate": {"Crew_response": 21}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
     ("WindFarm9.rbds", "Mean_Flow", 41787.75, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=27: CWA 0.967309 (quoted); slope 9 to 27 h (0.976442 - 0.967309) / 18 x 8,760 = 4.4 h a year an hour of wait (quoted), x $907 = $4,000 (quoted; hand 12 x 8,760 x (1/4,400 + 1/17,600 + 1/6,000 + 1/22,000) = 52.2 crew jobs, 58.3 after the update, / 12 = 4.9 h); 97 % crossed at 21 + 6 x 0.000157 / 0.002848 = 21.3 h (quoted about 21 h). A sweep without --timeout stopped at the 10-minute default with this row at 85 of 200 trials (0.967185, exit 5; quoted warning)", {"rate": {"Crew_response": 27}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    # ch-model-management: the same two models in the GUI (Hillside.rbdz,
+    # Run panel Trials 200, any core count above 1 = -j 2), each kept as a
+    # version with its results. The share-safe copy (names kept or
+    # replaced) and its Raptor 7 .rbd give these digits too (raptor run
+    # -n 200 -j 2 on the derived files, checked by hand, not gated: the
+    # files are made in the chapter).
+    ("WindFarm9.rbds", "Mean_Flow", 42226.02, 0.5, 200, "ch-model-management: version Board approval: 9 h call-out, CWA 0.977454 (quoted about 0.977454, 97.75 %, and 0.97745 in the version description; Open as Copy shows it with no run)", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Mean_Flow", 42182.29, 0.5, 200, "ch-model-management: version 2027 Q1 data pack, CWA 0.976442 (quoted about 0.976442, 97.64 %; the share-safe copy and its .rbd: the same digits); (0.977454 - 0.976442) x 8,760 = 8.9 whole-farm h a year (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Availability", 0.998003, 0.000002, 200, "ch-model-management Q3: the copy's availability 0.99800 (SE 0.00013, quoted); the AWB file read back into RAPTOR Studio (raptor convert shared.awb back.rbds, sidecar beside it; not gated): 0.998147 (SE 0.00008, quoted 0.99815); difference 0.00014, SE sqrt(0.00013^2 + 0.00008^2) = 0.00015, about 0.9 SE (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Mean_Flow", 42602.33, 0.5, 200, "ch-model-management: the copy with the waits at 0, as the .awb carries them: CWA 0.986165 (quoted 0.9862), +0.0097 = 85 whole-farm h a year (quoted), about 40 % of the 206 h lost (quoted), ten times the data pack's 8.9 h (quoted)", {"rate": {"Crew_response": 0}, "jobs": 2, "block": _HILLSIDE_Q1_NO_WAITS}),
+    ("WindFarm9.rbds", "Availability", 0.997973, 0.000002, 200, "ch-model-management: the copy with the waits at 0: availability 0.997973 (quoted -0.00003 against 0.998003, 0.2 SE: the waits are on turbine parts only)", {"rate": {"Crew_response": 0}, "jobs": 2, "block": _HILLSIDE_Q1_NO_WAITS}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
