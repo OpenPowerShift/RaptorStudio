@@ -164,7 +164,8 @@ In this chapter, a *request* is what the engineer types. We made each
 *tool call* with an MCP client, to show the calls that an assistant
 makes for the request. The calls and their *results* are real, but a
 real assistant can choose other calls or arguments. `...` marks text
-that is left out of a call or a result, and your ids differ. The boxes
+that is left out of a call or a result, the results are shown without
+their Markdown marks, and your ids differ. The boxes
 titled *An answer an assistant might give* are examples that we wrote.
 They are not output.
 
@@ -186,7 +187,7 @@ start_run(model_id="m_5c356f1c", num_runs=200, workers=2, attribution=true)
 ----
 
 ----
-Started job `job_478b30376b` for 200 run(s) of the model's run length. Poll `run_status` with that id.
+Started job job_478b30376b for 200 run(s) of the model's run length. Poll run_status with that id.
 ----
 
 Then it asks for the progress until the job is done, about 50 s later:
@@ -196,7 +197,7 @@ run_status(job_id="job_478b30376b")
 ----
 
 ----
-Job `job_478b30376b`: **running** — 79/200 runs, 20.0s elapsed, about 30s left
+Job job_478b30376b: running — 79/200 runs, 20.0s elapsed, about 30s left
 ----
 
 ----
@@ -204,7 +205,7 @@ run_status(job_id="job_478b30376b")
 ----
 
 ----
-Job `job_478b30376b`: **done** — 200/200 runs, 52.7s elapsed, run `r_909443fb`
+Job job_478b30376b: done — 200/200 runs, 52.7s elapsed, run r_909443fb
 ----
 
 Then the drivers:
@@ -414,7 +415,7 @@ render_diagram(model_id="m_5c356f1c")
 ----
 
 ----
-Diagram of **Hillside** — 1184×1600 px, 22 element(s) in view. Label text ≈ 6.1 px (NOT legible — zoom in on a subsystem with zoom_to). ...
+Diagram of Hillside — 1184×1600 px, 22 element(s) in view. Label text ≈ 6.1 px (NOT legible — zoom in on a subsystem with zoom_to). ...
 ----
 
 The PNG is in the workspace. Its labels are too small, so a good
