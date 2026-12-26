@@ -20511,6 +20511,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>编辑流量字段</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>将副本链接到速率</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>从库更新</translation>
     </message>
@@ -24717,6 +24721,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>已丢弃 %1 个对未复制元素的依赖关系</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>已添加复制字段使用的速率 %1</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>此模型中没有速率 %1；复制的字段保留其数值，但不再链接</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>

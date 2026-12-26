@@ -1378,6 +1378,7 @@
 "about %1 hours": [],
 "about %1 minutes": [],
 "about %1 seconds": [],
+"added rate(s) %1 that the copied fields use": [],
 "after %1 runs: %2": [],
 "age%1: the line is the fitted chance of having failed by then, the dots your answers": [
 -1
@@ -1430,6 +1431,7 @@
 201
 ],
 "random streams: %1": [],
+"rate(s) %1 are not in this model; the copied fields keep their numbers without the link": [],
 "row %1: both cells must be numbers": [],
 "row %1: the share must be between 0 and 100 %": [],
 "run %1 %2 is outside the configured runs (1 to %3); it can never be true.": [],

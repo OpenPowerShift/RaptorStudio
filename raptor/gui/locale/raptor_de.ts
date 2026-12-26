@@ -20511,6 +20511,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Flussfeld bearbeiten</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>Kopien mit Raten verknüpfen</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>Aus Bibliothek aktualisieren</translation>
     </message>
@@ -24717,6 +24721,14 @@ Vollständiger Text: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>%1 Abhängigkeit(en) von nicht kopierten Elementen wurden verworfen</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>Rate(n) %1 hinzugefügt, die die kopierten Felder verwenden</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>Rate(n) %1 gibt es in diesem Modell nicht; die kopierten Felder behalten ihre Zahlen ohne die Verknüpfung</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>

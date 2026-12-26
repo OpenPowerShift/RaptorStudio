@@ -20511,6 +20511,10 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Editar campo de fluxo</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>Vincular as cópias às taxas</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>Atualizar da biblioteca</translation>
     </message>
@@ -24717,6 +24721,14 @@ Texto completo: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>%1 dependência(s) de elementos não copiados foram descartadas</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>taxa(s) %1 usada(s) pelos campos copiados foram adicionadas</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>a(s) taxa(s) %1 não está(ão) neste modelo; os campos copiados mantêm seus números sem o vínculo</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>

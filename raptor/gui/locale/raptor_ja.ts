@@ -20511,6 +20511,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>フロー項目を編集</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>コピーを率にリンク</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>ライブラリから更新</translation>
     </message>
@@ -24717,6 +24721,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>コピーされなかった要素への依存関係 %1 件を破棄しました</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>コピーしたフィールドが使う率 %1 を追加しました</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>率 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>

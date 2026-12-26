@@ -1884,6 +1884,42 @@ class BlockCellsCmd(_ViewCmd):
         self._apply(False)
 
 
+class RateLinksCmd(_ViewCmd):
+    """Swap the model's rate links and rates (`RbdFile.formulas`,
+    `RbdFile.rates`): the links a paste puts on its copies, and a rate it
+    brings from another model. The copies' cells already hold the linked
+    values, so nothing else changes."""
+
+    needs_rule_check = False
+
+    def __init__(self, view, after_formulas: dict, after_rates: list,
+                 text: str = "Link copies to rates") -> None:
+        super().__init__(view, text)
+        rbd = view._rbd_ref
+        self._before = (copy.deepcopy(dict(rbd.formulas or {})),
+                        copy.deepcopy(list(rbd.rates or [])))
+        self._after = (copy.deepcopy(dict(after_formulas)),
+                       copy.deepcopy(list(after_rates)))
+
+    def _apply(self, state) -> None:
+        rbd = self._v._rbd_ref
+        # in place: a dialog or the Inspector may hold these objects
+        if rbd.formulas is None:
+            rbd.formulas = {}
+        rbd.formulas.clear()
+        rbd.formulas.update(copy.deepcopy(state[0]))
+        if rbd.rates is None:
+            rbd.rates = []
+        rbd.rates[:] = copy.deepcopy(state[1])
+        self._done()
+
+    def redo(self) -> None:
+        self._apply(self._after)
+
+    def undo(self) -> None:
+        self._apply(self._before)
+
+
 class AdvisorStateCmd(_ViewCmd):
     """Ignore or restore an Advisor finding: swaps the model's `advisor`
     state (dismissed findings and their reasons). No data rule reads it."""

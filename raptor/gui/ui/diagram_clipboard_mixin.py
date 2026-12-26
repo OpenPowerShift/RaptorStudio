@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QApplication,
 )
 
+from raptor.core import rate_links
 from raptor.core.edit import clipboard_payload
 from raptor.core.edit import paste_special
 from raptor.core.edit.clipboard_plan import (
@@ -166,6 +167,26 @@ class ClipboardMixin(_Base):
                     parsed[0], new,
                     str(item.get("text") or "").replace("~", "\n"))
 
+    def _pasted_links(self, buffer, plan) -> rate_links.PastedLinks | None:
+        """The rate links the copies take (#824: copies used to keep the
+        plain number, so a rate sweep changed only the original). Fills the
+        copies' linked cells in `plan.new_rows`, so call it before their
+        rows are added."""
+        return rate_links.pasted(self._rbd_ref, buffer,
+                                 rate_links.paste_id_maps(buffer, plan),
+                                 plan.new_rows)
+
+    def _push_pasted_links(self, links: rate_links.PastedLinks | None
+                           ) -> None:
+        """Put the copies' rate links in the current undo macro."""
+        if links is None:
+            return
+        rbd = self._rbd_ref
+        if (links.formulas != dict(rbd.formulas or {})
+                or links.rates != list(rbd.rates or [])):
+            from raptor.gui.ui.diagram_commands import RateLinksCmd
+            self._stack.push(RateLinksCmd(self, links.formulas, links.rates))
+
     def _selection_lists(self):
         """(blocks, regular nodes, events, hierarchies) selected on canvas."""
         selected = self.selected_elements()
@@ -240,6 +261,8 @@ class ClipboardMixin(_Base):
         # items (they have no home in the element rows).
         comments += [(kind, dict(item)) for kind, item in buffer
                      if kind == "comment"]
+        links = self._pasted_links(
+            buffer + rate_links.buffer_items(self._rbd_ref, buffer), plan)
         self._stack.beginMacro("Duplicate elements")
         try:
             for kind in ("block", "node", "event", "hier"):
@@ -249,6 +272,7 @@ class ClipboardMixin(_Base):
                 self._stack.push(AddCmd(self, "link", plan.link_rows))
             self._push_pasted_tags(tagged)
             self._push_pasted_comments(comments, plan.id_maps)
+            self._push_pasted_links(links)
         finally:
             self._stack.endMacro()
         self._scene.clearSelection()
@@ -374,7 +398,8 @@ class ClipboardMixin(_Base):
             return 0
         from raptor.core import tags as tag_model
         buffer = (buffer + tag_model.buffer_items(self._rbd_ref, buffer)
-                  + paste_special.comment_items(self._rbd_ref, buffer))
+                  + paste_special.comment_items(self._rbd_ref, buffer)
+                  + rate_links.buffer_items(self._rbd_ref, buffer))
         self._paste_buffer = buffer
         self._publish_clip(buffer)
         self.paste_state_changed.emit()
@@ -566,6 +591,14 @@ class ClipboardMixin(_Base):
         if lost:
             notes.append(f"{lost} dependency(ies) on elements that were not "
                          "copied were dropped")
+        links = self._pasted_links(buffer, plan)
+        if links is not None and links.added:
+            shown = rate_links.shown_names(links.added)
+            notes.append(f"added rate(s) {shown} that the copied fields use")
+        if links is not None and links.missing:
+            shown = rate_links.shown_names(links.missing)
+            notes.append(f"rate(s) {shown} are not in this model; the "
+                         "copied fields keep their numbers without the link")
 
         # Pasted content, not typed input: Raptor 7's PasteObject checks only
         # the edition's block limit and hierarchy depth, not the dialog or
@@ -618,6 +651,7 @@ class ClipboardMixin(_Base):
                 self._push_pasted_tags(
                     tag_model.pasted(self._rbd_ref, buffer, plan.id_maps))
                 self._push_pasted_comments(buffer, plan.id_maps)
+                self._push_pasted_links(links)
             finally:
                 self._stack.endMacro()
         if self._stack.count() == steps_before:
