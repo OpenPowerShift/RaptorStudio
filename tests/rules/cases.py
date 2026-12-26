@@ -1478,6 +1478,14 @@ CASES: list[Case] = [
                   block("A", 25, 5, **pm(20, 5, pm_fail_reset=1),
                         **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=0.0)), length=40),
          {"A": "0 Good, 10 PM, 15 Good, 30 Repairing, 35 Good"}, 0.75),
+    Case("PeakStockLastsNoTime", "spares",
+         "The highest stock counts a spare that is taken at the moment it arrives.",
+         "A spare arrives every 10. A fails at 10 and takes it at once, so the stock goes 0, 1, 0: highest 1, "
+         "mean 0. The run ends at 15 with nothing on the shelf.",
+         series(block("A", 10, 3, **SHELF), length=15,
+                **pool(0, new_spares=1, arrive_every=10.0, rso=1)),
+         {"A": "0 Good, 10 Repairing, 13 Good"}, 0.8,
+         {"SparePool_Sparing_Information Shelf": "0 1 0 0.00 1 0 0"}),
     # ---- One standby group behind another -------------------------------------
     Case("BackupFailsInUse", "standby",
          "A backup that fails while it is in use hands over to its own spare.",

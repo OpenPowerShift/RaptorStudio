@@ -4,7 +4,8 @@ from __future__ import annotations
 
 def test_pool_max_stock_counts_the_level_reached_at_the_run_end_instant() -> None:
     """`LadL2Pool` (real 2026-10-01): a restock of 2 landing at exactly the run length (stock 10 -> 12) gives
-    MaxStock 12. A level set and replaced within one instant mid-run is still never recorded."""
+    MaxStock 12. A level that is replaced at the same moment counts too (rule case `PeakStockLastsNoTime`,
+    captured in Raptor 7). Only a starting level that is replaced at once does not."""
     from raptor.core.engine.pool import ResourceQueue
 
     clock = {"t": 0.0}
@@ -21,4 +22,11 @@ def test_pool_max_stock_counts_the_level_reached_at_the_run_end_instant() -> Non
     q2.release_kinds(5)                      # 10 -> 15 ...
     q2.request(1, 5)                         # ... and straight back to 10 in the same instant
     clock["t"] = 50.0
-    assert q2.stock_extremes(50.0)[1] == 10  # the 15 was held for zero time and never counts
+    assert q2.stock_extremes(50.0)== (10, 15)
+
+    clock["t"] = 0.0
+    q3 = ResourceQueue(resources=10, time_fn=lambda: clock["t"])
+    q3.begin_run(10)
+    q3.request(1, 4)                         # the starting 10 lasts no time
+    clock["t"] = 50.0
+    assert q3.stock_extremes(50.0) == (6, 6)
