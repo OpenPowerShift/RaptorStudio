@@ -624,3 +624,56 @@ def test_sweep_plot_draws_no_band_for_a_measure_without_an_se(win):
         assert not d._chart.grab().isNull()
     finally:
         d.close()
+
+
+def test_a_spare_pool_can_be_swept():
+    """#824: the Sweep could change blocks, nodes and rates but no spare
+    pool. A pool offers its stock and the numbers of each ordering
+    strategy that is on, as `--set pool:` paths."""
+    from raptor.api.paths import planned_changes
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui.ui.batch_dialogs import element_choices, invalid_value
+    rbd = load_rbds("new_docs/models/DC1.rbds")      # RSO and ESO on, SLO off
+    targets = dict(element_choices(rbd))["Spare pool  CRAC_Spares"]
+    by_label = {t.label: t for t in targets}
+    assert list(by_label) == [
+        "Initial stock", "New spares per order", "New spares arrive every",
+        "Emergency shipping time", "Spare purchase cost",
+        "Emergency shipping cost"]
+    stock = by_label["Initial stock"]
+    assert (stock.path, stock.current, stock.integer, stock.lo) == (
+        "pool:CRAC_Spares.stock", 3.0, True, 0)
+    assert by_label["New spares arrive every"].current == 720.0
+    # Every path is one `--set pool:` takes.
+    for t in targets:
+        cells = planned_changes(rbd, [f"{t.path}={int(t.current) + 1}"])
+        assert len(cells["cells"]) == 1, t
+    assert invalid_value(rbd, stock, ["0", "5"]) is None
+    why = invalid_value(rbd, by_label["New spares per order"], ["0", "2"])
+    assert why and "Can't sweep to 0" in why
+
+    rbd.section("SPARE_POOL_DATA").rows[0]["SLO"] = "1"
+    labels = [t.label for t in dict(element_choices(rbd))[
+        "Spare pool  CRAC_Spares"]]
+    assert {"Order level", "Order quantity", "SLO delivery time"} <= set(labels)
+
+
+def test_a_spare_pool_sweep_runs(win, monkeypatch):
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui import cores
+    monkeypatch.setattr(cores, "chosen", lambda: 1)
+    path = "new_docs/models/DC1.rbds"
+    win._load_into_app(load_rbds(path), path)
+    d = win._open_sweep_dialog()
+    assert d.select("Spare pool  CRAC_Spares", "Initial stock")
+    d._from.setValue(0)
+    d._to.setValue(2)
+    assert d._values() == ["0", "1", "2"]
+    d._trials.setValue(3)
+    d._start()
+    _wait(lambda: d._job.done)
+    d._poll()
+    assert [r["label"] for r in d._job.results] == ["0", "1", "2"]
+    assert all(not r.get("error") for r in d._job.results), d._job.results
+    assert d._chart.x_label == "CRAC_Spares — Initial stock"
+    assert win._rbd.section("SPARE_POOL_DATA").rows[0]["Stock"] == "3"

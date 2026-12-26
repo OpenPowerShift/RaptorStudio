@@ -2485,8 +2485,8 @@
       <translation>現在の実行の完了後に停止します…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノードがありません。</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -19581,6 +19581,34 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>システムのフロー損失コスト</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>1 回の発注の新しい予備品数</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>新しい予備品の到着間隔</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>緊急配送時間</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>発注点</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>発注量</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO の納期</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>予備品の購入コスト</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>スイープする数値を選択してください。</translation>
     </message>
@@ -22039,40 +22067,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>定期発注 (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>1 回の発注の新しい予備品数</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>新しい予備品の到着間隔</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>緊急発注 (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>緊急配送時間</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>在庫水準発注 (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>発注点</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>発注量</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO の納期</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>予備品の購入コスト</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24085,6 +24085,10 @@ Keep going with %2?</source>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに率をスイープしてください</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>予備品プール  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>

@@ -228,6 +228,49 @@ def _node_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
     return out
 
 
+#: A spare pool's sweepable numbers: (label, path field, column, whole
+#: number, lowest value, the strategy that must be on). The labels are
+#: the Spare Pools window's.
+_POOL_NUMBERS = (
+    ("Initial stock", "stock", "Stock", True, 0, None),
+    ("New spares per order", "new_spares", "NewSp", True, 1, "RSO"),
+    ("New spares arrive every", "arrive_every", "ArriveEvery", False, 0, "RSO"),
+    ("Emergency shipping time", "emer_time", "EmerTime", False, 0, "ESO"),
+    ("Order level", "level", "Level", True, 0, "SLO"),
+    ("Order quantity", "quantity", "Quan", True, 1, "SLO"),
+    ("SLO delivery time", "slo_time", "SLOTime", False, 0, "SLO"),
+    ("Spare purchase cost", "spare_cost", "SpCost", False, 0, None),
+    ("Emergency shipping cost", "emer_ship_cost", "emerShipCost", False, 0,
+     "ESO"),
+)
+
+
+def _pool_rows(rbd) -> list[dict]:
+    try:
+        return rbd.section("SPARE_POOL_DATA").rows
+    except KeyError:
+        return []
+
+
+def _pool_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
+    """Spare pools: the stock, and the numbers of each ordering strategy
+    that is on (a number of one that is off changes nothing, as the Spare
+    Pools window greys it). `raptor run --set pool:` reaches the same."""
+    from raptor.core.fileio.typed import cell_truthy
+    out = []
+    for row in _pool_rows(rbd):
+        name = str(row.get("PoolName", "")).strip()
+        if not name:
+            continue
+        targets = [
+            SweepTarget(label, f"pool:{name}.{field}", _f(row.get(col)),
+                        integer=whole, lo=low)
+            for label, field, col, whole, low, needs in _POOL_NUMBERS
+            if needs is None or cell_truthy(row.get(needs))]
+        out.append((f"Spare pool  {name}", targets))
+    return out
+
+
 def _home(rbd, targets: list[SweepTarget]) -> int | None:
     """The hierarchy a sweep choice's element sits in (None for a rate,
     which belongs to the whole model)."""
@@ -239,7 +282,8 @@ def _home(rbd, targets: list[SweepTarget]) -> int | None:
 
 def element_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
     """[(element label, its sweepable numbers)], rates first, then blocks,
-    then k-of-n nodes. An element with nothing to sweep is left out."""
+    then k-of-n nodes, then spare pools. An element with nothing to sweep
+    is left out."""
     formulas = getattr(rbd, "formulas", None) or {}
     rows = _rows(rbd, "BLOCK_DATA")
     names = [row.get("blockName", row.get("ID")) for row in rows]
@@ -249,7 +293,7 @@ def element_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
                _block_targets(row, formulas))
               for row, n in zip(rows, names)]
     return (_rate_choices(rbd) + [b for b in blocks if b[1]]
-            + _node_choices(rbd))
+            + _node_choices(rbd) + _pool_choices(rbd))
 
 
 def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
@@ -258,6 +302,8 @@ def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
     above its maximum...). None when every value is fine."""
     import re
     from raptor.core.distro_rules import validate_distro_params
+    if target.path.startswith("pool:"):
+        return _invalid_pool_value(rbd, target, values)
     m = re.match(r"block:(\d+)\.(fail|repair)_params\[(\d)\]$", target.path)
     if not m:
         return None
@@ -277,6 +323,29 @@ def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
             why = why.strip()
             return (f"Can't sweep to {v}: {why[0].lower()}{why[1:]} "
                     f"({target.label}). Change the range.")
+    return None
+
+
+def _invalid_pool_value(rbd, target: SweepTarget,
+                        values: list[str]) -> str | None:
+    """A spare-pool value the Spare Pools window would refuse, such as an
+    SLO delivery time of 0: the rules `--set pool:` applies too."""
+    from raptor.api.paths import aux_column, parse_path
+    from raptor.core.input_rules import dialog_row_violations
+    p = parse_path(target.path)
+    column = aux_column("pool", p.field)
+    row = next((r for r in _pool_rows(rbd)
+                if str(r.get("PoolName", "")).strip() == p.selector), None)
+    if row is None or column is None:
+        return None
+    before = {v.key for v in dialog_row_violations("SPARE_POOL_DATA", row)}
+    for v in values:
+        trial = {**row, column: v}
+        for problem in dialog_row_violations("SPARE_POOL_DATA", trial):
+            if problem.key not in before:
+                why = problem.message.strip()
+                return (f"Can't sweep to {v}: {why[0].lower()}{why[1:]} "
+                        f"({target.label}). Change the range.")
     return None
 
 
@@ -800,8 +869,8 @@ class SweepDialog(_BatchDialog):
         self._element.currentIndexChanged.connect(self._fill_fields)
         self._field.currentIndexChanged.connect(self._fill_range)
         if not self._choices:
-            self._now.setText("This model has no rates, block parameters or "
-                              "k-of-n nodes to sweep.")
+            self._now.setText("This model has no rates, block parameters, "
+                              "k-of-n nodes or spare pools to sweep.")
             self._run_btn.setEnabled(False)
         else:
             self._fill_fields()
