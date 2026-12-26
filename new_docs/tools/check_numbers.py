@@ -48,7 +48,8 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 #    "resource": {resource name: {column: value}}, "rate": {name: value},
 #    "block": {block name: {column: value}}, "node": {node name: {column: value}},
 #    "event": {event name: {column: value}},
-#    "link": {block name: {column: value}}}
+#    "link": {block name: {column: value}},
+#    "out_of_service": {block name: "cut" or "linked"}}
 # They change the loaded copy only, as the reader's Save As copy does.
 # "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
 # Level, Quan, SLOTime, ...), as the reader's Spare Pools window does
@@ -419,6 +420,17 @@ REGISTRY = [
     ("Hospital5Common.rbds", "Reliability", 0.9994, 0.0001, None, "ch-events: start all three, dual controller and weekly tests, beta 2 % (starts 0.985, Common_Start 0.9997), 0.9994 (SEM 0.00024); hand 0.9995 x (1 - 0.015^3) x 0.9997 = 0.999197 (1 in 1,240)", {"event": {"ATS_Transfer": {"failVal": 0.9995}, "Common_Start": {"failVal": 0.9997}, "Start_A": {"failVal": 0.985}, "Start_B": {"failVal": 0.985}, "Start_C": {"failVal": 0.985}}}),
     ("Hospital5.rbds", "Availability", 0.9999951, 0.0000002, None, "ch-events: the failure to transfer at each mains failure, 200 runs 1 core 0.99999514 = 2.55 min a year (SEM 0.00000023 = 0.12 min) against Hospital3Fixed 2.48 (+0.07, SE 0.18 unpaired: noise; hand +0.24 = 4 x 0.002 x 30 min)"),
     ("Hospital5.rbds", "Availability", 0.999952, 0.000002, 20, "ch-events: the check with an exaggerated value (Nothing 80 %, Failure 20 %), 20 runs 1 core 0.999952 = 25 min a year (SE 1.8; hand 2.5 + 4 x 0.2 x 30 = 26.5)", {"block": {"ATS": {"DepNothing": 80, "DepFail": 20}}}),
+    # ch-phasing: Airliner1, one regional airliner flight after flight
+    # (20 trials of 1,000 flights, cycle-terminated). Reliability is
+    # flights completed over flights scheduled; Conditional_Reliability
+    # flights completed over flights that left the gate (the system not
+    # red at the start of Taxi_Out); dispatch = their ratio.
+    ("Airliner1.rbds", "Reliability", 0.9964, 0.0001, None, "ch-phasing: no MEL relief (taxi out 3 of 3), 20 x 1,000 flights 1 core 0.9964 (SEM 0.00074): flights scheduled that left and ended normally"),
+    ("Airliner1.rbds", "Conditional_Reliability", 0.99965, 0.00002, None, "ch-phasing: no relief, flights that left and ended normally 0.999648 (SEM 0.00017); dispatch 0.9964 / 0.99965 = about 0.9967 (1 in 310 departures held); hand 3 x 1.75/3000 faults a flight x 1.84 departures missed each = 0.0032 (1 in 310); the losses are returns to the gate, hand 3 x 0.2/3000 = 1 in 5,000"),
+    ("Airliner1.rbds", "Conditional_Reliability", 0.99965, 0.00002, None, "ch-phasing Q5: Hyd_Need k=3 in Turnaround (non-mission): the same 0.9964 and 0.999648, the same draws", {"node": {"Hyd_Need": {"P001": "3"}}}),
+    ("Airliner1Relief.rbds", "Reliability", 1.0, 0.000001, None, "ch-phasing: MEL relief (taxi out 2 of 3), 20,000 flights: no flight held, none lost (hand: held only with two systems down, about 1 in 400,000; lost 1 in 230,000: 0.32 % of flights leave with one system inoperative x 1/910, plus 1 in 1.1 million)"),
+    ("Airliner1Relief.rbds", "Conditional_Reliability", 0.998895, 0.00002, None, "ch-phasing: relief, Hyd_2 out of service (Cut): flights that left and ended normally 0.998895 (SEM 0.00031); exact (Landing, 2 of 3, ignore repairs, 1.65 h) and hand exp(-2 x 1.65/3000) = 0.998901 (1 in 910); one-phase product 1 in 4,300; of the 1 in 910, returns to the gate 1 in 7,500 (taxi) and non-normal landings exp(-2 x 1.45/3000) = 0.9990338 (exact, Landing at 1.45 h), 1 in 1,040", {"out_of_service": {"Hyd_2": "cut"}}),
+    ("Airliner1Relief.rbds", "Reliability", 0.9969, 0.0001, None, "ch-phasing: relief, Hyd_2 cut: 0.9969 (SEM 0.00078); dispatch 0.9969 / 0.998895 = 0.9980 (1 in 500 held: Hyd_1 or Hyd_3 also inoperative; hand 2 x 1.75/3000 x 1.84 = 1 in 465)", {"out_of_service": {"Hyd_2": "cut"}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -483,12 +495,27 @@ def _apply_overrides(f, overrides):  # noqa: C901
             rates[name]["value"] = float(value)
         propagate_rates(f)
     _apply_element_overrides(f, overrides)
+    _apply_out_of_service(f, overrides.get("out_of_service", {}))
     ages = dict(overrides.get("start_age", {}))
     for block in f.sections["BLOCK_DATA"].rows:
         if block.get("blockName") in ages:
             block["_StartAge"] = f"{float(ages.pop(block['blockName'])):.6f}"
     if ages:
         raise KeyError(f"no block named {', '.join(sorted(ages))}")
+
+
+def _apply_out_of_service(f, states):
+    """"out_of_service" takes {block name: "cut" or "linked"}, as the
+    canvas's right-click Out of Service menu does (ch-phasing)."""
+    if not states:
+        return
+    blocks = {row.get("blockName"): row for row in f.sections["BLOCK_DATA"].rows}
+    marks = dict(getattr(f, "out_of_service", None) or {})
+    for name, state in states.items():
+        if name not in blocks:
+            raise KeyError(f"no block named {name}")
+        marks[f"block:{int(float(blocks[name]['ID']))}"] = state
+    f.out_of_service = marks
 
 
 def _apply_trigger_overrides(f, triggers):

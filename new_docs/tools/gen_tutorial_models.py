@@ -1494,6 +1494,92 @@ def hospital5() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ Airliner1
+# ch-phasing: one regional airliner, flight after flight. Each cycle is a
+# turnaround at the gate (non-mission) and one sector of 1.75 h block time
+# in seven mission phases. Three independent hydraulic systems (Hyd_1,
+# Hyd_2: engine-driven pumps; Hyd_3: electric pump), each a fault that
+# makes the system inoperative (pump, leak, low quantity, overheat) about
+# once every 3,000 flight hours: assumed, a typical order for a regional
+# aircraft, rounded. The pumps run only with the engines (stress 0 at the
+# gate, 1 from taxi out to taxi in). Time to restore at the line: the
+# engineer and the part reach the aircraft (fixed 2 h, so a system never
+# comes back in the flight it failed in) and a repair, lognormal mean 3 h,
+# sd 1.5 h. The node Hyd_Need is the need of each phase: the gate Linked
+# (nothing needed); taxi out 3 of 3, the dispatch rule with no MEL relief
+# (a failure before take-off is a return to the gate); take-off and
+# landing 2 of 3 (gear, flaps, brakes, spoilers, steering normal); climb,
+# cruise and descent 1 of 3 (flight controls); taxi in 1 of 3. A trial is
+# 1,000 flights (cycle-terminated); 20 trials.
+#
+# Airliner1Relief: the same with the MEL relief, taxi out 2 of 3 (dispatch
+# with one system inoperative). The chapter's reader makes it in the
+# Phases window.
+#
+# Hand checks (one flight, from pushback): with Hyd_2 inoperative both
+# others must last to the end of the landing, 1.65 h: R = exp(-2 x 1.65 /
+# 3000) = 0.998901 (1 in 910). Per phase alone (2 of 2): take-off 0.05 h
+# 1 in 30,000, landing 0.1 h 1 in 15,000; together 1 in 10,000. All three
+# working: P(2 of 3 lost by 1.65 h) = 3p^2 - 2p^3, p = 1 - exp(-1.65/3000):
+# 9.1e-7, 1 in 1.1 million.
+AIRLINER_PHASES = (("Turnaround", 0, 0.75), ("Taxi_Out", 1, 0.2),
+                   ("Take_Off", 1, 0.05), ("Climb", 1, 0.3),
+                   ("Cruise", 1, 0.7), ("Descent", 1, 0.3),
+                   ("Landing", 1, 0.1), ("Taxi_In", 1, 0.1))
+AIRLINER_NEED = {"Turnaround": "L", "Take_Off": "2", "Climb": "1",
+                 "Cruise": "1", "Descent": "1", "Landing": "2",
+                 "Taxi_In": "1"}
+HYD_SYSTEMS = ("Hyd_1", "Hyd_2", "Hyd_3")
+HYD_MTBF = 3000            # flight hours between faults, each system
+AIRLINER_FLIGHTS = 1000    # flights in one trial
+
+
+def _airliner(name: str, dispatch_k: int) -> dict:
+    need = {**AIRLINER_NEED, "Taxi_Out": str(dispatch_k)}
+    links = [{"from": "start", "to": "Hyd_Split"}]
+    for hyd in HYD_SYSTEMS:
+        links += [{"from": "Hyd_Split", "to": hyd},
+                  {"from": hyd, "to": "Hyd_Need"}]
+    links.append({"from": "Hyd_Need", "to": "end"})
+    stress = ["A: 0.000" if p == "Turnaround" else "A: 1.000"
+              for p, _m, _d in AIRLINER_PHASES]
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 20},
+        "blocks": [{"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+                    **_rep(3, 1.5), "pre_ldt_dist": FIXED,
+                    "pre_ldt_params": [2, 0, 0]} for hyd in HYD_SYSTEMS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Hyd_Split", "type": "regular"},
+                  {"id": 3, "name": "Hyd_Need", "type": "regular",
+                   "k": 2, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER_PHASES],
+        "phase_states": {"Hyd_Need": [need[p] for p, _m, _d in AIRLINER_PHASES],
+                         **{hyd: stress for hyd in HYD_SYSTEMS}},
+        "_post": _mission_flags,
+    }
+
+
+def _mission_flags(rbd) -> None:
+    """Store each phase's Mission flag as 1 or 0, as Raptor 7 does.
+    `build_from_spec` writes "True"/"False", and the Phases window shows
+    "False" as Mission Yes (reported; the engine reads it right)."""
+    for row in rbd.sections["PHASES"].rows:
+        row["Mission"] = "1" if str(row["Mission"]) in ("True", "1") else "0"
+
+
+def airliner1() -> dict:
+    return _airliner("Airliner1", 3)
+
+
+def airliner1_relief() -> dict:
+    return _airliner("Airliner1Relief", 2)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1513,7 +1599,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Hospital4": hospital4, "Hospital4AB": hospital4_ab,
           "Hospital5Lead": hospital5_lead,
           "Hospital5Demand": hospital5_demand,
-          "Hospital5Common": hospital5_common, "Hospital5": hospital5}
+          "Hospital5Common": hospital5_common, "Hospital5": hospital5,
+          "Airliner1": airliner1, "Airliner1Relief": airliner1_relief}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):
