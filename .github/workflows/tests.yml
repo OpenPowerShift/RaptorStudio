@@ -224,9 +224,10 @@ jobs:
     # that expression, as the comment in tests/conftest.py explains.
     runs-on: ubuntu-latest
     # 45, not the matrix's usual 30: the docs gate's 1,000-trial wind-farm
-    # rows cost up to 50 core-minutes each on a runner, and a hash split
-    # cannot balance a handful of cases that size. Shards take 8 to 23
-    # minutes; one that draws two of the WindFarm9 rows needs about 31.
+    # rows are slow and a runner can be busy. Shards should take about 20
+    # minutes: the slow rows are dealt out evenly by their expected time
+    # (`SECONDS_PER_TRIAL` in new_docs/tools/check_numbers.py; before that,
+    # a hash put five of the slowest in shard 1, which needed 37 to 45).
     timeout-minutes: 45
     strategy:
       fail-fast: false

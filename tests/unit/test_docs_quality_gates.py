@@ -100,12 +100,16 @@ def test_check_tools():
     assert check_tools.main() == 0
 
 
-_NUMBER_GROUPS = check_numbers.groups()
+def _number_cases():
+    """One case per simulation. A slow one says roughly how long it takes, so
+    CI can share the slow ones evenly between its jobs."""
+    for label, rows in check_numbers.groups():
+        seconds = check_numbers.cost(rows)
+        yield pytest.param(rows, id=label, marks=[] if seconds is None else [pytest.mark.cost(seconds)])
 
 
 @pytest.mark.long
-@pytest.mark.parametrize("rows", [rows for _id, rows in _NUMBER_GROUPS],
-                         ids=[label for label, _rows in _NUMBER_GROUPS])
+@pytest.mark.parametrize("rows", list(_number_cases()))
 def test_check_numbers(rows):
     """One tutorial model still produces the headline number its
     chapter/README.md quotes, within tolerance. All models use a fixed

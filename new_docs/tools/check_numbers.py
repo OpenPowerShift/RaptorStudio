@@ -605,6 +605,33 @@ def groups():
     return result
 
 
+#: Seconds of one core per trial, for the models whose rows take longest. CI
+#: uses it to share those rows evenly between its `long-checks` jobs, so it only
+#: needs to be roughly right. Add a model here when it shows up in that job's
+#: "slowest 10 durations"; a model that is not here still runs.
+SECONDS_PER_TRIAL = {
+    "Airliner1.rbds": 0.8, "Airliner1Relief.rbds": 1.1,
+    "Hospital1.rbds": 0.05, "Hospital3Fixed.rbds": 0.3, "Hospital4.rbds": 0.45,
+    "Hospital4AB.rbds": 0.6, "Hospital5.rbds": 0.25,
+    "WindFarm2.rbds": 0.45, "WindFarm3.rbds": 0.5, "WindFarm4.rbds": 0.35,
+    "WindFarm5.rbds": 1.0, "WindFarm6.rbds": 1.05, "WindFarm7.rbds": 0.9,
+    "WindFarm8.rbds": 0.8, "WindFarm9.rbds": 0.7,
+}
+
+
+def cost(rows):
+    """About how many seconds one group of `groups()` takes on one core, or
+    None when its model is not in `SECONDS_PER_TRIAL`."""
+    from raptor.core.fileio.rbds import load_rbds
+    name, runs = rows[0][0], rows[0][4]
+    if name not in SECONDS_PER_TRIAL:
+        return None
+    if runs is None:
+        rbd = load_rbds(os.path.join(MODELS, name))
+        runs = int(float(rbd.sections["SYSTEM_DATA"].rows[0]["NumRuns"]))
+    return runs * SECONDS_PER_TRIAL[name]
+
+
 def _run_summary(path, runs_override=None, overrides=None):
     """Load and run a model (native .rbds or legacy .rbd), return
     {metric_name: mean_float} parsed from the Final_Results_Report's
