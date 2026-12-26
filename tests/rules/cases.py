@@ -1389,4 +1389,15 @@ CASES: list[Case] = [
                 triggers=[{"name": "T", "init_used": 0.0, "dist": FIXED, "params": [0.5, 0.0, 0.0],
                            "repeats": 1}]),
          {"A": "0 Good, 0.5 PM, 0.6 Good, 1 PM, 1.1 Good, 1.5 PM, 1.6 Good"}, 0.833333333),
+    Case("NodeStartsTheNextMissionAfresh", "weak link",
+         "A node that spoils one mission can still make the next.",
+         "Missions run 0-30 and 40-55. A is down 25-35, so N spoils the first and makes the second: "
+         "a reliability of a half. Down 10 of 55.",
+         model([block("A", 25, 10)], [node("N")], ["Start>A", "A>N", "N>End"], length=55, system=WEAK,
+               phases=[{"name": "Fly", "mission": 1, "dist": FIXED, "params": [30.0]},
+                       {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]},
+                       {"name": "FlyAgain", "mission": 1, "dist": FIXED, "params": [40.0]}]),
+         {"A": "0 Good, 25 Repairing, 35 Good"}, 0.818181818,
+         {"NODE_RESULTS N": "0.818181818 0.818181818 0.500000000 81.818182 0.000000 18.181818 "
+                            "0.000000 0.000000 0.000000"}),
 ]
