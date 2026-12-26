@@ -30,6 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
+ROW_SECONDS = os.path.join(os.path.dirname(__file__), "row_seconds.json")
+_SECONDS: dict = {}
 
 # (model file, metric name in the SUMMARY/scalar report, expected value in
 #  the metric's own units (a fraction for Reliability/Availability, a count
@@ -603,6 +605,31 @@ def groups():
         label = name if ids[name] == 1 else f"{name}#{ids[name]}"
         result.append((label + ":" + ",".join(e[1] for e in rows), rows))
     return result
+
+
+def row_key(rows):
+    """Names one group of `groups()` by its model, trial count and overrides, so
+    a new row elsewhere in the registry does not rename it."""
+    import hashlib
+    import json
+    name, runs, overrides = rows[0][0], rows[0][4], rows[0][6] if len(rows[0]) > 6 else None
+    settings = json.dumps([runs, overrides], sort_keys=True)
+    return f"{name} {hashlib.md5(settings.encode(), usedforsecurity=False).hexdigest()[:8]}"
+
+
+def cost(rows):
+    """About how many seconds one group takes on one core, or None if its model
+    was never measured. CI shares the rows between its `long-checks` jobs by
+    this, so it only needs to be roughly right. `measure_row_seconds.py` writes
+    the file; a row added since gets the middle value of its model's rows."""
+    import json
+    import statistics
+    if not _SECONDS:
+        with open(ROW_SECONDS, encoding="utf-8") as fh:
+            _SECONDS.update(json.load(fh))
+    key = row_key(rows)
+    same_model = [seconds for other, seconds in _SECONDS.items() if other.split()[0] == rows[0][0]]
+    return _SECONDS.get(key, statistics.median(same_model) if same_model else None)
 
 
 def _run_summary(path, runs_override=None, overrides=None):
