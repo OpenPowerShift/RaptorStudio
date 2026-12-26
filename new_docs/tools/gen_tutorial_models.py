@@ -1638,10 +1638,15 @@ def airliner1_relief() -> dict:
 # Hand checks (per cycle; departures held per fault from a fault time
 # uniform over the running time and the repair law: a fault at the gate
 # 2.37, in flight 1.87, a flight computer 2.00, an engine 4.67): APU 0.75 /
-# 1000 x 2.37 = 1.78e-3; generators 2 x 1.8 / 5000 x 1.87 = 1.35e-3;
-# flight computers 2 x 2.5 / 15000 x 2.00 = 0.67e-3; engines 2 x 1.8 /
-# 50000 x 4.67 = 0.34e-3; hydraulics (two faults) about 0.1e-3. Total
-# 4.2e-3, 1 in 240. Flight with the APU inoperative: exp(-2 x 1.7 / 5000)
+# 1000 x 2.31 = 1.73e-3 (2.37 for the 0.70 h at the gate; a fault in the
+# 0.05 h of Pushback loses that flight); generators 2 x 1.8 / 5000 x 1.87
+# = 1.35e-3; flight computers 2 x 2.5 / 15000 x 2.00 = 0.67e-3; engines
+# 2 x 1.8 / 50000 x 4.67 = 0.34e-3; two hydraulic systems about 0.005e-3;
+# the first Pushback of each run 0.1 / 1000 = 0.1e-3 (at t=0 the cold
+# standby check parks the APU, so only the first Pushback of a run draws
+# its Auto Prob; Raptor 7 does the same; only where Pushback needs 3).
+# Total 4.2e-3, 1 in 240. Power_Need has Return alternates (PR) ticked:
+# without it the APU keeps running after Pushback (1 in 236). Flight with the APU inoperative: exp(-2 x 1.7 / 5000)
 # for the generators, exp(-2 x 1.7 / 50000) for the engines. With Gen_1
 # inoperative (the APU running): Gen_2, the APU and the engines over 1.7 h.
 AIRLINER2_PHASES = (("Turnaround", 0, 0.7), ("Pushback", 1, 0.05),
