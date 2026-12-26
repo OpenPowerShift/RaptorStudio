@@ -262,7 +262,8 @@ def test_a_mission_beginning_in_a_later_phase_snapshots_who_is_eligible() -> Non
     call (`cascade_phase.py:346-353`). 40 sim hours.
 
     Expected: the mission opens at t=20 with the system `Red` throughout, and
-    writes `Phase_change -> Mission` plus a `Red -> Red` `State_change` row.
+    writes a repeated-Red `Red_change` row (the check made just before a mission
+    begins), `Phase_change -> Mission` and a `Red -> Red` `State_change` row.
     `A`, repairing at that instant, is credited nothing: `R` reads
     `0.000000000`. `E1`, armed and successful, is credited the mission:
     `R` reads `1.000000000`. The same three phases with `A` starting `Good`
@@ -304,6 +305,7 @@ def test_a_mission_beginning_in_a_later_phase_snapshots_who_is_eligible() -> Non
         (0.0, "Event", "E1", "Armed", "Success"),
         (0.0, "Block", "A", "Repairing", "Repairing"),
         (20.0, "System", "Phase_change", "--", "Phase_change"),
+        (20.0, "System", "Red_change", "--", "Red"),
         (20.0, "System", "Phase_change", "Phase_change", "Mission"),
         (20.0, "System", "State_change", "Red", "Red"),
         (40.0, "Block", "A", "Repairing", "Done"),

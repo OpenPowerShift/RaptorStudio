@@ -315,11 +315,8 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
     # later same-handle interrupt must not leave the deferral debt
     # latched, or it would swallow the next unrelated top-level check.
     self._induced_wake_pending = False
-    # Suppress repeated-Red emission at quiet phase boundaries: when no
-    # block/event changed status during this phase change there is nothing
-    # new for the repeated-Red comment to describe, and Raptor 7 is silent at
-    # such boundaries.
-    self._quiet_phase_boundary = (
+    # Whether no block or event changed status during this phase change.
+    quiet = (
         not block_groups["improve"] and not block_groups["degrade"]
         and not event_groups["improve"] and not event_groups["degrade"]
     )
@@ -339,16 +336,16 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
     stays_red = (self.system_state.color is SystemColor.RED
                  and analyze_system(self.system_state) is SystemColor.RED)
     self._phase_change_dirtied = (
-        not self._quiet_phase_boundary or (self._system_state_changed and not stays_red))
+        not quiet or (self._system_state_changed and not stays_red))
     _mission_begins = phase.mission and self.system_state.mission_status == MissionStatus.NON_MISSION
     if _mission_begins:
-        # Source's own pre-mission `AnalyzeSystem`.
+        # Source's own pre-mission `AnalyzeSystem`. If the system is already Red it prints
+        # the repeated-Red line, even when the phase changed nothing (`MissionBeginsWithoutTheNode`).
         self._check_system_status(sim_time)
     # Otherwise NO check here at all (2026-09-24): color changes too come
     # from the lazy end-of-instant check armed below, after every
     # same-instant activity (PhasingDemo t=388.948360: LowGain's
     # standby-stress hop precedes Raptor 7's State_change Yellow).
-    self._quiet_phase_boundary = False
 
     # Raptor 7 -- entering a Mission phase while currently
     # NonMission begins a new mission.

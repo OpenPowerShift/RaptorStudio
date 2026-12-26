@@ -1248,4 +1248,15 @@ CASES: list[Case] = [
                system=flow(100), start=SHARES),
          {}, 1.00, {"UnitsProduced": "10000.00",
                     "NodeCapacity J": "30 30.00 30 1.00 30 30.00 30 1.00"}),
+    Case("MissionBeginsWithoutTheNode", "weak link",
+         "A node that is down when a mission begins has not made that mission.",
+         "Missions run 0-30 and 40-80. A is down 35-50, so N makes the first and not the second: "
+         "a reliability of a half. Down 15 of 80.",
+         model([block("A", 35, 15)], [node("N")], ["Start>A", "A>N", "N>End"], length=80, system=WEAK,
+               phases=[{"name": "Fly", "mission": 1, "dist": FIXED, "params": [30.0]},
+                       {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]},
+                       {"name": "FlyAgain", "mission": 1, "dist": FIXED, "params": [40.0]}]),
+         {"A": "0 Good, 35 Repairing, 50 Good"}, 0.8125,
+         {"NODE_RESULTS N": "0.812500000 0.812500000 0.500000000 81.250000 0.000000 18.750000 "
+                            "0.000000 0.000000 0.000000"}),
 ]
