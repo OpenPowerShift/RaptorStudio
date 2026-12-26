@@ -2908,6 +2908,7 @@
   "Linked — this block follows its master's state in Failure Effects View (outer frame).": "Puenteado — este bloque sigue el estado de su maestro en la vista de efectos de fallo (marco exterior).",
   "Linked — this event follows its master's state in Failure Effects View (outer frame).": "Puenteado — este evento sigue el estado de su maestro en la vista de efectos de fallo (marco exterior).",
   "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "Puenteado — la salida de esta jerarquía está puenteada en la vista de efectos de fallo (marco exterior).",
+  "Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": "Vinculado: %1 da %2. Escriba un número para desvincularlo, o @Tasa para vincularlo a otra tasa.",
   "Linking from %1 — click (left or right) the target element": "Enlazando desde %1: haga clic (izquierdo o derecho) en el elemento de destino",
   "Linking from %1 — click the target element; right-click cancels": "Enlazando desde %1: haga clic en el elemento de destino; el clic derecho cancela",
   "Links": "Enlaces",

@@ -924,6 +924,7 @@
 "Level %1": [],
 "Library saved: %1 (%2 templates)": [],
 "Link cycle (%1) cannot be simulated": [],
+"Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": [],
 "Linking from %1 — click the target element; right-click cancels": [
 201
 ],

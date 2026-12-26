@@ -8039,6 +8039,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Adicionar, renomear ou excluir fases de missão</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Use uma taxa salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Definir fases…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>(no parameters)</source>
       <translation>(sem parâmetros)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Use uma taxa salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -24549,6 +24549,10 @@ Salva no modelo; a simulação não muda.</translation>
     <message>
       <source>%1 parameter %2 of this block's %3 distribution (units follow the model's time setting)</source>
       <translation>%1, parâmetro %2 da distribuição %3 deste bloco (unidades conforme a configuração de tempo do modelo)</translation>
+    </message>
+    <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Vinculado: %1 resulta em %2. Digite um número para desvincular, ou @Taxa para vincular a outra taxa.</translation>
     </message>
     <message>
       <source>%1 match(es)</source>

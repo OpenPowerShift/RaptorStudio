@@ -3064,6 +3064,7 @@
   "Linked — this event follows its master's state in Failure Effects View (outer frame).": "Ligado direto — este evento segue o estado do seu mestre na Visualização de efeitos de falha (moldura externa).",
   "Linked — this event follows its master's state in Failure Effects View (white diamond).": "Ligado direto — este evento segue o estado do seu mestre na Visualização de efeitos de falha (losango branco).",
   "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "Ligado direto — a saída desta hierarquia está ligada direto na Visualização de efeitos de falha (moldura externa).",
+  "Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": "Vinculado: %1 resulta em %2. Digite um número para desvincular, ou @Taxa para vincular a outra taxa.",
   "Linking from %1 — click (left or right) the target element": "Ligando a partir de %1 — clique (esquerdo ou direito) no elemento de destino",
   "Linking from %1 — click the target element; right-click cancels": "Ligando a partir de %1 — clique no elemento de destino; o clique direito cancela",
   "Links": "Ligações",

@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>添加、重命名或删除任务阶段</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>定义阶段…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（无参数）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -24549,6 +24549,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>%1 parameter %2 of this block's %3 distribution (units follow the model's time setting)</source>
       <translation>此块%3分布的%1参数 %2（单位遵循模型的时间设置）</translation>
+    </message>
+    <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>已链接：%1 的值为 %2。输入数字可取消链接，输入 @速率名 可链接到其他速率。</translation>
     </message>
     <message>
       <source>%1 match(es)</source>

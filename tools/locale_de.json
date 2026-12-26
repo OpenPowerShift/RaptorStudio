@@ -2908,6 +2908,7 @@
   "Linked — this block follows its master's state in Failure Effects View (outer frame).": "Verbunden — dieser Block folgt in der Ausfallwirkungsansicht dem Zustand seines Hauptelements (äußerer Rahmen).",
   "Linked — this event follows its master's state in Failure Effects View (outer frame).": "Verbunden — dieses Ereignis folgt in der Ausfallwirkungsansicht dem Zustand seines Hauptelements (äußerer Rahmen).",
   "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "Verbunden — der Ausgang dieser Hierarchie ist in der Ausfallwirkungsansicht verbunden (äußerer Rahmen).",
+  "Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": "Verknüpft: %1 ergibt %2. Geben Sie eine Zahl ein, um die Verknüpfung zu lösen, oder @Rate, um mit einer anderen Rate zu verknüpfen.",
   "Linking from %1 — click (left or right) the target element": "Verbindung ab %1 — klicken Sie (links oder rechts) auf das Zielelement",
   "Linking from %1 — click the target element; right-click cancels": "Verbindung ab %1 — klicken Sie auf das Zielelement; Rechtsklick bricht ab",
   "Links": "Verbindungen",

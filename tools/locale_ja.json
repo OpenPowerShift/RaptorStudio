@@ -2956,6 +2956,7 @@
   "Linked — this event follows its master's state in Failure Effects View (outer frame).": "直結 — このイベントは故障影響ビューでマスターの状態に従います（外枠）。",
   "Linked — this event follows its master's state in Failure Effects View (white diamond).": "直結 — このイベントは故障影響ビューでマスターの状態に従います（白いひし形）。",
   "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "直結 — この階層の出力は故障影響ビューで直結されています（外枠）。",
+  "Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": "リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。",
   "Linking from %1 — click (left or right) the target element": "%1 からリンク中 — 対象の要素をクリックしてください（左右どちらでも可）",
   "Linking from %1 — click the target element; right-click cancels": "%1 からリンク中 — 対象の要素をクリックしてください（右クリックで取り消し）",
   "Links": "リンク",

@@ -97,6 +97,9 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     block_fail_stream_changed = Signal(int, int)
     block_repair_stream_changed = Signal(int, int)
     block_pm_freq_changed = Signal(int, float)
+    #: (block_id, field, value, link record or None) -- a number a rate can
+    #: drive (`DiagramView.LINKABLE_BLOCK_FIELDS`) set with its link
+    block_linked_value_changed = Signal(int, str, float, object)
     #: (block_id, on) -- PM tab's own enable checkbox (Raptor 7:
     #: "engage the checkbox at the top of this tab"). Gates whether the
     #: rest of the tab (frequency/trigger/distribution/options) shows

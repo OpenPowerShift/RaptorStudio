@@ -2384,6 +2384,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.block_repair_stream_changed.connect(
             self._on_block_stream_changed)
         self._inspector.block_pm_freq_changed.connect(self._on_block_pm_freq_changed)
+        self._inspector.block_linked_value_changed.connect(
+            self._on_block_linked_value_changed)
         self._inspector.node_good_paths_changed.connect(self._on_node_good_paths_changed)
         self._inspector.clear_results_requested.connect(self._clear_results_clicked)
         self._inspector.validation_failed.connect(
@@ -3376,16 +3378,28 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if item is not None:
                 self._inspector.show_annotation(item)
 
-    def _on_block_pm_stagger_changed(self, bid: int, value: float):
-        """Original rule: PM stagger must be less than PM frequency.
-        Reject the write (and say why) instead of silently storing an
-        invalid combination."""
+    def _on_block_linked_value_changed(self, bid: int, field: str,
+                                       value: float, record: object):
+        """A PM number set with (or without) its rate link (#824)."""
+        if field == "pm_stagger" and not self._pm_stagger_ok(bid, value):
+            return
+        self._diagram_dock.view.set_block_linked_value(
+            bid, field, value, record if isinstance(record, dict) else None)
+
+    def _pm_stagger_ok(self, bid: int, value: float) -> bool:
         block = self._diagram_dock.view.blocks.get(bid)
         if block is not None and block.pm_freq and value >= block.pm_freq:
             self._statusbar.showMessage(
                 "PM stagger must be less than PM frequency", 8000)
-            return
-        self._diagram_dock.view.set_block_pm_stagger(bid, value)
+            return False
+        return True
+
+    def _on_block_pm_stagger_changed(self, bid: int, value: float):
+        """Original rule: PM stagger must be less than PM frequency.
+        Reject the write (and say why) instead of silently storing an
+        invalid combination."""
+        if self._pm_stagger_ok(bid, value):
+            self._diagram_dock.view.set_block_pm_stagger(bid, value)
 
     #: How many times the edit-during-run prompt may appear in
     #: `_EDIT_GUARD_WINDOW` before this class of dialog is considered

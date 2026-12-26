@@ -8039,6 +8039,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Missionsphasen hinzufügen, umbenennen oder löschen</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Phasen festlegen…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>(no parameters)</source>
       <translation>(keine Parameter)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -24549,6 +24549,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
     <message>
       <source>%1 parameter %2 of this block's %3 distribution (units follow the model's time setting)</source>
       <translation>%1, Parameter %2 der %3-Verteilung dieses Blocks (Einheiten gemäß Zeiteinstellung des Modells)</translation>
+    </message>
+    <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Verknüpft: %1 ergibt %2. Geben Sie eine Zahl ein, um die Verknüpfung zu lösen, oder @Rate, um mit einer anderen Rate zu verknüpfen.</translation>
     </message>
     <message>
       <source>%1 match(es)</source>

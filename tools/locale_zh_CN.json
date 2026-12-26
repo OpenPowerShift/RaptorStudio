@@ -2956,6 +2956,7 @@
   "Linked — this event follows its master's state in Failure Effects View (outer frame).": "直连 — 此事件在故障影响视图中跟随其主事件的状态（外框）。",
   "Linked — this event follows its master's state in Failure Effects View (white diamond).": "直连 — 在故障影响视图中，此事件会跟随其主事件的状态（白色菱形）。",
   "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "直连 — 此层级的输出在故障影响视图中被直连（外框）。",
+  "Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": "已链接：%1 的值为 %2。输入数字可取消链接，输入 @速率名 可链接到其他速率。",
   "Linking from %1 — click (left or right) the target element": "正在从 %1 连接 — 单击（左键或右键）目标元素",
   "Linking from %1 — click the target element; right-click cancels": "正在从 %1 连接 — 单击目标元素；右键单击可取消",
   "Links": "连接",

@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ミッションのフェーズを追加、名前変更、削除します</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>フェーズの定義…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（パラメータなし）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -24549,6 +24549,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>%1 parameter %2 of this block's %3 distribution (units follow the model's time setting)</source>
       <translation>このブロックの%3分布の%1パラメータ %2（単位はモデルの時間設定に従います）</translation>
+    </message>
+    <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。</translation>
     </message>
     <message>
       <source>%1 match(es)</source>

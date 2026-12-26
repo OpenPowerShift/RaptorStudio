@@ -582,7 +582,7 @@ class InspectorRowsMixin(_Base):
             commit_fn()
 
     def _float_row(self, form: QFormLayout, label: str, value: float, on_commit,
-                   is_time: bool = False):
+                   is_time: bool = False, *, link: tuple[str, Any] | None = None):
         """A single editable numeric field -- same commit/revert shape as
         `_distribution_params_row`'s per-field logic, just for one value instead of
         three (e.g. PM Frequency, not a 3-param distribution row).
@@ -593,7 +593,14 @@ class InspectorRowsMixin(_Base):
         override is set) instead of the raw stored number, converting on
         the way in and out. Callers with a non-time value (percentages,
         counts) leave this False, which also means no unit suffix is added
-        to `label`."""
+        to `label`.
+
+        `link=(addr, on_link)` makes it a rate field, as the distribution
+        parameters are: it takes ``@Rate`` or a formula as well as a
+        number, has the 📎 rate button, and shows the link
+        (``RbdFile.formulas[addr]``) instead of its number. A commit calls
+        `on_link(value, record)`: `record` is the new link, or None for a
+        typed number, which unlinks a linked field (#824)."""
         from raptor.core.units_conv import native_to_display, display_to_native
         native_units = getattr(self, "_units_str", "") or ""
         display_unit = getattr(self, "_display_unit", None) if is_time else None
@@ -605,12 +612,66 @@ class InspectorRowsMixin(_Base):
                 if is_time else v
 
         last_committed = {"value": value}
-        edit = QLineEdit(f"{to_shown(value):.6g}")
+
+        def link_record() -> dict | None:
+            if link is None or self._rbd is None:
+                return None
+            record = (getattr(self._rbd, "formulas", None) or {}).get(link[0])
+            return record if isinstance(record, dict) else None
+
+        def shown_text() -> str:
+            record = link_record()
+            if record and record.get("rate") is not None:
+                return f"@{record['rate']}"
+            if record and record.get("expr") is not None:
+                return str(record["expr"])
+            return f"{to_shown(last_committed['value']):.6g}"
+
+        edit = QLineEdit(shown_text())
         edit.setAccessibleName(shown_label)
-        edit.setValidator(QDoubleValidator())
+        if link is None:
+            edit.setValidator(QDoubleValidator())
+        else:
+            from raptor.gui.ui.rates_dialog import attach_rate_autocomplete
+            attach_rate_autocomplete(
+                edit, lambda: [r.get("name", "") for r in
+                               (getattr(self._rbd, "rates", None) or [])])
+
+        def commit_link(text: str) -> None:
+            assert link is not None
+            from raptor.core.expr_eval import (
+                ExpressionError, is_bare_rate_ref, resolve)
+            if text == shown_text():
+                return
+            record: dict | None
+            try:
+                new_v = display_to_native(float(text), native_units,
+                                          display_unit) \
+                    if is_time else float(text)
+                record = None
+            except ValueError:
+                try:
+                    new_v = resolve(text, getattr(self._rbd, "rates", None))
+                except ExpressionError as e:
+                    edit.setText(shown_text())
+                    self.validation_failed.emit(str(e))
+                    return
+                bare = is_bare_rate_ref(text)
+                record = ({"rate": bare, "value": new_v} if bare is not None
+                          else {"expr": text, "value": new_v})
+            if record is None and link_record() is None \
+                    and new_v == last_committed["value"]:
+                edit.setText(shown_text())
+                return
+            last_committed["value"] = new_v
+            link[1](new_v, record)
+            edit.setText(shown_text())
 
         def commit():
             text = edit.text().strip()
+            if link is not None:
+                commit_link(text)
+                return
             try:
                 raw = float(text)
             except ValueError:
@@ -625,12 +686,31 @@ class InspectorRowsMixin(_Base):
             on_commit(new_v)
 
         edit.editingFinished.connect(commit)
-        form.addRow(shown_label + ":", edit)
+        field: QWidget = edit
+        if link is not None:
+            field = QWidget()
+            hl = QHBoxLayout(field)
+            hl.setContentsMargins(0, 0, 0, 0)
+            hl.setSpacing(4)
+            hl.addWidget(edit, 1)
+            rate_btn = QPushButton("📎")
+            rate_btn.setSizePolicy(QSizePolicy.Policy.Fixed,
+                                   QSizePolicy.Policy.Fixed)
+            rate_btn.setAccessibleName(
+                f"Use a saved rate or formula for {label}")
+            rate_btn.setToolTip(
+                "Use a saved rate, or type a formula (e.g. "
+                "\"0.00015 * 20000 / 8760  # 0.00015 fail/km, "
+                "20000 km/yr\")")
+            rate_btn.clicked.connect(
+                lambda _c=False: self._pick_rate_into(edit, commit))
+            hl.addWidget(rate_btn)
+        form.addRow(shown_label + ":", field)
         # Long labels must wrap, not force the tab wide: the PM tab's
         # "At start-up, PM cycle has already elapsed (hours):" row would
         # otherwise make the narrow Inspector dock sprout a horizontal
         # scrollbar.
-        lbl = form.labelForField(edit)
+        lbl = form.labelForField(field)
         if isinstance(lbl, QLabel):
             lbl.setWordWrap(True)
         return edit
