@@ -1397,4 +1397,17 @@ CASES: list[Case] = [
          "Raptor 7 agrees only because of the plain node between the groups.",
          standby_in_standby((50, 10), (30, 100), between=True),
          {"Spare": "0 Standby, 30 Good", "System": "0 Green, 30 Yellow"}, 1.00),
+    # ---- Flow through a hierarchy --------------------------------------------
+    Case("FeedLostBeforeAHierarchy", "capacity",
+         "A path whose feed has failed carries nothing, also when a hierarchy is drawn round part of it.",
+         "Two paths of 50. A feeds the one through the hierarchy. A down 50-60 loses 50 an hour: 10000 - 500 = 9500.",
+         model([block("A", 50, 10), block("B", NEVER), block("C", NEVER, parent=1)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1}, node("J", full_flow=0, parent=1),
+                {"id": 12, "name": "Out", "type": 5, "parent": 1}, node("M", full_flow=0), node("K")],
+               ["Start>A", "A>In", "In>C", limited("C>J", 50), "J>Out", "Out>K",
+                "Start>B", limited("B>M", 50), "M>K", "K>End"],
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}], system=flow(100)),
+         {"A": "0 Good, 50 Repairing, 60 Good"}, 1.00, {"UnitsProduced": "9500.00"},
+         raptor7_wrong="J is not told that its feed is gone, and goes on delivering its 50. "
+                       "UnitsProduced is 10000 (issue 823)."),
 ]

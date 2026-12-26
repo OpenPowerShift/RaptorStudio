@@ -11,10 +11,12 @@ Raptor 7 is wrong in these cases. Each one has an issue with an example worked b
 |---|---|---|---|---|
 | [#764](https://github.com/OpenPowerShift/RaptorStudio/issues/764) | A block or event linked straight into a hierarchy that leads to several places | A failure reaches only the first place. The others stay up with nothing feeding them. | It reaches all of them. | `graph.py` |
 | [#821](https://github.com/OpenPowerShift/RaptorStudio/issues/821) | A cold-standby node that feeds another cold-standby node directly | The inner group stops switching, so its spare does not take over. The system goes down, or the run stops with an error. | The inner group keeps switching for itself. | `cold_standby.py` |
+| [#823](https://github.com/OpenPowerShift/RaptorStudio/issues/823) | A block that feeds a hierarchy with a flow limit inside it | When the block fails, the path still delivers its flow. | The path delivers nothing until the block is back. | `capacity.py` |
 
-In both cases a plain node drawn at that point makes Raptor 7 give this engine's answer.
+For #764 and #821, a plain node drawn at that point makes Raptor 7 give this engine's answer. For #823, drawing the
+diagram without the hierarchy does.
 
-### The two examples in short
+### The examples in short
 
 **#764.** A station needs two of three pumps. One transformer feeds pumps 1 and 2 through a hierarchy.
 It runs 10 days, then is down 5, for 30 days. Only pump 3 is left while it is down, so the station is up
@@ -22,6 +24,9 @@ It runs 10 days, then is down 5, for 30 days. Only pump 3 is left while it is do
 
 **#821.** Main is backed by Backup, which has a Spare. Main is down 50-80 and Backup 60-70, in 100 days.
 Spare can take over at 60, so the system is never down: **1.0**. Raptor 7 leaves Spare idle until 70 and says 0.9.
+
+**#823.** Two paths carry 50 each, and A feeds the one that goes through a hierarchy. A is down 50-60 in 100 days, so
+10,000 less 500 is delivered: **9,500**. Raptor 7 says 10,000.
 
 ## Refused instead of failing part-way
 

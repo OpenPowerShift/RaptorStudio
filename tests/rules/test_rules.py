@@ -30,7 +30,7 @@ def test_raptor_7_printed_the_same_reports(case: Case):
     real = captures.load(case.name)
     ours = {report: captures.comparable("\n".join(lines)) for report, lines in ours.items()}
     if case.raptor7_wrong:
-        assert ours["events"] != real["events"], "Raptor 7 agrees: take the note off this case"
+        assert any(lines != real[report] for report, lines in ours.items()), "Raptor 7 agrees: take the note off this case"
         return
     for report, lines in ours.items():
         assert lines == real[report], report
