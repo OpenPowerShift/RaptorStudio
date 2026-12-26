@@ -8543,6 +8543,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>绿/黄与黄/红分界值已更新</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>当前无法运行</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>仅供薄弱环节叠加层使用；画布上当前的叠加层不使用这些分界值。在“显示”中选择“薄弱环节（自身指标）”即可按其着色。</translation>
     </message>
@@ -19257,8 +19261,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>在简化假设下根据模型数据得出的估计。真正的答案以仿真为准。</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>根据各次运行之间的离散程度得出，因此带有置信度。</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>根据各次运行的结果得出：取其平均值，或各次运行之间的离散程度。带有置信度。</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -23041,6 +23045,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>维修间隔长于寿命</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM 触发器未使用</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>维修计时按工作时间累计。如果首次维修在运行结束后才到期，则此设置对结果没有影响。</translation>
     </message>
@@ -23055,6 +23063,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>只有在大多数故障之前进行，预防性维修才对会磨损的部件有帮助。间隔为平均寿命数倍时很少能达到。</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>只有当某个块使用预防性维修、勾选了“由 PM 触发器触发”并指定了该触发器时，该触发器才起作用。</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -26165,6 +26177,10 @@ Residual risk:
       <translation>画布上找不到 ID 为 %2 的%1</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>无法运行：%1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> （以及另外 %1 个）</translation>
     </message>
@@ -27423,6 +27439,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is maintained every %2 but lasts %3 on average: most units fail before their maintenance is due.</source>
       <translation>%1 每 %2 维修一次，但平均仅维持 %3：大多数单元在维修到期之前就已故障。</translation>
+    </message>
+    <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>触发器 %1 已定义，但不会启动任何块的维修。</translation>
     </message>
     <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>

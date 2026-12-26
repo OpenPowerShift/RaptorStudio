@@ -54,6 +54,7 @@ class AdvisorMixin:
     _statusbar: Any
     _compact_minimized: set[str]
     _dock_chrome: dict
+    _show_inspector_dock: Any
 
     def _build_advisor_dock(self) -> None:
         from PySide6.QtCore import Qt
@@ -234,6 +235,10 @@ class AdvisorMixin:
         view = self._diagram_dock.view
         for target in finding.targets:
             if self._locate_target(view, target):
+                # The Advisor shares the right-hand column as a tab with
+                # the Inspector; selecting the element is only useful if
+                # its properties are then in front.
+                self._show_inspector_dock()
                 return True
         self._statusbar.showMessage(
             "That finding is about a setting, not an element on the diagram", 4000)
