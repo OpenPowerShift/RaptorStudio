@@ -115,6 +115,55 @@ def test_inspector_pm_tab_has_enable_and_option_checkboxes(v):
     assert captured == [(bid, True)]
 
 
+@pytest.mark.parametrize("triggers, expected", [
+    (["Test_A", "Test_B"], "Test_A"),
+    ([], ""),
+])
+def test_ticking_pm_trigger_never_writes_the_placeholder(qapp, triggers, expected):
+    """#763: ticking 'Triggered by a PM trigger' with '(none)' showing sent
+    the placeholder as the trigger name and made the model invalid."""
+    from raptor.api import build
+    from raptor.core.fileio.typed import row_int
+    spec = {
+        "blocks": [{"name": "A", "fail_params": [876, 0, 0],
+                    "uses_pm": 1, "pm_freq": 730}],
+        "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
+        "triggers": [{"name": name} for name in triggers],
+    }
+    rbd = build.build_from_spec(spec)
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if row_int(r.get("ID"), 0) > 0)
+    block = block_from_row(row)
+    dock = InspectorDock()
+    dock.set_rbd(rbd)
+    dock._populate_block(block)
+    dock.ensure_all_tabs_built()
+    QApplication.processEvents()
+
+    page = dock._scroll_pm.widget()
+    captured = []
+    dock.block_pm_trig_changed.connect(lambda *args: captured.append(args))
+    box = next(c for c in page.findChildren(QCheckBox)
+               if c.accessibleName() == "Triggered by a PM trigger")
+    box.setChecked(True)
+    QApplication.processEvents()
+
+    assert captured == [(block.id, True, expected)]
+    assert captured[0][2] != "(none)"
+    if expected:
+        combo = next(c for c in page.findChildren(QComboBox)
+                     if c.findData(expected) >= 0)
+        assert combo.isEnabled()
+        assert combo.currentText() == expected
+        assert combo.currentData() == expected
+    else:
+        combo = next(c for c in page.findChildren(QComboBox)
+                     if c.findText("(none)") >= 0)
+        assert combo.isEnabled()
+        assert not combo.currentData()
+
+
 # ---------------------------------------------------------------------
 # Block Dependency tab master-element selector + default action
 # ---------------------------------------------------------------------

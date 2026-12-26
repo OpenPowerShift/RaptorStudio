@@ -210,6 +210,44 @@ def test_health_matches_pool_references_case_insensitively():
                    for i in report.issues)
 
 
+def test_health_reports_triggers_no_block_uses():
+    """#763: Hospital3 defines Test_A/B/C and no block ticks PM triggered,
+    so Project Health must list all three like an unused spare pool."""
+    base = Path(__file__).resolve().parents[2] / "new_docs" / "models"
+    report = health.report(load_rbds(str(base / "Hospital3.rbds")))
+    unused = [i.text() for i in report.issues if "is not used by any block" in i.text()]
+    assert unused == [
+        "trigger 'Test_A' is not used by any block",
+        "trigger 'Test_B' is not used by any block",
+        "trigger 'Test_C' is not used by any block",
+    ]
+    fixed = health.report(load_rbds(str(base / "Hospital3Fixed.rbds")))
+    assert not any("is not used by any block" in i.text()
+                   for i in fixed.issues)
+
+
+def test_health_counts_a_stale_trigger_name_as_unused():
+    """Only a block with PM on and PM triggered by the name uses a trigger."""
+    from raptor.api import build
+    from raptor.core.fileio.typed import row_int
+    spec = {
+        "blocks": [{"name": "A", "fail_params": [876, 0, 0], "uses_pm": 1,
+                    "pm_freq": 730, "pm_triggered": 0, "pm_trigger": "Spare"}],
+        "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
+        "triggers": [{"name": "Spare"}],
+    }
+    rbd = build.build_from_spec(spec)
+    # Even a leftover name on an untriggered block does not count.
+    report = health.report(rbd)
+    assert any("trigger 'Spare' is not used" in i.text() for i in report.issues)
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if row_int(r.get("ID"), 0) > 0)
+    row["pmTriggered"] = "1"
+    assert not any("is not used by any block" in i.text()
+                   for i in health.report(rbd).issues)
+
+
 def test_health_on_a_real_model_with_pools_and_phases():
     base = Path(__file__).resolve().parents[2] / "new_docs" / "models"
     water = health.report(load_rbds(str(base / "WaterTreatment.rbds")))

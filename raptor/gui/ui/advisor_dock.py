@@ -14,13 +14,14 @@ from html import escape
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QToolButton, QVBoxLayout,
-    QWidget,
+    QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QToolButton,
+    QVBoxLayout, QWidget,
 )
 
 from raptor.api.advisor.finding import Finding
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour, px
+from raptor.gui.ui.flow_layout import FlowLayout
 
 #: How many findings are shown before "Show n more".
 TOP = 5
@@ -34,7 +35,8 @@ BASIS_TAG = {"heuristic": "estimate", "statistical": "statistical", "exact": ""}
 BASIS_TIP = {
     "heuristic": "An estimate from the model's data under simplifying assumptions. "
                  "The simulation is the real answer.",
-    "statistical": "Drawn from the spread between runs, so it carries a confidence.",
+    "statistical": "Worked out from the results of the runs: their averages, or the "
+                   "spread between them. It carries a confidence.",
 }
 
 EMPTY_TEXT = ("Nothing to report. The Advisor checks the model as you build it: redundancy "
@@ -127,14 +129,19 @@ class FindingCard(QFrame):
         self.why.hide()
         body.addWidget(self.why)
 
-        body.addLayout(self._build_actions(colour))
+        body.addWidget(self._build_actions(colour))
         self.setStyleSheet(
             f"#AdvisorCard {{ border-bottom: 1px solid {colour['border']}; }}")
 
-    def _build_actions(self, colour: dict) -> QHBoxLayout:
+    def _build_actions(self, colour: dict) -> QWidget:
+        # The actions wrap onto further rows (FlowLayout); the host ignores
+        # the widest single button when the dock is narrower, so the card
+        # never forces the scroll area to scroll sideways. The FlowLayout
+        # clamps a row wider than the available width to the host.
         finding = self.finding
-        actions = QHBoxLayout()
-        actions.setSpacing(6)
+        host = QWidget(self)
+        host.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        actions = FlowLayout(host, spacing=6)
         self.fix_buttons: list[QPushButton] = []
         for fix in finding.fixes:
             button = QPushButton(fix.label)
@@ -181,7 +188,7 @@ class FindingCard(QFrame):
         # the rule id is for documentation and scripts: in Why? and the
         # title's tooltip, not in the action row a narrow dock clips
         self.title.setToolTip(f"Rule {finding.rule}")
-        return actions
+        return host
 
     def _why_text(self) -> str:
         evidence = evidence_text(self.finding)

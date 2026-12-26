@@ -710,6 +710,9 @@ class CommandRegistry:
             # The tooltip's own sentence ends before the reason starts.
             suffix = full_stop() + suffix
         obj.setProperty("unmetSuffix", suffix)
+        # The reason alone, in English: a status message built from it is
+        # translated as a whole when it is shown.
+        obj.setProperty("unmetReason", "" if available else unmet)
         obj.setToolTip(tip + suffix)
 
 

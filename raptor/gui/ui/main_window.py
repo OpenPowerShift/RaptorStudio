@@ -2047,7 +2047,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if event.key() == _Qt.Key.Key_Escape:
             if self._handle_escape():
                 return
+        if (event.key() == _Qt.Key.Key_F5
+                and event.modifiers() == _Qt.KeyboardModifier.NoModifier):
+            # A disabled QAction consumes no shortcut, so F5 used to do
+            # nothing at all with a model error; the tooltip was the only
+            # explanation and only a hover saw it.
+            action = getattr(self, "_run_action", None)
+            if action is not None and not action.isEnabled():
+                self._show_run_unavailable()
+                return
         super().keyPressEvent(event)
+
+    def _show_run_unavailable(self) -> None:
+        """Say in the status bar why F5 did nothing while Run is disabled."""
+        reason = str(self._run_action.property("unmetReason") or "")
+        if reason:
+            self._statusbar.showMessage(
+                f"Run is unavailable: {reason}", 6000)
+        else:
+            self._statusbar.showMessage("Run is not available right now", 6000)
 
     def changeEvent(self, event):                       # noqa: N802
         # The tips hold a keyboard grab: switching away (another window
