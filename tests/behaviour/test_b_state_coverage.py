@@ -105,7 +105,7 @@ import state_reachability as sr  # noqa: E402
 #: The matrix has 113 cells. Quoted rather than derived, so a page that
 #: silently gains or loses a row is caught here instead of quietly changing
 #: what the gate covers.
-DOCUMENTED_CELLS = 114
+DOCUMENTED_CELLS = 113
 
 #: The ladder rungs whose runs count as "reached by a committed fixture" --
 #: all of them, read out of `spine.RUNGS` so a rung added there is counted

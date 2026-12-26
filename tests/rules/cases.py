@@ -1397,4 +1397,18 @@ CASES: list[Case] = [
          "Raptor 7 agrees only because of the plain node between the groups.",
          standby_in_standby((50, 10), (30, 100), between=True),
          {"Spare": "0 Standby, 30 Good", "System": "0 Green, 30 Yellow"}, 1.00),
+    # ---- A block that is failing is left alone -------------------------------
+    Case("ThreeFailTogether", "dependency",
+         "Blocks that fail at the same moment are all repaired, though one would idle when another is down.",
+         "All fail at 10 and take 5. C depends on B, but it has failed itself, so its repair starts at 10 too. "
+         "Down 10-15 of 20.",
+         parallel(2, block("A", 10, 5, **CREW), block("B", 10, 5),
+                  block("C", 10, 5, **depends("RBDBlock", 2, idle=100)), length=20, **crew(1)),
+         {"B": "0 Good, 10 Repairing, 15 Good", "C": "0 Good, 10 Repairing, 15 Good"}, 0.75),
+    Case("RepairStartsAsTheRunEnds", "dependency",
+         "A repair that starts as the run ends counts, also for a block that would idle when another is down.",
+         "Both fail at 20, where the run ends, and both repairs start, so each has used one spare. "
+         "The system was never down for any time.",
+         parallel(1, block("A", 20, 5), block("B", 20, 5, **depends("RBDBlock", 1, idle=100)), length=20),
+         {"A": "0 Good", "B": "0 Good"}, 1.00, {"Spare_Utilization B": "1 Infinite 1"}),
 ]
