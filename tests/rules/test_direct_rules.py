@@ -7,11 +7,18 @@ from itertools import product
 
 import pytest
 
-from raptor.core.engine.nodes import _node_change_state_deltas
-from raptor.core.model import ActiveStatus, NodeStatus
+from raptor.api.build import build_from_spec
+from raptor.core.engine.nodes import (
+    NodeStatistics,
+    _node_change_state_deltas,
+    change_node_state,
+    set_link_status_mirrored,
+)
+from raptor.core.engine.runner import run_simulation
+from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, SHARES, Case, block, flow, model, node, standby
+from .cases import CASES, NEVER, SHARES, Case, block, flow, model, node, standby, two_feeds
 from .check import figure
 
 #: What a node counts as, to the nodes after it, while it is in use.
@@ -90,3 +97,56 @@ def test_a_switch_works_as_often_as_its_probability(works):
     row = next(line for line in result.final if line.startswith("Reliability"))
     found = float(row.split()[2])
     assert found == pytest.approx(works, abs=4 * (works * (1 - works) / runs) ** 0.5)
+
+
+def test_the_capacity_plot_file_has_a_line_for_each_change_of_flow():
+    """Two feeds of 50. A is down 50-60, so 100 falls to 50 and comes back. The
+    columns are time, flow and capacity, 22 and 11 characters wide."""
+    lines: list[str] = []
+    spec = two_feeds(1, 50, block("A", 50, 10), block("B", NEVER))
+    run_simulation(build_from_spec(spec, auto_layout=False), _capacity_sink=lines)
+    header, *rows = lines[:lines.index("")]
+    assert header.split() == ["SimulationTime", "Flow", "Capacity"]
+    assert rows == [f"{time:<22}{amount:<11}{amount:<9}"
+                    for time, amount in (("0.000000", 100), ("50.000000", 50), ("60.000000", 100))]
+
+
+def test_a_hierarchy_shows_the_state_of_its_out_node_while_the_run_is_live():
+    """Its own colour is the last state, and its dot counts what is wrong now.
+    A node of any other type changes neither."""
+    hierarchy = RBDHier(id=1, name="H")
+
+    def settle(kind: int, state: NodeStatus) -> tuple:
+        out.type_node = kind
+        change_node_state(out, NodeStatistics(), state, ActiveStatus.ACTIVE, 0.0, hiers_by_id={1: hierarchy})
+        return hierarchy.status, hierarchy.dsi_state, hierarchy.dsi_reds, hierarchy.dsi_oranges
+
+    out = RBDNode(id=12, node_name="Out", parent_id=1)
+    up, down, maintained = NodeStatus.ALL_UP, NodeStatus.DOWN, NodeStatus.PM
+    assert settle(5, down) == (down, down, 1, 0)
+    assert settle(5, down) == (down, down, 1, 0)
+    assert settle(5, maintained) == (maintained, maintained, 0, 1)
+    assert settle(5, up) == (up, up, 0, 0)
+    assert settle(2, down) == (up, up, 0, 0)
+
+
+def test_the_draw_log_names_the_link_a_switch_was_drawn_for(tmp_path):
+    """B's link into the group is the fourth drawn, and only its switch is a
+    matter of chance."""
+    spec = standby(block("A", 1, 100), block("B", NEVER), switch={"a_prob": 0.5}, length=2.0)
+    run_simulation(build_from_spec(spec, auto_layout=False), sim_details_path=str(tmp_path / "draws.txt"))
+    text = (tmp_path / "draws.txt").read_text()
+    assert "link 4" in text, text
+
+
+def test_the_lines_on_both_sides_of_a_block_take_the_same_colour():
+    """A block's output line has the status; its input lines are its siblings and
+    follow it. A line that belongs to another block does not."""
+    after, before, other = links = [Link(object_num=number, status=LinkStatus.UP) for number in (1, 2, 3)]
+    after.siblings_group = [2]
+    changes: list[int] = []
+    for status in (LinkStatus.DOWN, LinkStatus.PM, LinkStatus.UP):
+        set_link_status_mirrored(after, status, {link.object_num: link for link in links},
+                                 on_link_status_change=lambda: changes.append(1))
+        assert (after.status, before.status, other.status) == (status, status, LinkStatus.UP)
+    assert len(changes) == 4, "both lines, on leaving Up and on coming back, but not from Down to PM"

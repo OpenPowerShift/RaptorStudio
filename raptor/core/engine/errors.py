@@ -28,6 +28,10 @@ class UnrunnableModel(NotImplementedError):
         self.problems = list(problems)
         super().__init__("; ".join(str(problem) for problem in self.problems))
 
+    def __reduce__(self):
+        """Rebuild from `problems`, so the message survives a worker process."""
+        return type(self), (self.problems,)
+
 
 class BatchAbandoned(RuntimeError):
     """Raised by a caller's `stop_check` or `on_run` hook to give a batch up

@@ -34,12 +34,16 @@ flowchart TD
     cold -->|yes| queue["ColdChangeGroup.add(node)"]
     queue --> check["CheckColds (flush)"]
     check --> survey["run_cold_logic: bucket the links<br/>ready / switching / auto / manual / none"]
-    survey --> enough{"ready paths >= kMax?"}
-    enough -->|yes| demote["keep the first k, demote the rest<br/>(Too_many_on), promote a Standby one<br/>(Prior=Standby)"]
-    enough -->|no| sw["start switches (PrepForSwitch, PerformSwitch)<br/>or log Switch_Failed for a 'none' link"]
-    demote --> line["one node line: N/M_up..._s..._dsw..."]
+    survey --> enough{"ready paths >= k?"}
+    enough -->|yes| demote["keep up to k* of the ready paths, demote the rest<br/>(Too_many_on), promote a Standby one<br/>(Prior=Standby)"]
+    enough -->|no| short
+    demote --> short{"ready paths < kMax?"}
+    short -->|yes| sw["start switches (PrepForSwitch, PerformSwitch)<br/>or log Switch_Failed for a 'none' link"]
+    short -->|no| line["one node line: N/M_up..._s..._dsw..."]
     sw --> line
 ....
+
+The two steps are separate, and both run when k is met but k* is not: the group is up, and it still starts a switch to replace its extra path (rule case `ExtraPathIsReplacedAtOnce`).
 
 `kMax` is k*, but a phased node with k* below k uses k ("cmc 12/21/06"). A candidate may be a block, a node (a `higherCold` freeze and a dependency back-flow), or an event (a no-op arm: `SetStuckOn` has no reader). The candidate order is the sorted link order, which is why the sort's tie behaviour is visible in the log (`ColdPriorityTieProbe`).
 

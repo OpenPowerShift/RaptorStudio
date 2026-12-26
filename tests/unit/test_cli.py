@@ -362,6 +362,53 @@ def test_set_file_lines_and_toml(capsys, tmp_path):
     assert json.loads(out)["options"]["runs"] == 3
 
 
+def test_run_set_dependency_mix_applies_together(capsys, tmp_path):
+    # Casing starts at dep_idle=100. Each new percentage alone breaks the
+    # sum-to-100 rule; together they make a valid mix.
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "run", MOTOR, "-n", "1", "-f", "none",
+                           "--set", "block:Casing.dep_idle=0",
+                           "--set", "block:Casing.dep_nothing=80",
+                           "--set", "block:Casing.dep_fail=20",
+                           "--save-model", str(out))
+    assert code == 0, err
+    got = {}
+    for field in ("dep_nothing", "dep_idle", "dep_pm", "dep_fail"):
+        _, v, _ = run_cli(capsys, "get", str(out), f"block:Casing.{field}")
+        got[field] = float(v.strip())
+    assert got == {"dep_nothing": 80.0, "dep_idle": 0.0,
+                   "dep_pm": 0.0, "dep_fail": 20.0}
+
+
+def test_a_refused_set_names_the_assignment(capsys):
+    # The rules are checked once for all the sets; the message still has to
+    # say which --set it is about.
+    code, _, err = run_cli(capsys, "run", MOTOR, "-n", "1", "-f", "none",
+                           "--set", "block:Casing.dep_fail=20")
+    assert code == X.USAGE
+    assert "--set 'block:Casing.dep_fail=20'" in err and "add up to 100" in err
+
+
+def test_set_command_applies_a_dependency_mix_together(capsys, tmp_path):
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "set", MOTOR, "-o", str(out),
+                           "block:Casing.dep_idle=0",
+                           "block:Casing.dep_nothing=80",
+                           "block:Casing.dep_fail=20")
+    assert code == 0, err
+    _, v, _ = run_cli(capsys, "get", str(out), "block:Casing.dep_fail")
+    assert float(v.strip()) == 20.0
+
+
+def test_set_command_refuses_a_mix_that_does_not_add_up(capsys, tmp_path):
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "set", MOTOR, "-o", str(out),
+                           "block:Casing.dep_idle=0",
+                           "block:Casing.dep_fail=20")
+    assert code == X.USAGE and "add up to 100" in err
+    assert "block:Casing.dep_fail=20" in err and not out.exists()
+
+
 # --- reports are the real-format files --------------------------------------
 
 def test_reports_match_the_api_text_exactly(capsys, tmp_path):
