@@ -1400,4 +1400,26 @@ CASES: list[Case] = [
          {"A": "0 Good, 25 Repairing, 35 Good"}, 0.818181818,
          {"NODE_RESULTS N": "0.818181818 0.818181818 0.500000000 81.818182 0.000000 18.181818 "
                             "0.000000 0.000000 0.000000"}),
+    Case("DeferredMaintenanceOrderIsSettled", "spares",
+         "An emergency spare ordered for deferred maintenance is off the books once it arrives.",
+         "A's maintenance at 30 finds the shelf empty, so A runs on. The emergency spare comes at 42 "
+         "and A is worked on 42-47. The delivery at 50 is free for B at 60, so nothing more is ordered.",
+         parallel(1, block("A", NEVER, 10, **SHELF, **pm(30, 5, pm_spare=1, pm_req_defer=1)),
+                  block("B", 60, 5, **SHELF), length=70,
+                  **pool(0, eso=1, emer_time=12.0, rso=1, new_spares=1, arrive_every=50.0)),
+         {"A": "0 Good, 30 pmReqDefer, 42 PM, 47 Good", "B": "0 Good, 60 Repairing, 65 Good"}, 1.00),
+    Case("WaitingMaintenanceOrderIsSettled", "spares",
+         "An emergency spare ordered for maintenance that waits is off the books once it arrives.",
+         "As above, but A stops at 30 and waits for the spare: down 30-47. B is up until 60 and A is "
+         "back by then, so the system never stops.",
+         parallel(1, block("A", NEVER, 10, **SHELF, **pm(30, 5, pm_spare=1)),
+                  block("B", 60, 5, **SHELF), length=70,
+                  **pool(0, eso=1, emer_time=12.0, rso=1, new_spares=1, arrive_every=50.0)),
+         {"A": "0 Good, 30 pmHold, 42 PM, 47 Good", "B": "0 Good, 60 Repairing, 65 Good"}, 1.00),
+    Case("PhasesRepeatInATimedRun", "phases",
+         "A timed run repeats its phases and counts the last, unfinished round by phases begun.",
+         "One round is 30 + 10 = 40. At 100 two are done and the third is in the first of its two "
+         "phases: 2.5 rounds. A is down from 50.",
+         series(block("A", 50, 100), **phases(("One", 30), ("Two", 10))),
+         {"A": "0 Good, 50 Repairing"}, 0.50),
 ]
