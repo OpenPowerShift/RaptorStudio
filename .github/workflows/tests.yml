@@ -224,9 +224,10 @@ jobs:
     # that expression, as the comment in tests/conftest.py explains.
     runs-on: ubuntu-latest
     # 45, not the matrix's usual 30: the docs gate's 1,000-trial wind-farm
-    # rows cost up to 50 core-minutes each on a runner, and a hash split
-    # cannot balance a handful of cases that size. Shards take 8 to 23
-    # minutes; one that draws two of the WindFarm9 rows needs about 31.
+    # rows are slow and a runner can be busy. Shards should take about 20
+    # minutes: the slow rows are dealt out evenly by their expected time
+    # (new_docs/tools/row_seconds.json; before that, a hash put five of the
+    # slowest in shard 1, which needed 37 to 45).
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -257,7 +258,9 @@ jobs:
         # simulation still runs on one core, so no number changes; the
         # docs number gate alone is about 109 simulations, some 2 minutes
         # each, and a serial shard came within reach of the 30-minute limit.
-        run: pytest -q -x -n auto -p no:cacheprovider -m long --durations=10
+        # worksteal: a core that runs out of cases takes one waiting behind a
+        # slow case on another core.
+        run: pytest -q -x -n auto --dist worksteal -p no:cacheprovider -m long --durations=10
 
   ui-sweeps:
     needs: changed
