@@ -70,7 +70,7 @@ from raptor.core.rng import Distribution, RandomSource
 from raptor.core.scheduler import Process, Wake
 from raptor.core.engine.sim_details import tag_next_draw
 from raptor.core.engine.system_status import SystemState
-from raptor.core.engine.errors import EngineInvariantError
+from raptor.core.engine.errors import EngineInvariantError, UnrunnableModel
 from raptor.core.engine.interrupts import InterruptReason
 
 
@@ -823,7 +823,24 @@ def run_cold_logic(
         # no `down` path goes Bad.
         new_status, status_string = NodeStatus.DOWN, "Bad"
     else:
-        raise ValueError(f"Error in node status logic (cold logic)! up={up_paths} standby={standby_paths} idle={idle_paths} pm={pm_paths} k={k_min} n={resolved_in_link_count} t={sim_time} {node.node_name} {link_string}")
+        # Raptor 7 stops here too, with "Error in node status logic (cold logic)!".
+        # Whether a model gets here depends on its priorities and times, so it
+        # cannot be refused at load without refusing models that run.
+        from raptor.core.engine.model_checks import ModelProblem
+        if pm_paths:
+            # A standby finished its switch, but the group needs more paths than are
+            # ready, and the rest are in maintenance. No status fits.
+            why = (f"at time {sim_time:g} it needs {k_min} paths, but some are in maintenance and "
+                   "the standby paths that are ready are too few to take over. Raptor 7 stops here "
+                   "too, so the run is refused. This can happen when a phase raises the number of "
+                   "paths needed and a switch takes time. Make the switch instant, or move the "
+                   "maintenance away from the phase change.")
+        else:
+            why = (f"at time {sim_time:g} its cold-standby paths are waiting for each other, so none can "
+                   "take over. This shape is not supported, so the run is refused. Look for a block "
+                   "on one path that depends on a block on another path into this node, and remove that "
+                   "dependency.")
+        raise UnrunnableModel([ModelProblem(f"node {node.report_name!r}", why)])
 
     logs: list[str] = list(extra_logs)
     if events_file:
