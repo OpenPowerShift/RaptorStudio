@@ -76,6 +76,8 @@ Recent bylines:
 
 | Version | Byline |
 |---|---|
+| 0.13 | Every Failure Tells a Story |
+| 0.12 | Analysis Not Paralysis |
 | 0.11 | Analysis Not Paralysis |
 | 0.10 | Flawlessly Failing Faster |
 | 0.9 | Nine Nines and a Dream |
