@@ -18,6 +18,7 @@ from typing import Any, cast
 from pathlib import Path
 from PySide6.QtCore import (Qt, QElapsedTimer, QTimer, QObject, QPoint, QEvent, QEventLoop)
 from PySide6.QtGui import (QColor, QCursor, QKeySequence, QAction, QShortcut)
+from shiboken6 import isValid
 from PySide6.QtWidgets import (
     QApplication, QToolTip, QDoubleSpinBox, QMainWindow, QDockWidget, QFileDialog, QMessageBox,
     QDialog, QFormLayout, QPushButton, QLabel, QHBoxLayout, QVBoxLayout, QToolButton, QTreeWidget, QTreeWidgetItem,
@@ -512,12 +513,18 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _translate_undo_actions(self) -> None:
         """Undo/Redo follow the language: Qt writes "Undo <command>" on them
         itself, in C++, where no translation pass or setter hook sees it."""
+        def retitle(action: QAction, word: str, text: str) -> None:
+            # A closing window can delete the action before the stack, which
+            # still announces its last change as it empties.
+            if isValid(action):
+                action.setText(f"{word} {text}".strip())
+
         stack = self._undo_stack
         for word, changed, action in (
                 ("Undo", stack.undoTextChanged, self._undo_action),
                 ("Redo", stack.redoTextChanged, self._redo_action)):
             changed.connect(lambda text, w=word, a=action:
-                            a.setText(f"{w} {text}".strip()))
+                            retitle(a, w, text))
 
     def _show_key_tips(self) -> None:
         """Alt: put a letter over the File button and every ribbon tab, and

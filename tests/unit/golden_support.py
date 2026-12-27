@@ -14,9 +14,12 @@ from __future__ import annotations
 import json
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
+from raptor.core.engine.orchestrator import _Cascade
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -75,3 +78,20 @@ def regenerate(golden_path: Path, observe: Callable[[], dict]) -> None:
     data = observe()
     golden_path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
     print(f"wrote {golden_path.relative_to(REPO)} ({len(data)} arms)")
+
+
+#: Captured models with a standby block held for maintenance. Raptor 7 counts
+#: that block as up (issue 838, `raptor/core/engine/DEVIATIONS.md`).
+HELD_FOR_MAINTENANCE = {"LadL5Full", "LadL8CEvents"}
+
+
+@contextmanager
+def raptor7_rules(fixture: str) -> Iterator[None]:
+    """Run *fixture* with the Raptor 7 fault its capture shows, so that every
+    other line is still compared."""
+    before = _Cascade.raptor7_pm_hold
+    _Cascade.raptor7_pm_hold = fixture in HELD_FOR_MAINTENANCE
+    try:
+        yield
+    finally:
+        _Cascade.raptor7_pm_hold = before

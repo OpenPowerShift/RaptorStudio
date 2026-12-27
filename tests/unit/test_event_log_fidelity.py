@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.golden_support import raptor7_rules
 from tests.unit.log_compare import read_capture_text
 
 from raptor.core.engine.runner import run_simulation
@@ -72,9 +73,10 @@ def test_event_log_matches_real_capture(fixture: str) -> None:
     # is compared with a cost sink -- that option changes real's results
     # (see event_log_scan.py / driver.py's module docstring).
     cost_on = bool(list((GOLDEN / fixture / "legacy").glob("rpt_interim_cost*.txt")))
-    ours = [[r for r in _rows(run) if not r[2].startswith("Begin_Run")]
-            for run in run_simulation(load(str(rbd)), num_runs=max(nums),
-                                      _cost_sink=[] if cost_on else None)]
+    with raptor7_rules(fixture):
+        ours = [[r for r in _rows(run) if not r[2].startswith("Begin_Run")]
+                for run in run_simulation(load(str(rbd)), num_runs=max(nums),
+                                          _cost_sink=[] if cost_on else None)]
     for n in nums:
         o, r = ours[n - 1], real_by_num[n]
         if o != r:

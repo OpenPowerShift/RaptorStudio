@@ -280,6 +280,25 @@ def test_undo_and_redo_follow_the_undo_stack_not_the_registry(win):
         Qt.ShortcutContext.WindowShortcut
 
 
+def test_deleting_a_window_with_undo_history_raises_nothing(qapp, monkeypatch):
+    """The undo stack announces its last text change as it is destroyed,
+    after the Undo/Redo actions are gone; closing the application with an
+    edit on the stack logged "QAction already deleted"."""
+    import sys
+
+    import shiboken6
+    from PySide6.QtGui import QUndoCommand
+    from raptor.gui.ui.main_window import MainWindow
+    raised = []
+    monkeypatch.setattr(sys, "excepthook",
+                        lambda _type, value, _tb: raised.append(repr(value)))
+    window = MainWindow()
+    window._undo_stack.push(QUndoCommand("Move"))
+    assert window._undo_action.text() == "Undo Move"
+    shiboken6.delete(window)
+    assert raised == []
+
+
 def test_redo_answers_ctrl_y_and_every_standard_binding(win):
     """G5: Ctrl+Y is documented as Redo, but on KDE/GNOME the standard
     Redo keys are Ctrl+Shift+Z only, so Ctrl+Y did nothing there."""
