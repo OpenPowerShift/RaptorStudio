@@ -52,7 +52,7 @@ class InspectorBlockMixin(_Base):
         def _dependency_group(self, layout: Any, oid: int, dependency_num: int, dep_type: str, emit: Any = ..., kind: str = ...) -> Any: ...
         def _distribution_params_row(self, form: Any, distro: int, use: str, values: list[float], on_commit: Any, addr_prefix: str | None = ..., lambda_mode: bool | None = ...) -> Any: ...
         def _distro_type_row(self, form: Any, distro: int, is_failure: bool, bid: int, signal: Any) -> None: ...
-        def _float_row(self, form: Any, label: str, value: float, on_commit: Any, is_time: bool = ...) -> Any: ...
+        def _float_row(self, form: Any, label: str, value: float, on_commit: Any, is_time: bool = ..., *, link: Any = ...) -> Any: ...
         def _group(self, title: str, layout: Any) -> Any: ...
         _header: PySide6.QtWidgets.QLabel
         def _id_parent_row(self, form: Any, element_id: int, parent_id: int) -> Any: ...
@@ -91,6 +91,7 @@ class InspectorBlockMixin(_Base):
         block_pm_dist_changed: PySide6.QtCore.SignalInstance
         block_pm_enabled_changed: PySide6.QtCore.SignalInstance
         block_pm_freq_changed: PySide6.QtCore.SignalInstance
+        block_linked_value_changed: PySide6.QtCore.SignalInstance
         block_pm_option_changed: PySide6.QtCore.SignalInstance
         block_pm_params_changed: PySide6.QtCore.SignalInstance
         block_pm_stagger_changed: PySide6.QtCore.SignalInstance
@@ -676,9 +677,15 @@ class InspectorBlockMixin(_Base):
         gb.setToolTip(
             "PM = Preventive Maintenance: scheduled servicing performed "
             "on a healthy block, separate from repairing a failure.")
+        # Both can follow a rate, as the file and `--set` allow (#824).
+        def link(field: str, column: str):
+            return (f"block:{block_id}:{column}",
+                    lambda v, record, f=field:
+                        self.block_linked_value_changed.emit(
+                            block_id, f, v, record))
         self._float_row(fl, "Frequency", block.pm_freq,
                          lambda v: self.block_pm_freq_changed.emit(block_id, v),
-                         is_time=True)
+                         is_time=True, link=link("pm_freq", "PMFreq"))
         # Wording matches Raptor 7's PM tab ("At start-up PM cycle
         # has already elapsed"); "Stagger time" would be accurate but not
         # what a Raptor-trained user would search for.
@@ -686,7 +693,7 @@ class InspectorBlockMixin(_Base):
             fl, "At start-up, PM cycle has already elapsed",
             block.pm_stagger,
             lambda v: self.block_pm_stagger_changed.emit(block_id, v),
-            is_time=True)
+            is_time=True, link=link("pm_stagger", "PMStaggerTime"))
         # Triggered: editable -- checkbox + trigger-name combo fed from
         # the model's TRIGGERS rows; writes pmTriggered/pmTrig
         trig_cb = _WordWrapCheckBox("Triggered by a PM trigger")

@@ -18,6 +18,7 @@
         "raptor/gui/ui/export_files.py",
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/zoom_chip.py",
+        "raptor/gui/ui/enter_key.py",
         "raptor/gui/ui/context_help*.py",
         "raptor/gui/ui/*_mixin.py",
         "raptor/gui/ui/advance_dialog.py",

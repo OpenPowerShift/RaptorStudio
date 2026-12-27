@@ -2485,8 +2485,8 @@
       <translation>Wird nach dem aktuellen Lauf angehalten…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>Dieses Modell hat keine Raten, Blockparameter oder k-aus-n-Knoten für eine Parametervariation.</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Dieses Modell hat keine Raten, Blockparameter, k-aus-n-Knoten oder Ersatzteilpools für eine Parametervariation.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8039,6 +8039,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Missionsphasen hinzufügen, umbenennen oder löschen</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Phasen festlegen…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>(no parameters)</source>
       <translation>(keine Parameter)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -8905,6 +8905,10 @@ Fortfahren?</translation>
     <message>
       <source>Linked</source>
       <translation>Verbunden</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Angekreuzt: Die Zeit in dieser Phase ist Missionszeit (für die Verlässlichkeit und Missionsausfälle)</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19581,6 +19585,34 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Kosten des entgangenen Systemflusses</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>Neue Ersatzteile je Bestellung</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>Neue Ersatzteile treffen ein alle</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>Lieferzeit bei Eilbestellung</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>Bestellniveau</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>Bestellmenge</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO-Lieferzeit</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>Anschaffungskosten je Ersatzteil</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>Wählen Sie eine Zahl für die Variation.</translation>
     </message>
@@ -20509,6 +20541,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
     <message>
       <source>Edit flow field</source>
       <translation>Flussfeld bearbeiten</translation>
+    </message>
+    <message>
+      <source>Link copies to rates</source>
+      <translation>Kopien mit Raten verknüpfen</translation>
     </message>
     <message>
       <source>Update from library</source>
@@ -22039,40 +22075,12 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Regelmäßige Bestellung (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>Neue Ersatzteile je Bestellung</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>Neue Ersatzteile treffen ein alle</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>Eilbestellung (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>Lieferzeit bei Eilbestellung</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>Bestandsabhängige Bestellung (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>Bestellniveau</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>Bestellmenge</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO-Lieferzeit</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>Anschaffungskosten je Ersatzteil</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24087,6 +24095,10 @@ Mit %2 weitermachen?</translation>
       <translation>mit @%1 verknüpft — variieren Sie stattdessen die Rate, um jeden Block zu ändern, der sie verwendet</translation>
     </message>
     <message>
+      <source>Spare pool  %1</source>
+      <translation>Ersatzteilpool  %1</translation>
+    </message>
+    <message>
       <source>%1 is this model, already in the comparison.</source>
       <translation>%1 ist dieses Modell und bereits im Vergleich.</translation>
     </message>
@@ -24547,6 +24559,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>%1, Parameter %2 der %3-Verteilung dieses Blocks (Einheiten gemäß Zeiteinstellung des Modells)</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Verknüpft: %1 ergibt %2. Geben Sie eine Zahl ein, um die Verknüpfung zu lösen, oder @Rate, um mit einer anderen Rate zu verknüpfen.</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 Treffer</translation>
     </message>
@@ -24717,6 +24733,14 @@ Vollständiger Text: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>%1 Abhängigkeit(en) von nicht kopierten Elementen wurden verworfen</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>Rate(n) %1 hinzugefügt, die die kopierten Felder verwenden</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>Rate(n) %1 gibt es in diesem Modell nicht; die kopierten Felder behalten ihre Zahlen ohne die Verknüpfung</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25847,6 +25871,10 @@ Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 muss zwischen %2 liegen</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Noch nicht übernommen: %1. %2. Wird übernommen, sobald die anderen Felder es gültig machen.</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>

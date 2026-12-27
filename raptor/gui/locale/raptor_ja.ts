@@ -2485,8 +2485,8 @@
       <translation>現在の実行の完了後に停止します…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノードがありません。</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ミッションのフェーズを追加、名前変更、削除します</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>フェーズの定義…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（パラメータなし）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -8905,6 +8905,10 @@ Continue?</source>
     <message>
       <source>Linked</source>
       <translation>直結</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>チェックあり：このフェーズの時間はミッション時間です（ディペンダビリティとミッション故障の対象）</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19581,6 +19585,34 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>システムのフロー損失コスト</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>1 回の発注の新しい予備品数</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>新しい予備品の到着間隔</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>緊急配送時間</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>発注点</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>発注量</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO の納期</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>予備品の購入コスト</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>スイープする数値を選択してください。</translation>
     </message>
@@ -20509,6 +20541,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Edit flow field</source>
       <translation>フロー項目を編集</translation>
+    </message>
+    <message>
+      <source>Link copies to rates</source>
+      <translation>コピーを率にリンク</translation>
     </message>
     <message>
       <source>Update from library</source>
@@ -22039,40 +22075,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>定期発注 (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>1 回の発注の新しい予備品数</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>新しい予備品の到着間隔</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>緊急発注 (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>緊急配送時間</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>在庫水準発注 (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>発注点</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>発注量</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO の納期</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>予備品の購入コスト</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24087,6 +24095,10 @@ Keep going with %2?</source>
       <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに率をスイープしてください</translation>
     </message>
     <message>
+      <source>Spare pool  %1</source>
+      <translation>予備品プール  %1</translation>
+    </message>
+    <message>
       <source>%1 is this model, already in the comparison.</source>
       <translation>%1 はこのモデルであり、すでに比較に含まれています。</translation>
     </message>
@@ -24547,6 +24559,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>このブロックの%3分布の%1パラメータ %2（単位はモデルの時間設定に従います）</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 件一致</translation>
     </message>
@@ -24717,6 +24733,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>コピーされなかった要素への依存関係 %1 件を破棄しました</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>コピーしたフィールドが使う率 %1 を追加しました</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>率 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25847,6 +25871,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>%1 must be between %2</source>
       <translation>%1は %2 の間でなければなりません</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>未適用: %1。%2。他のフィールドが有効になると適用されます。</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>

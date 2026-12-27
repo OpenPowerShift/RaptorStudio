@@ -2120,7 +2120,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
     def _param_cell(self, table, row, col, value: float, on_commit,
                     is_time: bool = True, *,
                     shown_value: float | None = None,
-                    on_commit_entry=None):
+                    on_commit_entry=None, link=None):
         """`is_time` is False for a Shape/N-Trials/Probability param
         slot, which is never time-dimensioned regardless of the model's
         own units (matching the Inspector's Failure/Repair Param fields).
@@ -2128,7 +2128,16 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
 
         `on_commit_entry` is for a slot in Raptor's lambda/mu-sigma entry
         mode: `shown_value` is already in entry space, and the callback
-        converts the typed number before validating/storing it."""
+        converts the typed number before validating/storing it.
+
+        `link=(key, on_link)` makes it a rate cell, like the Inspector's
+        rate fields: it takes ``@Rate`` or a formula as well as a number
+        and shows the link (``RbdFile.formulas[key]``) instead of the
+        number. A commit calls `on_link(value, record)`, `record` None for
+        a typed number, which unlinks a linked cell (#824)."""
+        if link is not None:
+            self._link_cell(table, row, col, value, is_time, link)
+            return
         from raptor.core.units_conv import native_to_display, display_to_native
         native_units = getattr(self, "_native_units", "") or ""
         display_unit = getattr(self, "_display_unit", None) if is_time \
@@ -2174,6 +2183,78 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
                                           display_unit) if is_time \
                     else committed["v"]
                 edit.setText(f"{shown:.6g}")
+
+        edit.editingFinished.connect(commit)
+        lay.addWidget(edit)
+        table.setCellWidget(row, col, w)
+
+    def _link_cell(self, table, row, col, value: float, is_time: bool,
+                   link) -> None:
+        """A `_param_cell` that can hold a rate link (see there)."""
+        from raptor.core.expr_eval import (
+            ExpressionError, is_bare_rate_ref, resolve)
+        from raptor.core.units_conv import native_to_display, display_to_native
+        from PySide6.QtWidgets import QHBoxLayout
+        key, on_link = link
+        native_units = getattr(self, "_native_units", "") or ""
+        display_unit = getattr(self, "_display_unit", None) if is_time \
+            else None
+        rbd = self._view._rbd_ref if self._view is not None else None
+        record = (getattr(rbd, "formulas", None) or {}).get(key)
+        record = record if isinstance(record, dict) else None
+        shown = native_to_display(value, native_units, display_unit) \
+            if is_time else value
+        if record and record.get("rate") is not None:
+            text = f"@{record['rate']}"
+        elif record and record.get("expr") is not None:
+            text = str(record["expr"])
+        else:
+            text = f"{shown:.6g}"
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(2, 0, 2, 0)
+        edit = _CellEdit(text)
+        align_editor(table, col, edit)
+        edit.setFrame(False)
+        if record:
+            # on the holder: the row's name tip (`_tag_row_with_name`)
+            # is built from it
+            head = table.horizontalHeaderItem(col)
+            meaning = head.toolTip() if head is not None else ""
+            note = (f"Linked: {text} gives {shown:.6g}. Type a number to "
+                    "unlink it, or @Rate to link it to another rate.")
+            w.setToolTip(f"{meaning}\n{note}" if meaning else note)
+        from raptor.gui.ui.rates_dialog import attach_rate_autocomplete
+        attach_rate_autocomplete(
+            edit, lambda: [r.get("name", "") for r in
+                           (getattr(rbd, "rates", None) or [])])
+
+        def commit():
+            typed = edit.text().strip()
+            if typed == text:
+                return
+            new_record: dict | None
+            try:
+                raw = float(typed)
+                new_v = display_to_native(raw, native_units, display_unit) \
+                    if is_time else raw
+                new_record = None
+            except ValueError:
+                try:
+                    new_v = resolve(typed, getattr(rbd, "rates", None))
+                except ExpressionError as e:
+                    edit.setText(text)
+                    self.validation_failed.emit(str(e))
+                    return
+                bare = is_bare_rate_ref(typed)
+                new_record = ({"rate": bare, "value": new_v}
+                              if bare is not None
+                              else {"expr": typed, "value": new_v})
+            if new_record is None and record is None and new_v == value:
+                edit.setText(text)
+                return
+            if not on_link(new_v, new_record):
+                edit.setText(text)
 
         edit.editingFinished.connect(commit)
         lay.addWidget(edit)

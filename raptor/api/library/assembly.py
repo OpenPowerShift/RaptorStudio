@@ -155,8 +155,9 @@ def insert_assembly(rbd: Any, part: PartType, *,
             if before.get(column) != after.get(column):
                 renamed[str(before.get(column) or "")] = str(after.get(column))
     buffer = named
+    from raptor.core.edit.clipboard_plan import _NOT_ELEMENTS
     elements = [(kind, row) for kind, row in buffer
-                if kind not in ("link", "annotation")]
+                if kind not in _NOT_ELEMENTS]
     if not elements:
         raise ValueError(f"{part.name!r} holds no element to insert")
     xs = [float(row.get("xPos") or 0) for _kind, row in elements]
@@ -178,6 +179,8 @@ def insert_assembly(rbd: Any, part: PartType, *,
     plan = plan_paste(rbd, buffer, _live(rbd), dx=dx, dy=dy, parent=parent,
                       parent_level=level)
     remap_dependencies(plan, keep_external=False)
+    from raptor.api.edit import _carry_rate_links
+    link_notes = _carry_rate_links(rbd, buffer, plan)
     _append(rbd, plan)
     # Comments, tags and annotations live outside the element rows, so a
     # plain plan_paste/append would silently leave them behind.
@@ -187,7 +190,8 @@ def insert_assembly(rbd: Any, part: PartType, *,
             for kind, rows in plan.new_rows.items() if rows}
     count = sum(len(ids) for ids in made.values())
     links = len(plan.link_rows)
-    notes = list(notes)
+    notes = list(notes) + [note[0].upper() + note[1:] + "."
+                           for note in link_notes]
     # "inserted 3 blocks" read as "the group is back": say what arrived
     if count > 1 and not links:
         notes.append(

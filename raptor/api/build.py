@@ -36,6 +36,8 @@ from raptor.core.fileio import rbds as _rbds
 from raptor.core.fileio.legacy_layout import no_layout_on_save  # noqa: F401
 from raptor.core.fileio.rbd import RbdFile, RbdSection, store_distribution_values
 from raptor.core.fileio.builder import (
+    _COL_FMT,
+    store_numeric,
     get_row, set_fields, add_row, next_id, used_ids, validate, sync_counts,
 )
 
@@ -251,19 +253,6 @@ def settable_fields() -> dict[str, list[str]]:
 
 _INDEX_RE = re.compile(r"^([A-Za-z_]\w*)\[(\d+)\]$")
 
-#: Column -> decimal places for the legacy writer's own formatting
-#: conventions (costs are 2dp, standby stress is 3dp, dependency
-#: percentages are 2dp).
-_COL_FMT: dict[str, int] = {
-    "initial": 2, "Running": 2, "standby": 2, "idle": 2,
-    "repHold": 2, "repPerTime": 2, "repFixed": 2, "donePerTime": 2,
-    "doneFixed": 2, "pmHoldCost": 2, "pmCost": 2, "pmFixedCost": 2,
-    "perSpare": 2, "emerShipping": 2,
-    "DepNothing": 2, "DepIdle": 2, "DepPM": 2, "DepFail": 2,
-    "DepPMThresh": 2,
-    "SBStress": 3,
-    "_DutyCycle": 6, "_RestoreFactor": 6, "_StartAge": 6,
-}
 
 _SYSTEM_FLOAT_COLS = {
     "TermCondition", "StartStats", "GYthreshold", "YRthreshold",
@@ -617,19 +606,6 @@ def _write_field(rbd: RbdFile, section: str, row: dict, kind: str,
         if "." in cur and _is_plain_number(cur):
             row[col] = f"{float(value):.{len(cur.split('.', 1)[1])}f}"
             return
-    set_fields(row, **{col: value})
-
-
-def store_numeric(row: dict, col: str, value: Any) -> None:
-    """Store a number, honouring the legacy writer's own decimal
-    convention for the handful of columns that are not 6dp."""
-    fmt = _COL_FMT.get(col)
-    if fmt is not None:
-        try:
-            row[col] = f"{float(value):.{fmt}f}"
-            return
-        except (TypeError, ValueError):
-            pass
     set_fields(row, **{col: value})
 
 

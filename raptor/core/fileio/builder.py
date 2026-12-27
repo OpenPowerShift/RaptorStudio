@@ -47,6 +47,8 @@ never go to Wine).
 """
 from __future__ import annotations
 
+from typing import Any
+
 from raptor.core.fileio.rbd import RbdFile, load_rbd, save_rbd
 
 # Sections whose header count excludes a filler "ID 0" row that's always
@@ -563,3 +565,31 @@ def validate(rbd: RbdFile) -> list[str]:
                           ".rbd file cannot be opened; change phases through the phases API")
 
     return issues
+
+
+#: Column -> decimal places for the legacy writer's own formatting
+#: conventions (costs are 2dp, standby stress is 3dp, dependency
+#: percentages are 2dp).
+_COL_FMT: dict[str, int] = {
+    "initial": 2, "Running": 2, "standby": 2, "idle": 2,
+    "repHold": 2, "repPerTime": 2, "repFixed": 2, "donePerTime": 2,
+    "doneFixed": 2, "pmHoldCost": 2, "pmCost": 2, "pmFixedCost": 2,
+    "perSpare": 2, "emerShipping": 2,
+    "DepNothing": 2, "DepIdle": 2, "DepPM": 2, "DepFail": 2,
+    "DepPMThresh": 2,
+    "SBStress": 3,
+    "_DutyCycle": 6, "_RestoreFactor": 6, "_StartAge": 6,
+}
+
+
+def store_numeric(row: dict, col: str, value: Any) -> None:
+    """Store a number, honouring the legacy writer's own decimal
+    convention for the handful of columns that are not 6dp."""
+    fmt = _COL_FMT.get(col)
+    if fmt is not None:
+        try:
+            row[col] = f"{float(value):.{fmt}f}"
+            return
+        except (TypeError, ValueError):
+            pass
+    set_fields(row, **{col: value})

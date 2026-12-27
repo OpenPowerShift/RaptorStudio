@@ -2485,8 +2485,8 @@
       <translation>当前运行结束后停止…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>此模型没有可扫描的速率、块参数或 k-of-n 节点。</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>此模型没有可扫描的速率、块参数、k-of-n 节点或备件池。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>添加、重命名或删除任务阶段</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>定义阶段…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（无参数）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -8905,6 +8905,10 @@ Continue?</source>
     <message>
       <source>Linked</source>
       <translation>直连</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>勾选：此阶段的时间为任务时间（用于可信性和任务故障）</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19581,6 +19585,34 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>系统流量损失成本</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>每次订购的新备件数</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>新备件到货间隔</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>紧急运输时间</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>再订货点</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>订购数量</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO 交货时间</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>备件购买成本</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>请选择要扫描的数值。</translation>
     </message>
@@ -20509,6 +20541,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Edit flow field</source>
       <translation>编辑流量字段</translation>
+    </message>
+    <message>
+      <source>Link copies to rates</source>
+      <translation>将副本链接到速率</translation>
     </message>
     <message>
       <source>Update from library</source>
@@ -22039,40 +22075,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>定期订购 (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>每次订购的新备件数</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>新备件到货间隔</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>紧急订购 (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>紧急运输时间</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>按库存水平订购 (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>再订货点</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>订购数量</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO 交货时间</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>备件购买成本</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24087,6 +24095,10 @@ Keep going with %2?</source>
       <translation>已关联到 @%1 — 请改为扫描该速率，以便同时改变使用它的每个块</translation>
     </message>
     <message>
+      <source>Spare pool  %1</source>
+      <translation>备件池  %1</translation>
+    </message>
+    <message>
       <source>%1 is this model, already in the comparison.</source>
       <translation>%1 就是此模型，已在比较中。</translation>
     </message>
@@ -24547,6 +24559,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>此块%3分布的%1参数 %2（单位遵循模型的时间设置）</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>已链接：%1 的值为 %2。输入数字可取消链接，输入 @速率名 可链接到其他速率。</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 个匹配项</translation>
     </message>
@@ -24717,6 +24733,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>已丢弃 %1 个对未复制元素的依赖关系</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>已添加复制字段使用的速率 %1</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>此模型中没有速率 %1；复制的字段保留其数值，但不再链接</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25847,6 +25871,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 必须介于 %2 之间</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>尚未应用：%1。%2。其他字段使其有效后即应用。</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>
