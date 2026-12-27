@@ -180,10 +180,13 @@ WAKE_POLICY: dict[WaitSite, WakePolicy] = {
         note='Pool_Available only with token "pm" (an async PM-prerequisite grant)'),
     WaitSite.PM_MISDEFER_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
     WaitSite.PM_SCHEDULED_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT_HANDBACK: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
+    WaitSite.PM_SYNC_WAIT: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
+    WaitSite.PM_SYNC_WAIT_HANDBACK: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
     WaitSite.PM_TAIL_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT_TAIL: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
+    WaitSite.PM_SYNC_WAIT_TAIL: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
     WaitSite.DEFER_TRIGGER_WAIT: WakePolicy(
         timer=False, reasons=frozenset({InterruptReason.TRIGGER_FIRED}),
         note="only the trigger's fire ends it (no ON INTERRUPT clause in source; FailWait and ZeroWait are clear)"),

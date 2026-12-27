@@ -8,7 +8,8 @@ from itertools import product
 import pytest
 
 from raptor.api.build import build_from_spec
-from raptor.core.engine.dependency import draw_dependency_action
+from raptor.core.analytical.survival import sf
+from raptor.core.engine.dependency import distro_mean, draw_dependency_action
 from raptor.core.engine.load import load_model
 from raptor.core.engine.nodes import (
     NodeStatistics,
@@ -18,10 +19,13 @@ from raptor.core.engine.nodes import (
 )
 from raptor.core.engine.runner import run_simulation
 from raptor.core.model import ActiveStatus, Link, LinkStatus, NodeStatus, RBDHier, RBDNode
+from raptor.core.rng import Distribution
 from tests.behaviour.harness import run
 
-from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, two_feeds
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, parallel, series, standby, two_feeds
 from .check import figure
+from .cases import CASES, NEVER, SHARES, Case, block, depends, flow, model, node, series, standby, standby_in_standby, two_feeds
+from .check import availability, figure, history
 
 #: What a node counts as, to the nodes after it, while it is in use.
 COUNTS_AS = {NodeStatus.ALL_UP: "run", NodeStatus.DEGRADED: "run", NodeStatus.DOWN: "fail",
@@ -174,3 +178,57 @@ def test_a_shared_out_dependency_goes_by_its_percentages(number, action):
         "RBDBlock", 1, nothing=20, idle=30, maintain=10, fail=40)))
     follower = load_model(build_from_spec(spec, auto_layout=False)).blocks_by_id[2]
     assert draw_dependency_action(follower, _Draws(number), 50.0) == action
+
+
+@pytest.mark.parametrize(("counted_from", "lives"), [(0.0, [50, 50, 50]), (100.0, [10, 50])])
+def test_each_time_to_failure_runs_from_the_last_recovery(counted_from, lives):
+    """A runs 50 and is repaired in 10, so it fails at 50, 110 and 170. When
+    counting starts at 100, the first life is only the 10 since then."""
+    reports: list = []
+    spec = series(block("A", 50, 10), length=200, system={"start_stats": counted_from})
+    run_simulation(build_from_spec(spec, auto_layout=False), _report_sink=reports)
+    assert reports[0].sys_fail_times == lives
+
+
+@pytest.mark.parametrize(("backed_up", "rows"), [
+    (False, ["0.8 0.8 0 0.2 0.8", "0.6 0.6 0 0.4 0.4", "0.533333 0.533333 0 0.466667 0.4", "0.555556 0.555556 0 0.444444"]),
+    (True, ["1 0.8 0.2 0 1", "1 0.6 0.4 0 1", "1 0.533333 0.466667 0 1", "1 0.555556 0.444444 0"]),
+])
+def test_the_availability_plot_file_adds_up_the_time_in_each_colour(backed_up, rows):
+    """A is down 20-40 and 60-80: 5 of the first 25, 20 of 50, 35 of 75 and 40 of
+    90. The columns are availability, Green, Yellow, Red, and availability since
+    the row before, which the last row leaves out. With B beside it, the time
+    A is down is Yellow and the system is never down."""
+    spec = parallel(1, block("A", 20, 20), block("B", NEVER), length=90) if backed_up else series(
+        block("A", 20, 20), length=90)
+    lines: list[str] = []
+    run_simulation(build_from_spec(spec, auto_layout=False), _ao_sink=lines, ao_plot_interval=25.0)
+    found = [line.split() for line in lines if line[:1].isdigit()]
+    expected = list(zip((25, 50, 75, 90), rows))
+    assert [[float(word) for word in row] for row in found] == [
+        [time, *map(float, row.split())] for time, row in expected]
+
+
+@pytest.mark.parametrize(("law", "params"), [
+    ("BETA", [2.0, 3.0]), ("CHI_SQUARE", [4.0]), ("EXPONENTIAL", [10.0, 5.0]), ("ERLANG", [3.0, 2.0]),
+    ("GAMMA", [2.5, 4.0, 3.0]), ("LOGNORMAL", [10.0, 3.0]), ("NORMAL", [50.0, 5.0]),
+    ("UNIFORM_REAL", [10.0, 30.0]), ("PEARSON5", [6.0, 20.0, 2.0]), ("PEARSON6", [3.0, 6.0, 4.0]),
+    ("TRIANGULAR", [5.0, 10.0, 30.0]), ("WEIBULL", [2.0, 10.0, 5.0]),
+])
+def test_the_average_life_is_the_area_under_the_survival_curve(law, params):
+    """True of any life that cannot be negative. The engine uses the average to
+    start a block part-used, and for maintenance that waits for a share of it."""
+    code, step = int(Distribution[law]), 0.01
+    area = step * sum(sf(code, params, (i + 0.5) * step) for i in range(30_000))
+    assert distro_mean(code, params) == pytest.approx(area, rel=1e-3)
+@pytest.mark.parametrize("seed", range(40))
+def test_a_plain_node_between_two_standby_groups_changes_nothing(seed):
+    """It has one way in and one way out, so it can only pass on what it is told.
+    With it Raptor 7 gives these answers too; without it Raptor 7 is wrong, or
+    stops (issue 821)."""
+    rng = random.Random(seed)
+    units = [(rng.randint(5, 60), rng.randint(5, 60)) for _ in range(3)]
+    joined, apart = (run(standby_in_standby(*units, between=between)) for between in (False, True))
+    for name in ("Main", "Backup", "Spare", "G", "J", "System"):
+        assert history(joined.events, name) == history(apart.events, name), (name, units)
+    assert availability(joined) == availability(apart)

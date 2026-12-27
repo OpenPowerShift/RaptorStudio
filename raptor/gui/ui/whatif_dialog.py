@@ -131,6 +131,9 @@ class WhatIfDialog(AnalysisDialog):
         row.addWidget(add_blank)
         row.addWidget(remove)
         row.addStretch(1)
+        # Enter in the block or change box must not add a scenario (#824).
+        from raptor.gui.ui.enter_key import not_on_enter
+        not_on_enter(add_preset, add_blank, remove)
         return presets
 
 

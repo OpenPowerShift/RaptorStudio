@@ -288,6 +288,10 @@ class PhasingDialog(QDialog):
         self.help_b = help_button(self)
         buttons.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
         root.addWidget(buttons)
+        # Enter in a cell finishes that cell: it never inserts, adds,
+        # deletes or closes the window with OK (#824).
+        from raptor.gui.ui.enter_key import enter_finishes_fields
+        enter_finishes_fields(self)
 
     # --------------------------------------------------------------
 
@@ -311,6 +315,9 @@ class PhasingDialog(QDialog):
         name cell was editable but nothing read it back, so the rename was
         lost and the grid kept the old name."""
         r = item.row()
+        if item.column() == 1 and 0 <= r < len(self._phases):
+            self._on_mission_toggled(r, item)
+            return
         if item.column() != 0 or not 0 <= r < len(self._phases):
             return
         old = self._phases[r].get("PhaseName", "")
@@ -331,6 +338,19 @@ class PhasingDialog(QDialog):
         self._phases = self._read_phases()
         self._populate_define()
         self._refresh_phase_headers()
+
+    def _on_mission_toggled(self, r: int, item: QTableWidgetItem) -> None:
+        """The Mission box ticked or cleared: one undo step, as in the
+        Data Tables. The column showed Yes/No and could not be changed
+        here (#824)."""
+        name = self._phases[r].get("PhaseName", "")
+        on = item.checkState() == Qt.CheckState.Checked
+        if not name or _is_mission(self._phases[r]) == on:
+            return
+        self._view.set_keyed_cell("PHASES", "PhaseName", name, "Mission",
+                                  "1" if on else "0")
+        self._phases = self._read_phases()
+        self._populate_define()
 
     def _refresh_phase_headers(self) -> None:
         """Each grid's phase columns are titled with the current names."""
@@ -355,9 +375,9 @@ class PhasingDialog(QDialog):
             from raptor.core.distro_rules import DISTRO_NAMES
             dist_name = DISTRO_NAMES.get(int(_safe_f(row.get("Dist"))),
                                           f"#{row.get('Dist')}")
+            mission = _is_mission(row)
             vals = [row.get("PhaseName", ""),
-                    "Yes" if str(row.get("Mission", "0")) not in
-                    ("0", "", "0.000000") else "No",
+                    "Yes" if mission else "No",
                     dist_name,
                     ", ".join(_fmt_param(row.get(f"Param{i}", ""))
                               for i in (1, 2, 3)
@@ -366,6 +386,14 @@ class PhasingDialog(QDialog):
                 item = QTableWidgetItem(text)
                 if c in (1, 2, 3):
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                if c == 1:
+                    # A box to tick, with Yes/No beside it (Space toggles)
+                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                    item.setCheckState(Qt.CheckState.Checked if mission
+                                       else Qt.CheckState.Unchecked)
+                    item.setToolTip(
+                        "Ticked: time in this phase is mission time (for "
+                        "dependability and mission failures)")
                 t.setItem(r, c, item)
         t.resizeColumnsToContents()
 
@@ -1120,6 +1148,12 @@ def _parse_cell(kind: str, text: str):
         return "A", float(t)
     except ValueError:
         return "A", 1.0
+
+
+def _is_mission(row: dict) -> bool:
+    """Whether a PHASES row is a mission phase, as the engine reads it."""
+    from raptor.core.fileio.typed import cell_truthy
+    return cell_truthy(row.get("Mission", "0"))
 
 
 def _panel(title: str, table, buttons: list[tuple[str, object]]):
