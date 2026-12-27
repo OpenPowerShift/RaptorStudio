@@ -1,0 +1,20 @@
+/* RAPTOR Studio brand tokens. Usage rules: brand/README.md. */
+:root {
+  --brand-midnight: #05051a;
+  --brand-dusk: #4f1561;
+  --brand-magenta: #ea316c;
+  --brand-ember: #f65943;
+  --brand-tangerine: #fb923c;
+  --brand-sun: #ffd04a;
+  --brand-navy: #0b2340;
+  --brand-blue: #1371bb;
+  --brand-mist: #edf2f7;
+
+  --brand-dawn: linear-gradient(90deg, #ea316c, #f65943, #fa923d);
+  /* For text and lines on white: every stop is at least 4.5:1. */
+  --brand-dawn-on-light: linear-gradient(90deg, #c2185b, #c8372b, #b45309);
+
+  --brand-font-heading: "Space Grotesk", Arial, sans-serif;
+  --brand-font-body: "IBM Plex Sans", Arial, sans-serif;
+  --brand-font-code: "IBM Plex Mono", Consolas, monospace;
+}

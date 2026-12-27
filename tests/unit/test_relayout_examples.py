@@ -110,3 +110,20 @@ def test_relayout_keeps_a_model_on_the_current_writer(tmp_path):
 def test_bundled_examples_are_on_the_current_layout():
     """`--check` over the book is read-only and must report clean."""
     assert relayout_examples.main(["--check"]) == 0
+
+
+def test_auto_layout_does_not_depend_on_the_string_hash_seed():
+    """Ties broken in set order gave SolarFarmString two layouts (#849)."""
+    import os
+    import subprocess
+    script = (
+        "import sys; sys.path.insert(0, 'tools'); from pathlib import Path; "
+        "import relayout_examples as r; "
+        "print(r.relayout(Path('new_docs/models/SolarFarmString.rbds'), "
+        "dry_run=True))")
+    for seed in ("2", "7"):
+        env = dict(os.environ, PYTHONHASHSEED=seed, QT_QPA_PLATFORM="offscreen",
+                   PYTHONPATH=str(ROOT))
+        out = subprocess.run([sys.executable, "-c", script], cwd=ROOT, env=env,
+                             capture_output=True, text=True, check=True)
+        assert out.stdout.strip().splitlines()[-1] == "False", seed

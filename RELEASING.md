@@ -66,6 +66,7 @@ Every release carries a short byline that the splash screen shows as `vX.Y.Z —
 release-please, so it is the one version-adjacent thing you edit by hand.
 
 - It lives in `raptor/gui/ui/splash.py` as `RELEASE_CODENAME`.
+- Change it in `tools/locale_extract.py` too, in the list of text that is not translated.
 - Change it on `main` *before* merging the release PR, so the tag, the wheels and the installers all carry it.
 - Use the byline for the version being released, not the one in development: when 0.9 shipped with "Nine Nines and a Dream",
   it was bumped to 0.10's byline immediately afterwards.
@@ -76,6 +77,8 @@ Recent bylines:
 
 | Version | Byline |
 |---|---|
+| 0.13 | Every Failure Tells a Story |
+| 0.12 | Analysis Not Paralysis |
 | 0.11 | Analysis Not Paralysis |
 | 0.10 | Flawlessly Failing Faster |
 | 0.9 | Nine Nines and a Dream |
