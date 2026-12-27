@@ -25,6 +25,8 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import sd_diff  # noqa: E402
 
+from tests.unit.golden_support import raptor7_rules  # noqa: E402
+
 #: fixture -> num_runs to execute. Matches the fixture's configured
 #: `SYSTEM_DATA.NumRuns` unless noted otherwise (Phasing1's capture covers
 #: 9 full runs despite NumRuns=10).
@@ -226,7 +228,8 @@ def test_sd_diff_new_fixtures(fixture):
                 "that entry and give this fixture a real baseline."
             )
 
-    our_draws = sd_diff.run_ours(rbd_path, num_runs, out_path)
+    with raptor7_rules(fixture):
+        our_draws = sd_diff.run_ours(rbd_path, num_runs, out_path)
     result = sd_diff.compare_draws(real_draws, our_draws)
     current = {
         "count_real": result["count_real"],

@@ -1641,4 +1641,21 @@ CASES: list[Case] = [
           "B": "0 Good, 15 pmReqDefer, 20 Repairing, 25 Good, 35 pmReqDefer"}, 1.00,
          raptor7_wrong="The crew goes to the abandoned maintenance and is never given back. B waits for it from 20 and "
                        "A from 30, to the end: 0.75 (issue 836)."),
+    Case("HeldForMaintenanceBothNeeded", "standby",
+         "A block that waits for a spare before its maintenance is down, and its standby group is short of it.",
+         "J needs both. A stops at 10, gets a spare at 20 and is maintained 20-25. It stops again at 35. "
+         "Up 0-10 and 25-35: 20 of 40.",
+         standby(block("A", NEVER, **SHELF, **pm(10, 5, pm_spare=1)), block("B", NEVER), k=2,
+                 length=40, **pool(0, rso=1, new_spares=1, arrive_every=20.0)),
+         {"A": "0 Good, 10 pmHold, 20 PM, 25 Good, 35 pmHold"}, 0.50,
+         raptor7_wrong="A counts as up while it waits, and the node is not checked when its maintenance starts: "
+                       "1.0 (issue 838)."),
+    Case("BackupCoversAMaintenanceWait", "standby",
+         "A backup takes over as soon as the main block stops, even if its maintenance cannot start yet.",
+         "A stops at 10 and waits for a spare until 20. B runs from 10, and A is the backup when it returns at 25.",
+         standby(block("A", NEVER, **SHELF, **pm(10, 5, pm_spare=1)), block("B", NEVER),
+                 length=40, **pool(0, rso=1, new_spares=1, arrive_every=20.0)),
+         {"A": "0 Good, 10 pmHold, 20 PM, 25 Standby", "B": "0 Standby, 10 Good"}, 1.00,
+         raptor7_wrong="B stays in standby until A is back at 25, so nothing runs from 10 to 25. The system is still "
+                       "reported as up (issue 838)."),
 ]

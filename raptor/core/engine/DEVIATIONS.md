@@ -16,6 +16,7 @@ Raptor 7 is wrong in these cases. Each one has an issue with an example worked b
 | [#834](https://github.com/OpenPowerShift/RaptorStudio/issues/834) | A block that depends on a cold-standby path that is cut in the first phase | The block runs, but its flow is not delivered. | Its flow is delivered. | `kickoff.py` |
 | [#835](https://github.com/OpenPowerShift/RaptorStudio/issues/835) | A block that depends on a node or hierarchy used as a cold-standby path | The block waits in standby from time 0 and is never called back, so it never fails. | It runs while the node it depends on is up. | `cold_standby.py` |
 | [#836](https://github.com/OpenPowerShift/RaptorStudio/issues/836) | A block that runs on while it waits for a maintenance crew or spare, and fails at the moment one is freed | The crew or spare goes to the abandoned maintenance and is lost for the rest of the run. | It is handed back and used for the repair. | `block_lifecycle.py` |
+| [#838](https://github.com/OpenPowerShift/RaptorStudio/issues/838) | A cold-standby block that has to wait for a crew or spare before its maintenance | It counts as up while it waits, so no backup takes over. | It is down, and the group reacts at once. | `orchestrator.py` |
 
 For #764 and #821, a plain node drawn at that point makes Raptor 7 give this engine's answer. For #823, drawing the
 diagram without the hierarchy does.
@@ -43,6 +44,12 @@ run. C lasts 15 and takes 5 to repair, so it is up 30 of 40: **0.75**. Raptor 7 
 
 **#836.** A and B share a crew, and one of them is enough. A has the crew 10-20. B asked for it at 15 for maintenance, but
 fails at 20. The crew then repairs B 20-25, and A 30-40, so one is always up: **1.0**. Raptor 7 loses the crew and says 0.75.
+
+**#838.** A standby node needs both A and B. A stops for maintenance at 10, waits for a spare until 20, and is maintained
+20-25. It waits again from 35 to the end at 40. The system is up 20 of 40: **0.5**. Raptor 7 says 1.0.
+
+Two reference models have this shape, `LadL5Full` and `LadL8CEvents`. Their tests turn Raptor 7's rule back on
+(`raptor7_pm_hold`), and then every line matches, so this is the only difference in them.
 
 ## Refused instead of failing part-way
 

@@ -1748,11 +1748,11 @@ sd = "35745:1c15b2b2082750043779"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL5Full/input.rbd"]
-events = "180948:f35b233162910c4a6464"
-eor = "4982:0c66e5640d8cd4f0a04f"
-fr = "82:912eb54862e1f842dcec"
-fr_ext = "48:01e4a68482a584af7eb0"
-sd = "31121:5208351e81df03ce51ba"
+events = "179652:9185d9736ac30ed6fdfd"
+eor = "4982:9192214f4f7f6c0ce244"
+fr = "82:a073398f511d1187b80e"
+fr_ext = "48:7b01647b4c00379535ee"
+sd = "31245:919497d78eda6c82df12"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL6Cycles/input.rbd"]
@@ -1852,7 +1852,7 @@ sd = "6627:093f8fada4a46f16025d"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL8CEvents/input.rbd"]
-events = "63820:f03efc6cc0f9d06f8921"
+events = "63820:9fecb7ee8df82ffd9970"
 eor = "10582:5292e97b3b6f35dc2ad8"
 fr = "778:12ba8775c20a52086035"
 fr_ext = "83:46bc17ee98b4cb1cdeb6"
