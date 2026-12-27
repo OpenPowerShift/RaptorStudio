@@ -66,6 +66,7 @@ current value).
 |Rectangle |Drag a rectangle annotation |
 |Ellipse |Drag an ellipse annotation |
 |Arrow |Click to place the tail, click again to place the head |
+|Image |Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture |
 |===
 
 [[ui-model-hierarchy]]

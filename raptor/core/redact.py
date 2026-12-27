@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio.typed import row_int
+from raptor.core.images import used_images
 
 ANNOTATION_POLICIES = ("keep", "text", "all")
 
@@ -30,7 +31,7 @@ class RedactOptions:
     #: Remove element comments (the Comments layer) and comment notes drawn
     #: on the canvas.
     comments: bool = True
-    #: "keep" (keep every annotation) | "text" (remove text annotations,
+    #: "keep" (keep every annotation) | "text" (remove text and images,
     #: keep shapes and arrows) | "all" (remove every annotation).
     annotations: str = "all"
     #: Clear the print title block, currency/display preferences and
@@ -82,7 +83,7 @@ class RedactReport:
         if self.text_annotations:
             parts.append(f"{self.text_annotations} text annotation(s) removed")
         if self.graphic_annotations:
-            parts.append(f"{self.graphic_annotations} shape/arrow annotation(s) removed")
+            parts.append(f"{self.graphic_annotations} shape/arrow/image annotation(s) removed")
         if self.metadata:
             parts.append("project metadata cleared")
         if self.advisor:
@@ -289,8 +290,9 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
             continue
         kind = str(item.get("kind") or "")
         is_text = kind == "text"
+        # A picture can identify a site as well as any label can.
         if opts.annotations == "all" or (
-                opts.annotations == "text" and is_text):
+                opts.annotations == "text" and (is_text or kind == "image")):
             if is_text:
                 report.text_annotations += 1
             else:
@@ -307,6 +309,7 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
         keep.append(item)
     if anns:
         out.annotations = keep
+    out.images = used_images(keep, getattr(out, "images", None))
 
     if opts.metadata:
         changed = False
@@ -364,7 +367,8 @@ def _residual_risks(opts: RedactOptions) -> list[str]:
     if not opts.comments:
         risks.append("Comments and comment notes are kept as free text.")
     if opts.annotations == "keep":
-        risks.append("All annotations are kept, including their text.")
+        risks.append("All annotations are kept, including their text and "
+                     "images.")
     elif opts.annotations == "text":
         risks.append("Shape and arrow annotations are kept without their "
                      "captions; their positions still describe the diagram.")

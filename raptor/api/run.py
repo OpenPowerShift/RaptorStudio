@@ -330,7 +330,8 @@ def model_hash(rbd: RbdFile) -> str:
 
     from raptor.core.fileio.rbds import render_rbds
     # targets and currency are reporting settings, not model inputs
-    content = replace(rbd, targets={}, currency="$", debug={})
+    # (a picture is named in its annotation by the hash of its bytes)
+    content = replace(rbd, targets={}, currency="$", debug={}, images={})
     return hashlib.sha256(render_rbds(content).encode("utf-8")).hexdigest()[:16]
 
 

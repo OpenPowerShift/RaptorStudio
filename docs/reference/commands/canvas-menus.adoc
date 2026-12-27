@@ -95,6 +95,10 @@ Right-click a bend and choose *Delete routing point* to remove it.
 |Command |What it does
 
 |*Edit Text…* |Edits the words. For notes that hold text.
+|*Edit Image…* |Crops the picture or makes one of its colours transparent. For images. See <<dialog-edit-image>>.
+|*Replace Image…* |Puts another picture file in its place. The position, width, colours, rotation and anchor stay; the crop is removed. For images.
+|*Rotate and Flip* |Turns the image 90° to the right or left, or mirrors it. For images.
+|*Reset Image* |Removes the crop, colour changes, opacity, rotation and flips. For images.
 |*Cut*, *Copy*, *Paste Here (at pointer)*, *Duplicate* |As for an element.
 |*Colours & Font…* |Opens the annotation's style in the Inspector.
 |*Bring to Front* and the other order commands |See <<cmd-arrange-order-front>>.

@@ -106,7 +106,9 @@ def _chunks(items: list, n: int) -> list[list]:
 def _run_unphased_chunks(rbd: RbdFile, kind: str, ids: list[int],
                          workers: int) -> list[dict]:
     from raptor.core.fileio.rbds import render_rbds
-    text = render_rbds(rbd)
+    from dataclasses import replace
+    # workers draw nothing: do not send them the pictures
+    text = render_rbds(replace(rbd, images={}))
     file_name = getattr(rbd, "file_name", "") or "model.rbds"
     chunks = _chunks(ids, max(1, int(workers)) * 4)
     if len(chunks) <= 1:

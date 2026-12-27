@@ -45,11 +45,13 @@ from raptor.core.fileio import rbds as _r
 from raptor.core.fileio.version_edits import (
     KIND_BEFORE_RESTORE, KIND_MANUAL, KINDS, NewVersion, VersionEdits,
     new_id, now, valid_id)
+from raptor.core.images import image_keys, used_images
 from raptor.core.history import (
     DEFAULT_MAX_BYTES, HistoryError, Snapshot, _atomic_write, clean_description,
     clean_label, format_bytes)
 
 VERSIONS_KEY = "versions"
+IMAGES_KEY = "images"
 INDEX_FORMAT = "raptor-studio-versions"
 INDEX_VERSION = 1
 MODELS_KEY = "models"
@@ -100,8 +102,48 @@ def _read_document(path: str | os.PathLike) -> dict[str, Any]:
 
 def model_doc(doc: dict[str, Any]) -> dict[str, Any]:
     """The model part of a document: no versions, results or save flag."""
-    return {key: value for key, value in doc.items()
-            if key not in (VERSIONS_KEY, "results", "save_results")}
+    model = {key: value for key, value in doc.items()
+             if key not in (VERSIONS_KEY, "results", "save_results")}
+    if IMAGES_KEY in model:
+        # The file's pictures include those only its versions use.
+        images = used_images(model.get("annotations"), model.pop(IMAGES_KEY))
+        if images:
+            model[IMAGES_KEY] = images
+    if model.get("version") == _r.VERSION \
+            and not image_keys(model.get("annotations")):
+        # A picture in an old version is no part of this model.
+        model["version"] = _r.VERSION_WITHOUT_IMAGES
+    return model
+
+
+def _pack_images(doc: dict[str, Any], block: dict[str, Any]
+                 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """`doc` and `block` as they are stored: every picture once, in the
+    document's own `images`, however many versions show it."""
+    images = dict(used_images(doc.get("annotations"), doc.get(IMAGES_KEY)))
+    models: dict[str, Any] = {}
+    for name, model in (block.get(MODELS_KEY) or {}).items():
+        if IMAGES_KEY in model:
+            images.update(model[IMAGES_KEY])
+            model = {k: v for k, v in model.items() if k != IMAGES_KEY}
+        models[name] = model
+    doc = {k: v for k, v in doc.items() if k != IMAGES_KEY}
+    if images:
+        doc[IMAGES_KEY] = {key: images[key] for key in sorted(images)}
+        doc["version"] = _r.VERSION
+    elif doc.get("version") == _r.VERSION \
+            and not image_keys(doc.get("annotations")):
+        # The last version that showed a picture may be the one just deleted.
+        doc["version"] = _r.VERSION_WITHOUT_IMAGES
+    return doc, {**block, MODELS_KEY: models}
+
+
+def _unpack_images(model: dict[str, Any], images: Any) -> dict[str, Any]:
+    """A stored version's model with its own pictures back in it."""
+    if IMAGES_KEY in model:
+        return model
+    found = used_images(model.get("annotations"), images)
+    return {**model, IMAGES_KEY: found} if found else model
 
 
 def _canonical(model: dict[str, Any]) -> bytes:
@@ -193,7 +235,8 @@ def _block(doc: dict[str, Any]) -> dict[str, Any]:
             f"the file has {len(rows):,} versions; the limit is "
             f"{MAX_VERSIONS:,}")
     return {"format": INDEX_FORMAT, "version": INDEX_VERSION,
-            MODELS_KEY: {str(k): v for k, v in models.items()
+            MODELS_KEY: {str(k): _unpack_images(v, doc.get(IMAGES_KEY))
+                         for k, v in models.items()
                          if isinstance(v, dict)},
             "versions": [dict(row) for row in rows
                          if isinstance(row, dict)]}
@@ -406,8 +449,10 @@ def _set_versions(doc: dict[str, Any], block: dict[str, Any] | None
     out = dict(doc)
     if block is None:
         out.pop(VERSIONS_KEY, None)
-    else:
-        out[VERSIONS_KEY] = block
+        block = {}
+    out, packed = _pack_images(out, block)
+    if block:
+        out[VERSIONS_KEY] = packed
     return out
 
 
@@ -461,7 +506,9 @@ def usage(path: str | os.PathLike) -> RbdsUsage:
     used = {version.model_hash for version in records}
     return RbdsUsage(
         file_bytes=size,
-        versions_bytes=sum(model_size(models[name]) for name in used
+        # a picture is stored once for the file, so it is no version's cost
+        versions_bytes=sum(model_size({k: v for k, v in models[name].items()
+                                       if k != IMAGES_KEY}) for name in used
                            if isinstance(models.get(name), dict)),
         count=len(records))
 
@@ -694,6 +741,10 @@ def embed_versions(text: str, block: dict[str, Any] | None) -> str:
     """*text* (a model document) with *block* added as `versions`."""
     if not block or not block.get("versions"):
         return text
+    if any(IMAGES_KEY in model
+           for model in (block.get(MODELS_KEY) or {}).values()):
+        return json.dumps(_set_versions(json.loads(text), block), indent=1,
+                          ensure_ascii=False)
     body = text.rstrip()
     if not body.endswith("}"):
         raise HistoryError("not an .rbds document")

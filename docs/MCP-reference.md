@@ -5586,7 +5586,7 @@ Lay out the diagram, add notes and callouts, and render a picture.
 - **Kind:** writes
 - **Group:** [Diagram and annotations](#tools-diagram)
 
-Add a drawing annotation (text box, rect, ellipse or arrow).
+Add a drawing annotation (text box, rect, ellipse, arrow or image).
 
 Place it **next to an element or another annotation** with
 `adjacent_to` (a block/node/event/hierarchy name or `Kind:id`, or
@@ -5616,6 +5616,15 @@ edge, not its centre.
 `font_family`, `font_size`, `font_bold`, `font_italic`, `z`.
 Returns {annotation_id, annotation, summary}.
 
+An `image` needs a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF):
+`image_path`, relative to the workspace or an `--allow-read` directory,
+or `image_base64`. It is stored in the model. `text` describes it. Give
+`w` or `h` alone to keep its proportions. `style` also takes `crop`
+([left, top, right, bottom] fractions cut off), `rotation` (degrees
+clockwise), `flip_h`, `flip_v`, `opacity` (0-1), `transparent_colour`
+(#RRGGBB) with `transparent_tolerance` (0-100), `brightness` and
+`contrast` (-100 to 100) and `greyscale`.
+
 For an arrow the parameter is spelled `from_` (a Python keyword
 conflict); the stored `anchor` object reads back as `from`.  In a
 `build_model` spec the same `from_` spelling applies.
@@ -5630,7 +5639,9 @@ Annotations exist only in `.rbds`; exporting with
 | `from_` | string \| null | no | `null` | — |
 | `gap` | number | no | `12.0` | — |
 | `h` | number \| null | no | `null` | — |
-| `kind` | string | no | `text` | `text`, `rect`, `ellipse`, `arrow` |
+| `image_base64` | string \| null | no | `null` | — |
+| `image_path` | string \| null | no | `null` | — |
+| `kind` | string | no | `text` | `text`, `rect`, `ellipse`, `arrow`, `image` |
 | `location` | string | no | `above` | `right`, `left`, `above`, `below`, `center` |
 | `model_id` | string | yes | — | — |
 | `parent` | integer \| null | no | `null` | — |
@@ -5652,10 +5663,13 @@ Parameter notes:
 - `from_` — An `arrow` connects two things by name: give `from_` and `to` (an element or an `Annotation:<id>`), or the four coordinates `x1`/`y1`/`x2`/`y2`.
 - `gap` — Place it **next to an element or another annotation** with `adjacent_to` (a block/node/event/hierarchy name or `Kind:id`, or `Annotation:<id>` / an annotation's label) plus `location` (`right`/`left`/`above`/`below`/`center`, default `above`) and `gap`: it is anchored, so it moves with the target w…
 - `h` — Or place it **by coordinates** with `x`/`y` (+ `w`/`h`): in scene pixels (the default, what the GUI stores) or, with `units="model"`, in the model's own coordinates (the numbers element `x`/`y` use; `w`/`h` then use the same scale).
+- `image_base64` — An `image` needs a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF): `image_path`, relative to the workspace or an `--allow-read` directory, or `image_base64`.
+- `image_path` — An `image` needs a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF): `image_path`, relative to the workspace or an `--allow-read` directory, or `image_base64`.
 - `location` — Place it **next to an element or another annotation** with `adjacent_to` (a block/node/event/hierarchy name or `Kind:id`, or `Annotation:<id>` / an annotation's label) plus `location` (`right`/`left`/`above`/`below`/`center`, default `above`) and `gap`: it is anchored, so it moves with the target w…
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `parent` — It inherits the target's hierarchy; set `parent` to draw it inside another level.
 - `style` — `style` carries the cosmetic fields: `border_colour`, `border_width` (0 = none), `line_style` (`solid`/`dash`/`dot`/`dash-dot`/ `dash-dot-dot`), `fill_colour` (null = transparent), `text_colour`, `font_family`, `font_size`, `font_bold`, `font_italic`, `z`.
+- `text` — `text` describes it.
 - `to` — An `arrow` connects two things by name: give `from_` and `to` (an element or an `Annotation:<id>`), or the four coordinates `x1`/`y1`/`x2`/`y2`.
 - `w` — Or place it **by coordinates** with `x`/`y` (+ `w`/`h`): in scene pixels (the default, what the GUI stores) or, with `units="model"`, in the model's own coordinates (the numbers element `x`/`y` use; `w`/`h` then use the same scale).
 - `x` — Or place it **by coordinates** with `x`/`y` (+ `w`/`h`): in scene pixels (the default, what the GUI stores) or, with `units="model"`, in the model's own coordinates (the numbers element `x`/`y` use; `w`/`h` then use the same scale).
@@ -6124,7 +6138,9 @@ anchor via `adjacent_to`/`location`/`gap` (text/rect/ellipse) or
 `adjacent_to="Annotation:<id>"` (or its unique label). Moving an
 anchored annotation by coordinates removes its anchor, as dragging it
 in the GUI does; `"anchor": null` removes it and leaves the annotation
-where it is.  Returns {annotation_id, annotation, summary}.
+where it is.  For an image, `image_path` or `image_base64` replaces the
+picture and the image fields of `add_annotation`'s `style` adjust it.
+Returns {annotation_id, annotation, summary}.
 
 **Parameters**
 
@@ -6996,7 +7012,7 @@ Write a copy with the identifying prose removed, data intact.
 
 Every flag names one kind of prose and defaults to removing it; set it
 to False to keep that kind. `annotations` is `all` (every canvas text,
-shape and arrow), `text` (text annotations, plus the captions of shapes
+shape and arrow), `text` (text and images, plus the captions of shapes
 and arrows; the shapes and arrows stay) or `keep`. `metadata` also
 clears the project title block, targets, display unit, currency and
 view settings; `advisor` clears Advisor ignore reasons; `rates` removes
@@ -7027,7 +7043,7 @@ are never changed.
 Parameter notes:
 
 - `advisor` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
-- `annotations` — `annotations` is `all` (every canvas text, shape and arrow), `text` (text annotations, plus the captions of shapes and arrows; the shapes and arrows stay) or `keep`.
+- `annotations` — `annotations` is `all` (every canvas text, shape and arrow), `text` (text and images, plus the captions of shapes and arrows; the shapes and arrows stay) or `keep`.
 - `metadata` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `output` — `output` is a path inside the workspace; `.rbds` is appended when the name has no extension.

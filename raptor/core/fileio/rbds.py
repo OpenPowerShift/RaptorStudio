@@ -36,7 +36,12 @@ FORMAT_ID = "raptor-studio"
 #: off and a factor without a type meant Type I; `_restoration_v3` reads
 #: older files that way. A version-3 reader would read a version-4 factor
 #: with the type left out (off) as Type I, so it must refuse the file.
-VERSION = 4
+VERSION = 5
+#: What a file without pictures is written as, so releases that read version
+#: 4 still open it. 5: image annotations and the `images` section. Version 4
+#: readers reject the unknown annotation kind, so only a file that holds a
+#: picture (in the model or in one of its versions) is written as 5.
+VERSION_WITHOUT_IMAGES = 4
 
 # ---------------------------------------------------------------------------
 # formula field names: Inspector names <-> file columns
@@ -234,7 +239,7 @@ _ELEMENT_KEYS = ("blocks", "nodes", "events", "hierarchies")
 TOP_LEVEL_KEYS = frozenset({
     "format", "version", "meta", "system", "experiment", "elements", "links",
     "defaults", "spare_pools", "resources", "triggers", "phases",
-    "annotations", "link_grips", "flow_directions", "view", "rates", "formulas",
+    "annotations", "images", "link_grips", "flow_directions", "view", "rates", "formulas",
     "tags", "tag_info",
     "display_unit", "advisor", "debug", "out_of_service", "targets", "currency",
     "project_meta", "view_transform", "comments",
@@ -723,7 +728,7 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
     # `meta.file_name` is the model's name where the caller has one (a
     # workspace stores models under its own file names); without it the
     # reader uses the file's own name.
-    doc: dict[str, Any] = {"format": FORMAT_ID, "version": VERSION,
+    doc: dict[str, Any] = {"format": FORMAT_ID, "version": VERSION_WITHOUT_IMAGES,
                            "meta": {"generator": f"RAPTOR Studio {__version__}",
                                     **(meta or {})}}
     system, experiment = _emit_system(rbd)
@@ -803,6 +808,11 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
                     out_a.setdefault(k2, v2)
             anns.append(out_a)
         doc["annotations"] = anns
+    from raptor.core.images import image_keys, used_images
+    if image_keys(getattr(rbd, "annotations", None)):
+        doc["version"] = VERSION
+        doc["images"] = used_images(rbd.annotations,
+                                    getattr(rbd, "images", None))
     if getattr(rbd, "link_grips", None):
         doc["link_grips"] = [dict(g) for g in rbd.link_grips]
     if getattr(rbd, "flow_directions", None):
@@ -1195,7 +1205,8 @@ def _apply_experiment(source_row: dict, experiment: dict) -> None:
 
 
 def _read_annotations(doc: dict) -> list[dict]:
-    known_ann = {"kind", "id", "parent", "x", "y", "w", "h", "text",
+    from raptor.core.images import IMAGE_DEFAULTS
+    known_ann = {*IMAGE_DEFAULTS, "kind", "id", "parent", "x", "y", "w", "h", "text",
                  "border_colour", "border_width", "fill_colour",
                  "text_colour", "z", "font_family", "font_size",
                  "font_bold", "font_italic", "line_style",
@@ -1277,6 +1288,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
             + (f'its "format" is {fmt!r}, not "{FORMAT_ID}"' if fmt is not None
                else f'it has no "format": "{FORMAT_ID}" entry'))
     from raptor.core import tags as _tags
+    from raptor.core.images import used_images
     version = doc.get("version", 1)
     if isinstance(version, int) and not isinstance(version, bool) and version > VERSION:
         raise ValueError(newer_version_message(doc, version))
@@ -1346,6 +1358,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                   or default_name,
                   timestamp=base.timestamp, counts=dict(base.counts),
                   sections=merged, annotations=_read_annotations(doc),
+                  images=used_images(doc.get("annotations"), doc.get("images")),
                   link_grips=[dict(g) for g in (doc.get("link_grips") or [])
                               if not g.get("handover")],
                   flow_directions={str(k): str(v) for k, v in

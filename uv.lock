@@ -1522,6 +1522,7 @@ source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
     { name = "numpy" },
+    { name = "pillow" },
     { name = "pyside6" },
     { name = "weasyprint" },
     { name = "xlsxwriter" },
@@ -1552,6 +1553,7 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.2,<3" },
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "pillow", specifier = ">=11" },
     { name = "openpyxl", marker = "extra == 'dev'" },
     { name = "pydantic", marker = "extra == 'mcp'", specifier = ">=2" },
     { name = "pyinstaller", marker = "extra == 'dev'", specifier = ">=6" },

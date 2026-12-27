@@ -742,6 +742,14 @@
       <translation>Klicken, um das Ende zu platzieren, erneut klicken für die Spitze</translation>
     </message>
     <message>
+      <source>Image</source>
+      <translation>Bild</translation>
+    </message>
+    <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>Ein Bild hinzufügen (PNG, JPEG, SVG, GIF, WebP, BMP oder TIFF). Sie können auch eine Datei auf der Zeichenfläche ablegen oder ein Bild einfügen</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>In den Vordergrund</translation>
     </message>
@@ -4685,12 +4693,64 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Textanmerkung — Doppelklick zum Bearbeiten, an der Ecke ziehen zum Ändern der Größe</translation>
     </message>
     <message>
+      <source>Image — double-click to crop or pick a transparent colour, right-click for more</source>
+      <translation>Bild — Doppelklick zum Zuschneiden oder Wählen einer transparenten Farbe, Rechtsklick für mehr</translation>
+    </message>
+    <message>
       <source>units: %1</source>
       <translation>Einheiten: %1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>Neue Hierarchie…</translation>
+    </message>
+    <message>
+      <source>Add Image</source>
+      <translation>Bild hinzufügen</translation>
+    </message>
+    <message>
+      <source>Replace Image</source>
+      <translation>Bild ersetzen</translation>
+    </message>
+    <message>
+      <source>Edit Image…</source>
+      <translation>Bild bearbeiten…</translation>
+    </message>
+    <message>
+      <source>Replace Image…</source>
+      <translation>Bild ersetzen…</translation>
+    </message>
+    <message>
+      <source>Rotate Right 90°</source>
+      <translation>Um 90° nach rechts drehen</translation>
+    </message>
+    <message>
+      <source>Rotate Left 90°</source>
+      <translation>Um 90° nach links drehen</translation>
+    </message>
+    <message>
+      <source>Flip Image Horizontally</source>
+      <translation>Bild horizontal spiegeln</translation>
+    </message>
+    <message>
+      <source>Flip Image Vertically</source>
+      <translation>Bild vertikal spiegeln</translation>
+    </message>
+    <message>
+      <source>Reset Image</source>
+      <translation>Bild zurücksetzen</translation>
+    </message>
+    <message>
+      <source>The picture is missing from this model; use Replace Image to choose another</source>
+      <translation>Das Bild fehlt in diesem Modell; wählen Sie mit „Bild ersetzen“ ein anderes</translation>
+    </message>
+    <message>
+      <source>The images in this model now take {mb} MB: the file will be slow to save and to send</source>
+      <translation>Die Bilder in diesem Modell belegen jetzt {mb} MB: Speichern und Senden der Datei dauern länger</translation>
+    </message>
+    <message>
+      <source>Image anchored to {name}: it moves with it</source>
+      <translation>Bild an {name} verankert: Es bewegt sich mit</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -7501,6 +7561,54 @@ Die Modelldatei wird nicht geändert.</translation>
       <translation>Gespeichert am {when} — nur Modell.</translation>
     </message>
     <message>
+      <source>Picture and crop area</source>
+      <translation>Bild und Zuschneidebereich</translation>
+    </message>
+    <message>
+      <source>Edit Image</source>
+      <translation>Bild bearbeiten</translation>
+    </message>
+    <message>
+      <source>Drag the handles to crop. The picture itself is kept whole, so a crop can be changed later.</source>
+      <translation>Ziehen Sie die Griffe, um zuzuschneiden. Das Bild selbst bleibt vollständig erhalten, der Zuschnitt lässt sich später ändern.</translation>
+    </message>
+    <message>
+      <source>Crop</source>
+      <translation>Zuschneiden</translation>
+    </message>
+    <message>
+      <source>Whole Picture</source>
+      <translation>Ganzes Bild</translation>
+    </message>
+    <message>
+      <source>Transparent colour</source>
+      <translation>Transparente Farbe</translation>
+    </message>
+    <message>
+      <source>Pick from Picture</source>
+      <translation>Aus dem Bild wählen</translation>
+    </message>
+    <message>
+      <source>Click, then click a colour in the picture: that colour becomes see-through</source>
+      <translation>Klicken und dann eine Farbe im Bild anklicken: Diese Farbe wird durchsichtig</translation>
+    </message>
+    <message>
+      <source>Colour:</source>
+      <translation>Farbe:</translation>
+    </message>
+    <message>
+      <source>How close to the picked colour another colour must be to become see-through too</source>
+      <translation>Wie ähnlich eine andere Farbe der gewählten sein muss, um ebenfalls durchsichtig zu werden</translation>
+    </message>
+    <message>
+      <source>Tolerance:</source>
+      <translation>Toleranz:</translation>
+    </message>
+    <message>
+      <source>No Transparent Colour</source>
+      <translation>Keine transparente Farbe</translation>
+    </message>
+    <message>
       <source>Apply import</source>
       <translation>Import anwenden</translation>
     </message>
@@ -7925,6 +8033,50 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
       <translation>Wirkt nur, wenn der Block vorbeugende Instandhaltung durchführt -- schalten Sie zuerst „Dieser Block führt vorbeugende Instandhaltung durch“ im Register „PM“ ein.</translation>
+    </message>
+    <message>
+      <source>What the picture shows</source>
+      <translation>Was das Bild zeigt</translation>
+    </message>
+    <message>
+      <source>Used as the image's name in lists and as its description in exported SVG files</source>
+      <translation>Dient als Name des Bildes in Listen und als Beschreibung in exportierten SVG-Dateien</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Beschreibung:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>Breite:</translation>
+    </message>
+    <message>
+      <source>Height:</source>
+      <translation>Höhe:</translation>
+    </message>
+    <message>
+      <source>Keep proportions</source>
+      <translation>Seitenverhältnis beibehalten</translation>
+    </message>
+    <message>
+      <source>Degrees clockwise about the image's centre</source>
+      <translation>Grad im Uhrzeigersinn um die Bildmitte</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>Drehung:</translation>
+    </message>
+    <message>
+      <source>Flip:</source>
+      <translation>Spiegeln:</translation>
+    </message>
+    <message>
+      <source>Opacity:</source>
+      <translation>Deckkraft:</translation>
+    </message>
+    <message>
+      <source>Greyscale</source>
+      <translation>Graustufen</translation>
     </message>
     <message>
       <source>k-out-of-n: this node needs at least k of its n input paths working for it to count as up (k=1 is a simple OR, k=n is a simple AND).</source>
@@ -9125,10 +9277,6 @@ Fortfahren?</translation>
     <message>
       <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
       <translation>Wofür diese Rate steht, z. B. „Ausfallrate Autobahn“. Markdown wird unterstützt.</translation>
-    </message>
-    <message>
-      <source>Description:</source>
-      <translation>Beschreibung:</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -12337,10 +12485,6 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>Belastung im Betrieb</translation>
     </message>
     <message>
-      <source>Colours</source>
-      <translation>Farben</translation>
-    </message>
-    <message>
       <source>Line</source>
       <translation>Linie</translation>
     </message>
@@ -12351,6 +12495,10 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
     <message>
       <source>Anchor</source>
       <translation>Verankerung</translation>
+    </message>
+    <message>
+      <source>Colours</source>
+      <translation>Farben</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -12427,6 +12575,10 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
     <message>
       <source>Arrow</source>
       <translation>Pfeil</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Bild</translation>
     </message>
     <message>
       <source>Right</source>
@@ -18323,6 +18475,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Klicken, um das Ende zu platzieren, erneut klicken für die Spitze</translation>
     </message>
     <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>Ein Bild hinzufügen (PNG, JPEG, SVG, GIF, WebP, BMP oder TIFF). Sie können auch eine Datei auf der Zeichenfläche ablegen oder ein Bild einfügen</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>In den Vordergrund</translation>
     </message>
@@ -20491,6 +20647,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Pfeile</translation>
     </message>
     <message>
+      <source>Images</source>
+      <translation>Bilder</translation>
+    </message>
+    <message>
       <source>Edit annotation</source>
       <translation>Anmerkung bearbeiten</translation>
     </message>
@@ -20637,6 +20797,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
     <message>
       <source>Move into new hierarchy</source>
       <translation>In neue Hierarchie verschieben</translation>
+    </message>
+    <message>
+      <source>Rotate and Flip</source>
+      <translation>Drehen und spiegeln</translation>
     </message>
     <message>
       <source>Anchoring cancelled</source>
@@ -21553,6 +21717,54 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>Uses PM</source>
       <translation>Verwendet PM</translation>
+    </message>
+    <message>
+      <source>Adjust</source>
+      <translation>Anpassen</translation>
+    </message>
+    <message>
+      <source>Horizontal</source>
+      <translation>Horizontal</translation>
+    </message>
+    <message>
+      <source>Vertical</source>
+      <translation>Vertikal</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Helligkeit</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>Kontrast</translation>
+    </message>
+    <message>
+      <source>Crop, or make a colour see-through</source>
+      <translation>Zuschneiden oder eine Farbe durchsichtig machen</translation>
+    </message>
+    <message>
+      <source>Use another picture here, keeping its place, width and colours</source>
+      <translation>Hier ein anderes Bild verwenden; Position, Breite und Farben bleiben erhalten</translation>
+    </message>
+    <message>
+      <source>Reset Size</source>
+      <translation>Größe zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Back to its first size, in true proportions</source>
+      <translation>Zurück zur ursprünglichen Größe im richtigen Seitenverhältnis</translation>
+    </message>
+    <message>
+      <source>Rotate left</source>
+      <translation>Nach links drehen</translation>
+    </message>
+    <message>
+      <source>Rotate right</source>
+      <translation>Nach rechts drehen</translation>
+    </message>
+    <message>
+      <source>Remove the crop, colours, rotation and flips</source>
+      <translation>Zuschnitt, Farben, Drehung und Spiegelungen entfernen</translation>
     </message>
     <message>
       <source>Nothing crosses the hierarchy's boundary.</source>
@@ -24845,6 +25057,14 @@ Trotzdem löschen?</translation>
     <message>
       <source>Hierarchies can nest %1 deep</source>
       <translation>Hierarchien können %1 tief verschachtelt werden</translation>
+    </message>
+    <message>
+      <source>Pictures (%1);;All files (*)</source>
+      <translation>Bilder (%1);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+      <source>the picture is larger than %1 MB</source>
+      <translation>das Bild ist größer als %1 MB</translation>
     </message>
     <message>
       <source>%1 placement cancelled</source>

@@ -2,6 +2,31 @@
 
 Dialogs that copy, select, find, extract and zoom.
 
+[[dialog-edit-image]]
+== Edit Image
+
+*Edit Image* crops an image annotation and chooses its transparent colour. Double-click the image, right-click it and choose *Edit Image…*, or press *Edit Image…* in the Inspector. The dialog shows the whole picture; the part outside the crop is dark. The stored picture is never cut, so you can change or remove a crop later.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Picture |drag area |Drag a square on the edge or corner to crop. Drag inside the crop to move it. A checked pattern shows through where the picture is transparent.
+|*Left*, *Top*, *Right*, *Bottom* |number |How much of the picture is cut from that side, in percent. At least 1% of the width and height always stays.
+|*Whole Picture* |button |Removes the crop.
+|*Pick from Picture* |button |Press it, then click a colour in the picture. That colour becomes transparent.
+|*Colour* |read-only |The transparent colour, or `None`.
+|*Tolerance* |number |How far another colour may be from the transparent colour and still become transparent, from 0 to 100%. 10% at the start. Raise it when a fringe of the old background remains.
+|*No Transparent Colour* |button |Makes the whole picture visible again.
+|*OK* |button |Applies the changes as one undo step.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|*Help* |button |Opens this section.
+|===
+
+What stays in view keeps its size and place on the canvas when you crop. An image attached to an element moves so that its gap to the element stays the same.
+
+If the model file does not contain the picture, the dialog does not open and the status bar says so. Use *Replace Image…* to choose another picture.
+
 [[dialog-paste-special]]
 == Paste Special
 

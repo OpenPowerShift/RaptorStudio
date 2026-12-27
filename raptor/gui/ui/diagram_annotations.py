@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import (
-    Qt, QRectF, QPointF, QLineF,
+    Qt, QRectF, QPointF, QLineF, QByteArray, QTimer,
 )
 from PySide6.QtGui import (
     QPen, QBrush, QColor, QFont, QFontMetricsF, QTextLayout, QTextOption,
+    QPaintEngine, QPainter, QPixmap,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -16,6 +17,8 @@ from PySide6.QtWidgets import (
     QGraphicsLineItem, QStyle, QStyleOptionGraphicsItem,
 )
 from PySide6.QtGui import QPainterPath
+from PySide6.QtSvg import QSvgRenderer
+from raptor.core import images as image_data
 from raptor.core.note_text import inline_runs
 from raptor.gui.i18n import tr
 from raptor.gui.ui.contrast import contrast_ratio
@@ -96,6 +99,7 @@ ANNO_KIND_NOUNS = {
     "ellipse": ("Ellipse", "Ellipses"),
     "text": ("Text Box", "Text Boxes"),
     "arrow": ("Arrow", "Arrows"),
+    "image": ("Image", "Images"),
 }
 
 #: Props each kind actually HAS, matching what
@@ -113,6 +117,7 @@ ANNO_APPLICABLE_PROPS = {
     "text": ("border_colour", "border_width", "fill_colour", "text_colour",
              "font_family", "font_size", "font_bold", "font_italic"),
     "arrow": ("border_colour", "border_width", "line_style"),
+    "image": ("border_colour", "border_width", "line_style"),
 }
 
 def _anno_pen_brush(props):
@@ -396,7 +401,7 @@ class _AnnotationBase(_ItemBase):
             view.sync_annotation_geometry(self)
 
     def geometry_snapshot(self):
-        sp = self.scenePos()
+        sp = self.pos()
         return {"x": round(sp.x(), 2), "y": round(sp.y(), 2)}
 
     def _perimeter_shape(self, path: QPainterPath) -> QPainterPath:
@@ -1170,7 +1175,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
             view.sync_annotation_geometry(self)
 
     def geometry_snapshot(self):
-        sp = self.scenePos()
+        sp = self.pos()
         return {"x": round(sp.x(), 2), "y": round(sp.y(), 2),
                 "w": round(self._box_w, 2), "h": round(self._box_h, 2)}
 
@@ -1316,6 +1321,154 @@ class _AnnoLine(_AnnotationBase, QGraphicsLineItem):
         # a thick arrow still reads as an arrow.
         _arrow(painter, ln.x1(), ln.y1(), ln.x2(), ln.y2(), width)
         _anno_selection_ring(painter, self, self.boundingRect())
+
+class _AnnoImage(_AnnotationBase, QGraphicsRectItem):
+    """A picture: `raptor.core.images.drawable` drawn in the item's box.
+
+    The item is turned about its centre, so its `pos()` stays the unrotated
+    top-left corner the model stores (`x`/`y`)."""
+
+    # Base order matters -- see _AnnoRect's own comment for why.
+    kind = "image"
+    #: What this kind keeps in `props` beside ANNO_DEFAULTS.
+    extra_props = frozenset(image_data.IMAGE_DEFAULTS) | {"text"}
+
+    def __init__(self, anno_id, parent_level, props, view,
+                 x=0.0, y=0.0, w=120.0, h=80.0):
+        super().__init__(0, 0, w, h)
+        self._drawn: Any = None
+        self._vector: QSvgRenderer | None = None
+        #: The picture and its half-size copies: drawing a large photo small
+        #: in one step skips pixels and looks jagged.
+        self._levels: list[QPixmap] = []
+        self._resizing = False
+        self._init_anno(anno_id, parent_level, props, view)
+        self.apply_props()
+        self.ensure_handle()
+        self.setPos(x, y)
+
+    def _images(self) -> dict:
+        return getattr(getattr(self._view, "_rbd_ref", None), "images", None) or {}
+
+    def apply_props(self):
+        super().apply_props()
+        self.setBrush(Qt.BrushStyle.NoBrush)
+        drawn = image_data.drawable(self.props, self._images())
+        if drawn is not self._drawn:
+            self._drawn, self._vector, self._levels = drawn, None, []
+            if drawn is not None and drawn.mime == image_data.SVG:
+                self._vector = QSvgRenderer(QByteArray(drawn.data))
+            elif drawn is not None:
+                pixmap = QPixmap()
+                pixmap.loadFromData(drawn.data)
+                self._levels = [pixmap] if not pixmap.isNull() else []
+        self._turn()
+        self.setToolTip(self.text_source() or
+                        tr("Image — double-click to crop or pick a transparent "
+                           "colour, right-click for more"))
+        self.update()
+
+    def _turn(self) -> None:
+        self.setTransformOriginPoint(self.rect().center())
+        self.setRotation(image_data.number(self.props, "rotation"))
+
+    def setRect(self, *args):  # noqa: N802 - Qt name
+        super().setRect(*args)
+        self._turn()
+
+    def text_source(self) -> str:
+        return str(self.props.get("text") or "")
+
+    def set_source_text(self, text: str) -> None:
+        self.props["text"] = str(text or "")
+
+    def resize_to(self, handle_pos):
+        """Drag the corner handle: proportions are kept unless Shift is
+        held or they are unlocked, and the opposite corner stays put."""
+        if self._resizing:
+            return              # our own handle.setPos below
+        box = self.rect()
+        w, h = max(12.0, handle_pos.x()), max(12.0, handle_pos.y())
+        shift = (QApplication.keyboardModifiers()
+                 & Qt.KeyboardModifier.ShiftModifier)
+        if self.props.get("lock_aspect", True) and not shift \
+                and box.width() > 0 and box.height() > 0:
+            k = max(w / box.width(), h / box.height(),
+                    12.0 / min(box.width(), box.height()))
+            w, h = box.width() * k, box.height() * k
+        self._resizing = True
+        try:
+            corner = self.mapToScene(QPointF(0, 0))
+            self.setRect(0, 0, w, h)
+            self.setPos(self.pos() + corner - self.mapToScene(QPointF(0, 0)))
+            self._handle.setPos(w, h)
+        finally:
+            self._resizing = False
+        view = getattr(self, "_view", None)
+        if view is not None and not getattr(view, "_loading", False):
+            view.sync_annotation_geometry(self)
+
+    def shape(self) -> QPainterPath:
+        # A picture is solid: click it anywhere. It is drawn behind the
+        # elements by default, so they still take their own clicks.
+        path = QPainterPath()
+        path.addRect(self.rect())
+        return path
+
+    def _pixmap_for(self, painter) -> QPixmap:
+        engine = painter.paintEngine()
+        if engine is not None and engine.type() in (
+                QPaintEngine.Type.SVG, QPaintEngine.Type.Pdf,
+                QPaintEngine.Type.Picture):
+            return self._levels[0]      # a file keeps the full picture
+        t = painter.worldTransform()
+        wanted = self.rect().width() * (t.m11() ** 2 + t.m12() ** 2) ** 0.5
+        wanted *= painter.device().devicePixelRatio()
+        level = 0
+        while self._levels[level].width() / 2 >= max(wanted, 1.0):
+            if level + 1 == len(self._levels):
+                last = self._levels[level]
+                self._levels.append(last.scaled(
+                    max(1, last.width() // 2), max(1, last.height() // 2),
+                    Qt.AspectRatioMode.IgnoreAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation))
+            level += 1
+        return self._levels[level]
+
+    def paint(self, painter, option, widget=None):
+        box = self.rect()
+        painter.save()
+        if self._vector is None and not self._levels:
+            pen = QPen(QColor(COLOUR["muted"]), 1, Qt.PenStyle.DashLine)
+            painter.setPen(pen)
+            painter.drawRect(box)
+            painter.drawLine(box.topLeft(), box.bottomRight())
+            painter.drawLine(box.topRight(), box.bottomLeft())
+        else:
+            painter.setOpacity(painter.opacity() * max(0.0, min(
+                1.0, image_data.number(self.props, "opacity"))))
+            painter.translate(box.center())
+            painter.scale(-1 if self.props.get("flip_h") else 1,
+                          -1 if self.props.get("flip_v") else 1)
+            painter.translate(-box.center())
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            if self._vector is not None:
+                self._vector.render(painter, box)
+            else:
+                pixmap = self._pixmap_for(painter)
+                painter.drawPixmap(box, pixmap, QRectF(pixmap.rect()))
+        painter.restore()
+        if self.pen().style() != Qt.PenStyle.NoPen:
+            super().paint(painter, _anno_unselected_option(option), widget)
+        _anno_selection_ring(painter, self, box)
+
+    def mouseDoubleClickEvent(self, event):
+        edit = getattr(self._view, "edit_image", None)
+        if edit is not None:
+            # after the event: the dialog's own loop must not run inside it
+            QTimer.singleShot(0, lambda: edit(self._anno_id))
+        event.accept()
+
 
 class CommentCmd(_ViewCmd):
     """Undoable COMMENTS-section write for one element (old <-> new
@@ -1479,7 +1632,8 @@ def apply_anno_state(v, aid: int, state: dict) -> None:
     item = getattr(v, "_anno_items", {}).get(aid)
     if item is not None:
         item.props = {k: v for k, v in state.items()
-                      if k in ANNO_DEFAULTS or k == "comment_of"}
+                      if k in ANNO_DEFAULTS or k == "comment_of"
+                      or k in getattr(item, "extra_props", ())}
         item.apply_props()
         _apply_item_text(item, state.get("text", _item_text(item)))
         if hasattr(item, "setRect"):
@@ -1507,7 +1661,7 @@ def apply_anno_state(v, aid: int, state: dict) -> None:
                 item._tail_handle.setPos(item.line().p1())
             if getattr(item, "_head_handle", None) is not None:
                 item._head_handle.setPos(item.line().p2())
-        sp = item.scenePos()
+        sp = item.pos()
         item.setPos(float(state.get("x", sp.x())),
                     float(state.get("y", sp.y())))
         item.setZValue(float(state.get("z", ANNO_Z_DEFAULT)))
@@ -1553,7 +1707,7 @@ class AnnoEditCmd(_ViewCmd):
         self._apply(self.old, self.comment_old); self._done()
 
 #: annotation item types
-_ANNO_TYPES = (_AnnoRect, _AnnoEllipse, _AnnoText, _AnnoLine)
+_ANNO_TYPES = (_AnnoRect, _AnnoEllipse, _AnnoText, _AnnoLine, _AnnoImage)
 
 #: kinds whose `text` can be entered in place: a note's body, or a
 #: rectangle's or ellipse's centred caption.
@@ -1562,13 +1716,14 @@ _ANNO_TEXT_KINDS = ("text", "rect", "ellipse")
 #: kind -> canvas class, shared by every load/undo/paste construction
 #: site.
 _ANNO_CLASSES = {"rect": _AnnoRect, "ellipse": _AnnoEllipse,
-                 "text": _AnnoText, "arrow": _AnnoLine}
+                 "text": _AnnoText, "arrow": _AnnoLine,
+                 "image": _AnnoImage}
 
 def _anno_ctor_args(a: dict) -> list:
     """Positional geometry args for `_ANNO_CLASSES[a['kind']](id,
     parent, props, view, *_anno_ctor_args(a))`."""
     kind = a.get("kind")
-    if kind in ("rect", "ellipse"):
+    if kind in ("rect", "ellipse", "image"):
         return [float(a.get("x", 0)), float(a.get("y", 0)),
                 float(a.get("w", 120)), float(a.get("h", 70))]
     if kind == "arrow":

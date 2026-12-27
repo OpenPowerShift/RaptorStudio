@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any
 
+from raptor.core import model_limits
 from raptor.core.fileio.untrusted import ZIP_READ_ERRORS, load_json, open_zip
 
 FORMAT_ID = "raptor-studio-archive"
@@ -66,8 +67,8 @@ DEFAULT_COMPRESSION = "balanced"
 MAX_ENTRIES = 10_000
 #: Refuse an archive whose declared uncompressed size is above this.
 MAX_UNCOMPRESSED_BYTES = 4 * 1024 * 1024 * 1024
-#: The model itself is held in RAM; keep it under the API's model cap.
-MAX_MODEL_BYTES = 64 * 1024 * 1024
+#: The model itself is held in RAM; the API's own model cap.
+MAX_MODEL_BYTES = model_limits.MAX_MODEL_BYTES
 #: The manifest is small metadata; a huge one is malformed, not a plan.
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024
 #: Files smaller than this are cheaper to deflate (and stay readable by
@@ -670,6 +671,7 @@ def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
                 raise RbdzError(f"{MODEL_NAME} is too large")
             manifest = _read_manifest(zf, entries)
             model_raw = _read_entry(zf, info, what=MODEL_NAME)
+            check_model_size(model_raw)
     except zipfile.BadZipFile as exc:
         raise RbdzError("not a ZIP archive") from exc
     doc = dict(manifest)
@@ -684,6 +686,13 @@ def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
         zf.writestr(_entry_info(MANIFEST_NAME, zipfile.ZIP_DEFLATED),
                     json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return out.getvalue()
+
+
+def check_model_size(raw: bytes) -> None:
+    """Refuse a model whose elements alone are too large to open."""
+    problem = model_limits.size_problem(raw)
+    if problem:
+        raise RbdzError(problem)
 
 
 class ArchivedLines:

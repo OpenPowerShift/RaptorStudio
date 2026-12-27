@@ -20,6 +20,7 @@ from typing import Any
 
 from raptor.core.atomic_io import atomic_write_text
 from raptor.core.fileio.untrusted import load_json
+from raptor.core.images import CARRIED, IMAGE_DEFAULTS
 
 #: Friendly block fields a part type carries, in a stable order.
 PART_FIELDS: tuple[str, ...] = (
@@ -92,7 +93,8 @@ KIND_FIELDS: dict[str, tuple[str, ...]] = {
     "event": ("dist", "prob", "fail_stream", "init_cost", "op_cost",
               "rep_cost", "phasing", "uses_phasing"),
     "hierarchy": ("level", "uses_phasing", "phs"),
-    "annotation": ("kind", "text", "style", "w", "h"),
+    "annotation": ("kind", "text", "style", "w", "h",
+                   *IMAGE_DEFAULTS, CARRIED),
 }
 _SECTION_BY_KIND = {"block": "BLOCK_DATA", "node": "NODE_DATA",
                     "event": "EVENT_DATA", "hierarchy": "HIERARCHY_DATA"}

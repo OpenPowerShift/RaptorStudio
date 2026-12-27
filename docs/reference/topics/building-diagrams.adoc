@@ -209,6 +209,7 @@ The *Model* tab's *Annotate* group draws notes on the canvas:
   adds a line; *Esc* finishes.
 * *Rectangle*, *Ellipse* — drag to draw a shape around part of the diagram.
 * *Arrow* — click the tail, then click the head.
+* *Image* — choose a picture file. See <<image-annotations>>.
 
 A selected annotation is edited in the Inspector: its text, font, colours,
 line width and arrow heads. Annotations are model data, saved in `.rbds`,
@@ -220,6 +221,33 @@ A *comment* is different: it belongs to an element, is edited in the
 Inspector's *General* tab, and is stored in the element's row. *Show comment
 notes* on the View tab draws it on the canvas as a note. Copying a comment
 from one element to another is part of *Paste Special*.
+
+[[image-annotations]]
+=== Images
+
+An image annotation puts a picture on the diagram, such as a photograph of the
+equipment, a drawing or a logo. Add one with <<cmd-arrange-anno-image>>, by dropping files on the canvas, or by
+pasting a picture copied in another program. PNG, JPEG, SVG, GIF, WebP, BMP and
+TIFF files work. Only the first frame of an animated GIF is used.
+
+* *Attach it to an element.* Drop the picture on the element, or use *Anchor* in
+  the Inspector. The image then moves with the element.
+* *Resize it* with the square at its corner. The proportions are kept; hold
+  *Shift* to change them, or clear *Keep proportions* in the Inspector.
+* *Crop it* or *make a colour transparent* in <<dialog-edit-image>>.
+* *Rotate, flip and adjust it* in the Inspector: any angle, opacity,
+  brightness, contrast, greyscale and a border.
+
+No adjustment changes the stored picture, so each one can be undone or altered
+later. An SVG stays sharp at any size. While a transparent colour, brightness, contrast
+or greyscale is set, it is drawn as a bitmap 2048 pixels long; the SVG source stays in the
+model and is used again when you remove those effects.
+
+The model file holds one copy of each picture, however many images or saved
+versions use it. The status bar warns when the pictures pass 25 MB. For safety, scripts and links to other files are
+removed from an SVG when it is added. Images appear in SVG, PNG and PDF
+output. A share-safe copy (<<cmd-file-share-safe>>) leaves them out unless you
+choose *Keep annotations*, because a picture can identify a site.
 
 [[layout-and-appearance]]
 == Layout, align and order

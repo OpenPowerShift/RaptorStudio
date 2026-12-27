@@ -742,6 +742,14 @@
       <translation>单击放置尾端，再次单击放置头端</translation>
     </message>
     <message>
+      <source>Image</source>
+      <translation>图片</translation>
+    </message>
+    <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>添加图片（PNG、JPEG、SVG、GIF、WebP、BMP 或 TIFF）。也可以将文件拖放到画布上或粘贴图片</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>置于顶层</translation>
     </message>
@@ -4685,12 +4693,64 @@ A logpoint shows Logged/Matched.</source>
       <translation>文本标注 — 双击可编辑，拖动角部可调整大小</translation>
     </message>
     <message>
+      <source>Image — double-click to crop or pick a transparent colour, right-click for more</source>
+      <translation>图片 — 双击可裁剪或选取透明色，右键单击查看更多</translation>
+    </message>
+    <message>
       <source>units: %1</source>
       <translation>单位：%1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>新建层级…</translation>
+    </message>
+    <message>
+      <source>Add Image</source>
+      <translation>添加图片</translation>
+    </message>
+    <message>
+      <source>Replace Image</source>
+      <translation>替换图片</translation>
+    </message>
+    <message>
+      <source>Edit Image…</source>
+      <translation>编辑图片…</translation>
+    </message>
+    <message>
+      <source>Replace Image…</source>
+      <translation>替换图片…</translation>
+    </message>
+    <message>
+      <source>Rotate Right 90°</source>
+      <translation>向右旋转 90°</translation>
+    </message>
+    <message>
+      <source>Rotate Left 90°</source>
+      <translation>向左旋转 90°</translation>
+    </message>
+    <message>
+      <source>Flip Image Horizontally</source>
+      <translation>水平翻转图片</translation>
+    </message>
+    <message>
+      <source>Flip Image Vertically</source>
+      <translation>垂直翻转图片</translation>
+    </message>
+    <message>
+      <source>Reset Image</source>
+      <translation>重置图片</translation>
+    </message>
+    <message>
+      <source>The picture is missing from this model; use Replace Image to choose another</source>
+      <translation>此模型中缺少该图片；请使用“替换图片”选择其他图片</translation>
+    </message>
+    <message>
+      <source>The images in this model now take {mb} MB: the file will be slow to save and to send</source>
+      <translation>此模型中的图片现已占用 {mb} MB：保存和发送文件会变慢</translation>
+    </message>
+    <message>
+      <source>Image anchored to {name}: it moves with it</source>
+      <translation>图片已锚定到 {name}：将随其移动</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -7501,6 +7561,54 @@ The model file is not changed.</source>
       <translation>保存于 {when}——仅模型。</translation>
     </message>
     <message>
+      <source>Picture and crop area</source>
+      <translation>图片和裁剪区域</translation>
+    </message>
+    <message>
+      <source>Edit Image</source>
+      <translation>编辑图片</translation>
+    </message>
+    <message>
+      <source>Drag the handles to crop. The picture itself is kept whole, so a crop can be changed later.</source>
+      <translation>拖动控制点进行裁剪。图片本身会完整保留，因此以后可以更改裁剪。</translation>
+    </message>
+    <message>
+      <source>Crop</source>
+      <translation>裁剪</translation>
+    </message>
+    <message>
+      <source>Whole Picture</source>
+      <translation>整张图片</translation>
+    </message>
+    <message>
+      <source>Transparent colour</source>
+      <translation>透明色</translation>
+    </message>
+    <message>
+      <source>Pick from Picture</source>
+      <translation>从图片中选取</translation>
+    </message>
+    <message>
+      <source>Click, then click a colour in the picture: that colour becomes see-through</source>
+      <translation>单击后再单击图片中的一种颜色：该颜色将变为透明</translation>
+    </message>
+    <message>
+      <source>Colour:</source>
+      <translation>颜色：</translation>
+    </message>
+    <message>
+      <source>How close to the picked colour another colour must be to become see-through too</source>
+      <translation>其他颜色与所选颜色接近到什么程度时也变为透明</translation>
+    </message>
+    <message>
+      <source>Tolerance:</source>
+      <translation>容差：</translation>
+    </message>
+    <message>
+      <source>No Transparent Colour</source>
+      <translation>无透明色</translation>
+    </message>
+    <message>
       <source>Apply import</source>
       <translation>应用导入</translation>
     </message>
@@ -7925,6 +8033,50 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
       <translation>仅在块执行预防性维修时使用——请先在 PM 选项卡上启用“此块执行预防性维修”。</translation>
+    </message>
+    <message>
+      <source>What the picture shows</source>
+      <translation>图片内容</translation>
+    </message>
+    <message>
+      <source>Used as the image's name in lists and as its description in exported SVG files</source>
+      <translation>用作列表中的图片名称以及导出的 SVG 文件中的说明</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>说明：</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>宽度：</translation>
+    </message>
+    <message>
+      <source>Height:</source>
+      <translation>高度：</translation>
+    </message>
+    <message>
+      <source>Keep proportions</source>
+      <translation>保持比例</translation>
+    </message>
+    <message>
+      <source>Degrees clockwise about the image's centre</source>
+      <translation>绕图片中心顺时针旋转的度数</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>旋转：</translation>
+    </message>
+    <message>
+      <source>Flip:</source>
+      <translation>翻转：</translation>
+    </message>
+    <message>
+      <source>Opacity:</source>
+      <translation>不透明度：</translation>
+    </message>
+    <message>
+      <source>Greyscale</source>
+      <translation>灰度</translation>
     </message>
     <message>
       <source>k-out-of-n: this node needs at least k of its n input paths working for it to count as up (k=1 is a simple OR, k=n is a simple AND).</source>
@@ -9125,10 +9277,6 @@ Continue?</source>
     <message>
       <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
       <translation>此速率代表的含义，例如“公路故障率”。支持 Markdown。</translation>
-    </message>
-    <message>
-      <source>Description:</source>
-      <translation>说明：</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -12337,10 +12485,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>活动应力</translation>
     </message>
     <message>
-      <source>Colours</source>
-      <translation>颜色</translation>
-    </message>
-    <message>
       <source>Line</source>
       <translation>线</translation>
     </message>
@@ -12351,6 +12495,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Anchor</source>
       <translation>锚点</translation>
+    </message>
+    <message>
+      <source>Colours</source>
+      <translation>颜色</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -12427,6 +12575,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Arrow</source>
       <translation>箭头</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>图片</translation>
     </message>
     <message>
       <source>Right</source>
@@ -18323,6 +18475,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>单击放置尾端，再次单击放置头端</translation>
     </message>
     <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>添加图片（PNG、JPEG、SVG、GIF、WebP、BMP 或 TIFF）。也可以将文件拖放到画布上或粘贴图片</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>置于顶层</translation>
     </message>
@@ -20491,6 +20647,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>箭头</translation>
     </message>
     <message>
+      <source>Images</source>
+      <translation>图片</translation>
+    </message>
+    <message>
       <source>Edit annotation</source>
       <translation>编辑标注</translation>
     </message>
@@ -20637,6 +20797,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Move into new hierarchy</source>
       <translation>移动到新层级</translation>
+    </message>
+    <message>
+      <source>Rotate and Flip</source>
+      <translation>旋转和翻转</translation>
     </message>
     <message>
       <source>Anchoring cancelled</source>
@@ -21553,6 +21717,54 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Uses PM</source>
       <translation>使用 PM</translation>
+    </message>
+    <message>
+      <source>Adjust</source>
+      <translation>调整</translation>
+    </message>
+    <message>
+      <source>Horizontal</source>
+      <translation>水平</translation>
+    </message>
+    <message>
+      <source>Vertical</source>
+      <translation>垂直</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>对比度</translation>
+    </message>
+    <message>
+      <source>Crop, or make a colour see-through</source>
+      <translation>裁剪，或使一种颜色变为透明</translation>
+    </message>
+    <message>
+      <source>Use another picture here, keeping its place, width and colours</source>
+      <translation>在此处使用其他图片，保留其位置、宽度和颜色设置</translation>
+    </message>
+    <message>
+      <source>Reset Size</source>
+      <translation>重置大小</translation>
+    </message>
+    <message>
+      <source>Back to its first size, in true proportions</source>
+      <translation>恢复为初始大小和真实比例</translation>
+    </message>
+    <message>
+      <source>Rotate left</source>
+      <translation>向左旋转</translation>
+    </message>
+    <message>
+      <source>Rotate right</source>
+      <translation>向右旋转</translation>
+    </message>
+    <message>
+      <source>Remove the crop, colours, rotation and flips</source>
+      <translation>移除裁剪、颜色、旋转和翻转</translation>
     </message>
     <message>
       <source>Nothing crosses the hierarchy's boundary.</source>
@@ -24845,6 +25057,14 @@ Delete anyway?</source>
     <message>
       <source>Hierarchies can nest %1 deep</source>
       <translation>层级最多可嵌套 %1 层</translation>
+    </message>
+    <message>
+      <source>Pictures (%1);;All files (*)</source>
+      <translation>图片 (%1);;所有文件 (*)</translation>
+    </message>
+    <message>
+      <source>the picture is larger than %1 MB</source>
+      <translation>图片大于 %1 MB</translation>
     </message>
     <message>
       <source>%1 placement cancelled</source>

@@ -18,7 +18,7 @@ texts in `third_party_licenses/GNU/` (the Qt for Python wheels carry no licence 
 | tinyhtml5 | MIT | WeasyPrint dependency | https://github.com/CourtBouillon/tinyhtml5 |
 | Pyphen | LGPL-2.1-or-later (tri-licensed GPL/LGPL/MPL; used under LGPL) | WeasyPrint hyphenation | https://github.com/Kozea/Pyphen |
 | fontTools | MIT | WeasyPrint font subsetting | https://github.com/fonttools/fonttools |
-| Pillow | MIT-CMU | WeasyPrint images | https://github.com/python-pillow/Pillow |
+| Pillow | MIT-CMU | Image annotations, WeasyPrint images | https://github.com/python-pillow/Pillow |
 | cffi, pycparser | MIT-0, BSD-3-Clause | WeasyPrint's binding to Pango | https://github.com/python-cffi/cffi |
 | NumPy | BSD-3-Clause; its wheels bundle OpenBLAS (BSD-3-Clause) and, on Linux and Windows, the GCC runtime libraries (GPL-3.0 with the GCC Runtime Library Exception) | The analytical solver's vectorised BDD evaluation | https://github.com/numpy/numpy |
 | XlsxWriter | BSD-2-Clause | Excel (.xlsx) spreadsheet export | https://github.com/jmcnamara/XlsxWriter |

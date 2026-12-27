@@ -47,6 +47,9 @@ dependencies = [
     "jsonschema>=4.18",
     # The analytical solver evaluates its BDD with vectorised array passes.
     "numpy>=1.26",
+    # Image annotations: decoding, resizing and re-encoding pictures
+    # (raptor/core/images.py). WeasyPrint already brings it.
+    "pillow>=11",
     # Spreadsheet export (.xlsx): formatting, conditional formats, print
     # set-up. The .ods writer is our own (raptor/core/fileio/ods_writer.py).
     "XlsxWriter>=3.2",

@@ -202,6 +202,9 @@ def save_part_type(model_id: str, element: str, name: str | None = None,
                     "event": "EVENT_DATA", "hierarchy": "HIERARCHY_DATA"}[kind]
         if section != expected:
             raise ValueError(f"{element!r} is not a {kind}")
+    if kind == "annotation":
+        from raptor.core.images import carry
+        row = carry(row, rbd.images)
     part = part_from_element(kind, row, name=name, category=category,
                              source=source, basis=basis)
     if library_path:

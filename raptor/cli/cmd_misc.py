@@ -91,8 +91,8 @@ def add_parser(sub: Any) -> None:
     dd.add_argument("output", metavar="OUTPUT")
     dd.add_argument("--annotations", choices=("keep", "text", "all"),
                     default="all",
-                    help="remove no annotations, text only, or every shape "
-                         "(default all)")
+                    help="remove no annotations, text and images only, or "
+                         "every shape (default all)")
     dd.add_argument("--keep-names", action="store_true",
                     help="keep element and hierarchy names")
     dd.add_argument("--keep-comments", action="store_true",

@@ -265,6 +265,7 @@ def read_version_model(path: str | os.PathLike, vid: str) -> str:
         if group.model.file_size > _z.MAX_MODEL_BYTES:
             raise _z.RbdzError("the version's model is too large")
         raw = _z._read_entry(zf, group.model, what=f"version {vid}")
+        _z.check_model_size(raw)
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:

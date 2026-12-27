@@ -232,8 +232,12 @@ class ContextMenuMixin:
         # drops the copy on this exact spot, which is why it used to read
         # as "paste on top of the thing I clicked"). Every item is
         # enabled only when it would do something.
+        in_front = False        # an element in front of a (solid) picture
         for it in self._scene.items(scene_pos):
-            if isinstance(it, tuple(_ANNO_TYPES)):
+            in_front = in_front or isinstance(
+                it, (_BlockItem, _NodeItem, _EventItem, _LinkItem))
+            if isinstance(it, tuple(_ANNO_TYPES)) and not (
+                    in_front and getattr(it, "kind", None) == "image"):
                 anno: Any = it     # one of _ANNO_TYPES, all QGraphicsItems
                 if not anno.isSelected():
                     self._scene.clearSelection()
@@ -247,6 +251,8 @@ class ContextMenuMixin:
                 edit_act = None
                 if getattr(it, "kind", None) in _ANNO_TEXT_KINDS:
                     edit_act = menu2.addAction("Edit Text…")
+                image_acts = (self.add_image_actions(menu2, anno._anno_id)
+                              if getattr(it, "kind", None) == "image" else {})
                 cut_act2 = menu2.addAction(tr("Cut", "Command"))
                 copy_act2 = menu2.addAction("Copy")
                 paste_act2 = menu2.addAction("Paste Here (at pointer)")
@@ -291,6 +297,8 @@ class ContextMenuMixin:
                     self.copy_selection()
                 elif chosen2 is cut_act2:
                     self.cut_selection()
+                elif chosen2 in image_acts:
+                    image_acts[chosen2]()
                 elif chosen2 is edit_act:
                     self._edit_annotation_text(it)
                 elif chosen2 is prop_act:

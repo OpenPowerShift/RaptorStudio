@@ -323,6 +323,10 @@ def apply_updates(workspace: Any, model_id: str, *, library: Any = None,
                 rbd = workspace.get(model_id).rbd
                 row, _id = _element(rbd, "annotation", entry["element"])
                 row.update(patch)
+                from raptor.core.images import unpack
+                fresh = unpack(row, rbd.images)
+                row.clear()
+                row.update(fresh)
             else:
                 build.update_element(workspace, model_id, selector, patch)
             applied.append({"block": entry["block"],

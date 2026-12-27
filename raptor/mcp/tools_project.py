@@ -95,7 +95,7 @@ def share_safe_copy(
 
     Every flag names one kind of prose and defaults to removing it; set it
     to False to keep that kind. `annotations` is `all` (every canvas text,
-    shape and arrow), `text` (text annotations, plus the captions of shapes
+    shape and arrow), `text` (text and images, plus the captions of shapes
     and arrows; the shapes and arrows stay) or `keep`. `metadata` also
     clears the project title block, targets, display unit, currency and
     view settings; `advisor` clears Advisor ignore reasons; `rates` removes

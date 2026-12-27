@@ -1275,6 +1275,12 @@ class ElementEditMixin(_Base):
                     return
                 end_state.update(placed)
         end_state.update(changes)
+        if end_state.get("kind") == "image" and self._rbd_ref is not None:
+            from raptor.render.svg_raster import sync_raster
+            sync_raster(end_state, self._rbd_ref.images)
+            if set(changes) & {"rotation", "w", "h"}:
+                # Its outline changed: keep the gap to what it is anchored to.
+                end_state.update(self._anchored_geometry(end_state) or {})
         if end_state == start_state:
             return
         # A geometry-only props edit is a drag/resize, not a property

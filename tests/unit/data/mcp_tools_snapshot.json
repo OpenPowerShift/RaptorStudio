@@ -5,6 +5,8 @@
    "from_",
    "gap",
    "h",
+   "image_base64",
+   "image_path",
    "kind",
    "location",
    "model_id",

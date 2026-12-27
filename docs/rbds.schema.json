@@ -2234,7 +2234,8 @@
        "text",
        "rect",
        "ellipse",
-       "arrow"
+       "arrow",
+       "image"
       ]
      },
      "id": {
@@ -2299,6 +2300,58 @@
      },
      "font_family": {
       "type": "string"
+     },
+     "image": {
+      "type": "string"
+     },
+     "raster": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "crop": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "lock_aspect": {
+      "type": "boolean"
+     },
+     "flip_h": {
+      "type": "boolean"
+     },
+     "flip_v": {
+      "type": "boolean"
+     },
+     "greyscale": {
+      "type": "boolean"
+     },
+     "rotation": {
+      "type": "number"
+     },
+     "opacity": {
+      "type": "number"
+     },
+     "brightness": {
+      "type": "number"
+     },
+     "contrast": {
+      "type": "number"
+     },
+     "transparent_tolerance": {
+      "type": "number"
+     },
+     "transparent_colour": {
+      "type": [
+       "string",
+       "null"
+      ]
      },
      "font_bold": {
       "type": "boolean"
@@ -2377,6 +2430,32 @@
         "type": "string"
        }
       }
+     }
+    }
+   }
+  },
+  "images": {
+   "type": "object",
+   "description": "Pictures the image annotations show, keyed by the SHA-256 of their bytes",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": true,
+    "required": [
+     "type",
+     "data"
+    ],
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "width": {
+      "type": "number"
+     },
+     "height": {
+      "type": "number"
+     },
+     "data": {
+      "type": "string"
      }
     }
    }

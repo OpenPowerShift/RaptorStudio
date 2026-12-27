@@ -742,6 +742,14 @@
       <translation>クリックして尾を配置し、もう一度クリックして先端を配置します</translation>
     </message>
     <message>
+      <source>Image</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>画像を追加します (PNG、JPEG、SVG、GIF、WebP、BMP、TIFF)。ファイルをキャンバスにドロップするか、画像を貼り付けることもできます</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>最前面へ</translation>
     </message>
@@ -4685,12 +4693,64 @@ A logpoint shows Logged/Matched.</source>
       <translation>テキスト注釈 — ダブルクリックで編集、コーナーをドラッグしてサイズ変更します</translation>
     </message>
     <message>
+      <source>Image — double-click to crop or pick a transparent colour, right-click for more</source>
+      <translation>画像 — ダブルクリックでトリミングや透明色の選択、右クリックでその他の操作</translation>
+    </message>
+    <message>
       <source>units: %1</source>
       <translation>単位：%1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>新しい階層…</translation>
+    </message>
+    <message>
+      <source>Add Image</source>
+      <translation>画像を追加</translation>
+    </message>
+    <message>
+      <source>Replace Image</source>
+      <translation>画像を置き換え</translation>
+    </message>
+    <message>
+      <source>Edit Image…</source>
+      <translation>画像を編集…</translation>
+    </message>
+    <message>
+      <source>Replace Image…</source>
+      <translation>画像を置き換え…</translation>
+    </message>
+    <message>
+      <source>Rotate Right 90°</source>
+      <translation>右へ 90° 回転</translation>
+    </message>
+    <message>
+      <source>Rotate Left 90°</source>
+      <translation>左へ 90° 回転</translation>
+    </message>
+    <message>
+      <source>Flip Image Horizontally</source>
+      <translation>画像を左右反転</translation>
+    </message>
+    <message>
+      <source>Flip Image Vertically</source>
+      <translation>画像を上下反転</translation>
+    </message>
+    <message>
+      <source>Reset Image</source>
+      <translation>画像をリセット</translation>
+    </message>
+    <message>
+      <source>The picture is missing from this model; use Replace Image to choose another</source>
+      <translation>このモデルには画像がありません。「画像を置き換え」で別の画像を選んでください</translation>
+    </message>
+    <message>
+      <source>The images in this model now take {mb} MB: the file will be slow to save and to send</source>
+      <translation>このモデルの画像は現在 {mb} MB です。ファイルの保存や送信に時間がかかります</translation>
+    </message>
+    <message>
+      <source>Image anchored to {name}: it moves with it</source>
+      <translation>画像を {name} にアンカーしました。一緒に移動します</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -7501,6 +7561,54 @@ The model file is not changed.</source>
       <translation>{when} に保存 — モデルのみ。</translation>
     </message>
     <message>
+      <source>Picture and crop area</source>
+      <translation>画像とトリミング範囲</translation>
+    </message>
+    <message>
+      <source>Edit Image</source>
+      <translation>画像を編集</translation>
+    </message>
+    <message>
+      <source>Drag the handles to crop. The picture itself is kept whole, so a crop can be changed later.</source>
+      <translation>ハンドルをドラッグしてトリミングします。画像自体は全体が保持されるため、トリミングは後で変更できます。</translation>
+    </message>
+    <message>
+      <source>Crop</source>
+      <translation>トリミング</translation>
+    </message>
+    <message>
+      <source>Whole Picture</source>
+      <translation>画像全体</translation>
+    </message>
+    <message>
+      <source>Transparent colour</source>
+      <translation>透明色</translation>
+    </message>
+    <message>
+      <source>Pick from Picture</source>
+      <translation>画像から選択</translation>
+    </message>
+    <message>
+      <source>Click, then click a colour in the picture: that colour becomes see-through</source>
+      <translation>クリックしてから画像内の色をクリックすると、その色が透明になります</translation>
+    </message>
+    <message>
+      <source>Colour:</source>
+      <translation>色:</translation>
+    </message>
+    <message>
+      <source>How close to the picked colour another colour must be to become see-through too</source>
+      <translation>選択した色にどれだけ近い色も透明にするか</translation>
+    </message>
+    <message>
+      <source>Tolerance:</source>
+      <translation>許容範囲:</translation>
+    </message>
+    <message>
+      <source>No Transparent Colour</source>
+      <translation>透明色なし</translation>
+    </message>
+    <message>
       <source>Apply import</source>
       <translation>インポートを適用</translation>
     </message>
@@ -7925,6 +8033,50 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
       <translation>ブロックが予防保全を実行する場合にのみ使用されます。先に PM タブで「このブロックは予防保全を実行する」を有効にしてください。</translation>
+    </message>
+    <message>
+      <source>What the picture shows</source>
+      <translation>画像の内容</translation>
+    </message>
+    <message>
+      <source>Used as the image's name in lists and as its description in exported SVG files</source>
+      <translation>リストでの画像名、および書き出した SVG ファイルでの説明として使われます</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>説明：</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>幅:</translation>
+    </message>
+    <message>
+      <source>Height:</source>
+      <translation>高さ:</translation>
+    </message>
+    <message>
+      <source>Keep proportions</source>
+      <translation>縦横比を固定</translation>
+    </message>
+    <message>
+      <source>Degrees clockwise about the image's centre</source>
+      <translation>画像の中心を軸とした時計回りの角度</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>回転:</translation>
+    </message>
+    <message>
+      <source>Flip:</source>
+      <translation>反転:</translation>
+    </message>
+    <message>
+      <source>Opacity:</source>
+      <translation>不透明度:</translation>
+    </message>
+    <message>
+      <source>Greyscale</source>
+      <translation>グレースケール</translation>
     </message>
     <message>
       <source>k-out-of-n: this node needs at least k of its n input paths working for it to count as up (k=1 is a simple OR, k=n is a simple AND).</source>
@@ -9125,10 +9277,6 @@ Continue?</source>
     <message>
       <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
       <translation>この率が表す内容（例：「高速道路の故障率」）。Markdown に対応しています。</translation>
-    </message>
-    <message>
-      <source>Description:</source>
-      <translation>説明：</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -12337,10 +12485,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>アクティブストレス</translation>
     </message>
     <message>
-      <source>Colours</source>
-      <translation>色</translation>
-    </message>
-    <message>
       <source>Line</source>
       <translation>線</translation>
     </message>
@@ -12351,6 +12495,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Anchor</source>
       <translation>アンカー</translation>
+    </message>
+    <message>
+      <source>Colours</source>
+      <translation>色</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -12427,6 +12575,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Arrow</source>
       <translation>矢印</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>画像</translation>
     </message>
     <message>
       <source>Right</source>
@@ -18323,6 +18475,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>クリックして尾を配置し、もう一度クリックして先端を配置します</translation>
     </message>
     <message>
+      <source>Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture</source>
+      <translation>画像を追加します (PNG、JPEG、SVG、GIF、WebP、BMP、TIFF)。ファイルをキャンバスにドロップするか、画像を貼り付けることもできます</translation>
+    </message>
+    <message>
       <source>Bring to Front</source>
       <translation>最前面へ</translation>
     </message>
@@ -20491,6 +20647,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>矢印</translation>
     </message>
     <message>
+      <source>Images</source>
+      <translation>画像</translation>
+    </message>
+    <message>
       <source>Edit annotation</source>
       <translation>注釈を編集</translation>
     </message>
@@ -20637,6 +20797,10 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Move into new hierarchy</source>
       <translation>新しい階層へ移動</translation>
+    </message>
+    <message>
+      <source>Rotate and Flip</source>
+      <translation>回転と反転</translation>
     </message>
     <message>
       <source>Anchoring cancelled</source>
@@ -21553,6 +21717,54 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Uses PM</source>
       <translation>PM を使用</translation>
+    </message>
+    <message>
+      <source>Adjust</source>
+      <translation>調整</translation>
+    </message>
+    <message>
+      <source>Horizontal</source>
+      <translation>左右</translation>
+    </message>
+    <message>
+      <source>Vertical</source>
+      <translation>上下</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>明るさ</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>コントラスト</translation>
+    </message>
+    <message>
+      <source>Crop, or make a colour see-through</source>
+      <translation>トリミング、または色を透明にします</translation>
+    </message>
+    <message>
+      <source>Use another picture here, keeping its place, width and colours</source>
+      <translation>位置、幅、色の設定を保ったまま別の画像に置き換えます</translation>
+    </message>
+    <message>
+      <source>Reset Size</source>
+      <translation>サイズをリセット</translation>
+    </message>
+    <message>
+      <source>Back to its first size, in true proportions</source>
+      <translation>元の縦横比で最初のサイズに戻します</translation>
+    </message>
+    <message>
+      <source>Rotate left</source>
+      <translation>左へ回転</translation>
+    </message>
+    <message>
+      <source>Rotate right</source>
+      <translation>右へ回転</translation>
+    </message>
+    <message>
+      <source>Remove the crop, colours, rotation and flips</source>
+      <translation>トリミング、色、回転、反転を解除します</translation>
     </message>
     <message>
       <source>Nothing crosses the hierarchy's boundary.</source>
@@ -24845,6 +25057,14 @@ Delete anyway?</source>
     <message>
       <source>Hierarchies can nest %1 deep</source>
       <translation>階層は %1 レベルまで入れ子にできます</translation>
+    </message>
+    <message>
+      <source>Pictures (%1);;All files (*)</source>
+      <translation>画像 (%1);;すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>the picture is larger than %1 MB</source>
+      <translation>画像が %1 MB を超えています</translation>
     </message>
     <message>
       <source>%1 placement cancelled</source>

@@ -45,6 +45,7 @@ from raptor.api.library.links import (
 from raptor.api.library.model import (
     Library, part_from_element, part_id, read_library, write_library,
 )
+from raptor.core.images import carry
 from raptor.gui.resources.design_tokens import SPACING
 from raptor.gui.ui import msgbox
 from raptor.gui.ui.diagram_commands import _ViewCmd
@@ -755,7 +756,7 @@ class LibraryDock(QWidget):
             return None
         for entry in getattr(view, "annotations", []) or []:
             if int(entry.get("id", 0)) in chosen:
-                return int(entry["id"]), entry
+                return int(entry["id"]), carry(entry, self._rbd().images)
         return None
 
     # -- undo -----------------------------------------------------------

@@ -215,7 +215,7 @@ raptor declassify [options] MODEL OUTPUT
 |===
 |Option |What it does
 
-|`--annotations` `keep\|text\|all` |Remove no annotations, text only, or every shape (default all).
+|`--annotations` `keep\|text\|all` |Remove no annotations, text and images only, or every shape (default all).
 |`--keep-names` |Keep element and hierarchy names.
 |`--keep-comments` |Keep element comments.
 |`--keep-metadata` |Keep the print title block and project preferences.
