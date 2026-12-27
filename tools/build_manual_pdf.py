@@ -527,7 +527,9 @@ def _rewrite_xrefs(text: str, warnings: list[str]) -> str:
             return f"<<{anchor},{label}>>" if label else f"<<{anchor}>>"
         url = _online_url(page)
         if url:
-            return f"link:{url}[{label or page}]"
+            # The page is not in the PDF: say so, or the reader sees
+            # underlined text with no page number and no address.
+            return f"link:{url}[{label or page} (online)]"
         warnings.append(f"unresolved xref target: {target}")
         return label or target
 

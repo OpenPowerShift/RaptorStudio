@@ -1,36 +1,99 @@
 [[appendix-developer-options]]
-== Appendix: Developer options
+== Developer options
 
-RAPTOR Studio has a handful of diagnostic features that add a file, a line or a column to the
-output. Each is an ordinary option, *off by default*, under *Preferences > Developer*; that section is hidden until you tick *Show developer options* at the
-bottom of Preferences (it also shows whenever one of the options is on). On the command line, set them
-with `--dev-features LIST` (or the `RAPTOR_DEV_FEATURES` environment variable), for example
-`--dev-features random_draw_count,event_log_filter=block+phase`; `all` turns on every option
-that only adds a line or column to an existing output.
+////
+Checked 2026-12-27 against raptor/core/dev_options.py (DEV_FEATURES,
+parse_enable_list: 'all' sets the bool options except sim_details,
+diagnostics_log and mission_file), raptor/core/engine/runner.py (one
+process for random_draw_count and cumulative_by_time: raptor
+--no-config --dev-features random_draw_count run Gauge1.rbds -n 200
+-j 2 gives Reliability 0.73, the -j 1 value, against 0.765 without the
+option, and prints "sequential streams"), raptor/gui/ui/dialogs.py
+(Developer section, Show developer options), raptor/cli/main.py
+(--dev-features, --debug, --config, --no-config), raptor/cli/cmd_run.py
+(--report names), raptor/cli/config_file.py (RAPTOR_CONFIG,
+RAPTOR_SEED, RAPTOR_WORKSPACE), raptor/core/state_dir.py (debug.log).
+Left out on purpose: the test and build harness variables
+(RAPTOR_TEST_SHARD, RAPTOR_TEST_TIMEOUT, RAPTOR_TEST_TEMP,
+RAPTOR_DOCS_MAX_JOBS, RAPTOR_SAFETY_BOUND, RAPTOR_MP_CONTEXT,
+RAPTOR_PARALLEL_CHUNKS, RAPTOR_CHARTS_SYNC, RAPTOR_INSPECTOR_EAGER_TABS,
+RAPTOR_NO_HARD_EXIT, RAPTOR_NODE, RAPTOR_ROOT, RAPTOR_VERSION_FILE,
+RAPTOR_CAPTURE_OUT).
+////
 
-WARNING: Options that add a column, a line or a file change what the run writes. Leave them off
-when you compare output across runs or with another tool. None of them changes the simulation's results.
+RAPTOR Studio keeps Raptor 7's diagnostic features as ordinary
+options. Each is *off by default*. You do not need them to build a
+model or to follow the User Guide. Use them to check the engine or to
+compare a run with Raptor 7. Most add a file, a line or a column to the
+output.
 
-[cols="2,5",options="header"]
+Where to set them:
+
+* *In the GUI:* *Preferences*, *Developer* section. The section is
+  hidden until you tick *Show developer options* at the bottom of
+  *Preferences*. It also shows whenever one of the options is on.
+* *On the command line:* `--dev-features LIST`, before the command, for
+  example:
++
+[source,bash]
+----
+raptor --dev-features random_draw_count,event_log_filter=block+phase run model.rbds
+----
++
+A bare name turns an on/off option on; an option with a value needs
+`name=value`; a plus sign separates the categories of
+`event_log_filter`. `none` turns every option off. `all` turns on every
+on/off option except `sim_details`, `diagnostics_log` and
+`mission_file`.
+* *In the environment:* `RAPTOR_DEV_FEATURES`, with the same list.
+
+On the command line, `--dev-features` replaces any `RAPTOR_DEV_FEATURES`
+list. `raptor run` and the MCP server read only these two, never
+*Preferences*; the MCP server reads the environment that it starts in.
+In the GUI, the list is applied option by option over *Preferences*: an
+option that it does not name keeps its *Preferences* value, so `none`
+does not turn a *Preferences* option off. Use `name=false` (or
+`name=0`, `name=`) for that.
+
+WARNING: Leave the options off when you compare output across runs or
+with another tool: most of them change what a run writes. Three change
+more than that. `defer_trigger` changes the simulation, but only for
+blocks commented `maintDefer`, and only when the model has a trigger of
+that name; a name with no trigger logs `Failed-deferring` but holds
+nothing. `random_draw_count` and `cumulative_by_time` run the batch in
+one process, so a run set to two or more cores gives the one-core
+sample (<<ch-trials>>), and the output says "sequential streams";
+`cumulative_by_trial` does not.
+
+The *Changes* column says what each option changes: *Output* (what is
+written), *Sample* (one process: the one-core sample) or *Simulation*.
+
+[cols="2,5,1",options="header"]
 |===
-|Option |What it does
+|Option |What it does |Changes
 
 |`event_log_filter`
 |Write only the chosen categories (`block`, `node`, `system`, `phase`) to the detailed event
-log. With nothing chosen everything is written. The `Begin_Run_n` row is a `system` row, so it
-disappears unless `system` is chosen.
+log. With no category and no component, everything is written. Pool, Trigger and Hier rows
+follow `system`; Event rows are written only as the named component. The `Begin_Run_n` row is
+a `system` row, so it disappears unless `system` is chosen.
+|Output
 
 |`event_log_component`
 |Also write every row for the named component, whatever the filter says. The name is cut at its
 first space.
+|Output
 
 |`domain_tree`
 |Write `DomainTree.TXT`: the tree of everything feeding the End node. Written to a `reports`
-folder beside the model in the GUI; `--report domain-tree` on the command line.
+folder beside the model in the GUI. On the command line the report needs the option too:
+`raptor --dev-features domain_tree run model.rbds -r domain-tree`.
+|Output
 
 |`core_file`
 |Write `CoreFile.TXT` ("Kings and Serfs"): the same walk, indented only under nodes with more
-than one connection in. `--report core-file`.
+than one connection in. `raptor --dev-features core_file run model.rbds -r core-file`.
+|Output
 
 |`defer_trigger`
 |The name of a trigger that blocks whose comment is `maintDefer` wait for after a failure: the block
@@ -38,36 +101,82 @@ logs `Failed-deferring`, sits in RepHold ("deferred maintenance") and is repaire
 next fires. With the name `phaseTrigger` the blocks are also freed when a phase change ends a mission, and
 are not held at all while the system is in a non-mission phase. `file` uses the trigger saved in the
 model (its system comment `The defer trigger is <name>`), else the first trigger; empty is off.
+|Simulation
 
 |`random_draw_count`
-|Add `Random draws: N` to the Final Results report. Forces a single-process batch.
+|Add `Random draws: N` to the Final Results report.
+|Sample
 
 |`show_criticality`
 |Show criticality in the Failure Effects View status bar, the Failure Effects text and the
 single point failure file.
+|Output
 
 |`inspector_ids`
 |Hovering an element shows its id, parent, type and the model's object counts in the status bar.
+|Output
 
 |`diagnostics_log`
-|Write a timestamped start-up and simulation trace. `--report diagnostics`.
+|Write a timestamped start-up and simulation trace.
+`raptor --dev-features diagnostics_log run model.rbds -r diagnostics`.
+|Output
 
 |`sim_details`
 |Write every random draw to `simDetails.TXT`. The GUI appends to the file beside
-the model across runs. `--report sim-details`.
+the model across runs. `raptor --dev-features sim_details run model.rbds -r sim-details`.
+|Output
 
 |`mission_file`
 |Write a mission file: a row per block that goes down (block id, time, `0` while the system is
 Green or Yellow, `1` otherwise), `-1 -1 -1` at each run's end and `-2 -2 -2` at the end. The GUI
-asks where to save it. `--report mission-file`.
+asks where to save it. `raptor --dev-features mission_file run model.rbds -r mission-file`.
+|Output
 
 |`cumulative_by_trial`
 |Every N runs, append a row of the statistics so far (Ao, Do, R, RCond, MTBDE, MDT, MTBM, MMT, each
 with standard deviation and error of the mean) to a cumulative file. 0 is off. The GUI asks where to
-save it; `--report cumulative-by-trial` on the command line.
+save it. `raptor --dev-features cumulative_by_trial=N run model.rbds -r cumulative-by-trial`.
+|Output
 
 |`cumulative_by_time`
 |Every T time units of each run, take a snapshot of that run's availability, MTBDE, MDT, MTBM and MMT and,
 after the last run, write one row per mesh point with their cross-run statistics and the reliability
-(fraction of runs with no system failure by then). Time-terminated runs only. `--report cumulative-by-time`.
+(fraction of runs with no system failure by then). Time-terminated runs only.
+`raptor --dev-features cumulative_by_time=T run model.rbds -r cumulative-by-time`.
+|Sample
 |===
+
+=== Other settings for a developer
+
+These change where the command line reads its defaults, or how much it
+tells you. They do not change a model.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|`--config PATH`, `RAPTOR_CONFIG`
+|The settings file of the `raptor` command. The default is
+`$XDG_CONFIG_HOME/raptor-studio/config.toml` (`~/.config/raptor-studio/config.toml`).
+`--no-config` ignores the file and the two variables below (<<ch-cli>>).
+
+|`RAPTOR_SEED`, `RAPTOR_WORKSPACE`
+|Defaults for `--seed` and `--workspace`. The command line wins over them, and they win over
+the settings file.
+
+|`--debug`, `RAPTOR_DEBUG`, `RAPTOR_GUI_DEBUG`
+|For a command, `--debug` prints the full traceback of an error. For the GUI (`--debug`,
+`RAPTOR_GUI_DEBUG=1`, or `RAPTOR_DEBUG=1` with `raptor gui`) it adds debug tracing and a crash
+backtrace, written to `debug.log` in `$XDG_STATE_HOME/raptor-studio` (default
+`~/.local/state/raptor-studio`).
+
+|`--log-level LEVEL`, `--log-file PATH`
+|How much the command logs (`debug`, `info`, `warning` or `error`; default `warning`), and a
+file to copy the log to.
+|===
+
+The repository's test suite and documentation tools read more variables
+(for example `RAPTOR_TEST_SHARD` and `RAPTOR_DOCS_MAX_JOBS`). They are
+for working on RAPTOR Studio itself, not for modelling, and this
+appendix leaves them out; the comments in `tests/conftest.py` and in each tool
+describe them.

@@ -2,7 +2,7 @@
 == Capstone: The O&M Contract
 
 *Time: about 75 minutes, with four runs.*
-*New ideas: none. This chapter uses Part II together: repair and the
+*New ideas: none. This chapter uses the wind-farm chapters together: repair and the
 statistics window, spare pools, the crane and its delays, rates, energy
 and cost.*
 
@@ -18,7 +18,7 @@ and cost.*
 
 === You need
 
-* Part II finished, <<ch-repair>> to <<ch-cost>>. Most of all: the spare
+* The wind-farm chapters finished, <<ch-repair>> to <<ch-cost>>. Most of all: the spare
   pool and its holding cost (<<ch-sparing>>), the crane and the rate
   *Crane_mobilisation* (<<ch-crews>>), the delivered capacity fraction
   and the capacity target (<<ch-capacity>>), and the cost fields and the
@@ -408,6 +408,28 @@ energy.
 * *No discounting*, no change of price, and no penalty in the model.
 ====
 
+=== Going further: the options from the command line
+
+Each `--set` line is one option (about 5 to 10 minutes each on 8 cores):
+
+[source,bash]
+----
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set rate:Crane_mobilisation=24 --set resource:Crane.fixed_per_use=0 --set resource:Crane.per_time_unit=0
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set pool:Gearboxes.stock=1 --set pool:Gearboxes.level=0
+----
+
+For the turbines only, make the grid, the transformer and the feeders
+perfect. In the `--json` file, count the trials whose
+`capacity_weighted_availability` is 0.97 or more.
+
+[source,bash]
+----
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Capacity_Weighted_Availability --json turbines.json --set block:Substation_TX.fail_params=999999999 --set block:Feeder_A.fail_params=999999999 --set block:Feeder_B.fail_params=999999999 --set block:Grid_Connection.fail_params=999999999
+----
+
+For one contract year, add `-t 96360` (11 years).
+
 === Check your understanding
 
 . The Overview story says "on the line" for the plan, and 676 of 1000
@@ -466,27 +488,5 @@ energy.
 * The largest risk to a guarantee can be outside the contractor's work.
   Put in the scope only what the contractor maintains.
 
-Next part: when the model says the farm is down, which part do you
-blame (<<ch-weaklink>>)?
-
-=== Going further: the options from the command line
-
-Each `--set` line is one option (about 5 to 10 minutes each on 8 cores):
-
-[source,bash]
-----
-raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability
-raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set rate:Crane_mobilisation=24 --set resource:Crane.fixed_per_use=0 --set resource:Crane.per_time_unit=0
-raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set pool:Gearboxes.stock=1 --set pool:Gearboxes.level=0
-----
-
-For the turbines only, make the grid, the transformer and the feeders
-perfect. In the `--json` file, count the trials whose
-`capacity_weighted_availability` is 0.97 or more.
-
-[source,bash]
-----
-raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Capacity_Weighted_Availability --json turbines.json --set block:Substation_TX.fail_params=999999999 --set block:Feeder_A.fail_params=999999999 --set block:Feeder_B.fail_params=999999999 --set block:Grid_Connection.fail_params=999999999
-----
-
-For one contract year, add `-t 96360` (11 years).
+Next chapter: a new kind of question. When the model says that the farm
+is down, which part do you blame (<<ch-weaklink>>)?

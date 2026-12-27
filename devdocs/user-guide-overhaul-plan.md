@@ -1213,3 +1213,36 @@ Phase 3 only).
   #824 GUI fixes), the PM boxes, Day first. GUI What If step for weekly
   cleaning. Sweep pictures: Reliability, MTBDE, MDT, System failures
   unticked so both added columns show.
+- 2026-12-27 (appendices): new `appendix-hand-checks` ("Hand-check
+  formulas", after the glossary in book.adoc, CHAPTER_MODULES and the
+  nav): a reference card of the checks the chapters use, each with when
+  it holds, one worked line copied from a chapter and an xref (series,
+  parallel, binomial, exponential and rates adding, Weibull R, mean and
+  used part, inherent availability, λ·MDT, series availability, MDT and
+  MTBDE, λt, Poisson, at least one, one-for-one spares, utilisation, SE
+  of a proportion, mean and difference, paired, how many SEs, trials,
+  whole-plant hours, cost a year, present value, demand failures, cold
+  against hot, phased missions). Pointers from ch00, the hospital and
+  flight capstone briefs and the solar close. Glossary rebuilt from
+  the 32 chapters (New ideas and italic definitions): alphabetical,
+  an xref for each entry, first-edition wording (soda, thirst,
+  weekend) and terms the book no longer uses (DTCI, DECI, FCI, Cost
+  analysis, emergency spill) removed. IEC 61078: where the book uses
+  it, a corrected capability table (the Equation tab; System failures ÷
+  run length estimates the 10.3.4 failure frequency, as
+  tests/unit/test_iec_61078.py checks), the GUI path *Results to
+  calculate → Importance measures*, and the five worked examples with
+  the standard's values. Developer options: precedence, `all`, a
+  corrected warning (`defer_trigger` changes the simulation;
+  `random_draw_count` and `cumulative_by_time` run in one process, so a
+  multi-core run gives the one-core sample), and the user-facing
+  variables (RAPTOR_CONFIG, RAPTOR_SEED, RAPTOR_WORKSPACE, --debug,
+  logging). Follow-ups:
+  - Code: the Importance overlay tooltip (`command_table.py`) and
+    `docs/IEC61078.md` say *Run ▸ Analysis ▸ Importance measures*; the
+    group is *Results to calculate*.
+  - Code: the Preferences Developer note says the options never change
+    the simulation; `defer_trigger` does, and two options force one
+    process.
+  - ch00-welcome line 17 still lists the first-edition examples
+    (lantern, espresso machine, delivery drone, toaster, soda machine).

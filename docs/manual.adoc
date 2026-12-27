@@ -3,7 +3,7 @@
 :toclevels: 3
 :source-highlighter: none
 
-Use this manual to look something up: what a command does, what a field means,
+Use the reference to look something up: what a command does, what a field means,
 what a result measures. It has one entry for every command in the window, every
 dialog, every panel and every `raptor` command.
 
@@ -25,6 +25,7 @@ model per chapter and explains why each feature exists.
 |How several features work together |Topics: xref:reference-topics:building-diagrams.adoc[building a diagram], xref:reference-topics:hierarchies.adoc[hierarchies], xref:reference-topics:running.adoc[runs, cores and seeds], xref:reference-topics:reading-results.adoc[reading results], xref:reference-topics:choosing-an-analysis.adoc[choosing an analysis], xref:reference-topics:stepping.adoc[stepping], xref:reference-topics:files.adoc[files], xref:reference-topics:standards-and-fidelity.adoc[standards and fidelity]
 |How to run RAPTOR Studio from a terminal or script |xref:reference-cli:conventions.adoc[Command-line conventions], then the chapter for the command
 |What a word or abbreviation means |xref:user-guide-appendices:appendix-glossary.adoc[Glossary]
+|How to check a number by hand |xref:user-guide-appendices:appendix-hand-checks.adoc[Hand-check formulas]
 |How a figure is calculated |xref:formulas:formulas.adoc[Formulas]
 |===
 

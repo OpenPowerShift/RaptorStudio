@@ -43,8 +43,9 @@ in the *xref:formulas:formulas.adoc[Formulas quick reference]*. Press
 kbd:[F1] in the app to jump to the manual section for whatever panel
 you are using.
 
-TIP: Every word the book uses in a special sense (trial, DTCI, MTBDE,
-SEM and the rest) is in the <<appendix-glossary>>.
+TIP: Every word the book uses in a special sense (trial, MTBDE, SEM,
+weak link and the rest) is in the <<appendix-glossary,glossary>>. The hand checks that
+the chapters use are collected in <<appendix-hand-checks,Hand-check formulas>>.
 
 The chapters show the desktop application, but nothing in them needs it.
 Chapters <<ch-first-model>>, <<ch-redundancy>>, <<ch-trials>> and

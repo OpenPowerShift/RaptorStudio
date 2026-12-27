@@ -27,7 +27,7 @@
 *** xref:user-guide-operations:ch12-cost.adoc[What an Outage Costs]
 *** xref:user-guide-operations:ch-capstone-windfarm.adoc[Capstone: The O&M Contract]
 ** xref:user-guide-analysis:index.adoc[Analysis and insight]
-*** xref:user-guide-analysis:ch13-weaklink.adoc[Weak Links: Blame the Right Part]
+*** xref:user-guide-analysis:ch13-weaklink.adoc[Blame the Right Part]
 *** xref:user-guide-analysis:ch-drivers.adoc[What Took It Down?]
 *** xref:user-guide-analysis:ch-testing-fixes.adoc[Prove the Fix Before You Pay]
 *** xref:user-guide-analysis:ch-advisor.adoc[Is My Model Right?]
@@ -42,6 +42,7 @@
 *** xref:user-guide-analysis:ch-capstone-solar.adoc[Capstone: What Will the Desert Plant Deliver?]
 ** xref:user-guide-appendices:index.adoc[Appendices]
 *** xref:user-guide-appendices:appendix-glossary.adoc[Glossary]
+*** xref:user-guide-appendices:appendix-hand-checks.adoc[Hand-check formulas]
 *** xref:user-guide-appendices:appendix-iec61078.adoc[Reliability block diagrams and IEC 61078]
 *** xref:user-guide-appendices:appendix-developer-options.adoc[Developer options]
 

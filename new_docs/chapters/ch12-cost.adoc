@@ -366,6 +366,39 @@ Put the new gearbox back:
 * *Constant wind and the capacity factor*, as in <<ch-capacity>>.
 ====
 
+=== Going further: the cost treemap
+
+. Select the *Charts* tab.
+. In the *Cost* group, select *Cost treemap*.
+. In the box beside *Follow canvas*, select *Top level*. Each turbine is
+  now one cell.
+
+[[fig-windfarm7-cost-treemap]]
+.The cost treemap at the top level
+image::windfarm7-cost-treemap.png["The Cost treemap at Top level: Gearboxes $6.99M (34.5 %), Crane $4.66M (23 %) and Lost flow cost $2.38M (11.8 %) take most of the area; Crews $513k; T01 to T12 about $440k (2.2 %) each; Substation_TX, Feeder_A and Feeder_B small"]
+
+The cells add up to the *Grand total*: the crane, the crews and the
+lost energy have cells of their own beside the blocks and the spare
+pools. Use *Cost by category* to see the kinds of cost, and the treemap
+to find what costs the most. *All levels* shows one cell for each block:
+the 12 generators together cost about $1.9 million.
+
+The *Hierarchies* table on the *Cost* page gives each turbine's parts.
+
+Condition monitoring (oil-debris and vibration sensors) can find a
+failing gearbox early, when a repair up tower may still replace an
+exchange: in practice a bigger lever on the gearbox cost than any price.
+
+From the command line, the shorter life alone (the price stays the
+model's own):
+
+[source,bash]
+----
+raptor run MyWindFarm7.rbds -n 200 -j 8 --set rate:Gearbox_scale=55000 --metrics Grand_Total
+----
+
+`--set` cannot change a pool's *Spare purchase cost*.
+
 === Check your understanding
 
 . A colleague sets *System red cost* to $907 an hour. What happens to
@@ -426,39 +459,6 @@ Put the new gearbox back:
   the cost; the lost energy causes 12 %.
 * A cheaper part can cost more in the long run.
 
-Next chapter: the capstone of Part II. The owner tenders the O&M
+Next chapter: the capstone of the wind-farm chapters. The owner tenders the O&M
 contract: own a crane or call one out, how many spare gearboxes, and can
 the farm meet a 97 % energy guarantee (<<ch-capstone-windfarm>>)?
-
-=== Going further: the cost treemap
-
-. Select the *Charts* tab.
-. In the *Cost* group, select *Cost treemap*.
-. In the box beside *Follow canvas*, select *Top level*. Each turbine is
-  now one cell.
-
-[[fig-windfarm7-cost-treemap]]
-.The cost treemap at the top level
-image::windfarm7-cost-treemap.png["The Cost treemap at Top level: Gearboxes $6.99M (34.5 %), Crane $4.66M (23 %) and Lost flow cost $2.38M (11.8 %) take most of the area; Crews $513k; T01 to T12 about $440k (2.2 %) each; Substation_TX, Feeder_A and Feeder_B small"]
-
-The cells add up to the *Grand total*: the crane, the crews and the
-lost energy have cells of their own beside the blocks and the spare
-pools. Use *Cost by category* to see the kinds of cost, and the treemap
-to find what costs the most. *All levels* shows one cell for each block:
-the 12 generators together cost about $1.9 million.
-
-The *Hierarchies* table on the *Cost* page gives each turbine's parts.
-
-Condition monitoring (oil-debris and vibration sensors) can find a
-failing gearbox early, when a repair up tower may still replace an
-exchange: in practice a bigger lever on the gearbox cost than any price.
-
-From the command line, the shorter life alone (the price stays the
-model's own):
-
-[source,bash]
-----
-raptor run MyWindFarm7.rbds -n 200 -j 8 --set rate:Gearbox_scale=55000 --metrics Grand_Total
-----
-
-`--set` cannot change a pool's *Spare purchase cost*.

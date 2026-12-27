@@ -2,7 +2,7 @@
 == Capstone: What Does a Theatre See?
 
 *Time: about 90 minutes, with five runs of a few minutes each.*
-*New ideas: none. This chapter uses Part III together: Drivers,
+*New ideas: none. This chapter uses the analysis chapters together: Drivers,
 single-point failures, What If and the SE of a difference, on the
 hospital that you built from <<ch-standby>> to <<ch-debugger>>. On the
 way you meet the names N, N+1 and 2N.*
@@ -47,7 +47,7 @@ Numbers: one core, 1,000 trials, the default seed (check_numbers rows
 
 === You need
 
-* Part III: <<ch-weaklink>>, <<ch-drivers>>, <<ch-testing-fixes>>,
+* The analysis chapters: <<ch-weaklink>>, <<ch-drivers>>, <<ch-testing-fixes>>,
   <<ch-advisor>> and <<ch-debugger>>. Also cold standby and its
   switchover data (<<ch-standby>>), calendar triggers (<<ch-pm>>), k of n
   (<<ch-voting>>), and pre-repair delays and rates (<<ch-crews>>).
@@ -187,14 +187,15 @@ because these failures are rare.
 === Your study
 
 Do the study yourself before you read the worked solution. Use the
-tools of Part III.
+tools of the analysis chapters.
 
 . *The model.* Open `models/Hospital4.rbds` and save a copy as
   `MyHospital4.rbds`. Compare its diagram with your sketch. How does it
   make the battery carry the load through a gap? What does that
   assume?
 . *The baseline.* Run it. Give the dark minutes a year with their SE,
-  and check them by hand.
+  and check them by hand with the <<appendix-hand-checks,hand-check
+  formulas>>.
 . *What drives it.* Read the *Drivers* tab and the *Single-Point
   Failures* list. Where do they disagree, and why?
 . *The ceilings.* Before you draw a design, find the most that it can

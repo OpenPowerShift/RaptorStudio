@@ -71,8 +71,8 @@ opsmodel:WindFarm9[]
 
 === The story
 
-Every quarter, the O&M contractor sends the Hillside asset owner a data
-pack: the failure counts of the last three years. The reliability
+Back at Hillside, every quarter, the O&M contractor sends the asset
+owner a data pack: the failure counts of the last three years. The reliability
 engineer then does the study again. In the GUI, this takes an
 afternoon, and nobody can see later which fields changed. The owner
 asks for three things:

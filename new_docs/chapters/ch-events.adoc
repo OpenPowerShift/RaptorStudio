@@ -585,4 +585,6 @@ raptor fev models/Hospital5Demand.rbds --fail ATS_Transfer
 * Check a rare effect with a large value first; then find its size by
   hand.
 
-Next chapter: a mission in stages (<<ch-phasing>>).
+Next chapter: we leave the hospital for an airline. A flight is a
+mission in stages, and each stage needs different systems
+(<<ch-phasing>>).

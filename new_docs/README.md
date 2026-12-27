@@ -15,8 +15,9 @@ Raptor 7 workbook: new structure, new examples, new model files. Written in Simp
                          + ch-capstone-flight + ch-cli
                          + ch-model-management
                          + ch-capstone-solar)
-                         + 3 appendices (glossary,
-                         IEC 61078, developer options) — reading order
+                         + 4 appendices (glossary,
+                         hand-check formulas, IEC 61078,
+                         developer options) — reading order
                          is book.adoc's own include:: list, not filename
                          order. Answers live in each chapter, in a
                          [%collapsible] block under the questions they

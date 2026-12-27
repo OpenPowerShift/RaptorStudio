@@ -402,3 +402,16 @@ def test_reference_paragraphs_are_not_walls_of_text() -> None:
                  f"{block.strip()[:50]!r}"
                  for block in blocks if len(block.split()) > 120]
     assert not long, "\n".join(long)
+
+
+def test_a_link_to_a_page_outside_the_pdf_says_it_is_online() -> None:
+    sys.path.insert(0, str(REPO / "tools"))
+    try:
+        import build_manual_pdf as b
+    finally:
+        sys.path.pop(0)
+    warnings: list[str] = []
+    text = b._rewrite_xrefs("See xref:mcp:mcp-guide.adoc[the MCP server guide].", warnings)
+    assert "[the MCP server guide (online)]" in text
+    assert text.startswith("See link:")
+    assert not warnings
