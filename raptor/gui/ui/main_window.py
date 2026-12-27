@@ -1282,10 +1282,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         self._left_app_signals = True
         import warnings
-        qapp = QApplication.instance()
+
+        # the class itself, not this module's name for it: a test may
+        # have swapped that name for a stand-in when the window goes
+        from PySide6.QtWidgets import QApplication as _QApp
+        qapp = _QApp.instance()
         for signal, slot in (
                 (getattr(qapp, "focusChanged", None), self._on_focus_changed),
-                (QApplication.clipboard().dataChanged,
+                (_QApp.clipboard().dataChanged,
                  self._on_clipboard_changed)):
             if signal is None:
                 continue

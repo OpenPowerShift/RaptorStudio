@@ -361,6 +361,6 @@ def _store_resolved(row: dict, column: str, record: dict,
         return
     if _same_number(row.get(column), value):
         return
-    from raptor.api.build import store_numeric
+    from raptor.core.fileio.builder import store_numeric
     store_numeric(row, column, value)
     record["value"] = value
