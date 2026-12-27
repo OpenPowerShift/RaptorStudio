@@ -155,10 +155,13 @@ class RowEditCmd(_ViewCmd):
     level has been opened since, the open level is rebuilt from the rows
     so its live object shows the restored values (#353)."""
 
-    def __init__(self, view, kind, oid, section, old, new, text):
+    def __init__(self, view, kind, oid, section, old, new, text,
+                 links=None):
         super().__init__(view, text)
         self.kind, self.oid, self.section = kind, oid, section
         self.old, self.new = dict(old), dict(new)
+        #: rate links the edit set or cleared: {key: (old record, new)}
+        self.links = dict(links or {})
 
     def _go_to_own_level(self) -> None:
         return                       # the row is edited wherever we are
@@ -177,12 +180,31 @@ class RowEditCmd(_ViewCmd):
 
     def redo(self):
         self._edit_linked(lambda: self._put(self.new), self.oid)
+        _set_links(self._v._rbd_ref,
+                   {k: new for k, (_old, new) in self.links.items()})
         self._done()
 
     def undo(self):
-        self._relink()
+        if self._links_before is not None:
+            self._relink()                   # the links as they were
+        else:
+            _set_links(self._v._rbd_ref,
+                       {k: old for k, (old, _new) in self.links.items()})
         self._put(self.old)
         self._done()
+
+
+def _set_links(rbd, records: dict) -> None:
+    """Set (a record) or clear (None) rate links by key."""
+    if not records or rbd is None:
+        return
+    if rbd.formulas is None:
+        rbd.formulas = {}
+    for key, record in records.items():
+        if record is None:
+            rbd.formulas.pop(key, None)
+        else:
+            rbd.formulas[key] = dict(record)
 
 
 class RenameCmd(_ViewCmd):
@@ -215,6 +237,34 @@ class ParamsCmd(_ViewCmd):
         self._relink()
         self._v._apply_value(self.what, self.oid, self.old)
         self._done()
+
+class LinkedValueCmd(ParamsCmd):
+    """A number a rate can drive (PM frequency, PM stagger) and its rate
+    link (`RbdFile.formulas[key]`), as one undo step: linking a field to
+    `@Rate`, or typing a number over a link, which unlinks it."""
+
+    def __init__(self, view, what, oid, old, new, key, old_record,
+                 new_record):
+        super().__init__(view, what, oid, old, new)
+        self.key = key
+        self.old_record = dict(old_record) if old_record else None
+        self.new_record = dict(new_record) if new_record else None
+
+    def redo(self):
+        self._edit_linked(
+            lambda: self._v._apply_value(self.what, self.oid, self.new),
+            self.oid)
+        _set_links(self._v._rbd_ref, {self.key: self.new_record})
+        self._done()
+
+    def undo(self):
+        if self._links_before is not None:
+            self._relink()
+        else:
+            _set_links(self._v._rbd_ref, {self.key: self.old_record})
+        self._v._apply_value(self.what, self.oid, self.old)
+        self._done()
+
 
 class BlockCostCmd(_ViewCmd):
     """One block cost field (Data Tables' Costs grid).
@@ -1882,6 +1932,42 @@ class BlockCellsCmd(_ViewCmd):
     def undo(self) -> None:
         self._relink()
         self._apply(False)
+
+
+class RateLinksCmd(_ViewCmd):
+    """Swap the model's rate links and rates (`RbdFile.formulas`,
+    `RbdFile.rates`): the links a paste puts on its copies, and a rate it
+    brings from another model. The copies' cells already hold the linked
+    values, so nothing else changes."""
+
+    needs_rule_check = False
+
+    def __init__(self, view, after_formulas: dict, after_rates: list,
+                 text: str = "Link copies to rates") -> None:
+        super().__init__(view, text)
+        rbd = view._rbd_ref
+        self._before = (copy.deepcopy(dict(rbd.formulas or {})),
+                        copy.deepcopy(list(rbd.rates or [])))
+        self._after = (copy.deepcopy(dict(after_formulas)),
+                       copy.deepcopy(list(after_rates)))
+
+    def _apply(self, state) -> None:
+        rbd = self._v._rbd_ref
+        # in place: a dialog or the Inspector may hold these objects
+        if rbd.formulas is None:
+            rbd.formulas = {}
+        rbd.formulas.clear()
+        rbd.formulas.update(copy.deepcopy(state[0]))
+        if rbd.rates is None:
+            rbd.rates = []
+        rbd.rates[:] = copy.deepcopy(state[1])
+        self._done()
+
+    def redo(self) -> None:
+        self._apply(self._after)
+
+    def undo(self) -> None:
+        self._apply(self._before)
 
 
 class AdvisorStateCmd(_ViewCmd):

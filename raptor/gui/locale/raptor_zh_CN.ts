@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>添加、重命名或删除任务阶段</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>定义阶段…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（无参数）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -20559,6 +20559,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>编辑流量字段</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>将副本链接到速率</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>从库更新</translation>
     </message>
@@ -24571,6 +24575,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>此块%3分布的%1参数 %2（单位遵循模型的时间设置）</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>已链接：%1 的值为 %2。输入数字可取消链接，输入 @速率名 可链接到其他速率。</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 个匹配项</translation>
     </message>
@@ -24741,6 +24749,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>已丢弃 %1 个对未复制元素的依赖关系</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>已添加复制字段使用的速率 %1</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>此模型中没有速率 %1；复制的字段保留其数值，但不再链接</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25871,6 +25887,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 必须介于 %2 之间</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>尚未应用：%1。%2。其他字段使其有效后即应用。</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>

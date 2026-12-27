@@ -1272,9 +1272,54 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         else:
             self._statusbar.showMessage("Nothing to change", 5000)
 
+    def _leave_app_signals(self) -> None:
+        """Stop following the application-wide focus and clipboard: the
+        window is closed or going. A focus change while it is destroyed
+        (its focused field goes with it) used to refresh its commands on
+        widgets already deleted: "Unexpected Error ... QTabBar already
+        deleted" (#824)."""
+        if getattr(self, "_left_app_signals", False):
+            return
+        self._left_app_signals = True
+        import warnings
+
+        # the class itself, not this module's name for it: a test may
+        # have swapped that name for a stand-in when the window goes
+        from PySide6.QtWidgets import QApplication as _QApp
+        qapp = _QApp.instance()
+        for signal, slot in (
+                (getattr(qapp, "focusChanged", None), self._on_focus_changed),
+                (_QApp.clipboard().dataChanged,
+                 self._on_clipboard_changed)):
+            if signal is None:
+                continue
+            with warnings.catch_warnings():
+                # PySide warns, not raises, for a slot it no longer holds
+                warnings.simplefilter("ignore", RuntimeWarning)
+                try:
+                    signal.disconnect(slot)
+                except (RuntimeError, TypeError):
+                    pass                   # not connected (any more)
+
+    def _app_signals_live(self) -> bool:
+        """Whether a focus or clipboard change may refresh this window."""
+        from shiboken6 import isValid
+        ribbon = getattr(self, "_ribbon", None)
+        return (not getattr(self, "_left_app_signals", False)
+                and isValid(self)
+                and (ribbon is None or (isValid(ribbon)
+                                        and isValid(ribbon.tab_bar))))
+
+    def event(self, e):                                  # noqa: N802
+        if e.type() == QEvent.Type.DeferredDelete:
+            self._leave_app_signals()      # deleteLater: going for good
+        return super().event(e)
+
     def _on_focus_changed(self, _old, new) -> None:
         """Cut/Copy/Paste follow the text editor that has the keyboard,
         including its selection."""
+        if not self._app_signals_live():
+            return
         for signal in ("selectionChanged", "copyAvailable"):
             sig = getattr(new, signal, None)
             # Only a real signal: on an item view `selectionChanged` is a
@@ -1295,6 +1340,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._find_edit.selectAll()
 
     def _on_clipboard_changed(self) -> None:
+        if not self._app_signals_live():
+            return
         self._refresh_commands(self._command_state(reuse_validity=True),
                                only={"can_copy", "can_duplicate", "can_paste",
                                      "has_deletable"})
@@ -2384,6 +2431,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.block_repair_stream_changed.connect(
             self._on_block_stream_changed)
         self._inspector.block_pm_freq_changed.connect(self._on_block_pm_freq_changed)
+        self._inspector.block_linked_value_changed.connect(
+            self._on_block_linked_value_changed)
         self._inspector.node_good_paths_changed.connect(self._on_node_good_paths_changed)
         self._inspector.clear_results_requested.connect(self._clear_results_clicked)
         self._inspector.validation_failed.connect(
@@ -3376,16 +3425,28 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if item is not None:
                 self._inspector.show_annotation(item)
 
-    def _on_block_pm_stagger_changed(self, bid: int, value: float):
-        """Original rule: PM stagger must be less than PM frequency.
-        Reject the write (and say why) instead of silently storing an
-        invalid combination."""
+    def _on_block_linked_value_changed(self, bid: int, field: str,
+                                       value: float, record: object):
+        """A PM number set with (or without) its rate link (#824)."""
+        if field == "pm_stagger" and not self._pm_stagger_ok(bid, value):
+            return
+        self._diagram_dock.view.set_block_linked_value(
+            bid, field, value, record if isinstance(record, dict) else None)
+
+    def _pm_stagger_ok(self, bid: int, value: float) -> bool:
         block = self._diagram_dock.view.blocks.get(bid)
         if block is not None and block.pm_freq and value >= block.pm_freq:
             self._statusbar.showMessage(
                 "PM stagger must be less than PM frequency", 8000)
-            return
-        self._diagram_dock.view.set_block_pm_stagger(bid, value)
+            return False
+        return True
+
+    def _on_block_pm_stagger_changed(self, bid: int, value: float):
+        """Original rule: PM stagger must be less than PM frequency.
+        Reject the write (and say why) instead of silently storing an
+        invalid combination."""
+        if self._pm_stagger_ok(bid, value):
+            self._diagram_dock.view.set_block_pm_stagger(bid, value)
 
     #: How many times the edit-during-run prompt may appear in
     #: `_EDIT_GUARD_WINDOW` before this class of dialog is considered
@@ -4620,6 +4681,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # live window, and closes it only when none are left (#206).
             notify_window_closed(self)
             self._help_viewer = None
+            self._leave_app_signals()
             event.accept()
         else:
             event.ignore()

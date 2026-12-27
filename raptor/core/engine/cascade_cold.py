@@ -9,14 +9,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from raptor.core.engine.cold_standby import perform_switch_process, run_cold_logic
+from raptor.core.engine.cold_standby import perform_switch_process, run_cold_logic, switch_source
 from dataclasses import replace
 
-from raptor.core.engine.dependency import back_flow_dependencies_from_node
+from raptor.core.engine.dependency import back_flow_dependencies, back_flow_dependencies_from_node
 from raptor.core.engine.errors import require
 from raptor.core.engine.interrupts import InterruptReason
 from raptor.core.engine.nodes import reconfigure_node
-from raptor.core.model import Link, RBDBlock, RBDNode
+from raptor.core.model import ActiveStatus, BlockStatus, Link, RBDBlock, RBDNode
 
 if TYPE_CHECKING:
     from raptor.core.engine.orchestrator import _Cascade
@@ -44,16 +44,26 @@ def apply_cold_logic(self: _Cascade, node: RBDNode, sim_time: float) -> None:
             # `_cascade_node` call eventually triggers the one correct,
             # fully-settled check.
             self.transitions[block.id](new_op_status, block.active_status, comment, t, top_level=False)
+            dependents = self._block_dependents.get(block.id)
+            if dependents and block.active_status != ActiveStatus.ACTIVE and comment != "Dependence":
+                # `RunColdLogic` calls `BackFlowDependencies` itself after each switch. For an
+                # ordinary block the transition above has already done it; a cut or bypassed
+                # block's path does not change, so only this call tells its dependents.
+                back_flow_dependencies(
+                    "NodeStandby" if new_op_status == BlockStatus.STANDBY else "AllUp",
+                    block, self._all_blocks, self._dispatch_dependency, t,
+                    draw_action=self._draw_dependency_action, induce=self._induce_dependency,
+                    fev=self.fev, dependents=dependents)
 
         def spawn_switch(link: Link) -> None:
-            block = self.model.blocks_by_id[link.connect_from_id]
+            source = switch_source(link, self.model.blocks_by_id, self.model.nodes_by_id)
             # `spawn_status`: the reference point `perform_switch_process`'s
             # ON INTERRUPT branch compares against at delivery time, to
             # decide whether a redraw is warranted.
             def _rerun_cold_logic(n: RBDNode = node) -> None:
                 self._run_cold_logic_now(n, self.scheduler.time)
             handle = self.scheduler.tell(perform_switch_process(
-                link, block, _rerun_cold_logic,
+                link, source, _rerun_cold_logic,
                 require(self.sb_link_rng, "sb_link_rng"), link.status,
             ), deferred=True)
             self._switch_handles[link.object_num] = handle
@@ -148,6 +158,11 @@ def _interrupt_switch(self: _Cascade, link: Link, reason: str = InterruptReason.
     `reconfigure_node`'s newer `interrupt_switch` hook goes through
     `_interrupt_switch_from_reconfigure` instead, which adds a
     re-entrancy guard this direct method must not have."""
+    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 833), whose answer is wrong here.
+    # The backup can fail at the instant its switch is ordered, before the switch
+    # has begun its wait. Raptor 7 then loses the switch but leaves the link marked
+    # as switching, so no other is ever ordered. Here the switch is started and then
+    # interrupted (`Scheduler._start_unstarted`), as when the backup fails later.
     handle = self._switch_handles.pop(link.object_num, None)
     if handle is not None:
         # The `SetSwitchTime` redraw belongs to the link's own `ON INTERRUPT` arm, so it happens when the interrupted

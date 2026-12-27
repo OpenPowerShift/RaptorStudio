@@ -42,7 +42,7 @@ from raptor.core.engine.system_status import (
 )
 from raptor.core.engine.errors import EngineInvariantError, UnexpectedWake, expect_wake, require
 from raptor.core.engine.pool import (
-    PoolStats, ResourceQueue, SpawnOrderASpareFn, WakeBlockFn, generate_custom_spares_process,
+    PoolStats, ResourceQueue, SpawnOrderASpareFn, WakeBlockFn,
     order_a_custom_spare_process, order_custom_stock_process,
 )
 from raptor.core.engine.interrupts import InterruptReason, KICKOFF_DEPENDENCE_WAKES, STATE_ALREADY_APPLIED
@@ -769,6 +769,26 @@ class BlockProcess:
         else:
             self._credit_deferred_pm_spare(self.scheduler.time)
 
+    def _refuse_pm_grant(self, kind: str) -> None:
+        """Hand back a crew or spare that a deferred PM was given at the very
+        instant the block failed, and pass it to the next in the queue.
+
+        DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 836), whose answer is wrong
+        here. The failure ends the request in both programs. Raptor 7 cancels
+        it (`ObtainPMprereqs`' `ON INTERRUPT`) only while it is still waiting.
+        One already granted at this instant is never handed back, so that crew
+        is lost for the rest of the run and every repair that needs it waits
+        for ever.
+        """
+        if kind == "resource":
+            granted = require(self.resource_pool, "resource_pool").release_kinds(self.block.pm_resources_needed)
+            for granted_id, granted_kind in granted:
+                require(self.wake_block, "wake_block")(granted_id, InterruptReason.POOL_AVAILABLE, granted_kind)
+        elif self.block.sparing_type == SparingType.CUSTOM:
+            self._take_back_spare(require(self.custom_spares, "custom_spares"))
+        else:
+            self._take_back_spare(require(self.spare_pool, "spare_pool"))
+
     def _credit_deferred_pm_spare(self, now: float) -> None:
         """Tail Raptor 7 runs when its PM spare wait returns:
         count the unit, mark it obtained, run the
@@ -1157,6 +1177,13 @@ class BlockProcess:
             # is later skipped restores a life that ignores the waits before
             # this one (ReleaseProbe46 run 17: a dependency idle mid-race).
             self.clock.race_raw_life -= elapsed * self.clock.stress
+            if self.clock.fail_time_left is None and self.clock.race_raw_life > 0.0:
+                # The maintenance fell due at this very instant, so its countdown
+                # is spent, not the life. Without this the block would draw a new
+                # life and forget how long it has run.
+                self.clock.fail_time_left = self.clock.race_raw_life
+                self.clock.race_raw_life = None
+                self.pm.due = False
         reason = resume.reason
         # Port of `InterruptReason:=""` (Raptor 7, unconditional at
         # the end of `Run`'s `WHILE returnToTop` loop): every wake-site handler
@@ -1171,6 +1198,11 @@ class BlockProcess:
         # "Dependence_All_Up" does not swallow a genuine same-instant grant.
         # Compares counts.
         granted_kind = self._claim_pm_grant()
+        if granted_kind is not None and self.clock.fail_time_left is None:
+            self._refuse_pm_grant(granted_kind)
+            self._natural_expiry = True
+            self.pm.due = False
+            return _Wake.PROCEED
         if granted_kind is not None:
             self._take_pm_grant(granted_kind)
             self.pm.due = True
@@ -1415,11 +1447,15 @@ class BlockProcess:
                     "was provided to block_run_process"
                 )
 
+    def require_custom_spares(self) -> ResourceQueue:
+        """This run's private stock, for the block's routine deliveries."""
+        return require(self.custom_spares, "custom_spares")
+
     def _start_custom_spares(self) -> None:
         """Source's `CustomSpares[seqNum]`: a per-block PRIVATE resource
         queue. Nothing outside this block touches its own Custom stock, so it
-        is constructed fresh here each run, and RSO's background loop (if
-        configured) is spawned bound to it."""
+        is constructed fresh here each run. Its routine deliveries are started
+        by `kickoff._start_processes`, before this process."""
         block = self.block
         scheduler = self.scheduler
         self.custom_spares = None
@@ -1430,16 +1466,6 @@ class BlockProcess:
             self.custom_spares.begin_run(block.init_stock, 0.0)
             if self.custom_spares_registry is not None:
                 self.custom_spares_registry[block.id] = self.custom_spares
-        if self.custom_spares is not None and block.routine_spare_ordering:
-            # Source TELLs this block-owned `GenerateSpares` BEFORE the block's
-            # Run and ControlPMtriggers (vs );
-            # the port spawns it from inside Run, so it takes the head of the
-            # block's owner group to keep that order (CUST_ALL: the custom-RSO
-            # subscriber's ControlPMtriggers starts, and waits, last).
-            scheduler.schedule_process(generate_custom_spares_process(
-                block, self.custom_spares, scheduler, require(self.wake_block, "wake_block"), self.logs,
-                events_file=self.events_file, block_stats=self.stats if self.cost_analysis else None,
-            ), block_id=block.id, at_group_head=True)
 
     def _post_ldt_start(self, start: StartCond) -> Generator[float | Wait, Wake | None, bool]:
         """A block that `GetStartCond` put in post-LDT at kickoff: source's
@@ -3756,16 +3782,6 @@ class BlockProcess:
             # first, wrongly reviving the abandoned PM later.
             if self.pm.resource_pending and resource_pool.withdraw(block.id, "pm"):
                 self.pm.resource_pending -= 1
-            # Source's `WAIT FOR PooledSpares[resPoolNum] TO Give`
-            # yields even when the unit is about to be
-            # released by an entry already queued at this instant, so a
-            # sibling's same-instant release is observed before this block's
-            # own `Resources<numRes1` check runs -- no `RepHold`. Give those
-            # entries their turn first; guarded on a pending same-instant entry.
-            if (resource_pool.resources < block.repair_resources_needed
-                    and resource_pool.release_due_at(scheduler.time)):
-                resume = yield 0.0
-                self._observe_wake(WaitSite.REPAIR_RESOURCE_HOP, resume)
             granted = resource_pool.request(block.id, block.repair_resources_needed)
             if granted and cost_analysis and pool_stats is not None:
                 # Raptor 7 (the early-grab twin charge
@@ -3894,7 +3910,9 @@ class BlockProcess:
         # trigger just below for every OTHER sparing type.
         if seam_pending and block.sparing_type != SparingType.SPARE_POOL:
             seam_pending = False          # `_repair_seam`: the `Repair;` TELL starts here
+            block.run_state.awaiting_repair_start = True
             yield 0.0
+            block.run_state.awaiting_repair_start = False
             sim_time = scheduler.time
         # Port of `Repair`'s early opportunistic SparePool grab, Part B
         # -- `Repair` is a `TELL METHOD`, so it
@@ -3911,7 +3929,9 @@ class BlockProcess:
             spare_pool_config = require(spare_pool_config, "spare_pool_config")
             if seam_pending:
                 seam_pending = False      # `_repair_seam`: the `Repair;` TELL starts here
+                block.run_state.awaiting_repair_start = True
                 yield 0.0
+                block.run_state.awaiting_repair_start = False
                 sim_time = scheduler.time
             # `Repair`'s own `IF (PooledSpares[..].Resources>0)`
             #  -- re-read HERE, after the seam, not CheckForSpare's
@@ -4020,11 +4040,6 @@ class BlockProcess:
         else:
             repair_time = rng_repair.draw_number(Distribution(block.repair_distro), block.repair_values)
         self._transition(BlockStatus.REPAIRING, block.active_status, repair_comment, sim_time)
-        # Record when this block's borrowed resource is due back, so a sibling
-        # failing at that exact instant can observe the release (see the
-        # repair-resource wait's re-yield guard above).
-        if block.resource_type_count == 1 and resource_pool is not None:
-            resource_pool.note_release_at(scheduler.time + repair_time)
         repaired_at = yield from self._repair_wait(repair_time)
         if repaired_at is None:
             return True

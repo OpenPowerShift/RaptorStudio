@@ -153,7 +153,8 @@ def _induce_dependency(self: _Cascade, dep_block: RBDBlock, reason: str) -> bool
     # signal for "genuinely non-deliverable right now": source's own
     # `WaitingForPrereqs` brackets the two ObtainPMprereqs TELL-boundary
     # yields.
-    delivered = dep_block.id in self.handles and not dep_block.run_state.waiting_for_pm_prerequisites and (
+    delivered = dep_block.id in self.handles and not dep_block.run_state.waiting_for_pm_prerequisites \
+        and not dep_block.run_state.awaiting_repair_start and (
         dep_block.run_state.fail_wait or dep_block.run_state.zero_wait or dep_block.op_status == BlockStatus.RUNNING)
     if delivered:
         # Plain FIFO interrupt order (no `late` tag): the traces show real

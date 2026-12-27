@@ -35,18 +35,15 @@ multi-switching-technology setups with no fixture here. Ported:
   status candidate.
 - `RBDNode`-sourced cold links: a demoted/promoted `RBDNode` candidate gets no
   direct state change here. Switch-on does `SetHigherCold(FALSE)` and
-  `BackFlowDependencies(AllUp)`, which raises if the source node genuinely has a
-  dependent. Switch-off does nothing: Raptor 7 freezes a source that is itself a
-  standby group, wrongly (issue 821).
+  `BackFlowDependencies(AllUp)`. Switch-off does nothing: Raptor 7 freezes a
+  source that is itself a standby group (issue 821), and the node's dependents
+  (issue 835), wrongly.
 
 Also ported since: `"too many switching"` cancellation, manual-only and `"none"`-status
 switching (`Switch_Failed`), the phased `kMax` clamp, `IdAndSortColds`'s
 non-stable swapping sort, and `RBDEvent`-sourced cold links (their arms are the source's no-ops:
 `SetStuckOn` has no reader). A candidate that depends on another candidate of the same cold node
 crashes Raptor 7 and is refused (`model_checks.py`).
-
-Still refuses (`NotImplementedError` rather than guessing): `PrepForSwitch` on a node-sourced or
-event-sourced link, and a `BackFlowDependencies` on a node candidate that genuinely has a dependent.
 
 Checked byte-for-byte against `tests/golden/HierarchyExample` (kickoff
 redistribution, failure and recovery) and `tests/golden/PieFacility2`
@@ -378,6 +375,10 @@ def run_cold_logic(
             )
         for lid in node.cold_links:
             link = links_by_id[lid]
+            if _src_ref(link) == "RBDNode" and nodes_by_id is not None:
+                if nodes_by_id[_src_id(link)].status == NodeStatus.STANDBY:
+                    nodes_by_id[_src_id(link)].ignore_dep = True
+                continue
             if _src_ref(link) != "RBDBlock":
                 continue
             candidate = blocks_by_id[_src_id(link)]
@@ -429,16 +430,9 @@ def run_cold_logic(
             link = links_by_id[lid]
             if link.status != LinkStatus.STANDBY or link.switch_status in _IN_PROGRESS:
                 continue
-            if _src_ref(link) != "RBDBlock":
-                # Source's own `ELSIF EconnectFRef="RBDNode"` arm
-                # (`SetIgnoreDep(FALSE)` on the source NODE) is E.6's
-                # still-open RBDNode-sourced-cold-link case -- node-side
-                # `IgnoreDep` has no reader in this port yet
-                # (are unported), so this is
-                # a no-op either way. Same treatment as loop 1 above,
-                # which skips the identical arm.
-                continue
-            blocks_by_id[_src_id(link)].ignore_dep = False
+            source = switch_source(link, blocks_by_id, nodes_by_id)
+            if source is not None:
+                source.ignore_dep = False
 
     resolved_in_link_count = len(node.in_paths_array)
     k_min = node.good_paths
@@ -507,8 +501,14 @@ def run_cold_logic(
                 if _src_ref(link) == "RBDNode":
                     # A node that is not needed has no state of its own to change:
                     # its blocks keep running, and its status still follows its
-                    # own links. (Source's `BackFlowDependencies(NodeStandby)` here
-                    # does nothing: a Standby path still counts as available.)
+                    # own links.
+                    #
+                    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 835), whose answer
+                    # is wrong here. Raptor 7 sends the node's dependents to standby
+                    # (`BackFlowDependencies(NodeStandby)`), and calls them back only
+                    # when a Standby link is switched on. This link stays Up, so they
+                    # wait for ever, though the node they depend on is up and may be
+                    # carrying the system. Here they run as long as the node is up.
                     #
                     # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 821), whose answer
                     # is wrong here. When the source is itself a cold-standby group,
@@ -566,23 +566,8 @@ def run_cold_logic(
                         source_node = nodes_by_id[_src_id(link)]
                         if source_node.cold_standby:
                             source_node.higher_cold = False
-                        if any(
-                            resolve_dependency_node_id(
-                                b, end_node_id if end_node_id is not None else -1,
-                                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
-                            ) == source_node.id
-                            for b in blocks_by_id.values()
-                        ) or any(
-                            n.dependency_num != 0 and resolve_dependency_node_id(
-                                n, end_node_id if end_node_id is not None else -1, -1,
-                            ) == source_node.id
-                            for n in nodes_by_id.values()
-                        ):
-                            raise NotImplementedError(
-                                "RunColdLogic's BackFlowDependencies(AllUp) on an RBDNode-sourced "
-                                "cold candidate's own dependents not ported -- this candidate "
-                                "genuinely has a dependent"
-                            )
+                        if backflow_all_up is not None:
+                            backflow_all_up(source_node)
                         continue
                     if _src_ref(link) == "RBDEvent":
                         continue   # the source's switch-ON arm has no event case
@@ -673,7 +658,7 @@ def run_cold_logic(
                                 "run_cold_logic needs a spawn_switch callback to initiate a new "
                                 "async switch"
                             )
-                        _prep_for_switch(link, blocks_by_id)
+                        _prep_for_switch(link, blocks_by_id, nodes_by_id)
                         spawn_switch(link)
                         switching_paths += 1
                     elif link.switch_status == "none":
@@ -697,7 +682,7 @@ def run_cold_logic(
                                     "run_cold_logic needs a spawn_switch callback to initiate a new "
                                     "async switch"
                                 )
-                            _prep_for_switch(link, blocks_by_id)
+                            _prep_for_switch(link, blocks_by_id, nodes_by_id)
                             spawn_switch(link)
                             switching_paths += 1
                         elif link.switch_status == "none":
@@ -728,7 +713,7 @@ def run_cold_logic(
                                     "run_cold_logic needs a spawn_switch callback to initiate a "
                                     "manual switch"
                                 )
-                            _prep_for_switch(link, blocks_by_id)
+                            _prep_for_switch(link, blocks_by_id, nodes_by_id)
                             spawn_switch(link)
                             switching_paths += 1
 
@@ -863,11 +848,21 @@ def cold_logic_kickoff_process(run_once: Callable[[], None]) -> Process:
     yield  # pragma: no cover -- unreachable, see docstring
 
 
-def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock]) -> None:
-    """Port of `Link.PrepForSwitch`, scoped to the
-    `RBDBlock`-sourced case. Marks the switch as actually starting
+def switch_source(link: Link, blocks_by_id: dict[int, RBDBlock],
+                  nodes_by_id: dict[int, RBDNode] | None) -> RBDBlock | RBDNode | None:
+    """The block or node a cold link comes from. An event has no `IgnoreDep`, so it gives None."""
+    if _src_ref(link) == "RBDBlock":
+        return blocks_by_id[_src_id(link)]
+    if _src_ref(link) == "RBDNode" and nodes_by_id is not None:
+        return nodes_by_id[_src_id(link)]
+    return None
+
+
+def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock],
+                     nodes_by_id: dict[int, RBDNode] | None = None) -> None:
+    """Port of `Link.PrepForSwitch`. Marks the switch as actually starting
     (`"auto"`/`"manual"` -> `"...InProgress"`) and sets `ignore_dep` on the
-    source block so it is skipped by any dependency dispatch while the switch
+    source block or node so it is skipped by any dependency dispatch while the switch
     is in flight, cleared again once `perform_switch_process` completes.
     """
     if link.switch_status == "manual":
@@ -877,15 +872,13 @@ def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock]) -> None:
     else:
         raise EngineInvariantError(link.switch_status)  # pragma: no cover -- caller already checked
     link.switch_completed = False
-    if _src_ref(link) != "RBDBlock":
-        raise NotImplementedError(
-            "PrepForSwitch for a non-RBDBlock-sourced cold link not ported -- no fixture reaches it"
-        )
-    blocks_by_id[_src_id(link)].ignore_dep = True
+    source = switch_source(link, blocks_by_id, nodes_by_id)
+    if source is not None:
+        source.ignore_dep = True
 
 
 def perform_switch_process(
-    link: Link, block: RBDBlock, run_once: Callable[[], None], rng: RandomSource,
+    link: Link, source: RBDBlock | RBDNode | None, run_once: Callable[[], None], rng: RandomSource,
     spawn_status: LinkStatus | None = None,
 ) -> Process:
     """Port of `Link`'s own `TELL METHOD PerformSwitch`,
@@ -933,7 +926,8 @@ def perform_switch_process(
         set_switch_time(link, rng)
     else:
         link.switch_status = "ready"
-    block.ignore_dep = False
+    if source is not None:
+        source.ignore_dep = False
     link.switch_completed = True
     run_once()
     return

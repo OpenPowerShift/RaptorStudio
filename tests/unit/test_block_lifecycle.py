@@ -18,7 +18,7 @@ from tests.unit.single_block import run_single_block
 from tests.unit.log_compare import (
     LANDMARK_END_SIM, compare_runs, read_lines, split_runs)
 from raptor.core.engine.blocks import BlockStatistics
-from raptor.core.engine.pool import ResourceQueue
+from raptor.core.engine.pool import ResourceQueue, generate_custom_spares_process
 from raptor.core.model import RBDBlock, SparePool, SparingType
 from raptor.core.rng import RandomGen, RaptorStream, fetch_raptor_seed
 from raptor.core.scheduler import Scheduler
@@ -300,6 +300,7 @@ def test_custom_sparing_rso_eso_replenish_and_unblock_a_waiting_block() -> None:
     scheduler = Scheduler()
     logs: list[str] = []
     handle_box: dict[str, object] = {}
+    stock: dict[int, ResourceQueue] = {}
 
     def wake_block(block_id: int, reason: str,
                    kind: str | None = None) -> None:
@@ -307,8 +308,11 @@ def test_custom_sparing_rso_eso_replenish_and_unblock_a_waiting_block() -> None:
 
     process = block_run_process(
         block, stats, rng_fail, rng_repair, scheduler, 10.0, logs, events_file=True,
-        wake_block=wake_block,
+        wake_block=wake_block, custom_spares_registry=stock,
     )
+    # The run's start-up queues the routine deliveries ahead of the block (`kickoff`).
+    scheduler.schedule_process(generate_custom_spares_process(
+        block, lambda: stock[block.id], scheduler, wake_block, logs, events_file=True))
     handle_box["handle"] = scheduler.schedule_process(process)
     scheduler.run_until(10.0)
 

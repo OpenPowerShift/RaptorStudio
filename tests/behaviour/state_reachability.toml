@@ -4,7 +4,7 @@
 # tools/state_reachability.py --write. It answers the question
 # the 54 unreached cells leave open: how many of them can a well-formed model actually reach?
 #
-# All 113 cells of docs/engine-design/state-coverage.adoc are listed,
+# All 112 cells of docs/engine-design/state-coverage.adoc are listed,
 # exactly once, with exactly one class:
 #
 #   reachable       a constructible model drives a block into that
@@ -52,7 +52,7 @@
 [ratchet]
 # Cells classified below. May only rise; falling below it means a
 # classification was deleted rather than a cell going away.
-classified = 113
+classified = 112
 # Cells reached by a fixture committed in tests/behaviour/ -- the ladder's
 # rungs and the suite's own wait-site fixtures, run under the same observer
 # the corpus scan uses. May only rise.
@@ -480,8 +480,16 @@ pinned_by = "tests/behaviour/test_b_wait_sites.py (test_a_dependent_fails_in_its
 site = "fail_wait"
 reason = "OBPM"
 class = "already_pinned"
+probe = "pm-sync-wait-handback"
 evidence = "corpus:39 model(s)"
 pinned_by = "tests/behaviour/test_b_wait_sites.py (test_a_dependent_takes_obpm_in_its_fail_wait)"
+note = """
+  A `pmMisDefer` PM borrowing a resource, brought forward by the phase
+  change in progress: the block parks on `pmSyncTrigger` at the hand-
+  back, and the phase change's end releases it with `Trigger_Fired`.
+  The page annotated this site `_nothing reaches it_`; it is
+  reachable.
+"""
 
 [[cell]]
 site = "fail_wait"
@@ -1243,11 +1251,11 @@ probe = "pm-sync-wait-handback"
 evidence = "corpus:9 model(s)"
 pinned_by = "tests/behaviour/test_b_wait_sites.py (test_a_misdefer_pm_parking_on_the_sync_trigger_at_its_handback)"
 note = """
-  A `pmMisDefer` PM borrowing a resource, with a phase change in
-  progress at the hand-back: the block parks on `pmSyncTrigger`
-  (`block_lifecycle.py:2696`), which the phase change's end releases
-  with `Trigger_Fired` (`kickoff.py:710`). The page annotated this
-  site `_nothing reaches it_`; it is reachable.
+  A `pmMisDefer` PM borrowing a resource, brought forward by the phase
+  change in progress: the block parks on `pmSyncTrigger` at the hand-
+  back, and the phase change's end releases it with `Trigger_Fired`.
+  The page annotated this site `_nothing reaches it_`; it is
+  reachable.
 """
 
 # --- pm_scheduled_hop ---
@@ -1282,11 +1290,11 @@ class = "already_pinned"
 probe = "pm-sync-wait-handback"
 pinned_by = "tests/behaviour/test_b_wait_sites.py (test_a_misdefer_pm_parking_on_the_sync_trigger_at_its_handback)"
 note = """
-  A `pmMisDefer` PM borrowing a resource, with a phase change in
-  progress at the hand-back: the block parks on `pmSyncTrigger`
-  (`block_lifecycle.py:2696`), which the phase change's end releases
-  with `Trigger_Fired` (`kickoff.py:710`). The page annotated this
-  site `_nothing reaches it_`; it is reachable.
+  A `pmMisDefer` PM borrowing a resource, brought forward by the phase
+  change in progress: the block parks on `pmSyncTrigger` at the hand-
+  back, and the phase change's end releases it with `Trigger_Fired`.
+  The page annotated this site `_nothing reaches it_`; it is
+  reachable.
 """
 
 # --- pm_tail_hop ---
@@ -1455,20 +1463,6 @@ class = "already_pinned"
 evidence = "corpus:70 model(s)"
 pinned_by = "tests/behaviour/test_b_ladder.py (S7-S11)"
 
-# --- repair_resource_hop ---
-
-[[cell]]
-site = "repair_resource_hop"
-reason = "(timer)"
-class = "reachable"
-evidence = "corpus:1 model(s)"
-note = """
-  Reached by the snapshot corpus; `state-coverage.adoc` has the model
-  count. Reachability is not in question for a cell a shipped fixture
-  already exercises -- what is in question is whether the behaviour
-  suite pins it yet.
-"""
-
 # --- repair_resource ---
 
 [[cell]]
@@ -1515,4 +1509,4 @@ note = """
   `observation` field: this tool could not construct the precondition.
 """
 
-# Totals: 113 = 15 reachable + 57 already_pinned + 41 unreachable.
+# Totals: 112 = 14 reachable + 57 already_pinned + 41 unreachable.
