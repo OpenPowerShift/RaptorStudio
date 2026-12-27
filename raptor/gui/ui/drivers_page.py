@@ -305,13 +305,17 @@ class DriversChart(QWidget):
                     "started. The line is ± 2 standard errors."))
         name_w = min(170.0, max((fm.horizontalAdvance(r["name"]) for r in self._rows),
                                 default=60) + 10)
-        value_w = 110.0
+        texts = [_pct(r["dtci"]["mean"] or 0.0)
+                 # ± 2 SE, as the whiskers and the footer say
+                 + (f"  ± {_pct(2 * r['dtci']['sem'], 2)}" if r["dtci"]["sem"]
+                    else "") for r in self._rows]
+        value_w = max([110.0, *(fm.horizontalAdvance(t) + 14.0 for t in texts)])
         bar_w = max(40.0, w - name_w - value_w)
         # the scale takes in the error bars, or the longest bar's is cut off
         biggest = max(((r["dtci"]["mean"] or 0.0) + 2 * (r["dtci"]["sem"] or 0.0)
                        for r in self._rows), default=1.0) or 1.0
         centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-        for row in self._rows:
+        for row, text in zip(self._rows, texts, strict=True):
             share = row["dtci"]["mean"] or 0.0
             if self._highlight == (row.get("kind"), int(row.get("id", 0))):
                 wash = QColor(active_colour()["accent"])
@@ -338,8 +342,7 @@ class DriversChart(QWidget):
                 p.drawLine(hi, mid - 3, hi, mid + 3)
             p.setPen(self._text)
             p.drawText(QRectF(x0 + name_w + bar_w + 6, y, value_w - 6, self._row_h - 4), centre,
-                       # ± 2 SE, as the whiskers and the footer say
-                       _pct(share) + (f"  ± {_pct(2 * sem, 2)}" if sem else ""))
+                       text)
             y += self._row_h
         return y
 
@@ -567,7 +570,7 @@ class DriversChart(QWidget):
                                 rows: list[dict[str, Any]]) -> float:
         from PySide6.QtCore import QPointF
 
-        x0, w, fm = self._x0, self._w, self._fm
+        x0, w = self._x0, self._w
         note = i18n.tr(
             "On the dashed line the two shares are the same. Above it, an "
             "element costs more flow than its downtime suggests; below it, "
@@ -623,10 +626,26 @@ class DriversChart(QWidget):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setFont(self.font())
         p.setPen(self._text)
-        for _off, at, py, name in sorted(points, reverse=True)[:3]:
-            p.drawText(QRectF(at + 8, py - 9, 120, 18), Qt.AlignmentFlag.AlignLeft,
-                       fm.elidedText(name, Qt.TextElideMode.ElideRight, 116))
+        self._paint_names(p, points, top, size)
         return top + size + 28
+
+    def _paint_names(self, p: QPainter, points: list[tuple[float, float, float, str]],
+                     top: float, size: float) -> None:
+        """The three elements furthest from the diagonal, named beside their
+        dots, or on the nearest free line above or below."""
+        taken: list[QRectF] = []
+        for _off, at, py, name in sorted(points, reverse=True)[:3]:
+            box = QRectF(at + 8, py - 9, 120, 18)
+            for step in (0, -1, 1, -2, 2):
+                spot = box.translated(0, 16.0 * step)
+                if (top - 9 <= spot.top() and spot.bottom() <= top + size + 2
+                        and not any(spot.adjusted(0, 3, 0, -3).intersects(other)
+                                    for other in taken)):
+                    box = spot
+                    break
+            taken.append(box.adjusted(0, 3, 0, -3))
+            p.drawText(box, Qt.AlignmentFlag.AlignLeft,
+                       self._fm.elidedText(name, Qt.TextElideMode.ElideRight, 116))
 
     def _paint_anatomy(self, p: QPainter, y: float) -> float:
         """Every outage as a path: started by, then, then."""

@@ -44,10 +44,11 @@ class DataTablesSparingMixin(_Base):
         def _label_row_widgets(self, table: Any, r: int) -> None: ...
         _lazy_pending: dict[PySide6.QtWidgets.QTableWidget, set[int]]
         def _level_item(self, kind: str, oid: int) -> Any: ...
-        def _param_cell(self, table: Any, row: Any, col: Any, value: float, on_commit: Any, is_time: bool = ..., *, shown_value: float | None = ..., on_commit_entry: Any = ...) -> Any: ...
+        def _param_cell(self, table: Any, row: Any, col: Any, value: float, on_commit: Any, is_time: bool = ..., *, shown_value: float | None = ..., on_commit_entry: Any = ..., link: Any = ...) -> Any: ...
         _pm_table: raptor.gui.ui.data_tables_common._DataTable
         def _realize_initial(self, t: Any) -> None: ...
         def _set_pm(self, bid: int, value: float) -> bool: ...
+        def _set_pm_linked(self, bid: int, value: float, record: Any) -> bool: ...
         _sparing_table: raptor.gui.ui.data_tables_common._DataTable
         @classmethod
         def _tag_row_with_name(cls, t: Any, row: int, name: str) -> None: ...
@@ -86,6 +87,19 @@ class DataTablesSparingMixin(_Base):
         t.setUpdatesEnabled(True)
         self._realize_initial(t)
 
+    def _sparing_texts(self, bid: int) -> dict[int, str]:
+        """What the Sparing entry fields of block `bid` show, by column."""
+        from raptor.core.units_conv import native_to_display
+        b = req(self._active_src()).blocks.get(bid)
+        if b is None:
+            return {}
+        display_u = getattr(self, "_display_unit", None)
+        interval = (native_to_display(
+            b.new_spares_arrival, getattr(self, "_native_units", "") or "",
+            display_u) if display_u else b.new_spares_arrival)
+        return {3: b.pool_name, 4: b.resource_pool_name,
+                5: str(int(b.new_spares)), 6: f"{interval:.6g}"}
+
     def _build_sparing_widgets(self, t, r: int, bid: int) -> None:
         """The cell widgets of one Sparing row, their hover text and names."""
         b = req(self._active_src()).blocks.get(bid)
@@ -94,7 +108,7 @@ class DataTablesSparingMixin(_Base):
         from PySide6.QtWidgets import QLineEdit
         from raptor.core.fileio.typed import (
             _SPARING_TYPE_BY_NAME, SPARING_TYPE_TO_FILE_STRING)
-        from raptor.core.units_conv import native_to_display, display_to_native
+        from raptor.core.units_conv import display_to_native
         native_u = getattr(self, "_native_units", "") or ""
         display_u = getattr(self, "_display_unit", None)
         combo = QComboBox()
@@ -123,14 +137,15 @@ class DataTablesSparingMixin(_Base):
             cb(cmb.currentData()))
         t.setCellWidget(r, 2, combo)
 
+        texts = self._sparing_texts(bid)
         self._text_cell(
-            t, r, 3, b.pool_name,
+            t, r, 3, texts[3],
             lambda text, bid=bid: self._apply_rows(
                 bid, "Pool Name", text,
                 lambda k: req(self._view).set_block_pool_name(k, text)
                 or True))
         self._text_cell(
-            t, r, 4, b.resource_pool_name,
+            t, r, 4, texts[4],
             lambda text, bid=bid: self._apply_rows(
                 bid, "Resource", text,
                 lambda k: req(self._view).set_block_resource_pool(k, text)
@@ -157,13 +172,10 @@ class DataTablesSparingMixin(_Base):
                          "Set new spares")
             self.model_edited.emit()
 
-        self._text_cell(t, r, 5, str(int(b.new_spares)),
+        self._text_cell(t, r, 5, texts[5],
                         lambda text, cb=commit_new_spares:
                         (cb() or True))
-        shown_interval = (native_to_display(
-            b.new_spares_arrival, native_u, display_u)
-            if display_u else b.new_spares_arrival)
-        self._text_cell(t, r, 6, f"{shown_interval:.6g}",
+        self._text_cell(t, r, 6, texts[6],
                         lambda text, cb=commit_new_spares:
                         (cb() or True))
         self._tag_row_with_name(t, r, b.name)
@@ -199,7 +211,10 @@ class DataTablesSparingMixin(_Base):
             t.setItem(r, 1, id_item)
             self._param_cell(t, r, 2, b.pm_freq,
                              lambda v, bid=bid:
-                             self._set_pm(bid, v), is_time=True)
+                             self._set_pm(bid, v), is_time=True,
+                             link=(f"block:{bid}:PMFreq",
+                                   lambda v, record, bid=bid:
+                                   self._set_pm_linked(bid, v, record)))
             for col, (attr, key) in enumerate((
                     ("pm_spare_needed", "spare_needed"),
                     ("pm_refresh", "refresh"),

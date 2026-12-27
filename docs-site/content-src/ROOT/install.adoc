@@ -54,8 +54,9 @@ a double-click opens the model in RAPTOR Studio. On a machine with Raptor 7,
 
 === macOS and Windows notes
 
-macOS builds are unsigned. Gatekeeper asks for confirmation: right-click
-**RAPTOR Studio**, choose **Open**, then **Open** again, or run
+macOS builds are unsigned, so Gatekeeper blocks the first launch. Open
+**RAPTOR Studio** once and dismiss the warning, then go to
+**System Settings → Privacy & Security** and choose **Open Anyway**. Or run
 `xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
 
 Windows builds are unsigned too. If SmartScreen shows "Windows protected

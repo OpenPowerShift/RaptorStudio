@@ -26,6 +26,27 @@ share a common cause (so their failures are positively
 associated), the independent answer is optimistic for parallel structures and
 pessimistic for series ones.
 
+## When a simulation gives a different answer
+
+`tests/unit/test_analytical_simulation.py` compares the two on every model in
+the repository that this solver accepts and on 80 random diagrams, and they
+agree. Two kinds of model are exceptions, and the result carries a warning for
+each:
+
+- **Blocks with only Fixed times.** Two or more blocks whose failure and
+  repair times are all Fixed can stay in step for ever. They are then not
+  independent, and the long-run availability depends on how they started.
+  Trust the simulation.
+- **Several blocks or events linked straight into one hierarchy** that leads
+  to one place. The simulation, like Raptor 7, then needs all of them, although
+  the diagram needs only one, and can report a system as down when the diagram
+  says it is up. This solver follows the diagram. Bring the links together at a
+  node before the hierarchy, and the two agree. (Validation already warns that
+  only one link can connect to a hierarchy item.)
+
+A negative time drawn from a distribution (a Normal with a large standard
+deviation, for example) counts as zero in both.
+
 ## Two modes
 
 ### Reliability: non-repairable, time-dependent

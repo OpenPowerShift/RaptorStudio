@@ -52,27 +52,30 @@ include::chapters/ch12-cost.adoc[]
 
 include::chapters/ch-capstone-windfarm.adoc[]
 
-include::chapters/ch-capstone-line.adoc[]
 
 include::chapters/ch13-weaklink.adoc[]
 
 include::chapters/ch-drivers.adoc[]
 
+include::chapters/ch-testing-fixes.adoc[]
+
+include::chapters/ch-advisor.adoc[]
+include::chapters/ch-debugger.adoc[]
+
+include::chapters/ch-capstone-hospital.adoc[]
+
 include::chapters/ch-events.adoc[]
 
 include::chapters/ch-phasing.adoc[]
 
-include::chapters/ch14-capstone.adoc[]
-
-include::chapters/ch15-debugger.adoc[]
-
-include::chapters/ch16-mcp.adoc[]
-
-include::chapters/ch17-advisor.adoc[]
-
-include::chapters/ch18-what-drives-downtime.adoc[]
 
 include::chapters/ch-capstone-flight.adoc[]
+
+include::chapters/ch-cli.adoc[]
+
+include::chapters/ch-model-management.adoc[]
+
+include::chapters/ch16-mcp.adoc[]
 
 include::chapters/appendix-glossary.adoc[]
 

@@ -22,6 +22,7 @@ from raptor.gui.ui import settings
 from raptor.gui.resources.scale import SCALE_STEPS, normalise_scale
 from raptor.gui.ui.main_window import _TERMINATION_CHOICES
 from raptor.gui.ui.diagram_commands import apply_row_edits
+from raptor.gui.ui.export_files import replacing, try_export, write_text
 from raptor.gui.ui.modality import exec_dialog
 from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
@@ -168,8 +169,15 @@ def export_block_library(win):
         "Block libraries (*.rbl *.json)")
     if not path:
         return
-    n = export_library(path, rows, Path(win._current_file).name if win._current_file
-                       else "Unnamed RBD")
+    name = Path(win._current_file).name if win._current_file else "Unnamed RBD"
+    n = 0
+
+    def write() -> None:
+        nonlocal n
+        with replacing(path) as part:
+            n = export_library(part, rows, name)
+    if not try_export(win, path, write):
+        return
     win._statusbar.showMessage(
         f"Library saved: {Path(path).name} ({n} templates)", 6000)
 
@@ -373,8 +381,10 @@ def show_spof_dialog(win):
         from raptor.gui import dev_settings
         text = build_spf_listing(win._rbd, Path(path).name, spf_date_string(),
                                  password=dev_settings.current_options().show_criticality)
-        with open(path, "wb") as f:
-            f.write(text.encode("latin-1"))
+        if not try_export(win, path,
+                          lambda: write_text(
+                              path, text, encoding="latin-1", newline="")):
+            return
         win._statusbar.showMessage(
             f"Saved: {Path(path).name}", 6000)
     export_btn.clicked.connect(do_export)
@@ -998,7 +1008,7 @@ def show_preferences(win):
     _pref_row(
         work_form, "New blocks:", new_streams,
         "On: a block you add, paste or duplicate gets failure and repair "
-        "random streams no other block uses (reused after 49 blocks), "
+        "random streams no other block uses (for up to 49 blocks), "
         "instead of the shared stream Raptor 7 gives every block. Changing "
         "one block then shifts no other block's draws. Blocks already in "
         "the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams "
@@ -2073,8 +2083,9 @@ def on_mass_edit(win):
                 continue
             name_ = row.get("blockName", "")
             # Same unnamed-master guard as the Inspector's own
-            # _dependency_group -- blank names aren't valid masters.
-            if not name_ or not name_.strip():
+            # _dependency_group -- blank names aren't valid masters, and
+            # ID 0 is the file's template row, not a block.
+            if bid_ <= 0 or not name_ or not name_.strip():
                 continue
             dep_blocks.append((bid_, name_))
     dep_blocks.sort()

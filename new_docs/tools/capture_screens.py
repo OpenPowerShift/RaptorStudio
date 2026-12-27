@@ -167,7 +167,7 @@ def descend(name):
 home = tempfile.mkdtemp(prefix="raptor-home-")
 os.makedirs(os.path.join(home, "Models"))
 recent = []
-for name in ("Bakery1", "Espresso1", "Water1", "Van1"):
+for name in ("WindFarm1", "Hospital1", "Gauge2", "Turbine1"):
     dst = os.path.join(home, "Models", name + ".rbds")
     shutil.copy(os.path.join(MODELS, name + ".rbds"), dst)
     recent.append(dst)
@@ -186,7 +186,12 @@ if _real_home is not None:
     os.environ["HOME"] = _real_home
 app.processEvents()
 
-# 1. empty app, first launch look (after closing the start page)
+# 1. empty app, first launch look (after closing the start page). The
+# docks come back from the File page before the window lays them out
+# again (the Inspector came out about 120 px wide): give them the app's
+# designed first-load sizes first, as load() does.
+w._give_canvas_room(force=True)
+app.processEvents()
 shot("app-first-look")
 
 # 2. river-gauge station loaded (ch-first-model)
@@ -231,73 +236,6 @@ subprocess.run([sys.executable, "-m", "raptor.cli", "render",
 trials(1000)
 run()
 shot("windfarm-results")
-
-# 9. ch-events: five Shell hexagons feeding a need-3-of-5 vote node.
-load("FinaleShow1")
-shot("finale-loaded")
-
-# 10. ch-phasing: Track_Motor (plain) + Blower (phased, hatched).
-load("CarWash1")
-shot("carwash-loaded")
-
-# 12. ch-capstone-line: the 14-station bottling line, just-loaded diagram.
-load("ProdLine1")
-shot("prodline-loaded")
-
-# 13. ch-capstone-line: ProdLine1 (after the ops review) run, Overview tab.
-trials(200)
-run()
-shot("prodline1-results")
-
-# 14. ch-capstone-flight: the reference solution, just-loaded diagram.
-load("Flight1")
-shot("flight1-loaded")
-
-# 15. ch-capstone-flight: Flight1 run, Overview tab (Reliability ~0.82).
-trials(2000)
-run()
-shot("flight1-results")
-
-# 23-24. ch-capstone (data centre): home level, then inside Power_sub.
-load("DC1")
-shot("dc-loaded")
-descend("Power_sub")
-shot("dc-power-inside")
-
-# 25-27. ch-debugger: the bakery, stepped on the Debug tab. The first Step
-# is the kickoff at t = 0; stepping on reaches Main_Oven's failure; one
-# more step shows the standby carrying.
-load("Bakery1")
-tab("_debug_page_index")
-# Focus Event would centre each shot on the last element that changed and
-# crop the ovens; the chapter wants the whole diagram.
-w._focus_event_action.setChecked(False)
-w._on_step()
-app.processEvents()
-shot("step-start")
-def _logged(text):
-    sess = w._step_session
-    return sess is None or any(text in ln for ln in sess.logs)
-
-
-for _ in range(500):
-    w._on_step()
-    app.processEvents()
-    if _logged("Failed"):
-        break
-# Step pauses on each change, so finish the failure's instant: Repairing,
-# the swap node Bad, the system's State_change Red (what the chapter shows).
-for _ in range(30):
-    if _logged("State_change"):
-        break
-    w._on_step()
-    app.processEvents()
-shot("step-fail")
-w._on_step()
-app.processEvents()
-shot("step-ribbon")
-w._terminate_action.trigger()
-app.processEvents()
 
 # 28-31. ch-trials: Gauge4. The Simulate tab with the Cores box; Final
 # Results after 1,000 trials on one core (Reliability 0.849, SEM 0.0113);
@@ -399,20 +337,6 @@ exact.compute()
 exact.wait_for_result()
 analytic_shot("gauge3dep-exact-refused", exact)
 exact.close()
-
-# 33. ch15: Failure Effects View on Bakery1 with Power failed, and the
-# Failure Effects panel beside the canvas.
-load("Bakery1")
-tab("_debug_page_index")
-w._enter_fev()
-app.processEvents()
-_power = next(bid for bid, b in w._fev.model.blocks_by_id.items()
-              if b.name == "Power")
-w._fev_apply("fail", "block", _power, "Power")
-app.processEvents()
-shot("fev-panel")
-w._leave_fev()
-app.processEvents()
 
 # 34-36. ch-dependency: the river gauge whose two modems share one DC-DC
 # converter. Kept last: the Advisor shot opens the Advisor dock, which
@@ -1036,6 +960,16 @@ subprocess.run([sys.executable, "-m", "raptor.cli", "render",
                 os.path.join(MODELS, "WindFarm6.rbds"),
                 "-o", os.path.join(IMG, "windfarm6-diagram.png")], check=True)
 print("shot windfarm6-diagram")
+# The first three of FeederRadial's six cable sections: the whole row is
+# too wide to read on a page. `raptor render` has no link style, so this
+# calls its worker.
+subprocess.run([sys.executable, "-m", "raptor.render.worker",
+                os.path.join(MODELS, "FeederRadial.rbds"),
+                os.path.join(IMG, "feeder-radial-diagram.png"),
+                "--routing", "orthogonal", "--margin", "40", "--zoom-to",
+                "start,Switching,Cable_1,Tower_1,Cable_2,Tower_2,Cable_3,Tower_3"],
+               check=True)
+print("shot feeder-radial-diagram")
 
 # 65-70. ch-cost: WindFarm7 (WindFarm5 with the owner's price list, Cost
 # on, the interim cost report once a year). Generator_01's Costs tab,
@@ -1325,6 +1259,753 @@ for _key, _name in (("capacity-waterfall", "windfarm8-capacity-waterfall"),
     _results_shot(_name)
 w._give_canvas_room(force=True)
 
+# 83-86. ch-testing-fixes: WindFarm9 (WindFarm8 with the transformer-sharing
+# scheme and the rate Crew_response), the model's 1,000 trials on 8 cores
+# (= `raptor run -j 8`; any count above one gives the chapter's numbers).
+# The Stop early row set to the delivered capacity fraction, target
+# ± 1 %, in the Run panel before the run, as the chapter's steps say;
+# Recommend (top 3 drivers, 1,000 paired trials); What If with the board's
+# three proposals (1,000 paired trials); Sensitivity on the delivered
+# capacity fraction (10 inputs, 200 trials), ranked by the run's
+# attribution. The studies run on 8 cores too, with the main module's
+# file hidden from the spawned workers as in run_cores.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm9")
+# The measure and the target are chosen in the Run panel's Stop early row,
+# as the chapter says: chosen on the Overview's own row, the line under it
+# kept the old measure (issue #717). Not ticked: the run does all 1,000.
+w._show_run_panel()
+_settle(0.5)
+_sw = w._run_panel._stop_when
+_sw.measure.setCurrentIndex(_sw.measure.findData("system.capacity"))
+_sw.within.setValue(1.0)
+_sw.within.editingFinished.emit()
+_settle(1)
+trials(1000)
+run_cores(8, timeout=3600)
+w._advisor_dock.hide()
+_res = w._results
+_tabs = _res._tabs
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [520], _Qt.Orientation.Vertical)
+_tabs.setCurrentIndex(0)    # Overview
+_settle(1)
+_results_shot("windfarm9-precision")
+
+
+def _study(dlg, start, timeout=4 * 3600):
+    """Press Run in an analysis window on 8 cores and wait for its result."""
+    import time
+    import __main__
+    main_file = __main__.__dict__.pop("__file__", None)
+    chosen = _cores.chosen
+    _cores.chosen = lambda: 8
+    try:
+        start()
+        _settle(1)
+        deadline = time.monotonic() + timeout
+        while (time.monotonic() < deadline and dlg._job is not None
+               and not dlg._job.done):
+            app.processEvents()
+            time.sleep(0.1)
+        _settle(1)
+    finally:
+        _cores.chosen = chosen
+        if main_file is not None:
+            __main__.__file__ = main_file
+
+
+def _dialog_shot(dlg, name):
+    _settle(0.5)
+    dlg.grab().save(os.path.join(IMG, name + ".png"), "PNG")
+    print("shot", name)
+
+
+tab("_analyse_page_index")
+_rec = w._open_recommend_dialog()
+_rec.resize(1100, 460)
+_study(_rec, _rec._start)
+_dialog_shot(_rec, "windfarm9-recommend")
+_rec.close()
+_wif = w._open_whatif_dialog()
+for _name, _change in (("Third crew", "resource:Crews.units=3"),
+                       ("Priority call-out", "rate:Crew_response=9"),
+                       ("Drivetrain monitoring", "rate:Crane_mobilisation=0")):
+    _wif.add_scenario(_name, [_change])
+_study(_wif, _wif.start)
+_dialog_shot(_wif, "windfarm9-whatif")
+_wif.close()
+_tor = w._open_sensitivity_dialog()
+_tor._metric.setCurrentIndex(
+    _tor._metric.findData("capacity_weighted_availability"))
+_tor._trials.setValue(200)
+_study(_tor, _tor.start)
+_dialog_shot(_tor, "windfarm9-sensitivity")
+_tor.close()
+w._give_canvas_room(force=True)
+
+
+# 87-90. ch-advisor: Hospital3, the colleague's model with five mistakes.
+# The Advisor before any run, with Show pressed on the first card (Gen_A
+# selected on the canvas); then the reader's three hand fixes made
+# through the view setters the Inspector uses (Gen_A independent, Gen_C
+# given Gen_A's data, each set's test linked to its trigger) and every
+# M-DAT-007 ignored with the chapter's reason, the Ignored list open;
+# then the model's 200 trials on one core (= check_numbers) and the run
+# findings; then the last two fixes (no call-out delay on the ATS, Auto
+# Time 10 s and Manual Time 1 h on the three sets) and Project Health. The Advisor dock is
+# widened (the Inspector, its tab neighbour, hidden) so that its cards
+# are not cut at the right edge; the captions say "widened".
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital3")
+w._show_advisor()
+w._refresh_advisor()
+w._inspector_dock.hide()        # the Advisor gets the right-hand column
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
+_panel = w._advisor_panel
+_panel.cards[1].show_button.click()     # Backup depends on the unit it backs up
+_settle(0.5)
+w._show_advisor()               # Show brought the Inspector to the front
+w._inspector_dock.hide()
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
+w._fit_action.trigger()   # Show centred Gen_A: fit the whole diagram again
+_settle(0.3)
+shot("hospital3-advisor")
+
+v = w._diagram_dock.view
+_ids = {v.blocks[bid].name: bid for bid in v.blocks}
+v.set_block_dep_master(_ids["Gen_A"], 0, "None")
+v.set_block_fail_params(_ids["Gen_C"],
+                        list(v.blocks[_ids["Gen_A"]].fail_values))
+v.set_block_repair_params(_ids["Gen_C"],
+                          list(v.blocks[_ids["Gen_A"]].repair_values))
+for _gen in ("Gen_A", "Gen_B", "Gen_C"):
+    v.set_block_pm_trigger(_ids[_gen], True, "Test_" + _gen[-1])
+v.scene().clearSelection()
+w._refresh_advisor()
+_settle(0.5)
+_reason = ("The monthly test run finds a failed starter before a mains "
+           "outage does, and the 3 % failed-start chance (Auto Prob 0.97) "
+           "assumes it. It is not meant to reduce running failures.")
+w._ask_ignore_reason = lambda what: _reason
+_dat7 = next(f for f in _panel.findings() if f.rule == "M-DAT-007")
+w._advisor_ignore(_dat7, True)
+w._refresh_advisor()
+_settle(0.3)
+_panel.ignored_button.click()
+_settle(0.5)
+w._fit_action.trigger()
+_settle(0.3)
+shot("hospital3-ignored")
+_panel.ignored_button.click()   # closed again: the run findings need the room
+
+trials(200)
+run(timeout=900)
+w._give_canvas_room(force=True)
+w._show_advisor()
+w._refresh_advisor()
+w._inspector_dock.hide()
+w.resizeDocks([w._advisor_dock], [560], _Qt.Orientation.Horizontal)
+_settle(0.5)
+w._fit_action.trigger()
+_settle(0.3)
+shot("hospital3-run-findings")
+
+_ats = _ids["ATS"]
+v.set_block_ldt_dist(_ats, "pre", 19)
+# As the Inspector leaves it: type Fixed keeps the old sd, constant 0.
+v.set_block_ldt_params(_ats, "pre", [0.0, 12.0, 0.0])
+_gen_ids = {_ids[g] for g in ("Gen_A", "Gen_B", "Gen_C")}
+for _row in w._rbd.sections["LINK_DATA"].rows:
+    if _row.get("FromType") == "Block" and int(_row["FromID"]) in _gen_ids:
+        v.set_link_standby_field(int(_row["ID"]), "AutoTime",
+                                 _row["AutoTime"], "0.002778")
+        v.set_link_standby_field(int(_row["ID"]), "ManTime",
+                                 _row["ManTime"], "1")
+v.write_back_to_rbd(w._rbd)
+from raptor.api import health as _health  # noqa: E402
+from raptor.gui.ui.project_health_dialog import ProjectHealthDialog  # noqa: E402
+_dlg = ProjectHealthDialog(w, _health.report(w._rbd),
+                           on_share=w._share_safe_copy)
+_dlg.resize(760, 400)
+_dlg.show()
+_settle(0.5)
+_dlg.grab().save(os.path.join(IMG, "hospital3-health.png"), "PNG")
+print("shot hospital3-health")
+_dlg.close()
+w._inspector_dock.show()
+w._give_canvas_room(force=True)
+
+# 91-95. ch-debugger: Hospital3Fixed, the corrected hospital, on the Debug
+# tab, driven as the reader does. Focus Event off (the diagram fits the
+# canvas; on, it centres each change and hides the sets). Step twice (the
+# kickoff, Test_C's trigger at 243 h), Run to 1321 hours (Mains fails at
+# 1,321.112 h, the hour of ch-standby's Event Log), one Step: the bus dark,
+# the Live Log scrolled to its foot as the reader scrolls it; two Steps and
+# Next Time (Mains back at 1,327.960 h). A breakpoint on Gen_B, named by
+# the reader, Running only (the dialog); Continue stops at 2,444.274 h with
+# Gen_A still in Standby (its next start, drawn when its test ended at
+# 2,190.5 h, would fail). Continue again (2,681.142 h); Gen_B's breakpoint
+# off, one on Gen_C, Continue Runs (run 10, 8,916.171 h, about 12 s);
+# Finish (the 200 runs on one core, about a minute: Availability
+# 0.999995277, = check_numbers). Failure Effects View: Gen_A (in standby,
+# nothing happens), Mains, Gen_A, Mains, Mains, so Gen_B carries with
+# Gen_A out; then Single-Point Failures.
+from raptor.gui.ui import modality as _modality  # noqa: E402
+from raptor.gui.ui import dialogs as _dialogs_mod  # noqa: E402
+from PySide6.QtWidgets import QDialogButtonBox as _QDBB  # noqa: E402
+
+
+def _live_log_to_foot():
+    w._live_log_panel.tree.scrollToBottom()
+    app.processEvents()
+
+
+w.reset_layout()
+app.processEvents()
+load("Hospital3Fixed")
+tab("_debug_page_index")
+w._focus_event_action.setChecked(False)
+w._step_action.trigger()             # F6: the kickoff, t = 0
+app.processEvents()
+w._step_action.trigger()             # F6: Test_C's trigger fires at 243 h
+app.processEvents()
+w._run_to_time_spin.setValue(1321)
+app.processEvents()
+w._run_to_action.trigger()           # More Steps > Run to 1321 hours...
+app.processEvents()
+w._step_action.trigger()             # F6: the bus goes dark
+app.processEvents()
+_live_log_to_foot()
+shot("hospital3-step-dark")
+w._step_action.trigger()             # Gen_A takes the load, 10 s later
+w._step_action.trigger()             # the system colour: Yellow
+w._step_next_time_action.trigger()   # Shift+F6: Mains back at 1,327.96 h
+app.processEvents()
+
+_refs = {r.label(): r for r in w._all_element_refs()}
+
+
+def _gen_b_running(dlg):
+    dlg.show()
+    dlg.name_edit.setText("Gen_B takes the load")
+    for _key, _box in dlg.state_checks.items():
+        _box.setChecked(_key == "Running")
+    _settle(0.3)
+    dlg.grab().save(os.path.join(IMG, "hospital3-breakpoint.png"), "PNG")
+    print("shot hospital3-breakpoint")
+    dlg.findChild(_QDBB).button(_QDBB.StandardButton.Ok).click()
+    return dlg.result()
+
+
+_exec_dialog = _modality.exec_dialog
+_modality.exec_dialog = _gen_b_running
+w._open_breakpoint_dialog([_refs["Gen_B"]])   # right-click Gen_B > Breakpoints > Breakpoint...
+_modality.exec_dialog = _exec_dialog
+app.processEvents()
+w._step_continue_action.trigger()             # Continue
+for _ in range(3000):
+    app.processEvents()
+    if w._step_continue_state is None and not w._step_continue_presenting:
+        break
+    _time.sleep(0.01)
+_settle(0.3)
+_live_log_to_foot()
+shot("hospital3-skipped")
+
+
+def _continue(action):
+    action.trigger()
+    for _ in range(60000):
+        app.processEvents()
+        if w._step_continue_state is None and not w._step_continue_presenting:
+            break
+        _time.sleep(0.005)
+    _settle(0.3)
+
+
+_continue(w._step_continue_action)            # Continue: 2,681.142 h
+w._on_breakpoint_toggle(w._breakpoints_specs[0].id, False)   # untick Gen_B's
+app.processEvents()
+
+
+def _gen_c_running(dlg):
+    dlg.show()
+    dlg.name_edit.setText("Gen_C takes the load")
+    for _key, _box in dlg.state_checks.items():
+        _box.setChecked(_key == "Running")
+    dlg.findChild(_QDBB).button(_QDBB.StandardButton.Ok).click()
+    return dlg.result()
+
+
+_modality.exec_dialog = _gen_c_running
+w._open_breakpoint_dialog([_refs["Gen_C"]])
+_modality.exec_dialog = _exec_dialog
+_continue(w._step_continue_all_action)        # Continue Runs: run 10
+_runs = w._live_log_panel.run_combo           # the Live Log stays on run 1:
+_runs.setCurrentIndex(_runs.findText("Run 10 of 200 (stepping)"))  # choose run 10
+_live_log_to_foot()
+_chosen = _cores.chosen
+_cores.chosen = lambda: 1
+w._step_finish_action.trigger()               # Finish (F8)
+for _ in range(60000):
+    app.processEvents()
+    if w._step_session is None and not getattr(w, "_step_finalize_state", None):
+        break
+    _time.sleep(0.01)
+_cores.chosen = _chosen
+_settle(0.5)
+w._results._tabs.setCurrentIndex(0)
+w._reset_layout_action.trigger()              # Arrange > Reset Layout
+tab("_debug_page_index")
+w._fit_action.trigger()                       # Ctrl+0
+app.processEvents()
+
+w._fev_view_action.trigger()                  # Failure Effects
+app.processEvents()
+_fev_ids = {b.name: bid for bid, b in w._fev.model.blocks_by_id.items()}
+for _name in ("Gen_A", "Mains", "Gen_A", "Mains", "Mains"):
+    w._on_fev_target_clicked(_fev_ids[_name], "click")
+    app.processEvents()
+w._fev_inspector_dock.raise_()
+_settle(0.3)
+shot("hospital3-fev")
+w._fev_view_action.trigger()                  # leave the view
+app.processEvents()
+
+
+def _spf_shot(dlg):
+    dlg.show()
+    _settle(0.3)
+    dlg.grab().save(os.path.join(IMG, "hospital3-spf.png"), "PNG")
+    print("shot hospital3-spf")
+    return 0
+
+
+_dialogs_mod.exec_dialog = _spf_shot
+w._spof_action.trigger()                      # Results > Single-Point Failures
+_dialogs_mod.exec_dialog = _exec_dialog
+app.processEvents()
+
+
+# 96-99. ch-capstone: Hospital4, the theatres' supply as built (N). The
+# diagram as loaded; the Debug tab with Focus Event off, Run to 1321
+# hours and one Step: the mains fails at 1,321.112 h of trial 1 and the
+# battery takes the theatres (the system yellow, not red). The stepped
+# session is then ended (as Terminate does, without its partial results)
+# and the model's 1,000 trials run on 4 cores (any count above one gives
+# the same numbers; about a minute): the Drivers tab, the Results panel
+# alone, made tall; What If with the spare and the two ceilings (1,000
+# paired trials on 4 cores, about 4 minutes).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital4")
+shot("hospital4-loaded")
+tab("_debug_page_index")
+w._focus_event_action.setChecked(False)
+w._run_to_time_spin.setValue(1321)
+app.processEvents()
+w._run_to_action.trigger()           # More Steps > Run to 1321 hours...
+app.processEvents()
+w._step_action.trigger()             # F6: the bus dark, the battery on
+app.processEvents()
+w._live_log_panel.tree.scrollToBottom()
+app.processEvents()
+shot("hospital4-ride-through")
+w._end_step_session()
+w.reset_layout()
+tab("_simulate_page_index")
+_settle(0.5)
+run_cores(4, timeout=3600)
+w._advisor_dock.hide()
+_tabs = w._results._tabs
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [780], _Qt.Orientation.Vertical)
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Drivers"))
+_settle(1)
+w._results_dock.grab().save(os.path.join(IMG, "hospital4-drivers.png"), "PNG")
+print("shot hospital4-drivers")
+tab("_analyse_page_index")
+_wif = w._open_whatif_dialog()
+for _name, _change in (
+        ("Spare transformer", ["rate:IPS_delivery=0"]),
+        ("N+1 ceiling: perfect UPS", ["block:UPS.fail_params=999999999"]),
+        ("2N ceiling: perfect feeder and board",
+         ["block:Feeder.fail_params=999999999",
+          "block:Theatre_DB.fail_params=999999999"])):
+    _wif.add_scenario(_name, _change)
+import time as _t96  # noqa: E402
+import __main__ as _m96  # noqa: E402
+_main96 = _m96.__dict__.pop("__file__", None)
+_chosen96 = _cores.chosen
+_cores.chosen = lambda: 4
+try:
+    _wif.start()
+    _settle(1)
+    _deadline96 = _t96.monotonic() + 3600
+    while (_t96.monotonic() < _deadline96 and _wif._job is not None
+           and not _wif._job.done):
+        app.processEvents()
+        _t96.sleep(0.1)
+    _settle(1)
+finally:
+    _cores.chosen = _chosen96
+    if _main96 is not None:
+        _m96.__file__ = _main96
+_settle(0.5)
+_wif.grab().save(os.path.join(IMG, "hospital4-whatif.png"), "PNG")
+print("shot hospital4-whatif")
+_wif.close()
+w._give_canvas_room(force=True)
+
+# 100-102. ch-events: Hospital5Lead, today's plant on one mains failure
+# (two events, drawn at hour 0 of each trial; a timed run lasts its 1 h).
+# The diagram with Start_Lead selected and the Inspector's General tab
+# (Success probability); then the model's 10,000 trials on one core
+# (about 6 s), the Overview; then Hospital5 (the 20-year model) with the
+# ATS selected and its Deps tab (Dependent on Mains, Nothing 99.8 %,
+# Failure 0.2 %), cropped to the Inspector.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital5Lead")
+v = w._diagram_dock.view
+_ev = next(eid for eid in v.events if v.events[eid].name == "Start_Lead")
+v.scene().clearSelection()
+v._event_items[_ev].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(0)
+_settle(0.5)
+shot("hospital5lead-event")
+v.scene().clearSelection()
+run(timeout=600)
+_settle(0.5)
+shot("hospital5lead-results")
+w._give_canvas_room(force=True)
+load("Hospital5")
+v = w._diagram_dock.view
+_ats = next(bid for bid in v.blocks if v.blocks[bid].name == "ATS")
+v.scene().clearSelection()
+v._block_items[_ats].setSelected(True)
+_settle(1.0)
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Deps" in _tabs.tabText(i)))
+_settle(0.5)
+_full = w.grab()
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+_insp = _full.copy(_left, _top, w._inspector.width(), w._inspector.height())
+_insp.save(os.path.join(IMG, "hospital5-deps.png"), "PNG")
+print("shot hospital5-deps")
+v.scene().clearSelection()
+
+# 103-106. ch-phasing: Airliner1, one regional airliner flight after
+# flight (a turnaround and seven flight phases; 20 trials of 1,000
+# flights). The Phases window on its Nodes tab (Hyd_Need: Linked at the
+# gate, k=3 in Taxi_Out, ...); the model's 20 trials on one core (about
+# 10 s), Tables > Summary (Reliability, Conditional reliability); then
+# Airliner1Relief (taxi out 2 of 3) with Hyd_2 out of service (Cut), run
+# (about 10 s), Tables > Summary; then the exact solver on it: Ignore
+# Repairs, Phase 7. Landing, Mission time 1.65 h (0.998901).
+from raptor.gui.ui.phasing_dialog import PhasingDialog  # noqa: E402
+from raptor.gui.ui import diagram_out_of_service as _oos103  # noqa: E402
+from raptor.gui.ui.analytic_dialog import open_analytic_dialog as _exact103  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Airliner1")
+_ph = PhasingDialog(w)
+_ph.resize(1100, 520)
+_ph.show()
+_ph._tabs.setCurrentIndex(_ph._kinds.index("node"))
+_nt = _ph._tables["node"]
+_nt.setCurrentCell(next(r for r in range(_nt.rowCount())
+                        if _nt.item(r, 0).text().startswith("Hyd_Need")), 3)
+_settle(0.5)
+_ph.grab().save(os.path.join(IMG, "airliner1-phases.png"), "PNG")
+print("shot airliner1-phases")
+_ph.reject()
+_settle(0.3)
+run(timeout=600)
+w._advisor_dock.hide()
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Tables"))
+_settle(0.8)
+w._results_dock.grab().save(os.path.join(IMG, "airliner1-summary.png"), "PNG")
+print("shot airliner1-summary")
+_tabs.setCurrentIndex(0)
+w._give_canvas_room(force=True)
+load("Airliner1Relief")
+v = w._diagram_dock.view
+_h2 = next(bid for bid in v.blocks if v.blocks[bid].name == "Hyd_2")
+_oos103.set_states(v, [("block", _h2)], "cut")    # Out of Service > Cut
+_settle(0.3)
+run(timeout=600)
+w._advisor_dock.hide()
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Tables"))
+_settle(0.8)
+shot("airliner1relief-cut-summary")
+_tabs.setCurrentIndex(0)
+_exact = _exact103(w)
+_exact.resize(960, 760)
+_exact._ignore.setChecked(True)                   # Ignore: Repairs
+_exact._phase.setCurrentIndex(_exact._phase.findData(7))   # 7. Landing
+_exact._at.setValue(1.65)
+_exact.compute()
+_exact.wait_for_result()
+_exact.show_tab(_exact._tab_summary)
+_settle(0.5)
+_exact.grab().save(os.path.join(IMG, "airliner1relief-exact.png"), "PNG")
+print("shot airliner1relief-exact")
+_exact.close()
+_oos103.set_states(v, [("block", _h2)], None)
+w._give_canvas_room(force=True)
+
+# 107-109. ch-capstone-flight: Airliner2, the twin airliner with its
+# electrical, hydraulic and flight-computer systems (a turnaround and
+# eight flight phases; 50 trials of 1,000 flights). The diagram, drawn
+# by `raptor render`; the Phases window on its Nodes tab (Power_Need k=1 at the
+# gate, k=3 at Pushback, k=2 in the flight, k=1 in Taxi_In); then Gen_1
+# out of service (Cut) and the exact solver: Ignore Repairs, Phase 8.
+# Landing, Mission time 1.7 h, Standby treated as fully in service,
+# Dependencies as up (0.997893).
+from raptor.gui.ui.phasing_dialog import PhasingDialog as _Ph107  # noqa: E402
+from raptor.gui.ui import diagram_out_of_service as _oos107  # noqa: E402
+from raptor.gui.ui.analytic_dialog import open_analytic_dialog as _exact107  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Airliner2")
+# The diagram at a readable size: the canvas shot of the row is too small.
+import subprocess  # noqa: E402
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "Airliner2.rbds"),
+                "-o", os.path.join(IMG, "airliner2-diagram.png")], check=True)
+print("shot airliner2-diagram")
+_ph = _Ph107(w)
+_ph.resize(1340, 560)
+_ph.show()
+_ph._tabs.setCurrentIndex(_ph._kinds.index("node"))
+_nt = _ph._tables["node"]
+_nt.setCurrentCell(next(r for r in range(_nt.rowCount())
+                        if _nt.item(r, 0).text().startswith("Power_Need")), 3)
+_settle(0.5)
+_ph.grab().save(os.path.join(IMG, "airliner2-phases.png"), "PNG")
+print("shot airliner2-phases")
+_ph.reject()
+_settle(0.3)
+v = w._diagram_dock.view
+_g1 = next(bid for bid in v.blocks if v.blocks[bid].name == "Gen_1")
+_oos107.set_states(v, [("block", _g1)], "cut")    # Out of Service > Cut
+_settle(0.3)
+_exact = _exact107(w)
+_exact.resize(960, 760)
+_exact._ignore.setChecked(True)                   # Ignore: Repairs
+_exact._phase.setCurrentIndex(_exact._phase.findData(8))   # 8. Landing
+_exact._at.setValue(1.7)
+_exact._standby.setCurrentIndex(_exact._standby.findData("active"))
+_exact._dependencies.setCurrentIndex(_exact._dependencies.findData("up"))
+_exact.compute()
+_exact.wait_for_result()
+_exact.show_tab(_exact._tab_summary)
+_settle(0.5)
+_exact.grab().save(os.path.join(IMG, "airliner2-gen1-exact.png"), "PNG")
+print("shot airliner2-gen1-exact")
+_exact.close()
+_oos107.set_states(v, [("block", _g1)], None)
+w._give_canvas_room(force=True)
+
+# 110-112. ch-model-management: Hillside (WindFarm9 with the funded
+# call-out, rate:Crew_response=9, as ch-cli makes it) saved as
+# Hillside.rbdz in a scratch folder. 200 trials on 8 cores (= `raptor run
+# -n 200 -j 2`: CWA 0.977454, check_numbers); the Save Version window for
+# the board's version, label and description typed and the results
+# ticked; then the 2027 Q1 data pack (the 12 Pitch_NN Failure Param 1 set
+# to 3500 in the Data Tables, results cleared first), 200 trials again
+# (0.976442) and a second version; Version History with the board's
+# version selected (its preview lists the 12 pitch rows); the Share-safe
+# Copy window with Replace element and hierarchy names cleared, as the
+# chapter decides. Nothing is written outside the scratch folder.
+from raptor.gui.ui import save_version_dialog as _svd110  # noqa: E402
+from raptor.gui.ui import dialogs as _dlg110  # noqa: E402
+from raptor.gui.ui.project_health_dialog import ShareSafeDialog as _Share110  # noqa: E402
+from PySide6.QtWidgets import QLineEdit as _LineEdit110  # noqa: E402
+from PySide6.QtWidgets import QTableWidgetSelectionRange as _Range110  # noqa: E402
+from raptor.core.fileio import version_edits as _vedits110  # noqa: E402
+import datetime as _datetime110  # noqa: E402
+
+
+class _Clock110(_datetime110.datetime):
+    """The versions' clock, fixed so that the pictures repeat: each call
+    is one minute after the last, from 12 April 2027, 09:00 UTC."""
+    _next = [_datetime110.datetime(2027, 4, 12, 9, 0, tzinfo=_datetime110.timezone.utc)]
+
+    @classmethod
+    def now(cls, tz=None):
+        t = cls._next[0]
+        cls._next[0] = t + _datetime110.timedelta(minutes=1)
+        return t.astimezone(tz) if tz else t.replace(tzinfo=None)
+
+
+_vedits110.datetime = _Clock110
+# The window shows local times: UTC here, so that every machine agrees.
+import time as _time110  # noqa: E402
+_tz110 = os.environ.get("TZ")
+os.environ["TZ"] = "UTC"
+_time110.tzset()
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+_dir110 = tempfile.mkdtemp(prefix="raptor-hillside-")
+_src110 = os.path.join(_dir110, "Hillside.rbds")
+_zip110 = os.path.join(_dir110, "Hillside.rbdz")
+subprocess.run([sys.executable, "-m", "raptor.cli", "set",
+                os.path.join(MODELS, "WindFarm9.rbds"), "rate:Crew_response=9",
+                "-o", _src110], check=True)
+w._load_into_app(load_rbds(_src110), _src110)
+w._clear_results_action.trigger()
+w._give_canvas_room(force=True)
+_settle(0.5)
+# File > Save As, type RAPTOR Studio Models and Results (*.rbdz).
+_files110 = QFileDialog.selectedFiles
+QFileDialog.selectedFiles = lambda self: [_zip110]
+try:
+    w._save_file_as(".rbdz")
+finally:
+    QFileDialog.selectedFiles = _files110
+_settle(0.3)
+trials(200)
+_versions110 = [
+    ("Board approval: 9 h call-out",
+     "The model the board approved: priority call-out, mean crew wait "
+     "9 h. 200 trials: delivered capacity fraction 0.97745."),
+    ("2027 Q1 data pack",
+     "Pitch mean life 3,500 h from 90 faults in three years. 200 trials: "
+     "delivered capacity fraction 0.97644."),
+]
+_ask110 = _svd110.ask_save_version
+
+
+def _save_version110(picture=None):
+    """File > Save Version Now: type the label and description, tick the
+    results, press Save Version (the dialog, shot when asked)."""
+    label, text = _versions110.pop(0)
+
+    def ask(parent, **kw):
+        dlg = _svd110.SaveVersionDialog(parent, **kw)
+        dlg.label_edit.setText(label)
+        dlg.description_edit.setPlainText(text)
+        dlg.results_box.setChecked(True)
+        if picture:
+            dlg.show()
+            dlg.results_box.setFocus()      # no blinking text caret
+            _dialog_shot(dlg, picture)
+        choice = dlg.choice()
+        dlg.close()
+        dlg.deleteLater()
+        return choice
+    _svd110.ask_save_version = ask
+    try:
+        hist = w._history_dialog()
+        hist.show()
+        _settle(0.5)
+        hist._snapshot_now()
+        _settle(0.5)
+        print("version:", hist._note.text())   # Saved ... — with results
+        hist.close()
+        hist.deleteLater()
+    finally:
+        _svd110.ask_save_version = _ask110
+
+
+w._save_file()      # Save, at the Unsaved Changes question of F5
+run_cores(8, timeout=1800)
+w._advisor_dock.hide()
+print("dirty before the version:", w._dirty)
+_save_version110("hillside-save-version")
+# The data pack: Data Tables, Whole model, Edit all levels, Name filter
+# Pitch*, the 12 rows selected, Failure Param 1 = 3500 (one undo step).
+w._clear_results_action.trigger()
+_dt110 = w._data_tables
+w._data_tables_dock.show()
+w._data_tables_dock.raise_()
+_dt110._tabs.setCurrentWidget(_dt110._blocks_table)
+_dt110._whole_box.setChecked(True)
+_dt110._edit_all_box.setChecked(True)
+_settle(0.5)
+_bar110 = _dt110._filter_bars[_dt110._blocks_table]
+_bar110.set_shown(True)
+_bar110._editors[0].setText("Pitch*")
+_bar110.apply()
+_settle(0.5)
+_t110 = _dt110._blocks_table
+_rows110 = [r for r in range(_t110.rowCount()) if not _t110.isRowHidden(r)]
+_t110.clearSelection()
+_t110.setCurrentCell(_rows110[0], 0)
+_t110.setRangeSelected(_Range110(_rows110[0], 0, _rows110[-1], 0), True)
+_settle(0.3)
+_rows_ask110 = _dlg110.ask_apply_to_rows
+_dlg110.ask_apply_to_rows = lambda parent, n: (True, False)   # Change 12 rows
+try:
+    _ed110 = _t110.cellWidget(_rows110[0], 3).findChild(_LineEdit110)
+    _ed110.setText("3500")
+    _ed110.editingFinished.emit()
+    _settle(0.8)
+finally:
+    _dlg110.ask_apply_to_rows = _rows_ask110
+print("edit:", w._undo_stack.undoText())
+_bar110.clear()
+_bar110.set_shown(False)
+_dt110._edit_all_box.setChecked(False)
+_dt110._whole_box.setChecked(False)
+w._results_dock.raise_()
+w._save_file()
+run_cores(8, timeout=1800)
+w._advisor_dock.hide()
+_save_version110()
+# File > Version History, the board's version selected.
+_hist110 = w._history_dialog()
+_hist110.resize(1100, 600)
+_hist110.show()
+_settle(0.5)
+_hist110._list.setCurrentRow(2)
+_settle(0.8)
+_dialog_shot(_hist110, "hillside-history")
+_hist110.close()
+_hist110.deleteLater()
+# File > Print and Export > Share-safe Copy, names kept.
+_share110 = _Share110(w, os.path.join(_dir110, "shared-model.rbds"),
+                      source=_zip110)
+_share110._names.setChecked(False)
+_share110.show()
+_dialog_shot(_share110, "hillside-share-safe")
+_share110.reject()
+_vedits110.datetime = _datetime110.datetime
+if _tz110 is None:
+    os.environ.pop("TZ", None)
+else:
+    os.environ["TZ"] = _tz110
+_time110.tzset()
+w._give_canvas_room(force=True)
 
 if CHECK:
     stale = []

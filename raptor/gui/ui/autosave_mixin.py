@@ -3,16 +3,21 @@
 Expects on `self`: `_rbd`, `_current_file`, `_dirty`."""
 from __future__ import annotations
 
+import logging
+
 from typing import TYPE_CHECKING, Any
 
 
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QLabel
 
 from raptor.core.fileio import rbds as rbds_io
 from raptor.gui import recovery
 from raptor.gui.ui import msgbox
+
+log = logging.getLogger(__name__)
 
 
 
@@ -35,6 +40,9 @@ class AutosaveMixin(_Base):
     #: Leftover copies left unmentioned when the program was started with a
     #: model, and the most listed by name in the question.
     _RECOVERY_QUIET_LIMIT = 10
+
+    #: The status bar's note while auto-save is failing, once it has.
+    _autosave_warning: QLabel | None = None
 
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy, so a typo or a removed
@@ -61,6 +69,7 @@ class AutosaveMixin(_Base):
             self._autosave_timer.start(prefs["autosave_min"] * 60_000)
         else:
             self._autosave_timer.stop()
+            self._note_autosave(None)
 
     def _recovery_path(self):
         from raptor.gui.state_dir import state_dir
@@ -174,6 +183,7 @@ class AutosaveMixin(_Base):
         # just-typed comment would leave no recovery copy at all.
         self._inspector.flush_pending_comment()
         if not self._dirty:
+            self._note_autosave(None)       # nothing unsaved to lose
             return
         try:
             # Recovery must include a comment still inside its debounce
@@ -185,8 +195,29 @@ class AutosaveMixin(_Base):
             path = self._recovery_path()
             Path(path).parent.mkdir(parents=True, exist_ok=True)
             rbds_io.save_rbds(self._rbd, path)
+            self._note_autosave(None)
             self._statusbar.showMessage(
                 f"Auto-saved recovery copy — {path} "
                 f"(restored automatically after a crash)", 8000)
-        except Exception:
-            pass  # auto-save must never crash the session
+        except Exception as exc:  # noqa: BLE001 - must never crash the session
+            log.warning("auto-save could not write the recovery copy",
+                        exc_info=True)
+            self._note_autosave(exc)
+
+    def _note_autosave(self, failure: Exception | None) -> None:
+        """Say in the status bar that there is no current recovery copy,
+        from the first failed auto-save until one succeeds: a message there
+        would be gone before anyone looked, a dialog would interrupt."""
+        if failure is None:
+            if self._autosave_warning is not None:
+                self._autosave_warning.hide()
+            return
+        if self._autosave_warning is None:
+            self._autosave_warning = QLabel("⚠ Auto-save failed")
+            self._autosave_warning.setStyleSheet(
+                "QLabel { padding: 0 6px; font-weight: 600; }")
+            self._statusbar.addPermanentWidget(self._autosave_warning)
+        self._autosave_warning.setToolTip(
+            f"The recovery copy could not be written, so a crash would lose "
+            f"your unsaved changes. Save the model yourself.\n\n{failure}")
+        self._autosave_warning.show()

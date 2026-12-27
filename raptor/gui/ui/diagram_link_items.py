@@ -1022,21 +1022,20 @@ class _LinkItem(QGraphicsPathItem):
     #: A class default so `retheme` and `itemChange` are safe even before
     #: `set_live_fill` first runs on an instance.
     _live_z: float = -1.0
+    _live_active: bool = False
+    _live_colour: str | None = None
 
     def retheme(self, c: Mapping[str, Any]):
         self._live_active = False
         # Forget the state colour too: `set_live_fill` skips a colour it
         # thinks is already painted, so a stale one left the item plain
         # when the same colour came back (Weak Link off and on again).
-        self._live_colour: str | None = None
+        self._live_colour = None
         self._live_z = -1.0
         if not self.isSelected():
             self.setZValue(-1.0)
-        width = 3 if self.isSelected() else 2.5
-        if self._flow_width is not None:
-            width = self._flow_width + (0.5 if self.isSelected() else 0.0)
         self.setPen(QPen(QColor(c["accent"] if self.isSelected()
-                                else c["muted"]), width))
+                                else c["muted"]), self._stroke_width()))
 
     def set_flow_width(self, width: float | None, tooltip: str = "") -> None:
         """Draw the link `width` pixels wide (a result layer's flow), or
@@ -1046,7 +1045,18 @@ class _LinkItem(QGraphicsPathItem):
         self._flow_width = width
         self.setToolTip(tooltip if width is not None else "")
         self.prepareGeometryChange()
+        # A paused Failure Effects View paints its state colours once, so
+        # they must survive the flow layer going on or off (#585).
+        live = self._live_colour if self._live_active else None
         self.retheme(COLOUR)
+        if live is not None:
+            self.set_live_fill(live)
+
+    def _stroke_width(self) -> float:
+        """The flow layer's width when it is on, else the themed one."""
+        if self._flow_width is not None:
+            return self._flow_width + (0.5 if self.isSelected() else 0.0)
+        return 3 if self.isSelected() else 2.5
 
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):
         """Solid state colour during the live simulation view -- a link
@@ -1067,7 +1077,7 @@ class _LinkItem(QGraphicsPathItem):
         self._live_z = _LIVE_LINK_Z.get(name, -1.0)
         if not self.isSelected():
             self.setZValue(self._live_z)
-        self.setPen(QPen(QColor(colour_hex), 3 if self.isSelected() else 2.5))
+        self.setPen(QPen(QColor(colour_hex), self._stroke_width()))
         self._live_active = True
         if tooltip:
             self.setToolTip(tooltip)

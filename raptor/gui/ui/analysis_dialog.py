@@ -15,7 +15,6 @@ holds that once:
 from __future__ import annotations
 
 import logging
-import tempfile
 import threading
 from collections.abc import Callable
 from typing import Any
@@ -28,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.i18n import tr
-from raptor.gui.ui.window_support import WorkerThread
+from raptor.gui.ui.window_support import FolderJob
 
 log = logging.getLogger(__name__)
 
@@ -36,32 +35,17 @@ log = logging.getLogger(__name__)
 Work = Callable[[Any, str, Callable[[int, int, str], None], threading.Event], Any]
 
 
-class AnalysisJob:
+class AnalysisJob(FolderJob):
     """Runs one analysis in a thread on a copy of the model. Plain data only:
     the dialog reads `done_count`, `total`, `label`, `result` and `error`."""
 
     def __init__(self, rbd: Any, work: Work, *, first_label: str = "Starting") -> None:
+        super().__init__("raptor-analysis-")
         self._rbd = rbd
         self._work_fn = work
         self.result: Any = None
         self.error: str | None = None
         self.done_count, self.total, self.label = 0, 1, first_label
-        self.done = False
-        self.abort = threading.Event()
-        self._tmp = tempfile.TemporaryDirectory(prefix="raptor-analysis-")
-        self._thread = WorkerThread(target=self._work, daemon=True)
-
-    def start(self) -> None:
-        self._thread.start()
-
-    def stop(self) -> None:
-        self.abort.set()
-
-    def is_running(self) -> bool:
-        return self._thread.is_alive()
-
-    def wait(self, timeout: float | None = None) -> None:
-        self._thread.join(timeout)
 
     def _progress(self, done: int, total: int, label: str) -> None:
         self.done_count, self.total = done, max(1, total)
@@ -73,23 +57,12 @@ class AnalysisJob:
         try:
             ws = Workspace(self._tmp.name)
             mid = ws.register_model(self._rbd, name="analysis")["model_id"]
-            self.result = self._work_fn(ws, mid, self._progress, self.abort)
+            self._publish(result=self._work_fn(ws, mid, self._progress, self.abort))
         except Exception as exc:                          # noqa: BLE001
             log.warning("analysis failed", exc_info=True)
             # the message is for the user; the exception's class is in the log
-            self.error = ((str(exc) or type(exc).__name__)
+            self._publish(error=(str(exc) or type(exc).__name__)
                           if not self.abort.is_set() else "Stopped.")
-        finally:
-            self.done = True
-
-    def cleanup(self) -> None:
-        if self.is_running():
-            self.abort.set()
-            self._thread.join(timeout=30)
-        try:
-            self._tmp.cleanup()
-        except OSError:
-            pass
 
 
 def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
@@ -113,6 +86,8 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
     rates, formulas = plan["rates"], plan["formulas"]
     if not edits and rates is None and formulas is None:
         return "it is already in the model"
+    # before the cell edits: they drop the links whose numbers they change
+    links = dict(rbd.formulas or {})
     stack = view._stack
     stack.beginMacro(f"Apply: {label}")
     try:
@@ -126,7 +101,7 @@ def apply_changes(win: Any, changes: list[str], label: str) -> str | None:
                 view, rbd, list(rbd.rates or []),
                 rates if rates is not None else list(rbd.rates or []),
                 dict(rbd.formulas or {}),
-                formulas if formulas is not None else dict(rbd.formulas or {})))
+                formulas if formulas is not None else links))
     finally:
         stack.endMacro()
     win._statusbar.showMessage(f"Applied: {label}", 5000)

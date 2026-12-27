@@ -373,7 +373,7 @@ about 0.986 for each turbine like T07.
   honeymoon shows. Which effect wins in a real farm depends on its data.
 * *The data are estimates.* The size of the honeymoon comes from the
   Weibull values. The SE covers only the simulation's noise, not doubt in
-  the data. Test plausible values (<<ch-what-if>>).
+  the data. Test plausible values (<<ch-testing-fixes>>).
 * *Hands-on repair only*, and *time, not energy*, as in <<ch-repair>>.
   Every run also starts with every spare on the shelf and every crew free:
   a second, logistic start-up transient. Winter delays access, and the

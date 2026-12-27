@@ -126,10 +126,10 @@ def test_bad_experiment_values_are_schema_errors(field, value):
 
 
 def test_metrics_match_without_case_and_unknown_ones_are_refused():
-    from raptor.cli.cmd_run import _resolve_metrics
+    from raptor.cli.common import resolve_metrics
     from raptor.cli.exitcodes import CliError
     summary = {"Availability": {}, "MDT": {}}
-    assert _resolve_metrics(["availability", "mdt"], summary) == \
+    assert resolve_metrics(["availability", "mdt"], summary, "--metrics") == \
         ["Availability", "MDT"]
     with pytest.raises(CliError, match="Bogus"):
-        _resolve_metrics(["Bogus"], summary)
+        resolve_metrics(["Bogus"], summary, "--metrics")

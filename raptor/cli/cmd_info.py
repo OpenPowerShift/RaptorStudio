@@ -9,8 +9,8 @@ from typing import Any
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    eprint, emit_json, load_set_file, open_model, refuse_archive,
-    save_model_back, workspace_for, write_text,
+    apply_together, eprint, emit_json, load_set_file, open_model,
+    refuse_archive, save_model_back, workspace_for, write_text, writing,
 )
 from raptor.cli.exitcodes import CliError
 
@@ -270,8 +270,7 @@ def get_command(args: Any) -> int:
     return X.OK
 
 
-def set_command(args: Any) -> int:  # noqa: C901
-    from raptor.api import paths
+def set_command(args: Any) -> int:
     texts = list(args.assignments)
     if args.set_file:
         texts = load_set_file(args.set_file) + texts
@@ -292,18 +291,14 @@ def set_command(args: Any) -> int:  # noqa: C901
                        ".rbd file", X.USAGE)
     with workspace_for() as ws:
         mid = open_model(ws, args.model)
-        for group in paths.assignment_groups(texts):
-            t = " ".join(group)
-            try:
-                paths.apply_group(ws, mid, group)
-            except paths.PathError as exc:
-                raise CliError(f"{t!r}: {exc}", X.USAGE) from exc
-            except Exception as exc:
-                raise CliError(f"{t!r}: {exc}", X.USAGE) from exc
+        apply_together(ws, mid, texts)
         dest = Path(args.output) if args.output else src
         if args.in_place and args.backup:
-            shutil.copy2(src, src.with_name(src.name + ".bak"))
-        dest.parent.mkdir(parents=True, exist_ok=True)
+            backup = src.with_name(src.name + ".bak")
+            with writing(backup):
+                shutil.copy2(src, backup)
+        with writing(dest):
+            dest.parent.mkdir(parents=True, exist_ok=True)
         try:
             save_model_back(ws, mid, str(dest), in_place=True)
         except ValueError as exc:
@@ -413,8 +408,9 @@ def _convert_to_awb(args: Any, src: Path, dest: Path) -> int:
         if norm is not None:
             nmid = ws.register_model(rbd, name=norm.stem,
                                      source=str(src))["model_id"]
-            ws.save_model_as(nmid, str(norm), fmt=(
-                "rbd" if norm.suffix.lower() == ".rbd" else "rbds"))
+            with writing(norm):
+                ws.save_model_as(nmid, str(norm), fmt=(
+                    "rbd" if norm.suffix.lower() == ".rbd" else "rbds"))
             eprint(f"wrote normalized model {norm}")
     try:
         written_report = awb_api.export(rbd, dest, source=args.input,
@@ -461,8 +457,7 @@ def _convert_from_awb(args: Any, src: Path, dest: Path, fmt: str) -> int:
 
 def _print_awb_report(report: Any, args: Any) -> None:
     if getattr(args, "report", None):
-        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.report).write_text(report.summary_markdown(), encoding="utf-8")
+        write_text(Path(args.report), report.summary_markdown())
     if getattr(args, "format", "text") == "json":
         emit_json(report.as_dict(), None)
     elif getattr(args, "format", "text") == "markdown":

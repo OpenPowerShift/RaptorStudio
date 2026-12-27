@@ -628,7 +628,7 @@ class _FastCapacity:
             link = self.model.links_by_id.get(block.downstream_link_id)
             if link is None:
                 return False
-            node = self.model.nodes_by_id.get(link.connect_to_id)
+            node = self.model.nodes_by_id.get(link.landing_node_id)
             if node is None or node.good_paths >= len(node.in_paths_array):
                 return False          # one failure would take the node down
         return True
@@ -1087,8 +1087,9 @@ def text_lines(capacity: Mapping[str, Any], n: int = 10) -> list[str]:
                       key=lambda kv: -(kv[1]["mean"] or 0.0))
     shown = [(c, v["mean"]) for c, v in by_cause if v.get("mean")]
     if shown and lost:
+        from raptor.api.insight.attribution import CAUSE_LABELS
         lines.append("By cause: " + ", ".join(
-            f"{c.replace('_', ' ')} {pct(v / lost)}" for c, v in shown))
+            f"{CAUSE_LABELS.get(c, c).lower()} {pct(v / lost)}" for c, v in shown))
     rows = capacity["elements"][:n]
     # the column only means something when a master held a dependant Idle
     held = any((row["through_dependents"]["mean"] or 0.0) > 0

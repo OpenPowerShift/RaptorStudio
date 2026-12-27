@@ -338,6 +338,10 @@ class BlockRunState:
     #: `op_status` stays `RUNNING` throughout, since only `PerformPM`
     #: finally calls `ChangeBlockState(PM,...)`).
     waiting_for_pm_prerequisites: bool = False
+    #: True between a block's `Failed` line and the start of its repair, which
+    #: Raptor 7 runs as a separate process. The block no longer waits for a
+    #: failure then, so another block's failure cannot interrupt it.
+    awaiting_repair_start: bool = False
     #: Mirrors `block_lifecycle.py`'s own local `pm_resource_pending`
     #: generator variable so `orchestrator.py`'s `apply()` can also see
     #: it. A local-only version cannot survive a `Pool_Available` interrupt
@@ -654,3 +658,11 @@ class Link:
     auto_switch_time: float = 0.0
     manual_switch_time: float = 0.0
     switch_time: float = 0.0
+
+    @property
+    def landing_node_id(self) -> int:
+        """The node this link ends at: a hierarchy's In node when the link is
+        drawn into the hierarchy's box, whose own id is `connect_to_id`."""
+        if self.connect_t_ref == "RBDHier":
+            return self.resolved_to_id
+        return self.connect_to_id

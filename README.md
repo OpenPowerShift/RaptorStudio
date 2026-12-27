@@ -38,9 +38,11 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
   `raptor estimate` times a few runs and tells you how long a full batch will take before you start it, and
   **Trials to Precision** keeps running until the answer is as tight as you ask.
 - **Runs anywhere.** One installer or `pip install`, on Windows, macOS and Linux.
-- **Scriptable.** Everything the application does is also a command (`raptor run`, `advise`, `explain`, `whatif`,
-  `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more) with machine-readable
-  results. It fits in a continuous-integration job, a Jupyter notebook or a shell loop.
+- **Scriptable.** Running, checking, comparing, explaining and exporting a model are all commands (`raptor run`,
+  `advise`, `explain`, `whatif`, `recommend`, `sensitivity`, `optimise`, `sweep`, `compare`, `diff`, `render` and more)
+  with machine-readable results. They fit in a continuous-integration job, a Jupyter notebook or a shell loop. The
+  command line changes values in a model but cannot create a new one or add and connect elements: use the
+  application, the Python API or the MCP server for that.
 - **Usable from an AI assistant.** An MCP server with **111 tools** (110 when `--no-render` hides the PNG diagram tool)
   lets an assistant build, edit, validate, simulate, explain and improve models, run long batches in the background,
   and draw the diagram. The [MCP server guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md)
@@ -58,7 +60,7 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
 - **Interchange with Availability Workbench.** `raptor convert` reads and writes Isograph AWB 5.0 `.awb` projects and
   prints a summary of the features either side cannot represent — capacity products, PM tasks, spares, cost models
   and the rest — so a conversion never loses something silently. See [`docs/AWB_FORMAT.md`](docs/AWB_FORMAT.md).
-- **Documentation that ships with it.** _Break It Before It Breaks_, a 30-chapter tutorial book with a model for each
+- **Documentation that ships with it.** _Break It Before It Breaks_, a 31-chapter tutorial book with a model for each
   chapter that opens from the page, a field-by-field reference manual, and a formulas page. The same sources build
   a complete, themed PDF manual, attached to every release and installed with the desktop applications. **F1** opens
   the right section; **Help ▸ PDF Manual** opens the book.
@@ -157,8 +159,9 @@ the complete PDF manual; the `raptor` command line and the MCP server come with 
 in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
 "Open with". The AppImage cannot register file types system-wide; run `raptor-studio model.rbds` or use File → Open.
 
-**macOS note (unsigned build):** Gatekeeper will ask for confirmation.
-Right-click **RAPTOR Studio** → **Open** → **Open**, or run
+**macOS note (unsigned build):** Gatekeeper blocks the first launch. Open
+**RAPTOR Studio** once and dismiss the warning, then go to **System Settings** →
+**Privacy & Security** and choose **Open Anyway**. Or run
 `xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
 
 **Windows note (unsigned build):** SmartScreen may show
@@ -256,7 +259,7 @@ The app opens on its File page with a blank model, worked examples (from the gui
 emergency power, a water-treatment works, a data centre and a phased airliner flight) and links to the
 built-in documentation, which the **Help** ribbon tab also opens:
 
-- **User Guide** — the tutorial book _Break It Before It Breaks_: 30 chapters, from a five-part river gauge to a
+- **User Guide** — the tutorial book _Break It Before It Breaks_: 31 chapters, from a five-part river gauge to a
   phased airliner flight, with companion `.rbds` models you can open straight from the book (the `opsmodel` buttons).
 - **Reference Manual** — field-by-field reference; **F1** jumps to the section for the focused panel or dialog.
 - **Formulas** — every metric, the importance measures and the distribution table as equations, on one page.

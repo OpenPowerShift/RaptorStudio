@@ -1,0 +1,44 @@
+Event_Log 	for 	PumpStationWithNode.rbd	 	Fri Dec 25 14:37:05 2026
+
+
+0.000000          	System   	Begin_Run_1           	--               	--
+0.000000          	Block    	Transformer           	Good             	InitializeStress=1.000000
+0.000000          	Block    	Busbar                	Good             	InitializeStress=1.000000
+0.000000          	Block    	Pump_1                	Good             	InitializeStress=1.000000
+0.000000          	Block    	Pump_2                	Good             	InitializeStress=1.000000
+0.000000          	Block    	Pump_3                	Good             	InitializeStress=1.000000
+10.000000         	Block    	Transformer           	Failed           	Operating_time=10.000000
+10.000000         	Block    	Transformer           	Repairing        	No_resources_used
+10.000000         	Node     	J                     	Bad              	0-1/1_df4
+10.000000         	Node     	Two_of_three          	Degraded         	2-2/3_df11_ur12_ur13
+10.000000         	Node     	Two_of_three          	Bad              	1-2/3_df11_df12_ur13
+10.000000         	Node     	end                   	Bad              	0-1/1_df14
+10.000000         	System   	State_change          	Red              	_d1
+15.000000         	Block    	Transformer           	Repaired         	MaintTime=5.000000
+15.000000         	Block    	Transformer           	Good             	Stress=1.000000
+15.000000         	Node     	J                     	Good             	1-1/1_ur4
+15.000000         	Node     	Two_of_three          	Degraded         	2-2/3_ur11_df12_ur13
+15.000000         	Node     	end                   	Good             	1-1/1_ur14
+15.000000         	Node     	Two_of_three          	Good             	3-2/3_ur11_ur12_ur13
+15.000000         	System   	State_change          	Green            	system_change_status
+25.000000         	Block    	Transformer           	Failed           	Operating_time=10.000000
+25.000000         	Block    	Transformer           	Repairing        	No_resources_used
+25.000000         	Node     	J                     	Bad              	0-1/1_df4
+25.000000         	Node     	Two_of_three          	Degraded         	2-2/3_df11_ur12_ur13
+25.000000         	Node     	Two_of_three          	Bad              	1-2/3_df11_df12_ur13
+25.000000         	Node     	end                   	Bad              	0-1/1_df14
+25.000000         	System   	State_change          	Red              	_d1
+30.000000         	Block    	Transformer           	Repaired         	MaintTime=5.000000
+30.000000         	Block    	Transformer           	Good             	Stress=1.000000
+30.000000         	Node     	J                     	Good             	1-1/1_ur4
+30.000000         	Node     	Two_of_three          	Degraded         	2-2/3_ur11_df12_ur13
+30.000000         	Node     	end                   	Good             	1-1/1_ur14
+30.000000         	Node     	Two_of_three          	Good             	3-2/3_ur11_ur12_ur13
+30.000000         	Block    	Transformer           	Done             	End_sim
+30.000000         	Block    	Busbar                	Done             	End_sim
+30.000000         	Block    	Pump_1                	Done             	End_sim
+30.000000         	Block    	Pump_2                	Done             	End_sim
+30.000000         	Block    	Pump_3                	Done             	End_sim
+30.000000         	System   	State_change          	Green            	_d1_d2_d3_d4_d5
+30.000000         	System   	Phase_change          	Mission_failure  	Finished_a_mission
+30.000000         	System   	Simulation_Terminate  	--               	--

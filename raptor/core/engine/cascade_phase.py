@@ -14,7 +14,7 @@ from raptor.core.engine.interrupts import InterruptReason
 from raptor.core.engine.nodes import reconfigure_node
 from raptor.core.engine.phasing import classify_block_phase_transition, classify_event_phase_transition, classify_event_same_value_refire, classify_node_phase_transition
 from raptor.core.engine.system_status import MissionStatus, SystemColor, analyze_system, change_system_status
-from raptor.core.model import ActiveStatus, BlockStatus, EventStatus, RBDBlock, RBDEvent, RBDNode
+from raptor.core.model import ActiveStatus, BlockStatus, EventStatus, NodeStatus, RBDBlock, RBDEvent, RBDNode
 from raptor.core.scheduler import Owner
 
 if TYPE_CHECKING:
@@ -53,7 +53,10 @@ def conduct_phase_change(self: _Cascade, new_phase: int, sim_time: float):
     # in `_conduct_phase_change_body`) -- only when the phase change
     # changed something: a quiet boundary never sets
     # `SystemStateChange`, and Raptor 7 is silent there.
-    if self._phase_change_dirtied and self._pending_status_check_time != sim_time:
+    # A block that changed while it was in progress counts as well: its own check was held back for this one.
+    dirtied = self._phase_change_dirtied or self._changed_during_phase_change
+    self._changed_during_phase_change = False
+    if dirtied and self._pending_status_check_time != sim_time:
         self._pending_status_check_time = sim_time
         self._pending_status_check_dirty = True
 
@@ -304,6 +307,11 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
 
     if _cold_settle:
         self._flush_cold_changes(sim_time)
+        # Only a node still Down once the change has settled loses its mission credit.
+        for node in self.node_failure_group.values():
+            if node.status is NodeStatus.DOWN:
+                self.node_stats[node.id].mission_bool = False
+        self.node_failure_group.clear()
 
     # One combined system-status check for the whole phase change, now
     # that every block/event/node group has settled. A no-op whenever the
@@ -315,11 +323,8 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
     # later same-handle interrupt must not leave the deferral debt
     # latched, or it would swallow the next unrelated top-level check.
     self._induced_wake_pending = False
-    # Suppress repeated-Red emission at quiet phase boundaries: when no
-    # block/event changed status during this phase change there is nothing
-    # new for the repeated-Red comment to describe, and Raptor 7 is silent at
-    # such boundaries.
-    self._quiet_phase_boundary = (
+    # Whether no block or event changed status during this phase change.
+    quiet = (
         not block_groups["improve"] and not block_groups["degrade"]
         and not event_groups["improve"] and not event_groups["degrade"]
     )
@@ -332,16 +337,23 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
     # status line (color change or repeated-Red) comes from the lazy
     # check that `conduct_phase_change` arms afterwards (2026-09-23/24:
     # 99 -> 75, then 36 -> 31 runs differing, no regressions).
-    self._phase_change_dirtied = not self._quiet_phase_boundary
+    #
+    # Issue 780: a node changed by the phase sets `SystemStateChange` too, and may have
+    # brought the system back or moved the flow. Raptor 7 prints nothing when
+    # only a node changed and the system stays Red, so that is left out.
+    stays_red = (self.system_state.color is SystemColor.RED
+                 and analyze_system(self.system_state) is SystemColor.RED)
+    self._phase_change_dirtied = (
+        not quiet or (self._system_state_changed and not stays_red))
     _mission_begins = phase.mission and self.system_state.mission_status == MissionStatus.NON_MISSION
     if _mission_begins:
-        # Source's own pre-mission `AnalyzeSystem`.
+        # Source's own pre-mission `AnalyzeSystem`. If the system is already Red it prints
+        # the repeated-Red line, even when the phase changed nothing (`MissionBeginsWithoutTheNode`).
         self._check_system_status(sim_time)
     # Otherwise NO check here at all (2026-09-24): color changes too come
     # from the lazy end-of-instant check armed below, after every
     # same-instant activity (PhasingDemo t=388.948360: LowGain's
     # standby-stress hop precedes Raptor 7's State_change Yellow).
-    self._quiet_phase_boundary = False
 
     # Raptor 7 -- entering a Mission phase while currently
     # NonMission begins a new mission.

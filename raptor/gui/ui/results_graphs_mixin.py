@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from raptor.api import run_needs
 from raptor.gui.ui import filedialogs as fdg
+from raptor.gui.ui.export_files import replacing, write_text
 from raptor.gui.ui import msgbox
 from raptor.gui.ui.qtcompat import req
 
@@ -84,7 +85,8 @@ class ResultsGraphsMixin(_Base):
             return
         if hasattr(src, "export_to") and hasattr(src, "read_all_lines"):
             try:
-                req(src).export_to(path)
+                with replacing(path) as part:
+                    req(src).export_to(part)
                 self._status_hint_f and self._status_hint_f(f"Saved: {path}")
             except OSError as e:
                 msgbox.critical(self, "Export Failed",
@@ -99,10 +101,10 @@ class ResultsGraphsMixin(_Base):
             return
         try:
             if hasattr(src, "export_to"):
-                req(src).export_to(path)
+                with replacing(path) as part:
+                    req(src).export_to(part)
             else:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write("\n".join(lines) + "\n")
+                write_text(path, "\n".join(lines) + "\n")
             self._status_hint_f and self._status_hint_f(f"Saved: {path}")
         except OSError as e:
             msgbox.critical(self, "Export Failed",

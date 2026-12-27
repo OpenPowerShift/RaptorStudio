@@ -69,7 +69,8 @@ def add_parser(sub: Any) -> None:
     m = s.add_parser("pm", help="is planned maintenance worthwhile, and when")
     m.add_argument("model", metavar="MODEL")
     m.add_argument("--blocks", metavar="NAMES",
-                   help="comma list of block names (default: every block)")
+                   help="comma list of block names (default: every block "
+                        "whose planned maintenance is on)")
     m.add_argument("--objective", choices=("availability", "cost"),
                    default="availability",
                    help="what to optimise (default availability)")

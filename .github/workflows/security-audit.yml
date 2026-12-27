@@ -37,7 +37,11 @@ jobs:
           uv export --frozen --no-dev --extra mcp --no-emit-project
           --format requirements.txt -o "$RUNNER_TEMP/audit-req.txt"
 
+      # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) is in Pillow 13.0.0, the newest
+      # release on PyPI when this was added (2026-12-25); 13.1.0 is to fix it.
+      # Issue #746: when 13.1.0 is out, update the lock and drop the ignore.
       - name: Audit the exported requirements
         run: >-
           uvx --from "pip-audit==2.10.1" pip-audit
           -r "$RUNNER_TEMP/audit-req.txt" --strict
+          --ignore-vuln CVE-2026-137940

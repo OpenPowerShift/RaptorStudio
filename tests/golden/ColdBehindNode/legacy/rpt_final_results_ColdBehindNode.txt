@@ -1,0 +1,49 @@
+Final_Results_Report for StandbyNode.rbd  Fri Dec 25 14:44:10 2026
+
+
+Results from 4 runs of sim time 600.000000:
+
+***SUMMARY***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+Availability             0.413814003     0.474387309     0.509651089     0.042774958     0.021387479     
+MTBDE                    10.310876       14.487467       17.987685       3.268722        1.634361        
+MDT                      10.378779       16.175143       19.539533       3.995354        1.997677        
+Reliability              0.000000000     0.000000000     0.000000000     0.000000000     0.000000000     
+Conditional_Reliability  0.000000000     0.000000000     0.000000000     0.000000000     0.000000000     
+System_Failures          17              20.500000       29              5.686241        2.843120        
+
+
+
+
+
+***LOGISTICS***
+
+                         Minimum         Mean            Maximum         St.Dev          SEM
+MTBM                     5.750296        6.680850        8.993843        1.556096        0.778048        
+MTBMu                    5.750296        6.680850        8.993843        1.556096        0.778048        
+MTBMs                    N/A             N/A             N/A             N/A             N/A             
+MMT                      12.440242       14.440517       16.008546       1.660668        0.830334        
+MMTu                     12.440242       14.440517       16.008546       1.660668        0.830334        
+MMTs                     N/A             N/A             N/A             N/A             N/A             
+Green_Percent            29.201472       30.910732       32.852045       1.693446        0.846723        
+Yellow_Percent           9.615590        16.527999       21.141509       5.452700        2.726350        
+Red_Percent              49.034891       52.561269       58.618600       4.277496        2.138748        
+                                                                                                         
+
+
+
+
+***SPARING***
+
+Spares_Utilization
+
+blockName             SpareSource            MinUsed      AveUsed   MaxUsed        StDev
+Busbar                Infinite                     7        12.50        19         4.93 
+Pump_1                Infinite                     3         5.50         7         1.73 
+Pump_2                Infinite                     1         4.50         7         2.52 
+Pump_3                Infinite                    10        10.50        12         1.00 
+Transformer           Infinite                    10        10.75        13         1.50 
+
+
+

@@ -34,18 +34,16 @@ multi-switching-technology setups with no fixture here. Ported:
   `RunColdLogic`. Scoped to `checkAutosFirst=True` with a single `"auto"`-
   status candidate.
 - `RBDNode`-sourced cold links: a demoted/promoted `RBDNode` candidate gets no
-  direct state change here, only `SetHigherCold`+`BackFlowDependencies`
-  (`NodeStandby` on switch-off, `AllUp` on switch-on). Those dispatches are
-  guarded and raise if the source node genuinely has a dependent.
+  direct state change here. Switch-on does `SetHigherCold(FALSE)` and
+  `BackFlowDependencies(AllUp)`. Switch-off does nothing: Raptor 7 freezes a
+  source that is itself a standby group (issue 821), and the node's dependents
+  (issue 835), wrongly.
 
 Also ported since: `"too many switching"` cancellation, manual-only and `"none"`-status
 switching (`Switch_Failed`), the phased `kMax` clamp, `IdAndSortColds`'s
 non-stable swapping sort, and `RBDEvent`-sourced cold links (their arms are the source's no-ops:
 `SetStuckOn` has no reader). A candidate that depends on another candidate of the same cold node
 crashes Raptor 7 and is refused (`model_checks.py`).
-
-Still refuses (`NotImplementedError` rather than guessing): `PrepForSwitch` on a node-sourced or
-event-sourced link, and a `BackFlowDependencies` on a node candidate that genuinely has a dependent.
 
 Checked byte-for-byte against `tests/golden/HierarchyExample` (kickoff
 redistribution, failure and recovery) and `tests/golden/PieFacility2`
@@ -70,7 +68,7 @@ from raptor.core.rng import Distribution, RandomSource
 from raptor.core.scheduler import Process, Wake
 from raptor.core.engine.sim_details import tag_next_draw
 from raptor.core.engine.system_status import SystemState
-from raptor.core.engine.errors import EngineInvariantError
+from raptor.core.engine.errors import EngineInvariantError, UnrunnableModel
 from raptor.core.engine.interrupts import InterruptReason
 
 
@@ -366,7 +364,7 @@ def run_cold_logic(
         has_dependent = any(
             resolve_dependency_node_id(
                 b, end_node_id if end_node_id is not None else -1,
-                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
+                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
             ) == node.id
             for b in blocks_by_id.values()
         )
@@ -377,6 +375,10 @@ def run_cold_logic(
             )
         for lid in node.cold_links:
             link = links_by_id[lid]
+            if _src_ref(link) == "RBDNode" and nodes_by_id is not None:
+                if nodes_by_id[_src_id(link)].status == NodeStatus.STANDBY:
+                    nodes_by_id[_src_id(link)].ignore_dep = True
+                continue
             if _src_ref(link) != "RBDBlock":
                 continue
             candidate = blocks_by_id[_src_id(link)]
@@ -395,7 +397,7 @@ def run_cold_logic(
                 # this cold node itself (an Idle-because-of-this-node case,
                 # where promoting would fight the dependency that put it
                 # there), checked via `resolve_dependency_node_id`.
-                own_node_id = links_by_id[candidate.downstream_link_id].connect_to_id if candidate.downstream_link_id in links_by_id else -1
+                own_node_id = links_by_id[candidate.downstream_link_id].landing_node_id if candidate.downstream_link_id in links_by_id else -1
                 target_id = resolve_dependency_node_id(
                     candidate, end_node_id if end_node_id is not None else -1, own_node_id,
                 )
@@ -409,7 +411,7 @@ def run_cold_logic(
                     # `BackFlowDependencies` tail releases it (`IF FailWait:
                     # Interrupt(tempBlock,"Run") ELSIF ZeroWait: ASK
                     # BlockTrigger[seqNum] TO Release`), reached
-                    # in this port via `_dispatch_dependency_wait_gated`.
+                    # in this port via `_dispatch_dependency`.
 
         # `BackFlowDependencies(AllUp)` on this node ("prepping blocks for link survey"):
         # every Idle or Standby dependent of the cold node goes Running. Between the two prep loops.
@@ -428,16 +430,9 @@ def run_cold_logic(
             link = links_by_id[lid]
             if link.status != LinkStatus.STANDBY or link.switch_status in _IN_PROGRESS:
                 continue
-            if _src_ref(link) != "RBDBlock":
-                # Source's own `ELSIF EconnectFRef="RBDNode"` arm
-                # (`SetIgnoreDep(FALSE)` on the source NODE) is E.6's
-                # still-open RBDNode-sourced-cold-link case -- node-side
-                # `IgnoreDep` has no reader in this port yet
-                # (are unported), so this is
-                # a no-op either way. Same treatment as loop 1 above,
-                # which skips the identical arm.
-                continue
-            blocks_by_id[_src_id(link)].ignore_dep = False
+            source = switch_source(link, blocks_by_id, nodes_by_id)
+            if source is not None:
+                source.ignore_dep = False
 
     resolved_in_link_count = len(node.in_paths_array)
     k_min = node.good_paths
@@ -483,130 +478,6 @@ def run_cold_logic(
     else:
         runs_required = k_min
 
-    if ready_paths < runs_required:
-        # "not enough ready paths, initiate a new switch" branch
-        # `_prep_for_switch` + spawn moves a
-        # candidate to `"autoInProgress"` (shown as `..._dsw<id>` in the
-        # resurvey below), then to `"ready"` after `switch_time`, at which
-        # point the caller re-runs this function and the "enough paths"
-        # branch promotes it back to Running.
-        switches_required = k_max - ready_paths
-        if switching_paths > switches_required:
-            # "too many switching": interrupt the
-            # EXCESS in-progress switches -- the source counts in-progress
-            # STANDBY links in its own `numSwitching` scan and interrupts
-            # every one beyond `switchesRequired` with `Interrupt(link,
-            # "PerformSwitch")` (the link's own PerformSwitch process's ON
-            # INTERRUPT handler re-draws a fresh SetSwitchTime, ported in
-            # `perform_switch_process`).
-            num_switching = 0
-            for lid in node.cold_links:
-                link = links_by_id[lid]
-                if link.status == LinkStatus.STANDBY and link.switch_status in _IN_PROGRESS:
-                    if num_switching < switches_required:
-                        num_switching += 1
-                    elif interrupt_link is not None:
-                        interrupt_link(link)
-        elif switching_paths < switches_required and (auto_switch_paths + man_switch_paths + none_paths) > 0:
-            if not node.check_autos_first:
-                # Port of Raptor 7's merged single pass: auto and manual
-                # candidates prep+spawn in one loop (no auto-then-manual
-                # two-phase), with the same Switch_Failed machinery for a
-                # "none"-status link.
-                for lid in node.cold_links:
-                    if switching_paths >= switches_required:
-                        break
-                    link = links_by_id[lid]
-                    if link.status not in _READY_LIKE_STATUS:
-                        continue
-                    if link.switch_status in ("auto", "manual"):
-                        if spawn_switch is None:
-                            raise EngineInvariantError(
-                                "run_cold_logic needs a spawn_switch callback to initiate a new "
-                                "async switch"
-                            )
-                        _prep_for_switch(link, blocks_by_id)
-                        spawn_switch(link)
-                        switching_paths += 1
-                    elif link.switch_status == "none":
-                        note_switch_failed(_switch_failed(
-                            node, link, links_by_id, blocks_by_id, nodes_by_id,
-                            hiers_by_id, system_state, sim_time,
-                            events_file=events_file, call_reconfigure=True,
-                                                    interrupt=interrupt,
-                        ))
-            else:
-                if auto_switch_paths + none_paths > 0:
-                    for lid in node.cold_links:
-                        if switching_paths >= switches_required:
-                            break
-                        link = links_by_id[lid]
-                        if link.status not in _READY_LIKE_STATUS:
-                            continue
-                        if link.switch_status == "auto":
-                            if spawn_switch is None:
-                                raise EngineInvariantError(
-                                    "run_cold_logic needs a spawn_switch callback to initiate a new "
-                                    "async switch"
-                                )
-                            _prep_for_switch(link, blocks_by_id)
-                            spawn_switch(link)
-                            switching_paths += 1
-                        elif link.switch_status == "none":
-                            note_switch_failed(_switch_failed(
-                                node, link, links_by_id, blocks_by_id, nodes_by_id,
-                                hiers_by_id, system_state, sim_time,
-                                events_file=events_file, call_reconfigure=True,
-                                interrupt=interrupt,
-                            ))
-                if switching_paths < switches_required:
-                    for lid in node.cold_links:
-                        if switching_paths >= switches_required:
-                            break
-                        link = links_by_id[lid]
-                        if link.status not in _READY_LIKE_STATUS:
-                            continue
-                        if link.switch_status == "manual":
-                            # Port of Raptor 7's manual loop -- a mirror of the
-                            # auto loop above (`PrepForSwitch` + `TELL
-                            # PerformSwitch` + INC(switchingPaths)), differing
-                            # only on switchStatus=="manual" (the auto-vs-manual
-                            # split happened earlier, probabilistically, in
-                            # SetSwitchTime). Reachable when a failed AProb roll
-                            # leaves a feeder "manual" while more switches are
-                            # still required (ColdStandbyProbe2).
-                            if spawn_switch is None:
-                                raise EngineInvariantError(
-                                    "run_cold_logic needs a spawn_switch callback to initiate a "
-                                    "manual switch"
-                                )
-                            _prep_for_switch(link, blocks_by_id)
-                            spawn_switch(link)
-                            switching_paths += 1
-
-        # BackFlowDependencies(Down) on THIS node itself (Raptor 7:
-        # 3385-3389, unconditional whenever readyPaths<kMax, regardless
-        # of the specialBackFlow flag it also sets -- that flag only
-        # changes HOW a dependent reacts, not WHETHER this fires) -- a
-        # no-op whenever nothing depends on THIS SPECIFIC cold node,
-        # checked precisely (not guessed), same reasoning as the prep
-        # phase above.
-        if any(
-            resolve_dependency_node_id(
-                b, end_node_id if end_node_id is not None else -1,
-                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
-            ) == node.id
-            for b in blocks_by_id.values()
-        ):
-            if backflow_down is None:
-                raise NotImplementedError(
-                    "RunColdLogic's own BackFlowDependencies(Down) dispatch "
-                    "needs the caller's `backflow_down` -- this cold node has a dependent"
-                )
-            # `specialBackFlow:=TRUE` when the node was Down or NodePM on entry (the Rap7 error
-            # 999 fix): its dependents then replay their earlier decision instead of drawing again.
-            backflow_down(node, node.status in (NodeStatus.DOWN, NodeStatus.PM))
-
     # "enough paths available" branch: keep the
     # first `runs_required` (in cold-priority order) as-is; switch every
     # remaining currently-Up one off to Standby, and switch a currently-Standby
@@ -614,9 +485,7 @@ def run_cold_logic(
     # per-link pass, matching the source's own `IF (LinkUp) / ELSIF
     # (LinkStandby)` structure (both branches share the `onPaths` accumulator,
     # so a higher-priority Standby link can claim a slot before a lower-priority
-    # Up link is evaluated). Gated on `ready_paths >= runs_required`
-    # (Raptor 7's own `IF readyPaths>=RunsRequired ... END IF;`;
-    # the `{WAS ... ELSE ...}` text right after is a commented-out dead ELSE).
+    # Up link is evaluated).
     if ready_paths >= runs_required:
         on_paths = 0
         for lid in node.cold_links:
@@ -630,28 +499,26 @@ def run_cold_logic(
                 # unconditional on `switch_status`'s value: it matters only
                 # that the link is UP and not the one being kept.
                 if _src_ref(link) == "RBDNode":
-                    # Port of Raptor 7: an RBDNode-sourced cold
-                    # candidate losing its slot is not itself transitioned (no
-                    # ChangeNodeState call here, unlike the RBDBlock branch's
-                    # ChangeBlockState); the source node's own aggregate status
-                    # still tracks its own inbound links untouched. What does
-                    # happen: (1) if the source is itself a cold-standby group
-                    # leader, freeze its own independent switching
-                    # (`SetHigherCold(TRUE)`); (2) `BackFlowDependencies
-                    # (NodeStandby)` on the source node, which propagates to
-                    # whatever genuinely depends on that source. Both are no-ops
-                    # for the checked-in fixtures' candidates; this raises
-                    # rather than guesses where they would not be.
-                    if nodes_by_id is None:
-                        raise EngineInvariantError(
-                            "run_cold_logic needs nodes_by_id to resolve an RBDNode-sourced cold link"
-                        )
-                    source_node = nodes_by_id[_src_id(link)]
-                    if source_node.cold_standby:
-                        source_node.higher_cold = True
-                    # BackFlowDependencies(NodeStandby) on an RBDNode-sourced cold
-                    # candidate's dependents is a no-op dispatch: a Standby
-                    # node/block is still counted for availability.
+                    # A node that is not needed has no state of its own to change:
+                    # its blocks keep running, and its status still follows its
+                    # own links.
+                    #
+                    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 835), whose answer
+                    # is wrong here. Raptor 7 sends the node's dependents to standby
+                    # (`BackFlowDependencies(NodeStandby)`), and calls them back only
+                    # when a Standby link is switched on. This link stays Up, so they
+                    # wait for ever, though the node they depend on is up and may be
+                    # carrying the system. Here they run as long as the node is up.
+                    #
+                    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 821), whose answer
+                    # is wrong here. When the source is itself a cold-standby group,
+                    # Raptor 7 also freezes its switching (`SetHigherCold(TRUE)`).
+                    # Only a link that has gone Standby is unfrozen (the switch-on
+                    # branch below), and this link stays Up, so the group's own spare
+                    # never takes over: Raptor 7 reports a system down with a working
+                    # spare, or stops with "Error in node status logic (cold logic)!".
+                    # So the group is left to look after itself. A plain node drawn
+                    # between the two groups does the same in Raptor 7.
                     continue
                 if _src_ref(link) == "RBDEvent":
                     # Port of Raptor 7: `SetStuckOn(TRUE); coldsAffected:=TRUE`.
@@ -699,23 +566,8 @@ def run_cold_logic(
                         source_node = nodes_by_id[_src_id(link)]
                         if source_node.cold_standby:
                             source_node.higher_cold = False
-                        if any(
-                            resolve_dependency_node_id(
-                                b, end_node_id if end_node_id is not None else -1,
-                                links_by_id[b.downstream_link_id].connect_to_id if b.downstream_link_id in links_by_id else -1,
-                            ) == source_node.id
-                            for b in blocks_by_id.values()
-                        ) or any(
-                            n.dependency_num != 0 and resolve_dependency_node_id(
-                                n, end_node_id if end_node_id is not None else -1, -1,
-                            ) == source_node.id
-                            for n in nodes_by_id.values()
-                        ):
-                            raise NotImplementedError(
-                                "RunColdLogic's BackFlowDependencies(AllUp) on an RBDNode-sourced "
-                                "cold candidate's own dependents not ported -- this candidate "
-                                "genuinely has a dependent"
-                            )
+                        if backflow_all_up is not None:
+                            backflow_all_up(source_node)
                         continue
                     if _src_ref(link) == "RBDEvent":
                         continue   # the source's switch-ON arm has no event case
@@ -762,6 +614,131 @@ def run_cold_logic(
                 # else: "ready but enough have been turned on already" or
                 # "switchable at SimTime>0.0" -- do nothing, matches source's
                 # own trailing ELSE exactly.
+
+    # Start more switches while fewer than k* paths are ready. Raptor 7 keeps this
+    # apart from the step above, and both run when k is met but k* is not: "The
+    # only time both sections are hit is when ((kStar>k) and (k is met but kStar
+    # isn't". `_prep_for_switch` + spawn moves a candidate to `"autoInProgress"`
+    # (shown as `..._dsw<id>` in the resurvey below), then to `"ready"` after
+    # `switch_time`, when the caller re-runs this function and the step above
+    # promotes it to Running.
+    if ready_paths < k_max:
+        switches_required = k_max - ready_paths
+        if switching_paths > switches_required:
+            # "too many switching": interrupt the
+            # EXCESS in-progress switches -- the source counts in-progress
+            # STANDBY links in its own `numSwitching` scan and interrupts
+            # every one beyond `switchesRequired` with `Interrupt(link,
+            # "PerformSwitch")` (the link's own PerformSwitch process's ON
+            # INTERRUPT handler re-draws a fresh SetSwitchTime, ported in
+            # `perform_switch_process`).
+            num_switching = 0
+            for lid in node.cold_links:
+                link = links_by_id[lid]
+                if link.status == LinkStatus.STANDBY and link.switch_status in _IN_PROGRESS:
+                    if num_switching < switches_required:
+                        num_switching += 1
+                    elif interrupt_link is not None:
+                        interrupt_link(link)
+        elif switching_paths < switches_required and (auto_switch_paths + man_switch_paths + none_paths) > 0:
+            if not node.check_autos_first:
+                # Port of Raptor 7's merged single pass: auto and manual
+                # candidates prep+spawn in one loop (no auto-then-manual
+                # two-phase), with the same Switch_Failed machinery for a
+                # "none"-status link.
+                for lid in node.cold_links:
+                    if switching_paths >= switches_required:
+                        break
+                    link = links_by_id[lid]
+                    if link.status not in _READY_LIKE_STATUS:
+                        continue
+                    if link.switch_status in ("auto", "manual"):
+                        if spawn_switch is None:
+                            raise EngineInvariantError(
+                                "run_cold_logic needs a spawn_switch callback to initiate a new "
+                                "async switch"
+                            )
+                        _prep_for_switch(link, blocks_by_id, nodes_by_id)
+                        spawn_switch(link)
+                        switching_paths += 1
+                    elif link.switch_status == "none":
+                        note_switch_failed(_switch_failed(
+                            node, link, links_by_id, blocks_by_id, nodes_by_id,
+                            hiers_by_id, system_state, sim_time,
+                            events_file=events_file, call_reconfigure=True,
+                                                    interrupt=interrupt,
+                        ))
+            else:
+                if auto_switch_paths + none_paths > 0:
+                    for lid in node.cold_links:
+                        if switching_paths >= switches_required:
+                            break
+                        link = links_by_id[lid]
+                        if link.status not in _READY_LIKE_STATUS:
+                            continue
+                        if link.switch_status == "auto":
+                            if spawn_switch is None:
+                                raise EngineInvariantError(
+                                    "run_cold_logic needs a spawn_switch callback to initiate a new "
+                                    "async switch"
+                                )
+                            _prep_for_switch(link, blocks_by_id, nodes_by_id)
+                            spawn_switch(link)
+                            switching_paths += 1
+                        elif link.switch_status == "none":
+                            note_switch_failed(_switch_failed(
+                                node, link, links_by_id, blocks_by_id, nodes_by_id,
+                                hiers_by_id, system_state, sim_time,
+                                events_file=events_file, call_reconfigure=True,
+                                interrupt=interrupt,
+                            ))
+                if switching_paths < switches_required:
+                    for lid in node.cold_links:
+                        if switching_paths >= switches_required:
+                            break
+                        link = links_by_id[lid]
+                        if link.status not in _READY_LIKE_STATUS:
+                            continue
+                        if link.switch_status == "manual":
+                            # Port of Raptor 7's manual loop -- a mirror of the
+                            # auto loop above (`PrepForSwitch` + `TELL
+                            # PerformSwitch` + INC(switchingPaths)), differing
+                            # only on switchStatus=="manual" (the auto-vs-manual
+                            # split happened earlier, probabilistically, in
+                            # SetSwitchTime). Reachable when a failed AProb roll
+                            # leaves a feeder "manual" while more switches are
+                            # still required (ColdStandbyProbe2).
+                            if spawn_switch is None:
+                                raise EngineInvariantError(
+                                    "run_cold_logic needs a spawn_switch callback to initiate a "
+                                    "manual switch"
+                                )
+                            _prep_for_switch(link, blocks_by_id, nodes_by_id)
+                            spawn_switch(link)
+                            switching_paths += 1
+
+        # BackFlowDependencies(Down) on THIS node itself (Raptor 7:
+        # 3385-3389, unconditional whenever readyPaths<kMax, regardless
+        # of the specialBackFlow flag it also sets -- that flag only
+        # changes HOW a dependent reacts, not WHETHER this fires) -- a
+        # no-op whenever nothing depends on THIS SPECIFIC cold node,
+        # checked precisely (not guessed), same reasoning as the prep
+        # phase above.
+        if any(
+            resolve_dependency_node_id(
+                b, end_node_id if end_node_id is not None else -1,
+                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
+            ) == node.id
+            for b in blocks_by_id.values()
+        ):
+            if backflow_down is None:
+                raise NotImplementedError(
+                    "RunColdLogic's own BackFlowDependencies(Down) dispatch "
+                    "needs the caller's `backflow_down` -- this cold node has a dependent"
+                )
+            # `specialBackFlow:=TRUE` when the node was Down or NodePM on entry (the Rap7 error
+            # 999 fix): its dependents then replay their earlier decision instead of drawing again.
+            backflow_down(node, node.status in (NodeStatus.DOWN, NodeStatus.PM))
 
     # "Resurvey inbound links" -- a SEPARATE
     # aggregation pass from the one above (post-switching-decisions
@@ -823,7 +800,24 @@ def run_cold_logic(
         # no `down` path goes Bad.
         new_status, status_string = NodeStatus.DOWN, "Bad"
     else:
-        raise ValueError(f"Error in node status logic (cold logic)! up={up_paths} standby={standby_paths} idle={idle_paths} pm={pm_paths} k={k_min} n={resolved_in_link_count} t={sim_time} {node.node_name} {link_string}")
+        # Raptor 7 stops here too, with "Error in node status logic (cold logic)!".
+        # Whether a model gets here depends on its priorities and times, so it
+        # cannot be refused at load without refusing models that run.
+        from raptor.core.engine.model_checks import ModelProblem
+        if pm_paths:
+            # A standby finished its switch, but the group needs more paths than are
+            # ready, and the rest are in maintenance. No status fits.
+            why = (f"at time {sim_time:g} it needs {k_min} paths, but some are in maintenance and "
+                   "the standby paths that are ready are too few to take over. Raptor 7 stops here "
+                   "too, so the run is refused. This can happen when a phase raises the number of "
+                   "paths needed and a switch takes time. Make the switch instant, or move the "
+                   "maintenance away from the phase change.")
+        else:
+            why = (f"at time {sim_time:g} its cold-standby paths are waiting for each other, so none can "
+                   "take over. This shape is not supported, so the run is refused. Look for a block "
+                   "on one path that depends on a block on another path into this node, and remove that "
+                   "dependency.")
+        raise UnrunnableModel([ModelProblem(f"node {node.report_name!r}", why)])
 
     logs: list[str] = list(extra_logs)
     if events_file:
@@ -854,11 +848,21 @@ def cold_logic_kickoff_process(run_once: Callable[[], None]) -> Process:
     yield  # pragma: no cover -- unreachable, see docstring
 
 
-def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock]) -> None:
-    """Port of `Link.PrepForSwitch`, scoped to the
-    `RBDBlock`-sourced case. Marks the switch as actually starting
+def switch_source(link: Link, blocks_by_id: dict[int, RBDBlock],
+                  nodes_by_id: dict[int, RBDNode] | None) -> RBDBlock | RBDNode | None:
+    """The block or node a cold link comes from. An event has no `IgnoreDep`, so it gives None."""
+    if _src_ref(link) == "RBDBlock":
+        return blocks_by_id[_src_id(link)]
+    if _src_ref(link) == "RBDNode" and nodes_by_id is not None:
+        return nodes_by_id[_src_id(link)]
+    return None
+
+
+def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock],
+                     nodes_by_id: dict[int, RBDNode] | None = None) -> None:
+    """Port of `Link.PrepForSwitch`. Marks the switch as actually starting
     (`"auto"`/`"manual"` -> `"...InProgress"`) and sets `ignore_dep` on the
-    source block so it is skipped by any dependency dispatch while the switch
+    source block or node so it is skipped by any dependency dispatch while the switch
     is in flight, cleared again once `perform_switch_process` completes.
     """
     if link.switch_status == "manual":
@@ -868,15 +872,13 @@ def _prep_for_switch(link: Link, blocks_by_id: dict[int, RBDBlock]) -> None:
     else:
         raise EngineInvariantError(link.switch_status)  # pragma: no cover -- caller already checked
     link.switch_completed = False
-    if _src_ref(link) != "RBDBlock":
-        raise NotImplementedError(
-            "PrepForSwitch for a non-RBDBlock-sourced cold link not ported -- no fixture reaches it"
-        )
-    blocks_by_id[_src_id(link)].ignore_dep = True
+    source = switch_source(link, blocks_by_id, nodes_by_id)
+    if source is not None:
+        source.ignore_dep = True
 
 
 def perform_switch_process(
-    link: Link, block: RBDBlock, run_once: Callable[[], None], rng: RandomSource,
+    link: Link, source: RBDBlock | RBDNode | None, run_once: Callable[[], None], rng: RandomSource,
     spawn_status: LinkStatus | None = None,
 ) -> Process:
     """Port of `Link`'s own `TELL METHOD PerformSwitch`,
@@ -924,7 +926,8 @@ def perform_switch_process(
         set_switch_time(link, rng)
     else:
         link.switch_status = "ready"
-    block.ignore_dep = False
+    if source is not None:
+        source.ignore_dep = False
     link.switch_completed = True
     run_once()
     return

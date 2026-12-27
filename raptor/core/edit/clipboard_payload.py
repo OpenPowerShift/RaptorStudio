@@ -28,7 +28,10 @@ ask to change:
   columns the target has that the copy lacks take the target's defaults;
 * annotation anchors are cleared (they name source elements);
 * tags and comments go on the copies; a tag's colour and description are added only
-  when the target has none for that tag.
+  when the target has none for that tag;
+* rate links go on the copies (`rate_links.pasted`): a rate the target
+  lacks is added from the copy's definition, one it has (by name) is the
+  target's and the copy takes its value.
 
 Pasting into the same model it was copied from changes none of that.
 """
@@ -51,7 +54,9 @@ VERSION = 1
 PROCESS_TOKEN = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
 
 _KINDS = frozenset({"block", "node", "event", "hier", "link", "annotation",
-                    "tags", "taginfo", "comment"})
+                    "tags", "taginfo", "comment", "formula", "rate"})
+#: Items that ride along with the elements (their ids are mapped at paste).
+_RIDERS = ("tags", "taginfo", "comment", "formula", "rate")
 _SECTION_OF = {"block": "BLOCK_DATA", "node": "NODE_DATA",
                "event": "EVENT_DATA", "hier": "HIERARCHY_DATA",
                "link": "LINK_DATA"}
@@ -92,7 +97,7 @@ def summary_text(buffer: Buffer, source_name: str = "") -> str:
     """The plain-text flavour: what a text editor shows on paste."""
     counts: dict[str, int] = {}
     for kind, _row in buffer:
-        if kind in ("tags", "taginfo", "comment"):
+        if kind in _RIDERS:
             continue
         counts[kind] = counts.get(kind, 0) + 1
     plural = {"block": "blocks", "node": "nodes", "event": "events",
@@ -231,7 +236,7 @@ def adapt_for_target(rbd: Any, payload: Payload, *, same_model: bool,
     t = _Target(rbd)
     out: Buffer = []
     for kind, row in payload.buffer:
-        if kind in ("tags", "taginfo", "comment"):
+        if kind in _RIDERS:
             out.append((kind, dict(row)))       # ids are mapped at paste
         elif kind == "annotation":
             if keep_annotation_refs:

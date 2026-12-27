@@ -86,7 +86,7 @@ A menu with the other ways to advance.
 |Menu item |What it does
 |*Step to next change* (*F10*) |Runs on to the end of the next instant at which any element changed state, then pauses.
 |*Multi (_N_ events)…* |Advances the number of calendar entries set in *Multi-step events*. A breakpoint stops it early.
-|*Run to _T_…* |Starts a stepped run and advances to the time set in *Run to*. Unavailable once a stepped run is open: use *Continue with limits…* then.
+|*Run to _T_…* |Advances to the time set in *Run to*, starting a stepped run if none is open. It also works in an open stepped run, if the time is later than the current time.
 |*Skip to Next Run* |Completes this run and pauses at the first change in the next. See <<cmd-sim-jump>>.
 |*Continue with limits…* |Continues to a breakpoint, a number of calendar entries or a time, whichever is first. See <<dialog-continue-limits>>.
 |===

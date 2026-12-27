@@ -35,6 +35,7 @@ Nothing here imports Qt.
 """
 from __future__ import annotations
 
+import io
 import math
 import re
 from collections.abc import Collection, Mapping, Sequence
@@ -42,6 +43,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from raptor.core.atomic_io import atomic_write
 
 #: Excel's hard limits (an .ods written for Excel users keeps them too).
 MAX_ROWS = 1_048_576
@@ -788,16 +791,17 @@ def write_workbook(path: str | Path, sheets: Sequence[Sheet],
     path = Path(path)
     suffix = path.suffix.lower()
     plan = plan_workbook(sheets, info)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    made = io.BytesIO()
     if suffix == ".xlsx":
         from raptor.core.fileio.xlsx_writer import render_xlsx
-        render_xlsx(path, plan)
+        render_xlsx(made, plan)
     elif suffix == ".ods":
         from raptor.core.fileio.ods_writer import render_ods
-        render_ods(path, plan)
+        render_ods(made, plan)
     else:
         raise ValueError(f"unknown spreadsheet type {suffix!r}: use .xlsx "
                          "or .ods")
+    atomic_write(path, made.getvalue())
     return path
 
 

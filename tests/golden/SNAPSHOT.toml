@@ -129,7 +129,7 @@ capacity = "0:e3b0c44298fc1c149afb"
 events = "155437:b4b6562d722d10067573"
 eor = "104:e7d2ff99c28d1c4d91df"
 fr = "50:6ec1036b7c4590114797"
-fr_ext = "31:9a470f964a27c5e24d64"
+fr_ext = "31:42e81af06c19b7f4c8e0"
 sd = "34399:b603bd1a6820baf143b8"
 capacity = "0:e3b0c44298fc1c149afb"
 
@@ -896,6 +896,22 @@ fr_ext = "30:faebdc428b5dd343d309"
 sd = "54:4c0742a9eec50ffb6a1d"
 capacity = "0:e3b0c44298fc1c149afb"
 
+[model."tests/fixtures/hierarchy_exits/PumpStation.rbd"]
+events = "40:2448afca2d3e54ada2d3"
+eor = "52:f382efdd457ccefc88b0"
+fr = "49:1f714cda9c2ec381cf2c"
+fr_ext = "34:8525492d8d9c212c44ca"
+sd = "0:e3b0c44298fc1c149afb"
+capacity = "0:e3b0c44298fc1c149afb"
+
+[model."tests/fixtures/hierarchy_exits/PumpStationWithNode.rbd"]
+events = "40:2d7173f3d5f52b6ff8f8"
+eor = "52:6c388b852c286bd7f7fe"
+fr = "49:ecee4ec99cc5e24efab2"
+fr_ext = "34:8525492d8d9c212c44ca"
+sd = "0:e3b0c44298fc1c149afb"
+capacity = "0:e3b0c44298fc1c149afb"
+
 [model."tests/golden/AntitheticProbe/input.rbd"]
 events = "12398:b956856d3e26f21c80da"
 eor = "472:493e512ecfe4d987f3c1"
@@ -1036,7 +1052,7 @@ capacity = "0:e3b0c44298fc1c149afb"
 events = "155437:b4b6562d722d10067573"
 eor = "104:e7d2ff99c28d1c4d91df"
 fr = "50:6ec1036b7c4590114797"
-fr_ext = "31:9a470f964a27c5e24d64"
+fr_ext = "31:42e81af06c19b7f4c8e0"
 sd = "34399:b603bd1a6820baf143b8"
 capacity = "0:e3b0c44298fc1c149afb"
 
@@ -1146,6 +1162,14 @@ fr_ext = "34:baa4aefdc618e7423dc2"
 sd = "7319:c3bbaa1b0f6eb1d000c0"
 capacity = "0:e3b0c44298fc1c149afb"
 
+[model."tests/golden/ColdBehindNode/input.rbd"]
+events = "1956:da7fe5ad4ad2a1729e56"
+eor = "202:e57c2b5306a604e41de3"
+fr = "49:718694dc2f6398200ad7"
+fr_ext = "34:5131916c2cff90668fbe"
+sd = "366:ecd4628fd975508d9d6b"
+capacity = "0:e3b0c44298fc1c149afb"
+
 [model."tests/golden/ColdEventProbe/input.rbd"]
 events = "5889:6a150f92f5148ae583ea"
 eor = "812:2a513fd92b75e9af2d38"
@@ -1214,7 +1238,7 @@ capacity = "24:e55b674a6238fdbaba81"
 events = "52612:5d28ce95da4b57b1131b"
 eor = "2182:8e87e0b2bd2053772900"
 fr = "221:d9a2ab31aae7f28df58d"
-fr_ext = "45:9367b3fa28770b3f8f07"
+fr_ext = "45:cd437381b54cb056a4fc"
 sd = "13308:ab9c2d4e2d003eac592b"
 capacity = "2086:55b69b61c052a3113eca"
 
@@ -1724,11 +1748,11 @@ sd = "35745:1c15b2b2082750043779"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL5Full/input.rbd"]
-events = "180948:f35b233162910c4a6464"
-eor = "4982:0c66e5640d8cd4f0a04f"
-fr = "82:912eb54862e1f842dcec"
-fr_ext = "48:01e4a68482a584af7eb0"
-sd = "31121:5208351e81df03ce51ba"
+events = "179652:9185d9736ac30ed6fdfd"
+eor = "4982:9192214f4f7f6c0ce244"
+fr = "82:a073398f511d1187b80e"
+fr_ext = "48:7b01647b4c00379535ee"
+sd = "31245:919497d78eda6c82df12"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL6Cycles/input.rbd"]
@@ -1783,7 +1807,7 @@ capacity = "0:e3b0c44298fc1c149afb"
 events = "197723:548894fa26928d3b0fa6"
 eor = "3702:a86bc0c88f77875acc36"
 fr = "148:d7808a812e6837c67d4a"
-fr_ext = "46:085a94e01ad666d9caec"
+fr_ext = "46:288e987a278297623815"
 sd = "45011:cfbf36f173603dee1aaa"
 capacity = "0:e3b0c44298fc1c149afb"
 
@@ -1828,7 +1852,7 @@ sd = "6627:093f8fada4a46f16025d"
 capacity = "0:e3b0c44298fc1c149afb"
 
 [model."tests/golden/LadL8CEvents/input.rbd"]
-events = "63820:f03efc6cc0f9d06f8921"
+events = "63820:9fecb7ee8df82ffd9970"
 eor = "10582:5292e97b3b6f35dc2ad8"
 fr = "778:12ba8775c20a52086035"
 fr_ext = "83:46bc17ee98b4cb1cdeb6"

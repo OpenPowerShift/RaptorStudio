@@ -31,6 +31,7 @@ from raptor.api.workspace import Workspace
 from raptor.api.build import BuildError
 from raptor.core.expr_eval import RATE_NAME_RE
 from raptor.core.fileio.rbds import formula_column
+from raptor.core.rate_links import KIND_SECTION
 
 
 # ---------------------------------------------------------------------------
@@ -266,7 +267,7 @@ def _formula_label(rbd: Any, key: str) -> str:
         return key
     if kind == "system":
         return f"System ({col})"
-    section = _KIND_SECTION.get(kind)
+    section = KIND_SECTION.get(kind)
     sec = rbd.sections.get(section) if section else None
     name = ""
     if sec is not None:
@@ -551,11 +552,6 @@ def is_expression(text: Any) -> bool:
 # Propagation: a rate's new value reaches every field linked to it
 # ---------------------------------------------------------------------------
 
-#: A formula key's kind -> the section its element lives in.
-_KIND_SECTION = {"block": "BLOCK_DATA", "node": "NODE_DATA",
-                 "event": "EVENT_DATA", "link": "LINK_DATA",
-                 "system": "SYSTEM_DATA"}
-
 def _recompute_rates(rates: list[dict]) -> None:
     """Each rate's value from its expression, repeated until nothing moves
     (a rate may name one defined after it). A cycle stops after
@@ -596,7 +592,7 @@ def propagate_rates(rbd: Any) -> int:
             kind, elem, col = key.split(":", 2)
         except ValueError:
             continue
-        section = _KIND_SECTION.get(kind)
+        section = KIND_SECTION.get(kind)
         sec = rbd.sections.get(section) if section else None
         if sec is None:
             continue

@@ -300,7 +300,7 @@ far fewer trials. Each part draws one life a trial from the same random
 number, so a modem that survives in Gauge4 survives in the sealed design
 too. 1,000 such *paired* trials give +1.4 points ± 0.37 (a point is
 0.01): the SE of the gap falls from 0.016 to 0.0037, worth about 18
-times the trials. <<ch-what-if>> teaches it with *What If*.
+times the trials. <<ch-testing-fixes>> teaches it with *What If*.
 
 A bold number in *Compare* can be noise: check the SEM.
 

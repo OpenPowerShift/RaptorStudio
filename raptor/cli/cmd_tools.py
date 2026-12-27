@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
     add_run_options, eprint, emit_json, open_model, parse_duration,
-    job_count, refuse_precision, require_runnable, save_model_back, seed_arg,
-    warn_cut_short, workspace_for, write_text,
+    job_count, positive_int, refuse_precision, require_runnable,
+    resolve_metrics, save_model_back, seed_arg, staged_output, warn_cut_short,
+    workspace_for, write_bytes, write_text,
 )
 from raptor.cli.exitcodes import CliError
 from raptor.cli.runopts import apply_run_options
@@ -93,8 +95,9 @@ def add_parser(sub: Any) -> None:
         description="Time a short pilot and predict the wall-clock time for "
                     "N runs.")
     e.add_argument("model", metavar="MODEL")
-    e.add_argument("-n", "--runs", type=int, default=100, metavar="N",
-                   help="how many runs to estimate the time for (default 100)")
+    e.add_argument("-n", "--runs", type=positive_int, metavar="N",
+                   help="how many runs to estimate the time for (default: "
+                        "the model's)")
     e.add_argument("-t", "--length", type=float, metavar="T",
                    help="run length (default: the model's own)")
     e.add_argument("--events", action="store_true",
@@ -315,6 +318,13 @@ def _metric_names(args: Any) -> list[str]:
     return args.metric or ["Availability"]
 
 
+def _known_metrics(metrics: list[str], entries: list[dict]) -> list[str]:
+    """`--metric` names checked as `raptor run --metrics` checks them,
+    against every run that finished (nothing to check when none did)."""
+    have = dict.fromkeys(name for e in entries for name in e.get("summary", {}))
+    return resolve_metrics(metrics, have, "--metric") or [] if have else metrics
+
+
 def _value(entry: dict, metric: str) -> float | None:
     s = entry.get("summary", {}).get(metric)
     return None if s is None else s.get("mean")
@@ -349,6 +359,7 @@ def sweep_command(args: Any) -> int:
             ws, mid, variants, num_runs=None, workers=args.jobs,
             timeout_s=parse_duration(args.timeout), seed=args.seed,
             progress=_progress("sweep"), validated=True)
+    metrics = _known_metrics(metrics, res)
     names = [p for p, _ in varies]
     rows: list[dict[str, Any]] = []
     for combo, r in zip(combos, res):
@@ -459,6 +470,7 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
                     values.append(float((row or {}).get("dtci", {}).get("mean") or 0.0))
                 hierarchy_rows.append({"hierarchy": path, "values": values,
                                        "delta": [v - values[0] for v in values]})
+    metrics = _known_metrics(metrics, entries)
     base = entries[0]
     rows: list[dict[str, Any]] = []
     for metric in metrics:
@@ -573,7 +585,8 @@ def estimate_command(args: Any) -> int:
         mid = open_model(ws, args.model)
         require_runnable(ws, mid)
         est = estimate(ws, mid, num_runs=args.runs, run_length=args.length,
-                       collect_events=bool(getattr(args, "events", False)))
+                       collect_events=bool(getattr(args, "events", False)),
+                       validated=True)
     data = est.to_dict() if hasattr(est, "to_dict") else dict(vars(est))
     if args.format == "json":
         emit_json({"schema": ESTIMATE_SCHEMA, **data}, None)
@@ -687,12 +700,15 @@ def tables_command(args: Any) -> int:
             run = (run_info(rbd, model=ws.get(mid).name, file=args.model,
                             runs=bundle.num_runs, units=bundle.units)
                    if bundle is not None else None)
-            result = table_export.export_tables(
-                chosen, folder, opts, model_name=ws.get(mid).name,
-                info=run)
+            with tempfile.TemporaryDirectory(prefix="raptor-cli-") as tmp:
+                result = table_export.export_tables(
+                    chosen, tmp, opts, model_name=ws.get(mid).name, info=run)
+                files = [folder / f.name for f in result.files]
+                for source, dest in zip(result.files, files, strict=True):
+                    write_bytes(dest, source.read_bytes())
         except (ValueError, OSError) as exc:
             raise CliError(str(exc), X.OUTPUT) from exc
-    for f in result.files:
+    for f in files:
         print(f)
     return X.TIMEOUT if partial else X.OK
 
@@ -729,29 +745,34 @@ def render_command(args: Any) -> int:
     from raptor.api import render as api_render
     if args.layer and not str(args.output).lower().endswith(".svg"):
         raise CliError("--layer draws an SVG: give an output FILE.svg", X.USAGE)
+    with workspace_for() as ws:
+        open_model(ws, args.model)      # a missing or corrupt file is exit 2
     if str(args.output).lower().endswith(".svg"):
         layer, flow = (_render_layer(args) if args.layer else (None, None))
         try:
-            path, _meta = api_render.render_svg_file(
-                args.model, args.output, level=args.level,
-                highlight=args.highlight or None, zoom_to=args.zoom_to or None,
-                theme=args.theme, include_annotations=not args.no_annotations,
-                layer=layer, flow=flow)
+            with staged_output(args.output) as staged:
+                api_render.render_svg_file(
+                    args.model, staged, level=args.level,
+                    highlight=args.highlight or None,
+                    zoom_to=args.zoom_to or None, theme=args.theme,
+                    include_annotations=not args.no_annotations,
+                    layer=layer, flow=flow)
         except (api_render.RenderError, ValueError, OSError) as exc:
             raise CliError(str(exc), X.RUNTIME) from exc
-        eprint(f"wrote {path}")
+        eprint(f"wrote {args.output}")
         return X.OK
     try:
-        png, _meta = api_render.render_diagram(
-            args.model, args.output, level=args.level,
-            highlight=args.highlight or None, zoom_to=args.zoom_to or None,
-            theme=args.theme, max_px=args.max_px,
-            include_annotations=not args.no_annotations)
+        with staged_output(args.output) as staged:
+            api_render.render_diagram(
+                args.model, staged, level=args.level,
+                highlight=args.highlight or None, zoom_to=args.zoom_to or None,
+                theme=args.theme, max_px=args.max_px,
+                include_annotations=not args.no_annotations)
     except api_render.RenderUnavailable as exc:
         raise CliError(f"rendering needs Qt: {exc}", X.RUNTIME) from exc
     except api_render.RenderError as exc:
         raise CliError(str(exc), X.RUNTIME) from exc
-    eprint(f"wrote {png}")
+    eprint(f"wrote {args.output}")
     return X.OK
 
 
@@ -761,7 +782,7 @@ def spf_command(args: Any) -> int:
     with workspace_for() as ws:
         mid = open_model(ws, args.model)
         require_runnable(ws, mid)
-        rows = analyse.single_point_failures(ws, mid)
+        rows = analyse.single_point_failures(ws, mid, validated=True)
         if analyse.spf_leaves_out_events(ws, mid):
             eprint("note: events are not listed for a model without phases, "
                    "as in Raptor 7; test each with raptor fev --fail EVENT")
@@ -819,10 +840,7 @@ def fev_command(args: Any) -> int:
     if args.log:
         block = "".join("\r\n" + "".join(f"{ln}\r\n" for ln in w["lines"])
                         + "\r\n" + "*" * 65 + "\r\n\r\n" for w in writes)
-        try:
-            Path(args.log).write_bytes(block.encode("utf-8"))
-        except OSError as exc:
-            raise CliError(f"cannot write {args.log}: {exc}", X.OUTPUT) from exc
+        write_bytes(Path(args.log), block.encode("utf-8"))
         eprint(f"wrote {args.log}")
     return X.OK
 

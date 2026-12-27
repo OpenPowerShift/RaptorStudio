@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from raptor.core.atomic_io import atomic_write_text
+
 #: (extension, MIME type, ProgID, description); .rbds first: it is ours.
 TYPES = ((".rbds", "application/x-raptor-rbds", "RaptorStudio.rbds", "RAPTOR Studio model"),
          (".rbd", "application/x-raptor-rbd", "RaptorStudio.rbd", "Raptor 7 model"))
@@ -146,7 +148,7 @@ def _drop_defaults(mimeapps: Path) -> Callable[[], None]:
             if key in {m for _e, m, _p, _c in TYPES} and value.strip(";") == DESKTOP_ID:
                 continue
             kept.append(line)
-        mimeapps.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        atomic_write_text(mimeapps, "\n".join(kept) + "\n")
     return run
 
 

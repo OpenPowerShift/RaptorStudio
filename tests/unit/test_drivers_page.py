@@ -214,3 +214,26 @@ def test_a_canvas_selection_marks_the_matching_driver_row(page, logs, qapp):
     assert page.chart._highlight == (row["kind"], int(row["id"]))
     page.highlight("", -1)
     assert page.chart._highlight == ("", -1)
+
+
+def test_names_in_the_capacity_scatter_do_not_overlap(qapp, monkeypatch):
+    """Two elements with nearly the same shares were named on top of each
+    other (#699)."""
+    from PySide6.QtCore import QRectF
+
+    from raptor.gui.ui.drivers_page import DriversChart
+
+    drawn: list[QRectF] = []
+
+    class Painter:
+        def drawText(self, box, _flags, _text):  # noqa: N802 - Qt name
+            drawn.append(QRectF(box))
+
+    chart = DriversChart()
+    chart._fm = chart.fontMetrics()
+    chart._paint_names(Painter(), [(0.3, 100.0, 200.0, "Feeder_B"),
+                                   (0.2, 104.0, 203.0, "Grid_Connection"),
+                                   (0.1, 400.0, 203.0, "Far")], 0.0, 240.0)
+    first, second, far = drawn
+    assert abs(first.top() - second.top()) >= 12.0
+    assert far.top() == 194.0

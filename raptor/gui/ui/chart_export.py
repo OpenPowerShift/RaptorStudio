@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdf
 from PySide6.QtSvg import QSvgRenderer
 
 from raptor.api.insight.charts import ChartSpec
+from raptor.gui.ui.export_files import qt_file, write_text
 from raptor.render.charts_svg import PAGES, render
 
 #: The page sizes offered, in menu order: (key, label).
@@ -57,18 +58,26 @@ def image(spec: ChartSpec, page: str, dpi: int = PNG_DPI) -> QImage:
 
 
 def save_svg(spec: ChartSpec, path: str, page: str) -> None:
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(svg_text(spec, page))
+    write_text(path, svg_text(spec, page))
 
 
-def save_png(spec: ChartSpec, path: str, page: str, dpi: int = PNG_DPI) -> bool:
-    return image(spec, page, dpi).save(path)
+def save_png(spec: ChartSpec, path: str, page: str, dpi: int = PNG_DPI) -> None:
+    """The chart as a PNG; raises OSError when it cannot be written."""
+    picture = image(spec, page, dpi)
+    with qt_file(path) as device:
+        if not picture.save(device, "PNG"):  # type: ignore[call-overload]
+            raise OSError(device.errorString())
 
 
 def save_pdf(spec: ChartSpec, path: str, page: str) -> None:
-    """A one-page vector PDF of the chart, the page the chart's size."""
+    """A one-page vector PDF of the chart, the page the chart's size;
+    raises OSError when it cannot be written."""
+    with qt_file(path) as device:
+        _draw_pdf(spec, QPdfWriter(device), page)
+
+
+def _draw_pdf(spec: ChartSpec, writer: QPdfWriter, page: str) -> None:
     w_mm, h_mm = page_mm(page)
-    writer = QPdfWriter(path)
     writer.setTitle(spec.title)
     writer.setCreator("RAPTOR Studio")
     writer.setPageLayout(QPageLayout(
@@ -76,6 +85,8 @@ def save_pdf(spec: ChartSpec, path: str, page: str) -> None:
         QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))
     writer.setResolution(PNG_DPI)
     renderer = QSvgRenderer(QByteArray(svg_text(spec, page).encode("utf-8")))
-    painter = QPainter(writer)
+    painter = QPainter()
+    if not painter.begin(writer):
+        raise OSError("the PDF could not be opened for drawing")
     renderer.render(painter, QRectF(0, 0, writer.width(), writer.height()))
     painter.end()

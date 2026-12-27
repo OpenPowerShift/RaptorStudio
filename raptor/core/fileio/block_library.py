@@ -19,6 +19,9 @@ from __future__ import annotations
 
 import json
 
+from raptor.core.atomic_io import atomic_write, atomic_write_text
+from raptor.core.fileio.untrusted import load_json
+
 FORMAT_ID = "raptor-studio-block-library"
 VERSION = 1
 
@@ -36,8 +39,7 @@ def export_library(path: str, rows: list[dict], model_name: str = "Unnamed RBD")
         import time
         from raptor.core.fileio.rbl import blocks_from_rows, write_rbl
         blocks = blocks_from_rows(rows)
-        with open(path, "wb") as f:
-            f.write(write_rbl(blocks, model_name, rbl_stamp(time.ctime())).encode("latin-1"))
+        atomic_write(path, write_rbl(blocks, model_name, rbl_stamp(time.ctime())).encode("latin-1"))
         return len(blocks)
     templates = []
     for r in rows:
@@ -50,8 +52,7 @@ def export_library(path: str, rows: list[dict], model_name: str = "Unnamed RBD")
         templates.append({"name": r.get("blockName", ""), "row": dict(r)})
     doc = {"format": FORMAT_ID, "version": VERSION,
            "templates": templates}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(doc, f, indent=1)
+    atomic_write_text(path, json.dumps(doc, indent=1))
     return len(templates)
 
 
@@ -67,7 +68,7 @@ def rbl_fields(row: dict) -> dict:
     out = {c: row[c] for c in template_row(LibEntry("")) if c in row}
     try:
         dependent = int(float(row.get("DepNum", "0") or 0)) == -2
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         dependent = False
     out["DepNum"] = "-2" if dependent else "0"
     out["DepType"] = "None"
@@ -84,9 +85,16 @@ def load_library(path: str) -> list[dict]:
         with open(path, "rb") as f:
             entries, _blank = read_rbl(f.read().decode("latin-1"))
         return [{"name": e.name, "row": template_row(e)} for e in entries]
-    with open(path, encoding="utf-8") as f:
-        doc = json.load(f)
-    if doc.get("format") != FORMAT_ID:
+    with open(path, "rb") as f:
+        try:
+            doc = load_json(f.read().decode("utf-8"))
+        except ValueError as exc:
+            raise ValueError(f"{path}: not a {FORMAT_ID} file ({exc})") from exc
+    if not isinstance(doc, dict) or doc.get("format") != FORMAT_ID:
         raise ValueError(f"{path}: not a {FORMAT_ID} file")
+    templates = doc.get("templates", [])
+    if not isinstance(templates, list) or not all(
+            isinstance(t, dict) and isinstance(t.get("row", {}), dict) for t in templates):
+        raise ValueError(f"{path}: its templates are not a list of blocks")
     return [{"name": t.get("name", ""), "row": rbl_fields(t.get("row", {}))}
-            for t in doc.get("templates", [])]
+            for t in templates]

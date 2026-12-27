@@ -142,7 +142,7 @@ dialog until you press *Apply*.
 |*Name* |text |The rate's name. It must be unique, ignoring case, and use only letters, digits and underscores, because a field refers to it as `@Name`.
 |*Expression* |text |The value expression, for example `0.00015 * 20000 / 8760`. It can refer to another rate as `@Name`. Typing `@` offers the other rate names.
 |*Description* |text |What the rate represents. Markdown is supported.
-|Description preview |read-only |The rendered Markdown of the description, refreshed shortly after you stop typing.
+|*Preview* |read-only |The rendered Markdown of the description, refreshed shortly after you stop typing.
 |*Value* |read-only |The expression's current value, or `—` when it cannot be evaluated.
 |Unit note |read-only |`A plain number with no unit of its own: a field that links to it takes it as written, so a time is in hours (the model's time unit).`
 |*Used by* |read-only |How many fields and rates link to this rate, or `Nothing links to this rate.`
@@ -164,6 +164,10 @@ The fields keep their numbers but no longer follow a rate. The dialog reports
 how many links were replaced, and the status bar repeats it. A rate that
 another rate's expression refers to cannot be deleted silently either: the
 confirmation covers both kinds of link.
+
+A plain number put over a linked field replaces the link too, however it gets
+there: typed, pasted, found and replaced, or set from the command line or by an
+assistant. The field then keeps that number when the rate changes.
 
 Renaming a rate rewrites the links that recorded the old name, so the fields
 keep following the rate. The library lives in the model file. With no model

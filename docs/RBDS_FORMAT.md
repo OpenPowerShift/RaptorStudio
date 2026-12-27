@@ -93,6 +93,10 @@ built-in template; they still open unchanged.)
 Precedence on read: start row ← `legacy` ← friendly fields. A friendly
 field always wins over the same column in `legacy`.
 
+A number in `legacy` is read as its text (`0` as `"0"`). A phased block's or
+event's `P 001`… cell needs both parts, `"A: 1.000"`; validation reports any
+cell a run could not read, naming the element and the column.
+
 **A value is never written twice.** Raptor 7 does not always spell a
 number the same way (`"1"` in one file, `"1.000000"` in another). When
 the reader would not rebuild a column's exact text from a friendly value,

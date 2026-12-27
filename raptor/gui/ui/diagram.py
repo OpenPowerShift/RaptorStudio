@@ -267,8 +267,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: button when the view does the latter -- without it the button
     #: stayed lit and the next click placed another shape.
     tool_mode_changed = Signal(str)
-    #: New blocks that were given a stream pair another block already
-    #: uses, because all 49 were taken (Separate Streams, #292).
+    #: New blocks left on the common stream because all 49 stream pairs
+    #: were taken (Separate Streams, #292).
     streams_reused = Signal(int)
     #: Preferences ▸ Working ▸ New blocks (separate streams); read by
     #: `AddCmd`.
@@ -772,6 +772,16 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # settle: same numeric ids name different elements on a new level.
         self._dirty_moves.clear()
         self._dirty_moves_unknown = False
+        # The scene deletes every item it holds, so no reference to one may
+        # outlive it: the next use would raise "Internal C++ object already
+        # deleted", for a hover line on every hover from then on.
+        self._on_dep_hover(None, False)
+        self._clear_link_insert_hover()
+        self._drop_connect_ghost()
+        self._drop_arrow_ghost()
+        self._drop_shape_ghost()
+        self._drag_primary = None
+        self._drag_primary_start = None
         self._scene.clear()
         self._block_items.clear()
         self._node_items.clear()

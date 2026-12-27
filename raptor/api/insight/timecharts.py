@@ -659,6 +659,11 @@ def capacity_through_run(cap_runs: list[dict[str, Any]], run: int = 1, *,
                              "delivered": flow_time / full_time if full_time else None})
 
 
+def _flow(value: float) -> str:
+    """A flow in a sentence: 41,780, never 4.178e+04."""
+    return f"{value:,.0f}" if abs(value) >= 1000 else f"{value:,.4g}"
+
+
 def capacity_band(cap_runs: list[dict[str, Any]], *, units: str = "",
                   generated: float | None = None,
                   ends: list[float | None] | None = None,
@@ -687,8 +692,8 @@ def capacity_band(cap_runs: list[dict[str, Any]], *, units: str = "",
     caption = f"{len(usable):,} runs"
     if full_time > 0:
         caption += f" delivered {_pct(flow_time / full_time)} of their {full_name}"
-    caption += (f"; the mean flow fell as low as {min(bands['mean']):,.4g} "
-                f"of {full:,.4g}.")
+    caption += (f"; the mean flow fell as low as {_flow(min(bands['mean']))} "
+                f"of {_flow(full)}.")
     if full_time > 0:
         caption += _window_note(stats_start,
                                 min(float(r["t"][0]) for r in usable), units)

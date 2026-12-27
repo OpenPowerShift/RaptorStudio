@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import filedialogs as fdg
+from raptor.gui.ui.export_files import replacing, write_text
 from raptor.gui.resources.design_tokens import SPACING
 
 if TYPE_CHECKING:
@@ -198,15 +199,15 @@ class ResultsRawMixin(_Base):
                     continue
                 name = f"rpt_{kind}.txt"
                 lines = data_files.DATA_FILES[kind](self._report_data)
-                with open(os.path.join(directory, name), "w",
-                          encoding="latin-1", newline="") as f:
-                    f.write(data_files.legacy_text(lines))
+                write_text(os.path.join(directory, name),
+                           data_files.legacy_text(lines),
+                           encoding="latin-1", newline="")
                 written.append(name)
             if cb_ao.isChecked() and getattr(self, "_ao_lines", None):
                 name = "rpt_availability_plot.txt"
-                with open(os.path.join(directory, name), "w",
-                          encoding="utf-8", newline="") as f:
-                    f.write("\r\n".join(self._ao_lines) + "\r\n")
+                write_text(os.path.join(directory, name),
+                           "\r\n".join(self._ao_lines) + "\r\n",
+                           newline="")
                 written.append(name)
         except OSError as e:
             msgbox.critical(self, "Export Failed",
@@ -249,19 +250,20 @@ class ResultsRawMixin(_Base):
                         "available (a new run has started). The on-screen "
                         "preview is kept.")
                     return
-                source.export_to(path)
+                with replacing(path) as part:
+                    source.export_to(part)
             elif source is not None:
                 # Write in chunks; a list-backed report may still be huge
                 # and joining it into one string is the bug this avoids.
                 # Match `"\n".join(lines)` exactly (no trailing newline).
-                with open(path, "w", encoding="utf-8") as f:
+                with replacing(path) as part, \
+                        open(part, "w", encoding="utf-8") as f:
                     for i, line in enumerate(source):
                         if i:
                             f.write("\n")
                         f.write(line)
             else:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(text)
+                write_text(path, text)
         except OSError as e:
             msgbox.critical(self, "Export Failed",
                                  f"Could not write {path}:\n{e}")

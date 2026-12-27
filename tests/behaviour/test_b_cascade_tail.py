@@ -139,48 +139,31 @@ def _weak_row(result: Any, table: str, name: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# A frozen cold group
+# One cold group behind another
 # ---------------------------------------------------------------------------
 
 
-def test_a_cold_group_whose_slot_was_taken_aggregates_instead_of_switching() -> None:
-    """A cold node frozen by a lower group runs no switching of its own: it
-    aggregates k-of-n inline and parks nobody.
+def test_a_cold_group_whose_slot_was_taken_still_switches_for_itself() -> None:
+    """A cold group that is the spare of another cold group runs its own
+    switching, whichever of the two is surveyed first.
 
-    Why: `run_cold_logic`'s whole body is wrapped in `IF NOT higherCold ...
-    ELSE ReconfigureNode(0,0,0,0,0,0)` (opens it,
-     closes it), so a node with `higherCold` set does not bucket
-    its links, does not demote anybody and does not draw: the *caller*
-    aggregates it instead, with all-zero deltas and `inPath = 0`, which is
-    what makes it log the ordinary K-of-N line
-    (`cascade_cold.py:84-101`). `higherCold` is written by exactly one thing
-    in this file -- a **node**-sourced cold link losing its slot in a higher
-    group (`cold_standby.py:621-644`) -- so the freeze has to come from a
-    second cold group, and the two groups have to be listed lower-group-first
-    for the freeze to land before the frozen group is surveyed.
+    Why: Raptor 7 freezes the inner group here (`SetHigherCold(TRUE)` on a
+    node-sourced cold link that loses its slot) and never releases it, so the
+    group's own spare cannot take over. That is a fault, and this engine
+    leaves the freeze out on purpose (issue 821,
+    `raptor/core/engine/DEVIATIONS.md`).
 
     Setup: `Start -> {A, P, G}`; a cold 1-of-1 `Low` fed by `G` (prio 10) and
     by the node `High` (prio 20); a cold 1-of-1 `High` fed by `A` (prio 10) and
     `P` (prio 20); `Low -> End`. Node order is `Start, End, Low, High`, so
-    `Low`'s kickoff survey runs first and freezes `High`. No block ever
-    fails, 30 sim hours.
+    `Low` is surveyed first, which in Raptor 7 freezes `High` before its own
+    survey. No block ever fails, 30 sim hours.
 
-    Expected: `Low` keeps `G` and takes `High`'s slot, which sets `High`'s
-    `higher_cold` flag; `High` then logs its kickoff line from the k-of-n
-    aggregation (`2-1/2_ur4_ur5`) rather than from its own survey
-    (`2/2_up10_up11`), and **`P` is never demoted** -- there is no
-    `P -> Standby` row anywhere in the run, which is the whole difference
-    between the two aggregations. The same three blocks with `High` listed
-    *before* `Low` demote `P` at kickoff instead, so the order is the
-    mechanism and not decoration.
+    Expected: `Low` keeps `G`. `High` then runs its own survey, keeps `A` and
+    parks its spare `P` in `Standby`, as it does when it is listed first.
 
-    Source: raptor/core/engine/cold_standby.py:323-338 (`run_cold_logic`'s
-    guard) (the node-sourced switch-off that sets `higher_cold`),
-     (the cold group's own `N/M_...` comment),
-    raptor/core/engine/cascade_cold.py:84-101 (the `ELSE` arm),
-    raptor/core/engine/nodes.py:301-314 (the k-of-n `N-K/M_...` comment),
-    raptor/core/engine/kickoff.py:580-594 (the per-cold-node kickoff drain,
-    in node order); Raptor 7
+    Source: by hand from the diagram: `High` needs one path and has two, so
+    the lower-priority one waits. This differs from Raptor 7 (issue 821).
     """
     result = run({
         "system": {"run_length": 30.0, "num_runs": 1,
@@ -214,23 +197,18 @@ def test_a_cold_group_whose_slot_was_taken_aggregates_instead_of_switching() -> 
         (0.0, "Block", "P", "--", "Good"),
         (0.0, "Block", "G", "--", "Good"),
         (0.0, "Node", "Low", "--", "Good"),
+        (0.0, "Block", "P", "Good", "Standby"),
         (0.0, "Node", "High", "--", "Good"),
         (30.0, "Block", "A", "Good", "Done"),
-        (30.0, "Block", "P", "Good", "Done"),
+        (30.0, "Block", "P", "Standby", "Done"),
         (30.0, "Block", "G", "Good", "Done"),
         (30.0, "System", "Phase_change", "--", "Mission_success"),
         (30.0, "System", "Simulation_Terminate", "--", "--"),
     ])
 
-    # The two aggregations are separate ports with separate comment builders,
-    # so the *shape* of the line is the observable, not just its state.
-    assert details(result, "Node", "Low") == ["2/2_up7_up6"], (
-        "an unfrozen cold group logs its own N/M comment")
-    assert details(result, "Node", "High") == ["2-1/2_ur4_ur5"], (
-        "a higherCold node is aggregated by reconfigure_node, so it logs the "
-        "ordinary N-K/M comment and never runs its own survey")
-    assert [e.new for e in result.events if e.obj == "Block:P"] == [
-        "Good", "Done"], "a frozen group demotes nobody, so P never parks"
+    # The comment says how many paths are in use and which one waits.
+    assert details(result, "Node", "Low") == ["2/2_up7_up6"]
+    assert details(result, "Node", "High") == ["1/2_up4_s5"]
 
 
 # ---------------------------------------------------------------------------
@@ -262,7 +240,8 @@ def test_a_mission_beginning_in_a_later_phase_snapshots_who_is_eligible() -> Non
     call (`cascade_phase.py:346-353`). 40 sim hours.
 
     Expected: the mission opens at t=20 with the system `Red` throughout, and
-    writes `Phase_change -> Mission` plus a `Red -> Red` `State_change` row.
+    writes a repeated-Red `Red_change` row (the check made just before a mission
+    begins), `Phase_change -> Mission` and a `Red -> Red` `State_change` row.
     `A`, repairing at that instant, is credited nothing: `R` reads
     `0.000000000`. `E1`, armed and successful, is credited the mission:
     `R` reads `1.000000000`. The same three phases with `A` starting `Good`
@@ -304,6 +283,7 @@ def test_a_mission_beginning_in_a_later_phase_snapshots_who_is_eligible() -> Non
         (0.0, "Event", "E1", "Armed", "Success"),
         (0.0, "Block", "A", "Repairing", "Repairing"),
         (20.0, "System", "Phase_change", "--", "Phase_change"),
+        (20.0, "System", "Red_change", "--", "Red"),
         (20.0, "System", "Phase_change", "Phase_change", "Mission"),
         (20.0, "System", "State_change", "Red", "Red"),
         (40.0, "Block", "A", "Repairing", "Done"),

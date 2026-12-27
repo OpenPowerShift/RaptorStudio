@@ -51,9 +51,18 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(HERE, "capture_screens.py")
 
 _HEADER = re.compile(r"^# (\d+)(?:-(\d+))?\. ")
-# A block that opens a model starts afresh; one that does not works on
-# what the block before it left on screen.
+# A block that opens a model before its first picture starts afresh; one
+# that does not works on what the block before it left on screen (block 7
+# shoots the Data Tables of the Turbine1 that block 6 loaded, and only then
+# opens WindFarm1).
 _LOADS = re.compile(r"\b(load|load_rbd|load_rbds|_load_into_app|_open_file)\(")
+_SHOTS = re.compile(r"\b(shot|_dialog_shot|_shot_\w*)\(")
+
+
+def _starts_afresh(text: str) -> bool:
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    loads, shots = _LOADS.search(code), _SHOTS.search(code)
+    return bool(loads) and (not shots or loads.start() < shots.start())
 
 
 class Block:
@@ -95,7 +104,7 @@ def groups(lines: list[str], blocks: list[Block]) -> list[list[Block]]:
     out: list[list[Block]] = []
     for block in blocks:
         text = "".join(lines[block.start - 1:block.end])
-        if out and not _LOADS.search(text):
+        if out and not _starts_afresh(text):
             out[-1].append(block)
         else:
             out.append([block])

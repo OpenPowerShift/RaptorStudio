@@ -538,8 +538,8 @@
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. Los bloques posteriores al 49.º usan la secuencia común. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -2109,6 +2109,10 @@
       <translation>Copia de recuperación encontrada</translation>
     </message>
     <message>
+      <source>⚠ Auto-save failed</source>
+      <translation>⚠ Error de autoguardado</translation>
+    </message>
+    <message>
       <source>Open Failed</source>
       <translation>No se pudo abrir</translation>
     </message>
@@ -2481,8 +2485,8 @@
       <translation>Deteniendo tras la ejecución actual…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>Este modelo no tiene tasas, parámetros de bloque ni nodos k de n que barrer.</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Este modelo no tiene tasas, parámetros de bloque, nodos k de n ni reservas de repuestos que barrer.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -5181,8 +5185,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Bloques nuevos:</translation>
     </message>
     <message>
-      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (reused after 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
-      <translation>Activado: un bloque que se añade, pega o duplica recibe secuencias aleatorias de fallo y reparación que no usa ningún otro (se reutilizan después de 49 bloques), en lugar de la secuencia compartida que Raptor 7 da a todos los bloques. Así, cambiar un bloque no desplaza los sorteos de los demás. Los bloques que ya están en el modelo conservan las suyas: Datos ▸ Edición masiva ▸ Separar secuencias las cambia.</translation>
+      <source>On: a block you add, paste or duplicate gets failure and repair random streams no other block uses (for up to 49 blocks), instead of the shared stream Raptor 7 gives every block. Changing one block then shifts no other block's draws. Blocks already in the model keep theirs: Data ▸ Bulk Edit ▸ Separate Streams changes those.</source>
+      <translation>Activado: un bloque que se añade, pega o duplica recibe secuencias aleatorias de fallo y reparación que no usa ningún otro (para un máximo de 49 bloques), en lugar de la secuencia compartida que Raptor 7 da a todos los bloques. Así, cambiar un bloque no desplaza los sorteos de los demás. Los bloques que ya están en el modelo conservan las suyas: Datos ▸ Edición masiva ▸ Separar secuencias las cambia.</translation>
     </message>
     <message>
       <source>Working</source>
@@ -6029,14 +6033,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Archivos SVG (*.svg)</translation>
     </message>
     <message>
-      <source>Export Diagram Failed</source>
-      <translation>La exportación del diagrama falló</translation>
-    </message>
-    <message>
-      <source>Diagram SVG export failed</source>
-      <translation>La exportación SVG del diagrama falló</translation>
-    </message>
-    <message>
       <source>PNG Images (*.png)</source>
       <translation>Imágenes PNG (*.png)</translation>
     </message>
@@ -6067,6 +6063,14 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>Workbook export failed</source>
       <translation>La exportación del libro falló</translation>
+    </message>
+    <message>
+      <source>Export Diagram Failed</source>
+      <translation>La exportación del diagrama falló</translation>
+    </message>
+    <message>
+      <source>Diagram SVG export failed</source>
+      <translation>La exportación SVG del diagrama falló</translation>
     </message>
     <message>
       <source>AND</source>
@@ -8035,6 +8039,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Añadir, renombrar o eliminar fases de misión</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Use una tasa guardada o escriba una fórmula (p. ej., "0.00015 * 20000 / 8760  # 0.00015 fallos/km, 20000 km/año")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Definir fases…</translation>
     </message>
@@ -8045,10 +8053,6 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     <message>
       <source>(no parameters)</source>
       <translation>(sin parámetros)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Use una tasa guardada o escriba una fórmula (p. ej., "0.00015 * 20000 / 8760  # 0.00015 fallos/km, 20000 km/año")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -8539,6 +8543,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Bandas Verde/Amarillo y Amarillo/Rojo actualizadas</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Ejecutar no está disponible en este momento</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Solo la usa la capa Eslabón débil; la capa actual del lienzo no utiliza estas bandas. Elija Eslabón débil (métrica propia) en Mostrar para colorear con ellas.</translation>
     </message>
@@ -8899,6 +8907,10 @@ Continue?</source>
       <translation>Puenteado</translation>
     </message>
     <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Marcada: el tiempo en esta fase es tiempo de misión (para la confiabilidad y los fallos de misión)</translation>
+    </message>
+    <message>
       <source>Prior</source>
       <translation>Previa</translation>
     </message>
@@ -9125,6 +9137,10 @@ Continue?</source>
     <message>
       <source>Rendered Markdown preview of the description</source>
       <translation>Vista previa de la descripción con el Markdown aplicado</translation>
+    </message>
+    <message>
+      <source>Preview:</source>
+      <translation>Vista previa:</translation>
     </message>
     <message>
       <source>Used by:</source>
@@ -17355,20 +17371,20 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Su primer modelo: piezas en serie</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>Redundancia: dos bombas son mejores que una</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>Redundancia: un módem satelital junto al módem celular</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>Votación: sobrevivir a la pérdida de motores</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>Votación: seguir volando con cinco de seis motores</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>Espera en frío: el segundo horno</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>Reparación: disponibilidad, MTBDE y MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>Capacidad: flujo a través de la red</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>Espera en frío: generadores que arrancan cuando falla la red</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17387,76 +17403,80 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Las fases cambian lo que se necesita: ambos motores para el despegue</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>Mantenimiento preventivo: la referencia sin programación</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>Dependencias: un convertidor alimenta los dos módems</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>Mantenimiento preventivo: el mismo motor con un plan de MP</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>Jerarquías: tres estaciones en un mismo río</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>Fases: distinta fiabilidad en cada ciclo de lavado</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>Distribuciones: la misma media, distinta dispersión</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>Jerarquías: energía, refrigeración y TI como subsistemas separados</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>Reparación: doce turbinas y la línea de exportación</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>Dependencias: si falla el barista, la máquina queda ociosa</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>Repuestos: plazos de entrega, roturas de stock y pedidos urgentes</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>Eventos: un evento de misión único con una probabilidad</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>Recursos: las turbinas esperan a la grúa y al tiempo</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>Fases, jerarquía, espera en frío y un evento de despacho juntos</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>Espera en frío: fallos de arranque y conmutación manual</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>Transitorios: desgaste de Weibull e inicio de las estadísticas</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>Mantenimiento preventivo: cambiar a tiempo un rodamiento que se desgasta</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>Repuestos y límites de recursos en una larga línea en serie</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>Capacidad: producción perdida, no solo en marcha o parado</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>La misma línea tras una revisión operativa y cambios de repuestos</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>Coste: ingresos perdidos frente al gasto de operación y mantenimiento</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>Suministro propio de repuestos: existencias, reposición y envío urgente</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>Proyecto final: grúa, repuestos y una garantía</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>Distribuciones: una vida constante, sin dispersión</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>Qué pasaría si: comprobar una mejora antes de pagarla</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>Distribuciones: tasa de fallos constante, gran dispersión</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>El Advisor: encontrar lo que está mal en un modelo</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>Distribuciones: desgaste con forma y escala</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>El depurador: seguir una interrupción paso a paso</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>Jerarquías: subsistemas dentro del vehículo</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>Proyecto final: ¿qué ve un quirófano?</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>La misma furgoneta sin jerarquía, para comparar</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>Eventos: un arranque que funciona o falla una vez por demanda</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>Leyes de reparación: distintas distribuciones de reparación según el fallo</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>Dependencias: un fallo que se sortea cuando falla la red</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>Análisis de costes: compra, reparación, inactividad y flujo perdido</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>Fases: fiabilidad de despacho y de misión</translation>
+    </message>
+    <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>Proyecto final: ¿por qué se retuvo el vuelo?</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -18131,8 +18151,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Separar secuencias</translation>
     </message>
     <message>
-      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
-      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. A partir de 49 bloques las secuencias se reutilizan. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
+      <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
+      <translation>Dar a cada bloque que comparte una secuencia aleatoria sus propias secuencias de fallo y reparación, guardadas en el modelo, para que cambiar un bloque no desplace los sorteos de los demás. En un modelo con jerarquías, marque En todas las jerarquías para hacer todos los niveles a la vez. Los bloques posteriores al 49.º usan la secuencia común. Los resultados cambian, y Raptor 7 da los mismos nuevos resultados con el modelo guardado. Para probarlo sin editar el modelo, use la opción Secuencias del panel Ejecutar. Se puede deshacer</translation>
     </message>
     <message>
       <source>Import RBD</source>
@@ -19071,24 +19091,24 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>active un punto de interrupción o corrija el elemento que le falta</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>Farol de acampada</translation>
+      <source>River gauge</source>
+      <translation>Estación de aforo</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>Cafetería</translation>
+      <source>River gauge — two links home</source>
+      <translation>Estación de aforo — dos enlaces</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>Dron</translation>
+      <source>Survey hexacopter</source>
+      <translation>Hexacóptero de topografía</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>Panadería</translation>
+      <source>Wind turbine</source>
+      <translation>Aerogenerador</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>Abastecimiento de agua urbano</translation>
+      <source>Hospital generators</source>
+      <translation>Generadores del hospital</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19107,76 +19127,80 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Vuelo de línea aérea</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>Ciclomotor — sin MP</translation>
+      <source>River gauge — shared converter</source>
+      <translation>Estación de aforo — convertidor compartido</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>Ciclomotor — con MP</translation>
+      <source>Network of gauges</source>
+      <translation>Red de estaciones de aforo</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>Lavadero de coches</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>Estación de aforo — batería, registrador, radio</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>Centro de datos — caso base</translation>
+      <source>Wind farm — first year</source>
+      <translation>Parque eólico — primer año</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>Cafetería — dependencia</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>Parque eólico — repuestos de multiplicadora</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>Espectáculo final</translation>
+      <source>Wind farm — one crane</source>
+      <translation>Parque eólico — una grúa</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>Vuelo de línea aérea — proyecto final</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>Generadores del hospital — conmutación</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>Lavandería</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>Aerogenerador — mantenimiento del rodamiento</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>Línea de producción — tal como se construyó</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>Parque eólico — megavatios</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>Línea de producción — revisada</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>Parque eólico — lo que cuesta una parada</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>Camión de tacos</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>Parque eólico — el contrato de O&amp;M</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>Tostadora — vida fija</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>Parque eólico — tres mejoras</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>Tostadora — exponencial</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>Modelo del hospital — cinco errores</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>Tostadora — Weibull</translation>
+      <source>Hospital model — fixed</source>
+      <translation>Modelo del hospital — corregido</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>Furgoneta de reparto — jerárquica</translation>
+      <source>Hospital theatres</source>
+      <translation>Quirófanos del hospital</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>Furgoneta de reparto — plana</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>Hospital — fallo a la demanda</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>Máquina expendedora</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>Hospital — conmutador de transferencia</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>Abastecimiento de agua urbano — con costes</translation>
+      <source>Airliner hydraulics</source>
+      <translation>Hidráulica de un avión de pasajeros</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>Flota de aviones — salidas retenidas</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
@@ -19249,8 +19273,8 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Una estimación a partir de los datos del modelo con supuestos simplificadores. La respuesta real es la simulación.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Obtenido de la dispersión entre ejecuciones, por lo que lleva un nivel de confianza.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Obtenido de los resultados de las ejecuciones: sus promedios o la dispersión entre ellas. Lleva un nivel de confianza.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -19501,6 +19525,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Ahora no</translation>
     </message>
     <message>
+      <source>auto-save could not write the recovery copy</source>
+      <translation>el autoguardado no pudo escribir la copia de recuperación</translation>
+    </message>
+    <message>
       <source>Keep going</source>
       <translation>Seguir</translation>
     </message>
@@ -19555,6 +19583,34 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>System lost flow cost</source>
       <translation>Coste del flujo perdido del sistema</translation>
+    </message>
+    <message>
+      <source>New spares per order</source>
+      <translation>Repuestos nuevos por pedido</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>Llegan repuestos nuevos cada</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>Tiempo de envío urgente</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>Nivel de pedido</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>Cantidad de pedido</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>Tiempo de entrega SLO</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>Coste de compra del repuesto</translation>
     </message>
     <message>
       <source>Choose a number to sweep.</source>
@@ -19783,6 +19839,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>A3 landscape</source>
       <translation>A3 horizontal</translation>
+    </message>
+    <message>
+      <source>the PDF could not be opened for drawing</source>
+      <translation>no se pudo abrir el PDF para dibujar</translation>
     </message>
     <message>
       <source>Result chart</source>
@@ -20481,6 +20541,10 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>Edit flow field</source>
       <translation>Editar campo de flujo</translation>
+    </message>
+    <message>
+      <source>Link copies to rates</source>
+      <translation>Vincular las copias a las tasas</translation>
     </message>
     <message>
       <source>Update from library</source>
@@ -22011,40 +22075,12 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Pedido rutinario (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>Repuestos nuevos por pedido</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>Llegan repuestos nuevos cada</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>Pedido urgente (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>Tiempo de envío urgente</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>Pedido por nivel de existencias (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>Nivel de pedido</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>Cantidad de pedido</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>Tiempo de entrega SLO</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>Coste de compra del repuesto</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -22253,6 +22289,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>RAPTOR Studio report</source>
       <translation>Informe de RAPTOR Studio</translation>
+    </message>
+    <message>
+      <source>the printer could not be opened</source>
+      <translation>no se pudo abrir la impresora</translation>
     </message>
     <message>
       <source>One run cannot say whether a difference is more than chance. Run more trials to tell.</source>
@@ -22615,8 +22655,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>. Alargue un intervalo de muestreo o desmarque una grabación para reducirlo.</translation>
     </message>
     <message>
-      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (reused after 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
-      <translation>En esta ejecución, cada bloque que comparte una secuencia recibe sus propias secuencias de fallo y de reparación (se reutilizan a partir de 49 bloques), de modo que cambiar un bloque no desplaza los sorteos de los demás. El modelo no se edita. Los resultados dejan de coincidir con los de Raptor 7. raptor run --block-streams separate y el asistente de IA (block_streams) dan las mismas cifras.</translation>
+      <source>For this run, every block that shares a stream gets a failure and repair stream of its own (for up to 49 blocks), so changing one block does not shift the others' draws. The model is not edited. Results no longer match Raptor 7's. raptor run --block-streams separate and the AI Assistant (block_streams) give the same numbers.</source>
+      <translation>En esta ejecución, cada bloque que comparte una secuencia recibe sus propias secuencias de fallo y de reparación (para un máximo de 49 bloques), de modo que cambiar un bloque no desplaza los sorteos de los demás. El modelo no se edita. Los resultados dejan de coincidir con los de Raptor 7. raptor run --block-streams separate y el asistente de IA (block_streams) dan las mismas cifras.</translation>
     </message>
     <message>
       <source>Importance measures cancelled — the simulation results are unaffected</source>
@@ -23021,6 +23061,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Intervalo de mantenimiento más largo que la vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Activador de MP no utilizado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>El reloj de mantenimiento cuenta tiempo de funcionamiento. Si el primero vence después de terminar la ejecución, el ajuste no afecta a los resultados.</translation>
     </message>
@@ -23035,6 +23079,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>El mantenimiento preventivo solo ayuda a un elemento que se desgasta si llega antes de la mayoría de los fallos. Un intervalo de varias veces la vida media rara vez se alcanza.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Un activador solo importa cuando un bloque usa mantenimiento preventivo, tiene marcada la opción «Se activa con un activador de MP» y lo nombra.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -23161,8 +23209,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Caminos en paralelo que son todos necesarios</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Conmutación automática más lenta que la manual</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Un nodo está operativo cuando lo están al menos k de sus n entradas. Con k igual a n, perder cualquiera de ellas lo deja inactivo, así que aquí no hay redundancia.</translation>
+    </message>
+    <message>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Un arranque automático no suele tardar más que uno manual. Un Tiempo automático mayor que el Tiempo manual suele indicar que el valor se escribió en la unidad equivocada, por ejemplo segundos en un campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -23871,6 +23927,14 @@ No está definido para este modelo en este tiempo (por ejemplo, una media infini
       <translation>%1% de los sistemas falla antes de este tiempo</translation>
     </message>
     <message>
+      <source>The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.
+
+%1</source>
+      <translation>No se pudo escribir la copia de recuperación, así que un cierre inesperado perdería sus cambios sin guardar. Guarde el modelo usted mismo.
+
+%1</translation>
+    </message>
+    <message>
       <source>%1 auto-saved recovery copies from a previous session exist.
 
 Open them now?
@@ -24029,6 +24093,10 @@ Keep going with %2?</source>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>vinculado a @%1; haga el barrido de la tasa para mover todos los bloques que la usan</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>Reserva de repuestos  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>
@@ -24491,6 +24559,10 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>%1, parámetro %2 de la distribución %3 de este bloque (unidades según el ajuste de tiempo del modelo)</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Vinculado: %1 da %2. Escriba un número para desvincularlo, o @Tasa para vincularlo a otra tasa.</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 coincidencia(s)</translation>
     </message>
@@ -24661,6 +24733,14 @@ Texto completo: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>se descartaron %1 dependencia(s) de elementos que no se copiaron</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>se añadieron las tasas %1 que usan los campos copiados</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>las tasas %1 no están en este modelo; los campos copiados conservan sus números sin el vínculo</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25469,18 +25549,6 @@ Haga clic para seleccionarlo en el diagrama</translation>
       <translation>Proyecto AWB guardado: %1</translation>
     </message>
     <message>
-      <source>Could not write the SVG to:
-
-%1</source>
-      <translation>No se pudo escribir el SVG en:
-
-%1</translation>
-    </message>
-    <message>
-      <source>Could not write %1</source>
-      <translation>No se pudo escribir %1</translation>
-    </message>
-    <message>
       <source>Could not export the PDF:
 
 %1</source>
@@ -25509,6 +25577,14 @@ Haga clic para seleccionarlo en el diagrama</translation>
 
 %1</source>
       <translation>No se pudo escribir el libro:
+
+%1</translation>
+    </message>
+    <message>
+      <source>Could not write the SVG to:
+
+%1</source>
+      <translation>No se pudo escribir el SVG en:
 
 %1</translation>
     </message>
@@ -25795,6 +25871,10 @@ Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 debe estar entre %2</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Aún no aplicado: %1. %2. Se aplica cuando los demás campos lo hagan válido.</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>
@@ -26141,6 +26221,10 @@ Riesgo residual:
       <translation>No se encontró %1 con id %2 en el lienzo</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Ejecutar no está disponible: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (y %1 más)</translation>
     </message>
@@ -26349,28 +26433,28 @@ Espere a que termine la exportación.</translation>
       <translation>%1: ningún elemento tiene cuota en esta ejecución (ninguna parada del sistema).</translation>
     </message>
     <message>
-      <source>%1 block(s) share a stream pair with another block (there are %2 pairs)</source>
-      <translation>%1 bloque(s) comparten un par de secuencias con otro bloque (hay %2 pares)</translation>
+      <source>%1 block(s) use the common stream (there are %2 pairs)</source>
+      <translation>%1 bloque(s) usan la secuencia común (hay %2 pares)</translation>
     </message>
     <message>
       <source>%1: %2 block(s) change%3.</source>
       <translation>%1: cambian %2 bloque(s)%3.</translation>
     </message>
     <message>
-      <source>, %1 sharing a pair</source>
-      <translation>, %1 comparten un par</translation>
+      <source>, %1 on the common stream</source>
+      <translation>, %1 en la secuencia común</translation>
     </message>
     <message>
-      <source>No further separation is possible; %1 block(s) still share a stream pair</source>
-      <translation>No es posible separar más; %1 bloque(s) siguen compartiendo un par de secuencias</translation>
+      <source>No further separation is possible; %1 block(s) still use the common stream</source>
+      <translation>No es posible separar más; %1 bloque(s) siguen usando la secuencia común</translation>
     </message>
     <message>
       <source>This model has %1 block(s) across %2 hierarchy level(s); there are %3 stream pairs.</source>
       <translation>Este modelo tiene %1 bloque(s) en %2 nivel(es) de jerarquía; hay %3 pares de secuencias.</translation>
     </message>
     <message>
-      <source>, so %1 will share a pair with another block</source>
-      <translation>, así que %1 compartirán un par con otro bloque</translation>
+      <source>, so %1 will use the common stream</source>
+      <translation>, así que %1 usarán la secuencia común</translation>
     </message>
     <message>
       <source>%1 block(s) will change; there are %2 stream pairs%3.</source>
@@ -26385,8 +26469,8 @@ Espere a que termine la exportación.</translation>
       <translation>%1 bloque(s) tienen ahora secuencias aleatorias separadas</translation>
     </message>
     <message>
-      <source>New block streams rolled over: %1</source>
-      <translation>Las secuencias de los bloques nuevos han vuelto a empezar: %1</translation>
+      <source>No stream pairs left: %1</source>
+      <translation>No quedan pares de secuencias: %1</translation>
     </message>
     <message>
       <source>Not available: %1.</source>
@@ -27401,6 +27485,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>%1 recibe mantenimiento cada %2, pero dura %3 de media: la mayoría de las unidades falla antes de que venza su mantenimiento.</translation>
     </message>
     <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>El activador %1 está definido, pero no inicia el mantenimiento de ningún bloque.</translation>
+    </message>
+    <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>
       <translation>%1 está sobrecargado: el trabajo necesita %2 veces los %3 disponibles, así que la cola de reparación crece sin límite.</translation>
     </message>
@@ -27495,6 +27583,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 necesita %2 de sus %3 entradas, es decir, todas: está dibujado en paralelo, pero se comporta como una disposición en serie.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>La conmutación de espera %1 tarda %2 en automático, pero %3 a mano: un arranque automático más lento que uno manual suele ser un error de unidades.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

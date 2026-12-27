@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.api.scenarios.stopping import t_critical
 
 METRICS = ("availability", "reliability", "mdt")
@@ -294,7 +295,7 @@ def optimise_spares(  # noqa: C901, PLR0912
     seed: int | None = None,
     workers: int = 1,
     confidence: float = 0.95,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     progress: Any = None,
     abort: Any = None,
 ) -> dict[str, Any]:

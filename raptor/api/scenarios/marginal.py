@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.api.scenarios.sensitivity import _stat, _values
 
 
@@ -129,7 +130,7 @@ def marginal_value(
     metric: str = "availability",
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     skip: set[str] | None = None,
     progress: Any = None,
     abort: Any = None,

@@ -431,6 +431,21 @@ def build(model: SimulationModel, *, mode: str = "reliability",  # noqa: C901, P
                 f"{len(non_repairable)} block(s) are non-repairable and are "
                 "down at steady state (A_i = 0); a series path through one "
                 "makes the system availability 0")
+        lockstep = [info for info in infos if _fixed_cycle(info)]
+        if len(lockstep) > 1:
+            warnings.append(
+                f"{len(lockstep)} blocks have only Fixed failure and repair "
+                "times, so they can stay in step with each other for ever "
+                "instead of being independent; the simulation can then give "
+                "a different long-run availability")
+    bypassed = _bypassed_hierarchies(model, incoming)
+    if bypassed:
+        warnings.append(
+            "several links, some of them from a block or event, go straight into "
+            + ", ".join(f"hierarchy {name!r}" for name in bypassed)
+            + ". This answer follows the diagram, but the simulation can "
+            "give a different one for this wiring. Bring the links together "
+            "at a node before the hierarchy, and the two agree")
     if model.ignore_start_fail:
         warnings.append(
             "the model ignores start failures; the analytical R(0) still "
@@ -954,6 +969,40 @@ def _index_links(model: SimulationModel):
             raise NotApplicable(
                 f"link {link.object_num} has unknown target {target_kind!r}")
     return incoming, block_in
+
+
+def _fixed_cycle(info: BlockInfo) -> bool:
+    """True when a repairable block's whole up/down cycle is certain."""
+    fixed = int(RngDistribution.FIXED)
+    never = int(RngDistribution.NONE)
+    return (info.kind == "block" and info.repairable
+            and not info.perfect and not info.forced_down
+            and info.fail_code == fixed and info.repair_code == fixed
+            and info.pre_code in (fixed, never)
+            and info.post_code in (fixed, never))
+
+
+def _bypassed_hierarchies(model: SimulationModel, incoming: dict,
+                          ) -> list[str]:
+    """Hierarchies the engine reads differently from the diagram, because a
+    block or event is linked straight into them.
+
+    When the hierarchy leads to one place, the engine, like Raptor 7, sends
+    such an element's failure straight there (`graph.py`, the In-node fix-up).
+    So of several elements side by side it needs all of them, although the
+    diagram needs one (captured in `tests/golden/LadL7Hier`).
+    """
+    names = []
+    for hier in model.hiers_by_id.values():
+        links = incoming.get(hier.in_id, [])
+        if not any(_link_source(link)[0] in ("RBDBlock", "RBDEvent")
+                   for link in links):
+            continue
+        out = model.nodes_by_id.get(hier.out_id)
+        if len(links) > 1 and (
+                out is None or len(out.propagates_to_link_ids) == 1):
+            names.append(hier.name)
+    return names
 
 
 def _link_source(link) -> tuple[str, int]:

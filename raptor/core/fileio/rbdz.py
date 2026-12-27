@@ -33,16 +33,16 @@ from __future__ import annotations
 
 import hashlib
 import json
-import lzma
 import os
 import shutil
 import uuid
 import zipfile
-import zlib
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
+
+from raptor.core.fileio.untrusted import ZIP_READ_ERRORS, load_json, open_zip
 
 FORMAT_ID = "raptor-studio-archive"
 #: ``results/summary.json``'s own format id (not the archive's).
@@ -78,10 +78,8 @@ _CHUNK = 1024 * 1024
 #: A local ZIP header's 32-bit size limit; pass it to force a Zip64 header.
 _ZIP64_LIMIT = (1 << 31) - 1
 
-#: Failures a damaged or unsupported entry can raise while being read:
-#: zlib/LZMA streams report their own errors, and bzip2 raises `OSError`.
-_READ_ERRORS = (zipfile.BadZipFile, RuntimeError, NotImplementedError,
-                EOFError, OSError, zlib.error, lzma.LZMAError)
+#: Failures a damaged or unsupported entry can raise while being read.
+_READ_ERRORS = ZIP_READ_ERRORS
 
 
 #: `write_archive`'s default ``versions_from``: the file being written over.
@@ -428,6 +426,17 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
 # reading
 # ---------------------------------------------------------------------------
 
+def open_archive(source: Any) -> zipfile.ZipFile:
+    """Open an archive (a path or a binary file) for reading. `RbdzError`
+    when it is not a ZIP file or its directory is damaged."""
+    try:
+        return open_zip(source)
+    except zipfile.BadZipFile as exc:
+        name = f"{source}" if isinstance(source, (str, os.PathLike)) else "this"
+        raise RbdzError(
+            f"{name} is not a ZIP archive, or it is damaged ({exc})") from exc
+
+
 def _entries(zf: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
     """Map every readable entry's safe name to its ``ZipInfo``.
 
@@ -461,6 +470,17 @@ def _read_entry(zf: zipfile.ZipFile, info: zipfile.ZipInfo, *,
             f"{what} could not be read from the archive ({exc})") from exc
 
 
+def _open_entry(zf: zipfile.ZipFile, info: zipfile.ZipInfo, *,
+                what: str) -> IO[bytes]:
+    """Open one entry to stream it: an encrypted one, or one whose header is
+    damaged, is refused here as `_read_entry` does."""
+    try:
+        return zf.open(info)
+    except _READ_ERRORS as exc:
+        raise RbdzError(
+            f"{what} could not be read from the archive ({exc})") from exc
+
+
 def _check_manifest(manifest: dict[str, Any]) -> None:
     if manifest.get("format") not in (None, FORMAT_ID):
         raise RbdzError(
@@ -468,7 +488,7 @@ def _check_manifest(manifest: dict[str, Any]) -> None:
             f"{manifest.get('format')!r}")
     try:
         archived_version = int(manifest.get("version") or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise RbdzError("the archive manifest has an invalid version") from None
     if archived_version > VERSION:
         raise RbdzError(
@@ -489,8 +509,8 @@ def _read_manifest(zf: zipfile.ZipFile,
             f"is {MAX_MANIFEST_BYTES:,}")
     raw = _read_entry(zf, info, what=MANIFEST_NAME)
     try:
-        loaded = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        loaded = load_json(raw.decode("utf-8"))
+    except ValueError as exc:
         raise RbdzError("the archive manifest is not valid JSON") from exc
     if not isinstance(loaded, dict):
         raise RbdzError("the archive manifest is not a JSON object")
@@ -525,7 +545,7 @@ def read_archive(path: str | os.PathLike, *, with_results: bool = True,
     """Read an archive's model (always) and result files (when requested)."""
     results: dict[str, str] = {}
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with open_archive(path) as zf:
             entries = _entries(zf)
             if MODEL_NAME not in entries:
                 raise RbdzError(
@@ -594,7 +614,7 @@ def has_result_entries(path: str | os.PathLike) -> bool:
     """True when the archive has any ``results/`` entry (reads the ZIP
     directory only)."""
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with open_archive(path) as zf:
             return any(_safe_name(info.filename).startswith(RESULTS_DIR)
                        for info in zf.infolist() if not info.is_dir())
     except (OSError, zipfile.BadZipFile, RbdzError):
@@ -605,7 +625,7 @@ def results_size(path: str | os.PathLike) -> int:
     """Uncompressed bytes of the archive's result entries; the file's own
     size on disk is what the status bar reports, see the GUI."""
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with open_archive(path) as zf:
             return sum(info.file_size for info in zf.infolist()
                        if not info.is_dir()
                        and _safe_name(info.filename).startswith(RESULTS_DIR))
@@ -618,7 +638,7 @@ def results_stored_size(path: str | os.PathLike) -> int:
     the figure that matters for the file's size on disk. At least 1 when
     there are any result entries, so "holds results" stays true."""
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with open_archive(path) as zf:
             infos = [info for info in zf.infolist()
                      if not info.is_dir()
                      and _safe_name(info.filename).startswith(RESULTS_DIR)]
@@ -640,7 +660,7 @@ def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
     import io
     handle: Any = io.BytesIO(source) if isinstance(source, bytes) else source
     try:
-        with zipfile.ZipFile(handle, "r") as zf:
+        with open_archive(handle) as zf:
             entries = _entries(zf)
             if MODEL_NAME not in entries:
                 raise RbdzError(
@@ -750,7 +770,7 @@ def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
     target = Path(destination)
     target.mkdir(parents=True, exist_ok=True)
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with open_archive(path) as zf:
             entries = _entries(zf)
             _check_unpacked(entries.values(), max_uncompressed_bytes)
             manifest = _read_manifest(zf, entries)
@@ -768,7 +788,9 @@ def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 # Only the archive side of the copy is wrapped: a full disk
                 # must raise its own OSError, not "the archive is damaged".
-                with zf.open(entries[name]) as src, open(dest, "wb") as dst:
+                with _open_entry(zf, entries[name],
+                                 what=f"result file {key!r}") as src, \
+                        open(dest, "wb") as dst:
                     while True:
                         try:
                             chunk = src.read(_CHUNK)

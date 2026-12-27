@@ -18,6 +18,12 @@ from raptor.core.engine.runner import run_simulation_with_reports
 
 MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 
+#: Models that a chapter ships unrunnable on purpose, with the words the
+#: refusal must contain. They pass only if the run is refused that way:
+#: Hospital3 is ch-advisor's colleague's model, whose Gen_A depends on
+#: another path into its cold-standby node (the Advisor's first Problem).
+REFUSED = {"Hospital3.rbds": "This shape is not supported, so it is refused"}
+
 
 def load_any(path):
     with open(path, encoding="utf-8", errors="ignore") as fh:
@@ -52,7 +58,11 @@ def check_one(name, verbose=True, runs=None):
         # report rows rather than the logs. Verified bit-identical.
         logs, eor, final = run_simulation_with_reports(f, runs, collect_logs=False)
     except Exception as exc:  # noqa: BLE001 -- report, don't crash the batch
+        if name in REFUSED and REFUSED[name] in str(exc):
+            return None
         return f"{name}: {exc}"
+    if name in REFUSED:
+        return f"{name}: ran, but the chapter says that it is refused"
     if verbose:
         print("=" * 70)
         print(name, "runs:", len(logs))

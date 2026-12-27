@@ -116,7 +116,7 @@ Terminal:: `raptor optimise pm MODEL`
 
 Opens <<dialog-optimise-maintenance,Optimise maintenance>>, which asks, for each block, whether planned maintenance is worth doing and how often.
 
-Planned replacement can help only when a part wears out, so that an old part is more likely to fail than a new one, and when the planned job is shorter or cheaper than a failure. For a part with a constant failure rate it adds downtime and prevents nothing. Before it simulates, a formula removes those blocks. The best interval is chosen on the same trials that measure it, so its gain is a little optimistic: confirm it in <<cmd-analyse-whatif>>.
+Planned replacement can help only when a part wears out, so that an old part is more likely to fail than a new one, and when the planned job is shorter or cheaper than a failure. For a part with a constant failure rate it adds downtime and prevents nothing. Before it simulates, a formula removes those blocks. A block whose planned maintenance is off is not studied, because the model does not say how long the work takes or what it renews: turn it on and set both. The best interval is chosen on the same trials that measure it, so its gain is a little optimistic: confirm it in <<cmd-analyse-whatif>>.
 
 *See also:* <<ctl-triggers>>, <<analysis-words>>.
 

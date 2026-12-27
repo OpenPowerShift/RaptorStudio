@@ -64,6 +64,10 @@ class _Cascade:
     `apply`, the single entry point every block transition funnels through.
     Reconstructed fresh for every run."""
 
+    #: Only for tests that compare with Raptor 7's output: its rule for a block
+    #: held for maintenance (issue 838), which is wrong.
+    raptor7_pm_hold = False
+
     def __init__(
         self, model: SimulationModel, scheduler: Scheduler, logs: list[str],
         *, end_node: RBDNode | None = None, rng_fail_by_block: dict[int, RandomSource] | None = None,
@@ -231,9 +235,6 @@ class _Cascade:
         #: Source's `SystemStateChange`: any block
         #: transition this instant. Cleared by a full `_check_system_status`.
         self._system_state_changed: bool = False
-        #: True when the most recent phase-change boundary had zero
-        #: improve/degrade transitions -- suppresses repeated-Red emission.
-        self._quiet_phase_boundary: bool = False
         #: True while a `conduct_phase_change` body is in progress (spans
         #: its internal yields), mirroring source's `PhaseChangeInProgress`.
         #: While set, `_schedule_or_check_system_status` must not queue a
@@ -254,6 +255,10 @@ class _Cascade:
         #: any block/event (source's `SystemStateChange`); arms the lazy
         #: end-of-instant status check once the body is done.
         self._phase_change_dirtied = False
+        #: A block changed state while a phase change was in progress.
+        self._changed_during_phase_change = False
+        #: Source's `NodeFailureGroup`: the nodes that went Down during a phase change.
+        self.node_failure_group: dict[int, RBDNode] = {}
         self._give_seq = 0
         #: This run's capacity state (`CapacityState`, None when capacity
         #: analysis is off). `_mark_cap_link_change` sets its
@@ -349,7 +354,6 @@ class _Cascade:
         )
 
     # cascade_dependency.py
-    _dispatch_dependency_wait_gated = cascade_dependency._dispatch_dependency_wait_gated
     _dispatch_dependency = cascade_dependency._dispatch_dependency
     _induce_dependency = cascade_dependency._induce_dependency
     _draw_dependency_action = cascade_dependency._draw_dependency_action
@@ -437,6 +441,13 @@ class _Cascade:
         # monitors but skips CompPMMon, so post-reset MTBM/MTBMs keep
         # counting PMs from the whole run.
         ss.total_red_cost = 0.0
+        # The Red-time split restarts with the Red time it splits: warm-up
+        # repairs left in it put inherent below operational availability
+        # (#699). An outage open now is charged from here on.
+        ss.red_corrective_time = ss.red_pm_time = ss.red_logistics_time = 0.0
+        ss.red_done_time = ss.red_other_time = 0.0
+        if ss.red_cause_since is not None:
+            ss.red_cause_since = sim_time
         # `ZeroInitCost:=TRUE` -- suppress the initial
         # (purchase) cost in the post-reset cost report.
         ss.zero_init_cost = True
@@ -632,7 +643,7 @@ class _Cascade:
                 and block.op_status == BlockStatus.RUNNING):
             # `ChangeBlockState`: a block that stays Cut/Linked but comes back to Running
             # (a repair finished while Cut) marks its cold node for `CheckColds` -- "may need to go to standby".
-            _cold_node = self.model.nodes_by_id[self.model.links_by_id[block.downstream_link_id].connect_to_id]
+            _cold_node = self.model.nodes_by_id[self.model.links_by_id[block.downstream_link_id].landing_node_id]
             if _cold_node.cold_standby:
                 self._cold_change_group.setdefault(_cold_node.id)
         _fail_delta = block_fail_count_delta(old_op_status, block.op_status)
@@ -677,7 +688,7 @@ class _Cascade:
                                   fev=self.fev, dependents=dependents)
 
         link = self.model.links_by_id[block.downstream_link_id]
-        node = self.model.nodes_by_id[link.connect_to_id]
+        node = self.model.nodes_by_id[link.landing_node_id]
         # `ReconfigureNode`'s first arm is gated `(NOT coldStandby) OR
         # (higherCold)`: a cold node whose `higherCold`
         # is set aggregates and logs inline like an ordinary node; only a
@@ -736,14 +747,16 @@ class _Cascade:
             # t=72.300109: Raptor 7's cold promotion comes from the phase change,
             # five hops after the Idle dispatches, not from Attitude's turn).
             _plain = {BlockStatus.RUNNING, BlockStatus.IDLE, BlockStatus.STANDBY}
-            # Entering `PMhold` is not a `CheckColds` site either (`ObtainPMprereqs` calls `ChangeBlockState(PMhold,
-            # )` and goes straight to its `WAIT FOR ... TO Give`, Raptor 7):
-            # `LadL5Full` (real 2026-10-01) logs the cold node's PM line only when the PM begins, a second later.
+            # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 838): a block held for its maintenance crew or spare is
+            # down, so its standby group reacts at once. In Raptor 7 entering `PMhold` is not a `CheckColds` site.
             # A `maintDefer` block entering RepHold goes straight to `WAIT FOR trig TO
             # Fire`: the nodes it marked stay in the group until the next real call site (the DeferPhaseTrigProbe
             # trace: BatteriesNiH's `Repair` start, not Bus_QR's own turn, writes the cold-survey rows).
-            if (not (old_op_status in _plain and block.op_status in _plain) and block.op_status != BlockStatus.PM_HOLD
-                    and not block.run_state.no_cold_check):
+            if (not (old_op_status in _plain and block.op_status in _plain)
+                    and not (self.raptor7_pm_hold and block.op_status == BlockStatus.PM_HOLD)
+                    and not block.run_state.no_cold_check
+                    # `Repair` checks only `IF ((oldStatus<>RepHold) AND coldsAffected)`.
+                    and (old_op_status, block.op_status) != (BlockStatus.REP_HOLD, BlockStatus.REPAIRING)):
                 self._flush_cold_changes(sim_time)
         if self.mission_lines is not None and _fail_delta == 1:
             # `ChangeBlockState`'s tail: a block going down writes
@@ -864,7 +877,7 @@ class _Cascade:
 
         if abs(run_change) + abs(fail_change) == 2:
             link = self.model.links_by_id[event.downstream_link_id]
-            node = self.model.nodes_by_id[link.connect_to_id]
+            node = self.model.nodes_by_id[link.landing_node_id]
             result = reconfigure_node(
                 node, self.model.links_by_id, run_change, fail_change, 0, 0, 0,
                 event.downstream_link_id, sim_time, events_file=True, hier_name=self._hier_names_by_node_id.get(node.id),
@@ -888,7 +901,7 @@ class _Cascade:
         if (fail_change == 1 and self.fev is None
                 and not (event.uses_phasing and self.model.phases)):
             link = self.model.links_by_id[event.downstream_link_id]
-            node = self.model.nodes_by_id[link.connect_to_id]
+            node = self.model.nodes_by_id[link.landing_node_id]
             pd_lines = reconfigure_system(
                 node, self.model.nodes_by_id, self.model.links_by_id, event.downstream_link_id, sim_time, events_file=True,
             )
@@ -945,7 +958,10 @@ class _Cascade:
             node, node_stats, new_status, new_active_status, sim_time,
             weak_analysis=self.model.weak_analysis,
             is_start_or_end_node=node.type_node == 1,
-            hiers_by_id=self.model.hiers_by_id)
+            hiers_by_id=self.model.hiers_by_id,
+            phase_change_in_progress=self.phase_change_in_progress)
+        if self.phase_change_in_progress and new_status is NodeStatus.DOWN:
+            self.node_failure_group[node.id] = node
 
         if node.type_node == 3:
             up_transition = end_node_system_up_transition(prior_status, node.status)
@@ -1037,9 +1053,10 @@ class _Cascade:
                     result = reconfigure_node(
                         downstream_node, self.model.links_by_id, *node_deltas, path_link, sim_time,
                         events_file=True, hier_name=self._hier_names_by_node_id.get(downstream_node.id),
-                        on_link_status_change=self._mark_cap_link_change,
+                        sb_link_rng=self.sb_link_rng, on_link_status_change=self._mark_cap_link_change,
                         mark_cold_changed=self._mark_node_cold_changed,
                         interrupt_switch=self._interrupt_switch_from_reconfigure,
+                        on_cold_link_down=self._demote_running_cold_source,
                     )
                     if result is None or result.log_line is None:
                         continue

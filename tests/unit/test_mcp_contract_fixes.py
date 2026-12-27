@@ -90,3 +90,23 @@ def test_a_background_run_says_when_it_is_attributing(server):
     assert snap["attributing"]["done"] == 4 and snap["phase"] == "done"
     job.state = "running"                    # as a poll mid-replay sees it
     assert job.phase == "attributing"
+
+
+def test_run_results_capacity_lines_are_the_means(server):
+    """`capacity` read the Minimum column of final_results.txt, so the
+    "Mean capacity" in the answer was the worst replication."""
+    from raptor.mcp import tools_run  # noqa: F401
+    spec = json.loads(json.dumps(FULL))
+    spec["experiment"]["trials"] = 20
+    spec["blocks"][0].update(fail_dist="Exponential", fail_params=[20, 0, 0])
+    built = asyncio.run(server.mcp.call_tool(
+        "build_model", {"name": "m", "spec": spec})).structured_content
+    ran = asyncio.run(server.mcp.call_tool(
+        "simulate", {"model_id": built["model_id"], "num_runs": 20}))
+    run_id = ran.structured_content["run_id"]
+    out = asyncio.run(server.mcp.call_tool(
+        "get_run_results", {"run_id": run_id})).structured_content
+    mean = out["metrics"]["Availability"]
+    assert out["capacity"]["Availability"] == pytest.approx(mean, abs=1e-6)
+    per_run = [row["availability"] for row in out["per_run"]]
+    assert min(per_run) < mean   # so the minimum would have been caught

@@ -154,3 +154,25 @@ def test_notes_filter_none_and_comments():
     assert "comment note" in comments and "plain note" not in comments
     all_notes, _ = render_svg(rbd)
     assert 'class="annotations"' in all_notes
+
+
+#: Advance widths in em of the letters below in DejaVu Sans, a wide font that
+#: many Linux viewers use for sans-serif (#461).
+_DEJAVU = {"a": .613, "b": .635, "e": .615, "n": .634, "r": .411, "g": .635,
+           "i": .278, " ": .318, "M": .863, "W": .989, "0": .636, "o": .612}
+
+
+def test_estimated_widths_cover_a_wide_font():
+    for ch, width in _DEJAVU.items():
+        assert text_width(ch, 1.0) >= width - 0.002, ch
+
+
+def test_a_note_that_fits_in_a_narrow_font_keeps_its_end():
+    text = "bearing " * 11 + "at the end"
+    lines = wrap_runs(text, 132, 10.0)
+    rows = len(wrap_runs(text, 132 * 1.1, 10.0))
+    assert rows < len(lines), "the wide estimate needs another line"
+    height = rows * 10.0 * 1.33 + 3
+    shown = wrap_runs(text, 132, 10.0, height)
+    assert len(shown) == rows
+    assert shown[-1][-1][0].endswith("end")

@@ -83,7 +83,12 @@ kind:selector.field=value
 |`block:Pump_A.fail_params=1.5,500` |All the parameters of that distribution, in the order the Inspector shows them. For a Weibull law that is shape, then scale, then location.
 |`'block:12.repair_params[0]=36'` |The first repair parameter of block 12.
 |`rate:MTBF=1200` |A named rate, and so every field linked to it.
+|`pool:Seals.stock=6` |The initial stock of a spare pool.
+|`pool:Seals.slo=true` |Turns the pool's stock-level ordering on. `rso`, `eso` and `slo`, the routine, emergency and stock-level ordering, take `true` or `false` (or `1` or `0`).
+|`pool:Seals.slo_time=24` |The delivery time of a stock-level order, in the model's own unit.
 |===
+
+A spare pool's fields are the ones its *Spare Pools* window edits: `stock`, `rso`, `new_spares`, `arrive_every`, `eso`, `emer_time`, `slo`, `level`, `quantity`, `slo_time`, `spare_cost` and `emer_ship_cost`. Readable names such as `initial_stock`, `stock_level_ordering`, `order_level`, `order_quantity` and `slo_delivery_time` work too, as do the `.rbd` column names. A change that the window would refuse, such as stock-level ordering with an order quantity of 0, is refused.
 
 `raptor help set-paths` lists every field of every kind.
 
@@ -152,7 +157,7 @@ Some commands differ:
 |`-t`, `--length` `T` |Run length for a time-terminated run.
 |`--stop` `KIND[=VALUE]` |time \| failures=N \| cycles=N (default: the model's).
 |`--stats-start` `T` |Start statistics at T.
-|`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table).
+|`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table; a model saved with a new seed each run gets one from 'raptor run', and the other commands keep the fixed table so that they can be repeated).
 |`--block-streams` `model\|separate` |separate: every block that shares a random stream gets its own for this run, as the GUI's Run panel Streams option (the model file is not changed); model: the blocks' own (default: the model's saved choice).
 |`-j`, `--jobs` `N` |Parallel workers (default 1; N>1 is reproducible but not draw-identical to 1).
 |`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept.

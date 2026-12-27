@@ -7,8 +7,10 @@ PyInstaller puts them in the bundle root, which is `sys.prefix` when frozen.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import site
+import stat
 import sys
 import tempfile
 import zipfile
@@ -68,8 +70,8 @@ def help_site_root() -> Path | None:
 
     A checkout (and the local docs build) has ``new_docs/site``.  The wheel
     and installers ship the same tree as ``new_docs/help-site.zip``; extract
-    it once per archive version into the system temp directory so QtWebEngine
-    can follow relative ``file://`` links and load the Lunr index.
+    it once per archive version into a private folder of the user's so
+    QtWebEngine can follow relative ``file://`` links and load the Lunr index.
     """
     for root in candidate_roots():
         site = root / "new_docs" / "site"
@@ -80,24 +82,35 @@ def help_site_root() -> Path | None:
             continue
         try:
             return _extract_help_site(archive)
-        except (OSError, zipfile.BadZipFile):
-            # Unwritable temp dir, a cache owned by another user, a damaged
-            # archive: report the bundle as missing rather than breaking the
-            # import of the Help viewer.
+        except (OSError, RuntimeError, zipfile.BadZipFile):
+            # An unwritable or missing home folder, a cache owned by another
+            # user, a damaged archive: report the bundle as missing rather
+            # than breaking the import of the Help viewer.
             continue
     return None
 
 
+def _private_help_dir() -> Path:
+    """The user's own folder for the unpacked Help, mode 0700. Never the
+    shared temporary folder: another user could put their pages there first.
+    Raises `PermissionError` when, on POSIX, the folder is a link or is not
+    owned by this user."""
+    from raptor.core.state_dir import state_dir
+    folder = state_dir("help")
+    if os.name == "posix":
+        info = os.lstat(folder)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
+            raise PermissionError(f"{folder} does not belong to this user")
+        os.chmod(folder, 0o700)
+    return folder
+
+
 def _extract_help_site(archive: Path) -> Path:
-    """Extract *archive* into a per-user cache, atomically per version."""
-    import getpass
-    import os
+    """Extract *archive* into a private per-user folder, atomically per
+    version."""
     stamp = f"{archive.stat().st_mtime_ns}-{archive.stat().st_size}"
-    try:
-        user = getpass.getuser()
-    except Exception:  # noqa: BLE001 - no login name: fall back to uid
-        user = str(getattr(os, "getuid", lambda: "user")())
-    cache = Path(tempfile.gettempdir()) / f"raptor-studio-help-{user}"
+    folder = _private_help_dir()
+    cache = folder / "site"
     marker = cache / ".archive"
     try:
         if ((cache / "raptor-studio" / "index.html").is_file()
@@ -107,8 +120,7 @@ def _extract_help_site(archive: Path) -> Path:
         pass
     # Extract beside the cache and swap it in, so a second instance never
     # sees a half-written tree.
-    staging = Path(tempfile.mkdtemp(prefix=cache.name + "-",
-                                    dir=cache.parent))
+    staging = Path(tempfile.mkdtemp(prefix="site-", dir=folder))
     try:
         with zipfile.ZipFile(archive) as zf:
             zf.extractall(staging)

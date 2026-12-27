@@ -173,13 +173,21 @@ def get_run_section(run_id: str, section: str) -> str:
 def get_chapter(chapter: str) -> str:
     """Read a chapter of the tutorial book (new_docs/chapters/*.adoc).
 
-    The special name ``mcp-guide`` returns this chapter's MCP guide instead.
+    ``mcp-guide`` returns the User Guide chapter on working with an
+    assistant; ``mcp`` and ``guide`` return the MCP server guide
+    (docs/MCP.md: setup, options, task recipes).
     """
-    if chapter.lower() in ("mcp-guide", "mcp", "guide", "ch16-mcp"):
+    if chapter.lower() in ("mcp-guide", "ch16-mcp"):
         guide = CHAPTERS / "ch16-mcp.adoc"
         if guide.is_file():
             return _cap_text(guide.read_text(encoding="utf-8", errors="replace"),
                              what="chapter")
+    if chapter.lower() in ("mcp", "guide", "mcp-docs"):
+        server_guide = REPO / "docs" / "MCP.md"
+        if server_guide.is_file():
+            return _cap_text(
+                server_guide.read_text(encoding="utf-8", errors="replace"),
+                what="chapter")
     if chapter.lower() in ("rbds", "rbds-format", "rbds_format", "format"):
         fmt = REPO / "docs" / "RBDS_FORMAT.md"
         if fmt.is_file():
@@ -197,7 +205,7 @@ def get_chapter(chapter: str) -> str:
     raise FileNotFoundError(
         f"chapter {chapter!r} not found; available: "
         + (", ".join(available) or "(docs are not installed)")
-        + ", mcp-guide, rbds-format"
+        + ", mcp-guide, mcp, rbds-format"
     )
 
 

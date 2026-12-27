@@ -42,23 +42,72 @@ _ELEMENT_KINDS = {
     "hier": "Hier", "hierarchy": "Hier", "link": "Link",
 }
 
+#: Spare-pool fields: the names the file format uses (`rbds._POOL_MAP`),
+#: one per field of the Spare Pools window. Only `stock`, `level`,
+#: `new_spares`, `arrive_every` and the costs worked, so the ordering
+#: strategies could be changed only in the window (#824).
+_POOL_FIELDS = {
+    "stock": "Stock", "rso": "RSO", "new_spares": "NewSp",
+    "arrive_every": "ArriveEvery", "eso": "ESO", "emer_time": "EmerTime",
+    "slo": "SLO", "level": "Level", "quantity": "Quan",
+    "slo_time": "SLOTime", "spare_cost": "SpCost",
+    "emer_ship_cost": "emerShipCost",
+}
+#: Readable names for the same fields, after the Spare Pools window's
+#: labels, as `block:` takes `probability` for `a_prob`.
+_POOL_ALIASES = {
+    "initial_stock": "Stock", "routine_ordering": "RSO",
+    "emergency_ordering": "ESO", "emergency_time": "EmerTime",
+    "emergency_shipping_cost": "emerShipCost",
+    "stock_level_ordering": "SLO", "order_level": "Level",
+    "order_quantity": "Quan", "slo_delivery_time": "SLOTime",
+}
+_RESOURCE_FIELDS = {"units": "NumIn", "num_in": "NumIn",
+                    "spare_cost": "SpareCost",
+                    "fixed_per_use": "FixedPerUse",
+                    "per_time_unit": "PerTimeUnit"}
+
 #: Pools and crews have their own sections; a path names a row and a column.
 _AUX_KINDS: dict[str, tuple[str, dict[str, str]]] = {
-    "pool": ("SPARE_POOL_DATA", {"stock": "Stock",
-                                  "new_spares": "NewSp",
-                                  "arrive_every": "ArriveEvery",
-                                  "level": "Level",
-                                  "spare_cost": "SpCost",
-                                  "emer_ship_cost": "emerShipCost"}),
-    "resource": ("RESOURCE_DATA", {"units": "NumIn", "num_in": "NumIn",
-                                   "spare_cost": "SpareCost",
-                                   "fixed_per_use": "FixedPerUse",
-                                   "per_time_unit": "PerTimeUnit"}),
+    "pool": ("SPARE_POOL_DATA", {**_POOL_FIELDS, **_POOL_ALIASES}),
+    "resource": ("RESOURCE_DATA", _RESOURCE_FIELDS),
 }
+#: The fields an error lists and `raptor help set-paths` shows; the
+#: aliases and the .rbd column names work too.
+_AUX_LISTED = {"pool": _POOL_FIELDS, "resource": _RESOURCE_FIELDS}
 #: The pool and resource columns that are money: any number from 0, not a
 #: whole count (#651).
 _AUX_MONEY = {"SpCost", "emerShipCost", "SpareCost", "FixedPerUse",
               "PerTimeUnit"}
+#: Spare-pool on/off strategies, stored 1 or 0.
+_AUX_FLAGS = {"RSO", "ESO", "SLO"}
+#: Spare-pool times, in the model's own unit: any number from 0.
+_AUX_TIMES = {"ArriveEvery", "EmerTime", "SLOTime"}
+_FLAG_WORDS = {"true": True, "yes": True, "on": True,
+               "false": False, "no": False, "off": False}
+
+
+def aux_column(kind: str, field: str) -> str | None:
+    """The column a `pool:`/`resource:` field names: a file-format name
+    (`slo_time`), a readable alias (`order_level`) or the .rbd column
+    (`SLOTime`, in any case). None for a field it does not know."""
+    columns = _AUX_KINDS[kind][1]
+    if field in columns:
+        return columns[field]
+    low = field.lower()
+    if low in columns:
+        return columns[low]
+    return next((col for col in columns.values() if col.lower() == low),
+                None)
+
+
+def _unknown_aux(kind: str, field: str) -> PathError:
+    names = ", ".join(sorted(_AUX_LISTED[kind]))
+    extra = ("; readable names such as " + ", ".join(sorted(_POOL_ALIASES))
+             + " and the .rbd column names also work"
+             if kind == "pool" else "; the .rbd column names also work")
+    return PathError(f"unknown {kind} field {field!r}; use one of {names}"
+                     f"{extra}")
 
 #: `system.<name>` -> `configure_system` keyword.
 SYSTEM_FIELDS = {
@@ -257,13 +306,15 @@ def _apply_aux(workspace: Workspace, model_id: str, p: ParsedPath,
                value: Any, path_text: str) -> dict:
     """Change a spare pool's stock or a crew pool's units, or one of
     their prices."""
-    section, columns = _AUX_KINDS[p.kind]
-    column = columns.get(p.field)
+    section = _AUX_KINDS[p.kind][0]
+    column = aux_column(p.kind, p.field)
     if column is None:
-        raise PathError(
-            f"unknown {p.kind} field {p.field!r}; use one of "
-            f"{', '.join(sorted(columns))}")
-    if column in _AUX_MONEY:
+        raise _unknown_aux(p.kind, p.field)
+    if column in _AUX_FLAGS:
+        return _apply_aux_cell(workspace, model_id, p, section, column,
+                               "1" if _flag(value, path_text) else "0",
+                               path_text)
+    if column in _AUX_MONEY or column in _AUX_TIMES:
         return _apply_aux_cell(workspace, model_id, p, section, column,
                                _money(value, path_text), path_text)
     try:
@@ -280,6 +331,19 @@ def _apply_aux(workspace: Workspace, model_id: str, p: ParsedPath,
                            path_text)
 
 
+def _flag(value: Any, path_text: str) -> bool:
+    """An on/off strategy: true/false, yes/no, on/off or 1/0."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+    word = _FLAG_WORDS.get(str(value).strip().lower())
+    if word is None:
+        raise PathError(f"{path_text}: {value!r} is not on or off; "
+                        "use true or false (or 1 or 0)")
+    return word
+
+
 def _money(value: Any, path_text: str) -> float:
     try:
         amount = float(value)
@@ -291,7 +355,7 @@ def _money(value: Any, path_text: str) -> float:
 
 
 def _apply_aux_cell(workspace: Workspace, model_id: str, p: ParsedPath,
-                    section: str, column: str, value: int | float,
+                    section: str, column: str, value: int | float | str,
                     path_text: str) -> dict:
     rbd = workspace.get(model_id).rbd
     if section not in rbd.sections:
@@ -299,14 +363,32 @@ def _apply_aux_cell(workspace: Workspace, model_id: str, p: ParsedPath,
     rows = rbd.section(section).rows
     for row in rows:
         if str(row.get("PoolName", "")).strip() == p.selector.strip():
+            new = dict(row)
             if isinstance(value, float):
                 from raptor.core.fileio.rbds import number_cell
-                row[column] = number_cell(row.get(column), value)
+                new[column] = number_cell(row.get(column), value)
             else:
-                row[column] = str(value)
+                new[column] = str(value)
+            _check_pool_row(section, row, new, path_text)
+            row[column] = new[column]
             workspace.save(model_id)
+            if column in _AUX_FLAGS:
+                value = int(value)
             return {"path": path_text, "value": value, "applied": [p.field]}
     raise PathError(f"{p.kind} {p.selector!r} not found")
+
+
+def _check_pool_row(section: str, old: dict, new: dict,
+                    path_text: str) -> None:
+    """Refuse a change the Spare Pools or Resource Pools window would
+    refuse: turning SLO on with an order quantity of 0, say. Only a
+    problem the change makes counts; one the row had already does not
+    stop an edit to another field."""
+    from raptor.core.input_rules import dialog_row_violations
+    before = {v.key for v in dialog_row_violations(section, old)}
+    for violation in dialog_row_violations(section, new):
+        if violation.key not in before:
+            raise PathError(f"{path_text}: {violation.message}")
 
 
 def _merge_params(workspace: Workspace, model_id: str, selector: str,
@@ -437,19 +519,24 @@ def get_value(workspace: Workspace, model_id: str,  # noqa: C901, PLR0912
             raise PathError(f"no rate named {p.selector!r}")
         return rbd.rates[idx]
     if p.kind in _AUX_KINDS:
-        section, columns = _AUX_KINDS[p.kind]
-        column = columns.get(p.field)
+        section = _AUX_KINDS[p.kind][0]
+        column = aux_column(p.kind, p.field)
         if column is None:
-            raise PathError(f"unknown {p.kind} field {p.field!r}")
+            raise _unknown_aux(p.kind, p.field)
         if section not in rbd.sections:
             raise PathError(f"this model has no {section.lower()} rows")
         for row in rbd.section(section).rows:
             if str(row.get("PoolName", "")).strip() == p.selector.strip():
+                if column in _AUX_FLAGS:       # 1 or 0, as block flags read
+                    from raptor.core.fileio.typed import cell_truthy
+                    return int(cell_truthy(row.get(column)))
                 try:
                     amount = float(row.get(column) or 0)
                 except (TypeError, ValueError):
                     return row.get(column)
-                return amount if column in _AUX_MONEY else int(amount)
+                if column in _AUX_MONEY or column in _AUX_TIMES:
+                    return amount
+                return int(amount)
         raise PathError(f"{p.kind} {p.selector!r} not found")
     selector = (f"{_ELEMENT_KINDS[p.kind]}:{p.selector}"
                 if p.selector.isdigit() else p.selector)
@@ -491,6 +578,10 @@ def _readable(section: str, column: str, value: Any) -> Any:
     return int(number) if number.is_integer() and "." not in str(value) else number
 
 
+def _pool_field(column: str) -> str:
+    return next(f for f, c in _POOL_FIELDS.items() if c == column)
+
+
 def _settable() -> dict[str, list[str]]:
     from raptor.api.build import settable_fields
     return settable_fields()
@@ -522,6 +613,9 @@ def help_text() -> str:
         "",
         "FIELDS BY KIND (friendly names; the .rbd file's column names and indexed forms such as repair_params[0] also work)",
         *(f"  {kind.lower():6}  " + ", ".join(names) for kind, names in _settable().items()),
+        *(f"  {kind:6}  " + ", ".join(sorted(names)) for kind, names in _AUX_LISTED.items()),
+        "  pool aliases  " + ", ".join(f"{a} ({_pool_field(c)})" for a, c in sorted(_POOL_ALIASES.items())),
+        "  pool rso, eso and slo are on or off: true or false (or 1 or 0)",
         "",
         "VALUES",
         "  numbers, a,b,c lists, true/false, distribution names "

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 import xlsxwriter
 from xlsxwriter.format import Format
@@ -208,9 +208,9 @@ def _sheet(book: xlsxwriter.Workbook, plan: WorkbookPlan, sp: SheetPlan,
     _print_setup(ws, plan, sp)
 
 
-def render_xlsx(path: Path, plan: WorkbookPlan) -> None:
-    """Write `plan` to `path` as an ``.xlsx`` workbook."""
-    book = xlsxwriter.Workbook(str(path), {
+def render_xlsx(out: IO[bytes], plan: WorkbookPlan) -> None:
+    """Write `plan` to `out` as an ``.xlsx`` workbook."""
+    book = xlsxwriter.Workbook(out, {
         "strings_to_numbers": False, "strings_to_formulas": False,
         "strings_to_urls": False, "nan_inf_to_errors": False})
     try:

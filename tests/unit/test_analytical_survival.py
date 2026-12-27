@@ -75,6 +75,37 @@ def test_mean_matches_engine_draws(name, code, params, times):
     assert empirical == pytest.approx(expected, rel=0.05), name
 
 
+@pytest.mark.parametrize("code,params", [
+    (Distribution.NORMAL, [0.5, 1.0]),
+    (Distribution.NORMAL, [-1.0, 1.0]),
+    (Distribution.LAPLACE, [2.0, 1.0]),
+    (Distribution.LAPLACE, [2.0, -1.0]),
+    (Distribution.EXTREME_VALUE, [2.0, 1.0]),
+    (Distribution.UNIFORM_REAL, [-1.0, 2.0]),
+    (Distribution.TRIANGULAR, [-2.0, 1.0, 3.0]),
+    (Distribution.EXPONENTIAL, [3.0, -2.0]),
+    (Distribution.WEIBULL, [2.0, 3.0, -2.0]),
+    (Distribution.GAMMA, [2.0, 1.0, -1.5]),
+    (Distribution.PEARSON5, [4.0, 6.0, -2.0]),
+    (Distribution.EMPIRICAL, [-3.0, -1.0, 2.0, 5.0]),
+])
+def test_mean_counts_negative_draws_as_zero(code, params):
+    """The engine turns a negative draw into 0.000001, so the mean time is
+    E[max(X, 0)]. The law's own mean misses that by more than 5 standard
+    errors in every case here."""
+    rng = RandomGen(stream=RaptorStream(seed=7654321))
+    draws = [rng.draw_number(code, params) for _ in range(50_000)]
+    mean = sum(draws) / len(draws)
+    error = math.sqrt(sum((v - mean) ** 2 for v in draws)) / len(draws)
+    assert abs(survival.mean(int(code), params) - mean) <= 4.0 * error
+    assert abs(survival._mean(int(code), params) - mean) > 5.0 * error
+
+
+def test_mean_is_unchanged_when_draws_are_never_negative():
+    assert survival.mean(int(Distribution.NORMAL), [100.0, 10.0]) == 100.0
+    assert survival.mean(int(Distribution.WEIBULL), [1.0, 50.0, 3.0]) == 53.0
+
+
 def test_fixed_and_none():
     assert survival.sf(int(Distribution.FIXED), [10.0], 9.999) == 1.0
     assert survival.sf(int(Distribution.FIXED), [10.0], 10.0) == 0.0

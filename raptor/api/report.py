@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from raptor.api.report_html import Figure, ReportContent, build_html, write_pdf
+from raptor.core.atomic_io import atomic_write, atomic_write_text
 
 #: What a report can carry, in the GUI dialog's order.
 SECTIONS = ("diagram", "story", "results", "data_tables")
@@ -174,9 +175,11 @@ def write_report(workspace: Any, run_id: str, path: str | Path, *,
             document = build_html(report_content(
                 workspace, run_id, title=title, sections=sections,
                 image_dir=folder))
-            write_pdf(document, out, folder)
+            made = folder / "report.pdf"
+            write_pdf(document, made, folder)
+            atomic_write(out, made.read_bytes())
     else:
-        out.write_text(build_html(report_content(
+        atomic_write_text(out, build_html(report_content(
             workspace, run_id, title=title, sections=sections,
-            inline_images=True)), encoding="utf-8")
+            inline_images=True)))
     return out

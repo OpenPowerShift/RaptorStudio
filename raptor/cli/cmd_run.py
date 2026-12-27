@@ -6,10 +6,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    FORMATS, add_run_options, eprint, emit_json, open_model,
-    parse_duration, require_runnable, workspace_for, write_text,
+    FORMATS, add_run_options, duration_text, eprint, emit_json, open_model,
+    parse_duration, require_runnable, resolve_metrics, workspace_for,
+    write_text,
 )
 from raptor.cli.exitcodes import CliError
 from raptor.cli.runopts import apply_run_options
@@ -175,6 +177,11 @@ def run_model(ws: Any, model_id: str, args: Any, *,
     applied = apply_run_options(ws, model_id, args)
     warns = require_runnable(ws, model_id, strict=getattr(args, "strict", False))
     timeout = parse_duration(args.timeout)
+    asked = getattr(args, "seed", None)
+    seed = api_run.seed_for_run(ws.get(model_id).rbd, asked)
+    if seed is not None and asked is None:
+        eprint(f"note: the model's saved Seed is \"New each run\": this run uses "
+               f"seed {seed}; repeat it with --seed {seed}")
     progress = _progress_callback(getattr(args, "progress", "auto"))
     kwargs = dict(
         num_runs=None, run_length=None,
@@ -184,7 +191,7 @@ def run_model(ws: Any, model_id: str, args: Any, *,
         # model's own Recording settings decide, as they do in the GUI.
         availability_plot=True if "ao-plot" in (wanted or ()) else None,
         interim_cost=True if "interim-cost" in (wanted or ()) else None,
-        confirm_long_run=True, validated=True, seed=getattr(args, "seed", None),
+        confirm_long_run=True, validated=True, seed=seed,
         progress=progress,
         setup_progress=_setup_callback(getattr(args, "progress", "auto")))
     precision = getattr(args, "precision", None)
@@ -331,12 +338,17 @@ def insight_callback(mode: str):
     return cb
 
 
+#: `--timeout` of a study when it is not given.
+STUDY_TIMEOUT = duration_text(DEFAULT_STUDY_TIMEOUT_S)
+
+
 def add_study_progress(parser: Any) -> None:
     """`--progress` and `--timeout` for a study (what-if, sensitivity, an
     optimiser)."""
     parser.add_argument(
-        "--timeout", metavar="DURATION", default="30m",
-        help="stop the study after DURATION, e.g. 90s, 10m (default 30m); "
+        "--timeout", metavar="DURATION", default=STUDY_TIMEOUT,
+        help="stop the study after DURATION, e.g. 90s, 10m "
+             f"(default {STUDY_TIMEOUT}); "
              "what it measured by then is reported and marked partial")
     parser.add_argument(
         "--progress", choices=("auto", "bar", "json", "none"), default="auto",
@@ -347,7 +359,7 @@ def add_study_progress(parser: Any) -> None:
 def study_timeout(args: Any) -> float:
     """`--timeout` in seconds, as the study APIs' `timeout_s`."""
     from raptor.cli.common import parse_duration
-    return parse_duration(getattr(args, "timeout", None) or "30m")
+    return parse_duration(getattr(args, "timeout", None) or STUDY_TIMEOUT)
 
 
 def study_progress(args: Any):
@@ -547,26 +559,6 @@ def _summary(doc: dict, metrics: Any, fmt: str) -> str:
     return summary_text(doc, metrics) + "\n"
 
 
-def _resolve_metrics(metrics: list[str] | None, summary: dict
-                     ) -> list[str] | None:
-    """`--metrics` names matched to the summary's, ignoring case. A name
-    the run does not have used to give an empty table and exit 0."""
-    if not metrics:
-        return metrics
-    known = {name.lower(): name for name in summary}
-    found = [known[m.lower()] for m in metrics if m.lower() in known]
-    unknown = [m for m in metrics if m.lower() not in known]
-    if unknown:
-        listing = ", ".join(summary)
-        if not found:
-            raise CliError(f"--metrics: no metric named "
-                           f"{', '.join(unknown)}; this run has: {listing}",
-                           X.USAGE)
-        eprint(f"warning: --metrics: no metric named {', '.join(unknown)} "
-               f"(this run has: {listing})")
-    return found
-
-
 def run_command(args: Any) -> int:
     wanted = _wanted_reports(args.report)
     metrics = [m.strip() for m in args.metrics.split(",")] if args.metrics \
@@ -605,7 +597,7 @@ def run_command(args: Any) -> int:
             eprint(f"warning: nothing written to {args.output}: {why}")
         doc = results_document(result, ws, model_id, args.model, applied,
                                warns, files, args)
-        metrics = _resolve_metrics(metrics, doc["summary"])
+        metrics = resolve_metrics(metrics, doc["summary"], "--metrics")
         if summary_path is not None:
             write_text(summary_path, _summary(doc, metrics, args.format))
         if args.json_path:

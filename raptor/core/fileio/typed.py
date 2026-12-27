@@ -15,6 +15,7 @@ before trusting them for anything that matters.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, cast
 
 from raptor.core.model import (
@@ -57,9 +58,23 @@ _SPARING_TYPE_BY_NAME = {
 SPARING_TYPE_TO_FILE_STRING = {v: k for k, v in _SPARING_TYPE_BY_NAME.items()}
 
 
+class CellError(ValueError):
+    """A cell that does not hold what its column needs, so the row cannot
+    become a model object. `column` names it."""
+
+    def __init__(self, column: str, value: object, wanted: str) -> None:
+        super().__init__(f"{column} {str(value)[:40]!r} must be {wanted}.")
+        self.column = column
+
+
 def _f(row: dict[str, str], key: str, default: float = 0.0) -> float:
     v = row.get(key)
-    return float(v) if v not in (None, "") else default
+    if v is None or v == "":
+        return default
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        raise CellError(key, v, "a number") from None
 
 
 def _i(row: dict[str, str], key: str, default: int = 0) -> int:
@@ -176,7 +191,10 @@ def _block_event_phase_columns(row: dict[str, str]) -> tuple[list[str], list[flo
     for key in keys:
         code, _, value = row[key].partition(":")
         types.append(code.strip())
-        values.append(float(value.strip()))
+        try:
+            values.append(float(value.strip()))
+        except ValueError:
+            raise CellError(key, row[key], "a phase status and a number, as in 'A: 1.000'") from None
     return types, values
 
 
@@ -194,7 +212,10 @@ def _node_phase_column(row: dict[str, str]) -> list[int]:
         elif token == "L":
             result.append(0)
         else:
-            result.append(int(token))
+            try:
+                result.append(int(token))
+            except ValueError:
+                raise CellError(key, token, "a whole number, C or L") from None
     return result
 
 
@@ -211,7 +232,10 @@ def _distribution_values(row: dict, dist_col: str, points_key: str, param_prefix
     (`rbd._read_empirical_points`; the three parameter columns are 0 then)."""
     points = row.get(points_key)
     if points and _i(row, dist_col) == 16:
-        return [float(p) for p in points.split()]
+        try:
+            return [float(p) for p in points.split()]
+        except ValueError:
+            raise CellError(points_key, points, "a list of numbers") from None
     return [_f(row, f"{param_prefix}{n}") for n in (1, 2, 3)]
 
 
@@ -400,6 +424,15 @@ def node_from_row(row: dict[str, str]) -> RBDNode:
     )
 
 
+def _sys_streams(row: dict[str, str]) -> list[int]:
+    """`SysStreamsArray`: the random stream of each system-level use."""
+    text = row.get("SysStreamsArray", "")
+    try:
+        return [int(v) for v in text.split()]
+    except ValueError:
+        raise CellError("SysStreamsArray", text, "a list of whole numbers") from None
+
+
 def system_config_from_row(row: dict[str, str]) -> SystemConfig:
     """`SYSTEM_DATA` row -> `SystemConfig`."""
     return SystemConfig(
@@ -414,7 +447,7 @@ def system_config_from_row(row: dict[str, str]) -> SystemConfig:
         zoom_val=_f(row, "zoomVal"),
         units=_s(row, "units"),
         graphics_use=_s(row, "graphicsUse"),
-        sys_streams=[int(v) for v in row.get("SysStreamsArray", "").split()],
+        sys_streams=_sys_streams(row),
         x_origin=_f(row, "xOrigin"),
         y_origin=_f(row, "yOrigin"),
         show_neg_err_msg=_b(row, "ShowNegErrMsg"),
@@ -550,3 +583,34 @@ def phase_from_row(row: dict[str, str]) -> Phase:
         dist=_i(row, "Dist", 19),
         params=[_f(row, "Param1"), _f(row, "Param2"), _f(row, "Param3")],
     )
+
+
+#: The conversion `load_model` applies to each section's rows.
+_CONVERTERS: dict[str, Callable[[dict[str, str]], object]] = {
+    "SYSTEM_DATA": system_config_from_row,
+    "HIERARCHY_DATA": hier_from_row,
+    "BLOCK_DATA": block_from_row,
+    "EVENT_DATA": event_from_row,
+    "NODE_DATA": node_from_row,
+    "LINK_DATA": link_from_row,
+    "SPARE_POOL_DATA": spare_pool_from_row,
+    "RESOURCE_DATA": resource_pool_from_row,
+    "PHASES": phase_from_row,
+    "TRIGGERS": trigger_from_row,
+}
+
+
+def cell_errors(section: str, row: dict[str, str]) -> list[CellError]:
+    """Every cell that stops one row of `section` becoming a model object,
+    found by converting it: the rule cannot disagree with the run."""
+    convert = _CONVERTERS.get(section)
+    found: list[CellError] = []
+    while convert is not None:
+        try:
+            convert(row)
+        except CellError as exc:
+            found.append(exc)                 # read on without that cell
+            row = {column: cell for column, cell in row.items() if column != exc.column}
+        else:
+            break
+    return found

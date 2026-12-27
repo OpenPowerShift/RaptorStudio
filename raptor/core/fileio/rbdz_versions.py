@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio import rbdz as _z
+from raptor.core.fileio.untrusted import load_json
 from raptor.core.fileio.version_edits import (
     KIND_BEFORE_RESTORE, KIND_MANUAL, KINDS, NewVersion, VersionEdits,
     new_id as _new_id, now as _now, valid_id)
@@ -166,8 +167,8 @@ def _index_rows(zf: zipfile.ZipFile, entries: dict[str, zipfile.ZipInfo]
             f"{MAX_INDEX_BYTES:,}")
     raw = _z._read_entry(zf, info, what=INDEX_NAME)
     try:
-        doc = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        doc = load_json(raw.decode("utf-8"))
+    except ValueError as exc:
         raise _z.RbdzError("the versions index is not valid JSON") from exc
     if not isinstance(doc, dict) or not isinstance(doc.get("versions"), list):
         raise _z.RbdzError("the versions index is not a version list")
@@ -175,7 +176,7 @@ def _index_rows(zf: zipfile.ZipFile, entries: dict[str, zipfile.ZipInfo]
         if int(doc.get("version") or 0) > INDEX_VERSION:
             raise _z.RbdzError(
                 "the versions were written by a newer RAPTOR Studio")
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise _z.RbdzError("the versions index has an invalid version") \
             from None
     return [row for row in doc["versions"] if isinstance(row, dict)]
@@ -230,7 +231,7 @@ class _Source:
 
 def _open_source(path: str | os.PathLike) -> _Source:
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with _z.open_archive(path) as zf:
             entries = _z._entries(zf)
             versions, groups = _read_versions(zf, entries)
     except zipfile.BadZipFile as exc:
@@ -255,7 +256,7 @@ def find_version(path: str | os.PathLike, vid: str) -> ArchiveVersion:
 
 def read_version_model(path: str | os.PathLike, vid: str) -> str:
     """A version's model text."""
-    with zipfile.ZipFile(path, "r") as zf:
+    with _z.open_archive(path) as zf:
         entries = _z._entries(zf)
         _versions, groups = _read_versions(zf, entries)
         group = groups.get(vid)
@@ -283,7 +284,7 @@ def extract_version_results(path: str | os.PathLike, vid: str,
     out: dict[str, Path] = {}
     target = Path(destination)
     target.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "r") as zf:
+    with _z.open_archive(path) as zf:
         entries = _z._entries(zf)
         _versions, groups = _read_versions(zf, entries)
         group = groups.get(vid)
@@ -296,7 +297,9 @@ def extract_version_results(path: str | os.PathLike, vid: str,
         for key in sorted(group.results):
             dest = target / key
             dest.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(group.results[key]) as src, open(dest, "wb") as dst:
+            with _z._open_entry(zf, group.results[key],
+                                what=f"result file {key!r} of version {vid}"
+                                ) as src, open(dest, "wb") as dst:
                 while True:
                     try:
                         chunk = src.read(_z._CHUNK)
@@ -332,7 +335,7 @@ def model_digest(path: str | os.PathLike) -> str:
     """SHA-256 of the archive's own ``model.rbds`` (what a version made from
     it records as `model_hash`); "" when unreadable."""
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with _z.open_archive(path) as zf:
             entries = _z._entries(zf)
             info = entries.get(_z.MODEL_NAME)
             if info is None or info.file_size > _z.MAX_MODEL_BYTES:
@@ -455,7 +458,7 @@ def _raw(source: _Source, info: zipfile.ZipInfo) -> tuple[str, zipfile.ZipInfo]:
 
 
 def _read_text_raw(path: str, info: zipfile.ZipInfo) -> bytes:
-    with zipfile.ZipFile(path, "r") as zf:
+    with _z.open_archive(path) as zf:
         return _z._read_entry(zf, info, what=info.filename)
 
 
@@ -729,7 +732,7 @@ def _top_model(source: _Source) -> _Item:
 
 def _profile(source: _Source) -> int:
     try:
-        with zipfile.ZipFile(source.path) as zf:
+        with _z.open_archive(source.path) as zf:
             manifest = _z._read_manifest(zf, _z._entries(zf))
     except (zipfile.BadZipFile, _z.RbdzError, OSError):
         manifest = {}
@@ -819,7 +822,7 @@ def _version_archive(source: _Source, vid: str, target: Path, *,
         except (ValueError, _z.RbdzError):
             summary = {}
     try:
-        with zipfile.ZipFile(source.path) as zf:
+        with _z.open_archive(source.path) as zf:
             old_manifest = _z._read_manifest(zf, _z._entries(zf))
     except (zipfile.BadZipFile, _z.RbdzError):
         old_manifest = {}
@@ -1093,7 +1096,7 @@ class ArchiveHistory:
                     io.BytesIO(data)):
                 text = data.decode("utf-8-sig")
             else:
-                with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                with _z.open_archive(io.BytesIO(data)) as zf:
                     entries = _z._entries(zf)
                     if _z.MODEL_NAME not in entries:
                         raise HistoryError("the data is not a model archive")

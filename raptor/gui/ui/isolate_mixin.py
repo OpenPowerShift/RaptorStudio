@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import filedialogs as fdg
+from raptor.gui.ui.export_files import try_export, write_text
 
 
 class IsolateDialog(QDialog):
@@ -173,10 +174,8 @@ class IsolateMixin:
         except Exception as exc:       # noqa: BLE001 - shown to the user
             msgbox.critical(self, "Extract Hierarchy", f"Could not save:\n{exc}")
             return
-        try:
-            Path(path).with_suffix(".isolation.txt").write_text(record.text())
-        except OSError:
-            pass
+        note = Path(path).with_suffix(".isolation.txt")
+        try_export(self, note, lambda: write_text(note, record.text()))
         self._statusbar.showMessage(
             f"Saved {Path(path).name} — {record.banner}", 10000)
         if dlg.open_after.isChecked() and self._confirm_discard_unsaved(closing=True):

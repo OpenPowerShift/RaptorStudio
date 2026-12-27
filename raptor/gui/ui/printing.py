@@ -234,6 +234,17 @@ def open_print_dialog(win) -> None:
     if pd.exec() != QPrintDialog.DialogCode.Accepted:
         return
     win._diagram_dock.view.write_back_to_rbd(win._rbd)
+    from raptor.gui.ui.export_files import replacing, try_export
     from raptor.gui.ui.report_pdf import print_report
-    print_report(win, printer, opts)
+    chosen = printer.outputFileName()       # "Print to file"
+
+    def send() -> None:
+        if not chosen:
+            print_report(win, printer, opts)
+            return
+        with replacing(chosen) as part:
+            printer.setOutputFileName(part)
+            print_report(win, printer, opts)
+    if not try_export(win, chosen or printer.printerName(), send):
+        return
     win._statusbar.showMessage("Sent to printer")

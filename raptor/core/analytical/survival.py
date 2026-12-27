@@ -638,10 +638,62 @@ def _mean(code: int, params: Sequence[float]) -> float | None:  # noqa: C901, PL
         f"distribution code {code} has no analytical mean")
 
 
+def _negative_part(code: int, params: Sequence[float]) -> float:
+    """E[max(-X, 0)]: what replacing negative draws with zero adds to a mean.
+
+    The engine turns a negative draw into 0.000001 (`rng.draw_number`), so
+    the mean time it works with is E[max(X, 0)], not E[X]. The two differ for
+    a law with some probability below zero, such as a Normal whose standard
+    deviation is large beside its mean.
+    """
+    code = int(code)
+    p = [float(v) for v in params]
+    if code == int(Distribution.NORMAL):
+        mu, sd = _need(p, 2, code)[:2]
+        sd = _positive(sd, "Normal standard deviation")
+        z = mu / sd
+        density = math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+        return max(0.0, sd * density - mu * 0.5 * math.erfc(z / _SQRT2))
+    if code == int(Distribution.LAPLACE):
+        scale, loc = _need(p, 2, code)[:2]
+        scale = _positive(scale, "Laplace scale")
+        tail = 0.5 * scale * math.exp(-abs(loc) / scale)
+        return tail if loc >= 0.0 else tail - loc
+    if code == int(Distribution.EXTREME_VALUE):
+        scale, loc = _need(p, 2, code)[:2]
+        # P(X <= x) = exp(-e^((loc-x)/scale)) is below 1e-40 past here.
+        low = loc - 5.0 * _positive(scale, "Extreme value scale")
+    elif code == int(Distribution.EXPONENTIAL):
+        low = _need(p, 2, code)[1]
+    elif code in (int(Distribution.WEIBULL), int(Distribution.GAMMA),
+                  int(Distribution.PEARSON5)):
+        low = _need(p, 3, code)[2]
+    elif code in (int(Distribution.FIXED), int(Distribution.UNIFORM_REAL),
+                  int(Distribution.TRIANGULAR), int(Distribution.EMPIRICAL)):
+        low = support(code, p)[0]
+    else:
+        return 0.0  # never negative
+    if low >= 0.0:
+        return 0.0
+    # E[max(-X, 0)] is the area under P(X <= x) from ``low`` to 0, summed
+    # here over midpoints.
+    steps = 4000
+    width = -low / steps
+    return width * math.fsum(1.0 - _sf(code, p, low + (i + 0.5) * width)
+                             for i in range(steps))
+
+
 def mean(code: int, params: Sequence[float]) -> float | None:
-    """E[T], or ``None`` when undefined/infinite/not numerically evaluable."""
+    """The mean time the engine draws, or ``None`` when it is undefined,
+    infinite or not numerically evaluable.
+
+    Negative draws count as zero, as they do in the engine
+    (see `_negative_part`).
+    """
     try:
         value = _mean(code, params)
+        if value is not None:
+            value += _negative_part(code, params)
     except (OverflowError, ZeroDivisionError, ValueError):
         return None
     return value if value is None or math.isfinite(value) else None

@@ -231,7 +231,10 @@
   "params": [
    "metrics",
    "models",
-   "num_runs"
+   "num_runs",
+   "seed",
+   "timeout_s",
+   "workers"
   ],
   "required": [
    "models"
@@ -1268,8 +1271,11 @@
    "metrics",
    "model_id",
    "num_runs",
+   "seed",
    "selector",
-   "values"
+   "timeout_s",
+   "values",
+   "workers"
   ],
   "required": [
    "field",

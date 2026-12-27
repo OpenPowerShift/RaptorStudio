@@ -268,8 +268,9 @@ write, so *Apply* stays disabled for it. The dialog selects the first row that
 is worth changing, when there is one.
 
 With no blocks, the dialog shows `No block has a life law PM could act on.` and
-leaves the table empty. A model whose blocks all lack a PM option still lists
-them, with `PM cannot pay` or `not enough data`. The *Cost* objective needs cost analysis in
+leaves the table empty. A block whose PM is off is listed as `not enough data`
+and is not simulated: the model does not say how long the work takes or what it
+renews. When that is every block, the run stops and says so. The *Cost* objective needs cost analysis in
 the model; without it the run stops with `the cost objective needs cost
 analysis: turn it on (raptor set MODEL system.cost=true) or use the
 availability objective`. No model open: the caption reads `Open a model

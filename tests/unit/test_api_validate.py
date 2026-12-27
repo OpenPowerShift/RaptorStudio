@@ -13,6 +13,7 @@ import pytest
 
 from raptor.api.validate import Issue, issues
 from raptor.core.fileio.rbd import RbdFile, load_rbd
+from raptor.core.fileio.typed import block_from_row
 
 REPO = Path(__file__).resolve().parent.parent.parent
 GOLDEN = REPO / "tests" / "golden"
@@ -77,10 +78,12 @@ class TestSimStartTypes:
             [str(i) for i in result]
 
     @pytest.mark.parametrize("value", ["", "abc"])
-    def test_unparseable_value_falls_back_to_the_default(self, value):
-        # The loader's own default is 3, so a blank cell is not an error.
-        result = issues(self._with_start(value))
-        assert not [i for i in result if "SimStart" in i.message]
+    def test_an_unparseable_value_is_the_engines_zero(self, value):
+        # The loader reads such a cell as 0, which `get_start_cond` refuses.
+        rbd = self._with_start(value)
+        assert 0 in {block_from_row(row).sim_start_type
+                     for row in rbd.sections["BLOCK_DATA"].rows if row["ID"] != "0"}
+        assert [i for i in issues(rbd) if "SimStart type 0" in i.message]
 
     def test_validator_rule_is_the_engines_own_set(self):
         from raptor.core.engine.block_lifecycle import START_TYPES

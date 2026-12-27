@@ -14,8 +14,6 @@ uses the model as it was when you pressed Run.
 from __future__ import annotations
 
 import os
-import tempfile
-import threading
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,7 +29,9 @@ from PySide6.QtWidgets import (
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
-from raptor.gui.ui.window_support import WorkerThread
+from raptor.gui.ui.enter_key import not_on_enter
+from raptor.gui.ui.export_files import replacing, try_export, write_text
+from raptor.gui.ui.window_support import FolderJob
 
 #: Metrics offered, in the order the Results dock shows them, with whether
 #: more is better (for "best" highlighting and the chart's caption).
@@ -228,6 +228,49 @@ def _node_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
     return out
 
 
+#: A spare pool's sweepable numbers: (label, path field, column, whole
+#: number, lowest value, the strategy that must be on). The labels are
+#: the Spare Pools window's.
+_POOL_NUMBERS = (
+    ("Initial stock", "stock", "Stock", True, 0, None),
+    ("New spares per order", "new_spares", "NewSp", True, 1, "RSO"),
+    ("New spares arrive every", "arrive_every", "ArriveEvery", False, 0, "RSO"),
+    ("Emergency shipping time", "emer_time", "EmerTime", False, 0, "ESO"),
+    ("Order level", "level", "Level", True, 0, "SLO"),
+    ("Order quantity", "quantity", "Quan", True, 1, "SLO"),
+    ("SLO delivery time", "slo_time", "SLOTime", False, 0, "SLO"),
+    ("Spare purchase cost", "spare_cost", "SpCost", False, 0, None),
+    ("Emergency shipping cost", "emer_ship_cost", "emerShipCost", False, 0,
+     "ESO"),
+)
+
+
+def _pool_rows(rbd) -> list[dict]:
+    try:
+        return rbd.section("SPARE_POOL_DATA").rows
+    except KeyError:
+        return []
+
+
+def _pool_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
+    """Spare pools: the stock, and the numbers of each ordering strategy
+    that is on (a number of one that is off changes nothing, as the Spare
+    Pools window greys it). `raptor run --set pool:` reaches the same."""
+    from raptor.core.fileio.typed import cell_truthy
+    out = []
+    for row in _pool_rows(rbd):
+        name = str(row.get("PoolName", "")).strip()
+        if not name:
+            continue
+        targets = [
+            SweepTarget(label, f"pool:{name}.{field}", _f(row.get(col)),
+                        integer=whole, lo=low)
+            for label, field, col, whole, low, needs in _POOL_NUMBERS
+            if needs is None or cell_truthy(row.get(needs))]
+        out.append((f"Spare pool  {name}", targets))
+    return out
+
+
 def _home(rbd, targets: list[SweepTarget]) -> int | None:
     """The hierarchy a sweep choice's element sits in (None for a rate,
     which belongs to the whole model)."""
@@ -239,7 +282,8 @@ def _home(rbd, targets: list[SweepTarget]) -> int | None:
 
 def element_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
     """[(element label, its sweepable numbers)], rates first, then blocks,
-    then k-of-n nodes. An element with nothing to sweep is left out."""
+    then k-of-n nodes, then spare pools. An element with nothing to sweep
+    is left out."""
     formulas = getattr(rbd, "formulas", None) or {}
     rows = _rows(rbd, "BLOCK_DATA")
     names = [row.get("blockName", row.get("ID")) for row in rows]
@@ -249,7 +293,7 @@ def element_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
                _block_targets(row, formulas))
               for row, n in zip(rows, names)]
     return (_rate_choices(rbd) + [b for b in blocks if b[1]]
-            + _node_choices(rbd))
+            + _node_choices(rbd) + _pool_choices(rbd))
 
 
 def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
@@ -258,6 +302,8 @@ def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
     above its maximum...). None when every value is fine."""
     import re
     from raptor.core.distro_rules import validate_distro_params
+    if target.path.startswith("pool:"):
+        return _invalid_pool_value(rbd, target, values)
     m = re.match(r"block:(\d+)\.(fail|repair)_params\[(\d)\]$", target.path)
     if not m:
         return None
@@ -277,6 +323,29 @@ def invalid_value(rbd, target: SweepTarget, values: list[str]) -> str | None:
             why = why.strip()
             return (f"Can't sweep to {v}: {why[0].lower()}{why[1:]} "
                     f"({target.label}). Change the range.")
+    return None
+
+
+def _invalid_pool_value(rbd, target: SweepTarget,
+                        values: list[str]) -> str | None:
+    """A spare-pool value the Spare Pools window would refuse, such as an
+    SLO delivery time of 0: the rules `--set pool:` applies too."""
+    from raptor.api.paths import aux_column, parse_path
+    from raptor.core.input_rules import dialog_row_violations
+    p = parse_path(target.path)
+    column = aux_column("pool", p.field)
+    row = next((r for r in _pool_rows(rbd)
+                if str(r.get("PoolName", "")).strip() == p.selector), None)
+    if row is None or column is None:
+        return None
+    before = {v.key for v in dialog_row_violations("SPARE_POOL_DATA", row)}
+    for v in values:
+        trial = {**row, column: v}
+        for problem in dialog_row_violations("SPARE_POOL_DATA", trial):
+            if problem.key not in before:
+                why = problem.message.strip()
+                return (f"Can't sweep to {v}: {why[0].lower()}{why[1:]} "
+                        f"({target.label}). Change the range.")
     return None
 
 
@@ -303,7 +372,7 @@ def sweep_values(lo: float, hi: float, points: int, integer: bool) -> list[str]:
 # The worker
 
 
-class BatchJob:
+class BatchJob(FolderJob):
     """Runs variants one at a time in a thread; the GUI polls `results`.
 
     Each variant is its own `run_variants` call so finished points can be
@@ -312,29 +381,17 @@ class BatchJob:
 
     def __init__(self, models: list[tuple[str, Any, list[str]]], *,
                  num_runs: int | None, workers: int):
+        super().__init__("raptor-batch-")
         # models: [(label, rbd copy, assignments)]
         self._models = models
         self.num_runs = num_runs
         self.workers = workers
         self.results: list[dict] = []
         self.current = ""
-        self.done = False
-        self.abort = threading.Event()
-        self._tmp = tempfile.TemporaryDirectory(prefix="raptor-batch-")
-        self._thread = WorkerThread(target=self._work, daemon=True)
 
     @property
     def total(self) -> int:
         return len(self._models)
-
-    def start(self) -> None:
-        self._thread.start()
-
-    def stop(self) -> None:
-        self.abort.set()
-
-    def is_running(self) -> bool:
-        return self._thread.is_alive()
 
     def _work(self) -> None:
         from raptor.api import batch
@@ -357,21 +414,13 @@ class BatchJob:
                 if self.abort.is_set():
                     # Stopped part-way: a point with no results is not a
                     # failure, just not run; keep one that has some.
-                    if "error" in entry:
+                    # The window that was closed shows what it had by then.
+                    if "error" in entry or self._released:
                         break
                     entry["stopped"] = True
                 self.results.append(entry)
         finally:
             self.done = True
-
-    def cleanup(self) -> None:
-        if self.is_running():
-            self.abort.set()
-            self._thread.join(timeout=30)
-        try:
-            self._tmp.cleanup()
-        except OSError:
-            pass
 
 
 # --------------------------------------------------------------------------
@@ -452,7 +501,7 @@ class _BatchDialog(QDialog):
         pass
 
     def _start(self) -> None:
-        if self._job is not None and self._job.is_running():
+        if self._job is not None and not self._job.done:
             return
         if self._win._rbd is None:
             self._plan.setText("Open a model first.")
@@ -532,8 +581,9 @@ class _BatchDialog(QDialog):
         if not path:
             return
         headers, rows = self._csv()
-        with open(path, "w", encoding="utf-8", newline="") as fh:
-            fh.write(grid_to_csv(headers, rows))
+        if not try_export(self, path, lambda: write_text(
+                path, grid_to_csv(headers, rows), newline="")):
+            return
         self._progress.setFormat(f"Saved {os.path.basename(path)}")
 
     def closeEvent(self, event):                          # noqa: N802
@@ -616,24 +666,38 @@ def _model_copy(win):
 
 class SweepChart(QWidget):
     """One metric against the swept value: a line, points, and a 95% band
-    (mean ± 1.96 standard errors), with the model's current value marked."""
+    (mean ± 1.96 standard errors), with the model's current value marked.
+
+    A point's standard error is ``None`` when the run gave none (one trial,
+    say). The band is drawn only when every point has one: a band that
+    pinched to nothing at some points would claim a certainty the data
+    does not give."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(360, 220)
-        self.points: list[tuple[float, float, float]] = []   # x, mean, sem
+        #: (x, mean, sem); sem is None where the run gave none.
+        self.points: list[tuple[float, float, float | None]] = []
         self.x_label = ""
         self.y_label = ""
         self.current_x: float | None = None
 
     def set_data(self, points, x_label, y_label, current_x):
-        self.points = sorted(points)
+        self.points = sorted(points, key=lambda pt: (pt[0], pt[1]))
         self.x_label, self.y_label, self.current_x = x_label, y_label, current_x
         self.update()
 
     _LEFT, _RIGHT, _TOP, _BOTTOM = 92, 36, 14, 44
 
+    def has_band(self) -> bool:
+        """Whether every point has a standard error to draw a band from."""
+        return bool(self.points) and all(
+            s is not None for _, _, s in self.points)
+
     def _bands(self):
+        if not self.has_band():
+            means = [m for _, m, _ in self.points]
+            return means, list(means)
         lows = [m - 1.96 * (s or 0) for _, m, s in self.points]
         highs = [m + 1.96 * (s or 0) for _, m, s in self.points]
         return lows, highs
@@ -659,19 +723,26 @@ class SweepChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor(c["surface"]))
-        plot = QRectF(self._LEFT, self._TOP,
-                      max(10, self.width() - self._LEFT - self._RIGHT),
+        ranges = None
+        y_ticks: tuple[float, ...] = ()
+        if self.points:
+            lows, highs = self._bands()
+            ranges = self._ranges(lows, highs)
+            y0, y1, pad = ranges[2], ranges[3], ranges[4]
+            y_ticks = (y0 + pad, (y0 + y1) / 2, y1 - pad)
+        left = self.left_margin(y_ticks)
+        plot = QRectF(left, self._TOP,
+                      max(10, self.width() - left - self._RIGHT),
                       max(10, self.height() - self._TOP - self._BOTTOM))
         p.setPen(QPen(QColor(c["border"]), 1))
         p.drawRect(plot)
         p.setPen(QColor(c["muted"]))
-        if not self.points:
+        if ranges is None:
             p.drawText(plot, Qt.AlignmentFlag.AlignCenter,
                        i18n.tr("Results appear here as each run finishes"))
             p.end()
             return
-        lows, highs = self._bands()
-        x0, x1, y0, y1, pad = self._ranges(lows, highs)
+        x0, x1, y0, y1, pad = ranges
 
         def X(v):  # noqa: N802
             return plot.left() + (v - x0) / (x1 - x0) * plot.width()
@@ -679,9 +750,17 @@ class SweepChart(QWidget):
         def Y(v):  # noqa: N802
             return plot.bottom() - (v - y0) / (y1 - y0) * plot.height()
 
-        self._draw_axes(p, c, plot, X, Y, (y0 + pad, (y0 + y1) / 2, y1 - pad))
+        self._draw_axes(p, c, plot, X, Y, y_ticks)
         self._draw_series(p, c, plot, X, Y, lows, highs)
         p.end()
+
+    def left_margin(self, y_ticks) -> int:
+        """Room left of the plot for the axis title and the widest tick
+        label: a cost such as 1.81663e+06 did not fit the fixed margin."""
+        fm = self.fontMetrics()
+        widest = max((fm.horizontalAdvance(fmt(v)) for v in y_ticks),
+                     default=0)
+        return max(self._LEFT, 26 + widest + 8)
 
     def _draw_axes(self, p, c, plot, X, Y, y_ticks):      # noqa: N803
         for v in y_ticks:
@@ -689,7 +768,7 @@ class SweepChart(QWidget):
             p.setPen(QPen(QColor(c["border"]), 1, Qt.PenStyle.DotLine))
             p.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             p.setPen(QColor(c["muted"]))
-            p.drawText(QRectF(26, y - 8, self._LEFT - 32, 16),
+            p.drawText(QRectF(26, y - 8, plot.left() - 32, 16),
                        Qt.AlignmentFlag.AlignRight
                        | Qt.AlignmentFlag.AlignVCenter, fmt(v))
         xs = [x for x, _, _ in self.points]
@@ -718,16 +797,17 @@ class SweepChart(QWidget):
         accent = QColor(c["accent"])
         xs = [x for x, _, _ in self.points]
         if len(self.points) > 1:
-            band = QPainterPath()
-            band.moveTo(X(xs[0]), Y(highs[0]))
-            for x, h in zip(xs[1:], highs[1:]):
-                band.lineTo(X(x), Y(h))
-            for x, lo in zip(reversed(xs), reversed(lows)):
-                band.lineTo(X(x), Y(lo))
-            band.closeSubpath()
-            fill = QColor(accent)
-            fill.setAlpha(46)
-            p.fillPath(band, fill)
+            if self.has_band():
+                band = QPainterPath()
+                band.moveTo(X(xs[0]), Y(highs[0]))
+                for x, h in zip(xs[1:], highs[1:]):
+                    band.lineTo(X(x), Y(h))
+                for x, lo in zip(reversed(xs), reversed(lows)):
+                    band.lineTo(X(x), Y(lo))
+                band.closeSubpath()
+                fill = QColor(accent)
+                fill.setAlpha(46)
+                p.fillPath(band, fill)
             line = QPainterPath()
             line.moveTo(X(xs[0]), Y(self.points[0][1]))
             for x, m, _ in self.points[1:]:
@@ -778,11 +858,10 @@ class SweepDialog(_BatchDialog):
         self._points.setValue(5)
         self._points.valueChanged.connect(self._update_plan)
         self._metric = QComboBox()
-        for key, label, _ in METRICS:
-            self._metric.addItem(label, key)
-        self._metric.currentIndexChanged.connect(self._show_results)
         #: The measures shown in the results table, in METRICS order.
         self._table_metrics = list(_TABLE_METRICS)
+        self._fill_plot_metrics()
+        self._metric.currentIndexChanged.connect(self._show_results)
         self._layout(self._build_form(), self._build_results())
         self._export_btn.setText("Export…")
         self._export_btn.setToolTip(
@@ -790,8 +869,8 @@ class SweepDialog(_BatchDialog):
         self._element.currentIndexChanged.connect(self._fill_fields)
         self._field.currentIndexChanged.connect(self._fill_range)
         if not self._choices:
-            self._now.setText("This model has no rates, block parameters or "
-                              "k-of-n nodes to sweep.")
+            self._now.setText("This model has no rates, block parameters, "
+                              "k-of-n nodes or spare pools to sweep.")
             self._run_btn.setEnabled(False)
         else:
             self._fill_fields()
@@ -973,7 +1052,30 @@ class SweepDialog(_BatchDialog):
         order = [k for k, _label, _higher in METRICS + OPTIONAL_METRICS]
         self._table_metrics = sorted(current, key=order.index)
         self._rebuild_headers()
+        self._fill_plot_metrics()
         self._show_results()
+
+    def plot_metrics(self) -> list[str]:
+        """The measures Plot offers: the standard ones, then each capacity
+        or cost measure added to the table with Columns… (#824)."""
+        return ([k for k, _label, _higher in METRICS]
+                + [k for k, _label, _higher in OPTIONAL_METRICS
+                   if k in self._table_metrics])
+
+    def _fill_plot_metrics(self) -> None:
+        """Keep Plot in step with the table's columns. The measure being
+        plotted stays chosen while it is offered; when its column is
+        taken away, Plot goes back to Availability."""
+        keep = self._metric.currentData()
+        self._metric.blockSignals(True)
+        try:
+            self._metric.clear()
+            for key in self.plot_metrics():
+                self._metric.addItem(_LABEL[key], key)
+            at = self._metric.findData(keep) if keep is not None else -1
+            self._metric.setCurrentIndex(max(at, 0))
+        finally:
+            self._metric.blockSignals(False)
 
     def _show_results(self) -> None:
         job = self._job
@@ -1004,7 +1106,7 @@ class SweepDialog(_BatchDialog):
             if m is None:
                 continue
             try:
-                points.append((float(entry["label"]), m, _sem(entry, metric) or 0))
+                points.append((float(entry["label"]), m, _sem(entry, metric)))
             except (TypeError, ValueError):
                 continue
         t = getattr(self, "_swept", (self._target(), None))[0]
@@ -1063,10 +1165,10 @@ class SweepDialog(_BatchDialog):
         headers, rows = self._csv()
         try:
             if path.lower().endswith(".xlsx"):
-                write_xlsx(Path(path), [Sheet("Sweep", headers, rows)])
+                with replacing(path) as part:
+                    write_xlsx(Path(part), [Sheet("Sweep", headers, rows)])
             else:
-                with open(path, "w", encoding="utf-8", newline="") as fh:
-                    fh.write(grid_to_csv(headers, rows))
+                write_text(path, grid_to_csv(headers, rows), newline="")
         except Exception as exc:      # noqa: BLE001 - file I/O
             msgbox.critical(self, "Export Failed",
                             f"Could not write the sweep table:\n\n{exc}")
@@ -1111,6 +1213,7 @@ class CompareDialog(_BatchDialog):
         self._whats_diff.setEnabled(False)
         self._whats_diff.clicked.connect(self._open_differences)
         self._list.itemSelectionChanged.connect(self._on_selection)
+        not_on_enter(add, self._remove, self._whats_diff)
         side = QVBoxLayout()
         side.addWidget(add)
         side.addWidget(self._remove)

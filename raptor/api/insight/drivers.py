@@ -264,6 +264,16 @@ def _lead_tail(lead: dict[str, Any], why: str | None) -> str:
     return tail
 
 
+def _short_of_all(share: float) -> str:
+    """`_pct` with the digits it takes not to read "100 %" beside a rest
+    that is named (#699)."""
+    from raptor.api.insight.axes import pct
+    digits = 3
+    while digits < 8 and pct(share, digits) == "100 %" and share < 1.0:
+        digits += 1
+    return pct(share, digits)
+
+
 def caption(attribution: dict[str, Any], why: str | None = None) -> str:
     """One sentence a report can quote. `why` (`lead_reason`) follows the
     top driver when it was still down at the end of its runs (C5)."""
@@ -292,12 +302,14 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
         names = ", ".join(f"{e['name']} {_pct(e['dtci']['mean'])}" for e in elements)
         # what the named ones leave, so the sentence adds up to 100 %
         others = 1.0 - share - unattributed
+        whole = _pct(share)
         if others > 0 and _pct(others) != _pct(0.0):
             names += f"; others {_pct(others)}"
+            whole = _short_of_all(share)
         tail = _lead_tail(elements[0], why)
         of = ("mission-phase downtime" if attribution.get("phase_scope")
               else "system downtime")
-        parts.append(f"{_agree(len(elements))} {_pct(share)} of {of}: "
+        parts.append(f"{_agree(len(elements))} {whole} of {of}: "
                      f"{names}.{tail}")
     if system > 0:
         parts.insert(0 if system >= 0.5 else len(parts),

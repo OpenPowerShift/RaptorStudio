@@ -31,7 +31,7 @@ from tools.relayout_examples import relayout  # noqa: E402
 
 OUT = os.path.join(ROOT, "new_docs", "models")
 
-EXP, LOGN, WEIB = 4, 7, 15
+EXP, LOGN, WEIB, FIXED = 4, 7, 15, 19
 YEAR = 8760
 
 
@@ -665,6 +665,81 @@ def windfarm6() -> dict:
     return spec
 
 
+# ------------------------------------------------- FeederRadial, FeederRing
+# ch-capacity, Going further: switching time. Feeder_A of the farm by
+# itself, drawn as its six cable sections, Substation -> Tower 1 -> ... ->
+# Tower 6. Six turbines that never fail, so that only the cable shows.
+#
+# * Cable_1..6: exponential, mean 210,000 h each, so the six together fail
+#   as often as Feeder_A does (35,000 h, one fault in 4 years).
+# * FeederRadial: a section is back after its repair, lognormal 48/24 h
+#   (Feeder_A's). Until then the towers beyond it are off.
+# * FeederRing: a tie from the far end feeds the towers beyond the fault
+#   once it is closed, lognormal 8/2 h after the fault. That is the time
+#   on the Cable blocks; the 48 h repair no longer stops a turbine. The
+#   other feeder's cable is assumed to carry the extra load.
+# * Switching_1..6: the whole feeder is off while section i is found and
+#   isolated, lognormal 4/1 h. Their own life is Fixed, 1,000,000 h, longer
+#   than the run, so they never fail by themselves: each depends on its
+#   Cable, Failure % 100 (an induced failure). They sit in the hierarchy
+#   Switching, in series, to keep the top level on one row.
+# * 10 years, 1,000 trials. k = 1 at Export: Red means no output.
+#
+# Hand check, turbine-hours lost per fault (4 h x 6 turbines, then the
+# towers beyond the fault, 3.5 on average): radial 24 + 3.5 x 44 = 178,
+# ring 24 + 3.5 x 4 = 38, against 6 x 48 = 288 with no switching.
+def _right_angle_links(rbd) -> None:
+    """View > Link style > Right-angle, saved in the file."""
+    rbd.view = {**rbd.view, "link_routing": "orthogonal"}
+
+
+def _feeder(name: str, back: dict) -> dict:
+    n = 6
+    blocks = [{"id": i, "name": f"Cable_{i}", "fail_dist": EXP,
+               "fail_params": [210000], **back} for i in range(1, n + 1)]
+    blocks += [{"id": n + i, "name": f"Switching_{i}", "fail_dist": FIXED,
+                "fail_params": [1000000], **_rep(4, 1),
+                "dep_type": "Block", "dep_num": i, "dep_nothing": 0.0,
+                "dep_idle": 0.0, "dep_pm": 0.0, "dep_fail": 100.0,
+                "parent": 100}
+               for i in range(1, n + 1)]
+    nodes = [{"id": 1, "name": "start", "type": "start"},
+             *({"id": 1 + i, "name": f"Tower_{i}", "type": "regular"}
+               for i in range(1, n + 1)),
+             {"id": n + 2, "name": "Export", "type": "regular", "k": 1,
+              "n": n, "full_flow": 0},
+             {"id": n + 3, "name": "end", "type": "end"},
+             {"id": 101, "name": "Switching_In", "type": "in", "parent": 100},
+             {"id": 102, "name": "Switching_Out", "type": "out", "parent": 100}]
+    hiers = [{"id": 100, "name": "Switching", "in_id": 101, "out_id": 102}]
+    chain = ["Switching_In", *(f"Switching_{i}" for i in range(1, n + 1)),
+             "Switching_Out"]
+    links = [{"from": "start", "to": "Switching"},
+             {"from": "Switching", "to": "Cable_1"}]
+    links += [{"from": x, "to": y} for x, y in pairwise(chain)]
+    for i in range(1, n + 1):
+        links += [{"from": f"Cable_{i}", "to": f"Tower_{i}"},
+                  {"from": f"Tower_{i}", "to": "Export",
+                   "max_flow": TURBINE_FLOW}]
+        if i < n:
+            links.append({"from": f"Tower_{i}", "to": f"Cable_{i + 1}"})
+    links.append({"from": "Export", "to": "end"})
+    system = _system(1000, 10 * YEAR)
+    system["flow_generated"] = n * TURBINE_FLOW
+    return {"name": name, "system": system,
+            "experiment": {"analyses": ["capacity"]},
+            "blocks": blocks, "nodes": nodes, "hierarchies": hiers,
+            "links": links, "_post": _right_angle_links}
+
+
+def feeder_radial() -> dict:
+    return _feeder("FeederRadial", _rep(48, 24))
+
+
+def feeder_ring() -> dict:
+    return _feeder("FeederRing", _rep(8, 2))
+
+
 # ------------------------------------------------------------ WindFarm7
 # ch-cost: WindFarm5 with the owner's price list, and Cost analysis on.
 # Illustrative prices in $, typical in size for a 3.6 MW onshore turbine,
@@ -769,6 +844,44 @@ def windfarm8() -> dict:
     spec["experiment"]["recording"].update(cost_plot=False)
     spec["experiment"]["recording"].pop("cost_interval", None)
     spec["_post"] = _guarantee_target
+    return spec
+
+
+# ------------------------------------------------------------ WindFarm9
+# ch-testing-fixes ("Prove the Fix Before You Pay"): WindFarm8 after the
+# board approved the transformer-sharing scheme of ch-weaklink (a mobile
+# transformer: Substation_TX repair mean 240 h, SD 72 h, $12,000 a year,
+# not in the model), with one more rate so that a crew-response proposal
+# is one edit: Crew_response = 18 h, linked to the mean of the pre-repair
+# delay of the 48 crew blocks (pitch, converter, control, yaw). The SD
+# stays 24 h: a faster call-out shortens the routine wait, not the storms.
+# Everything else is WindFarm8's (1,000 trials, 20 years, statistics from
+# year 10, the 97 % capacity target, event log for run 1).
+#
+# The board's three proposals are edits the reader tests with What If:
+# a third crew (resource:Crews.units=3, $180,000 a year), a priority
+# call-out contract (rate:Crew_response=9, $500 extra a crew job, about
+# 50 jobs a year), drivetrain condition monitoring on the 36 crane parts
+# (rate:Crane_mobilisation=0: the crane is booked before the part fails;
+# $3,000 a turbine a year). Hand checks are in the chapter.
+SCHEME_REPAIR = (240, 72)     # mobile transformer: connect and commission
+CREW_RESPONSE = 18            # mean wait for a crew at the turbine, hours
+
+
+def windfarm9() -> dict:
+    spec = windfarm8()
+    spec["name"] = "WindFarm9"
+    spec["rates"] = [*spec["rates"], {
+        "name": "Crew_response", "expr": str(CREW_RESPONSE),
+        "description": "Mean wait from a fault to a crew at the turbine, "
+                       "hours (day shifts; lognormal, SD 24 h)"}]
+    for block in spec["blocks"]:
+        part = block["name"].rsplit("_", 1)[0]
+        if block["name"] == "Substation_TX":
+            block.update(**_rep(*SCHEME_REPAIR))
+        elif part in CREW_PARTS:
+            block["pre_ldt_params"] = ["@Crew_response",
+                                       block["pre_ldt_params"][1]]
     return spec
 
 
@@ -975,6 +1088,664 @@ def hospital2() -> dict:
     return _hospital("Hospital2", 3)
 
 
+# ------------------------------------------------------------ Hospital3
+# ch-advisor ("Is My Model Right?"): a colleague's version of the
+# hospital, sent for a check before it goes to the board. It is Hospital2
+# (three sets) with the decisions of ch-standby and ch-pm put in (the
+# bypass-isolation ATS, repair 0.5 h, sd 0.25; a monthly test run of
+# 0.5 h on each set, from the calendar triggers Test_A, Test_B and
+# Test_C, about ten days apart), 200 trials, and five mistakes:
+#
+# 1. Gen_A depends on Mains (forced idle every time Mains goes down):
+#    the colleague meant "Gen_A waits while the mains is up", which the
+#    standby logic already does. Advisor M-STR-002 (exact, warning).
+# 2. Gen_C was drawn new from the palette and its failure and repair data
+#    were never entered: the default exponential 100 h, lognormal 10 h,
+#    sd 2. Advisor M-DAT-001 (exact, warning).
+# 3. The three tests are frequency PM (every 730 h of operation), not
+#    "Triggered by a PM trigger": the triggers exist but no block uses
+#    them. A cold set at standby stress 0 never counts operating time, so
+#    the test never happens. Advisor M-PM-005 (exact, warning, one per
+#    set) and M-PM-003 (heuristic, advice: all three on one schedule).
+# 4. The ATS has the service firm's call-out (lognormal 24 h, sd 12) as a
+#    pre-repair delay. With the bypass-isolation ATS the electrician puts
+#    the load on the bypass in about 0.5 h, so the bus is not dark while
+#    the firm travels. Found after a run: R-LOG-101 (statistical).
+# 5. Auto Time 10 and Manual Time 60 on the three generator links: 10
+#    seconds and 60 minutes typed into fields in hours (the model's time
+#    unit), so each start takes 10 hours. M-STR-004 (automatic slower
+#    than manual) is silent, because both have the same mistake; the
+#    reader finds it by comparing the dark time and the MDT with a hand
+#    estimate. With Manual Time put right (1 h) the rule fires.
+#
+# M-DAT-007 (constant failure rate under PM) fires on every set and is
+# correct in general but not here: the test finds a failed starter, it is
+# not meant to reduce running failures. The chapter ignores it with that
+# reason. Hospital3Fixed is the model after all five fixes (the M-DAT-007
+# dismissal saved in it), for the reader to compare.
+HOSPITAL_TESTS = [{"name": f"Test_{c}", "dist": 19, "params": [730, 0, 0],
+                   "init_used": off}
+                  for c, off in zip("ABC", (0, 243, 487))]
+BYPASS_ATS = _rep(0.5, 0.25)
+CALL_OUT = {"pre_ldt_dist": LOGN, "pre_ldt_params": [24, 12]}
+# pm_freq 730 in both: the reader ticks "Triggered by a PM trigger" and
+# the frequency stays in the file, so the shipped fix matches their copy.
+TEST_PM = {"uses_pm": 1, "pm_dist": 19, "pm_params": [0.5, 0, 0],
+           "pm_spare": 0, "pm_freq": 730}
+TEST_REASON = ("The monthly test run finds a failed starter before a "
+               "mains outage does, and the 3 % failed-start chance (Auto "
+               "Prob 0.97) assumes it. It is not meant to reduce running "
+               "failures.")
+
+
+def _hospital3(name: str, fixed: bool) -> dict:
+    spec = _hospital(name, 3)
+    spec["system"]["num_runs"] = 200
+    spec["triggers"] = HOSPITAL_TESTS
+    for block in spec["blocks"]:
+        gen = block["name"].startswith("Gen_")
+        if block["name"] == "ATS":
+            block.update(**BYPASS_ATS)
+            if not fixed:
+                block.update(**CALL_OUT)
+        elif gen:
+            block.update(**TEST_PM)
+            if fixed:
+                block.update(pm_triggered=1,
+                             pm_trig="Test_" + block["name"][-1])
+            else:
+                block.update(pm_triggered=0)
+            if block["name"] == "Gen_A" and not fixed:
+                block.update(dep_type="RBDBlock", dep_num=1, dep_idle=100)
+            if block["name"] == "Gen_C" and not fixed:
+                for key in ("fail_dist", "fail_params", "repair_dist",
+                            "repair_params"):
+                    block.pop(key, None)
+    if not fixed:
+        for link in spec["links"]:
+            if str(link["from"]).startswith("Gen_"):
+                link.update(auto_time=10, man_time=60)
+    else:
+        spec["_post"] = _ignore_test_advice
+    return spec
+
+
+def _ignore_test_advice(rbd) -> None:
+    from raptor.api.advisor import ignore
+    ignore.ignore(rbd, "M-DAT-007", "", TEST_REASON)
+
+
+def hospital3() -> dict:
+    return _hospital3("Hospital3", fixed=False)
+
+
+def hospital3_fixed() -> dict:
+    return _hospital3("Hospital3Fixed", fixed=True)
+
+
+# ---------------------------------------------- Hospital4, Hospital4AB
+# ch-capstone ("What Does a Theatre See?"): Hospital3Fixed (the
+# essential bus as ch-advisor and ch-debugger left it, 2.5 min dark a
+# year) carried on downstream to the six operating theatres. The board's
+# target is 99.995 % for the theatre supply: the minutes in which any
+# theatre is without its critical supply, about 26 a year.
+#
+# Hospital4 is the plant as built ("N": one of each):
+# * Ess_Board: the essential switchboard's theatre section (busbar and
+#   main breaker). Exponential 4,000,000 h (once in about 460 years);
+#   repair lognormal 24 h, sd 12 (isolate, repair, test: about a day).
+# * Feeder: the outgoing breaker and about 200 m of cable in the riser to
+#   the theatre plant room. Exponential 1,460,000 h (once in about 170
+#   years); repair lognormal 16 h, sd 12 (find the fault, then a joint or
+#   a temporary cable).
+# * The theatre UPS, online double conversion, in three parts:
+#   - Battery: its life is its autonomy, fixed 3 h of running at the
+#     theatre load; it runs only while its input is dark (cold standby
+#     in the node Ride_Through, behind Feeder, priority return, Auto
+#     Prob 1, Auto Time 0: the inverter never sees the gap). Its repair
+#     is the time until it is full again, counted from when it ran out:
+#     the rest of the outage that emptied it, then the charge. Fixed
+#     48 h, longer than nearly every outage, so the battery never
+#     recharges in the dark. RAPTOR keeps a block's age between runs,
+#     so the monthly UPS check (trigger UPS_Check, PM 0.25 h) puts it
+#     back to a full 3 h; between checks the short gaps add up (a few
+#     minutes a month at most).
+#   - UPS: rectifier, inverter, controls, fans and capacitors. Exponential
+#     70,000 h (once in 8 years); the maker's engineer, pre-repair
+#     delay lognormal 24 h, sd 12 (the call-out of ch-advisor's firm);
+#     repair lognormal 4 h, sd 2. The load goes to the static bypass.
+#   - Bypass: the static bypass switch, cold standby in the node UPS_Out
+#     (priority 20). Auto Prob 0.95: about 1 UPS failure in 20 drops
+#     the load before the switch closes; then the electrician closes the
+#     maintenance bypass, Manual Time 0.5 h (as with the ATS bypass).
+#     Exponential 500,000 h; repair lognormal 4 h, sd 2.
+# * Theatre_DB: the UPS-backed theatre distribution board. Exponential
+#   2,200,000 h (once in about 250 years); repair lognormal 24 h, sd 12.
+# * IPS_1 to IPS_6: each theatre's isolated power supply panel (the
+#   isolating transformer, its breakers and the insulation monitor), the
+#   IT supply of a group 2 medical location. Exponential 1,750,000 h
+#   each (once in 200 years a panel; six of them: once in 33 years);
+#   repair lognormal 6 h, sd 3, after a pre-repair delay fixed at the
+#   rate IPS_delivery, 24 h: the hospital holds no spare transformer and
+#   the maker delivers next day. The option "a spare on the shelf" is
+#   rate:IPS_delivery=0 (one spare, re-ordered after use; a second
+#   failure within the four-week re-order is about 1 in 400, left out).
+# * All_Theatres: 6 of 6, as the board counts a minute in which any
+#   theatre is dark (the Advisor's M-STR-003 is ignored with that
+#   reason). The board's 99.995 % is saved as the availability target.
+# The values are typical of published survey data for power equipment,
+# rounded for teaching; not data for any product.
+#
+# Hospital4AB is the "2N" design: Ess_Board feeds two paths, A and B,
+# each with its own Feeder, Battery, UPS, Bypass and Theatre_DB (the
+# same data). Each theatre's IPS panel takes either path through an
+# automatic changeover (Changeover_1..6: exponential 4,400,000 h, repair
+# lognormal 4 h, sd 2). Both paths are live, so a node Either_n (1 of 2,
+# not cold) stands for the changeover's switching; its transfer time
+# (under 0.5 s) is left out. Ess_Board stays common to both.
+# Run: 20 years, 1,000 trials (the downstream failures are rare).
+THEATRES = 6
+THEATRE_TARGET = 0.99995
+IPS_DELIVERY = 24
+UPS_BATTERY = {"fail_dist": 19, "fail_params": [3.0],
+               "repair_dist": 19, "repair_params": [48.0],
+               **{k: v for k, v in TEST_PM.items()},
+               "pm_params": [0.25, 0, 0], "pm_triggered": 1,
+               "pm_trig": "UPS_Check", "pm_refresh": 1}
+BATTERY_REASON = ("The battery's life is its autonomy: 3 h of running at "
+                  "the theatre load. Its repair is the time until it is "
+                  "full again, counted from when it ran out: the rest of "
+                  "the outage that emptied it, then the charge.")
+ALL_THEATRES_REASON = ("The board counts a minute in which any of the six "
+                       "theatres is without its critical supply, so all 6 "
+                       "are needed.")
+
+
+def _theatre_path(sfx: str, feed: str) -> tuple[list, list, list]:
+    """Feeder, battery, UPS, bypass and theatre board from `feed`; names
+    end in `sfx` ("" for the one path of Hospital4, "_A"/"_B")."""
+    def n(base: str) -> str:
+        return base + sfx
+    blocks = [
+        {"name": n("Feeder"), "fail_dist": EXP, "fail_params": [1_460_000],
+         **_rep(16, 12)},
+        {"name": n("Battery"), **UPS_BATTERY},
+        {"name": n("UPS"), "fail_dist": EXP, "fail_params": [70_000],
+         **_rep(4, 2), "pre_ldt_dist": LOGN, "pre_ldt_params": [24, 12]},
+        {"name": n("Bypass"), "fail_dist": EXP, "fail_params": [500_000],
+         **_rep(4, 2)},
+        {"name": n("Theatre_DB"), "fail_dist": EXP,
+         "fail_params": [2_200_000], **_rep(24, 12)},
+    ]
+    cold = {"type": "regular", "k": 1, "n": 2, "k_star": 1, "cold": 1,
+            "pr": 1, "autos": 1}
+    nodes = [{"name": n("Ride_Through"), **cold},
+             {"name": n("UPS_Split"), "type": "regular"},
+             {"name": n("UPS_Out"), **cold}]
+    instant = {"a_prob": 1, "auto_time": 0, "man_time": 0}
+    links = [
+        {"from": feed, "to": n("Feeder")},
+        {"from": n("Feeder"), "to": n("Ride_Through"), "cold_pri": 10,
+         **instant},
+        {"from": "Supply_Split", "to": n("Battery")},
+        {"from": n("Battery"), "to": n("Ride_Through"), "cold_pri": 20,
+         **instant},
+        {"from": n("Ride_Through"), "to": n("UPS_Split")},
+        {"from": n("UPS_Split"), "to": n("UPS")},
+        {"from": n("UPS_Split"), "to": n("Bypass")},
+        {"from": n("UPS"), "to": n("UPS_Out"), "cold_pri": 10, **instant},
+        {"from": n("Bypass"), "to": n("UPS_Out"), "cold_pri": 20,
+         "a_prob": 0.95, "auto_time": 0, "man_time": 0.5},
+        {"from": n("UPS_Out"), "to": n("Theatre_DB")},
+    ]
+    return blocks, nodes, links
+
+
+def _hospital4(name: str, two_n: bool) -> dict:
+    spec = _hospital3(name, fixed=True)
+    spec["system"]["num_runs"] = 1000
+    spec["triggers"] = [*HOSPITAL_TESTS,
+                        {"name": "UPS_Check", "dist": 19,
+                         "params": [730, 0, 0], "init_used": 100}]
+    spec["rates"] = [{"name": "IPS_delivery", "expr": str(IPS_DELIVERY),
+                      "description": "Wait for a new isolating transformer, "
+                                     "hours (no spare held: the maker's "
+                                     "next-day delivery; 0 with a spare "
+                                     "on the shelf)"}]
+    spec["blocks"].append({"name": "Ess_Board", "fail_dist": EXP,
+                           "fail_params": [4_000_000], **_rep(24, 12)})
+    nodes = [n for n in spec["nodes"] if n["type"] != "end"]
+    links = [lk for lk in spec["links"] if lk["to"] != "end"]
+    links.append({"from": "ATS", "to": "Ess_Board"})
+    if two_n:
+        nodes.append({"name": "Board_Split", "type": "regular"})
+        links.append({"from": "Ess_Board", "to": "Board_Split"})
+        for sfx in ("_A", "_B"):
+            b, n, lk = _theatre_path(sfx, "Board_Split")
+            spec["blocks"] += b
+            nodes += [*n, {"name": "DB_Split" + sfx, "type": "regular"}]
+            links += [*lk, {"from": "Theatre_DB" + sfx,
+                            "to": "DB_Split" + sfx}]
+    else:
+        b, n, lk = _theatre_path("", "Ess_Board")
+        spec["blocks"] += b
+        nodes += [*n, {"name": "IPS_Split", "type": "regular"}]
+        links += [*lk, {"from": "Theatre_DB", "to": "IPS_Split"}]
+    for i in range(1, THEATRES + 1):
+        ips = f"IPS_{i}"
+        spec["blocks"].append(
+            {"name": ips, "fail_dist": EXP, "fail_params": [1_750_000],
+             **_rep(6, 3), "pre_ldt_dist": 19,
+             "pre_ldt_params": ["@IPS_delivery"]})
+        if two_n:
+            either, change = f"Either_{i}", f"Changeover_{i}"
+            nodes.append({"name": either, "type": "regular", "k": 1, "n": 2})
+            spec["blocks"].append(
+                {"name": change, "fail_dist": EXP,
+                 "fail_params": [4_400_000], **_rep(4, 2)})
+            links += [{"from": "DB_Split_A", "to": either},
+                      {"from": "DB_Split_B", "to": either},
+                      {"from": either, "to": change},
+                      {"from": change, "to": ips}]
+        else:
+            links.append({"from": "IPS_Split", "to": ips})
+        links.append({"from": ips, "to": "All_Theatres"})
+    nodes += [{"name": "All_Theatres", "type": "regular", "k": THEATRES,
+               "n": THEATRES},
+              {"name": "end", "type": "end"}]
+    for i, node in enumerate(nodes, 1):
+        node["id"] = i
+    spec["nodes"] = nodes
+    spec["links"] = [*links, {"from": "All_Theatres", "to": "end"}]
+    spec["_post"] = _theatre_post
+    return spec
+
+
+def _theatre_post(rbd) -> None:
+    """The board's 99.995 % as the availability target (it draws the
+    target line and the Story's verdict; it never changes the run), and
+    the three findings ignored with their reasons."""
+    from raptor.api.advisor import ignore
+    rbd.targets = {**(getattr(rbd, "targets", None) or {}),
+                   "availability": THEATRE_TARGET}
+    _ignore_test_advice(rbd)
+    for row in rbd.sections["BLOCK_DATA"].rows:
+        if row["blockName"].startswith("Battery"):
+            for rule in ("M-DAT-002", "M-VAL-000"):
+                ignore.ignore(rbd, rule, f"block:{row['ID']}", BATTERY_REASON)
+    for row in rbd.sections["NODE_DATA"].rows:
+        if row["Name"] == "All_Theatres":
+            ignore.ignore(rbd, "M-STR-003", f"node:{row['ID']}",
+                          ALL_THEATRES_REASON)
+
+
+def hospital4() -> dict:
+    return _hospital4("Hospital4", two_n=False)
+
+
+def hospital4_ab() -> dict:
+    return _hospital4("Hospital4AB", two_n=True)
+
+
+# ------------------------------- Hospital5Lead, Hospital5Demand, Hospital5
+# ch-events ("When the Lights Go Out"): the board's risk register asks for
+# a chance per demand: when the mains fails, is the essential bus back
+# within 10 seconds (the probability of failure on demand)? And
+# ch-standby's Limits left out the ATS's failure to transfer, about 1
+# demand in 500, which keeps all three sets off the bus at once.
+#
+# One demand, with no time: Bernoulli events, each drawn once at hour 0
+# of a trial. A timed run of an events-only diagram lasts its run length
+# (1 h here, as Raptor 7), so a failed trial is down for its whole hour
+# and Availability equals Reliability; MDT is the run length.
+#
+# Hospital5Lead is today's plant: the ATS starts the lead set, and tries
+# the next only after the lead set's crank attempts fail (longer than
+# 10 s, ch-standby, ch-debugger). So within 10 s only the lead set counts:
+# Start_Lead 0.97 (a set tested monthly fails to start on about 3 % of
+# demands: 1 % at the start itself, 2 % hidden faults found by the
+# monthly test, ch-standby) in series with ATS_Transfer 0.998
+# (controller, sensing or contactor faults: about 1 in 500, typical of
+# published survey figures). Hand R = 0.998 x 0.97 = 0.96806 (1 in 31).
+#
+# Hospital5Demand is the option "start all three at once and close the
+# first set that is ready" (a simultaneous-start controller): Start_A,
+# Start_B, Start_C 0.97 into Any_Set (1 of 3: either set carries the
+# 750 kW), then ATS_Transfer. Hand R = 0.998 x (1 - 0.03^3) = 0.997973
+# (1 in 490), the exact solver the same. It holds only if the starts fail
+# independently; a common cause (beta factor) is the chapter's
+# Common_Start event, added by the reader (0.9994 for beta 2 %).
+# Hospital5Common is Hospital5Demand with that event, Common_Start 0.9994
+# in series after Any_Set (the reader's model at the end of the step):
+# a common cause fails all three starts on beta x 3 % = 0.06 % of
+# demands. Exact 0.997374 (1 in 381); with ATS_Transfer 0.9995, 0.998873
+# (1 in 888): the line is met only if beta <= about 1.6 %.
+# Options: the dual-controller ATS is ATS_Transfer 0.9995; weekly tests
+# are the starts at 0.985 (ch-standby's hand estimate). 10,000 trials.
+#
+# Hospital5 is Hospital3Fixed (20 years) with the failure to transfer at
+# each mains failure: the ATS depends on Mains with the Effects Nothing
+# 99.8 %, Failure 0.2 %. Each time the mains fails, the ATS draws once:
+# 1 in 500 it fails, and the electrician closes the bypass (the bypass-
+# isolation ATS's repair, lognormal 0.5 h, sd 0.25). The ATS keeps its
+# own failures. Auto Prob stays on each set's link (its failure to
+# start); the transfer, common to all sets, cannot go there. Hand: 4
+# outages a year x 0.002 x 30 min = 0.24 min a year on top of
+# Hospital3Fixed's 2.5.
+DEMAND_EVENTS = (("Start_A", 0.97), ("Start_B", 0.97), ("Start_C", 0.97),
+                 ("ATS_Transfer", 0.998))
+ATS_TRANSFER_FAIL = 0.2   # % of mains failures
+
+
+def hospital5_lead() -> dict:
+    return {
+        "name": "Hospital5Lead",
+        "system": _system(10000, 1),
+        "events": [{"name": "Start_Lead", "prob": 0.97},
+                   {"name": "ATS_Transfer", "prob": 0.998}],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "end", "type": "end"}],
+        "links": [{"from": "start", "to": "Start_Lead"},
+                  {"from": "Start_Lead", "to": "ATS_Transfer"},
+                  {"from": "ATS_Transfer", "to": "end"}],
+    }
+
+
+def hospital5_demand() -> dict:
+    links = [{"from": "start", "to": "Set_Split"}]
+    for name, _p in DEMAND_EVENTS[:3]:
+        links += [{"from": "Set_Split", "to": name},
+                  {"from": name, "to": "Any_Set"}]
+    links += [{"from": "Any_Set", "to": "ATS_Transfer"},
+              {"from": "ATS_Transfer", "to": "end"}]
+    return {
+        "name": "Hospital5Demand",
+        "system": _system(10000, 1),
+        "events": [{"name": n, "prob": p} for n, p in DEMAND_EVENTS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Set_Split", "type": "regular"},
+                  {"id": 3, "name": "Any_Set", "type": "regular",
+                   "k": 1, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+    }
+
+
+COMMON_START = 0.9994   # beta 2 % of a 3 % failure to start
+
+
+def hospital5_common() -> dict:
+    spec = hospital5_demand()
+    spec["name"] = "Hospital5Common"
+    spec["events"].insert(3, {"name": "Common_Start", "prob": COMMON_START})
+    spec["links"] = [lk for lk in spec["links"] if lk["from"] != "Any_Set"]
+    spec["links"] += [{"from": "Any_Set", "to": "Common_Start"},
+                      {"from": "Common_Start", "to": "ATS_Transfer"}]
+    return spec
+
+
+def hospital5() -> dict:
+    spec = _hospital3("Hospital5", fixed=True)
+    mains = next(i for i, b in enumerate(spec["blocks"], 1)
+                 if b["name"] == "Mains")
+    for block in spec["blocks"]:
+        if block["name"] == "ATS":
+            block.update(dep_type="RBDBlock", dep_num=mains,
+                         dep_nothing=100 - ATS_TRANSFER_FAIL, dep_idle=0,
+                         dep_pm=0, dep_fail=ATS_TRANSFER_FAIL)
+    return spec
+
+
+# ------------------------------------------------------------ Airliner1
+# ch-phasing: one regional airliner, flight after flight. Each cycle is a
+# turnaround at the gate (non-mission) and one sector of 1.75 h block time
+# in seven mission phases. Three independent hydraulic systems (Hyd_1,
+# Hyd_2: engine-driven pumps; Hyd_3: electric pump), each a fault that
+# makes the system inoperative (pump, leak, low quantity, overheat) about
+# once every 3,000 flight hours: assumed, a typical order for a regional
+# aircraft, rounded. The pumps run only with the engines (stress 0 at the
+# gate, 1 from taxi out to taxi in). Time to restore at the line: the
+# engineer and the part reach the aircraft (fixed 2 h, so a system never
+# comes back in the flight it failed in) and a repair, lognormal mean 3 h,
+# sd 1.5 h. The node Hyd_Need is the need of each phase: the gate Linked
+# (nothing needed); taxi out 3 of 3, the dispatch rule with no MEL relief
+# (a failure before take-off is a return to the gate); take-off and
+# landing 2 of 3 (gear, flaps, brakes, spoilers, steering normal); climb,
+# cruise and descent 1 of 3 (flight controls); taxi in 1 of 3. A trial is
+# 1,000 flights (cycle-terminated); 20 trials.
+#
+# Airliner1Relief: the same with the MEL relief, taxi out 2 of 3 (dispatch
+# with one system inoperative). The chapter's reader makes it in the
+# Phases window.
+#
+# Hand checks (one flight, from pushback): with Hyd_2 inoperative both
+# others must last to the end of the landing, 1.65 h: R = exp(-2 x 1.65 /
+# 3000) = 0.998901 (1 in 910). Per phase alone (2 of 2): take-off 0.05 h
+# 1 in 30,000, landing 0.1 h 1 in 15,000; together 1 in 10,000. All three
+# working: P(2 of 3 lost by 1.65 h) = 3p^2 - 2p^3, p = 1 - exp(-1.65/3000):
+# 9.1e-7, 1 in 1.1 million.
+AIRLINER_PHASES = (("Turnaround", 0, 0.75), ("Taxi_Out", 1, 0.2),
+                   ("Take_Off", 1, 0.05), ("Climb", 1, 0.3),
+                   ("Cruise", 1, 0.7), ("Descent", 1, 0.3),
+                   ("Landing", 1, 0.1), ("Taxi_In", 1, 0.1))
+AIRLINER_NEED = {"Turnaround": "L", "Take_Off": "2", "Climb": "1",
+                 "Cruise": "1", "Descent": "1", "Landing": "2",
+                 "Taxi_In": "1"}
+HYD_SYSTEMS = ("Hyd_1", "Hyd_2", "Hyd_3")
+HYD_MTBF = 3000            # flight hours between faults, each system
+AIRLINER_FLIGHTS = 1000    # flights in one trial
+
+
+def _airliner(name: str, dispatch_k: int) -> dict:
+    need = {**AIRLINER_NEED, "Taxi_Out": str(dispatch_k)}
+    links = [{"from": "start", "to": "Hyd_Split"}]
+    for hyd in HYD_SYSTEMS:
+        links += [{"from": "Hyd_Split", "to": hyd},
+                  {"from": hyd, "to": "Hyd_Need"}]
+    links.append({"from": "Hyd_Need", "to": "end"})
+    stress = ["A: 0.000" if p == "Turnaround" else "A: 1.000"
+              for p, _m, _d in AIRLINER_PHASES]
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 20},
+        "blocks": [{"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+                    **_rep(3, 1.5), "pre_ldt_dist": FIXED,
+                    "pre_ldt_params": [2, 0, 0]} for hyd in HYD_SYSTEMS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Hyd_Split", "type": "regular"},
+                  {"id": 3, "name": "Hyd_Need", "type": "regular",
+                   "k": 2, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER_PHASES],
+        "phase_states": {"Hyd_Need": [need[p] for p, _m, _d in AIRLINER_PHASES],
+                         **{hyd: stress for hyd in HYD_SYSTEMS}},
+        "_post": _mission_flags,
+    }
+
+
+def _mission_flags(rbd) -> None:
+    """Store each phase's Mission flag as 1 or 0, as Raptor 7 does.
+    `build_from_spec` writes "True"/"False", and the Phases window shows
+    "False" as Mission Yes (reported; the engine reads it right)."""
+    for row in rbd.sections["PHASES"].rows:
+        row["Mission"] = "1" if str(row["Mission"]) in ("True", "1") else "0"
+
+
+def airliner1() -> dict:
+    return _airliner("Airliner1", 3)
+
+
+def airliner1_relief() -> dict:
+    return _airliner("Airliner1Relief", 2)
+
+
+# ------------------------------------------------- Airliner2, Airliner2FC3
+# ch-capstone-flight ("The Flight"): the aircraft of ch-phasing with the
+# rest of the systems that decide a dispatch: the two engines, the
+# electrical sources (two engine generators and the APU), the three
+# hydraulic systems with ch-phasing's decision (dispatch 2 of 3) and two
+# flight computers. The question: will a third flight computer bring the
+# technical dispatch reliability to the partner contract's 99.75 %?
+#
+# Phases: ch-phasing's flight, with the 45-minute turnaround split into
+# Turnaround (42 min, not mission time) and Pushback (3 min, the start of
+# the mission: the engines start on APU air, and the dispatch check is
+# the system state at its first instant). From Taxi_Out on, each need is
+# what the flight needs.
+#
+# Engines Eng_1, Eng_2: an in-flight shutdown or a failed start about once
+# in 50,000 engine hours (assumed, a typical order for a regional
+# turbofan, rounded); repair: 4 h to reach the aircraft and find the
+# fault, then lognormal mean 8 h, sd 4. Cut in Turnaround (engines off):
+# no wear, and their dependents stop. The cell is "C: 0.000": the engine
+# ages a Cut block at the value that the cell carries, and the Phases
+# window keeps the old stress (1.000) hidden when a cell is set to Cut,
+# so "C: 1.000" would wear the engines at the gate (reported; the
+# results differ by noise only). Eng_Need 2 of 2 from Pushback to
+# Landing (an engine shutdown ends a flight early: a return, a diversion
+# or a landing on one engine), 1 of 2 in Taxi_In.
+#
+# Gen_1, Gen_2 (engine-driven generator and its control unit): about once
+# in 5,000 h; Hyd_1, Hyd_2 (engine-driven pumps): ch-phasing's 3,000 h.
+# Each depends on its engine (Idle 100 %): with the engine off at the gate
+# or shut down, it stops. Hyd_3 has an electric pump (stress 0 at the
+# gate, as in ch-phasing; Hyd_1 and Hyd_2 keep their 0 too, which the
+# dependency makes moot).
+#
+# APU: about once in 1,000 APU running hours (pessimistic: it includes
+# faults found at the start). Power_Need is a cold standby node, k* 2:
+# Gen_1 (priority 10), Gen_2 (20), APU (30). At the gate (k 1) the
+# generators are idle, so the APU carries the aircraft and wears (0.7 h a
+# cycle; plus Pushback when the dispatch rule needs all three). From the
+# taxi it waits in standby (SB stress 0) and starts when a generator stops:
+# Auto Prob 0.9 (an in-flight start of a cold-soaked APU, assumed), Auto
+# Time 0, Manual Time 0.25 h (a second try, too late for the rule). The
+# flight needs 2 sources (company rule: with one source left, land at the
+# nearest suitable airport); Taxi_In 1.
+#
+# Dispatch (the Pushback cell): today's MEL needs all three sources
+# (Power_Need 3); the MMEL relief (the APU, or one generator with the APU
+# running for the whole flight) is 2 of 3. Hyd_Need 2 (ch-phasing).
+# FC_Need 2 of 2 (no MMEL relief; RNP approaches need both); 1 in flight.
+# FC_1, FC_2: about once in 15,000 h each; both run whenever the aircraft
+# has power, the gate included (no phase cells). Airliner2FC3 adds FC_3,
+# with dispatch 2 of 3 and 1 of 3 in flight.
+#
+# Repair of every LRU: ch-phasing's 2 h plus lognormal mean 3 h, sd 1.5.
+# 50 trials of 1,000 flights.
+#
+# Hand checks (per cycle; departures held per fault from a fault time
+# uniform over the running time and the repair law: a fault at the gate
+# 2.37, in flight 1.87, a flight computer 2.00, an engine 4.67): APU 0.75 /
+# 1000 x 2.31 = 1.73e-3 (2.37 for the 0.70 h at the gate; a fault in the
+# 0.05 h of Pushback loses that flight); generators 2 x 1.8 / 5000 x 1.87
+# = 1.35e-3; flight computers 2 x 2.5 / 15000 x 2.00 = 0.67e-3; engines
+# 2 x 1.8 / 50000 x 4.67 = 0.34e-3; two hydraulic systems about 0.005e-3;
+# the first Pushback of each run 0.1 / 1000 = 0.1e-3 (at t=0 the cold
+# standby check parks the APU, so only the first Pushback of a run draws
+# its Auto Prob; Raptor 7 does the same; only where Pushback needs 3).
+# Total 4.2e-3, 1 in 240. Power_Need has Return alternates (PR) ticked:
+# without it the APU keeps running after Pushback (1 in 236). Flight with the APU inoperative: exp(-2 x 1.7 / 5000)
+# for the generators, exp(-2 x 1.7 / 50000) for the engines. With Gen_1
+# inoperative (the APU running): Gen_2, the APU and the engines over 1.7 h.
+AIRLINER2_PHASES = (("Turnaround", 0, 0.7), ("Pushback", 1, 0.05),
+                    ("Taxi_Out", 1, 0.2), ("Take_Off", 1, 0.05),
+                    ("Climb", 1, 0.3), ("Cruise", 1, 0.7),
+                    ("Descent", 1, 0.3), ("Landing", 1, 0.1),
+                    ("Taxi_In", 1, 0.1))
+AIRLINER2_NEED = {
+    "Eng_Need":   ("L", "2", "2", "2", "2", "2", "2", "2", "1"),
+    "Power_Need": ("1", "3", "2", "2", "2", "2", "2", "2", "1"),
+    "Hyd_Need":   ("L", "2", "2", "2", "1", "1", "1", "2", "1"),
+    "FC_Need":    ("L", "2", "1", "1", "1", "1", "1", "1", "1"),
+}
+LINE_REPAIR = {**_rep(3, 1.5), "pre_ldt_dist": FIXED,
+               "pre_ldt_params": [2, 0, 0]}
+ENGINE_REPAIR = {**_rep(8, 4), "pre_ldt_dist": FIXED,
+                 "pre_ldt_params": [4, 0, 0]}
+APU_START = {"a_prob": 0.9, "auto_time": 0, "man_time": 0.25}
+
+
+def _airliner2(name: str, computers: int) -> dict:
+    fcs = [f"FC_{i}" for i in range(1, computers + 1)]
+    blocks = [
+        *({"name": f"Eng_{i}", "fail_dist": EXP, "fail_params": [50000],
+           **ENGINE_REPAIR} for i in (1, 2)),
+        *({"name": f"Gen_{i}", "fail_dist": EXP, "fail_params": [5000],
+           **LINE_REPAIR} for i in (1, 2)),
+        {"name": "APU", "fail_dist": EXP, "fail_params": [1000],
+         **LINE_REPAIR, "sb_stress": 0},
+        *({"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+           **LINE_REPAIR} for hyd in HYD_SYSTEMS),
+        *({"name": fc, "fail_dist": EXP, "fail_params": [15000],
+           **LINE_REPAIR} for fc in fcs),
+    ]
+    ids = {b["name"]: i for i, b in enumerate(blocks, 1)}
+    for i in (1, 2):
+        for dep in (f"Gen_{i}", f"Hyd_{i}"):
+            blocks[ids[dep] - 1].update(
+                dep_type="RBDBlock", dep_num=ids[f"Eng_{i}"], dep_nothing=0,
+                dep_idle=100, dep_pm=0, dep_fail=0)
+    groups = (("Eng_Split", ["Eng_1", "Eng_2"], "Eng_Need"),
+              ("Power_Split", ["Gen_1", "Gen_2", "APU"], "Power_Need"),
+              ("Hyd_Split", list(HYD_SYSTEMS), "Hyd_Need"),
+              ("FC_Split", fcs, "FC_Need"))
+    nodes = [{"name": "start", "type": "start"}]
+    links = []
+    prev = "start"
+    for split, members, need in groups:
+        nodes.append({"name": split, "type": "regular"})
+        node = {"name": need, "type": "regular", "k": 2, "n": len(members)}
+        if need == "Power_Need":
+            node.update(k_star=2, cold=1, pr=1, autos=1)
+        if need == "FC_Need":
+            node["k"] = 1
+        nodes.append(node)
+        links.append({"from": prev, "to": split})
+        for pri, member in enumerate(members, 1):
+            links.append({"from": split, "to": member})
+            out = {"from": member, "to": need}
+            if need == "Power_Need":
+                out.update(cold_pri=10 * pri,
+                           **(APU_START if member == "APU" else
+                              {"a_prob": 1, "auto_time": 0, "man_time": 0}))
+            links.append(out)
+        prev = need
+    nodes.append({"name": "end", "type": "end"})
+    links.append({"from": prev, "to": "end"})
+    for i, node in enumerate(nodes, 1):
+        node["id"] = i
+    need = {k: list(v) for k, v in AIRLINER2_NEED.items()}
+    if computers == 3:
+        need["FC_Need"][1] = "2"
+    off_at_gate = ["A: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+    states = {**need,
+              **{eng: ["C: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+                 for eng in ("Eng_1", "Eng_2")},
+              **{hyd: off_at_gate for hyd in HYD_SYSTEMS}}
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 50},
+        "blocks": blocks, "nodes": nodes, "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER2_PHASES],
+        "phase_states": states,
+        "_post": _mission_flags,
+    }
+
+
+def airliner2() -> dict:
+    return _airliner2("Airliner2", 2)
+
+
+def airliner2_fc3() -> dict:
+    return _airliner2("Airliner2FC3", 3)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -986,8 +1757,17 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
+          "FeederRadial": feeder_radial, "FeederRing": feeder_ring,
           "WindFarm7": windfarm7, "WindFarm8": windfarm8,
-          "Hospital1": hospital1, "Hospital2": hospital2}
+          "WindFarm9": windfarm9,
+          "Hospital1": hospital1, "Hospital2": hospital2,
+          "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed,
+          "Hospital4": hospital4, "Hospital4AB": hospital4_ab,
+          "Hospital5Lead": hospital5_lead,
+          "Hospital5Demand": hospital5_demand,
+          "Hospital5Common": hospital5_common, "Hospital5": hospital5,
+          "Airliner1": airliner1, "Airliner1Relief": airliner1_relief,
+          "Airliner2": airliner2, "Airliner2FC3": airliner2_fc3}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

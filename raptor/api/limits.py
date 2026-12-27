@@ -79,3 +79,13 @@ AUTO_WORKERS_MIN_ELEMENTS = 500
 AUTO_WORKERS_MIN_RUNS = 20
 AUTO_WORKERS_MAX = 8
 MAX_TIMEOUT_S = 86_400.0
+
+#: Default time limit of one run, in seconds (API and MCP).
+DEFAULT_RUN_TIMEOUT_S = 1800.0
+#: Default time limit of a whole study: what-if, sensitivity, recommend, the
+#: optimisers and the MCP sweep and compare tools. The same on every interface.
+DEFAULT_STUDY_TIMEOUT_S = 1800.0
+#: `raptor run`, `sweep` and `compare`, and the `run_variants` call under
+#: them. Shorter on purpose: someone is waiting at a prompt, and `--timeout`
+#: keeps the trials that finished.
+DEFAULT_CLI_RUN_TIMEOUT_S = 600.0

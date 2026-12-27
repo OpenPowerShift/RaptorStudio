@@ -2992,7 +2992,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             page.set_story(story)
             page.set_target_note("target set on the Charts page and saved with "
                                  "the model" if self._target is not None
-                                 else "")
+                                 or story.capacity_verdict else "")
         except Exception:  # noqa: BLE001 - a view must never break results
             import logging
             logging.getLogger(__name__).exception("could not build the Story")

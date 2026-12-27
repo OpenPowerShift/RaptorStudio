@@ -18,6 +18,7 @@ A *batch* is N replications of one model. This component loads and checks the mo
 | The per-run body of `StartEngine` | `SingleRunDriver.kickoff` (in `kickoff.py`) | Reset, initialise blocks and events, pools, processes, triggers, the System's activities
 | `GetStartCond` | `block_lifecycle.get_start_cond` | The six `SimStart` types; a down-start goes straight to `Repair`
 | `EndSimulation` / `TimeAdvance` | `SingleRunDriver.advance_to_end`, `finalize` | End-of-instant analysis; closing passes write the `End_sim` lines
+| `InitTimeZeroDeps` | `_start_processes` in `kickoff.py` | Whatever starts the run down or Cut idles, fails or maintains its dependents at t=0: blocks first, then events, then nodes, after every block has had its first turn
 | File open and validation | `load.load_model`, `model_checks` | Refusals (`UnrunnableModel`) come from here
 |===
 
@@ -46,6 +47,7 @@ flowchart TD
 
 * *An output option changes results.* Real Raptor with Interim Costs ticked draws the triggers before the phase durations at t=0; without it, the reverse. The port follows whether a cost sink was requested (`driver.py` docstring). The GUI and MCP always request it; golden tests request it only when a capture has an `rpt_interim_cost*` file.
 * The kickoff barrier: every block's first turn starts with a hop that stands for a wait inside real's single `Run` start (`Wait(group_head=True)`).
+* A timed run lasts its full length even when the diagram has only events. A run that ends on a count ends at once there, as in Raptor 7.
 * Sequential runs are draw-for-draw compatible with real; parallel runs are independent but not identical.
 
 == Tests and fixtures

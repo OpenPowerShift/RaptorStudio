@@ -1902,7 +1902,7 @@ class BreakpointMixin(_Base):
     # -- JSON export / import and drag/drop -----------------------------
     def _export_breakpoints(self, path: str | None = None) -> bool:
         import json
-        from pathlib import Path
+        from raptor.gui.ui.export_files import write_text
         if path is None:
             from raptor.gui.ui import filedialogs
             path, _ = filedialogs.getSaveFileName(
@@ -1916,9 +1916,8 @@ class BreakpointMixin(_Base):
                 scope=getattr(self, "_breakpoints_scope", DebugScope()),
                 watch=getattr(self, "_watch_expressions", []),
                 groups=getattr(self, "_breakpoint_groups", []))
-            Path(path).write_text(
-                json.dumps(doc, indent=2, ensure_ascii=False),
-                encoding="utf-8")
+            write_text(
+                path, json.dumps(doc, indent=2, ensure_ascii=False))
         except OSError as exc:
             from raptor.gui.ui import msgbox
             msgbox.critical(self, "Export failed",

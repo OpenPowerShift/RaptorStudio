@@ -330,6 +330,7 @@ class DiffDialog(QDialog):
     def _export(self) -> None:
         from raptor.api.markdown import diff_markdown
         from raptor.api.model_diff import flatten
+        from raptor.gui.ui.export_files import try_export, write_text
         from raptor.gui.ui.filedialogs import getSaveFileName
         from raptor.gui.ui.table_export import grid_to_csv
         if not self._result:
@@ -347,8 +348,9 @@ class DiffDialog(QDialog):
             cols = ["group", "kind", "path", "field", "category", "a", "b"]
             text = grid_to_csv(cols, [[r[c] for c in cols]
                                       for r in flatten(self._result)])
-        with open(path, "w", encoding="utf-8", newline="") as fh:
-            fh.write(text)
+        if not try_export(self, path, lambda: write_text(
+                path, text, newline="")):
+            return
         self._win.statusBar().showMessage(
             f"Saved {os.path.basename(path)}", 5000)
 

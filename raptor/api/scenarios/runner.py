@@ -23,6 +23,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from raptor.api.batch import Deadline, cut_short, run_variants
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.api.run import run_dir
 from raptor.api.run_tables import read_per_run
 
@@ -199,7 +200,7 @@ def compare(
     precision: Any = None,
     workers: int = 1,
     seed: int | None = None,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     requirements: list[dict[str, Any]] | None = None,
     progress: Callable[[int, int, str], None] | None = None,
     abort: Any = None,

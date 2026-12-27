@@ -70,6 +70,25 @@ def test_estimate_tag_only_on_heuristic_findings(panel):
     assert not panel.cards[1].tag.isVisible()
 
 
+def test_statistical_tag_explains_averages_and_spread(panel):
+    """#763: most run rules read averages (the downtime attribution);
+    R-QUA-001, R-REQ-001 and R-DRV-006 use the spread between runs."""
+    panel.set_findings([finding(basis="statistical")])
+    tag = panel.cards[0].tag
+    assert tag.text() == "statistical"
+    tip = tag.toolTip()
+    assert "averages" in tip and "spread between them" in tip
+    assert "confidence" in tip
+
+
+def test_a_link_finding_offers_show_on_its_node(panel):
+    """A link cannot be selected; the node whose Inspector holds the
+    switchover table can."""
+    panel.set_findings([finding(targets=(
+        Target("link", 8, "A → S", "auto_time"), Target("node", 2, "S")))])
+    assert not panel.cards[0].show_button.isHidden()
+
+
 def test_why_reveals_reasoning_and_evidence(panel):
     panel.set_findings([finding()])
     card = panel.cards[0]
@@ -256,6 +275,38 @@ def test_show_selects_the_element(window, qapp):
     assert window._advisor_locate(system_only) is False
 
 
+def test_show_brings_the_inspector_to_the_front(window, qapp):
+    """#763: Show selected the element but left the Advisor tab in front
+    of the Inspector, so the user had to switch tabs before fixing it."""
+    from PySide6.QtWidgets import QTabBar
+    window._show_advisor()
+    qapp.processEvents()
+
+    def right_tab():
+        return next(bar for bar in window.findChildren(QTabBar)
+                    if bar.isVisible() and "Inspector" in
+                    [bar.tabText(i) for i in range(bar.count())])
+
+    window._advisor_dock.raise_()
+    qapp.processEvents()
+    assert right_tab().tabText(right_tab().currentIndex()).startswith("Advisor")
+    assert window._advisor_locate(card(window, "M-SPR-002").finding) is True
+    qapp.processEvents()
+    assert right_tab().tabText(right_tab().currentIndex()) == "Inspector"
+
+
+def test_cards_wrap_to_the_default_dock_width(window, qapp):
+    """#763: a long fix label forced the cards wider than the dock's
+    viewport; with the horizontal bar off, text was cut off on the right."""
+    panel = window._advisor_panel
+    viewport = panel._scroll.viewport().width()
+    assert panel._scroll.horizontalScrollBar().maximum() == 0
+    assert panel._host.width() <= viewport
+    for card in panel.cards:
+        assert card.geometry().right() <= viewport
+        assert card.message.geometry().right() <= card.width()
+
+
 def test_an_edit_refreshes_the_findings(window, qapp):
     view = window._diagram_dock.view
     from raptor.gui.ui.diagram_commands import ParamsCmd
@@ -392,3 +443,61 @@ def test_a_fixed_run_finding_clears_until_the_next_run(window, qapp, monkeypatch
     assert window._run_findings() == []
     results._report_data = [object()]          # a new run
     assert window._run_findings() == [found]
+
+
+# ---- fixes whose fields the window edits ------------------------------------------
+
+def _window_for(qapp, spec):
+    from raptor.gui.ui.main_window import MainWindow
+    w = MainWindow()
+    w.resize(1400, 900)
+    w.show()
+    w._load_into_app(build.build_from_spec(spec), None)
+    qapp.processEvents()
+    w._show_advisor()
+    qapp.processEvents()
+    return w
+
+
+def test_remove_the_dependency_applies_and_undoes_in_one_step(qapp):
+    """M-STR-002's fix sets dep_type=None and dep_num=0. The window had no
+    edit for dep_num, so the click only said it "cannot be applied from
+    here yet"."""
+    spec = {**SPEC, "nodes": [{"name": "Start", "type": 1}, {"name": "S", "type": 2, "k": 1},
+                              {"name": "J", "type": 2, "k": 1}, {"name": "End", "type": 3}]}
+    w = _window_for(qapp, spec)
+    try:
+        assert "M-STR-002" in rules(w)
+        view = w._diagram_dock.view
+        b = view.blocks[card(w, "M-STR-002").finding.targets[0].id]
+        before = (b.dependency_num, b.dep_type)
+        assert before[1] == "RBDBlock"
+        depth = view._stack.index()
+        button = card(w, "M-STR-002").fix_buttons[0]
+        assert button.text() == "Remove the dependency"
+        button.click()
+        qapp.processEvents()
+        assert (b.dependency_num, b.dep_type) == (0, "None")
+        assert "M-STR-002" not in rules(w)
+        assert view._stack.index() == depth + 1
+        view._stack.undo()
+        qapp.processEvents()
+        w._refresh_advisor()
+        assert (b.dependency_num, b.dep_type) == before and "M-STR-002" in rules(w)
+    finally:
+        w._dirty = False
+        w.close()
+        w.deleteLater()
+
+
+def test_an_engine_run_check_finding_can_be_shown(qapp):
+    """The engine's run checks name an element "block 'Pump_B'", with no id:
+    M-VAL-000 had no target, so its card had no Show button."""
+    from raptor.api.advisor.context import ModelContext
+    from raptor.api.advisor.rules_model.legacy_validate import _target
+    ctx = ModelContext(build.build_from_spec(SPEC))
+    (target,) = _target(ctx, "block 'Pump_B'")
+    assert (target.kind, target.name) == ("block", "Pump_B")
+    assert target.id == next(int(b["id"]) for b in ctx.blocks if b["name"] == "Pump_B")
+    assert _target(ctx, "block 'Nobody'") == ()
+    assert _target(ctx, "Block 7 'X'")[0].id == 7

@@ -13,6 +13,8 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
+
 
 @dataclass(frozen=True)
 class ResourceSpec:
@@ -86,7 +88,7 @@ def optimise_resources(  # noqa: C901, PLR0912
     trials: int | None = None,
     seed: int | None = None,
     workers: int = 1,
-    timeout_s: float = 1800.0,
+    timeout_s: float = DEFAULT_STUDY_TIMEOUT_S,
     confidence: float = 0.95,
     progress: Any = None,
     abort: Any = None,

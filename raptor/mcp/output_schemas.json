@@ -3063,6 +3063,9 @@
      "null"
     ]
    },
+   "seed": {
+    "type": "integer"
+   },
    "setup": {
     "type": [
      "object",
@@ -3103,6 +3106,7 @@
    "phase",
    "requested_runs",
    "run_id",
+   "seed",
    "setup",
    "state",
    "summary",

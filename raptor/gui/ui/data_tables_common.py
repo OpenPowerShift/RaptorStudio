@@ -5,10 +5,11 @@ from collections.abc import Callable
 
 
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtWidgets import (
     QLabel,
     QApplication,
+    QLineEdit,
     QTableWidget, QTableWidgetItem,
 )
 
@@ -85,6 +86,25 @@ class _DataTable(QTableWidget):
                 -1, Qt.SortOrder.AscendingOrder)
             return
         super().sortItems(column, order)
+
+
+class _CellEdit(QLineEdit):
+    """The entry field of a grid cell. A click in it makes its cell the
+    current one (the footer's statistics and Fill down read the current
+    column); the selected rows stay as they are."""
+
+    def focusInEvent(self, event) -> None:
+        super().focusInEvent(event)
+        holder = self.parentWidget()
+        table = holder.parentWidget() if holder is not None else None
+        while table is not None and not isinstance(table, QTableWidget):
+            table = table.parentWidget()
+        if holder is None or table is None or table.selectionModel() is None:
+            return
+        index = table.indexAt(holder.geometry().center())
+        if index.isValid():
+            table.selectionModel().setCurrentIndex(
+                index, QItemSelectionModel.SelectionFlag.NoUpdate)
 
 
 class _SortItem(QTableWidgetItem):

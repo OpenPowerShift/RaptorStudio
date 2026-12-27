@@ -53,6 +53,10 @@ def trigger_process(
     else:
         wait_time = 0.00001  # Raptor 7 -- exhausted all 100 retries
 
+    # A block takes one step at time 0 before its first wait (its kickoff barrier).
+    # Source TELLs the blocks first, so a failure due at the same instant as the
+    # first firing comes before it.
+    yield 0.0
     while True:
         yield wait_time
         if events_file:

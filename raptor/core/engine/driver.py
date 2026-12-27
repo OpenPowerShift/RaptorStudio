@@ -325,7 +325,7 @@ class SingleRunDriver:
         # loop below (already in blocks_by_id order) is the only place that
         # logs them. `pre_force_sim_time` is captured before `run_until`
         # forces the clock forward, for the report's EndingSimTime on a model
-        # with nothing scheduled.
+        # with nothing scheduled that ends on a count.
 
     def advance_to_end(self):
         """Former `try: run_until(...)/except StopRun: pass` block.
@@ -428,10 +428,12 @@ class SingleRunDriver:
         # `CallEndSimulation` path. Unconditional, in `model.events_by_id`
         # order, after every block's own closing Done/End_sim line.
         #
-        # Gated on `model.blocks_by_id` being non-empty: an events-only model
-        # never reaches this closing pass in source, since nothing keeps the
-        # run alive until `run_length` the way a block's own wait does.
-        if model.blocks_by_id and not ended_early:
+        # A run that ends on a count (FailSim, CycleSim) and has no blocks
+        # skips this: nothing is ever scheduled, so the run is over at t = 0
+        # (golden `Events`). A timed run always lasts its full length, blocks
+        # or not (real Raptor 7 on `tests/rules` `ImpossibleEvent`).
+        lasts_to_end = bool(all_blocks_list) or model.termination_type == "TimeSim"
+        if lasts_to_end and not ended_early:
             for event in model.events_by_id.values():
                 stats = stats_by_event[event.id]
                 end_logs, *_ = change_event_state(
@@ -449,7 +451,7 @@ class SingleRunDriver:
         # main-event-log side effect.
         final_sim_time = (
             cascade.end_sim_time if cascade.end_sim_time is not None
-            else (end_len if all_blocks_list else pre_force_sim_time)
+            else (end_len if lasts_to_end else pre_force_sim_time)
         )
         logs.extend(change_system_status(
             cascade.system_state, SystemColor.DONE, final_sim_time, all_blocks_list,
@@ -501,11 +503,11 @@ class SingleRunDriver:
         report_row = None
         if _report_sink is not None:
             capacity_report = None
-            end_t = end_len if all_blocks_list else pre_force_sim_time
+            end_t = end_len if lasts_to_end else pre_force_sim_time
             # Hoisted above the capacity/cost reports, which need it too.
             effective_end = (
                 cascade.end_sim_time if cascade.end_sim_time is not None
-                else (end_len if all_blocks_list else pre_force_sim_time)
+                else (end_len if lasts_to_end else pre_force_sim_time)
             )
             if capacity_state is not None:
                 # DoEndOfRunUpdate's per-run stat extraction

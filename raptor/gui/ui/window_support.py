@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import gc
+import tempfile
 import threading
+import time
 from collections.abc import Callable
+from typing import Any
 
 from PySide6.QtCore import QObject, QRunnable, QThread
 from PySide6.QtWidgets import QWidget
@@ -80,6 +83,101 @@ class WorkerThread(threading.Thread):
 
     def run(self) -> None:
         _run_guarded(super().run)
+
+
+class FolderJob:
+    """One long job of an analysis window: a worker thread with a private
+    temporary folder. A subclass puts its body in `_work` and hands its
+    result over with `_publish`.
+
+    `cleanup` never waits. Closing the window only asks the worker to stop;
+    whichever of the two finishes last removes the folder, so it never goes
+    from under a worker that is still writing to it."""
+
+    _released = False
+
+    def __init__(self, prefix: str) -> None:
+        self.done = False
+        self.abort = threading.Event()
+        self._ended = True          # no worker yet, so nothing uses the folder
+        self._lock = threading.Lock()
+        self._tmp = tempfile.TemporaryDirectory(prefix=prefix)
+        self._thread = WorkerThread(target=self._run, daemon=True)
+
+    def _work(self) -> None:
+        raise NotImplementedError
+
+    def start(self) -> None:
+        """Start the worker."""
+        self._ended = False
+        _JOBS.add(self)
+        self._thread.start()
+
+    def stop(self) -> None:
+        """Ask the worker to stop at its next check."""
+        self.abort.set()
+
+    def is_running(self) -> bool:
+        """Whether the thread is alive: for a moment after `done`, and
+        after a `cleanup` until the worker has seen the abort."""
+        return self._thread.is_alive()
+
+    def wait(self, timeout: float | None = None) -> None:
+        """Block until the worker has ended (tests, scripts and quitting)."""
+        self._thread.join(timeout)
+
+    def _run(self) -> None:
+        try:
+            self._work()
+        finally:
+            with self._lock:
+                self.done = self._ended = True
+                released = self._released
+            if released:
+                self._remove_folder()
+            _JOBS.discard(self)
+
+    def _publish(self, **values: Any) -> None:
+        """Set the job's results, unless its window has let go of it: that
+        window already shows the job as stopped."""
+        with self._lock:
+            if not self._released:
+                for name, value in values.items():
+                    setattr(self, name, value)
+
+    def cleanup(self) -> None:
+        """Let go of the job at once: stop it if it runs, and have its
+        folder removed as soon as nothing uses it."""
+        with self._lock:
+            if not self.done:
+                self.abort.set()
+                self.done = True
+            self._released = True
+            ended = self._ended
+        if ended:
+            self._remove_folder()
+
+    def _remove_folder(self) -> None:
+        try:
+            self._tmp.cleanup()
+        except OSError:
+            pass
+
+
+#: The jobs whose worker has not ended, for `end_jobs`.
+_JOBS: set[FolderJob] = set()
+
+
+def end_jobs(timeout: float = 5.0) -> None:
+    """Stop every job and give the workers a moment to end and remove their
+    folders; called when the program quits. A worker that takes longer dies
+    with the process, and its folder goes with the interpreter's own exit."""
+    jobs = list(_JOBS)
+    for job in jobs:
+        job.cleanup()
+    deadline = time.monotonic() + timeout
+    for job in jobs:
+        job.wait(max(0.0, deadline - time.monotonic()))
 
 
 class WorkerQThread(QThread):

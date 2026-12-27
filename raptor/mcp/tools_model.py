@@ -1395,7 +1395,7 @@ def delete_elements(
     model_id: str,
     selectors: Annotated[list[str], Field(
         description="Element names or Kind:id selectors to delete")],
-    reconnect: bool = False,
+    reconnect: bool = True,
 ) -> CallToolResult:
     """Delete many elements with one save.
 
@@ -2047,7 +2047,7 @@ def configure_system(
     model_id: str,
     run_length: float | None = None,
     num_runs: int | None = None,
-    termination: Literal["TimeSim", "CycleSim"] | None = None,
+    termination: Literal["TimeSim", "FailSim", "CycleSim"] | None = None,
     start_stats: float | None = None,
     units: str | None = None,
     weak_link: bool | None = None,
@@ -2064,8 +2064,10 @@ def configure_system(
 ) -> CallToolResult:
     """Configure system-level simulation settings.
 
-    run_length: simulation duration (hours unless `units` says otherwise).
-    termination: 'TimeSim' or 'CycleSim'.  display_unit overrides the
+    termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of
+    system failures) or 'CycleSim' (a number of cycles).  run_length: the
+    time (hours unless `units` says otherwise), failures or cycles that
+    `termination` counts.  display_unit overrides the
     display unit without changing stored values.  capacity=true enables
     capacity analysis; `flow_generated` sets its demand (the flow the
     system is asked to deliver).  `availability_target` and
@@ -2549,10 +2551,11 @@ def read_doc(name: str, offset: int = 0, limit: int = 200) -> CallToolResult:
 
     `name` is 'rbds' (the `.rbds` format guide), 'rbds-schema' (its JSON
     Schema; open_model, build_model and validate_model check files against
-    it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' (the
-    human MCP setup guide), 'mcp-reference' (the generated catalogue of
-    every tool, parameter, return and example), 'mcp-guide' (the tutorial
-    chapter), a tutorial chapter stem like 'ch11-capacity', a chapter
+    it), 'dependency' (the dependency tutorial chapter), 'mcp-docs' or
+    'mcp' (the MCP server guide: setup, options, task recipes),
+    'mcp-reference' (the generated catalogue of every tool, parameter,
+    return and example), 'mcp-guide' (the User Guide chapter on asking an
+    assistant and checking its answers), a tutorial chapter stem like 'ch11-capacity', a chapter
     title fragment, or a path under `docs/` or `new_docs/`.  `offset`/
     `limit` page the lines (limit <= 400).  Returns {name, file,
     total_lines, offset, next_offset, text}.

@@ -39,6 +39,7 @@ from raptor.gui.i18n import translate_source
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui import chart_i18n
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, cause_ink
+from raptor.gui.ui.export_files import replacing, try_export
 
 PAD = 16              # outer margin
 TITLE_H = 44          # title and subtitle
@@ -296,7 +297,8 @@ class ChartWidget(QWidget):
             return
         from raptor.api.insight.charts import csv_table
         header, rows = csv_table(spec)
-        with open(path, "w", newline="", encoding="utf-8") as handle:
+        with replacing(path) as part, \
+                open(part, "w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow(header)
             writer.writerows(rows)
@@ -2915,7 +2917,7 @@ class ChartWidget(QWidget):
     def _ask_all_items_csv(self) -> None:
         if path := ask_chart_path(self, "Export all items", "all-items",
                                   "CSV", ".csv"):
-            self.save_all_items_csv(path)
+            try_export(self, path, lambda: self.save_all_items_csv(path))
 
     def show_details(self, row: dict) -> None:
         """A scrollable, sortable table of the items a gathered cell holds."""
@@ -2993,19 +2995,19 @@ class ChartWidget(QWidget):
 
     def _ask_png(self) -> None:
         if path := ask_chart_path(self, "Save chart", "", "PNG image", ".png"):
-            self.save_png(path)
+            try_export(self, path, lambda: self.save_png(path))
 
     def _ask_svg(self) -> None:
         if path := ask_chart_path(self, "Save chart", "", "SVG image", ".svg"):
-            self.save_svg(path)
+            try_export(self, path, lambda: self.save_svg(path))
 
     def _ask_pdf(self) -> None:
         if path := ask_chart_path(self, "Save chart", "", "PDF document", ".pdf"):
-            self.save_pdf(path)
+            try_export(self, path, lambda: self.save_pdf(path))
 
     def _ask_csv(self) -> None:
         if path := ask_chart_path(self, "Save chart data", "", "CSV", ".csv"):
-            self.save_csv(path)
+            try_export(self, path, lambda: self.save_csv(path))
 
 
 def ask_chart_path(parent, caption: str, stem: str, label: str, ext: str) -> str:
