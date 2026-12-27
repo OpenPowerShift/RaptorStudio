@@ -1,13 +1,13 @@
 """The wait-site gate: is every `WaitSite x InterruptReason` cell accounted for?
 
 The companion page
-`docs/engine-design/state-coverage.adoc` is a **113-cell matrix** of
+`docs/engine-design/state-coverage.adoc` is a **112-cell matrix** of
 `InterruptReason` against the engine's `WaitSite` enum, and **54 of those cells
 no model in the 283-model snapshot corpus ever reaches**. That number is "probably inflated" -- some of the 54 are defensive branches a
 well-formed model cannot construct -- and the retirement gate has no denominator
 until the two are separated out. This module is that separation, made a gate.
 
-**The denominator.** 113 cells, re-derived from `state-coverage.adoc` with
+**The denominator.** 112 cells, re-derived from `state-coverage.adoc` with
 `state_reachability.all_cells()` on every run rather than read from a file this
 gate also writes. A gate whose denominator can rot is worse than no gate.
 
@@ -60,7 +60,7 @@ fixture asserts the same thing one cell at a time:
 place a wait site is visible at all -- a block idling and a block parking on
 a pmSync trigger log the same rows.
 
-**The ratchet.** `[ratchet] classified = 113` and `[ratchet] pinned = 58` are
+**The ratchet.** `[ratchet] classified = 112` and `[ratchet] pinned = 58` are
 committed baselines in `tests/behaviour/state_reachability.toml`. The gate
 fails if either number went **down**. That is what makes this a ratchet
 rather than a snapshot: a cell may not be silently dropped from the matrix to
@@ -102,10 +102,10 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import state_reachability as sr  # noqa: E402
 
-#: The matrix has 113 cells. Quoted rather than derived, so a page that
+#: The matrix has 112 cells. Quoted rather than derived, so a page that
 #: silently gains or loses a row is caught here instead of quietly changing
 #: what the gate covers.
-DOCUMENTED_CELLS = 113
+DOCUMENTED_CELLS = 112
 
 #: The ladder rungs whose runs count as "reached by a committed fixture" --
 #: all of them, read out of `spine.RUNGS` so a rung added there is counted
@@ -231,11 +231,11 @@ def state() -> dict:
     }
 
 
-def test_denominator_is_the_113_cells_of_the_coverage_page(state: dict) -> None:
+def test_denominator_is_the_112_cells_of_the_coverage_page(state: dict) -> None:
     """The count the page quotes, re-derived from the page itself.
 
     Source: docs/engine-design/state-coverage.adoc -- the matrix itself,
-      `WaitSite x InterruptReason` rows, measured as 113.
+      `WaitSite x InterruptReason` rows, measured as 112.
     """
     cells = sr.all_cells()
     assert len(cells) == DOCUMENTED_CELLS, (

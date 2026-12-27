@@ -251,6 +251,10 @@ class _Cascade:
         #: any block/event (source's `SystemStateChange`); arms the lazy
         #: end-of-instant status check once the body is done.
         self._phase_change_dirtied = False
+        #: A block changed state while a phase change was in progress.
+        self._changed_during_phase_change = False
+        #: Source's `NodeFailureGroup`: the nodes that went Down during a phase change.
+        self.node_failure_group: dict[int, RBDNode] = {}
         self._give_seq = 0
         #: This run's capacity state (`CapacityState`, None when capacity
         #: analysis is off). `_mark_cap_link_change` sets its
@@ -746,7 +750,9 @@ class _Cascade:
             # Fire`: the nodes it marked stay in the group until the next real call site (the DeferPhaseTrigProbe
             # trace: BatteriesNiH's `Repair` start, not Bus_QR's own turn, writes the cold-survey rows).
             if (not (old_op_status in _plain and block.op_status in _plain) and block.op_status != BlockStatus.PM_HOLD
-                    and not block.run_state.no_cold_check):
+                    and not block.run_state.no_cold_check
+                    # `Repair` checks only `IF ((oldStatus<>RepHold) AND coldsAffected)`.
+                    and (old_op_status, block.op_status) != (BlockStatus.REP_HOLD, BlockStatus.REPAIRING)):
                 self._flush_cold_changes(sim_time)
         if self.mission_lines is not None and _fail_delta == 1:
             # `ChangeBlockState`'s tail: a block going down writes
@@ -948,7 +954,10 @@ class _Cascade:
             node, node_stats, new_status, new_active_status, sim_time,
             weak_analysis=self.model.weak_analysis,
             is_start_or_end_node=node.type_node == 1,
-            hiers_by_id=self.model.hiers_by_id)
+            hiers_by_id=self.model.hiers_by_id,
+            phase_change_in_progress=self.phase_change_in_progress)
+        if self.phase_change_in_progress and new_status is NodeStatus.DOWN:
+            self.node_failure_group[node.id] = node
 
         if node.type_node == 3:
             up_transition = end_node_system_up_transition(prior_status, node.status)

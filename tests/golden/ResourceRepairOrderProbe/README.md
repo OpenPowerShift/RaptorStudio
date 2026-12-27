@@ -59,7 +59,7 @@ repairs straight after the release.
 Both are all-`Fixed`, so no RNG is drawn and the timeline is identical in
 this port and in real RAPTOR run-for-run.
 
-## Status: RESOLVED 2026-09-18 — release-due re-yield
+## Status: RESOLVED 2026-09-18 — settled by the order of turns
 
 Real `legacy/` captures are in place. **A same-instant sibling release is
 observed by the failing block's repair-resource wait, so there is no
@@ -87,18 +87,12 @@ genuine one-unit wait.
 
 ### The fix
 
-Source's `WAIT FOR PooledSpares[resPoolNum] TO Give`
-yields even when the unit is about to be freed, so the port must not
-decide "wait" until the current instant's releases have run. Implemented
-as a targeted re-yield in `block_lifecycle.py`'s `numDiffRes=1` branch:
-
-* `ResourceQueue.note_release_at` (`pool.py`) records when a borrowed
-  unit is due back — set to `scheduler.time + repair_time` when the block
-  transitions to `Repairing`;
-* before the resource `request()`, if the pool is short AND
-  `release_due_at(scheduler.time)`, the block `yield 0.0` once to let the
-  releasing sibling run, then re-checks — no `RepHold` when the release
-  lands in the same instant, unchanged `RepHold` for a genuine wait.
+The holder's repair ends and the waiter's life ends at the same time, and the
+holder's turn was queued first, so the crew is free when the waiter asks for
+it. The engine now takes the two turns in Raptor 7's order, and needs nothing
+more. An earlier version looked ahead for a release due at the same instant
+and waited for it (`release_due_at`). That was removed: it gave the crew to
+the wrong block when several were waiting.
 
 Both variants now match real **byte-for-byte**
 (an internal comparison script), and the full

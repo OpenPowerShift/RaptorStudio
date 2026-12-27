@@ -58,6 +58,7 @@ def reset_node_and_links_for_new_run(node: RBDNode, links_by_id: dict[int, Link]
     # `nodes.reconfigure_node`'s `mark_cold_changed` gate for this node in
     # every later run.
     node.higher_cold = False
+    node.ignore_dep = False
     node.path_fail_value = []
     node.path_idle_value = []
     node.path_standby_value = []

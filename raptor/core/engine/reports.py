@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from raptor.core.engine.run_figures import BatchTotals
 from raptor.core.engine.report_format import (
     format_stats, get_display_str, int_to_str, pop_to_sample, real_to_sn, real_to_str,
+    write_real,
 )
 from raptor.core.engine.extended_results import build_extended_results_section
 from raptor.core.engine.report_rows import tag as tag_row
@@ -78,7 +79,7 @@ def _int_field(value: int, width: int) -> str:
 def _real_field(value: float, width: int, decimals: int) -> str:
     """Port of Modsim's `WriteReal(v, width, decimals)` -- fixed-notation,
     right-justified (used by FlowLoss's `WriteReal(AveLostFlow, 12, 2)`), rather than a REALTOSN significant-figure format."""
-    return f"{value:{width}.{decimals}f}"
+    return write_real(value, decimals).rjust(width)
 
 
 _CAPACITY_TABLE_HEADER = (

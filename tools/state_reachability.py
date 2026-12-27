@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which `WaitSite x InterruptReason` cells a constructible model can reach.
 
-`tools/state_coverage.py` records which of the 113 policy-allowed
+`tools/state_coverage.py` records which of the 112 policy-allowed
 cells the 283 snapshot models reach and writes
 `docs/engine-design/state-coverage.adoc`. **54 of them nothing reaches**,
 and that number is probably
@@ -9,7 +9,7 @@ inflated: some cells are defensive branches a well-formed model cannot
 construct, so the retirement gate has no denominator until they are
 separated out. This tool is what settles it.
 
-**Classification, not counting.** Every one of the 113 cells lands in one of
+**Classification, not counting.** Every one of the 112 cells lands in one of
 three classes, and every cell must land in one:
 
     reachable        a constructible model can drive a block into that
@@ -89,7 +89,7 @@ PLACEHOLDER: Cell = ("pm_sync_wait_handback", "_nothing reaches it_")
 
 
 # --------------------------------------------------------------------------
-# The 113 cells, re-derived rather than trusted
+# The 112 cells, re-derived rather than trusted
 # --------------------------------------------------------------------------
 
 _ROW = re.compile(r"^\| `(\w+)` \| (.+?) \| (\d+) \|")
@@ -127,7 +127,7 @@ def policy_cells() -> set[Cell]:
 
 
 def all_cells() -> list[Cell]:
-    """The 113 cells: every row of the committed matrix, sorted."""
+    """The 112 cells: every row of the committed matrix, sorted."""
     return sorted(corpus_cells())
 
 
@@ -1309,7 +1309,7 @@ _HEADER = """\
 # tools/state_reachability.py --write. It answers the question
 # the 54 unreached cells leave open: how many of them can a well-formed model actually reach?
 #
-# All 113 cells of docs/engine-design/state-coverage.adoc are listed,
+# All 112 cells of docs/engine-design/state-coverage.adoc are listed,
 # exactly once, with exactly one class:
 #
 #   reachable       a constructible model drives a block into that

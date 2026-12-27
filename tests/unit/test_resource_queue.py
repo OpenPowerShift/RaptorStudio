@@ -70,16 +70,6 @@ def test_withdraw_removes_the_earliest_matching_entry_only():
     assert q.is_waiting(1)                   # the repair request stays
 
 
-def test_release_due_at_is_non_destructive_and_prunes_stale_entries():
-    q, _ = _queue(1)
-    q.note_release_at(5.0)
-    q.note_release_at(9.0)
-    assert q.release_due_at(5.0) and q.release_due_at(5.0)   # several waiters see the same release
-    assert not q.release_due_at(6.0)
-    assert q._release_times == [9.0]         # 5.0 is in the past now: pruned
-    assert not q.release_due_at(7.0)
-
-
 def test_stock_statistics_are_time_weighted_and_include_the_run_end_level():
     q, clock = _queue(4)
     clock[0] = 10.0

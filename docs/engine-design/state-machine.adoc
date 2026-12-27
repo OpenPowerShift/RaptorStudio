@@ -35,8 +35,7 @@ xref:state-coverage.adoc[Block state coverage]. Regenerate with
 | `perform_pm_tell` | `_perform_pm`: the `TELL PerformPM` boundary. | yes | `Dependence_All_Up`, `Dependence_Idle`, `Dependence_SB_turnOn`, `Dependence_Standby`, `Phase_Change`, `Switch_Failed_Path`, `Switched_Off`, `Switched_On`, `Triggered_PM_Due` | 
 | `repair_custom_spare` | `_wait_for_custom_spare`: `Repair` waiting for a Custom spare | no | `Pool_Available` | 
 | `repair_pool_spare` | `_wait_for_pool_spare`: `Repair` waiting for a spare-pool spare | no | `Pool_Available` | a "pm" token is a PM grant: reconciled, then the wait resumes
-| `repair_resource_hop` | `_obtain_repair_resource`: the hop that lets a same-instant release land before the resource check. | yes | any (the wake is not read) | the wake is not read
-| `repair_resource` | `_obtain_repair_resource`: `Repair` waiting in RepHold for its resources. | no | `Pool_Available` | 
+| `repair_resource` | `_obtain_repair_resource`: the hop that lets a same-instant release land before the resource check. `_obtain_repair_resource`: `Repair` waiting in RepHold for its resources. | no | `Pool_Available` | 
 | `repair` | `_repair_wait`: the repair itself (`WAIT DURATION TimeToRepair`, Raptor 7). | yes | `Pool_Available` | a stale PM grant: reconciled, then the repair resumes
 |===
 

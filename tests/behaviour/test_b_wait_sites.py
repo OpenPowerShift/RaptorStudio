@@ -2,7 +2,7 @@
 `(WaitSite, InterruptReason)` cell a constructible model can reach.
 
 Layer 8 of the retirement gate (S13). The companion page
-`docs/engine-design/state-coverage.adoc` is a 113-cell matrix of
+`docs/engine-design/state-coverage.adoc` is a 112-cell matrix of
 `InterruptReason` against `wait_sites.WaitSite`, and
 `tools/state_reachability.py` settles how many of those cells a
 well-formed model can actually drive into: **62 unpinned cells**, the
@@ -77,7 +77,7 @@ while the block is already Idle, three `zero_stress` cells of the same
 shape, the two `Dependence_All_Up` cells (which need a target that goes down
 and back up twice in one instant, so the scheduler's interrupt-reason
 rewrite leaves `All_Up` as the pending reason at a non-Idle wait), and
-`park_a_hop`, `repair_resource_hop` and `repair x Pool_Available`.
+`park_a_hop` and `repair x Pool_Available`.
 `tools/state_reachability.py` is where each of those is tracked,
 with the probe that tried it and what the probe recorded. The six
 `Switch_Failed_Path` cells are **not** in this module's reach at all:

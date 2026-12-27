@@ -108,10 +108,10 @@ A row with 0 models is allowed but never exercised. For a site that ignores what
 | `pm_handback` | Triggered_PM_Due | 0 |  | 
 | `pm_misdefer_hop` | (timer) | 9 | ReleaseProbe31 | any: the wake is not read
 | `pm_scheduled_hop` | (timer) | 5 | LadL6Full | any: the wake is not read
-| `pm_sync_wait` | Trigger_Fired | 1 | PmMisDeferTimerProbe | any: the wake is not read
-| `pm_sync_wait_handback` | _nothing reaches it_ | 0 | | the wake is not read
+| `pm_sync_wait` | Trigger_Fired | 1 | PmMisDeferTimerProbe | any: only the end of the phase change ends it; no other wake is read
+| `pm_sync_wait_handback` | _nothing reaches it_ | 0 | | only the end of the phase change ends it; no other wake is read
 | `pm_tail_hop` | (timer) | 4 | LadL6Full | any: the wake is not read
-| `pm_sync_wait_tail` | Trigger_Fired | 1 | LadL8A | any: the wake is not read
+| `pm_sync_wait_tail` | Trigger_Fired | 1 | LadL8A | any: only the end of the phase change ends it; no other wake is read
 | `defer_trigger_wait` | Trigger_Fired | 0 |  | only the trigger's fire ends it (no ON INTERRUPT clause in source; FailWait and ZeroWait are clear)
 | `perform_pm_tell` | (timer) | 120 | BlockDepDownPerc | 
 | `perform_pm_tell` | Dependence_All_Up | 0 |  | 
@@ -125,7 +125,6 @@ A row with 0 models is allowed but never exercised. For a site that ignores what
 | `perform_pm_tell` | Triggered_PM_Due | 0 |  | 
 | `repair_custom_spare` | Pool_Available | 24 | CS_MidSwitchDemote | 
 | `repair_pool_spare` | Pool_Available | 70 | CS_HigherCold | a "pm" token is a PM grant: reconciled, then the wait resumes
-| `repair_resource_hop` | (timer) | 1 | LadL4Web | any: the wake is not read
 | `repair_resource` | Pool_Available | 99 | CS_HigherCold | 
 | `repair` | (timer) | 273 | BlockDepDownPerc | a stale PM grant: reconciled, then the repair resumes
 | `repair` | Pool_Available | 0 |  | 

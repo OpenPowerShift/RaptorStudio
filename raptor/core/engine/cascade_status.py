@@ -150,6 +150,7 @@ def _schedule_or_check_system_status(self: _Cascade, sim_time: float) -> None:
         # Run/Repair never AnalyzeSystem, so a top-level completion
         # landing inside an active phase change queues NO check of
         # its own; the phase change's end-of-body pair covers it.
+        self._changed_during_phase_change = True
         return
     # Always take the deferred end-of-instant route. An immediate check
     # would reorder output whenever the executing turn still had event
