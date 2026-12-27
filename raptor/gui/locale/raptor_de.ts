@@ -8039,6 +8039,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Missionsphasen hinzufügen, umbenennen oder löschen</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Phasen festlegen…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>(no parameters)</source>
       <translation>(keine Parameter)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -20543,6 +20543,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Flussfeld bearbeiten</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>Kopien mit Raten verknüpfen</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>Aus Bibliothek aktualisieren</translation>
     </message>
@@ -24555,6 +24559,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>%1, Parameter %2 der %3-Verteilung dieses Blocks (Einheiten gemäß Zeiteinstellung des Modells)</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Verknüpft: %1 ergibt %2. Geben Sie eine Zahl ein, um die Verknüpfung zu lösen, oder @Rate, um mit einer anderen Rate zu verknüpfen.</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 Treffer</translation>
     </message>
@@ -24725,6 +24733,14 @@ Vollständiger Text: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>%1 Abhängigkeit(en) von nicht kopierten Elementen wurden verworfen</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>Rate(n) %1 hinzugefügt, die die kopierten Felder verwenden</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>Rate(n) %1 gibt es in diesem Modell nicht; die kopierten Felder behalten ihre Zahlen ohne die Verknüpfung</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25855,6 +25871,10 @@ Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 muss zwischen %2 liegen</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Noch nicht übernommen: %1. %2. Wird übernommen, sobald die anderen Felder es gültig machen.</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>

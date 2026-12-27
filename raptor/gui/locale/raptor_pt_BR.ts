@@ -8039,6 +8039,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Adicionar, renomear ou excluir fases de missão</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Use uma taxa salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Definir fases…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>(no parameters)</source>
       <translation>(sem parâmetros)</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Use uma taxa salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -20543,6 +20543,10 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Editar campo de fluxo</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>Vincular as cópias às taxas</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>Atualizar da biblioteca</translation>
     </message>
@@ -24555,6 +24559,10 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>%1, parâmetro %2 da distribuição %3 deste bloco (unidades conforme a configuração de tempo do modelo)</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>Vinculado: %1 resulta em %2. Digite um número para desvincular, ou @Taxa para vincular a outra taxa.</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 correspondência(s)</translation>
     </message>
@@ -24725,6 +24733,14 @@ Texto completo: %1</translation>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>%1 dependência(s) de elementos não copiados foram descartadas</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>taxa(s) %1 usada(s) pelos campos copiados foram adicionadas</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>a(s) taxa(s) %1 não está(ão) neste modelo; os campos copiados mantêm seus números sem o vínculo</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25855,6 +25871,10 @@ Em uma cópia do código-fonte, execute `python tools/setup_help.py` (ou `npm ru
     <message>
       <source>%1 must be between %2</source>
       <translation>%1 deve estar entre %2</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>Ainda não aplicado: %1. %2. Será aplicado quando os outros campos o tornarem válido.</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>

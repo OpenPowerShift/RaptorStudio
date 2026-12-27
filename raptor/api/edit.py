@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 
+from raptor.core import rate_links
 from raptor.core.edit.clipboard_plan import (
     next_free_name, plan_copy, plan_paste,
     remap_dependencies,
@@ -97,6 +98,8 @@ def duplicate_elements(workspace: Any, model_id: str,
                        nodes=selection["node"], events=selection["event"],
                        sel_hiers=selection["hier"], parent=0)
     made: list[dict[str, Any]] = []
+    # the copies follow the original's rates (#824)
+    linked = buffer + rate_links.buffer_items(rbd, buffer)
     blocks = {_int(row.get("ID")): row for row in rbd.section("BLOCK_DATA").rows}
     existing = {str(row.get("blockName") or "") for row in blocks.values()}
     hier_names = {str(row.get("hierarchyName") or "")
@@ -131,6 +134,7 @@ def duplicate_elements(workspace: Any, model_id: str,
             hier_names.add(name)
             row["hierarchyName"] = name
         remap_dependencies(plan, keep_external=True)
+        _carry_rate_links(rbd, linked, plan)
         _append(rbd, plan)
         made.append({kind: [row.get("ID") for row in rows]
                      for kind, rows in plan.new_rows.items()})
@@ -143,6 +147,19 @@ def duplicate_elements(workspace: Any, model_id: str,
     workspace.save(model_id)
     return {"copies": copies, "elements": made, "created": created,
             "count": sum(len(ids) for copy in made for ids in copy.values())}
+
+
+def _carry_rate_links(rbd: Any, buffer: Any, plan: Any) -> list[str]:
+    """Key the copied rate links to the copies (filling their cells in
+    `plan.new_rows`, so call it before `_append`); the paste notes."""
+    links = rate_links.pasted(rbd, buffer,
+                              rate_links.paste_id_maps(buffer, plan),
+                              plan.new_rows)
+    if links is None:
+        return []
+    rbd.formulas = links.formulas
+    rbd.rates = links.rates
+    return links.notes
 
 
 #: duplicate_elements' `created` entries: the selector kind and name column

@@ -8039,6 +8039,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ミッションのフェーズを追加、名前変更、削除します</translation>
     </message>
     <message>
+      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>フェーズの定義…</translation>
     </message>
@@ -8049,10 +8053,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>(no parameters)</source>
       <translation>（パラメータなし）</translation>
-    </message>
-    <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
     </message>
     <message>
       <source>Assume outside elements are always up</source>
@@ -20543,6 +20543,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>フロー項目を編集</translation>
     </message>
     <message>
+      <source>Link copies to rates</source>
+      <translation>コピーを率にリンク</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>ライブラリから更新</translation>
     </message>
@@ -24555,6 +24559,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>このブロックの%3分布の%1パラメータ %2（単位はモデルの時間設定に従います）</translation>
     </message>
     <message>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
+      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。</translation>
+    </message>
+    <message>
       <source>%1 match(es)</source>
       <translation>%1 件一致</translation>
     </message>
@@ -24725,6 +24733,14 @@ Full text: %1</source>
     <message>
       <source>%1 dependency(ies) on elements that were not copied were dropped</source>
       <translation>コピーされなかった要素への依存関係 %1 件を破棄しました</translation>
+    </message>
+    <message>
+      <source>added rate(s) %1 that the copied fields use</source>
+      <translation>コピーしたフィールドが使う率 %1 を追加しました</translation>
+    </message>
+    <message>
+      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>率 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -25855,6 +25871,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>%1 must be between %2</source>
       <translation>%1は %2 の間でなければなりません</translation>
+    </message>
+    <message>
+      <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
+      <translation>未適用: %1。%2。他のフィールドが有効になると適用されます。</translation>
     </message>
     <message>
       <source>Enter data… (%1)</source>
