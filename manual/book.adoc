@@ -66,6 +66,17 @@ or open a small model, run it, and read the result the way an engineer would.
 Take the chapters in order the first time. You need no earlier knowledge of
 reliability block diagrams.
 
+The chapters are in four stages. *Getting started* opens the window and builds
+a first model. *Modelling* adds redundancy, common causes, voting, hierarchies,
+life laws, the standard error, the exact solver, repair and the start-up
+transient, on a river gauge, a survey hexacopter and a wind farm. *Operations
+and systems* runs the wind farm as its owner does: spares, crews, standby,
+maintenance, big models, energy and cost. *Analysis and insight* finds what to
+fix, checks a model, adds demands and mission phases, and automates, keeps and
+shares a study. Four capstones use the ideas together: a wind farm's O&M
+contract, a hospital's operating theatres, an airliner's dispatch and a desert
+solar plant.
+
 [.part-contents]
 {empty}
 
@@ -77,7 +88,9 @@ include::generated/tutorial-includes.adoc[]
 The User Guide showed each feature once, in one model. This part explains how
 the features fit together, for models of your own: how to build and nest
 diagrams, what makes a run repeatable, what each result and chart means, which
-study answers which question, and what the files keep.
+study answers which question, how a stepped run behaves, what the files keep,
+where RAPTOR Studio stands against IEC 61078 and Raptor 7, and where to get
+help.
 
 [.part-contents]
 {empty}
@@ -123,7 +136,8 @@ include::generated/dialogs-includes.adoc[]
 [[part-command-line]]
 = Part VI — The Command Line
 
-The `raptor` program does the same work as the window from a terminal or a
+<<ch-cli>> ran one study from a terminal. The `raptor` program does the same
+work as the window from a terminal or a
 script, with the same models and the same engine. Use this part to run studies
 in batches, to build reports, or to check models automatically.
 
@@ -147,8 +161,9 @@ include::generated/lists-includes.adoc[]
 [[part-appendices]]
 = Appendices
 
-The words this manual uses, how RAPTOR Studio relates to IEC 61078, the
-settings meant for developers, and who made it.
+The words that the User Guide uses, the formulas for checking a result by hand,
+how RAPTOR Studio relates to IEC 61078, the settings for checking the engine,
+and who made it.
 
 [.part-contents]
 {empty}

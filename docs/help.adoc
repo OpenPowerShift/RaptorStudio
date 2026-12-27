@@ -117,9 +117,9 @@ website too.
 [[help-topics]]
 == What each documentation set covers
 
-* **User Guide** — *Break It Before It Breaks*. Thirty-one short chapters
-  that build a model from a five-part river gauge to a phased airliner flight.
-  Most modelling chapters have a companion model you can open from the page.
+* **User Guide** — *Break It Before It Breaks*. Thirty-two short chapters,
+  from a five-part river gauge to a desert solar plant. Most chapters have a
+  companion model in the `models` folder.
 * **Reference Manual** — the place to look something up. It has a chapter for
   each ribbon tab with an entry for every command, chapters for every panel
   and dialog, topics that explain how the parts work together, and an entry
@@ -137,6 +137,10 @@ website too.
 * **Engine design** — how the engine is built, which Raptor 7 procedure each
   part reproduces, and the evidence that it matches.
 
+The MCP server guide, the file formats, the analytical solver and the engine
+design are on the documentation site and in the Help window, not in the PDF
+manual.
+
 [[help-search]]
 == Searching the documentation
 
@@ -146,7 +150,7 @@ search field:
 
 https://openpowershift.github.io/RaptorStudio/
 
-The list of chapters is on the left of every page. To find a command whose name
+In the Help window and on the site, the list of chapters is on the left. To find a command whose name
 you know, use the xref:reference:command-index.adoc[Command index].
 
 [[help-offline]]

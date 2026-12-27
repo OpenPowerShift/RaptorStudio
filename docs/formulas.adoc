@@ -616,7 +616,11 @@ importance factors outside the solver, criticality and DIM importance,
 PFD~avg~, Vesely conditional failure intensity, or unconditional failure
 intensity. It also does not represent repeated/common blocks,
 multi-port transfer gates, non-coherent blocks, PAND/SEQ gates or a
-common-cause beta factor. The User Guide appendix states the scope.
+common-cause beta factor. The User Guide appendix
+xref:user-guide-appendices:appendix-iec61078.adoc[Reliability block diagrams and IEC 61078]
+states the scope, and
+xref:user-guide-appendices:appendix-hand-checks.adoc[Hand-check formulas]
+gives the hand checks that the User Guide uses.
 
 The analytical solver computes these quantities exactly on its static subset
 (see <<analytical-solver>>); the simulator estimates them by re-simulation -- see <<importance>> and the **Importance** results tab -- it

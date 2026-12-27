@@ -201,7 +201,8 @@ less than two hours, open `models/Airliner2.rbds` and start at Step 2.
 . *The model.* Build the aircraft, and say which element or cell
   models each sentence of the description.
 . *Today.* Give the dispatch reliability, the held flights a year and
-  their cost. Check the number by hand.
+  their cost. Check the number by hand with the
+  <<appendix-hand-checks,hand-check formulas>>.
 . *Where the holds come from.* Find each system's share, by hand and
   with ceilings in *What If*.
 . *The third computer* and *the relief*: does each meet 1 in 400?
@@ -633,5 +634,5 @@ The first line gives 0.99474 and 0.999798. The `--set` option of
 * Check one flight with the exact solver, and choose its treatments from
   how the aircraft works.
 
-Next part: run the same studies from scripts, and repeat them every
-quarter (<<ch-cli>>).
+Next chapter: back to Hillside Wind Farm. You run its study from
+scripts, and repeat it every quarter (<<ch-cli>>).

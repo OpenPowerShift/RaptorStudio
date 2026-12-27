@@ -1,0 +1,331 @@
+[[appendix-hand-checks]]
+== Hand-check formulas
+
+////
+Every worked line below is copied from the chapter that it names, and
+was checked against that chapter's text on 2026-12-27 (recomputed in
+Python: series 0.74982; 1/7,500; parallel 0.98888; hexacopter
+0.9999991; Weibull means 75,417, 39,882 and 15,190 h; Cell_Modem
+0.30109 and 0.74001; gearbox in its ninth year 0.29063; A 0.99864 and
+11.9 h; ch11 product 0.97025; 1 - 42/8,760 = 0.99521; 42/4.9 = 8.57;
+8,760/2.5 = 3,504; Erlang 0.99753, hot 0.99517; 1 - e^-0.25 = 0.221;
+gearbox pool mean 0.52164, P(N >= 2) 0.0968, waiting 0.01835, 13.4 h;
+strings 1.1507; SE 0.011102; 96.4/10 = 9.64, x 2 / 50,000 = 0.039 %;
+gap SE 0.01556; pairing (0.016/0.0037)^2 = 18.7; 0.71/0.05 = 14.2;
+n = 13,154; rare event n = 3,048,000; interval 0.8269 to 0.8711;
+1.394 changes, $697,082; annuity 11.6536, $384,582; crane 715.7 h,
+rho 0.0817; tested standby 0.0300 and 0.0146; dark minutes 66.2 and
+26.3; events 0.96806, 0.000027, 0.997973; phases 0.998901 (1 in 910),
+dispatch 0.99675; whole-farm hours 34 and 3.98). The appendix adds no
+new number: each is registered (or is a hand value) in its own chapter.
+////
+
+A simulation is only as good as the model. A hand check tells you
+whether the number is the right size before you trust it. This appendix
+collects the checks that the chapters use. Each entry gives:
+
+* the formula;
+* when it holds, and when it does not;
+* one worked line from a chapter, with the number that it checks there.
+
+Use a hand check for the size of a number, not for its last digit. When
+the hand value and the simulation differ by more than about 2 SE, look
+for the reason: an assumption below that the model breaks, or a mistake
+in the model. The exact solver (<<ch-exact>>) does the same calculations
+as the first sections for a whole diagram. For the equation behind each
+number that the application reports, see the
+xref:formulas:formulas.adoc[Formulas quick reference].
+
+In the formulas, R is a reliability, A an availability, q = 1 − A (or
+1 − R) a chance of being down, λ a failure rate (failures per unit of
+time), θ a mean life, _t_ a time and _n_ a count of trials. A run's time
+unit can be hours, cycles or kilometres; the formulas do not change,
+but keep every time in one unit.
+
+=== Reliability of a diagram (no repair)
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Series:* R = R~1~ × R~2~ × … × R~n~
+|Every part is needed and the parts fail independently. Not when a
+shared cause or a dependency links them (<<ch-dependency>>).
+|0.989 × 0.965 × 0.947 × 0.958 × 0.866 = 0.750, the river gauge at 90
+days (<<ch-first-model>>).
+
+|*Parallel:* R = 1 − (1 − R~1~) × (1 − R~2~) × … × (1 − R~n~)
+|Any one part is enough, all the parts work at the same time (hot), and
+they fail independently. Not for cold standby (use the Poisson row).
+Not with a common cause: then the real value is lower.
+|R~radios~ = 1 − 0.134 × 0.083 = 0.989 (<<ch-redundancy>>).
+
+|*k of n, identical parts (binomial):* R = Σ C(n, i) p^i^ q^n−i^, for
+i = k to n. C(n, i) is the number of ways to choose i parts of n.
+|Identical, independent parts, each with reliability p. k = n gives
+series, k = 1 gives parallel. For different parts, use the exact
+solver.
+|5 of 6 arms, p = 0.99975: p^6^ + 6 × p^5^ × q = 0.998501 + 0.001498 =
+0.9999991 (<<ch-voting>>).
+|===
+
+=== Life laws
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Exponential law:* R(_t_) = e^(−t/θ)^, with λ = 1/θ. At _t_ = θ,
+R = e^−1^ = 0.37.
+|A constant hazard: failures from outside events. Not for parts that
+wear out or have early failures (<<ch-distributions>>).
+|Cell_Modem, θ = 15,000 h: e^(−2160/15000)^ = e^−0.144^ = 0.866
+(<<ch-first-model>>).
+
+|*Failure rates add in series:* λ = λ~1~ + λ~2~ + … + λ~n~, MTTF =
+1/λ
+|Hazards add for independent parts in series, whatever the law. The
+sum is constant, and MTTF = 1/λ, only when every part is exponential.
+|1/200,000 + 1/60,000 + 1/40,000 + 1/50,000 + 1/15,000 = 1/7,500 per
+hour; R(2,160) = e^−0.288^ = 0.750 (<<ch-first-model>>).
+
+|*Weibull law:* R(_t_) = exp[−(_t_/η)^β^]
+|Parts whose hazard changes with age: β < 1 falling (early failures),
+β = 1 the exponential law, β > 1 wear-out. A new part, with no start
+age and no location (for a used part, see the last row).
+|Cell_Modem, β = 0.7, η = 12,000 h: (2,160 / 12,000)^0.7^ = 0.301, R =
+e^−0.301^ = 0.740 (<<ch-distributions>>).
+
+|*Weibull mean:* MTTF = η × Γ(1 + 1/β)
+|Weibull law with no location. Γ is the gamma function; the
+Inspector shows the mean, so you seldom need it.
+|85,000 h × Γ(1 + 1/2.5) = 85,000 × 0.887 = 75,400 h (<<ch-cost>>).
+
+|*A part that has survived to age a:* R(a + _t_) ÷ R(a)
+|Any law. With the exponential law it is R(_t_): an old part is as
+good as new.
+|The chance that the gearbox fails in its ninth year: 1 − R(78,840) ÷
+R(70,080) = 1 − exp[(70,080 ÷ 70,000)^2.5^ − (78,840 ÷ 70,000)^2.5^] =
+1 − e^−0.343^ = 0.291 (<<ch-transients>>).
+|===
+
+=== Repair and availability
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Steady-state availability of one part:* A = MTTF ÷ (MTTF + MTTR), the
+inherent availability. With waits, use the MDT (repair and waits) in
+place of the MTTR.
+|The long run, after the start-up transient (<<ch-transients>>). Not
+for one short mission.
+|4,400 ÷ 4,406 = 0.9986, down about 12 hours a year (<<ch-repair>>).
+
+|*Downtime:* failures a year × MDT for each part, so q ≈ λ × MDT; in
+series the downtimes add
+|q small (well under 0.1). The sum counts an overlap of two outages
+twice, so it is a little high.
+|Pitch_System, 8,760 ÷ 4,400 = 1.99 failures a year × 6 h = 12 h a
+year; the turbine, 42 h: A ≈ 1 − 42 ÷ 8,760 = 0.995 (<<ch-repair>>).
+
+|*Series availability:* A = A~1~ × A~2~ × … × A~n~
+|Independent parts.
+|The same product, for the delivered capacity fraction: 0.9762 ×
+0.9986 × 0.9962 × 0.9991 = 0.970 (<<ch-capacity>>).
+
+|*MDT and MTBDE:* MDT ≈ downtime ÷ outages; MTBDE ≈ up time ÷ outages
+|Totals over a year or a run. When the system is seldom down, the
+whole time will do for the up time. The cards average each run
+instead, so they can differ, and they show *>* when some runs have no
+outage.
+|Turbine1 MDT ≈ 42 ÷ 4.9 ≈ 8.6 h; WindFarm1 MTBDE ≈ 8,760 ÷ 2.5 = about
+3,500 h (<<ch-repair>>).
+
+|*Down minutes a year:* (1 − A) × 525,600
+|Any availability over a year of 525,600 minutes.
+|(1 − 0.999874) × 525,600 ≈ 66 minutes a year; the target 0.99995
+allows 26.3 (<<ch-capstone>>).
+|===
+
+=== Counts, spares and queues
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Expected failures:* λt = _t_ ÷ MTTF
+|A constant rate. For a repaired part in the long run, strictly _t_ ÷
+(MTTF + MDT): the same when the MDT is short.
+|8,760 ÷ 4,400 = 1.99 pitch faults a year (<<ch-repair>>).
+
+|*Poisson law:* P(N = k) = e^−λt^ (λt)^k^ ÷ k!; at most one failure:
+e^−λt^ (1 + λt)
+|Independent failures at a constant rate. Two cold-standby units give
+the "at most one" case (see *Cold standby against hot*).
+|The storm, λt = 72 ÷ 1,000 = 0.072: e^−λt^ (1 + λt) = 0.9305 × 1.072 =
+0.9975 (<<ch-standby>>).
+
+|*At least one failure:* P = 1 − e^−λt^ ≈ λt when λt is small
+|A constant rate. For _n_ missions of reliability R each, 1 − R^n^.
+|The main transformer, once in 100 years, over 25 years: 1 − e^−0.25^
+= 0.22, about 1 in 5 (<<ch-capstone-solar>>).
+
+|*Spares, one for one:* on order N, a Poisson count with mean =
+failures an hour × lead time. With S spares on the shelf, it is empty
+with a chance P(N ≥ S); parts waiting = Σ (k − S) P(N = k), for k above
+S.
+|One order placed at each failure, a fixed lead time, a constant
+failure rate (Poisson demand). RAPTOR Studio's pools follow Raptor 7's
+stock-level rule, not strict one for one: see <<ch-sparing>> and
+<<ch-capstone-solar>>.
+|1.7 a year × 2,688 h ÷ 8,760 h = 0.52 on order; 2 spares: empty
+0.096, turbines waiting 0.018 × 8,760 ÷ 12 = 13 h a turbine a year
+(<<ch-sparing>>). String inverters: 200 × 1,008 h ÷ 175,200 h = 1.15
+on order (<<ch-capstone-solar>>).
+
+|*Waiting for a delivery:* failures a year × wait ÷ the number of
+blocks that share them
+|No spare on the shelf, so every failure waits.
+|1.7 gearbox failures a year in the farm × 672 h ÷ 12 turbines = 95
+hours a turbine (<<ch-sparing>>).
+
+|*Utilisation of a resource:* ρ = jobs a year × hours each ÷ 8,760. A
+job finds it busy with a chance of about ρ.
+|ρ well below 1, jobs at random times. For one resource; for a pool of
+c, divide by c.
+|Crane 716 h a year: ρ = 716 ÷ 8,760 = 0.082 (<<ch-crews>>).
+|===
+
+=== Sampling error
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*SE of a proportion* (a reliability): √(p (1 − p) ÷ _n_)
+|Independent trials. Near 0 or 1 the spread is not bell-shaped: with no
+failure in _n_ trials, the 95 % upper bound on the rate is about 3 ÷
+_n_ (the rule of three).
+|√(0.856 × 0.144 ÷ 1,000) = 0.011 (<<ch-trials>>).
+
+|*SE of a mean:* s ÷ √_n_, where s is the standard deviation of one
+trial (*St. dev.* or *AoStdDev*)
+|Independent trials. The *SEM* column gives it.
+|96 kW ÷ √100 = 9.6 kW, × 2 ÷ 50,000 kW = 0.04 % of the daylight
+energy (<<ch-capstone-solar>>).
+
+|*95 % interval:* mean ± 1.96 × SE
+|The mean of many trials (bell-shaped). Not for rare events.
+|0.849 ± 1.96 × 0.0113 = 0.827 to 0.871 (<<ch-trials>>).
+
+|*SE of a difference, two separate runs:* √(SE~1~² + SE~2~²)
+|The runs are independent: different seeds, or a change that moves the
+random numbers.
+|√(0.011² + 0.011²) = 0.016 (<<ch-trials>>).
+
+|*SE of a difference, paired runs:* the SE of the trial-by-trial
+differences, as What If reports it
+|The same seed, trials and cores. Pairing helps only while the two
+copies draw the same numbers; the SE is honest either way
+(<<ch-testing-fixes>>).
+|1,000 paired trials give SE 0.0037 against 0.016, worth about 18 times
+the trials (<<ch-trials>>).
+
+|*How many SEs:* difference ÷ its SE. More than about 2: the gap is
+real. Less than about 2: you cannot tell it from noise.
+|Bell-shaped results. With several changes, use a wider margin
+(<<ch-testing-fixes>>).
+|String inverters, 0.71 % ÷ 0.05 % = 14: not noise
+(<<ch-capstone-solar>>).
+
+|*Trials for a target:* _n_ = 1.96² × p (1 − p) ÷ h², for a 95 %
+half-width h. Four times the trials halve the SE.
+|Needs a guess of p. If the true value is exactly h above the target,
+half of the runs still land below it: plan more trials (16,000 for
+about 2 runs in 3, in <<ch-trials>>).
+|1.96² × 0.123 ÷ 0.006² ≈ 13,000 trials (<<ch-trials>>).
+
+|*Trials for a rare event:* _n_ ≈ 1.96² × (1 − q) ÷ (r² × q), for a
+95 % half-width of r × q
+|A small q. Each trial adds only a yes or a no: when the exact solver
+can do the model, use it.
+|The hexacopter, q = 0.000126, ±10 %: 1.96² × (1 − q) ÷ (0.1² × q) ≈
+3,000,000 flights (<<ch-trials>>).
+|===
+
+=== Energy and money
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Whole-plant hours:* failures a year × MDT × the share of the plant
+that the part stops
+|Outages do not overlap much. An overlap is lost only once, so the sum
+is a little high.
+|Substation_TX 0.034 × 1,000 h × 1 = 34 whole-farm hours a year;
+Pitch_01 2.0 × 24 h × 1/12 = 4.0 (<<ch-weaklink>>).
+
+|*Cost a year:* events a year × cost of each
+|The long run. One year can be far from the mean.
+|12 × 8,760 ÷ 75,400 = 1.39 gearbox changes a year × $500,000 =
+$697,000 (<<ch-cost>>).
+
+|*Present value of a yearly amount:* amount × (1 − (1 + r)^−N^) ÷ r,
+for N years at the rate r
+|The same amount each year, paid at the year's end. The model does not
+discount (<<ch-cost>>): do it by hand.
+|25 years at 7 % gives × 11.654: $33,000 a year × 11.654 = about
+$384,000 (<<ch-capstone-solar>>).
+
+|*Age-replacement cost rate:* C(T) = (C~PM~ × R(T) + C~fail~ × F(T)) ÷
+∫~0~^T^ R(_t_) dt, for a PM interval T, with F = 1 − R
+|A like-new PM. For availability, C~PM~ and C~fail~ are the hours of a
+PM and of a failure. The best T gives the lowest C(T).
+|The PM optimiser screens each block with it before it simulates
+(<<ch-pm>>).
+|===
+
+=== Demands, standby and phases
+
+[cols="4,4,5",options="header"]
+|===
+|Formula |When it holds |Worked line
+
+|*Demand failure:* P(fails on demand) = 1 − p, for a success
+probability p; events in series multiply
+|Each demand independent. A shared cause (one controller, one fuel
+supply) makes several starts fail together.
+|R = 0.97 × 0.998 = 0.96806, PFD = 0.032 (<<ch-events>>).
+
+|*Starts in parallel:* P(all fail) = (1 − p)^n^
+|Independent starts.
+|0.03³ = 0.000027; R = 0.998 × (1 − 0.000027) = 0.997973
+(<<ch-events>>).
+
+|*A tested standby unit:* p ≈ p~demand~ + λ × T ÷ 2, where λ is the
+rate of hidden faults and T the test interval
+|A small λT and a perfect test, which finds every hidden fault.
+|Monthly, 0.01 + 5.5 × 10^−5^ × 730 ÷ 2 = 0.030; weekly, 0.01 + 5.5 ×
+10^−5^ × 168 ÷ 2 = 0.015 (<<ch-standby>>).
+
+|*Cold standby against hot:* cold, at most one failure (Poisson,
+above); hot, 1 − (1 − e^−λt^)²
+|Cold: a perfect switch, a standby that does not age, both units at the
+same rate, no repair within the mission. Hot: two independent units.
+|Cold 0.9975, hot 1 − 0.0695² = 0.9952 (<<ch-standby>>).
+
+|*Reliability of a phased model:* *Reliability* = dispatch reliability
+× *Conditional reliability*
+|Always: it is how the run defines them.
+|Dispatch = 0.9964 / 0.99965 = about 0.9967 (<<ch-phasing>>).
+
+|*Phased mission:* R = R~1~ × R~2~ × … over the phases
+|Only when each phase starts with every part working. Not when a later
+phase needs more than an earlier one: then the mission is less reliable
+than the product. If a failed part stays failed and the last phase has
+the highest need, solve that phase over the whole mission time.
+|The product of the seven phases is 1 in 4,300; the truth is
+exp(−2 × 1.65 / 3,000) = 0.998901, 1 in 910 (<<ch-phasing>>).
+|===

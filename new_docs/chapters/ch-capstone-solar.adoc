@@ -547,6 +547,7 @@ own, read xref:reference-topics:building-diagrams.adoc[how RAPTOR
 Studio works], which joins the features together, and look up each
 command, panel and dialog in the xref:reference:manual.adoc[reference].
 The <<appendix-glossary>> explains every word that the book uses, and
+<<appendix-hand-checks,the hand-check formulas>>,
 <<appendix-iec61078>> and <<appendix-developer-options>> are there
 when you need them.
 
