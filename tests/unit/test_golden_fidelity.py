@@ -31,6 +31,7 @@ import golden_fixtures as gf  # noqa: E402
 from raptor.core.engine.extended_results import legacy_lines  # noqa: E402
 from raptor.core.engine.runner import run_simulation_with_reports  # noqa: E402
 from raptor.core.fileio.rbd import load_rbd  # noqa: E402
+from tests.unit.golden_support import raptor7_rules  # noqa: E402
 from tests.unit.log_compare import (  # noqa: E402
     classify, read_lines, strip_trailing_blank_ish)
 
@@ -132,8 +133,9 @@ def _reports_cache():
             # sibling) runs with a cost sink -- that option changes real's
             # results (same rule as test_event_log_fidelity.py).
             cost_on = bool(list((GOLDEN / name / "legacy").glob("rpt_interim_cost*.txt")))
-            _, eor_lines, fr_lines = run_simulation_with_reports(
-                rbd_file, date="PROBE", cost_sink=[] if cost_on else None)
+            with raptor7_rules(name):
+                _, eor_lines, fr_lines = run_simulation_with_reports(
+                    rbd_file, date="PROBE", cost_sink=[] if cost_on else None)
             cache[name] = (eor_lines, fr_lines)
         return cache[name]
 

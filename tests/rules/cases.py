@@ -1641,4 +1641,47 @@ CASES: list[Case] = [
           "B": "0 Good, 15 pmReqDefer, 20 Repairing, 25 Good, 35 pmReqDefer"}, 1.00,
          raptor7_wrong="The crew goes to the abandoned maintenance and is never given back. B waits for it from 20 and "
                        "A from 30, to the end: 0.75 (issue 836)."),
+    Case("HeldForMaintenanceBothNeeded", "standby",
+         "A block that waits for a spare before its maintenance is down, and its standby group is short of it.",
+         "J needs both. A stops at 10, gets a spare at 20 and is maintained 20-25. It stops again at 35. "
+         "Up 0-10 and 25-35: 20 of 40.",
+         standby(block("A", NEVER, **SHELF, **pm(10, 5, pm_spare=1)), block("B", NEVER), k=2,
+                 length=40, **pool(0, rso=1, new_spares=1, arrive_every=20.0)),
+         {"A": "0 Good, 10 pmHold, 20 PM, 25 Good, 35 pmHold"}, 0.50,
+         raptor7_wrong="A counts as up while it waits, and the node is not checked when its maintenance starts: "
+                       "1.0 (issue 838)."),
+    Case("BackupCoversAMaintenanceWait", "standby",
+         "A backup takes over as soon as the main block stops, even if its maintenance cannot start yet.",
+         "A stops at 10 and waits for a spare until 20. B runs from 10, and A is the backup when it returns at 25.",
+         standby(block("A", NEVER, **SHELF, **pm(10, 5, pm_spare=1)), block("B", NEVER),
+                 length=40, **pool(0, rso=1, new_spares=1, arrive_every=20.0)),
+         {"A": "0 Good, 10 pmHold, 20 PM, 25 Standby", "B": "0 Standby, 10 Good"}, 1.00,
+         raptor7_wrong="B stays in standby until A is back at 25, so nothing runs from 10 to 25. The system is still "
+                       "reported as up (issue 838)."),
+    Case("ShelfSpareArrivesAsAWaitingBlockFails", "spares",
+         "A block that fails while it waits for a maintenance spare uses the one that arrives then for its repair.",
+         "A asks for a spare at 15 and runs on. One arrives at 20, as its life ends, so it is repaired 20-25. 35 of 40.",
+         series(block("A", 20, 5, **SHELF, **pm(15, 2, pm_req_defer=1, pm_spare=1)),
+                length=40, **pool(0, rso=1, new_spares=1, arrive_every=20.0)),
+         {"A": "0 Good, 15 pmReqDefer, 20 Repairing, 25 Good, 35 pmReqDefer"}, 0.875,
+         raptor7_wrong="The spare goes to the abandoned maintenance, and A waits from 20 for the next one, at 40: "
+                       "0.5 (issue 836)."),
+    Case("OwnSpareArrivesAsAWaitingBlockFails", "spares",
+         "The same is true of a block that keeps its own spares.",
+         "A asks for a spare at 15 and runs on. One arrives at 20, as its life ends, so it is repaired 20-25. 35 of 40.",
+         series(block("A", 20, 5, sp_type="Custom", stock=0, rso=1, new_spares=1, arrive_every=20.0, eso=0, slo=0,
+                      **pm(15, 2, pm_req_defer=1, pm_spare=1)), length=40),
+         {"A": "0 Good, 15 pmReqDefer, 20 Repairing, 25 Good, 35 pmReqDefer"}, 0.875,
+         raptor7_wrong="The spare goes to the abandoned maintenance, and A waits from 20 for the next one, at 40: "
+                       "0.5 (issue 836)."),
+    Case("RefusedCrewGoesToTheNextInTheQueue", "crews",
+         "A crew that a failed block no longer wants for maintenance goes to whoever is next in the queue.",
+         "A has the crew 10-20. B asks at 12, for maintenance, and C at 16, for repair. B fails at 20, so C is next: "
+         "20-26. Then B, 26-31, then A, which failed again at 30. One of the three is always up.",
+         parallel(1, block("A", 10, **CREW), block("B", 20, 5, **CREW, **pm(12, 2, pm_req_defer=1)),
+                  block("C", 16, 6, **CREW), length=40, **crew()),
+         {"A": "0 Good, 10 Repairing, 20 Good, 30 RepHold, 31 Repairing",
+          "B": "0 Good, 12 pmReqDefer, 20 RepHold, 26 Repairing, 31 Good, 35 pmReqDefer",
+          "C": "0 Good, 16 RepHold, 20 Repairing, 26 Good"}, 1.00,
+         raptor7_wrong="The crew is lost at 20. C and B wait to the end, and A joins them at 30: 0.75 (issue 836)."),
 ]

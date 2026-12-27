@@ -64,6 +64,10 @@ class _Cascade:
     `apply`, the single entry point every block transition funnels through.
     Reconstructed fresh for every run."""
 
+    #: Only for tests that compare with Raptor 7's output: its rule for a block
+    #: held for maintenance (issue 838), which is wrong.
+    raptor7_pm_hold = False
+
     def __init__(
         self, model: SimulationModel, scheduler: Scheduler, logs: list[str],
         *, end_node: RBDNode | None = None, rng_fail_by_block: dict[int, RandomSource] | None = None,
@@ -743,13 +747,13 @@ class _Cascade:
             # t=72.300109: Raptor 7's cold promotion comes from the phase change,
             # five hops after the Idle dispatches, not from Attitude's turn).
             _plain = {BlockStatus.RUNNING, BlockStatus.IDLE, BlockStatus.STANDBY}
-            # Entering `PMhold` is not a `CheckColds` site either (`ObtainPMprereqs` calls `ChangeBlockState(PMhold,
-            # )` and goes straight to its `WAIT FOR ... TO Give`, Raptor 7):
-            # `LadL5Full` (real 2026-10-01) logs the cold node's PM line only when the PM begins, a second later.
+            # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 838): a block held for its maintenance crew or spare is
+            # down, so its standby group reacts at once. In Raptor 7 entering `PMhold` is not a `CheckColds` site.
             # A `maintDefer` block entering RepHold goes straight to `WAIT FOR trig TO
             # Fire`: the nodes it marked stay in the group until the next real call site (the DeferPhaseTrigProbe
             # trace: BatteriesNiH's `Repair` start, not Bus_QR's own turn, writes the cold-survey rows).
-            if (not (old_op_status in _plain and block.op_status in _plain) and block.op_status != BlockStatus.PM_HOLD
+            if (not (old_op_status in _plain and block.op_status in _plain)
+                    and not (self.raptor7_pm_hold and block.op_status == BlockStatus.PM_HOLD)
                     and not block.run_state.no_cold_check
                     # `Repair` checks only `IF ((oldStatus<>RepHold) AND coldsAffected)`.
                     and (old_op_status, block.op_status) != (BlockStatus.REP_HOLD, BlockStatus.REPAIRING)):
