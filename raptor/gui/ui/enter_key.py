@@ -16,6 +16,7 @@ closes the dialog as before.
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QDialog, QPushButton
 
 _ENTER_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
@@ -35,7 +36,8 @@ class _SwallowEnter(QObject):
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         kind = event.type()
-        if kind == QEvent.Type.KeyPress and event.key() in _ENTER_KEYS:
+        if (kind == QEvent.Type.KeyPress and isinstance(event, QKeyEvent)
+                and event.key() in _ENTER_KEYS):
             event.accept()
             return True
         if kind == QEvent.Type.Show and isinstance(obj, QDialog):
