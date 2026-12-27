@@ -305,7 +305,7 @@ class SweepParameterInput(BaseModel):
 
 class AddAnnotationInput(BaseModel):
     model_id: str
-    kind: str = Field(default="text", description="'text', 'rect', 'ellipse' or 'arrow'")
+    kind: str = Field(default="text", description="'text', 'rect', 'ellipse', 'arrow' or 'image'")
     text: str = Field(default="")
     adjacent_to: str | None = Field(
         default=None,
@@ -331,8 +331,13 @@ class AddAnnotationInput(BaseModel):
     parent: int | None = Field(default=None, description="Hierarchy id (defaults to anchor's)")
     style: dict[str, Any] | None = Field(
         default=None,
-        description="border_colour, border_width, line_style, fill_colour, text_colour, font_*, z",
+        description="border_colour, border_width, line_style, fill_colour, text_colour, font_*, z; "
+                    "for an image also crop, rotation, flip_h, flip_v, opacity, transparent_colour, "
+                    "transparent_tolerance, brightness, contrast, greyscale",
     )
+    image_path: str | None = Field(
+        default=None, description="Picture file, relative to the workspace or an --allow-read directory")
+    image_base64: str | None = Field(default=None, description="Picture file as base64")
 
 
 class ListAnnotationsInput(BaseModel):

@@ -486,7 +486,7 @@ drops them (the GUI warns first).
 ```json
 "annotations": [
   {
-    "kind": "text",           // "text" | "rect" | "ellipse" | "arrow"
+    "kind": "text",           // "text" | "rect" | "ellipse" | "arrow" | "image"
     "id": 1,
     "parent": 0,              // hierarchy level drawn on
     "x": 120.0, "y": 80.0,
@@ -512,6 +512,55 @@ drops them (the GUI warns first).
 
 Unknown keys inside an annotation are preserved verbatim under
 `"_extra"` on read and re-emitted unchanged.
+
+### Image annotations and `images`
+
+An image annotation refers to a picture by its key in the top-level
+`images` object, where each picture is stored once:
+
+```json
+"annotations": [
+  {
+    "kind": "image", "id": 2, "parent": 0,
+    "x": 120.0, "y": 80.0, "w": 160.0, "h": 90.0,  // the box before rotation
+    "image": "<sha256>",
+    "raster": "<sha256>",        // only for an SVG with a colour effect: its PNG
+    "crop": [0.1, 0, 0, 0.25],   // left, top, right, bottom: fractions cut off
+    "lock_aspect": true,
+    "rotation": 30,              // degrees clockwise about the centre
+    "flip_h": false, "flip_v": false,
+    "opacity": 1,                // 0 to 1
+    "transparent_colour": null,  // "#RRGGBB"; matched before the other effects
+    "transparent_tolerance": 10, // 0 to 100, percent of the full range
+    "brightness": 0, "contrast": 0,   // -100 to 100
+    "greyscale": false,
+    "text": "Pump house"         // description, not drawn
+  }
+],
+"images": {
+  "<sha256>": {"type": "image/png", "width": 1600, "height": 900,
+               "data": "<base64>"}
+}
+```
+
+- The key is the SHA-256 of the decoded `data`. A picture that does not match its key, or
+  is missing, is drawn as a crossed box.
+- `type` is `image/png`, `image/jpeg` or `image/svg+xml`. Other formats are
+  converted to PNG when they are added. `width` and `height` are the picture's own
+  pixels (for an SVG, its nominal size).
+- A picture is at most 4096 pixels on a side and 5 MB; larger ones are made
+  smaller when they are added. An SVG is stored without scripts, event handlers and
+  references outside itself, and is cleaned again before it is drawn.
+- The border fields work as for a rectangle. `fill_colour`, `text_colour` and `font_*` are not
+  used.
+- Pictures that no annotation uses are not written.
+- **File version.** A document that uses an image, itself or in one of its
+  `versions`, is written as `"version": 5`. Every other document is still
+  version 4, so programs that read version 4 can open it.
+- Saved `versions` refer to the same `images` object, so a picture is not
+  repeated for each version.
+- Through the API and MCP server, and in a `.rbdz`, a model may be up to 200 MB, of
+  which everything except the pictures may be up to 64 MB.
 
 **`text` is the note body for `kind: "text"` and the centred caption for
 `kind: "rect"` or `"ellipse"`.** Double-clicking a text note, rectangle or

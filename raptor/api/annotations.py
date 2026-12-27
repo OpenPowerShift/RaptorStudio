@@ -50,9 +50,19 @@ from raptor.core.annotations import (  # noqa: E402,F401
     annotation_label,
 )
 from raptor.core.fileio import view_transform
+from raptor.core.images import (
+    IMAGE_DEFAULTS,
+    ImageError,
+    check_fields,
+    footprint,
+    footprint_offset,
+    import_image,
+    shown_size,
+    start_size,
+)
 
 #: Annotation kinds (mirrors ``docs/RBDS_FORMAT.md``).
-ANNO_KINDS = ("text", "rect", "ellipse", "arrow")
+ANNO_KINDS = ("text", "rect", "ellipse", "arrow", "image")
 
 # `ANNO_DEFAULTS` and `ANNO_Z_MIDDLE` are imported at the top of this module
 # from `raptor.core.annotations` (review E-07). Both used to be spelled out
@@ -405,7 +415,7 @@ def follow_layout(rbd, old_transform: dict | None = None, *,
                 entry.update(_arrow_ends(rbd, entry, anchor))
             elif anchor.get("target") is not None:
                 target = _anchor_for(rbd, anchor.get("ref") or anchor["target"])
-                w, h = float(entry.get("w") or 0), float(entry.get("h") or 0)
+                w, h = footprint(entry)
                 location = layout_anchor_location(
                     str(anchor.get("location", ANNO_DEFAULT_LOCATION)),
                     direction, label_side)
@@ -421,7 +431,8 @@ def follow_layout(rbd, old_transform: dict | None = None, *,
                         target, location, gap, w, h,
                         int(entry.get("parent", 0) or 0),
                         obstacles + [b for b in _note_boxes(free + placed, entry)])
-                entry["x"], entry["y"] = round(px, 2), round(py, 2)
+                ox, oy = footprint_offset(entry)
+                entry["x"], entry["y"] = round(px + ox, 2), round(py + oy, 2)
                 placed.append(entry)
         except BuildError:
             continue                        # its target is gone: leave it
@@ -517,7 +528,7 @@ def _stack_needs(rbd) -> dict[tuple[str, str], float]:
         direction = str(anchor.get("location", ANNO_DEFAULT_LOCATION))
         if direction not in ("above", "below") or any(anchor_offset(anchor)):
             continue
-        cost = float(entry.get("h") or 0) + float(anchor.get("gap", 12.0))
+        cost = footprint(entry)[1] + float(anchor.get("gap", 12.0))
         current, depth = entry, 0
         while depth < 64:
             ref = str((current["anchor"].get("ref") or current["anchor"].get("target")) or "")
@@ -628,7 +639,9 @@ def _note_boxes(notes: list[dict[str, Any]], skip: dict[str, Any]):
             continue
         try:
             x, y = float(n["x"]), float(n["y"])
-            w, h = float(n.get("w") or 0), float(n.get("h") or 0)
+            ox, oy = footprint_offset(n)
+            x, y = x - ox, y - oy
+            w, h = footprint(n)
         except (KeyError, TypeError, ValueError):
             continue
         yield (int(n.get("parent", 0) or 0), f"Annotation:{n.get('id')}",
@@ -728,6 +741,43 @@ def _next_anno_id(rbd) -> int:
     return i
 
 
+def _image_fields(rbd, given: dict[str, Any], image_base64: str | None,
+                  current: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The checked image fields of `given`, for an entry that has `current`.
+
+    A new picture (`image_base64`) joins the model's `images`; `image` may
+    name one that is already there. The model is not changed when a value is
+    refused."""
+    import base64
+    import binascii
+
+    from raptor.render.svg_raster import sync_raster
+    try:
+        fields = check_fields(given)
+        images = dict(getattr(rbd, "images", None) or {})
+        if image_base64 is not None:
+            try:
+                data = base64.b64decode("".join(str(image_base64).split()),
+                                        validate=True)
+            except (binascii.Error, ValueError):
+                raise ImageError("image_base64 is not base64 data") from None
+            fields["image"], record = import_image(data)
+            images[fields["image"]] = record
+        merged = {**(current or {}), **fields}
+        if merged.get("image") not in images:
+            raise ImageError(
+                "an image annotation needs a picture: give image_base64 (or, "
+                "through MCP, image_path), or `image` with the key of one "
+                "already in the model")
+        if "image" in fields and fields["image"] != (current or {}).get("image"):
+            merged.pop("raster", None)
+        sync_raster(merged, images)
+    except ImageError as exc:
+        raise BuildError(str(exc)) from exc
+    rbd.images = images
+    return {key: merged[key] for key in IMAGE_DEFAULTS if key in merged}
+
+
 def _require_finite_geometry(**values: Any) -> None:
     for key, value in values.items():
         if value is None:
@@ -760,6 +810,7 @@ def place_annotation(
     to: str | int | None = None,
     parent: int | None = None,
     units: str = "scene",
+    image_base64: str | None = None,
     **style: Any,
 ) -> dict[str, Any]:
     """Add one annotation to *rbd* and return its entry (no save).
@@ -771,6 +822,10 @@ def place_annotation(
     the model's own coordinates, the ones element ``x``/``y`` use, and
     ``w``/``h`` in model units at the same scale; the default ``"scene"``
     is the canvas pixels annotations are stored in (a block is 108 x 46).
+
+    ``kind="image"`` takes the picture file as ``image_base64`` and the
+    image fields (``crop``, ``rotation``, ``brightness``...). With only one
+    of ``w``/``h`` the other follows from the picture's proportions.
 
     Every rejected argument raises ``BuildError`` with a message naming
     what to supply. That is deliberate and is the reason the checks below
@@ -804,11 +859,15 @@ def place_annotation(
     if location not in ANNO_LOCATIONS:
         raise BuildError(
             f"unknown location {location!r}; use {ANNO_LOCATIONS}")
-    unknown = set(style) - _ANNO_STYLE_KEYS
+    if kind != "image" and image_base64 is not None:
+        raise BuildError("image_base64 is only for kind 'image'")
+    allowed = _ANNO_STYLE_KEYS | (frozenset(IMAGE_DEFAULTS) if kind == "image"
+                                  else frozenset())
+    unknown = set(style) - allowed
     if unknown:
         raise BuildError(
             f"unknown annotation property/properties {sorted(unknown)}; "
-            f"allowed: {sorted(_ANNO_STYLE_KEYS)}")
+            f"allowed: {sorted(allowed)}")
     if style.get("line_style") is not None \
             and style["line_style"] not in _LINE_STYLES:
         raise BuildError(
@@ -864,6 +923,8 @@ def place_annotation(
     entry: dict[str, Any] = {"kind": kind, "id": _next_anno_id(rbd)}
     for k, v in ANNO_DEFAULTS.items():
         entry[k] = v
+    if kind == "image":
+        entry["border_width"] = 0       # a picture needs no frame to be seen
     entry.update(style)
 
     # Anchors may point at another annotation; refuse a chain that loops
@@ -920,6 +981,9 @@ def place_annotation(
         entry.setdefault("border_width", 2)
     else:
         aw, ah = w, h
+        if kind == "image":
+            entry.update(_image_fields(rbd, style, image_base64))
+            aw, ah = _image_size(rbd, entry, w, h)
         if aw is None or ah is None:
             auto_w, auto_h = _auto_size(text)
             aw = aw if aw is not None else auto_w
@@ -927,9 +991,11 @@ def place_annotation(
         aw, ah = float(aw), float(ah)
         if anchor_ref is not None:
             anchor = _anchor_for(rbd, anchor_ref)
-            px, py = _place_at_location(anchor, location, gap, aw, ah)
+            box = {**entry, "w": aw, "h": ah}
+            px, py = _place_at_location(anchor, location, gap, *footprint(box))
+            ox, oy = footprint_offset(box)
             entry.update({
-                "x": round(px, 2), "y": round(py, 2), "w": aw, "h": ah,
+                "x": round(px + ox, 2), "y": round(py + oy, 2), "w": aw, "h": ah,
                 "parent": anchor["parent"] if parent is None else parent,
                 "anchor": {"target": anchor["name"], "ref": _ref(anchor),
                            "location": location, "gap": float(gap)},
@@ -950,6 +1016,20 @@ def place_annotation(
         rbd.annotations = []
     rbd.annotations.append(entry)
     return entry
+
+
+def _image_size(rbd, entry: dict[str, Any], w: float | None, h: float | None
+                ) -> tuple[float, float]:
+    """An image's drawn size: what was given, the rest by proportion."""
+    own = shown_size(entry, rbd.images) or (120.0, 80.0)
+    if w is None and h is None:
+        return start_size(*own)
+    if w is None:
+        assert h is not None
+        w = float(h) * own[0] / own[1]
+    if h is None:
+        h = float(w) * own[1] / own[0]
+    return round(float(w), 2), round(float(h), 2)
 
 
 # ---------------------------------------------------------------------------
@@ -1021,11 +1101,15 @@ def update_annotation(
     patch = dict(patch)
     units = str(patch.pop("units", "scene"))
     drop_anchor = "anchor" in patch and patch.pop("anchor") is None
+    is_image = entry.get("kind") == "image" and patch.get("kind", "image") == "image"
+    new_picture = patch.pop("image_base64", None) if is_image else None
     direct = {k: v for k, v in patch.items()
               if k not in ("adjacent_to", "from_", "to", "location", "gap",
                            "kind")}
     unknown = set(direct) - _ANNO_STYLE_KEYS - {
         "text", "x", "y", "w", "h", "x1", "y1", "x2", "y2", "parent"}
+    if is_image:
+        unknown -= set(IMAGE_DEFAULTS)
     if unknown:
         raise BuildError(f"unknown annotation field(s) {sorted(unknown)}")
     if "line_style" in direct and direct["line_style"] not in _LINE_STYLES:
@@ -1049,6 +1133,14 @@ def update_annotation(
         for key in ("w", "h"):
             if key in direct:
                 direct[key] = _size_to_scene(rbd, units, direct[key])[0]
+
+    if is_image and (new_picture is not None or set(direct) & set(IMAGE_DEFAULTS)):
+        checked = _image_fields(rbd, direct, new_picture, entry)
+        for key in IMAGE_DEFAULTS:
+            direct.pop(key, None)
+        direct.update(checked)
+        if "raster" not in checked:
+            entry.pop("raster", None)
 
     if reanchor:
         # Rebuild geometry in place: remove, re-place with the merged fields.
@@ -1105,6 +1197,12 @@ def update_annotation(
         merged.update(direct)
         for k in _ANNO_STYLE_KEYS:
             merged.setdefault(k, entry.get(k, ANNO_DEFAULTS.get(k)))
+        if is_image:
+            for k in IMAGE_DEFAULTS:
+                if k in entry:
+                    merged.setdefault(k, entry[k])
+            merged.setdefault("w", entry.get("w"))
+            merged.setdefault("h", entry.get("h"))
         if merged["adjacent_to"] is None and merged["from_"] is None:
             # No anchor and no target given: keep existing explicit coords.
             merged["x"] = entry.get("x")
@@ -1174,6 +1272,14 @@ def _summary(a: dict[str, Any], rbd) -> dict[str, Any]:
     else:
         out.update({"x": a.get("x"), "y": a.get("y"),
                     "w": a.get("w"), "h": a.get("h")})
+    if a.get("kind") == "image":
+        # The picture's key and size, never its data.
+        out.update({k: a[k] for k in IMAGE_DEFAULTS
+                    if k in a and a[k] != IMAGE_DEFAULTS[k]})
+        record = (getattr(rbd, "images", None) or {}).get(a.get("image")) or {}
+        out["picture"] = {"type": record.get("type"),
+                          "width": record.get("width"),
+                          "height": record.get("height")}
     if isinstance(a.get("anchor"), dict):
         out["anchor"] = a["anchor"]
     if isinstance(a.get("comment_of"), dict):

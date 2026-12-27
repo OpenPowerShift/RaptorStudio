@@ -36,6 +36,7 @@ from raptor.gui.ui.diagram_items import (
     _NodeItem,
     _view_status,
 )
+from raptor.core.images import footprint, footprint_offset, unpack
 from raptor.gui.ui import settings as app_settings
 from raptor.gui.ui.diagram_annotations import (
     ANNO_APPLICABLE_PROPS,
@@ -134,6 +135,7 @@ class AnnotationMixin(_Base):
         aid = self._next_anno_id()
         w = float(fields.pop("w", 120) or 120)
         h = float(fields.pop("h", 40) or 40)
+        fields = unpack(fields, self._rbd_ref.images)
         centre = self.mapToScene(self.viewport().rect().center())
         x, y = self._free_spot(centre.x(), centre.y(), w, h)
         entry = {
@@ -261,7 +263,7 @@ class AnnotationMixin(_Base):
             return
         for a in getattr(self, "annotations", []):
             if int(a.get("id", 0)) == aid:
-                sp = item.scenePos()
+                sp = item.pos()
                 a["x"] = round(sp.x(), 2); a["y"] = round(sp.y(), 2)
                 if hasattr(item, "rect"):
                     r = item.rect()
@@ -358,9 +360,11 @@ class AnnotationMixin(_Base):
         px, py = _place_at_location(target,
                                     str(anchor.get("location", ANNO_DEFAULT_LOCATION)),
                                     float(anchor.get("gap", 12.0)),
-                                    float(entry.get("w") or 0),
-                                    float(entry.get("h") or 0))
+                                    *footprint(entry))
         ox, oy = anchor_offset(anchor)
+        # a rotated image: from the box around it to its own corner
+        bx, by = footprint_offset(entry)
+        ox, oy = ox + bx, oy + by
         return {"x": round(px + ox, 2), "y": round(py + oy, 2)}
 
     def follow_anchors(self, moved: set | None = None) -> int:
@@ -603,8 +607,8 @@ class AnnotationMixin(_Base):
         Anchoring to a note means its whole box, otherwise clicking the
         middle of an ellipse could never pick it."""
         for it in self._scene.items(scene_pos):
-            if isinstance(it, tuple(_ANNO_TYPES)):
-                return it
+            if isinstance(it, tuple(_ANNO_TYPES)) and getattr(it, "kind", "") != "image":
+                return it       # a picture is solid: try the element in front first
         element = self._element_at(scene_pos)
         if element is not None:
             return element
@@ -809,7 +813,7 @@ class AnnotationMixin(_Base):
         for aid, item in getattr(self, "_anno_items", {}).items():
             for a in getattr(self, "annotations", []):
                 if int(a.get("id", 0)) == aid:
-                    sp = item.scenePos()
+                    sp = item.pos()
                     a["x"] = round(sp.x(), 2)
                     a["y"] = round(sp.y(), 2)
                     if hasattr(item, "rect"):
@@ -1016,6 +1020,8 @@ class AnnotationMixin(_Base):
             # whole annotation, so it needs its own visible width. A
             # saved arrow default that names a width wins over this.
             props["border_width"] = 2
+        elif kind == "image" and "border_width" not in (saved or {}):
+            props["border_width"] = 0       # a picture needs no frame
         return props
 
     def set_annotation_style_default(self, kind: str, props: dict) -> None:

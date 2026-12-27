@@ -1066,6 +1066,7 @@
 "Pick a %1 colour": [
 201
 ],
+"Pictures (%1);;All files (*)": [],
 "Pool %1": [],
 "Pool %1 is defined but no block draws from it.": [],
 "Pooled:  %1": [],
@@ -1452,6 +1453,7 @@
 -1
 ],
 "the other %1": [],
+"the picture is larger than %1 MB": [],
 "the target for %1 cannot be negative": [
 201
 ],

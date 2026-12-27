@@ -98,7 +98,10 @@ class InspectorAnnotationMixin(_Base):
             props.update(changed)
             self.annotation_prop_changed.emit(aid, changed)
 
-        _gb, fl = self._group("Colours", layout)
+        if kind == "image":
+            from raptor.gui.ui.inspector_image import add_image_groups
+            add_image_groups(self, layout, int(aid or 0), item, emit_changes)
+        _gb, fl = self._group("Border" if kind == "image" else "Colours", layout)
         # An arrow has no separate border/fill split -- the "border" IS
         # the whole visible annotation, so this reuses the same prop
         # (border_colour/border_width) under a label that matches what
@@ -126,7 +129,7 @@ class InspectorAnnotationMixin(_Base):
         # ellipse and arrow alike. Text's border never had a dash concept
         # and doesn't get the control (the prop still round-trips
         # harmlessly if present).
-        if kind in ("rect", "ellipse", "arrow"):
+        if kind in ("rect", "ellipse", "arrow", "image"):
             from raptor.gui.ui.diagram import ANNO_LINE_STYLES
             style_labels = {"solid": "Solid", "dash": "Dash",
                             "dot": "Dot", "dash-dot": "Dash-Dot",
@@ -144,16 +147,16 @@ class InspectorAnnotationMixin(_Base):
                     {"line_style": style_combo.itemData(i)}))
             fl.addRow("Line style:", style_combo)
 
-        if kind != "arrow":
+        if kind not in ("arrow", "image"):
             self._colour_row(fl, "Fill", props.get("fill_colour"),
                              lambda v: emit_changes({"fill_colour": v}),
                              allow_none=True)
-        if kind != "arrow":
+        if kind not in ("arrow", "image"):
             self._colour_row(fl, "Text", props.get(
                 "text_colour", ANNO_DEFAULTS["text_colour"]),
                 lambda v: emit_changes({"text_colour": v}))
 
-        if kind != "arrow":
+        if kind not in ("arrow", "image"):
             _gb, fl = self._group("Font", layout)
             self._font_row(fl, props, emit_changes)
 

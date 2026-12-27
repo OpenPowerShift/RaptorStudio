@@ -23,7 +23,8 @@ from typing import Any
 
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.fileio.rbds import load_rbds, save_rbds
-from raptor.api.limits import MAX_MODEL_BYTES, MAX_TOTAL_MODELS
+from raptor.api.limits import MAX_MODEL_BYTES, MAX_MODEL_DATA_BYTES, MAX_TOTAL_MODELS
+from raptor.core.model_limits import size_problem
 
 
 #: The friendly block fields a workspace's house defaults may set, applied
@@ -577,7 +578,7 @@ class Workspace:
             source_bytes = src.stat().st_size
         except OSError as exc:
             raise WorkspaceFileNotFound(f"File not found: {src}") from exc
-        self._check_model_size(source_bytes)
+        self._check_model_size(source_bytes, src)
         self._check_model_slot()
         self._check_quota(source_bytes)
 
@@ -774,7 +775,7 @@ class Workspace:
                 raise UnknownHandle(
                     f"Model {model_id!r} is indexed but its file cannot be "
                     f"read: {exc}") from exc
-            self._check_model_size(size)
+            self._check_model_size(size, path)
 
             rbd = self._load_any(str(path))
             meta = self._index[model_id]
@@ -837,7 +838,7 @@ class Workspace:
                 # ordinary edit must not drop them.
                 text = with_preserved_versions(handle.path, text)
                 size = len(text.encode("utf-8"))
-                self._check_model_size(size)
+                self._check_model_size(size, text.encode("utf-8"))
                 self._check_quota(max(0, size - existing))
             except Exception:
                 # refused (the file would not be valid, or too big): the
@@ -1072,11 +1073,19 @@ class Workspace:
         from raptor.core.fileio.rbds import render_rbds
         return len(render_rbds(rbd).encode("utf-8"))
 
-    def _check_model_size(self, size: int) -> None:
+    def _check_model_size(self, size: int,
+                          source: bytes | str | Path | None = None) -> None:
+        """Refuse a model that is too large. `source` (the model's bytes or
+        file) also bounds what it holds besides images; it is looked at only
+        when `size` leaves that open."""
         if size > MAX_MODEL_BYTES:
             raise WorkspaceSizeExceeded(
                 f"model is {size} bytes; the per-model limit is "
                 f"{MAX_MODEL_BYTES} bytes")
+        if source is not None and size > MAX_MODEL_DATA_BYTES:
+            problem = size_problem(source)
+            if problem:
+                raise WorkspaceSizeExceeded(problem)
 
     def _check_quota(self, extra_bytes: int = 0) -> None:
         """Evict old runs, then refuse a write that would exceed the cap.

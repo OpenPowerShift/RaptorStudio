@@ -40,6 +40,29 @@ block, node, event or hierarchy to see its properties here.* With a model open
 and nothing selected, it asks you to select an element and shows the model's
 element counts.
 
+[[inspector-image]]
+== Image annotations
+
+For an image, the *General* tab has these controls above *Border* and *Anchor*:
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Edit Image…* |Opens <<dialog-edit-image>>.
+|*Replace Image…* |Puts another picture file in its place.
+|*Description* |Says what the picture shows. Used as the image's name in lists, and as its description in SVG files.
+|*Width*, *Height* |The size on the canvas, before rotation. A block is 108 pixels wide.
+|*Keep proportions* |Changes the width and height together. On at the start.
+|*Reset Size* |Returns to the size the image was given when it was added, in true proportions.
+|*Rotation* |Degrees clockwise about the centre. The two buttons beside it turn the image 90° left or right.
+|*Flip* |Mirrors the image horizontally or vertically.
+|*Opacity* |100% is solid; 0% is invisible.
+|*Brightness*, *Contrast* |From -100 to 100%. 0 leaves the picture as it is.
+|*Greyscale* |Removes the colour.
+|*Reset Image* |Removes the crop, colour changes, opacity, rotation and flips.
+|===
+
 [[inspector-editing]]
 == Editing in the Inspector
 

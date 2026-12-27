@@ -563,6 +563,20 @@ def ellipse_annotation_icon(colour: str) -> QIcon:
     return _icon("ellipse_annotation", colour, draw)
 
 
+def image_annotation_icon(colour: str) -> QIcon:
+    """Image annotation: a framed landscape."""
+    def draw(p: QPainter, c: QColor):
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(_outline_pen(c))
+        p.drawRect(6, 9, 36, 30)
+        p.drawPolyline([QPointF(8, 36), QPointF(18, 23), QPointF(26, 32),
+                        QPointF(32, 26), QPointF(40, 35)])
+        p.setBrush(c)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.drawEllipse(29, 14, 7, 7)
+    return _icon("image_annotation", colour, draw)
+
+
 def arrow_annotation_icon(colour: str) -> QIcon:
     """Arrow annotation: a diagonal line with an arrowhead (vs the
     dashed-outline shapes above -- this one is solid, since a dashed

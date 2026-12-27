@@ -78,7 +78,7 @@ def test_a_refused_save_puts_the_model_back(monkeypatch):
     n = len(handle.rbd.section("BLOCK_DATA").rows)
     handle.rbd.section("BLOCK_DATA").rows.pop()
 
-    def too_big(size):
+    def too_big(_size, _source=None):
         raise ValueError("model too large")
     monkeypatch.setattr(ws, "_check_model_size", too_big)
     with pytest.raises(ValueError, match="too large"):

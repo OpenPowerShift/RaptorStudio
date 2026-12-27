@@ -91,6 +91,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-bands,Green ≥ and Red <>> |*Results ▸ Bands* |The two limits for *Weak Links*.
 |<<cmd-arrange-zoom-hierarchy,Hierarchy>> |*View ▸ Zoom and Show* |Goes inside the selected hierarchy, as a double-click on its oval does.
 |<<cmd-model-hier-home,Home>> |*Model ▸ Hierarchy* |Goes straight to the top level of the model, however deep you are.
+|<<cmd-arrange-anno-image,Image>> |*Model ▸ Annotate* |Adds a picture to the canvas from a file: PNG, JPEG, SVG, GIF, WebP, BMP or TIFF.
 |<<cmd-file-import-awb,Import Availability Workbench…>> |*File ▸ Import* |Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model.
 |<<cmd-data-import-library,Import Library>> |*Data ▸ Library* |Opens a block library file in the <<dialog-import-library,Import Block Library>> dialog.
 |<<cmd-model-import-rbd,Import RBD>> |*Model ▸ Hierarchy* |Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file.

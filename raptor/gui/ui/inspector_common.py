@@ -320,7 +320,7 @@ class _FormulaCmd(QUndoCommand):
 #: ribbon's tool buttons rather than the .rbds `kind` strings.
 _ANNO_KIND_LABELS = {
     "rect": "Rectangle", "ellipse": "Ellipse",
-    "text": "Text", "arrow": "Arrow",
+    "text": "Text", "arrow": "Arrow", "image": "Image",
 }
 
 #: How the Inspector spells each stored anchor location. The stored values

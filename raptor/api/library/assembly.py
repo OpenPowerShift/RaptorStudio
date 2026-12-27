@@ -22,6 +22,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from raptor.api.library.model import PartType, part_id
+from raptor.core.images import unpack
 
 ASSEMBLY = "assembly"
 
@@ -280,6 +281,7 @@ def _apply_buffer_metadata(rbd: Any, buffer: Sequence[tuple[str, dict]],  # noqa
             else:
                 entry["x"] = round(float(entry.get("x", 0)) + dx * scale, 2)
                 entry["y"] = round(float(entry.get("y", 0)) - dy * scale, 2)
+            entry = unpack(entry, rbd.images)
             rbd.annotations.append(entry)
             inserted.append(entry)
     return inserted

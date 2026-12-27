@@ -42,6 +42,8 @@ from raptor.gui.ui.diagram_items import (
 from raptor.gui.ui.diagram_annotations import (
     AnnoCmd,
 )
+from raptor.gui.ui.diagram_image_mixin import has_picture
+from raptor.core.images import carry, unpack
 
 
 if TYPE_CHECKING:
@@ -95,6 +97,7 @@ class ClipboardMixin(_Base):
         model_changed: PySide6.QtCore.SignalInstance
         nodes: dict[int, raptor.core.model.RBDNode]
         paste_state_changed: PySide6.QtCore.SignalInstance
+        def paste_picture(self, mime: Any, at_model: Any = ...) -> int: ...
         def selected_element_count(self) -> int: ...
         def selected_elements(self) -> tuple[list[int], list[int],
                                             list[int], list[int]]: ...
@@ -127,7 +130,8 @@ class ClipboardMixin(_Base):
             return False
         mime = QApplication.clipboard().mimeData()
         if mime is not None and mime.formats():
-            return self._clipboard_payload() is not None
+            return (self._clipboard_payload() is not None
+                    or has_picture(mime))
         return bool(self._paste_buffer)
 
     def _publish_clip(self, buffer) -> None:
@@ -431,7 +435,7 @@ class ClipboardMixin(_Base):
                            nodes=sel_n, events=sel_e, sel_hiers=sel_h,
                            parent=self._current_parent)
         for a in sel_annos:
-            buffer.append(("annotation", dict(a)))
+            buffer.append(("annotation", carry(a, self._rbd_ref.images)))
         return buffer
 
     def cut_selection(self) -> int:
@@ -495,7 +499,8 @@ class ClipboardMixin(_Base):
             else:
                 mime = QApplication.clipboard().mimeData()
                 if mime is not None and mime.formats():
-                    return 0       # something foreign is on the clipboard
+                    # a picture from another program, or nothing of ours
+                    return self.paste_picture(mime, at_model)
                 buffer = self._paste_buffer
         if not buffer:
             return 0
@@ -638,6 +643,7 @@ class ClipboardMixin(_Base):
                     a2 = remap_annotation_refs(
                         a, plan.id_maps, parent=parent,
                         annotation_ids=anno_ids)
+                    a2 = unpack(a2, self._rbd_ref.images)
                     a2["id"] = anno_ids[int(a.get("id", 0))]
                     a2["x"] = round(float(a.get("x", 0)) + sdx, 2)
                     a2["y"] = round(float(a.get("y", 0)) + sdy, 2)

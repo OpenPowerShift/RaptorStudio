@@ -326,7 +326,8 @@ def _element(rbd: Any, kind: str, selector: str) -> dict[str, Any]:
                       if str(entry.get("id")) == str(selector)), None)
         if entry is None:
             raise CliError(f"annotation {selector!r} not found", X.USAGE)
-        return entry
+        from raptor.core.images import carry
+        return carry(entry, rbd.images)
     from raptor.api.build import resolve_element
     label = {"block": "Block", "node": "Node", "event": "Event",
              "hierarchy": "Hier"}[kind]

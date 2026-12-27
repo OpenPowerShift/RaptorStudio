@@ -52,6 +52,7 @@ from raptor.gui.ui.diagram_clipboard_mixin import ClipboardMixin
 from raptor.gui.ui.diagram_structure_mixin import StructureMixin
 from raptor.gui.ui.diagram_element_edit_mixin import ElementEditMixin
 from raptor.gui.ui.diagram_annotation_mixin import AnnotationMixin
+from raptor.gui.ui.diagram_image_mixin import ImageMixin
 from raptor.gui.ui.diagram_quick_add_mixin import QuickAddMixin
 from raptor.gui.ui.diagram_presentation_mixin import PresentationMixin
 from raptor.gui.ui.diagram_writeback_mixin import WriteBackMixin
@@ -181,7 +182,7 @@ def _place_anchored_notes(rbd) -> None:
 class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                   PhaseKeyedMixin, HierarchyMoveMixin, ZoomMixin,
                   LinkInsertMixin, ClipboardMixin, StructureMixin,
-                  ElementEditMixin, AnnotationMixin, QuickAddMixin,
+                  ElementEditMixin, ImageMixin, AnnotationMixin, QuickAddMixin,
                   PresentationMixin, WriteBackMixin, InputMixin,
                   ContextMenuMixin, LiveOverlayMixin, QGraphicsView):
     block_selected = Signal(int, str)

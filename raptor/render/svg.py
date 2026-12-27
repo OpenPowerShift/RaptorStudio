@@ -32,6 +32,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
+from raptor.core.images import drawable, footprint, footprint_offset, number
 from raptor.core.note_text import LINE_HEIGHT, wrap_runs
 from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
@@ -433,7 +434,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
         h += 16.0 * len(legend) + 10.0
 
     widths = _flow_widths(flow) if layer is not None and flow and not advisor else None
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" '
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg"{_image_namespace(annos)} viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" '
            f'width="{w:.0f}" height="{h:.0f}" font-family="sans-serif">',
            _svg_defs(c, widths),
            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c["bg"]}"/>']
@@ -443,7 +444,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     # and the elements, and one at 0 or above is in front (ties go to the
     # annotation, which the canvas adds after the elements).
     ordered = sorted(annos, key=_anno_z)
-    out.extend(_annos_svg([a for a in ordered if _anno_z(a) < -1], c, "behind-links"))
+    out.extend(_annos_svg([a for a in ordered if _anno_z(a) < -1], c, "behind-links", rbd.images))
     out.append('<g class="links">')
     flow_dir = (getattr(rbd, "flow_directions", None) or {}).get(str(level), "auto")
     link_svg, routed = _links_svg(links, shapes, routing, c, widths,
@@ -451,7 +452,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
                                   direction=str(flow_dir))
     out.extend(link_svg)
     out.append("</g>")
-    out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements"))
+    out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements", rbd.images))
     out.append('<g class="elements">')
     bands = {**_BANDS[theme], "note": _NOTE_FILL[theme]}
     out.extend(_elements_svg(shapes, painted, rolled, layer, c, bands))
@@ -470,7 +471,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
             out.append(f'<rect x="{bx0 - 4:.1f}" y="{by0 - 4:.1f}" width="{bx1 - bx0 + 8:.1f}" '
                        f'height="{by1 - by0 + 8:.1f}" fill="none" stroke="{c["highlight"]}" stroke-width="3"/>')
         out.append("</g>")
-    out.extend(_annos_svg([a for a in ordered if _anno_z(a) >= 0], c, "front"))
+    out.extend(_annos_svg([a for a in ordered if _anno_z(a) >= 0], c, "front", rbd.images))
     out.append("</svg>")
 
     in_view = sum(1 for s in shapes
@@ -819,11 +820,13 @@ def _anno_z(a: dict) -> float:
     return ANNO_Z_DEFAULT if a.get("z") is None else _num(a, "z", ANNO_Z_DEFAULT)
 
 
-def _annos_svg(annos: list[dict], c: dict[str, str], band: str) -> list[str]:
+def _annos_svg(annos: list[dict], c: dict[str, str], band: str,
+               images: Any = None) -> list[str]:
     if not annos:
         return []
     return ([f'<g class="annotations" data-z-band="{band}">']
-            + [_anno_svg(a, c) for a in annos] + ["</g>"])
+            + [_image_svg(a, c, images) if a.get("kind") == "image"
+               else _anno_svg(a, c) for a in annos] + ["</g>"])
 
 
 def _num(a: dict, key: str, default: float = 0.0) -> float:
@@ -839,6 +842,9 @@ def _anno_bounds(a: dict) -> tuple[float, float, float, float]:
         xs, ys = (_num(a, "x1"), _num(a, "x2")), (_num(a, "y1"), _num(a, "y2"))
         return min(xs), min(ys), max(xs), max(ys)
     x, y = _num(a, "x"), _num(a, "y")
+    if a.get("kind") == "image":
+        (w, h), (ox, oy) = footprint(a), footprint_offset(a)
+        return x - ox, y - oy, x - ox + w, y - oy + h
     size = _num(a, "font_size", 10.0) * _PT_TO_PX
     w = _num(a, "w") or 8.0 * len(str(a.get("text") or "")) * size / 10.0
     h = _num(a, "h") or 1.6 * size
@@ -884,6 +890,46 @@ def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
             f'fill={colour}{weight}{style}'
             f'>{"".join(spans)}</text>')
     return "".join(texts)
+
+
+def _image_namespace(annos: list[dict]) -> str:
+    """`xlink:href` is the spelling Qt, WeasyPrint and browsers all read."""
+    return (' xmlns:xlink="http://www.w3.org/1999/xlink"'
+            if any(a.get("kind") == "image" for a in annos) else "")
+
+
+def _image_svg(a: dict, c: dict[str, str], images: Any) -> str:
+    """An image: the adjusted picture, turned about its centre, with its
+    border. A missing picture is a crossed box, as on the canvas."""
+    x, y, w, h = (_num(a, k) for k in ("x", "y", "w", "h"))
+    cx, cy = x + w / 2, y + h / 2
+    label = str(a.get("text") or "")
+    title = f"<title>{escape(label)}</title>" if label else ""
+    turn = number(a, "rotation") % 360
+    outer = f' transform="rotate({turn:g} {cx:.2f} {cy:.2f})"' if turn else ""
+    picture = drawable(a, images)
+    if picture is None:
+        body = (f'<path d="M{x:.1f} {y:.1f}h{w:.1f}v{h:.1f}h{-w:.1f}z'
+                f'm0 0l{w:.1f} {h:.1f}m0 {-h:.1f}l{-w:.1f} {h:.1f}" fill="none" '
+                f'stroke="{c["muted"]}" stroke-dasharray="4 3"/>')
+    else:
+        opacity = max(0.0, min(1.0, number(a, "opacity")))
+        body = (f'<image x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" '
+                f'preserveAspectRatio="none" xlink:href="{picture.uri}"'
+                + (f' opacity="{opacity:g}"' if opacity < 1 else "") + "/>")
+        sx, sy = -1 if a.get("flip_h") else 1, -1 if a.get("flip_v") else 1
+        if sx < 0 or sy < 0:
+            body = (f'<g transform="translate({cx * (1 - sx):.2f} '
+                    f'{cy * (1 - sy):.2f}) scale({sx} {sy})">{body}</g>')
+    border, width = a.get("border_colour"), _num(a, "border_width")
+    frame = ""
+    if border and width > 0:
+        dash = _LINE_DASH.get(str(a.get("line_style") or ""), "")
+        frame = (f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" '
+                 f'fill="none" stroke={quoteattr(str(border))} stroke-width="{width:g}"'
+                 + (f' stroke-dasharray="{dash}"' if dash else "") + "/>")
+    aria = f' role="img" aria-label={quoteattr(label)}' if label else ""
+    return f'<g class="image"{aria}{outer}>{title}{body}{frame}</g>'
 
 
 def _anno_svg(a: dict, c: dict[str, str]) -> str:

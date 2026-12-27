@@ -388,6 +388,22 @@ Draws an arrow: click where the tail goes, then where the head goes. It is a dra
 
 *See also:* <<cmd-model-connect>>.
 
+[[cmd-arrange-anno-image]]
+=== Image
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Annotate*
+Available:: When a model is open.
+Undo:: One undo step.
+
+Adds a picture to the canvas from a file: PNG, JPEG, SVG, GIF, WebP, BMP or TIFF. It is placed in the middle of the view, clear of the elements, and selected. You can also drop picture files on the canvas, or copy a picture in another program and paste it.
+
+A picture dropped on an element is attached to that element and follows it. To attach any other picture, use *Anchor* in the Inspector.
+
+The picture is stored in the model file, so the original file is not needed afterwards. An SVG keeps its source. A picture longer than 4096 pixels on either side, or larger than 5 MB, is stored at a smaller size; an SVG larger than 5 MB is refused. Location and camera data in a photo are not stored.
+
+*See also:* <<image-annotations>>, <<dialog-edit-image>>, <<menu-annotation>>.
+
 [[group-model-hierarchy]]
 == Hierarchy
 

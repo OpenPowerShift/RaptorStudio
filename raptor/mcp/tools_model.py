@@ -160,14 +160,12 @@ def _choose_spec(spec: dict[str, Any] | None,
     return _read_spec_file(str(spec_path))
 
 
-def _read_spec_file(path: str) -> dict[str, Any]:
-    """Read a JSON spec from the workspace or an `--allow-read` directory.
+def _allowed_file(path: str, name: str) -> Path | None:
+    """The file `path` names in the workspace or an `--allow-read` directory.
 
     Same boundary as `open_model`: a relative path, resolved under an allowed
     root, and a file outside them answers like one that does not exist."""
-    import json as _json
-    from raptor.api.limits import MAX_MODEL_BYTES
-    path = context.require_relative_path(path, "spec_path")
+    path = context.require_relative_path(path, name)
     roots = [context.workspace().root, *context.allowed_read_dirs()]
     for root in roots:
         try:
@@ -175,18 +173,45 @@ def _read_spec_file(path: str) -> dict[str, Any]:
             found = (root_resolved / path).resolve()
         except OSError:
             continue
-        if (root_resolved in found.parents and found.is_file()):
-            if found.stat().st_size > MAX_MODEL_BYTES:
-                raise ValueError(f"{path!r} is larger than {MAX_MODEL_BYTES} bytes")
-            try:
-                data = _json.loads(found.read_text(encoding="utf-8"))
-            except (ValueError, UnicodeDecodeError) as exc:
-                raise ValueError(f"{path!r} is not valid JSON: {exc}") from None
-            if not isinstance(data, dict):
-                raise ValueError(f"{path!r} must hold a JSON object (the spec)")
-            return data
-    raise FileNotFoundError(f"No spec file at {path!r} in the workspace or an "
-                            "--allow-read directory.")
+        if root_resolved in found.parents and found.is_file():
+            return found
+    return None
+
+
+def _read_spec_file(path: str) -> dict[str, Any]:
+    """Read a JSON spec from an allowed place (see `_allowed_file`)."""
+    import json as _json
+    from raptor.api.limits import MAX_MODEL_DATA_BYTES
+    found = _allowed_file(path, "spec_path")
+    if found is None:
+        raise FileNotFoundError(f"No spec file at {path!r} in the workspace or "
+                                "an --allow-read directory.")
+    if found.stat().st_size > MAX_MODEL_DATA_BYTES:
+        raise ValueError(f"{path!r} is larger than {MAX_MODEL_DATA_BYTES} bytes")
+    try:
+        data = _json.loads(found.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ValueError(f"{path!r} is not valid JSON: {exc}") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"{path!r} must hold a JSON object (the spec)")
+    return data
+
+
+def _picture_base64(image_path: Any, image_base64: Any) -> str | None:
+    """The picture given to an annotation tool, as base64; None for none."""
+    if image_path is None:
+        return image_base64
+    if image_base64 is not None:
+        raise ValueError("give image_path or image_base64, not both")
+    import base64
+    from raptor.core.images import MAX_SOURCE_BYTES
+    found = _allowed_file(str(image_path), "image_path")
+    if found is None:
+        raise FileNotFoundError(f"No picture at {image_path!r} in the workspace "
+                                "or an --allow-read directory.")
+    if found.stat().st_size > MAX_SOURCE_BYTES:
+        raise ValueError(f"{image_path!r} is larger than {MAX_SOURCE_BYTES} bytes")
+    return base64.b64encode(found.read_bytes()).decode("ascii")
 
 
 @mcp.tool(annotations=ADDITIVE("Create model"))
@@ -2378,7 +2403,7 @@ def add_comment_note(
 @guarded
 def add_annotation(
     model_id: str,
-    kind: Literal["text", "rect", "ellipse", "arrow"] = "text",
+    kind: Literal["text", "rect", "ellipse", "arrow", "image"] = "text",
     text: str = "",
     adjacent_to: str | None = None,
     location: Literal["right", "left", "above", "below", "center"] = "above",
@@ -2396,8 +2421,10 @@ def add_annotation(
     parent: int | None = None,
     style: dict[str, Any] | None = None,
     units: Literal["scene", "model"] = "scene",
+    image_path: str | None = None,
+    image_base64: str | None = None,
 ) -> CallToolResult:
-    """Add a drawing annotation (text box, rect, ellipse or arrow).
+    """Add a drawing annotation (text box, rect, ellipse, arrow or image).
 
     Place it **next to an element or another annotation** with
     `adjacent_to` (a block/node/event/hierarchy name or `Kind:id`, or
@@ -2427,6 +2454,15 @@ def add_annotation(
     `font_family`, `font_size`, `font_bold`, `font_italic`, `z`.
     Returns {annotation_id, annotation, summary}.
 
+    An `image` needs a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF):
+    `image_path`, relative to the workspace or an `--allow-read` directory,
+    or `image_base64`. It is stored in the model. `text` describes it. Give
+    `w` or `h` alone to keep its proportions. `style` also takes `crop`
+    ([left, top, right, bottom] fractions cut off), `rotation` (degrees
+    clockwise), `flip_h`, `flip_v`, `opacity` (0-1), `transparent_colour`
+    (#RRGGBB) with `transparent_tolerance` (0-100), `brightness` and
+    `contrast` (-100 to 100) and `greyscale`.
+
     For an arrow the parameter is spelled `from_` (a Python keyword
     conflict); the stored `anchor` object reads back as `from`.  In a
     `build_model` spec the same `from_` spelling applies.
@@ -2442,6 +2478,7 @@ def add_annotation(
         "from_": from_, "to": to,
         "x1": x1, "y1": y1, "x2": x2, "y2": y2, "parent": parent,
         "units": units,
+        "image_base64": _picture_base64(image_path, image_base64),
     }
     kwargs.update(style or {})
     result = _add(ws, model_id, **kwargs)
@@ -2494,12 +2531,19 @@ def update_annotation(model_id: str, annotation_id: int,
     `adjacent_to="Annotation:<id>"` (or its unique label). Moving an
     anchored annotation by coordinates removes its anchor, as dragging it
     in the GUI does; `"anchor": null` removes it and leaves the annotation
-    where it is.  Returns {annotation_id, annotation, summary}.
+    where it is.  For an image, `image_path` or `image_base64` replaces the
+    picture and the image fields of `add_annotation`'s `style` adjust it.
+    Returns {annotation_id, annotation, summary}.
     """
     context.require_write()
     ws = context.workspace()
     from raptor.api.annotations import update_annotation as _update
-    result = _update(ws, model_id, annotation_id, patch)
+    given = dict(patch)
+    picture = _picture_base64(given.pop("image_path", None),
+                              given.pop("image_base64", None))
+    if picture is not None:
+        given["image_base64"] = picture
+    result = _update(ws, model_id, annotation_id, given)
     return ok(result, markdown=(
         f"Updated annotation `{annotation_id}` "
         f"({', '.join(sorted(patch))})."))

@@ -158,6 +158,16 @@
    "text": "Ellipse",
    "tooltip": "Drag an ellipse annotation.\n\nUnavailable: open or create a model first."
   },
+  "_anno_image_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Image",
+   "tooltip": "Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also drop a file on the canvas or paste a picture.\n\nUnavailable: open or create a model first."
+  },
   "_anno_order_actions[back]": {
    "checkable": false,
    "checked": false,
@@ -2049,6 +2059,7 @@
    "_analytical_action": false,
    "_anno_arrow_tool": false,
    "_anno_ellipse_tool": false,
+   "_anno_image_action": false,
    "_anno_order_actions[back]": false,
    "_anno_order_actions[backward]": false,
    "_anno_order_actions[forward]": false,
@@ -2243,6 +2254,7 @@
    "_analytical_action": true,
    "_anno_arrow_tool": true,
    "_anno_ellipse_tool": true,
+   "_anno_image_action": true,
    "_anno_order_actions[back]": false,
    "_anno_order_actions[backward]": false,
    "_anno_order_actions[forward]": false,
@@ -2437,6 +2449,7 @@
    "_analytical_action": false,
    "_anno_arrow_tool": false,
    "_anno_ellipse_tool": false,
+   "_anno_image_action": false,
    "_anno_order_actions[back]": false,
    "_anno_order_actions[backward]": false,
    "_anno_order_actions[forward]": false,
@@ -2740,6 +2753,11 @@
        "kind": "action",
        "large": false,
        "text": "Arrow"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Image"
       }
      ],
      "title": "Annotate"

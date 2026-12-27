@@ -744,6 +744,16 @@ COMMANDS: tuple[CommandSpec, ...] = (
         checkable=True,
         enabled_when="model_open"),
     CommandSpec(
+        id="arrange.anno_image",
+        attr="_anno_image_action",
+        text="Image",
+        icon="image_annotation_icon:accent",
+        tooltip=(
+            "Add a picture (PNG, JPEG, SVG, GIF, WebP, BMP or TIFF). You can also"
+            " drop a file on the canvas or paste a picture"),
+        handler="_diagram_dock.view.choose_image",
+        enabled_when="model_open"),
+    CommandSpec(
         id="arrange.order_front",
         attr="_anno_order_front_action",
         text="Bring to Front",
@@ -1826,7 +1836,8 @@ LAYOUT: tuple[Page, ...] = (
        Group("Annotate", (Btn("arrange.anno_text", True),
                           Btn("arrange.anno_rect"),
                           Btn("arrange.anno_ellipse"),
-                          Btn("arrange.anno_arrow")), priority=3),
+                          Btn("arrange.anno_arrow"),
+                          Btn("arrange.anno_image")), priority=3),
        Group("Hierarchy", (Btn("model.import_rbd"),
                            Btn("sim.extract_hierarchy"),
                            Btn("model.hier_up"), Btn("model.hier_home"),

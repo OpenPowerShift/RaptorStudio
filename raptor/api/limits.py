@@ -8,11 +8,15 @@ enforces the same bound rather than each tool inventing its own.
 """
 from __future__ import annotations
 
-#: A single model file may not exceed this size (bytes on disk, or the
-#: serialized .rbds text before a save).  Large enough for real fixtures
-#: (the biggest checked-in model is a few hundred kB), small enough that
-#: one request cannot exhaust the process.
-MAX_MODEL_BYTES = 64 * 1024 * 1024
+from raptor.core import model_limits
+
+#: A single model file may not exceed `MAX_MODEL_BYTES` (bytes on disk, or
+#: the serialized .rbds text before a save), nor `MAX_MODEL_DATA_BYTES`
+#: without its images.  Large enough for real fixtures (the biggest
+#: checked-in model is a few hundred kB), small enough that one request
+#: cannot exhaust the process.  See `raptor.core.model_limits`.
+MAX_MODEL_BYTES = model_limits.MAX_MODEL_BYTES
+MAX_MODEL_DATA_BYTES = model_limits.MAX_MODEL_DATA_BYTES
 
 #: A model's display name (a label; the file name is generated).
 MAX_MODEL_NAME = 100

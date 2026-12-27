@@ -37,6 +37,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from raptor.core.images import footprint
+
 #: Default cosmetic properties for a fresh annotation. Also documented in
 #: `docs/RBDS_FORMAT.md`.
 ANNO_DEFAULTS: dict[str, Any] = {
@@ -104,7 +106,8 @@ def annotation_label(entry: dict[str, Any], limit: int = 40) -> str:
     text = " ".join(str(entry.get("text") or "").split())
     if text:
         return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
-    return f"Annotation {entry.get('id', '?')}"
+    word = "Image" if entry.get("kind") == "image" else "Annotation"
+    return f"{word} {entry.get('id', '?')}"
 
 
 def annotation_geometry(entry: dict[str, Any]) -> dict[str, Any] | None:
@@ -130,7 +133,9 @@ def annotation_geometry(entry: dict[str, Any]) -> dict[str, Any] | None:
             w = float(entry.get("w", 0) or 0)
             h = float(entry.get("h", 0) or 0)
             cx, cy = x + w / 2.0, y + h / 2.0
-            hw, hh = w / 2.0, h / 2.0
+            # a rotated image is as big as the box around it
+            fw, fh = footprint(entry)
+            hw, hh = fw / 2.0, fh / 2.0
     except (TypeError, ValueError):
         return None
     return {

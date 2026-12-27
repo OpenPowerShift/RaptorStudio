@@ -329,6 +329,11 @@ class RbdFile:
     #: Without this the port would
     #: happily overwrite a file Raptor 7 refuses to.
     protected_file: bool = False
+    #: .rbds only: the pictures image annotations show, stored once each and
+    #: keyed by the SHA-256 of their bytes (`raptor.core.images`). Undo and
+    #: copies keep only the key, so a picture no annotation uses stays here
+    #: until the model is saved; the file gets only the used ones.
+    images: dict = field(default_factory=dict)
     #: .rbds only: top-level keys this version does not know, written back
     #: verbatim on save (the format's extensibility rule).
     rbds_extra: dict = field(default_factory=dict)

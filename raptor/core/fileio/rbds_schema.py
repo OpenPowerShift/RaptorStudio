@@ -155,7 +155,7 @@ def build_schema() -> dict[str, Any]:
                      extra={"legacy": _LEGACY,
                             "sys_streams": {"type": "array", "items": {"type": "integer"}}})
     annotation = {"type": "object", "additionalProperties": True, "properties": {
-        "kind": {"enum": ["text", "rect", "ellipse", "arrow"]}, "id": {"type": "integer"},
+        "kind": {"enum": ["text", "rect", "ellipse", "arrow", "image"]}, "id": {"type": "integer"},
         "parent": {"type": "integer"}, "text": {"type": "string"},
         **{k: {"type": "number"} for k in ("x", "y", "w", "h", "x1", "y1", "x2", "y2", "z",
                                            "border_width", "font_size")},
@@ -163,6 +163,17 @@ def build_schema() -> dict[str, Any]:
         "text_colour": {"type": ["string", "null"]},
         "fill_colour": {"type": ["string", "null"]},
         "font_family": {"type": "string"},
+        # An image: `image` (and `raster`, the PNG of an SVG that has a
+        # colour effect) are keys in the top-level `images`.
+        "image": {"type": "string"},
+        "raster": {"type": ["string", "null"]},
+        "crop": {"type": "array", "minItems": 4, "maxItems": 4,
+                 "items": {"type": "number", "minimum": 0, "maximum": 1}},
+        **{k: {"type": "boolean"} for k in ("lock_aspect", "flip_h", "flip_v",
+                                            "greyscale")},
+        **{k: {"type": "number"} for k in ("rotation", "opacity", "brightness",
+                                           "contrast", "transparent_tolerance")},
+        "transparent_colour": {"type": ["string", "null"]},
         "font_bold": {"type": "boolean"},
         "font_italic": {"type": "boolean"},
         "line_style": {"enum": ["solid", "dash", "dot", "dash-dot",
@@ -222,6 +233,17 @@ def build_schema() -> dict[str, Any]:
             **{jkey: {"type": "array", "items": _aux(rbds._SECTION_KEY[jkey])}
                for jkey in ("spare_pools", "resources", "triggers", "phases")},
             "annotations": {"type": "array", "items": annotation},
+            "images": {"type": "object",
+                       "description": "Pictures the image annotations show, "
+                                      "keyed by the SHA-256 of their bytes",
+                       "additionalProperties": {
+                           "type": "object", "additionalProperties": True,
+                           "required": ["type", "data"],
+                           "properties": {
+                               "type": {"type": "string"},
+                               "width": {"type": "number"},
+                               "height": {"type": "number"},
+                               "data": {"type": "string"}}}},
             "flow_directions": {"type": "object",
                                 "additionalProperties": {"type": "string"}},
             "advisor": {"type": "object", "additionalProperties": False,

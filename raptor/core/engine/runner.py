@@ -779,7 +779,9 @@ def run_simulation(
         from raptor.core.rng import _M as RNG_M
         # `.rbds`, not legacy `.rbd`: the legacy writer drops phase columns,
         # rates, formulas and annotations, corrupting phased/annotated models.
-        rbd_text = render_rbds(rbd_file)
+        from dataclasses import replace
+        # workers draw nothing: do not send them the pictures
+        rbd_text = render_rbds(replace(rbd_file, images={}))
         # Split into several chunks per worker: each finished chunk calls
         # `progress(done_runs, runs)` once, so the GUI's run-count readout
         # updates regularly instead of only once or twice per batch. Smaller
