@@ -1272,9 +1272,50 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         else:
             self._statusbar.showMessage("Nothing to change", 5000)
 
+    def _leave_app_signals(self) -> None:
+        """Stop following the application-wide focus and clipboard: the
+        window is closed or going. A focus change while it is destroyed
+        (its focused field goes with it) used to refresh its commands on
+        widgets already deleted: "Unexpected Error ... QTabBar already
+        deleted" (#824)."""
+        if getattr(self, "_left_app_signals", False):
+            return
+        self._left_app_signals = True
+        import warnings
+        qapp = QApplication.instance()
+        for signal, slot in (
+                (getattr(qapp, "focusChanged", None), self._on_focus_changed),
+                (QApplication.clipboard().dataChanged,
+                 self._on_clipboard_changed)):
+            if signal is None:
+                continue
+            with warnings.catch_warnings():
+                # PySide warns, not raises, for a slot it no longer holds
+                warnings.simplefilter("ignore", RuntimeWarning)
+                try:
+                    signal.disconnect(slot)
+                except (RuntimeError, TypeError):
+                    pass                   # not connected (any more)
+
+    def _app_signals_live(self) -> bool:
+        """Whether a focus or clipboard change may refresh this window."""
+        from shiboken6 import isValid
+        ribbon = getattr(self, "_ribbon", None)
+        return (not getattr(self, "_left_app_signals", False)
+                and isValid(self)
+                and (ribbon is None or (isValid(ribbon)
+                                        and isValid(ribbon.tab_bar))))
+
+    def event(self, e):                                  # noqa: N802
+        if e.type() == QEvent.Type.DeferredDelete:
+            self._leave_app_signals()      # deleteLater: going for good
+        return super().event(e)
+
     def _on_focus_changed(self, _old, new) -> None:
         """Cut/Copy/Paste follow the text editor that has the keyboard,
         including its selection."""
+        if not self._app_signals_live():
+            return
         for signal in ("selectionChanged", "copyAvailable"):
             sig = getattr(new, signal, None)
             # Only a real signal: on an item view `selectionChanged` is a
@@ -1295,6 +1336,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._find_edit.selectAll()
 
     def _on_clipboard_changed(self) -> None:
+        if not self._app_signals_live():
+            return
         self._refresh_commands(self._command_state(reuse_validity=True),
                                only={"can_copy", "can_duplicate", "can_paste",
                                      "has_deletable"})
@@ -4634,6 +4677,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # live window, and closes it only when none are left (#206).
             notify_window_closed(self)
             self._help_viewer = None
+            self._leave_app_signals()
             event.accept()
         else:
             event.ignore()
