@@ -304,8 +304,13 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
         if a in member_set and b in member_set and a != b:
             succ.setdefault(a, set()).add(b)
             pred.setdefault(b, set()).add(a)
+    # Sets of ("kind", id) keys iterate in string-hash order, which
+    # changes from one run of Python to the next (PYTHONHASHSEED); sort
+    # them so the same model always gets the same layout.
+    succ = {k: sorted(v) for k, v in succ.items()}
+    pred = {k: sorted(v) for k, v in pred.items()}
     layer: dict = {}
-    queue = deque((e, 0) for e in entries if e in member_set)
+    queue = deque((e, 0) for e in sorted(set(entries)) if e in member_set)
     visits: dict = {}
     while queue:
         k, d = queue.popleft()
