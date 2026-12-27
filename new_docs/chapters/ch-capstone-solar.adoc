@@ -304,7 +304,7 @@ First, the maker's faster service.
   failures*. Set *Plot* to *Delivered capacity fraction*. Click *Run*.
 
 [[fig-solarfarm1-response-sweep]]
-.The maker's response time against the delivered fraction (read the table)
+.The maker's response time against the delivered fraction
 image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots Availability, flat at about 0.4997"]
 
 Double each delivered fraction:
@@ -368,7 +368,7 @@ about 14.5 months.
   *Grand total*, and click *Run*.
 
 [[fig-solarfarm1-clean-sweep]]
-.The cleaning interval against the cleaning bill (read the table)
+.The cleaning interval against the cleaning bill
 image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Rate @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots Availability, flat at about 0.4997"]
 
 The run counts only the dust past the alarm. Add the dust below it
@@ -437,8 +437,6 @@ and it removes the event that could break the project.
 * *About 0.9865:* *Export* is not Cut at night.
 * *About 0.4932 (98.65 %):* *Defer PM until a non-mission phase
   occurs* is not ticked.
-* *About 0.4941:* a feeder fault costs nothing. Cap each feeder's
-  link at 25,000 kW, into a bus with *Unrestricted flow* off.
 * *A Grand total in the millions:* a cost field other than the Soil
   block's two is not 0, or *System red cost* or *Cost of lost flow* is
   set.
@@ -575,8 +573,6 @@ buses; 5 combiner boxes of 1,000 kW a station):
   no defer     Soil PMMisDefer 0: 24661.8 -> 0.493237, 98.65 %; What If
                (paired, 10 changes block:Soil_NN.pm_mis_defer=0):
                -0.0228 points +/- 0.0206 -> 0.046 % +/- 0.041 %, 1.1 SE
-  old feeders  Feeder buses Unrestricted flow on, links 50,000 (as #823
-               leaves them): 24705.3 -> 0.494106, card 0.4941 (98.82 %)
   What If weekly: -0.0108 points +/- 0.0185 (1 SE); pairing cut the
                CWA variance by 59.7 %.
 SolarFarmString: 24849.8 (SEM 8.34), CWA 0.496996, 99.40 %, SE 0.033 %;
