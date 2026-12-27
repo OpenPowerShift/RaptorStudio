@@ -83,6 +83,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
     ],
     "user-guide-appendices": [
         "appendix-glossary",
+        "appendix-hand-checks",
         "appendix-iec61078",
         "appendix-developer-options",
     ],
@@ -258,23 +259,25 @@ MODULE_INTROS = {
     ),
     "user-guide-modelling": (
         "Add the modelling ideas that make a diagram behave like the real "
-        "system: redundancy, dependency, voting, distributions, repair, "
-        "trial counts, exact checks and warm-up transients."
+        "system: redundancy, dependency, voting, hierarchies, life laws, "
+        "trial counts, exact checks, repair and warm-up transients."
     ),
     "user-guide-operations": (
-        "Run a system the way an organisation runs it: spares, standby, "
-        "preventive maintenance, hierarchies, capacity, cost, and a "
-        "production line that has to pay for its own spares."
+        "Run a system the way an organisation runs it: spares, crews and "
+        "logistics delays, cold standby, preventive maintenance, rates and "
+        "bulk edits on a big model, flow and energy, cost, and an O&M "
+        "contract for the wind farm."
     ),
     "user-guide-analysis": (
-        "Turn results into decisions: weak links, events, mission phases, "
-        "a data centre built to a target, the stepping debugger, the MCP "
-        "server, the Advisor, downtime attribution, and the flight and "
-        "solar-farm capstones."
+        "Turn results into decisions: rank weak links, attribute downtime, "
+        "test fixes before you pay, check a model with the Advisor and the "
+        "debugger, model demands and mission phases, automate and version "
+        "a study, and work with an AI assistant; capstones on a hospital's "
+        "theatres, an airliner and a desert solar plant."
     ),
     "user-guide-appendices": (
-        "The glossary, the IEC 61078 position statement and the developer "
-        "options that change how the engine reports its work."
+        "The glossary, the hand-check formulas, the IEC 61078 position "
+        "statement and the developer options for checking the engine."
     ),
     "reference": (
         "Where to look something up: how to use the reference, the index of "

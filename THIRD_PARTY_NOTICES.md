@@ -22,7 +22,7 @@ texts in `third_party_licenses/GNU/` (the Qt for Python wheels carry no licence 
 | cffi, pycparser | MIT-0, BSD-3-Clause | WeasyPrint's binding to Pango | https://github.com/python-cffi/cffi |
 | NumPy | BSD-3-Clause; its wheels bundle OpenBLAS (BSD-3-Clause) and, on Linux and Windows, the GCC runtime libraries (GPL-3.0 with the GCC Runtime Library Exception) | The analytical solver's vectorised BDD evaluation | https://github.com/numpy/numpy |
 | XlsxWriter | BSD-2-Clause | Excel (.xlsx) spreadsheet export | https://github.com/jmcnamara/XlsxWriter |
-| Space Grotesk, IBM Plex Sans, IBM Plex Mono, Noto Sans Math and Noto Sans Symbols | SIL OFL 1.1 | Typography, code and glyph fallbacks in the PDF manual (`manual/theme/fonts/`; the OFL texts are beside the fonts) | https://github.com/floriankarsten/space-grotesk, https://github.com/IBM/plex, https://github.com/notofonts |
+| Space Grotesk, IBM Plex Sans, IBM Plex Mono, Noto Sans Math and Noto Sans Symbols | SIL OFL 1.1 | Typography, code and glyph fallbacks in the PDF manual (`manual/theme/fonts/`; the OFL texts are beside the fonts); the Space Grotesk and IBM Plex files are also in the brand pack (`brand/fonts/`) | https://github.com/floriankarsten/space-grotesk, https://github.com/IBM/plex, https://github.com/notofonts |
 | MathJax | Apache-2.0 | Offline typesetting of the formulas page (`docs/js/mathjax/LICENSE`) | https://github.com/mathjax/MathJax |
 | Antora default UI | MPL-2.0 | Offline Help site layout, navigation and search styling (`docs-site/ui-bundle.LICENSE`) | https://gitlab.com/antora/antora-ui-default |
 | Lunr | MIT | Offline Help search (`LUNR-LICENSE.txt` in the Help bundle) | https://lunrjs.com |

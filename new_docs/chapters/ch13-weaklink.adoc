@@ -17,7 +17,7 @@ cores.*
 
 === You need
 
-* Part II finished. Most of all: whole-farm hours and the
+* <<ch-capstone-windfarm>> finished. Most of all: whole-farm hours and the
   delivered capacity fraction (<<ch-capacity>>), the price of a lost
   whole-farm hour, $907 (<<ch-cost>>), the SE of a difference
   (<<ch-trials>>), and the importance table of the exact solver

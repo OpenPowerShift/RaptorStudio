@@ -1,309 +1,540 @@
 [[appendix-glossary]]
-== Appendix: Glossary
+== Glossary
 
-Words an engineer uses, in plain form.
+The words that the User Guide uses in a special sense, in alphabetical
+order. Each entry names the chapter that teaches the word. Words in
+*bold* are labels in the application. To check a number by hand, see
+<<appendix-hand-checks,Hand-check formulas>>; for how the application
+calculates each number, see the xref:formulas:formulas.adoc[Formulas
+quick reference].
 
 [cols="3,7",options="header"]
 |===
 |Word |Meaning
 
 |2N
-|A complete second copy of a chain, either alone able to carry the
-load. The strongest redundancy badge — and the most expensive.
+|Two complete, separate paths, either of which carries the whole load.
+See <<ch-capstone>>.
 
-|Analytical solver (exact solver)
-|The tool that calculates an exact answer from the diagram and the
-failure distributions, with no trials (*Analyse → Analytical…*). It
-handles a simpler set of models than simulation. Use it to check a
-simulation. See <<ch-exact>>.
+|Advisor, finding
+|The *Advisor* checks a model against a reliability engineer's rules.
+Each result is a *finding*, with a severity (*Problem*, *Warning*,
+*Suggestion* or *Note*), a rule id and a basis (exact, estimate or
+statistical). You can ignore a finding with a reason. See
+<<ch-advisor>>.
+
+|Analytical solver
+|See *exact solver*.
 
 |Ao (operational availability)
-|Availability over the whole run, counting every reason for being down:
-failures, waiting for spares or crews, and planned maintenance. It is
-what `system.ao` and the "Availability (Ao)" row report.
+|The availability that counts every cause of down time: failures,
+waits for spares and crews, and planned maintenance. The system card
+calls it *Availability*; the per-element tables call it Ao (*AoMean*,
+*AoSEM*). See <<ch-sparing>>.
+
+|Assembly
+|A saved copy of a selection in the *Part Library*, which you can
+insert many times. See <<ch-hierarchy>>.
 
 |Attribution
-|Working out which element caused each hour of system downtime, by
-replaying the run's event log. It gives the downtime, outage and failure
-shares (DTCI, DECI, FCI) and the cause of each (hands-on repair, waiting
-for a spare, waiting for a crew, planned maintenance). See
-<<ch-drivers>>.
+|A replay of each trial's event log that charges each outage to the
+block whose failure started it, and splits the time into hands-on
+repair, logistics delay, waits for a spare or a crew, and planned
+maintenance. It ranks blocks by *share of system downtime* and by
+*share of lost capacity*. See <<ch-drivers>>.
 
 |Availability
-|Fraction of time a system works. Answers: "is it selling soda right
-now, on average?"
+|The fraction of the time that the system works. For one repaired part
+in the long run, A = MTTF ÷ (MTTF + MTTR). See <<ch-repair>>.
+
+|Beta factor (β)
+|In a common-cause model, the share of each part's failure rate that
+stops all the similar parts at once, typically 2–10 %. See
+<<ch-dependency>>.
+
+|Birnbaum importance
+|The system's reliability if the part always works, minus its
+reliability if the part has already failed. Also called *reliability
+importance*. Textbooks keep *structural importance* for the value with
+every part at 0.5. See <<ch-exact>>.
 
 |Block
-|One part of the model that can fail. Drawn as a box.
+|One part of the model that can fail. Drawn as a box. See
+<<ch-first-model>>.
 
-|BX life (B10, B50)
-|The time by which X% of systems have failed. B10 = 1,509 hours means
-that one new river gauge (Gauge4) in ten has failed after 1,509 hours.
+|Breakpoint
+|A condition that the debugger checks after each calendar entry.
+*Continue* runs until it becomes true. See <<ch-debugger>>.
+
+|BX life (B10)
+|The time by which X % of new systems have failed. Gauge4's B10 life is
+1,509 hours. See <<ch-exact>>.
+
+|Calendar
+|The simulation's list of things due to happen, each with its time:
+failures, repairs, triggers, the ends of switchovers. Some windows call
+an item a *scheduler entry*. See <<ch-debugger>>.
 
 |Capacity analysis
-|Simulation that tracks *how much* flow reaches the end, not just
-whether a path exists. Adds lost flow, units produced, and the
-yellow "short but up" state.
+|Simulation that tracks how much flow gets through the network, not
+only whether a path exists. See <<ch-capacity>>.
 
-|Common-cause failure (CCF)
-|A shared root cause (one power feed, one flood zone, one bad batch)
-that breaks parts a diagram treats as independent. The main way real
-redundancy underperforms its paper reliability number.
+|Ceiling
+|The result with a part made perfect (it cannot fail): the most that
+any redundancy or upgrade for that part can give. See <<ch-capstone>>.
+
+|Cold standby
+|A redundant unit that waits switched off, so that it does not age. It
+must be switched in (*switchover*). Compare *hot* redundancy, where the
+second unit works all the time and ages as fast as the first. See
+<<ch-standby>>.
+
+|Common cause
+|One event or one part that can stop several redundant parts together.
+*Common-cause failure* is the failure of separate, similar parts from
+one root cause. See <<ch-dependency>>.
+
+|Common random numbers
+|See *paired trials*.
 
 |Component failures
-|How many block failures a run had, whether or not they stopped the
-system. Preventive maintenance is not counted.
+|The number of block failures in a run, whether or not they stopped the
+system. See <<ch-weaklink>>.
 
 |Conditional reliability
 |In a phased model, the missions completed over the missions begun:
-of the flights that left the gate, the share that ended normally. See
-<<ch-phasing>>.
+the *mission reliability*. See <<ch-phasing>>.
+
+|Confidence interval
+|A range from a mean and its SE. For about 95 %: mean ± 1.96 × SE. See
+<<ch-trials>>.
 
 |Convergence
-|The settling of simulation answers as trials pile up.
+|The settling of a result as the trials add up. See <<ch-trials>>.
 
-|Cost analysis
-|Simulation that also sums money: per-block purchase and repair
-costs, system red hours, and lost flow, rolled into a Grand_Total.
+|Cores
+|The number of processor cores that a run uses. One core gives one
+sample; any count from two up gives another, equally valid. See
+<<ch-trials>>.
 
-|DECI (outage share)
-|Share of system outages an element started: 0.4 means it began 4 of
-every 10 outages.
+|Criticality
+|The share of system failures in which the part has failed and the
+system would work if this part alone were working. See <<ch-exact>>.
+
+|Cut, Link (phase cells)
+|In a phase, a *Cut* block is out of the circuit, as if failed, and its
+life is not used. A *Link* block is bypassed, as if perfect, and its
+life is still used at the cell's rate (*Link:1.000* is the normal
+rate). See <<ch-phasing>>.
+
+|Data Tables
+|The window that shows one row for each element. A change to one cell of
+several selected rows changes all of them. See <<ch-big-models>>.
 
 |Degraded
-|System still works, but with less margin. Yellow on the health bar.
+|The system works, but at least one of its parts has failed. Yellow in
+the colours of the system state. See <<ch-voting>>.
+
+|Delivered capacity fraction
+|The mean flow divided by the flow generated: the share of the full
+output that gets to the end. Reports and the `raptor` command call it
+*Capacity_Weighted_Availability*. See <<ch-capacity>>.
 
 |Dependability
-|Like availability, but scoped to one mission's phases rather than
-the whole run. For the whole system, it is only reported for a phased model.
-An element's own dependability needs no phases: it leaves out time spent on
-standby, in planned maintenance or held by a dependency.
+|Like Ao, but only for the time in mission phases; shown in the reports
+only for a phased model. See <<ch-phasing>>.
 
 |Dependency
-|One element watching another and reacting to it: when the
-depended-upon thing goes down, the dependent one is forced Idle —
-paused, not failed, clock stopped — until it comes back. Elemental
-(one specific block), local (its own downstream node) or system
-(the whole model) are the three flavors.
+|A *dependent* block follows another element, its *master*. When the
+master goes down, the dependent block goes Idle, fails or carries on,
+by the shares under *Effects (%)*. See <<ch-dependency>> and
+<<ch-events>>.
 
 |Dispatch reliability
-|The share of scheduled missions that can start with what the rule
-needs: in a phased model, the missions begun over the missions
-attempted (Reliability / Conditional reliability). See <<ch-phasing>>.
+|In a phased model, the share of scheduled missions that can start:
+missions begun over missions attempted. *Reliability* is dispatch
+reliability × *Conditional reliability*. See <<ch-phasing>>.
 
-|Distribution
-|The dice rule for a random quantity — here, a lifetime or a repair
-time. Examples: Exponential (no memory), Weibull (wear-out), Fixed
-(no surprise).
+|Domain (of a node)
+|The set of elements whose failure can stop the flow into that node.
+See <<ch-weaklink>>.
 
-|DTCI (downtime share)
-|Share of system downtime an element caused, pooled over all runs: 0.4
-means 40 % of the hours the system was down.
-
-|End node
-|The red dot that stands for the whole system. When flow cannot reach
-it, the system is down.
+|End
+|The red point where every diagram finishes. It stands for the whole
+system: when no path reaches it, the system is down. See
+<<ch-first-model>>.
 
 |Event
-|A single Bernoulli pass/fail decision, made once at the very start
-of the mission — no operating clock, no wear. Drawn as a hexagon.
+|An element that works or fails once in a trial, at time 0 (or at the
+start of a phase), with its *Success probability*. It takes no time and
+has no repair. Drawn as a hexagon. See <<ch-events>>.
 
 |Event log
-|The minute-by-minute story of one trial: every failure, repair, and
-status change, in order.
+|The list of every change in a trial, in time order: failures, repairs,
+waits and state changes. The *Event Log* tab shows the first trial
+only. See <<ch-redundancy>> and <<ch-sparing>>.
 
-|FCI (failure share)
-|Share of the element failures that took the system down which were this
-element's.
+|Exact solver
+|The tool that calculates reliability or steady-state availability from
+the diagram and the life laws, with no random numbers (*Analyse →
+Analytical…*). It handles fewer models than the simulation. See
+<<ch-exact>>.
 
-|Hazard function
-|The risk of failing *right now*, given survival so far. Falling
-early in life, flat through Exponential's "useful life," rising during
-wear-out — stack the three and you get the bathtub curve.
+|Exponential law
+|The life law with a constant hazard: R(_t_) = e^(−t/θ)^. Only 37 % of
+parts survive to the mean life. See <<ch-first-model>>.
+
+|Failure Effects View
+|A mode in which you fail parts by hand and see what the system does.
+See <<ch-dependency>> and <<ch-debugger>>.
+
+|Failure on demand
+|A failure that shows only when a part is asked to act: a set that does
+not start, a switch that does not transfer. See <<ch-events>>.
+
+|Failure rate
+|See *hazard*.
+
+|Flow generated, Nominal Flow, Max Flow
+|The flow that goes in at Start; the normal load of a link, filled
+first; and the most that a link can carry. See <<ch-capacity>>.
+
+|Frequency against importance
+|Two ways to rank parts: how often a part fails, and how much of the
+system's loss it causes. See <<ch-weaklink>>.
+
+|Grand total
+|The run's whole cost: every block's purchase, operating, sparing and
+disposal costs, plus spare pools, resources, red cost and lost flow
+cost. See <<ch-cost>>.
+
+|Hazard
+|The chance per unit of time that a part fails now, given that it still works.
+It falls (early failures), stays flat (random failures) or rises
+(wear-out). Also called the *failure rate*. See <<ch-distributions>>.
 
 |Hierarchy
-|A named box that hides a whole sub-diagram. Double-click to descend;
-the parent diagram sees only one oval.
+|A box that holds part of a diagram, shown on the level above as one
+oval. See <<ch-hierarchy>>.
+
+|Hot standby (hot redundancy)
+|See *cold standby*.
 
 |Idle
-|A block or event deliberately or dependently paused — its failure
-clock stopped, not counted as a breakdown. Reached via dependency or
-a Cut mission phase.
+|Not failed, but not working: the state of a dependent block while its
+master is down. Its failure clock stops. See <<ch-dependency>>.
 
-|Importance measures (Birnbaum, RAW, RRW, Fussell–Vesely)
-|Numbers that say *which block to improve*. The exact solver calculates
-them (see <<ch-exact>>); a simulation can also estimate them by
-re-simulating the model with one block made unable to fail and again with
-it dead, each with its sampling error. Birnbaum (the *reliability
-importance*): how far the system moves when the block's own reliability
-or availability moves. (Textbooks keep *structural importance* for the
-Birnbaum value with every block at 0.5.) RAW (risk achievement worth): how much worse things
-are if the block is dead. RRW (risk reduction worth): how much better if it
-never failed. Fussell–Vesely: the block's share of the failures or the
-downtime. Criticality: the share of system failures in which the block has
-failed and the system would work if this block alone were working.
+|Importance measures
+|Numbers that say which part to improve: *Birnbaum importance*,
+*criticality*, *RAW*, *RRW* and *Vesely–Fussell importance*. The exact
+solver calculates them; a run can estimate them. See <<ch-exact>> and
+<<ch-weaklink>>.
 
-|In / Out marker
-|The two doors of a hierarchy: where flow enters and where it leaves.
-Everything between them is invisible from the parent level.
+|In and Out markers
+|The two special nodes of a hierarchy: where the path enters and where
+it leaves. See <<ch-hierarchy>>.
 
-|k-of-n vote
-|A junction alive while at least k of its n inputs are alive.
-Series is k = n; parallel redundancy is k = 1.
+|Inherent availability
+|The availability with no waiting and no maintenance: MTTF ÷ (MTTF +
+MTTR). See <<ch-repair>>.
+
+|k-of-n system
+|_n_ similar parts, of which at least _k_ must work. *n of n* is series;
+*1 of n* is parallel. See <<ch-voting>>.
 
 |Life-cycle cost
-|One block's whole bill: purchase + operating + sparing + disposal.
-The COST report's per-block bottom line.
+|All the money that an option costs over a stated period: acquisition,
+ownership and disposal. See <<ch-cost>>.
 
 |Link
-|An arrow between elements. It carries flow from Start toward End.
+|An arrow between two elements. Read it as "the job continues through
+here". See <<ch-first-model>>.
 
 |Logistics delay (LDT)
-|Waiting that is neither repair work nor a queue: a pre-repair delay
-(mobilisation, weather, a crew's response) or a post-repair delay
-(recommissioning). The block is down meanwhile. See <<ch-crews>>.
+|Waiting that is neither repair work nor a wait for a part or a
+resource: a *pre-repair delay* (mobilisation, a drive out) or a
+*post-repair delay* (recommissioning). See <<ch-crews>>.
+
+|Lognormal law
+|A law for repair times: most repairs are short, a few take much
+longer. It needs a mean and a standard deviation. See <<ch-repair>>.
 
 |Lost flow
-|Demand the system could not deliver: thirst minus what survived the
-pipes. Availability never sees it; the capacity report does.
+|The flow that cannot get through the network, on average. See
+<<ch-capacity>>.
 
-|MDT
-|Mean Down Time. Average length of one full stoppage.
+|Margin
+|How far a result is from a limit. For a k-of-n group: the parts that
+work, minus _k_ (<<ch-voting>>). Against a target: the result minus the
+target (<<ch-exact>>). For a run: about 2 SE, the smallest gap that is
+not noise (<<ch-testing-fixes>>).
+
+|MCP server
+|A program that gives an AI assistant a set of tools. The RAPTOR Studio
+server uses the same engine as the GUI and the `raptor` command. See
+<<ch-mcp>>.
+
+|MDT (mean down time)
+|The average length of one system outage. See <<ch-repair>>.
+
+|Mean life (θ, MTTF)
+|The mean time to failure of one part. See <<ch-first-model>>.
 
 |Mission
-|One simulated run, Start to finish. The trip, the season, the year.
+|The stated time for which a reliability holds. In a phased model, a
+mission starts each time that the run goes from a phase with *Mission*
+No to a phase with *Mission* Yes, or at the start of the run if its
+first phase has *Mission* Yes. See <<ch-first-model>> and
+<<ch-phasing>>.
 
-|MMT
-|Mean Maintenance Time. Average length of one maintenance visit,
-repairs and preventive maintenance together.
+|MMT (mean maintenance time)
+|The mean hands-on time of one maintenance action, repair or PM. See
+<<ch-pm>>.
 
-|MTBDE
-|Mean Time Between Downs. Average working stretch between stoppages —
-a *system*-level number.
+|MTBDE (mean time between downing events)
+|The working time between system outages. The card averages each run;
+a *>* sign means that some runs had no outage. See <<ch-repair>>.
 
-|MTBF
-|Mean Time Between Failures. MTTF + MTTR for one repaired *part* —
-never confuse this component-level number with the system's MTBDE.
+|MTBF (mean time between failures)
+|For a repaired part, the mean time from one failure to the next, MTTF +
+MTTR, or about the mean life when repairs are short. A data-sheet MTBF
+is calculated for mild conditions; it is not a measured life. See
+<<ch-first-model>>.
 
-|MTBM
-|Mean Time Between Maintenance. Average time from one maintenance
-visit to the next, repairs and preventive maintenance together.
+|MTBM (mean time between maintenance)
+|The mean time between maintenance actions, repairs and PMs together.
+See <<ch-pm>>.
 
-|MTTF
-|Mean Time To Failure. One part's own average life.
+|MTTR (mean time to repair)
+|The mean of the repair law: the hands-on repair time. See
+<<ch-repair>>.
 
-|MTTR
-|Mean Time To Repair. One part's own average fix time.
-
-|N / N+1
-|Capacity shorthand. N = exactly enough parts (any failure bites);
-N+1 = one spare beyond need, the k-of-n vote with one forgiven
-failure.
+|N, N+1
+|*N*: just enough of each part for the load. *N+1*: one more of a part
+than the load needs (k of k+1). See <<ch-capstone>>.
 
 |Node
-|A junction that combines branches by a voting rule.
+|A point where links meet. It does not fail. Its rule is *k*, the
+number of its paths in that must work. See <<ch-redundancy>>.
 
-|Nominal / max flow
-|The two sizes of a link. Nominal is the soft target filled first;
-max is the hard ceiling that only emergency spill touches.
+|Out of Service
+|A what-if mark on one block: *Cut* (down for the whole run) or
+*Linked* (never fails). See <<ch-testing-fixes>> and <<ch-phasing>>.
 
-|P(better)
-|In a what-if, the chance that the scenario really is better than the
-model you have, rather than looking better by luck. Near 50 % means "no
-difference you can see at this run count".
+|Paired trials
+|Base and a changed copy run with the same seed, so that trial 1 of
+each starts from the same random numbers (*common random numbers*).
+The gain is the mean of the trial-by-trial differences. See
+<<ch-testing-fixes>>.
 
-|Paired comparison
-|Running the base model and a scenario with the same seed, so run *i* of
-each starts from the same luck, and judging the change from the run-by-run
-differences. In RAPTOR the two stay in step only until the change first
-moves an event, so the noise it removes is usually small; the result says
-how much.
+|Parallel system
+|A system that works while at least one of several parts works. The
+extra part is *redundant*. See <<ch-redundancy>>.
+
+|Part Library
+|The place that keeps reusable parts and assemblies, in the model or in
+a shared `.rbdlib` file. See <<ch-hierarchy>>.
+
+|PFD (probability of failure on demand)
+|The chance that one demand fails. See <<ch-events>>.
 
 |Phase
-|A stretch of a run with its own duration, repeated in order. In each
-phase a block can be Active (with a stress value), Cut (out of the
-circuit, clock stopped) or Linked (bypassed, its clock still running),
-and a node can need its own number of good paths. A phase is flagged
-Mission or non-Mission; a mission starts at each move from a
-non-Mission phase to a Mission phase. See <<ch-phasing>>.
+|A stretch of a run with its own duration, its own *Mission* flag and a
+cell for each phased element. See <<ch-phasing>>.
+
+|Preventive maintenance (PM)
+|Planned work on a part that has not failed, on the block's running
+hours or when a trigger fires. See <<ch-pm>>.
+
+|Project Health
+|A window that sums up a model before a hand-over: its counts, and the
+issues to fix. See <<ch-advisor>>.
 
 |Queue
-|Repairs waiting, first come, first served, for a resource that is in
+|Repairs that wait, failed, first come first served, for a resource in
 use. See <<ch-crews>>.
 
-|RBD
-|Reliability Block Diagram. The picture itself; also the `.rbds` file
-format.
+|Rate
+|A named value in the model's *Rates* library. A field that links to it
+shows `@` and its name, and changes with it. Not a failure rate. See
+<<ch-big-models>>.
 
-|Redundancy
-|Extra copies of a part so one failure does not stop the system.
+|RAW (risk achievement worth)
+|The ratio of the system's unreliability (or unavailability) with the
+part always failed to its value now. See
+<<ch-exact>>.
+
+|RBD (reliability block diagram)
+|The diagram of blocks, nodes and links that says which parts must work
+for the system to work. See <<ch-first-model>>.
+
+|Recommend, What If
+|Two tools that test changes on paired trials: *Recommend* chooses the
+changes, *What If* tests the changes that you type. *Chance better* is
+the chance that a change is really better than Base. See
+<<ch-testing-fixes>>.
+
+|Red cost
+|A price for each hour that the system is Red (*System red cost*). See
+<<ch-cost>>.
+
+|Regression gate
+|A check that runs a study on every change to a model and fails when
+the answer is worse than the baseline by more than the noise. See
+<<ch-cli>>.
 
 |Reliability
-|Chance the system runs to mission end without any failure. Answers:
-"will it survive the whole weekend?" In a phased model, the missions
-completed over the missions attempted (<<ch-phasing>>).
+|The probability that an item does its job without failure, under
+stated conditions, for a stated time. In a phased model, the missions
+completed over the missions attempted. See <<ch-first-model>> and
+<<ch-phasing>>.
 
-|Repair distribution
-|The dice for "how long does the fix take". Repair = None means the
-part never comes back.
+|Repair
+|A repaired part returns to work after a repair, drawn from its repair
+law. See <<ch-repair>>.
 
-|Resource (resource pool)
-|A crew, a crane or a tool that a repair borrows and gives back when it
-ends, unlike a spare, which is used up. A pool holds a number of
-identical resources. See <<ch-crews>>.
+|Resource, resource pool
+|A crew or a crane that a repair borrows and gives back, unlike a spare,
+which is used up. A pool holds a number of identical resources. See
+<<ch-crews>>.
 
-|Run / trial
-|One play-through of the mission with fresh dice rolls.
+|Restoration
+|How much of a part's age a PM or a repair takes away: *as good as new*,
+*as bad as old*, or a share (the *restoration factor*). See <<ch-pm>>.
+
+|RRW (risk reduction worth)
+|How much better the system is with the part perfect. RRW = 1 ÷ (1 −
+VF). See <<ch-weaklink>>.
+
+|Rule of three
+|With no failure in _n_ trials, the true rate can still be up to about
+3 ÷ _n_. See <<ch-trials>>.
+
+|SE of a difference
+|The standard error of the gap between two results. For independent
+runs, √(SE~1~² + SE~2~²). See <<ch-trials>> and <<ch-testing-fixes>>.
 
 |Seed
-|Starting number for the dice generator. Same seed, same story.
+|The number that chooses where the random number generator starts. The
+same seed, with the same trials and the same *Cores* setting (one, or
+two or more), gives the same answer, digit for digit. See
+<<ch-trials>>.
 
-|SEM
-|Standard error of the mean. Roughly your doubt about the answer:
-truth ≈ Mean ± 2 × SEM.
+|Sensitivity, tornado
+|*Sensitivity* moves one input at a time to a low and a high value and
+draws the swings as a *tornado*, widest at the top. See
+<<ch-testing-fixes>>.
 
-|Series
-|All parts must work; one break kills the chain.
+|Series system
+|A system that works only while every part works. See
+<<ch-first-model>>.
 
-|Startup transient
-|The optimistic bias every simulation starts with: every part begins
-"as good as new." Real for short missions, diluted by a long one,
-removed outright by Statistics start time.
+|Share-safe copy
+|A new `.rbds` file without the names (if you ask), comments, notes and
+other words that tell what the system is or whose it is. It still runs.
+See <<ch-model-management>>.
 
-|Statistics start time
-|The instant a run's own statistics reset to zero and start counting
-fresh, using the system's current state as the new baseline. The
-tool for discarding a startup transient without discarding the
-mission time that created it.
+|Single-point failure
+|An element whose failure alone takes the system down. See
+<<ch-debugger>>.
+
+|Spare pool
+|One shelf of spares that several blocks share. It is refilled by an
+*emergency order* (ESO), a *stock-level order* (SLO) or a *routine
+order* (RSO). The default, *Infinite spares*, has no shelf. See
+<<ch-sparing>>.
+
+|Standard error (SE, SEM)
+|The typical error of a simulated result: √(_p_(1 − _p_) ÷ _n_) for a
+reliability. The *SEM* column (standard error of the mean) gives it for
+every measure. See <<ch-trials>>.
+
+|Start
+|The green point where every diagram starts. See <<ch-first-model>>.
+
+|Start age
+|The age of a part at the start of the run. Its life is drawn as the
+life of a part that has already survived that long. See
+<<ch-distributions>>.
+
+|Start-up transient
+|The years at the start of a run, when every part starts new, before
+the failures settle at a steady rate. See <<ch-transients>>.
+
+|Statistics from
+|The time from which a run's statistics count. The run still starts at
+time 0. Use it to leave out the start-up transient. See
+<<ch-transients>>.
 
 |Steady state
-|How a system behaves once the startup transient has worn off — its
-long-run, ordinary-day behaviour, as opposed to its brand-new-machine
-behaviour.
+|The long-run value after the start-up transient, which the exact
+solver calculates. See <<ch-transients>>.
+
+|Stepped run
+|A run that pauses after each calendar entry that changes something.
+One *step* is one such entry. See <<ch-debugger>>.
+
+|Story
+|The text on the *Overview* tab under the cards: the verdict against
+the target and the spread of the trials. See <<ch-drivers>>.
+
+|Study
+|A model file and one line of options that you can save, review and run
+again with the same digits. See <<ch-cli>>.
+
+|Switchover
+|Bringing a standby unit in: its *priority*, its time and the chance of
+an automatic start (*Auto Prob*). See <<ch-standby>>.
 
 |System failures
-|How many times per run the whole system went fully down. A count,
-so a longer run has more; compare MTBDE for a rate.
+|The number of system outages in a run. A count, so a longer run has
+more. See <<ch-repair>>.
+
+|System state colours
+|*Green*: everything works. *Yellow*: degraded. *Red*: down. See
+<<ch-voting>>.
+
+|Trial
+|One simulated run of the mission, with its own random draws. See
+<<ch-first-model>>.
+
+|Trigger
+|A calendar clock for the whole model. When it fires, every block that
+uses it starts its PM. See <<ch-pm>>.
 
 |Utilisation (ρ)
-|The fraction of the time a resource is in use: jobs a year × hours
-each ÷ 8,760. It is also about the chance that a new job finds it busy.
-See <<ch-crews>>.
+|The fraction of the time that a resource is in use: jobs a year ×
+hours each ÷ 8,760. About the chance that a new job finds it busy. See
+<<ch-crews>>.
 
-|Validation
-|Checking that the *model* matches reality — the question no amount
-of stepping through a run can answer for you.
+|Verification, validation
+|*Verification*: checking that the run does what you meant.
+*Validation*: checking that the model behaves like the real system.
+See <<ch-debugger>>.
 
-|Verification
-|Checking that the *simulation* does what the model says. The
-stepping debugger's job.
+|Version
+|A copy of the model that you save on purpose, with a label, inside the
+model file. See <<ch-model-management>>.
+
+|Vesely–Fussell importance (VF)
+|The share of the loss that goes away when the part is perfect: VF =
+(A~perfect~ − A) ÷ (1 − A) = 1 − 1/RRW. This is the software's
+definition, not the textbook's sum over cut sets. Also written
+Fussell–Vesely. See <<ch-exact>> and <<ch-weaklink>>.
 
 |Weak link
-|The part whose failures cause the most *system* harm — frequency
-times consequence, not frequency alone. Fixing it promotes the
-runner-up.
+|The part that causes most of the system's loss. In small series
+systems, the part with the largest share of the failure rate;
+<<ch-weaklink>> ranks by importance, not by frequency. *Weak Link* is
+also the run option that adds each element's own results. See
+<<ch-first-model>> and <<ch-weaklink>>.
 
-|Weibull shape
-|First Weibull parameter. Below 1: infant deaths. Near 1: random.
-Above 1: wear-out.
+|Weibull law
+|R(_t_) = exp[−(_t_/η)^β^]. The *shape* β sets how the hazard changes
+(below 1 falling, 1 flat, above 1 rising); the *scale* η is the age by
+which 63 % have failed. See <<ch-distributions>>.
+
+|Whole-farm hours
+|Lost energy expressed as hours of the whole farm's output: failures a
+year × MDT × the share of the farm stopped. See <<ch-weaklink>>.
 |===
