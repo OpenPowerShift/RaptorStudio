@@ -295,6 +295,12 @@ def _initialize_blocks_and_events(self: SingleRunDriver):
         block.active_status = ActiveStatus.ACTIVE
         note_block_flags(block)
         old_op_status = block.op_status
+        # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 834), whose answer is wrong here.
+        # When phase 1 cuts a block in a cold-standby group, Raptor 7 also sends the
+        # blocks that depend on it to Standby now. They start a moment later, but
+        # their links stay marked Standby, so their flow is never delivered. Here
+        # that Standby is not sent. A dependency that should act at time 0 does so
+        # in `InitTimeZeroDeps`, once every block has started.
         init_logs, deltas = change_block_state(
             block, stats_by_block[block.id], init_status, phase_1_active, "Initialize", 0.0,
             events_file=True, phase_stress=phase_1_stress,

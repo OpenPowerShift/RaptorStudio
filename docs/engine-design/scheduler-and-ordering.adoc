@@ -83,7 +83,7 @@ A dependency Down at one instant: block A's failure turn ends by calling `Schedu
 
 == Ties that took a debugger trace to explain
 
-One known difference is left, in the event log only. When a backup fails at the very instant that a timed switch to it starts, the engine logs the cold-standby node's `Bad` line once more than Raptor 7 does. The reports are the same.
+One tie is resolved differently on purpose. When a backup fails at the very instant that a timed switch to it is ordered, Raptor 7 loses the switch and the backup never takes over. This engine makes a new switch after the repair (issue 833, `raptor/core/engine/DEVIATIONS.md`).
 
 The hardest tie:
 

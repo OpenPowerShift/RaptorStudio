@@ -12,6 +12,8 @@ Raptor 7 is wrong in these cases. Each one has an issue with an example worked b
 | [#764](https://github.com/OpenPowerShift/RaptorStudio/issues/764) | A block or event linked straight into a hierarchy that leads to several places | A failure reaches only the first place. The others stay up with nothing feeding them. | It reaches all of them. | `graph.py` |
 | [#821](https://github.com/OpenPowerShift/RaptorStudio/issues/821) | A cold-standby node that feeds another cold-standby node directly | The inner group stops switching, so its spare does not take over. The system goes down, or the run stops with an error. | The inner group keeps switching for itself. | `cold_standby.py` |
 | [#823](https://github.com/OpenPowerShift/RaptorStudio/issues/823) | A block that feeds a hierarchy with a flow limit inside it | When the block fails, the path still delivers its flow. | The path delivers nothing until the block is back. | `capacity.py` |
+| [#833](https://github.com/OpenPowerShift/RaptorStudio/issues/833) | A backup that fails at the moment a timed switch to it is ordered | The switch is lost, and the backup never takes over, even after its repair. | A new switch is made once the backup is repaired. | `cascade_cold.py` |
+| [#834](https://github.com/OpenPowerShift/RaptorStudio/issues/834) | A block that depends on a cold-standby path that is cut in the first phase | The block runs, but its flow is not delivered. | Its flow is delivered. | `kickoff.py` |
 
 For #764 and #821, a plain node drawn at that point makes Raptor 7 give this engine's answer. For #823, drawing the
 diagram without the hierarchy does.
@@ -27,6 +29,12 @@ Spare can take over at 60, so the system is never down: **1.0**. Raptor 7 leaves
 
 **#823.** Two paths carry 50 each, and A feeds the one that goes through a hierarchy. A is down 50-60 in 100 days, so
 10,000 less 500 is delivered: **9,500**. Raptor 7 says 10,000.
+
+**#833.** A and its warm backup B both fail at 20. B is back at 23 and a switch takes 10, so B takes over at 33. A is
+still down when the run ends at 40. The system is up 27 of 40: **0.675**. Raptor 7 says 0.5.
+
+**#834.** C carries 50 for all 40 hours, and depends on a cut backup but is set to ignore it. A carries 50 for 30 of the
+hours. That makes **3,500**. Raptor 7 says 1,500, because it never counts C's flow.
 
 ## Refused instead of failing part-way
 

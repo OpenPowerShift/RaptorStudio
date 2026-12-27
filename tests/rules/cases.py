@@ -1545,4 +1545,28 @@ CASES: list[Case] = [
                **phases(("One", 10), ("Two", 10)), phase_states={"B": ["C: 1.000", "A: 1.000"]}),
          {"System": "0 Green, 10 Yellow"}, 1.00,
          {"NumberOfSystemFailures": "1", "Reliability": "0.000000000"}),
+    # ---- Where Raptor 7 loses track of a standby path ------------------------
+    Case("BackupFailsAsItsSwitchStarts", "standby",
+         "A backup that fails as the switch to it is ordered is switched in once it is repaired.",
+         "A and B, which waits warm, both fail at 20. B is back at 23 and a switch takes 10, so B takes over at 33. "
+         "A is down until 50. Up 0-20 and 33-40: 27 of 40.",
+         standby(block("A", 20, 30, standby_stress=1.0), block("B", 20, 3, standby_stress=1.0),
+                 switch={"auto_time": 10.0}, length=40),
+         {"System": "0 Green, 20 Red, 33 Yellow"}, 0.675,
+         raptor7_wrong="The switch ordered at 20 is lost, but B is still marked as switching, so no other is ordered. "
+                       "B never takes over: 0.5 (issue 833)."),
+    Case("DependentOfACutBackup", "capacity",
+         "A block that depends on a backup cut from the first phase still delivers its flow.",
+         "C runs all 40 and carries 50. A carries the other 50 and is down 15-20 and 35-40: 4000 - 500 = 3500. "
+         "B is cut throughout, and C is set to do nothing about it.",
+         model([block("A", 15, 5), block("B", NEVER), block("C", NEVER, **depends("RBDBlock", 2, nothing=100))],
+               [node("J", cold=1, k_star=1, pr=0, autos=0), node("M", full_flow=0)],
+               ["Start>A", "Start>B",
+                {"from": "A", "to": "J", "cold_pri": 10, "a_prob": 1.0, "auto_time": 0.0, "man_time": -1.0},
+                {"from": "B", "to": "J", "cold_pri": 20, "a_prob": 1.0, "auto_time": 0.0, "man_time": -1.0},
+                limited("J>M", 50), "Start>C", limited("C>M", 50), "M>End"], length=40,
+               **phases(("One", 20), ("Two", 20)), phase_states={"B": ["C: 1.000", "C: 1.000"]}, system=flow(100)),
+         {"C": "0 Good"}, 1.00, {"UnitsProduced": "3500.00"},
+         raptor7_wrong="C goes to standby for a moment at time 0, and its path stays marked so while C runs. "
+                       "Its flow is never delivered: 1500 (issue 834)."),
 ]

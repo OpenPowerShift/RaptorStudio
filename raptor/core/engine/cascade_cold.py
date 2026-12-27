@@ -148,6 +148,11 @@ def _interrupt_switch(self: _Cascade, link: Link, reason: str = InterruptReason.
     `reconfigure_node`'s newer `interrupt_switch` hook goes through
     `_interrupt_switch_from_reconfigure` instead, which adds a
     re-entrancy guard this direct method must not have."""
+    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 833), whose answer is wrong here.
+    # The backup can fail at the instant its switch is ordered, before the switch
+    # has begun its wait. Raptor 7 then loses the switch but leaves the link marked
+    # as switching, so no other is ever ordered. Here the switch is started and then
+    # interrupted (`Scheduler._start_unstarted`), as when the backup fails later.
     handle = self._switch_handles.pop(link.object_num, None)
     if handle is not None:
         # The `SetSwitchTime` redraw belongs to the link's own `ON INTERRUPT` arm, so it happens when the interrupted
