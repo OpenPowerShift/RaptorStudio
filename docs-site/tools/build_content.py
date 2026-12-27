@@ -79,6 +79,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch-cli",
         "ch-model-management",
         "ch16-mcp",
+        "ch-capstone-solar",
     ],
     "user-guide-appendices": [
         "appendix-glossary",
@@ -268,7 +269,8 @@ MODULE_INTROS = {
     "user-guide-analysis": (
         "Turn results into decisions: weak links, events, mission phases, "
         "a data centre built to a target, the stepping debugger, the MCP "
-        "server, the Advisor, downtime attribution and the flight capstone."
+        "server, the Advisor, downtime attribution, and the flight and "
+        "solar-farm capstones."
     ),
     "user-guide-appendices": (
         "The glossary, the IEC 61078 position statement and the developer "

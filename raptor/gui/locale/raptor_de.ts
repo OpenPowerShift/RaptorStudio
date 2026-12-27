@@ -17479,6 +17479,14 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Abschlussprojekt: Warum wurde der Flug zurückgehalten?</translation>
     </message>
     <message>
+      <source>Capstone: what will the desert plant deliver?</source>
+      <translation>Abschlussprojekt: Was liefert das Wüstenkraftwerk?</translation>
+    </message>
+    <message>
+      <source>Capstone: central or string inverters?</source>
+      <translation>Abschlussprojekt: Zentral- oder Strangwechselrichter?</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>Wahrscheinlichkeit, dass es keinerlei Stillstand gibt, geplante Instandhaltung eingeschlossen</translation>
     </message>
@@ -19201,6 +19209,14 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>Airliner fleet — held departures</source>
       <translation>Verkehrsflugzeugflotte — zurückgehaltene Abflüge</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — central inverters</source>
+      <translation>Solarkraftwerk in der Wüste — Zentralwechselrichter</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — string inverters</source>
+      <translation>Solarkraftwerk in der Wüste — Strangwechselrichter</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

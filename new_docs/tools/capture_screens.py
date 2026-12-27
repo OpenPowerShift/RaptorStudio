@@ -1907,8 +1907,9 @@ _ask110 = _svd110.ask_save_version
 
 def _save_version110(picture=None):
     """File > Save Version Now: type the label and description, tick the
-    results, press Save Version (the dialog, shot when asked)."""
-    label, text = _versions110.pop(0)
+    results, press Save Version (the dialog, shot when asked). Its lists
+    hang on the function, so that a later group can run alone."""
+    label, text = _save_version110.versions.pop(0)
 
     def ask(parent, **kw):
         dlg = _svd110.SaveVersionDialog(parent, **kw)
@@ -1934,8 +1935,11 @@ def _save_version110(picture=None):
         hist.close()
         hist.deleteLater()
     finally:
-        _svd110.ask_save_version = _ask110
+        _svd110.ask_save_version = _save_version110.ask
 
+
+_save_version110.versions = _versions110
+_save_version110.ask = _ask110
 
 w._save_file()      # Save, at the Unsaved Changes question of F5
 run_cores(8, timeout=1800)
@@ -2005,6 +2009,56 @@ if _tz110 is None:
 else:
     os.environ["TZ"] = _tz110
 _time110.tzset()
+w._give_canvas_room(force=True)
+
+# 113-115. ch-capstone-solar: SolarFarm1, the desert plant with central
+# inverters (ten power stations, day and night phases, one year, 100
+# trials). Station_01's diagram, drawn by `raptor render --level 101`;
+# then Analyse > Sweep... on 8 cores (any count above 1 gives the numbers
+# of `raptor run -j 2`, check_numbers): Rate @Inverter_response from 12
+# to 72 in 6 values, then Rate @Clean_interval from 168 to 672 in 4
+# values, 100 trials each, the Delivered capacity fraction and Grand
+# total columns ticked and Reliability, MTBDE, MDT and System failures
+# unticked, so the table shows Value, Availability, Delivered capacity
+# fraction and Grand total without scrolling. Plot shows the Delivered
+# capacity fraction (response) and the Grand total (cleaning), as the
+# chapter's steps say. About 6 and 4 runs of about 25 s each on 8 cores.
+from raptor.gui.ui.batch_dialogs import SweepDialog as _Sweep113  # noqa: E402
+from PySide6.QtWidgets import QSplitter as _Split113  # noqa: E402
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("SolarFarm1")
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "SolarFarm1.rbds"), "--level", "101",
+                "-o", os.path.join(IMG, "solarfarm1-station.png")], check=True)
+print("shot solarfarm1-station")
+for _rate113, _lo113, _hi113, _n113, _name113, _plot113 in (
+        ("@Inverter_response", 12, 72, 6, "solarfarm1-response-sweep",
+         "Capacity_Weighted_Availability"),
+        ("@Clean_interval", 168, 672, 4, "solarfarm1-clean-sweep",
+         "Grand_Total")):
+    _sw113 = _Sweep113(w)
+    _sw113.resize(1180, 640)
+    assert _sw113.select(_rate113), _rate113
+    _sw113._from.setValue(_lo113)
+    _sw113._to.setValue(_hi113)
+    _sw113._points.setValue(_n113)
+    _sw113._trials.setValue(100)
+    for _m113 in ("Reliability", "MTBDE", "MDT", "System_Failures"):
+        _sw113._toggle_table_metric(_m113, False)   # Columns…, unticked
+    _sw113._toggle_table_metric("Capacity_Weighted_Availability", True)
+    _sw113._toggle_table_metric("Grand_Total", True)
+    _at113 = _sw113._metric.findData(_plot113)
+    assert _at113 >= 0, _plot113
+    _sw113._metric.setCurrentIndex(_at113)            # Plot
+    _sw113.findChild(_Split113).setSizes([680, 500])
+    _sw113.show()
+    _study(_sw113, _sw113._start, timeout=1800)
+    _sw113._show_results()
+    _dialog_shot(_sw113, _name113)
+    _sw113.close()
 w._give_canvas_room(force=True)
 
 if CHECK:

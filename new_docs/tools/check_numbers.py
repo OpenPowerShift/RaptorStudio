@@ -471,6 +471,30 @@ REGISTRY = [
     ("Airliner2.rbds", "Reliability", 0.99620, 0.00002, 20, "ch-capstone-flight if-your-number: Return alternates to standby off on Power_Need (the APU keeps running after Pushback); 50 trials R 0.99602, C 0.999899, dispatch 0.99612, 1 in 258 (quoted about 99.6 %, C about 0.9999); gate 20 trials R 0.99620", {"node": {"Power_Need": {"PR": "0"}}}),
     ("Airliner2.rbds", "Reliability", 0.99805, 0.00002, 20, "ch-capstone-flight robustness: relief, flight computers 6,000 h (2.5 times as often), 50 trials R 0.99740, C 0.999799, dispatch 1 in 417 (just meets 1 in 400; before #802 7,500 h 1 in 420, 4,800 h 1 in 323); gate 20 trials R 0.99805", {"node": {"Power_Need": {"P002": "2"}}, "block": {"FC_1": {"FParam1": 6000}, "FC_2": {"FParam1": 6000}}}),
     ("Airliner2.rbds", "Reliability", 0.99725, 0.00002, 20, "ch-capstone-flight robustness: relief, engine ground time 40 h (pre-repair 32 h + 8 h), 50 trials R 0.99728, C 0.999798, dispatch 1 in 397 (quoted on the line; before #802 30 h 1 in 476, 60 h 1 in 288); gate 20 trials R 0.99725", {"node": {"Power_Need": {"P002": "2"}}, "block": {"Eng_1": {"Param1#1": 32}, "Eng_2": {"Param1#1": 32}}}),
+    # ch-capstone-solar: SolarFarm1 (central inverters) and
+    # SolarFarmString (string inverters), the desert plant: ten power
+    # stations, Day 12 h (Export k=1) and Night 12 h (Export Cut), feeders
+    # rated 25,000 kW (Unrestricted flow off on their buses), one year,
+    # the file's 100 trials on 2 workers, as the chapter's GUI runs on
+    # Cores 2 or more (any count from 2 up gives the same digits). The
+    # report has no CWA row: Mean_Flow = CWA x 50,000 kW, and the
+    # daylight share = 2 x CWA = Mean_Flow / 25,000.
+    ("SolarFarm1.rbds", "Mean_Flow", 24673.3, 0.5, None, "ch-capstone-solar: today (response 48 h, cleaning every 336 h), 100 trials 2 cores 24673.3 kW (SEM 9.64, SD 96.4; CWA 0.493465, card about 0.4935, daylight 2 x = 98.69 %, SE 0.039 %, one year +/- 0.39 %); hand 1.305 % lost (98.70 %)", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Availability", 0.499692, 0.00001, None, "ch-capstone-solar: today, Availability about 0.4997 (the nights Cut)", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Grand_Total", 259385, 1, None, "ch-capstone-solar: today, the Grand total about $259,400 = 188 cleanings x $800 + 72 washes x $1,500 (Component PMs 188.41 from raptor run -j 2, not gated: the gate's summary has no Component PMs row)", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24764.2, 0.5, None, "ch-capstone-solar: response 12 h (resident technician), 0.495284, 99.06 %, +0.36 % (SE 0.05 %) = $19,100 for $45,000", {"jobs": 2, "rate": {"Inverter_response": 12}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24727.8, 0.5, None, "ch-capstone-solar: response 24 h, 0.494557, 98.91 %, +0.22 % (SE 0.06 %) = $11,500 for $20,000, about 3 SE short", {"jobs": 2, "rate": {"Inverter_response": 24}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24598.8, 0.5, None, "ch-capstone-solar: response 72 h, 0.491976, 98.40 %, -0.30 % = -$15,600; slope 0.011 % an hour (hand 0.0113 %)", {"jobs": 2, "rate": {"Inverter_response": 72}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24667.9, 0.5, None, "ch-capstone-solar: weekly cleaning (168 h), 0.493357, 98.67 %", {"jobs": 2, "rate": {"Clean_interval": 168}}),
+    ("SolarFarm1.rbds", "Grand_Total", 405794, 1, None, "ch-capstone-solar: weekly cleaning, the Grand total about $405,800 (+$146,400)", {"jobs": 2, "rate": {"Clean_interval": 168}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24652.5, 0.5, None, "ch-capstone-solar: cleaning every 21 days (504 h), 0.493050, 98.61 %", {"jobs": 2, "rate": {"Clean_interval": 504}}),
+    ("SolarFarm1.rbds", "Grand_Total", 234996, 1, None, "ch-capstone-solar: 21 days, about $235,000; washes (234,996 - 82.77 x 800) / 1,500 = 113 (Component PMs 82.77 from raptor run -j 2, not gated)", {"jobs": 2, "rate": {"Clean_interval": 504}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24623.5, 0.5, None, "ch-capstone-solar: cleaning every 28 days (672 h), 0.492470, 98.49 %", {"jobs": 2, "rate": {"Clean_interval": 672}}),
+    ("SolarFarm1.rbds", "Grand_Total", 238753, 1, None, "ch-capstone-solar: 28 days, about $238,800", {"jobs": 2, "rate": {"Clean_interval": 672}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 49325.9, 0.5, None, "ch-capstone-solar Step 2 and if-your-number: Export k=1 at night too (no Cut), card about 0.9865 (0.98652), 0.04 % below 2 x 0.493465 (the same draws: the same Grand_Total)", {"jobs": 2, "node": {"Export": {"P002": "1"}}}),
+    ("SolarFarm1.rbds", "Mean_Flow", 24661.8, 0.5, None, "ch-capstone-solar if-your-number and Q3: Defer (non-mission) off on the ten Soil blocks, 0.493237, about 0.4932, 98.65 %, 0.046 % below today (hand 0.058 %); What If paired -0.0228 points +/- 0.0206 (not gated)", {"jobs": 2, "block": {"Soil_01": {"PMMisDefer": "0"}, "Soil_02": {"PMMisDefer": "0"}, "Soil_03": {"PMMisDefer": "0"}, "Soil_04": {"PMMisDefer": "0"}, "Soil_05": {"PMMisDefer": "0"}, "Soil_06": {"PMMisDefer": "0"}, "Soil_07": {"PMMisDefer": "0"}, "Soil_08": {"PMMisDefer": "0"}, "Soil_09": {"PMMisDefer": "0"}, "Soil_10": {"PMMisDefer": "0"}}}),
+    ("SolarFarmString.rbds", "Mean_Flow", 24849.8, 0.5, None, "ch-capstone-solar: string inverters (pool Stock 2, SLO level 1, ESO 1,008 h), 100 trials 2 cores 24849.8 kW (SEM 8.34; CWA 0.496996, about 0.4970, 99.40 %, SE 0.033 %); +0.71 % on central = $37,100 a year, 14 x the SE of the difference 0.051 %; net of 2 spares $33,000 x 11.654 = $384,000", {"jobs": 2}),
+    ("SolarFarmString.rbds", "Mean_Flow", 24744.9, 0.5, None, "ch-capstone-solar: no spares (Stock 0, Stock-level ordering off: each failure waits for the 1,008 h emergency order), 0.494898, 98.98 %", {"jobs": 2, "pool": {"String_spares": {"Stock": "0", "SLO": "0"}}}),
     # ch-cli: Hillside = WindFarm9 with the funded call-out
     # (rate:Crew_response=9, made with raptor set), and the 2027 Q1 data
     # pack (the 12 Pitch_NN failure means 3,500 h, raptor set --set-file).

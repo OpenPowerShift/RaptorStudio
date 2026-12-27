@@ -124,10 +124,10 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 24 | Automate the Study ★ (`ch-cli`) | CLI, JSON, sweeps in scripts, CI, notebooks |
 | 25 | Keep, Compare and Share ★ (`ch-model-management`) | version history, Differences, `.rbdz`, share-safe copy, Raptor 7 and AWB interchange |
 | 26 | Working with an AI Assistant (`ch-mcp`) ✎ | MCP: concepts and recipes (tool listings move to the reference) |
-| C4 | Capstone: The Solar Farm ★ (`ch-capstone-solar`) | Open brief: build from a description, phases for day and night, cleaning PM, sweep the inverter strategy, report to the board |
+| C4 | Capstone: What Will the Desert Plant Deliver? (`ch-capstone-solar`) ✎ | Open brief: build from a description, phases for day and night, cleaning PM, sweep the inverter strategy, report to the board |
 | App. | Glossary; ★ Hand-check formulas; IEC 61078; developer options | |
 
-Net: 31 chapters plus 4 appendices, 1.5–2.5k words each, with
+Net: 32 chapters plus 4 appendices, 1.5–2.5k words each, with
 capstones up to 3.5k.
 
 ## 5. Concept ladder (nothing used before it is taught)
@@ -1149,3 +1149,67 @@ Phase 3 only).
   "0.0 %" Overview follow-up above is gone: Availability = Reliability,
   MDT = the run length. "What the theatres see" is cut; its point is in
   the board answer.
+- 2026-12-27: Capstone C4, ch-capstone-solar "What Will the Desert Plant
+  Deliver?" (`ch-capstone-solar.adoc`), drafted (before reviews), the last
+  chapter, after ch16-mcp in Part V (book, nav, CHAPTER_MODULES
+  user-guide-analysis; ch16's closing line points to it; the count is now
+  32: ch00, README, the docs-site start page; `gen_mcp_reference.py`
+  rerun). An open brief: the board's four questions (the energy and how
+  sure, central or string inverters, weekly cleaning, the one change);
+  the reader builds the plant from a written description, then one
+  worked answer. New models SolarFarm1 (central) and SolarFarmString
+  (string), `gen_tutorial_models.py SolarFarm1 SolarFarmString`: ten
+  5,000 kW stations as hierarchies (10 combiner boxes or 20 string
+  inverters into DC_Bus_NN, then a three-link share join Array_NN:
+  straight 3,750 kW, Tracker_NN 1,000, Soil_NN 250), two feeders, the
+  grid; Day 12 h / Night 12 h with Export k=1 / Cut, so the daylight
+  share is exactly 2 x CWA; the dust block is Weibull 2.5 / 540 h to the
+  4 % alarm, the call-out wash its repair, the night cleaning its PM
+  (336 h at the rate Clean_interval, refresh, defer until a non-mission
+  phase); the maker's response is the rate Inverter_response (central);
+  the string pool holds 2 with a one-for-one order and a 1,008 h
+  emergency order. The light dust below the alarm and the main
+  transformer (once in 100 years, 9 months) are by hand. 1-year runs,
+  100 trials, every gate row on 2 workers (13 groups, about a minute
+  each). Answer: string inverters (+0.71 %, $37,300 a year, PV $435,000
+  against $300,000; marginal if the central inverter is better than the
+  data), 2 spares, no faster service, keep fortnightly cleaning (weekly
+  costs $112,000 a year more than it earns), and the transformer-sharing
+  scheme ($39,000 -> $6,000 a year expected, the $3.9M year removed).
+  Pictures solarfarm1-station / -response-sweep / -clean-sweep: capture
+  block 113-115, not yet captured. Found:
+  - The Sweep window's Plot list offers only the default measures:
+    *Delivered capacity fraction* and *Grand total* can be added as
+    table columns (Columns…) but not plotted, so a capacity sweep's chart
+    shows Availability.
+  - The Sweep window cannot vary a spare pool (`raptor sweep --vary
+    pool:...` can), and `raptor run --set pool:` has no `slo`/`eso`
+    field: the "no spares" case (Stock 0, stock-level ordering off)
+    needs the Spare Pools window.
+  - The Inspector's PM Frequency and the Data Tables' PM Frequency cell
+    show the number of a rate-linked PM frequency (@Clean_interval); an
+    edit there replaces the link without a word.
+  - Defer PM until a non-mission phase holds a PM that falls due in a
+    mission phase, but a PM that falls due late in a non-mission phase
+    starts at once and runs into the next mission phase (about 1.3 of
+    the 8 cleaning hours in daylight; as Raptor 7? not checked).
+- 2026-12-27 (ch-capstone-solar, review round 1: writing, training,
+  reliability): the feeders now cost energy. Each 33 kV feeder is rated
+  25,000 kW (link cap) into a bus with Unrestricted flow off: before, a
+  feeder fault cost nothing, because a failure upstream of a hierarchy
+  does not cut the flow of capacity nodes inside it (Raptor 7, #823), so
+  the model is right on either engine (`raptor fev SolarFarm1.rbds --fail
+  Feeder_A --capacity`: 25,000 of 50,000). Five combiner boxes of
+  1,000 kW a station (was ten of 500 kW): the fan from Strings_NN drew
+  links through blocks. Every number rerun (today 98.82 -> 98.69 %,
+  string 99.53 -> 99.40 %; the option differences hold). Step 2's hand
+  sum now has the feeders and the cleanings that run past dawn (1.305 %
+  against the run's 1.307 %). The spares are decided by a one-for-one
+  Poisson count (the model's pool, ESO plus SLO, averages 3.3 in stock):
+  hold 2 or 3. String inverters net of 2 spares $384,000 against
+  $300,000; not worth it if a central inverter trips once in 18 months
+  (break-even 14.5 months). TIP: costs to 0 (Block Defaults, red cost,
+  lost flow), rates linked on Station_01 before copying (needs the
+  #824 GUI fixes), the PM boxes, Day first. GUI What If step for weekly
+  cleaning. Sweep pictures: Reliability, MTBDE, MDT, System failures
+  unticked so both added columns show.

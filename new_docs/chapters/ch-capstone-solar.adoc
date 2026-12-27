@@ -1,0 +1,633 @@
+[[ch-capstone-solar]]
+== Capstone: What Will the Desert Plant Deliver?
+
+*Time: about 3 hours if you build the model, or about 75 minutes if
+you open `models/SolarFarm1.rbds`. A run takes about a minute on 2
+cores; a sweep 3 to 6 minutes.*
+*New ideas: none, but the PM tab has one new box, "Defer PM until a
+non-mission phase occurs". The chapter uses phases, flow, PM, costs, a
+spare pool, rates, Sweep and What If together.*
+
+=== You will learn
+
+* Turn a written description of a plant into a model: hierarchies,
+  shares of flow, phases, PM and rates. Say what each choice assumes.
+* Answer a board's four questions with one model. Give each number
+  with its SE and its source: a run, a sweep or a hand calculation.
+* Find the risk that the runs cannot see, and price it by hand.
+
+=== You need
+
+* Phases, *Cut* cells and *Mission*: <<ch-phasing>>, and the TIP *Build
+  the phases* in <<ch-capstone-flight>>.
+* *Max Flow* and *Unrestricted flow*: <<ch-capacity>>. Cost fields:
+  <<ch-cost>>.
+* PM and *refresh block like new*: <<ch-pm>>. Spare pools and the
+  Poisson count: <<ch-sparing>>.
+* Hierarchies: <<ch-hierarchy>>. Rates and *Edit all levels*:
+  <<ch-big-models>>.
+* *Sweep*, *Columns…* and *What If*: <<ch-testing-fixes>>. Cores and
+  the SE: <<ch-trials>>.
+* For the worked answer: `models/SolarFarm1.rbds` (central inverters)
+  and `models/SolarFarmString.rbds` (string inverters).
++
+opsmodel:SolarFarm1[]
++
+opsmodel:SolarFarmString[]
+
+=== The brief
+
+Mirage Flats is a solar plant under construction in a desert: 50 MW of
+AC output from about 65 MW of panels on sun-tracking rows. The project
+company sells the energy for $40 a MWh. The board writes:
+
+____
+Before we sign the inverter order and the O&M contract, we need four
+answers.
+
+. In a normal year, what share of the energy that the sun gives us do
+  we deliver? How sure is that number?
+. The construction contractor offers central inverters, or string
+  inverters for $300,000 more. Which? With central inverters, is the
+  maker's faster service worth its price?
+. The O&M contractor proposes to clean the panels every week, not
+  every two weeks. Do we pay for that?
+. Beyond the inverters and the cleaning, what one change is worth
+  paying for?
+____
+
+The board counts the energy at the export meter, against a clean
+plant with no faults. All prices are illustrative.
+
+=== The plant
+
+Draw the blocks on paper first. The time unit is the hour; the flow is
+in kW. Every failure time is exponential unless stated otherwise.
+
+*The sun.* Over a year, the mean day is 12 hours long at any latitude,
+so model each day as 12 hours of daylight, then 12 hours of night. In
+daylight the plant makes, on average, 60 % of its 50,000 kW: about
+131,400 MWh a year, $5.26 million. So 0.1 % of the daylight energy is
+worth about $5,300 a year. A fault at night loses nothing.
+
+*Power stations.* The plant has 10 power stations of 5,000 kW. In each
+station, 5 DC combiner boxes collect 80 strings of panels each:
+1,000 kW a box. A combiner box fails about once in 10 years. The site
+technician repairs it in about 24 hours (lognormal, standard deviation
+12 h). The station's central inverter trips about once a year with a
+fault that needs the maker's technician. The technician arrives after
+about 48 hours (lognormal, standard deviation 24 h), and repairs it in
+about 24 hours (lognormal, 12 h). The station's 33 kV transformer fails
+about once in 200 years. A regional spare replaces it in about a month
+(720 h, lognormal, 240 h).
+
+*Trackers.* Each station has one tracker controller. It fails about
+once in 3 years and is repaired in about 24 hours (lognormal, 12 h).
+While it is down, the rows stay flat and make about 20 % less.
+
+*The connection.* Stations 1 to 5 feed the 33 kV cable Feeder_A, and
+stations 6 to 10 feed Feeder_B. Each cable is rated 25,000 kW, half the
+plant, and has a fault about once in 5 years, repaired in about 48
+hours (lognormal, 24 h). The utility's 132 kV line trips about twice a
+year, for about 3 hours (lognormal, 2 h). The main 132 kV transformer
+fails about once in 100 years, and a new one takes 9 months.
+
+*Dust.* Dust settles on the panels at about 0.2 % of the output a day.
+Each station has reference cells, small panels kept clean, that
+measure the dust. When the loss reaches 4 %, the alarm calls the
+contractor to wash that station. A
+call-out wash takes about 48 hours from the alarm (lognormal, 24 h)
+and costs $1,500. A station reaches the alarm about 20 days after a
+cleaning (Weibull, shape 2.5, scale 540 h). Until the wash, the
+station loses about 5 % (the dust keeps settling). A crew with a water
+truck cleans each station every 14 days today: 8 hours, $800. If a
+cleaning falls due in daylight, the crew waits for the night. A wash
+restarts the 14 days. Below the alarm, the plant's soiling station
+measured this average loss:
+
+[cols="3,2,2,2,2",options="header"]
+|===
+|Scheduled cleaning every |7 days |14 days |21 days |28 days
+|Average loss to dust below the alarm |0.8 % |1.4 % |1.7 % |1.8 %
+|===
+
+*The string option.* The combiner boxes and the central inverter of
+each station are replaced by 20 string inverters of 250 kW and an AC
+panel. A string inverter fails about once in 20 years. The site
+technician swaps it for a spare in about 8 hours (lognormal, 4 h). The
+maker sends a new one for each one used, in 6 weeks (1,008 h), under
+warranty. An AC panel fails about once in 20 years and is repaired in
+about 48 hours (lognormal, 24 h). A spare string inverter costs
+$14,000, and holding one costs about $2,100 a year (15 %).
+
+*Offers.* The inverter maker offers a 24-hour response for $20,000 a
+year more, or a resident technician (12 hours) for $45,000 a year more,
+each with the same 24 h standard deviation. A transformer-sharing
+scheme with other plants keeps a spare main transformer at a regional
+depot for $20,000 a year. With it, a replacement takes about 6 weeks.
+
+*The study.* Run one year, 100 trials, with *Cores* 2 or more (*Run*
+panel, *More options*): any count above 1 gives this chapter's
+numbers (<<ch-trials>>).
+
+=== Predict first
+
+. What share of the daylight energy does the plant with central
+  inverters deliver, before the dust below the alarm: about 99.5 %,
+  98.7 % or 97 %?
+. Which part causes the most lost energy?
+. Does weekly cleaning gain more than it costs?
+
+=== Your study
+
+Do the study before you read the worked answer. With less time, open
+`models/SolarFarm1.rbds` and start at Step 2.
+
+. *The model.* Build the plant with central inverters. Leave the main
+  transformer out: Step 5 prices it by hand.
+. *The energy.* Give the daylight share with its SE; check it by hand.
+. *Inverters.* Sweep the maker's response time. Change your model to
+  string inverters (or open `models/SolarFarmString.rbds`), and run it
+  with 0 to 3 spares.
+. *Cleaning.* Sweep the cleaning interval; add the light dust and the
+  bill.
+. *What is left out.* Price the risk that one-year trials cannot see.
+. *The answer.* Write to the board.
+
+.Build the plant
+[TIP]
+====
+* First set every cost field in *Block Defaults…* to 0. On the *Run*
+  panel tick *Capacity* and *Cost*, set *Flow generated* to 50,000, and
+  set *System red cost* and *Cost of lost flow* to 0. Only the Soil
+  blocks then carry a cost.
+* Build one station as a hierarchy. End each name with the station
+  number (Inverter_01, Comb_01 to Comb_05). Link Inverter_01's
+  pre-repair mean to *@Inverter_response* and Soil_01's PM *Frequency*
+  to *@Clean_interval*. Then copy the station nine times: the copies
+  keep the links and take the next free numbers (<<ch-hierarchy>>,
+  <<ch-big-models>>).
+* A *share* is a part that takes only some of a station's output. Join
+  three links into one node, with *Unrestricted flow* off: one link
+  straight from the combiners, with *Max Flow* 3,750; one through the
+  tracker controller, 1,000; one through a block for the dust, 250. A
+  failed block loses only its share. Cap each feeder's link at 25,000,
+  into a bus with *Unrestricted flow* off.
+* Make Day the first phase. Give the export node *k=1* in Day and *Cut*
+  in Night, and set *Mission* to No for Night (TIP *Build the phases*,
+  <<ch-capstone-flight>>).
+* The dust block's failure is the alarm, its repair is the call-out
+  wash, and its PM is the scheduled cleaning. On its *PM* tab, tick
+  *After PM is completed, refresh block like new*, *A failure resets
+  the time to next PM activity* and *Defer PM until a non-mission phase
+  occurs*.
+====
+
+[[solar-worked-answer]]
+=== A worked answer
+
+==== Step 1: the model
+
+. Select *File → Open* and open `models/SolarFarm1.rbds`.
+. Select *File → Save As* and save a copy as `MySolarFarm1.rbds`.
+. Double-click the oval *Station_01*.
+
+[[fig-solarfarm1-station]]
+.One power station of SolarFarm1
+image::solarfarm1-station.png["The diagram inside the hierarchy Station_01. From Station_01_In, the node Strings_01 splits into five blocks, Comb_01_01 to Comb_01_05, in one column. They join at the node DC_Bus_01, marked 1/5. From DC_Bus_01 three paths lead to the node Array_01, marked 1/3: a straight link, a path through Tracker_01 and a path through Soil_01. Then Inverter_01 and MV_TX_01 in series lead to Station_01_Out. Each block shows its MTTF and MTTR"]
+
+The top level holds the grid, the two feeders and the ten stations
+into the node *Export*. Each sentence becomes one mechanism:
+
+[cols="4,5",options="header"]
+|===
+|The description says |The model has
+|12 hours of daylight, then 12 hours of night |Two phases, Day
+(*Mission* Yes) and Night (*Mission* No), Fixed 12 h each. *Export* is
+*k=1* in Day and *Cut* in Night
+|50,000 kW in full sun |*Flow generated* 50,000 kW. The model leaves
+out the 60 % capacity factor: it does not change the share. Only the
+price of 1 % uses it, by hand, as the wind did in <<ch-capacity>>
+|5 combiner boxes of 1,000 kW |Comb_01_01 to Comb_01_05 into
+DC_Bus_01, *Max Flow* 1,000 on each link
+|A flat row makes 20 % less |The share through Tracker_01: *Max Flow*
+1,000 into Array_01
+|Past the alarm a station loses 5 % |The share through Soil_01, *Max
+Flow* 250. Failure: Weibull 2.5, scale 540 h, the time from a cleaning
+to the alarm. Repair: the call-out wash, lognormal 48 h
+|The cleaning every 14 days, at night |Soil_01's PM: *Frequency*
+*@Clean_interval* (336 h), Fixed 8 h, refresh like new, a failure
+resets the PM clock, defer to a non-mission phase
+|The maker's technician, about 48 hours |Inverter_01's pre-repair
+delay: lognormal, mean *@Inverter_response* (48 h), standard
+deviation 24 h
+|A feeder rated 25,000 kW |*Max Flow* 25,000 into Feeder_A_Bus,
+*Unrestricted flow* off
+|Cleaning prices |Each Soil block: *Preventive maintenance, fixed cost*
+$800, *Hands-on maintenance, fixed cost* $1,500
+|===
+
+A block is up or down; it cannot lose 0.2 % a day. So the Soil block is
+only the step at the alarm; the soiling table gives the light dust
+below it, by hand (Step 4).
+
+==== Step 2: what the plant delivers
+
+. Press kbd:[F5].
+. Select the *Overview* tab, and read the *Delivered capacity
+  fraction* card.
+
+The card shows about *0.4935*. That is not the answer. *Export* is
+Cut at night, so every kW of the night counts as lost: *Availability*
+is about 0.4997, and *System failures* counts every night. The nights
+are exactly half of the flow-hours, so:
+
+****
+Share of the daylight energy = 2 × 0.4935 = about *0.987*; from *Mean
+flow*, 24,673 kW ÷ 25,000 kW = 98.69 %
+
+SE = 2 × the SEM of *Mean flow* ÷ 50,000 kW = 2 × 9.6 ÷ 50,000 = 0.0004
+(*Tables → Summary*)
+****
+
+Why phases? Faults come day and night alike, but the cleanings all
+fall at night, when they cost nothing. Without the Cut the card reads
+about 0.9865: the run charges the night cleanings as lost energy that
+the sun never gave.
+
+*Check it by hand.* For each part: the share of its time down, MTTR ÷
+(MTTF + MTTR), times the share of the plant that it carries.
+
+[cols="5,4,2",options="header"]
+|===
+|Part |Down × share |Lost energy
+|10 central inverters |72 ÷ 8,832 × 100 % |0.815 %
+|Dust past the alarm, about 72 washes a year |72 × 48 h ÷ 8,760 h ×
+0.5 % |0.197 %
+|Cleanings that run into the morning |188 × 1.3 h × 0.5 % ÷ 4,380 h
+|0.029 %
+|Feeder_A and Feeder_B |48 ÷ 43,848 × 50 %, twice |0.109 %
+|Grid connection |3 ÷ 4,383 |0.068 %
+|10 transformers, 50 combiners, 10 tracker controllers |the same rule
+|0.087 %
+|*Total* | |*1.305 %*
+|===
+
+The run loses 1.31 %: the hand sum agrees. The *Grand total* (*Tables
+→ Cost*), about $259,400, is 188 cleanings × $800 (*Tables → Extended
+results → Availability measures*) plus 72 washes × $1,500. Why 188,
+not 260? A wash restarts the clock, so a cycle lasts about 330 h:
+about 196 cleanings and 70 washes by hand. A cleaning that falls due
+late in the night starts at once: on average 1.3 of its 8 hours are in
+daylight.
+
+A loss of 1.3 % is 57 whole-plant daylight hours, $69,000 a year.
+The central inverters cause two thirds of it within the run. With the
+dust below the alarm, 1.4 % at 14 days, the plant delivers about
+*97.3 %* of the sun's energy.
+
+*How sure?* The SE is 0.04 %. The *St. dev.* of *Mean flow* is about
+96 kW, 0.0019 of 50,000; doubled, a single year is about ± 0.4 % from
+the mean. That leaves out rare large events: a station transformer
+costs 0.8 % of a year, the main transformer 75 % (Step 5). The data are
+less sure still: a 72-hour technician would lose 0.3 % more.
+
+==== Step 3: central or string inverters
+
+First, the maker's faster service.
+
+. On the ribbon, select *Analyse*, then *Sweep…*.
+. In *Change*, select *Rate @Inverter_response*. Set *From* 12 to 72 in
+  6 values, and *Trials each* to 100.
+. Click *Columns…*, tick *Delivered capacity fraction* and *Grand
+  total*, and untick *Reliability*, *MTBDE*, *MDT* and *System
+  failures*. Set *Plot* to *Delivered capacity fraction*. Click *Run*.
+
+[[fig-solarfarm1-response-sweep]]
+.The maker's response time against the delivered fraction
+image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots the delivered capacity fraction with its shaded band: it falls steadily from left to right, through the current value at 48 hours"]
+
+Double each delivered fraction:
+
+[cols="4,3,3,3",options="header"]
+|===
+|Maker's response |Daylight energy |Gain on 48 h (SE) |Value a year
+|72 h |98.40 % |−0.30 % (0.06 %) |−$15,600
+|48 h, standard |98.69 % | |
+|24 h, +$20,000 a year |98.91 % |0.22 % (0.06 %) |$11,500
+|12 h, +$45,000 a year |99.06 % |0.36 % (0.05 %) |$19,100
+|===
+
+*Neither offer pays*: the 24-hour offer falls short by about 3 SEs.
+By hand each hour costs 10 faults × 10 % ÷ 8,760 h = 0.0113 % (sweep
+0.011 %): 24 hours gain 0.27 %, $14,300.
+
+Now the string plant.
+
+. Select *File → Open* and open `models/SolarFarmString.rbds`.
+. Press kbd:[F5].
+
+The delivered fraction is about 0.4970: *99.40 %* of the daylight
+energy (SE 0.03 %). That is 0.71 % more than central inverters with the
+standard service, about *$37,100 a year*, 14 times the SE of the
+difference (0.05 %): not noise.
+
+How many spares? Count them by hand, one for one (<<ch-sparing>>): a
+failure waits when more than S inverters are on order. On order, on
+average: 200 × 1,008 h ÷ 175,200 h = 1.15 (Poisson). Inverters waiting:
+Σ (k − S) P(N = k), for every k above S. Each costs 0.5 % of the plant.
+
+[cols="3,2,2,2,2,2",options="header"]
+|===
+|Spares held |0 |1 |2 |3 |4
+|Inverters waiting |1.151 |0.467 |0.148 |0.038 |0.008
+|Gain of the last spare a year | |$18,000 |$8,400 |$2,900 |$780
+|===
+
+*Hold 2 or 3*: the third only just pays, $2,900 against $2,100. The
+model's pool is not one for one: an emergency order refills an empty
+shelf, and the stock-level order fires again at the next handover
+(Raptor 7's rule), so its "2 spares" average 3.3. To test none, select
+*Data → Spare Pools…*, select *String_spares*, set *Initial stock* to
+0, untick *Stock-level ordering*, and click *Apply*, then *Close*.
+Press kbd:[F5] and select *Discard results & edit*. The run gives
+about 98.98 %: each failure waits 6 weeks.
+
+Does it pay for $300,000? Net of 2 spares it gains $37,100 −
+$4,200 = $33,000 a year; over 25 years at 7 % (× 11.654), about
+$384,000: *yes, by $84,000*. But if a central inverter trips once in
+18 months, not once a year, the gain is (22,900 − 4,200) × 11.654 =
+$218,000: *string inverters do not pay*. Break-even: one fault in
+about 14.5 months.
+
+==== Step 4: how often to clean
+
+. Return to `MySolarFarm1.rbds`. Select *Analyse*, then *Sweep…*.
+. Set *Change* to *Rate @Clean_interval*, *From* 168 to 672 in 4
+  values (7, 14, 21 and 28 days). Set the same columns, set *Plot* to
+  *Grand total*, and click *Run*.
+
+[[fig-solarfarm1-clean-sweep]]
+.The cleaning interval against the cleaning bill
+image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Rate @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots the Grand total: it falls steeply from 168 to 336 hours, then is almost level to 672 hours"]
+
+The run counts only the dust past the alarm. Add the dust below it
+from the soiling station's table, and price each per cent of the
+energy at $52,600:
+
+[cols="4,2,2,2,2",options="header"]
+|===
+|Cleaning every |7 days |14 days |21 days |28 days
+|Daylight energy, the run |98.67 % |98.69 % |98.61 % |98.49 %
+|Dust below the alarm |0.8 % |1.4 % |1.7 % |1.8 %
+|Energy delivered |97.87 % |97.29 % |96.91 % |96.69 %
+|Energy lost, a year |$111,900 |$142,300 |$162,400 |$173,800
+|Cleaning and washes (*Grand total*) |$405,800 |$259,400 |$235,000 |$238,800
+|*Total a year* |*$517,700* |*$401,700* |*$397,400* |*$412,500*
+|===
+
+*Weekly cleaning costs about $116,000 a year more than it earns.* It
+gains 0.6 % of the energy, about $30,000, for $146,000 more cleaning:
+the third prediction. Between 14 and 21 days the totals differ by
+$4,300, within the noise and the precision of the soiling table (one
+0.1 % step is $5,300). Keep 14 days: at 21 days the wash crew is
+called out about 113 times a year, not 72 (+56 %).
+
+Test weekly cleaning on paired trials:
+
+. Select *Analyse*, then *What If…*. Click *Add blank*, and type
+  **Weekly cleaning** with **rate:Clean_interval=168**. Set *Trials*
+  to 100, and click *Run*.
+
+The card moves by −0.011 points, SE 0.018 (the table's ± is about
+2 SE), even with pairing cutting the variance by 60 %: no gain from
+fewer alarms. Weekly cleaning gains only the light dust.
+
+==== Step 5: the risk that the run cannot see
+
+The main transformer is out of the model. Price it by hand, as a block
+in series with the whole plant:
+
+****
+Down = 6,570 h ÷ (876,000 h + 6,570 h) = 0.74 % of the time
+
+Expected loss = 0.74 % × $5.26 million = about *$39,000 a year*
+****
+
+That is nearly as much as all ten inverters (0.82 %): in the long run
+the plant delivers about 98.7 − 0.74 = 98.0 % before light dust. And
+it is not steady: each year has a chance of about 1 in 100 of losing
+about $3.9 million (9 months), 25 years about 1 in 5.
+
+With the sharing scheme, a replacement takes about 6 weeks:
+
+****
+Down = 1,008 ÷ 877,008 = 0.11 %, about $6,000 a year
+
+The scheme saves about $33,000 a year for $20,000, and limits the bad
+year to about $600,000.
+****
+
+This is the one change worth paying for: it gains more than it costs,
+and it removes the event that could break the project.
+
+==== Step 6: if your numbers differ
+
+* *About 0.4935 on the card:* your model agrees.
+* *About 0.9865:* *Export* is not Cut at night.
+* *About 0.4932 (98.65 %):* *Defer PM until a non-mission phase
+  occurs* is not ticked.
+* *A Grand total in the millions:* a cost field other than the Soil
+  block's two is not 0, or *System red cost* or *Cost of lost flow* is
+  set.
+
+=== Answer the board
+
+____
+*1. What we deliver.* With central inverters and cleaning every two
+weeks: about 98.7 % of the daylight energy before light dust (SE
+0.04 %), 97.3 % after it; a single year ± 0.4 %. The main transformer
+takes 0.74 % more in the long run.
+
+*2. Inverters.* Choose string inverters: about 0.7 % more energy,
+$33,000 a year net of 2 spares, worth about $384,000 over 25 years at
+7 % against $300,000. If a central inverter trips once in 18 months,
+not once a year, string inverters do not pay. Hold 2 or 3 spares. With
+central inverters, do not buy the faster service: 24 hours gains about
+$11,500 a year for $20,000.
+
+*3. Cleaning.* Do not clean weekly: it costs about $116,000 a year more
+than it earns. Keep two weeks; three weeks costs the same within the
+noise, but calls the wash crew out about 56 % more often.
+
+*4. The one change.* Join the transformer-sharing scheme, $20,000 a
+year. The main transformer fails about once in 100 years, a chance of
+about 1 in 5 in 25 years, and stops the plant for 9 months: $3.9
+million. The scheme cuts the expected loss from $39,000 to $6,000 a
+year.
+____
+
+.Limits of this model
+[NOTE]
+====
+* *The sun is flat.* Real output peaks at noon and changes with the
+  season; a short fault costs more at noon than at dawn.
+* *The light dust is by hand.* The ten stations soil independently: no
+  dust storms.
+* *Any number of maker's technicians and cleaning crews.* Two inverters
+  are down at once about 0.3 % of the time (question 4), and deferred
+  cleanings at all stations start together at dusk.
+* *Not in the model:* the main transformer (Step 5), string faults,
+  module degradation and grid curtailment.
+====
+
+=== Check your understanding
+
+. Why is the delivered fraction on the card about half of the answer?
+  Why is the doubling exact here?
+. The dust block is a Weibull with shape 2.5. What would a cleaning PM
+  do if it were exponential with the same mean?
+. *By hand, then in the tool:* if the crews cleaned at any hour, how
+  much more energy would the plant lose? Then, in the *Data Tables*,
+  tick *Whole model* and *Edit all levels*, and on the *Preventive
+  Maintenance* tab untick *Defer (non-mission)* for the ten Soil
+  blocks. Run it with *Run Without Saving*.
+. *By hand:* with central inverters, what share of the time are two or
+  more of the ten inverters down at once?
+
+.Answers
+[%collapsible]
+====
+. *The night is Cut.* The nights are exactly half of the hours of the
+  run, and they lose all the flow whatever fails, so daylight = 2 × the
+  card.
+. *Nothing useful.* An exponential dust block has no build-up: the
+  cleanings would only add their cost; they would prevent no alarms
+  (<<ch-pm>>).
+. *About 0.06 % more.* A cleaning that starts at a random hour takes
+  about 4 of its 8 hours in daylight, not 1.3: 188 × 2.7 h × 0.5 % ÷
+  4,380 h = 0.058 %. The run gives 98.65 %, 0.046 % less; What If on
+  paired trials gives 0.046 % ± 0.041 %, about 1.1 SE.
+. *About 0.3 %.* q = 72 ÷ 8,832 = 0.0082. P(2 or more) = 1 − (1 − q)^10^
+  − 10q(1 − q)^9^ = 1 − 0.9214 − 0.0757 = 0.0029, about 25 hours a
+  year.
+====
+
+=== Going further: the study from the command line
+
+The sweeps and runs of this chapter, as a script (<<ch-cli>>):
+
+[source,bash]
+----
+raptor run models/SolarFarm1.rbds -j 2
+raptor sweep models/SolarFarm1.rbds --vary rate:Inverter_response=12,24,48,72 \
+    --metric Capacity_Weighted_Availability --metric Grand_Total -j 2
+raptor sweep models/SolarFarm1.rbds --vary rate:Clean_interval=168:672:168 \
+    --metric Capacity_Weighted_Availability --metric Grand_Total -j 2
+raptor run models/SolarFarmString.rbds -j 2
+raptor run models/SolarFarmString.rbds -j 2 --set pool:String_spares.stock=0 \
+    --set pool:String_spares.slo=0
+raptor whatif models/SolarFarm1.rbds -j 2 --name "Weekly cleaning" \
+    --change rate:Clean_interval=168
+----
+
+The first line gives a *Capacity_Weighted_Availability* of 0.493465.
+
+=== What you learned
+
+* A description becomes a model one sentence at a time: a share of
+  flow, a phase cell, a PM, a rate.
+* A Cut phase says when a fault costs nothing; here the card doubles
+  to the daylight answer.
+* A two-state block stands for a gradual loss only past a threshold;
+  the rest comes from measurements, by hand.
+
+This is the last chapter of the User Guide. To build models of your
+own, read xref:reference-topics:building-diagrams.adoc[how RAPTOR
+Studio works], which joins the features together, and look up each
+command, panel and dialog in the xref:reference:manual.adoc[reference].
+The <<appendix-glossary>> explains every word that the book uses, and
+<<appendix-iec61078>> and <<appendix-developer-options>> are there
+when you need them.
+
+////
+Hand checks and sources (registry rows "ch-capstone-solar: ..." in
+new_docs/tools/check_numbers.py; the file's 100 trials on 2 cores, -j 2;
+any count above 1 gives the same numbers). Daylight = 2 x CWA =
+Mean_Flow / 25,000; $52,560 per 1 %.
+
+SolarFarm1 (feeders rated 25,000 kW, Unrestricted flow off on their
+buses; 5 combiner boxes of 1,000 kW a station):
+  today        Mean_Flow 24673.3 (SEM 9.64, SD 96.4), CWA 0.493465,
+               98.69 %, SE 2 x 9.64 / 50,000 = 0.039 %; SD x 2 / 50,000
+               = 0.39 %; Availability 0.499692; Grand_Total 259,385;
+               Component_PMs 188.41 (CLI, not gated) -> washes (259,385 -
+               150,728) / 1,500 = 72.4
+  response     12 h 24764.2 (0.495284, 99.06 %, +0.364 %, SE 0.051 % =
+               $19,100 +/- 2,700); 24 h 24727.8 (0.494557, 98.91 %,
+               +0.218 %, SE 0.056 % = $11,500 +/- 2,900: $8,500 short =
+               2.9 SE); 72 h 24598.8 (0.491976, 98.40 %, -0.298 % =
+               -$15,600). Slope (99.06 - 98.40) / 60 = 0.011 % an hour.
+  cleaning     168 h 24667.9 (0.493357, 98.67 %), GT 405,794;
+               504 h 24652.5 (0.493050, 98.61 %), GT 234,996, PMs 82.77
+               -> washes 112.5; 672 h 24623.5 (0.492470, 98.49 %),
+               GT 238,753.
+  no Cut       Export P002 "1": 49325.9 -> card 0.98652 (same draws:
+               Grand_Total 259,385)
+  no defer     Soil PMMisDefer 0: 24661.8 -> 0.493237, 98.65 %; What If
+               (paired, 10 changes block:Soil_NN.pm_mis_defer=0):
+               -0.0228 points +/- 0.0206 -> 0.046 % +/- 0.041 %, 1.1 SE
+  What If weekly: -0.0108 points +/- 0.0185 (1 SE); pairing cut the
+               CWA variance by 59.7 %.
+SolarFarmString: 24849.8 (SEM 8.34), CWA 0.496996, 99.40 %, SE 0.033 %;
+  Grand_Total 258,919. No spares (Stock 0, SLO 0; ESO 1,008 h): 24744.9,
+  0.494898, 98.98 %.
+  String - central = 0.7062 % = $37,100; SE of the difference
+  sqrt(0.039^2 + 0.033^2) = 0.051 %, 13.8 SE.
+
+Series availability (Step 2 table): Inverter 72 / 8,832 = 0.815 % x 10 x
+  10 %. Washes 72 x 48 x 0.5 % / 8,760 = 0.197 %. Cleanings into the day
+  188 x 1.33 h x 0.5 % / 4,380 = 0.029 % (an 8 h job falling due at a
+  uniform night hour s runs max(0, s - 4) h into the day: mean 32 / 12 =
+  2.67 h, half the jobs: 1.33 h; with no defer 4.0 h). Feeders 2 x 48 /
+  43,848 x 50 % = 0.109 %. Grid 3 / 4,383 = 0.068 %. MV_TX 10 x 720 /
+  1,752,720 x 10 % = 0.041 %; combiners 50 x 24 / 87,624 x 2 % = 0.027 %;
+  trackers 10 x 24 / 26,304 x 2 % = 0.018 %: 0.087 %. Total 1.305 %;
+  run 1 - 0.98693 = 1.307 %. Renewal: P(alarm before 336 h) = 1 -
+  exp(-(336/540)^2.5) = 0.263; cycle about 330 h -> 26.5 a station,
+  196 cleanings, 70 washes (run 188, 72).
+  57 h = 1.307 % x 4,380; $68,700.
+
+k-of-n: q = 72 / 8,832 = 0.008152; P(>= 2 of 10) = 1 - 0.991848^10 -
+  10 x 0.008152 x 0.991848^9 = 1 - 0.92140 - 0.07573 = 0.00287 x 8,760 =
+  25 h a year.
+
+Spares (one for one, Poisson): m = 200 x 1,008 / 175,200 = 1.1507;
+  E[(N - S)+] = 1.151 / 0.467 / 0.148 / 0.038 / 0.008 for S = 0..4;
+  x 0.5 % x $52,560: gains $18,000 / $8,400 / $2,900 / $780. The model's
+  pool (Stock 2, SLO level 1, ESO 1,008 h) averages MaxStock 3.33
+  (reliability review).
+
+Money: string net 37,100 - 2 x 2,100 = 32,900 x 11.654 (=(1 - 1.07^-25)
+  / 0.07) = $383,400 > $300,000 by $83,400. Central MTTF 13,140 h: 72 /
+  13,212 = 0.545 %, 0.270 % less -> gain 0.436 % = $22,900 - 4,200 =
+  $18,700 x 11.654 = $218,000. Break-even: 300,000 / 11.654 = 25,742 +
+  4,200 = $29,942 = 0.570 % -> central loss 0.815 - 0.136 = 0.679 % ->
+  MTTF 72 / 0.00679 - 72 = 10,530 h = 14.4 months.
+  Response by hand: 10 x (8,760 / 8,832) x 1 h x 10 % / 8,760 = 0.0113 %
+  an hour; 24 h x 0.0113 = 0.27 % = $14,300.
+
+Cleaning totals: (100 - run + light dust) x $52,560 + GT:
+  7 d 97.87 -> $111,900 + $405,800 = $517,700; 14 d 97.29 -> $142,300 +
+  $259,400 = $401,700; 21 d 96.91 -> $162,400 + $235,000 = $397,400; 28
+  d 96.69 -> $173,800 + $238,800 = $412,500. Weekly: +0.58 % = $30,400
+  against +$146,400 -> $116,000 worse. Washes 72.4 -> 112.5 (+56 %).
+  Light dust (the soiling-station table, from a sketch): loss linear to
+  4 % at the alarm, cleaned at F: 0.83 / 1.37 / 1.65 / 1.77 %.
+
+Main transformer: 6,570 / 882,570 = 0.744 % x $5,256,000 = $39,100 a
+  year; one failure 0.75 x $5,256,000 = $3.94M; 1 - e^-0.25 = 22 % in 25
+  years. Scheme: 1,008 / 877,008 = 0.115 % = $6,040; saves $33,100; the
+  bad year 1,008 / 8,760 x $5,256,000 = $605,000. Long run 98.69 - 0.74
+  = 97.95 %. Station transformer: 720 / 8,760 x 10 % = 0.82 % of a year.
+////
