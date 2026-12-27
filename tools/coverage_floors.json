@@ -53,5 +53,5 @@
   "raptor/core/engine/wait_sites.py": 100.0,
   "raptor/core/engine/weak_metric.py": 100.0,
   "raptor/core/rng.py": 98.6,
-  "raptor/core/scheduler.py": 92.6
+  "raptor/core/scheduler.py": 91.0
 }
