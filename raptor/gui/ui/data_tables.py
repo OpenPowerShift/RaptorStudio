@@ -17,7 +17,7 @@ from bisect import bisect_left
 from collections.abc import Callable
 from typing import Any, cast
 
-from raptor.gui.widgets.number_columns import align_editor, align_number_columns
+from raptor.gui.widgets.number_columns import SortHeader, align_editor, align_number_columns
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui import i18n
@@ -823,6 +823,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
     def _make_table(headers: list[str], tips: dict[str, str] | None = None,
                     wide_cols: dict[str, int] | None = None) -> _DataTable:
         t = _DataTable(0, len(headers))
+        t.setHorizontalHeader(SortHeader(t))
         t.setHorizontalHeaderLabels(headers)
         t.verticalHeader().setVisible(False)
         t.setAlternatingRowColors(True)

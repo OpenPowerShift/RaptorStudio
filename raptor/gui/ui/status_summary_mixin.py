@@ -402,13 +402,19 @@ class StatusSummaryMixin(_Base):
         self._summary_room = {**self._summary_room, key: room}
         return text.rjust(room, "\u2007")
 
-    def _update_status_summary(self, report_data: list, units: str | None):
+    def _update_status_summary(self, report_data: list, units: str | None,
+                               *, final: bool = False):
         """Raptor-style cumulative key statistics, permanently visible in
         the status bar after a run (like the real Simulation view's own
-        status readout): Availability, MTBDE, MDT, and % fully down."""
+        status readout): Availability, MTBDE, MDT, and % fully down.
+        `final`: the batch has ended."""
         self._ensure_summary_labels()
         if not report_data:
             return
+        if final:
+            # Nothing moves any more, so the padding that kept the names in
+            # place is only a gap in front of the figure.
+            self._summary_room = {}
         # Kept so a theme switch can re-render the traffic-light dots (their
         # shades differ per theme) without waiting for the next run update.
         self._summary_last = (report_data, units)

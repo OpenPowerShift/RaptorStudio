@@ -71,6 +71,8 @@ under-stress and over-stress shades of Running and Standby, and shows a
 diagonal-hatch swatch for phased elements. In Failure Effects View it also
 adds a cross-hatch swatch for a state induced by a dependency. When the
 legend would reach the minimap, the minimap moves up to stay clear of it.
+A diagram fitted to the canvas moves up, and gets a little smaller if it must,
+to stay clear of the legend. A view that you zoomed or panned stays where it is.
 
 The canvas stays blank until you open or create a model. A model with no
 elements shows an empty level, not an error.

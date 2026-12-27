@@ -313,3 +313,24 @@ def test_ready_text_is_readable_in_both_themes(dark):
         assert _contrast(c["go"], c["surface"]) >= 4.5
     finally:
         tm.set_dark(was)
+
+
+def test_stop_early_when_stays_on_one_line(panel):
+    """#783: with three equal columns its confidence box dropped to a line
+    of its own. In a panel without the room, the row still wraps."""
+    app = QApplication.instance()
+    panel.show()
+    sentence = panel._stop_when
+    others = sum(b.minimumSizeHint().width() for b in panel._sections[1:])
+    wide = sentence.line_width() + others + 80
+    for width, rows in ((wide, 1), (panel.SECTION_MIN_WIDTH * 3, 2)):
+        panel.resize(width, 400)
+        app.processEvents()
+        app.processEvents()
+        assert panel._columns == 3
+        tops = {w.y() + w.height() // 2 for w in (
+            sentence.box, sentence.measure, sentence.within,
+            sentence.confidence)}
+        assert (max(tops) - min(tops) < 10) == (rows == 1), width
+        if rows == 1:       # at the least width a wide font scrolls anyway
+            assert panel._scroll.horizontalScrollBar().maximum() == 0

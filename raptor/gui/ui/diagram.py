@@ -2119,8 +2119,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         if content.isEmpty():
             return
         self._user_zoomed = False
-        self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
-        self._clamp_zoom_scale()
+        self._fit_clear_of_legend(content.adjusted(-30, -30, 30, 30))
         self._apply_lod()
         self._notify_zoom()
 
@@ -2275,8 +2274,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             self._user_zoomed = zoomed
         else:
             self._user_zoomed = False
-            self.fitInView(padded, Qt.AspectRatioMode.KeepAspectRatio)
-            self._clamp_zoom_scale()
+            self._fit_clear_of_legend(padded)
         # Fresh items were just built; forget the cached LOD state so
         # `_apply_lod` re-applies it to the new labels.
         self._lod_labels_visible = None

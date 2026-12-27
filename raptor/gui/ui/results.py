@@ -35,7 +35,7 @@ import weakref
 from raptor.api import run_needs
 from raptor.api.presentation import probability_text
 from raptor.api.insight.charts import RELIABILITY_QUALIFIER, reliability_note
-from raptor.gui.widgets.number_columns import align_number_columns
+from raptor.gui.widgets.number_columns import SortHeader, align_number_columns
 from raptor.gui import i18n
 from raptor.gui.ui.drivers_page import CANCELLED_TEXT
 from raptor.gui.ui.qtcompat import req
@@ -979,6 +979,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _make_table(self, headers: list[str], rows: list[list[Any]],
                     first_col_label: str = "Measure") -> QTableWidget:
         table = _FitTable(len(rows), len(headers))
+        table.setHorizontalHeader(SortHeader(table))
         table.setHorizontalHeaderLabels(headers)
         align_number_columns(table, range(1, len(headers)))
         bold = QFont()

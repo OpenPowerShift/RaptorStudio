@@ -127,7 +127,7 @@ class StopWhen(QWidget):
         self.use.clicked.connect(lambda: self.use_trials.emit(self._runs))
         self.use.hide()
 
-        row = FlowLayout(spacing=6)
+        row = self._row = FlowLayout(spacing=6)
         for widget in (self.box, self.measure, QLabel("is within"), self.within,
                        QLabel("at"), self.confidence, self.use):
             row.addWidget(widget)
@@ -157,6 +157,14 @@ class StopWhen(QWidget):
             self.confidence.findData(setting["confidence"]))
         for widget in (self.box, self.measure, self.within, self.confidence):
             widget.blockSignals(False)
+
+    def line_width(self) -> int:
+        """The width that keeps the sentence on one line. The button that
+        follows it after some runs is not part of it."""
+        width = self._row.line_width()
+        if not self.use.isHidden():
+            width -= self.use.sizeHint().width() + self._row.spacing()
+        return width
 
     def show_status(self, text: str, ended_after: int = 0, more: int = 0) -> None:
         """`ended_after`: the batch ended early after so many runs. `more`: it

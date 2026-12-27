@@ -887,3 +887,27 @@ def test_compute_after_a_fix_button_solved_is_not_an_earlier_answer(qapp):
     assert not dialog._busy and dialog._result is shown
     assert "Shown from earlier" not in dialog._banner.text()
     dialog.close()
+
+
+def test_a_cancelled_compute_does_not_open_the_summary_later(qapp):
+    _win, dialog = _dialog(qapp, "Lantern1")
+    dialog.show_tab(dialog._tab_elements)
+    before = dialog._at.value()
+    dialog._at.setValue(before + 1)
+    dialog.compute()
+    dialog._show_error(("cancelled", "Cancelled."))
+    dialog.show_tab(dialog._tab_elements)
+    dialog._at.setValue(before)                 # solved before: shown at once
+    qapp.processEvents()
+    dialog.wait_for_result()
+    assert dialog._tabs.currentWidget() is dialog._tab_elements
+    dialog.close()
+
+
+def test_the_elements_heading_keeps_clear_of_its_sort_arrow(qapp):
+    from raptor.gui.widgets.number_columns import SortHeader
+    _win, dialog = _dialog(qapp, "Lantern1")
+    header = dialog._elements.horizontalHeader()
+    assert isinstance(header, SortHeader)
+    assert header._arrow_on_the_left(header.sortIndicatorSection())
+    dialog.close()

@@ -45,6 +45,7 @@ from raptor.gui.ui.table_filter_bar import FilterBar
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.ui.window_support import WorkerThread
+from raptor.gui.widgets.number_columns import SortHeader
 from raptor.gui.resources.design_tokens import (
     RADIUS, SPACING, TYPE, ThemeManager, active_colour, px)
 
@@ -984,6 +985,7 @@ class AnalyticDialog(QDialog):
 
     def _build_elements_table(self) -> QTableWidget:
         table = QTableWidget(0, 0)
+        table.setHorizontalHeader(SortHeader(table))
         table.setAccessibleName("Per-element results")
         table.setEditTriggers(
             QAbstractItemView.EditTrigger.NoEditTriggers)

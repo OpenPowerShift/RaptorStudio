@@ -143,7 +143,7 @@ class RunMixin(_Base):
         def _sync_overlay_actions(self, report_data: Any) -> None: ...
         _sync_stop: bool
         _undo_stack: PySide6.QtGui.QUndoStack
-        def _update_status_summary(self, report_data: list, units: str | None) -> Any: ...
+        def _update_status_summary(self, report_data: list, units: str | None, *, final: bool = ...) -> Any: ...
 
     def _model_for_engine(self, copy: bool = False):
         """The model as the user sees it, for the engine.
@@ -999,7 +999,7 @@ class RunMixin(_Base):
                 if not baseline_presented:
                     self._present_results()
             self._note_run_profile(len(report_data))
-            self._update_status_summary(report_data, units)
+            self._update_status_summary(report_data, units, final=True)
             from raptor.core import diagnostics as _dg
             self._diag(_dg.end_simulation_line())
             stopped = bool(run_metadata.get("stopped"))
@@ -1247,7 +1247,7 @@ class RunMixin(_Base):
         self._apply_hier_status(report_data)
         self._present_results()
         self._note_run_profile(len(report_data))
-        self._update_status_summary(report_data, units)
+        self._update_status_summary(report_data, units, final=True)
         from raptor.core.event_log_store import total_lines
         self._statusbar.showMessage(
             f"Completed {plural(len(event_logs), 'run')} successfully, "

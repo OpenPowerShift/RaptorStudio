@@ -518,9 +518,12 @@ class LiveOverlayMixin:
         if legend is None:
             return
         if want:
+            appears = legend.isHidden()
             legend.refresh()
             legend.show()
             legend.raise_()
+            if appears:
+                self.make_room_for_legend()
         else:
             legend.hide()
 

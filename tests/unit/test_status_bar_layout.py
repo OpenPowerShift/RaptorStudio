@@ -461,3 +461,23 @@ def test_the_running_means_read_each_run_once():
     assert means.of(rows) == {"mtbde": 3.0}
     assert read == [2, 1]
     assert means.of([_row(None)]) == {"mtbde": None}   # another batch
+
+
+def test_the_padding_of_a_figure_goes_when_the_batch_ends(win):
+    """#783: a mean that had been 10 or more left "MDT  8.192 hours"."""
+    def rows(*mdt):
+        return [SimpleNamespace(availability=0.9, mtbde=1.0, mdt=value,
+                                red_percent=5.0, green_percent=95.0,
+                                yellow_percent=0.0, reliability=0.5)
+                for value in mdt]
+    win._reset_status_summary()
+    batch = rows(12.0)
+    win._update_status_summary(batch, "hours")
+    batch += rows(4.0)
+    win._update_status_summary(batch, "hours")
+    label = win._summary_labels["MDT"]
+    assert label.text() == "MDT \u20078.000 hours"      # the name stays put
+    win._update_status_summary(batch, "hours", final=True)
+    assert label.text() == "MDT 8.000 hours"
+    win._retheme_status_summary()
+    assert label.text() == "MDT 8.000 hours"
