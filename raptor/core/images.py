@@ -508,7 +508,8 @@ def _adjust(picture: Any, colour: tuple[int, int, int] | None, tolerance: float,
     import numpy as np
     from PIL import Image
     pixels = np.asarray(picture.convert("RGBA"))
-    rgb, alpha = pixels[..., :3].astype(np.float32), pixels[..., 3].copy()
+    rgb: Any = pixels[..., :3].astype(np.float32)
+    alpha = pixels[..., 3].copy()
     if colour is not None:
         away = np.abs(rgb - np.array(colour, dtype=np.float32)).max(axis=2)
         alpha[away <= max(0.0, min(100.0, tolerance)) * 2.55] = 0
