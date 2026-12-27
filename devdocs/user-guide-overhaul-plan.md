@@ -1246,3 +1246,29 @@ Phase 3 only).
     process.
   - ch00-welcome line 17 still lists the first-edition examples
     (lantern, espresso machine, delivery drone, toaster, soda machine).
+- 2026-12-27 (ch00-welcome): the Welcome rewritten for the finished book.
+  Time and New ideas lines (the RBD, reliability against availability, in
+  outline; ch-first-model and ch-repair define them), You will learn, You
+  need, *The three questions* (will it last the job, how much of the time
+  will it work, what change is worth its price) on the real cast (river
+  gauge, survey hexacopter, Hillside, the hospital, the airliner, the
+  solar plant), a gentle RBD section, reliability against availability
+  (8,700 of 8,760 h = 0.993; a turbine with reliability near zero and
+  availability near 1), the four stages as a table and the capstones
+  (the first guided, the other three a brief), *How a chapter works* with
+  the headings the chapters use, install (installers; the pip package for
+  `raptor` and MCP), where the models are (`models` folder, File ▸ New
+  Basics / Advanced / Tutorial Examples), the window tour (the File page,
+  panels, a one-line-per-tab ribbon table with the Analyse tab that the
+  old table lacked; the stale Data Tables TIP removed), command search
+  (Ctrl+Shift+P / Ctrl+K), F1, Alt key tips, Dark Theme and the
+  Preferences Appearance options (interface scale, high contrast, reduce
+  motion, chart palette, language), Check your understanding with
+  Answers, What you learned and a Next line to ch-first-model. The old
+  first-edition examples are gone. The TIPs point to How to use the
+  reference and Reliability formulas. The annotation section moved to
+  the reference: anchors and comment conversion are now in
+  docs/reference/topics/building-diagrams.adoc (Annotations and
+  comments); docs/reference/topics/files.adoc no longer puts the `.rbdz`
+  format link in brackets. No run numbers quoted, so nothing new in
+  check_numbers.py.

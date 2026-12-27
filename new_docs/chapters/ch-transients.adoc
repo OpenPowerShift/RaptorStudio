@@ -457,7 +457,7 @@ long run small and fast:
   runs* and set *First* (100 by default).
 
 From the command line, `--stats-start` is *Statistics from* and `-t` is the
-run length (from the `new_docs` folder):
+run length (from the folder that holds `models`):
 
 [source,bash]
 ----

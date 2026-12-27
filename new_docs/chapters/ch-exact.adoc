@@ -467,7 +467,7 @@ Importance belongs to a part *in its system*, not to the part.
 === Going further: the exact answer from the command line
 
 <<ch-first-model>> promised to explain the rest of this output. From the
-`new_docs` folder:
+folder that holds `models`:
 
 [source,bash]
 ----
