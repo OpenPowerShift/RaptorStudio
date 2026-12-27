@@ -65,7 +65,7 @@ IGNORE = frozenset({
     "MDT 999999.999", "Running (88 cores)", "999999 cycles completed",
     "Loaded: NewModel \u2014 1 blocks, 2 nodes, 0 events, 2 links",
     "block dep default idle", "block gd rate limit", "node check autos first",
-    "always add done cost", "Unnamed RBD", "Analysis Not Paralysis",
+    "always add done cost", "Unnamed RBD", "Every Failure Tells a Story",
     "crash backtraces are not available", "could not apply --theme %s",
     # read as "%1 must be greater than 0", whose field is one label
     "%1 %2 must be greater than 0",

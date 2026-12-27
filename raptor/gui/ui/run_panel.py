@@ -524,7 +524,7 @@ class RunPanel(QWidget):
                  "and the results match Raptor 7's."),
                 ("Separate for each block", "separate",
                  "For this run, every block that shares a stream gets a "
-                 "failure and repair stream of its own (reused after 49 "
+                 "failure and repair stream of its own (for up to 49 "
                  "blocks), so changing one block does not shift the "
                  "others' draws. The model is not edited. Results no "
                  "longer match Raptor 7's. raptor run --block-streams "

@@ -9,12 +9,17 @@ block's draws: paired comparisons are then less noisy.
 There are only 110 independent streams, and the model's System streams
 (A..K) already use some of the same seed-table entries. A block needs two
 (failure and repair: one stream for both would reuse each uniform draw),
-so a model has room for 49 blocks with streams of their own. After that
-the pairs are reused, least-used first ("rolled over"): two blocks on one
-pair share draws, which is still sound and still better than every block
-sharing one stream. This module never hands out a negative (antithetic)
-stream, which is the mirror of its positive twin and so not independent
-of it.
+so a model has room for 49 blocks with streams of their own. The blocks
+after that draw from System stream C, taking turns, as every block does by
+default.
+
+A pair is never given to two blocks. Raptor 7 (`IRunsim.mod`) gives each
+block a generator of its own, seeded from its stream number, and so does
+this engine (`driver.make_rng`): two blocks on one independent stream do
+not take turns, they draw the *same* numbers, so equal blocks fail at the
+same moments. Only a System stream is one generator that blocks share.
+This module never hands out a negative (antithetic) stream either, which
+is the mirror of its positive twin and so not independent of it.
 """
 from __future__ import annotations
 
@@ -32,6 +37,10 @@ MAX_INDEPENDENT = len(FETCH_RAPTOR_SEED) - 1
 
 #: Shared System streams are numbered from here (201 = A).
 SYSTEM_BASE = 200
+
+#: System stream C, which every block draws from by default: where a block
+#: goes when no pair is left.
+SHARED_STREAM = 203
 
 
 def parse_sys_streams(text: str | None) -> tuple[int, ...]:
@@ -90,34 +99,20 @@ def capacity(sys_streams: Iterable[int]) -> int:
 
 def assign(count: int, in_use: Iterable[int],
            sys_streams: Iterable[int]) -> tuple[list[tuple[int, int]], int]:
-    """`count` (failure, repair) pairs, the least-used first.
+    """`count` (failure, repair) pairs that nothing else draws from.
 
-    `in_use` is every stream blocks and events already draw from. A pair
-    nobody uses comes first, in order; once none is left the pairs are
-    reused from the least-used up. Returns (the pairs, how many of them
-    were already in use).
+    `in_use` is every stream the model's blocks and events already draw
+    from, on every hierarchy level. Once no unused pair is left the rest
+    get the shared System stream. Returns (the pairs, how many of them are
+    the shared stream).
     """
     sys_list = list(sys_streams)
-    usage: dict[int, int] = {}
-    for stream in in_use:
-        entry = seed_entry(stream, sys_list)
-        if entry is not None:
-            usage[entry] = usage.get(entry, 0) + 1
-    pairs = stream_pairs(sys_list)
-    if not pairs:
-        return [], 0
-    chosen: list[tuple[int, int]] = []
-    reused = 0
-    for _ in range(count):
-        best = min(range(len(pairs)), key=lambda k: (
-            max(usage.get(pairs[k][0], 0), usage.get(pairs[k][1], 0)), k))
-        fail, repair = pairs[best]
-        if usage.get(fail, 0) or usage.get(repair, 0):
-            reused += 1
-        usage[fail] = usage.get(fail, 0) + 1
-        usage[repair] = usage.get(repair, 0) + 1
-        chosen.append((fail, repair))
-    return chosen, reused
+    taken = {seed_entry(stream, sys_list) for stream in in_use}
+    free = [pair for pair in stream_pairs(sys_list)
+            if not taken.intersection(pair)]
+    own = free[:max(count, 0)]
+    shared = max(count, 0) - len(own)
+    return own + [(SHARED_STREAM, SHARED_STREAM)] * shared, shared
 
 
 def plan_all(blocks: list[tuple[int, int, int]], event_streams: Iterable[int],
@@ -126,9 +121,10 @@ def plan_all(blocks: list[tuple[int, int, int]], event_streams: Iterable[int],
 
     `blocks` is (block id, failure stream, repair stream). A block that
     already draws from two independent streams nobody else uses keeps
-    them; every other block is given the least-used pair (`assign`).
-    Returns ({block id: (failure, repair)} for the blocks to change, how
-    many of those share a pair because the 49 ran out).
+    them; every other block is given an unused pair, or the shared stream
+    once they run out (`assign`). `event_streams` is every stream in use
+    outside `blocks`. Returns ({block id: (failure, repair)}, how many of
+    those are on the shared stream).
     """
     sys_list = list(sys_streams)
     counts: dict[int, int] = {}
@@ -150,9 +146,9 @@ def plan_all(blocks: list[tuple[int, int, int]], event_streams: Iterable[int],
                   and abs(f) not in sys_entries and abs(r) not in sys_entries)
         (keep if unique else change).append((bid, f, r))
     used = [s for _bid, f, r in keep for s in (f, r)] + list(event_streams)
-    pairs, reused = assign(len(change), used, sys_list)
+    pairs, shared = assign(len(change), used, sys_list)
     plan = {bid: pair for (bid, _f, _r), pair in zip(change, pairs, strict=True)}
-    return plan, reused
+    return plan, shared
 
 
 def _int(value: Any) -> int:
@@ -160,6 +156,19 @@ def _int(value: Any) -> int:
         return int(float(str(value).strip()))
     except (TypeError, ValueError):
         return 0
+
+
+def streams_in_file(rbd: Any) -> list[int]:
+    """Every stream the model's block and event rows name, on every level."""
+    sections = getattr(rbd, "sections", None) or {}
+    out: list[int] = []
+    for section, columns in (("BLOCK_DATA", ("FStream", "RStream")),
+                             ("EVENT_DATA", ("failStream",))):
+        sec = sections.get(section)
+        for row in (sec.rows if sec is not None else []):
+            if _int(row.get("ID")) != 0:
+                out += [_int(row.get(column)) for column in columns]
+    return out
 
 
 def separated_for_run(rbd: Any) -> Any:
@@ -192,7 +201,7 @@ def separated_for_run(rbd: Any) -> Any:
     event_sec = sections.get("EVENT_DATA")
     events = [_int(r.get("failStream"))
               for r in (event_sec.rows if event_sec is not None else [])]
-    plan, _reused = plan_all(blocks, events, sys_streams)
+    plan, _shared = plan_all(blocks, events, sys_streams)
     if not plan:
         return rbd
     out = copy.copy(rbd)

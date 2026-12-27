@@ -1,0 +1,711 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "FeederRadial.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 21600
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 87600.0,
+  "start_stats": 0.0,
+  "analyses": [
+   "capacity"
+  ],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 13,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Hier",
+    100
+   ]
+  },
+  {
+   "id": 14,
+   "from": [
+    "Hier",
+    100
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 15,
+   "from": [
+    "Node",
+    101
+   ],
+   "to": [
+    "Block",
+    7
+   ]
+  },
+  {
+   "id": 16,
+   "from": [
+    "Block",
+    7
+   ],
+   "to": [
+    "Block",
+    8
+   ]
+  },
+  {
+   "id": 17,
+   "from": [
+    "Block",
+    8
+   ],
+   "to": [
+    "Block",
+    9
+   ]
+  },
+  {
+   "id": 18,
+   "from": [
+    "Block",
+    9
+   ],
+   "to": [
+    "Block",
+    10
+   ]
+  },
+  {
+   "id": 19,
+   "from": [
+    "Block",
+    10
+   ],
+   "to": [
+    "Block",
+    11
+   ]
+  },
+  {
+   "id": 20,
+   "from": [
+    "Block",
+    11
+   ],
+   "to": [
+    "Block",
+    12
+   ]
+  },
+  {
+   "id": 21,
+   "from": [
+    "Block",
+    12
+   ],
+   "to": [
+    "Node",
+    102
+   ]
+  },
+  {
+   "id": 22,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 23,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 24,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 25,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 26,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 27,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 28,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  },
+  {
+   "id": 29,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 30,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 31,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 32,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 33,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 34,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Node",
+    6
+   ]
+  },
+  {
+   "id": 35,
+   "from": [
+    "Node",
+    6
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 36,
+   "from": [
+    "Node",
+    6
+   ],
+   "to": [
+    "Block",
+    6
+   ]
+  },
+  {
+   "id": 37,
+   "from": [
+    "Block",
+    6
+   ],
+   "to": [
+    "Node",
+    7
+   ]
+  },
+  {
+   "id": 38,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Node",
+    8
+   ],
+   "max_flow": 3600
+  },
+  {
+   "id": 39,
+   "from": [
+    "Node",
+    8
+   ],
+   "to": [
+    "Node",
+    9
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Cable_1",
+    "parent": 0,
+    "x": 7.5,
+    "y": 92.5,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Cable_2",
+    "parent": 0,
+    "x": 12.5,
+    "y": 92.5,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Cable_3",
+    "parent": 0,
+    "x": 17.5,
+    "y": 93.75,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Cable_4",
+    "parent": 0,
+    "x": 22.5,
+    "y": 93.75,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Cable_5",
+    "parent": 0,
+    "x": 27.5,
+    "y": 93.75,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Cable_6",
+    "parent": 0,
+    "x": 32.5,
+    "y": 93.75,
+    "fail_params": [
+     210000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Switching_1",
+    "parent": 100,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 1,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   },
+   {
+    "id": 8,
+    "name": "Switching_2",
+    "parent": 100,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 2,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   },
+   {
+    "id": 9,
+    "name": "Switching_3",
+    "parent": 100,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 3,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   },
+   {
+    "id": 10,
+    "name": "Switching_4",
+    "parent": 100,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 4,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   },
+   {
+    "id": 11,
+    "name": "Switching_5",
+    "parent": 100,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 5,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   },
+   {
+    "id": 12,
+    "name": "Switching_6",
+    "parent": 100,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 19,
+    "fail_params": [
+     1000000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     1.0,
+     0.0
+    ],
+    "dep_type": "RBDBlock",
+    "dep_num": 6,
+    "dep_idle": 0.0,
+    "dep_fail": 100.0
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "Tower_1",
+    "type": 2,
+    "parent": 0,
+    "x": 10.0,
+    "y": 91.25
+   },
+   {
+    "id": 3,
+    "name": "Tower_2",
+    "type": 2,
+    "parent": 0,
+    "x": 15.0,
+    "y": 92.5
+   },
+   {
+    "id": 4,
+    "name": "Tower_3",
+    "type": 2,
+    "parent": 0,
+    "x": 20.0,
+    "y": 92.5
+   },
+   {
+    "id": 5,
+    "name": "Tower_4",
+    "type": 2,
+    "parent": 0,
+    "x": 25.0,
+    "y": 92.5
+   },
+   {
+    "id": 6,
+    "name": "Tower_5",
+    "type": 2,
+    "parent": 0,
+    "x": 30.0,
+    "y": 92.5
+   },
+   {
+    "id": 7,
+    "name": "Tower_6",
+    "type": 2,
+    "parent": 0,
+    "x": 35.0,
+    "y": 92.5
+   },
+   {
+    "id": 8,
+    "name": "Export",
+    "type": 2,
+    "parent": 0,
+    "x": 37.5,
+    "y": 87.5,
+    "k": 1,
+    "full_flow": 0
+   },
+   {
+    "id": 9,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 40.0,
+    "y": 92.5
+   },
+   {
+    "id": 101,
+    "name": "Switching_In",
+    "type": 4,
+    "parent": 100,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 102,
+    "name": "Switching_Out",
+    "type": 5,
+    "parent": 100,
+    "x": 18.75,
+    "y": 92.5
+   }
+  ],
+  "events": [],
+  "hierarchies": [
+   {
+    "id": 100,
+    "name": "Switching",
+    "parent": 0,
+    "in_id": 101,
+    "out_id": 102,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "100",
+     "extraInt2": "100"
+    }
+   }
+  ]
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "view": {
+  "link_routing": "orthogonal"
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

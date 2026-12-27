@@ -1,188 +1,588 @@
 [[ch-events]]
-== Events: The Finale That Fires Once
+== When the Lights Go Out
 
-*Time: about 20 minutes.*
-*New ideas: the event, a one-shot Bernoulli decision, why some
-questions have no "how long" in them at all.*
+*Time: about 50 minutes, with seven runs, the longest under a minute.*
+*New ideas: the event (it works or fails once in a trial, and takes no
+time), and the failure on demand: where it goes in a model.*
+
+////
+Checks (2026-12-25, after the merge of origin/main with 6f85d4a2: a
+timed run of an events-only diagram lasts its run length), one core,
+default seed:
+- Hospital5Lead, 10,000 runs (about 6 s): Reliability 0.9674, SEM
+  0.0018, 326 failed trials; Availability 0.9674, MDT 1 h, MTBDE >0.9674
+  h, System Failures 0.0326; the System health box 96.7 % / 0.0 % / 3.3 %.
+  Hand and `raptor analytic` 0.998 x 0.97 = 0.96806 (1 in 31);
+  Start_Lead criticality 0.937. The first failed trial is Run 8 (Start_Lead
+  Failed; the log rows below were read off the GUI's Event Log tab).
+- Starts 0.985: 0.9830 (hand 0.98303, 1 in 59); ATS_Transfer 0.9995:
+  0.9692 (hand 0.969515, 1 in 33); both 0.9849 (hand 0.98451, not quoted).
+- Hospital5Demand (start all three): 0.9978, SEM 0.00047, 22 failures,
+  all transfers; System health Degraded 8.8 %. Exact 0.997973054 (GUI
+  0.99797, 1 in 490); ATS_Transfer criticality 0.987, starts 0.0133. Dual
+  0.9997, exact 0.999473 (1 in 1,900); weekly 0.9978, exact 0.997997 (1
+  in 500).
+- Hospital5Common (Common_Start 0.9994 after Any_Set): exact 0.997374 (1
+  in 381), sim 0.9972; dual exact 0.998873 (1 in 888), sim 0.9993. Beta
+  1 % / 5 %: 1 in 430 / 284, dual 1,210 / 494. Threshold: common share
+  <= 0.047 % (1 in 2,100, beta 1.6 %). Weekly + dual + beta 2 % (common
+  0.9997): hand 0.999197 (1 in 1,240), sim 0.9994.
+- GUI (after a597713c): Deps tab, a click on Dependent on: keeps it
+  selected; the list shows Mains block - 001; the Effects (%) group then
+  shows Nothing 0, Idle 100, PM 0, Failure 0.
+- Hospital3Fixed with an event after the ATS: one draw at 0.000000 and
+  Armed End_sim at 175200. Hospital5 (Nothing 99.8, Failure 0.2), 200
+  runs: 0.99999514 = 2.55 min a year (SEM 0.12) against Hospital3Fixed
+  2.48 (+0.07, SE 0.18 unpaired). Nothing 80, Failure 20, 20 runs:
+  0.999952 = 25.2 min (SE 1.8).
+- `raptor spf`: no single point failures, with the note that events are
+  not listed for a model without phases. `raptor fev --fail Start_A`:
+  Any_Set degraded; `--fail ATS_Transfer`: end down.
+- Q3 by hand (2 of 3, all three started): 0.46 %; weekly 0.267 %; dual
+  0.314 %; both 0.117 % (1 in 856).
+////
 
 === You will learn
 
-* What an *event* is, and how it differs from a block.
-* Why an event's whole story happens at a single instant — the very
-  start of the mission.
-* Which report numbers stop meaning anything once nothing takes time.
+* Say how an *event* differs from a block, and use one for a demand.
+* Find the chance that the plant fails on one demand: by simulation, by
+  hand and with the exact solver.
+* Say which report numbers mean something when nothing takes time.
+* Put a failure on demand in the right place: an event, *Auto Prob*, or
+  a dependency with a mix of effects.
 
 === You need
 
-* <<ch-first-model>> and <<ch-voting>> finished.
-* The file `models/FinaleShow1.rbds`.
+* <<ch-standby>> (*Auto Prob*), <<ch-dependency>>, <<ch-exact>>
+  (criticality), <<ch-debugger>> (Failure Effects View), <<ch-advisor>>
+  and the capstone (<<ch-capstone>>).
+* `models/Hospital5Lead.rbds`: one mains failure, today's plant.
+* `models/Hospital5Demand.rbds`: one mains failure, all three sets
+  started at once.
+* `models/Hospital5.rbds`: the 20-year model with the failure to
+  transfer.
+* `models/Hospital3Fixed.rbds`, from <<ch-advisor>>.
 +
-opsmodel:FinaleShow1[]
+opsmodel:Hospital5Lead[]
++
+opsmodel:Hospital5Demand[]
++
+opsmodel:Hospital5[]
 
 === The story
 
-You run the fireworks crew for a summer festival. The grand finale is
-one button press: five shells, wired to one control board, all fired
-at once. Each shell either lights or it doesn't — there is no "half a
-second later" to speak of, no wearing out, no warming up. It works or
-it is a dud, decided the instant the button goes down.
+The board's risk register raises a different question. The line in the
+register for emergency power says:
 
-The crowd will forgive one dud among five. They will not forgive a
-sad little finale. You need **at least 3 of the 5** shells to fire for
-the show to land. Question: with shells you'd rate at *80% reliable
-each*, how often does the finale actually land?
+____
+When the mains fails, the essential bus is back within 10 seconds on at
+least 999 demands in 1,000.
+____
 
-=== One new idea: the event
+A *demand* is one time that the system is asked to act: here one mains
+failure, about 4 a year. The minutes a year of <<ch-standby>> say how
+much time is lost, not how often a demand fails.
 
-Every block in this book fails and lives across *time* — a clock ticks,
-dice get redrawn, days pass. An **event** is different: it is a single
-Bernoulli coin flip, decided once, at the very start of the mission,
-and never touched again. RAPTOR Studio draws it as a **hexagon**, not
-a rectangle, so you can tell the two apart on sight.
+Today the ATS starts the lead set only, and tries the next set after the
+lead set's crank attempts: later than 10 seconds. So only the lead set
+counts. Tested monthly, it fails to start on about 3 % of
+demands (<<ch-standby>>). And the Limits box of <<ch-standby>> left out
+the ATS's *failure to transfer*: on about 1 demand in 500, its
+controller, sensing or contactor does not move the bus to the sets. That
+failure keeps all three sets off the bus at once, so it cannot go into
+the *Auto Prob* of one set.
 
-[[fig-finale-loaded]]
-.FinaleShow1: events feeding a 3-of-5 vote
-image::finale-loaded.png[FinaleShow1: five Shell events feeding a need-3-of-5 vote node]
+Three offers are on the table.
 
-Notice this model has **zero blocks** — the status bar says so. Five
-events (`Shell_1`…`Shell_5`), each an independent 80% chance of firing,
-feed the same kind of vote node <<ch-voting>> already taught you: need
-3 of the 5 inputs alive for the node — and the mission — to count as a
-success.
+*Start all three*: a new controller starts all three sets at each mains
+failure and closes the first one ready onto the bus. About $50,000.
 
-[TIP]
-====
-An event's parameter is a plain probability, not a distribution family
-with a mean and a shape. There is nothing to fit, no warranty trap, no
-bathtub curve — just "how often does this exact thing work when asked."
-That simplicity is the whole point of reaching for an event instead of
-a block: use it for a pass/fail *decision*, not a *part*.
-====
+*A dual controller* for the ATS: $35,000. The maker says that it cuts the
+failure to transfer to about 1 demand in 2,000.
 
-=== Run it
+*Weekly tests* instead of monthly: about $15,000 a year. A start then
+fails on about 1.5 % of demands, not 3 % (<<ch-standby>>).
 
-Press F5. Watch the event log for one trial:
+Is the line true today? If not, what makes it true? And what does the
+failure to transfer add to the minutes a year?
 
-----
-0.000000   Event   Shell_1   Armed     Initialize
-0.000000   Event   Shell_1   Success   Fired
-0.000000   Event   Shell_2   Armed     Initialize
-0.000000   Event   Shell_2   Success   Fired
-0.000000   Event   Shell_3   Armed     Initialize
-0.000000   Event   Shell_3   Success   Fired
-0.000000   Event   Shell_4   Armed     Initialize
-0.000000   Event   Shell_4   Success   Fired
-0.000000   Event   Shell_5   Armed     Initialize
-0.000000   Event   Shell_5   Failed    Fired
-0.000000   Node    Finale_vote   Degraded   4-3/5_...
-0.000000   System  State_change  Yellow     system_change_status
-0.000000   System  Phase_change  Mission_success   Finished_a_mission
-0.000000   System  Simulation_Terminate   --   --
-----
+=== Predict first
 
-Every single line lands at `t = 0.000000`. Shell_5 was a dud, but four
-of five still clears the 3-of-5 bar — the health bar shows *Yellow*,
-not *Red*, and the mission still counts as a success. Then the run
-simply ends: `Simulation_Terminate` fires immediately, because once
-every event has resolved, nothing in this model can ever change again.
-There is no rest of the mission to simulate.
+. Today, which fails more demands: the lead set that does not start, or
+  the ATS that does not transfer?
+. Which offer, or which pair, meets 1 failed demand in 1,000?
+. Over 20 years, does the failure to transfer add more or less than one
+  minute a year to the dark time of the essential bus?
 
-[cols="4,2",options="header"]
+=== New idea: the event
+
+A *block* lives in time: it fails and is repaired. An *event* has no
+life and no repair. It works or fails *once in a
+trial*, at hour 0, with the chance that you give it, its *Success
+probability*, and stays so until the trial ends. (In <<ch-phasing>> an
+event can be drawn again at the start of a phase.) On the canvas it is a
+*hexagon*, and it links like a block.
+
+A *failure on demand* shows only when a part is asked to act: a set that
+does not start, a switch that does not transfer. The *probability of
+failure on demand* (PFD) of the plant is the chance that one demand
+fails. One demand takes no time, so each part that must act is one
+event, drawn once.
+
+=== Open the model
+
+. Select *File → Open*.
+. Open `models/Hospital5Lead.rbds`.
+. Select the hexagon *Start_Lead*.
+
+[[fig-hospital5lead-event]]
+.Hospital5Lead: one mains failure, today
+image::hospital5lead-event.png["Hospital5Lead on the canvas: start, the hexagon Start_Lead (P=0.97), which is selected, the hexagon ATS_Transfer (P=0.998), and end, in series. The Inspector shows Event: Start_Lead (ID 3), General tab: the Identity group and the Firing group with Success probability 0.970000. The status bar says 0 blocks, 2 nodes, 2 events, 3 links"]
+
+On the *General* tab, the *Firing* group holds the only value of an
+event: *Success probability*. There is no *Failure* tab and no *Repair*
+tab.
+
+[cols="2,2,5",options="header"]
 |===
-|Measure |Value
-|Reliability (long-run) |about 0.94
-|Availability |1.000 — always
-|MTBDE / MDT |N/A
+|Element |Data |Why
+|Start_Lead |*Success probability* 0.97 |The failure to start of the
+lead set, tested monthly: its *Auto Prob* in <<ch-standby>>. The other
+sets start too late to count.
+|ATS_Transfer |*Success probability* 0.998, in series |The ATS fails to
+transfer on about 1 demand in 500.
 |===
 
-Do the math check: five independent 80% shells, need at least three.
-P(≥3 of 5) = C(5,3)·0.8³·0.2² + C(5,4)·0.8⁴·0.2 + 0.8⁵ = 0.2048 +
-0.4096 + 0.32768 = **0.94208** — the simulator's own long-run number,
-to the fourth decimal. A high-trial run (20 000+) lands on 0.9423; a
-quick 20-trial run in the app might not, and that is <<ch-trials>>'s
-lesson again, not a new one.
+The values are typical survey data, rounded, not data for a real
+product. The model has 10,000 trials of 1 hour each.
 
+=== Run it and read the answer
+
+Press kbd:[F5]. The run takes a few seconds.
+
+[[fig-hospital5lead-results]]
+.The answer for one demand, today
+image::hospital5lead-results.png["The Results panel after 10,000 trials on one core. The sentence says: Across 10000 runs, the system was working 96.7% of the time and completely down 3.3%. It went fully down about once every 31 runs. Each run simulated 1 hours. Runs with no system failure (reliability): 96.7%. The cards: Availability 0.9674 and Reliability 0.9674, each plus or minus 0.0035 (95 %); MTBDE more than 0.9674 hours; MDT more than 1 hours; MTBM more than 1 hours; MMT N/A; the System Failures card begins below them. The Advisor is open at the right"]
+
+*Reliability* is the share of trials with no system failure. Here a trial
+is one demand, so it is the chance that one demand succeeds: about
+*0.9674*, SE about 0.0018 (the ± on the card is about two SE). *System
+Failures*, the failures in a trial on average, is here the share of
+trials that failed. So:
+
+****
+PFD = 1 − 0.9674 = 0.033 (SE 0.002): about 1 demand in 31
+****
+
+The register asks for 1 in 1,000.
+
+A failed trial is down for its whole run length, 1 hour, since nothing
+happens after hour 0. So *Availability* equals *Reliability*, and *MDT*
+reads > 1 hours, the run length (the > says only that most trials had no
+outage). *MTBDE* and *MTBM* mean nothing, and nor does the Overview's
+"once every 29.67 hours of working time", since the failure is drawn at
+hour 0. Trust *Reliability*.
+
+To see the draws, select the *Event Log* tab. The log shows one trial at
+a time: choose it in the *Run* list.
+
+. Run 1 succeeded. Type *ATS_Transfer* in the *Filter* box. It has three
+  rows: *Armed* (*Initialize*) and *Success* (*Fired*) at *0.000000*, and
+  *Armed* (*End_sim*) at *1.000000*.
+. Clear the filter.
+. Choose *Run 8* in the *Run* list: on one core, the first trial that
+  failed. From the failure on, it shows these rows:
+
+[cols="2,2,3,3,6",options="header"]
+|===
+|Time |Type |Element |State |Detail
+|0.000000 |Event |Start_Lead |Failed |Fired
+|0.000000 |Node |end |Bad |0-1/1_df3
+|0.000000 |System |— |— |State_change: Red system_change_status
+|0.000000 |System |— |— |Permanently_Down: Out_of_spares System_change
+|0.000000 |Event |ATS_Transfer |Armed |Initialize
+|0.000000 |Event |ATS_Transfer |Success |Fired
+|1.000000 |Event |Start_Lead |Armed |End_sim
+|1.000000 |Event |ATS_Transfer |Armed |End_sim
+|1.000000 |System |— |— |Phase_change: Mission_failure Finished_a_mission
+|1.000000 |System |— |— |Simulation_Terminate: -- --
+|===
+
+*Permanently_Down* means that nothing can bring the system back.
+*Out_of_spares* is the Raptor 7 name for this state (Raptor 7 writes the
+same row).
+
+=== Why the number is what it is
+
+The two events are in series:
+
+****
+R = 0.97 × 0.998 = 0.96806
+
+PFD = 0.032, about 1 in 31
+****
+
+The simulation is within 0.4 SE of it. Check it with the exact solver
+(<<ch-exact>>):
+
+. Select *Analyse → Analytical…*.
+. Check that *Mode* is *Reliability — no repairs, R(t)*.
+. Click *Compute*.
+
+The *Summary* tab says *Reliability at 1 hours* *0.9681* (exactly
+0.96806). On the *Elements* tab (scroll right to *Criticality*),
+*Start_Lead* has a *Criticality* of *0.937*: in about
+94 % of the failed demands, the lead set has failed, and the demand would
+succeed if it alone had worked. *ATS_Transfer* has 0.061. Your first
+guess: the lead set, by a factor of about 15.
+
+=== Change one thing: weekly tests, or the dual controller
+
+Predict first: which offer moves the PFD more?
+
+. Close the *Analytical* window. Select *Start_Lead*.
+. On the *General* tab, set *Success probability* to **0.985** and press
+  kbd:[Tab]. A window says that results are on screen: select *Discard
+  results & edit*.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Run
+  Without Saving*.
+
+The card shows about *0.9830*: 1 in 59. Each event draws one random
+number in a trial, whatever its chance, so the two runs are paired, as in
+What If (<<ch-testing-fixes>>): every trial that fails now failed before.
+Weekly tests halve the PFD: the 1 % that fails at the start itself stays;
+the faults that wait for a test are found sooner (<<ch-standby>>).
+
+[start=4]
+. Set *Start_Lead* back to **0.97**.
+. Select *ATS_Transfer*, and set *Success probability* to **0.9995**.
+. Press kbd:[F5].
+
+The card shows about *0.9692*: 1 in 33. The dual controller barely helps:
+the lead set is most of the PFD.
+
+=== Start all three at once
+
+With the new controller, the starts are in parallel: 1 of 3.
+
+. Select *File → Open*, and open `models/Hospital5Demand.rbds`. It
+  opens in a new window.
+. Close the window of Hospital5Lead. When asked to save it, click
+  *Discard*.
+
+It has *Start_A*, *Start_B* and *Start_C* (0.97) into *Any_Set* (1 of
+3), then *ATS_Transfer* (0.998).
+
+[start=3]
+. Press kbd:[F5].
+
+The card shows about *0.9978* (SE 0.0005); all 22 failed trials are
+failed transfers. By hand, with independent starts:
+
+****
+P(all three starts fail) = 0.03³ = 0.000027, about 1 in 37,000
+
+R = 0.998 × (1 − 0.000027) = 0.997973
+
+PFD = 0.0020, about 1 in 490
+****
+
+[start=4]
+. Select *Analyse → Analytical…*, and click *Compute*.
+
+The *Summary* tab says *0.99797*. On the *Elements* tab (scroll right to
+*Criticality*), *ATS_Transfer* has a *Criticality* of *0.987*. In about
+99 % of the failed demands, ATS_Transfer has failed, and the demand
+would succeed if it alone had worked. Each start has 0.0133. The shares
+add to a little more than 100 %, as in <<ch-exact>>.
+
+From here on, use the exact solver: near 1 in 1,000, the SE of 10,000
+trials (about 0.0003) is as large as the differences between the
+offers.
+
+[start=5]
+. Close the *Analytical* window. Select *ATS_Transfer*, and set
+  *Success probability* to **0.9995**. If asked, select *Discard results
+  & edit*.
+. Select *Analyse → Analytical…*, click *Compute*, then select the
+  *Summary* tab.
+
+It says *0.999473*: about 1 in 1,900, if the starts fail
+independently. Weekly tests hardly matter now: with the starts at 0.985
+and the transfer at 0.998, the solver gives 0.997997, so 1 in 490
+becomes 1 in 500.
+
+==== The starts are not quite independent
+
+A *common cause* fails all three sets at once: bad fuel, a cold night,
+or a fault in the shared batteries or controls. The
+*beta factor* model says that a share β of each set's failures to start
+comes from causes that all three share; for diesel sets it is typically a
+few per cent. With β = 2 %, all three fail together on 0.02 × 3 % = 0.06 %
+of demands: an event *Common_Start* with *Success probability* 0.9994,
+in series after *Any_Set*.
+
+Predict: does the dual controller still meet the line?
+
+[start=7]
+. Select *Model → Add Event*.
+. Click the link from *Any_Set* to *ATS_Transfer*. A hexagon *P=0.5* goes
+  in series, and it is selected. Press kbd:[Esc]. If *end* goes off the
+  edge of the canvas, select *View → Fit* (kbd:[Ctrl+0]).
+. On the *General* tab, set *Name* to **Common_Start** and *Success
+  probability* to **0.9994**.
+. Select *Analyse → Analytical…*, click *Compute*, then select the
+  *Summary* tab.
+
+It says *0.99887*: about 1 in 890, which fails the line.
+(Your model is `models/Hospital5Common.rbds` with *ATS_Transfer* at
+0.9995.) With β = 1 % it gives 1 in 1,210; with 5 %, 1 in 494. Weekly
+tests help again, since they find the hidden part of a common cause
+sooner: *Common_Start* becomes 0.9997, and the plant about 1 in 1,240.
+
+[[events-where]]
+=== New idea: where a failure on demand goes
+
+The 20-year model of <<ch-advisor>> has about 80 demands in each trial.
+A failure on demand can go in three places, each drawn at different
+times:
+
+[cols="3,4,4",options="header"]
+|===
+|Where |When it is drawn |Use it for
+|An event |Once in a trial (and at a phase start, <<ch-phasing>>) |A
+question about one demand, as above
+|*Auto Prob* on a cold standby link (<<ch-standby>>) |For one input, each
+time that it goes back to standby |The failure to start of one set
+|A dependency with a *Failure %* |Each time that its master goes down |A
+failure that many units share, at each demand
+|===
+
+==== The obvious way, and why it is wrong
+
+. Select *File → Open*, and open `models/Hospital3Fixed.rbds`.
+. Close the window of Hospital5Demand, and click *Discard*.
+. Select *File → Save As*, and save a copy as `MyHospitalEvent.rbds`.
+. Select *Model → Add Event*.
+. Click the link from *ATS* to *end*. A hexagon *P=0.5* goes in series,
+  and it is selected. Press kbd:[Esc].
+. On the *General* tab, set *Name* to **ATS_Transfer** and *Success
+  probability* to **0.998**.
+
+Predict: what does the bus see now?
+
+[start=7]
+. Press kbd:[F5] (click *Save* if *Unsaved Changes* opens). On one core
+  the 200 trials take under a minute.
+. Select the *Event Log* tab, and type *ATS_Transfer* in the *Filter*
+  box.
+
+Run 1 has the two rows of the event at *0.000000*, and *Armed*
+(*End_sim*) at *175200.000000*: one draw in 20 years, not one at each of
+the 80 mains failures.
+
+In 200 trials, the chance that no trial draws a failure is 0.998^200^ =
+0.67. So in two runs in three you see about the 2.5 minutes of
+<<ch-advisor>>. If one trial draws a failure, you see about 2,600
+minutes a year (one trial in 200 dark for 20 years). Both answers are
+wrong: the model has one demand in a trial, not 80.
+
+==== The failure to transfer as a dependency
+
+You need a draw at each mains failure, on the part that all three sets
+share: a dependency of the ATS on the mains. In <<ch-dependency>> the
+dependent block went *Idle* when its master went down. The *Effects (%)*
+group mixes four effects, *Nothing*, *Idle*, *PM* and *Failure*: the
+dependent block draws one at each Down of its master. With *Nothing %*
+99.8 and *Failure %* 0.2, the dependency fails the ATS at 1 mains
+failure in 500, at the moment of the mains failure. The ATS still has
+its own failures as before. Its repair is the move to the bypass by the
+electrician, about half an hour.
+
+. Open `models/Hospital3Fixed.rbds` again.
+. Close the window of MyHospitalEvent, and click *Discard*.
+. Select *File → Save As*, and save a copy as `MyHospital5.rbds`.
+. Select the *ATS* block. In the *Inspector*, select the *Deps* tab.
+. Select *Dependent on:*. *Mains block - 001*, the first block, is
+  chosen in the list (if not, choose it or click *Pick on canvas…*, then
+  click *Mains*). The *Effects (%)* group appears, with *Idle %* 100 and
+  the others 0.
+. Under *Effects (%)*, set *Nothing %* to **99.8**, *Idle %* to **0**,
+  *PM %* to **0** and *Failure %* to **0.2**. The four values must add up
+  to 100.
+. Click *Apply dependency*.
+
+[[fig-hospital5-deps]]
+.The failure to transfer, drawn at each mains failure
+image::hospital5-deps.png["The Inspector for the block ATS (ID 5), Deps tab. Dependency: Dependent on: is selected, with Mains block - 001 in the list. Default Dependency Action: Operating state. Effects (%): Nothing 99.80, Idle 0.00, PM 0.00, Failure 0.20, PM threshold 75.000"]
+
+Your copy is now `models/Hospital5.rbds`. *Auto Prob* stays the failure
+to start of each set. In *Auto Prob* the transfer would become three
+transfers, and a set whose switch would fail is skipped
+(<<ch-standby>>): one switch would get three chances.
+
+*Check it with a large value first.* At 1 demand in 500, the failure to
+transfer is too rare to see in 200 trials:
+
+. Set *Nothing %* to **80** and *Failure %* to **20**.
+. Click *Apply dependency*.
+. In the *Run* panel, set *Trials* to **20**.
+. Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
+
+By hand: 2.5 minutes + 4 mains failures a year × 0.2 × 30 minutes = 26.5
+minutes a year. The *Availability* card shows about *0.999952*: (1 −
+0.999952) × 525,600 = 25 minutes a year (SE 1.8), within 1 SE of the
+hand value. In the *Event Log*, nearly every row *ATS* *Failed* has a
+row *Mains* *Failed* at the same time a few rows above it. The others
+are the ATS's own failures.
+
+Now the real value:
+
+. Set *Nothing %* to **99.8** and *Failure %* to **0.2**.
+. Click *Apply dependency*. If asked, select *Discard results & edit*.
+. Set *Trials* to **200**, and press kbd:[F5]. If *Unsaved Changes*
+  opens, click *Save*.
+
+The *Availability* card shows about *0.99999514*: 2.55 minutes a year
+(SE 0.12), against 2.48 (SE 0.12) without the dependency. The
+difference, 0.07 minutes (SE 0.18), is noise. The dependency draws from
+the random numbers of the ATS, so the two runs are not paired: a draw
+that changes in one trial moves the random numbers of the later trials.
+By hand:
+
+****
+4 demands a year × 0.002 × 30 minutes = 0.24 minutes a year
+****
+
+That is the number to use. Your third guess: less than a minute.
+
+=== Answer the board
+
+[cols="5,2",options="header"]
+|===
+|Plant |Failed demands
+|Today (lead set first) |1 in 31
+|Weekly tests |1 in 59
+|Dual controller |1 in 33
+|Start all three at once |1 in 490
+|Start all three and dual controller |1 in 1,900
+|The same, with a common cause (β = 2 %) |1 in 890
+|The same, and weekly tests |1 in 1,240
+|===
+
+____
+*Today the line in the register is not true*: the essential bus is not
+back within 10 seconds on about 1 demand in 31, against 1 in 1,000. In
+94 % of them the lead set did not start.
+
+Weekly tests or the dual controller alone do not make it true. Starting
+all three sets at once with the dual controller ($85,000) makes it true
+if the sets fail to start independently. This holds only if fewer than
+about 1 demand in 2,100 fails all three starts by a common cause. A
+typical common share fails the line; weekly tests then restore it.
+
+The failure to transfer adds about 0.24 minutes a year to the 2.5 of the
+bus. Intensive care, the lifts, the lighting and the other loads on the
+essential bus see the half hour, except where they have their own
+batteries.
+
+We recommend the new start controller and the dual controller, and
+weekly tests unless a review of fuel, batteries and controls shows the
+common share to be that small.
+____
+
+Justify the offers with the line in the register, not with minutes a
+year.
+
+.Limits of these models
 [NOTE]
 ====
-Availability, MTBDE and MDT all either read 1.000 or N/A here, on
-purpose, not as a bug. Those numbers measure *time spent* working
-versus down — and this mission has no duration to spend. A model whose
-every event resolves at the same instant it starts is a model with
-nothing to be *available* over. Reliability — did the mission succeed,
-yes or no — is the only question an events-only model can actually
-answer, which is exactly <<ch-repair>>'s reliability-versus-availability
-lesson wearing a new hat.
+* *Start all three* holds only for a controller that starts all three at
+  once.
+* *β is rarely known well*, and its value decides the answer.
+* *A welded contactor* or a failed bypass keeps the bus dark for hours,
+  not half an hour.
+* *Tests, maintenance and people cause failures*: an ATS left in test or
+  inhibit, a breaker left open, an error at the bypass.
+* *Only the transfer to the sets is drawn*: a failed return leaves the
+  bus on the sets, not dark.
+* *A set that stalls on the load step, or starts late within the 10 s,
+  counts as a success* (<<ch-standby>>).
+* *A failure from the dependency repairs the ATS as new.* Its own
+  failure clock starts again; its life is exponential, so this changes
+  nothing here.
+* *Single-Point Failures does not list events* in a model without
+  phases, as in Raptor 7: use the exact solver's *Criticality*.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |Why does Availability read exactly 1.000 in every run, even the
-runs where the finale is a bust?
-|2 |One shell is a dud, but the health bar shows Yellow, not Red.
-Why doesn't one dud alone sink the mission?
-|3 |Every event's log lines land at the same instant. Name one report
-column that would be meaningless for this model but essential for
-`Vendo1.rbds` back in <<ch-repair>>.
-|===
+. In Hospital5Lead, *MDT* reads 1 hour and *Availability* equals
+  *Reliability*. Why, and which number answers the register?
+. A colleague models the failure to transfer as an event in the 20-year
+  model. No trial of 200 draws a failure. What does the result say, and
+  why is the model still wrong?
+. *By hand:* a new wing needs 2 of the 3 sets, all started at once. What
+  is the PFD with the transfer at 0.998? With weekly tests, with the dual
+  controller, and with both?
+. *In the tool:* open Hospital5Demand. On the *Debug* tab, click
+  *Failure Effects*. Predict the colour of *Any_Set* and of the system
+  after you click *Start_A*, then *ATS_Transfer*. Click *Reset All*, and
+  click *Failure Effects* again to leave the view. Then select the
+  *Results* tab and click *Single-Point Failures*. What does the window
+  list, and why?
+. The UPS bypass of the capstone has *Auto Prob* 0.95 on its link. Is
+  that the right place for its failure to close? Use <<events-where>>.
 
 .Answers
 [%collapsible]
 ====
-. Availability measures the fraction of a mission's *duration* spent
-   working. This mission has no duration to spend — every event
-   resolves at t = 0 and the run ends immediately, so there is no
-   "time" for Availability to divide against, and it defaults to
-   1.000 regardless of outcome.
-. The vote only needs 3 of 5. One dud still leaves 4 up, which
-   clears the bar — the node reads Degraded (yellow), not Bad, and
-   the mission still counts as a success.
-. MTBDE (or MDT): both measure *time between* or *time spent*
-   downing events, which only mean something for a model where
-   things happen at different times. `Vendo1.rbds` has 20 000 hours
-   of history to measure; this model has none.
+. A failed trial is down for its whole run, so *MDT* is the run length
+  and the time up is the share of trials that succeed. *Reliability*
+  answers the register.
+. About 2.5 minutes, as without the event: it is drawn once in a trial,
+  not at each of the 80 mains failures. With more trials, about 1 in 500
+  would be dark for 20 years: about 1,050 minutes a year on average.
+. *About 0.46 %.* At least 2 of 3 start: 0.97³ + 3 × 0.97² × 0.03 =
+  0.99735, and R = 0.998 × 0.99735 = 0.99536. Weekly tests give 0.27 %,
+  the dual controller 0.31 %, and both 0.12 % (1 in 860): even both do
+  not meet the line.
+. *Start_A*: *Any_Set* and the system yellow (degraded). *ATS_Transfer*:
+  the system red. The window lists no failures, and says that events are
+  not listed for a model without phases.
+. *Yes.* The bypass is the only other input of its node, so there is no
+  input to skip to, and its switch is drawn again at each UPS failure:
+  one draw for each demand.
 ====
 
-=== Exercise
+=== Going further: the demand models from the command line
 
-The town council tightens the bar: they now want **4 of the 5** shells
-to fire, not 3. Before running anything, use the same kind of
-arithmetic as above to predict the new reliability. Then change the
-vote node's *k* from 3 to 4 in the Data Tables and run 2000 trials to
-check yourself. How much did one extra required shell cost you?
+[source,bash]
+----
+raptor run models/Hospital5Lead.rbds -j 1 --metrics Reliability
+raptor run models/Hospital5Lead.rbds -j 1 --set event:Start_Lead.prob=0.985 --metrics Reliability
+raptor analytic models/Hospital5Demand.rbds
+raptor fev models/Hospital5Demand.rbds --fail ATS_Transfer
+----
 
-.Answer
-[%collapsible]
-====
-n=5, p=0.8, need k=4: P(≥4) = C(5,4)·0.8⁴·0.2 + 0.8⁵ =
-0.4096 + 0.32768 = 0.73728. A 2000-trial run lands close to 0.737 —
-one extra required shell costs about 20 points of reliability
-(0.942 → 0.737), a steep price for one more "must-fire."
-====
-
-.Limits of this model
-[NOTE]
-====
-Every shell is wired to the same control board and fires from the
-same battery, yet this model draws all five as independent coin flips
-— the same independence assumption every earlier chapter has made, now
-applied to a one-shot decision instead of a wearing-out part. A damp
-fuse box or a low battery would drag every shell's odds down together,
-not one at a time; that shared risk needs the same kind of dependency
-modelling <<ch-dependency>> introduced, and this book's events do not
-yet combine with it in a worked example.
-====
+* `--set event:NAME.prob=` changes an event's *Success probability*.
+* `raptor analytic` prints the exact reliability (0.997973054) and the
+  importance.
+* `raptor fev --fail` fails an event by name, as Failure Effects View
+  does.
+* An assistant changes an event with the MCP tool `update_element`
+  (<<ch-mcp>>).
 
 === What you learned
 
-* An event is a single Bernoulli decision, made once at the start of
-  the mission — no operating clock, no distribution family to pick.
-* Events combine with the vote nodes you already know; RAPTOR Studio
-  draws them as hexagons so you can spot them at a glance.
-* Time-based reports (Availability, MTBDE, MDT) go quiet for an
-  events-only model; Reliability is the number that still means
-  something when nothing takes any time at all.
+* An event works or fails once in a trial, at hour 0: the model for one
+  demand, where only *Reliability* means something.
+* Sets in parallel help a demand only if they start at once, and only as
+  far as common causes allow.
+* The PFD and the minutes a year answer different questions.
+* An event for one demand, *Auto Prob* for one unit's start, a dependency
+  with a *Failure %* for a failure that many units share.
+* Check a rare effect with a large value first; then find its size by
+  hand.
 
-Next chapter: one system, three different mission stages, and the
-report that only exists once you tell the engine about them.
+Next chapter: a mission in stages (<<ch-phasing>>).

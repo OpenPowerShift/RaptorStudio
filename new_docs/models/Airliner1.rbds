@@ -1,0 +1,385 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "Airliner1.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 20,
+  "termination_type": "CycleSim",
+  "term_condition": 1000.0,
+  "start_stats": 0.0,
+  "analyses": [],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 5,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 6,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 7,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 8,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 9,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 10,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 11,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 12,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Hyd_1",
+    "parent": 0,
+    "x": 6.25,
+    "y": 95.0,
+    "fail_params": [
+     3000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     1.5,
+     0.0
+    ],
+    "uses_phasing": true,
+    "pre_ldt_params": [
+     2.0,
+     0.0,
+     0.0
+    ],
+    "legacy": {
+     "P 001": "A: 0.000",
+     "P 002": "A: 1.000",
+     "P 003": "A: 1.000",
+     "P 004": "A: 1.000",
+     "P 005": "A: 1.000",
+     "P 006": "A: 1.000",
+     "P 007": "A: 1.000",
+     "P 008": "A: 1.000"
+    }
+   },
+   {
+    "id": 2,
+    "name": "Hyd_2",
+    "parent": 0,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     3000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     1.5,
+     0.0
+    ],
+    "uses_phasing": true,
+    "pre_ldt_params": [
+     2.0,
+     0.0,
+     0.0
+    ],
+    "legacy": {
+     "P 001": "A: 0.000",
+     "P 002": "A: 1.000",
+     "P 003": "A: 1.000",
+     "P 004": "A: 1.000",
+     "P 005": "A: 1.000",
+     "P 006": "A: 1.000",
+     "P 007": "A: 1.000",
+     "P 008": "A: 1.000"
+    }
+   },
+   {
+    "id": 3,
+    "name": "Hyd_3",
+    "parent": 0,
+    "x": 6.25,
+    "y": 90.0,
+    "fail_params": [
+     3000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     1.5,
+     0.0
+    ],
+    "uses_phasing": true,
+    "pre_ldt_params": [
+     2.0,
+     0.0,
+     0.0
+    ],
+    "legacy": {
+     "P 001": "A: 0.000",
+     "P 002": "A: 1.000",
+     "P 003": "A: 1.000",
+     "P 004": "A: 1.000",
+     "P 005": "A: 1.000",
+     "P 006": "A: 1.000",
+     "P 007": "A: 1.000",
+     "P 008": "A: 1.000"
+    }
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "Hyd_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 3.75,
+    "y": 92.5
+   },
+   {
+    "id": 3,
+    "name": "Hyd_Need",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 92.5,
+    "k": 2,
+    "uses_phasing": true,
+    "legacy": {
+     "P001": "L",
+     "P002": "3",
+     "P003": "2",
+     "P004": "1",
+     "P005": "1",
+     "P006": "1",
+     "P007": "2",
+     "P008": "1"
+    }
+   },
+   {
+    "id": 4,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 11.25,
+    "y": 92.5
+   }
+  ],
+  "events": [],
+  "hierarchies": []
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [
+  {
+   "name": "Turnaround",
+   "num": 1.0,
+   "mission": 0.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.750000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Taxi_Out",
+   "num": 2.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.200000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Take_Off",
+   "num": 3.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.050000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Climb",
+   "num": 4.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.300000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Cruise",
+   "num": 5.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.700000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Descent",
+   "num": 6.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.300000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Landing",
+   "num": 7.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.100000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  },
+  {
+   "name": "Taxi_In",
+   "num": 8.0,
+   "duration_dist": 19.0,
+   "legacy": {
+    "Param1": "0.100000",
+    "Param2": "0",
+    "Param3": "0"
+   }
+  }
+ ],
+ "view_transform": {
+  "scale": 72.0,
+  "origin_x": 0.0,
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

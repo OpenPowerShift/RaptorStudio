@@ -168,7 +168,13 @@ def _integer_token(section: str, column: str, text: str) -> str:
     token. Truncation (not rounding) matches `typed.row_int` and the engine,
     so a fractional value means in the legacy file what it meant in the
     simulation. Non-numeric cells (`"none"`, `"C"`/`"L"` phase status) pass
-    through: some integer columns legitimately carry a keyword."""
+    through: some integer columns legitimately carry a keyword.
+
+    A yes/no cell held as `True` or `False` becomes 1 or 0. Raptor 7 cannot
+    read the words: a phase row with `True` in `Mission` stops it with
+    "Unknown distribution selected!"."""
+    if text in ("True", "False"):
+        return str(int(text == "True"))
     try:
         value = float(text)
     except (TypeError, ValueError):

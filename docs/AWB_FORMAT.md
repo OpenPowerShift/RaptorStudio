@@ -281,6 +281,7 @@ AWB field was written; the `.raptor.json` sidecar keeps the RAPTOR copy).
 | advisor state and print title block | RAPTOR-only metadata |
 | other failure laws (gamma, triangular, ...) | simplified to an exponential with the same mean |
 | non-fixed repair laws | simplified to a fixed task duration with the same mean |
+| waits before and after repair (pre- and post-LDT) | AWB tasks have no per-block logistic delay; the waits are not exported, so the AWB model repairs sooner. `--normalize-out` removes them too |
 | additional or non-fixed PM | one fixed-duration PM per failure model is written |
 | no-repair blocks | written as `NonMaintainable = 1` |
 | no-failure blocks | written with a fixed time of 9e8 hours |
@@ -332,7 +333,8 @@ sidecar rather than apply old values.  `--no-sidecar` disables it.
 `--normalize-out FILE` writes a reduced RAPTOR model that carries only what
 the AWB file represents: unsupported failure laws become mean-matched
 exponentials, random repairs become fixed means, dependencies/capacity/
-events/triggers/rates are removed, and node/link switching settings return
+events/triggers/rates and the waits before and after repair are removed,
+and node/link switching settings return
 to defaults.  Running RAPTOR and AWB on that reduced pair measures engine
 agreement, not missing-feature effects.
 

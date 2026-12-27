@@ -336,6 +336,30 @@ def test_empty_table_and_cycles_rows_print_five_na_cells() -> None:
         "Cycles_Completed", "N/A", "N/A", "N/A", "N/A", "N/A"]
 
 
+def test_a_table_row_with_data_prints_its_five_figures() -> None:
+    """2 and 4: mean 3; sample deviation sqrt((1 + 1) / 1) = 1.414214; standard
+    error 1.414214 / sqrt(2) = 1."""
+    from raptor.core.engine.reports import _table_row
+    from raptor.core.engine.stats import RunningStat
+
+    stat = RunningStat()
+    stat.add(2.0)
+    stat.add(4.0)
+    label, *figures = _table_row("Measure", stat).split()
+    assert label == "Measure"
+    assert [float(figure) for figure in figures] == [2.0, 3.0, 4.0, 1.414214, 1.0]
+
+
+def test_an_event_that_was_never_timed_counts_as_a_success() -> None:
+    """No time in any state, so there is nothing to divide by. It completed three
+    of four missions: 0.75."""
+    from raptor.core.engine.reports import _weak_event_metrics
+
+    nothing = {"run": 0.0, "standby": 0.0, "repair": 0.0, "m_completed": 3}
+    assert _weak_event_metrics(nothing, 4) == (
+        1.0, 1.0, 0.75, {"success": 100.0, "armed": 0.0, "failure": 0.0})
+
+
 def test_weak_totals_report_handles_no_entries_and_a_hierarchy_only() -> None:
     """The folded weak report must print headers for an empty fold, and a
     hierarchy with no events still gets its own HIERARCHY_ANALYSIS block

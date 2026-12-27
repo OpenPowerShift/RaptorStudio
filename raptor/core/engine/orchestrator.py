@@ -64,6 +64,10 @@ class _Cascade:
     `apply`, the single entry point every block transition funnels through.
     Reconstructed fresh for every run."""
 
+    #: Only for tests that compare with Raptor 7's output: its rule for a block
+    #: held for maintenance (issue 838), which is wrong.
+    raptor7_pm_hold = False
+
     def __init__(
         self, model: SimulationModel, scheduler: Scheduler, logs: list[str],
         *, end_node: RBDNode | None = None, rng_fail_by_block: dict[int, RandomSource] | None = None,
@@ -231,9 +235,6 @@ class _Cascade:
         #: Source's `SystemStateChange`: any block
         #: transition this instant. Cleared by a full `_check_system_status`.
         self._system_state_changed: bool = False
-        #: True when the most recent phase-change boundary had zero
-        #: improve/degrade transitions -- suppresses repeated-Red emission.
-        self._quiet_phase_boundary: bool = False
         #: True while a `conduct_phase_change` body is in progress (spans
         #: its internal yields), mirroring source's `PhaseChangeInProgress`.
         #: While set, `_schedule_or_check_system_status` must not queue a
@@ -254,6 +255,10 @@ class _Cascade:
         #: any block/event (source's `SystemStateChange`); arms the lazy
         #: end-of-instant status check once the body is done.
         self._phase_change_dirtied = False
+        #: A block changed state while a phase change was in progress.
+        self._changed_during_phase_change = False
+        #: Source's `NodeFailureGroup`: the nodes that went Down during a phase change.
+        self.node_failure_group: dict[int, RBDNode] = {}
         self._give_seq = 0
         #: This run's capacity state (`CapacityState`, None when capacity
         #: analysis is off). `_mark_cap_link_change` sets its
@@ -349,7 +354,6 @@ class _Cascade:
         )
 
     # cascade_dependency.py
-    _dispatch_dependency_wait_gated = cascade_dependency._dispatch_dependency_wait_gated
     _dispatch_dependency = cascade_dependency._dispatch_dependency
     _induce_dependency = cascade_dependency._induce_dependency
     _draw_dependency_action = cascade_dependency._draw_dependency_action
@@ -743,14 +747,16 @@ class _Cascade:
             # t=72.300109: Raptor 7's cold promotion comes from the phase change,
             # five hops after the Idle dispatches, not from Attitude's turn).
             _plain = {BlockStatus.RUNNING, BlockStatus.IDLE, BlockStatus.STANDBY}
-            # Entering `PMhold` is not a `CheckColds` site either (`ObtainPMprereqs` calls `ChangeBlockState(PMhold,
-            # )` and goes straight to its `WAIT FOR ... TO Give`, Raptor 7):
-            # `LadL5Full` (real 2026-10-01) logs the cold node's PM line only when the PM begins, a second later.
+            # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 838): a block held for its maintenance crew or spare is
+            # down, so its standby group reacts at once. In Raptor 7 entering `PMhold` is not a `CheckColds` site.
             # A `maintDefer` block entering RepHold goes straight to `WAIT FOR trig TO
             # Fire`: the nodes it marked stay in the group until the next real call site (the DeferPhaseTrigProbe
             # trace: BatteriesNiH's `Repair` start, not Bus_QR's own turn, writes the cold-survey rows).
-            if (not (old_op_status in _plain and block.op_status in _plain) and block.op_status != BlockStatus.PM_HOLD
-                    and not block.run_state.no_cold_check):
+            if (not (old_op_status in _plain and block.op_status in _plain)
+                    and not (self.raptor7_pm_hold and block.op_status == BlockStatus.PM_HOLD)
+                    and not block.run_state.no_cold_check
+                    # `Repair` checks only `IF ((oldStatus<>RepHold) AND coldsAffected)`.
+                    and (old_op_status, block.op_status) != (BlockStatus.REP_HOLD, BlockStatus.REPAIRING)):
                 self._flush_cold_changes(sim_time)
         if self.mission_lines is not None and _fail_delta == 1:
             # `ChangeBlockState`'s tail: a block going down writes
@@ -952,7 +958,10 @@ class _Cascade:
             node, node_stats, new_status, new_active_status, sim_time,
             weak_analysis=self.model.weak_analysis,
             is_start_or_end_node=node.type_node == 1,
-            hiers_by_id=self.model.hiers_by_id)
+            hiers_by_id=self.model.hiers_by_id,
+            phase_change_in_progress=self.phase_change_in_progress)
+        if self.phase_change_in_progress and new_status is NodeStatus.DOWN:
+            self.node_failure_group[node.id] = node
 
         if node.type_node == 3:
             up_transition = end_node_system_up_transition(prior_status, node.status)

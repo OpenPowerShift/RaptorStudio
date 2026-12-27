@@ -83,7 +83,6 @@ class WaitSite(StrEnum):
     REPAIR_POOL_SPARE = "repair_pool_spare"
     #: `_obtain_repair_resource`: the hop that lets a same-instant release
     #: land before the resource check.
-    REPAIR_RESOURCE_HOP = "repair_resource_hop"
     #: `_obtain_repair_resource`: `Repair` waiting in RepHold for its
     #: resources.
     REPAIR_RESOURCE = "repair_resource"
@@ -180,10 +179,13 @@ WAKE_POLICY: dict[WaitSite, WakePolicy] = {
         note='Pool_Available only with token "pm" (an async PM-prerequisite grant)'),
     WaitSite.PM_MISDEFER_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
     WaitSite.PM_SCHEDULED_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT_HANDBACK: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
+    WaitSite.PM_SYNC_WAIT: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
+    WaitSite.PM_SYNC_WAIT_HANDBACK: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
     WaitSite.PM_TAIL_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
-    WaitSite.PM_SYNC_WAIT_TAIL: WakePolicy(timer=False, reasons=None, note="the wake is not read"),
+    WaitSite.PM_SYNC_WAIT_TAIL: WakePolicy(
+        timer=False, reasons=None, note="only the end of the phase change ends it; no other wake is read"),
     WaitSite.DEFER_TRIGGER_WAIT: WakePolicy(
         timer=False, reasons=frozenset({InterruptReason.TRIGGER_FIRED}),
         note="only the trigger's fire ends it (no ON INTERRUPT clause in source; FailWait and ZeroWait are clear)"),
@@ -193,7 +195,6 @@ WAKE_POLICY: dict[WaitSite, WakePolicy] = {
     WaitSite.REPAIR_POOL_SPARE: WakePolicy(
         timer=False, reasons=_POOL_ONLY,
         note='a "pm" token is a PM grant: reconciled, then the wait resumes'),
-    WaitSite.REPAIR_RESOURCE_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
     WaitSite.REPAIR_RESOURCE: WakePolicy(timer=False, reasons=_POOL_ONLY),
     WaitSite.REPAIR: WakePolicy(
         timer=True, reasons=_POOL_ONLY,

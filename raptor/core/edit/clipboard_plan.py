@@ -149,7 +149,7 @@ def plan_copy(rbd: Any, hiers: Mapping[int, Any], *, blocks: list[int],
 #: Buffer kinds that are not elements: links, annotations and the tags
 #: that travel with a copy (`raptor.core.tags.BUFFER_KINDS`).
 _NOT_ELEMENTS = frozenset({"link", "annotation", "tags", "taginfo",
-                           "comment"})
+                           "comment", "formula", "rate"})
 
 
 def count_elements(buffer: Buffer) -> int:

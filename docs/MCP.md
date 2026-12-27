@@ -8,13 +8,16 @@ reliability block diagrams. It uses the same engine as the desktop app and the
 read.
 
 The server is named `raptor-studio`. Its entry points are
-`raptor-studio-mcp`, `raptor mcp` and `python -m raptor.mcp`.
+`raptor-studio-mcp`, `raptor mcp`, `python -m raptor.mcp` and
+`raptor-studio --mcp`; all four start the same server.
 
-> This page is the human guide: install, connect, concepts and recipes.
+> This page is the guide for people: install, connect, options, concepts,
+> task recipes, troubleshooting and FAQ.
 > The exhaustive per-tool catalogue is generated in
 > [`MCP-reference.md`](MCP-reference.md), with every description, parameter,
-> return field and example. The tutorial's worked chapter is
-> [RAPTOR from an AI Assistant](../new_docs/chapters/ch16-mcp.adoc#ch-mcp).
+> return field and example. The User Guide chapter
+> [Working with an AI Assistant](../new_docs/chapters/ch16-mcp.adoc#ch-mcp)
+> teaches how to ask an assistant for a study and how to check its answer.
 
 <a id="at-a-glance"></a>
 
@@ -23,7 +26,7 @@ The server is named `raptor-studio`. Its entry points are
 <!-- BEGIN GENERATED FACTS (tools/gen_mcp_reference.py) -->
 - **111 tools** in 9 task groups.  With `--no-render`, which hides the PNG diagram tool, the server exposes **110**.
 - **8 resources** (fixed URIs and templates) and **3 prompts**.
-- The tutorial book has **30 chapters**; the MCP chapter is book chapter 29 of 30 (source `new_docs/chapters/ch16-mcp.adoc`).
+- The tutorial book has **32 chapters**; the MCP chapter is book chapter 31 of 32 (source `new_docs/chapters/ch16-mcp.adoc`).
 <!-- END GENERATED FACTS -->
 
 - **Start small.** Install the optional `[mcp]` extra, connect one client, and
@@ -51,16 +54,26 @@ The server is named `raptor-studio`. Its entry points are
   - [Model, run and job ids](#ids)
   - [Selectors](#selectors)
   - [Read-only, writes and destructive tools](#tool-kinds)
+  - [How results come back](#results)
+  - [Errors, progress and caveats](#errors)
 - [Task guides](#tasks)
   - [Build or edit a model](#build-edit)
+  - [Import a spreadsheet table](#import-table)
+  - [Tags](#tags)
   - [Validate and simulate](#validate-simulate)
+  - [Ask what is wrong, and what drives the downtime](#advise)
   - [Analyse capacity, cost, weak links and importance](#analyse)
   - [Compare models and sweep a parameter](#compare-sweep)
   - [Export and render](#export-render)
+  - [Project health, share-safe copies and versions](#project-health)
   - [Large models](#large-models)
 - [Resources and prompts](#resources-prompts)
 - [Transports, security and options](#transports)
-- [Troubleshooting and FAQ](#troubleshooting)
+  - [HTTP safety](#http-safety)
+  - [Options](#options)
+- [Tips](#tips)
+- [Troubleshooting](#troubleshooting)
+- [Frequently asked questions](#faq)
 - [Full tool reference](#full-reference)
 - [Reporting problems](#reporting)
 
@@ -84,8 +97,13 @@ Or run it without installing anything:
 uvx raptor-studio-mcp --workspace ~/raptor-models
 ```
 
+Check the install with `raptor-studio-mcp --help`, which prints the
+[options](#options). The `[mcp]` extra adds the MCP SDK and pydantic, and the
+`raptor-studio-mcp` command.
+
 From a checkout, use `uv sync --extra mcp` and
-`uv run python -m raptor.mcp --workspace ~/raptor-models`.
+`uv run python -m raptor.mcp --workspace ~/raptor-models`, or install the
+checkout in editable mode with `pip install -e ".[mcp]"`.
 
 The desktop installers carry the application only; they do not bundle the
 server. Install the `[mcp]` extra (or run `uvx raptor-studio-mcp`) on the
@@ -99,8 +117,18 @@ machine that starts the client.
 claude mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models
 ```
 
-**Claude Desktop** (`claude_desktop_config.json`), and most other clients
-that take a JSON config:
+From a checkout without installing:
+`claude mcp add raptor-studio -- uv run python -m raptor.mcp --workspace ~/raptor-models`.
+`claude mcp list` shows the registered servers (look for `raptor-studio`), and
+`claude mcp remove raptor-studio` removes it. `claude mcp add` registers the
+server for the current folder only (local scope): run it in the folder where
+you start Claude Code, or add `-s user` for every folder. Start a new Claude
+Code session after you add the server; it finds the tools itself.
+
+**Claude Desktop** (`claude_desktop_config.json`: on macOS
+`~/Library/Application Support/Claude/claude_desktop_config.json`, on Windows
+`%APPDATA%\Claude\claude_desktop_config.json`), and most other clients that
+take a JSON config:
 
 ```json
 {
@@ -115,7 +143,8 @@ that take a JSON config:
 
 If the command is not on `PATH`, give the full path to the virtual
 environment's `raptor-studio-mcp`. From a checkout use
-`"command": "uv", "args": ["run", "--directory", "/path/to/repo", "python", "-m", "raptor.mcp"]`.
+`"command": "uv", "args": ["run", "--directory", "/path/to/repo", "python", "-m", "raptor.mcp", "--workspace", "/home/you/raptor-models"]`.
+Restart Claude Desktop after you edit the file.
 
 **OpenCode** (`opencode.json`; OpenCode reloads it when saved):
 
@@ -134,16 +163,37 @@ environment's `raptor-studio-mcp`. From a checkout use
 ```
 
 From a checkout, use
-`"command": ["uv", "run", "--directory", "/path/to/repo", "python", "-m", "raptor.mcp"]`.
+`"command": ["uv", "run", "--directory", "/path/to/repo", "python", "-m", "raptor.mcp", "--workspace", "/home/you/raptor-models"]`.
 The CLI writes the same entry:
-`opencode mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models`.
+`opencode mcp add raptor-studio -- raptor-studio-mcp --workspace ~/raptor-models`,
+and `opencode mcp list` lists the servers. There is no need to restart the
+session. This is the OpenCode 2 layout; on OpenCode 1 put the `raptor-studio`
+entry directly under `mcp` (see the
+[OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/)). Give the
+workspace as an absolute path: `~` is not expanded in this file.
+
+**Any other MCP client** that speaks stdio (or HTTP) works. The client must
+start `raptor-studio-mcp --workspace /path/to/workspace`; a client that takes
+a JSON entry needs only:
+
+```json
+{
+  "command": "raptor-studio-mcp",
+  "args": ["--workspace", "/path/to/workspace"]
+}
+```
 
 To try the tools by hand, the MCP Inspector opens a form for each tool (it
-needs Node.js):
+needs Node.js), and shows the raw JSON-RPC messages:
 
 ```bash
 npx @modelcontextprotocol/inspector raptor-studio-mcp --workspace ~/raptor-models
 ```
+
+`raptor-studio-mcp --check` starts the server in-process, lists its tools and
+exits, which finds a stale launcher or a handshake that hangs. The version it
+prints comes from the installed package's metadata, so an editable install
+can show an older version than `raptor --version`.
 
 ### 3. Ping
 
@@ -162,6 +212,11 @@ read/write rules:
 
 It returns `root`, `allowed_read`, `allowed_write`, `max_models`,
 `max_bytes`, `retain_days` and the current block defaults.
+
+Two more checks that the client sees the whole server: ask it to list its
+RAPTOR tools (it should see the count in [At a glance](#at-a-glance), one fewer
+with `--no-render`), and call `list_distributions`, which returns all 22
+distributions with their parameter names, in order, and valid ranges.
 
 ### 4. Build, validate, simulate, report
 
@@ -315,11 +370,25 @@ The workspace is the server's only persistent home. By default it is
 `~/.local/share/raptor-studio/mcp` (or under `$XDG_DATA_HOME`); set another
 with `--workspace`. It contains:
 
-- `models/` — one directory per open model, with its `.rbds` file, backups and
-  undo history;
-- `runs/` — completed run artefacts and reports;
-- `renders/` — rendered PNG and SVG files;
-- `Tables/` — default export folder for spreadsheets, CSV and text.
+```text
+<workspace>/
+  models/<model_id>/source.rbds        # the snapshot taken when the model was opened
+  models/<model_id>/model.rbds         # the live model, written at the first edit
+  models/<model_id>/model.rbds.N.bak   # up to 20 undo backups (redo: model.rbds.redo.N.bak)
+  models/<model_id>/meta.json          # name, created, source
+  runs/<run_id>/final_results.txt      # and end_of_run.txt, capacity.txt, cost.txt, ...
+  runs/<run_id>/events.txt             # only with collect_events=true
+  runs/<run_id>/summary.json           # the structured numbers
+  runs/<run_id>/per_run.json           # one entry per replication
+  renders/<hash>.png, renders/<hash>.svg  # rendered diagrams
+  Tables/                              # default export folder: spreadsheets, CSV, text
+  Reports/                             # default folder for export_report
+```
+
+Which run files exist depends on the analyses that ran. Handles (`model_id`,
+`run_id`) map to these directories, so they survive a client restart. Run and
+render artefacts are removed after `--retain-days` (default 30); models are
+kept.
 
 `models/`, `runs/` and `renders/` must be real directories, not symlinks. The
 server deletes old entries under `runs/` and `renders/` (see `--retain-days`),
@@ -398,6 +467,63 @@ artefacts — the hint is not the `--read-only` gate. Unknown tool parameters
 are rejected rather than ignored, so a misspelt `num_runs` fails loudly
 instead of quietly using the default.
 
+<a id="results"></a>
+
+### How results come back
+
+- **A diagram is a picture; results are data.** `render_diagram` returns a
+  PNG and `render_diagram_svg` SVG text. Every number leaves the server twice:
+  as `structuredContent` (full-precision JSON the assistant can reason about)
+  and as a Markdown body that a person can read, copy and diff. No tool sends
+  a screenshot of a results window.
+- **Markdown rounds; JSON does not.** Tables carry units in the header
+  (`MTBDE (hours)`), honour the model's `display_unit`, and show 4 significant
+  figures for probabilities and 2 decimals for times and costs. 4 significant
+  figures can hide a difference: 0.977454 prints as 0.9775. Quote the JSON
+  when a digit matters.
+- **The meaning of the report survives.** A `>` marker means the true value
+  is at least the printed figure, `N/A` means not computed, and sample counts
+  such as `MDT(18-runs)` become footnotes. Element tables are sorted
+  worst-first.
+- **Big answers are paged.** `get_report` returns at most 200 lines a call
+  and `read_doc` at most 400 (`offset`/`limit`, with `next_offset`); a large
+  report stays in the workspace and is read in pages, or through a resource
+  link. A resource section is cut at 200,000 characters; page it with
+  `get_report`.
+
+<a id="errors"></a>
+
+### Errors, progress and caveats
+
+A failed tool returns `isError: true`, a plain-English message, and
+`structuredContent.error = {code, message, hint, retryable}`. The `code` is
+stable, so a client can branch on it:
+
+| Code | Meaning |
+| --- | --- |
+| `invalid_argument` | The input is wrong; fix it and retry. |
+| `not_found` | A model, run, element, example or file does not exist. |
+| `permission_denied` | Blocked by `--read-only` or by workspace confinement. |
+| `precondition_failed` | The input is valid, but the model or state is not ready. |
+| `limit_exceeded` | A server cap (runs, open models, disk) was hit. |
+| `cancelled` / `timeout` | The client cancelled, or the time budget ran out. |
+| `unavailable` | An optional capability (for example rendering) is missing. |
+| `internal` | A server bug. The message is generic on purpose; see the server log. |
+
+`simulate`, `sweep_parameter` and `compare_models` send an MCP progress
+notification about once a second, so a client does not time out, and stop
+between replications when the client cancels. With `workers > 1` progress is
+coarser.
+
+`simulate` returns `caveats`, and puts them first in its Markdown, when
+validation found something that can make the numbers misleading, for example
+capacity analysis with no boundary node. Read them before the numbers.
+
+Every tool also carries the standard MCP annotations (`readOnlyHint`,
+`destructiveHint`, `idempotentHint` and a title), from which the
+[risk hints](#tool-kinds) are made. A client can auto-approve the read-only
+tools, such as `describe_model` and `get_report`.
+
 <a id="tasks"></a>
 
 ## Task guides
@@ -466,7 +592,102 @@ returns the deleted annotation id and its kind. `add_comment_note` turns an
 element's stored Comment into a linked text note (one per element; editing
 the note edits the comment).
 
-<a id="validate-simulate"></a>
+**Wire every block through nodes.** A block has one input and one output.
+To join parallel paths, or to send one output to several elements, connect
+each block to a regular node: never two blocks into the same block, node or
+End directly, and never one block straight to many. A node's `k` is how many
+of its incoming paths must be good. This 2-of-3 pump station shows the
+pattern (short links name the two ends; the tool finds their kinds):
+
+```json
+{
+  "name": "Pumps",
+  "spec": {
+    "blocks": [
+      {"name": "PumpA", "fail_dist": 4, "fail_params": [1000, 0], "repair_dist": 7, "repair_params": [8, 2]},
+      {"name": "PumpB", "fail_dist": 4, "fail_params": [1000, 0], "repair_dist": 7, "repair_params": [8, 2]},
+      {"name": "PumpC", "fail_dist": 4, "fail_params": [1000, 0], "repair_dist": 7, "repair_params": [8, 2]}
+    ],
+    "nodes": [
+      {"name": "Start", "type": "start"},
+      {"name": "rail", "type": "regular", "k": 1},
+      {"name": "join", "type": "regular", "k": 2},
+      {"name": "End", "type": "end"}
+    ],
+    "links": [
+      {"from": "Start", "to": "rail"},
+      {"from": "rail", "to": "PumpA"}, {"from": "rail", "to": "PumpB"}, {"from": "rail", "to": "PumpC"},
+      {"from": "PumpA", "to": "join"}, {"from": "PumpB", "to": "join"}, {"from": "PumpC", "to": "join"},
+      {"from": "join", "to": "End"}
+    ],
+    "system": {"term_condition": 8760, "num_runs": 500}
+  }
+}
+```
+
+`validate_model` reports a block that is left unconnected or wired straight
+in or out of several elements. The exact `k`/`n` fields are under "Node" in
+the `.rbds` format guide (`read_doc("rbds")`).
+
+**Add one block.** `add_block` takes `parent`, the id of the hierarchy to put
+it inside (0, the default, is the top level; the ids are in the
+`Hierarchies` table of `describe_model(detail="full")`), and `after`, which
+wires the new block downstream of an existing element, so one call lays a
+chain. `fail_dist`/`repair_dist` are codes from `list_distributions` and go
+with their parameters: a Binomial is code 3 and takes
+`(trials, probability)`, not a mean. Left out, they come from the model's
+block defaults, or from `configure_block_defaults` when you set one. A new
+block inherits nothing from other blocks: not their distributions, and not
+their hierarchy. A duplicate name or an unknown code is refused; a problem
+that can be recovered (a `parent` that names no hierarchy) comes back in
+`warnings`.
+
+**Keep the derivation with a rate.** When you know where a number comes from,
+store it as a rate: `manage_rates` with `action="add"`, a `name`, an `expr`
+and a `description`, for example a pump that fails 0.00015 times a km and runs
+20,000 km a year:
+
+```json
+{"model_id": "<model_id>", "action": "add", "name": "PumpLife",
+ "expr": "8760 / (0.00015 * 20000)", "description": "0.00015 failures a km, 20,000 km a year: mean life in hours"}
+```
+
+Then `update_element` with `{"fail_params": ["@PumpLife", 0]}` (an expression
+such as `"@PumpLife * 1.4"` also works). The model stores the value (2,920 h)
+and the expression, so the basis is still there when the file is opened
+again.
+
+**Dependencies.** A block can depend on another element: when that element
+goes down, the block reacts instead of going on with its own draws.
+`get_element` shows it; for the Armature of the `MotorDemo` example:
+
+```json
+"dependency": {
+  "dependent": true,
+  "effects_percent": {"nothing": 0.0, "idle": 100.0, "pm": 0.0, "failure": 0.0},
+  "follows": {"kind": "block", "id": 5, "name": "PowerSupply"},
+  "meaning": "When block PowerSupply goes down, this block is: 100% forced Idle (paused: its failure clock stops and resumes when the target is back)."
+}
+```
+
+- *What it follows* is `dep_type` and `dep_num`: `RBDBlock`, `RBDNode`,
+  `RBDEvent` or `RBDHier` with that element's id (for a hierarchy, the id of
+  its Out node, not of the hierarchy), `dep_num = -1` for its own node
+  ("local"), or `-2` for the whole system.
+- *What it does* is a split that adds up to 100: `dep_nothing`, `dep_idle`
+  (paused: its failure clock stops until the target is back), `dep_pm` (sent
+  to preventive maintenance) and `dep_fail` (made to fail). All Idle is the
+  usual case.
+- Set it with `update_element`, for example `{"dep_type": "RBDBlock",
+  "dep_num": 5, "dep_nothing": 0, "dep_idle": 100, "dep_pm": 0, "dep_fail": 0}`,
+  and clear it with `{"dep_type": "None", "dep_num": 0}`.
+- *Watch for false redundancy.* A backup that depends on the unit it backs up
+  sits idle exactly when it is needed. The diagram shows two boxes in
+  parallel, but the system behaves as one. A blue badge on a block in
+  `render_diagram` marks a dependency (`D` an element, `L` local, `S` the
+  system); the User Guide works through the numbers (`read_doc("dependency")`).
+
+<a id="import-table"></a>
 
 ### Import a spreadsheet table
 
@@ -480,6 +701,8 @@ the note edits the comment).
 - The same importer is `raptor import-table MODEL WORKBOOK` (dry run) with
   `--in-place` to write, and **Data ▸ Import Table…** in the application,
   where the whole import is one undo step.
+
+<a id="tags"></a>
 
 ### Tags
 
@@ -499,6 +722,8 @@ the note edits the comment).
 - From a shell, the same store is `raptor tags MODEL
   list|apply|describe|rename|delete|show`; `--in-place` writes the file
   and the legacy `.rbd` format cannot hold tags (a clear error says so).
+
+<a id="validate-simulate"></a>
 
 ### Validate and simulate
 
@@ -556,7 +781,15 @@ After a run, `get_run_results` gives the bundle; `get_report` pages one
 section; `list_tables` lists the available input and result table keys;
 `get_table` returns typed rows for one of them; `get_timeseries` returns
 points to plot. `describe_metrics` lists the metric names and units if you
-are unsure what a column means.
+are unsure what a column means. `get_timeseries` with `series`
+(`availability`, `capacity` or `cost`) and `runs="mean"` returns decimated
+`{t, values}` points and a min/max envelope for the client to plot; the
+availability series needs a run with `availability_plot=true` (or the model's
+Recording setting).
+
+`get_run_results` gives metric *means* only. Take the SE of a mean from
+`simulate`'s `summary` (`sem`), or from the last column of
+`get_report(section="final_results")`.
 
 <a id="advise"></a>
 
@@ -729,6 +962,28 @@ through; `Capacity_Weighted_Availability` (mean flow / flow generated) is the
 delivered capacity fraction, and `Lost_Flow` is what did not arrive. Capacity caps
 only bind on links entering a node with `full_flow: false`.
 
+To set up capacity:
+
+1. Set the demand: `configure_system(capacity=true, flow_generated=<n>)`, or
+   `system.capacity_analysis: true` and `system.flow_generated: <n>` in a
+   `build_model` spec.
+2. Cap the links: `update_element(model_id, "Link:N", {"nom_flow": ...,
+   "max_flow": ...})`. The link fields are `nom_flow`, `max_flow`, `cap_pri`,
+   `cold_pri`, `a_prob`, `auto_time` and `man_time`.
+3. Mark the boundary: set `full_flow: false` (and usually `div_flow: false`)
+   on the node where the limit applies. Without a boundary node every cap is
+   ignored and no flow is lost.
+
+Check: the demand is above zero, the caps are on the links that carry the
+flow, at least one boundary node exists, and `Lost_Flow` is not zero when a
+group is forced down. `validate_model` warns when the demand is zero, when no
+boundary node exists, and when links carry caps with no boundary.
+
+A node's `n` is its number of incoming paths and `k` how many must be good for
+it to pass flow. Renewal of the whole system when it goes down is not built
+in: model it as no repair plus an external renewal, or as a repair pattern at
+system level.
+
 Importance reruns the model with each block unable to fail and with it dead,
 then reports Birnbaum, RAW, RRW and Vesely–Fussell with sampling error.
 `estimate_runtime` includes the extra batches when `importance` is set, so a
@@ -748,12 +1003,25 @@ For failure combinations:
 - `failure_effects` applies one scenario from the all-good state;
 - `failure_effects_batch` runs up to 2000 scenarios on one model set-up.
 
+`render_diagram` with `highlight` set to the elements that
+`single_point_failures` found outlines them on the picture.
+
 Each scenario starts from all-good: failures do not accumulate across calls.
 Name every simultaneous failure in one `fail` list.
 
 <a id="compare-sweep"></a>
 
 ### Compare models and sweep a parameter
+
+`diff_models` answers "what changed between two models?" without a run: the
+elements and fields that differ, the links added or removed, and a one-line
+verdict such as "same wiring". To see what you changed since the last save,
+open the file a second time and diff the two copies with `match="id"`.
+`compare_models` answers another question: how the *results* differ. For
+example, to test a spare pool: open the model twice (each `open_model` makes a
+new copy), call `configure_sparing(model_id="<copy>", selector="Pump",
+mode="custom", stock=2)` on one copy, then
+`compare_models(models=["<original>", "<copy>"])`.
 
 `compare_models` takes 2–5 model or run ids, runs each (or reuses a run's
 cached result), and returns per-metric values, deltas against the first
@@ -829,6 +1097,8 @@ Both renderers accept `theme` (`light`/`dark`) and `routing` (`straight`,
 `angled`, `orthogonal`). Renders are content-addressed: an edit changes the
 file name, so a cached image can never be stale.
 
+<a id="project-health"></a>
+
 ### Project health, share-safe copies and versions
 
 - `project_health` reports what is in a model (counts per element type), the
@@ -842,8 +1112,10 @@ file name, so a cached image can never be stale.
   captions of shapes and arrows (the shapes stay); `metadata` clears the
   title block, targets, display unit and currency too. Read
   `residual_risk`: the structure, ids, links, positions and costs remain
-  and can identify a system without names. The workspace model and its
-  source file are never changed.
+  and can identify a system without names. With `names` removed, tag names
+  become `tag_1`, `tag_2`, ... (the same element keeps the same tag); tag
+  colours and membership stay, and tag descriptions go. The workspace model
+  and its source file are never changed.
 - `list_versions` reads the versions kept inside the model's `.rbds` or
   `.rbdz` file, with the space they take; versions are checkpoints saved on
   purpose (the desktop application's Save version now), never recorded by
@@ -904,7 +1176,7 @@ arguments shown.
 | `raptor://examples/{name}` | text/plain | A bundled example model as `.rbds` text. |
 | `raptor://models/{model_id}` | text/plain | The live model as `.rbds` text. |
 | `raptor://runs/{run_id}/{section}` | text/plain | A full report section for a completed run. |
-| `raptor://docs/{chapter}` | text/plain | A tutorial chapter, or `mcp-guide`, `rbds-format`. |
+| `raptor://docs/{chapter}` | text/plain | A tutorial chapter; `mcp-guide` (the User Guide chapter on working with an assistant), `mcp` (this guide) or `rbds-format`. |
 | `raptor://renders/{name}` | image/png | A rendered diagram PNG by file name. |
 
 Prompts are reusable starting points a client can offer as a template or
@@ -918,9 +1190,9 @@ slash command:
 
 The server also has `read_doc` and `search_docs`, so a client that cannot read
 resources can still search the shipped documentation. An agent can read this
-guide with `read_doc(name="mcp-docs")`, the whole generated catalogue with
-`read_doc(name="mcp-reference")`, and the tutorial chapter with
-`read_doc(name="mcp-guide")`. The catalogue lists every resource and prompt
+guide with `read_doc(name="mcp")` (or `"mcp-docs"`), the whole generated
+catalogue with `read_doc(name="mcp-reference")`, and the User Guide chapter on
+asking an assistant and checking its answers with `read_doc(name="mcp-guide")`. The catalogue lists every resource and prompt
 with its server description.
 
 <a id="transports"></a>
@@ -936,6 +1208,8 @@ with its server description.
 raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
 ```
 
+<a id="http-safety"></a>
+
 ### HTTP safety
 
 - **A bearer token is required** (`--token-file` or `--token-env`, at least
@@ -950,12 +1224,14 @@ raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
   origin. The Host header is checked against DNS rebinding.
 - `--tls-cert`/`--tls-key` serve HTTPS. A non-loopback bind refuses plaintext
   HTTP unless `--allow-insecure-http` is given explicitly.
-- Request bodies are capped. At most two long jobs run at once, and at most
-  four `start_run` jobs may be queued or running.
+- Request bodies are capped at 8 MiB. Long jobs are limited too (see
+  [Large models](#large-models)).
 - `--port 0` picks a free port and prints the URL as the first line of
   output.
-- All clients of one server share one workspace, so give each person or
-  project their own server and token.
+- All clients of one server share one workspace (see
+  [Can I run more than one client?](#faq)).
+
+<a id="options"></a>
 
 ### Options
 
@@ -975,36 +1251,85 @@ raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
 | `--allow-read DIR` | none | Extra directory `open_model` may read from; repeatable. The workspace and examples are always readable. |
 | `--retain-days N` | 30 | Days to keep run and render artefacts. Models are kept. |
 | `--max-runs N` | 5000 | Hard cap on `num_runs` per call. |
+| `--check` | off | Start the server in-process, list its tools and exit (finds a stale launcher or a handshake that hangs). |
 | `--log-level LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
 Nothing outside the workspace is written unless `--allow-write` permits it,
 and `open_model` only reads the workspace, bundled examples and `--allow-read`
 directories.
 
+<a id="tips"></a>
+
+## Tips
+
+- **Validate, estimate, then run** (see
+  [Validate and simulate](#validate-simulate)). `validate_model` finds structural errors
+  and parameters out of range before the engine refuses them. Ask "how long
+  will this take?" before "run it": `estimate_runtime` times a real pilot at
+  the real run length and gives a range.
+- **Name the measure, the trials and the cores.** Say which result answers
+  the question (availability, delivered capacity fraction, cost, ...), how
+  many trials, and `workers` (1 for the sequential numbers, 2 or more for the
+  numbers of `raptor run -j 2`, the desktop app on more than one core). Ask
+  for the SE with every mean, and for the tool calls with every answer.
+- **Ask for comparisons.** "Compare this with and without a spare pool",
+  "sweep the repair time from 4 to 24 hours" or "what if the pitch life is
+  3,500 h?" (`what_if`, paired trials) say more than one run.
+- **Keep derivations** as rates with a description (see
+  [Build or edit a model](#build-edit)).
+- **Use `--read-only` to explore** the examples: nothing can be changed.
+- **Say the units.** The engine is unit-less: the model says what one unit of
+  run time is (hours, cycles, flights). Every result echoes the units, and
+  `configure_system` can set a `display_unit` (for example years) without
+  changing the stored values.
+
 <a id="troubleshooting"></a>
 
-## Troubleshooting and FAQ
+## Troubleshooting
 
 ### `raptor-studio-mcp: command not found`
 
 The command lives in the environment's `bin` folder (`Scripts` on Windows),
-not necessarily on `PATH`. Activate the virtual environment, use the full
-path, or install with `pipx install "raptor-studio[mcp]"`. From a checkout,
+not necessarily on `PATH`. Activate the virtual environment
+(`source .venv/bin/activate`, or `.venv\Scripts\activate` on Windows), use the
+full path (`which raptor-studio-mcp` finds it), run `python -m raptor.mcp`, or
+install with `pipx install "raptor-studio[mcp]"`. From a checkout,
 `uv run python -m raptor.mcp` works without installing.
+
+### `pip install` fails on Windows with a path that is too long
+
+`pip` stops with `OSError: [Errno 2] No such file or directory` on a file deep
+inside `PySide6`, and suggests Windows Long Path support. Qt for Python
+installs some deeply nested files, and the full path goes past the
+260-character limit of Windows; the Python from the Microsoft Store makes this
+likely, because its package folder alone is about 150 characters long. Install
+into a virtual environment with a short path:
+
+```bat
+py -m venv C:\raptor
+C:\raptor\Scripts\pip install "raptor-studio[mcp]"
+```
+
+or use `uvx raptor-studio-mcp` (or `uv tool install "raptor-studio[mcp]"`), or
+turn on long paths in Windows as pip's hint says.
 
 ### `No module named mcp` or `No module named raptor`
 
 The server is an optional extra. Install `"raptor-studio[mcp]"`, or from a
 checkout run `uv sync --extra mcp`. If you are in a checkout but the client
 starts a different Python, give the client the full path to the virtual
-environment's `raptor-studio-mcp`.
+environment's `raptor-studio-mcp`. A checkout that `python` cannot import
+needs `pip install -e ".[mcp]"`, or `uv run`.
 
 ### The server starts but no tools appear
 
-Check the client's MCP server log, then run the Inspector command in the
-[quickstart](#quickstart). A server that exits immediately usually cannot
-find the package or the workspace path. `--log-level DEBUG` prints the
-startup detail.
+Restart the client after you add the server. Check that
+`raptor-studio-mcp --help` prints the options and that
+`raptor-studio-mcp --check` lists the tools. Then read the client's MCP log
+(Claude Code: `claude mcp list`; Claude Desktop: its developer console) and
+try the Inspector command in the [quickstart](#quickstart). A server that
+exits immediately usually cannot find the package or the workspace path.
+`--log-level DEBUG` prints the startup detail.
 
 ### `render_diagram` is missing
 
@@ -1038,18 +1363,20 @@ leaves the app's model untouched.
 
 ### `simulate` refuses a run as too long
 
-The estimate exceeded `timeout_s` (default 1800 s). Reduce `num_runs`, use
-`start_run` for a long batch, raise `timeout_s`, or pass
-`confirm_long_run: true` if you really mean it.
+The estimate exceeded `timeout_s` (default 1800 s). Reduce `num_runs` or
+`run_length`, use `start_run` for a long batch, raise `timeout_s`, or pass
+`confirm_long_run: true` if you really mean it. `--max-runs` (default 5000) is
+a hard cap on the run count.
 
 ### The runtime estimate seems off
 
 `estimate_runtime` times a real pilot and extrapolates, for the model's own
 number of runs unless you pass `num_runs`. Models whose failure
 rate changes over time (growth/decay, phases) can have non-uniform per-run
-cost, so the pilot can land off. A multi-core batch is also faster than the
-estimate's single-core baseline; the estimate accounts for `workers` with a
-contention-aware speed-up, not a perfect one.
+cost, so the pilot can land off, and `collect_events` adds I/O. A multi-core
+batch is also faster than the estimate's single-core baseline; the estimate
+accounts for `workers` with a contention-aware speed-up, not a perfect one.
+Ask again on a quiet machine for a cleaner pilot.
 
 ### A sweep says all rows are identical
 
@@ -1057,11 +1384,64 @@ contention-aware speed-up, not a perfect one.
 usually a field that was never applied — check the selector and field name —
 not a model that is insensitive. The `warnings` field says so explicitly.
 
+<a id="faq"></a>
+
+## Frequently asked questions
+
 ### Can I run more than one client?
 
 Yes, over HTTP with one token per person or project. All clients share the
 server's workspace, so separate servers avoid surprising each other. Long
 jobs are limited so one client cannot occupy every core.
+
+### Does this replace the desktop app?
+
+No. The server is a second door to the same engine as the desktop app and
+`raptor`. Use whichever suits, or both on the same model, one after the other.
+
+### Can I open a model in the app that the assistant built?
+
+Yes. `save_model_as` writes a standard `.rbds` file (into the workspace or an
+`--allow-write` directory), and the app opens it. `format="rbd"` writes the
+older Raptor 7 `.rbd`: it validates first and refuses on any structural error.
+
+### Can the app and the server work on the same file at once?
+
+No. The server works on its own copies in the workspace. Save from one, then
+open the file in the other.
+
+### How does `.rbds` differ from `.rbd`?
+
+`.rbds` is the JSON format of RAPTOR Studio: everything `.rbd` holds, without
+loss, plus rates, formulas, display units, tags, annotations, versions and the
+canvas view. It is the server's default. `.rbd` is the older fixed-column text
+format of Raptor 7, kept for interchange.
+
+### Does the assistant invent parameters?
+
+It can try. The server checks every model before a run: a negative Weibull
+shape or the wrong number of parameters is refused with a specific message, and
+`list_distributions` gives the parameter names, in order, and their ranges. The
+server cannot check that a value is *right* for your equipment; a person must.
+
+### Can I run it without Qt?
+
+Yes. Start the server with `--no-render`, or on a machine where Qt cannot
+start. Every analysis works; only the PNG diagram is missing, and
+`render_diagram_svg` still draws it.
+
+### How do I update the server?
+
+`pip install --upgrade "raptor-studio[mcp]"`, or from a checkout
+`git pull && pip install -e ".[mcp]"`. Then restart the client's session.
+
+### Is my data sent anywhere?
+
+The server runs on your computer. Over stdio it is a child process of the
+client and uses no network; over HTTP it listens on the loopback address
+unless you choose otherwise, and then it demands a token. The server makes no
+outside connections. The AI client's own data policies apply to the
+conversation, which includes what the tools return.
 
 <a id="full-reference"></a>
 
@@ -1075,9 +1455,10 @@ lists every tool with:
 - the declared return fields;
 - an argument example.
 
-It is grouped as Workspace and lifecycle, Build and edit, Analysis,
-Simulation and what-if, Diagram and annotations, Results and tables, and Meta
-and documentation. Use it when you need the exact parameter or return shape;
+It is grouped in nine task groups: Workspace and lifecycle, Build and edit,
+Analysis, Part types and libraries, Simulation and what-if, Diagram and
+annotations, Results and tables, Meta and documentation, and Project health,
+sharing and versions. Use it when you need the exact parameter or return shape;
 use this guide when you need the workflow.
 
 <a id="reporting"></a>

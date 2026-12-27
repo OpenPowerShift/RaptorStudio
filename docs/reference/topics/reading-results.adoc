@@ -271,6 +271,32 @@ system down therefore shows as a cliff, and the caption says so when many runs
 first go down at the same instant. A run that ended without an outage is censored
 at its end, not counted as an outage.
 
+[[same-instant]]
+=== When two things happen at the same time
+
+With fixed times, two things can fall at exactly the same instant. The engine
+still takes them one after another:
+
+* A delivery reaches a spare pool before a block asks for a spare.
+* A repair that ends as another block fails is counted first, so the system
+  stays up.
+* A phase change takes effect after the failures and repairs due at that time.
+  A backup that a phase brings in just as the running unit fails is a moment
+  late.
+* Two units that fail together share one crew in the order they last started
+  running. At the start of a run, that is their order in the model.
+* A failure exactly at the end of the run counts.
+
+The system goes down as soon as its last path is lost. It comes back up only
+when everything due at that instant has happened. It can therefore be down for no
+time at all. This counts as one failure: availability is 100 %, reliability is 0
+for that run, and the mean down time is 0.
+
+If a result depends on such a tie, say what you mean in the model. For example,
+bring the backup in a little before the changeover, or stagger two maintenance
+jobs that must not overlap. Times that you expect to be equal can also differ by
+a rounding error: 0.1 + 0.2 is not exactly 0.3.
+
 [[charts-time]]
 === Availability and capacity over time
 

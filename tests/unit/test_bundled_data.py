@@ -124,7 +124,15 @@ def test_tutorial_models_validate_clean():
 
     Hospital3 is the exception: chapter 20 (ch-advisor) teaches the reader
     to find and fix its mistakes, so it must stay broken. check_models.py
-    lists it in REFUSED and checks the error."""
+    lists it in REFUSED and checks the error.
+
+    A warning is accepted only when the model's own Advisor ignore list
+    names it (rule M-VAL-000 on that block, with a reason): the Hospital4
+    battery's life is its 3 h autonomy, shorter than its 48 h recharge on
+    purpose (ch-capstone)."""
+    import json
+    import re
+
     from raptor.api.validate import issues
     from raptor.core.fileio.rbds import load_rbds
 
@@ -134,7 +142,15 @@ def test_tutorial_models_validate_clean():
         if path.name in broken_on_purpose:
             assert issues(load_rbds(str(path))), f"{path.name} should have problems"
             continue
-        found = [str(i) for i in issues(load_rbds(str(path)))]
+        ignored = {e.get("target") for e in
+                   json.loads(path.read_text()).get("advisor", {}).get("ignored", [])
+                   if e.get("rule") == "M-VAL-000" and e.get("reason")}
+        found = []
+        for i in issues(load_rbds(str(path))):
+            m = re.match(r"Block (\d+) ", i.element or "")
+            if i.severity == "warning" and m and f"block:{m.group(1)}" in ignored:
+                continue
+            found.append(str(i))
         if found:
             dirty[path.name] = found
     assert not dirty

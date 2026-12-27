@@ -220,6 +220,27 @@ def test_dep_radios_have_tooltips(w):
     assert tips["Dependent on:"]
 
 
+def test_dependent_on_holds_at_the_first_click(w):
+    """The file's template row (block ID 0) was first in the master list,
+    so the first click made the block dependent on 0, which means
+    independent, and the choice jumped back."""
+    from PySide6.QtWidgets import QComboBox, QRadioButton, QWidget, QVBoxLayout
+    w._open_path(os.path.join(RBD, "Capacity1.rbd"))
+    assert any(int(float(r.get("ID") or 0)) == 0 and r.get("blockName")
+               for r in w._rbd.sections["BLOCK_DATA"].rows)
+    holder = QWidget()
+    lay = QVBoxLayout(holder)
+    sent = []
+    w._inspector._dependency_group(
+        lay, 1, 0, "", emit=lambda *a: sent.append(a))
+    radio = next(r for r in holder.findChildren(QRadioButton)
+                 if r.text() == "Dependent on:")
+    radio.click()
+    assert sent and sent[-1][1] > 0 and sent[-1][2] == "RBDBlock", sent
+    combo = holder.findChildren(QComboBox)[0]
+    assert all(combo.itemData(i) > 0 for i in range(combo.count()))
+
+
 def test_capacity_flow_table_columns_and_stretch(w):
 
     w._open_path(os.path.join(RBD, "Capacity1.rbd"))

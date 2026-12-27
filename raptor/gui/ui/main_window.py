@@ -16,8 +16,9 @@ import time
 import weakref
 from typing import Any, cast
 from pathlib import Path
-from PySide6.QtCore import (Qt, QTimer, QObject, QPoint, QEvent, QEventLoop)
+from PySide6.QtCore import (Qt, QElapsedTimer, QTimer, QObject, QPoint, QEvent, QEventLoop)
 from PySide6.QtGui import (QColor, QCursor, QKeySequence, QAction, QShortcut)
+from shiboken6 import isValid
 from PySide6.QtWidgets import (
     QApplication, QToolTip, QDoubleSpinBox, QMainWindow, QDockWidget, QFileDialog, QMessageBox,
     QDialog, QFormLayout, QPushButton, QLabel, QHBoxLayout, QVBoxLayout, QToolButton, QTreeWidget, QTreeWidgetItem,
@@ -114,6 +115,8 @@ _ANALYSIS_ICONS = {
 #: still feels immediate, and well under the ~9 ms rebuild on a large
 #: model, so it removes the per-click cost without adding perceived lag.
 INSPECTOR_SELECT_DEBOUNCE_MS = 80
+#: A model refresh waits at most this long for the mouse button to come up.
+VIEW_REFRESH_MAX_WAIT_MS = 3000
 
 
 class _FloatedResultsCloser(QObject):
@@ -510,12 +513,18 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _translate_undo_actions(self) -> None:
         """Undo/Redo follow the language: Qt writes "Undo <command>" on them
         itself, in C++, where no translation pass or setter hook sees it."""
+        def retitle(action: QAction, word: str, text: str) -> None:
+            # A closing window can delete the action before the stack, which
+            # still announces its last change as it empties.
+            if isValid(action):
+                action.setText(f"{word} {text}".strip())
+
         stack = self._undo_stack
         for word, changed, action in (
                 ("Undo", stack.undoTextChanged, self._undo_action),
                 ("Redo", stack.redoTextChanged, self._redo_action)):
             changed.connect(lambda text, w=word, a=action:
-                            a.setText(f"{w} {text}".strip()))
+                            retitle(a, w, text))
 
     def _show_key_tips(self) -> None:
         """Alt: put a letter over the File button and every ribbon tab, and
@@ -1270,9 +1279,54 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         else:
             self._statusbar.showMessage("Nothing to change", 5000)
 
+    def _leave_app_signals(self) -> None:
+        """Stop following the application-wide focus and clipboard: the
+        window is closed or going. A focus change while it is destroyed
+        (its focused field goes with it) used to refresh its commands on
+        widgets already deleted: "Unexpected Error ... QTabBar already
+        deleted" (#824)."""
+        if getattr(self, "_left_app_signals", False):
+            return
+        self._left_app_signals = True
+        import warnings
+
+        # the class itself, not this module's name for it: a test may
+        # have swapped that name for a stand-in when the window goes
+        from PySide6.QtWidgets import QApplication as _QApp
+        qapp = _QApp.instance()
+        for signal, slot in (
+                (getattr(qapp, "focusChanged", None), self._on_focus_changed),
+                (_QApp.clipboard().dataChanged,
+                 self._on_clipboard_changed)):
+            if signal is None:
+                continue
+            with warnings.catch_warnings():
+                # PySide warns, not raises, for a slot it no longer holds
+                warnings.simplefilter("ignore", RuntimeWarning)
+                try:
+                    signal.disconnect(slot)
+                except (RuntimeError, TypeError):
+                    pass                   # not connected (any more)
+
+    def _app_signals_live(self) -> bool:
+        """Whether a focus or clipboard change may refresh this window."""
+        from shiboken6 import isValid
+        ribbon = getattr(self, "_ribbon", None)
+        return (not getattr(self, "_left_app_signals", False)
+                and isValid(self)
+                and (ribbon is None or (isValid(ribbon)
+                                        and isValid(ribbon.tab_bar))))
+
+    def event(self, e):                                  # noqa: N802
+        if e.type() == QEvent.Type.DeferredDelete:
+            self._leave_app_signals()      # deleteLater: going for good
+        return super().event(e)
+
     def _on_focus_changed(self, _old, new) -> None:
         """Cut/Copy/Paste follow the text editor that has the keyboard,
         including its selection."""
+        if not self._app_signals_live():
+            return
         for signal in ("selectionChanged", "copyAvailable"):
             sig = getattr(new, signal, None)
             # Only a real signal: on an item view `selectionChanged` is a
@@ -1293,6 +1347,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._find_edit.selectAll()
 
     def _on_clipboard_changed(self) -> None:
+        if not self._app_signals_live():
+            return
         self._refresh_commands(self._command_state(reuse_validity=True),
                                only={"can_copy", "can_duplicate", "can_paste",
                                      "has_deletable"})
@@ -2045,7 +2101,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if event.key() == _Qt.Key.Key_Escape:
             if self._handle_escape():
                 return
+        if (event.key() == _Qt.Key.Key_F5
+                and event.modifiers() == _Qt.KeyboardModifier.NoModifier):
+            # A disabled QAction consumes no shortcut, so F5 used to do
+            # nothing at all with a model error; the tooltip was the only
+            # explanation and only a hover saw it.
+            action = getattr(self, "_run_action", None)
+            if action is not None and not action.isEnabled():
+                self._show_run_unavailable()
+                return
         super().keyPressEvent(event)
+
+    def _show_run_unavailable(self) -> None:
+        """Say in the status bar why F5 did nothing while Run is disabled."""
+        reason = str(self._run_action.property("unmetReason") or "")
+        if reason:
+            self._statusbar.showMessage(
+                f"Run is unavailable: {reason}", 6000)
+        else:
+            self._statusbar.showMessage("Run is not available right now", 6000)
 
     def changeEvent(self, event):                       # noqa: N802
         # The tips hold a keyboard grab: switching away (another window
@@ -2364,6 +2438,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.block_repair_stream_changed.connect(
             self._on_block_stream_changed)
         self._inspector.block_pm_freq_changed.connect(self._on_block_pm_freq_changed)
+        self._inspector.block_linked_value_changed.connect(
+            self._on_block_linked_value_changed)
         self._inspector.node_good_paths_changed.connect(self._on_node_good_paths_changed)
         self._inspector.clear_results_requested.connect(self._clear_results_clicked)
         self._inspector.validation_failed.connect(
@@ -3141,9 +3217,41 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if getattr(self, "_view_refresh_pending", False):
             return
         self._view_refresh_pending = True
-        QTimer.singleShot(0, self._do_view_refresh)
+        self._view_refresh_waited = QElapsedTimer()
+        self._view_refresh_waited.start()
+        QTimer.singleShot(0, self._refresh_views_when_released)
 
-    def _do_view_refresh(self):
+    def _refresh_views_when_released(self):
+        """Run the scheduled refresh, but not in the middle of a click.
+
+        Pressing the mouse takes the focus from an Inspector field, which
+        commits its edit and schedules this refresh. Rebuilding the Explorer
+        or the Inspector before the button is released would delete the
+        widget that was pressed, and the click with it (#262). The wait has
+        a limit because a window system can swallow a release.
+
+        After a click, the Explorer's rows also stay for the time of a
+        double-click: a second press on a rebuilt row would be a first one."""
+        if (QApplication.mouseButtons() != Qt.MouseButton.NoButton
+                and self._view_refresh_waited.elapsed()
+                < VIEW_REFRESH_MAX_WAIT_MS):
+            self._view_refresh_clicked = True
+            QTimer.singleShot(15, self._refresh_views_when_released)
+            return
+        clicked = getattr(self, "_view_refresh_clicked", False)
+        self._view_refresh_clicked = False
+        self._do_view_refresh(explorer=not clicked)
+        if clicked:
+            QTimer.singleShot(QApplication.doubleClickInterval(),
+                              self._refresh_explorer)
+
+    def _refresh_explorer(self):
+        try:
+            self._explorer.refresh()
+        except Exception:
+            pass
+
+    def _do_view_refresh(self, *, explorer: bool = True):
         self._view_refresh_pending = False
         if getattr(self, "_view_refresh_busy", False):
             return
@@ -3164,10 +3272,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     self._refresh_inspector()
                 except Exception:
                     pass
-            try:
-                self._explorer.refresh()
-            except Exception:
-                pass
+            if explorer:
+                self._refresh_explorer()
             # Data Tables are model-derived too. This was missing, so a
             # rename/parameter edit made in the Inspector or undone from
             # the canvas left the grid showing the old value.
@@ -3326,16 +3432,28 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if item is not None:
                 self._inspector.show_annotation(item)
 
-    def _on_block_pm_stagger_changed(self, bid: int, value: float):
-        """Original rule: PM stagger must be less than PM frequency.
-        Reject the write (and say why) instead of silently storing an
-        invalid combination."""
+    def _on_block_linked_value_changed(self, bid: int, field: str,
+                                       value: float, record: object):
+        """A PM number set with (or without) its rate link (#824)."""
+        if field == "pm_stagger" and not self._pm_stagger_ok(bid, value):
+            return
+        self._diagram_dock.view.set_block_linked_value(
+            bid, field, value, record if isinstance(record, dict) else None)
+
+    def _pm_stagger_ok(self, bid: int, value: float) -> bool:
         block = self._diagram_dock.view.blocks.get(bid)
         if block is not None and block.pm_freq and value >= block.pm_freq:
             self._statusbar.showMessage(
                 "PM stagger must be less than PM frequency", 8000)
-            return
-        self._diagram_dock.view.set_block_pm_stagger(bid, value)
+            return False
+        return True
+
+    def _on_block_pm_stagger_changed(self, bid: int, value: float):
+        """Original rule: PM stagger must be less than PM frequency.
+        Reject the write (and say why) instead of silently storing an
+        invalid combination."""
+        if self._pm_stagger_ok(bid, value):
+            self._diagram_dock.view.set_block_pm_stagger(bid, value)
 
     #: How many times the edit-during-run prompt may appear in
     #: `_EDIT_GUARD_WINDOW` before this class of dialog is considered
@@ -4570,6 +4688,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # live window, and closes it only when none are left (#206).
             notify_window_closed(self)
             self._help_viewer = None
+            self._leave_app_signals()
             event.accept()
         else:
             event.ignore()

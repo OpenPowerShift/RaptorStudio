@@ -34,6 +34,12 @@ opsmodel:WindFarm5[]
   of this chapter.
 +
 opsmodel:WindFarm6[]
+* For the second *Going further* section only: <<ch-dependency>>, and the
+  models `models/FeederRadial.rbds` and `models/FeederRing.rbds`.
++
+opsmodel:FeederRadial[]
++
+opsmodel:FeederRing[]
 
 === The story
 
@@ -359,12 +365,14 @@ not.
   cable fault takes two weeks, the feeders lose about six times as much
   energy. The ring with today's cables then saves about $13,000 a year,
   still not enough, but a full-size ring would save about $70,000 a
-  year.
+  year. With isolation in 4 hours, that falls to about $43,000
+  (<<sec-switching-time>>).
 * *An ideal ring.* The tie and its switches never fail, and the switching
   takes no time. In a real fault, finding and isolating the faulted
   section and closing the tie takes a few hours. A fault on part of a
   cable loses the whole string in the model; in reality the healthy part
-  is re-energised in hours.
+  is re-energised in hours. <<sec-switching-time>> adds the
+  switching time and the healthy part of the cable.
 * *The transformer.* Its 1 failure in 30 years covers tap-changer,
   bushing and protection outages, not only major failures. Without a loan
   unit, a replacement takes 1 to 2 years.
@@ -480,6 +488,198 @@ raptor explain MyWindFarm5.rbds -n 50 --chart capacity-sankey --chart-svg sankey
 The MCP tool `configure_system` sets `capacity`, `flow_generated` and
 `capacity_target`; `run_story` and `run_chart` (chart `capacity-sankey`)
 do the rest (<<ch-mcp>>).
+
+[[sec-switching-time]]
+=== Going further: the hours before the switch closes
+
+This section is optional. It uses the dependency of <<ch-dependency>>.
+
+In WindFarm5, a feeder fault stops six turbines until the cable is
+repaired. In WindFarm6, the ring takes over at once. A real fault does
+neither. When one section of the cable fails:
+
+. The circuit breaker at the substation opens. The whole feeder is off.
+. After about 4 hours, a crew has found the faulted section and opened the
+  switches on each side of it. The turbines *before* the fault are back.
+. The turbines *beyond* the fault wait. On a *radial* feeder, with one way
+  in, they wait for the repair, about 48 hours after the fault. On a
+  *ring*, the crew closes the tie, about 8 hours after the fault, and they
+  export through the other end.
+
+*Predict first.* The full-size ring saved $10,500 a year. If today's
+crew already isolates faults in 4 hours, does the ring save more, the
+same or less?
+
+==== Two blocks for each cable section
+
+One block has one repair time. Here one fault has two effects that end at
+different times, so each section of the cable gets two blocks:
+
+* *Cable_1* to *Cable_6* are the cable sections, and they fail. Cable_1
+  joins the substation to the first turbine, and each other section joins
+  two turbines. A failed section cuts off the turbines beyond it.
+* *Switching_1* to *Switching_6* stand in series before all the turbines,
+  inside the hierarchy *Switching*. Each means "the whole feeder is off
+  while the crew isolates this section". It never fails by itself. It
+  depends on its cable section, and a cable fault makes it fail too: an
+  *induced failure*.
+
+In <<ch-dependency>>, the dependent block went *Idle* and came back with
+its master. That is wrong here: the whole feeder would wait for the cable.
+A block with an induced failure has its own repair, so it comes back after
+4 hours, while the cable is still down.
+
+[[fig-feeder-radial]]
+.FeederRadial: a block inside Switching stops everything; a cable section stops only the towers beyond it
+image::feeder-radial-diagram.png["The first half of FeederRadial: Start, the hierarchy Switching, then Cable_1, Tower_1, Cable_2, Tower_2, Cable_3 and Tower_3 in a chain. A second link from each tower leaves the picture towards the node Export"]
+
+The figure shows the first three of the six sections. A link from every
+tower leads to the node *Export*, at the right of the model, and then to
+End.
+
+. Open `models/FeederRadial.rbds`. It is Feeder_A alone. Each node
+  *Tower_1* to *Tower_6* stands for a turbine that never fails, and its
+  link to *Export* carries at most 3,600 kW. So you see only the cable.
+. Double-click the hierarchy *Switching* to open it.
+. Click *Switching_3*.
+. In the *Inspector*, select the *Deps* tab. It is *Dependent on*
+  Cable_3, and *Failure %* is 100.
+
+[cols="3,3,3",options="header"]
+|===
+|Value |FeederRadial |FeederRing
+|Cable section, failure |Exponential, mean 210,000 h: six sections
+together fail as often as Feeder_A, about once in 4 years |The same
+|Cable section, *time until the turbines beyond it are back* |Lognormal,
+mean 48 h, sd 24 h: the cable repair |Lognormal,
+mean 8 h, sd 2 h: the tie is closed
+|Switching block, own failure |Fixed, 1,000,000 h: longer than the run, so
+never |The same
+|Switching block, repair |Lognormal, mean 4 h, sd 1 h: find and isolate
+|The same
+|===
+
+The two diagrams are the same. Only the *Repair* of the cable blocks
+changes, because it means "the time until the turbines beyond the fault
+are back". In FeederRadial they wait for the cable repair. In FeederRing
+they wait only until the tie is closed.
+
+==== Work it out by hand
+
+A fault is as likely in one section as in another. In section 1 it cuts
+off six turbines, in section 6 only one: 3.5 on average.
+
+****
+Turbine-hours lost for each fault:
+
+No isolation (WindFarm5): 6 × 48 = 288.
+
+Radial: 6 × 4 + 3.5 × (48 − 4) = 178.
+
+Ring: 6 × 4 + 3.5 × (8 − 4) = 38.
+****
+
+Hillside has two feeders with one fault each in 4 years, so half a fault
+a year. At $76 a turbine-hour, that is about $10,900, $6,800 and $1,400 a
+year.
+
+==== Run it
+
+. Press kbd:[F5].
+. In the *Results* panel, read the *Availability* card on the *Overview*
+  tab.
+. Select the *Tables* tab, then *Capacity*. Read the middle one of the
+  three *Flow loss* values, the average: it is the lost flow.
+. Do the same with `models/FeederRing.rbds`.
+
+[cols="3,2,2,2,2",options="header"]
+|===
+|One feeder, 1,000 trials of 10 years |Availability |Lost flow, by hand
+|Lost flow, simulated (SE) |Lost by two feeders, $ a year
+|No isolation (by hand only) |0.9986 |29.6 kW |— |10,900
+|Radial, isolated in 4 h |0.9997 |18.3 kW |18.6 kW (0.5) |6,800
+|Ring, tie closed in 8 h |0.9999 |3.9 kW |3.9 kW (0.1) |1,400
+|===
+
+The simulation agrees with the hand calculation within 1 SE.
+
+One model gives both measures, but they do not answer the same question.
+The availability counts an hour as down only when no turbine exports:
+about 2.8 hours a year on the radial feeder and 1.2 on the ring. The lost
+flow also counts the turbines that wait beyond the fault.
+
+WARNING: Keep k = 1 on *Export*. With k = 6 the model answers "how often
+do all six export?", but then one waiting turbine makes the system Red,
+and a Red system delivers no flow. The lost flow is then far too high:
+about 30 kW in FeederRadial, as if nobody isolated the fault. If you need
+both answers, save a second copy of the model.
+
+==== What it means for the ring
+
+Answer to the prediction: *less*. Isolation in 4 hours already saves about
+$4,000 of the $10,900 a year. The ring can save only what is left: about
+$5,400 a year, half of the $10,500 that it seemed to save. At $400,000,
+that takes more than 70 years to pay back, before the cost of the
+full-size cables.
+
+The answer to the contractor is the same, and clearer: *isolate the fault
+before you buy a cable.* That needs switches at the towers, which many
+farms already have, and a crew on call. Compare their cost with the $4,000
+a year. The last hours matter less: isolation in 2 hours, not 4, saves
+only about $200 a year more.
+
+This answer is for 48-hour repairs. With two-week repairs, the radial
+feeders lose about $45,000 a year even with isolation, and the full-size
+ring saves about $43,000 of it. Know your repair time before you decide.
+
+==== Use it in your own model
+
+The same pattern fits a system where a fault stops everything until
+somebody isolates it, and the healthy part then works again at once: a
+water main with section valves, a factory's power ring or a compressed-air
+main.
+
+First split the line into its sections: one block for each length between
+two switches, with a node after it for the load that it feeds. Then, for
+each section:
+
+. Give the section its real failure law. As its repair, give the time
+  until the things *beyond it* work again.
+. Add a switching block in series with everything that the fault trips.
+  Give it a *Fixed* life longer than the run, and the isolation time as
+  its repair.
+. Select the switching block, then the *Deps* tab in the *Inspector*.
+. Select *Dependent on:*. In the list under it, select the section. The
+  list shows the blocks of every level.
+. Under *Effects (%)*, set *Idle %* to 0 and *Failure %* to 100. The four
+  effects must add up to 100.
+. Click *Apply dependency*.
+
+.Limits of this pattern
+[NOTE]
+====
+* *One fault, two failures.* Each switching block counts a failure of its
+  own. Do not add its failures to the cable's, and give it no spares and
+  no repair cost.
+* *The ring's repair is not in the model.* The cable repair still needs a
+  crew and money. A fixed cost for each repair can stay on the cable block
+  (<<ch-cost>>). A crew, or a price per hour, cannot: the model would count
+  8 hours, not 48.
+* *One fault at a time on the ring.* A second fault before the first is
+  repaired can cut off the turbines between them. With one fault in 4
+  years and 48-hour repairs, that is rare. With repairs of months, as at
+  sea, it is not rare.
+* *The other feeder has room.* FeederRing assumes full-size cables. With
+  today's cables, the other feeder can take only one more turbine.
+* *Only cable faults.* A fault in the switchgear of a tower also stops that
+  tower until the repair, and the ring cannot bring it back.
+* *Equal sections.* Each section fails equally often. On a real farm, the
+  section from the substation is often the longest, and a fault there cuts
+  off all six turbines.
+* *Crews do not queue.* Two faults at the same time are isolated side by
+  side.
+* *Ideal switches.* The switches and the tie never fail.
+====
 
 === What you learned
 

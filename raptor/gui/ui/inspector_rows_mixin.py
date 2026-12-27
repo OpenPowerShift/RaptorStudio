@@ -331,7 +331,49 @@ class InspectorRowsMixin(_Base):
         # pos, edit)}. Written with the edit that makes the set valid, so
         # Triangular 5, 10, 15 can become 20, 30, 40 field by field; each
         # field used to be put back as soon as it broke the ordering.
+        #: {idx: (value, pos, edit, link record or None, typed text)}. A
+        #: formula is held too: with Lognormal's Mean at 0, "@Rate" in the
+        #: Mean, or any SD, was refused until the other field was valid, so
+        #: neither could be entered first (#824).
         pending: dict[int, tuple] = {}
+        # What is held, and why, stays on screen (the status bar's message
+        # went after 8 s and the field looked accepted), and it survives a
+        # redraw of the Inspector while the block's values are unchanged.
+        held_lbl = QLabel("")
+        held_lbl.setWordWrap(True)
+        from raptor.gui.resources.design_tokens import active_colour
+        held_lbl.setStyleSheet(f"color: {active_colour()['failed']};")
+        held_lbl.setVisible(False)
+        held_store: dict[str | None, dict[str, Any]] | None = getattr(
+            self, "_held_params", None)
+        if held_store is None:
+            held_store = {}
+            self._held_params = held_store
+
+        edits_by_idx: dict[int, QLineEdit] = {}
+
+        def show_held(err: str | None, released=()) -> None:
+            for entry in released:        # no longer held: its own tip
+                entry[2].setToolTip(labels[visible[entry[1]]])
+            if not pending or err is None:
+                held_lbl.setText("")
+                held_lbl.setVisible(False)
+                held_store.pop(addr_prefix, None)
+                return
+            names = ", ".join(labels[j].split(" (")[0]
+                              for j in sorted(pending))
+            text = (f"Not applied yet: {names}. {err}. Applied once the "
+                    "other fields make it valid.")
+            held_lbl.setText(text)
+            held_lbl.setVisible(True)
+            for entry in pending.values():
+                entry[2].setToolTip(text)
+            if addr_prefix is not None:
+                held_store[addr_prefix] = {
+                    "distro": distro, "values": tuple(current), "err": err,
+                    "held": {j: (e[0], e[3], e[4])
+                             for j, e in pending.items()}}
+
         # One parameter per row (not packed side-by-side): the Inspector
         # sidebar is narrow, and a 3-parameter distribution (e.g.
         # Weibull's Shape/Scale/Location) squeezed into one horizontal
@@ -339,6 +381,7 @@ class InspectorRowsMixin(_Base):
         for pos, i in enumerate(visible):
             edit = QLineEdit(current_text[pos])
             edit.setToolTip(labels[i])
+            edits_by_idx[i] = edit
             # A rate-capable field is wrapped in a container (edit + rate
             # button), so the form's label becomes the CONTAINER's buddy,
             # not the edit's, and a screen reader announced an unnamed box.
@@ -396,6 +439,9 @@ class InspectorRowsMixin(_Base):
                         str(e) if is_formula else "not a number")
                     return
                 if new_v == current[idx] and text == current_text[pos]:
+                    back = pending.pop(idx, None)
+                    if back is not None:               # typed back
+                        show_held(held_lbl.property("err"), [back])
                     return
                 own = param_error(distro, idx, new_v, use)
                 if own is not None:            # wrong whatever the others say
@@ -403,40 +449,50 @@ class InspectorRowsMixin(_Base):
                     self.validation_failed.emit(own)
                     return
                 trial = list(current)
-                for j, (pv, _p, _e) in pending.items():
-                    trial[j] = pv
+                for j, held_entry in pending.items():
+                    trial[j] = held_entry[0]
                 if new_pair is not None:
                     trial[:2] = new_pair
                 else:
                     trial[idx] = new_v
                 err = validate_distro_params(distro, trial, use)
                 if err is not None:
-                    if is_formula:             # only a plain number is held
-                        edit.setText(current_text[pos])
-                        self.validation_failed.emit(err)
-                        return
-                    pending[idx] = (new_v, pos, edit)
+                    record = None
+                    if is_formula:
+                        bare = is_bare_rate_ref(text)
+                        record = ({"rate": bare, "value": new_v}
+                                  if bare is not None
+                                  else {"expr": text, "value": new_v})
+                    pending[idx] = (new_v, pos, edit, record, text)
+                    held_lbl.setProperty("err", err)
+                    show_held(err)
                     self.validation_failed.emit(
                         f"{err}. Not applied until the other fields make "
                         f"it valid.")
                     return
                 held = {j: h for j, h in pending.items() if j != idx}
+                released = list(pending.values())
                 pending.clear()
-                for j, (pv, ppos, pedit) in held.items():
+                show_held(None, released)
+                for j, (pv, ppos, pedit, precord, _t) in held.items():
                     current[j] = pv
                     shown_current = shown_canonical()
                     entry_current = param_entry.to_entry(distro,
                                                          shown_current,
                                                          lambda_mode=lambda_mode)
                     # A number typed over a rate link unlinks it, as a
-                    # plain commit does (below).
+                    # plain commit does (below); a held formula links it.
                     paddr = addr_of(j)
-                    if paddr and self._rbd is not None and \
-                            paddr in self._rbd.formulas:
-                        old_f = self._rbd.formulas.pop(paddr)
-                        if self._stack is not None:
+                    if paddr and self._rbd is not None:
+                        old_f = self._rbd.formulas.get(paddr)
+                        if precord is None:
+                            self._rbd.formulas.pop(paddr, None)
+                        else:
+                            self._rbd.formulas[paddr] = dict(precord)
+                        new_f = self._rbd.formulas.get(paddr)
+                        if old_f != new_f and self._stack is not None:
                             self._stack.push(_FormulaCmd(
-                                self._rbd, paddr, old_f, None))
+                                self._rbd, paddr, old_f, new_f))
                     current_text[ppos] = display_text(j)
                     pedit.setText(current_text[ppos])
                 if new_pair is not None:
@@ -499,6 +555,22 @@ class InspectorRowsMixin(_Base):
                     self._pick_rate_into(e, c))
                 hl.addWidget(rate_btn)
             form.addRow(f"{use} {labels[i]}:", row_widget)
+        form.addRow(held_lbl)
+        # Values held before the Inspector was redrawn come back, as long as
+        # the block still has the values they were held against.
+        kept = held_store.get(addr_prefix) if addr_prefix is not None else None
+        if kept and (kept["distro"] != distro
+                     or kept["values"] != tuple(current)):
+            held_store.pop(addr_prefix, None)
+            kept = None
+        for j, (pv, precord, ptext) in (kept or {}).get("held", {}).items():
+            if j in edits_by_idx:
+                pending[j] = (pv, visible.index(j), edits_by_idx[j],
+                              precord, ptext)
+                edits_by_idx[j].setText(ptext)
+        if kept and pending:
+            held_lbl.setProperty("err", kept["err"])
+            show_held(kept["err"])
 
         # --- Update Statistics (legacy parity):
         # mean/stdev of this distribution's committed params, shown as
@@ -582,7 +654,7 @@ class InspectorRowsMixin(_Base):
             commit_fn()
 
     def _float_row(self, form: QFormLayout, label: str, value: float, on_commit,
-                   is_time: bool = False):
+                   is_time: bool = False, *, link: tuple[str, Any] | None = None):
         """A single editable numeric field -- same commit/revert shape as
         `_distribution_params_row`'s per-field logic, just for one value instead of
         three (e.g. PM Frequency, not a 3-param distribution row).
@@ -593,7 +665,14 @@ class InspectorRowsMixin(_Base):
         override is set) instead of the raw stored number, converting on
         the way in and out. Callers with a non-time value (percentages,
         counts) leave this False, which also means no unit suffix is added
-        to `label`."""
+        to `label`.
+
+        `link=(addr, on_link)` makes it a rate field, as the distribution
+        parameters are: it takes ``@Rate`` or a formula as well as a
+        number, has the 📎 rate button, and shows the link
+        (``RbdFile.formulas[addr]``) instead of its number. A commit calls
+        `on_link(value, record)`: `record` is the new link, or None for a
+        typed number, which unlinks a linked field (#824)."""
         from raptor.core.units_conv import native_to_display, display_to_native
         native_units = getattr(self, "_units_str", "") or ""
         display_unit = getattr(self, "_display_unit", None) if is_time else None
@@ -605,12 +684,66 @@ class InspectorRowsMixin(_Base):
                 if is_time else v
 
         last_committed = {"value": value}
-        edit = QLineEdit(f"{to_shown(value):.6g}")
+
+        def link_record() -> dict | None:
+            if link is None or self._rbd is None:
+                return None
+            record = (getattr(self._rbd, "formulas", None) or {}).get(link[0])
+            return record if isinstance(record, dict) else None
+
+        def shown_text() -> str:
+            record = link_record()
+            if record and record.get("rate") is not None:
+                return f"@{record['rate']}"
+            if record and record.get("expr") is not None:
+                return str(record["expr"])
+            return f"{to_shown(last_committed['value']):.6g}"
+
+        edit = QLineEdit(shown_text())
         edit.setAccessibleName(shown_label)
-        edit.setValidator(QDoubleValidator())
+        if link is None:
+            edit.setValidator(QDoubleValidator())
+        else:
+            from raptor.gui.ui.rates_dialog import attach_rate_autocomplete
+            attach_rate_autocomplete(
+                edit, lambda: [r.get("name", "") for r in
+                               (getattr(self._rbd, "rates", None) or [])])
+
+        def commit_link(text: str) -> None:
+            assert link is not None
+            from raptor.core.expr_eval import (
+                ExpressionError, is_bare_rate_ref, resolve)
+            if text == shown_text():
+                return
+            record: dict | None
+            try:
+                new_v = display_to_native(float(text), native_units,
+                                          display_unit) \
+                    if is_time else float(text)
+                record = None
+            except ValueError:
+                try:
+                    new_v = resolve(text, getattr(self._rbd, "rates", None))
+                except ExpressionError as e:
+                    edit.setText(shown_text())
+                    self.validation_failed.emit(str(e))
+                    return
+                bare = is_bare_rate_ref(text)
+                record = ({"rate": bare, "value": new_v} if bare is not None
+                          else {"expr": text, "value": new_v})
+            if record is None and link_record() is None \
+                    and new_v == last_committed["value"]:
+                edit.setText(shown_text())
+                return
+            last_committed["value"] = new_v
+            link[1](new_v, record)
+            edit.setText(shown_text())
 
         def commit():
             text = edit.text().strip()
+            if link is not None:
+                commit_link(text)
+                return
             try:
                 raw = float(text)
             except ValueError:
@@ -625,12 +758,31 @@ class InspectorRowsMixin(_Base):
             on_commit(new_v)
 
         edit.editingFinished.connect(commit)
-        form.addRow(shown_label + ":", edit)
+        field: QWidget = edit
+        if link is not None:
+            field = QWidget()
+            hl = QHBoxLayout(field)
+            hl.setContentsMargins(0, 0, 0, 0)
+            hl.setSpacing(4)
+            hl.addWidget(edit, 1)
+            rate_btn = QPushButton("📎")
+            rate_btn.setSizePolicy(QSizePolicy.Policy.Fixed,
+                                   QSizePolicy.Policy.Fixed)
+            rate_btn.setAccessibleName(
+                f"Use a saved rate or formula for {label}")
+            rate_btn.setToolTip(
+                "Use a saved rate, or type a formula (e.g. "
+                "\"0.00015 * 20000 / 8760  # 0.00015 fail/km, "
+                "20000 km/yr\")")
+            rate_btn.clicked.connect(
+                lambda _c=False: self._pick_rate_into(edit, commit))
+            hl.addWidget(rate_btn)
+        form.addRow(shown_label + ":", field)
         # Long labels must wrap, not force the tab wide: the PM tab's
         # "At start-up, PM cycle has already elapsed (hours):" row would
         # otherwise make the narrow Inspector dock sprout a horizontal
         # scrollbar.
-        lbl = form.labelForField(edit)
+        lbl = form.labelForField(field)
         if isinstance(lbl, QLabel):
             lbl.setWordWrap(True)
         return edit

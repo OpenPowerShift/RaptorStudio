@@ -270,3 +270,16 @@ class DataTablesEditMixin(_Base):
             lambda k: req(self._view).set_block_pm_freq(k, value) or True)
         self.model_edited.emit()
         return True
+
+    def _set_pm_linked(self, bid: int, value: float,
+                       record: dict | None) -> bool:
+        """PM Frequency set with its rate link, or unlinked by a typed
+        number, on this row or every selected row (#824)."""
+        shown = (f"@{record['rate']}" if record and "rate" in record
+                 else str(record["expr"]) if record else f"{value:g}")
+        self._apply_rows(
+            bid, "PM Frequency", shown,
+            lambda k: req(self._view).set_block_linked_value(
+                k, "pm_freq", value, record) or True)
+        self.model_edited.emit()
+        return True

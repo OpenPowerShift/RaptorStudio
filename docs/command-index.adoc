@@ -15,7 +15,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-help-about,About>> |*Help ▸ Support* |Shows the version number, the credits and the licences.
 |<<cmd-arrange-actual-size,Actual Size (100%)>> |<<cmd-view-command-search,Run a Command>> |Draws the diagram at 100 % zoom.
 |<<cmd-model-add-block,Add Block>> |*Model ▸ Build* |Places a block, the element that can fail and be repaired.
-|<<cmd-model-add-event,Add Event>> |*Model ▸ Build* |Places an event: something that is tried once in each trial and either works or does not, such as a standby generator that must start when it is called, or a rocket stage that must separate.
+|<<cmd-model-add-event,Add Event>> |*Model ▸ Build* |Places an event: something that is tried once in each trial and either works or does not, such as a transfer switch at one demand, or a rocket stage that must separate.
 |<<cmd-model-add-hier,Add Hierarchy>> |*Model ▸ Build* |Places an empty hierarchy: one oval that stands for a whole diagram of its own, with an In and an Out marker.
 |<<cmd-model-add-node,Add Node>> |*Model ▸ Build* |Places a node, the element that joins or splits paths.
 |<<cmd-view-advisor-toggle,Advisor>> |*View ▸ Panels* |Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it.

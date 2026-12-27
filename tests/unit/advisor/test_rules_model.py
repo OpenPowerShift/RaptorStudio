@@ -86,6 +86,70 @@ def test_M_STR_003_silent():
     assert "M-STR-003" not in rules_fired(series_spec(block("A"), block("B")))
 
 
+def _switchover_spec(auto: float, manual: float, cold: int = 1,
+                     prob: float = 0.97) -> dict:
+    """Two sets into a cold-standby node, with the A link's switch times."""
+    return {
+        "blocks": [block("A"), block("B")],
+        "nodes": [{"name": "Start", "type": 1},
+                  {"name": "Source_Select", "type": 2, "k": 1,
+                   "cold_standby": cold, "k_star": 1 if cold else 2},
+                  {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"},
+                  {"from": "Start", "to": "B"},
+                  {"from": "A", "to": "Source_Select",
+                   "auto_time": auto, "man_time": manual, "a_prob": prob},
+                  {"from": "B", "to": "Source_Select",
+                   "auto_time": 0.5, "man_time": 1},
+                  {"from": "Source_Select", "to": "End"}],
+        "experiment": {"trials": 200, "termination_type": "TimeSim",
+                       "term_condition": 8760},
+    }
+
+
+def test_M_STR_004_fires_when_automatic_start_is_slower_than_manual():
+    """#763: Auto Time 10 h against Manual Time 1 h is a units slip."""
+    f = one(_switchover_spec(10, 1), "M-STR-004")
+    assert f.severity == "warning" and f.basis == "exact"
+    assert f.targets[0].kind == "link"
+    assert f.targets[0].name == "A → Source_Select"
+    assert f.targets[0].path().endswith(".auto_time")
+    # Show needs something selectable: the node with the switchover table
+    assert [(t.kind, t.name) for t in f.targets[1:]] == [("node", "Source_Select")]
+    assert "10 h automatically" in f.message and "1 h by hand" in f.message
+    assert f.evidence == {"auto_time": 10.0, "manual_time": 1.0}
+
+
+def test_M_STR_004_silent():
+    assert "M-STR-004" not in rules_fired(_switchover_spec(0.5, 1))
+    assert "M-STR-004" not in rules_fired(_switchover_spec(1, 1))
+    # Manual Time 0 is an immediate manual switch (or -1 is none), not a
+    # slower automatic start; only a positive manual time is compared.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(2, 0))
+    assert "M-STR-004" not in rules_fired(_switchover_spec(2, -1))
+    # The engine reads the times of a cold-standby node's paths only.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, cold=0))
+    # An automatic start that never fails never uses the Manual Time.
+    assert "M-STR-004" not in rules_fired(_switchover_spec(10, 1, prob=1))
+
+
+def test_M_STR_004_and_the_colleagues_two_unit_mistakes():
+    """Chapter 20: Hospital3 has 10 s and 60 min typed in hours. The rule
+    compares the two, so it is silent until Manual Time is put right."""
+    from pathlib import Path
+    from raptor.core.fileio.rbds import load_rbds
+    path = Path(__file__).resolve().parents[3] / "new_docs" / "models" / "Hospital3.rbds"
+    rbd = load_rbds(str(path))
+    assert "M-STR-004" not in {f.rule for f in advise_model(rbd)}
+    for row in rbd.sections["LINK_DATA"].rows:
+        if float(row["ManTime"]) == 60:
+            row["ManTime"] = "1"
+    found = [f for f in advise_model(rbd) if f.rule == "M-STR-004"]
+    assert [f.targets[0].name for f in found] == [
+        "Gen_A → Source_Select", "Gen_B → Source_Select",
+        "Gen_C → Source_Select"]
+
+
 # ---- data ----------------------------------------------------------------------
 
 def test_M_DAT_001_fires_once_for_all_default_blocks():
@@ -300,6 +364,29 @@ def test_M_RES_005_fires_and_is_silent():
 
 
 # ---- preventive maintenance ----------------------------------------------------
+
+def test_M_PM_006_fires_and_is_silent():
+    triggers = [{"name": "Test_A"}]
+    pm = {"uses_pm": 1, "pm_freq": 730}
+    f = one(series_spec(block("A", **pm), triggers=triggers), "M-PM-006")
+    assert "Test_A" in f.message and f.severity == "advice"
+    used = block("A", **pm, pm_triggered=1, pm_trigger="Test_A")
+    assert "M-PM-006" not in rules_fired(series_spec(used, triggers=triggers))
+    # A name left on a block that is not triggered, or has no PM, is no use.
+    for stale in ({**pm, "pm_triggered": 0}, {"uses_pm": 0, "pm_triggered": 1}):
+        left = block("A", **stale, pm_trigger="Test_A")
+        assert "M-PM-006" in rules_fired(series_spec(left, triggers=triggers))
+
+
+def test_M_PM_006_finds_the_colleagues_three_triggers():
+    """The Advisor and Project Health agree on the unused triggers (#763)."""
+    from pathlib import Path
+    from raptor.core.fileio.rbds import load_rbds
+    models = Path(__file__).resolve().parents[3] / "new_docs" / "models"
+    names = [[f.targets[0].name for f in advise_model(load_rbds(str(models / m)))
+              if f.rule == "M-PM-006"] for m in ("Hospital3.rbds", "Hospital3Fixed.rbds")]
+    assert names == [["Test_A", "Test_B", "Test_C"], []]
+
 
 def test_M_PM_001_fires_and_is_silent():
     f = one(series_spec(block("A", WEAROUT, uses_pm=True, pm_freq=10000)), "M-PM-001")

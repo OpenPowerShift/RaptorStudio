@@ -635,6 +635,7 @@ def change_node_state(
     weak_analysis: bool = False,
     is_start_or_end_node: bool = False,
     hiers_by_id: dict[int, RBDHier] | None = None,
+    phase_change_in_progress: bool = False,
 ) -> tuple[int, int, int, int, int]:
     """Port of `ChangeNodeState`'s status-assignment, weak-link-time
     bookkeeping, and
@@ -673,7 +674,9 @@ def change_node_state(
         # Raptor 7 -- Down or NodePM forfeits this node's
         # mission credit. Sits OUTSIDE the `typeNode<>1` guard below in
         # source too, and has no `missionStatus` test of its own.
-        if new_status in (NodeStatus.DOWN, NodeStatus.PM):
+        # A node that goes Down during a phase change may come back before the change
+        # settles, so the phase change decides (`NodeFailureGroup`, `cascade_phase.py`).
+        if new_status is NodeStatus.PM or (new_status is NodeStatus.DOWN and not phase_change_in_progress):
             stats.mission_bool = False
     if weak_analysis and not is_start_or_end_node:
         status_time = sim_time - node.state_start_time

@@ -267,8 +267,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: button when the view does the latter -- without it the button
     #: stayed lit and the next click placed another shape.
     tool_mode_changed = Signal(str)
-    #: New blocks that were given a stream pair another block already
-    #: uses, because all 49 were taken (Separate Streams, #292).
+    #: New blocks left on the common stream because all 49 stream pairs
+    #: were taken (Separate Streams, #292).
     streams_reused = Signal(int)
     #: Preferences ▸ Working ▸ New blocks (separate streams); read by
     #: `AddCmd`.

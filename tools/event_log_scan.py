@@ -19,7 +19,7 @@ running it once from a `git worktree` of the previous commit:
 2026-09-23 figures: 125/1690 runs differed at dfa3c3c, 66 after
 f5f7d2c/caa9fff; 147/2113 once split-layout fixtures (input under
 tests/fixtures/) and the imported ReleaseProbe captures were included.
-The fully byte-exact subset is pinned by tests/unit/test_event_log_fidelity.py. Takes several minutes; don't run it alongside the pytest
+They are all pinned by tests/unit/test_event_log_fidelity.py. Takes several minutes; don't run it alongside the pytest
 engine tier (CPU contention trips conftest's silent 25 s watchdog).
 """
 from __future__ import annotations

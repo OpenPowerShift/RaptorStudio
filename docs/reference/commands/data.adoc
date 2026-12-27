@@ -124,7 +124,7 @@ A _stream_ is a sequence of random numbers from which blocks take their failure 
 
 *Why it helps.* Blocks on a shared stream take turns to take numbers from it, so changing one block shifts the numbers the others get. With separate streams, a change to one block disturbs the rest much less, and comparisons of two designs run with the same seed are less noisy.
 
-*What to expect.* The results change, because the random numbers change, but only by as much as a different seed would change them. They no longer match earlier results. Raptor 7 gives the same new results if you open the saved model there. There are streams for 49 blocks. After that streams are shared again, which is still valid, but those blocks lose the benefit.
+*What to expect.* The results change, because the random numbers change, but only by as much as a different seed would change them. They no longer match earlier results. Raptor 7 gives the same new results if you open the saved model there. There are streams for 49 blocks. Any further blocks use the common stream and take turns on it, which is still valid, but those blocks lose the benefit.
 
 To try it without changing the model, use *Streams* in the Run panel.
 

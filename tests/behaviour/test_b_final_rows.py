@@ -956,7 +956,8 @@ def test_a_deferred_pm_is_released_at_the_next_non_mission_boundary() -> None:
     Expected: the PM at 40 goes ahead; the one at 55 defers, the grant at
     80 is inside a mission so the resource goes straight back, and the
     release at the boundary at 90 writes `PM_is_due` from that
-    `Returned` row. The run ends at 100 with the block still `Good`.
+    `Returned` row. The run ends at 100, as `A`'s life does: the failure
+    ends its deferred request, though a crew is freed at that instant.
 
     Source: raptor/core/engine/block_lifecycle.py:2197-2250 (the deferral gate
     and its `PM_is_due` row) (`_misdefer_give_back`),
@@ -1037,10 +1038,10 @@ def test_a_deferred_pm_is_released_at_the_next_non_mission_boundary() -> None:
         (100.0, 'Block', 'H', 'Repairing', 'Repaired'),
         (100.0, 'Block', 'H', 'Repaired', 'Good'),
         (100.0, 'Node', 'Join', 'Degraded', 'Good'),
-        (100.0, 'Block', 'A', 'pmReqDefer', 'Resources'),
-        (100.0, 'Block', 'A', 'Resources', 'PM'),
+        (100.0, 'Block', 'A', 'pmReqDefer', 'Failed'),
+        (100.0, 'Block', 'A', 'Failed', 'Repairing'),
         (100.0, 'Node', 'Join', 'Good', 'Degraded'),
-        (100.0, 'Block', 'A', 'PM', 'Done'),
+        (100.0, 'Block', 'A', 'Repairing', 'Done'),
         (100.0, 'Block', 'H', 'Good', 'Done'),
         (100.0, 'System', 'Simulation_Terminate', '--', '--'),
     ])

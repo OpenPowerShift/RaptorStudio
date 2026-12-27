@@ -12,8 +12,8 @@ Three places give blocks failure and repair streams of their own:
   on the engine's copy (`own_streams.separated_for_run`); the model is not
   edited.
 
-There are 49 pairs; after that the least-used are reused. The rules live
-in `raptor.core.edit.own_streams`.
+There are 49 pairs; blocks after that use the common stream. The rules
+live in `raptor.core.edit.own_streams`.
 """
 from __future__ import annotations
 
@@ -44,80 +44,48 @@ def sys_streams_of(rbd: Any) -> tuple[int, ...]:
     return own_streams.parse_sys_streams(row.get("SysStreamsArray"))
 
 
-def _reuse_note(reused: int, pairs: int) -> str:
-    return (f"{reused} block(s) share a stream pair with another block "
+def _reuse_note(shared: int, pairs: int) -> str:
+    return (f"{shared} block(s) use the common stream "
             f"(there are {pairs} pairs)")
 
 
-def _final_sharing(blocks, events, sys_streams, plan=None) -> int:
-    """How many blocks share a stream pair in the final model.
+def _on_shared_stream(blocks, plan=None) -> int:
+    """How many blocks draw from a System stream once *plan* is applied."""
+    plan = plan or {}
+    return sum(1 for bid, fail, repair in blocks
+               if max(plan.get(bid, (fail, repair))) > own_streams.SYSTEM_BASE)
 
-    *plan* is the pairs to apply; blocks not in it keep their current
-    pair. A pair used by two blocks is shared by BOTH of them, which is
-    what the dialog and status bar promise -- counting pairs would say 7
-    when 14 blocks are affected past the 49-pair capacity (#460). Events
-    occupy a stream too, so a block colliding with an event shares it.
+
+def _plan_changes(blocks, in_use, sys_streams):
+    """The plan with every block that would not actually change removed,
+    and how many of `blocks` are left on the common stream.
+
+    `plan_all` returns entries for blocks that are on the common stream
+    already (a repeated run past the 49 pairs); asking about those would
+    promise work that the apply step then skips. `in_use` is every stream
+    drawn from outside `blocks`: events, and blocks on other levels.
     """
-    final = {bid: (plan.get(bid) if plan is not None else None)
-             or (fail, repair)
-             for bid, fail, repair in blocks}
-    users: dict[int, set[int]] = {}
-    for bid, pair in final.items():
-        for stream in pair:
-            entry = own_streams.seed_entry(stream, sys_streams)
-            if entry is not None:
-                users.setdefault(entry, set()).add(bid)
-    event_entries = {
-        entry for entry in (own_streams.seed_entry(stream, sys_streams)
-                            for stream in events)
-        if entry is not None
-    }
-    candidates = plan if plan is not None else final
-    shared = 0
-    for bid in candidates:
-        for stream in final[bid]:
-            entry = own_streams.seed_entry(stream, sys_streams)
-            if entry is None:
-                continue
-            if entry in event_entries or len(users.get(entry, ())) > 1:
-                shared += 1
-                break
-    return shared
-
-
-def _sharing_in_plan(plan, blocks, events, sys_streams) -> int:
-    """How many blocks in *plan* end up sharing a stream pair."""
-    return _final_sharing(blocks, events, sys_streams, plan)
-
-
-def _plan_changes(blocks, events, sys_streams):
-    """The plan with every block that would not actually change removed.
-
-    `plan_all` can return entries for a block whose assigned pair is its
-    current pair (a repeated run past the 49 pairs); asking about those
-    would promise work that the apply step then skips.
-    """
-    plan, _reused = own_streams.plan_all(blocks, events, sys_streams)
+    plan, _shared = own_streams.plan_all(blocks, in_use, sys_streams)
     current = {bid: (fail, repair) for bid, fail, repair in blocks}
     plan = {bid: pair for bid, pair in plan.items()
             if current.get(bid) != pair}
-    return plan, _sharing_in_plan(plan, blocks, events, sys_streams)
+    return plan, _on_shared_stream(blocks, plan)
 
 
 def _scope_line(label: str, count: int, reused: int) -> str:
-    sharing = f", {reused} sharing a pair" if reused else ""
+    sharing = f", {reused} on the common stream" if reused else ""
     return f"{label}: {count} block(s) change{sharing}."
 
 
-def _no_plan_message(blocks, events, sys_streams) -> str:
+def _no_plan_message(blocks) -> str:
     """What to say when there is nothing left to change.
 
-    Past the 49-pair capacity some blocks still share; saying "every block
-    already has separate streams" would be false (#460)."""
-    still = _final_sharing(blocks, events, sys_streams)
+    Past the 49-pair capacity some blocks stay on the common stream; saying
+    "every block already has separate streams" would be false (#460)."""
+    still = _on_shared_stream(blocks)
     if still:
         return (f"No further separation is possible; {still} block(s) still "
-                "share a stream pair")
+                "use the common stream")
     return "Every block already has separate random streams"
 
 
@@ -141,8 +109,8 @@ def _confirmation_text(level_count: int, level_reused: int, pairs: int, *,
         lines.append(_scope_line("On this level only", level_count,
                                  level_reused))
     else:
-        sharing = (f", so {level_reused} will share a pair with another "
-                   "block" if level_reused else
+        sharing = (f", so {level_reused} will use the common stream"
+                   if level_reused else
                    ", enough for every changing block to have its own")
         lines.append(f"{level_count} block(s) will change; there are "
                      f"{pairs} stream pairs{sharing}.")
@@ -186,12 +154,15 @@ class OwnStreamsMixin(_Base):
         view = self._diagram_dock.view
         current_blocks = [(bid, int(b.fail_stream), int(b.repair_stream))
                           for bid, b in sorted(view.blocks.items())]
-        current_events = [int(e.fail_stream) for e in view.events.values()]
+        # A pair used on another level is not free for this one: two blocks
+        # on one pair draw the same numbers.
+        elsewhere = [s for bid, fail, repair in self._all_model_blocks()
+                     if bid not in view.blocks for s in (fail, repair)]
+        in_use = self._all_model_events() + elsewhere
         sys_streams = sys_streams_of(self._rbd)
 
         # A model with hierarchies usually wants the whole model done at
-        # once: planning one level at a time restarts from scratch and
-        # hands the next level the same pairs again.
+        # once: one level at a time leaves the later ones no pairs.
         hiers = (getattr(self._rbd, "sections", {}) or {}).get(
             "HIERARCHY_DATA")
         hier_rows = list(hiers.rows) if hiers is not None else []
@@ -200,25 +171,21 @@ class OwnStreamsMixin(_Base):
         # Plan before asking (#460): the dialog can only state what will
         # happen, and a run with nothing to change must not ask at all.
         level_plan, level_reused = _plan_changes(
-            current_blocks, current_events, sys_streams)
+            current_blocks, in_use, sys_streams)
         all_blocks: list[tuple[int, int, int]] = []
-        all_events: list[int] = []
         all_plan: dict[int, tuple[int, int]] = {}
         all_reused = 0
         if has_hierarchies:
             all_blocks = self._all_model_blocks()
-            all_events = self._all_model_events()
             all_plan, all_reused = _plan_changes(
-                all_blocks, all_events, sys_streams)
+                all_blocks, self._all_model_events(), sys_streams)
             if not all_plan:
                 self._statusbar.showMessage(
-                    _no_plan_message(all_blocks, all_events, sys_streams),
-                    8000)
+                    _no_plan_message(all_blocks), 8000)
                 return
         elif not level_plan:
             self._statusbar.showMessage(
-                _no_plan_message(current_blocks, current_events,
-                                 sys_streams), 8000)
+                _no_plan_message(current_blocks), 8000)
             return
 
         pairs = own_streams.capacity(sys_streams)
@@ -242,8 +209,7 @@ class OwnStreamsMixin(_Base):
                 plan, reused = level_plan, level_reused
                 if not plan:
                     self._statusbar.showMessage(
-                        _no_plan_message(current_blocks, current_events,
-                                         sys_streams), 8000)
+                        _no_plan_message(current_blocks), 8000)
                     return
         else:
             if not dialogs.question_box(
@@ -287,5 +253,5 @@ class OwnStreamsMixin(_Base):
     def _on_streams_reused(self, count: int) -> None:
         pairs = own_streams.capacity(sys_streams_of(self._rbd))
         self._statusbar.showMessage(
-            f"New block streams rolled over: {_reuse_note(count, pairs)}",
+            f"No stream pairs left: {_reuse_note(count, pairs)}",
             10000)

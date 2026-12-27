@@ -65,19 +65,21 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch11-capacity",
         "ch12-cost",
         "ch-capstone-windfarm",
-        "ch-capstone-line",
     ],
     "user-guide-analysis": [
         "ch13-weaklink",
         "ch-drivers",
         "ch-testing-fixes",
         "ch-advisor",
+        "ch-debugger",
+        "ch-capstone-hospital",
         "ch-events",
         "ch-phasing",
-        "ch14-capstone",
-        "ch15-debugger",
-        "ch16-mcp",
         "ch-capstone-flight",
+        "ch-cli",
+        "ch-model-management",
+        "ch16-mcp",
+        "ch-capstone-solar",
     ],
     "user-guide-appendices": [
         "appendix-glossary",
@@ -267,7 +269,8 @@ MODULE_INTROS = {
     "user-guide-analysis": (
         "Turn results into decisions: weak links, events, mission phases, "
         "a data centre built to a target, the stepping debugger, the MCP "
-        "server, the Advisor, downtime attribution and the flight capstone."
+        "server, the Advisor, downtime attribution, and the flight and "
+        "solar-farm capstones."
     ),
     "user-guide-appendices": (
         "The glossary, the IEC 61078 position statement and the developer "
@@ -859,8 +862,6 @@ def write_module_index(module: str, pages: list[Page]) -> None:
 #: send a reader who wants to learn the model.
 EXPLICIT_MODEL_CHAPTERS = {
     "CarCare0": "ch09-preventive.adoc",
-    "DC1": "ch14-capstone.adoc",
-    "ProdLine0": "ch-capstone-line.adoc",
 }
 
 

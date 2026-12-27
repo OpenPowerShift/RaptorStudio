@@ -1045,6 +1045,9 @@ class LibraryDock(QWidget):
         buffer += paste_special.comment_items(rbd, buffer)
         from raptor.core import tags as tag_model
         buffer += tag_model.buffer_items(rbd, buffer)
+        # and the rate links, with the rates they use (#824)
+        from raptor.core import rate_links
+        buffer += rate_links.buffer_items(rbd, buffer)
         try:
             part = assembly_from_buffer(buffer, name=name,
                                         category=dialog.category.text().strip())

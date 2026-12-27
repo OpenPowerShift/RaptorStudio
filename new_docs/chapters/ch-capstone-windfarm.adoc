@@ -466,8 +466,8 @@ energy.
 * The largest risk to a guarantee can be outside the contractor's work.
   Put in the scope only what the contractor maintains.
 
-Next chapter: one more capstone, a bottling line that pays for its
-spares (<<ch-capstone-line>>).
+Next part: when the model says the farm is down, which part do you
+blame (<<ch-weaklink>>)?
 
 === Going further: the options from the command line
 

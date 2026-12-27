@@ -160,7 +160,9 @@ _DOC_ALIASES: dict[str, Path] = {
     "crane": CHAPTERS / "ch-crews.adoc",
     "logistics": CHAPTERS / "ch-crews.adoc",
     "logistics-delay": CHAPTERS / "ch-crews.adoc",
-    "mcp": MCP_GUIDE,
+    # "mcp" and "guide" mean the MCP server guide (setup, options, task
+    # recipes): the User Guide chapter, `mcp-guide`, no longer has the setup
+    "mcp": MCP_DOCS,
     "mcp-guide": MCP_GUIDE,
     "mcp_guide": MCP_GUIDE,
     "mcp-docs": MCP_DOCS,
@@ -168,7 +170,7 @@ _DOC_ALIASES: dict[str, Path] = {
     "mcp-server-guide": MCP_DOCS,
     "mcp-reference": MCP_REFERENCE,
     "mcp_reference": MCP_REFERENCE,
-    "guide": MCP_GUIDE,
+    "guide": MCP_DOCS,
 }
 
 
@@ -176,8 +178,9 @@ def read_doc(name: str) -> dict[str, str]:
     """Return ``{name, file, text}`` for a named documentation source.
 
     *name* may be ``rbds`` (the format guide), ``mcp-docs`` (the human
-    setup guide), ``mcp-reference`` (the generated tool catalogue),
-    ``mcp-guide`` (the tutorial chapter), a chapter stem such as
+    setup guide; also ``mcp`` and ``guide``), ``mcp-reference`` (the
+    generated tool catalogue), ``mcp-guide`` (the User Guide chapter on
+    working with an assistant), a chapter stem such as
     ``ch11-capacity``, a chapter title fragment, or a repo-relative path
     under ``docs/``/``new_docs/``.
     """

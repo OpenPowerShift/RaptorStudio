@@ -848,16 +848,23 @@ class ElementEditMixin(_Base):
         finally:
             store.pop(oid, None)
             self._stack, self._loading = real, loading
-            # `RowEditCmd` drops the broken rate links itself, undoably
+            # A link the edit set or cleared (a field linked to a rate)
+            # goes in the command; `RowEditCmd` drops the broken rate links
+            # itself, undoably.
+            after = dict(formulas or {})
+            changed = {key: (links.get(key), after.get(key))
+                       for key in set(links) | set(after)
+                       if links.get(key) != after.get(key)}
             if formulas is not None and formulas != links:
                 formulas.clear()
                 formulas.update(links)
         new = dict(row)
         row.clear()
         row.update(old)
-        if new == old:
+        if new == old and not changed:
             return bool(result)
-        self._stack.push(RowEditCmd(self, kind, oid, section, old, new, text))
+        self._stack.push(RowEditCmd(self, kind, oid, section, old, new, text,
+                                    links=changed))
         return True
 
     def _apply_rename(self, kind: str, oid: int, name: str):
@@ -1161,6 +1168,37 @@ class ElementEditMixin(_Base):
             return
         self._stack.push(ParamsCmd(self, "costs", block_id, old_value,
                                    list(values)))
+
+    #: Block numbers a rate can drive from the Inspector and the Data
+    #: Tables beside the distribution parameters: field -> (`ParamsCmd`
+    #: arm, block attribute, file column). The formula key is
+    #: ``block:<id>:<column>``, as the API and `propagate_rates` read it.
+    LINKABLE_BLOCK_FIELDS = {
+        "pm_freq": ("PM frequency", "pm_freq", "PMFreq"),
+        "pm_stagger": ("PM stagger", "pm_stagger", "PMStaggerTime"),
+    }
+
+    def set_block_linked_value(self, block_id: int, field: str,
+                               value: float, record: dict | None) -> bool:
+        """Set a block number and its rate link in one undo step.
+
+        `record` is the link (``{"rate": name, "value": v}`` or ``{"expr":
+        text, "value": v}``), or None for a plain number, which unlinks
+        the field if it was linked."""
+        from raptor.gui.ui.diagram_commands import LinkedValueCmd
+        block = self.blocks.get(block_id)
+        if block is None or field not in self.LINKABLE_BLOCK_FIELDS:
+            return False
+        what, attr, column = self.LINKABLE_BLOCK_FIELDS[field]
+        key = f"block:{block_id}:{column}"
+        formulas = getattr(self._rbd_ref, "formulas", None) or {}
+        old_record = formulas.get(key)
+        old = getattr(block, attr)
+        if value == old and (record or None) == (old_record or None):
+            return False
+        self._stack.push(LinkedValueCmd(self, what, block_id, old, value,
+                                        key, old_record, record))
+        return True
 
     def set_block_pm_stagger(self, block_id: int, value: float):
         if block_id not in self.blocks:
