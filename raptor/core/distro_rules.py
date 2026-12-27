@@ -144,6 +144,34 @@ def undrawable_error(distro: int, values: list[float], use: str,
     return None
 
 
+def has_negative(distro: int, values: list[float]) -> bool:
+    """Whether one of the law's own parameters is negative. No parameter of
+    any distribution may be, a location included (`CheckValidInput`)."""
+    return any(label and v < 0.0 for label, v in
+               zip(DISTRO_PARAM_LABELS.get(distro, ()), values))
+
+
+def delay_error(distro: int, values: list[float], use: str) -> str | None:
+    """`validate_distro_params` for a delay or a PM duration, which Raptor 7
+    checks with the same rules, without the refusals that change nothing: a
+    mean, scale or standard deviation of 0 is no delay or no spread, and a
+    value past the field's upper limit is only long. Everything else (a
+    negative parameter, a minimum above its maximum, a probability of 2)
+    used to run and give a wrong answer."""
+    labels = DISTRO_PARAM_LABELS.get(distro, ("", "", ""))
+    counts = _DRAW_COUNTS.get(distro, ())
+    eased = list(values)
+    for i, (label, v) in enumerate(zip(labels, values)):
+        if label.lower() in ("mean", "scale", "standard dev") and v >= 0.0:
+            eased[i] = max(v, 0.000001)
+        if eased[i] > _LIMIT and i not in counts:
+            eased[i] = _LIMIT
+    if distro in (9, 10) and not any(values[:2]):
+        return None
+    return (validate_distro_params(distro, eased, use)
+            or undrawable_error(distro, values, use))
+
+
 def param_error(distro: int, idx: int, v: float, use: str,
                 units: str | None = None) -> str | None:
     """The rules `validate_distro_params` applies to ONE parameter on its
@@ -166,7 +194,10 @@ def param_error(distro: int, idx: int, v: float, use: str,
     if v > MAX_DRAW_COUNT and idx in _DRAW_COUNTS.get(distro, ()):
         return draw_count_error(distro, [0.0] * idx + [v], use)
     key = label.lower()
-    if key in ("mean", "scale", "n trials", "standard dev", "shape", "shape2"):
+    if distro == 8 and idx == 0:         # Raptor 7 allows a Normal mean of 0
+        if v < 0.0:
+            return f"{use} Mean must be greater than or equal to 0"
+    elif key in ("mean", "scale", "n trials", "standard dev", "shape", "shape2"):
         if v < 0.000001:
             return f"{use} {label} must be greater than or equal to 0.000001"
         if key == "n trials" and float(round(v)) != v:
@@ -203,10 +234,7 @@ def validate_distro_params(distro: int, values: list[float], use: str,
         if err is not None:
             return err
 
-    if distro == 8:  # Normal mean >= 0
-        if values[0] < 0.0:
-            return f"{use} Mean must be greater than or equal to 0"
-    elif distro == 19:  # Fixed : the source's own text has no `use` prefix
+    if distro == 19:  # Fixed : the source's own text has no `use` prefix
         if values and values[0] < 0.0:
             return "The constant value must be greater than or equal to 0"
     elif distro == 9:  # Uniform Integer: min<=max, integers, not both 0

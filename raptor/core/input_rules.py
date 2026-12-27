@@ -40,7 +40,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from raptor.core.distro_rules import RAPTOR7_LISTS
+from raptor.core.distro_rules import (
+    RAPTOR7_LISTS, delay_error, has_negative, validate_distro_params)
 
 #: `run`: refused when the run starts. `link`: refused when drawn.
 #: `dialog`: refused when typed into its dialog. `value`: a stored value no
@@ -439,6 +440,51 @@ def _block_distributions(row: dict, s: _Scope) -> None:
                                    f"The {what} distribution is Empirical but has no data points."))
 
 
+#: A block's laws: distribution column, parameter columns, what messages
+#: call it.
+BLOCK_LAWS = (
+    ("FDist", ("FParam1", "FParam2", "FParam3"), "failure"),
+    ("RDist", ("RParam1", "RParam2", "RParam3"), "repair"),
+    ("Pre-LDTDist", ("Param1#1", "Param2#1", "Param3#1"), "pre-repair delay"),
+    ("Post-LDTDist", ("Param1#2", "Param2#2", "Param3#2"), "post-repair delay"),
+    ("Dist", ("Param1#3", "Param2#3", "Param3#3"), "PM duration"),
+)
+
+
+def _block_laws(row: dict, s: _Scope) -> None:
+    """Parameters that give no sensible time. Raptor 7 checks the delays and
+    the PM duration (`DistBoxObj`) as it checks a failure or repair law:
+    with `CheckValidInput`. A failure or repair law is refused here only for
+    a negative parameter: a value past Raptor 7's other limits (a 1e12
+    "never fails" mean) may be built, and `api.validate` reports it."""
+    for col, params, use in BLOCK_LAWS:
+        if col == "Dist" and not _flag(row, "usesPM"):
+            continue
+        code = _int(row, col) or 19              # a stored 0 is Fixed
+        if code in (16, _NO_DIST) or code not in _DIST_CODES:
+            continue                             # other rules report these
+        values = [_num(row, p) or 0.0 for p in params]
+        if col not in ("FDist", "RDist"):
+            err = delay_error(code, values, use)
+            if err and not err.startswith(use):       # Fixed names no law
+                err = f"{use}: {err[0].lower()}{err[1:]}"
+        elif has_negative(code, values):
+            err = validate_distro_params(code, values, use)
+        else:
+            continue
+        if err:
+            s.out.append(Violation(f"value.law.{col}", "value", s.element, f"{err}."))
+
+
+def block_law_violations(rbd) -> list[Violation]:
+    """Only the rule of `_block_laws`, for every block."""
+    out: list[Violation] = []
+    for row in _rows(rbd, "BLOCK_DATA"):
+        _block_laws(row, _Scope(out, "block", "dialog",
+                                f"Block {row.get('ID')} '{_short(row.get('blockName', ''))}'"))
+    return out
+
+
 def _block_sparing(row: dict, s: _Scope) -> None:
     """Custom sparing."""
     if str(row.get("SpType", "")) != "Custom":
@@ -603,6 +649,7 @@ def _check_block(row: dict, pools: dict, out: list[Violation]) -> None:
            "Block name cannot be blank or contain spaces.",
            "Block name must be at most 20 characters.")
     _block_distributions(row, s)
+    _block_laws(row, s)
     _block_sparing(row, s)
     _block_pm(row, s)
     _block_costs_and_dependency(row, s)

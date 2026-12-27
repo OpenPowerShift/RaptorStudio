@@ -35,7 +35,7 @@ sweep about 4 min; under load 168 s a run, and the sweep passed the
   0.00644 x 8,760 = 56 h a year. 97 % crossed at 21 + 6 x 0.000157 /
   0.002848 = 21.3 h. Slope 0.0005074 an hour = 4.4 h a year ($4,000).
   Without --timeout under load: 27 h at 85 of 200 trials (0.967185),
-  exit 5, CSV with no mark.
+  exit 5; its CSV row now ends in 85 (the trials column).
 - Gate: FAIL on Hillside-2027Q1 (exit 1), PASS on Hillside (+0.0 h,
   SE 2.2 h).
 - Notebook (pandas 3.1.2, matplotlib 3.11.2) on hillside-2027Q1.json:
@@ -457,11 +457,11 @@ cat sweep.csv
 
 ----
 0
-rate:Crew_response,Capacity_Weighted_Availability
-9,0.976442
-15,0.97376
-21,0.970157
-27,0.967309
+rate:Crew_response,Capacity_Weighted_Availability,trials
+9,0.976442,200
+15,0.97376,200
+21,0.970157,200
+27,0.967309,200
 ----
 
 The sweep takes about 4 minutes on an idle computer. On a slower or
@@ -472,8 +472,8 @@ covers the whole sweep, not each value. Then it prints:
 warning: partial results: --timeout 10m ran out; rate:Crew_response=27 ran 85 of 200 trials
 ----
 
-The exit code is 5, but `sweep.csv` looks complete: its last row comes
-from 85 trials. Read the exit code before you send a file on.
+The exit code is 5, and the last row of `sweep.csv` has 85 in its
+*trials* column. Read the exit code before you send a file on.
 
 Each point is one 200-trial run, SE about 0.0002 (1.9 h a year):
 
@@ -575,7 +575,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 sweep = pd.read_csv("sweep.csv")
-sweep.columns = ["wait_h", "energy"]
+sweep.columns = ["wait_h", "energy", "trials"]
 ax = sweep.plot(x="wait_h", y="energy", marker="o", legend=False)
 ax.axhline(0.97, linestyle="--", color="grey")
 ax.set_xlabel("Mean wait for a crew (h)")

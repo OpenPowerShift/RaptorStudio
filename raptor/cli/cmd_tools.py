@@ -379,9 +379,11 @@ def sweep_command(args: Any) -> int:
                 [(_fmt(r["metrics"][m]) if not r["error"] else "ERROR")
                  for m in metrics] for r in rows]
         if args.format == "csv":
-            print(",".join(header))
-            for b in body:
-                print(",".join(b))
+            # the trials behind each row: a point --timeout cut short is
+            # otherwise the same as a finished one
+            print(",".join([*header, "trials"]))
+            for b, r in zip(body, rows, strict=True):
+                print(",".join([*b, str(r["num_runs"] or 0)]))
         else:
             for b, r in zip(body, rows, strict=True):
                 if r["partial"] and not r["error"]:

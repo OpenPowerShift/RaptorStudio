@@ -140,7 +140,6 @@ def issues(rbd: RbdFile) -> list[Issue]:
 
     # --- 2. Distribution parameter ranges ---
     result.extend(_check_block_dist_params(rbd))
-    result.extend(_check_delay_draw_counts(rbd))
     result.extend(_check_event_dist_params(rbd))
     result.extend(_check_section_dist_params(rbd, "PHASES", "PhaseName", "Phase"))
     result.extend(_check_section_dist_params(rbd, "TRIGGERS", "TriggerName", "Trigger"))
@@ -158,7 +157,9 @@ def issues(rbd: RbdFile) -> list[Issue]:
     # --- 4. Raptor 7's own input rules: what it refuses to run, to draw, or
     # to accept in a dialog (raptor/core/input_rules.py; it replaced this
     # module's own fan-in/fan-out and isolated-node checks) ---
-    result.extend(_raptor7_input_rules(rbd))
+    said = {(i.element, i.message.rstrip(".")) for i in result}
+    result.extend(i for i in _raptor7_input_rules(rbd)
+                  if (i.element, i.message.rstrip(".")) not in said)
 
     # --- 5. Topology / capacity gates ---
     result.extend(_check_node_k_over_n(rbd))
@@ -528,6 +529,15 @@ def _law_error(dist: int, params: list[float], count: int, use: str,
             or undrawable_error(dist, params, use, units))
 
 
+def law_errors(rbd: RbdFile) -> list[Issue]:
+    """The errors in the blocks' distributions alone: cheap enough to ask of
+    every variant of a study, whose base model was checked in full."""
+    from raptor.core.input_rules import block_law_violations
+    return _check_block_dist_params(rbd) + [
+        Issue(v.severity, v.element, v.message)
+        for v in block_law_violations(rbd)]
+
+
 def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
     """Check fail/repair distribution parameter ranges for every block."""
     result: list[Issue] = []
@@ -573,33 +583,6 @@ def _check_block_dist_params(rbd: RbdFile) -> list[Issue]:
             if err:
                 result.append(Issue("error", element, err))
 
-    return result
-
-
-def _check_delay_draw_counts(rbd: RbdFile) -> list[Issue]:
-    """Values nothing can be drawn from in a block's other laws: the delays
-    before and after repair and the PM duration, whose parameters no other
-    rule here checks."""
-    result: list[Issue] = []
-    sec = rbd.sections.get("BLOCK_DATA")
-    for row in (sec.rows if sec else []):
-        if str(row.get("ID", "0")) == "0":
-            continue
-        for col, group, use in (("Pre-LDTDist", 1, "pre-repair delay"),
-                                ("Post-LDTDist", 2, "post-repair delay"),
-                                ("Dist", 3, "PM duration")):
-            if col == "Dist" and not _truthy(row.get("usesPM", "0")):
-                continue
-            try:
-                dist = int(float(row.get(col) or 0))
-                params = [float(row.get(f"Param{i}#{group}") or 0) for i in (1, 2, 3)]
-            except (ValueError, TypeError):
-                continue
-            err = (draw_count_error(dist, params, use)
-                   or undrawable_error(dist, params, use, _units(rbd)))
-            if err:
-                name = row.get("blockName") or f"Block {row.get('ID')}"
-                result.append(Issue("error", f"Block {row.get('ID')} '{name}'", err))
     return result
 
 

@@ -94,6 +94,8 @@ A spare pool's fields are the ones its *Spare Pools* window edits: `stock`, `rso
 
 Change a distribution and its parameters together. The parameters of one distribution mean something else in another.
 
+A value that the distribution cannot have is refused with exit code 2, and nothing is written. No parameter of a failure or repair law, of a delay before or after repair, or of a maintenance duration that the block uses may be negative. The same check applies to a `rate` that such a parameter uses.
+
 [[cli-targets]]
 == Writing a target
 
@@ -127,7 +129,7 @@ A script should test the exit code, not the text of a message.
 |Code |Meaning
 
 |`0` |Success.
-|`1` |Runtime error.
+|`1` |Runtime error; or, from 'diff `--exit-code` alone, the models differ.
 |`2` |Usage error.
 |`3` |Model invalid (validation errors).
 |`4` |Model refused: it is valid, but has a feature the command cannot handle.
@@ -139,7 +141,7 @@ A script should test the exit code, not the text of a message.
 
 Some commands differ:
 
-* `diff --exit-code` returns 1 when the models differ.
+* `diff --exit-code` returns 1 when the models differ, as `git diff --exit-code` does. It returns 2 for a file it cannot read, so 1 from this command means "different" unless the message on stderr says otherwise.
 * `analytic` returns 3, not 4, when it refuses a model.
 * `run`, `sweep`, `compare` and `tables --run` return 5 when a run was cut short. `explain` does so with `--story` or `--target`, and returns 1 without them. The studies can return 0 with partial results.
 
@@ -160,7 +162,7 @@ Some commands differ:
 |`--seed` `N\|new` |Salt every random stream: a number repeats a run (a GUI run's seed with `-j` 1 for Cores 1, `-j` 2 for more); 'new' draws one and reports it (default: the model's saved seed, else Raptor's fixed table; a model saved with a new seed each run gets one from 'raptor run', and the other commands keep the fixed table so that they can be repeated).
 |`--block-streams` `model\|separate` |separate: every block that shares a random stream gets its own for this run, as the GUI's Run panel Streams option (the model file is not changed); model: the blocks' own (default: the model's saved choice).
 |`-j`, `--jobs` `N` |Parallel workers (default 1; N>1 is reproducible but not draw-identical to 1).
-|`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept.
+|`--timeout` `DURATION` |Give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept. The limit is for the whole of a 'raptor sweep', and for each model of a 'raptor compare'.
 |`--analysis` `LIST` |weak,cost,capacity (replaces the model's setting); 'none' clears all.
 |`--precision` `P` |Run until the watched metric's relative half-width is P, e.g. 10% or 0.1 (implies growing batches; ignores `--runs`). Only 'raptor run' has it; the other commands refuse it.
 |`--precision-metric` `NAME` |Metric watched by `--precision` (default system.ao; a probability is watched as 1 - value, a time as itself).
@@ -177,7 +179,7 @@ Some commands differ:
 
 *Seeds.* The same model, trials and seed give the same numbers each time. `--jobs 1` and `--jobs 2` give different, equally valid numbers; any two values from 2 up agree.
 
-*Timeouts.* The limit is 10 minutes unless you set `--timeout`. All four commands keep the trials they finished, warn you, and exit with code 5; check for that code before you use the numbers. In the JSON of `sweep` and `compare`, `partial` marks each result that was cut short or not started.
+*Timeouts.* The limit is 10 minutes unless you set `--timeout`. The limit is for the whole of a `sweep`, and for each model of a `compare`. All four commands keep the trials they finished, warn you, and exit with code 5; check for that code before you use the numbers. In the JSON of `sweep` and `compare`, `partial` marks each result that was cut short or not started. In the CSV of `sweep`, the `trials` column shows it.
 
 [[cli-changing-parameters]]
 == Options that change parameters
@@ -236,7 +238,7 @@ port = 8765
 * Options that write to a model or choose an output file, such as `--in-place`, `--apply` and `--output`, cannot be set here. An unknown table or option stops the command with exit code 2, and the message names the file.
 * `--config PATH` reads another file, and `--no-config` reads none. Use `--no-config` in a script that must give the same result on every computer.
 
-A number set here replaces the one saved in the model: with the file above, every `raptor run` uses 200 trials. The settings that the *window* keeps are separate: see <<cli-config>>.
+A number set here replaces the one saved in the model: with the file above, every `raptor run` uses 200 trials. `raptor config list` shows the file in use and its values. The settings that the *window* keeps are separate: see <<cli-config>>.
 
 *Environment variables:*
 

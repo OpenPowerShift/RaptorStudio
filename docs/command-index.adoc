@@ -216,7 +216,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cli-analytic,`raptor analytic`>> |Calculates reliability or steady-state availability exactly, with no trials and no sampling error.
 |<<cli-compare,`raptor compare`>> |Runs two or more models with the same options and shows their results side by side.
 |<<cli-completion,`raptor completion`>> |Prints a script that lets your shell complete command names with the *Tab* key.
-|<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme.
+|<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme, and shows the command line's own settings file.
 |<<cli-convert,`raptor convert`>> |Writes a model in another format.
 |<<cli-declassify,`raptor declassify`>> |Writes a copy of a model with the names, comments and project details removed.
 |<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections, settings, tags and targets.

@@ -151,6 +151,10 @@ raptor sweep plant.rbds --vary system.length=1000,2000 --vary node:Voter.k=1,2 -
 
 The range `200:1000:200` means from 200 to 1000 in steps of 200. Two `--vary` options make a grid: the second example runs four cases. The number of cases multiplies, so check it before you add a third. The table gives means with no standard error, so a small step between two cases may be noise.
 
+`--timeout` is the limit for the whole sweep, not for each case. In CSV, the last column, `trials`, says how many trials each row has: a row cut short has fewer than the others, and a case that did not run has `ERROR` and 0. In JSON, `num_runs` and `partial` say the same.
+
+A value that the model cannot have, such as a negative mean for a delay before repair, gives `ERROR` in its row and exit code 3. The other cases still run.
+
 *In the window:* <<cmd-sim-sweep>>.
 
 [[cli-compare]]

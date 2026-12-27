@@ -318,7 +318,9 @@ def add_run_options(p: Any) -> None:
     g.add_argument("--timeout", metavar="DURATION", default=RUN_TIMEOUT,
                    help="give up after DURATION, e.g. 90s, 10m "
                         f"(default {RUN_TIMEOUT}); "
-                        "partial results are kept")
+                        "partial results are kept. The limit is for the whole "
+                        "of a 'raptor sweep', and for each model of a "
+                        "'raptor compare'")
     g.add_argument("--analysis", metavar="LIST",
                    help="weak,cost,capacity (replaces the model's setting); "
                         "'none' clears all")
@@ -441,9 +443,12 @@ def apply_together(ws: Any, model_id: str, texts: list[str], *,
     except CliError:
         raise
     except Exception as exc:              # refused at the batch's one save
+        from raptor.core.input_rules import InputRuleViolation, refusal_text
+        why = (refusal_text(exc.violations, limit=5)     # not every block
+               if isinstance(exc, InputRuleViolation) else exc)
         named = (", ".join(repr(t) for t in texts) if len(texts) <= 4
                  else f"{len(texts)} changes together")
-        raise CliError(f"{label}{named}: {exc}", USAGE) from exc
+        raise CliError(f"{label}{named}: {why}", USAGE) from exc
     return changes
 
 

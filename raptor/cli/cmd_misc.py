@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json
+from raptor.cli.common import emit_json, eprint
 from raptor.cli.exitcodes import CliError
 
 TOPICS = ("set-paths", "formats", "exit-codes")
@@ -22,8 +22,11 @@ def add_parser(sub: Any) -> None:
 
     c = sub.add_parser("config", help="show or change application settings",
                        description="List, read or change the settings the "
-                                   "desktop application keeps (QSettings) "
-                                   "and the CLI defaults.")
+                                   "desktop application keeps (QSettings). "
+                                   "'list' and 'path' also show the command "
+                                   "line's own settings file "
+                                   "(config.toml), which you edit by hand; "
+                                   "'path' names that file on stderr.")
     c.add_argument("action", choices=("list", "get", "set", "unset", "path"))
     c.add_argument("key", nargs="?")
     c.add_argument("value", nargs="?")
@@ -403,6 +406,35 @@ def help_command(args: Any) -> int:
 
 # ---- config ---------------------------------------------------------------
 
+def _toml_text(value: Any) -> str:
+    """A settings-file value as the file writes it (true, not True)."""
+    return str(value).lower() if isinstance(value, bool) else str(value)
+
+
+def _command_line_file(args: Any) -> tuple[str, dict[str, dict[str, Any]]]:
+    """The command line's settings file: a line naming it and saying whether
+    it is in use, and its tables. A named file that is not there, or one that
+    cannot be read, stops the command, as it stops every other one."""
+    from raptor.cli import config_file
+    if args.no_config:
+        return "command line: no settings file (--no-config)", {}
+    file, tables = config_file.read(args.config)
+    if not file.is_file():
+        return f"command line: no settings file ({file} does not exist)", {}
+    return f"command line: {file}", tables
+
+
+def _config_list(window: Any, args: Any) -> int:
+    for k in sorted(window.allKeys()):
+        print(f"{k}={window.value(k)}")
+    heading, tables = _command_line_file(args)
+    print(f"# {heading}")
+    for table, options in tables.items():
+        for name, value in options.items():
+            print(f"[{table}] {name}={_toml_text(value)}")
+    return X.OK
+
+
 def config_command(args: Any) -> int:  # noqa: C901
     from PySide6.QtCore import QCoreApplication, QSettings
     # The GUI writes QSettings under this identity; a bare QSettings in
@@ -410,14 +442,13 @@ def config_command(args: Any) -> int:  # noqa: C901
     QCoreApplication.setOrganizationName("OpenPowerShift")
     QCoreApplication.setApplicationName("RAPTOR Studio")
     if args.action == "path":
-        print(QSettings().fileName())
+        # One bare path on stdout, for $(raptor config path).
+        print(QSettings().fileName(), flush=True)
+        eprint(_command_line_file(args)[0])
         return X.OK
     from raptor.gui.ui import settings
     if args.action == "list":
-        s = QSettings()
-        for k in sorted(s.allKeys()):
-            print(f"{k}={s.value(k)}")
-        return X.OK
+        return _config_list(QSettings(), args)
     if not args.key:
         raise CliError(f"config {args.action} needs a KEY", X.USAGE)
     if args.action == "get":

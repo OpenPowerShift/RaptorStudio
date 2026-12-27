@@ -260,6 +260,7 @@ complete -c raptor -n '__fish_seen_subcommand_from run' -l length
 complete -c raptor -n '__fish_seen_subcommand_from run' -l max-trials
 complete -c raptor -n '__fish_seen_subcommand_from run' -l metrics
 complete -c raptor -n '__fish_seen_subcommand_from run' -l min-trials
+complete -c raptor -n '__fish_seen_subcommand_from run' -l no-runs
 complete -c raptor -n '__fish_seen_subcommand_from run' -l output
 complete -c raptor -n '__fish_seen_subcommand_from run' -l pools
 complete -c raptor -n '__fish_seen_subcommand_from run' -l precision
@@ -315,6 +316,7 @@ complete -c raptor -n '__fish_seen_subcommand_from simulate' -l length
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l max-trials
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l metrics
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l min-trials
+complete -c raptor -n '__fish_seen_subcommand_from simulate' -l no-runs
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l output
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l pools
 complete -c raptor -n '__fish_seen_subcommand_from simulate' -l precision

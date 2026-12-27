@@ -32,3 +32,13 @@ def require_valid(rbd: Any) -> list[str]:
     if errors:
         raise InvalidModelError(errors)
     return [str(i) for i in found if i.severity == "warning"]
+
+
+def require_valid_laws(rbd: Any) -> None:
+    """Raise `InvalidModelError` when a variant of a valid model has a
+    distribution error. A rate can take two parameters out of step (a
+    minimum above its maximum), which no single change is refused for."""
+    from raptor.api.validate import law_errors
+    errors = law_errors(rbd)
+    if errors:
+        raise InvalidModelError(errors)

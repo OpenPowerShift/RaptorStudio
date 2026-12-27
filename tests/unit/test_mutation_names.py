@@ -30,9 +30,10 @@ TREE = ast.Module(
 #:   f"event {field}"      -> event dist / param / stream
 #:   f"{which} LDT params" -> pre / post LDT params (and LDT dist)
 #:   f"block pm {key}"     -> the five PM option checkboxes
+#: "PM distribution" goes through `_change_other_dist`, as the LDT dists do.
 DYNAMIC = ({"event dist", "event param", "event stream",
             "pre LDT params", "post LDT params",
-            "pre LDT dist", "post LDT dist"}
+            "pre LDT dist", "post LDT dist", "PM distribution"}
            | {f"block pm {k}" for k in PM_OPTION_ATTRS})
 #: Reached by other commands than ParamsCmd (StreamCmd et al.).
 OTHER_COMMANDS = {"stream edit"}

@@ -242,9 +242,53 @@ def update_rate(
                             validate_name=False)
     rbd.rates[idx] = entry
     # The fields linked to it (and rates defined from it) take the new value.
+    before = _linked_law_values(rbd)
     propagate_rates(rbd)
+    problem = _linked_law_problem(rbd, before)
+    if problem is not None:
+        rbd.rates[idx] = old
+        propagate_rates(rbd)
+        raise BuildError(f"rate {old['name']!r} cannot be {entry['value']:g}: {problem}")
     workspace.save(model_id)
     return rbd.rates[idx]
+
+
+def _linked_law_values(rbd: Any) -> dict[str, Any]:
+    """`{formula key: stored number}` for every linked field."""
+    from raptor.core.rate_links import link_cells
+    return {key: row[column] for key, (row, column) in link_cells(rbd).items()}
+
+
+def _linked_law_problem(rbd: Any, before: dict[str, Any]) -> str | None:
+    """What is wrong with the first distribution parameter that a rate change
+    has just made unusable (`before`: `_linked_law_values` from before it),
+    or None. One parameter at a time: a rule that ties two together may hold
+    again once another rate changes."""
+    from raptor.core.distro_rules import has_negative, param_error
+    from raptor.core.input_rules import BLOCK_LAWS
+    from raptor.core.rate_links import link_cells
+    laws = {column: (dist, i, use) for dist, columns, use in BLOCK_LAWS
+            for i, column in enumerate(columns)}
+    bad: list[str] = []
+    for key, (row, column) in link_cells(rbd).items():
+        if column not in laws or row[column] == before.get(key):
+            continue
+        dist, i, use = laws[column]
+        try:
+            code, value = int(float(row.get(dist) or 0)) or 19, float(row[column])
+        except (TypeError, ValueError):
+            continue                        # another rule reports the cell
+        alone = [0.0] * i + [value]
+        if has_negative(code, alone):
+            why: str | None = "it must not be negative"
+        else:
+            why = (param_error(code, i, value, use)
+                   if use in ("failure", "repair") else None)
+        if why is not None:
+            bad.append(f"{row.get('blockName') or row.get('ID')} {use}: {why}")
+    if not bad:
+        return None
+    return bad[0] + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else "")
 
 
 def _mentions_rate(text: Any, name: str) -> bool:
