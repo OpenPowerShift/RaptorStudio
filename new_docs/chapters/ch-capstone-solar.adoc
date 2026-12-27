@@ -305,7 +305,7 @@ First, the maker's faster service.
 
 [[fig-solarfarm1-response-sweep]]
 .The maker's response time against the delivered fraction
-image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots Availability, flat at about 0.4997"]
+image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots the delivered capacity fraction with its shaded band: it falls steadily from left to right, through the current value at 48 hours"]
 
 Double each delivered fraction:
 
@@ -369,7 +369,7 @@ about 14.5 months.
 
 [[fig-solarfarm1-clean-sweep]]
 .The cleaning interval against the cleaning bill
-image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Rate @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots Availability, flat at about 0.4997"]
+image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Rate @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots the Grand total: it falls steeply from 168 to 336 hours, then is almost level to 672 hours"]
 
 The run counts only the dust past the alarm. Add the dust below it
 from the soiling station's table, and price each per cent of the
