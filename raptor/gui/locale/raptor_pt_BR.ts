@@ -2485,8 +2485,8 @@
       <translation>Parando após a execução atual…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>Este modelo não tem taxas, parâmetros de bloco ou nós k-de-n para variar.</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Este modelo não tem taxas, parâmetros de bloco, nós k-de-n ou pools de sobressalentes para variar.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8905,6 +8905,10 @@ Continuar?</translation>
     <message>
       <source>Linked</source>
       <translation>Ligado direto</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Marcada: o tempo nesta fase é tempo de missão (para a dependabilidade e as falhas de missão)</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19581,6 +19585,34 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Custo do fluxo perdido do sistema</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>Novos sobressalentes por pedido</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>Novos sobressalentes chegam a cada</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>Tempo de frete emergencial</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>Nível de reposição</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>Quantidade de reposição</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>Tempo de entrega SLO</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>Custo de compra do sobressalente</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>Escolha um número para a varredura.</translation>
     </message>
@@ -22039,40 +22071,12 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Pedido rotineiro (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>Novos sobressalentes por pedido</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>Novos sobressalentes chegam a cada</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>Pedido emergencial (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>Tempo de frete emergencial</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>Pedido por nível de estoque (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>Nível de reposição</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>Quantidade de reposição</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>Tempo de entrega SLO</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>Custo de compra do sobressalente</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24085,6 +24089,10 @@ Continuar com %2?</translation>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>vinculado a @%1 — varra a taxa para mover todos os blocos que a usam</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>Pool de sobressalentes  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>

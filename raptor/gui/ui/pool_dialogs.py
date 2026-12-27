@@ -368,6 +368,10 @@ class _EntityDialog(QDialog):
         self.listw.currentRowChanged.connect(
             lambda _r: self._build_form(self._current_row()))
         self._reload_list(0)
+        # Enter in a field finishes that field: Add was the default
+        # button, so each Enter added a pool (#824).
+        from raptor.gui.ui.enter_key import enter_finishes_fields
+        enter_finishes_fields(self)
 
     # ------------------------------------------------------------------
     def _reload_list(self, select_row: int = 0):
