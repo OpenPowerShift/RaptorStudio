@@ -699,6 +699,15 @@ def full_stop() -> str:
     return "\u3002" if cjk() else "."
 
 
+def stop_for(text: str) -> str:
+    """The full stop *text* needs: "" when it ends a sentence already, and
+    otherwise the one of the script it is written in. A text the catalogue
+    does not hold stays English in every language."""
+    if not text or text[-1] in ".?!\u2026\u3002\uff01\uff1f":
+        return ""
+    return "\u3002" if re.search("[\u3040-\u30ff\u4e00-\u9fff]", text) else "."
+
+
 def sentence_gap() -> str:
     """What stands between two sentences in the current language."""
     return "" if cjk() else " "

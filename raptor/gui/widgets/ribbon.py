@@ -618,7 +618,7 @@ class Ribbon(QWidget):
         self.file_button.setObjectName("RibbonFileButton")
         self.file_button.setText("File")
         self.file_button.setToolTip(
-            "Open, save, print, export and recent files (Alt, then E)")
+            "Open, save, print, export and recent files (Alt, then F)")
         self.file_button.setAccessibleName("File")
         self.file_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.file_button.clicked.connect(self.file_requested)

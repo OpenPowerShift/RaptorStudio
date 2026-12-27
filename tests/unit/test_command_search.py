@@ -213,3 +213,43 @@ def test_the_export_window_writes_the_chosen_type(win, tmp_path, monkeypatch):
                         lambda *a, **k: (str(target), "Diagram as SVG (*.svg)"))
     win._export_any()
     assert (tmp_path / "diagram.svg").read_text().lstrip().startswith("<?xml")
+
+
+@pytest.mark.parametrize("text,stop", [
+    ("open or create a model first", "."),
+    ("请先打开或新建模型", "。"),
+    ("先にモデルを開くか作成してください", "。"),
+    ("nothing is being stepped.", ""),
+    ("请先打开或新建模型。", ""),
+    ("", ""),
+])
+def test_a_full_stop_is_the_one_of_the_script_the_text_is_in(text, stop):
+    from raptor.gui.i18n import stop_for
+    assert stop_for(text) == stop
+
+
+@pytest.mark.parametrize("locale", ["en", "de", "zh_CN"])
+def test_a_disabled_row_gives_its_reason_in_the_windows_language(qapp, locale):
+    """#847: every language got a Chinese full stop, and a translated
+    window said only "unavailable"."""
+    from raptor.gui import i18n
+    from raptor.gui.ui import settings
+    old = settings.get("appearance/language", "system")
+    settings.set_value("appearance/language", locale)
+    try:
+        window = MainWindow()
+        try:
+            dialog = CommandSearch(window)
+            row = next(item for item in map(dialog.results.item,
+                                            range(dialog.results.count()))
+                       if item.data(256) == "file.save")
+            want = i18n.translate_source("open or create a model first")
+            assert (want != "open or create a model first") == (locale != "en")
+            stop = "。" if locale == "zh_CN" else "."
+            assert row.text().endswith(f"({want}{stop})")
+        finally:
+            window._dirty = False
+            window.close()
+    finally:
+        settings.set_value("appearance/language", old)
+        i18n.install(qapp, "en")

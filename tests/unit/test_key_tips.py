@@ -74,6 +74,11 @@ def test_alt_letters_file_and_every_tab_then_alt_again_hides(win):
 
 
 @pytest.mark.gui
+def test_the_file_button_names_its_own_key_tip(win):
+    assert f"(Alt, then {FILE_KEY_TIP})" in win._ribbon.file_button.toolTip()
+
+
+@pytest.mark.gui
 def test_f_opens_the_file_view(win):
     win._show_key_tips()
     assert _press(win, "F")
