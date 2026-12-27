@@ -30,6 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
+ROW_SECONDS = os.path.join(os.path.dirname(__file__), "row_seconds.json")
+_SECONDS: dict = {}
 
 # (model file, metric name in the SUMMARY/scalar report, expected value in
 #  the metric's own units (a fraction for Reliability/Availability, a count
@@ -47,7 +49,9 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 #    "pool": {pool name: {column: value}},
 #    "resource": {resource name: {column: value}}, "rate": {name: value},
 #    "block": {block name: {column: value}}, "node": {node name: {column: value}},
-#    "link": {block name: {column: value}}}
+#    "event": {event name: {column: value}},
+#    "link": {block name: {column: value}},
+#    "out_of_service": {block name: "cut" or "linked"}}
 # They change the loaded copy only, as the reader's Save As copy does.
 # "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
 # Level, Quan, SLOTime, ...), as the reader's Spare Pools window does
@@ -116,6 +120,20 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 #
 # So the cheap rows got cheaper and the expensive rows are honest about
 # why they did not. `None` still means "use the file's own NumRuns".
+#: ch-model-management: what the AWB file keeps of Hillside's waits: none.
+#: Hillside-2027Q1 with every block's waits before and after repair set
+#: to a fixed 0 h (the reliability review's share-safe copy with its
+#: pre/post logistics delays removed). Crew_response 0, not 9: the rate
+#: links write the crew wait back into Param1#1 after the block columns.
+_NO_WAITS = {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0, "Param3#1": 0,
+             "Post-LDTDist": 19, "Param1#2": 0, "Param2#2": 0, "Param3#2": 0}
+_HILLSIDE_Q1_NO_WAITS = {
+    **{f"{part}_{t:02d}": dict(_NO_WAITS)
+       for part in ("Gearbox", "Bearing", "Generator", "Converter",
+                    "Control", "Yaw") for t in range(1, 13)},
+    **{f"Pitch_{t:02d}": {**_NO_WAITS, "FParam1": 3500} for t in range(1, 13)},
+}
+
 REGISTRY = [
     ("Lantern1.rbds", "Reliability", 0.38, 0.02, 2000, "README: reliability @48h"),
     ("Gauge1.rbds", "Reliability", 0.73, 0.01, None, "ch-first-model: reliability @2160h, 1000 trials (exact 0.750)"),
@@ -372,19 +390,21 @@ REGISTRY = [
     # (1 - A) x 525,600. The stages are the reader's edits, in order: the
     # file as sent cannot run (the dependency is refused), so the colleague's
     # figure is the model without it.
-    ("Hospital3.rbds", "Availability", 0.9989857, 0.000002, None, "ch-advisor: the colleague's figure, Hospital3 without the Gen_A dependency, 533 min = 8.9 h a year +- 9 min (SEM 0.0000172)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
-    ("Hospital3.rbds", "MDT", 2.19, 0.01, None, "ch-advisor: the colleague's model, each dark spell about 2.2 h", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
+    ("Hospital3.rbds", "Availability", 0.9989794, 0.000002, None, "ch-advisor: the colleague's figure, Hospital3 without the Gen_A dependency, 536 min = 8.9 h a year +- 9 min (SEM 0.0000172)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
+    ("Hospital3.rbds", "MDT", 2.20, 0.01, None, "ch-advisor: the colleague's model, each dark spell about 2.2 h", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0}}}),
     ("Hospital3.rbds", "Availability", 0.9989876, 0.000002, None, "ch-advisor: the three model-phase fixes (Gen_A independent, Gen_C data, tests on the triggers), 532 min = 8.9 h +- 8 min; the run findings R-LOG-101 16 % at ATS, R-DRV-002 Mains 148 h a run", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}}}),
-    ("Hospital3.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: and the ATS call-out delay removed, 441 min = 7.35 h +- 5 min = 0.08 h (SEM 0.0000094); the same as Hospital3Fixed with Auto Time 10 h on the three sets; run findings (raptor advise --simulate): R-DRV-002 Mains 146 h a run, all hands-on repair; R-DRV-001 Mains 100 %; with --target system.ao>=0.99998 R-REQ-001 Target missed, --strict exits 3", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3.rbds", "MDT", 1.81, 0.01, None, "ch-advisor: Auto Time 10 h, each dark spell about 1.8 h, about as long as a mains outage (mean 2 h, cut at 10 h)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3.rbds", "System_Failures", 81.3, 0.5, None, "ch-advisor: Auto Time 10 h, about 4 dark spells a year (81.3 in 20 years), one at each mains outage", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
-    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor, ch-debugger (after Finish on the stepped session, the same 0.999995277): all five fixed, 2.48 min a year +- 0.12 (SEM 0.00000023); hand ATS 1.75 + starts 0.67 + all three starts fail 4 x 0.03^3 x 47 min = 0.005, sum 2.4 (within one SE); the same with Gen_C at the default data (Gen_C %Running 0.000067, about 7 min in 20 years)"),
+    ("Hospital3.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: and the ATS call-out delay removed, 441 min = 7.35 h +- 5 min = 0.08 h (SEM 0.0000094); the same as Hospital3Fixed with Auto Time 10 h and Manual Time 60 h on the three sets; run findings (raptor advise --simulate): R-DRV-002 Mains 146 h a run, all hands-on repair; R-DRV-001 Mains 100 %; with --target system.ao>=0.99998 R-REQ-001 Target missed, --strict exits 3", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3.rbds", "MDT", 1.81, 0.01, None, "ch-advisor: Auto Time 10 h and Manual Time 60 h, each dark spell about 1.8 h, about as long as a mains outage (mean 2 h, cut at 10 h)", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3.rbds", "System_Failures", 81.3, 0.5, None, "ch-advisor: Auto Time 10 h and Manual Time 60 h, about 4 dark spells a year (81.3 in 20 years), one at each mains outage", {"block": {"Gen_A": {"DepType": "None", "DepNum": 0, "pmTriggered": 1, "pmTrig": "Test_A"}, "Gen_B": {"pmTriggered": 1, "pmTrig": "Test_B"}, "Gen_C": {"FParam1": 1000, "RParam1": 24, "RParam2": 12, "pmTriggered": 1, "pmTrig": "Test_C"}, "ATS": {"Pre-LDTDist": 19, "Param1#1": 0, "Param2#1": 0}}}),
+    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor, ch-debugger, ch-events (after Finish on the stepped session, the same 0.999995277): all five fixed, 2.48 min a year +- 0.12 (SEM 0.00000023); hand ATS 1.75 + starts 0.67 + all three starts fail 4 x 0.03^3 x 47 min = 0.005, sum 2.4 (within one SE); the same with Gen_C at the default data (Gen_C %Running 0.000067, about 7 min in 20 years)"),
     ("Hospital3Fixed.rbds", "MDT", 0.0102, 0.0005, None, "ch-advisor: all five fixed, each dark spell about 0.0102 h (37 s): most spells are the 10 s starts, but about one ATS fault a trial (0.5 h to the bypass, 1.75 of the 2.48 min) lifts the mean"),
     ("Hospital3Fixed.rbds", "System_Failures", 81.2, 0.5, None, "ch-advisor: all five fixed, about 4 dark spells a year"),
     ("Hospital3Fixed.rbds", "Availability", 0.9999912, 0.000002, None, "ch-advisor: the tests alone back on PM Frequency (never happen), 4.6 min +- 0.24; 2.1 min more than with tests (SE of the difference 0.27), a model effect: a set whose start would fail is skipped and stays hidden until every start fails (ch-standby)", {"block": {"Gen_A": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}, "Gen_B": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}, "Gen_C": {"pmTriggered": 0, "pmTrig": "none", "PMFreq": 730}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999912, 0.000002, None, "ch-advisor: M-DAT-007's fix applied (Turn off preventive maintenance on the three sets), 4.6 min, the same as tests that never happen", {"block": {"Gen_A": {"usesPM": 0}, "Gen_B": {"usesPM": 0}, "Gen_C": {"usesPM": 0}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor: Gen_C alone back at the default data (exponential 100 h, lognormal 10 h sd 2), 2.48 min: no change, Gen_C runs about 7 min in 20 years", {"block": {"Gen_C": {"FParam1": 100, "RParam1": 10, "RParam2": 2}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.9999531, 0.000002, None, "ch-advisor Q5: Gen_A Auto Time 0.1 h (6 min), 24.7 min a year (hand 4 x 6 = 24, about 1 % of outages end sooner, + ATS 1.75 = about 25); MDT 0.10 h", {"link": {"Gen_A": {"AutoTime": 0.1}}}),
+    ("Hospital3Fixed.rbds", "Availability", 0.9991606, 0.000002, None, "ch-advisor: both start times alone back in the wrong unit, 441 min +- 5 (Auto Time alone the same)", {"link": {"Gen_A": {"AutoTime": 10, "ManTime": 60}, "Gen_B": {"AutoTime": 10, "ManTime": 60}, "Gen_C": {"AutoTime": 10, "ManTime": 60}}}),
+    ("Hospital3Fixed.rbds", "Availability", 0.9999953, 0.000002, None, "ch-advisor: Manual Time alone back in the wrong unit, 2.48 min: no change, used only when all three automatic starts fail", {"link": {"Gen_A": {"ManTime": 60}, "Gen_B": {"ManTime": 60}, "Gen_C": {"ManTime": 60}}}),
     ("Hospital3Fixed.rbds", "Availability", 0.99984, 0.000002, None, "ch-advisor: the ATS call-out alone back in, 84 min = 1.4 h +- 6 min (hand 8,760 / 150,000 x 24 h = 1.4 h)", {"block": {"ATS": {"Pre-LDTDist": 7, "Param1#1": 24, "Param2#1": 12}}}),
     # ch-capstone: Hospital4, the theatres' supply as built (N), and
     # Hospital4AB, the 2N design. 1,000 runs (the files' own), 1 core; dark
@@ -401,6 +421,91 @@ REGISTRY = [
     ("Hospital4AB.rbds", "Availability", 0.9999694, 0.0000003, None, "ch-capstone: 2N with the spare, 16.1 min +- 0.67; against N with the spare 6.7 (SE 1.3), hand 16.5", {"rate": {"IPS_delivery": 0}}),
     ("Hospital4AB.rbds", "Availability", 0.9999514, 0.0000003, None, "ch-capstone: 2N with the spare and Changeover_1..6 at 1,000,000 h, 25.6 min (SE 0.76; hand 26.2): worse than N with the spare (22.8); break-even about 1.2 million h", {"rate": {"IPS_delivery": 0}, "block": {f"Changeover_{i}": {"FParam1": 1000000} for i in range(1, 7)}}),
     ("Hospital4.rbds", "Availability", 0.9999476, 0.0000003, None, "ch-capstone: N with the spare and the IPS panels failing 1.5 times as often (MTTF 1,750,000 / 1.5), 27.6 min (SE 1.13; hand 29.6: panels 16.2 + shared 13.4): the margin is gone", {"rate": {"IPS_delivery": 0}, "block": {f"IPS_{i}": {"FParam1": 1750000 / 1.5} for i in range(1, 7)}}),
+    # ch-events: one mains failure with no time (events only; a timed run
+    # lasts its 1 h, so Availability = Reliability and MDT is 1 h).
+    # Hospital5Lead is today's lead-first plant, Hospital5Demand the
+    # "start all three at once" option, Hospital5Common that with a
+    # common-cause event; then Hospital5, Hospital3Fixed with the ATS's
+    # failure to transfer as a dependency on the mains.
+    ("Hospital5Lead.rbds", "Reliability", 0.9674, 0.0001, None, "ch-events: today, lead set first, 10,000 runs 1 core 0.9674 (326 failures, SEM 0.0018; first failed run 8); hand and exact 0.998 x 0.97 = 0.96806 (PFD 3.2 %, 1 in 31); Start_Lead criticality 0.937; Availability 0.9674 and MDT 1 h (the run length)"),
+    ("Hospital5Lead.rbds", "Reliability", 0.9830, 0.0001, None, "ch-events: today with weekly tests (Start_Lead 0.985), 0.9830 (SEM 0.0013), the failures a subset of the base's; hand 0.98303 (1.7 %, 1 in 59)", {"event": {"Start_Lead": {"failVal": 0.985}}}),
+    ("Hospital5Lead.rbds", "Reliability", 0.9692, 0.0001, None, "ch-events: today with the dual controller (ATS_Transfer 0.9995), 0.9692 (SEM 0.0017); hand 0.969515 (3.05 %, 1 in 33)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Demand.rbds", "Reliability", 0.9978, 0.0001, None, "ch-events: start all three at once, 10,000 runs 1 core 0.9978 (22 failures, SEM 0.00047; PFD 0.22 %); hand and exact 0.998 x (1 - 0.03^3) = 0.997973 (PFD 0.203 %, 1 in 490); ATS_Transfer criticality 0.987, each start 0.0133"),
+    ("Hospital5Demand.rbds", "Reliability", 0.9997, 0.0001, None, "ch-events: the dual-controller ATS (ATS_Transfer 0.9995), 10,000 runs 0.9997 (3 failures, SEM 0.00017; the same draws as the base, so 19 fewer); exact 0.999473 (PFD 0.053 %, 1 in 1,900)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Demand.rbds", "Reliability", 0.9978, 0.0001, None, "ch-events: weekly tests (Start_A/B/C 0.985), 10,000 runs 0.9978, the same 22 failures (every one a failed transfer); exact 0.997997 (1 in 500)", {"event": {"Start_A": {"failVal": 0.985}, "Start_B": {"failVal": 0.985}, "Start_C": {"failVal": 0.985}}}),
+    ("Hospital5Common.rbds", "Reliability", 0.9972, 0.0001, None, "ch-events: start all three with a common cause (Common_Start 0.9994, beta 2 %), 10,000 runs 0.9972 (SEM 0.00053); exact 0.997374 (1 in 381); ATS_Transfer criticality 0.761, Common_Start 0.228"),
+    ("Hospital5Common.rbds", "Reliability", 0.9993, 0.0001, None, "ch-events: start all three, beta 2 %, dual controller (ATS_Transfer 0.9995), 0.9993 (SEM 0.00026); exact 0.998873 (1 in 888: fails the line; the line holds only if the common share is under 0.047 %, beta 1.6 %, 1 in 2,100; beta 1 % 1 in 1,210, 5 % 1 in 494)", {"event": {"ATS_Transfer": {"failVal": 0.9995}}}),
+    ("Hospital5Common.rbds", "Reliability", 0.9994, 0.0001, None, "ch-events: start all three, dual controller and weekly tests, beta 2 % (starts 0.985, Common_Start 0.9997), 0.9994 (SEM 0.00024); hand 0.9995 x (1 - 0.015^3) x 0.9997 = 0.999197 (1 in 1,240)", {"event": {"ATS_Transfer": {"failVal": 0.9995}, "Common_Start": {"failVal": 0.9997}, "Start_A": {"failVal": 0.985}, "Start_B": {"failVal": 0.985}, "Start_C": {"failVal": 0.985}}}),
+    ("Hospital5.rbds", "Availability", 0.9999951, 0.0000002, None, "ch-events: the failure to transfer at each mains failure, 200 runs 1 core 0.99999514 = 2.55 min a year (SEM 0.00000023 = 0.12 min) against Hospital3Fixed 2.48 (+0.07, SE 0.18 unpaired: noise; hand +0.24 = 4 x 0.002 x 30 min)"),
+    ("Hospital5.rbds", "Availability", 0.999952, 0.000002, 20, "ch-events: the check with an exaggerated value (Nothing 80 %, Failure 20 %), 20 runs 1 core 0.999952 = 25 min a year (SE 1.8; hand 2.5 + 4 x 0.2 x 30 = 26.5)", {"block": {"ATS": {"DepNothing": 80, "DepFail": 20}}}),
+    # ch-phasing: Airliner1, one regional airliner flight after flight
+    # (20 trials of 1,000 flights, cycle-terminated). Reliability is
+    # flights completed over flights scheduled; Conditional_Reliability
+    # flights completed over flights that left the gate (the system not
+    # red at the start of Taxi_Out); dispatch = their ratio.
+    ("Airliner1.rbds", "Reliability", 0.9964, 0.0001, None, "ch-phasing: no MEL relief (taxi out 3 of 3), 20 x 1,000 flights 1 core 0.9964 (SEM 0.00074): flights scheduled that left and ended normally"),
+    ("Airliner1.rbds", "Conditional_Reliability", 0.99965, 0.00002, None, "ch-phasing: no relief, flights that left and ended normally 0.999648 (SEM 0.00017); dispatch 0.9964 / 0.99965 = about 0.9967 (1 in 310 departures held); hand 3 x 1.75/3000 faults a flight x 1.84 departures missed each = 0.0032 (1 in 310); the losses are returns to the gate, hand 3 x 0.2/3000 = 1 in 5,000"),
+    ("Airliner1.rbds", "Conditional_Reliability", 0.99965, 0.00002, None, "ch-phasing Q5: Hyd_Need k=3 in Turnaround (non-mission): the same 0.9964 and 0.999648, the same draws", {"node": {"Hyd_Need": {"P001": "3"}}}),
+    ("Airliner1Relief.rbds", "Reliability", 1.0, 0.000001, None, "ch-phasing: MEL relief (taxi out 2 of 3), 20,000 flights: no flight held, none lost (hand: held only with two systems down, about 1 in 400,000; lost 1 in 230,000: 0.32 % of flights leave with one system inoperative x 1/910, plus 1 in 1.1 million)"),
+    ("Airliner1Relief.rbds", "Conditional_Reliability", 0.998895, 0.00002, None, "ch-phasing: relief, Hyd_2 out of service (Cut): flights that left and ended normally 0.998895 (SEM 0.00031); exact (Landing, 2 of 3, ignore repairs, 1.65 h) and hand exp(-2 x 1.65/3000) = 0.998901 (1 in 910); one-phase product 1 in 4,300; of the 1 in 910, returns to the gate 1 in 7,500 (taxi) and non-normal landings exp(-2 x 1.45/3000) = 0.9990338 (exact, Landing at 1.45 h), 1 in 1,040", {"out_of_service": {"Hyd_2": "cut"}}),
+    ("Airliner1Relief.rbds", "Reliability", 0.9969, 0.0001, None, "ch-phasing: relief, Hyd_2 cut: 0.9969 (SEM 0.00078); dispatch 0.9969 / 0.998895 = 0.9980 (1 in 500 held: Hyd_1 or Hyd_3 also inoperative; hand 2 x 1.75/3000 x 1.84 = 1 in 465)", {"out_of_service": {"Hyd_2": "cut"}}),
+    # ch-capstone-flight: Airliner2, the twin airliner with engines,
+    # electrical power (two engine generators and a cold-standby APU),
+    # three hydraulic systems and two (or three) flight computers; 50
+    # trials of 1,000 flights on one core. Dispatch = Reliability /
+    # Conditional_Reliability; a year = 26,280 flights. The relief is the
+    # MMEL electrical item: Power_Need 2 of 3 at Pushback (P002).
+    ("Airliner2.rbds", "Reliability", 0.99474, 0.00002, None, "ch-capstone-flight: today (Pushback needs all three electrical sources), 50 x 1,000 flights 1 core 0.99474 (SEM about 0.0006; 0.99472 before the cold-standby fixes #792/#794, 0.99480 before the run-start dependency fix #802)"),
+    ("Airliner2.rbds", "Conditional_Reliability", 0.999798, 0.00002, None, "ch-capstone-flight: today, flights that left and ended normally 0.999798 (1 in 4,960, quoted 1 in 5,000; 0.999738 before #802); dispatch 0.99474 / 0.999798 = 0.99494 (1 in 198 held, about 133 a year, quoted about 130, $2M); hand 4.2e-3 a flight (APU 0.75/1000 x 2.31 = 1.73e-3, generators 2 x 1.8/5000 x 1.87 = 1.35e-3, flight computers 2 x 2.5/15000 x 2.0 = 0.67e-3, engines 2 x 1.8/50000 x 4.67 = 0.34e-3, two hydraulic systems 0.005e-3, the first Pushback of each run 0.1/1000 = 0.1e-3: at t=0 the APU is parked in standby, so the first Pushback draws its Auto Prob, as Raptor 7) = 1 in 240, about 1.5 SE from the simulation; not normal 1 in 4,960 (hand 1 in 4,700)"),
+    ("Airliner2.rbds", "Reliability", 0.99838, 0.00002, None, "ch-capstone-flight: the electrical relief (Pushback 2 of 3), 0.99838 (SEM 0.00034)", {"node": {"Power_Need": {"P002": "2"}}}),
+    ("Airliner2.rbds", "Conditional_Reliability", 0.999799, 0.00002, None, "ch-capstone-flight: the relief, 0.999799; dispatch 0.99858 (1 in 704 held, about 37 a year, 96 saved, $1.4M): meets 1 in 400, 3.2 SE", {"node": {"Power_Need": {"P002": "2"}}}),
+    ("Airliner2FC3.rbds", "Reliability", 0.99638, 0.00002, None, "ch-capstone-flight: third flight computer (FC_Need 2 of 3 at Pushback), 0.99638"),
+    ("Airliner2FC3.rbds", "Conditional_Reliability", 0.999839, 0.00002, None, "ch-capstone-flight: third flight computer, 0.999839; dispatch 0.99654 (1 in 289 held, about 91 a year, 42 saved, $630,000): misses 1 in 400; hand 4.2e-3 - 0.67e-3 = 1 in 285; after the relief the third computer saves 0.667e-3 x 26,280 = 17.5 holds a year by hand; not paired with Airliner2 (an extra block)"),
+    ("Airliner2FC3.rbds", "Reliability", 0.99975, 0.00002, 20, "ch-capstone-flight: third flight computer and the relief; quoted by hand, about 1 in 3,000 held (engines 0.336e-3 + two faults together 0.01e-3; the simulation sees too few engine faults to measure it); 50 trials 0.99976, conditional 0.99988, dispatch 0.99988 (about 6 holds in 50,000); gate 20 trials 0.99975", {"node": {"Power_Need": {"P002": "2"}}}),
+    ("Airliner2.rbds", "Conditional_Reliability", 0.999015, 0.00002, None, "ch-capstone-flight: relief, APU out of service (Cut), flights that left and ended normally 0.999015 (SEM about 0.00014, 1 in 1,015; 1.7 SE below the exact); exact (Landing, ignore repairs, 1.7 h, standby active, dependencies up) 0.999251305 (1 in 1,335), hand exp(-3.4/5000 - 3.4/50000) = 0.999252", {"node": {"Power_Need": {"P002": "2"}}, "out_of_service": {"APU": "cut"}}),
+    ("Airliner2.rbds", "Conditional_Reliability", 0.998227, 0.00002, None, "ch-capstone-flight: relief, Gen_1 out of service (Cut), 0.998227 (SEM 0.000177, 1 in 564; unchanged by #802); exact (as above) 0.997893247 (1 in 475; standby absent 0), hand exp(-1.7/5000 - 1.7/1000 - 3.4/50000) = 0.997894; deferral of 10 days (60 flights) about 18.9 x 60 / 475 + 19.7 x 60 / 1,335 = 3.3 non-normal flights a year (2.9 extra), 3 days 1.0 (0.9 extra), rest of the day 0.16 ($6,500)", {"node": {"Power_Need": {"P002": "2"}}, "out_of_service": {"Gen_1": "cut"}}),
+    ("Airliner2.rbds", "Reliability", 0.89605, 0.00002, 20, "ch-capstone-flight if-your-number: no dependency of the generators and pumps on the engines, 20 trials 0.89605; 50 trials 0.89748, dispatch 0.8977 (quoted 89.8 %, 1 in 10): the APU waits cold at the gate, and its automatic start (0.9) is drawn at each Pushback; hand 0.9 x 0.995", {"block": {"Gen_1": {"DepType": "None", "DepNum": "0"}, "Gen_2": {"DepType": "None", "DepNum": "0"}, "Hyd_1": {"DepType": "None", "DepNum": "0"}, "Hyd_2": {"DepType": "None", "DepNum": "0"}}}),
+    ("Airliner2.rbds", "Reliability", 0.99300, 0.00002, 20, "ch-capstone-flight if-your-number: standby logic off on Power_Need (the APU runs every flight), 20 trials 0.99300; 50 trials R 0.99218, C 0.999818, dispatch 0.99236 (1 in 131; quoted 99.2 to 99.3 %; k* 3 gave the same numbers before #802: all three sources run)", {"node": {"Power_Need": {"Cold": "0"}}}),
+    ("Airliner2.rbds", "Conditional_Reliability", 0.999849, 0.00002, 20, "ch-capstone-flight Q4: Power_Need 1 from Taxi_Out to Landing (no company rule), 50 trials R 0.99480, C 0.999879 (1 in 8,240 against 1 in 4,960), dispatch 0.99492; gate 20 trials R 0.99445, C 0.999849", {"node": {"Power_Need": {"P003": "1", "P004": "1", "P005": "1", "P006": "1", "P007": "1", "P008": "1"}}}),
+    ("Airliner2.rbds", "Reliability", 0.99220, 0.00002, None, "ch-capstone-flight Limits: relief, Gen_1 out of service (Cut), R 0.99220; dispatch 0.99220 / 0.998227 = 1 in 166 (quoted about 165) (the APU a single point); extra holds by hand about 2 a year with 3-day deferrals, 7 with 10 days", {"node": {"Power_Need": {"P002": "2"}}, "out_of_service": {"Gen_1": "cut"}}),
+    ("Airliner2.rbds", "Reliability", 0.99620, 0.00002, 20, "ch-capstone-flight if-your-number: Return alternates to standby off on Power_Need (the APU keeps running after Pushback); 50 trials R 0.99602, C 0.999899, dispatch 0.99612, 1 in 258 (quoted about 99.6 %, C about 0.9999); gate 20 trials R 0.99620", {"node": {"Power_Need": {"PR": "0"}}}),
+    ("Airliner2.rbds", "Reliability", 0.99805, 0.00002, 20, "ch-capstone-flight robustness: relief, flight computers 6,000 h (2.5 times as often), 50 trials R 0.99740, C 0.999799, dispatch 1 in 417 (just meets 1 in 400; before #802 7,500 h 1 in 420, 4,800 h 1 in 323); gate 20 trials R 0.99805", {"node": {"Power_Need": {"P002": "2"}}, "block": {"FC_1": {"FParam1": 6000}, "FC_2": {"FParam1": 6000}}}),
+    ("Airliner2.rbds", "Reliability", 0.99725, 0.00002, 20, "ch-capstone-flight robustness: relief, engine ground time 40 h (pre-repair 32 h + 8 h), 50 trials R 0.99728, C 0.999798, dispatch 1 in 397 (quoted on the line; before #802 30 h 1 in 476, 60 h 1 in 288); gate 20 trials R 0.99725", {"node": {"Power_Need": {"P002": "2"}}, "block": {"Eng_1": {"Param1#1": 32}, "Eng_2": {"Param1#1": 32}}}),
+    # ch-cli: Hillside = WindFarm9 with the funded call-out
+    # (rate:Crew_response=9, made with raptor set), and the 2027 Q1 data
+    # pack (the 12 Pitch_NN failure means 3,500 h, raptor set --set-file).
+    # 200 trials on 2 workers, as the chapter's raptor --no-config run
+    # -n 200 -j 2 (any -j from 2 up gives the same digits). Mean_Flow is
+    # CWA x 43,200 kW exactly in this model.
+    ("WindFarm9.rbds", "Mean_Flow", 42226.02, 0.5, 200, "ch-cli: Hillside, the approved model (raptor run -n 200 -j 2): CWA 0.977454 (SE 0.000178; quoted 0.9775, 0.97745 (0.00018) in the table, the JSON excerpt's mean 0.9774542708054522 and sem 0.00017819117176113948, and baseline.csv), Availability 0.998192 (SE 0.000117, quoted 0.99819 (0.00012)); lost (1 - 0.97745) x 8,760 = 197.5 whole-farm h a year (quoted); 1 SE 1.6 h; the gate on the unchanged model: +0.0 h (SE 2.2 h = sqrt(2) x 1.56 h), PASS", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Availability", 0.998192, 0.000002, 200, "ch-cli: Hillside availability 0.998192 (quoted 0.99819); Hillside-2027Q1 0.998003 (SE 0.000130, quoted 0.99800 (0.00013)): -0.00019, SE 0.000175, 1.1 SE, noise (no pitch fault stops the farm)", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Mean_Flow", 42182.29, 0.5, 200, "ch-cli: Hillside-2027Q1 (pitch 3,500 h): CWA 0.976442 (SE 0.000213; quoted 0.97644 (0.00021), 97.64 %, and the sweep's 9 h row 0.976442, the same digits); lost 206.4 h a year; change -0.001012 = -8.9 h a year (quoted), SE sqrt(0.000178^2 + 0.000213^2) = 0.000278 = 2.4 h (quoted), 3.6 SE; x $907 = $8,000 a year (quoted); gate: FAIL, exit 1; margin above 0.97: 0.006442 x 8,760 = 56 h a year (quoted); notebook on its --json runs list: 196 of 200 trials >= 0.97 (quoted '4 trials in 200 fall below'), 5th percentile 0.9711, median 0.977 (not gated); hand 6.14 x 15 / 12 = 7.7 h; 2 SE range of the cost about $4,000 to $12,000 (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Availability", 0.998003, 0.000002, 200, "ch-cli: Hillside-2027Q1 availability 0.998003 (quoted 0.99800)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Mean_Flow", 42066.43, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=15: CWA 0.97376 (quoted)", {"rate": {"Crew_response": 15}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Mean_Flow", 41910.78, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=21: CWA 0.970157 (quoted; 0.00016 above 0.97, under 1 SE: on the line)", {"rate": {"Crew_response": 21}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Mean_Flow", 41787.75, 0.5, 200, "ch-cli: sweep of Hillside-2027Q1, rate:Crew_response=27: CWA 0.967309 (quoted); slope 9 to 27 h (0.976442 - 0.967309) / 18 x 8,760 = 4.4 h a year an hour of wait (quoted), x $907 = $4,000 (quoted; hand 12 x 8,760 x (1/4,400 + 1/17,600 + 1/6,000 + 1/22,000) = 52.2 crew jobs, 58.3 after the update, / 12 = 4.9 h); 97 % crossed at 21 + 6 x 0.000157 / 0.002848 = 21.3 h (quoted about 21 h). A sweep without --timeout stopped at the 10-minute default with this row at 85 of 200 trials (0.967185, exit 5; quoted warning)", {"rate": {"Crew_response": 27}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    # ch-model-management: the same two models in the GUI (Hillside.rbdz,
+    # Run panel Trials 200, any core count above 1 = -j 2), each kept as a
+    # version with its results. The share-safe copy (names kept or
+    # replaced) and its Raptor 7 .rbd give these digits too (raptor run
+    # -n 200 -j 2 on the derived files, checked by hand, not gated: the
+    # files are made in the chapter).
+    ("WindFarm9.rbds", "Mean_Flow", 42226.02, 0.5, 200, "ch-model-management: version Board approval: 9 h call-out, CWA 0.977454 (quoted about 0.977454, 97.75 %, and 0.97745 in the version description; Open as Copy shows it with no run)", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Mean_Flow", 42182.29, 0.5, 200, "ch-model-management: version 2027 Q1 data pack, CWA 0.976442 (quoted about 0.976442, 97.64 %; the share-safe copy and its .rbd: the same digits); (0.977454 - 0.976442) x 8,760 = 8.9 whole-farm h a year (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Availability", 0.998003, 0.000002, 200, "ch-model-management Q3: the copy's availability 0.99800 (SE 0.00013, quoted); the AWB file read back into RAPTOR Studio (raptor convert shared.awb back.rbds, sidecar beside it; not gated): 0.998147 (SE 0.00008, quoted 0.99815); difference 0.00014, SE sqrt(0.00013^2 + 0.00008^2) = 0.00015, about 0.9 SE (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Pitch_01": {"FParam1": 3500}, "Pitch_02": {"FParam1": 3500}, "Pitch_03": {"FParam1": 3500}, "Pitch_04": {"FParam1": 3500}, "Pitch_05": {"FParam1": 3500}, "Pitch_06": {"FParam1": 3500}, "Pitch_07": {"FParam1": 3500}, "Pitch_08": {"FParam1": 3500}, "Pitch_09": {"FParam1": 3500}, "Pitch_10": {"FParam1": 3500}, "Pitch_11": {"FParam1": 3500}, "Pitch_12": {"FParam1": 3500}}}),
+    ("WindFarm9.rbds", "Mean_Flow", 42602.33, 0.5, 200, "ch-model-management: the copy with the waits at 0, as the .awb carries them: CWA 0.986165 (quoted 0.9862), +0.0097 = 85 whole-farm h a year (quoted), about 40 % of the 206 h lost (quoted), ten times the data pack's 8.9 h (quoted)", {"rate": {"Crew_response": 0}, "jobs": 2, "block": _HILLSIDE_Q1_NO_WAITS}),
+    ("WindFarm9.rbds", "Availability", 0.997973, 0.000002, 200, "ch-model-management: the copy with the waits at 0: availability 0.997973 (quoted -0.00003 against 0.998003, 0.2 SE: the waits are on turbine parts only)", {"rate": {"Crew_response": 0}, "jobs": 2, "block": _HILLSIDE_Q1_NO_WAITS}),
+    # ch-mcp: the same Hillside runs, asked for through the MCP server
+    # (raptor mcp over stdio; start_run / what_if / recommend_changes with
+    # workers=2 give the -j 2 digits, and simulate with workers left out
+    # runs on one core). The drivers, Story, annual and recommend shares
+    # are read from those runs and are not gated.
+    ("WindFarm9.rbds", "Mean_Flow", 42226.02, 0.5, 200, "ch-mcp: start_run(num_runs=200, workers=2, attribution=true) on Hillside: CWA 0.9774542708 (quoted, = raptor run -n 200 -j 2), and the what_if Base 97.745 %; drivers on that run (not gated): lost capacity Grid 4.06 %, Substation_TX 3.82 %, Feeder_A 2.99 %, Feeder_B 2.87 %, turbines 86.3 %, system downtime Grid 51.5 %, Substation_TX 48.4 %, 158.4 h a run; hand 87,600 / 4,400 x 4 = 80 h (run 81.6 h of downtime, 80.2 h of lost energy), 8.0 / 197.5 = 4.05 %; recommend_changes (not gated): Substation_TX repair halved lost_flow_avoided 21.7 kW; annual (not gated): capacity p_below 0.15 (0.135 to 0.166; 29 of 200 trials miss no year), availability 25 of 2,000 years (1.25 %), p50 97.91 %, p5 95.89 %", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Availability", 0.998192, 0.000002, 200, "ch-mcp: what_if Base availability 99.819 % (quoted), Scenario 99.8 %: -0.0189 pts (SE 0.0168), 1.1 SE, P(better) 13.2 % (quoted; the assistant's wrong-measure answer)", {"rate": {"Crew_response": 9}, "jobs": 2}),
+    ("WindFarm9.rbds", "Mean_Flow", 42230.82, 0.5, 200, "ch-mcp: simulate(num_runs=200) with workers left out (one core, sequential): CWA 0.977565 (SE 0.00020; quoted; the Markdown prints 0.9776); +0.00011 against 0.977454, 0.4 SE of the difference (quoted)", {"rate": {"Crew_response": 9}}),
+    ("WindFarm9.rbds", "Mean_Flow", 42182.29, 0.5, 200, "ch-mcp: what_if 2027 Q1 data pack (12 pitch lives 3,500 h, trials 200, workers 2): Scenario CWA 97.644 % (quoted; the ch-cli Hillside-2027Q1 digits); change -0.101 pts (SE 0.0271) = -8.9 whole-farm h a year, SE 2.4 h, 3.7 SE, $8,000 (quoted); pairing cut the variance 4.76 % (quoted 5 %); unpaired SE 0.00028 (ch-cli)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {f"Pitch_{t:02d}": {"FParam1": 3500} for t in range(1, 13)}}),
+    ("WindFarm9.rbds", "Availability", 0.998003, 0.000002, 200, "ch-mcp: what_if 2027 Q1 data pack Scenario availability 99.8 % (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {f"Pitch_{t:02d}": {"FParam1": 3500} for t in range(1, 13)}}),
+    ("WindFarm9.rbds", "Mean_Flow", 42247.72, 0.5, 200, "ch-mcp Going further: what_if block:Substation_TX.repair_params=120,36 (trials 200, workers 2): CWA 0.977956 against 0.977454, +0.000502 (SE 0.000146) = 4.4 whole-farm h a year (SE 1.3 h), about $4,000 (quoted); recommend_changes lost_flow_avoided 21.7 kW = 21.7 / 43,200 (quoted)", {"rate": {"Crew_response": 9}, "jobs": 2, "block": {"Substation_TX": {"RParam1": 120, "RParam2": 36}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -465,12 +570,27 @@ def _apply_overrides(f, overrides):  # noqa: C901
             rates[name]["value"] = float(value)
         propagate_rates(f)
     _apply_element_overrides(f, overrides)
+    _apply_out_of_service(f, overrides.get("out_of_service", {}))
     ages = dict(overrides.get("start_age", {}))
     for block in f.sections["BLOCK_DATA"].rows:
         if block.get("blockName") in ages:
             block["_StartAge"] = f"{float(ages.pop(block['blockName'])):.6f}"
     if ages:
         raise KeyError(f"no block named {', '.join(sorted(ages))}")
+
+
+def _apply_out_of_service(f, states):
+    """"out_of_service" takes {block name: "cut" or "linked"}, as the
+    canvas's right-click Out of Service menu does (ch-phasing)."""
+    if not states:
+        return
+    blocks = {row.get("blockName"): row for row in f.sections["BLOCK_DATA"].rows}
+    marks = dict(getattr(f, "out_of_service", None) or {})
+    for name, state in states.items():
+        if name not in blocks:
+            raise KeyError(f"no block named {name}")
+        marks[f"block:{int(float(blocks[name]['ID']))}"] = state
+    f.out_of_service = marks
 
 
 def _apply_trigger_overrides(f, triggers):
@@ -493,14 +613,18 @@ def _apply_trigger_overrides(f, triggers):
 
 
 def _apply_element_overrides(f, overrides):
-    """"block" and "node" take file columns by element name; "link" takes
+    """"block", "node" and "event" take file columns by element name (an
+    event's Success probability is failVal, ch-events); "link" takes
     the columns of the link that leaves the named block (the standby
     switch data of a cold-standby node's input), as the Inspector does
     (ch-standby)."""
     blocks = {row.get("blockName"): row for row in f.sections["BLOCK_DATA"].rows}
     nodes = {row.get("Name"): row for row in f.sections["NODE_DATA"].rows}
+    events = {row.get("eventName"): row
+              for row in getattr(f.sections.get("EVENT_DATA"), "rows", [])}
     for kind, rows, table in (("block", blocks, overrides.get("block", {})),
-                              ("node", nodes, overrides.get("node", {}))):
+                              ("node", nodes, overrides.get("node", {})),
+                              ("event", events, overrides.get("event", {}))):
         for name, columns in table.items():
             if name not in rows:
                 raise KeyError(f"no {kind} named {name}")
@@ -554,6 +678,31 @@ def groups():
         label = name if ids[name] == 1 else f"{name}#{ids[name]}"
         result.append((label + ":" + ",".join(e[1] for e in rows), rows))
     return result
+
+
+def row_key(rows):
+    """Names one group of `groups()` by its model, trial count and overrides, so
+    a new row elsewhere in the registry does not rename it."""
+    import hashlib
+    import json
+    name, runs, overrides = rows[0][0], rows[0][4], rows[0][6] if len(rows[0]) > 6 else None
+    settings = json.dumps([runs, overrides], sort_keys=True)
+    return f"{name} {hashlib.md5(settings.encode(), usedforsecurity=False).hexdigest()[:8]}"
+
+
+def cost(rows):
+    """About how many seconds one group takes on one core, or None if its model
+    was never measured. CI shares the rows between its `long-checks` jobs by
+    this, so it only needs to be roughly right. `measure_row_seconds.py` writes
+    the file; a row added since gets the middle value of its model's rows."""
+    import json
+    import statistics
+    if not _SECONDS:
+        with open(ROW_SECONDS, encoding="utf-8") as fh:
+            _SECONDS.update(json.load(fh))
+    key = row_key(rows)
+    same_model = [seconds for other, seconds in _SECONDS.items() if other.split()[0] == rows[0][0]]
+    return _SECONDS.get(key, statistics.median(same_model) if same_model else None)
 
 
 def _run_summary(path, runs_override=None, overrides=None):

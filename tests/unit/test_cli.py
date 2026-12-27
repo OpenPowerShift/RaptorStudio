@@ -317,6 +317,106 @@ def test_set_changes_the_run_but_not_the_file(capsys):
     assert b < a
 
 
+DC1 = str(REPO / "new_docs" / "models" / "DC1.rbds")
+#: The Spare Pools window's fields as `pool:` paths: the file-format name,
+#: a readable alias and the .rbd column, with a value and what `get` reads.
+POOL_FIELDS = [
+    ("stock", "initial_stock", "Stock", "4", 4),
+    ("rso", "routine_ordering", "RSO", "false", 0),
+    ("new_spares", None, "NewSp", "2", 2),
+    ("arrive_every", None, "ArriveEvery", "360", 360.0),
+    ("eso", "emergency_ordering", "ESO", "off", 0),
+    ("emer_time", "emergency_time", "EmerTime", "12.5", 12.5),
+    ("slo", "stock_level_ordering", "SLO", "true", 1),
+    ("level", "order_level", "Level", "2", 2),
+    ("quantity", "order_quantity", "Quan", "3", 3),
+    ("slo_time", "slo_delivery_time", "SLOTime", "36", 36.0),
+    ("spare_cost", None, "SpCost", "250", 250.0),
+    ("emer_ship_cost", "emergency_shipping_cost", "emerShipCost", "75", 75.0),
+]
+
+
+@pytest.mark.parametrize("field,alias,column,value,read", POOL_FIELDS)
+def test_set_reaches_every_spare_pool_field(capsys, tmp_path, field, alias,
+                                            column, value, read):
+    """#824: `--set pool:NAME.slo=0` was "unknown pool field 'slo'"; only
+    the stock, levels and costs could be changed from the command line."""
+    for name in filter(None, (field, alias, column)):
+        out = tmp_path / f"{name}.rbds"
+        code, _, err = run_cli(capsys, "set", DC1,
+                               f"pool:CRAC_Spares.{name}={value}",
+                               "-o", str(out))
+        assert code == 0, err
+        code, text, err = run_cli(capsys, "get", str(out),
+                                  f"pool:CRAC_Spares.{field}")
+        assert code == 0, err
+        assert text.strip() == f"pool:CRAC_Spares.{field}={read}" or \
+            text.strip() == str(read), text
+        # Saved under the friendly name; a strategy that is off is left
+        # out, as the file format leaves out every default.
+        saved = json.loads(out.read_text())["spare_pools"][0]
+        assert saved.get(field, 0) == read and "legacy" not in saved, saved
+
+
+def test_an_unknown_pool_field_lists_the_valid_ones(capsys):
+    code, _, err = run_cli(capsys, "run", DC1, "-n", "1",
+                           "--set", "pool:CRAC_Spares.bogus=1")
+    assert code == X.USAGE
+    for field, alias, _column, _value, _read in POOL_FIELDS:
+        assert field in err
+        assert alias is None or alias in err
+
+
+@pytest.mark.parametrize("change,why", [
+    ("slo=maybe", "on or off"),
+    ("stock=-1", "at least 0"),
+    ("slo_time=-2", "number from 0"),
+])
+def test_a_bad_pool_value_is_refused(capsys, change, why):
+    code, _, err = run_cli(capsys, "run", DC1, "-n", "1",
+                           "--set", f"pool:CRAC_Spares.{change}")
+    assert code == X.USAGE and why in err, err
+
+
+def test_a_pool_change_the_window_would_refuse_is_refused(capsys):
+    """Turning stock-level ordering on with no delivery time is refused,
+    as the Spare Pools window refuses it; a problem the pool has already
+    does not stop a change to another field."""
+    code, _, err = run_cli(capsys, "run", DC1, "-n", "1",
+                           "--set", "pool:CRAC_Spares.slo_time=0",
+                           "--set", "pool:CRAC_Spares.slo=1")
+    assert code == X.USAGE and "stock arrival rate" in err, err
+    code, _, err = run_cli(capsys, "run", DC1, "-n", "1", "-f", "none",
+                           "--set", "pool:CRAC_Spares.slo_time=0")
+    assert code == 0, err
+
+
+def test_set_pool_ordering_changes_the_run(capsys):
+    """Stock-level ordering, set from the command line, reaches the
+    engine: one spare and no other ordering runs out; reordering at 0 with
+    a one-hour delivery keeps the plant up."""
+    base = ["run", DC1, "-n", "10", "-f", "json",
+            "--set", "pool:CRAC_Spares.stock=1",
+            "--set", "pool:CRAC_Spares.eso=0",
+            "--set", "pool:CRAC_Spares.rso=0"]
+    _, none, _ = run_cli(capsys, *base)
+    _, slo, _ = run_cli(capsys, *base, "--set", "pool:CRAC_Spares.slo=1",
+                        "--set", "pool:CRAC_Spares.order_level=0",
+                        "--set", "pool:CRAC_Spares.slo_delivery_time=1")
+    a = json.loads(none)["summary"]["Availability"]["mean"]
+    b = json.loads(slo)["summary"]["Availability"]["mean"]
+    assert b > a + 0.3
+
+
+def test_set_paths_help_lists_the_pool_fields(capsys):
+    code, out, _ = run_cli(capsys, "help", "set-paths")
+    assert code == 0
+    line = next(x for x in out.splitlines() if x.strip().startswith("pool "))
+    for field, _alias, _column, _value, _read in POOL_FIELDS:
+        assert field in line
+    assert "stock_level_ordering (slo)" in out
+
+
 def test_stop_failures_switches_the_termination(capsys):
     _, out, _ = run_cli(capsys, "run", MOTOR, "-n", "2", "-f", "json",
                         "--stop", "failures=2")
@@ -360,6 +460,53 @@ def test_set_file_lines_and_toml(capsys, tmp_path):
     _, out, _ = run_cli(capsys, "run", MOTOR, "-f", "json",
                         "--set-file", str(t))
     assert json.loads(out)["options"]["runs"] == 3
+
+
+def test_run_set_dependency_mix_applies_together(capsys, tmp_path):
+    # Casing starts at dep_idle=100. Each new percentage alone breaks the
+    # sum-to-100 rule; together they make a valid mix.
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "run", MOTOR, "-n", "1", "-f", "none",
+                           "--set", "block:Casing.dep_idle=0",
+                           "--set", "block:Casing.dep_nothing=80",
+                           "--set", "block:Casing.dep_fail=20",
+                           "--save-model", str(out))
+    assert code == 0, err
+    got = {}
+    for field in ("dep_nothing", "dep_idle", "dep_pm", "dep_fail"):
+        _, v, _ = run_cli(capsys, "get", str(out), f"block:Casing.{field}")
+        got[field] = float(v.strip())
+    assert got == {"dep_nothing": 80.0, "dep_idle": 0.0,
+                   "dep_pm": 0.0, "dep_fail": 20.0}
+
+
+def test_a_refused_set_names_the_assignment(capsys):
+    # The rules are checked once for all the sets; the message still has to
+    # say which --set it is about.
+    code, _, err = run_cli(capsys, "run", MOTOR, "-n", "1", "-f", "none",
+                           "--set", "block:Casing.dep_fail=20")
+    assert code == X.USAGE
+    assert "--set 'block:Casing.dep_fail=20'" in err and "add up to 100" in err
+
+
+def test_set_command_applies_a_dependency_mix_together(capsys, tmp_path):
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "set", MOTOR, "-o", str(out),
+                           "block:Casing.dep_idle=0",
+                           "block:Casing.dep_nothing=80",
+                           "block:Casing.dep_fail=20")
+    assert code == 0, err
+    _, v, _ = run_cli(capsys, "get", str(out), "block:Casing.dep_fail")
+    assert float(v.strip()) == 20.0
+
+
+def test_set_command_refuses_a_mix_that_does_not_add_up(capsys, tmp_path):
+    out = tmp_path / "mix.rbds"
+    code, _, err = run_cli(capsys, "set", MOTOR, "-o", str(out),
+                           "block:Casing.dep_idle=0",
+                           "block:Casing.dep_fail=20")
+    assert code == X.USAGE and "add up to 100" in err
+    assert "block:Casing.dep_fail=20" in err and not out.exists()
 
 
 # --- reports are the real-format files --------------------------------------

@@ -1111,10 +1111,12 @@ def hospital2() -> dict:
 #    pre-repair delay. With the bypass-isolation ATS the electrician puts
 #    the load on the bypass in about 0.5 h, so the bus is not dark while
 #    the firm travels. Found after a run: R-LOG-101 (statistical).
-# 5. Auto Time 10 on the three generator links: 10 seconds typed into a
-#    field in hours (the model's time unit), so each start takes 10 hours.
-#    No rule sees it; the reader finds it by comparing the dark time and
-#    the MDT with a hand estimate.
+# 5. Auto Time 10 and Manual Time 60 on the three generator links: 10
+#    seconds and 60 minutes typed into fields in hours (the model's time
+#    unit), so each start takes 10 hours. M-STR-004 (automatic slower
+#    than manual) is silent, because both have the same mistake; the
+#    reader finds it by comparing the dark time and the MDT with a hand
+#    estimate. With Manual Time put right (1 h) the rule fires.
 #
 # M-DAT-007 (constant failure rate under PM) fires on every set and is
 # correct in general but not here: the test finds a failed starter, it is
@@ -1162,7 +1164,7 @@ def _hospital3(name: str, fixed: bool) -> dict:
     if not fixed:
         for link in spec["links"]:
             if str(link["from"]).startswith("Gen_"):
-                link["auto_time"] = 10
+                link.update(auto_time=10, man_time=60)
     else:
         spec["_post"] = _ignore_test_advice
     return spec
@@ -1385,6 +1387,365 @@ def hospital4_ab() -> dict:
     return _hospital4("Hospital4AB", two_n=True)
 
 
+# ------------------------------- Hospital5Lead, Hospital5Demand, Hospital5
+# ch-events ("When the Lights Go Out"): the board's risk register asks for
+# a chance per demand: when the mains fails, is the essential bus back
+# within 10 seconds (the probability of failure on demand)? And
+# ch-standby's Limits left out the ATS's failure to transfer, about 1
+# demand in 500, which keeps all three sets off the bus at once.
+#
+# One demand, with no time: Bernoulli events, each drawn once at hour 0
+# of a trial. A timed run of an events-only diagram lasts its run length
+# (1 h here, as Raptor 7), so a failed trial is down for its whole hour
+# and Availability equals Reliability; MDT is the run length.
+#
+# Hospital5Lead is today's plant: the ATS starts the lead set, and tries
+# the next only after the lead set's crank attempts fail (longer than
+# 10 s, ch-standby, ch-debugger). So within 10 s only the lead set counts:
+# Start_Lead 0.97 (a set tested monthly fails to start on about 3 % of
+# demands: 1 % at the start itself, 2 % hidden faults found by the
+# monthly test, ch-standby) in series with ATS_Transfer 0.998
+# (controller, sensing or contactor faults: about 1 in 500, typical of
+# published survey figures). Hand R = 0.998 x 0.97 = 0.96806 (1 in 31).
+#
+# Hospital5Demand is the option "start all three at once and close the
+# first set that is ready" (a simultaneous-start controller): Start_A,
+# Start_B, Start_C 0.97 into Any_Set (1 of 3: either set carries the
+# 750 kW), then ATS_Transfer. Hand R = 0.998 x (1 - 0.03^3) = 0.997973
+# (1 in 490), the exact solver the same. It holds only if the starts fail
+# independently; a common cause (beta factor) is the chapter's
+# Common_Start event, added by the reader (0.9994 for beta 2 %).
+# Hospital5Common is Hospital5Demand with that event, Common_Start 0.9994
+# in series after Any_Set (the reader's model at the end of the step):
+# a common cause fails all three starts on beta x 3 % = 0.06 % of
+# demands. Exact 0.997374 (1 in 381); with ATS_Transfer 0.9995, 0.998873
+# (1 in 888): the line is met only if beta <= about 1.6 %.
+# Options: the dual-controller ATS is ATS_Transfer 0.9995; weekly tests
+# are the starts at 0.985 (ch-standby's hand estimate). 10,000 trials.
+#
+# Hospital5 is Hospital3Fixed (20 years) with the failure to transfer at
+# each mains failure: the ATS depends on Mains with the Effects Nothing
+# 99.8 %, Failure 0.2 %. Each time the mains fails, the ATS draws once:
+# 1 in 500 it fails, and the electrician closes the bypass (the bypass-
+# isolation ATS's repair, lognormal 0.5 h, sd 0.25). The ATS keeps its
+# own failures. Auto Prob stays on each set's link (its failure to
+# start); the transfer, common to all sets, cannot go there. Hand: 4
+# outages a year x 0.002 x 30 min = 0.24 min a year on top of
+# Hospital3Fixed's 2.5.
+DEMAND_EVENTS = (("Start_A", 0.97), ("Start_B", 0.97), ("Start_C", 0.97),
+                 ("ATS_Transfer", 0.998))
+ATS_TRANSFER_FAIL = 0.2   # % of mains failures
+
+
+def hospital5_lead() -> dict:
+    return {
+        "name": "Hospital5Lead",
+        "system": _system(10000, 1),
+        "events": [{"name": "Start_Lead", "prob": 0.97},
+                   {"name": "ATS_Transfer", "prob": 0.998}],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "end", "type": "end"}],
+        "links": [{"from": "start", "to": "Start_Lead"},
+                  {"from": "Start_Lead", "to": "ATS_Transfer"},
+                  {"from": "ATS_Transfer", "to": "end"}],
+    }
+
+
+def hospital5_demand() -> dict:
+    links = [{"from": "start", "to": "Set_Split"}]
+    for name, _p in DEMAND_EVENTS[:3]:
+        links += [{"from": "Set_Split", "to": name},
+                  {"from": name, "to": "Any_Set"}]
+    links += [{"from": "Any_Set", "to": "ATS_Transfer"},
+              {"from": "ATS_Transfer", "to": "end"}]
+    return {
+        "name": "Hospital5Demand",
+        "system": _system(10000, 1),
+        "events": [{"name": n, "prob": p} for n, p in DEMAND_EVENTS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Set_Split", "type": "regular"},
+                  {"id": 3, "name": "Any_Set", "type": "regular",
+                   "k": 1, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+    }
+
+
+COMMON_START = 0.9994   # beta 2 % of a 3 % failure to start
+
+
+def hospital5_common() -> dict:
+    spec = hospital5_demand()
+    spec["name"] = "Hospital5Common"
+    spec["events"].insert(3, {"name": "Common_Start", "prob": COMMON_START})
+    spec["links"] = [lk for lk in spec["links"] if lk["from"] != "Any_Set"]
+    spec["links"] += [{"from": "Any_Set", "to": "Common_Start"},
+                      {"from": "Common_Start", "to": "ATS_Transfer"}]
+    return spec
+
+
+def hospital5() -> dict:
+    spec = _hospital3("Hospital5", fixed=True)
+    mains = next(i for i, b in enumerate(spec["blocks"], 1)
+                 if b["name"] == "Mains")
+    for block in spec["blocks"]:
+        if block["name"] == "ATS":
+            block.update(dep_type="RBDBlock", dep_num=mains,
+                         dep_nothing=100 - ATS_TRANSFER_FAIL, dep_idle=0,
+                         dep_pm=0, dep_fail=ATS_TRANSFER_FAIL)
+    return spec
+
+
+# ------------------------------------------------------------ Airliner1
+# ch-phasing: one regional airliner, flight after flight. Each cycle is a
+# turnaround at the gate (non-mission) and one sector of 1.75 h block time
+# in seven mission phases. Three independent hydraulic systems (Hyd_1,
+# Hyd_2: engine-driven pumps; Hyd_3: electric pump), each a fault that
+# makes the system inoperative (pump, leak, low quantity, overheat) about
+# once every 3,000 flight hours: assumed, a typical order for a regional
+# aircraft, rounded. The pumps run only with the engines (stress 0 at the
+# gate, 1 from taxi out to taxi in). Time to restore at the line: the
+# engineer and the part reach the aircraft (fixed 2 h, so a system never
+# comes back in the flight it failed in) and a repair, lognormal mean 3 h,
+# sd 1.5 h. The node Hyd_Need is the need of each phase: the gate Linked
+# (nothing needed); taxi out 3 of 3, the dispatch rule with no MEL relief
+# (a failure before take-off is a return to the gate); take-off and
+# landing 2 of 3 (gear, flaps, brakes, spoilers, steering normal); climb,
+# cruise and descent 1 of 3 (flight controls); taxi in 1 of 3. A trial is
+# 1,000 flights (cycle-terminated); 20 trials.
+#
+# Airliner1Relief: the same with the MEL relief, taxi out 2 of 3 (dispatch
+# with one system inoperative). The chapter's reader makes it in the
+# Phases window.
+#
+# Hand checks (one flight, from pushback): with Hyd_2 inoperative both
+# others must last to the end of the landing, 1.65 h: R = exp(-2 x 1.65 /
+# 3000) = 0.998901 (1 in 910). Per phase alone (2 of 2): take-off 0.05 h
+# 1 in 30,000, landing 0.1 h 1 in 15,000; together 1 in 10,000. All three
+# working: P(2 of 3 lost by 1.65 h) = 3p^2 - 2p^3, p = 1 - exp(-1.65/3000):
+# 9.1e-7, 1 in 1.1 million.
+AIRLINER_PHASES = (("Turnaround", 0, 0.75), ("Taxi_Out", 1, 0.2),
+                   ("Take_Off", 1, 0.05), ("Climb", 1, 0.3),
+                   ("Cruise", 1, 0.7), ("Descent", 1, 0.3),
+                   ("Landing", 1, 0.1), ("Taxi_In", 1, 0.1))
+AIRLINER_NEED = {"Turnaround": "L", "Take_Off": "2", "Climb": "1",
+                 "Cruise": "1", "Descent": "1", "Landing": "2",
+                 "Taxi_In": "1"}
+HYD_SYSTEMS = ("Hyd_1", "Hyd_2", "Hyd_3")
+HYD_MTBF = 3000            # flight hours between faults, each system
+AIRLINER_FLIGHTS = 1000    # flights in one trial
+
+
+def _airliner(name: str, dispatch_k: int) -> dict:
+    need = {**AIRLINER_NEED, "Taxi_Out": str(dispatch_k)}
+    links = [{"from": "start", "to": "Hyd_Split"}]
+    for hyd in HYD_SYSTEMS:
+        links += [{"from": "Hyd_Split", "to": hyd},
+                  {"from": hyd, "to": "Hyd_Need"}]
+    links.append({"from": "Hyd_Need", "to": "end"})
+    stress = ["A: 0.000" if p == "Turnaround" else "A: 1.000"
+              for p, _m, _d in AIRLINER_PHASES]
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 20},
+        "blocks": [{"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+                    **_rep(3, 1.5), "pre_ldt_dist": FIXED,
+                    "pre_ldt_params": [2, 0, 0]} for hyd in HYD_SYSTEMS],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Hyd_Split", "type": "regular"},
+                  {"id": 3, "name": "Hyd_Need", "type": "regular",
+                   "k": 2, "n": 3},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER_PHASES],
+        "phase_states": {"Hyd_Need": [need[p] for p, _m, _d in AIRLINER_PHASES],
+                         **{hyd: stress for hyd in HYD_SYSTEMS}},
+        "_post": _mission_flags,
+    }
+
+
+def _mission_flags(rbd) -> None:
+    """Store each phase's Mission flag as 1 or 0, as Raptor 7 does.
+    `build_from_spec` writes "True"/"False", and the Phases window shows
+    "False" as Mission Yes (reported; the engine reads it right)."""
+    for row in rbd.sections["PHASES"].rows:
+        row["Mission"] = "1" if str(row["Mission"]) in ("True", "1") else "0"
+
+
+def airliner1() -> dict:
+    return _airliner("Airliner1", 3)
+
+
+def airliner1_relief() -> dict:
+    return _airliner("Airliner1Relief", 2)
+
+
+# ------------------------------------------------- Airliner2, Airliner2FC3
+# ch-capstone-flight ("The Flight"): the aircraft of ch-phasing with the
+# rest of the systems that decide a dispatch: the two engines, the
+# electrical sources (two engine generators and the APU), the three
+# hydraulic systems with ch-phasing's decision (dispatch 2 of 3) and two
+# flight computers. The question: will a third flight computer bring the
+# technical dispatch reliability to the partner contract's 99.75 %?
+#
+# Phases: ch-phasing's flight, with the 45-minute turnaround split into
+# Turnaround (42 min, not mission time) and Pushback (3 min, the start of
+# the mission: the engines start on APU air, and the dispatch check is
+# the system state at its first instant). From Taxi_Out on, each need is
+# what the flight needs.
+#
+# Engines Eng_1, Eng_2: an in-flight shutdown or a failed start about once
+# in 50,000 engine hours (assumed, a typical order for a regional
+# turbofan, rounded); repair: 4 h to reach the aircraft and find the
+# fault, then lognormal mean 8 h, sd 4. Cut in Turnaround (engines off):
+# no wear, and their dependents stop. The cell is "C: 0.000": the engine
+# ages a Cut block at the value that the cell carries, and the Phases
+# window keeps the old stress (1.000) hidden when a cell is set to Cut,
+# so "C: 1.000" would wear the engines at the gate (reported; the
+# results differ by noise only). Eng_Need 2 of 2 from Pushback to
+# Landing (an engine shutdown ends a flight early: a return, a diversion
+# or a landing on one engine), 1 of 2 in Taxi_In.
+#
+# Gen_1, Gen_2 (engine-driven generator and its control unit): about once
+# in 5,000 h; Hyd_1, Hyd_2 (engine-driven pumps): ch-phasing's 3,000 h.
+# Each depends on its engine (Idle 100 %): with the engine off at the gate
+# or shut down, it stops. Hyd_3 has an electric pump (stress 0 at the
+# gate, as in ch-phasing; Hyd_1 and Hyd_2 keep their 0 too, which the
+# dependency makes moot).
+#
+# APU: about once in 1,000 APU running hours (pessimistic: it includes
+# faults found at the start). Power_Need is a cold standby node, k* 2:
+# Gen_1 (priority 10), Gen_2 (20), APU (30). At the gate (k 1) the
+# generators are idle, so the APU carries the aircraft and wears (0.7 h a
+# cycle; plus Pushback when the dispatch rule needs all three). From the
+# taxi it waits in standby (SB stress 0) and starts when a generator stops:
+# Auto Prob 0.9 (an in-flight start of a cold-soaked APU, assumed), Auto
+# Time 0, Manual Time 0.25 h (a second try, too late for the rule). The
+# flight needs 2 sources (company rule: with one source left, land at the
+# nearest suitable airport); Taxi_In 1.
+#
+# Dispatch (the Pushback cell): today's MEL needs all three sources
+# (Power_Need 3); the MMEL relief (the APU, or one generator with the APU
+# running for the whole flight) is 2 of 3. Hyd_Need 2 (ch-phasing).
+# FC_Need 2 of 2 (no MMEL relief; RNP approaches need both); 1 in flight.
+# FC_1, FC_2: about once in 15,000 h each; both run whenever the aircraft
+# has power, the gate included (no phase cells). Airliner2FC3 adds FC_3,
+# with dispatch 2 of 3 and 1 of 3 in flight.
+#
+# Repair of every LRU: ch-phasing's 2 h plus lognormal mean 3 h, sd 1.5.
+# 50 trials of 1,000 flights.
+#
+# Hand checks (per cycle; departures held per fault from a fault time
+# uniform over the running time and the repair law: a fault at the gate
+# 2.37, in flight 1.87, a flight computer 2.00, an engine 4.67): APU 0.75 /
+# 1000 x 2.31 = 1.73e-3 (2.37 for the 0.70 h at the gate; a fault in the
+# 0.05 h of Pushback loses that flight); generators 2 x 1.8 / 5000 x 1.87
+# = 1.35e-3; flight computers 2 x 2.5 / 15000 x 2.00 = 0.67e-3; engines
+# 2 x 1.8 / 50000 x 4.67 = 0.34e-3; two hydraulic systems about 0.005e-3;
+# the first Pushback of each run 0.1 / 1000 = 0.1e-3 (at t=0 the cold
+# standby check parks the APU, so only the first Pushback of a run draws
+# its Auto Prob; Raptor 7 does the same; only where Pushback needs 3).
+# Total 4.2e-3, 1 in 240. Power_Need has Return alternates (PR) ticked:
+# without it the APU keeps running after Pushback (1 in 236). Flight with the APU inoperative: exp(-2 x 1.7 / 5000)
+# for the generators, exp(-2 x 1.7 / 50000) for the engines. With Gen_1
+# inoperative (the APU running): Gen_2, the APU and the engines over 1.7 h.
+AIRLINER2_PHASES = (("Turnaround", 0, 0.7), ("Pushback", 1, 0.05),
+                    ("Taxi_Out", 1, 0.2), ("Take_Off", 1, 0.05),
+                    ("Climb", 1, 0.3), ("Cruise", 1, 0.7),
+                    ("Descent", 1, 0.3), ("Landing", 1, 0.1),
+                    ("Taxi_In", 1, 0.1))
+AIRLINER2_NEED = {
+    "Eng_Need":   ("L", "2", "2", "2", "2", "2", "2", "2", "1"),
+    "Power_Need": ("1", "3", "2", "2", "2", "2", "2", "2", "1"),
+    "Hyd_Need":   ("L", "2", "2", "2", "1", "1", "1", "2", "1"),
+    "FC_Need":    ("L", "2", "1", "1", "1", "1", "1", "1", "1"),
+}
+LINE_REPAIR = {**_rep(3, 1.5), "pre_ldt_dist": FIXED,
+               "pre_ldt_params": [2, 0, 0]}
+ENGINE_REPAIR = {**_rep(8, 4), "pre_ldt_dist": FIXED,
+                 "pre_ldt_params": [4, 0, 0]}
+APU_START = {"a_prob": 0.9, "auto_time": 0, "man_time": 0.25}
+
+
+def _airliner2(name: str, computers: int) -> dict:
+    fcs = [f"FC_{i}" for i in range(1, computers + 1)]
+    blocks = [
+        *({"name": f"Eng_{i}", "fail_dist": EXP, "fail_params": [50000],
+           **ENGINE_REPAIR} for i in (1, 2)),
+        *({"name": f"Gen_{i}", "fail_dist": EXP, "fail_params": [5000],
+           **LINE_REPAIR} for i in (1, 2)),
+        {"name": "APU", "fail_dist": EXP, "fail_params": [1000],
+         **LINE_REPAIR, "sb_stress": 0},
+        *({"name": hyd, "fail_dist": EXP, "fail_params": [HYD_MTBF],
+           **LINE_REPAIR} for hyd in HYD_SYSTEMS),
+        *({"name": fc, "fail_dist": EXP, "fail_params": [15000],
+           **LINE_REPAIR} for fc in fcs),
+    ]
+    ids = {b["name"]: i for i, b in enumerate(blocks, 1)}
+    for i in (1, 2):
+        for dep in (f"Gen_{i}", f"Hyd_{i}"):
+            blocks[ids[dep] - 1].update(
+                dep_type="RBDBlock", dep_num=ids[f"Eng_{i}"], dep_nothing=0,
+                dep_idle=100, dep_pm=0, dep_fail=0)
+    groups = (("Eng_Split", ["Eng_1", "Eng_2"], "Eng_Need"),
+              ("Power_Split", ["Gen_1", "Gen_2", "APU"], "Power_Need"),
+              ("Hyd_Split", list(HYD_SYSTEMS), "Hyd_Need"),
+              ("FC_Split", fcs, "FC_Need"))
+    nodes = [{"name": "start", "type": "start"}]
+    links = []
+    prev = "start"
+    for split, members, need in groups:
+        nodes.append({"name": split, "type": "regular"})
+        node = {"name": need, "type": "regular", "k": 2, "n": len(members)}
+        if need == "Power_Need":
+            node.update(k_star=2, cold=1, pr=1, autos=1)
+        if need == "FC_Need":
+            node["k"] = 1
+        nodes.append(node)
+        links.append({"from": prev, "to": split})
+        for pri, member in enumerate(members, 1):
+            links.append({"from": split, "to": member})
+            out = {"from": member, "to": need}
+            if need == "Power_Need":
+                out.update(cold_pri=10 * pri,
+                           **(APU_START if member == "APU" else
+                              {"a_prob": 1, "auto_time": 0, "man_time": 0}))
+            links.append(out)
+        prev = need
+    nodes.append({"name": "end", "type": "end"})
+    links.append({"from": prev, "to": "end"})
+    for i, node in enumerate(nodes, 1):
+        node["id"] = i
+    need = {k: list(v) for k, v in AIRLINER2_NEED.items()}
+    if computers == 3:
+        need["FC_Need"][1] = "2"
+    off_at_gate = ["A: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+    states = {**need,
+              **{eng: ["C: 0.000"] + ["A: 1.000"] * (len(AIRLINER2_PHASES) - 1)
+                 for eng in ("Eng_1", "Eng_2")},
+              **{hyd: off_at_gate for hyd in HYD_SYSTEMS}}
+    return {
+        "name": name,
+        "system": {"units": "hours", "termination_type": "CycleSim",
+                   "term_condition": AIRLINER_FLIGHTS, "num_runs": 50},
+        "blocks": blocks, "nodes": nodes, "links": links,
+        "phases": [{"name": p, "mission": m, "dist": FIXED,
+                    "params": [d, 0, 0]} for p, m, d in AIRLINER2_PHASES],
+        "phase_states": states,
+        "_post": _mission_flags,
+    }
+
+
+def airliner2() -> dict:
+    return _airliner2("Airliner2", 2)
+
+
+def airliner2_fc3() -> dict:
+    return _airliner2("Airliner2FC3", 3)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -1401,7 +1762,12 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm9": windfarm9,
           "Hospital1": hospital1, "Hospital2": hospital2,
           "Hospital3": hospital3, "Hospital3Fixed": hospital3_fixed,
-          "Hospital4": hospital4, "Hospital4AB": hospital4_ab}
+          "Hospital4": hospital4, "Hospital4AB": hospital4_ab,
+          "Hospital5Lead": hospital5_lead,
+          "Hospital5Demand": hospital5_demand,
+          "Hospital5Common": hospital5_common, "Hospital5": hospital5,
+          "Airliner1": airliner1, "Airliner1Relief": airliner1_relief,
+          "Airliner2": airliner2, "Airliner2FC3": airliner2_fc3}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

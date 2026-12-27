@@ -5,7 +5,9 @@
   dies with `MODSIM Runtime error: Access Violation` on Simulate (ledger,
   "Closed / abandoned" item 3). The near-identical `CS_DepOnStandbyPeer`, where
   the dependent is NOT itself a path, runs fine in real, so only the evidenced
-  shape is refused.
+  shape is refused. A block that reaches the node through an ordinary node can
+  jam it too, but only with some priorities; `run_cold_logic` refuses that
+  when it happens.
 * **A cold-standby node whose k* is below k** (refused: the cold logic
   cannot switch in enough paths and used to raise a bare `ValueError`
   mid-run). Phased nodes are exempt because the engine deliberately lifts

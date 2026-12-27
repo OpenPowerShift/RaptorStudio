@@ -1070,8 +1070,8 @@ def test_a_cold_group_whose_standbys_are_all_unswitchable_ends_up_bad():
 
 def test_a_switch_failure_is_written_from_the_groups_previous_status():
     """A `Switch_Failed` row's `from` is whatever the group last logged, not
-    what the survey decided: a group that was `Degraded` writes
-    `Degraded -> Switch_Failed`, and the status the resurvey then reports is a
+    what the survey decided: a group that was `Good` writes
+    `Good -> Switch_Failed`, and the status the resurvey then reports is a
     separate question.
 
     Why: `_switch_failed` writes its line where the survey makes the decision,
@@ -1087,12 +1087,13 @@ def test_a_switch_failure_is_written_from_the_groups_previous_status():
     and `Fixed` 200-hour repairs, D and E the unswitchable standbys. 80 sim
     hours, one run.
 
-    Expected: A's failure at t=20 still leaves two ready paths, so nothing is
-    failed and the group only degrades; B's failure at t=40 leaves one, and both
-    D and E are then failed permanently in that one survey -- two
-    `Switch_Failed` rows, each with `from` `Switch_Failed` for the second,
-    because the first one has already been written. The group's own line after
-    them is `Bad`, because no path of the three that are left is `LinkUp`.
+    Expected: A's failure at t=20 leaves two ready paths. That is enough for k,
+    but one short of k*, so the group tries to replace A at once: D and E are
+    both failed permanently in that one survey -- two `Switch_Failed` rows, the
+    second with `from` `Switch_Failed`, because the first one has already been
+    written. The group's own line after them is `Degraded`. B's failure at t=40
+    leaves one path of the two needed: `Bad`. Real Raptor 7 prints the same
+    (2026-12-26).
 
     Source: Raptor 7 (`RunColdLogic`'s
     `switchStatus="none"` branches; raptor/core/engine/cold_standby.py:190-276
@@ -1116,13 +1117,13 @@ def test_a_switch_failure_is_written_from_the_groups_previous_status():
             (0, 'Node', 'Cold', '--', 'Good'),
             (20, 'Block', 'A', 'Good', 'Failed'),
             (20, 'Block', 'A', 'Failed', 'Repairing'),
-            (20, 'Node', 'Cold', 'Good', 'Degraded'),
+            (20, 'Node', 'Cold', 'Good', 'Switch_Failed'),
+            (20, 'Node', 'Cold', 'Switch_Failed', 'Switch_Failed'),
+            (20, 'Node', 'Cold', 'Switch_Failed', 'Degraded'),
             (20, 'System', 'State_change', '--', 'Yellow'),
             (40, 'Block', 'B', 'Good', 'Failed'),
             (40, 'Block', 'B', 'Failed', 'Repairing'),
-            (40, 'Node', 'Cold', 'Degraded', 'Switch_Failed'),
-            (40, 'Node', 'Cold', 'Switch_Failed', 'Switch_Failed'),
-            (40, 'Node', 'Cold', 'Switch_Failed', 'Bad'),
+            (40, 'Node', 'Cold', 'Degraded', 'Bad'),
             (40, 'Node', 'end', '--', 'Bad'),
             (40, 'System', 'State_change', 'Yellow', 'Red'),
             (60, 'Block', 'C', 'Good', 'Failed'),
@@ -1137,6 +1138,53 @@ def test_a_switch_failure_is_written_from_the_groups_previous_status():
             (80, 'System', 'Phase_change', '--', 'Mission_failure'),
             (80, 'System', 'Simulation_Terminate', '--', '--'),
     ], where="cold-degraded")
+
+
+def test_a_degraded_group_can_lose_a_switch_and_stay_degraded():
+    """`Degraded -> Switch_Failed -> Degraded`: the group fails to replace an
+    extra path, and what it has left is still enough.
+
+    Setup: A, B, C and D into one group that needs one and keeps two. C switches
+    on at once; D cannot be switched on. A lives 20 hours and B 40; nothing is
+    back within the 50-hour run.
+
+    Expected: C takes A's place at t=20, so the group is `Degraded` with two
+    paths up. At t=40 B fails and D is the only candidate: its switch fails, and
+    C alone keeps the group `Degraded`. The system is never Red.
+
+    Source: Raptor 7 (`RunColdLogic`'s `IF (readyPaths<kMax)` section, which runs
+    whether or not k is met; raptor/core/engine/cold_standby.py `run_cold_logic`)
+    """
+    spec = _cold_group_spec(
+        [_cold_block("A", 20.0), _cold_block("B", 40.0), _cold_block("C", 500.0),
+         _cold_block("D", 500.0)], 1, 2, 50.0)
+    next(link for link in spec["links"] if link["from"] == "C")["a_prob"] = 1.0
+    result = run(spec)
+    assert result.draws == 0
+    assert_timeline(result, [
+            (0, 'Block', 'A', '--', 'Good'),
+            (0, 'Block', 'B', '--', 'Good'),
+            (0, 'Block', 'C', '--', 'Good'),
+            (0, 'Block', 'D', '--', 'Good'),
+            (0, 'Block', 'C', 'Good', 'Standby'),
+            (0, 'Block', 'D', 'Good', 'Standby'),
+            (0, 'Node', 'Cold', '--', 'Good'),
+            (20, 'Block', 'A', 'Good', 'Failed'),
+            (20, 'Block', 'A', 'Failed', 'Repairing'),
+            (20, 'Block', 'C', 'Standby', 'Good'),
+            (20, 'Node', 'Cold', 'Good', 'Degraded'),
+            (20, 'System', 'State_change', '--', 'Yellow'),
+            (40, 'Block', 'B', 'Good', 'Failed'),
+            (40, 'Block', 'B', 'Failed', 'Repairing'),
+            (40, 'Node', 'Cold', 'Degraded', 'Switch_Failed'),
+            (40, 'Node', 'Cold', 'Switch_Failed', 'Degraded'),
+            (50, 'Block', 'A', 'Repairing', 'Done'),
+            (50, 'Block', 'B', 'Repairing', 'Done'),
+            (50, 'Block', 'C', 'Good', 'Done'),
+            (50, 'Block', 'D', 'Standby', 'Done'),
+            (50, 'System', 'Phase_change', '--', 'Mission_success'),
+            (50, 'System', 'Simulation_Terminate', '--', '--'),
+    ], where="cold-degraded-stays")
 
 
 def _pm_cut_hierarchy_spec(run_length: float = 50.0) -> dict[str, Any]:

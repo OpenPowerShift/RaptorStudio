@@ -473,6 +473,23 @@ def pytest_collection_modifyitems(config, items):
 # of the ten slowest `long` cases, each a 1,000-trial wind-farm run, hashed
 # into shard 1 of 4: it took 18 minutes on a quiet runner and passed the
 # 30-minute limit on a busy one. md5 spreads them 4 / 2 / 2 / 2.
+#
+# No hash can balance a handful of cases that take ten minutes each, so a test
+# marked `cost(seconds)` is dealt out instead: longest first, each to the slot
+# with the least so far. The seconds only need to be roughly right. A test with
+# no mark still goes by its hash, so a new test always runs somewhere.
+def shard_slots(costs, n):
+    """`{test id: slot}` for `costs`, a `{test id: seconds or None}`."""
+    slots, load = {}, [0.0] * n
+    for test in sorted(costs, key=lambda test: (-(costs[test] or 0.0), test)):
+        if costs[test] is None:
+            slots[test] = int(hashlib.md5(test.encode(), usedforsecurity=False).hexdigest(), 16) % n
+        else:
+            slots[test] = load.index(min(load))
+            load[slots[test]] += costs[test]
+    return slots
+
+
 def _keep_this_shard(config, items):
     spec = os.environ.get("RAPTOR_TEST_SHARD", "")
     if not spec:
@@ -480,10 +497,11 @@ def _keep_this_shard(config, items):
     k, n = (int(part) for part in spec.split("/"))
     if not 1 <= k <= n:
         raise pytest.UsageError(f"RAPTOR_TEST_SHARD={spec!r}: need 1 <= k <= N")
+    marks = {item.nodeid: item.get_closest_marker("cost") for item in items}
+    slots = shard_slots({test: mark.args[0] if mark else None for test, mark in marks.items()}, n)
     keep, drop = [], []
     for item in items:
-        slot = int(hashlib.md5(item.nodeid.encode(), usedforsecurity=False).hexdigest(), 16) % n
-        (keep if slot == k - 1 else drop).append(item)
+        (keep if slots[item.nodeid] == k - 1 else drop).append(item)
     if drop:
         config.hook.pytest_deselected(items=drop)
         items[:] = keep

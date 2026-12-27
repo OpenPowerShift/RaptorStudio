@@ -89,7 +89,7 @@
    "cold_pri": 20,
    "a_prob": 0.97,
    "auto_time": 10.0,
-   "man_time": 1.0
+   "man_time": 60.0
   },
   {
    "id": 11,
@@ -115,7 +115,7 @@
    "cold_pri": 30,
    "a_prob": 0.97,
    "auto_time": 10.0,
-   "man_time": 1.0
+   "man_time": 60.0
   },
   {
    "id": 13,
@@ -141,7 +141,7 @@
    "cold_pri": 40,
    "a_prob": 0.97,
    "auto_time": 10.0,
-   "man_time": 1.0
+   "man_time": 60.0
   },
   {
    "id": 15,

@@ -709,11 +709,19 @@ class InspectorBlockMixin(_Base):
         trig_combo.setEnabled(block.pm_triggered)
 
         def _trig_text() -> str:
-            # The first entry is chrome and may be translated: the model is
-            # always told the English word.
-            return trig_combo.currentText() if trig_combo.currentData() else "(none)"
+            # The first entry is chrome and may be translated: never write
+            # its placeholder into the model as a trigger name. An empty
+            # name leaves the box waiting for a real trigger without making
+            # the model invalid; ticking the box below picks the first
+            # defined trigger when there is one.
+            return str(trig_combo.currentText()) if trig_combo.currentData() else ""
 
         def _trig_toggled(on: bool):
+            if on and not trig_combo.currentData():
+                for i in range(1, trig_combo.count()):
+                    if trig_combo.itemData(i):
+                        trig_combo.setCurrentIndex(i)
+                        break
             self.block_pm_trig_changed.emit(
                 block_id, on, _trig_text())
             trig_combo.setEnabled(on)

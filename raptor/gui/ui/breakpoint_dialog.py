@@ -2053,6 +2053,8 @@ class BreakpointDialog(QDialog):
             self.target_add_combo.addItem(self._ref_text(ref), ref)
         self.target_add_button = QPushButton("Add")
         self.target_remove_button = QPushButton("Remove")
+        from raptor.gui.ui.enter_key import not_on_enter
+        not_on_enter(self.target_add_button, self.target_remove_button)
         self.target_add_button.clicked.connect(self._add_target_from_combo)
         self.target_remove_button.clicked.connect(self._remove_target)
         self.target_add_combo.currentIndexChanged.connect(

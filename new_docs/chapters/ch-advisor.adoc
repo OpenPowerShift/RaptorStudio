@@ -66,10 +66,10 @@ Write down three guesses.
 
 [[fig-hospital3-advisor]]
 .The colleague's model, before any run (the Advisor panel widened)
-image::hospital3-advisor.png["The canvas: Mains and the sets Gen_A, Gen_B and Gen_C in parallel into the node Source_Select, then the ATS. Gen_A is selected and has a dependency badge; Gen_C's label reads MTTF 100 hours, MTTR 10 hours. The Advisor, widened at the right, says 1 problem, 5 warnings, 4 suggestions, 1 note. The first cards: The model cannot run; Backup depends on the unit it backs up, with the button Remove the dependency; then Maintenance never counts on a standby unit, once for each set, with the button Give it a small standby stress. At the foot: Show 6 more. The status bar says Invalid: 1 problem"]
+image::hospital3-advisor.png["The canvas: Mains and the sets Gen_A, Gen_B and Gen_C in parallel into the node Source_Select, then the ATS. Gen_A is selected and has a dependency badge; Gen_C's label reads MTTF 100 hours, MTTR 10 hours. The Advisor, widened at the right, says 1 problem, 5 warnings, 7 suggestions, 1 note. The first cards: The model cannot run; Backup depends on the unit it backs up, with the button Remove the dependency; then Maintenance never counts on a standby unit, once for each set, with the button Give it a small standby stress. At the foot: Show 9 more. The status bar says Invalid: 1 problem"]
 
-The summary says *1 problem · 5 warnings · 4 suggestions · 1 note*.
-Click *Show 6 more* to see all eleven.
+The summary says *1 problem · 5 warnings · 7 suggestions · 1 note*.
+Click *Show 9 more* to see all fourteen.
 
 === New idea: a finding
 
@@ -117,9 +117,12 @@ is fed from the mains side: a design fault, not a way to model standby.
 . Look at the *Run* button on the *Simulate* tab. It is greyed out: a
   problem stops the run. Point at it, or click *✗ Invalid: 1 problem*
   in the status bar, to see why.
-. On the second card, click *Show*. Gen_A is selected. The badge at its
-  corner marks the dependency.
-. Click *Remove the dependency*.
+. On the second card, click *Show*. Gen_A is selected, and the
+  Inspector comes to the front with its properties. The badge at the
+  corner of Gen_A marks the dependency.
+. Click the *Advisor* tab at the foot of the right-hand panel. The
+  Inspector is the tab beside it.
+. On the second card, click *Remove the dependency*.
 
 The fix is one edit: kbd:[Ctrl+Z] takes it back. The two cards go
 away, and the status bar no longer says *Invalid*.
@@ -138,9 +141,7 @@ the canvas shows *MTTF 100 hours*, *MTTR 10 hours*. The fix, *Open Mass
 Edit*, only opens a tool, because the Advisor cannot know the right
 values. Gen_C is the same type of set as Gen_A, so type Gen_A's values.
 
-. On the card, click *Show*. Gen_C is selected.
-. Click the *Inspector* tab at the foot of the right-hand panel. The
-  Advisor is the tab beside it.
+. On the card, click *Show*. Gen_C is selected in the Inspector.
 . Select the *Failure* tab.
 . Set *Failure Mean (hours)* to **1000**.
 . Select the *Repair* tab.
@@ -152,7 +153,7 @@ The Advisor checks only that the values are not the defaults.
 
 === Mistake 3: tests that never happen
 
-Four cards come from one cause. *Maintenance never counts on a standby
+Seven cards come from one cause. *Maintenance never counts on a standby
 unit* appears once for each set (three warnings):
 
 ____
@@ -165,24 +166,24 @@ This is the trap of <<ch-pm>>. A frequency PM counts running hours, and
 a cold set does not run, so the test never happens. The suggestion
 *Redundant blocks maintained together* has the tag *estimate*: the
 Advisor works out the due dates from the PM data, under simple
-assumptions.
+assumptions. The other three suggestions, *PM trigger not used*, name
+the triggers Test_A, Test_B and Test_C.
 
 The fix *Give it a small standby stress* would make the PM clock count.
 But each set would then get standby failures that the 3 % failed-start
 chance already counts, and all three would be tested on the same day.
-Do not use it. Your colleague made three calendar triggers (<<ch-pm>>),
-Test_A, Test_B and Test_C, about ten days apart, and forgot to use
-them. Make the change by hand:
+Do not use it. The three trigger cards show what your colleague meant:
+calendar tests (<<ch-pm>>), about ten days apart. Your colleague made
+the triggers and forgot to use them. Make the change by hand:
 
 . Select *Gen_A*. Click the *Inspector* tab, then select the *PM* tab.
-. Tick *Triggered by a PM trigger*. The Advisor shows a problem until
-  you choose the trigger.
-. In *Trigger name*, select *Test_A*.
+. Tick *Triggered by a PM trigger*. *Trigger name* changes to the first
+  trigger, *Test_A*, which is the one for this set.
 . Do the same for *Gen_B* with *Test_B*, and for *Gen_C* with
   *Test_C*.
 . Click the *Advisor* tab.
 
-The four cards go away. A fix acts on the cause that the rule can see.
+The seven cards go away. A fix acts on the cause that the rule can see.
 That is not always the cause in the plant.
 
 === Ignore a finding, with a reason
@@ -280,7 +281,7 @@ faster. But the sets are there so that a mains outage costs 10 seconds.
 146 hours a run says that the sets do not take the load. Keep that in
 mind.
 
-=== Mistake 5: what no rule can see
+=== Mistake 5: what the rules did not see
 
 "No findings" does not mean "the model is right". Use a hand estimate
 (<<ch-standby>>, <<ch-pm>>):
@@ -303,17 +304,43 @@ load:
 
 . Select the node *Source_Select*. Click the *Inspector* tab, then
   select the *Standby* tab.
-. Read the table under *Incoming link switchover*.
+. Read the table under *Incoming link switchover*. If you cannot see
+  its five columns, widen the Inspector.
 
-*Auto Time* is **10** for each set, and *Manual Time* is **1**. An
-automatic start ten times slower than a start by hand is a sign of
-wrong units. Your colleague typed the building code's 10 seconds into a
-field in hours, so each set takes 10 hours to start. That is a valid
-model of very slow generators, so no rule fires.
+*Auto Time* is **10** for each set, and *Manual Time* is **60**. Your
+colleague copied both from the plant's notes: 10 seconds to start, and
+60 minutes for the duty engineer to start a set by hand. But the fields
+are in hours. So each set takes 10 hours to start.
 
+The Advisor has a rule for a units mistake here, but it was silent.
+Correct only *Manual Time* first. Predict: does the Advisor speak when
+one of the two numbers is right?
+
+. In the table, set *Manual Time* to **1** for Gen_A, Gen_B and Gen_C
+  (60 minutes = 1 hour). Leave the Mains row as it is. If asked, select
+  *Discard results & edit*.
+. Click the *Advisor* tab. There are three new warnings, one for each
+  set:
+
+____
+*Automatic switchover slower than manual.* The standby switchover Gen_A
+→ Source_Select takes 10 h automatically but 1 h by hand: an automatic
+start slower than a manual one is usually a units mistake.
+____
+
+The rule compares the two times. While both were in the wrong unit, the
+automatic start (10) was still faster than the start by hand (60), so
+the rule saw nothing wrong. If you had corrected only *Auto Time*, it
+would have stayed silent, with 60 hours still in the model. A rule can
+compare the model with itself. It cannot compare the model with the
+plant.
+
+[start=3]
+. On one of the three cards, click *Show*. *Source_Select* is selected
+  in the Inspector. Select the *Standby* tab.
 . In the table, set *Auto Time* to **0.002778** for Gen_A, Gen_B and
-  Gen_C (10 s ÷ 3,600 = 0.002778 h). If asked, select *Discard results
-  & edit*.
+  Gen_C (10 s ÷ 3,600 = 0.002778 h). On the *Advisor* tab, the three
+  warnings are gone.
 . Press kbd:[F5]. If the *Unsaved Changes* window opens, click *Save*.
 
 The bus is dark about 2.5 minutes a year (SE 0.12): the hand estimate,
@@ -335,8 +362,12 @@ model cannot run
 |Gen_C has the default data |The Advisor, before a run |2.5 (0.12)
 |The tests never happen |The Advisor, before a run |4.6 (0.24)
 |The firm's call-out darkens the bus |The Advisor, after a run |84 (6)
-|Auto Time 10 hours |Your hand estimate |441 (5)
+|Both start times are in the wrong unit |Your hand estimate |441 (5)
 |===
+
+*Auto Time* causes all of the 441 minutes. The wrong *Manual Time* alone
+changes nothing that you can see: a start by hand is needed only when
+all three automatic starts fail. Correct it anyway.
 
 Gen_C's data changes nothing here. Gen_C runs about 7 minutes in 20
 years (*Running* 0.00007 %), almost only when both other sets fail to
@@ -353,8 +384,8 @@ start at the 3 % that *Auto Prob* assumes.
 The size of a mistake does not follow from the level of its finding.
 The model rules found three mistakes: one stopped the run, and the
 other two together cost about 2 minutes a year in this model. A run
-rule found one that cost 1.4 hours. No rule found the one that cost
-more than 7 hours.
+rule found one that cost 1.4 hours. In the model as sent, no finding
+pointed to the one that cost more than 7 hours.
 
 === Before you send it: Project Health
 
@@ -366,9 +397,9 @@ tab, in the *Bulk Edit* group, click *Project Health*.
 image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: Share-safe copy…, Locate, Close and Help"]
 
 It lists what stops a run (your colleague's file showed the Advisor's
-dependency error), elements with no name, shared block names and unused
-pools. It counts the triggers, but does not say whether a block uses
-them. In your colleague's file, none did.
+dependency error), elements with no name, shared block names, and pools
+and triggers that no block uses. In your colleague's file, it lists all
+three triggers.
 
 *Share-safe copy…* writes a copy for outside the hospital. It replaces
 the element names and removes comments, annotations, rate names and
@@ -380,9 +411,11 @@ notes: your reasons for ignored findings.
 ____
 The model had five mistakes. With them fixed, the essential bus is dark
 about 2.5 minutes a year (SE 0.12, 200 trials), inside the target of 10
-minutes. Most of the 9 hours came from Auto Time: you entered 10 in
-hours, so each start took 10 hours. The call-out on the ATS added 1.4
-hours, but with the bypass the bus is not dark while the firm travels.
+minutes. Most of the 9 hours came from Auto Time: you entered 10 seconds
+as 10 hours. Manual Time had the same kind of mistake, 60 minutes as 60
+hours. It costs almost nothing here, but I corrected it too. The
+call-out on the ATS added 1.4 hours, but with the bypass the bus is not
+dark while the firm travels.
 
 A fourth set would save almost nothing: the 2.5 minutes are the ATS and
 the 10-second starts. In your model it too would take 10 hours to
@@ -395,9 +428,11 @@ In this model, without them a failed start stays hidden and the bus is
 dark about 4.6 minutes a year.
 ____
 
-Your guesses: the Advisor found four of the five mistakes. After you
-acted on all its findings, the bus was still dark for 7.4 hours. The
-hospital does not need the $650,000 for this target.
+Your guesses: the Advisor found four of the five mistakes by itself. It
+flagged the fifth only after your hand estimate led you to the table and
+you corrected one of the two times. With the first four corrected, the
+bus was still dark for 7.4 hours a year. The hospital does not need the
+$650,000 for this target.
 
 Select *File → Save*. Open `models/Hospital3Fixed.rbds` and compare it
 with your copy.
@@ -406,8 +441,9 @@ with your copy.
 [NOTE]
 ====
 * *The Advisor checks the model against its rules, not against the
-  plant.* It finds no number that is wrong but possible, such as a
-  10-hour start. Check results against a hand estimate.
+  plant.* A wrong number that agrees with the rest of the model, such
+  as a 10-hour start beside a 60-hour start by hand, gives no finding.
+  Check results against a hand estimate.
 * *Two fixes here would make the model less true to the plant*: the
   standby stress, and turning off the tests.
 * *A failed start is never tried* (<<ch-standby>>), so the tests are
@@ -466,9 +502,9 @@ raptor health MyHospital3.rbds
 The first command exits with status 3, because the model has a
 problem. `--simulate` adds the run findings. `--strict` exits with
 status 3 on a warning too, so a CI pipeline can stop a doubtful model.
-But the model with the 10-hour starts passes `--strict` alone.
-`--target` judges the run against the board's 10 minutes a year: on
-that model it gives the warning *Target missed*, so `--strict` stops
+But the model with both start times in the wrong unit passes `--strict`
+alone. `--target` judges the run against the board's 10 minutes a year:
+on that model it gives the warning *Target missed*, so `--strict` stops
 it. `--ignore RULE --reason TEXT` and `--restore RULE` work as in the
 window. An assistant uses the MCP tools
 `advise`, `apply_fix`, `ignore_finding` and `project_health`
@@ -484,8 +520,9 @@ xref:reference:advisor.adoc[The Advisor: is my model right?].
   see. When the plant's cause is different, change the model by hand.
 * Ignore a finding only with a reason that a reviewer can check. The
   reason stays in the model.
-* A wrong but possible number needs a hand estimate: here it was worth
-  7 hours a year.
+* A rule compares the model with itself, not with the plant. A wrong
+  number that agrees with the others needs a hand estimate: here it was
+  worth 7 hours a year.
 
 Next chapter: the board asks what happens when the grid goes down. You
 watch it happen in the corrected model, one step at a time

@@ -52,13 +52,13 @@ def figure(result: Any, row: str) -> str:
     """The values on one row of the End of Run report.
 
     *row* is the row's first word, or "TABLE row": the first such row after a
-    line that holds the word TABLE.
+    line that holds the word TABLE. Several words are looked for in turn.
     """
-    table, _, name = row.rpartition(" ")
-    reached = not table
+    *waiting, name = row.split()
     for line in "\n".join(result.eor).splitlines():
         words = line.split()
-        if reached and words[:1] == [name]:
+        if not waiting and words[:1] == [name]:
             return " ".join(words[1:])
-        reached = reached or table in words
+        if waiting and waiting[0] in words:
+            waiting.pop(0)
     raise KeyError(row)

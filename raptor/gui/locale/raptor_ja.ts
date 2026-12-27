@@ -2485,8 +2485,8 @@
       <translation>現在の実行の完了後に停止します…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノードがありません。</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8543,6 +8543,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>緑／黄と黄／赤のバンドを更新しました</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>現在は実行できません</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>弱点オーバーレイでのみ使用されます。現在キャンバス上のオーバーレイはこれらのバンドを使用しません。「表示」で「弱点（独自指標）」を選択すると、これらで色分けされます。</translation>
     </message>
@@ -8901,6 +8905,10 @@ Continue?</source>
     <message>
       <source>Linked</source>
       <translation>直結</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>チェックあり：このフェーズの時間はミッション時間です（ディペンダビリティとミッション故障の対象）</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -17363,20 +17371,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>最初のモデル：直列の部品</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>冗長化：ポンプ 2 台のほうが 1 台より良い</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>冗長化：携帯回線モデムの横に衛星モデム</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>多数決冗長：モーターが故障しても飛行を続ける</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>多数決冗長：6 基中 5 基のモーターで飛行を続ける</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>コールドスタンバイ：2 台目のオーブン</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>修復：アベイラビリティ、MTBDE、MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>容量：ネットワーク内のフロー</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>コールドスタンバイ：商用電源の停電で起動する発電機</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17395,76 +17403,80 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フェーズで必要なものが変わる：離陸には両エンジン</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>予防保全：計画なしの基準</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>依存関係：1 台の変換器が両方のモデムに給電する</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>予防保全：同じエンジンを PM 計画で運用</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>階層：1 本の川にある 3 つの観測所</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>フェーズ：洗浄サイクルごとに異なる信頼性</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>分布：同じ平均、異なるばらつき</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>階層：電力・冷却・IT が独立したサブシステム</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>修復：12 基のタービンと送電線</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>依存関係：バリスタの故障でマシンがアイドル状態になる</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>予備品：リードタイム、在庫切れ、緊急発注</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>イベント：確率付きの 1 回限りのミッションイベント</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>リソース：タービンがクレーンと天候を待つ</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>フェーズ、階層、コールドスタンバイ、出発許可イベントを組み合わせ</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>コールドスタンバイ：起動失敗と手動切替</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>過渡状態：ワイブル摩耗と統計開始時刻</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>予防保全：摩耗する軸受を間に合ううちに交換する</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>長い直列ラインでの予備品とリソース制限</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>容量：稼働か停止かだけでなく、失われた出力</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>運用レビューと予備品変更後の同じライン</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>コスト：失われた収益と運用保守費</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>カスタム予備品供給：在庫、補充、緊急配送</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>総合演習：クレーン、予備品、保証</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>分布：一定寿命、ばらつきなし</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>What If 分析：費用を払う前に対策を確かめる</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>分布：一定故障率、大きなばらつき</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>Advisor：モデルの誤りを見つける</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>分布：形状と尺度を持つ摩耗</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>デバッガー：停止を一歩ずつ追う</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>階層：車両内のサブシステム</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>総合演習：手術室から見た停電は？</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>比較用：階層なしの同じバン</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>イベント：要求ごとに 1 回、成功か失敗が決まる起動</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>修復分布：故障ごとに異なる分布</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>依存関係：商用電源の停電時に抽選される故障</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>コスト分析：購入、修復、ダウンタイム、損失フロー</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>フェーズ：出発信頼性とミッション信頼性</translation>
+    </message>
+    <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>総合演習：なぜ便は保留されたのか？</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19079,24 +19091,24 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ブレークポイントを有効にするか、見つからない要素を修正してください</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>キャンプ用ランタン</translation>
+      <source>River gauge</source>
+      <translation>河川水位観測所</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>エスプレッソバー</translation>
+      <source>River gauge — two links home</source>
+      <translation>河川水位観測所 — 2 つの通信経路</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>ドローン</translation>
+      <source>Survey hexacopter</source>
+      <translation>測量用ヘキサコプター</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>ベーカリー</translation>
+      <source>Wind turbine</source>
+      <translation>風力タービン</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>町の水道</translation>
+      <source>Hospital generators</source>
+      <translation>病院の発電機</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19115,76 +19127,80 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>旅客機のフライト</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>原付バイク — PM なし</translation>
+      <source>River gauge — shared converter</source>
+      <translation>河川水位観測所 — 共用の変換器</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>原付バイク — PM あり</translation>
+      <source>Network of gauges</source>
+      <translation>水位観測所のネットワーク</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>洗車場</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>河川水位観測所 — 電池・ロガー・無線</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>データセンター — 基準</translation>
+      <source>Wind farm — first year</source>
+      <translation>ウィンドファーム — 最初の 1 年</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>エスプレッソバー — 依存関係</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>ウィンドファーム — 増速機の予備品</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>花火のフィナーレ</translation>
+      <source>Wind farm — one crane</source>
+      <translation>ウィンドファーム — クレーン 1 台</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>旅客機のフライト — 総合演習</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>病院の発電機 — 切替</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>コインランドリー</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>風力タービン — 軸受の保全</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>生産ライン — 建設時</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>ウィンドファーム — メガワット</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>生産ライン — レビュー後</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>ウィンドファーム — 停止のコスト</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>タコスの移動販売車</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>ウィンドファーム — O&amp;M 契約</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>トースター — 固定寿命</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>ウィンドファーム — 3 つの改善案</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>トースター — 指数分布</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>病院モデル — 5 つの誤り</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>トースター — ワイブル分布</translation>
+      <source>Hospital model — fixed</source>
+      <translation>病院モデル — 修正版</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>配送バン — 階層構造</translation>
+      <source>Hospital theatres</source>
+      <translation>病院の手術室</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>配送バン — 単層</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>病院 — 要求時の失敗</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>自動販売機</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>病院 — 切替開閉器</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>町の水道 — コスト付き</translation>
+      <source>Airliner hydraulics</source>
+      <translation>旅客機の油圧系統</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>旅客機の機材 — 出発の保留</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
@@ -19257,8 +19273,8 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>単純化した仮定のもとでモデルデータから求めた推定値です。正しい答えはシミュレーションです。</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>実行間のばらつきから求めているため、信頼度が付いています。</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>各実行の結果（平均、または実行間のばらつき）から求めています。信頼度が付いています。</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -19567,6 +19583,34 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>System lost flow cost</source>
       <translation>システムのフロー損失コスト</translation>
+    </message>
+    <message>
+      <source>New spares per order</source>
+      <translation>1 回の発注の新しい予備品数</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>新しい予備品の到着間隔</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>緊急配送時間</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>発注点</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>発注量</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO の納期</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>予備品の購入コスト</translation>
     </message>
     <message>
       <source>Choose a number to sweep.</source>
@@ -22027,40 +22071,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>定期発注 (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>1 回の発注の新しい予備品数</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>新しい予備品の到着間隔</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>緊急発注 (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>緊急配送時間</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>在庫水準発注 (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>発注点</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>発注量</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO の納期</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>予備品の購入コスト</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -23041,6 +23057,10 @@ The command line's `raptor set` takes the same text.</source>
       <translation>保全間隔が寿命より長い</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>PM トリガーが使用されていません</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>保全の時計は稼働時間を数えます。最初の保全の期日が実行の終了後になる場合、この設定は結果に影響しません。</translation>
     </message>
@@ -23055,6 +23075,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>予防保全が摩耗する品目に役立つのは、大半の故障より前に行われる場合だけです。平均寿命の数倍の間隔には、めったに達しません。</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>トリガーは、ブロックが予防保全を使用し、「PM トリガーによって起動する」にチェックがあり、そのトリガーを指定している場合にのみ意味を持ちます。</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -23181,8 +23205,16 @@ The command line's `raptor set` takes the same text.</source>
       <translation>すべてが必要な並列経路</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>自動切替が手動切替より遅い</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>ノードは、n 個の入力のうち k 個以上が稼働しているときに稼働します。k が n に等しい場合、入力を 1 つでも失うとノードがダウンするため、ここには冗長性がありません。</translation>
+    </message>
+    <message>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>自動起動が手動起動より長くかかることは通常ありません。自動時間が手動時間より大きい場合は、時間単位の欄に秒を入力したなど、単位を間違えていることがよくあります。</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -24057,6 +24089,10 @@ Keep going with %2?</source>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに率をスイープしてください</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>予備品プール  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>
@@ -26165,6 +26201,10 @@ Residual risk:
       <translation>キャンバス上に ID %2 の%1が見つかりませんでした</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>実行できません：%1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> （他 %1 件）</translation>
     </message>
@@ -27425,6 +27465,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>%1 は %2 ごとに保全されますが、平均寿命は %3 です：ほとんどのユニットが保全の期日より前に故障します。</translation>
     </message>
     <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>トリガー %1 は定義されていますが、どのブロックの保全も開始しません。</translation>
+    </message>
+    <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>
       <translation>%1 は過負荷です：作業には利用可能な %3 の %2 倍が必要なため、修復待ちの列が際限なく伸びます。</translation>
     </message>
@@ -27519,6 +27563,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 は %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>待機切替 %1 は自動では %2、手動では %3 かかります。自動起動が手動起動より遅い場合は、たいてい単位の間違いです。</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

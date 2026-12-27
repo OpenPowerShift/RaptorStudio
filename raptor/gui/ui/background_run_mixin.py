@@ -111,6 +111,7 @@ class BackgroundRunMixin(_Base):
         def _present_background_baseline(self, state: Any) -> bool: ...
         def _present_results(self) -> Any: ...
         def _push_weak_settings(self) -> Any: ...
+        def _note_out_of_service(self, report_notes: list[str]) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
         _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
@@ -959,6 +960,9 @@ class BackgroundRunMixin(_Base):
             (logs, eor, fin, report_data, report_notes, ao_lines, cap_lines,
              cost_lines, units) = state["result"]
             self._push_weak_settings()
+            # Same out-of-service note as the synchronous path: without it a
+            # what-if run (F5 runs here) looked like the model as built.
+            self._note_out_of_service(report_notes)
             # Same safety-bound surfacing as the synchronous path.
             if state.get("run_metadata", {}).get("hit_safety_bound"):
                 report_notes.append(

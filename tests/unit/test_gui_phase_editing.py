@@ -159,3 +159,62 @@ def test_cancel_with_no_edits_changes_nothing(win):
     start, count = view._stack.index(), view._stack.count()
     PhasingDialog(win).reject()
     assert (view._stack.index(), view._stack.count()) == (start, count)
+
+
+def _missions(rbd):
+    return [r["Mission"] for r in rbd.sections["PHASES"].rows]
+
+
+def test_mission_can_be_ticked_in_the_phases_window(win):
+    """#824: the Mission column showed Yes/No but could not be edited; it
+    could be set only in the Data Tables."""
+    from PySide6.QtCore import Qt
+    view = win._diagram_dock.view
+    start = view._stack.index()
+    assert _missions(win._rbd) == ["1", "1", "1", "1", "0"]
+    dlg = PhasingDialog(win)
+    first, last = dlg._define.item(0, 1), dlg._define.item(4, 1)
+    assert first.flags() & Qt.ItemFlag.ItemIsUserCheckable
+    assert not first.flags() & Qt.ItemFlag.ItemIsEditable
+    assert (first.checkState(), first.text()) == (Qt.CheckState.Checked, "Yes")
+    assert (last.checkState(), last.text()) == (Qt.CheckState.Unchecked, "No")
+
+    dlg._define.item(0, 1).setCheckState(Qt.CheckState.Unchecked)
+    dlg._define.item(4, 1).setCheckState(Qt.CheckState.Checked)
+    assert _missions(win._rbd) == ["0", "1", "1", "1", "1"]
+    assert dlg._define.item(0, 1).text() == "No"
+    assert dlg._define.item(4, 1).text() == "Yes"
+    # Each tick is an undo step while the window is open, as a rename is.
+    view._stack.undo()
+    assert _missions(win._rbd) == ["0", "1", "1", "1", "0"]
+    view._stack.redo()
+    dlg._apply()
+    # OK folds the session into one undo step.
+    assert view._stack.index() == start + 1
+    view._stack.undo()
+    assert _missions(win._rbd) == ["1", "1", "1", "1", "0"]
+    view._stack.redo()
+    assert _missions(win._rbd) == ["0", "1", "1", "1", "1"]
+
+
+def test_cancel_takes_back_a_mission_tick(win):
+    from PySide6.QtCore import Qt
+    dlg = PhasingDialog(win)
+    dlg._define.item(2, 1).setCheckState(Qt.CheckState.Unchecked)
+    assert _missions(win._rbd)[2] == "0"
+    dlg.reject()
+    assert _missions(win._rbd) == ["1", "1", "1", "1", "0"]
+
+
+def test_space_ticks_the_mission_box(win):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    dlg = PhasingDialog(win)
+    dlg.show()
+    QApplication.processEvents()
+    dlg._define.setFocus()
+    dlg._define.setCurrentCell(4, 1)
+    QTest.keyClick(dlg._define.viewport(), Qt.Key.Key_Space)
+    QApplication.processEvents()
+    assert _missions(win._rbd)[4] == "1"
+    dlg.reject()

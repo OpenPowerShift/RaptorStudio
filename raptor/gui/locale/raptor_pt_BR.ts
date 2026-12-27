@@ -2485,8 +2485,8 @@
       <translation>Parando após a execução atual…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>Este modelo não tem taxas, parâmetros de bloco ou nós k-de-n para variar.</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Este modelo não tem taxas, parâmetros de bloco, nós k-de-n ou pools de sobressalentes para variar.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8543,6 +8543,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Faixas Verde/Amarelo e Amarelo/Vermelho atualizadas</translation>
     </message>
     <message>
+      <source>Run is not available right now</source>
+      <translation>Executar não está disponível no momento</translation>
+    </message>
+    <message>
       <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
       <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual no diagrama não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.</translation>
     </message>
@@ -8901,6 +8905,10 @@ Continuar?</translation>
     <message>
       <source>Linked</source>
       <translation>Ligado direto</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Marcada: o tempo nesta fase é tempo de missão (para a dependabilidade e as falhas de missão)</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -17363,20 +17371,20 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Seu primeiro modelo: peças em série</translation>
     </message>
     <message>
-      <source>Redundancy: two pumps are better than one</source>
-      <translation>Redundância: duas bombas são melhores que uma</translation>
+      <source>Redundancy: a satellite modem beside the cellular one</source>
+      <translation>Redundância: um modem via satélite ao lado do modem celular</translation>
     </message>
     <message>
-      <source>Voting: survive losing motors</source>
-      <translation>Votação: sobreviver à perda de motores</translation>
+      <source>Voting: fly on with five motors of six</source>
+      <translation>Votação: continuar voando com cinco de seis motores</translation>
     </message>
     <message>
-      <source>Cold standby: the second oven</source>
-      <translation>Espera fria: o segundo forno</translation>
+      <source>Repair: availability, MTBDE and MDT</source>
+      <translation>Reparo: disponibilidade, MTBDE e MDT</translation>
     </message>
     <message>
-      <source>Capacity: flow through the network</source>
-      <translation>Capacidade: fluxo pela rede</translation>
+      <source>Cold standby: generators that start when the mains fails</source>
+      <translation>Espera fria: geradores que partem quando a rede falha</translation>
     </message>
     <message>
       <source>Generators, UPS and PM; every figure from Rates</source>
@@ -17395,76 +17403,80 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>As fases mudam o necessário: os dois motores para a decolagem</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the baseline with no schedule</source>
-      <translation>Manutenção preventiva: a referência sem programação</translation>
+      <source>Dependencies: one converter feeds both modems</source>
+      <translation>Dependências: um conversor alimenta os dois modems</translation>
     </message>
     <message>
-      <source>Preventive maintenance: the same engine on a PM plan</source>
-      <translation>Manutenção preventiva: o mesmo motor com um plano de MP</translation>
+      <source>Hierarchies: three stations on one river</source>
+      <translation>Hierarquias: três estações no mesmo rio</translation>
     </message>
     <message>
-      <source>Phasing: different reliability in each wash cycle</source>
-      <translation>Faseamento: confiabilidade diferente em cada ciclo de lavagem</translation>
+      <source>Distributions: the same mean, a different spread</source>
+      <translation>Distribuições: a mesma média, outra dispersão</translation>
     </message>
     <message>
-      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
-      <translation>Hierarquias: energia, refrigeração e TI como subsistemas separados</translation>
+      <source>Repair: twelve turbines and the export line</source>
+      <translation>Reparo: doze turbinas e a linha de exportação</translation>
     </message>
     <message>
-      <source>Dependencies: a barista failure idles the machine</source>
-      <translation>Dependências: uma falha do barista deixa a máquina ociosa</translation>
+      <source>Spares: lead times, stock-outs and emergency orders</source>
+      <translation>Sobressalentes: prazos de entrega, faltas de estoque e pedidos de emergência</translation>
     </message>
     <message>
-      <source>Events: a one-shot mission event with a probability</source>
-      <translation>Eventos: um evento de missão que ocorre uma única vez, com uma probabilidade</translation>
+      <source>Resources: turbines wait for the crane and the weather</source>
+      <translation>Recursos: as turbinas esperam pelo guindaste e pelo tempo</translation>
     </message>
     <message>
-      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
-      <translation>Fases, hierarquia, espera fria e um evento de despacho juntos</translation>
+      <source>Cold standby: start failures and manual switchover</source>
+      <translation>Espera fria: falhas de partida e comutação manual</translation>
     </message>
     <message>
-      <source>Transients: Weibull wear-out and a statistics start time</source>
-      <translation>Transientes: desgaste de Weibull e o instante de início das estatísticas</translation>
+      <source>Preventive maintenance: replace a wearing bearing in time</source>
+      <translation>Manutenção preventiva: trocar a tempo um rolamento que se desgasta</translation>
     </message>
     <message>
-      <source>Spares and resource limits in a long series line</source>
-      <translation>Sobressalentes e limites de recursos em uma longa linha em série</translation>
+      <source>Capacity: lost output, not only up or down</source>
+      <translation>Capacidade: produção perdida, não só ligado ou parado</translation>
     </message>
     <message>
-      <source>The same line after an ops review and spares changes</source>
-      <translation>A mesma linha após uma revisão operacional e mudanças de sobressalentes</translation>
+      <source>Cost: lost revenue against O&amp;M spending</source>
+      <translation>Custo: receita perdida contra o gasto de operação e manutenção</translation>
     </message>
     <message>
-      <source>Custom sparing: stock, replenishment and emergency shipping</source>
-      <translation>Provisão personalizada: estoque, reabastecimento e envio de emergência</translation>
+      <source>Capstone: crane, spares and a guarantee</source>
+      <translation>Projeto final: guindaste, sobressalentes e uma garantia</translation>
     </message>
     <message>
-      <source>Distributions: a constant life, no spread</source>
-      <translation>Distribuições: vida constante, sem dispersão</translation>
+      <source>What If: prove a fix before you pay for it</source>
+      <translation>E se: provar uma melhoria antes de pagar por ela</translation>
     </message>
     <message>
-      <source>Distributions: constant failure rate, wide spread</source>
-      <translation>Distribuições: taxa de falha constante, grande dispersão</translation>
+      <source>The Advisor: find what is wrong with a model</source>
+      <translation>O Advisor: encontrar o que está errado em um modelo</translation>
     </message>
     <message>
-      <source>Distributions: wear-out with shape and scale</source>
-      <translation>Distribuições: desgaste com forma e escala</translation>
+      <source>The debugger: watch an outage step by step</source>
+      <translation>O depurador: acompanhar uma parada passo a passo</translation>
     </message>
     <message>
-      <source>Hierarchies: subsystems inside the vehicle</source>
-      <translation>Hierarquias: subsistemas dentro do veículo</translation>
+      <source>Capstone: what does an operating theatre see?</source>
+      <translation>Projeto final: o que uma sala de cirurgia vê?</translation>
     </message>
     <message>
-      <source>The same van without hierarchy, for comparison</source>
-      <translation>A mesma van sem hierarquia, para comparação</translation>
+      <source>Events: a start that works or fails once a demand</source>
+      <translation>Eventos: uma partida que funciona ou falha uma vez por demanda</translation>
     </message>
     <message>
-      <source>Repair laws: different repair distributions by failure</source>
-      <translation>Leis de reparo: distribuições de reparo diferentes por falha</translation>
+      <source>Dependencies: a failure drawn when the mains fails</source>
+      <translation>Dependências: uma falha sorteada quando a rede falha</translation>
     </message>
     <message>
-      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
-      <translation>Análise de custos: compra, reparo, inatividade e fluxo perdido</translation>
+      <source>Phases: dispatch and mission reliability</source>
+      <translation>Fases: confiabilidade de despacho e de missão</translation>
+    </message>
+    <message>
+      <source>Capstone: why was the flight held?</source>
+      <translation>Projeto final: por que o voo foi retido?</translation>
     </message>
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
@@ -19079,24 +19091,24 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>ative um ponto de interrupção ou corrija o elemento ausente</translation>
     </message>
     <message>
-      <source>Camping lantern</source>
-      <translation>Lanterna de camping</translation>
+      <source>River gauge</source>
+      <translation>Estação fluviométrica</translation>
     </message>
     <message>
-      <source>Espresso bar</source>
-      <translation>Cafeteria</translation>
+      <source>River gauge — two links home</source>
+      <translation>Estação fluviométrica — dois enlaces</translation>
     </message>
     <message>
-      <source>Drone</source>
-      <translation>Drone</translation>
+      <source>Survey hexacopter</source>
+      <translation>Hexacóptero de levantamento</translation>
     </message>
     <message>
-      <source>Bakery</source>
-      <translation>Padaria</translation>
+      <source>Wind turbine</source>
+      <translation>Turbina eólica</translation>
     </message>
     <message>
-      <source>Town water</source>
-      <translation>Água da cidade</translation>
+      <source>Hospital generators</source>
+      <translation>Geradores do hospital</translation>
     </message>
     <message>
       <source>Hospital emergency power</source>
@@ -19115,76 +19127,80 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Voo comercial</translation>
     </message>
     <message>
-      <source>Moped — no PM</source>
-      <translation>Ciclomotor — sem MP</translation>
+      <source>River gauge — shared converter</source>
+      <translation>Estação fluviométrica — conversor compartilhado</translation>
     </message>
     <message>
-      <source>Moped — with PM</source>
-      <translation>Ciclomotor — com MP</translation>
+      <source>Network of gauges</source>
+      <translation>Rede de estações fluviométricas</translation>
     </message>
     <message>
-      <source>Car wash</source>
-      <translation>Lava-rápido</translation>
+      <source>River gauge — battery, logger, radio</source>
+      <translation>Estação fluviométrica — bateria, registrador, rádio</translation>
     </message>
     <message>
-      <source>Data centre — baseline</source>
-      <translation>Data center — caso de referência</translation>
+      <source>Wind farm — first year</source>
+      <translation>Parque eólico — primeiro ano</translation>
     </message>
     <message>
-      <source>Espresso bar — dependency</source>
-      <translation>Cafeteria — dependência</translation>
+      <source>Wind farm — gearbox spares</source>
+      <translation>Parque eólico — sobressalentes de caixa multiplicadora</translation>
     </message>
     <message>
-      <source>Finale show</source>
-      <translation>Espetáculo final</translation>
+      <source>Wind farm — one crane</source>
+      <translation>Parque eólico — um guindaste</translation>
     </message>
     <message>
-      <source>Airliner flight — capstone</source>
-      <translation>Voo comercial — projeto final</translation>
+      <source>Hospital generators — switchover</source>
+      <translation>Geradores do hospital — comutação</translation>
     </message>
     <message>
-      <source>Laundromat</source>
-      <translation>Lavanderia</translation>
+      <source>Wind turbine — bearing PM</source>
+      <translation>Turbina eólica — manutenção do rolamento</translation>
     </message>
     <message>
-      <source>Production line — as built</source>
-      <translation>Linha de produção — como construída</translation>
+      <source>Wind farm — megawatts</source>
+      <translation>Parque eólico — megawatts</translation>
     </message>
     <message>
-      <source>Production line — reviewed</source>
-      <translation>Linha de produção — revisada</translation>
+      <source>Wind farm — what an outage costs</source>
+      <translation>Parque eólico — quanto custa uma parada</translation>
     </message>
     <message>
-      <source>Taco truck</source>
-      <translation>Food truck de tacos</translation>
+      <source>Wind farm — the O&amp;M contract</source>
+      <translation>Parque eólico — o contrato de O&amp;M</translation>
     </message>
     <message>
-      <source>Toaster — fixed life</source>
-      <translation>Torradeira — vida fixa</translation>
+      <source>Wind farm — three upgrades</source>
+      <translation>Parque eólico — três melhorias</translation>
     </message>
     <message>
-      <source>Toaster — exponential</source>
-      <translation>Torradeira — exponencial</translation>
+      <source>Hospital model — five mistakes</source>
+      <translation>Modelo do hospital — cinco erros</translation>
     </message>
     <message>
-      <source>Toaster — Weibull</source>
-      <translation>Torradeira — Weibull</translation>
+      <source>Hospital model — fixed</source>
+      <translation>Modelo do hospital — corrigido</translation>
     </message>
     <message>
-      <source>Delivery van — hierarchical</source>
-      <translation>Van de entregas — hierárquica</translation>
+      <source>Hospital theatres</source>
+      <translation>Salas de cirurgia do hospital</translation>
     </message>
     <message>
-      <source>Delivery van — flat</source>
-      <translation>Van de entregas — plana</translation>
+      <source>Hospital — failure on demand</source>
+      <translation>Hospital — falha sob demanda</translation>
     </message>
     <message>
-      <source>Vending machine</source>
-      <translation>Máquina de venda automática</translation>
+      <source>Hospital — transfer switch</source>
+      <translation>Hospital — chave de transferência</translation>
     </message>
     <message>
-      <source>Town water — with costs</source>
-      <translation>Água da cidade — com custos</translation>
+      <source>Airliner hydraulics</source>
+      <translation>Hidráulica de um avião comercial</translation>
+    </message>
+    <message>
+      <source>Airliner fleet — held departures</source>
+      <translation>Frota de aviões — partidas retidas</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
@@ -19257,8 +19273,8 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Uma estimativa a partir dos dados do modelo, com hipóteses simplificadoras. A simulação é a resposta real.</translation>
     </message>
     <message>
-      <source>Drawn from the spread between runs, so it carries a confidence.</source>
-      <translation>Obtido da dispersão entre as execuções, portanto tem um nível de confiança.</translation>
+      <source>Worked out from the results of the runs: their averages, or the spread between them. It carries a confidence.</source>
+      <translation>Obtido dos resultados das execuções: suas médias ou a dispersão entre elas. Tem um nível de confiança.</translation>
     </message>
     <message>
       <source>Ignore this finding…</source>
@@ -19567,6 +19583,34 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>System lost flow cost</source>
       <translation>Custo do fluxo perdido do sistema</translation>
+    </message>
+    <message>
+      <source>New spares per order</source>
+      <translation>Novos sobressalentes por pedido</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>Novos sobressalentes chegam a cada</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>Tempo de frete emergencial</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>Nível de reposição</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>Quantidade de reposição</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>Tempo de entrega SLO</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>Custo de compra do sobressalente</translation>
     </message>
     <message>
       <source>Choose a number to sweep.</source>
@@ -22027,40 +22071,12 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Pedido rotineiro (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>Novos sobressalentes por pedido</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>Novos sobressalentes chegam a cada</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>Pedido emergencial (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>Tempo de frete emergencial</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>Pedido por nível de estoque (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>Nível de reposição</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>Quantidade de reposição</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>Tempo de entrega SLO</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>Custo de compra do sobressalente</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -23041,6 +23057,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Intervalo de manutenção maior que a vida</translation>
     </message>
     <message>
+      <source>PM trigger not used</source>
+      <translation>Gatilho de MP não usado</translation>
+    </message>
+    <message>
       <source>The maintenance clock counts operating time. If the first one is due after the run ends, the setting has no effect on the results.</source>
       <translation>O relógio de manutenção conta tempo de operação. Se a primeira vence depois do fim da execução, a configuração não afeta os resultados.</translation>
     </message>
@@ -23055,6 +23075,10 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
     <message>
       <source>Preventive maintenance helps a wearing-out item only if it comes before most failures. An interval several times the mean life is rarely reached.</source>
       <translation>A manutenção preventiva só ajuda um item que se desgasta se vier antes da maioria das falhas. Um intervalo de várias vezes a vida média raramente é atingido.</translation>
+    </message>
+    <message>
+      <source>A trigger only matters when a block uses preventive maintenance, has Triggered by a PM trigger ticked, and names it.</source>
+      <translation>Um gatilho só importa quando um bloco usa manutenção preventiva, tem “Acionado por um gatilho de MP” marcado e o menciona.</translation>
     </message>
     <message>
       <source>Stagger them evenly</source>
@@ -23181,8 +23205,16 @@ O `raptor set` da linha de comando aceita o mesmo texto.</translation>
       <translation>Caminhos paralelos que são todos necessários</translation>
     </message>
     <message>
+      <source>Automatic switchover slower than manual</source>
+      <translation>Comutação automática mais lenta que a manual</translation>
+    </message>
+    <message>
       <source>A node is up when at least k of its n inputs are up. With k equal to n, losing any one input takes the node down, so there is no redundancy here.</source>
       <translation>Um nó está em operação quando pelo menos k de suas n entradas estão. Com k igual a n, perder qualquer entrada derruba o nó, então não há redundância aqui.</translation>
+    </message>
+    <message>
+      <source>An automatic start usually takes no longer than a manual one. A larger Auto Time than Manual Time often means the value was typed in the wrong unit, such as seconds entered in an hours field.</source>
+      <translation>Uma partida automática normalmente não demora mais que uma manual. Um Tempo automático maior que o Tempo manual costuma indicar que o valor foi digitado na unidade errada, como segundos em um campo de horas.</translation>
     </message>
     <message>
       <source>A dependent block reacts when the element it follows goes down. If that element is the one it is meant to replace, the backup is unavailable exactly when it is needed.</source>
@@ -24057,6 +24089,10 @@ Continuar com %2?</translation>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>vinculado a @%1 — varra a taxa para mover todos os blocos que a usam</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>Pool de sobressalentes  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>
@@ -26165,6 +26201,10 @@ Risco residual:
       <translation>%1 com id %2 não encontrado no diagrama</translation>
     </message>
     <message>
+      <source>Run is unavailable: %1</source>
+      <translation>Executar não está disponível: %1</translation>
+    </message>
+    <message>
       <source> (and %1 more)</source>
       <translation> (e mais %1)</translation>
     </message>
@@ -27425,6 +27465,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
       <translation>%1 recebe manutenção a cada %2, mas dura %3 em média: a maioria das unidades falha antes de a manutenção vencer.</translation>
     </message>
     <message>
+      <source>Trigger %1 is defined but starts no block's maintenance.</source>
+      <translation>O gatilho %1 está definido, mas não inicia a manutenção de nenhum bloco.</translation>
+    </message>
+    <message>
       <source>%1 is overloaded: the work needs %2 times the %3 available, so the repair queue grows without limit.</source>
       <translation>%1 está sobrecarregado: o serviço precisa de %2 vezes os %3 disponíveis, então a fila de reparos cresce sem limite.</translation>
     </message>
@@ -27519,6 +27563,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
       <translation>%1 precisa de %2 de suas %3 entradas, ou seja, todas: está desenhado em paralelo, mas se comporta como um arranjo em série.</translation>
+    </message>
+    <message>
+      <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
+      <translation>A comutação de espera %1 leva %2 no automático, mas %3 à mão: uma partida automática mais lenta que uma manual costuma ser um erro de unidades.</translation>
     </message>
     <message>
       <source>%1 backs up %2 at %3 but depends on it: %4</source>

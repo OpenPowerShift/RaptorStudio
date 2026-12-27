@@ -1570,6 +1570,25 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
     return report
 
 
+def _has_repair_wait(row: dict[str, Any]) -> bool:
+    """Whether a block waits before or after its repair (a pre- or
+    post-LDT that is not a fixed 0)."""
+    for col, suffix in (("Pre-LDTDist", "#1"), ("Post-LDTDist", "#2")):
+        dist = _int(row.get(col), _R_FIXED)
+        if dist == _R_NONE:
+            continue
+        if dist != _R_FIXED or _num(row.get(f"Param1{suffix}"), 0.0) > 0.0:
+            return True
+    return False
+
+
+def _clear_repair_waits(row: dict[str, Any]) -> None:
+    """Make a block's pre- and post-LDT a fixed 0, as AWB carries them."""
+    row["Pre-LDTDist"] = row["Post-LDTDist"] = str(_R_FIXED)
+    for n in (1, 2, 3):
+        row[f"Param{n}#1"] = row[f"Param{n}#2"] = "0.000000"
+
+
 def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
     """Return a copy reduced to what the AWB export actually carries.
 
@@ -1607,6 +1626,9 @@ def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
                     "GDLimit": "1.000000", "_DutyCycle": "1.000000",
                     "_StartAge": "0.000000", "_RestoreFactor": "0.000000",
                     "_RestoreType": "0"})
+        if _has_repair_wait(row):
+            _clear_repair_waits(row)
+            actions.append("waits before and after repair -> none")
     # Events are not exported at all; remove them and every link touching one.
     event_ids = {_text(e.get("ID")) for e in _section_list(out, "EVENT_DATA")
                  if _text(e.get("ID")) not in ("", "0")}
@@ -1643,7 +1665,7 @@ def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
     out.annotations = []
     out.link_grips = []
     out.view = {}
-    return out, actions
+    return out, list(dict.fromkeys(actions))
 
 
 def _report_raptor_features(rbd: RbdFile, report: AwbReport,  # noqa: C901, PLR0912, PLR0915
@@ -1683,6 +1705,12 @@ def _report_raptor_features(rbd: RbdFile, report: AwbReport,  # noqa: C901, PLR0
     if "capacity" in analyses or capacity not in ("", "0", "None") or flow_links:
         report.add("capacity analysis", flow_links or 1,
                    "AWB capacity flow and capacity targets are not populated")
+    waits = sum(1 for b in blocks if _has_repair_wait(b))
+    if waits:
+        report.add("waits before and after repair", waits,
+                   "AWB tasks have no per-block logistic delay before or "
+                   "after the repair; the waits are not exported, so the "
+                   "AWB model repairs sooner")
     dep = sum(1 for b in blocks if _text(b.get("DepType"), "None") not in ("None", ""))
     if dep:
         report.add("block dependencies", dep,

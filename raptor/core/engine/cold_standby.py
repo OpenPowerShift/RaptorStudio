@@ -34,9 +34,10 @@ multi-switching-technology setups with no fixture here. Ported:
   `RunColdLogic`. Scoped to `checkAutosFirst=True` with a single `"auto"`-
   status candidate.
 - `RBDNode`-sourced cold links: a demoted/promoted `RBDNode` candidate gets no
-  direct state change here, only `SetHigherCold`+`BackFlowDependencies`
-  (`NodeStandby` on switch-off, `AllUp` on switch-on). Those dispatches are
-  guarded and raise if the source node genuinely has a dependent.
+  direct state change here. Switch-on does `SetHigherCold(FALSE)` and
+  `BackFlowDependencies(AllUp)`, which raises if the source node genuinely has a
+  dependent. Switch-off does nothing: Raptor 7 freezes a source that is itself a
+  standby group, wrongly (issue 821).
 
 Also ported since: `"too many switching"` cancellation, manual-only and `"none"`-status
 switching (`Switch_Failed`), the phased `kMax` clamp, `IdAndSortColds`'s
@@ -70,7 +71,7 @@ from raptor.core.rng import Distribution, RandomSource
 from raptor.core.scheduler import Process, Wake
 from raptor.core.engine.sim_details import tag_next_draw
 from raptor.core.engine.system_status import SystemState
-from raptor.core.engine.errors import EngineInvariantError
+from raptor.core.engine.errors import EngineInvariantError, UnrunnableModel
 from raptor.core.engine.interrupts import InterruptReason
 
 
@@ -409,7 +410,7 @@ def run_cold_logic(
                     # `BackFlowDependencies` tail releases it (`IF FailWait:
                     # Interrupt(tempBlock,"Run") ELSIF ZeroWait: ASK
                     # BlockTrigger[seqNum] TO Release`), reached
-                    # in this port via `_dispatch_dependency_wait_gated`.
+                    # in this port via `_dispatch_dependency`.
 
         # `BackFlowDependencies(AllUp)` on this node ("prepping blocks for link survey"):
         # every Idle or Standby dependent of the cold node goes Running. Between the two prep loops.
@@ -483,13 +484,160 @@ def run_cold_logic(
     else:
         runs_required = k_min
 
-    if ready_paths < runs_required:
-        # "not enough ready paths, initiate a new switch" branch
-        # `_prep_for_switch` + spawn moves a
-        # candidate to `"autoInProgress"` (shown as `..._dsw<id>` in the
-        # resurvey below), then to `"ready"` after `switch_time`, at which
-        # point the caller re-runs this function and the "enough paths"
-        # branch promotes it back to Running.
+    # "enough paths available" branch: keep the
+    # first `runs_required` (in cold-priority order) as-is; switch every
+    # remaining currently-Up one off to Standby, and switch a currently-Standby
+    # one back on if it is next in priority order and has room. One single
+    # per-link pass, matching the source's own `IF (LinkUp) / ELSIF
+    # (LinkStandby)` structure (both branches share the `onPaths` accumulator,
+    # so a higher-priority Standby link can claim a slot before a lower-priority
+    # Up link is evaluated).
+    if ready_paths >= runs_required:
+        on_paths = 0
+        for lid in node.cold_links:
+            link = links_by_id[lid]
+            if link.status == LinkStatus.UP:
+                if link.switch_status == "ready" and on_paths < runs_required:
+                    on_paths += 1
+                    continue
+                # "path is up and switchable" -- this one loses its slot. The
+                # source's ELSE branch here is
+                # unconditional on `switch_status`'s value: it matters only
+                # that the link is UP and not the one being kept.
+                if _src_ref(link) == "RBDNode":
+                    # A node that is not needed has no state of its own to change:
+                    # its blocks keep running, and its status still follows its
+                    # own links. (Source's `BackFlowDependencies(NodeStandby)` here
+                    # does nothing: a Standby path still counts as available.)
+                    #
+                    # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 821), whose answer
+                    # is wrong here. When the source is itself a cold-standby group,
+                    # Raptor 7 also freezes its switching (`SetHigherCold(TRUE)`).
+                    # Only a link that has gone Standby is unfrozen (the switch-on
+                    # branch below), and this link stays Up, so the group's own spare
+                    # never takes over: Raptor 7 reports a system down with a working
+                    # spare, or stops with "Error in node status logic (cold logic)!".
+                    # So the group is left to look after itself. A plain node drawn
+                    # between the two groups does the same in Raptor 7.
+                    continue
+                if _src_ref(link) == "RBDEvent":
+                    # Port of Raptor 7: `SetStuckOn(TRUE); coldsAffected:=TRUE`.
+                    # `stuckOn` has no reader anywhere in the source, so nothing observable follows
+                    # (`ColdEventProbe`, real-captured 2026-09-30).
+                    continue
+                if _src_ref(link) != "RBDBlock":
+                    raise NotImplementedError(
+                        "RunColdLogic's 'too many on' switch-off only ports RBDBlock/RBDNode/RBDEvent-sourced cold links"
+                    )
+                block = blocks_by_id[_src_id(link)]
+                if block.op_status != BlockStatus.RUNNING:
+                    continue  # block could already be link-failed -- source's own IF guard
+                transition(block, BlockStatus.STANDBY, "Too_many_on", sim_time)
+                # Its CombStress just changed (Running stress -> standby
+                # stress); the caller emits this block's synchronous
+                # `StessLevel` line (Raptor 7's analog).
+                stressed_blocks.append(block)
+                # `block.has_dep_objects` is never computed here; what matters is
+                # whether any other block has a block-to-block dependency on
+                # this one. `BackFlowDependencies(NodeStandby)` is a no-op
+                # dispatch, since a Standby block is still counted for
+                # availability (see `dependency.py`'s NodeStandby branch).
+                pass
+                # Interrupt fires only for a REAL mid-run switch (Raptor 7:
+                # 3164: `IF SimTime>0.0`) -- at kickoff (SimTime==0.0) the
+                # target block hasn't reached its first real wait yet (see
+                # `cold_logic_kickoff_process`'s own docstring), so there's
+                # nothing to interrupt.
+                if sim_time > 0.0 and interrupt is not None:
+                    interrupt(block, InterruptReason.SWITCHED_OFF)
+            elif link.status == LinkStatus.STANDBY:
+                if link.switch_status == "ready" and on_paths < runs_required:
+                    on_paths += 1
+                    if _src_ref(link) == "RBDNode":
+                        # Mirror of the switch-off RBDNode branch above
+                        #: un-freeze the source
+                        # node's own switching (`SetHigherCold(FALSE)`, only
+                        # meaningful if it is itself a cold-standby group
+                        # leader) and `BackFlowDependencies(AllUp)` on it.
+                        if nodes_by_id is None:
+                            raise EngineInvariantError(
+                                "run_cold_logic needs nodes_by_id to resolve an RBDNode-sourced cold link"
+                            )
+                        source_node = nodes_by_id[_src_id(link)]
+                        if source_node.cold_standby:
+                            source_node.higher_cold = False
+                        if any(
+                            resolve_dependency_node_id(
+                                b, end_node_id if end_node_id is not None else -1,
+                                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
+                            ) == source_node.id
+                            for b in blocks_by_id.values()
+                        ) or any(
+                            n.dependency_num != 0 and resolve_dependency_node_id(
+                                n, end_node_id if end_node_id is not None else -1, -1,
+                            ) == source_node.id
+                            for n in nodes_by_id.values()
+                        ):
+                            raise NotImplementedError(
+                                "RunColdLogic's BackFlowDependencies(AllUp) on an RBDNode-sourced "
+                                "cold candidate's own dependents not ported -- this candidate "
+                                "genuinely has a dependent"
+                            )
+                        continue
+                    if _src_ref(link) == "RBDEvent":
+                        continue   # the source's switch-ON arm has no event case
+                    if _src_ref(link) != "RBDBlock":
+                        raise NotImplementedError(
+                            "RunColdLogic's switch-ON branch only ports RBDBlock/RBDNode/RBDEvent-sourced cold links"
+                        )
+                    block = blocks_by_id[_src_id(link)]
+                    if block.op_status == BlockStatus.STANDBY:  # "block could be linked" -- source's own comment
+                        transition(block, BlockStatus.RUNNING, "Prior=Standby", sim_time)
+                        stressed_blocks.append(block)
+                        # BackFlowDependencies(AllUp) for cold-standby blocks going
+                        # Running is a no-op dispatch for dependents: a Standby
+                        # block is already counted for the node's k-out-of-n
+                        # availability, and the dependents' trigger is based on
+                        # the block's up/down status, not its Running/Standby
+                        # status. The interrupt is unconditional, unlike the
+                        # switch-off one above: the source's switch-on branch has
+                        # no `SimTime>0.0` guard, since
+                        # a Standby block promoted back to Running always needs
+                        # its wait recomputed against the new, higher stress.
+                        if interrupt is not None:
+                            interrupt(block, InterruptReason.SWITCHED_ON)
+                elif link.switch_status in _IN_PROGRESS:
+                    # Port of Raptor 7 (`cmc 6/19/06   Do not
+                    # interrupt if kMax is not met`): a still-in-progress
+                    # switch this survey no longer needs gets its own
+                    # PerformSwitch process interrupted -- the ON INTERRUPT
+                    # handler (ported in `perform_switch_process`) marks the
+                    # link "Interrupted" and re-draws a fresh SetSwitchTime
+                    # for its next use.
+                    if runs_required >= k_max and interrupt_link is not None:
+                        interrupt_link(link)
+                elif link.switch_status == "none" and on_paths < runs_required:
+                    # Port of Raptor 7: same Switch_Failed
+                    # machinery as the initiation branches, but WITHOUT the
+                    # ReconfigureSystem call (source shows none here).
+                    note_switch_failed(_switch_failed(
+                        node, link, links_by_id, blocks_by_id, nodes_by_id,
+                        hiers_by_id, system_state, sim_time,
+                        events_file=events_file, call_reconfigure=False,
+                        interrupt=interrupt,
+                    ))
+                # else: "ready but enough have been turned on already" or
+                # "switchable at SimTime>0.0" -- do nothing, matches source's
+                # own trailing ELSE exactly.
+
+    # Start more switches while fewer than k* paths are ready. Raptor 7 keeps this
+    # apart from the step above, and both run when k is met but k* is not: "The
+    # only time both sections are hit is when ((kStar>k) and (k is met but kStar
+    # isn't". `_prep_for_switch` + spawn moves a candidate to `"autoInProgress"`
+    # (shown as `..._dsw<id>` in the resurvey below), then to `"ready"` after
+    # `switch_time`, when the caller re-runs this function and the step above
+    # promotes it to Running.
+    if ready_paths < k_max:
         switches_required = k_max - ready_paths
         if switching_paths > switches_required:
             # "too many switching": interrupt the
@@ -607,162 +755,6 @@ def run_cold_logic(
             # 999 fix): its dependents then replay their earlier decision instead of drawing again.
             backflow_down(node, node.status in (NodeStatus.DOWN, NodeStatus.PM))
 
-    # "enough paths available" branch: keep the
-    # first `runs_required` (in cold-priority order) as-is; switch every
-    # remaining currently-Up one off to Standby, and switch a currently-Standby
-    # one back on if it is next in priority order and has room. One single
-    # per-link pass, matching the source's own `IF (LinkUp) / ELSIF
-    # (LinkStandby)` structure (both branches share the `onPaths` accumulator,
-    # so a higher-priority Standby link can claim a slot before a lower-priority
-    # Up link is evaluated). Gated on `ready_paths >= runs_required`
-    # (Raptor 7's own `IF readyPaths>=RunsRequired ... END IF;`;
-    # the `{WAS ... ELSE ...}` text right after is a commented-out dead ELSE).
-    if ready_paths >= runs_required:
-        on_paths = 0
-        for lid in node.cold_links:
-            link = links_by_id[lid]
-            if link.status == LinkStatus.UP:
-                if link.switch_status == "ready" and on_paths < runs_required:
-                    on_paths += 1
-                    continue
-                # "path is up and switchable" -- this one loses its slot. The
-                # source's ELSE branch here is
-                # unconditional on `switch_status`'s value: it matters only
-                # that the link is UP and not the one being kept.
-                if _src_ref(link) == "RBDNode":
-                    # Port of Raptor 7: an RBDNode-sourced cold
-                    # candidate losing its slot is not itself transitioned (no
-                    # ChangeNodeState call here, unlike the RBDBlock branch's
-                    # ChangeBlockState); the source node's own aggregate status
-                    # still tracks its own inbound links untouched. What does
-                    # happen: (1) if the source is itself a cold-standby group
-                    # leader, freeze its own independent switching
-                    # (`SetHigherCold(TRUE)`); (2) `BackFlowDependencies
-                    # (NodeStandby)` on the source node, which propagates to
-                    # whatever genuinely depends on that source. Both are no-ops
-                    # for the checked-in fixtures' candidates; this raises
-                    # rather than guesses where they would not be.
-                    if nodes_by_id is None:
-                        raise EngineInvariantError(
-                            "run_cold_logic needs nodes_by_id to resolve an RBDNode-sourced cold link"
-                        )
-                    source_node = nodes_by_id[_src_id(link)]
-                    if source_node.cold_standby:
-                        source_node.higher_cold = True
-                    # BackFlowDependencies(NodeStandby) on an RBDNode-sourced cold
-                    # candidate's dependents is a no-op dispatch: a Standby
-                    # node/block is still counted for availability.
-                    continue
-                if _src_ref(link) == "RBDEvent":
-                    # Port of Raptor 7: `SetStuckOn(TRUE); coldsAffected:=TRUE`.
-                    # `stuckOn` has no reader anywhere in the source, so nothing observable follows
-                    # (`ColdEventProbe`, real-captured 2026-09-30).
-                    continue
-                if _src_ref(link) != "RBDBlock":
-                    raise NotImplementedError(
-                        "RunColdLogic's 'too many on' switch-off only ports RBDBlock/RBDNode/RBDEvent-sourced cold links"
-                    )
-                block = blocks_by_id[_src_id(link)]
-                if block.op_status != BlockStatus.RUNNING:
-                    continue  # block could already be link-failed -- source's own IF guard
-                transition(block, BlockStatus.STANDBY, "Too_many_on", sim_time)
-                # Its CombStress just changed (Running stress -> standby
-                # stress); the caller emits this block's synchronous
-                # `StessLevel` line (Raptor 7's analog).
-                stressed_blocks.append(block)
-                # `block.has_dep_objects` is never computed here; what matters is
-                # whether any other block has a block-to-block dependency on
-                # this one. `BackFlowDependencies(NodeStandby)` is a no-op
-                # dispatch, since a Standby block is still counted for
-                # availability (see `dependency.py`'s NodeStandby branch).
-                pass
-                # Interrupt fires only for a REAL mid-run switch (Raptor 7:
-                # 3164: `IF SimTime>0.0`) -- at kickoff (SimTime==0.0) the
-                # target block hasn't reached its first real wait yet (see
-                # `cold_logic_kickoff_process`'s own docstring), so there's
-                # nothing to interrupt.
-                if sim_time > 0.0 and interrupt is not None:
-                    interrupt(block, InterruptReason.SWITCHED_OFF)
-            elif link.status == LinkStatus.STANDBY:
-                if link.switch_status == "ready" and on_paths < runs_required:
-                    on_paths += 1
-                    if _src_ref(link) == "RBDNode":
-                        # Mirror of the switch-off RBDNode branch above
-                        #: un-freeze the source
-                        # node's own switching (`SetHigherCold(FALSE)`, only
-                        # meaningful if it is itself a cold-standby group
-                        # leader) and `BackFlowDependencies(AllUp)` on it.
-                        if nodes_by_id is None:
-                            raise EngineInvariantError(
-                                "run_cold_logic needs nodes_by_id to resolve an RBDNode-sourced cold link"
-                            )
-                        source_node = nodes_by_id[_src_id(link)]
-                        if source_node.cold_standby:
-                            source_node.higher_cold = False
-                        if any(
-                            resolve_dependency_node_id(
-                                b, end_node_id if end_node_id is not None else -1,
-                                links_by_id[b.downstream_link_id].landing_node_id if b.downstream_link_id in links_by_id else -1,
-                            ) == source_node.id
-                            for b in blocks_by_id.values()
-                        ) or any(
-                            n.dependency_num != 0 and resolve_dependency_node_id(
-                                n, end_node_id if end_node_id is not None else -1, -1,
-                            ) == source_node.id
-                            for n in nodes_by_id.values()
-                        ):
-                            raise NotImplementedError(
-                                "RunColdLogic's BackFlowDependencies(AllUp) on an RBDNode-sourced "
-                                "cold candidate's own dependents not ported -- this candidate "
-                                "genuinely has a dependent"
-                            )
-                        continue
-                    if _src_ref(link) == "RBDEvent":
-                        continue   # the source's switch-ON arm has no event case
-                    if _src_ref(link) != "RBDBlock":
-                        raise NotImplementedError(
-                            "RunColdLogic's switch-ON branch only ports RBDBlock/RBDNode/RBDEvent-sourced cold links"
-                        )
-                    block = blocks_by_id[_src_id(link)]
-                    if block.op_status == BlockStatus.STANDBY:  # "block could be linked" -- source's own comment
-                        transition(block, BlockStatus.RUNNING, "Prior=Standby", sim_time)
-                        stressed_blocks.append(block)
-                        # BackFlowDependencies(AllUp) for cold-standby blocks going
-                        # Running is a no-op dispatch for dependents: a Standby
-                        # block is already counted for the node's k-out-of-n
-                        # availability, and the dependents' trigger is based on
-                        # the block's up/down status, not its Running/Standby
-                        # status. The interrupt is unconditional, unlike the
-                        # switch-off one above: the source's switch-on branch has
-                        # no `SimTime>0.0` guard, since
-                        # a Standby block promoted back to Running always needs
-                        # its wait recomputed against the new, higher stress.
-                        if interrupt is not None:
-                            interrupt(block, InterruptReason.SWITCHED_ON)
-                elif link.switch_status in _IN_PROGRESS:
-                    # Port of Raptor 7 (`cmc 6/19/06   Do not
-                    # interrupt if kMax is not met`): a still-in-progress
-                    # switch this survey no longer needs gets its own
-                    # PerformSwitch process interrupted -- the ON INTERRUPT
-                    # handler (ported in `perform_switch_process`) marks the
-                    # link "Interrupted" and re-draws a fresh SetSwitchTime
-                    # for its next use.
-                    if runs_required >= k_max and interrupt_link is not None:
-                        interrupt_link(link)
-                elif link.switch_status == "none" and on_paths < runs_required:
-                    # Port of Raptor 7: same Switch_Failed
-                    # machinery as the initiation branches, but WITHOUT the
-                    # ReconfigureSystem call (source shows none here).
-                    note_switch_failed(_switch_failed(
-                        node, link, links_by_id, blocks_by_id, nodes_by_id,
-                        hiers_by_id, system_state, sim_time,
-                        events_file=events_file, call_reconfigure=False,
-                        interrupt=interrupt,
-                    ))
-                # else: "ready but enough have been turned on already" or
-                # "switchable at SimTime>0.0" -- do nothing, matches source's
-                # own trailing ELSE exactly.
-
     # "Resurvey inbound links" -- a SEPARATE
     # aggregation pass from the one above (post-switching-decisions
     # link statuses, not the pre-decision survey).
@@ -823,7 +815,24 @@ def run_cold_logic(
         # no `down` path goes Bad.
         new_status, status_string = NodeStatus.DOWN, "Bad"
     else:
-        raise ValueError(f"Error in node status logic (cold logic)! up={up_paths} standby={standby_paths} idle={idle_paths} pm={pm_paths} k={k_min} n={resolved_in_link_count} t={sim_time} {node.node_name} {link_string}")
+        # Raptor 7 stops here too, with "Error in node status logic (cold logic)!".
+        # Whether a model gets here depends on its priorities and times, so it
+        # cannot be refused at load without refusing models that run.
+        from raptor.core.engine.model_checks import ModelProblem
+        if pm_paths:
+            # A standby finished its switch, but the group needs more paths than are
+            # ready, and the rest are in maintenance. No status fits.
+            why = (f"at time {sim_time:g} it needs {k_min} paths, but some are in maintenance and "
+                   "the standby paths that are ready are too few to take over. Raptor 7 stops here "
+                   "too, so the run is refused. This can happen when a phase raises the number of "
+                   "paths needed and a switch takes time. Make the switch instant, or move the "
+                   "maintenance away from the phase change.")
+        else:
+            why = (f"at time {sim_time:g} its cold-standby paths are waiting for each other, so none can "
+                   "take over. This shape is not supported, so the run is refused. Look for a block "
+                   "on one path that depends on a block on another path into this node, and remove that "
+                   "dependency.")
+        raise UnrunnableModel([ModelProblem(f"node {node.report_name!r}", why)])
 
     logs: list[str] = list(extra_logs)
     if events_file:

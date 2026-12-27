@@ -1,0 +1,255 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "Hospital5Common.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 10000,
+  "termination_type": "TimeSim",
+  "term_condition": 1.0,
+  "start_stats": 0.0,
+  "analyses": [],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 10,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 11,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Event",
+    5
+   ]
+  },
+  {
+   "id": 12,
+   "from": [
+    "Event",
+    5
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 13,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Event",
+    6
+   ]
+  },
+  {
+   "id": 14,
+   "from": [
+    "Event",
+    6
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 15,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Event",
+    7
+   ]
+  },
+  {
+   "id": 16,
+   "from": [
+    "Event",
+    7
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 17,
+   "from": [
+    "Event",
+    9
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  },
+  {
+   "id": 18,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Event",
+    8
+   ]
+  },
+  {
+   "id": 19,
+   "from": [
+    "Event",
+    8
+   ],
+   "to": [
+    "Event",
+    9
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "Set_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 3.75,
+    "y": 92.5
+   },
+   {
+    "id": 3,
+    "name": "Any_Set",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 92.5,
+    "k": 1
+   },
+   {
+    "id": 4,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 16.25,
+    "y": 92.5
+   }
+  ],
+  "events": [
+   {
+    "id": 5,
+    "name": "Start_A",
+    "parent": 0,
+    "x": 6.25,
+    "y": 95.0,
+    "prob": 0.97
+   },
+   {
+    "id": 6,
+    "name": "Start_B",
+    "parent": 0,
+    "x": 6.25,
+    "y": 92.5,
+    "prob": 0.97
+   },
+   {
+    "id": 7,
+    "name": "Start_C",
+    "parent": 0,
+    "x": 6.25,
+    "y": 90.0,
+    "prob": 0.97
+   },
+   {
+    "id": 8,
+    "name": "Common_Start",
+    "parent": 0,
+    "x": 11.25,
+    "y": 92.5,
+    "prob": 0.9994
+   },
+   {
+    "id": 9,
+    "name": "ATS_Transfer",
+    "parent": 0,
+    "x": 13.75,
+    "y": 92.5,
+    "prob": 0.998
+   }
+  ],
+  "hierarchies": []
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "view_transform": {
+  "scale": 72.0,
+  "origin_x": 0.0,
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

@@ -29,6 +29,10 @@ FIELDS BY KIND (friendly names; the .rbd file's column names and indexed forms s
   hier    id, in_id, level, name, out_id, parent, phs, uses_phasing, x, y
   link    a_prob, aprob, auto, auto_time, cap_pri, cappri, cold_pri, coldpri, from_type, id, man, man_time, max_flow, maxflow, nom_flow, nomflow, parent, probability, to_type
   system  capacity, capacity_analysis, cost, cost_analysis, flowGenerated, flow_generated, flowgenerated, graphics, gy_threshold, lost_cost, node_anal_type, num_runs, red_cost, run_length, start_stats, sys_streams, system_streams, term, term_condition, term_type, termination, termination_type, units, weak_analysis, weak_link, yr_threshold
+  pool    arrive_every, emer_ship_cost, emer_time, eso, level, new_spares, quantity, rso, slo, slo_time, spare_cost, stock
+  resource  fixed_per_use, num_in, per_time_unit, spare_cost, units
+  pool aliases  emergency_ordering (eso), emergency_shipping_cost (emer_ship_cost), emergency_time (emer_time), initial_stock (stock), order_level (level), order_quantity (quantity), routine_ordering (rso), slo_delivery_time (slo_time), stock_level_ordering (slo)
+  pool rso, eso and slo are on or off: true or false (or 1 or 0)
 
 VALUES
   numbers, a,b,c lists, true/false, distribution names (exponential, weibull, lognormal, ...), or a rate expression such as @MTBF*2
