@@ -1459,6 +1459,33 @@ CASES: list[Case] = [
          parallel(1, block("A", 10, 5), block("B", NEVER, **pm(10, 5), **depends("RBDBlock", 1, fail=100)),
                   block("C", NEVER, **pm(10, 5)), length=20),
          {"B": "0 Good, 10 PM, 15 Good", "C": "0 Good, 10 PM, 15 Good"}, 0.75),
+    Case("MaintenanceDueAsAPhaseBypassesIt", "maintenance",
+         "Maintenance put off during a mission is still done when it fell due just as a phase began.",
+         "Due at 10, as mission Two begins and bypasses A, so it is put off. Ground time starts at 20: "
+         "maintenance 20-25. Down 5 of 30.",
+         series(block("A", NEVER, 5, **pm(10, 5, pm_mis_defer=1)), length=30,
+                phases=[{"name": "One", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Two", "mission": 1, "dist": FIXED, "params": [10.0]},
+                        {"name": "Ground", "mission": 0, "dist": FIXED, "params": [10.0]}],
+                phase_states={"A": ["A: 1.000", "L: 1.000", "A: 1.000"]}),
+         {"System": "0 Green, 20 Red, 25 Green"}, 0.833333333),
+    Case("EarlyMaintenanceKeepsTheLife", "maintenance",
+         "Maintenance brought forward by another failure does not shorten the life that is left.",
+         "B fails at 10, so A is maintained 10-15 instead of at 20. A has used 10 of its life of 25 "
+         "and fails 15 later, at 30, back at 35. B is still down, so the system is down 10-15 and "
+         "30-35: 10 of 40.",
+         parallel(1, block("B", 10, 100),
+                  block("A", 25, 5, **pm(20, 5, pm_fail_reset=1),
+                        **depends("RBDBlock", 1, maintain=100, dep_pm_thresh=0.0)), length=40),
+         {"A": "0 Good, 10 PM, 15 Good, 30 Repairing, 35 Good"}, 0.75),
+    Case("PeakStockLastsNoTime", "spares",
+         "The highest stock counts a spare that is taken at the moment it arrives.",
+         "A spare arrives every 10. A fails at 10 and takes it at once, so the stock goes 0, 1, 0: highest 1, "
+         "mean 0. The run ends at 15 with nothing on the shelf.",
+         series(block("A", 10, 3, **SHELF), length=15,
+                **pool(0, new_spares=1, arrive_every=10.0, rso=1)),
+         {"A": "0 Good, 10 Repairing, 13 Good"}, 0.8,
+         {"SparePool_Sparing_Information Shelf": "0 1 0 0.00 1 0 0"}),
     # ---- One standby group behind another -------------------------------------
     Case("BackupFailsInUse", "standby",
          "A backup that fails while it is in use hands over to its own spare.",
@@ -1473,4 +1500,49 @@ CASES: list[Case] = [
          "Raptor 7 agrees only because of the plain node between the groups.",
          standby_in_standby((50, 10), (30, 100), between=True),
          {"Spare": "0 Standby, 30 Good", "System": "0 Green, 30 Yellow"}, 1.00),
+    # ---- Flow through a hierarchy --------------------------------------------
+    Case("FeedLostBeforeAHierarchy", "capacity",
+         "A path whose feed has failed carries nothing, also when a hierarchy is drawn round part of it.",
+         "Two paths of 50. A feeds the one through the hierarchy. A down 50-60 loses 50 an hour: 10000 - 500 = 9500.",
+         model([block("A", 50, 10), block("B", NEVER), block("C", NEVER, parent=1)],
+               [{"id": 11, "name": "In", "type": 4, "parent": 1}, node("J", full_flow=0, parent=1),
+                {"id": 12, "name": "Out", "type": 5, "parent": 1}, node("M", full_flow=0), node("K")],
+               ["Start>A", "A>In", "In>C", limited("C>J", 50), "J>Out", "Out>K",
+                "Start>B", limited("B>M", 50), "M>K", "K>End"],
+               hierarchies=[{"id": 1, "name": "H", "in_id": 11, "out_id": 12}], system=flow(100)),
+         {"A": "0 Good, 50 Repairing, 60 Good"}, 1.00, {"UnitsProduced": "9500.00"},
+         raptor7_wrong="J is not told that its feed is gone, and goes on delivering its 50. "
+                       "UnitsProduced is 10000 (issue 823)."),
+    # ---- A block that is failing is left alone -------------------------------
+    Case("ThreeFailTogether", "dependency",
+         "Blocks that fail at the same moment are all repaired, though one would idle when another is down.",
+         "All fail at 10 and take 5. C depends on B, but it has failed itself, so its repair starts at 10 too. "
+         "Down 10-15 of 20.",
+         parallel(2, block("A", 10, 5, **CREW), block("B", 10, 5),
+                  block("C", 10, 5, **depends("RBDBlock", 2, idle=100)), length=20, **crew(1)),
+         {"B": "0 Good, 10 Repairing, 15 Good", "C": "0 Good, 10 Repairing, 15 Good"}, 0.75),
+    Case("RepairStartsAsTheRunEnds", "dependency",
+         "A repair that starts as the run ends counts, also for a block that would idle when another is down.",
+         "Both fail at 20, where the run ends, and both repairs start, so each has used one spare. "
+         "The system was never down for any time.",
+         parallel(1, block("A", 20, 5), block("B", 20, 5, **depends("RBDBlock", 1, idle=100)), length=20),
+         {"A": "0 Good", "B": "0 Good"}, 1.00, {"Spare_Utilization B": "1 Infinite 1"}),
+    # ---- Two things at the same instant -------------------------------------
+    Case("RepairLandsAsTheOtherFails", "same instant",
+         "A repair that ends at the instant the other block fails keeps the system up.",
+         "A is down 5-10 and B fails at 10. A failure takes a step to reach the node and a repair "
+         "does not, so A is back first: no failure.",
+         model([block("A", 5, 5), block("B", 10, 5)], [node("N")],
+               ["Start>A", "Start>B", "A>N", "B>N", "N>End"], length=14),
+         {"System": "0 Green, 5 Yellow"}, 1.00,
+         {"NumberOfSystemFailures": "0", "Reliability": "1.000000000"}),
+    Case("PhaseArrivesAsTheOtherFails", "same instant",
+         "A backup that a phase brings in at the instant the other block fails is a step late.",
+         "A fails at 10, when phase Two brings B in. The phase change acts last, so the system is "
+         "down for no time at all: available throughout, but one failure.",
+         model([block("A", 10, 50), block("B", NEVER)], [node("N")],
+               ["Start>A", "Start>B", "A>N", "B>N", "N>End"], length=20,
+               **phases(("One", 10), ("Two", 10)), phase_states={"B": ["C: 1.000", "A: 1.000"]}),
+         {"System": "0 Green, 10 Yellow"}, 1.00,
+         {"NumberOfSystemFailures": "1", "Reliability": "0.000000000"}),
 ]

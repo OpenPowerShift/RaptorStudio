@@ -346,7 +346,6 @@ class _Cascade:
         )
 
     # cascade_dependency.py
-    _dispatch_dependency_wait_gated = cascade_dependency._dispatch_dependency_wait_gated
     _dispatch_dependency = cascade_dependency._dispatch_dependency
     _induce_dependency = cascade_dependency._induce_dependency
     _draw_dependency_action = cascade_dependency._draw_dependency_action

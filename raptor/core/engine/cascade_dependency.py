@@ -20,20 +20,7 @@ if TYPE_CHECKING:
     from raptor.core.engine.orchestrator import _Cascade
 
 
-def _dispatch_dependency_wait_gated(self: _Cascade, dep_block: RBDBlock, new_status, comment: str,
-                                    sim_time: float) -> None:
-    """`_dispatch_dependency` with Raptor 7's own wait-site gate applied
-    to the wake: wake only if the
-    target is in `FailWait` (interrupt) or `ZeroWait` (release), otherwise
-    nothing happens. A block can pass `BackFlowDependencies`' status gate
-    yet be sitting in neither wait; source leaves those alone. Used by
-    `resend_back_flow`."""
-    self._dispatch_dependency(dep_block, new_status, comment, sim_time,
-                              wait_gated=True)
-
-
-def _dispatch_dependency(self: _Cascade, dep_block: RBDBlock, new_status, comment: str, sim_time: float,
-                         *, wait_gated: bool = False) -> None:
+def _dispatch_dependency(self: _Cascade, dep_block: RBDBlock, new_status, comment: str, sim_time: float) -> None:
     # ChangeBlockState fires before Interrupt, matching Raptor 7's
     # BackFlowDependencies: apply the state change and its full cascade
     # first, then wake the dependent block's suspended process.
@@ -116,10 +103,12 @@ def _dispatch_dependency(self: _Cascade, dep_block: RBDBlock, new_status, commen
                     yield 1.0e9
                 dep_block.run_state.trigger_slot_handle = self.scheduler.schedule_process(
                     _bt_slot(), owner_key=Owner.block_trigger(dep_block.id)).id
-        elif wait_gated and not (dep_block.run_state.fail_wait or dep_block.run_state.zero_wait):
-            # Source's own `IF FailWait ... ELSIF ZeroWait ... END IF`
-            # falls through with NO wake when the target is in neither
-            # wait -- see `_dispatch_dependency_wait_gated`'s docstring.
+        elif not (dep_block.run_state.fail_wait or dep_block.run_state.zero_wait):
+            # Source's own `IF FailWait ... ELSIF ZeroWait ... END IF` has no
+            # ELSE: a block in neither wait gets the state change but no wake.
+            # A block that is itself failing at this instant is one. A wake
+            # would replace its next turn with a later one, so its repair would
+            # start late, or not at all when the run ends at that instant.
             pass
         else:
             self.scheduler.interrupt(self.handles[dep_block.id], reason)
@@ -193,14 +182,14 @@ def resend_back_flow(self: _Cascade, sim_time: float) -> None:
     dependency.resend_back_flow(
         self._all_blocks, self.model.nodes_by_id, self.model.links_by_id,
         self.end_node.id if self.end_node else None,
-        # `_dispatch_dependency_wait_gated`, not a bare transition lambda.
+        # `_dispatch_dependency`, not a bare transition lambda.
         # `ResendBackFlow`'s `specialBackFlow` replay
         # ends both arms with
         # `SetInterruptReason("Dependence_Idle")` plus the FailWait/
         # ZeroWait gate, so a re-idled block is woken; the gate matters as
         # much as the wake, since many resend transitions target a block
         # in neither wait, which source leaves untouched.
-        self._dispatch_dependency_wait_gated,
+        self._dispatch_dependency,
         sim_time, draw_action=self._draw_dependency_action, induce=self._induce_dependency,
         fev=self.fev,
     )

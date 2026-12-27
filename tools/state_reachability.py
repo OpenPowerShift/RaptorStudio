@@ -388,22 +388,33 @@ def probes() -> list[Probe]:
         "`_perform_pm`'s own TELL hop runs to its full length "
         "(`block_lifecycle.py:2999`).")
 
+    # B is cut by the phase change, which brings A's PM forward while the
+    # change is still in progress.
     add("pm-sync-wait-handback",
-        _model([_block("A", 500.0, num_res=1, resource_name="R", res1_pm_rep=1,
-                       pm_mis_defer=True, **_pm())],
-               *_chain("A"), phases=[
-                   {"name": "Ph1", "duration_dist": FIXED_DIST, "params": [50.0],
+        _model([_block("B", 500.0),
+                _block("A", 500.0, num_res=1, resource_name="R", res1_pm_rep=1,
+                       pm_mis_defer=True, dep_type="RBDBlock", dep_num=1,
+                       dep_pm=100.0, dep_idle=0.0, dep_fail=0.0, dep_nothing=0.0,
+                       dep_pm_thresh=0.0, **_pm())],
+               [{"name": "Start", "type": 1, "n": 0, "out": 2},
+                {"name": "J", "type": 2, "n": 2, "k": 1, "out": 1},
+                {"name": "End", "type": 3, "n": 1, "out": 0}],
+               [{"from": "Start", "to": "A"}, {"from": "Start", "to": "B"},
+                {"from": "A", "to": "J"}, {"from": "B", "to": "J"},
+                {"from": "J", "to": "End"}],
+               phases=[
+                   {"name": "Ph1", "duration_dist": FIXED_DIST, "params": [20.0],
                     "mission": 1},
                    {"name": "Ph2", "duration_dist": FIXED_DIST, "params": [400.0],
                     "mission": 0}],
-               phase_states={"A": ["A: 0.5", "A: 1.0"]},
+               phase_states={"B": ["A: 1.0", "C: 1.0"]},
                resources=[{"name": "R", "num_in": 1}]),
         (("pm_sync_wait_handback", "Trigger_Fired"),),
-        "A `pmMisDefer` PM borrowing a resource, with a phase change in "
-        "progress at the hand-back: the block parks on `pmSyncTrigger` "
-        "(`block_lifecycle.py:2696`), which the phase change's end releases "
-        "with `Trigger_Fired` (`kickoff.py:710`). The page annotated this "
-        "site `_nothing reaches it_`; it is reachable.")
+        "A `pmMisDefer` PM borrowing a resource, brought forward by the phase "
+        "change in progress: the block parks on `pmSyncTrigger` at the "
+        "hand-back, and the phase change's end releases it with "
+        "`Trigger_Fired`. The page annotated this site "
+        "`_nothing reaches it_`; it is reachable.")
 
     # --- beyond_horizon: one parked block, one reason --------------------
     add("bh-timer",
@@ -514,12 +525,10 @@ def probes() -> list[Probe]:
 
     add("bh-dependence-standby",
         _cold_dependent(FAR, 500.0, a_dep=X_ID),
-        (("kickoff", "Dependence_Standby"),
-         ("beyond_horizon", "Dependence_All_Up")),
+        (("beyond_horizon", "Dependence_All_Up"),),
         "A block that block-depends on a cold-standby peer: the peer's "
         "`Too_many_on` Standby transition dispatches `Dependence_Standby` "
-        "(`cascade_dependency.py:71`). At kickoff that lands in the "
-        "dependent's kickoff barrier.")
+        "(`cascade_dependency.py:71`).")
 
     add("bh-dependence-standby-live",
         _cold_dependent(50.0, FAR, a_dep=Y_ID),
@@ -574,15 +583,13 @@ def probes() -> list[Probe]:
                *_chain("A"),
                **_phases([200.0, 400.0], mission=[1, 0])),
         (("pm_misdefer_run", TIMER),
-         ("pm_misdefer_run", "Dependence_Idle"),
          ("pm_misdefer_run", "Induced_Failure"),
          ("pm_scheduled_hop", TIMER)),
         "A `pmMisDefer` block whose PM comes due inside a mission phase: it "
         "takes the defer gate, joins `pmDeferGroup` and pays the `ELSE Run` "
         "hop (`block_lifecycle.py:2244`) instead of continuing to "
-        "`PerformPM`. The dependency reasons arrive at that hop because "
-        "`ELSE Run` spawns a fresh Run record, so the block is in neither "
-        "`FailWait` nor `ZeroWait` for the instant the dispatch runs.")
+        "`PerformPM`. The block is in neither `FailWait` nor `ZeroWait` for "
+        "that instant, so an ordinary dependency dispatch does not wake it.")
 
     # --- repair: a stale PM grant absorbed mid-repair --------------------
     add("repair-pool-available",
@@ -834,6 +841,11 @@ UNREACHABLE: dict[Cell, str] = {
         "`induce` reports `inhandles=False -> False` on the first (kickoff) "
         "dispatch and `True` on the deferred second one, by which time the "
         "block is at its `fail_wait`."),
+    ("kickoff", "Dependence_Standby"): (
+        "Delivery excluded. A cold-standby survey at t=0 can send a dependent "
+        "block to Standby before its first turn, but the block is in neither "
+        "`FailWait` nor `ZeroWait` yet, so it gets the state change and no "
+        "wake (`_dispatch_dependency`, as in Raptor 7)."),
     ("kickoff", "Dependence_SB_turnOn"): (
         "Delivery excluded, as for `kickoff x Dependence_Idle`. This reason "
         "additionally requires `was_standby` -- the dependent must already "

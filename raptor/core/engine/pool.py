@@ -96,10 +96,9 @@ class ResourceQueue:
         self.init_stock = initial
         self.arrivals = 0
         self.waits = 0
-        # Min/Max start unset. A stock level counts toward them only once it has
-        # been held for a positive duration (see `_accrue`): an initial level
-        # replaced within the same instant is held for zero time and MODSIM's
-        # timed monitor never records it. The discriminator is timing, not value.
+        # Min/Max start unset. Every level the pool is changed to counts, even
+        # one that lasts no time (`_observe` after each change). The starting
+        # level is not a change, so it counts only if it lasts (`_accrue`).
         self.min_stock, self.max_stock = _UNSET_MIN, _UNSET_MAX
         self._area = 0.0
         self._last_t = now
@@ -132,25 +131,16 @@ class ResourceQueue:
             return
         now = self.time_fn()
         if now > self._last_t:
-            # The level being closed was actually held -- it counts toward
-            # Min/Max. A level set and replaced at the same instant does not
-            # (see `begin_run`). The time-weighted mean has always behaved
-            # this way implicitly, via the zero-width area slice.
+            # This records the starting level, once it has lasted (see
+            # `begin_run`). Later levels were recorded when they were set.
             self._observe()
         self._area += self.resources * (now - self._last_t)
         self._last_t = now
 
     def stock_extremes(self, end: float) -> tuple[int, int]:
-        """(Min, Max) at run end. The level current at `end` counts only if
-        it was held for a positive duration before it (same rule as
-        `_accrue`); a pool that never recorded anything falls back to its
-        current level, matching the `observed_*` properties."""
-        lo, hi = self.min_stock, self.max_stock
-        # The level current at the run end always counts, even when it was set at that very instant:
-        # `LadL2Pool` (real 2026-10-01) reports MaxStock 12 in a run whose restock of 2 landed at exactly
-        # t=4000, taking the stock from 10 to 12. A level set and REPLACED within an instant mid-run is still
-        # never recorded (see `begin_run`).
-        lo, hi = min(lo, self.resources), max(hi, self.resources)
+        """(Min, Max) at run end. The level at the end always counts, also a
+        starting level that never changed."""
+        lo, hi = min(self.min_stock, self.resources), max(self.max_stock, self.resources)
         if lo == _UNSET_MIN:
             lo = self.resources
         if hi == _UNSET_MAX:
@@ -207,8 +197,7 @@ class ResourceQueue:
         if not self._queue and self.resources >= amount:
             self._accrue()
             self.resources -= amount
-            if self.time_fn is None:
-                self._observe()
+            self._observe()
             return True
         # `INC(currNumWaits[...])` -- source has ~12 near-identical call
         # sites (one per repair-flow variant x sparing type, plus
@@ -298,15 +287,12 @@ class ResourceQueue:
         caller uses plain `release()` above."""
         self._accrue()
         self.resources += amount
-        if self.time_fn is None:
-            self._observe()
         granted: list[tuple[int, str]] = []
         while self._queue and self._queue[0][1] <= self.resources:
             block_id, amt, kind = self._queue.pop(0)
             self.resources -= amt
             granted.append((block_id, kind))
-        if self.time_fn is None:
-            self._observe()
+        self._observe()
         return granted
 
 
