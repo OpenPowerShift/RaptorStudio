@@ -418,9 +418,9 @@ the taxi:
 
 [[fig-airliner1relief-exact]]
 .The need of the landing, from the start of the taxi
-image::airliner1relief-exact.png["The Analytical Analysis window for Airliner1Relief. Settings: Mode Reliability — no repairs, R(t); Mission time 1.65 hours; Ignore: Repairs ticked; Phase 7. Landing. A note says that phase 7 (Landing) is analysed as if the system stayed in it the whole time, and that repairs are ignored. The Summary tab shows Reliability at 1.65 hours 0.99890 (99.89 %), with MTTF and the other measures"]
+image::airliner1relief-exact.png["The Analytical Analysis window for Airliner1Relief. Settings: Mode Reliability — no repairs, R(t); Mission time 1.65 hours; Ignore: Repairs ticked; Phase 7. Landing. A note says that phase 7 (Landing) is analysed as if the system stayed in it the whole time, and that repairs are ignored. The Summary tab shows Reliability at 1.65 hours 0.998901 (99.89 %), with MTTF and the other measures"]
 
-The *Summary* tab says *0.99890*: the exact answer. Set *Mission time*
+The *Summary* tab says *0.998901*: the exact answer. Set *Mission time*
 to **1.45**, and click *Compute*: *0.999034*, the non-normal landings
 alone. This works for two reasons. A system that fails stays failed
 for the rest of the flight, and the landing is the last phase with the

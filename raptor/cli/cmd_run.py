@@ -473,7 +473,9 @@ def summary_text(doc: dict, metrics: list[str] | None) -> str:
     outages = doc.get("outages")
     if outages and (not metrics or "MTBDE" in metrics):
         from raptor.api.presentation import OutageRate
-        rate = OutageRate(outages["outages"], outages["runs"], outages["up_time"])
+        rate = OutageRate(outages["outages"], outages["runs"], outages["up_time"],
+                          at_start=bool(outages["outages"]) and outages["between"] is None
+                          and outages["up_time"] > 0)
         lines.extend(["", rate.sentence(doc["model"].get("units") or "")])
     for wmsg in doc["warnings"]:
         lines.append(f"warning: {wmsg}")

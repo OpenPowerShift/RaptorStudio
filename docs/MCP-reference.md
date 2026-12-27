@@ -5172,6 +5172,8 @@ of `warnings` (surfaced separately so a client can show them first).
 system outage pooled over every run. MTBDE averages each run's own
 figure, and a run with no outage gives its whole length, so with rare
 outages quote `between` (and say "rough" when `few`) rather than MTBDE.
+`between` is null with no outage, and when every outage began at time 0
+(an events-only model): quote Reliability then.
 The Markdown body is a table with units in the headers.
 
 The model is **validated first**; structural errors are returned with

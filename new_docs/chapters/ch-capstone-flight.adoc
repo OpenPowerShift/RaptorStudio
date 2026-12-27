@@ -453,10 +453,9 @@ Cut:
 
 [[fig-airliner2-gen1-exact]]
 .The exact solver: one flight with Gen_1 inoperative
-image::airliner2-gen1-exact.png["The Analytical Analysis window for Airliner2 with Gen_1 out of service. Settings: Mode Reliability — no repairs, R(t); Mission time 1.7 hours; Ignore: Repairs ticked; Phase 8. Landing; Standby Treat as fully in service; Dependencies Treat as up. A note says that phase 8 (Landing) is analysed as if the system stayed in it the whole time, with standby paths fully in service, every dependency up and repairs ignored. The Summary tab shows Reliability at 1.7 hours 0.99789 (99.79 %), and the other measures"]
+image::airliner2-gen1-exact.png["The Analytical Analysis window for Airliner2 with Gen_1 out of service. Settings: Mode Reliability — no repairs, R(t); Mission time 1.7 hours; Ignore: Repairs ticked; Phase 8. Landing; Standby Treat as fully in service; Dependencies Treat as up. A note says that phase 8 (Landing) is analysed as if the system stayed in it the whole time, with standby paths fully in service, every dependency up and repairs ignored. The Summary tab shows Reliability at 1.7 hours 0.997893 (99.79 %), and the other measures"]
 
-The card shows about *0.99789*, 1 in 475 (*Copy* gives more digits:
-0.997893). The *2 warning(s) on the Assumptions tab* say that the phase
+The card shows *0.997893*, 1 in 475. The *2 warning(s) on the Assumptions tab* say that the phase
 changes are ignored and that Gen_1 is out of service. By hand, the
 flight fails if Gen_2, the APU or an engine fails in 1.7 hours:
 

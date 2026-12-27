@@ -355,7 +355,7 @@ spare pools are simulation-only.
 
 . Click *Ignore spares and compute*.
 
-The *Availability* card shows *0.9925*: the farm with a spare always on
+The *Availability* card shows *0.992534*: the farm with a spare always on
 the shelf (<<ch-exact>>), the same as WindFarm1. The exact solver gives
 the upper limit; only the simulation gives the waiting.
 

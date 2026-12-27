@@ -92,6 +92,8 @@ raptor fev plane.rbds --phase 3 --fail Hydraulics_A
 
 `--cycle` acts as a mouse click. On a working block it is a failure, and on a failed block a repair. A _hatched_ block is one that another element has stopped, not its own failure: each click moves it to the next state that its dependency allows.
 
+The *Down Nodes* and *Degraded Nodes* lists name the nodes between Start and End, as Raptor 7's do. The end node is not in them: *System Status* is its state, and `Red` means that it is down.
+
 The options run in a fixed order: phase, failures, repairs, clicks. For any other order, put the actions in a file, one on each line, and use `--script`:
 
 [source,text]

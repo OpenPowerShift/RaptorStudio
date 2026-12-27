@@ -303,7 +303,7 @@ other laws in the list:
 . Select *Analyse → Analytical…*.
 . Click *Compute*.
 
-The *Summary* tab gives a reliability at 2,160 hours of *0.8564*. From
+The *Summary* tab gives a reliability at 2,160 hours of *0.856449*. From
 the command line: `raptor analytic models/Gauge4.rbds`.
 
 === The gauge in year 4

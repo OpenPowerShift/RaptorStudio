@@ -22,6 +22,7 @@ checked-in models under `tests/data/models/` exercise the result shapes.
 """
 from __future__ import annotations
 
+import bisect
 import contextlib
 import html
 import itertools
@@ -47,7 +48,7 @@ from typing import Any, cast
 from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
-    QApplication,
+    QApplication, QCheckBox,
     QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QGridLayout, QTabWidget, QLabel,
     QPlainTextEdit, QComboBox, QLineEdit, QTreeView, QTreeWidget,
     QTreeWidgetItem,
@@ -56,6 +57,7 @@ from PySide6.QtWidgets import (
 
 from raptor.api.tables import parse_final_sections
 from raptor.core.engine import weak_metric
+from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.event_log_model import HEADERS, EventLogModel
 from raptor.gui.ui.table_filter_bar import attach_if_large
 from raptor.gui.resources.design_tokens import (
@@ -1495,29 +1497,46 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
 
-        top = QHBoxLayout()
+        # Wraps in a narrow dock, each label staying with its control.
+        top = FlowLayout(spacing=SPACING["lg"])
         top.setContentsMargins(SPACING["sm"], SPACING["xs"], SPACING["sm"], SPACING["xs"])
-        top.addWidget(QLabel("Run:"))
+
+        def group(*widgets: QWidget) -> None:
+            box = QWidget()
+            row = QHBoxLayout(box)
+            row.setContentsMargins(0, 0, 0, 0)
+            for widget in widgets:
+                row.addWidget(widget)
+            top.addWidget(box)
+
         self._run_selector = QComboBox()
         self._run_selector.setMaximumWidth(180)
         self._run_selector.currentIndexChanged.connect(self._show_selected_run)
-        top.addWidget(self._run_selector, 0)
-        top.addSpacing(SPACING["lg"])
-        top.addWidget(QLabel("Type:"))
+        # A rare failure is a handful of runs in thousands: this leaves only
+        # them in the Run list.
+        self._failed_runs_only = QCheckBox(i18n.tr("Failed runs only"))
+        self._failed_runs_only.setEnabled(False)
+        self._failed_runs_only.toggled.connect(self._on_failed_runs_only)
+        group(QLabel("Run:"), self._run_selector, self._failed_runs_only)
+        #: The run behind each entry of the Run list while it holds only the
+        #: failed runs; None while entry n is run n.
+        self._listed_runs: list[int] | None = None
+        #: Runs with a system failure and a stored log, in run order.
+        self._failed_runs: list[int] = []
+        #: The user's own tick, kept while a new run has no failures to list.
+        self._want_failed_runs = False
         self._log_type_combo = QComboBox()
         self._log_type_combo.addItem("All types", "all")
         self._log_type_combo.addItem("Logpoints", "logpoints")
         self._log_type_combo.addItem("Events (no logpoints)", "events")
         self._log_type_combo.setAccessibleName("Event log type filter")
         self._log_type_combo.currentIndexChanged.connect(self._apply_log_filter)
-        top.addWidget(self._log_type_combo)
-        top.addSpacing(SPACING["sm"])
-        top.addWidget(QLabel("Filter:"))
+        group(QLabel("Type:"), self._log_type_combo)
         self._filter_edit = QLineEdit()
         self._filter_edit.setPlaceholderText("e.g. Failed, a block name…")
         self._filter_edit.textChanged.connect(self._apply_log_filter)
-        self._filter_edit.setMaximumWidth(280)
-        top.addWidget(self._filter_edit, 1)
+        self._filter_edit.setFixedWidth(200)
+        group(QLabel("Filter:"), self._filter_edit)
         lay.addLayout(top)
 
         # A model, not a QTreeWidgetItem per line: see event_log_model.py.
@@ -2306,6 +2325,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         baseline and the explicit compare picks are the user's reference
         for "what changed", so they survive the wipe. Opening, closing or
         otherwise replacing the model calls this without it."""
+        if not keep_chart_state:
+            self._want_failed_runs = False
         self._requested_runs = None
         self._manifest = None
         self._live_tables_due = self._live_tables = None
@@ -2341,6 +2362,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._live_overview_runs = -1
         self._precision_rows = ((), 0)
         self._show_precision()
+        self._set_failed_runs([], 0)
         self._run_selector.clear()
         self._log_model.clear()
         if hasattr(self, "_log_disabled_label"):
@@ -2515,7 +2537,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             current_page = self._details_tabs.widget(cur_index)
             if isinstance(current_page, QScrollArea):
                 previous_scroll = current_page.verticalScrollBar().value()
-        previous_run = self._run_selector.currentIndex()
+        previous_run = self._selected_run()
         previous_log_scroll = self._log_tree.verticalScrollBar().value()
         previous_raw_tab = self._raw_tabs.currentIndex()
         previous_raw_scroll = 0
@@ -2566,12 +2588,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                          f"full set)")
             self._interim_cost_view.setPlainText(text)
 
-        self._run_selector.blockSignals(True)
-        self._run_selector.clear()
-        self._run_selector.addItems(
-            [i18n.tr("Run {number}").format(number=i + 1)
-             for i in range(len(event_logs))])
-        self._run_selector.blockSignals(False)
+        self._find_failed_runs()
+        self._fill_run_selector()
 
         # Event Log tab: explain an empty tab when the run(s) carried no
         # event log (Files & Reports toggle off).
@@ -2595,12 +2613,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._tabs.show()
         stage("event log", 6, 6)
         if event_logs:
-            wanted = min(max(previous_run, 0),
-                         max(self._run_selector.count() - 1, 0))
-            self._run_selector.blockSignals(True)
-            self._run_selector.setCurrentIndex(wanted)
-            self._run_selector.blockSignals(False)
-            self._show_selected_run(wanted)
+            self._select_run(previous_run)
             if previous_log_scroll:
                 QTimer.singleShot(
                     0, lambda v=previous_log_scroll: self._set_scroll(
@@ -3479,6 +3492,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if bring_forward:
             self._tabs.setCurrentWidget(self._event_page)
         self._event_logs = logs_so_far
+        self._set_failed_runs([], 0)    # known when the runs are complete
         count = len(logs_so_far)
         self._run_selector.blockSignals(True)
         self._run_selector.clear()
@@ -3533,6 +3547,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._live_text_next = time.monotonic() + 1.0
             return
         first, self._live_logs = self._live_logs is None, logs
+        if first:
+            self._set_failed_runs([], 0)    # known when the batch ends
         self._run_selector.blockSignals(True)
         if first:
             self._run_selector.clear()
@@ -3560,7 +3576,92 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 view.setPlainText(text)
                 view.verticalScrollBar().setValue(at)
 
+    def _find_failed_runs(self) -> None:
+        """The runs whose system failed, from the per-run figures: no stored
+        log is read, so 10,000 runs take milliseconds."""
+        rows = (self._report_data.compact_rows()
+                if hasattr(self._report_data, "compact_rows")
+                else self._report_data)
+        failed = [i for i, row in enumerate(rows)
+                  if (getattr(row, "num_system_failures", 0) or 0) > 0]
+        logs = self._event_logs or []
+        kept = int(getattr(logs, "kept_runs", len(logs)))
+        stored = [i for i in failed if i < min(kept, len(logs))]
+        self._set_failed_runs(stored, len(failed))
+
+    def _set_failed_runs(self, stored: list[int], failed: int) -> None:
+        """Offer *Failed runs only* for the runs in `stored`, or turn it off
+        when there is none."""
+        self._failed_runs = stored
+        box = self._failed_runs_only
+        if not stored:
+            self._listed_runs = None
+        box.blockSignals(True)
+        box.setChecked(bool(stored) and self._want_failed_runs)
+        box.blockSignals(False)
+        box.setEnabled(bool(stored))
+        box.setText(i18n.tr("Failed runs only ({count})").format(
+            count=f"{len(stored):,}") if stored
+            else i18n.tr("Failed runs only"))
+        if not stored:
+            tip = i18n.tr("No run with a stored event log had a system "
+                          "failure.") if self._report_data else i18n.tr(
+                "Lists only the runs in which the system failed. Available "
+                "when the runs are complete.")
+        else:
+            tip = i18n.tr("List only the runs in which the system failed.")
+            if failed > len(stored):
+                tip += i18n.sentence_gap() + i18n.tr(
+                    "{count} more failed, but their event logs were not "
+                    "stored.").format(count=f"{failed - len(stored):,}")
+        box.setToolTip(tip)
+
+    def _on_failed_runs_only(self, on: bool) -> None:
+        self._want_failed_runs = on
+        self._refill_run_selector()
+
+    def _fill_run_selector(self) -> None:
+        """The Run list: every run, or only the failed ones."""
+        self._listed_runs = (list(self._failed_runs)
+                             if self._failed_runs_only.isChecked() else None)
+        runs = (self._listed_runs if self._listed_runs is not None
+                else range(len(self._event_logs)))
+        word = i18n.tr("Run {number}")
+        self._run_selector.blockSignals(True)
+        self._run_selector.clear()
+        self._run_selector.addItems([word.format(number=i + 1) for i in runs])
+        self._run_selector.blockSignals(False)
+
+    def _selected_run(self) -> int:
+        """The run on show, counted from 0; -1 for none."""
+        index = self._run_selector.currentIndex()
+        if self._listed_runs is None or not 0 <= index < len(self._listed_runs):
+            return index
+        return self._listed_runs[index]
+
+    def _select_run(self, run: int) -> None:
+        """Show `run`, or the nearest one after it that the list has."""
+        count = self._run_selector.count()
+        index = (run if self._listed_runs is None
+                 else bisect.bisect_left(self._listed_runs, run))
+        index = min(max(index, 0), max(count - 1, 0))
+        self._run_selector.blockSignals(True)
+        self._run_selector.setCurrentIndex(index)
+        self._run_selector.blockSignals(False)
+        self._show_selected_run(index)
+
+    def _refill_run_selector(self) -> None:
+        run = self._selected_run()
+        self._fill_run_selector()
+        self._select_run(run)
+
     def _show_selected_run(self, index: int):
+        if self._listed_runs is not None:
+            if 0 <= index < len(self._listed_runs):
+                self._log_model.set_lines(
+                    self._event_logs[self._listed_runs[index]])
+                self._update_log_empty_state()
+            return
         if self._live_logs is not None:
             if 0 <= index < len(self._live_logs):
                 self._log_model.set_lines(self._live_logs[index])

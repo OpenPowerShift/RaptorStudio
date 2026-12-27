@@ -32,7 +32,8 @@ the logistics, sparing, resources, cost and capacity sections when they are on.
 
 |*Event Log*
 |What happened in each trial, one coloured row for each event. Filter it by
-text, such as "Failed" or a block's name. During a stepped session it fills line
+text, such as "Failed" or a block's name. Tick *Failed runs only* to find the
+runs in which the system failed among thousands. During a stepped session it fills line
 by line. xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy] reads one
 through.
 

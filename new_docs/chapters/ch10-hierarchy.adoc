@@ -251,7 +251,7 @@ the spare shelf less often.
 . Set *Hierarchy* to *T01*.
 . Click *Compute*.
 
-The *Availability* card shows *0.9772*, against 0.9655 in <<ch-crews>>.
+The *Availability* card shows *0.977248*, against 0.9655 in <<ch-crews>>.
 The crane contract adds about 0.0091 (80 hours), and the data pack about
 0.0027 (24 hours), as the hand check says.
 
@@ -261,7 +261,7 @@ spares gives 0.9770), and about 2 hours are the queue for the crane and
 the crews. Both are the same for every turbine. So the exact solver
 compares turbines fairly, but it is not the forecast.
 
-Set *Hierarchy* to *T07* and click *Compute* again: 0.9772 again. The
+Set *Hierarchy* to *T07* and click *Compute* again: 0.977248 again. The
 exact solver has no noise, so a turbine with a different answer has a
 different edit.
 

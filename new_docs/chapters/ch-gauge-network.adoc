@@ -276,7 +276,7 @@ checks it. The exact solver follows hierarchies:
 . Select *Analyse → Analytical…*. The solver window opens.
 . Click *Compute*.
 
-The *Summary* tab gives a reliability at 2,160 hours of *0.9145*. From the
+The *Summary* tab gives a reliability at 2,160 hours of *0.914528*. From the
 command line:
 
 [source,bash]

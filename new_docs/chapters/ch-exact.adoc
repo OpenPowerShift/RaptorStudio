@@ -122,12 +122,14 @@ the answer.
 
 [[fig-gauge4-exact-summary]]
 .Analytical Summary for Gauge4
-image::gauge4-exact-summary.png["The Analytical Analysis window for Gauge4, Summary tab: Reliability at 2160 hours 0.8564, MTTF 11,040 hours, hazard rate, failure density and B10 life 1,509 hours"]
+image::gauge4-exact-summary.png["The Analytical Analysis window for Gauge4, Summary tab: Reliability at 2160 hours 0.856449, MTTF 11,040 hours, hazard rate, failure density and B10 life 1,509 hours"]
 
-The *Summary* tab shows one card for each result, to four significant
-figures. Point at a card for its exact value and its meaning.
+The *Summary* tab shows one card for each result: a probability to six
+significant figures, a time to four. Point at a card for its exact value
+and its meaning.
 
-* *Reliability at 2160 hours: 0.8564.* The number in the report.
+* *Reliability at 2160 hours: 0.856449.* The number in the report,
+  0.8564 from here on.
 * *MTTF: 11,040 hours.* The mean time to the first gauge failure, about
   15 months. A 90-day simulation cannot measure it: it stops at day 90.
 * *B10 life: 1,509 hours.* By this time, 10 % of new gauges have failed.
@@ -284,7 +286,7 @@ Now let the solver confirm the converter:
 . If the *Results on screen* window opens, select *Discard results &
   edit*.
 . Select *Analyse → Analytical…*.
-. Click *Compute*. The reliability is *0.8847*: 0.8564 + 0.028.
+. Click *Compute*. The reliability is *0.884652*: 0.8564 + 0.028.
 . Close the window.
 . Press kbd:[Ctrl+Z] until DC_DC_Converter shows 50,000 h again.
 

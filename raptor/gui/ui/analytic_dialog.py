@@ -142,12 +142,19 @@ def card_number(value: float | None, kind: str = "time") -> str:
     """One rule for every headline card (G27: the cards mixed nine
     decimals, %.2f, %g and e-notation in one row).
 
-    Probabilities and times use `_readable` (four significant figures;
-    near 1 the digits that differ from 1; thousands separated). Rates
+    Probabilities have six significant figures, as many as it takes to
+    compare one with `raptor analytic`, and more next to 1, where only the
+    digits after the nines differ (0.99999873). Times use `_readable` (four
+    significant figures; thousands separated). Rates
     (``kind="rate"``) are plain between 0.001 and 1,000 and in engineering
     notation outside it, "495.3 × 10⁻⁶": the exponent a multiple of
     three, four significant figures. The exact value is in the tooltip.
     """
+    if value is not None and kind == "probability" and math.isfinite(value):
+        gap = abs(1.0 - value)
+        if 0.0 < gap < 1e-4:
+            return f"{value:.{min(15, 2 - math.floor(math.log10(gap)))}f}"
+        return f"{value:.6g}"
     if value is None or kind != "rate" or value == 0.0 \
             or not math.isfinite(value) or 1e-3 <= abs(value) < 1e3:
         return _readable(value)
@@ -435,6 +442,8 @@ class AnalyticDialog(QDialog):
         self._token = 0
         self._busy = False
         self._rerun = False     # settings changed while a solve was running
+        #: Compute was pressed: its result opens on the Summary tab.
+        self._open_summary = False
         self._cancel_ev = threading.Event()
         self._worker: WorkerThread | None = None
         self._has_standby = False   # the open model has cold-standby nodes
@@ -1482,6 +1491,7 @@ class AnalyticDialog(QDialog):
         except ValueError as exc:
             self._show_notice("Check the settings", str(exc))
             return
+        self._open_summary = True
         if self._show_cached():
             return
         self._start_solve(options)
@@ -1623,6 +1633,8 @@ class AnalyticDialog(QDialog):
     def _show_error(self, error: Any) -> None:
         """A solve that did not give a result: say why, offer a fix."""
         self._result = None
+        # No answer to open: settings solved before open on their own tab.
+        self._open_summary = False
         self._set_actions(False)
         kind, message, *size = error
         blockers: list[tuple[str, str]] = []
@@ -1733,8 +1745,9 @@ class AnalyticDialog(QDialog):
         self._set_tab_shown(self._tab_equation, bool(equation))
         self._show_scope(result)
         self._pages.setCurrentIndex(1)
-        if self._tabs.currentIndex() == -1:
+        if self._open_summary or self._tabs.currentIndex() == -1:
             self._tabs.setCurrentWidget(self._tab_summary)
+        self._open_summary = False
         self._set_actions(True)
         warnings = len(result.get("warnings") or [])
         note = (f"  {warnings} warning(s) on the Assumptions tab."
@@ -1861,7 +1874,9 @@ class AnalyticDialog(QDialog):
         if availability:
             values.append(comp.get("mttr"))
         if with_importance:
-            keys = ("birnbaum", "raw", "rrw", "vesely_fussell", "criticality")
+            # Criticality first: the rows are sorted by it, and as the last
+            # column it was behind the scroll bar at the opening size.
+            keys = ("criticality", "birnbaum", "raw", "rrw", "vesely_fussell")
             values += [None if measures is None else measures.get(k)
                        for k in keys]
         return values
@@ -1875,8 +1890,8 @@ class AnalyticDialog(QDialog):
         if availability:
             headers.append("MTTR")
         if importance:
-            headers += ["Birnbaum", "RAW", "RRW", "Fussell–Vesely",
-                        "Criticality"]
+            headers += ["Criticality", "Birnbaum", "RAW", "RRW",
+                        "Fussell–Vesely"]
         components = list(result.get("components") or [])
         treated = any(c.get("state") for c in components)
         if treated:
@@ -1911,7 +1926,7 @@ class AnalyticDialog(QDialog):
                               QTableWidgetItem(comp.get("state") or ""))
         table.setSortingEnabled(True)
         if importance:
-            table.sortItems(len(headers) - 1 - int(treated),
+            table.sortItems(headers.index("Criticality"),
                             Qt.SortOrder.DescendingOrder)
         self._spread_columns(len(headers), treated)
 

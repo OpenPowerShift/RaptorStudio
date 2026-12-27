@@ -333,7 +333,7 @@ many years.
 . Set *Mode* to *Availability — steady state*.
 . Click *Compute*.
 
-The *Availability* card shows *0.9925*. The simulation gave about 0.992,
+The *Availability* card shows *0.992534*. The simulation gave about 0.992,
 with an SEM of about 0.0007 on *Tables*. The gap is less than 1 SE:
 they agree. The *Elements* tab now shows each part's MTTF, MTTR and
 availability.
@@ -343,7 +343,7 @@ availability.
 . Set *Mode* to *Availability — steady state*.
 . Click *Compute*.
 
-The solver gives *0.9893*, but the simulation gave about 0.995, with an
+The solver gives *0.989303*, but the simulation gave about 0.995, with an
 SEM of about 0.00014: more than 40 SE apart.
 
 .Why one turbine disagrees
