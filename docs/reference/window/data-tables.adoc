@@ -142,6 +142,26 @@ tabs
 (unavailable), Failure resets — lists only blocks with PM enabled
 |===
 
+[[pm-defer-non-mission]]
+**Defer (non-mission)** is _Defer PM until a non-mission phase occurs_ in the
+Inspector. It looks at the phase in which the maintenance falls due:
+
+* In a mission phase, the maintenance waits and starts when the next
+  non-mission phase starts.
+* In a non-mission phase, the maintenance starts at once, even if the mission
+  phase is about to start. The program does not compare the time that is left
+  in the phase with the length of the maintenance, so the block can still be
+  in maintenance when the mission phase starts.
+
+If the block fails while its maintenance waits for the phase, the repair
+cancels that maintenance. With _Defer PM until a spare or resources are
+available_ also selected, the program looks at the phase again when the spare
+or the crew arrives.
+
+This is what Raptor 7 does. To keep maintenance out of the mission, choose a
+frequency that makes it fall due early in a non-mission phase, or during the
+mission phase before it.
+
 In **Whole model** mode each table also shows a **Level** column. The
 **Phases** column of a resource row is kept in the file for Raptor 7
 compatibility but is not shown or simulated.

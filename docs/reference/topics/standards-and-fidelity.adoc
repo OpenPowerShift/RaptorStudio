@@ -117,6 +117,12 @@ as having failed. <<same-instant>> gives the rules.
   maintenance happens before it. MMTs is the mean of all that maintenance too,
   and MMT gives it too much weight against the repairs. MTBMu and MMTu are not
   affected. Raptor 7 does the same.
+* _Defer PM until a non-mission phase occurs_ holds back only the maintenance
+  that falls due in a mission phase. As in Raptor 7, maintenance that falls
+  due in a non-mission phase starts at once and can run on into the mission
+  phase. A repair cancels maintenance that waits for a phase, and maintenance
+  that waited for a spare or a crew is checked again when that arrives (see
+  <<pm-defer-non-mission>>).
 * Failure Effects View does not draw flow numbers for a capacity analysis.
 * The PDF report, the spreadsheet export and the Run Info sheet are new;
   Raptor 7 has no equivalent. Their numbers are those of the reports.

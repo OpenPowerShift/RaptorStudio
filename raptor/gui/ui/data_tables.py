@@ -201,8 +201,10 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "undergoes Preventive Maintenance",
         "Needs spare": "PM cannot start until a spare is available",
         "Refresh": "After PM completes, this block is treated as new",
-        "Defer (non-mission)": "PM waits for a non-mission phase "
-            "(only meaningful when this model has phases defined)",
+        "Defer (non-mission)": "PM that falls due in a mission "
+            "phase waits for the next non-mission phase. PM that falls due "
+            "in a non-mission phase starts at once, however little of the "
+            "phase is left. Needs a model with phases.",
         "Defer (unavailable)": "PM waits until a spare or resources "
             "are available",
         "Failure resets": "A failure resets the time to the next PM "
