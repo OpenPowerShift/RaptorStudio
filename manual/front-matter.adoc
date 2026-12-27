@@ -63,11 +63,14 @@ The parts go from learning, through understanding, to looking things up.
 |The mathematics, the Advisor's rules, the shortcuts and the command lists.
 
 |<<part-appendices,Appendices>>
-|The glossary, and the relation to IEC 61078.
+|The glossary, the hand-check formulas, the relation to IEC 61078 and the
+developer options.
 |===
 
 The same text is in the Help window and on the
-link:{manual-site-url}[documentation site], where you can search it. In RAPTOR
+link:{manual-site-url}[documentation site], where you can search it. In the
+Help window and on the site, Parts II to VII are called the Reference Manual,
+and Reliability formulas is the Formulas quick reference. In RAPTOR
 Studio, press *F1* to open the page for the panel, dialog or ribbon tab you are
 using.
 

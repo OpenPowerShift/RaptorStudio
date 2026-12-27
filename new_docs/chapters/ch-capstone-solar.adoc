@@ -4,8 +4,8 @@
 *Time: about 3 hours if you build the model, or about 75 minutes if
 you open `models/SolarFarm1.rbds`. A run takes about a minute on 2
 cores; a sweep 3 to 6 minutes.*
-*New ideas: none; one new box, *Defer PM until a non-mission phase
-occurs* on the *PM* tab. The chapter uses phases, flow, PM, costs, a
+*New ideas: none, but the PM tab has one new box, "Defer PM until a
+non-mission phase occurs". The chapter uses phases, flow, PM, costs, a
 spare pool, rates, Sweep and What If together.*
 
 === You will learn
@@ -542,7 +542,14 @@ The first line gives a *Capacity_Weighted_Availability* of 0.493465.
 * A two-state block stands for a gradual loss only past a threshold;
   the rest comes from measurements, by hand.
 
-This is the last chapter of the User Guide. To build models of your own, read xref:reference-topics:building-diagrams.adoc[how RAPTOR Studio works], which joins the features together, and look up each command, panel and dialog in the xref:reference:manual.adoc[reference]. The <<appendix-glossary>> explains every word that the book uses, and <<appendix-hand-checks,the hand-check formulas>>, <<appendix-iec61078>> and <<appendix-developer-options>> are there when you need them.
+This is the last chapter of the User Guide. To build models of your
+own, read xref:reference-topics:building-diagrams.adoc[how RAPTOR
+Studio works], which joins the features together, and look up each
+command, panel and dialog in the xref:reference:manual.adoc[reference].
+The <<appendix-glossary>> explains every word that the book uses, and
+<<appendix-hand-checks,the hand-check formulas>>,
+<<appendix-iec61078>> and <<appendix-developer-options>> are there
+when you need them.
 
 ////
 Hand checks and sources (registry rows "ch-capstone-solar: ..." in
