@@ -17631,6 +17631,14 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Projeto final: por que o voo foi retido?</translation>
     </message>
     <message>
+      <source>Capstone: what will the desert plant deliver?</source>
+      <translation>Projeto final: quanto a usina do deserto vai entregar?</translation>
+    </message>
+    <message>
+      <source>Capstone: central or string inverters?</source>
+      <translation>Projeto final: inversores centrais ou string?</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>chance de nenhuma interrupção de qualquer tipo, incluindo manutenção planejada</translation>
     </message>
@@ -19357,6 +19365,14 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Airliner fleet — held departures</source>
       <translation>Frota de aviões — partidas retidas</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — central inverters</source>
+      <translation>Usina solar no deserto — inversores centrais</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — string inverters</source>
+      <translation>Usina solar no deserto — inversores string</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>

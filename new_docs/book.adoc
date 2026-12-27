@@ -77,6 +77,8 @@ include::chapters/ch-model-management.adoc[]
 
 include::chapters/ch16-mcp.adoc[]
 
+include::chapters/ch-capstone-solar.adoc[]
+
 include::chapters/appendix-glossary.adoc[]
 
 include::chapters/appendix-iec61078.adoc[]

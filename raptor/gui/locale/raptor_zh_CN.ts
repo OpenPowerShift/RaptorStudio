@@ -17631,6 +17631,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>综合练习：航班为何被延误？</translation>
     </message>
     <message>
+      <source>Capstone: what will the desert plant deliver?</source>
+      <translation>综合练习：沙漠电站能输送多少电量？</translation>
+    </message>
+    <message>
+      <source>Capstone: central or string inverters?</source>
+      <translation>综合练习：集中式还是组串式逆变器？</translation>
+    </message>
+    <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>不发生任何类型停运的概率，包括计划维修</translation>
     </message>
@@ -19357,6 +19365,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Airliner fleet — held departures</source>
       <translation>客机机队 — 被延误的起飞</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — central inverters</source>
+      <translation>沙漠光伏电站 — 集中式逆变器</translation>
+    </message>
+    <message>
+      <source>Desert solar plant — string inverters</source>
+      <translation>沙漠光伏电站 — 组串式逆变器</translation>
     </message>
     <message>
       <source>Two or more links overlap here — zoom in or move the pointer</source>
