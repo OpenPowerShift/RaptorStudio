@@ -58,6 +58,7 @@ Everything due at the instant waits in a queue. The engine takes one entry, runs
 . *A dependency wakes only a block that is waiting,* for its failure or while idle. A block that is itself failing at this instant is marked Idle but keeps its next turn, and starts its repair then.
 . *A phase change acts last.* The phase clock logs `Begin_phase` on its turn, but the change itself joins the back of the queue. A block that fails at that instant fails before the phase can help it.
 . *The system goes down at once and comes up at the end.* When the End node is lost, the system is checked immediately and turns Red. A recovery is checked once, when nothing is left to do at that instant. So a system can be down for no time at all. That counts as a failure, with a downtime of 0.
+. *At the start, deliveries come before blocks and blocks before triggers.* A block's routine spare delivery is queued before the block, and triggers after all the blocks. So a spare that arrives as its block fails is there for the repair, and a block that fails as a trigger fires has failed.
 . *The run ends last.* Everything else due at the run length happens first: what no block owns, then blocks in id order (`choose_next`). A failure exactly then counts. The exception is a system that turns Red after the end of the run has been called: the rest is then plain queue order, and the run may end before the queue is empty.
 
 Three examples. All times are fixed, and in the first two the system needs one of A and B.
@@ -83,7 +84,11 @@ A dependency Down at one instant: block A's failure turn ends by calling `Schedu
 
 == Ties that took a debugger trace to explain
 
-One tie is resolved differently on purpose. When a backup fails at the very instant that a timed switch to it is ordered, Raptor 7 loses the switch and the backup never takes over. This engine makes a new switch after the repair (issue 833, `raptor/core/engine/DEVIATIONS.md`).
+Two ties are resolved differently on purpose (`raptor/core/engine/DEVIATIONS.md`).
+
+When a backup fails at the very instant that a timed switch to it is ordered, Raptor 7 loses the switch and the backup never takes over. This engine makes a new switch after the repair (issue 833).
+
+When a block that is waiting for a maintenance crew fails at the instant a crew is freed, Raptor 7 gives the crew to the abandoned maintenance and never gets it back. Here it goes back at once, and the repair can use it (issue 836).
 
 The hardest tie:
 

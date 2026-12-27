@@ -83,7 +83,6 @@ class WaitSite(StrEnum):
     REPAIR_POOL_SPARE = "repair_pool_spare"
     #: `_obtain_repair_resource`: the hop that lets a same-instant release
     #: land before the resource check.
-    REPAIR_RESOURCE_HOP = "repair_resource_hop"
     #: `_obtain_repair_resource`: `Repair` waiting in RepHold for its
     #: resources.
     REPAIR_RESOURCE = "repair_resource"
@@ -196,7 +195,6 @@ WAKE_POLICY: dict[WaitSite, WakePolicy] = {
     WaitSite.REPAIR_POOL_SPARE: WakePolicy(
         timer=False, reasons=_POOL_ONLY,
         note='a "pm" token is a PM grant: reconciled, then the wait resumes'),
-    WaitSite.REPAIR_RESOURCE_HOP: WakePolicy(timer=True, reasons=None, note="the wake is not read"),
     WaitSite.REPAIR_RESOURCE: WakePolicy(timer=False, reasons=_POOL_ONLY),
     WaitSite.REPAIR: WakePolicy(
         timer=True, reasons=_POOL_ONLY,

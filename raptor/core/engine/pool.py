@@ -49,12 +49,6 @@ class ResourceQueue:
     resources: int
     num_emer_ordered: int = 0
     _queue: list[tuple[int, int, str]] = field(default_factory=list)
-    #: Instants at which a borrowed unit is due back (see
-    #: `note_release_at`/`release_due_at`). Used by `block_lifecycle`'s
-    #: repair-resource wait to tell whether a same-instant sibling release
-    #: is genuinely due -- see `tests/golden/ResourceRepairOrderProbe`.
-    _release_times: list[float] = field(default_factory=list)
-
     #: Per-run stock statistics -- source keeps these in a MODSIM monitor
     #: on the pool's own `Resources` (`CustSpareMon[i]`/`PoolMon[i]`)
     #: plus two hand-kept counters
@@ -217,18 +211,6 @@ class ResourceQueue:
         otherwise discard the announcement while the grant itself (already
         applied to `resources`/`_queue` by `release()`) stands."""
         return any(bid == block_id for bid, _, _ in self._queue)
-
-    def note_release_at(self, when: float) -> None:
-        """Record that a borrowed unit is due back at `when` (a repair's
-        natural completion). See `release_due_at`."""
-        self._release_times.append(when)
-
-    def release_due_at(self, now: float) -> bool:
-        """True if a recorded release is due at exactly `now` (1e-9
-        tolerance), pruning stale entries. NON-destructive: several
-        waiters at the same instant may all observe the same release."""
-        self._release_times = [t for t in self._release_times if t >= now - 1e-9]
-        return any(abs(t - now) <= 1e-9 for t in self._release_times)
 
     def count_waiting(self, block_id: int) -> int:
         """How many of `block_id`'s own requests are still queued (ungranted).
@@ -461,7 +443,7 @@ def order_stock_process(
 
 def generate_custom_spares_process(
     block: RBDBlock,
-    custom_spares: ResourceQueue,
+    custom_spares_of: Callable[[], ResourceQueue],
     scheduler: Scheduler,
     wake_block: WakeBlockFn,
     logs: list[str],
@@ -479,9 +461,13 @@ def generate_custom_spares_process(
     the source's `WriteEvents(SimTime,"Block",name,...)`. Kept separate for
     the same reason `order_stock_process` is separate from
     `order_a_spare_process`.
+
+    `custom_spares_of` gives the block's stock. The first delivery is timed
+    before the block's own process has made it.
     """
     while True:
         yield block.new_spares_arrival
+        custom_spares = custom_spares_of()
         # Raptor 7 -- RSO arrival charges the BLOCK's spare
         # purchase cost for the whole batch (Custom sparing pays at
         # MANUFACTURE time, not consumption).

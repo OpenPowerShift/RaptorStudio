@@ -14,6 +14,8 @@ Raptor 7 is wrong in these cases. Each one has an issue with an example worked b
 | [#823](https://github.com/OpenPowerShift/RaptorStudio/issues/823) | A block that feeds a hierarchy with a flow limit inside it | When the block fails, the path still delivers its flow. | The path delivers nothing until the block is back. | `capacity.py` |
 | [#833](https://github.com/OpenPowerShift/RaptorStudio/issues/833) | A backup that fails at the moment a timed switch to it is ordered | The switch is lost, and the backup never takes over, even after its repair. | A new switch is made once the backup is repaired. | `cascade_cold.py` |
 | [#834](https://github.com/OpenPowerShift/RaptorStudio/issues/834) | A block that depends on a cold-standby path that is cut in the first phase | The block runs, but its flow is not delivered. | Its flow is delivered. | `kickoff.py` |
+| [#835](https://github.com/OpenPowerShift/RaptorStudio/issues/835) | A block that depends on a node or hierarchy used as a cold-standby path | The block waits in standby from time 0 and is never called back, so it never fails. | It runs while the node it depends on is up. | `cold_standby.py` |
+| [#836](https://github.com/OpenPowerShift/RaptorStudio/issues/836) | A block that runs on while it waits for a maintenance crew or spare, and fails at the moment one is freed | The crew or spare goes to the abandoned maintenance and is lost for the rest of the run. | It is handed back and used for the repair. | `block_lifecycle.py` |
 
 For #764 and #821, a plain node drawn at that point makes Raptor 7 give this engine's answer. For #823, drawing the
 diagram without the hierarchy does.
@@ -36,6 +38,12 @@ still down when the run ends at 40. The system is up 27 of 40: **0.675**. Raptor
 **#834.** C carries 50 for all 40 hours, and depends on a cut backup but is set to ignore it. A carries 50 for 30 of the
 hours. That makes **3,500**. Raptor 7 says 1,500, because it never counts C's flow.
 
+**#835.** Main is backed by a group, and C, in series, depends on that group. Nothing in the group fails, so C is free to
+run. C lasts 15 and takes 5 to repair, so it is up 30 of 40: **0.75**. Raptor 7 keeps C waiting and says 1.0.
+
+**#836.** A and B share a crew, and one of them is enough. A has the crew 10-20. B asked for it at 15 for maintenance, but
+fails at 20. The crew then repairs B 20-25, and A 30-40, so one is always up: **1.0**. Raptor 7 loses the crew and says 0.75.
+
 ## Refused instead of failing part-way
 
 These do not change an answer. Raptor 7 crashes, or cannot work, and this engine says why before it runs.
@@ -55,7 +63,8 @@ A run on several cores uses other random numbers, so it agrees with Raptor 7 sta
 ## Kept as in Raptor 7, although it may surprise
 
 - **A standby path that ends in a node ignores its switch settings.** The blocks behind the node keep running while they
-  wait, so the path is always ready, and a switch time or probability on that link has no effect.
+  wait, so the path is always ready, and a switch time or probability on that link has no effect. The exception is a
+  group whose blocks are all in standby themselves, because of what they depend on.
 - **Several blocks linked side by side straight into a hierarchy are all needed** when it leads to one place.
   Validation warns about this.
 

@@ -28,8 +28,10 @@ from raptor.core.engine.interrupts import InterruptReason
 from raptor.core.engine.nodes import NodeStatistics, change_node_state, reconfigure_node
 from raptor.core.engine.orchestrator import _Cascade, _FAR_FUTURE, _init_event
 from raptor.core.engine.phasing import control_phase_changes_process
+from raptor.core.engine.errors import require
 from raptor.core.engine.pool import (
-    PoolStats, ResourceQueue, generate_spares_process, order_a_spare_process, order_stock_process,
+    PoolStats, ResourceQueue, generate_custom_spares_process, generate_spares_process, order_a_spare_process,
+    order_stock_process,
 )
 from raptor.core.engine.report_format import ao_time_column, ao_value
 from raptor.core.engine.reports import format_interim_cost_report
@@ -550,7 +552,7 @@ def _start_processes(self: SingleRunDriver, start_cond_by_block, initial_fail_ti
         if spare_pool_config is not None:
             spawn_order_a_spare = self._make_spawn_order_a_spare(spare_pool_config, spare_queues[block.pool_name])
             spawn_order_stock = self._make_spawn_order_stock(spare_pool_config, spare_queues[block.pool_name])
-        process = BlockProcess(
+        block_process = BlockProcess(
             block, stats, rng_fail, rng_repair, block_env,
             pools=BlockPools(
                 resource_pool=resource_queues.get(block.resource_pool_name),
@@ -562,21 +564,18 @@ def _start_processes(self: SingleRunDriver, start_cond_by_block, initial_fail_ti
             own_node=model.nodes_by_id[model.links_by_id[block.downstream_link_id].landing_node_id],
             initial_fail_time_left=initial_fail_time_left_by_block[block.id],
             initial_start_cond=start_cond_by_block[block.id],
-        ).run()
+        )
+        process = block_process.run()
         cascade.transitions[block.id] = cascade.make_transition(block, stats)
         if block.sparing_type == SparingType.CUSTOM and block.routine_spare_ordering:
-            # Source TELLs this block's `GenerateSpares` BEFORE its Run
-            # (vs ), so in the block's
-            # owner group it takes the first-round slot and the Run
-            # starts a round later (PhasingDemo t=0 gdb trace `events31`:
-            # Thermal's GenerateSpares S00001, its Run S00021). The port
-            # spawns the real GenerateSpares from inside Run (it needs the
-            # per-run Custom queue), so this zero-work placeholder holds
-            # its slot. It draws nothing, like GenerateSpares' own start.
-            def _gs_slot() -> Process:
-                return
-                yield  # generator
-            scheduler.schedule_process(_gs_slot(), block_id=block.id)
+            # Source TELLs this block's `GenerateSpares` BEFORE its Run, so the
+            # Run starts a round later (PhasingDemo t=0 gdb trace `events31`:
+            # Thermal's GenerateSpares S00001, its Run S00021), and a delivery
+            # due at the same instant as the block's own failure comes first.
+            scheduler.schedule_process(generate_custom_spares_process(
+                block, block_process.require_custom_spares, scheduler, require(block_env.wake_block, "wake_block"), block_env.logs,
+                events_file=block_env.events_file, block_stats=stats if model.cost_analysis else None,
+            ), block_id=block.id)
         cascade.handles[block.id] = scheduler.schedule_process(process, block_id=block.id)
         # Port of Raptor 7's own `IF ((block.usesPM) AND
         # (block.pmTriggered)): TELL block TO ControlPMtriggers IN
@@ -648,13 +647,21 @@ def _start_processes(self: SingleRunDriver, start_cond_by_block, initial_fail_ti
     # the switch). The test is taken here, right after the Run TELL loop,
     # where source evaluates it; the dispatch itself runs in the second
     # wave below, with the event and node copies.
-    _down_at_kickoff = [
+    _not_available = [
         block for block in all_blocks_list
-        if cascade._block_dependents.get(block.id)
-        and (block.op_status in (BlockStatus.REP_HOLD, BlockStatus.REPAIRING, BlockStatus.PM,
-                                 BlockStatus.PM_HOLD, BlockStatus.DONE)
-             or block.active_status == ActiveStatus.CUT)
+        if (block.op_status in (BlockStatus.REP_HOLD, BlockStatus.REPAIRING, BlockStatus.PM,
+                                BlockStatus.PM_HOLD, BlockStatus.DONE)
+            or block.active_status == ActiveStatus.CUT)
     ]
+    _down_at_kickoff = [block for block in _not_available if cascade._block_dependents.get(block.id)]
+
+    def _time_zero_slot() -> Process:
+        return
+        yield  # generator
+    for block in _not_available:
+        # The TELL itself, whether or not anything depends on the block: a second
+        # entry at time 0 puts the block behind the others that share its next instant.
+        scheduler.schedule_process(_time_zero_slot(), block_id=block.id)
 
     def _kickoff_down_node_redispatch_and_check() -> None:
         for block in _down_at_kickoff:
