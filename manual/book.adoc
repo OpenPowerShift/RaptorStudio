@@ -62,20 +62,9 @@ include::front-matter.adoc[]
 = Part I — User Guide: Break It Before It Breaks
 
 Learn reliability simulation by doing it. Each chapter adds one idea: you build
-or open a small model, run it, and read the result the way an engineer would.
-Take the chapters in order the first time. You need no earlier knowledge of
-reliability block diagrams.
-
-The chapters are in four stages. *Getting started* opens the window and builds
-a first model. *Modelling* adds redundancy, common causes, voting, hierarchies,
-life laws, the standard error, the exact solver, repair and the start-up
-transient, on a river gauge, a survey hexacopter and a wind farm. *Operations
-and systems* runs the wind farm as its owner does: spares, crews, standby,
-maintenance, big models, energy and cost. *Analysis and insight* finds what to
-fix, checks a model, adds demands and mission phases, and automates, keeps and
-shares a study. Four capstones use the ideas together: a wind farm's O&M
-contract, a hospital's operating theatres, an airliner's dispatch and a desert
-solar plant.
+or open a small model, run it, and read the result as an engineer does. The
+first chapter, <<ch-welcome>>, sets out the questions, the stages of the guide
+and the window.
 
 [.part-contents]
 {empty}

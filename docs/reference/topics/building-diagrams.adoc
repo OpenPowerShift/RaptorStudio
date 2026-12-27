@@ -217,10 +217,42 @@ line width and arrow heads. Annotations are model data, saved in `.rbds`,
 saving as `.rbd` warns before dropping them. They are included in copy and
 paste, and *Arrange ▸ Order* brings them forward or sends them back.
 
+[[annotation-anchors]]
+An annotation can be *anchored*, so that it moves with the diagram. Select
+it and use the Inspector's *Anchor* group: choose a target (a block, node,
+event, hierarchy or another annotation), a *Location* (Right, Left, Above,
+Below or Centre) and a gap. *Centre* puts the annotation over its target
+and ignores the gap. *Pick on canvas…* arms a click: the next element or
+annotation that you click becomes the target, and *Esc* cancels. An
+anchored annotation follows its target through drags, *Align* and *Auto
+Layout*, and anchored notes can chain. *Auto Layout* leaves room for notes
+anchored above or below a block: it widens the gap between stacked blocks,
+so that a note does not sit on its neighbour.
+
+Drag an anchored note to a new place and it keeps following its target
+from there; *Reset position* puts it back at its Location, and *Break link*
+frees it. An arrow's two ends attach separately: each end has its own
+*Pick…* and *Remove* buttons. An attached end follows its target and stops
+at the target's edge, not at its centre. A removed end stays where it was.
+Dragging an anchored arrow frees it.
+
 A *comment* is different: it belongs to an element, is edited in the
-Inspector's *General* tab, and is stored in the element's row. *Show comment
-notes* on the View tab draws it on the canvas as a note. Copying a comment
-from one element to another is part of *Paste Special*.
+Inspector's *General* tab, and is stored in the element's row. A comment
+accepts Markdown (bold, italic, lists, links and headings), and the field
+shows a Markdown hint. *Comments* on the View tab (*Zoom and Show*) shows or
+hides it on the canvas as a note. Copying a comment from one element to another is part of
+*Paste Special*.
+
+[[comment-to-annotation]]
+*Convert comment to annotation* turns an element's comment into a linked
+text annotation. The button is under the comment, in the Inspector's
+*General* tab, and the command is also on the canvas menu when you
+right-click a block, node, event or hierarchy. Edit the annotation and
+the element's comment changes; edit the comment and the annotation
+changes; one undo restores both. Point at the note to see that it is the
+element's comment. The note is anchored above its element, at the *Auto
+Layout* gap, so *Auto Layout* moves it and leaves room for it. The `.rbds`
+file stores the link in the annotation's optional `comment_of` field.
 
 [[image-annotations]]
 === Images

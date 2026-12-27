@@ -7,6 +7,7 @@
 # words that a reader would look for instead.
 
 # User Guide
+ch-welcome: installing RAPTOR Studio; example models; reliability block diagram (RBD); availability > and reliability; command search
 ch-first-model: reliability > first model; exponential distribution > first use; series system
 ch-redundancy: redundancy; parallel system; event log > reading
 ch-dependency: dependency; common cause failure

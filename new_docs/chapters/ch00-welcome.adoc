@@ -1,236 +1,383 @@
 [[ch-welcome]]
 == Welcome
 
-*Time: about 10 minutes. You need: nothing yet.*
+*Time: about 20 minutes, and the time to install RAPTOR Studio.*
+*New ideas: the reliability block diagram, and reliability against
+availability, in outline. <<ch-first-model>> and <<ch-repair>> define
+them fully.*
 
-=== What this book is
+=== You will learn
 
-This book teaches you how to predict when things break — before they do.
-You will build small models of real machines, run them through thousands
-of possible futures, and read the results like an engineer.
+* Name the three questions that a reliability study answers.
+* Read a reliability block diagram as the logic of success, not as a
+  wiring diagram.
+* Say whether a question needs reliability or availability.
+* Install RAPTOR Studio and find the model that a chapter uses.
+* Find your way around the window: the File page, the ribbon, the panels,
+  command search and Help.
 
-You will use **RAPTOR Studio**, a free, open program for building
-reliability block diagrams and simulating them.
+=== You need
 
-The book has thirty-two short chapters, from this welcome to the
-last capstone. Each chapter adds
-exactly one new idea. Each chapter has a small, complete example you
-build or open yourself. The examples are everyday objects: a camping
-lantern, an espresso machine, a delivery drone, a toaster, a soda
-vending machine — building up to a hospital's operating theatres
-engineered to a reliability target.
+* A 64-bit computer with Windows 10 or 11, macOS 13 or newer (Apple Silicon
+  or Intel), or Linux (x86-64).
+* No earlier knowledge of reliability engineering.
 
-=== How to use this book
+=== The three questions
 
-. Read the story at the start of a chapter. It sets up one problem.
-. Build the model in RAPTOR Studio, or open the ready-made `.rbds` file
-   from the `models` folder.
-. Run the simulation. Compare your numbers with the book's numbers.
-. Answer the *Check yourself* questions, then open the *Answers* box
-   below them to mark yourself.
-. Do the exercise. It is small, and it stretches the idea one step. Its
-   *Answer* box sits right underneath it — no peeking until you have run
-   the thing.
-. Read the *Limits of this model* box. Every chapter's example is
-   built to teach one idea clearly, which means it deliberately leaves
-   something out. Knowing what is missing is as much a part of
-   reliability engineering as knowing what is there.
+An engineer who looks after equipment hears three questions again and
+again.
 
-TIP: Every control on every ribbon tab and dialog is documented in the
-*xref:reference:manual.adoc[Reference Manual]*. Every formula this book
-quotes — availability, MTBDE, SEM, the lot — is collected on one page
-in the *xref:formulas:formulas.adoc[Formulas quick reference]*. Press
-kbd:[F1] in the app to jump to the manual section for whatever panel
-you are using.
+. *Will it last the job?* A river gauge stands alone in a valley for 90
+  days between visits. A survey hexacopter must finish its flight. An
+  airliner must be fit to leave the gate, and then finish its flight.
+  Nobody can repair a failure during the job, so the question is about the
+  chance of no failure.
+. *How much of the time will it work?* The 12 turbines of Hillside Wind
+  Farm fail several times a year, and a technician repairs each failure.
+  A hospital has standby generators for when the mains fails. Here the
+  question is the fraction of time that the system works, and the output
+  or the service that is lost when it does not.
+. *What should we change, and is it worth the money?* More gearbox spares
+  or a faster crane? Maintenance more often or less often? Central or
+  string inverters for a solar plant? The manager wants one answer, with
+  its price.
 
-TIP: Every word the book uses in a special sense (trial, MTBDE, SEM,
-weak link and the rest) is in the <<appendix-glossary,glossary>>. The hand checks that
-the chapters use are collected in <<appendix-hand-checks,Hand-check formulas>>.
+Often the equipment does not exist yet, or a test would take years. So you
+build a model of it, and a computer runs the model through thousands of
+possible futures. Each future is a *trial*. In each trial, every part gets
+a random life. A failed part stays down, or comes back after its repair.
+The counts over all the trials answer the first two questions, and their
+spread tells you how sure the answers are. To answer the third, you change
+the model and compare the runs.
 
-The chapters show the desktop application, but nothing in them needs it.
-Chapters <<ch-first-model>>, <<ch-redundancy>>, <<ch-trials>> and
-<<ch-weaklink>> add a *From the command line* box: the same model and
-measures through `raptor`, run from the `new_docs` folder. The later
-chapters on the Advisor, MCP and downtime drivers give both.
-`raptor help` lists the commands and `raptor help run` explains one.
+This book teaches you to build those models, run them, and read the
+results as an engineer does: with their uncertainty, with a check by
+calculation where one is possible, and in hours, output and money.
+
+=== The model: a reliability block diagram
+
+The model in this book is a *reliability block diagram* (RBD). To draw
+one, ask one question about each part: *if this part fails, does the
+system stop?*
+
+* Each part that can fail is a *block*.
+* Arrows, called *links*, join the blocks. Read a link as "the job
+  continues through here".
+* Every diagram goes from a green *Start* to a red *End*. In the simplest
+  case, the system works while at least one unbroken path of working
+  blocks joins Start to End.
+
+If every part must work, the blocks make a single chain: a *series*
+system. If two parts can each do the job, the diagram has two paths, and
+the system works while either path works. A *node*, where paths split or
+join, can also ask for more than one working path, for example five motors
+of six.
+
+An RBD shows the *logic* of success, not the wiring. The river gauge's
+modem has no cable to its solar panel, but the gauge needs both, so the
+diagram draws them in one chain.
+
+Each block also gets a *life law*: how long the part works before it
+fails. A block that a technician can fix also gets a *repair law*: how
+long it is down each time.
+
+=== Reliability or availability?
+
+The first two questions need two different measures.
+
+*Reliability* answers "will it last the job?". It is the probability that
+the system does its job with no failure, under stated conditions, for a
+stated time. If a gauge has a reliability of 0.9 over the 90 days between
+visits, about 9 gauges in 10 send readings for all 90 days.
+
+*Availability* answers "how much of the time will it work?". It is the
+fraction of the time that the system works. A turbine that can generate for
+8,700 of the 8,760 hours in a year has an availability of
+8,700 ÷ 8,760 = 0.993.
+
+The two measures can be very different. A turbine that fails several times
+a year has a reliability near zero for one year: it almost never runs a
+whole year with no failure. But most repairs take hours, so its
+availability is near 1. A gauge between visits is the other way round.
+Nobody repairs it, so one failure makes it silent until the next visit, and
+its reliability is what matters.
+
+So, before you read a result, decide which question the manager asked.
+Then read the measure that answers it.
+
+=== How this book is organised
+
+The book has 32 chapters, from this one to the last capstone.
+Take them in order the first time: each chapter uses
+the ideas of the chapters before it, and its *You need* list says which.
+The chapters come in four stages.
+
+[cols="2,5",options="header"]
+|===
+|Stage |What you do, and on which system
+
+|*Getting started* +
+This chapter and <<ch-first-model>>
+|Install RAPTOR Studio, meet the window, and build a first model: a river
+gauge of five parts in series.
+
+|*Modelling* +
+<<ch-redundancy>> to <<ch-transients>>
+|Make the model behave like the real system. The gauge gets a second modem
+and then a shared power converter. A survey hexacopter flies on with five
+motors of six. The gauge becomes a network of three gauges, and its parts
+get wear-out. You find how many trials are enough, and check a result with
+the exact solver. Then repair arrives, on Hillside Wind Farm and its first
+years after commissioning.
+
+|*Operations and systems* +
+<<ch-sparing>> to <<ch-capstone-windfarm>>
+|Run the system as its owner does: gearbox spares, a shared crane, a
+hospital's standby generators, preventive maintenance, a big model,
+megawatts and cost. The first capstone prices Hillside's operation and
+maintenance (O&M) contract.
+
+|*Analysis and insight* +
+<<ch-weaklink>> to <<ch-capstone-solar>>
+|Turn results into decisions: find the weak link and the causes of the
+downtime, and prove a fix before you pay for it. Check a hospital model
+with the Advisor and the debugger, then add demands on standby equipment
+and the phases of a flight. Automate, keep and share a study, and work
+with an AI assistant. Capstones on a hospital's operating theatres, an
+airliner's dispatch and a desert solar plant.
+|===
+
+Four chapters are *capstones*. A capstone adds no new idea. It uses the
+ideas of its stage together, on one larger question. The first capstone
+takes you through the runs. Each of the other three starts from a brief: a
+memo from a board or a head of operations. You choose the runs and write
+the answer. Then a worked answer follows, for you to compare with yours.
+
+After the User Guide, the rest of this manual is for looking things up:
+how the features fit together, every command, panel and dialog, the
+command line, and the formulas.
+xref:reference:manual.adoc[How to use the reference] explains it.
+
+=== How a chapter works
+
+Most chapters have these parts, in this order.
+
+* The *time* that the chapter takes, and its *new ideas*: usually one or
+  two.
+* *You will learn*: what you can do at the end. *You need*: the earlier
+  chapters and the model.
+* *The story*: a realistic system, a question from a manager, and what depends
+  on the answer.
+* *Predict first*: write down your guess before you run anything. A wrong
+  guess teaches more than a right one.
+* The new idea, then the model, then the run. You open each chapter's
+  model from a file, and many chapters also show how to build it
+  yourself. Where the arithmetic is simple, you check the result by
+  calculation.
+* The answer to the manager, in hours, output or money.
+* *Limits of this model*: what the model leaves out. Every example leaves
+  something out on purpose, to teach one idea clearly, and a number is
+  useful only when you know what it leaves out.
+* *Check your understanding*: questions on the idea, on a calculation and
+  on the tool. The *Answers* box is directly under the questions. Open it
+  after you answer. An exercise in the chapter has its own *Answer* box.
+* *Going further*: one more capability for the same idea. You can skip it.
+* *What you learned*, and a line about the next chapter.
+
+The chapters show the desktop application. Many of them also give the
+same study on the command line, in a *From the command line* box or a
+*Going further* section. <<ch-cli>> teaches the command line as a tool of
+its own. `raptor help` lists the commands, and `raptor help run` explains
+one of them.
 
 [NOTE]
 ====
-Your simulation numbers will not match the book digit for digit. The
-engine rolls dice. Different dice rolls give slightly different answers.
-<<ch-trials>> explains how close is close enough.
+Your simulation numbers will not match the book digit for digit. Each
+trial uses random numbers, and a different set of random numbers gives a
+slightly different answer. <<ch-trials>> shows how close is close enough.
 ====
 
-=== Meet the workbench
+TIP: The words that the book uses in a special sense, such as trial,
+MTBDE and SEM, are in the <<appendix-glossary,glossary>>. The
+calculations that the chapters use to check a result are collected in
+<<appendix-hand-checks,Hand-check formulas>>. The formula behind each
+number that RAPTOR Studio reports is in
+xref:formulas:formulas.adoc[Reliability formulas].
 
-Start RAPTOR Studio. It opens on the **File** page: a blank model and some
-of this guide's example models to begin from, the files you used
-recently, and this guide one click away.
+=== Install RAPTOR Studio
+
+*RAPTOR Studio* is a free, open-source program that draws reliability block
+diagrams and simulates them. It carries on from Raptor 7: it opens Raptor
+7's `.rbd` models, and it saves its own models as `.rbds` files.
+
+Download the installer for your computer from the
+https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
+
+* Windows: the setup program (`.exe`), or the portable `.zip`.
+* macOS: the `.dmg` for Apple Silicon or for Intel.
+* Linux: the `.deb` for Debian and Ubuntu, or the `.AppImage`.
+
+The installers contain the desktop application. The `raptor` command line
+and the MCP server for AI assistants come with the Python package. If you
+want them too, install the package with Python 3.12 or newer:
+
+[source,bash]
+----
+pip install "raptor-studio[mcp]"
+raptor --version
+----
+
+Then the `raptor-studio` command starts the application. The details for
+each platform are on the install page of the documentation site,
+https://openpowershift.github.io/RaptorStudio/raptor-studio/install.html[Install RAPTOR Studio].
+
+=== Meet the window
+
+Start RAPTOR Studio. It opens on the *File* page.
 
 [[fig-start-page]]
 .The File page
-image::start-page.png[The File page: New (a blank model and examples), Recent and Learn]
+image::start-page.png[The File page: the New cards (Blank model and three examples), the recent files, the Learn buttons and a Did you know? tip]
 
-Pick **Blank model**, an example, or a recent file — or press Esc for an
-empty workbench. The workbench is a ribbon with tabs, a canvas in the
-middle, and dockable panels around it:
+The File page has a blank model and some examples, your recent files, and
+buttons for the User Guide, the Reference Manual and the keyboard
+shortcuts. The column on the left has the file commands, such as *Open*,
+*Save As* and *Print and Export*. Select a card or a recent file to open
+it. *Back to model*, at the top left, or kbd:[Esc] goes to the main
+window. The blue *File* button, at the left of the ribbon tabs, brings the
+File page back.
 
-[[fig-app-first-look]]
-.The RAPTOR Studio main window
-image::app-first-look.png[The RAPTOR Studio main window]
+==== Open the models
 
-* **Model Explorer** (left): a list of every part of your model. **Select**
-  chooses elements by kind, tag and a `*` / `?` name pattern, so a large
-  model can be narrowed without scrolling the tree.
-* **Canvas** (centre): your diagram. You draw here.
-* **Inspector** (right): details of whatever you select. With several
-  blocks, nodes or events selected, it shows the fields they share;
-  differing values read *Mixed* and Apply changes all of them in one undo
-  step.
-* **Data Tables** (bottom): a spreadsheet-like view of all blocks,
-  nodes, and events. Fast for typing many numbers.
-* **Results** (bottom): appears after you run a simulation.
-* **Run** (bottom, a tab beside Results): trials, run length, analyses and
-  recording for the next run.
+Each chapter names its model, for example `models/Gauge1.rbds`, and gives
+a link to get the file. Keep the files in one folder called `models`. The
+commands in the *From the command line* boxes run in the folder that holds
+`models`.
 
-The blue **File** button, left of the tabs, brings the File page back:
-New (a blank model, or any example as a new, unsaved copy), a searchable
-list of your recent files, Open, Save, Save As and Close, and a *Print
-and Export* page (Print; Export, one Save window for the PDF report, a
-workbook, SVG or PNG; Export Tables; Copy View). **Back to model**, at the
-top left, or Esc goes back to the model.
-
-The *New* page offers a blank model and every example: the *Basics*,
-one idea each from this guide, and the *Advanced* ones — a hospital's
-emergency power, a water-treatment works, a data centre and a phased
-flight — larger systems that use several features at once, with a Rates
-library behind their numbers.
+The main model of most chapters also opens from the application. On the
+File page, select *New*. The *Basics* are the first examples of this book,
+one idea each. The *Advanced* examples are larger systems that use many
+features at once. *Tutorial Examples* holds the models of the later
+chapters. An example opens as a new copy with no file name, so *Save As*
+keeps your changes and the original stays as it is.
 
 [[fig-start-new]]
-.The New page and starting examples
-image::start-new.png[The New page: a blank model, the Basics and the Advanced examples]
+.The New page
+image::start-new.png[The New page: Blank model, the Basics, the Advanced examples, and the start of the Tutorial Examples]
 
-The ribbon tabs:
+==== The main window
 
-[cols="1,3"]
+[[fig-app-first-look]]
+.The main window, before you open a model
+image::app-first-look.png[The main window with no model open: the Model tab of the ribbon, the Model Explorer on the left, the empty canvas, the Inspector on the right, and the Results panel at the bottom with the Data Tables and Run tabs beside it]
+
+The main window has a ribbon at the top, the canvas in the centre, and
+panels around the canvas:
+
+* *Model Explorer* (left): a list of every element in the model, with a
+  search box. The *Part Library* is a tab beside it.
+* *Canvas* (centre): your diagram. You draw it here.
+* *Inspector* (right): the data of what you select. Select several
+  elements, and it shows the fields that they share. A field with
+  different values shows *Mixed*.
+* *Data Tables*, *Results* and *Run* (bottom, as tabs): a spreadsheet of
+  all the elements, the results of the last run, and the settings of the
+  next run.
+* *Advisor*: what looks wrong or unwise in the model. The first time a run
+  has something to report, it opens by itself. After that, *View →
+  Advisor* shows or hides it.
+
+The ribbon has a tab for each kind of work:
+
+[cols="1,4",options="header"]
 |===
-|Ribbon tab |What lives there
+|Tab |What it is for
 
-|Model
-|Paste, Cut, Copy, Select All; Select and Connect; Add
-Block/Node/Event/Hierarchy, Collapse, Delete; Project Settings and Issues
-(F7): a tick when the model can run, a red cross when it cannot, click it
-for the list; Annotate (Text, Rectangle, Ellipse, Arrow); Import RBD, Extract
-Hierarchy and hierarchy navigation
-
-|Arrange
-|Auto Layout, Snap to Grid and Lock Positions; stacking order (Bring to Front ... Send to
-Back); Align & Distribute, Flip
-
-|Data
-|Phases, Rates, Spare Pools, Resources, Triggers; Block Defaults and Mass
-Edit; Export and Import Library
-
-|Simulate
-|Run (F5) and Animate; Trials and Cores; Run Settings; Pause, Stop, Jump;
-animation speed; Sweep and Compare. Trials, run length, the analyses (Weak
-Link, Cost, Capacity, Importance measures) and recording are set in the
-*Run* panel
-
-|Debug
-|The step debugger (Step, Continue, Next Time, Finish, More Steps, Restart,
-Terminate); Failure Effects (fail / repair a component and watch the
-consequences) and phase stepping
-
-|Results
-|Show Results, Float Window, Single-Point Failures, Domains; Keep (Save
-Results in File, Remove Results from File, Clear Results); Show on Canvas (Show: the Weak link, Capacity, Cost, Spares,
-Importance and other colourings; Colour by: the Weak link metric) and their Bands
-
-|View
-|Zoom (Fit, Selection, In/Out, percent, Hierarchy); every panel
-(Explorer, Inspector, Results, Run, Data Tables, Reset Layout); Theme
-and Preferences
-
-|Help
-|User Guide, Reference Manual, Formulas, AI Assistant, Keyboard Shortcuts,
-About, Report Issue
+|Model |Build the diagram: Select, Connect, Add Block, Add Node.
+|Arrange |Tidy the diagram: Auto Layout (kbd:[Ctrl+L]) and Align.
+|Data |Edit many blocks at once, and the shared data: rates and spare pools.
+|Analyse |Studies of many runs: the exact solver, What If, Sensitivity and
+the optimisers.
+|Simulate |Run the model (kbd:[F5]), and set the number of trials.
+|Debug |Step through one run, and fail or repair parts by hand.
+|Results |Show the results, and colour the canvas by a result.
+|View |Fit (kbd:[Ctrl+0]), the panels, the theme and Preferences.
+|Help |The User Guide, the Reference Manual and the formulas.
 |===
 
-TIP: The **Data Tables** panel — a spreadsheet-like view of every
-block, node and event, fast for typing many numbers — is not its own
-tab. Open it from *View → Panels → Data Tables*.
+xref:reference:ui-reference.adoc[Every ribbon control] lists every button.
 
-=== The one big idea
+==== Find any command
 
-Reliability simulation answers one question:
+You do not have to remember where a command is:
 
-> *If I run this machine for this long, how often does it still work at
-> the end — and how often does it work along the way?*
+* Press kbd:[Ctrl+Shift+P] (or kbd:[Ctrl+K]) and type what you want to do,
+  for example "duplicate" or "export". The list shows the commands that
+  match, and the elements on the canvas. Use the arrow keys and
+  kbd:[Enter] to run one.
+* Press kbd:[F1] for the help page of the panel, dialog or ribbon tab that
+  you are using.
+* Press and release kbd:[Alt] to show a letter on each ribbon tab. Press a
+  tab's letter, then a button's letter, to run a command from the
+  keyboard.
 
-To answer it, the simulator needs three things:
+==== Make the window comfortable
 
-. **Parts** that can fail — called *blocks*.
-. **Rules for how the parts connect** — called the *diagram*.
-. **Rules for how parts fail and get fixed** — *distributions*.
+* *View → Dark Theme* switches between light and dark.
+* *View → Preferences…* (kbd:[Ctrl+,]), *Appearance* section, has
+  *Interface scale* (larger text and controls), *High-contrast colours*,
+  *Reduce motion* (no animated charts or rolling numbers), *Chart palette*
+  and *Language*. A new interface scale or language takes effect when you
+  start RAPTOR Studio again.
 
-That is all. The next chapter starts with one part and one rule.
+=== Check your understanding
 
-=== Check yourself
-
-[cols="1,4"]
-|===
-|1 |What program do you use in this book, and what older tool does it
-match?
-|2 |Name the three things the simulator needs.
-|===
+. A survey company asks: "What is the chance that the hexacopter finishes
+  a 30-minute flight?" Does the answer need reliability or availability?
+. A hospital asks: "For what fraction of the year do the operating
+  theatres have power?" Reliability or availability?
+. A colleague draws the river gauge's battery after the solar panel,
+  because the cable goes that way. Is that the reason for the order of the
+  blocks in an RBD?
+. You run a model and get 0.748. The book says about 0.75. Is your model
+  wrong?
+. *In the tool:* open the *River gauge* example from the *New* page. How
+  many blocks does it have? Then press kbd:[Ctrl+Shift+P], type "fit" and
+  run *Fit*. What does it do?
 
 .Answers
 [%collapsible]
 ====
-. RAPTOR Studio, the open Python program you are using. It carries on
-   from Raptor 7, opens its models, and reads and writes `.rbds` files.
-. Parts (blocks), connection rules (links and nodes), and failure and
-   repair rules (distributions).
+. Reliability. Nobody can repair a motor in flight, so the question is the
+  chance of no failure of the system for the whole flight. (A failure that
+  the hexacopter can tolerate, such as one motor of six, is not a failure
+  of the system. <<ch-voting>> shows it.)
+. Availability. The mains comes back and the generators are repaired, and
+  the question asks for a fraction of time.
+. No. An RBD shows what must work for the job to continue, not where the
+  cables go. The gauge needs both parts, so they are in one chain, and
+  their order in the chain does not change the result.
+. Not on that evidence. Each run uses random numbers, so a small
+  difference is normal. <<ch-trials>> shows how to measure it.
+. Five blocks in series, from Start to End. *Fit* sets the zoom so that the
+  whole diagram fills the canvas. Its shortcut is kbd:[Ctrl+0].
 ====
 
+=== What you learned
 
-=== Annotating your diagram
+* A reliability study answers three questions: will it last the job, how
+  much of the time will it work, and what change is worth its price.
+* A simulation runs a model through thousands of trials, and the spread of
+  the trials says how sure the answer is.
+* An RBD shows the logic of success: the system works while a path of
+  working blocks joins Start to End.
+* Reliability is the chance of no failure for the whole job. Availability
+  is the fraction of the time that the system works. Choose the one that
+  answers the question.
+* Each chapter adds one or two ideas, asks you to predict, and ends with a
+  decision. A capstone uses the ideas of a stage together.
+* The File page, the ribbon, the panels, command search
+  (kbd:[Ctrl+Shift+P]) and kbd:[F1] take you to every command and its help.
 
-The Model ribbon has an *Annotate* group with Text, Rectangle, Ellipse
-and Arrow tools; their stacking order is on the Arrange ribbon. Click the canvas to place; drag to move; use the
-corner handle to resize shapes. Right-click an annotation for
-*Colours & Font* (border, fill, text colour and font family/size/
-bold/italic). Delete with the Del key as usual.
-
-Annotations are saved in the native `.rbds` format. The older
-`.rbd` format cannot store them — RAPTOR Studio warns before
-dropping them if you save as `.rbd`.
-
-Annotations can be anchored so they travel with the diagram. Select one
-and use the Inspector's *Anchor* group: choose a target (block, node,
-event, hierarchy or another annotation), a *Location* — Right, Left,
-Above, Below or Centre — and a gap. *Centre* sits the annotation over its
-target and ignores the gap. *Pick on canvas…* arms a click: the next
-element or annotation you click becomes the target, and Esc cancels. An
-anchored annotation follows its target through drags, Align and Auto
-Layout, and anchored notes can chain. Auto Layout leaves room for notes
-anchored above or below a block, widening the gap between stacked blocks
-rather than letting a note sit on its neighbour. Drag an anchored note wherever you
-like and it keeps following its target from there; *Reset position*
-returns it to its Location and *Break link* frees it. (Dragging an anchored
-arrow still frees it.) An arrow's two ends attach separately: each has its
-own *Pick…* and *Remove* buttons in the Inspector, an attached end follows
-its target and stops at the target's edge rather than its centre, and a
-removed end stays where it was.
-
-A block, node, event or hierarchy can also have a *Comment* (General ▸
-Identity). Comment fields accept Markdown — bold, italic, lists, links
-and headings — and the field carries a visible Markdown hint. *Convert
-comment to annotation* turns the comment into a linked text annotation:
-editing the annotation updates the element's comment, editing the
-comment updates the annotation, and one undo restores both. Hover the
-note to see that it is the element's comment description. Conversion
-uses the Auto Layout gap and anchors the note above its element, so Auto
-Layout moves it and leaves room for it. The link is stored as the
-optional `comment_of` field in the `.rbds` annotation entry.
+Next chapter: you build your first model, a river gauge of five parts in
+series (<<ch-first-model>>).

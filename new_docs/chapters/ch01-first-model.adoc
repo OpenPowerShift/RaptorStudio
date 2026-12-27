@@ -453,7 +453,7 @@ gauge a *repaired* system, and repaired systems are the subject of
 
 You calculated 0.750 by hand. RAPTOR Studio can also calculate it, without
 simulation, for any system that is made only of series and parallel parts
-with known life laws. From the `new_docs` folder:
+with known life laws. From the folder that holds `models`:
 
 [source,bash]
 ----

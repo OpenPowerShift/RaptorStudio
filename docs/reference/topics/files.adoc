@@ -12,8 +12,9 @@ survives a conversion.
   few other RAPTOR Studio fields. An `.rbdz` archive wraps an `.rbds`, so
   it keeps them too.
 * `.rbdz` — a **model archive**: the model plus the run's result files in
-  one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
-  to minutes, so Save writes it on a background thread.
+  one zip. xref:formats:rbdz-format.adoc[The `.rbdz` format] describes it.
+  Compressing results can take seconds to minutes, so Save writes it on a
+  background thread.
 +
 A progress bar
   appears only if the save takes longer than 0.3 seconds, so a small file

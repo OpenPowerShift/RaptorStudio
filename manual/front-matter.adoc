@@ -17,10 +17,11 @@ covers all of it.
 |If you… |Start with
 
 |are new to reliability simulation
-|<<ch-first-model>>, then the rest of <<part-user-guide,Part I>> in order
+|<<ch-welcome>>, then the rest of <<part-user-guide,Part I>> in order
 
 |know the subject, but not RAPTOR Studio
-|<<ch-first-model>>, then <<part-working,Part II>>
+|<<ch-welcome>> for the install and the window, then <<ch-first-model>> and
+<<part-working,Part II>>
 
 |have used Raptor 7
 |<<standards>> and <<fidelity>>, for what is the same and what differs
