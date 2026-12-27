@@ -2485,8 +2485,8 @@
       <translation>Wird nach dem aktuellen Lauf angehalten…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>Dieses Modell hat keine Raten, Blockparameter oder k-aus-n-Knoten für eine Parametervariation.</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Dieses Modell hat keine Raten, Blockparameter, k-aus-n-Knoten oder Ersatzteilpools für eine Parametervariation.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8905,6 +8905,10 @@ Fortfahren?</translation>
     <message>
       <source>Linked</source>
       <translation>Verbunden</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>Angekreuzt: Die Zeit in dieser Phase ist Missionszeit (für die Verlässlichkeit und Missionsausfälle)</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19597,6 +19601,34 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Kosten des entgangenen Systemflusses</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>Neue Ersatzteile je Bestellung</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>Neue Ersatzteile treffen ein alle</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>Lieferzeit bei Eilbestellung</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>Bestellniveau</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>Bestellmenge</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO-Lieferzeit</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>Anschaffungskosten je Ersatzteil</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>Wählen Sie eine Zahl für die Variation.</translation>
     </message>
@@ -22055,40 +22087,12 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Regelmäßige Bestellung (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>Neue Ersatzteile je Bestellung</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>Neue Ersatzteile treffen ein alle</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>Eilbestellung (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>Lieferzeit bei Eilbestellung</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>Bestandsabhängige Bestellung (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>Bestellniveau</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>Bestellmenge</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO-Lieferzeit</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>Anschaffungskosten je Ersatzteil</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24101,6 +24105,10 @@ Mit %2 weitermachen?</translation>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>mit @%1 verknüpft — variieren Sie stattdessen die Rate, um jeden Block zu ändern, der sie verwendet</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>Ersatzteilpool  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>

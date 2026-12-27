@@ -703,14 +703,14 @@ def build_efpa_graph(
         if len(out_node.propagates_to_link_ids) == 1:
             element.downstream_link_id = out_node.propagates_to_link_ids[0]
             continue
-        # DELIBERATE DIFFERENCE FROM RAPTOR 7, whose answer is wrong here.
+        # DELIBERATE DIFFERENCE FROM RAPTOR 7 (issue 764), whose answer is wrong here.
         #
         # Raptor 7 uses `EFPAConnectTo[1]`/`EFPAConnectPath[1]` alone, so
         # when the hierarchy leads to several places the element's failure
         # reaches only the first of them. The rest stay up, although nothing
         # feeds them, and the system can look better than it is: in
         # `tests/fixtures/hierarchy_exits` Raptor 7 reports an availability
-        # of 1 where the diagram gives 2/3 (issue 764).
+        # of 1 where the diagram gives 2/3.
         #
         # An element has one downstream link, but a node has a list. So the
         # element feeds the hierarchy's In node, which passes the failure on

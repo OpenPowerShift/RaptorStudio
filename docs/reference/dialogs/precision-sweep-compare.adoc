@@ -159,17 +159,17 @@ results as a table and a chart. The dialog is modeless.
 |Control |Kind |What it does
 
 |*Look in* |choice |Limits *Change* to one hierarchy and the elements inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
-|*Change* |choice |The element to sweep: rates first (shown as `Rate @NAME`), then blocks, then k-of-n nodes. Type part of a name to find it.
-|*Number* |choice |The number to vary within that element, for example `Failure: Shape (Weibull)`, `Repair: Constant (Fixed)`, or `k — paths needed (of 5)`.
+|*Change* |choice |The element to sweep: rates first (shown as `Rate @NAME`), then blocks, then k-of-n nodes, then spare pools. Type part of a name to find it.
+|*Number* |choice |The number to vary within that element, for example `Failure: Shape (Weibull)`, `Repair: Constant (Fixed)`, `k — paths needed (of 5)`, or a spare pool's `Initial stock`. A spare pool offers its initial stock and spare purchase cost, and the numbers of each ordering strategy that is on; the *Spare Pools* window greys the others.
 |*Now* |read-only |The value the model holds now, and a note when the number is linked to a rate or variable.
 |*From* and *to* |number |The ends of the range. They start at half and at one and a half times the current value, or two below and two above it when the number is a whole count. They stay inside the limits for that number.
 |*in values* |number |How many values to run, 2 to 101. Default 5, or one per whole number for a counted value.
 |*Trials each* |number |Trials at every value, at least 1. Starts at the model's run count.
-|*Plot* |choice |The measure the chart draws. Default *Availability*.
+|*Plot* |choice |The measure the chart draws. Default *Availability*. It offers the standard measures, and each capacity or cost measure, such as *Delivered capacity fraction* or *Grand total*, while it is ticked in *Columns…*.
 |*Columns…* |menu |Ticks the measures shown in the table. Ticked by default: *Availability*, *Reliability*, *MTBDE*, *MDT* and *System failures*. The export writes exactly the ticked columns.
 |*Value* |read-only |The swept value for that run.
 |*Metric columns* |read-only |One number per ticked measure, at that value. The best value in each column is in bold.
-|*Chart* |chart |The chosen measure against the swept value: a line, a point per run, a 95 % band, and a dashed line at the model's current value labelled `now`.
+|*Chart* |chart |The chosen measure against the swept value: a line, a point per run, a 95 % band (the mean ± 1.96 standard errors), and a dashed line at the model's current value labelled `now`. When a run gives no standard error for the measure, for example a run of one trial, the chart draws the line without a band.
 |*Export…* |button |Saves the table as shown, as CSV or XLSX.
 |*Help* |button |Opens this section. *F1* opens it too.
 |*Run* |button |Runs the model once per value, on copies.

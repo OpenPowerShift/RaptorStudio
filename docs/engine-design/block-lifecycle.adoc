@@ -177,7 +177,7 @@ A requeue takes a fresh sequence number, so the continuation runs behind everyth
 ** `BlockProcess._on_pm_boundary_wake`: the PM path's two zero-length TELL boundaries (`ObtainPMprereqs`, and the hand-back before `PerformPM`). There most reasons are notifications, because `ObtainPMprereqs` is a separate process in source.
 ** The Idle / ZeroWait wait keeps its own handler, inside `BlockProcess._idle_wait`. It has a different shape: it parks until woken, and it redraws or dispatches straight to PM. It tells the turn how it left through an `IdleExit` (`was_idle`, `pm_due`, `pm_reason`).
 +
-What may end each wait (its full length, and which interrupt reasons) is one table, `wait_sites.WAKE_POLICY`, keyed by `wait_sites.WaitSite`. The handlers above still do the checking; the table is the contract a reviewer checks against the source, and `state-coverage.adoc` shows which of its cells the models reach. Per-site differences that a capture has not confirmed are marked `SITE-VARIANT` in the code. One of them, at the beyond-horizon wait, counts an induced failure twice. `DepFailBeyondHorizonProbe` reaches it (the port reports 36 component failures where one count per failure gives 24); a real capture of that probe decides which is right.
+What may end each wait (its full length, and which interrupt reasons) is one table, `wait_sites.WAKE_POLICY`, keyed by `wait_sites.WaitSite`. The handlers above still do the checking; the table is the contract a reviewer checks against the source, and `state-coverage.adoc` shows which of its cells the models reach. An induced failure counts once at every site, as Raptor 7's capture of `DepFailBeyondHorizonProbe` shows.
 * *OBPM copies with no capture.* The OBPM wake copies at the PM hand-back and the ZeroWait site are moved verbatim. They are unreachable (delivery is refused while `waiting_for_pm_prerequisites`) or not reachable by any capturable model.
 
 == Invariants
@@ -202,4 +202,4 @@ The first three are checked at every step by `raptor/core/engine/invariants.py` 
 ** startup failures: `StartupFailuresProbe`;
 ** down-starts in LDT: `SimStartLdtProbe`;
 ** OBPM: `DepPmFarWaitProbe`, `DepPmBeyondHorizonProbe`;
-** an induced failure at the beyond-horizon wait: `DepFailBeyondHorizonProbe` (awaiting capture; `tests/unit/test_dep_fail_beyond_horizon_probe.py`).
+** an induced failure at the beyond-horizon wait: `DepFailBeyondHorizonProbe` (`tests/unit/test_dep_fail_beyond_horizon_probe.py`).

@@ -27,10 +27,10 @@ xref:state-coverage.adoc[Block state coverage]. Regenerate with
 | `pm_handback` | `_obtain_pm_resource`: the hand-back hop to `Run` after the PM's resources are in hand. | yes | `Dependence_All_Up`, `Dependence_Idle`, `Dependence_SB_turnOn`, `Dependence_Standby`, `Induced_Failure`, `OBPM`, `Phase_Change`, `Pool_Available`, `Switch_Failed_Path`, `Switched_Off`, `Switched_On`, `Triggered_PM_Due` | Pool_Available only with token "pm" (an async PM-prerequisite grant)
 | `pm_misdefer_hop` | `_obtain_pm_resource`: a pmMisDefer block's extra `WAIT DURATION 0.0` on the non-mission branch. | yes | any (the wake is not read) | the wake is not read
 | `pm_scheduled_hop` | `_obtain_pm_prereqs`: a scheduled PM's `WAIT DURATION 0.0` before `DetermineNewState("PM is due")` for a pmMisDefer block. | yes | any (the wake is not read) | the wake is not read
-| `pm_sync_wait` | `_obtain_pm_prereqs`: the `WAIT FOR pmSyncTrigger TO Fire` after it while a phase change is in progress; the phase change's end releases it. | no | any (the wake is not read) | the wake is not read
-| `pm_sync_wait_handback` | `_obtain_pm_resource`: the same `WAIT FOR pmSyncTrigger` after the hand-back hop. | no | any (the wake is not read) | the wake is not read
+| `pm_sync_wait` | `_obtain_pm_prereqs`: the `WAIT FOR pmSyncTrigger TO Fire` after it while a phase change is in progress; the phase change's end releases it. | no | any (the wake is not read) | only the end of the phase change ends it; no other wake is read
+| `pm_sync_wait_handback` | `_obtain_pm_resource`: the same `WAIT FOR pmSyncTrigger` after the hand-back hop. | no | any (the wake is not read) | only the end of the phase change ends it; no other wake is read
 | `pm_tail_hop` | `_obtain_pm_prereqs`: a PM with no resource to wait for pays the pmMisDefer tail's `WAIT DURATION 0.0` itself then the sync wait below. | yes | any (the wake is not read) | the wake is not read
-| `pm_sync_wait_tail` |  | no | any (the wake is not read) | the wake is not read
+| `pm_sync_wait_tail` |  | no | any (the wake is not read) | only the end of the phase change ends it; no other wake is read
 | `defer_trigger_wait` | `_defer_maintenance`: a `maintDefer` block held in RepHold, waiting for the defer trigger to fire (`WAIT FOR trig TO Fire`). | no | `Trigger_Fired` | only the trigger's fire ends it (no ON INTERRUPT clause in source; FailWait and ZeroWait are clear)
 | `perform_pm_tell` | `_perform_pm`: the `TELL PerformPM` boundary. | yes | `Dependence_All_Up`, `Dependence_Idle`, `Dependence_SB_turnOn`, `Dependence_Standby`, `Phase_Change`, `Switch_Failed_Path`, `Switched_Off`, `Switched_On`, `Triggered_PM_Due` | 
 | `repair_custom_spare` | `_wait_for_custom_spare`: `Repair` waiting for a Custom spare | no | `Pool_Available` | 

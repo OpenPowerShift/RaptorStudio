@@ -2485,8 +2485,8 @@
       <translation>当前运行结束后停止…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters or k-of-n nodes to sweep.</source>
-      <translation>此模型没有可扫描的速率、块参数或 k-of-n 节点。</translation>
+      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>此模型没有可扫描的速率、块参数、k-of-n 节点或备件池。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -8905,6 +8905,10 @@ Continue?</source>
     <message>
       <source>Linked</source>
       <translation>直连</translation>
+    </message>
+    <message>
+      <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
+      <translation>勾选：此阶段的时间为任务时间（用于可信性和任务故障）</translation>
     </message>
     <message>
       <source>Prior</source>
@@ -19597,6 +19601,34 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>系统流量损失成本</translation>
     </message>
     <message>
+      <source>New spares per order</source>
+      <translation>每次订购的新备件数</translation>
+    </message>
+    <message>
+      <source>New spares arrive every</source>
+      <translation>新备件到货间隔</translation>
+    </message>
+    <message>
+      <source>Emergency shipping time</source>
+      <translation>紧急运输时间</translation>
+    </message>
+    <message>
+      <source>Order level</source>
+      <translation>再订货点</translation>
+    </message>
+    <message>
+      <source>Order quantity</source>
+      <translation>订购数量</translation>
+    </message>
+    <message>
+      <source>SLO delivery time</source>
+      <translation>SLO 交货时间</translation>
+    </message>
+    <message>
+      <source>Spare purchase cost</source>
+      <translation>备件购买成本</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>请选择要扫描的数值。</translation>
     </message>
@@ -22055,40 +22087,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>定期订购 (RSO)</translation>
     </message>
     <message>
-      <source>New spares per order</source>
-      <translation>每次订购的新备件数</translation>
-    </message>
-    <message>
-      <source>New spares arrive every</source>
-      <translation>新备件到货间隔</translation>
-    </message>
-    <message>
       <source>Emergency ordering (ESO)</source>
       <translation>紧急订购 (ESO)</translation>
     </message>
     <message>
-      <source>Emergency shipping time</source>
-      <translation>紧急运输时间</translation>
-    </message>
-    <message>
       <source>Stock-level ordering (SLO)</source>
       <translation>按库存水平订购 (SLO)</translation>
-    </message>
-    <message>
-      <source>Order level</source>
-      <translation>再订货点</translation>
-    </message>
-    <message>
-      <source>Order quantity</source>
-      <translation>订购数量</translation>
-    </message>
-    <message>
-      <source>SLO delivery time</source>
-      <translation>SLO 交货时间</translation>
-    </message>
-    <message>
-      <source>Spare purchase cost</source>
-      <translation>备件购买成本</translation>
     </message>
     <message>
       <source>Resource pool name</source>
@@ -24101,6 +24105,10 @@ Keep going with %2?</source>
     <message>
       <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
       <translation>已关联到 @%1 — 请改为扫描该速率，以便同时改变使用它的每个块</translation>
+    </message>
+    <message>
+      <source>Spare pool  %1</source>
+      <translation>备件池  %1</translation>
     </message>
     <message>
       <source>%1 is this model, already in the comparison.</source>

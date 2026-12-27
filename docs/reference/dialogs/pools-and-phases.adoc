@@ -185,7 +185,7 @@ everything done since the dialog opened.
 |Control |Kind |What it does
 
 |*Phase* |table |The phase name. Double-click to rename. Names must be unique and not blank.
-|*Mission* |table |*Yes* when time in the phase counts as mission time, for dependability and mission failures; *No* when it is non-mission time. Read-only here.
+|*Mission* |tick box |*Yes* (ticked) when time in the phase counts as mission time, for dependability and mission failures; *No* when it is non-mission time. Click the box, or press Space, to change it.
 |*Dist* |table |The phase length law, by name. Double-click to choose another law or edit its parameters.
 |*Params* |table |The parameters of the length law. Read-only here; double-click *Dist* or *Params* to edit them.
 |*Insert before selected* |button |Inserts a new phase before the selected row.
