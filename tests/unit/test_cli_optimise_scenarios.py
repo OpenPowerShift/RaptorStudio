@@ -227,10 +227,13 @@ def test_sensitivity_refuses_a_model_with_nothing_to_vary(capsys, tmp_path):
 
 def test_play_writes_the_before_and_after_page(capsys, model, tmp_path):
     page = tmp_path / "story.html"
-    code, out, err = run_cli(capsys, "whatif", model, "--change", CHANGE, "--name",
-                             "Faster repair", "-n", "12", "--seed", "2",
+    # not CHANGE: the pump waits for its spare, so a faster repair moves only
+    # the last digit of a trial's availability
+    longer = "block:Pump.fail_params=2,300,0"
+    code, out, err = run_cli(capsys, "whatif", model, "--change", longer, "--name",
+                             "Longer life", "-n", "12", "--seed", "2",
                              "--play", str(page))
-    assert code == X.OK and "Faster repair" in out and f"story: {page}" in err
+    assert code == X.OK and "Longer life" in out and f"story: {page}" in err
     assert "12 runs of each design" in page.read_text(encoding="utf-8")
 
 

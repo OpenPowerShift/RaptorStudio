@@ -74,21 +74,28 @@ def defeated_redundancy(ctx: ModelContext) -> Iterable[Finding]:
 def k_equals_n(ctx: ModelContext) -> Iterable[Finding]:
     for group in ctx.groups:
         node = group.node
-        if int(node.get("type") or 0) == END_NODE or group.k != group.n:
+        if int(node.get("type") or 0) == END_NODE or group.least != group.n:
             continue
+        needs = (
+            f"{node['name']} needs all {group.n} of its {group.n} inputs in every "
+            f"phase that counts them: it is drawn in parallel but behaves as a "
+            f"series arrangement." if group.phased else
+            f"{node['name']} needs all {group.n} of its {group.n} inputs: it is "
+            f"drawn in parallel but behaves as a series arrangement.")
         yield Finding(
             rule="M-STR-003", severity="advice", category="redundancy",
             title="Parallel paths that are all required",
-            message=(f"{node['name']} needs all {group.n} of its {group.n} inputs: it is "
-                     f"drawn in parallel but behaves as a series arrangement."),
+            message=needs,
             why="A node is up when at least k of its n inputs are up. With k equal "
                 "to n, losing any one input takes the node down, so there is no "
                 "redundancy here.",
             targets=(ctx.node_target(node, "k"),),
             evidence={"k": group.k, "n": group.n},
             basis="exact", impact=0.5,
-            fixes=(Fix(f"Need only {group.n - 1} of {group.n}",
-                       (f"node:{int(node['id'])}.k={group.n - 1}",)),),
+            # a phased node's need is in its phase cells: its own k is unused
+            fixes=() if group.phased else (
+                Fix(f"Need only {group.n - 1} of {group.n}",
+                    (f"node:{int(node['id'])}.k={group.n - 1}",)),),
             doc="advisor.html#M-STR-003")
 
 

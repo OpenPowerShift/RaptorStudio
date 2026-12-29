@@ -160,3 +160,184 @@ def test_a_capacity_model_is_judged_on_its_delivered_capacity_fraction():
     assert "noise" in _caption([row])
     text = _caption([row], "capacity_weighted_availability")
     assert text.startswith("Call-out gives the largest gain in delivered capacity fraction")
+
+
+# ---- the measure a comparison is judged on (#801) ------------------------------
+
+def _entry(name, **deltas):
+    """A comparison row: metric=(mean change, its standard error)."""
+    return {"name": name, "metrics": {
+        key: {"delta": {"mean": mean, "sem": sem}} for key, (mean, sem) in deltas.items()}}
+
+
+def test_a_model_with_missions_leads_with_reliability():
+    from raptor.api.scenarios.runner import counts_missions, lead_metric
+    base = {"availability": {"mean": 0.98}, "reliability": {"mean": 0.7},
+            "capacity_weighted_availability": {"mean": None}}
+    assert lead_metric(base) == "availability"
+    assert lead_metric(base, missions=True) == "reliability"
+    # delivered capacity first, as in the Story
+    assert lead_metric({**base, "capacity_weighted_availability": {"mean": 0.9}},
+                       missions=True) == "capacity_weighted_availability"
+    plain = build.build_from_spec(build.series(1))
+    assert not counts_missions(plain)
+    for flag, phased in ((1, True), (0, False)):
+        spec = {**build.series(1), "phases": [
+            {"name": "P", "dist": 19, "params": (1.0, 0.0, 0.0), "mission": flag}]}
+        assert counts_missions(build.build_from_spec(spec)) is phased
+
+
+def test_the_caption_claims_nothing_that_is_not_clear_of_the_noise():
+    from raptor.api.scenarios.runner import _caption
+    good = _entry("Sure", availability=(0.003, 0.0005))
+    loud = _entry("Loud", availability=(0.005, 0.004))
+    bad = _entry("Worse", availability=(-0.01, 0.001))
+    text = _caption([good, loud, bad])
+    # the larger mean is not the winner while its own error covers zero
+    assert text.startswith("Sure gives the largest gain in availability that is "
+                           "clear of the noise: +0.300 ± 0.10 points.")
+    assert "Loud measured more, +0.500 ± 0.80 points, but more trials" in text
+    # nothing clear, whatever the sign
+    assert "No scenario's change in availability is clear" in _caption(
+        [_entry("S", availability=(-0.001, 0.001))])
+    # a clear loss beside an unclear gain is not "no change is clear"
+    assert _caption([loud, bad]).startswith(
+        "No scenario improves availability by more than the run-to-run noise; the best, Loud")
+    assert "the least harmful, Worse, changes it by -1.00 ± 0.20 points" in _caption([bad])
+
+
+def test_two_gains_the_trials_cannot_separate_are_not_ranked():
+    from raptor.api.scenarios.runner import _caption
+    a = _entry("A", availability=(0.0050, 0.0005))
+    assert "B is not clearly behind it" in _caption([a, _entry("B", availability=(0.0045, 0.0005))])
+    assert "behind it" not in _caption([a, _entry("B", availability=(0.0010, 0.0002))])
+
+
+def test_a_small_trial_count_needs_the_t_test_too():
+    from raptor.api.scenarios.runner import _caption
+    row = _entry("S", availability=(0.01, 0.004))      # 2.5 SE, but on 3 trials
+    row["metrics"]["availability"]["p_better"] = 0.935
+    assert "No scenario's change" in _caption([row])
+
+
+def test_a_cut_in_time_down_is_the_gain_and_is_not_in_points():
+    from raptor.api.scenarios.runner import _caption
+    rows = [_entry("Fast", mdt=(-2.0, 0.1)), _entry("Slow", mdt=(3.0, 0.1))]
+    assert _caption(rows, "mdt").startswith(
+        "Fast gives the largest cut in time down per outage: -2.00 ± 0.20.")
+
+
+def test_a_measure_some_trials_lack_is_still_paired():
+    """Dropping the trials with no outage shifted the others against each
+    other; treating the two as independent gave an error far too wide."""
+    import random
+
+    import pytest
+
+    from raptor.api.scenarios.runner import _compared, trial_values
+    draw = random.Random(4)
+    base, other = [], []
+    for _ in range(300):
+        shared, missing = draw.gauss(20, 6), draw.random()
+        base.append({"mdt": shared if missing > 0.3 else None})
+        other.append({"mdt": shared + draw.gauss(1, 0.5) if missing > 0.25 else None})
+    stat, chance, paired = _compared(base, other, "mdt")
+
+    def mean(rows):
+        found = [r["mdt"] for r in rows if r["mdt"] is not None]
+        return sum(found) / len(found)
+    assert paired and stat["mean"] == pytest.approx(mean(other) - mean(base))
+    assert sum(trial_values(base, "mdt")) / 300 == pytest.approx(mean(base))
+    # resampling whole trials, which assumes nothing about the pairing
+    boot = []
+    for _ in range(1500):
+        picked = [draw.randrange(300) for _ in range(300)]
+        boot.append(mean([other[i] for i in picked]) - mean([base[i] for i in picked]))
+    middle = sum(boot) / len(boot)
+    spread = (sum((b - middle) ** 2 for b in boot) / (len(boot) - 1)) ** 0.5
+    assert stat["sem"] == pytest.approx(spread, rel=0.12)
+    assert stat["sem"] < 0.25            # two independent samples: about 0.58
+    assert chance < 0.01                 # longer outages are worse
+    stat, _chance, paired = _compared(base, [
+        {"mdt": r["mdt"] and r["mdt"] - 1} for r in base], "mdt")
+    assert paired and stat["mean"] == pytest.approx(-1)
+    assert _compared(base, [{"mdt": None}] * 300, "mdt") == (
+        {"mean": None, "sem": None, "n": 0}, None, False)
+
+
+def test_a_rounding_residue_is_no_change():
+    """Moving an event by an hour left 1.9e-16 points: "92 % better"."""
+    from raptor.api.scenarios.runner import _paired, _unchanged
+    base = [0.98 + i * 1e-4 for i in range(20)]
+    other = [v * (1 + 2e-16 * (i % 3)) for i, v in enumerate(base)]
+    assert other != base
+    stat, chance = _paired(base, other)
+    assert stat["mean"] == 0 and stat["sem"] == 0 and chance == 0.5
+    assert _unchanged([{"x": v} for v in base], [{"x": v} for v in other], "x")
+    assert not _unchanged([{"x": 1.0}], [{"x": 1.0 + 1e-9}], "x")
+
+
+def test_trials_that_pass_or_fail_need_the_exact_test():
+    """4 trials of 3,000 that changed, all for the better, are 2 standard
+    errors; luck does that, one way or the other, one time in eight."""
+    from raptor.api.scenarios.runner import _paired, real_change
+
+    def judged(better, worse=0, n=3000):
+        base = [0.0] * better + [1.0] * (n - better)
+        other = [1.0] * (n - worse) + [0.0] * worse
+        stat, chance = _paired(base, other)
+        assert stat["mean"] >= 2 * stat["sem"] or worse
+        return real_change(stat["mean"], stat["sem"], chance), chance
+    assert judged(4) == (0, 1 - 1 / 16)
+    assert judged(5)[0] == 0             # 6.25 % two-sided
+    assert judged(6)[0] == 1             # 3.1 %
+    assert judged(20, 20) == (0, 0.5)
+    # the same counts the other way are a loss
+    stat, chance = _paired([1.0] * 100, [0.0] * 6 + [1.0] * 94)
+    assert real_change(stat["mean"], stat["sem"], chance) == -1
+
+
+def test_a_timed_model_of_events_only_counts_missions():
+    from pathlib import Path
+
+    from raptor.api.scenarios.runner import counts_missions
+    from raptor.core.fileio.rbds import load_rbds
+    models = Path(__file__).parents[3] / "new_docs/models"
+    assert counts_missions(load_rbds(str(models / "Hospital5Demand.rbds")))
+    assert not counts_missions(load_rbds(str(models / "Hospital4.rbds")))
+
+
+def test_the_text_gives_two_standard_errors_and_says_so():
+    from raptor.api.scenarios.runner import Comparison, _caption, caption_for, comparison_lines
+    row = {**_entry("S", availability=(0.01, 0.001), reliability=(0.02, 0.05)), "changes": ()}
+    for metric in row["metrics"].values():
+        metric["value"] = {"mean": 0.9}
+    comparison = Comparison(trials=100, seed=1, base={}, rows=[row],
+                            caption=_caption([row], "reliability"), metric="reliability")
+    text = "\n".join(comparison_lines(comparison))
+    assert "± is 2 standard errors" in text
+    assert "+1 pts ± 0.2" in text and "+2 pts ± 10" in text
+    # the measure judged on comes first, and the sentence is about it
+    assert text.index("Reliability") < text.index("Availability")
+    assert "No scenario's change in reliability is clear" in text
+    judged = "\n".join(comparison_lines(comparison, "availability"))
+    assert judged.index("Availability") < judged.index("Reliability")
+    assert caption_for(comparison, "availability") in judged
+    assert "S gives the largest gain in availability" in judged
+
+
+def test_a_phased_model_is_compared_on_reliability(tmp_path):
+    ws, _mid = _workspace(tmp_path)
+    spec = {**build.series(1), "phases": [
+        {"name": "Ground", "dist": 19, "params": (5.0, 0.0, 0.0), "mission": 0},
+        {"name": "Flight", "dist": 19, "params": (20.0, 0.0, 0.0), "mission": 1}]}
+    spec["blocks"][0].update(fail_dist="Exponential", fail_params=[60, 0, 0],
+                             repair_dist="Fixed", repair_params=[4, 0, 0])
+    spec["experiment"] = {"trials": 30, "termination_type": "TimeSim", "term_condition": 500.0}
+    mid = ws.register_model(build.build_from_spec(spec), name="phased")["model_id"]
+    comparison = compare(ws, mid, [Scenario("Good", ("block:Block1.fail_params=600,0,0",))],
+                         trials=30, seed=3)
+    assert comparison.metric == "reliability"
+    assert "gain in reliability" in comparison.caption
+    from raptor.api.insight.change_story import read_changes
+    assert [c.field for c in read_changes(ws, comparison)] == ["reliability"]

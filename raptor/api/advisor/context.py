@@ -84,11 +84,18 @@ def _friendly_rows(rbd: Any, section: str) -> list[dict[str, Any]]:
 
 @dataclass(frozen=True)
 class Group:
-    """A node with more than one input: `k` of its `n` inputs must be up."""
+    """A node with more than one input: `k` of its `n` inputs must be up.
+
+    For a node whose need changes by phase, `k` is the most that any phase
+    needs and `least` the fewest (a phase that cuts or links the node needs
+    no count): its own k is not what any phase uses."""
     node: dict
     k: int
     n: int
     members: tuple[tuple[str, int], ...]      # (kind, id) feeding the node
+    #: the fewest inputs any phase needs; equal to `k` for an unphased node
+    least: int = 0
+    phased: bool = False
 
 
 class ModelContext:
@@ -225,13 +232,37 @@ class ModelContext:
         return False
 
     @cached_property
+    def _phase_needs(self) -> dict[int, list[int]]:
+        """Node id -> the k of each phase that counts inputs, for the nodes
+        that are phased in a model with phases."""
+        from raptor.core.fileio.typed import cell_truthy, row_int
+        sections = self.rbd.sections
+        phases = getattr(sections.get("PHASES"), "rows", None) or []
+        if not phases:
+            return {}
+        out: dict[int, list[int]] = {}
+        for row in getattr(sections.get("NODE_DATA"), "rows", None) or []:
+            if cell_truthy(row.get("Phases")):
+                cells = [str(row.get(f"P{i:03d}") or "").strip()
+                         for i in range(1, len(phases) + 1)]
+                if any(cells):
+                    out[row_int(row.get("ID"))] = [
+                        int(c) for c in cells if c.isdigit() and int(c) > 0]
+        return out
+
+    @cached_property
     def groups(self) -> list[Group]:
         out = []
         for node in self.nodes:
             members = tuple(self.inputs_of("node", int(node["id"])))
             if len(members) > 1:
-                k = int(node.get("k") or 1)
-                out.append(Group(node, k if k > 0 else 1, len(members), members))
+                phases = self._phase_needs.get(int(node["id"]))
+                if phases == []:
+                    continue           # cut or linked in every phase
+                k = max(1, int(node.get("k") or 1))
+                needs = phases or [k]
+                out.append(Group(node, max(needs), len(members), members,
+                                 least=min(needs), phased=bool(phases)))
         return out
 
     # ---- named supplies --------------------------------------------------

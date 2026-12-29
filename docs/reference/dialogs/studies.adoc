@@ -24,12 +24,13 @@ The dialog is modeless: it stays open while you work.
 |*Changes (separate with ;)* |text |What to change and its new value, as `kind:name.setting=value`. The same text `raptor set` takes: `block:Pump_A.stock=3`, `pool:Seals.stock=6`, `resource:Fitters.units=2`. Separate several changes with `;`. Hover a heading for examples.
 |*Trials* |number |Trials for Base and for every scenario, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
 |*Scenario* |read-only |In the results table: `Base` first, then each scenario in list order.
-|*Availability* |read-only |Mean availability over the trials, as a percentage.
-|*Change vs Base* |read-only |The scenario's availability minus Base's availability, in percentage points, with its standard error. `+0.40 pts ± 0.05` takes 99.35 % to 99.75 %.
+|*Metric* |choice |The measure that the table, the sentence and *Copy* use to judge the scenarios. A new choice does not need a new run. It starts at the measure that answers the model's question: *Delivered capacity fraction* for a capacity model, *Reliability* for a model with a mission phase or with events only, *Availability* for other models. Available after a run.
+|*Availability* |read-only |The mean of the chosen measure over the trials. The heading has the name of the measure.
+|*Change vs Base* |read-only |The scenario's value minus Base's value, ± 2 standard errors (about 95 %). A fraction changes in percentage points: `+0.40 pts ± 0.10` takes 99.35 % to 99.75 %.
 |*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors.
-|*Mean downtime change* |read-only |Mean downtime per trial minus Base's. The heading adds the model's time unit when it has one. A negative value is less downtime.
+|*Change in time down per outage* |read-only |The mean time down per outage minus Base's, ± 2 standard errors. The heading adds the model's time unit when it has one. A negative value is shorter outages.
 |*Help* |button |Opens this section. *F1* opens it too.
-|*Copy* |button |Puts the whole comparison on the clipboard as text. Disabled until a run finishes.
+|*Copy* |button |Puts the whole comparison on the clipboard as text, with every measure of each scenario and the chosen one first. Each ± is 2 standard errors, as in the table. Disabled until a run finishes.
 |*Play before and after* |button |Plays the selected scenario as a story. See <<dialog-before-and-after,Before and After>>. Disabled for Base, for a scenario that did not run or made no difference, and for a stopped study.
 |*Run* |button |Runs Base and every scenario on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
@@ -48,6 +49,10 @@ did not run, for a row whose change made no difference, and for every row of a
 stopped study. The status bar confirms the write, and the caption adds that
 *Edit ▸ Undo* takes it back and that the other rows were measured before this
 change.
+
+The sentence above the table names a scenario as better only if its change is
+clear of the run-to-run noise: more than 2 standard errors from zero. If the
+trials cannot separate the best two scenarios, the sentence says so.
 
 No model open: the caption reads `Open a model first.` No scenario: it reads
 `Add a scenario first: pick a block and a change, or Add blank and type one.`

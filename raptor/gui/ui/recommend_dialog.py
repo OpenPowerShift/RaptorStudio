@@ -114,10 +114,12 @@ class RecommendDialog(QDialog):
         self._timer.timeout.connect(self._poll)
 
         intro = QLabel(
-            "Finds the blocks that cause the most system downtime, proposes one "
-            "change for each from the cause behind its outages, and tests every "
-            "change against this model with paired runs. Runs on a copy: the "
-            "model changes only when you press Apply.")
+            "Finds the blocks that cause the most system downtime (in the mission "
+            "phases, when the model has them; with capacity "
+            "analysis on, the most lost capacity), proposes one change for each "
+            "from the cause behind its outages, and tests every change against "
+            "this model with paired runs. Runs on a copy: the model changes only "
+            "when you press Apply.")
         intro.setWordWrap(True)
         inputs = self._build_inputs(win)
 
@@ -153,11 +155,15 @@ class RecommendDialog(QDialog):
         self._min_gain.setDecimals(3)
         self._min_gain.setSingleStep(0.05)
         self._min_gain.setSuffix(i18n.tr(" pts"))
-        self._min_gain.setSpecialValueText(i18n.tr("5 % of downtime"))
+        self._min_gain.setSpecialValueText(i18n.tr("5 % of the loss"))
         self._min_gain.setToolTip(
-            "Smallest availability gain called 'clearly helps'. The default is "
-            "a change that removes 5 % of the model's downtime; a real gain "
-            "below it is 'helps a little'. No verdict weighs cost.")
+            "Smallest gain called 'clearly helps', in the measure the changes "
+            "are judged on: availability, Reliability for a model with mission "
+            "phases, or the delivered capacity fraction with capacity analysis "
+            "on. The default is a change that removes 5 % of the downtime, the "
+            "failed missions, or the lost capacity that a change could win back; "
+            "a real gain below it is 'helps a little'. No verdict "
+            "weighs cost.")
         inputs = QHBoxLayout()
         inputs.addWidget(QLabel("Top drivers"))
         inputs.addWidget(self._top)
@@ -294,6 +300,13 @@ class RecommendDialog(QDialog):
     def _show(self, result: Any) -> None:
         from raptor.api.money import model_currency
         units = str(result.base.get("units") or "time units")
+        header = self.table.horizontalHeaderItem(2)
+        if header is not None:
+            header.setText(tr({
+                "capacity_weighted_availability": "Delivered capacity gain",
+                "reliability": "Reliability gain"}.get(result.metric, COLUMNS[2])))
+            header.setToolTip(tr("The paired gain in the measure the verdicts use, "
+                                 "± 1 standard error"))
         self.table.setRowCount(len(result.rows))
         for index, row in enumerate(result.rows):
             texts = (row["name"], row["verdict"], _gain_text(row),

@@ -144,6 +144,9 @@ class AnalysisDialog(QDialog):
     #: Whether a stopped job's partial result may be applied (the precision
     #: search keeps its last whole pass, which is a sound answer).
     apply_partial = False
+    #: what the caption must keep saying (applied; stopped early) when the
+    #: rest of it is written again
+    _standing = ""
 
     def __init__(self, win: Any) -> None:
         super().__init__(win)
@@ -288,6 +291,7 @@ class AnalysisDialog(QDialog):
         if self._job is not None:
             self._job.cleanup()
         self._applied.clear()
+        self._standing = ""
         self._job = AnalysisJob(_model_copy(self._win), work, first_label=self.FIRST_LABEL)
         self._revision = getattr(self._win, "_model_revision", 0)
         from raptor.gui.ui.run_eta import RunEstimate
@@ -362,6 +366,7 @@ class AnalysisDialog(QDialog):
                     + ("." if self.apply_partial else
                        ", so nothing here can be applied. Run again for a full answer.")
                     + "\n" + self.caption.text())
+                self._standing = self.caption.text().split("\n", 1)[0]
         self.sync_buttons()
 
     def model_changed_since_run(self) -> bool:
@@ -399,10 +404,11 @@ class AnalysisDialog(QDialog):
             return False
         self._applied.add(key)
         self.sync_buttons()
-        self.caption.setText(
+        self._standing = (
             f"Applied {label} (Edit ▸ Undo takes it back). The results were "
             "measured on the model before this change: run again to measure "
             "from the new one.")
+        self.caption.setText(self._standing)
         return True
 
     def _copy(self) -> None:

@@ -56,6 +56,8 @@ raptor whatif plant.rbds --change-file options.json --requirement 'system.ao>=0.
 
 `--precision` first finds how many trials give that precision for the model as it is, then uses that number for every scenario.
 
+Each `±` in the output is 2 standard errors, about 95 %. The measure that answers the model's question comes first: the delivered capacity fraction for a capacity model, reliability for a model with a mission phase, availability for other models.
+
 Every `--change` on the line belongs to *one* scenario. To compare several scenarios, list them in a file:
 
 [source,json]

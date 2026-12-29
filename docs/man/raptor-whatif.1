@@ -4,7 +4,7 @@ raptor\-whatif \- compare one or more changes with the open model
 .SH SYNOPSIS
 \fBraptor whatif\fR [\-h] [\-\-change PATH=VALUE] [\-\-name N] [\-\-note TEXT] [\-\-change\-file FILE] [\-n N] [\-\-precision P] [\-\-requirement EXPR] [\-\-seed N|new] [\-j N] [\-\-timeout DURATION] [\-\-progress {auto,bar,json,none}] [\-\-save FILE] [\-\-play PATH.html] [\-f {text,json}] MODEL
 .SH DESCRIPTION
-Run the model and each scenario with the same seed and compare them by paired trials: the same change costs far less noise than two independent batches. A scenario is the model plus a short list of PATH=VALUE changes; the model file is never modified.
+Run the model and each scenario with the same seed and compare them by paired trials. The error of each change is from the paired differences; the pairing itself often removes little of the noise, and the result says how much. A scenario is the model plus a short list of PATH=VALUE changes; the model file is never modified.
 .SH OPTIONS
 .SS Options
 .TP

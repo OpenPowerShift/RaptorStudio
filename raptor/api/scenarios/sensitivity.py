@@ -15,6 +15,8 @@ from typing import Any
 
 from raptor.api.distributions import scale_mean, scales_with_mean
 from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
+from raptor.api.scenarios.recommend import lost_capacity_elements
+from raptor.api.scenarios.runner import LABELS, trial_values
 
 #: How many block-derived inputs to offer before model-wide ones.
 DEFAULT_LIMIT = 12
@@ -333,8 +335,8 @@ def tornado(
         low_row = results[index] if index < len(results) else {}
         high_row = results[index + 1] if index + 1 < len(results) else {}
         index += 2
-        low = _effect(base_values, _values(_rows(workspace, low_row), metric))
-        high = _effect(base_values, _values(_rows(workspace, high_row), metric))
+        low = _effect(base, _rows(workspace, low_row), metric)
+        high = _effect(base, _rows(workspace, high_row), metric)
         swing = (abs(high[0] - low[0])
                  if high[0] is not None and low[0] is not None else None)
         # the swing's standard error: the two sides' errors combined, the
@@ -397,13 +399,16 @@ def _rows(workspace: Any, row: dict[str, Any]) -> list[dict]:
         return []
 
 
-def _effect(base: list[float], other: list[float]
+def _effect(base_rows: list[dict], other_rows: list[dict], metric: str
             ) -> tuple[float | None, float | None]:
-    n = min(len(base), len(other))
-    if n < 2:
+    """The mean paired change and its standard error (`runner.trial_values`
+    keeps trial i beside trial i when some trials lack the metric)."""
+    n = min(len(base_rows), len(other_rows))
+    base = trial_values(base_rows[:n], metric)
+    other = trial_values(other_rows[:n], metric)
+    if not base or not other:
         return None, None
-    deltas = [other[i] - base[i] for i in range(n)]
-    return _stat(deltas)
+    return _stat([b - a for a, b in zip(base, other, strict=True)])
 
 
 def _elasticity(item: Input, low: float | None, high: float | None,

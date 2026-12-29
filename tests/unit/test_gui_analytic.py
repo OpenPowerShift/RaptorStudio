@@ -874,3 +874,16 @@ def test_criticality_is_the_first_measure(qapp):
     known = [v for v in values if v is not None]
     assert known == sorted(known, reverse=True)
     dialog.close()
+
+
+def test_compute_after_a_fix_button_solved_is_not_an_earlier_answer(qapp):
+    """#801: a fix button solves as soon as its treatment is picked. Compute
+    then found that answer and called it "Shown from earlier"."""
+    _win, dialog = _dialog(qapp, "Lantern1")
+    dialog.show()
+    shown = dialog._result
+    assert dialog._pages.currentIndex() == 1
+    dialog.compute()
+    assert not dialog._busy and dialog._result is shown
+    assert "Shown from earlier" not in dialog._banner.text()
+    dialog.close()

@@ -1354,6 +1354,14 @@ class AnalyticDialog(QDialog):
         if key is None or result is None:
             return False
         self._cache.move_to_end(key)
+        if (result is self._result and self._pages.currentIndex() == 1
+                and not self._stale_shown):
+            # Already on screen: a fix button had just solved it, and
+            # Compute then said "Shown from earlier" of a new answer (#801).
+            if self._open_summary:
+                self._tabs.setCurrentWidget(self._tab_summary)
+            self._open_summary = False
+            return True
         self._stale_shown = False
         self._solved_revision = getattr(self._win, "_model_revision", 0)
         self._display(result)

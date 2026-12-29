@@ -232,12 +232,12 @@ def _rows(workspace: Any, row: dict[str, Any]) -> list[dict]:
 
 def _effect(base: list[dict], other: list[dict], key: str
             ) -> tuple[float | None, float | None]:
-    base_values = _values(base, key)
-    other_values = _values(other, key)
-    n = min(len(base_values), len(other_values))
-    if n < 2:
+    from raptor.api.scenarios.runner import trial_values
+    n = min(len(base), len(other))
+    base_values, other_values = trial_values(base[:n], key), trial_values(other[:n], key)
+    if not base_values or not other_values:
         return None, None
-    return _stat([other_values[i] - base_values[i] for i in range(n)])
+    return _stat([b - a for a, b in zip(base_values, other_values, strict=True)])
 
 
 def _caption(rows: list[dict[str, Any]]) -> str:
