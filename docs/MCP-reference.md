@@ -4994,6 +4994,7 @@ Parameter notes:
 | `caption` | string | yes |
 | `cut_short` | any | yes |
 | `judged_by` | string | yes |
+| `metric` | string | yes |
 | `note` | string | yes |
 | `rows` | array<any> | yes |
 | `schema` | string | yes |

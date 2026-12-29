@@ -347,6 +347,8 @@ class _Replay:
         self.start_stats = start_stats
         self.capacity = (CapacityTracker(capacity, start_stats)
                          if capacity is not None else None)
+        if self.capacity is not None and first_phase is not None:
+            self.capacity.enter_phase(first_phase)
         self.state: dict[Key, str] = {}
         self.since: dict[Key, float] = {}    # when each element entered its current state
         self.down: dict[Key, int] = {}       # elements down now -> when they went down (a counter)
@@ -550,6 +552,8 @@ class _Replay:
             comment = str(line.comment)
             if comment.startswith(PHASE_PREFIX):
                 self.phase = comment[len(PHASE_PREFIX):]
+                if self.capacity is not None:
+                    self.capacity.enter_phase(self.phase)
         elif line.name != "State_change":
             return
         elif line.action == "Red" and not self.red:
@@ -1935,6 +1939,7 @@ class AttributionFold:
         self.capacity_runs = 0
         self.capacity_lost: array = array("d")
         self.capacity_delivered: array = array("d")
+        self.capacity_unreachable: array = array("d")
         self.capacity_elements: dict[Key, _CapacityFold] = {}
         self.capacity_causes: dict[str, _RunningStat] = {}
         self.capacity_notes: list[str] = []
@@ -2146,6 +2151,7 @@ class AttributionFold:
             self.capacity_generated = float(cap.generated)
         self.capacity_lost.append(cap.lost_energy)
         self.capacity_delivered.append(cap.delivered_energy)
+        self.capacity_unreachable.append(cap.unreachable_energy)
         keys = set(cap.by_element) | set(cap.through_dependents)
         for key in keys:
             self._add_capacity_element(key, cap)
@@ -2278,6 +2284,7 @@ class AttributionFold:
             "generated": self.capacity_generated,
             "lost_energy": _stat(self.capacity_lost),
             "delivered_energy": _stat(self.capacity_delivered),
+            "unreachable_energy": _stat(self.capacity_unreachable),
             "elements": rows,
             "causes": {cause: stat.stat()
                        for cause, stat in sorted(self.capacity_causes.items())},

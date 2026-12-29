@@ -159,7 +159,7 @@ def test_a_capacity_model_is_judged_on_its_delivered_capacity_fraction():
         "capacity_weighted_availability": {"delta": {"mean": 0.00451, "sem": 0.000123}}}}
     assert "noise" in _caption([row])
     text = _caption([row], "capacity_weighted_availability")
-    assert text.startswith("Call-out gives the largest gain in delivered capacity fraction")
+    assert text.startswith("Call-out raises delivered capacity fraction by")
 
 
 # ---- the measure a comparison is judged on (#801) ------------------------------
@@ -198,12 +198,25 @@ def test_the_caption_claims_nothing_that_is_not_clear_of_the_noise():
                            "clear of the noise: +0.300 ± 0.10 points.")
     assert "Loud measured more, +0.500 ± 0.80 points, but more trials" in text
     # nothing clear, whatever the sign
-    assert "No scenario's change in availability is clear" in _caption(
-        [_entry("S", availability=(-0.001, 0.001))])
+    weak = _entry("S", availability=(-0.001, 0.001))
+    assert "No scenario's change in availability is clear" in _caption([weak, weak])
     # a clear loss beside an unclear gain is not "no change is clear"
     assert _caption([loud, bad]).startswith(
         "No scenario improves availability by more than the run-to-run noise; the best, Loud")
-    assert "the least harmful, Worse, changes it by -1.00 ± 0.20 points" in _caption([bad])
+    assert "the least harmful, Worse, changes it by -1.00 ± 0.20 points" in _caption([bad, bad])
+
+
+def test_one_scenario_is_not_spoken_of_as_several():
+    """#717/#818: "No scenario improves ...; the least harmful, X" of the
+    only scenario there was."""
+    from raptor.api.scenarios.runner import _caption
+    assert _caption([_entry("X", availability=(-0.01, 0.001))]) == (
+        "X lowers availability by 1.00 ± 0.20 points: more than the run-to-run noise.")
+    assert _caption([_entry("X", availability=(0.01, 0.001))]).startswith("X raises")
+    # no direction is claimed inside the noise
+    assert _caption([_entry("X", availability=(-0.001, 0.001))]) == (
+        "The change in availability with X, -0.100 ± 0.20 points, is within "
+        "the run-to-run noise.")
 
 
 def test_two_gains_the_trials_cannot_separate_are_not_ranked():
@@ -217,7 +230,7 @@ def test_a_small_trial_count_needs_the_t_test_too():
     from raptor.api.scenarios.runner import _caption
     row = _entry("S", availability=(0.01, 0.004))      # 2.5 SE, but on 3 trials
     row["metrics"]["availability"]["p_better"] = 0.935
-    assert "No scenario's change" in _caption([row])
+    assert "within the run-to-run noise" in _caption([row])
 
 
 def test_a_cut_in_time_down_is_the_gain_and_is_not_in_points():
@@ -319,11 +332,11 @@ def test_the_text_gives_two_standard_errors_and_says_so():
     assert "+1.00 pts ± 0.200" in text and "+2.00 pts ± 10.0" in text
     # the measure judged on comes first, and the sentence is about it
     assert text.index("Reliability") < text.index("Availability")
-    assert "No scenario's change in reliability is clear" in text
+    assert "The change in reliability with S" in text and "within the run-to-run" in text
     judged = "\n".join(comparison_lines(comparison, "availability"))
     assert judged.index("Availability") < judged.index("Reliability")
     assert caption_for(comparison, "availability") in judged
-    assert "S gives the largest gain in availability" in judged
+    assert "S raises availability by" in judged
 
 
 def test_a_phased_model_is_compared_on_reliability(tmp_path):
@@ -338,7 +351,7 @@ def test_a_phased_model_is_compared_on_reliability(tmp_path):
     comparison = compare(ws, mid, [Scenario("Good", ("block:Block1.fail_params=600,0,0",))],
                          trials=30, seed=3)
     assert comparison.metric == "reliability"
-    assert "gain in reliability" in comparison.caption
+    assert "Good raises reliability by" in comparison.caption
     from raptor.api.insight.change_story import read_changes
     assert [c.field for c in read_changes(ws, comparison)] == ["reliability"]
 
@@ -361,3 +374,12 @@ def test_recommend_text_groups_the_runs_and_rounds_money_one_way():
     assert "1,000 paired runs" in text
     assert [amount_words(v) for v in (-27577.6, 1200.0, 12.5, 0.0)] == [
         "-27,578", "1,200", "12.50", "0"]
+
+
+def test_the_variance_cut_is_given_for_each_scenario():
+    """#717: the first scenario's 8 % was printed as if for all of them."""
+    from raptor.api.scenarios.runner import Comparison, variance_cut_line
+    rows = [{"name": name, "metrics": {}, "variance_reduction": {"availability": cut}}
+            for name, cut in (("Third crew", 0.0805), ("Call-out", 0.0176))]
+    line = variance_cut_line(Comparison(trials=9, seed=1, base={}, rows=rows), ["availability"])
+    assert "8.05 % (Third crew)" in line and "1.76 % (Call-out)" in line

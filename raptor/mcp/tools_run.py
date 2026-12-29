@@ -1295,8 +1295,9 @@ async def what_if(
         # an error, not a success whose text says nothing ran: a pipeline
         # checking is_error took a bad change for a finished comparison
         raise ValueError(f"The scenario did not run: {failed}")
+    if " ± " in comparison.caption:              # the table's ± is 1 SE
+        comparison.caption += " The ± in this sentence is 2 SE."
     data = comparison.to_dict()
-    data["caption"] = comparison.caption = _what_if_caption(comparison)
     data["seed"] = comparison.seed or 0      # 0: Raptor 7's own, as `simulate`
     md = _what_if_markdown(comparison)
     if wanted is not None:
@@ -1398,33 +1399,6 @@ def _recommend_notes(result: Any, judged_by: str) -> list[str]:
         lines += ["", f"{len(flows)} changes were tested: one of them can "
                       "pass 2 SE by luck."]
     return lines
-
-
-def _what_if_caption(comparison: Any) -> str:
-    """The caption of a comparison with one scenario. The shared caption
-    speaks of several ("the least harmful, 2027 Q1 data pack")."""
-    from raptor.api.scenarios.runner import LABELS
-    row = comparison.rows[0]
-    if row.get("no_effect"):
-        return str(comparison.caption)
-    metric = (row.get("metrics") or {}).get(comparison.metric) or {}
-    delta = (metric.get("delta") or {}).get("mean")
-    sem = (metric.get("delta") or {}).get("sem")
-    if delta is None:
-        return str(comparison.caption)
-    label = LABELS.get(comparison.metric, comparison.metric).lower()
-    text = f"{comparison.cut_short} " if comparison.cut_short else ""
-    if abs(delta) < 1e-12:
-        return text + f"{row['name']} does not change {label} at this run count."
-    # both measures a comparison leads with are better when they are larger
-    text += (f"{row['name']} {'raises' if delta > 0 else 'lowers'} {label} by "
-             f"{100 * abs(delta):.3g} points")
-    if not sem:
-        return text + "."
-    ratio = abs(delta) / sem
-    return text + (f" (SE {100 * sem:.2g} points), {ratio:.1f} SE: "
-                   + ("more than the run-to-run noise." if ratio >= 2
-                      else "within the run-to-run noise."))
 
 
 def _what_if_markdown(comparison: Any) -> str:

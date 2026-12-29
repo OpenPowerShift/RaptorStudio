@@ -87,20 +87,25 @@ def _scaled(mean: float | None) -> tuple[float | None, float | None, float | Non
 
 def default_inputs(rbd: Any, attribution: dict[str, Any] | None = None,
                    limit: int = DEFAULT_LIMIT) -> list[Input]:
-    """The inputs worth screening, ranked by this run's downtime share."""
+    """The inputs worth screening, ranked by this run's downtime share, or
+    by its lost capacity share when it measured one: no part of a wind
+    turbine stops the farm, so by downtime they all tied at 0 and file order
+    chose (#717)."""
     blocks = [row for row in rbd.section("BLOCK_DATA").rows
               if str(row.get("ID", "0")) != "0"]
+    # no run to rank by: file order screened Utility_A, Generator, UPS
+    # and never the CRAC units the downtime came from
+    score = _own_downtime(rbd)
+    blocks.sort(key=lambda row: -score.get(str(row.get("ID")), 0.0))
     if attribution:
+        capacity = lost_capacity_elements(attribution)
+        share_of = "share" if capacity else "dtci"
         shares = {str(element.get("name")): (
-            (element.get("dtci") or {}).get("mean") or 0.0)
-            for element in attribution.get("elements") or []}
+            (element.get(share_of) or {}).get("mean") or 0.0)
+            for element in capacity or attribution.get("elements") or []}
+        # a stable sort: equal shares keep the order of their own downtime
         blocks.sort(key=lambda row: -shares.get(
             str(row.get("blockName") or ""), 0.0))
-    else:
-        # no run to rank by: file order screened Utility_A, Generator, UPS
-        # and never the CRAC units the downtime came from
-        score = _own_downtime(rbd)
-        blocks.sort(key=lambda row: -score.get(str(row.get("ID")), 0.0))
     inputs: list[Input] = []
     for row in blocks:
         inputs.extend(_block_inputs(row, limit - len(inputs)))
@@ -149,7 +154,9 @@ def screening(rbd: Any, inputs: Sequence[Input],
     available = len(default_inputs(rbd, attribution, limit=10_000))
     if len(inputs) >= available:
         return f"All {available} inputs that can be varied were screened."
-    how = ("by this run's downtime share" if attribution else
+    how = ("by this run's lost capacity share"
+           if attribution and lost_capacity_elements(attribution) else
+           "by this run's downtime share" if attribution else
            "by each block's own downtime from its failure and repair data, "
            "blocks the diagram does not back up first")
     return (f"Screened {len(inputs)} of the {available} inputs that can be varied, "
@@ -431,6 +438,7 @@ def _caption(rows: list[dict[str, Any]], metric: str,
         return "No input could be varied."
     top = usable[0]
     share = metric in _SHARE_METRICS
+    metric = _name(metric)
     # In the chart's own units: a share metric is drawn in percentage
     # points, and the caption printed the bare fraction beside it.
     swing = f"{100 * top['swing']:.3g} pts" if share else f"{top['swing']:.4g}"
@@ -443,6 +451,12 @@ def _caption(rows: list[dict[str, Any]], metric: str,
                 f"{base}): run more before acting on the order.")
     return (f"Of the inputs screened, {top['input']['name']} has the largest "
             f"swing on {metric} ({swing}{base}).")
+
+
+def _name(metric: str) -> str:
+    """The measure as the other tools name it, not its field."""
+    label = LABELS.get(metric, metric)
+    return label if label.isupper() else label.lower()
 
 
 #: Metrics that are shares, shown in percent and their swings in points.
@@ -458,7 +472,7 @@ def sensitivity_lines(result: dict[str, Any]) -> list[str]:
     share = result["metric"] in _SHARE_METRICS
     shown = (f"{100 * base['mean']:.5g} %" if result["metric"] in _SHARE_METRICS
              else f"{base['mean']:.6g}")
-    lines.append(f"Sensitivity of {result['metric']} (base {shown}), "
+    lines.append(f"Sensitivity of {_name(result['metric'])} (base {shown}), "
           f"{result['batches']} batches x {result['trials']} paired runs")
     for row in result["inputs"]:
         if row["swing"] is None:

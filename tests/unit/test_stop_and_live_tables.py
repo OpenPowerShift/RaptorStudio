@@ -207,3 +207,15 @@ def test_a_missed_target_is_reported_and_offers_more_trials(app, window):
 def test_more_trials_rounds_up_with_some_to_spare():
     from raptor.gui.widgets.stop_when import more_trials
     assert [more_trials(n) for n in (0, 95, 4276, 9_900_000)] == [0, 110, 4800, 0]
+
+
+def test_the_measure_chosen_on_the_overview_rewrites_its_line(app, window):
+    """#717: the row already held the new setting when the model reported it,
+    so the line under it kept speaking of the old measure."""
+    run(app, window, "WindFarm1.rbds", 30)
+    page = window._results._stop_when
+    before = page.status.text()
+    page.measure.setCurrentIndex(page.measure.findData("system.capacity"))
+    assert page.setting()["metric"] == "system.capacity"
+    assert page.status.text() != before
+    assert "elivered capacity" in page.status.text()

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
+from raptor.gui.i18n import tr
 from raptor.gui.ui.analysis_dialog import study_seed
 from raptor.gui.ui.window_support import FolderJob
 
@@ -68,10 +69,10 @@ class RecommendJob(FolderJob):
 
 def _gain_text(row: dict[str, Any]) -> str:
     gain = row["gain"]
-    if gain["availability"] is None:
+    if gain["mean"] is None:
         return "—"
     chance = gain["p_better"]
-    return (f"{100 * gain['availability']:+.3g} pts ± {100 * (gain['sem'] or 0):.2g}"
+    return (f"{100 * gain['mean']:+.3g} pts ± {100 * (gain['sem'] or 0):.2g}"
             f"  (P better {100 * (chance if chance is not None else 0.5):.0f} %)")
 
 
@@ -83,7 +84,7 @@ def _downtime_text(row: dict[str, Any], units: str) -> str:
 
 def _cost_text(row: dict[str, Any], currency: str = "$") -> str:
     from raptor.api.insight.axes import with_currency
-    from raptor.api.scenarios.recommend import amount_words
+    from raptor.api.scenarios.recommend import amount_words, cost_error
     cost = row["cost"]
     parts = []
     if cost["unit"] is not None:
@@ -93,7 +94,8 @@ def _cost_text(row: dict[str, Any], currency: str = "$") -> str:
         # a signed change: "+$1,200" / "-$300"
         sign = "-" if change < 0 else "+"
         parts.append(f"run cost {sign}"
-                     + with_currency(amount_words(abs(change)), currency))
+                     + with_currency(amount_words(abs(change)), currency)
+                     + cost_error(cost))
     return "; ".join(parts) or (cost["note"] or "unknown")
 
 
@@ -115,8 +117,8 @@ class RecommendDialog(QDialog):
         self._timer.timeout.connect(self._poll)
 
         intro = QLabel(
-            "Finds the blocks that cause the most system downtime (in the mission "
-            "phases, when the model has them; with capacity "
+            "Finds the blocks that cause the most system downtime (in a model with "
+            "mission phases, the most outages in those phases; with capacity "
             "analysis on, the most lost capacity), proposes one change for each "
             "from the cause behind its outages, and tests every change against "
             "this model with paired runs. Runs on a copy: the model changes only "

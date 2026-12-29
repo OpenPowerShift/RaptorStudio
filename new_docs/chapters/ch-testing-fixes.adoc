@@ -119,7 +119,7 @@ difference*.
 A gain is real when it is more than about 2 SE from zero. It pays when
 the saving minus the cost is more than about 2 SE above zero. With
 several changes, ask for a little more, because one of many can pass
-2 SE by chance: Recommend uses about 2.4 SE for four changes.
+2 SE by chance: Recommend uses about 2.24 SE for four changes.
 
 A change in a fraction is given in *points*: one point is 0.01, so a
 gain of 0.451 points takes 97.311 % to 97.762 %. For the energy, 0.01
@@ -135,40 +135,36 @@ $795.
 
 [[fig-windfarm9-recommend]]
 .Recommend: a change for each top driver, tested
-image::windfarm9-recommend.png["The Recommend changes window after the run: Top drivers 3, Trials 1,000, Material gain 5 % of downtime. The table has the columns Change, Measured effect, Availability gain, Downtime a run and Cost, with four rows: Substation_TX: halve the repair time, clearly helps, +0.0451 pts ± 0.0056 (P better 100 %), 39.5 hours less a run, run cost -$10,097; Grid_Connection: halve the repair time, clearly helps, +0.045 pts ± 0.0074 (P better 100 %), 39.5 hours less a run, run cost -$27,577.6; Substation_TX: a part that lasts twice as long, clearly helps, +0.0389 pts ± 0.0064 (P better 100 %), 34.1 hours less a run, run cost -$121,926; Feeder_B: halve the repair time, may help; run more trials, +0.00447 pts ± 0.0074 (P better 73 %), 3.91 hours less a run, run cost -$23,917.6. The caption under the table starts: Clearly helps: Substation_TX: halve the repair time, availability +0.0451 points (± 0.0056), downtime 39.5 hours less a run. 2 more change(s) clearly help. Measured, not priced: weigh each gain against its cost. The bar under it says: Done: 4 change(s) tested, 1,000 paired trials each. The buttons are Help, Apply, Copy, Play before and after, Run, Stop and Close."]
+image::windfarm9-recommend.png["The Recommend changes window after the run: Top drivers 3, Trials 1,000, Material gain 5 % of the loss. The table has the columns Change, Measured effect, Delivered capacity gain, Downtime a run and Cost, with four rows, each of which helps a little: Substation_TX: halve the repair time, +0.0495 pts ± 0.011 (P better 100 %), 39.5 hours less a run, run cost -$10,097 ± 76,457; Substation_TX: a part that lasts twice as long, +0.0465 pts ± 0.011 (P better 100 %), 34.1 hours less a run, run cost -$121,926 ± 78,044; Grid_Connection: halve the repair time, +0.0441 pts ± 0.012 (P better 100 %), 39.5 hours less a run, run cost -$27,578 ± 83,551; Feeder_A: halve the repair time, +0.0375 pts ± 0.012 (P better 100 %), 2.31 hours more a run, run cost -$68,295 ± 84,367. The caption under the table starts: No change removes 5 % or more of the lost capacity. The largest real gain is small: Substation_TX: halve the repair time, delivered capacity fraction +0.0495 points (± 0.011), downtime 39.5 hours less a run. The bar under it says: Done: 4 change(s) tested, 1,000 paired trials each. The buttons are Help, Apply, Copy, Play before and after, Run, Stop and Close."]
 
-Recommend takes the blocks that start the most *system downtime*
-(<<ch-drivers>>). For each, it tests one fixed step against the main
-cause of its outages, for example half the repair time or one more
-spare. *Clearly helps* means that the gain is real and removes at least
-5 % of the system downtime. No verdict weighs cost.
+This model has capacity analysis on, so Recommend takes the blocks that
+lose the most *capacity* (<<ch-drivers>>), and judges each change on the
+*delivered capacity fraction*. For a model without capacity analysis, it
+uses the system downtime and the availability; for a model with mission
+phases, the outages in those phases and the reliability. For each block, it tests
+one fixed step against the main cause of the loss, for example half the
+repair time or one more spare. *Clearly helps* means that the gain is
+real and removes at least 5 % of the lost capacity. *Helps a little*
+means that the gain is real but smaller. No verdict weighs cost.
 
-Three changes *clearly help*: a shorter transformer repair (+0.0451
-availability points, SE 0.0056), a shorter grid repair, and a
-transformer that lasts twice as long. *Downtime a run* is the system
-downtime saved in a ten-year trial. *Cost* is the change in a trial's
-grand total, lost energy included. The screen gives no SE for it, but
-here the SE of a grand total is about $85,000, so these costs are
-noise.
+All four changes *help a little*. The best is a shorter transformer
+repair: +0.0495 points (SE 0.011), or 4.3 whole-farm hours a year,
+$3,900. *Downtime a run* is the system downtime saved in a ten-year
+trial. For Feeder_A it shows no saving, because the farm still exports
+through the other feeder: the gain is in the energy only. *Cost* is the
+change in a trial's grand total, lost energy included, with its SE.
+Each cost is less than 2 SE from zero: noise.
 
-Two things limit this answer for Hillside:
+One thing limits this answer for Hillside: *Recommend changes one block
+at a time.* The transformer, the grid and a feeder each lose about 3 %
+of the lost energy, more than any one turbine part. But the 12
+turbines together lose most of it. No change to one gearbox or one
+pitch drive can show that. Recommend also proposes only fixed steps to
+the main cause, so it does not find the priority call-out, which acts on
+all the turbines at the same time.
 
-* *Recommend sees only what stops the whole farm.* Only the grid
-  connection and the transformer do that: about 8 + 8 = 16 hours a year
-  (by hand; the Availability card gives 0.001819 × 8,760 = 15.9 h). A
-  feeder fault cuts off six turbines, 6 whole-farm hours a year each,
-  but the farm still exports through the other feeder. The other 220 h
-  are lost one turbine or one feeder at a time, and Recommend cannot see
-  them. Feeder_B is in the list only because the turbine parts score
-  zero; its gain is noise. So Recommend never proposes a change to the
-  crews or the crane.
-* *The verdict is on availability,* the share of the time that the farm
-  sends any energy: the wrong measure for an owner who sells energy
-  (<<ch-weaklink>>).
-
-So use Recommend to find levers, and read their gains in your own
-measure. Halving the transformer repair saves 39.5 h of system downtime
-in a ten-year trial: 4 whole-farm hours a year, or $3,600.
+So use Recommend to find levers in single blocks. To test a change to a
+family of parts, use *What If*.
 
 ==== What If
 
@@ -300,13 +296,15 @@ the swings as a *tornado*, widest at the top.
 
 [[fig-windfarm9-sensitivity]]
 .Which inputs move the energy
-image::windfarm9-sensitivity.png["The Sensitivity window: Metric Delivered capacity fraction, Inputs 10, Trials 200. A tornado with the labels worse to the left and better to the right; light bars are the input at its low value, dark at its high value, hollow not distinguishable from no effect. Ten rows, widest first: Grid_Connection repair swing 0.161 pts, Substation_TX life 0.145, Substation_TX repair 0.143, Feeder_B repair 0.112, Feeder_A life 0.111, Feeder_B life 0.111, Grid_Connection life 0.111, Feeder_A repair 0.102, and Pitch_01 repair 0.0345 and Pitch_01 life 0.0193, both hollow. The caption says: Of the inputs screened, Grid_Connection repair has the largest swing on capacity_weighted_availability (0.161 pts from a base of 97.32 %). One-at-a-time: each input is shown alone. It cannot show interactions between inputs. Screened 10 of the 177 inputs that can be varied, chosen by this run's downtime share; ask for more to screen the rest."]
+image::windfarm9-sensitivity.png["The Sensitivity window: Metric Delivered capacity fraction, Inputs 10, Trials 200. A tornado with the labels worse to the left and better to the right; light bars are the input at its low value, dark at its high value, hollow not distinguishable from no effect. Ten rows, widest first: Grid_Connection repair swing 0.161 pts, Substation_TX life 0.145, Substation_TX repair 0.143, Feeder_B repair 0.112, Feeder_A life 0.111, Feeder_B life 0.111, Grid_Connection life 0.111, Feeder_A repair 0.102, Gearbox_08 life 0.092, and Gearbox_08 repair 0.0628, hollow. The caption says: Of the inputs screened, Grid_Connection repair has the largest swing on delivered capacity fraction (0.161 pts from a base of 97.32 %). One-at-a-time: each input is shown alone. It cannot show interactions between inputs. Screened 10 of the 177 inputs that can be varied, chosen by this run's lost capacity share; ask for more to screen the rest."]
 
-The window chose its 10 inputs by their share of the system downtime:
-the grid connection, the transformer, the feeders, then Pitch_01. The
-widest bar, the grid repair, swings 0.161 points (14 whole-farm hours a
+The window chose its 10 inputs by their share of the lost capacity in
+the last run: the transformer, the grid connection, the feeders, then
+Gearbox_08. (Without capacity analysis, it uses the share of the system
+downtime.) The widest bar, the grid repair, swings 0.161 points (14 whole-farm hours a
 year). The network operator does that repair, so it is a risk to watch,
-not a lever. The hollow Pitch_01 bars cannot be told from no effect.
+not a lever. The hollow bar, the Gearbox_08 repair, cannot be told from
+no effect.
 
 Sensitivity varies lives, repairs, maintenance intervals, stocks, pools
 and resources. It never varies a delay or a rate, so it cannot find the
@@ -367,10 +365,8 @@ of the system downtime, but the crew wait is the change that pays.
 * *The crews' other work.* The model's crews only repair. Real crews
   also drive, service and inspect, so they queue a little more, but
   not enough for a third crew to give 198 h.
-* *The tools.* Recommend judges on availability and gives no SE for its
-  cost. The line under *Stop early when* on the *Overview* does not
-  change when you change the measure there, so choose it in the *Run*
-  tab (issue #717). Sensitivity skips delays and rates (issue #719).
+* *The tools.* Recommend changes one block at a time. Sensitivity skips
+  delays and rates (issue #719).
 * *One at a time.* *Sensitivity* cannot show inputs that matter only
   together.
 * *Constant wind,* as in <<ch-capacity>>.
@@ -380,14 +376,14 @@ of the system downtime, but the crew wait is the change that pays.
 
 . A colleague writes "a third crew gives back 0.2 hours a year". What
   should the board paper say?
-. Recommend says that halving the transformer repair *clearly helps*.
+. Recommend says that halving the transformer repair *helps a little*.
   Is that a reason to fund it? How much energy is it worth a year?
 . At 9 h, up to what price a crew job does the priority call-out pay?
 . In *What If*, test the call-out and the monitoring together: one row,
   with both changes separated by `;`. Before you run, predict: is the
   gain more than, equal to, or less than the sum of the two?
-. Why is no gearbox in the *Sensitivity* tornado? How do you test the
-  gearbox family?
+. Why is only one gearbox in the *Sensitivity* tornado? How do you test
+  the gearbox family?
 
 
 .Answers
@@ -395,10 +391,10 @@ of the system downtime, but the crew wait is the change that pays.
 ====
 . *An upper limit, not a gain:* less than 2.4 h a year (the mean plus
   2 SE), worth at most $2,200 a year, for $180,000.
-. *No, not alone.* Recommend measures availability and does not weigh
-  cost. The change saves 39.5 h of system downtime in a ten-year trial:
-  4 whole-farm hours a year, or $3,600. A faster transformer repair
-  pays only if it costs less than that.
+. *No, not alone.* The gain is real, but Recommend does not weigh cost.
+  +0.0495 points is 0.000495 × 8,760 = 4.3 whole-farm hours a year, or
+  $3,900. A faster transformer repair pays only if it costs less than
+  that.
 . *About $690 a job.* 39.5 h × $907 = $35,800 a year, ÷ 52 jobs = $690.
   With a margin of 2 SE ($1,900 a year), about $650.
 . *About the sum.* The run gives +0.673 points ± 0.024: 58.9 whole-farm
@@ -406,9 +402,9 @@ of the system downtime, but the crew wait is the change that pays.
   1 SE: noise. The two act on different jobs, so they add. When two
   parts of one turbine are down at the same time, the farm loses that
   energy once, but that overlap is under 1 h a year.
-. *Sensitivity chooses its inputs by their share of the system
-  downtime, and no turbine part stops the whole farm.* Also, one gearbox
-  is 1/12 of the family. Link the 12 gearboxes to a rate
+. *Sensitivity screens 10 inputs, in the order of the lost capacity of
+  each single block.* The 12 gearboxes have about the same share, and
+  chance puts Gearbox_08 first. One gearbox is 1/12 of the family. Link the 12 gearboxes to a rate
   (*Gearbox_scale* already sets their life, <<ch-big-models>>), and
   test the rate with *What If*.
 ====
@@ -466,8 +462,9 @@ An AI assistant uses the MCP tools `recommend_changes`, `what_if` and
 
 * Set the stop-early target, and read the margin of a run before you
   compare.
-* *Recommend* tests a fixed step for each top driver of the system
-  downtime. It cannot see a loss that never stops the whole system.
+* *Recommend* tests a fixed step for each top driver: of the lost
+  capacity, or of the system downtime without capacity analysis. It
+  changes one block at a time, so it cannot see the effect of a family.
 * *What If* compares changes on paired trials. Read the gain in the
   owner's measure, with its SE.
 * A gain within 2 SE of zero is not a result, but its upper limit can

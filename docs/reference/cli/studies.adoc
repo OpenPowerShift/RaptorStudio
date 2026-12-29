@@ -56,7 +56,7 @@ raptor whatif plant.rbds --change-file options.json --requirement 'system.ao>=0.
 
 `--precision` first finds how many trials give that precision for the model as it is, then uses that number for every scenario.
 
-Each `±` in the output is 2 standard errors, about 95 %. The measure that answers the model's question comes first: the delivered capacity fraction for a capacity model, reliability for a model with a mission phase, availability for other models.
+Each `±` in the output is 2 standard errors, about 95 %. The measure that answers the model's question comes first: the delivered capacity fraction for a capacity model, reliability for a model with a mission phase or with events only, availability for other models.
 
 Every `--change` on the line belongs to *one* scenario. To compare several scenarios, list them in a file:
 
@@ -201,7 +201,7 @@ Use it for models that differ in structure. It prints means with no standard err
 [[cli-recommend]]
 == raptor recommend
 
-Finds the blocks that cause the most downtime, proposes one change for each, and tests every change.
+Finds the blocks that cause the most downtime, proposes one change for each, and tests every change. In a model with a mission phase, the blocks that start the most outages in the mission phases come first, and the changes are judged on reliability. With capacity analysis, the blocks that lose the most capacity come first.
 
 // BEGIN GENERATED recommend
 [source,console]
@@ -224,7 +224,7 @@ raptor recommend [options] MODEL
 |`--workspace` `DIR` |The folder that holds `--run`, as raptor run `--workspace` and raptor explain `--workspace` keep it.
 |`--top` `N` |How many top drivers get a change (default 3).
 |`-n`, `--trials` `N` |Runs per change (default: the model's own).
-|`--min-gain` `POINTS` |Smallest availability gain, in points, called 'clearly helps' (default: removing 5 % of Base's downtime).
+|`--min-gain` `POINTS` |Smallest gain, in points of the measure judged (availability, reliability or the delivered capacity fraction), called 'clearly helps' (default: removing 5 % of the downtime, the failed missions, or the lost capacity that a change could win back).
 |`--seed` `N\|new` |Salt every random stream (default: the fixed seed 'raptor run' uses, so the numbers match a plain run).
 |`-j`, `--jobs` `N` |Cores to run on (default 1). Any 2 or more give the same numbers; they differ, equally validly, from 1.
 |`--timeout` `DURATION` |Stop the study after DURATION, e.g. 90s, 10m (default 30m); what it measured by then is reported and marked partial.

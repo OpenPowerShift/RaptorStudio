@@ -690,7 +690,10 @@ stem:["lost"_e = sum_t L(t) dot w_e / (sum_j w_j)]
 
 At every instant the lost flow is shared among the elements that were
 down, in proportion to their *standalone capacity contribution* stem:[w].
-Shares sum to the engine's own lost flow, every run. Reported pooled over
+Shares sum to the engine's own lost flow, every run. The part of
+stem:[L(t)] that is lost with every element up (a phase in which the model
+delivers less, or a capacity below the generated flow) belongs to no
+element, and is shown as _(no single element)_. Reported pooled over
 the runs, like DTCI: the element's lost energy summed over every run, over
 all lost energy summed over every run, with the delta-method SEM.
 

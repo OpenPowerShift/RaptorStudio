@@ -61,7 +61,8 @@ def test_lost_flow_avoided_carries_the_paired_standard_error():
         "lost_flow": {"delta": {"mean": -21.69, "sem": 6.3}, "p_better": 0.99}}}
     row = recommend._row(
         recommend.Proposal("P", "B", "repair", "repair", ("block:B.x=1",)),
-        entry, [], None, {"confidence": 0.95, "min_gain": 0.0})
+        entry, [], None, {"confidence": 0.95, "min_gain": 0.0,
+                             "metric": "availability"})
     assert row["gain"]["lost_flow_avoided"] == 21.69
     assert row["gain"]["lost_flow_sem"] == 6.3
 
@@ -228,26 +229,9 @@ def test_one_scenario_is_not_the_least_harmful(server):
                       changes=[f"block:{block}.fail_params=500,50"])
     assert data["seed"] == 0                  # as `simulate` gives it
     assert "least harmful" not in text and "No scenario" not in text
-    assert data["caption"].startswith("Data pack ") and data["caption"] in text
+    assert "Data pack" in data["caption"] and data["caption"] in text
+    assert (" ± " in data["caption"]) == ("is 2 SE." in data["caption"])
     assert "Change (± 1 SE)" in text
-
-
-@pytest.mark.parametrize("delta, sem, words", [
-    (-0.00101, 0.000271, "lowers delivered capacity fraction by 0.101 points "
-                         "(SE 0.027 points), 3.7 SE: more than"),
-    (0.0001, 0.0002, "raises delivered capacity fraction by 0.01 points "
-                     "(SE 0.02 points), 0.5 SE: within"),
-    (0.0, 0.0, "does not change delivered capacity fraction"),
-])
-def test_the_caption_gives_the_direction_and_the_noise(delta, sem, words):
-    from types import SimpleNamespace
-
-    from raptor.mcp.tools_run import _what_if_caption
-    key = "capacity_weighted_availability"
-    comparison = SimpleNamespace(
-        metric=key, cut_short=None, caption="shared",
-        rows=[{"name": "Pack", "metrics": {key: {"delta": {"mean": delta, "sem": sem}}}}])
-    assert words in _what_if_caption(comparison)
 
 
 # ---- 7 is in test_api_estimate.py; 8 and 9: version and paths -----------------

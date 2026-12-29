@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
+from raptor.api.scenarios.runner import FRACTIONS, LABELS
 from raptor.api.scenarios.stopping import t_critical
 
 METRICS = ("availability", "reliability", "mdt")
@@ -636,8 +637,8 @@ def _caption(recommended: dict[str, Any] | None, target: float | None,
     def show(value: float | None) -> str:
         if value is None:
             return "unknown"
-        return f"{100 * value:.4g} %" if metric == "availability" else f"{value:.5g}"
-    text = (f"{lead}: {stocks} — {metric} {show(recommended['mean'])} "
+        return f"{100 * value:.4g} %" if metric in FRACTIONS else f"{value:.5g}"
+    text = (f"{lead}: {stocks} — {LABELS.get(metric, metric).lower()} {show(recommended['mean'])} "
             f"({bound_name} {show(bound)})")
     if target is not None:
         text += f" against a target of {show(target)}"

@@ -2294,6 +2294,9 @@
    "judged_by": {
     "type": "string"
    },
+   "metric": {
+    "type": "string"
+   },
    "note": {
     "type": "string"
    },
@@ -2323,6 +2326,7 @@
    "caption",
    "cut_short",
    "judged_by",
+   "metric",
    "note",
    "rows",
    "schema",

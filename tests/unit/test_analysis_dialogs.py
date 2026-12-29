@@ -455,7 +455,7 @@ def test_what_if_offers_the_measure_and_every_surface_follows_it(tmp_path):
         _run(dlg)
         assert dlg._measure.currentData() == "reliability"
         assert dlg.table.horizontalHeaderItem(1).text() == "Reliability"
-        assert "in reliability" in dlg.caption.text()
+        assert " reliability " in dlg.caption.text()
         table = dlg.table.item(1, 2).text()
         copied = next(ln for ln in dlg.result_text().split("Better pump", 1)[1].splitlines()
                       if "Reliability" in ln)
@@ -469,7 +469,7 @@ def test_what_if_offers_the_measure_and_every_surface_follows_it(tmp_path):
         assert dlg._job is job
         assert dlg.table.horizontalHeaderItem(1).text() == "Availability"
         assert dlg.table.currentRow() == 1
-        assert "in availability" in dlg.caption.text()
+        assert " availability " in dlg.caption.text()
         assert dlg.caption.text().splitlines()[0] in dlg.result_text()
         # the time down is in the model's unit, not in points, and lower is better
         dlg._measure.setCurrentIndex(dlg._measure.findData("mdt"))
@@ -515,6 +515,32 @@ def test_an_edited_scenario_has_no_result_to_apply(win):
     assert dlg.selection() is None and not dlg._apply_btn.isEnabled()
     dlg.scenarios.item(0, 1).setText("block:Pump.fail_params=2,500,0")
     assert dlg.selection() is not None and dlg._apply_btn.isEnabled()
+    dlg.close()
+
+
+def test_the_metric_box_keeps_the_notes_and_leads_the_story(win):
+    from raptor.api.scenarios.runner import LABELS
+    from raptor.gui.ui import whatif_dialog
+    assert whatif_dialog.MEASURES == LABELS
+    dlg = win._open_whatif_dialog()
+    dlg.add_scenario("Faster", ["block:Pump.repair_params=1,0,0"])
+    dlg._trials.setValue(12)
+    _run(dlg)
+    assert any("2 standard errors" in label.text() and not label.isHidden()
+               for label in dlg.findChildren(whatif_dialog.QLabel)
+               if label is not dlg.caption)
+
+    def choose(key):
+        dlg._measure.setCurrentIndex(dlg._measure.findData(key))
+        dlg._measure_chosen(0)
+    choose("mdt")
+    assert dlg._selected_change().field == "mdt"
+    assert dlg.apply_selected()
+    choose("availability")
+    assert dlg._selected_change().field == "availability"
+    text = dlg.caption.text()
+    assert text.startswith("Applied Faster") and "availability" in text
+    win._undo_stack.undo()
     dlg.close()
 
 

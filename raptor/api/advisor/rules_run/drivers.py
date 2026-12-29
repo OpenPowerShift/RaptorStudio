@@ -351,7 +351,9 @@ def _capacity_rows(ctx: RunContext) -> list[dict]:
                 for e in attribution.get("elements") or []}
     rows = []
     for row in (attribution.get("capacity") or {}).get("elements") or []:
-        if (row.get("share", {}).get("mean") or 0.0) <= 0.0:
+        # flow no element could have delivered (a solar farm's nights) has
+        # no element to name
+        if (row.get("share", {}).get("mean") or 0.0) <= 0.0 or row["kind"] == "system":
             continue
         merged = dict(row)
         merged["dtci"] = (downtime.get((row["kind"], row["id"])) or {}).get(
@@ -397,6 +399,13 @@ def delivered_fraction(ctx: RunContext) -> Iterable[Finding]:
 def capacity_vs_downtime(ctx: RunContext) -> Iterable[Finding]:
     """The many-parallel-units case from issue #256: an element can be down
     for a long time and cost little flow, or the other way round."""
+    capacity = (ctx.attribution or {}).get("capacity") or {}
+    lost, beyond = (float((capacity.get(key) or {}).get("mean") or 0.0)
+                    for key in ("lost_energy", "unreachable_energy"))
+    if beyond > 0.05 * lost:
+        # every element's share is small beside a loss that is no element's,
+        # so a small share says nothing about the element
+        return
     for row in _capacity_rows(ctx)[:5]:
         cap = row["share"]["mean"] or 0.0
         time = row["dtci"]["mean"] or 0.0

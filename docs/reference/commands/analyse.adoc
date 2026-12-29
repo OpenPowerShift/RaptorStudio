@@ -51,7 +51,7 @@ Available:: When the model has no errors, no run is in progress and no stepped r
 Undo:: *Apply* is one undo step.
 Terminal:: `raptor recommend MODEL`
 
-Opens <<dialog-recommend,Recommend changes>>. It finds the blocks that cause the most downtime, proposes one change for each from the cause of its outages, and tests every change.
+Opens <<dialog-recommend,Recommend changes>>. It finds the blocks that cause the most downtime (in a model with mission phases, the most outages in those phases; with capacity analysis on, the most lost capacity), proposes one change for each from the cause of its outages, and tests every change.
 
 Use it when you do not yet know what to change. It measures the gain and shows the cost, but it does not decide whether the change is worth the price.
 

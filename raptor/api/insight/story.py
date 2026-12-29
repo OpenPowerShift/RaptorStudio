@@ -579,7 +579,7 @@ def _sections(per_run: list[dict], attribution: dict | None, has_capacity: bool,
     if has_capacity:
         capacity = (attribution or {}).get("capacity") or {}
         rows = capacity.get("elements") or []
-        top = rows[0] if rows else None
+        top = next((row for row in rows if row["kind"] != "system"), None)
         delivered = _fmt(
             _mean(_values(per_run, "capacity_weighted_availability")) or 0.0,
             "capacity_weighted_availability", "")

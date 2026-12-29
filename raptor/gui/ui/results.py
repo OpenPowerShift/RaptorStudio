@@ -2262,11 +2262,18 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
     def set_stop_when(self, setting: dict) -> None:
         """The model's *Stop early when*, wherever it was changed."""
-        if setting == self._stop_when.setting():
+        if setting != self._stop_when.setting():
+            self._stop_when.show_setting(setting)
+        elif setting == self._stop_when_said:
             return
-        self._stop_when.show_setting(setting)
+        # changed in this row itself, the row already holds the setting: only
+        # the figures beside it are of the old one (#717)
+        self._stop_when_said = dict(setting)
         self._show_margins()
         self._show_precision()
+
+    #: the setting the margins and the precision line were last written for
+    _stop_when_said: dict | None = None
 
     #: per card: its key, its mean and standard error, how to write them
     _margins: list[tuple[str, Any, Any]] = []

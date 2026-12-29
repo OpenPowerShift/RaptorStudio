@@ -71,6 +71,7 @@ class Comparison:
     seed: int | None
     base: dict[str, Any]
     rows: list[dict[str, Any]]
+    #: the first scenario's; each row carries its own `variance_reduction`
     variance_reduction: dict[str, float | None] = field(default_factory=dict)
     requirements: list[dict[str, Any]] = field(default_factory=list)
     caption: str = ""
@@ -488,6 +489,8 @@ def _lead(rows: list[dict[str, Any]], metric: str = "availability") -> str:
         lead = (f"No scenario changes {name} against Base"
                 if len(usable) > 1 else f"{best['name']} does not change {name}")
         return lead + " at this run count." + note
+    if len(usable) == 1:
+        return _only(best, metric, name)
     clear = [row for row in measured if _is_clear(row, metric)]
     better = [row for row in clear if gain(row) > 0]
     if better:
@@ -503,6 +506,17 @@ def _lead(rows: list[dict[str, Any]], metric: str = "availability") -> str:
                 f"{change_text(best, metric)}." + note)
     return (f"No scenario improves {name}; the least harmful, "
             f"{best['name']}, changes it by {change_text(best, metric)}." + note)
+
+
+def _only(row: dict[str, Any], metric: str, name: str) -> str:
+    """The sentence for a single scenario: "the least harmful" of one read
+    as a choice of several."""
+    change = change_text(row, metric)
+    if not _is_clear(row, metric):
+        return (f"The change in {name} with {row['name']}, {change}, is "
+                "within the run-to-run noise.")
+    return (f"{row['name']} {'lowers' if change.startswith('-') else 'raises'} "
+            f"{name} by {change.lstrip('+-')}: more than the run-to-run noise.")
 
 
 def _winner(better: list[dict[str, Any]], best: dict[str, Any], metric: str,
@@ -620,9 +634,21 @@ def _metric_line(metric: dict[str, Any], label: str, fraction: bool) -> str:
     return f"  {label:<{_LABEL_WIDTH}} {shown:>14}   {change}{error}{chance_text}"
 
 
-def variance_cut_line(comparison: Any, keys: Sequence[str]) -> str:
+def variance_cut_line(comparison: Any, keys: Sequence[str],
+                      lead: str | None = None) -> str:
     """The pairing cut for the metrics shown, each named: one number read as
-    every metric's answer when it was availability's alone."""
+    every metric's answer when it was availability's alone.
+
+    With several scenarios it is each scenario's cut in the measure judged
+    (`lead`): the first scenario's 8 % read as the answer for all (#717)."""
+    lead = lead or str(getattr(comparison, "metric", "availability"))
+    each = [(row["name"], cut) for row in getattr(comparison, "rows", None) or []
+            if (cut := (row.get("variance_reduction") or {}).get(lead)) is not None]
+    if len(each) > 1:
+        label = LABELS.get(lead, lead)
+        return (f"Pairing cut the variance of the change in "
+                f"{label if label.isupper() else label.lower()} by "
+                + ", ".join(f"{pct(cut)} ({name})" for name, cut in each) + ".")
     cuts = getattr(comparison, "variance_reduction", None) or {}
     parts: list[str] = []
     for key in keys:
@@ -670,7 +696,7 @@ def comparison_lines(comparison: Any, metric: str | None = None) -> list[str]:
              if any((((row.get("metrics") or {}).get(key) or {})
                      .get("value") or {}).get("mean") is not None
                     for row in comparison.rows)]
-    cut_line = variance_cut_line(comparison, shown)
+    cut_line = variance_cut_line(comparison, shown, lead)
     if cut_line:
         lines.append(f"\n{cut_line}")
     for requirement in comparison.requirements:
