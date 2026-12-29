@@ -104,7 +104,7 @@ class AutosaveMixin(_Base):
         if getattr(self, "_window_serial", 1) > 1:
             return
         # A load is in progress (its indicator pumps the event loop, so
-        # this 600 ms startup timer can come due mid-load, before the new
+        # this startup timer can come due mid-load, before the new
         # model is assigned): look again once it has finished.
         if getattr(self, "_loading_model", False):
             QTimer.singleShot(600, self._check_recovery)

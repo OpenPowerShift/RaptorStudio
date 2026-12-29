@@ -151,9 +151,8 @@ def _isolated_recovery_copy(tmp_path_factory):
     """Point `MainWindow`'s crash-recovery copy at this session's own temp
     directory.
 
-    The real path is one fixed file under the system temp directory. A new
-    `MainWindow` (and `app.main()`, through the splash) checks it 600 ms
-    after start-up and, if it exists, asks whether to open it with a modal
+    The real path is one fixed file under the system temp directory.
+    `app.main()` checks it shortly after the window is shown and, if it exists, asks whether to open it with a modal
     `question_box` that nobody answers headless. The test then hangs until
     the watchdog kills its worker. The file is left behind by the UI
     sweeps' autosave checks, by a GUI session that crashed, or by another

@@ -248,9 +248,21 @@ def _close_on_interrupt(window: MainWindow) -> None:
     signal.signal(signal.SIGINT, _interrupted)
 
 
-def _schedule_startup_actions(window, args) -> None:
-    """Open the model / new model named on the command line, once the event
-    loop is running (so any dialog it raises has a window to belong to)."""
+#: From the window's first appearance to the offer of a crash's leftover copies:
+#: time for it to be drawn.
+RECOVERY_CHECK_MS = 300
+
+
+def _splash_delay(app, args, given: int | None) -> int | None:
+    """A file to open does not wait for the splash's usual time on screen."""
+    if given is None and (args.model or args.new
+                          or getattr(app, "_pending", None)):
+        return 0
+    return given
+
+
+def _store_theme_option(args) -> None:
+    """`--theme`: kept as the setting, before the window is shown."""
     if args.theme:
         try:
             from raptor.gui.ui import settings as _settings
@@ -258,6 +270,12 @@ def _schedule_startup_actions(window, args) -> None:
         except Exception:                       # noqa: BLE001
             logging.getLogger("raptor.gui").warning(
                 "could not apply --theme %s", args.theme)
+
+
+def _schedule_startup_actions(window, args) -> None:
+    """Open the model / new model named on the command line, once the event
+    loop is running and the window is on screen (so any dialog it raises
+    has a window to belong to)."""
     if args.model:
         path = os.path.abspath(args.model)
         QTimer.singleShot(0, lambda: window._open_path(path))
@@ -505,11 +523,17 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     window = MainWindow()
     window.enable_layout_persistence()
     _close_on_interrupt(window)
-    # A pre-existing QApplication (a test harness's) has no `attach`.
-    getattr(app, "attach", lambda _w: None)(window)
-    _schedule_startup_actions(window, args)
+    _store_theme_option(args)
+
     def show_window() -> None:
         window.show()
+        # Only now may anything ask or report. The splash runs an event loop
+        # of its own, so a dialog raised before this opened for a moment and
+        # was then covered by the window, still waiting for its answer.
+        # A pre-existing QApplication (a test harness's) has no `attach`.
+        getattr(app, "attach", lambda _w: None)(window)
+        _schedule_startup_actions(window, args)
+        QTimer.singleShot(RECOVERY_CHECK_MS, window._check_recovery)
         # Nothing named on the command line: open on the start page (new,
         # recent, examples, help), not an empty canvas.
         if not (args.model or args.new):
@@ -518,7 +542,8 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     if splash is not None:
         # Delay the main window's first appearance until the splash has
         # fully faded and closed -- see splash.py's module docstring.
-        run_splash_then(splash, show_window, splash_delay_ms,
+        run_splash_then(splash, show_window,
+                        _splash_delay(app, args, splash_delay_ms),
                         splash_fade_ms)
     else:
         show_window()

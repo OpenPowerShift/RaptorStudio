@@ -367,9 +367,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # One model per window; the registry is what the windows share.
         from raptor.gui import open_models
         self._window_serial = open_models.register(self)
-        # Recovery notice (auto-save of never-saved models): surface a
-        # leftover recovery copy shortly after startup.
-        QTimer.singleShot(600, self._check_recovery)
         self.setWindowTitle("RAPTOR Studio")
         from raptor.gui.ui.splash import app_icon
         self.setWindowIcon(app_icon())
