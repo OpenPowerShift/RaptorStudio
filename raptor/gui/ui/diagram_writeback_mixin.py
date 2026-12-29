@@ -23,6 +23,7 @@ class WriteBackMixin(_Base):
 
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy).
+        _scene: Any  # really PySide6.QtWidgets.QGraphicsScene
         _block_items: dict[int, Any]
         _editor: Any
         _event_items: dict[int, Any]
@@ -174,7 +175,8 @@ class WriteBackMixin(_Base):
 
     def view_options(self) -> dict:
         """The view-wide options a saved file carries (see `RbdFile.view`)."""
-        from raptor.gui.ui.diagram_items import link_routing
+        from raptor.gui.ui.diagram_items import draw_for, link_routing
+        draw_for(self._scene)
         opts = {"link_routing": link_routing(),
                 "block_labels": self._block_label_mode()}
         if self.positions_locked:
@@ -186,9 +188,10 @@ class WriteBackMixin(_Base):
         """Take a file's saved view options. Unknown or missing values leave
         the current setting."""
         from raptor.core.routing import ROUTING_MODES
-        from raptor.gui.ui.diagram_items import set_link_routing
+        from raptor.gui.ui.diagram_items import draw_for, set_link_routing
         mode = opts.get("link_routing")
         if mode in ROUTING_MODES:
+            draw_for(self._scene)
             set_link_routing(mode)
         labels = opts.get("block_labels")
         if labels in dict(block_labels.MODES):

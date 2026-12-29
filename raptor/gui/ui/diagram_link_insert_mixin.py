@@ -23,7 +23,7 @@ from raptor.gui.ui.diagram_common import (
     MIN_ELEMENT_GAP,
 )
 from raptor.gui import link_insert
-from raptor.gui.ui.diagram_items import flow_direction
+from raptor.gui.ui.diagram_items import draw_for, flow_direction
 from raptor.gui.ui.diagram_items import (
     _BlockItem,
     _EventItem,
@@ -149,6 +149,7 @@ class LinkInsertMixin(_Base):
         layout generation so hovering does not walk every link on every
         mouse move.
         """
+        draw_for(self._scene)
         configured = flow_direction()
         if configured in link_insert.FLOW_DIRECTIONS:
             return configured

@@ -22,6 +22,7 @@ from raptor.gui.ui.diagram_commands import (
 )
 from raptor.gui.ui.diagram_items import (
     _BlockItem,
+    draw_for,
     set_flow_direction,
 )
 
@@ -104,6 +105,7 @@ class AutoLayoutMixin(_Base):
             return
         direction, max_columns, spacing, label_side = normalise_layout_options(
             direction, max_columns, spacing, label_side, app_settings.get)
+        draw_for(self._scene)
         set_flow_direction(direction)
         # Bipartite adjacency, ref-aware: ('Node', 3) and ('Block', 3)
         # are different elements -- keying by bare id let a layering walk

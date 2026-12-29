@@ -722,7 +722,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         })
         self._commands.create_all()
         self._translate_undo_actions()
-        self._sync_link_routing()
         self._undo_stack.cleanChanged.connect(self._on_undo_clean_changed)
         # The Part Library lists the model's own parts and counts the
         # elements that follow them: keep it current with every edit.
@@ -1061,6 +1060,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _setup_central(self):
         self._diagram_dock = DiagramDock()
+        self._sync_link_routing()
         self._diagram_dock.view.status_message_sink = \
             lambda msg, mw=self: mw.statusBar().showMessage(msg, 6000)
         # A level change parks a running Continue worker (see StepGate).
@@ -2755,8 +2755,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _sync_link_routing(self) -> None:
         """Apply the saved link style and show it in the View combo."""
-        from raptor.gui.ui.diagram_items import set_link_routing
+        from raptor.gui.ui.diagram_items import draw_for, set_link_routing
         mode = str(settings.get("appearance/link_routing", "straight"))
+        draw_for(self._diagram_dock.view.scene())
         set_link_routing(mode)
         self._sync_link_routing_combo()
 

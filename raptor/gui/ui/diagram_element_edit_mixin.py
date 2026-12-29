@@ -32,7 +32,7 @@ from raptor.gui.ui import settings as app_settings
 from raptor.gui.ui.diagram_common import (
     _safe_int,
 )
-from raptor.gui.ui.diagram_items import flow_direction
+from raptor.gui.ui.diagram_items import draw_for, flow_direction
 from raptor.gui.ui.diagram_commands import (
     BlockCostCmd,
     DistCmd,
@@ -985,6 +985,7 @@ class ElementEditMixin(_Base):
             return
         if not isinstance(getattr(rbd, "flow_directions", None), dict):
             rbd.flow_directions = {}
+        draw_for(self._scene)
         rbd.flow_directions[str(self._current_parent)] = flow_direction()
 
     def _remember_render_extents(self) -> None:

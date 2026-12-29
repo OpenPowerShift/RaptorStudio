@@ -33,7 +33,7 @@ from raptor.core.annotations import (
 from raptor.core.edit import row_ops
 from raptor.core.edit import clipboard_payload
 from raptor.gui.ui.diagram_items import (
-    _element_box, infer_page_flow, links_affected_by_moving,
+    _element_box, draw_for, infer_page_flow, links_affected_by_moving,
     place_node_names, reroute,
     routing_batch,
 )
@@ -811,6 +811,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         return self._vt.y_to_scene(y)
 
     def _place_node_names(self) -> None:
+        draw_for(self._scene)
         place_node_names(self._node_items.values(), [
             *self._block_items.values(), *self._node_items.values(),
             *self._event_items.values(), *self._hier_items.values()])
@@ -970,6 +971,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._label_phase = -1
         # A hand-drawn diagram keeps the neighbour inference; Auto Layout
         # sets an explicit axis on the level it lays out.
+        draw_for(self._scene)
         set_flow_direction("auto")
         if not keep_history:
             self._stack.clear()   # undo history belongs to the previous file
@@ -1225,6 +1227,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         log.debug("_rebuild_scene: level=%s", cur)
         # The page flow is per level: a level Auto Layout never touched
         # must not take its port sides from another level's direction.
+        draw_for(self._scene)
         set_flow_direction(self.level_flow_direction())
         # Stable transform: origin/scale/flip come from the whole model
         # (computed once in load_rbd), so every element renders exactly

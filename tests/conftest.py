@@ -120,19 +120,26 @@ def _empty_clipboard():
 
 @pytest.fixture(autouse=True)
 def _default_link_routing():
-    """The canvas's page-flow direction and link style back to their
-    defaults after each test. Both are module-wide (`diagram_items._FLOW`,
+    """Each test starts, and leaves, with the canvas's default page-flow
+    direction and link style. Both are module-wide (`diagram_items._FLOW`,
     `_ROUTING`): Auto Layout and the View ribbon set them, so a test that
     laid out a model top-to-bottom left every later test on that worker
     routing links for TB, and the port-side tests failed in CI's shards
-    though they passed alone."""
-    from raptor.gui.ui import diagram_items
-    flow, routing = dict(diagram_items._FLOW), dict(diagram_items._ROUTING)
+    though they passed alone.
+
+    The defaults are written out, not read before the test: a module-wide
+    fixture that lays a model out runs before this one, and its direction
+    was then "restored" after every later test on the worker."""
+    from raptor.gui.ui import diagram_items, diagram_link_items
+
+    def reset():
+        diagram_link_items._DRAWN[0] = None
+        diagram_items._FLOW.update(direction="auto", inferred="auto")
+        diagram_items._ROUTING.update(mode="straight")
+
+    reset()
     yield
-    diagram_items._FLOW.clear()
-    diagram_items._FLOW.update(flow)
-    diagram_items._ROUTING.clear()
-    diagram_items._ROUTING.update(routing)
+    reset()
 
 
 #: The real `MainWindow._recovery_path`, kept before the session patch below
