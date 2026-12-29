@@ -449,3 +449,25 @@ def test_a_block_dropped_on_a_hierarchy_still_moves_into_it(qapp):
     row = next(r for r in view._rbd_ref.sections["BLOCK_DATA"].rows
                if r["ID"] == str(oid))
     assert row["ParentId"] == str(hid)
+
+
+@pytest.mark.parametrize("style", ["straight", "angled", "orthogonal"])
+@pytest.mark.parametrize("kind", ["block", "node", "event"])
+def test_a_link_holds_still_for_the_element_dragged_onto_it(qapp, style, kind):
+    """The router found a way round the dragged element, so the link moved
+    out from under it and the drop did nothing."""
+    from raptor.gui.ui.diagram_items import set_link_routing
+    set_link_routing(style)
+    view = _view()
+    a, b = _block(view, "A"), _block(view, "B")
+    b.setPos(b.scenePos() + QPointF(200.0, 0.0))      # room for a way round
+    view.reroute_links()
+    _oid, item = _loose(view, kind)
+    link = _link_between(view, a, b)
+    before, middle = link.path(), _link_mid(link)
+    _press(view, _centre(item))
+    _move_to(view, _centre(item), middle)
+    assert link.path() == before
+    assert view._insert_hover_link is link
+    _release(view, middle)
+    assert any("inserted on" in m for m in view.messages)

@@ -2253,10 +2253,6 @@
       <translation>実行に失敗しました — ディスク容量が不足しています</translation>
     </message>
     <message>
-      <source>Stopped before any run completed — no results</source>
-      <translation>実行が 1 つも完了しないうちに停止しました — 結果はありません</translation>
-    </message>
-    <message>
       <source>Running. The first charts appear in a few seconds.</source>
       <translation>実行中です。最初のグラフは数秒後に表示されます。</translation>
     </message>
@@ -2267,10 +2263,6 @@
     <message>
       <source>{now} of {pool} cores</source>
       <translation>{pool} コア中 {now} コア</translation>
-    </message>
-    <message>
-      <source>Stopped — partial event log kept for the interrupted run</source>
-      <translation>停止しました — 中断された実行の部分的なイベントログは保持されています</translation>
     </message>
     <message>
       <source>Running. The first charts appear when the first run finishes.</source>
@@ -8657,6 +8649,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>準備完了 — 開始するには .rbd または .rbds ファイルを開いてください (Ctrl+O)</translation>
+    </message>
+    <message>
+      <source>Last run</source>
+      <translation>前回の実行</translation>
     </message>
     <message>
       <source>Time units for THIS model (Project Settings)</source>
@@ -19489,6 +19485,10 @@ phase</source>
       <translation>ディスクがいっぱいです</translation>
     </message>
     <message>
+      <source>Stopped before any run completed — no results</source>
+      <translation>実行が 1 つも完了しないうちに停止しました — 結果はありません</translation>
+    </message>
+    <message>
       <source>Type to filter this column (case-insensitive).
   pump         contains 'pump'          Pump*   starts with 'Pump'
   &gt;0.9  &lt;=100  number comparisons       5..10   a number from 5 to 10
@@ -19825,6 +19825,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>ended by the user</source>
       <translation>ユーザーが終了</translation>
+    </message>
+    <message>
+      <source>Stopped — partial event log kept for the interrupted run</source>
+      <translation>停止しました — 中断された実行の部分的なイベントログは保持されています</translation>
     </message>
     <message>
       <source>Sweep</source>

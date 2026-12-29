@@ -49,6 +49,7 @@ from raptor.gui.ui.diagram_link_items import (  # noqa: F401
     routing_batch,
     _element_boxes,
     links_affected_by_moving,
+    place_node_names,
     _LinkItem,
     _RouteGripItem,
 )

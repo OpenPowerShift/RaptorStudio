@@ -33,7 +33,8 @@ from raptor.core.annotations import (
 from raptor.core.edit import row_ops
 from raptor.core.edit import clipboard_payload
 from raptor.gui.ui.diagram_items import (
-    _element_box, infer_page_flow, links_affected_by_moving, reroute,
+    _element_box, infer_page_flow, links_affected_by_moving,
+    place_node_names, reroute,
     routing_batch,
 )
 from raptor.gui.model_edit import (BLOCK_COST_FIELDS, PM_OPTION_ATTRS, EditedFields,
@@ -208,6 +209,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: (annotation id) -- drives the Inspector's colour/font tab, same
     #: as block/node/event/hier selection.
     annotation_selected = Signal(int)
+    #: True while Auto Layout puts the elements in place.
+    _placing = False
     #: Emitted when the user actually drags a block/node -- not during
     #: `load_rbd`'s own initial placement (guarded by `_loading` below).
     #: `MainWindow` uses this to mark the model dirty.
@@ -807,7 +810,17 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # increasing upward, while Qt's scene axis is down-positive.
         return self._vt.y_to_scene(y)
 
+    def _place_node_names(self) -> None:
+        place_node_names(self._node_items.values(), [
+            *self._block_items.values(), *self._node_items.values(),
+            *self._event_items.values(), *self._hier_items.values()])
+
     def _item_moved(self, obj_id: int, item=None):
+        if self._placing:
+            # Auto Layout draws every link once, when all are in place.
+            if item is not None:
+                item._route_centre = None
+            return
         # Re-route only the links this move can change. It used to re-route
         # every link in the diagram on every drag step, each one scanning
         # the whole scene.
@@ -1439,6 +1452,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # insertion; the first `_update_route` below builds it once, and
         # the rest of the batch reuses it.
         infer_page_flow(self._links)
+        self._place_node_names()
         with routing_batch(self._scene):
             for link_item in self._links:
                 link_item._update_route()

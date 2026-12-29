@@ -2253,10 +2253,6 @@
       <translation>La ejecución falló: sin espacio en disco</translation>
     </message>
     <message>
-      <source>Stopped before any run completed — no results</source>
-      <translation>Detenido antes de completar ninguna ejecución; no hay resultados</translation>
-    </message>
-    <message>
       <source>Running. The first charts appear in a few seconds.</source>
       <translation>En ejecución. Los primeros gráficos aparecerán en unos segundos.</translation>
     </message>
@@ -2267,10 +2263,6 @@
     <message>
       <source>{now} of {pool} cores</source>
       <translation>{now} de {pool} núcleos</translation>
-    </message>
-    <message>
-      <source>Stopped — partial event log kept for the interrupted run</source>
-      <translation>Detenido; se conserva el registro de eventos parcial de la ejecución interrumpida</translation>
     </message>
     <message>
       <source>Running. The first charts appear when the first run finishes.</source>
@@ -8657,6 +8649,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
     <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>Listo — abra un archivo .rbd o .rbds para empezar (Ctrl+O)</translation>
+    </message>
+    <message>
+      <source>Last run</source>
+      <translation>Última ejecución</translation>
     </message>
     <message>
       <source>Time units for THIS model (Project Settings)</source>
@@ -19489,6 +19485,10 @@ fase</translation>
       <translation>el disco está lleno</translation>
     </message>
     <message>
+      <source>Stopped before any run completed — no results</source>
+      <translation>Detenido antes de completar ninguna ejecución; no hay resultados</translation>
+    </message>
+    <message>
       <source>Type to filter this column (case-insensitive).
   pump         contains 'pump'          Pump*   starts with 'Pump'
   &gt;0.9  &lt;=100  number comparisons       5..10   a number from 5 to 10
@@ -19825,6 +19825,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>ended by the user</source>
       <translation>terminado por el usuario</translation>
+    </message>
+    <message>
+      <source>Stopped — partial event log kept for the interrupted run</source>
+      <translation>Detenido; se conserva el registro de eventos parcial de la ejecución interrumpida</translation>
     </message>
     <message>
       <source>Sweep</source>

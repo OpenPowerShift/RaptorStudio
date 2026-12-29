@@ -23,10 +23,10 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QPainterPath
 from raptor.core.fileio.band_handover import (
-    handover_polyline, handover_sides, infer_flow, side_beside,
+    handover_polyline, handover_sides, infer_flow, names_beside, side_beside,
 )
 from raptor.core.routing import (
-    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, fan_hint,
+    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, fan_hint, overlap,
     runs_through, share_gaps,
 )
 from raptor.gui.resources.icons import arrow_head_len, arrow_head_points
@@ -34,7 +34,7 @@ from raptor.gui.resources.design_tokens import (
     APPENDIX_D_STATE_COLOURS, COLOUR,
 )
 from raptor.gui.ui.diagram_common import (  # noqa: I001
-    BLOCK_H,
+    BLOCK_H, BLOCK_W,
 )
 
 
@@ -106,6 +106,21 @@ def infer_page_flow(links) -> None:
 _LINK_GEN = [0]
 
 
+def place_node_names(nodes, elements) -> None:
+    """Keep node names off the links of a vertical page flow: beside the
+    node where there is room before the next element, else over its corner."""
+    if not names_beside(page_flow()):
+        for node in nodes:
+            node.set_name_beside("")
+        return
+    index = ObstacleIndex([_element_box(it) for it in elements])
+    for node in nodes:
+        _left, top, right, bottom = _element_box(node)
+        room = index.near(right + 1, top, right + 1 + node.name_width(), bottom,
+                          pad=0.0)
+        node.set_name_beside("corner" if room else "right")
+
+
 def _links_at(item) -> tuple[list, list]:
     """(incoming, outgoing) link items of `item`.
 
@@ -168,8 +183,10 @@ class _Batch:
     re-routing a 3,000-link drawing was quadratic. A batch never moves an
     element, so the snapshot holds."""
 
-    def __init__(self, scene, lanes_of=None):
+    def __init__(self, scene, lanes_of=None, live=False):
         self.scene = scene
+        #: One step of a drag.
+        self._live = live
         #: The links to work lanes out for: None for every one.
         self._lanes_of = lanes_of
         self._index: ObstacleIndex | None = None
@@ -180,8 +197,14 @@ class _Batch:
             self._index = ObstacleIndex(
                 [_element_box(it) for it in self.scene.items()
                  if isinstance(it, (_BlockItem, _NodeItem, _EventItem, _HierItem))
-                 and isValid(it)])
+                 and isValid(it) and not (self._live and self._loose(it))])
         return self._index
+
+    @staticmethod
+    def _loose(item) -> bool:
+        """Is this an element with no links, being dragged? A link stays
+        where it is for one, or it could never be dropped on the link."""
+        return item.isSelected() and not any(_links_at(item))
 
     def lanes(self) -> dict:
         """{id(link): the lane it bends on} for right-angle links."""
@@ -206,13 +229,16 @@ ALL_LANES_MAX_LINKS = 600
 
 
 @contextlib.contextmanager
-def routing_batch(scene, *, lanes_of=None):
+def routing_batch(scene, *, lanes_of=None, live: bool = False):
     """Route a burst of links against one obstacle snapshot. `lanes_of`
-    limits which links have their fans' lanes worked out."""
+    limits which links have their fans' lanes worked out. The steps of a
+    drag (`live`) share one time budget; any other burst has its own."""
     if scene is None:
         yield
         return
-    _ROUTE_BATCH.append(_Batch(scene, lanes_of))
+    if not live:
+        _ROUTER.start_burst()
+    _ROUTE_BATCH.append(_Batch(scene, lanes_of, live))
     try:
         yield
     finally:
@@ -245,7 +271,7 @@ def reroute(scene, links, *, live: bool = False) -> None:
              and _ROUTING["mode"] == "orthogonal" else [])
     if len(every) > ALL_LANES_MAX_LINKS:
         every = [] if live else _fans_near(every, links)
-    with routing_batch(scene, lanes_of=every):
+    with routing_batch(scene, lanes_of=every, live=live):
         done = set()
         for link in links:
             link._update_route()
@@ -326,7 +352,7 @@ def links_affected_by_moving(item, old_box: tuple[float, float, float, float] | 
         here = ObstacleIndex([(now.left(), now.top(), now.right(), now.bottom())])
         for link in _all_links(scene):
             if (any(link.sceneBoundingRect().intersects(r) for r in rects)
-                    and (orthogonal or link._detour
+                    and (orthogonal or link._detour or link._skips()
                          or runs_through(link._drawn_points(), here))):
                 affected[id(link)] = link
     for link in (*incoming, *outgoing):
@@ -556,7 +582,9 @@ class _LinkItem(QGraphicsPathItem):
 
         return Run(id(self), exit_side, entry, (p0.x(), p0.y()), (p3.x(), p3.y()),
                    id(self._from), id(self._to),
-                   boxes(self._from, 1), boxes(self._to, 0))
+                   boxes(self._from, 1), boxes(self._to, 0),
+                   flow_direction() != "auto",
+                   overlap(_element_box(self._from), _element_box(self._to)))
 
     def _update_route(self):  # noqa: C901, PLR0912
         from_item, to_item = self._from, self._to
@@ -651,6 +679,15 @@ class _LinkItem(QGraphicsPathItem):
         self._head = arrow_head_points(tip_from.x(), tip_from.y(),
                                        p3.x(), p3.y(), arrow_head_len(1.0))
         self.setPath(path)
+
+    def _skips(self) -> bool:
+        """True for a link of a laid-out drawing long enough to pass other
+        elements: one that comes between its ends can bend it."""
+        if flow_direction() == "auto":
+            return False
+        d = self._p3 - self._p0
+        along = d.x() if flow_direction() in ("LR", "RL") else d.y()
+        return abs(along) > 2 * BLOCK_W
 
     def _drawn_points(self) -> list[tuple[float, float]]:
         path = self.path()

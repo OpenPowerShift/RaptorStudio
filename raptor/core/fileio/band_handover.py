@@ -139,6 +139,12 @@ def handover_polyline(source: Box, target: Box, direction: str,
     return route
 
 
+def names_beside(direction: str) -> bool:
+    """In a vertical page flow the links run through the place above a node,
+    so its name goes to the right of it."""
+    return direction in ("TB", "BT")
+
+
 def side_beside(box: Box, point: Point, reach: float = BESIDE_REACH) -> str | None:
     """The side of `box` that `point` sits directly outside, else None.
 

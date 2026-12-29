@@ -120,11 +120,36 @@ class _Lane:
         self.target, self.layer = target, layer
 
 
+def _first_in_series(layer: Mapping[Key, int], edges: Sequence[tuple[Key, Key]],
+                     ) -> dict[tuple[Key, Key], Key]:
+    """For each link that skips columns, the first of the elements that lead
+    to its source and have such a link to the same target."""
+    number = {k: i for i, k in enumerate(sorted(layer, key=lambda k: (layer[k], k)))}
+    reached_from = {k: 1 << i for k, i in number.items()}
+    for a, b in sorted(edges, key=lambda e: number[e[0]]):
+        reached_from[b] |= reached_from[a]
+    skipping: dict[Key, list[Key]] = {}
+    for a, b in edges:
+        if layer[b] > layer[a] + 1:
+            skipping.setdefault(b, []).append(a)
+    out = {}
+    for b, sources in skipping.items():
+        firsts: list[Key] = []
+        for a in sorted(sources, key=number.__getitem__):
+            first = next((f for f in firsts if reached_from[a] >> number[f] & 1), None)
+            if first is None:
+                firsts.append(a)
+            out[a, b] = a if first is None else first
+    return out
+
+
 def _with_lanes(layer: Mapping[Key, int], edges: Sequence[tuple[Key, Key]],
                 ) -> tuple[list[list[Any]], dict[Any, list[Any]], dict[Any, list[Any]]]:
     """The elements and lanes of each layer, and their neighbours in the
-    next and the previous layer. Links into one element share its lanes, as
-    they share a line when they are drawn."""
+    next and the previous layer. Links into one element from elements that
+    follow one another (the towers along a feeder) share its lanes, as they
+    share a line when they are drawn. Links from parallel branches do not:
+    each runs beside its own branch, not through the group between them."""
     n_layers = max(layer.values()) + 1
     columns: list[list[Any]] = [[] for _ in range(n_layers)]
     for k in sorted(layer):
@@ -137,17 +162,17 @@ def _with_lanes(layer: Mapping[Key, int], edges: Sequence[tuple[Key, Key]],
             down[a].append(b)
             up.setdefault(b, []).append(a)
 
-    lanes: dict[tuple[Key, int], _Lane] = {}
-    wanted = {(b, at) for a, b in edges for at in range(layer[a] + 1, layer[b])} \
-        if sum(layer[b] - layer[a] - 1 for a, b in edges) <= 50 * MAX_LANES else set()
-    hold = len(wanted) <= MAX_LANES
+    lanes: dict[tuple[Key, Key, int], _Lane] = {}
+    along = _first_in_series(layer, edges)
+    hold = sum(layer[b] - layer[a] - 1 for a, b in edges) <= MAX_LANES
     for a, b in edges:
         here: Any = a
         if hold:
             for at in range(layer[a] + 1, layer[b]):
-                lane = lanes.get((b, at))
+                name = (along[a, b], b, at)
+                lane = lanes.get(name)
                 if lane is None:
-                    lane = lanes[(b, at)] = _Lane(b, at)
+                    lane = lanes[name] = _Lane(b, at)
                     columns[at].append(lane)
                 join(here, lane)
                 here = lane
@@ -273,6 +298,119 @@ def _chains(columns: list[list[Any]], down: Mapping[Any, list[Any]],
     return out
 
 
+def _least_gaps(groups: Sequence[Sequence[Sequence[Any]]],
+                gaps: Sequence[Sequence[Sequence[float]]],
+                head: Mapping[Any, Any]) -> dict[Any, dict[Any, float]]:
+    """{a: {b: the least distance from a to the b after it}}, where `head`
+    names the chain an element moves with."""
+    after: dict[Any, dict[Any, float]] = {}
+    for parts, part_gaps in zip(groups, gaps, strict=True):
+        for part, gap in zip(parts, part_gaps, strict=True):
+            for (a, b), g in zip(itertools.pairwise(part), gap[1:], strict=True):
+                a, b = head.get(a, a), head.get(b, b)
+                here = after.setdefault(a, {})
+                here[b] = max(g, here.get(b, 0.0))
+    return after
+
+
+def _in_order(at: Iterable[Any], after: Mapping[Any, Mapping[Any, float]]) -> list[Any]:
+    """`at` with every key before those it has a gap to; keys on a loop, and
+    all that follow them, are left out."""
+    waiting = dict.fromkeys(at, 0)
+    for nexts in after.values():
+        for n in nexts:
+            waiting[n] += 1
+    order = [k for k, n in waiting.items() if not n]
+    for k in order:                        # grows as it goes
+        for n in after.get(k, ()):
+            waiting[n] -= 1
+            if not waiting[n]:
+                order.append(n)
+    return order
+
+
+def _hold_apart(groups: Sequence[Sequence[Sequence[Any]]],
+                gaps: Sequence[Sequence[Sequence[float]]],
+                chains: Sequence[Sequence[Any]], row: dict[Any, float]) -> None:
+    """Give every pair of neighbours its gap with every chain still straight.
+
+    Moving one element of a chain to make room put a bend in the chain, or
+    the line of a link on the far side of the group beside it, so a chain
+    moves as one. Chains that cross each other cannot all be straight; those
+    are let go. Of the least moves down and the least moves up, the middle
+    is taken: it keeps the gaps too."""
+    whole = list(chains)
+    while True:
+        head = {k: chain[0] for chain in whole for k in chain}
+        after = _least_gaps(groups, gaps, head)
+        at = {head.get(k, k): r for k, r in row.items()}
+        order = _in_order(at, after)
+        if len(order) == len(at):
+            break
+        straight = set(order)
+        kept = [chain for chain in whole if chain[0] in straight]
+        whole = kept if len(kept) < len(whole) else []
+    down, up = dict(at), dict(at)
+    for k in order:
+        for n, least in after.get(k, {}).items():
+            down[n] = max(down[n], down[k] + least)
+    for k in reversed(order):
+        for n, least in after.get(k, {}).items():
+            up[k] = min(up[k], up[n] - least)
+    for k in row:
+        h = head.get(k, k)
+        row[k] = (down[h] + up[h]) / 2
+
+
+def _knotted(upper: Sequence[Any], lower: Sequence[Any],
+             down: Mapping[Any, list[Any]], up: Mapping[Any, list[Any]],
+             row: Mapping[Any, float]) -> int:
+    """How many elements of `upper` have links that right angles cannot keep
+    apart from their neighbours' on these rows.
+
+    An element's links bend on one line. When an element of `lower` on the
+    same row is fed by others too, those must bend after it, or the two run
+    along one another. Two elements that each have to come first (every
+    element of one stage feeding every one of the next, row for row) cannot
+    be drawn apart."""
+    level = {row[k]: k for k in upper}
+    first: dict[Any, set[Any]] = {}        # who has to bend before whom
+    for b in lower:
+        a = level.get(row[b])
+        if a is None or not any(row[n] != row[a] for n in down.get(a, ())):
+            continue
+        for other in up.get(b, ()):
+            if other is not a:
+                first.setdefault(other, set()).add(a)
+    left = set(first)
+    while True:
+        free = {k for k in left if not first[k] & left}
+        if not free:
+            return len(left)
+        left -= free
+
+
+def _step_apart(columns: Sequence[Sequence[Any]], down: Mapping[Any, list[Any]],
+                up: Mapping[Any, list[Any]], row: dict[Any, float],
+                step: float) -> None:
+    """Move a layer, and all after it, `step` out of line with the one
+    before where their links would otherwise run along one another."""
+    shift, sign = 0.0, 1.0
+    for i, column in enumerate(columns):
+        for k in column:
+            row[k] += shift
+        if not i:
+            continue
+        now = _knotted(columns[i - 1], column, down, up, row)
+        if not now:
+            continue
+        moved = {**{k: row[k] for k in columns[i - 1]},
+                 **{k: row[k] + sign * step for k in column}}
+        if _knotted(columns[i - 1], column, down, up, moved) < now:
+            row.update((k, moved[k]) for k in column)
+            shift, sign = shift + sign * step, -sign
+
+
 def assign_rows(layer: Mapping[Key, int],  # noqa: C901
                 edges: Sequence[tuple[Key, Key]], *,
                 grid: float, row_step: float, lane_step: float, room: float,
@@ -343,15 +481,13 @@ def assign_rows(layer: Mapping[Key, int],  # noqa: C901
             for k in chain:
                 row[k] = mean
 
-    # Onto the grid, relative to where the flow starts, then make sure that
-    # rounding (or two chains that pull across each other) left every gap.
+    # Onto the grid, relative to where the flow starts. Every gap is a whole
+    # number of grid steps, so rounding cannot close one.
+    _hold_apart(groups, gaps, chains, row)
     zero = row[columns[0][0]]
     for k in row:
         row[k] = math.floor((row[k] - zero) / grid + 0.5 - 1e-3) * grid
-    for i, parts in enumerate(groups):
-        for part, gap in zip(parts, gaps[i], strict=True):
-            for j in range(1, len(part)):
-                row[part[j]] = max(row[part[j]], row[part[j - 1]] + gap[j])
+    _step_apart(columns, down, up, row, lane_step)
     lanes = {(k.target, k.layer): r for k, r in row.items() if isinstance(k, _Lane)}
     return (side_by_side, {k: r for k, r in row.items() if not isinstance(k, _Lane)}, lanes)
 

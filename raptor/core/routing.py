@@ -9,15 +9,19 @@ element and it is not a general router:
   five-segment detour) whose bends lie on a handful of "lanes" -- the
   midpoint between the ports and the edges of nearby boxes -- and takes the
   first-best one that hits nothing;
-* if none is clear, or the time budget is spent, it returns ``None`` and the
+* if none of those is clear it searches the lines beside the nearby elements
+  (`_way_round`), within a fixed amount of work;
+* if that finds nothing, or the time budget is spent, it returns ``None`` and the
   caller draws its ordinary straight line. A link is never left unrouted.
 
 Qt-free, so the GUI canvas and the SVG renderer share it.
 """
 from __future__ import annotations
 
+import heapq
 import itertools
 import time
+from bisect import bisect_left, bisect_right
 from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
 
@@ -38,6 +42,9 @@ CLEARANCE = 8.0      # gap kept between a link and an element's box
 MAX_LANES = 10       # lane coordinates tried per axis (nearest first)
 TRACK = 12.0         # distance between two fans' lanes in one gap
 SIDE_STEP = 6.0      # how far a detour keeps from the middle of a gap
+SEARCH_PAD = 300.0   # how far round a link's span `_way_round` looks
+SEARCH_STEPS = 8000  # places it tries before it gives up
+BEND_COST = 100.0    # how much longer a way it takes to save one bend
 
 
 class ObstacleIndex:
@@ -160,6 +167,59 @@ def _lanes(mid: float, lo: float, hi: float, edges: list[float]) -> list[float]:
     return ordered[:MAX_LANES]
 
 
+def _way_round(s0: Point, s3: Point, boxes: Sequence[Rect]) -> list[Point] | None:
+    """The best right-angled way from `s0` to `s3` that keeps off `boxes`
+    (already grown by the clearance), over the lines that run beside them:
+    a link past several stages needs more bends than the fixed shapes have.
+    None when there is no way, or not within `SEARCH_STEPS`."""
+    half = CLEARANCE / 2
+    xs = sorted({s0[0], s3[0], *(v for b in boxes for v in (b[0] - half, b[2] + half))})
+    ys = sorted({s0[1], s3[1], *(v for b in boxes for v in (b[1] - half, b[3] + half))})
+    # The steps between neighbouring lines that a box is in the way of.
+    shut: set[tuple[int, int, int]] = set()
+    for l, t, r, b in boxes:
+        x_in = range(bisect_right(xs, l), bisect_left(xs, r))
+        y_in = range(bisect_right(ys, t), bisect_left(ys, b))
+        across = range(max(0, bisect_right(xs, l) - 1), min(len(xs) - 1, bisect_left(xs, r)))
+        down = range(max(0, bisect_right(ys, t) - 1), min(len(ys) - 1, bisect_left(ys, b)))
+        shut.update((i, j, 0) for i in across for j in y_in)
+        shut.update((i, j, 1) for i in x_in for j in down)
+    start = (bisect_left(xs, s0[0]), bisect_left(ys, s0[1]))
+    end = (bisect_left(xs, s3[0]), bisect_left(ys, s3[1]))
+    # A state is a crossing of two lines and the way it was reached:
+    # 0 along x, 1 along y, 2 the start.
+    first = (*start, 2)
+    paid: dict[tuple[int, int, int], float] = {first: 0.0}
+    came: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+    todo = [(0.0, first)]
+    done: set[tuple[int, int, int]] = set()
+    while todo and len(done) < SEARCH_STEPS:
+        _guess, here = heapq.heappop(todo)
+        if here in done:
+            continue
+        done.add(here)
+        i, j, way = here
+        if (i, j) == end:
+            out = [(xs[i], ys[j])]
+            while here in came:
+                here = came[here]
+                out.append((xs[here[0]], ys[here[1]]))
+            return out[::-1]
+        for i2, j2, turn, gate in ((i - 1, j, 0, (i - 1, j, 0)), (i + 1, j, 0, (i, j, 0)),
+                                   (i, j - 1, 1, (i, j - 1, 1)), (i, j + 1, 1, (i, j, 1))):
+            if not (0 <= i2 < len(xs) and 0 <= j2 < len(ys)) or gate in shut:
+                continue
+            cost = (paid[here] + abs(xs[i2] - xs[i]) + abs(ys[j2] - ys[j])
+                    + (BEND_COST if way not in (turn, 2) else 0.0))
+            there = (i2, j2, turn)
+            if cost < paid.get(there, float("inf")):
+                paid[there] = cost
+                came[there] = here
+                left = abs(xs[i2] - s3[0]) + abs(ys[j2] - s3[1])
+                heapq.heappush(todo, (cost + left, there))
+    return None
+
+
 class Router:
     """Orthogonal router with a time budget.
 
@@ -176,6 +236,12 @@ class Router:
         self._window_start = 0.0
         self._spent = 0.0
         self.fallbacks = 0            # links drawn straight (any reason)
+
+    def start_burst(self) -> None:
+        """A new redraw: it has the whole budget, whatever was drawn just
+        before it. (Placing the elements of a large layout used the budget
+        up, and the finished drawing came out in straight lines.)"""
+        self._window_start, self._spent = time.monotonic(), 0.0
 
     def route(self, p0: Point, exit_side: str, p3: Point, entry_side: str,
               obstacles: Sequence[Rect] | ObstacleIndex,
@@ -207,11 +273,28 @@ class Router:
             result = self._search(p0, exit_side, p3, entry_side, boxes,
                                   t0 + self.per_route_s, hint, index=index,
                                   side_step=side_step)
+            if result is None:
+                result = self._search_wide(p0, exit_side, p3, entry_side,
+                                           obstacles)
         finally:
             self._spent += time.monotonic() - t0
         if result is None:
             self.fallbacks += 1
         return result
+
+    @staticmethod
+    def _search_wide(p0: Point, exit_side: str, p3: Point, entry_side: str,
+                     obstacles: Sequence[Rect] | ObstacleIndex) -> list[Point] | None:
+        """`_way_round` between the two stubs, over the elements near them."""
+        d0, d3 = OUT[exit_side], OUT[entry_side]
+        s0 = (p0[0] + d0[0] * STUB, p0[1] + d0[1] * STUB)
+        s3 = (p3[0] + d3[0] * STUB, p3[1] + d3[1] * STUB)
+        near = (obstacles.near(*s0, *s3, pad=SEARCH_PAD)
+                if isinstance(obstacles, ObstacleIndex) else obstacles)
+        half = CLEARANCE / 2
+        boxes = [(l - half, t - half, r + half, b + half) for l, t, r, b in near]
+        way = _way_round(s0, s3, boxes)
+        return _tidy([p0, *way, p3]) if way is not None else None
 
     def _search(self, p0, exit_side, p3, entry_side, obstacles, deadline,
                 hint=None, index=None, side_step=0.0):
@@ -331,6 +414,15 @@ class Run:
     target: Hashable
     targets: Sequence[Rect]
     sources: Sequence[Rect]
+    #: The drawing has a page flow of its own (Auto Layout set it).
+    laid_out: bool = False
+    #: The two elements lie on top of one another, as in a model whose
+    #: elements have no places yet: there is nothing to go round.
+    stacked: bool = False
+
+
+def overlap(a: Rect, b: Rect) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
 @dataclass(slots=True)
@@ -343,6 +435,8 @@ class _Net:
     keys: list[Hashable] = field(default_factory=list)
     enter: list[float] = field(default_factory=list)
     leave: list[float] = field(default_factory=list)
+    enter_at: set[int] = field(default_factory=set)
+    leave_at: set[int] = field(default_factory=set)
 
     def span(self) -> tuple[float, float]:
         ends = (*self.enter, *self.leave)
@@ -401,6 +495,8 @@ def share_gaps(runs: Iterable[Run]) -> dict[Hashable, tuple[str, float] | None]:
         net.keys.append(run.key)
         net.enter.append(run.p0[1 - i])
         net.leave.append(run.p3[1 - i])
+        net.enter_at.add(round(run.p0[1 - i]))
+        net.leave_at.add(round(run.p3[1 - i]))
 
     # Lines are ordered along the flow, so links that run the other way (a
     # row that turns back) are a gap of their own.
@@ -412,9 +508,10 @@ def share_gaps(runs: Iterable[Run]) -> dict[Hashable, tuple[str, float] | None]:
     return out
 
 
-def _meeting(nets: list[_Net]) -> list[list[_Net]]:
+def _meeting(nets: list[_Net], close: bool = False) -> list[list[_Net]]:
     """The groups of nets whose lines would touch, directly or through
-    another. `nets` is in lane order."""
+    another, and of those further apart where one has a branch out on the
+    level another comes in on (not with `close`). `nets` is in lane order."""
     parent = list(range(len(nets)))
 
     def root(i: int) -> int:
@@ -427,10 +524,14 @@ def _meeting(nets: list[_Net]) -> list[list[_Net]]:
         alo, ahi = a.span()
         for j in range(i + 1, len(nets)):
             b = nets[j]
-            if b.lane - a.lane >= TRACK:
+            apart = b.lane - a.lane
+            if apart >= max(TRACK, a.reach + b.reach):
                 break
             blo, bhi = b.span()
-            if blo <= ahi + 2.0 and alo <= bhi + 2.0:
+            touch = blo <= ahi + 2.0 and alo <= bhi + 2.0
+            first, second = (a, b) if a.flow > 0 else (b, a)
+            if touch and (apart < TRACK or (
+                    not close and first.leave_at & second.enter_at)):
                 parent[root(j)] = root(i)
     groups: dict[int, list[_Net]] = {}
     for i, net in enumerate(nets):
@@ -438,7 +539,20 @@ def _meeting(nets: list[_Net]) -> list[list[_Net]]:
     return [g for g in groups.values() if len(g) > 1]
 
 
-def _spread(nets: list[_Net], out: dict[Hashable, tuple[str, float] | None]) -> None:
+def _tracks(nets: Sequence[_Net]) -> list[int]:
+    """Which line of the gap each net is on, in the order given. Nets that
+    do not meet can share one."""
+    track: list[int] = []
+    for i, net in enumerate(nets):
+        lo, hi = net.span()
+        met = [track[j] for j in range(i)
+               if nets[j].span()[0] <= hi + 2.0 and lo <= nets[j].span()[1] + 2.0]
+        track.append(max(met) + 1 if met else 0)
+    return track
+
+
+def _spread(nets: list[_Net], out: dict[Hashable, tuple[str, float] | None],
+            close: bool = False) -> None:
     """Give each net of one group its own lane."""
     nets.sort(key=lambda n: (n.span(), n.lane))
     for _pass in range(min(len(nets), 12)):
@@ -449,19 +563,19 @@ def _spread(nets: list[_Net], out: dict[Hashable, tuple[str, float] | None]) -> 
                 swapped = True
         if not swapped:
             break
-    # Nets that do not meet can share a track.
-    track: list[int] = []
-    for i, net in enumerate(nets):
-        lo, hi = net.span()
-        met = [track[j] for j in range(i)
-               if nets[j].span()[0] <= hi + 2.0 and lo <= nets[j].span()[1] + 2.0]
-        track.append(max(met) + 1 if met else 0)
+    track = _tracks(nets)
     last = max(track)
     if not last:
         return
     middle = sum(n.lane for n in nets) / len(nets)
     flow = nets[0].flow
     step = min(TRACK, 2.0 * min(n.reach for n in nets) / last)
+    if not close and any(abs(middle + flow * (t - last / 2.0) * step - n.lane) > max(n.reach, TRACK)
+           for n, t in zip(nets, track, strict=True)):
+        # Too far apart for one gap: only those that touch.
+        for part in _meeting(sorted(nets, key=lambda n: n.lane), close=True):
+            _spread(part, out, close=True)
+        return
     for net, t in zip(nets, track, strict=True):
         lane = middle + flow * (t - last / 2.0) * step
         for key in net.keys:
@@ -534,6 +648,44 @@ def _between_bands(p0: Point, side: str, p3: Point, entry: str,
     return None if runs_through(route, obstacles) else route
 
 
+def _beside(run: Run, obstacles: ObstacleIndex) -> list[Point] | None:
+    """A slanted link past other elements, drawn level beside them and
+    slanted only in the last gap (or the first).
+
+    Auto Layout keeps the row of such a link free. A straight line from end
+    to end leaves that row and cuts through the group next to it. None when
+    nothing lies between the two ends, or neither row is free."""
+    p0, p3 = run.p0, run.p3
+    if {run.exit_side, run.entry_side} == {"left", "right"}:
+        i = 0
+    elif {run.exit_side, run.entry_side} == {"top", "bottom"}:
+        i = 1
+    else:
+        return None
+    sign = OUT[run.exit_side][i]
+    if (p3[i] - p0[i]) * sign <= 4 * STUB or abs(p3[1 - i] - p0[1 - i]) < 1.0:
+        return None
+    lo, hi = sorted((p0[i], p3[i]))
+    between = [box for box in obstacles.near(*p0, *p3, pad=0.0)
+               if box[i] > lo + 1 and box[i + 2] < hi - 1]
+    if not between:
+        return None
+    near = min(box[i] for box in between) - CLEARANCE
+    far = max(box[i + 2] for box in between) + CLEARANCE
+    first, last = (near, far) if sign > 0 else (far, near)
+    ways = [(last, p0), (first, p3)]
+    if len(run.targets) > 1 and len(run.sources) <= 1:
+        ways.reverse()
+    for at, level in ways:
+        if not lo + STUB <= at <= hi - STUB:
+            continue
+        bend = (at, level[1]) if i == 0 else (level[0], at)
+        points = [p0, bend, p3]
+        if not runs_through(points, obstacles):
+            return points
+    return None
+
+
 def draw_link(mode: str, router: Router, run: Run, obstacles: ObstacleIndex,
               hint: tuple[str, float] | None,
               handover: list[Point] | None = None) -> list[Point] | None:
@@ -559,8 +711,11 @@ def draw_link(mode: str, router: Router, run: Run, obstacles: ObstacleIndex,
         return routed(None) or handover
     if mode == "orthogonal":
         return routed(hint)
-    points = (angled(run.p0, run.exit_side, run.p3, run.entry_side)
-              if mode == "angled" else None)
+    if run.stacked:
+        return None
+    points = _beside(run, obstacles) if run.laid_out else None
+    if points is None and mode == "angled":
+        points = angled(run.p0, run.exit_side, run.p3, run.entry_side)
     if runs_through(points or [run.p0, run.p3], obstacles):
         return routed(hint) or points
     return points
