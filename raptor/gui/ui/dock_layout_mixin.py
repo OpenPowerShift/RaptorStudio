@@ -1203,6 +1203,7 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                 if (child is ro
                         or child is status_zoom
                         or child is getattr(self, "_run_clock", None)
+                        or child is getattr(self, "_run_outcome", None)
                         or not isinstance(child, QWidget)
                         or child.isWindow()
                         or not child.isVisibleTo(bar)):
@@ -1242,6 +1243,7 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
             for child in bar.children():
                 if (child is ro
                         or child is getattr(self, "_run_clock", None)
+                        or child is getattr(self, "_run_outcome", None)
                         or not isinstance(child, QWidget)
                         or child.isWindow()
                         or not child.isVisibleTo(bar)):

@@ -86,6 +86,7 @@ class BackgroundRunMixin(_Base):
         def _resolve_run_seed(self) -> int: ...
         def _checked_overlay_state(self) -> dict[str, bool]: ...
         def _clear_run_eta(self) -> None: ...
+        def _say_run_outcome(self, text: str, timeout: int = ...) -> None: ...
         _current_file: str | None
         def _current_experiment(self) -> dict: ...
         def _current_units(self) -> Any: ...
@@ -1030,23 +1031,23 @@ class BackgroundRunMixin(_Base):
             self._update_status_summary(report_data, units, final=True)
             if stopped:
                 if not report_data:
-                    self._statusbar.showMessage(
+                    self._say_run_outcome(
                         "Stopped before any run completed — no results", 10000)
                 elif len(report_data) < len(logs):
-                    self._statusbar.showMessage(
+                    self._say_run_outcome(
                         "Stopped — partial event log kept for the interrupted "
                         "run", 10000)
                 else:
-                    self._statusbar.showMessage(
+                    self._say_run_outcome(
                         f"Stopped after {plural(len(logs), 'run')} — results ready")
             elif ended := (state.get("run_metadata") or {}).get("ended_early"):
-                self._statusbar.showMessage(ended_early_text(ended))
+                self._say_run_outcome(ended_early_text(ended))
                 self._beacon_completed(len(report_data))
             elif missed := (state.get("run_metadata") or {}).get("precision_missed"):
-                self._statusbar.showMessage(precision_missed_text(missed))
+                self._say_run_outcome(precision_missed_text(missed))
                 self._beacon_completed(len(report_data))
             else:
-                self._statusbar.showMessage(
+                self._say_run_outcome(
                     f"Completed {plural(len(logs), 'run')} successfully — results "
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))

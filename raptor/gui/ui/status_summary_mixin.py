@@ -74,6 +74,7 @@ class StatusSummaryMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _SUMMARY_SAMPLES: dict[str, str]
         def _clear_run_eta(self) -> None: ...
+        def _set_run_outcome(self, text: str) -> None: ...
         _cycles_label: PySide6.QtWidgets.QLabel
         _live_sim_action: PySide6.QtGui.QAction
         _mission_label: PySide6.QtWidgets.QLabel
@@ -361,6 +362,7 @@ class StatusSummaryMixin(_Base):
         the previous batch."""
         self._ensure_summary_labels()
         self._clear_run_eta()
+        self._set_run_outcome("")
         # Nothing to replay for a theme switch any more: these readouts now
         # belong to the run that is finishing, not to a previous batch.
         self._summary_last = None

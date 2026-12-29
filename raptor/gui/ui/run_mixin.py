@@ -82,6 +82,7 @@ class RunMixin(_Base):
         def _resolve_run_seed(self) -> int: ...
         def _checked_overlay_state(self) -> dict[str, bool]: ...
         def _clear_run_eta(self) -> None: ...
+        def _say_run_outcome(self, text: str, timeout: int = ...) -> None: ...
         def _commit_pending_run_edits(self) -> None: ...
         def _current_experiment(self) -> dict: ...
         _current_file: str | None
@@ -1012,9 +1013,9 @@ class RunMixin(_Base):
                                    stopped=stopped)
             from raptor.gui.run_text import ended_early_text, precision_missed_text
             if ended := run_metadata.get("ended_early"):
-                self._statusbar.showMessage(ended_early_text(ended))
+                self._say_run_outcome(ended_early_text(ended))
             elif missed := run_metadata.get("precision_missed"):
-                self._statusbar.showMessage(precision_missed_text(missed))
+                self._say_run_outcome(precision_missed_text(missed))
             if not stopped:
                 self._mark_status_out_of_service()
         finally:
@@ -1045,7 +1046,7 @@ class RunMixin(_Base):
             stopped=stopped, completed=completed,
             logs=len(event_logs),
             event_log_lines=total_lines(event_logs))
-        self._statusbar.showMessage(text, timeout)
+        self._say_run_outcome(text, timeout)
         if not stopped:
             self._beacon_completed(completed)
 

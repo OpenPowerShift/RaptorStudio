@@ -46,6 +46,7 @@ class StepTerminateMixin(_Base):
         def _build_run_manifest(self, rbd: Any = ..., isolation: Any = ..., seed: int = ...) -> dict: ...
         def _clear_failed_step(self) -> None: ...
         def _clear_run_eta(self) -> None: ...
+        def _say_run_outcome(self, text: str, timeout: int = ...) -> None: ...
         def _hide_phase_labels(self) -> None: ...
         _last_run_model: Any  # really raptor.core.fileio.rbd.RbdFile | None
         _results: raptor.gui.ui.results.ResultsDock
@@ -512,7 +513,7 @@ class StepTerminateMixin(_Base):
                                   report_data, ao_lines=ao_lines,
                                   cap_lines=cap_lines, manifest=manifest)
         if stopped:
-            self._statusbar.showMessage(
+            self._say_run_outcome(
                 f"Stopped after {len(report_data):,} of {plural(total, 'run')} — "
                 "results ready; the stepped session has ended", 10000)
         else:
