@@ -280,6 +280,7 @@
 "%1 needs %2 of %3 for %4 but only %5 exist: the work can never start.": [
 204
 ],
+"%1 needs all %2 of its %3 inputs in every phase that counts them: it is drawn in parallel but behaves as a series arrangement.": [],
 "%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.": [],
 "%1 needs the run's event log: tick Event log under Run panel ▸ Recording and run again.": [
 201
@@ -367,6 +368,8 @@
 "%1 runs × %2 trials, on %3 of %4 core (Simulate ▸ Run ▸ Cores). Runs on a copy: the open model is not changed.": [],
 "%1 runs × %2 trials, on %3 of %4 cores (Simulate ▸ Run ▸ Cores). Runs on a copy: the open model is not changed.": [],
 "%1 saved rate(s)": [],
+"%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while %3 was down. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.": [],
+"%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while these were down: %3. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.": [],
 "%1 starts %2 of the system downtime. %3 alone does not stop the system, but for %4 of that time %5 was out too, %6.": [
 206
 ],
@@ -607,6 +610,7 @@
 "Availability is %1 but only %2 of the capacity is delivered; %3 loses the most.": [],
 "Availability is %1 ± %2 points (95 %), so the downtime is known only to within ± %3 of itself.": [],
 "Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.": [],
+"Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)": [],
 "Bigger than the run-to-run spread (± %1 at 95 %): the change between the runs, not chance.": [],
 "Block  %1": [],
 "Block  %1  (id %2)": [],
@@ -807,6 +811,9 @@
 "Extract Hierarchy — %1": [],
 "Failed to save:\n%1": [],
 "Failure Effects View could not start:\n%1": [],
+"Failure Effects — %1 is %2, so a click does not fail it": [
+202
+],
 "Failure Effects — %1 is %2; nothing to %3": [
 202,
 203
@@ -1281,6 +1288,7 @@
 "The other mode could not be worked out with these settings, so the workbook was not written:\n\n%1": [],
 "The quadrant needs RAW and RRW, so importance mode Both. %1": [],
 "The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.\n\n%1": [],
+"The results count the last %1 of each run.": [],
 "The run failed:\n\n%1": [],
 "The runs delivered %1 of demand.": [],
 "The runs delivered %1 of demand; %2 loses the most capacity.": [],
@@ -1298,6 +1306,9 @@
 "The step could not be executed:\n\n%1": [],
 "The system %1 written out exactly. %2_name is that element's %3 at the mission time; (1 - %4_name) means it has failed. Each bracketed term is one distinct way the system can work, and the terms never overlap, so adding them gives the system %5.": [],
 "The system %1 written out exactly. %2_name is that element's %3; (1 - %4_name) means it has failed. Each bracketed term is one distinct way the system can work, and the terms never overlap, so adding them gives the system %5.": [],
+"The table starts sorted by Birnbaum. Select the %1 heading to sort it by this ranking.": [
+201
+],
 "There is no next run start: this is run %1 of %2.": [],
 "These charts are drawn from the availability plot. %1": [],
 "These charts are drawn from the capacity plot. %1": [],

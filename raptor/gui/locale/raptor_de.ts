@@ -1198,8 +1198,8 @@
       <translation>Schwachstellen</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>Jeden Block, Knoten, jedes Ereignis und jede Hierarchie nach simulierter Verfügbarkeit, Verlässlichkeit oder Zuverlässigkeit anhand der Schwellen Grün/Gelb und Gelb/Rot des Modells einfärben; der Wert steht unter jedem Element (Stellen unter Einstellungen ▸ Erweitert). Aktivieren Sie „Schwachstelle“ im Abschnitt „Analyse“ des Ausführungsbereichs.</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>Jeden Block, Knoten, jedes Ereignis und jede Hierarchie nach simulierter Verfügbarkeit, Verlässlichkeit oder Zuverlässigkeit anhand der Schwellen Grün/Gelb und Gelb/Rot des Modells einfärben; der Wert steht unter jedem Element (Stellen unter Einstellungen ▸ Erweitert). Aktivieren Sie „Schwachstelle“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs.</translation>
     </message>
     <message>
       <source>Capacity</source>
@@ -1230,8 +1230,8 @@
       <translation>Importanz</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>Jeden Block nach seiner Importanz einfärben, mit dem Maß, nach dem das Register „Importanz“ sortiert (Vesely–Fussell, wenn definiert, da Birnbaum in einem Reihensystem sättigt). Rot = größter Hebel (≥ ⅔ des größten Werts), Gelb ≥ ⅓, darunter Grün; der Wert steht unter jedem Block. Dies ist eine RANGFOLGE, keine Zustandsanzeige: Rot heißt „zuerst verbessern“. Ausgegraut, bis der Lauf Importanzmaße enthält: Schalten Sie Ausführen ▸ Analyse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>Jeden Block nach seiner Importanz einfärben, mit dem Maß, nach dem das Register „Importanz“ sortiert (Vesely–Fussell, wenn definiert, da Birnbaum in einem Reihensystem sättigt). Rot = größter Hebel (≥ ⅔ des größten Werts), Gelb ≥ ⅓, darunter Grün; der Wert steht unter jedem Block. Dies ist eine RANGFOLGE, keine Zustandsanzeige: Rot heißt „zuerst verbessern“. Ausgegraut, bis der Lauf Importanzmaße enthält: Schalten Sie Ausführungsbereich ▸ Zu berechnende Ergebnisse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
       <source>Share of downtime</source>
@@ -1310,8 +1310,8 @@
       <translation>Ereignis verfolgen</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>Jedem Schritt folgen: die Ebene des geänderten Elements öffnen, es auf der Zeichenfläche zentrieren und das Live-Protokoll auf der neuesten Zeile halten. Aus: Ansicht und Protokoll bleiben, wo Sie sie gelassen haben</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>Jedem Schritt folgen: die Ebene des geänderten Elements öffnen, es auf der Zeichenfläche zentrieren, wenn es nicht sichtbar ist, und das Live-Protokoll auf der neuesten Zeile halten. Aus: Ansicht und Protokoll bleiben, wo Sie sie gelassen haben</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -1505,16 +1505,44 @@
       <translation>Unerwarteter Fehler</translation>
     </message>
     <message>
-      <source>No weak link data in these results: enable Weak Link in the Run panel's Analysis section and run again.</source>
-      <translation>Keine Schwachstellendaten in diesen Ergebnissen: Aktivieren Sie „Schwachstelle“ im Abschnitt „Analyse“ des Ausführungsbereichs und führen Sie das Modell erneut aus.</translation>
+      <source>{stem} (copy of {version}, not saved)</source>
+      <translation>{stem} (Kopie von {version}, nicht gespeichert)</translation>
+    </message>
+    <message>
+      <source>cut</source>
+      <translation>getrennt</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>verbunden</translation>
+    </message>
+    <message>
+      <source>Out of service: {elements}. These results are for that what-if, not the model as built; put them back in service to compare.</source>
+      <translation>Außer Betrieb: {elements}. Diese Ergebnisse gelten für dieses Was-wäre-wenn, nicht für das Modell, wie es gebaut ist; nehmen Sie die Elemente zum Vergleich wieder in Betrieb.</translation>
+    </message>
+    <message>
+      <source>{count} elements out of service</source>
+      <translation>{count} Elemente außer Betrieb</translation>
+    </message>
+    <message>
+      <source>{names} and {count} more</source>
+      <translation>{names} und {count} weitere</translation>
+    </message>
+    <message>
+      <source>{name} ({state}) out of service</source>
+      <translation>{name} ({state}) außer Betrieb</translation>
+    </message>
+    <message>
+      <source>No weak link data in these results: enable Weak Link in the Run panel's Results to calculate group and run again.</source>
+      <translation>Keine Schwachstellendaten in diesen Ergebnissen: Aktivieren Sie „Schwachstelle“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
       <source>No costs in these results: switch on Cost Analysis and run again.</source>
       <translation>Keine Kosten in diesen Ergebnissen: Schalten Sie die Kostenanalyse ein und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
-      <source>No importance measures in these results: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>Keine Importanzmaße in diesen Ergebnissen: Schalten Sie Ausführen ▸ Analyse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
+      <source>No importance measures in these results: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>Keine Importanzmaße in diesen Ergebnissen: Schalten Sie Ausführungsbereich ▸ Zu berechnende Ergebnisse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
       <source>No capacity data in these results: switch on Capacity analysis and run again.</source>
@@ -5333,8 +5361,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Wie viele Nachkommastellen unter Blöcken, Knoten, Ereignissen und Hierarchien stehen, wenn „Schwachstellen“ eingeschaltet ist. Die Vorgabe ist drei.</translation>
     </message>
     <message>
-      <source>Developer options: extras that are off by default. They change which files are written or what a report contains, never the simulation itself.</source>
-      <translation>Entwickleroptionen: Zusätze, die standardmäßig ausgeschaltet sind. Sie ändern, welche Dateien geschrieben werden oder was ein Bericht enthält, nie die Simulation selbst.</translation>
+      <source>Developer options: extras that are off by default. Most change only which files are written or what a report contains. Defer trigger changes the simulation. Random draw count and Cumulative parameters by time make a run use one core, so its numbers are the one-core numbers.</source>
+      <translation>Entwickleroptionen: Zusätze, die standardmäßig ausgeschaltet sind. Die meisten ändern nur, welche Dateien geschrieben werden oder was ein Bericht enthält. „Defer trigger“ ändert die Simulation. Mit „Random draw count“ und „Cumulative parameters by time“ nutzt ein Lauf nur einen Kern, daher sind seine Zahlen die eines Laufs auf einem Kern.</translation>
     </message>
     <message>
       <source>Developer</source>
@@ -6673,6 +6701,10 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Import fehlgeschlagen</translation>
     </message>
     <message>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
+      <translation>Die Begleitdatei (.raptor.json) neben dem Projekt wurde nicht verwendet, daher enthält das Modell nur, was in der .awb-Datei steht. AWB kann Kosten, Wartezeiten, Flüsse, Tags und Raten nicht speichern: Sie fehlen in diesem Modell. Die Details nennen den Grund.</translation>
+    </message>
+    <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>Die Teilebibliothek wird im .rbd-Format nicht unterstützt</translation>
     </message>
@@ -6719,6 +6751,10 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
     <message>
       <source>Versions not copied</source>
       <translation>Versionen nicht kopiert</translation>
+    </message>
+    <message>
+      <source>Every feature in the source was represented in the destination.</source>
+      <translation>Jedes Merkmal der Quelle wurde im Ziel abgebildet.</translation>
     </message>
     <message>
       <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
@@ -8127,6 +8163,18 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Den Hauptblock durch Klicken auf der Zeichenfläche wählen (Esc bricht ab). Die Liste daneben enthält auch Blöcke anderer Ebenen.</translation>
     </message>
     <message>
+      <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
+      <translation>Lokal abhängig: an den nachgelagerten Knoten dieses Blocks gebunden. Bei jedem Ausfall dieses Knotens entscheidet die Aufteilung unter Wirkungen (%), was mit diesem Block geschieht: nichts, Leerlauf, PM oder Ausfall. Im Leerlauf ist der Block angehalten und seine Ausfalluhr steht, bis der Knoten wieder funktioniert.</translation>
+    </message>
+    <message>
+      <source>System dependent: tied to the whole model's up/down status (across every hierarchy). Each time the system goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the system is up again.</source>
+      <translation>Systemabhängig: an den Status des ganzen Modells gebunden (über alle Hierarchien). Bei jedem Systemausfall entscheidet die Aufteilung unter Wirkungen (%), was mit diesem Block geschieht: nichts, Leerlauf, PM oder Ausfall. Im Leerlauf ist der Block angehalten und seine Ausfalluhr steht, bis das System wieder funktioniert.</translation>
+    </message>
+    <message>
+      <source>Dependent on one named element (master). Each time the master goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the master comes back.</source>
+      <translation>Abhängig von einem benannten Element (Hauptelement). Bei jedem Ausfall des Hauptelements entscheidet die Aufteilung unter Wirkungen (%), was mit diesem Block geschieht: nichts, Leerlauf, PM oder Ausfall. Im Leerlauf ist der Block angehalten und seine Ausfalluhr steht, bis das Hauptelement zurückkehrt.</translation>
+    </message>
+    <message>
       <source>Find a block…</source>
       <translation>Block suchen…</translation>
     </message>
@@ -8835,10 +8883,6 @@ Fortfahren?</translation>
       <translation>Protokollpunkt: {name} — {condition}</translation>
     </message>
     <message>
-      <source>{stem} (copy of {version}, not saved)</source>
-      <translation>{stem} (Kopie von {version}, nicht gespeichert)</translation>
-    </message>
-    <message>
       <source>Close the explainer</source>
       <translation>Die Erklärung schließen</translation>
     </message>
@@ -8891,8 +8935,8 @@ Fortfahren?</translation>
       <translation>„Fokus“ behält die Elemente, deren Anteil mindestens diesen Bruchteil des größten beträgt; die übrigen werden abgeblendet. Die Topologie bleibt.</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again</source>
-      <translation>Keine Schwachstellendaten — aktivieren Sie „Schwachstelle“ im Abschnitt „Analyse“ des Ausführungsbereichs und führen Sie das Modell erneut aus</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again</source>
+      <translation>Keine Schwachstellendaten — aktivieren Sie „Schwachstelle“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs und führen Sie das Modell erneut aus</translation>
     </message>
     <message>
       <source>Computing Weak Link values…</source>
@@ -8919,16 +8963,16 @@ Fortfahren?</translation>
       <translation>Importanzfärbung aus</translation>
     </message>
     <message>
-      <source>No importance measures in this run. Switch on Run ▸ Analysis ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
-      <translation>Keine Importanzmaße in diesem Lauf. Schalten Sie Ausführen ▸ Analyse ▸ Importanzmaße ein und führen Sie das Modell erneut aus — das kostet einen zusätzlichen Stapel je Block (zwei bei „Beide“).</translation>
+      <source>No importance measures in this run. Switch on Run panel ▸ Results to calculate ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
+      <translation>Keine Importanzmaße in diesem Lauf. Schalten Sie Ausführungsbereich ▸ Zu berechnende Ergebnisse ▸ Importanzmaße ein und führen Sie das Modell erneut aus — das kostet einen zusätzlichen Stapel je Block (zwei bei „Beide“).</translation>
     </message>
     <message>
       <source>Capacity colouring off</source>
       <translation>Kapazitätsfärbung aus</translation>
     </message>
     <message>
-      <source>No capacity data — enable Capacity in the Run panel's Analysis section and run again</source>
-      <translation>Keine Kapazitätsdaten — aktivieren Sie „Kapazität“ im Abschnitt „Analyse“ des Ausführungsbereichs und führen Sie das Modell erneut aus</translation>
+      <source>No capacity data — enable Capacity in the Run panel's Results to calculate group and run again</source>
+      <translation>Keine Kapazitätsdaten — aktivieren Sie „Kapazität“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs und führen Sie das Modell erneut aus</translation>
     </message>
     <message>
       <source>No capacity nodes to colour: every node has unrestricted flow (an infinite pipe). Untick "Unrestricted flow" on a node in the Inspector and give its incoming links a maximum flow, then run again.</source>
@@ -8947,8 +8991,8 @@ Fortfahren?</translation>
       <translation>Ersatzteilfärbung aus</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again (Spares reads the same per-block state-time data)</source>
-      <translation>Keine Schwachstellendaten — aktivieren Sie „Schwachstelle“ im Abschnitt „Analyse“ des Ausführungsbereichs und führen Sie das Modell erneut aus („Ersatzteile“ liest dieselben Zustandszeiten je Block)</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again (Spares reads the same per-block state-time data)</source>
+      <translation>Keine Schwachstellendaten — aktivieren Sie „Schwachstelle“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs und führen Sie das Modell erneut aus („Ersatzteile“ liest dieselben Zustandszeiten je Block)</translation>
     </message>
     <message>
       <source>Advisor findings off</source>
@@ -9315,8 +9359,8 @@ Fortfahren?</translation>
       <translation>Änderungen empfehlen</translation>
     </message>
     <message>
-      <source>Finds the blocks that cause the most system downtime, proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
-      <translation>Findet die Blöcke, die die meiste Systemausfallzeit verursachen, schlägt für jeden eine Änderung vor, die an der Ursache seiner Stillstände ansetzt, und prüft jede Änderung mit gepaarten Läufen gegen dieses Modell. Arbeitet mit einer Kopie: Das Modell ändert sich erst mit „Anwenden“.</translation>
+      <source>Finds the blocks that cause the most system downtime (in a model with mission phases, the most outages in those phases; with capacity analysis on, the most lost capacity), proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
+      <translation>Findet die Blöcke, die die meiste Systemausfallzeit verursachen (bei einem Modell mit Missionsphasen die meisten Stillstände in diesen Phasen; bei eingeschalteter Kapazitätsanalyse die meiste entgangene Kapazität), schlägt für jeden eine Änderung vor, die an der Ursache seiner Stillstände ansetzt, und prüft jede Änderung mit gepaarten Läufen gegen dieses Modell. Arbeitet mit einer Kopie: Das Modell ändert sich erst mit „Anwenden“.</translation>
     </message>
     <message>
       <source>How many of the largest downtime drivers get a change</source>
@@ -9327,8 +9371,8 @@ Fortfahren?</translation>
       <translation>Versuche für die Basis und für jede Änderung (gepaart)</translation>
     </message>
     <message>
-      <source>Smallest availability gain called 'clearly helps'. The default is a change that removes 5 % of the model's downtime; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
-      <translation>Kleinster Verfügbarkeitsgewinn, der „hilft deutlich“ heißt. Vorgabe ist eine Änderung, die 5 % der Ausfallzeit des Modells beseitigt; ein tatsächlicher Gewinn darunter heißt „hilft etwas“. Kein Urteil berücksichtigt die Kosten.</translation>
+      <source>Smallest gain called 'clearly helps', in the measure the changes are judged on: availability, Reliability for a model with mission phases, or the delivered capacity fraction with capacity analysis on. The default is a change that removes 5 % of the downtime, the failed missions, or the lost capacity that a change could win back; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
+      <translation>Kleinster Gewinn, der „hilft deutlich“ heißt, in der Kennzahl, nach der die Änderungen beurteilt werden: Verfügbarkeit, Zuverlässigkeit bei einem Modell mit Missionsphasen oder der gelieferte Kapazitätsanteil bei eingeschalteter Kapazitätsanalyse. Vorgabe ist eine Änderung, die 5 % der Ausfallzeit, der gescheiterten Missionen oder der entgangenen Kapazität beseitigt, die eine Änderung zurückgewinnen könnte; ein tatsächlicher Gewinn darunter heißt „hilft etwas“. Kein Urteil berücksichtigt die Kosten.</translation>
     </message>
     <message>
       <source>Finding the downtime drivers…</source>
@@ -9339,8 +9383,8 @@ Fortfahren?</translation>
       <translation> Pkt.</translation>
     </message>
     <message>
-      <source>5 % of downtime</source>
-      <translation>5 % der Ausfallzeit</translation>
+      <source>5 % of the loss</source>
+      <translation>5 % des Verlusts</translation>
     </message>
     <message>
       <source>Top drivers</source>
@@ -9349,6 +9393,10 @@ Fortfahren?</translation>
     <message>
       <source>Material gain</source>
       <translation>Wesentlicher Gewinn</translation>
+    </message>
+    <message>
+      <source>The paired gain in the measure the verdicts use, ± 1 standard error</source>
+      <translation>Der gepaarte Gewinn in der Kennzahl, die die Urteile verwenden, ± 1 Standardfehler</translation>
     </message>
     <message>
       <source>Change</source>
@@ -9475,6 +9523,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
       <translation>z. B. Failed, ein Blockname…</translation>
     </message>
     <message>
+      <source>Run {number}</source>
+      <translation>Lauf {number}</translation>
+    </message>
+    <message>
       <source>about {count} times per run</source>
       <translation>etwa {count}-mal je Lauf</translation>
     </message>
@@ -9485,6 +9537,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
     <message>
       <source>Importance</source>
       <translation>Importanz</translation>
+    </message>
+    <message>
+      <source>Failed runs only</source>
+      <translation>Nur ausgefallene Läufe</translation>
     </message>
     <message>
       <source>Run:</source>
@@ -9531,6 +9587,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
       <translation>Vollständig</translation>
     </message>
     <message>
+      <source>List only the runs in which the system failed.</source>
+      <translation>Nur die Läufe auflisten, in denen das System ausgefallen ist.</translation>
+    </message>
+    <message>
       <source>Running — results appear here as the first runs finish.</source>
       <translation>Läuft — Ergebnisse erscheinen hier, sobald die ersten Läufe fertig sind.</translation>
     </message>
@@ -9545,6 +9605,14 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
       <translation>Noch ist kein Laufprotokoll bereit. Die Protokolle kommen in der Reihenfolge der Läufe, jeweils einige Läufe auf einmal, beginnend mit Lauf 1.</translation>
+    </message>
+    <message>
+      <source>No run with a stored event log had a system failure.</source>
+      <translation>Kein Lauf mit gespeichertem Ereignisprotokoll hatte einen Systemausfall.</translation>
+    </message>
+    <message>
+      <source>Lists only the runs in which the system failed. Available when the runs are complete.</source>
+      <translation>Listet nur die Läufe auf, in denen das System ausgefallen ist. Verfügbar, wenn die Läufe abgeschlossen sind.</translation>
     </message>
     <message>
       <source>No events to show for this run.</source>
@@ -9589,10 +9657,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
     <message>
       <source>{runs} of {time}{unit} each</source>
       <translation>{runs} zu je {time}{unit}</translation>
-    </message>
-    <message>
-      <source>Run {number}</source>
-      <translation>Lauf {number}</translation>
     </message>
     <message>
       <source>ended early after {n}</source>
@@ -9643,12 +9707,12 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
       <translation>Vollständig ausgefallen ist es {how}{between}.</translation>
     </message>
     <message>
-      <source>Runs with no system failure (reliability): {percent}%.</source>
-      <translation>Läufe ohne Systemausfall (Zuverlässigkeit): {percent}%.</translation>
-    </message>
-    <message>
       <source>{state}{suffix}: {percent}% of the time</source>
       <translation>{state}{suffix}: {percent}% der Zeit</translation>
+    </message>
+    <message>
+      <source>Failed runs only ({count})</source>
+      <translation>Nur ausgefallene Läufe ({count})</translation>
     </message>
     <message>
       <source>{runs}, {time}{unit} each on average</source>
@@ -9681,6 +9745,18 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
     <message>
       <source>recorded: {what}</source>
       <translation>aufgezeichnet: {what}</translation>
+    </message>
+    <message>
+      <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
+      <translation>Ohne Systemausfall beendete Missionen, bezogen auf die begonnenen (Zuverlässigkeit): {percent}%.</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>Läufe ohne Systemausfall (Zuverlässigkeit): {percent}%.</translation>
+    </message>
+    <message>
+      <source>{count} more failed, but their event logs were not stored.</source>
+      <translation>{count} weitere sind ausgefallen, aber ihre Ereignisprotokolle wurden nicht gespeichert.</translation>
     </message>
     <message>
       <source>{count} streams</source>
@@ -9941,10 +10017,10 @@ Randknoten mit vollem Fluss zeigen bei Auslastung/Kapazitätsgrad N/A.</translat
     <message>
       <source>No importance measures for this run.
 
-Enable Importance measures in the Run panel's Analysis section and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
+Enable Importance measures in the Run panel's Results to calculate group and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
       <translation>Keine Importanzmaße in diesem Lauf.
 
-Aktivieren Sie „Importanzmaße“ im Abschnitt „Analyse“ des Ausführungsbereichs und führen Sie das Modell erneut aus. Das kostet einen zusätzlichen Stapel je Block (zwei bei „Beide“) und ist daher nur auf Wunsch eingeschaltet.</translation>
+Aktivieren Sie „Importanzmaße“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs und führen Sie das Modell erneut aus. Das kostet einen zusätzlichen Stapel je Block (zwei bei „Beide“) und ist daher nur auf Wunsch eingeschaltet.</translation>
     </message>
     <message>
       <source>Measured on:</source>
@@ -9953,26 +10029,26 @@ Aktivieren Sie „Importanzmaße“ im Abschnitt „Analyse“ des Ausführungsb
     <message>
       <source>No capacity analysis in this model.
 
-Enable Capacity in the Run panel's Analysis section, give Start a Flow Generated value, and run again.</source>
+Enable Capacity in the Run panel's Results to calculate group, give Start a Flow Generated value, and run again.</source>
       <translation>Keine Kapazitätsanalyse in diesem Modell.
 
-Aktivieren Sie „Kapazität“ im Abschnitt „Analyse“ des Ausführungsbereichs, geben Sie Start einen Wert für den erzeugten Fluss und führen Sie das Modell erneut aus.</translation>
+Aktivieren Sie „Kapazität“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs, geben Sie Start einen Wert für den erzeugten Fluss und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
       <source>No Weak Link analysis in this model.
 
-Weak Link Analysis is turned on in the Run panel's Analysis section — enable it and rerun to see per-element availability/dependability here.</source>
+Weak Link Analysis is turned on in the Run panel's Results to calculate group — enable it and rerun to see per-element availability/dependability here.</source>
       <translation>Keine Schwachstellenanalyse in diesem Modell.
 
-Die Schwachstellenanalyse wird im Abschnitt „Analyse“ des Ausführungsbereichs eingeschaltet — aktivieren Sie sie und führen Sie das Modell erneut aus, um hier Verfügbarkeit/Verlässlichkeit je Element zu sehen.</translation>
+Die Schwachstellenanalyse wird in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs eingeschaltet — aktivieren Sie sie und führen Sie das Modell erneut aus, um hier Verfügbarkeit/Verlässlichkeit je Element zu sehen.</translation>
     </message>
     <message>
       <source>No cost analysis in this model.
 
-Cost is simulated when Cost is enabled in the Run panel's Analysis section (and blocks define costs).</source>
+Cost is simulated when Cost is enabled in the Run panel's Results to calculate group (and blocks define costs).</source>
       <translation>Keine Kostenanalyse in diesem Modell.
 
-Kosten werden simuliert, wenn „Kosten“ im Abschnitt „Analyse“ des Ausführungsbereichs aktiviert ist (und Blöcke Kosten definieren).</translation>
+Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs aktiviert ist (und Blöcke Kosten definieren).</translation>
     </message>
     <message>
       <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
@@ -11597,8 +11673,20 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Änderungen (mit ; trennen)</translation>
     </message>
     <message>
+      <source>The measure that the table, the sentence and Copy judge the scenarios on. It starts at the one that answers this model's question: delivered capacity for a capacity model, Reliability for a model with mission phases, otherwise Availability</source>
+      <translation>Die Kennzahl, nach der Tabelle, Satz und Kopie die Szenarien beurteilen. Vorgabe ist die, die die Frage des Modells beantwortet: gelieferte Kapazität bei einem Kapazitätsmodell, Zuverlässigkeit bei einem Modell mit Missionsphasen, sonst Verfügbarkeit</translation>
+    </message>
+    <message>
+      <source>Metric</source>
+      <translation>Kennzahl</translation>
+    </message>
+    <message>
       <source>no ready-made change for this block</source>
       <translation>keine vorbereitete Änderung für diesen Block</translation>
+    </message>
+    <message>
+      <source>± is 2 standard errors of the change, about 95 %.</source>
+      <translation>± sind 2 Standardfehler der Änderung, etwa 95 %.</translation>
     </message>
     <message>
       <source>Change vs Base</source>
@@ -11629,8 +11717,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Tippen zum Suchen…</translation>
     </message>
     <message>
-      <source>Open, save, print, export and recent files (Alt, then E)</source>
-      <translation>Öffnen, speichern, drucken, exportieren und zuletzt verwendete Dateien (Alt, dann E)</translation>
+      <source>Open, save, print, export and recent files (Alt, then F)</source>
+      <translation>Öffnen, speichern, drucken, exportieren und zuletzt verwendete Dateien (Alt, dann F)</translation>
     </message>
     <message>
       <source>Stop early when</source>
@@ -12277,8 +12365,8 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>PM bis zu einer Nicht-Missionsphase aufschieben</translation>
     </message>
     <message>
-      <source>Only meaningful when this model has phases defined.</source>
-      <translation>Nur sinnvoll, wenn dieses Modell Phasen definiert.</translation>
+      <source>PM that falls due in a mission phase waits for the next non-mission phase. PM that falls due in a non-mission phase starts at once, however little of the phase is left. Needs a model with phases.</source>
+      <translation>Eine PM, die in einer Missionsphase fällig wird, wartet auf die nächste Nicht-Missionsphase. Eine PM, die in einer Nicht-Missionsphase fällig wird, beginnt sofort, auch wenn die Phase fast zu Ende ist. Erfordert ein Modell mit Phasen.</translation>
     </message>
     <message>
       <source>Defer PM until a spare or resources are available</source>
@@ -13023,10 +13111,6 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
     <message>
       <source>Red &lt;</source>
       <translation>Rot &lt;</translation>
-    </message>
-    <message>
-      <source>Metric</source>
-      <translation>Kennzahl</translation>
     </message>
     <message>
       <source>k* Target</source>
@@ -15055,6 +15139,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>mittlerer Gewinn (Punkte)</translation>
     </message>
     <message>
+      <source>average change</source>
+      <translation>mittlere Änderung</translation>
+    </message>
+    <message>
       <source>with the change</source>
       <translation>mit der Änderung</translation>
     </message>
@@ -16335,6 +16423,16 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>hoch</translation>
     </message>
     <message>
+      <source>k by
+phase</source>
+      <translation>k je
+Phase</translation>
+    </message>
+    <message>
+      <source>Per-phase: {phases}</source>
+      <translation>Je Phase: {phases}</translation>
+    </message>
+    <message>
       <source>Advice</source>
       <translation>Empfehlung</translation>
     </message>
@@ -16479,8 +16577,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Missionen ohne Systemausfall / begonnene Missionen</translation>
     </message>
     <message>
-      <source>one mission per run</source>
-      <translation>eine Mission je Lauf</translation>
+      <source>one mission per run; each return to a mission phase in a phased model</source>
+      <translation>eine Mission je Lauf; in einem Phasenmodell jede Rückkehr in eine Missionsphase</translation>
     </message>
     <message>
       <source>A pass/fail question.</source>
@@ -16491,24 +16589,20 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Bedingte Zuverlässigkeit</translation>
     </message>
     <message>
-      <source>Probability of surviving the rest of the mission given survival so far</source>
-      <translation>Wahrscheinlichkeit, den Rest der Mission zu überstehen, sofern sie bisher überstanden wurde</translation>
+      <source>Missions that finished without a system failure, over missions begun</source>
+      <translation>Ohne Systemausfall beendete Missionen geteilt durch Missionen, die bei funktionierendem System angetreten wurden</translation>
     </message>
     <message>
-      <source>Given it survived to now, will it finish?</source>
-      <translation>Wird sie beendet, sofern sie bis jetzt überstanden ist?</translation>
+      <source>Of the missions that could start, what fraction survived intact?</source>
+      <translation>Welcher Anteil der Missionen, die starten konnten, wurde ohne Ausfall überstanden?</translation>
     </message>
     <message>
-      <source>survivals to mission end / runs alive at the condition time</source>
-      <translation>Überlebende bis Missionsende / zur Bedingungszeit intakte Läufe</translation>
+      <source>missions with no system failure / missions begun (attempted with the system not Red at the start)</source>
+      <translation>Missionen ohne Systemausfall / angetretene Missionen (System zu Beginn nicht Rot)</translation>
     </message>
     <message>
-      <source>mission time</source>
-      <translation>Missionszeit</translation>
-    </message>
-    <message>
-      <source>Needs a model with a condition time.</source>
-      <translation>Benötigt ein Modell mit einer Bedingungszeit.</translation>
+      <source>Differs from Reliability only when a mission can start with the system down. The exact solver's figure of the same name is R(t + τ) / R(t).</source>
+      <translation>Weicht nur dann von der Zuverlässigkeit ab, wenn eine Mission mit ausgefallenem System beginnen kann. Der gleichnamige Wert des exakten Lösers ist R(t + τ) / R(t).</translation>
     </message>
     <message>
       <source>Time between failures</source>
@@ -17641,6 +17735,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>Wahrscheinlichkeit, dass es keinerlei Stillstand gibt, geplante Instandhaltung eingeschlossen</translation>
+    </message>
+    <message>
+      <source>missions completed with no outage, of all missions attempted</source>
+      <translation>ohne Stillstand beendete Missionen, bezogen auf alle begonnenen Missionen</translation>
     </message>
     <message>
       <source>Failure params:</source>
@@ -18831,8 +18929,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Schwachstellen</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>Jeden Block, Knoten, jedes Ereignis und jede Hierarchie nach simulierter Verfügbarkeit, Verlässlichkeit oder Zuverlässigkeit anhand der Schwellen Grün/Gelb und Gelb/Rot des Modells einfärben; der Wert steht unter jedem Element (Stellen unter Einstellungen ▸ Erweitert). Aktivieren Sie „Schwachstelle“ im Abschnitt „Analyse“ des Ausführungsbereichs.</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>Jeden Block, Knoten, jedes Ereignis und jede Hierarchie nach simulierter Verfügbarkeit, Verlässlichkeit oder Zuverlässigkeit anhand der Schwellen Grün/Gelb und Gelb/Rot des Modells einfärben; der Wert steht unter jedem Element (Stellen unter Einstellungen ▸ Erweitert). Aktivieren Sie „Schwachstelle“ in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs.</translation>
     </message>
     <message>
       <source>Colour each capacity node by its average utilization (Green &lt; 70% · Yellow &lt; 90% · Red ≥ 90%). Needs Capacity analysis and at least one node without unrestricted flow.</source>
@@ -18847,8 +18945,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Jeden Block Rot einfärben, dem im Lauf je die Ersatzteile ausgingen oder der das Lebensende erreichte (% der Laufzeit und Ersatzteilkosten beim Überfahren), sonst Grün. Benötigt die Schwachstellenanalyse.</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>Jeden Block nach seiner Importanz einfärben, mit dem Maß, nach dem das Register „Importanz“ sortiert (Vesely–Fussell, wenn definiert, da Birnbaum in einem Reihensystem sättigt). Rot = größter Hebel (≥ ⅔ des größten Werts), Gelb ≥ ⅓, darunter Grün; der Wert steht unter jedem Block. Dies ist eine RANGFOLGE, keine Zustandsanzeige: Rot heißt „zuerst verbessern“. Ausgegraut, bis der Lauf Importanzmaße enthält: Schalten Sie Ausführen ▸ Analyse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>Jeden Block nach seiner Importanz einfärben, mit dem Maß, nach dem das Register „Importanz“ sortiert (Vesely–Fussell, wenn definiert, da Birnbaum in einem Reihensystem sättigt). Rot = größter Hebel (≥ ⅔ des größten Werts), Gelb ≥ ⅓, darunter Grün; der Wert steht unter jedem Block. Dies ist eine RANGFOLGE, keine Zustandsanzeige: Rot heißt „zuerst verbessern“. Ausgegraut, bis der Lauf Importanzmaße enthält: Schalten Sie Ausführungsbereich ▸ Zu berechnende Ergebnisse ▸ Importanzmaße ein und führen Sie das Modell erneut aus.</translation>
     </message>
     <message>
       <source>Colour each block and event by its share of system downtime (Red from ⅔ of the largest share, Yellow from ⅓), print the share under it, mark the cause that dominates it with a letter in the corner, and ring the letter when the runs disagree on the share. Works out the drivers from the event log when the Drivers tab has not.</source>
@@ -18903,8 +19001,8 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Ereignis verfolgen</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>Jedem Schritt folgen: die Ebene des geänderten Elements öffnen, es auf der Zeichenfläche zentrieren und das Live-Protokoll auf der neuesten Zeile halten. Aus: Ansicht und Protokoll bleiben, wo Sie sie gelassen haben</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>Jedem Schritt folgen: die Ebene des geänderten Elements öffnen, es auf der Zeichenfläche zentrieren, wenn es nicht sichtbar ist, und das Live-Protokoll auf der neuesten Zeile halten. Aus: Ansicht und Protokoll bleiben, wo Sie sie gelassen haben</translation>
     </message>
     <message>
       <source>Show the Data Tables panel — every block/node in an editable grid</source>
@@ -20323,10 +20421,6 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Nach Abschluss der PM gilt dieser Block als neuwertig</translation>
     </message>
     <message>
-      <source>PM waits for a non-mission phase (only meaningful when this model has phases defined)</source>
-      <translation>PM wartet auf eine Nicht-Missionsphase (nur sinnvoll, wenn das Modell Phasen enthält)</translation>
-    </message>
-    <message>
       <source>PM waits until a spare or resources are available</source>
       <translation>PM wartet, bis ein Ersatzteil oder Ressourcen verfügbar sind</translation>
     </message>
@@ -21639,10 +21733,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Geschlossen</translation>
     </message>
     <message>
-      <source>Every feature in the source was represented in the destination.</source>
-      <translation>Jedes Merkmal der Quelle wurde im Ziel abgebildet.</translation>
-    </message>
-    <message>
       <source>Classic RAPTOR (*.rbd)</source>
       <translation>Klassisches RAPTOR (*.rbd)</translation>
     </message>
@@ -22191,8 +22281,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Aktiv — normale Belastung</translation>
     </message>
     <message>
-      <source>Link — in circuit, no stress</source>
-      <translation>Verbunden — im Pfad, ohne Belastung</translation>
+      <source>Link — bypassed, still ages at its stress</source>
+      <translation>Verbunden — überbrückt, altert weiter mit seiner Belastung</translation>
     </message>
     <message>
       <source>Cut — out of circuit</source>
@@ -22219,10 +22309,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Getrennt: in dieser Phase nicht im Pfad (Schere)</translation>
     </message>
     <message>
-      <source>Link: in the circuit, not under stress this phase</source>
-      <translation>Verbunden: in dieser Phase im Pfad, ohne Belastung</translation>
-    </message>
-    <message>
       <source>Active: normal operation this phase, with the stress multiplier (or event probability) in the value box</source>
       <translation>Aktiv: Normalbetrieb in dieser Phase, mit dem Belastungsfaktor (oder der Ereigniswahrscheinlichkeit) im Wertfeld</translation>
     </message>
@@ -22241,6 +22327,14 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>k paths: the node needs this many working inputs this phase</source>
       <translation>k Pfade: Der Knoten benötigt in dieser Phase so viele funktionierende Eingänge</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked. The block still ages at the cell's stress</source>
+      <translation>Verbunden: in dieser Phase überbrückt, als ob er immer funktionierte. Der Block altert weiter mit der Belastung der Zelle</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked</source>
+      <translation>Verbunden: in dieser Phase überbrückt, als ob er immer funktionierte</translation>
     </message>
     <message>
       <source>Resource Pools</source>
@@ -22503,6 +22597,14 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Verursacher der Ausfallzeit werden ermittelt</translation>
     </message>
     <message>
+      <source>Delivered capacity gain</source>
+      <translation>Gewinn an gelieferter Kapazität</translation>
+    </message>
+    <message>
+      <source>Reliability gain</source>
+      <translation>Zuverlässigkeitsgewinn</translation>
+    </message>
+    <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>Der vollständige Bericht: Ergebnisse ▸ Rohdaten ▸ Speichern oder Datei ▸ Exportieren ▸ Tabellen exportieren.</translation>
     </message>
@@ -22511,8 +22613,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Ereignisprotokoll</translation>
     </message>
     <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Analysis section and run again to see each element's own measures.</source>
-      <translation>Für diese Ergebnisse war die Schwachstellenanalyse ausgeschaltet. Schalten Sie sie im Abschnitt „Analyse“ des Ausführungsbereichs ein und führen Sie das Modell erneut aus, um die Kennzahlen jedes Elements zu sehen.</translation>
+      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
+      <translation>Für diese Ergebnisse war die Schwachstellenanalyse ausgeschaltet. Schalten Sie sie in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs ein und führen Sie das Modell erneut aus, um die Kennzahlen jedes Elements zu sehen.</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -23131,6 +23233,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Keine Probleme, die einen Lauf verhindern. Klicken Sie für die Liste (F7)</translation>
     </message>
     <message>
+      <source>Time down per outage</source>
+      <translation>Ausfallzeit je Stillstand</translation>
+    </message>
+    <message>
       <source>A name for the scenario, shown in the results table. Example: Pump_A: one more spare</source>
       <translation>Ein Name für das Szenario, der in der Ergebnistabelle erscheint. Beispiel: Pump_A: ein Ersatzteil mehr</translation>
     </message>
@@ -23153,20 +23259,20 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Das Szenario; „Basis“ ist das unveränderte Modell</translation>
     </message>
     <message>
-      <source>Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time</source>
-      <translation>Mittlere Verfügbarkeit über die Versuche; z. B. bedeutet 0.9935: 99.35 % der Zeit funktionsfähig</translation>
+      <source>The mean over the trials of the measure chosen above the table, e.g. availability 99.35 % is up 99.35 % of the time</source>
+      <translation>Der Mittelwert der über der Tabelle gewählten Kennzahl über die Versuche; z. B. bedeutet Verfügbarkeit 99.35 %: 99.35 % der Zeit funktionsfähig</translation>
     </message>
     <message>
-      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
-      <translation>Die Kennzahl minus die der Basis, in Prozentpunkten, ± 2 Standardfehler (etwa 95 %): +0.40 Pkt. ± 0.10 führt von 99.35 % auf 99.75 %</translation>
+      <source>The measure minus Base's, ± 2 standard errors (about 95 %), in percentage points for a fraction: +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>Die Kennzahl minus die der Basis, ± 2 Standardfehler (etwa 95 %), bei Anteilen in Prozentpunkten: +0.40 Pkt. ± 0.10 führt von 99.35 % auf 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>Die Wahrscheinlichkeit, dass das Szenario wirklich besser als die Basis ist, aus den gepaarten Differenzen (einseitiger t-Test): 50 % heißt, die Versuche können beide nicht unterscheiden; 97.5 % entspricht etwa zwei Standardfehlern</translation>
     </message>
     <message>
-      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
-      <translation>Die mittlere Ausfallzeit je Stillstand (MDT) minus die der Basis: negativ bedeutet kürzere Stillstände</translation>
+      <source>The mean time down per outage (MDT) minus Base's, ± 2 standard errors: negative is shorter outages</source>
+      <translation>Die mittlere Ausfallzeit je Stillstand (MDT) minus die der Basis, ± 2 Standardfehler: negativ bedeutet kürzere Stillstände</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -23705,8 +23811,8 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>Wie die Stillstände aussehen (Anteil an der Ausfallzeit; jeder Pfeil zeigt, was das System als Nächstes im Ausfall hielt):</translation>
     </message>
     <message>
-      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow.)</source>
-      <translation>(Keine Hierarchie legt das System still; entgangene Kapazität ist der jeweilige Anteil am entgangenen Fluss.)</translation>
+      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow, largest first.)</source>
+      <translation>(Keine Hierarchie legt das System still; entgangene Kapazität ist der jeweilige Anteil am entgangenen Fluss, größter zuerst.)</translation>
     </message>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
@@ -23751,6 +23857,10 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
     <message>
       <source>Key numbers:</source>
       <translation>Wichtigste Zahlen:</translation>
+    </message>
+    <message>
+      <source>Not the model as built</source>
+      <translation>Nicht das Modell wie erstellt</translation>
     </message>
     <message>
       <source>Stopped early</source>
@@ -23831,10 +23941,6 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
     <message>
       <source>so each service is skipped or held waiting for one</source>
       <translation>daher wird jede Wartung ausgelassen oder wartet auf eines</translation>
-    </message>
-    <message>
-      <source>PM duration</source>
-      <translation>PM-Dauer</translation>
     </message>
     <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
@@ -25035,16 +25141,16 @@ Trotzdem löschen?</translation>
       <translation>%1 Anmerkung(en) gelöscht</translation>
     </message>
     <message>
-      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
-      <translation>Hinweis: Ein weiteres Element (%1, %2) heißt bereits „%3“ (Groß-/Kleinschreibung nicht beachtet — Berichte zeigen beide gleich an</translation>
-    </message>
-    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT-Verteilung</translation>
     </message>
     <message>
       <source>%1 LDT params</source>
       <translation>%1 LDT-Parameter</translation>
+    </message>
+    <message>
+      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
+      <translation>Hinweis: Ein weiteres Element (%1, %2) heißt bereits „%3“ (Groß-/Kleinschreibung nicht beachtet — Berichte zeigen beide gleich an</translation>
     </message>
     <message>
       <source> (%1/%2 nodes down, %3 degraded)</source>
@@ -25887,6 +25993,10 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>Ausfallwirkungen — %1 ist %2; nichts zu tun (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is %2, so a click does not fail it</source>
+      <translation>Ausfallwirkungen — %1 ist %2, daher löst ein Klick keinen Ausfall aus</translation>
+    </message>
+    <message>
       <source>Could not create log:
 %1</source>
       <translation>Protokoll konnte nicht erstellt werden:
@@ -25905,10 +26015,6 @@ Klicken, um es im Diagramm auszuwählen</translation>
     <message>
       <source>Imported %1.</source>
       <translation>%1 importiert.</translation>
-    </message>
-    <message>
-      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
-      <translation>%1 Art(en) von Merkmalen haben im Ziel keine Entsprechung. In der Quelldatei wurde nichts geändert; die Details nennen, was ausgelassen wurde.</translation>
     </message>
     <message>
       <source>%1 annotation(s) (text/shapes) cannot be stored in the .rbd format and will be DROPPED. Save as .rbds to keep them.</source>
@@ -25967,6 +26073,10 @@ Klicken, um es im Diagramm auszuwählen</translation>
     <message>
       <source>Preview for %1; nothing was written.</source>
       <translation>Vorschau für %1; es wurde nichts geschrieben.</translation>
+    </message>
+    <message>
+      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
+      <translation>%1 Art(en) von Merkmalen haben im Ziel keine Entsprechung. In der Quelldatei wurde nichts geändert; die Details nennen, was ausgelassen wurde.</translation>
     </message>
     <message>
       <source>%1 element link(s) to part types</source>
@@ -27077,6 +27187,10 @@ Beruht nur auf %2 der Läufe — die übrigen hatten kein Ausfallereignis, daher
       <translation>Blöcke (%1)%2</translation>
     </message>
     <message>
+      <source>The table starts sorted by Birnbaum. Select the %1 heading to sort it by this ranking.</source>
+      <translation>Die Tabelle ist zu Beginn nach Birnbaum sortiert. Wählen Sie die Spaltenüberschrift %1, um sie nach dieser Rangfolge zu sortieren.</translation>
+    </message>
+    <message>
       <source>%1
 
 System %2 with this block unable to fail: %3
@@ -27809,16 +27923,20 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Pool %1 ist definiert, aber kein Block entnimmt daraus.</translation>
     </message>
     <message>
+      <source>%1 needs all %2 of its %3 inputs in every phase that counts them: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>%1 benötigt in jeder Phase, die die Eingänge zählt, alle %2 seiner %3 Eingänge: Es ist parallel gezeichnet, verhält sich aber wie eine Reihenanordnung.</translation>
+    </message>
+    <message>
+      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>%1 benötigt alle %2 seiner %3 Eingänge: Es ist parallel gezeichnet, verhält sich aber wie eine Reihenanordnung.</translation>
+    </message>
+    <message>
       <source>when %1 goes down, %2 reacts every time (%3), so the pair gives no redundancy.</source>
       <translation>fällt %1 aus, reagiert %2 jedes Mal (%3), daher bietet das Paar keine Redundanz.</translation>
     </message>
     <message>
       <source>when %1 goes down, %2 reacts %3 of the time (most often %4), so the pair keeps %5 of its redundancy.</source>
       <translation>fällt %1 aus, reagiert %2 in %3 der Fälle (am häufigsten %4), daher behält das Paar %5 seiner Redundanz.</translation>
-    </message>
-    <message>
-      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
-      <translation>%1 benötigt alle %2 seiner %3 Eingänge: Es ist parallel gezeichnet, verhält sich aber wie eine Reihenanordnung.</translation>
     </message>
     <message>
       <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
@@ -27833,8 +27951,16 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Nur %1 von %2 benötigen</translation>
     </message>
     <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while these were down: %3. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 löst %2 der Systemausfallzeit aus, aber als Standby-Element mit begrenzter Lebensdauer: Es war erschöpft, während diese ausgefallen waren: %3. Am meisten helfen dort weniger oder kürzere Ausfälle oder eine längere Lebensdauer von %4. Während seiner Reparaturzeit (bei einer Batterie: des Wiederaufladens) kann es nicht übernehmen.</translation>
+    </message>
+    <message>
       <source> at pool %1</source>
       <translation> im Pool %1</translation>
+    </message>
+    <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while %3 was down. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 löst %2 der Systemausfallzeit aus, aber als Standby-Element mit begrenzter Lebensdauer: Es war erschöpft, während %3 ausgefallen war. Am meisten helfen dort weniger oder kürzere Ausfälle oder eine längere Lebensdauer von %4. Während seiner Reparaturzeit (bei einer Batterie: des Wiederaufladens) kann es nicht übernehmen.</translation>
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
@@ -28021,6 +28147,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>(Zeit und Ausfallzeit sind Mittelwerte je Lauf, in %1)</translation>
     </message>
     <message>
+      <source>Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)</source>
+      <translation>Unter %1: %2 von %3 Zeiträumen, %4 (95-%-Intervall %5 bis %6, Zeiträume als unabhängig angenommen)</translation>
+    </message>
+    <message>
       <source>%1 periods of %2 %3 from %4 runs (%5 part periods left out)</source>
       <translation>%1 Zeiträume von %2 %3 aus %4 Läufen (%5 Teilzeiträume ausgelassen)</translation>
     </message>
@@ -28147,6 +28277,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>Where the %1 comes from:</source>
       <translation>Woher der Wert stammt (%1):</translation>
+    </message>
+    <message>
+      <source>The results count the last %1 of each run.</source>
+      <translation>Die Ergebnisse zählen die letzten %1 jedes Laufs.</translation>
     </message>
     <message>
       <source>Only %1 of the %2 runs asked for finished (%3); every number here is from those %4.</source>
@@ -28348,6 +28482,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>File</source>
       <translation>Datei</translation>
+    </message>
+    <message>
+      <source>unavailable</source>
+      <translation>nicht verfügbar</translation>
     </message>
   </context>
   <context>

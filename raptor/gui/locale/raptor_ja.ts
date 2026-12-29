@@ -1198,8 +1198,8 @@
       <translation>弱点</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>シミュレーション後の可用性、ディペンダビリティ、信頼性に基づいて、すべてのブロック、ノード、イベント、階層をモデルの緑/黄および黄/赤のしきい値で色分けします。値は各要素の下に表示されます（桁数は環境設定 ▸ 詳細）。実行パネルの「分析」セクションで弱点を有効にします。</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>シミュレーション後の可用性、ディペンダビリティ、信頼性に基づいて、すべてのブロック、ノード、イベント、階層をモデルの緑/黄および黄/赤のしきい値で色分けします。値は各要素の下に表示されます（桁数は環境設定 ▸ 詳細）。実行パネルの「計算する結果」グループで弱点を有効にします。</translation>
     </message>
     <message>
       <source>Capacity</source>
@@ -1230,8 +1230,8 @@
       <translation>重要度</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>各ブロックを重要度で色分けします。重要度タブが順位付けに使用する指標（定義されている場合は Vesely–Fussell。直列システムでは Birnbaum が飽和するため）を使用します。赤 = 最も高いレバレッジ（最大値の ⅔ 以上）、黄 ≥ ⅓、緑はそれ未満。値は各ブロックの下に表示されます。これは順位であり、健全性の指標ではありません。赤は「これを最初に修正」を意味します。実行に重要度指標が含まれるまでグレー表示されます。実行 ▸ 分析 ▸ 重要度指標をオンにして再実行してください。</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>各ブロックを重要度で色分けします。重要度タブが順位付けに使用する指標（定義されている場合は Vesely–Fussell。直列システムでは Birnbaum が飽和するため）を使用します。赤 = 最も高いレバレッジ（最大値の ⅔ 以上）、黄 ≥ ⅓、緑はそれ未満。値は各ブロックの下に表示されます。これは順位であり、健全性の指標ではありません。赤は「これを最初に修正」を意味します。実行に重要度指標が含まれるまでグレー表示されます。実行パネル ▸ 計算する結果 ▸ 重要度指標をオンにして再実行してください。</translation>
     </message>
     <message>
       <source>Share of downtime</source>
@@ -1310,8 +1310,8 @@
       <translation>イベントにフォーカス</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>各ステップを追跡します。変更された要素のレベルを開き、キャンバスの中央に表示し、ライブログを最新行に保ちます。オフ：表示とログは現在の位置に留まります</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>各ステップを追跡します。変更された要素のレベルを開き、見えていない場合はキャンバスの中央に表示し、ライブログを最新行に保ちます。オフ：表示とログは現在の位置に留まります</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -1505,16 +1505,44 @@
       <translation>予期しないエラー</translation>
     </message>
     <message>
-      <source>No weak link data in these results: enable Weak Link in the Run panel's Analysis section and run again.</source>
-      <translation>この結果には弱点データがありません。実行パネルの分析セクションで弱点を有効にして、再度実行してください。</translation>
+      <source>{stem} (copy of {version}, not saved)</source>
+      <translation>{stem}（{version} のコピー、未保存）</translation>
+    </message>
+    <message>
+      <source>cut</source>
+      <translation>カット</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>直結</translation>
+    </message>
+    <message>
+      <source>Out of service: {elements}. These results are for that what-if, not the model as built; put them back in service to compare.</source>
+      <translation>使用停止：{elements}。これらの結果はこの仮定での結果で、元のモデルの結果ではありません。比較するには使用を再開してください。</translation>
+    </message>
+    <message>
+      <source>{count} elements out of service</source>
+      <translation>{count} 個の要素が使用停止</translation>
+    </message>
+    <message>
+      <source>{names} and {count} more</source>
+      <translation>{names} 他 {count} 件</translation>
+    </message>
+    <message>
+      <source>{name} ({state}) out of service</source>
+      <translation>{name}（{state}）は使用停止</translation>
+    </message>
+    <message>
+      <source>No weak link data in these results: enable Weak Link in the Run panel's Results to calculate group and run again.</source>
+      <translation>この結果には弱点データがありません。実行パネルの「計算する結果」グループで弱点を有効にして、再度実行してください。</translation>
     </message>
     <message>
       <source>No costs in these results: switch on Cost Analysis and run again.</source>
       <translation>この結果にはコストがありません。コスト分析をオンにして、再度実行してください。</translation>
     </message>
     <message>
-      <source>No importance measures in these results: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>この結果には重要度指標がありません。実行 ▸ 分析 ▸ 重要度指標をオンにして、再度実行してください。</translation>
+      <source>No importance measures in these results: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>この結果には重要度指標がありません。実行パネル ▸ 計算する結果 ▸ 重要度指標をオンにして、再度実行してください。</translation>
     </message>
     <message>
       <source>No capacity data in these results: switch on Capacity analysis and run again.</source>
@@ -5333,8 +5361,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>弱点がオンのとき、ブロック、ノード、イベント、階層の下に表示される小数点以下の桁数です。既定は 3 桁です。</translation>
     </message>
     <message>
-      <source>Developer options: extras that are off by default. They change which files are written or what a report contains, never the simulation itself.</source>
-      <translation>開発者オプション：既定ではオフの追加機能です。書き出されるファイルやレポートの内容は変わりますが、シミュレーション自体は変わりません。</translation>
+      <source>Developer options: extras that are off by default. Most change only which files are written or what a report contains. Defer trigger changes the simulation. Random draw count and Cumulative parameters by time make a run use one core, so its numbers are the one-core numbers.</source>
+      <translation>開発者オプション：既定ではオフの追加機能です。ほとんどは、書き出されるファイルやレポートの内容だけを変えます。「Defer trigger」はシミュレーションを変えます。「Random draw count」と「Cumulative parameters by time」をオンにすると、実行は 1 コアだけを使うため、数値は 1 コアの場合の数値になります。</translation>
     </message>
     <message>
       <source>Developer</source>
@@ -6673,6 +6701,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インポートに失敗しました</translation>
     </message>
     <message>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
+      <translation>プロジェクトの横にある付属ファイル (.raptor.json) は使用されなかったため、モデルには .awb ファイルの内容だけが含まれます。AWB はコスト、待ち時間、フロー、タグ、率を保持できないため、これらはこのモデルにありません。理由は詳細に示されています。</translation>
+    </message>
+    <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>.rbd 形式は部品ライブラリに対応していません</translation>
     </message>
@@ -6719,6 +6751,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Versions not copied</source>
       <translation>バージョンはコピーされませんでした</translation>
+    </message>
+    <message>
+      <source>Every feature in the source was represented in the destination.</source>
+      <translation>元ファイルのすべての機能が変換先で表現されました。</translation>
     </message>
     <message>
       <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
@@ -8127,6 +8163,18 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。隣のリストでは他の階層のブロックも引き続き選択できます。</translation>
     </message>
     <message>
+      <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
+      <translation>ローカル依存：このブロック自身の下流ノードに結び付いています。そのノードがダウンするたびに、「効果 (%)」の配分によってこのブロックに起こること（影響なし、アイドル、PM、故障）が決まります。アイドルの間、ブロックは一時停止し、故障クロックも停止します。ノードが正常に戻ると再開します。</translation>
+    </message>
+    <message>
+      <source>System dependent: tied to the whole model's up/down status (across every hierarchy). Each time the system goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the system is up again.</source>
+      <translation>システム依存：モデル全体の正常／ダウン状態（すべての階層）に連動します。システムがダウンするたびに、「効果 (%)」の配分によってこのブロックに起こること（影響なし、アイドル、PM、故障）が決まります。アイドルの間、ブロックは一時停止し、故障クロックも停止します。システムが正常に戻ると再開します。</translation>
+    </message>
+    <message>
+      <source>Dependent on one named element (master). Each time the master goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the master comes back.</source>
+      <translation>1 つの指定要素（マスター）に依存します。マスターがダウンするたびに、「効果 (%)」の配分によってこのブロックに起こること（影響なし、アイドル、PM、故障）が決まります。アイドルの間、ブロックは一時停止し、故障クロックも停止します。マスターが復旧すると再開します。</translation>
+    </message>
+    <message>
       <source>Find a block…</source>
       <translation>ブロックを検索…</translation>
     </message>
@@ -8835,10 +8883,6 @@ Continue?</source>
       <translation>ログポイント：{name} — {condition}</translation>
     </message>
     <message>
-      <source>{stem} (copy of {version}, not saved)</source>
-      <translation>{stem}（{version} のコピー、未保存）</translation>
-    </message>
-    <message>
       <source>Close the explainer</source>
       <translation>説明を閉じる</translation>
     </message>
@@ -8891,8 +8935,8 @@ Continue?</source>
       <translation>フォーカスでは、最大値に対する割合がこの値以上の要素を残し、それ以外を淡色表示します。トポロジは維持されます。</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again</source>
-      <translation>弱点データがありません — 実行パネルの分析セクションで弱点を有効にして、再度実行してください</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again</source>
+      <translation>弱点データがありません — 実行パネルの「計算する結果」グループで弱点を有効にして、再度実行してください</translation>
     </message>
     <message>
       <source>Computing Weak Link values…</source>
@@ -8919,16 +8963,16 @@ Continue?</source>
       <translation>重要度の色分け オフ</translation>
     </message>
     <message>
-      <source>No importance measures in this run. Switch on Run ▸ Analysis ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
-      <translation>この実行には重要度指標がありません。実行 ▸ 分析 ▸ 重要度指標をオンにして再度実行してください — ブロックごとに 1 バッチ余分にかかります（「両方」では 2 バッチ）。</translation>
+      <source>No importance measures in this run. Switch on Run panel ▸ Results to calculate ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
+      <translation>この実行には重要度指標がありません。実行パネル ▸ 計算する結果 ▸ 重要度指標をオンにして再度実行してください — ブロックごとに 1 バッチ余分にかかります（「両方」では 2 バッチ）。</translation>
     </message>
     <message>
       <source>Capacity colouring off</source>
       <translation>容量の色分け オフ</translation>
     </message>
     <message>
-      <source>No capacity data — enable Capacity in the Run panel's Analysis section and run again</source>
-      <translation>容量データがありません — 実行パネルの分析セクションで容量を有効にして、再度実行してください</translation>
+      <source>No capacity data — enable Capacity in the Run panel's Results to calculate group and run again</source>
+      <translation>容量データがありません — 実行パネルの「計算する結果」グループで容量を有効にして、再度実行してください</translation>
     </message>
     <message>
       <source>No capacity nodes to colour: every node has unrestricted flow (an infinite pipe). Untick "Unrestricted flow" on a node in the Inspector and give its incoming links a maximum flow, then run again.</source>
@@ -8947,8 +8991,8 @@ Continue?</source>
       <translation>予備品の色分け オフ</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again (Spares reads the same per-block state-time data)</source>
-      <translation>弱点データがありません — 実行パネルの分析セクションで弱点を有効にして、再度実行してください（予備品も同じブロック別状態時間データを読み取ります）</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again (Spares reads the same per-block state-time data)</source>
+      <translation>弱点データがありません — 実行パネルの「計算する結果」グループで弱点を有効にして、再度実行してください（予備品も同じブロック別状態時間データを読み取ります）</translation>
     </message>
     <message>
       <source>Advisor findings off</source>
@@ -9315,8 +9359,8 @@ Continue?</source>
       <translation>変更を推奨</translation>
     </message>
     <message>
-      <source>Finds the blocks that cause the most system downtime, proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
-      <translation>システムのダウンタイムを最も多く引き起こすブロックを特定し、その停止事象の原因に基づいてブロックごとに 1 つの変更を提案し、各変更をペア実行でこのモデルに対して検証します。コピー上で実行するため、モデルは「適用」を押したときにのみ変更されます。</translation>
+      <source>Finds the blocks that cause the most system downtime (in a model with mission phases, the most outages in those phases; with capacity analysis on, the most lost capacity), proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
+      <translation>システムのダウンタイム（ミッションフェーズのあるモデルではそのフェーズ内の停止事象、容量解析がオンの場合は容量損失）を最も多く引き起こすブロックを特定し、その停止事象の原因に基づいてブロックごとに 1 つの変更を提案し、各変更をペア実行でこのモデルに対して検証します。コピー上で実行するため、モデルは「適用」を押したときにのみ変更されます。</translation>
     </message>
     <message>
       <source>How many of the largest downtime drivers get a change</source>
@@ -9327,8 +9371,8 @@ Continue?</source>
       <translation>ベースと各変更の試行数（ペア）</translation>
     </message>
     <message>
-      <source>Smallest availability gain called 'clearly helps'. The default is a change that removes 5 % of the model's downtime; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
-      <translation>「明確に効果あり」と判定する最小の可用性向上幅。既定値はモデルのダウンタイムの 5% を除去する変更で、これを下回る実際の向上は「わずかに効果あり」となります。どの判定もコストは考慮しません。</translation>
+      <source>Smallest gain called 'clearly helps', in the measure the changes are judged on: availability, Reliability for a model with mission phases, or the delivered capacity fraction with capacity analysis on. The default is a change that removes 5 % of the downtime, the failed missions, or the lost capacity that a change could win back; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
+      <translation>「明確に効果あり」と判定する最小の向上幅。変更の判定に使う指標で測ります：可用性、ミッションフェーズのあるモデルでは信頼性、容量解析がオンの場合は供給容量割合。既定値は、ダウンタイム、失敗したミッション、または変更で取り戻せる容量損失の 5 % を除去する変更です。これを下回る実際の向上は「わずかに効果あり」となります。どの判定もコストは考慮しません。</translation>
     </message>
     <message>
       <source>Finding the downtime drivers…</source>
@@ -9339,8 +9383,8 @@ Continue?</source>
       <translation> pts</translation>
     </message>
     <message>
-      <source>5 % of downtime</source>
-      <translation>ダウンタイムの 5 %</translation>
+      <source>5 % of the loss</source>
+      <translation>損失の 5 %</translation>
     </message>
     <message>
       <source>Top drivers</source>
@@ -9349,6 +9393,10 @@ Continue?</source>
     <message>
       <source>Material gain</source>
       <translation>実質的な向上</translation>
+    </message>
+    <message>
+      <source>The paired gain in the measure the verdicts use, ± 1 standard error</source>
+      <translation>判定に使う指標のペア差による向上、± 標準誤差の 1 倍</translation>
     </message>
     <message>
       <source>Change</source>
@@ -9475,6 +9523,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>例：Failed、ブロック名…</translation>
     </message>
     <message>
+      <source>Run {number}</source>
+      <translation>実行 {number}</translation>
+    </message>
+    <message>
       <source>about {count} times per run</source>
       <translation>1 回の実行あたり約 {count} 回</translation>
     </message>
@@ -9485,6 +9537,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Importance</source>
       <translation>重要度</translation>
+    </message>
+    <message>
+      <source>Failed runs only</source>
+      <translation>故障した実行のみ</translation>
     </message>
     <message>
       <source>Run:</source>
@@ -9531,6 +9587,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完了</translation>
     </message>
     <message>
+      <source>List only the runs in which the system failed.</source>
+      <translation>システムが故障した実行だけを一覧表示します。</translation>
+    </message>
+    <message>
       <source>Running — results appear here as the first runs finish.</source>
       <translation>実行中 — 最初の実行が完了すると、ここに結果が表示されます。</translation>
     </message>
@@ -9545,6 +9605,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
       <translation>まだ準備できた実行のログはありません。ログは実行 1 から順に、数回分ずつ届きます。</translation>
+    </message>
+    <message>
+      <source>No run with a stored event log had a system failure.</source>
+      <translation>イベントログが保存されている実行に、システム故障はありませんでした。</translation>
+    </message>
+    <message>
+      <source>Lists only the runs in which the system failed. Available when the runs are complete.</source>
+      <translation>システムが故障した実行だけを一覧表示します。すべての実行が完了すると使えます。</translation>
     </message>
     <message>
       <source>No events to show for this run.</source>
@@ -9589,10 +9657,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>{runs} of {time}{unit} each</source>
       <translation>{runs}・各 {time}{unit}</translation>
-    </message>
-    <message>
-      <source>Run {number}</source>
-      <translation>実行 {number}</translation>
     </message>
     <message>
       <source>ended early after {n}</source>
@@ -9643,12 +9707,12 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完全ダウンは、{how}{between}発生しました。</translation>
     </message>
     <message>
-      <source>Runs with no system failure (reliability): {percent}%.</source>
-      <translation>システム故障がなかった実行（信頼性）：{percent}%。</translation>
-    </message>
-    <message>
       <source>{state}{suffix}: {percent}% of the time</source>
       <translation>{state}{suffix}：{percent}% の時間</translation>
+    </message>
+    <message>
+      <source>Failed runs only ({count})</source>
+      <translation>故障した実行のみ ({count})</translation>
     </message>
     <message>
       <source>{runs}, {time}{unit} each on average</source>
@@ -9681,6 +9745,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>recorded: {what}</source>
       <translation>記録：{what}</translation>
+    </message>
+    <message>
+      <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
+      <translation>試みたミッションのうち、システム故障なしで完了した割合（信頼性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>システム故障がなかった実行（信頼性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>{count} more failed, but their event logs were not stored.</source>
+      <translation>ほかに {count} 回の実行が故障しましたが、イベントログは保存されていません。</translation>
     </message>
     <message>
       <source>{count} streams</source>
@@ -9941,10 +10017,10 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     <message>
       <source>No importance measures for this run.
 
-Enable Importance measures in the Run panel's Analysis section and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
+Enable Importance measures in the Run panel's Results to calculate group and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
       <translation>この実行には重要度指標がありません。
 
-実行パネルの「分析」セクションで重要度指標を有効にして、再実行してください。ブロックごとに追加のバッチが 1 回（「両方」の場合は 2 回）必要になるため、要求しない限りオフです。</translation>
+実行パネルの「計算する結果」グループで重要度指標を有効にして、再実行してください。ブロックごとに追加のバッチが 1 回（「両方」の場合は 2 回）必要になるため、要求しない限りオフです。</translation>
     </message>
     <message>
       <source>Measured on:</source>
@@ -9953,26 +10029,26 @@ Enable Importance measures in the Run panel's Analysis section and run again. It
     <message>
       <source>No capacity analysis in this model.
 
-Enable Capacity in the Run panel's Analysis section, give Start a Flow Generated value, and run again.</source>
+Enable Capacity in the Run panel's Results to calculate group, give Start a Flow Generated value, and run again.</source>
       <translation>このモデルには容量分析がありません。
 
-実行パネルの「分析」セクションで容量を有効にし、Start にフロー生成量の値を設定して、再実行してください。</translation>
+実行パネルの「計算する結果」グループで容量を有効にし、Start にフロー生成量の値を設定して、再実行してください。</translation>
     </message>
     <message>
       <source>No Weak Link analysis in this model.
 
-Weak Link Analysis is turned on in the Run panel's Analysis section — enable it and rerun to see per-element availability/dependability here.</source>
+Weak Link Analysis is turned on in the Run panel's Results to calculate group — enable it and rerun to see per-element availability/dependability here.</source>
       <translation>このモデルには弱点分析がありません。
 
-弱点分析は実行パネルの「分析」セクションでオンにします — 有効にして再実行すると、要素ごとの可用性／ディペンダビリティがここに表示されます。</translation>
+弱点分析は実行パネルの「計算する結果」グループでオンにします — 有効にして再実行すると、要素ごとの可用性／ディペンダビリティがここに表示されます。</translation>
     </message>
     <message>
       <source>No cost analysis in this model.
 
-Cost is simulated when Cost is enabled in the Run panel's Analysis section (and blocks define costs).</source>
+Cost is simulated when Cost is enabled in the Run panel's Results to calculate group (and blocks define costs).</source>
       <translation>このモデルにはコスト分析がありません。
 
-コストは、実行パネルの「分析」セクションでコストが有効な場合（かつブロックがコストを定義している場合）にシミュレーションされます。</translation>
+コストは、実行パネルの「計算する結果」グループでコストが有効な場合（かつブロックがコストを定義している場合）にシミュレーションされます。</translation>
     </message>
     <message>
       <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
@@ -11597,8 +11673,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>変更内容（; で区切る）</translation>
     </message>
     <message>
+      <source>The measure that the table, the sentence and Copy judge the scenarios on. It starts at the one that answers this model's question: delivered capacity for a capacity model, Reliability for a model with mission phases, otherwise Availability</source>
+      <translation>表、文、コピーがシナリオの判定に使う指標。初期値はモデルの問いに答える指標です：容量モデルでは供給容量、ミッションフェーズのあるモデルでは信頼性、それ以外は可用性</translation>
+    </message>
+    <message>
+      <source>Metric</source>
+      <translation>指標</translation>
+    </message>
+    <message>
       <source>no ready-made change for this block</source>
       <translation>このブロック向けの既製の変更はありません</translation>
+    </message>
+    <message>
+      <source>± is 2 standard errors of the change, about 95 %.</source>
+      <translation>± は変化の標準誤差の 2 倍、約 95 % です。</translation>
     </message>
     <message>
       <source>Change vs Base</source>
@@ -11629,8 +11717,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>入力して検索…</translation>
     </message>
     <message>
-      <source>Open, save, print, export and recent files (Alt, then E)</source>
-      <translation>開く、保存、印刷、エクスポート、最近使ったファイル (Alt、次に E)</translation>
+      <source>Open, save, print, export and recent files (Alt, then F)</source>
+      <translation>開く、保存、印刷、エクスポート、最近使ったファイル (Alt、次に F)</translation>
     </message>
     <message>
       <source>Stop early when</source>
@@ -12277,8 +12365,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>ミッション外のフェーズが発生するまで PM を延期する</translation>
     </message>
     <message>
-      <source>Only meaningful when this model has phases defined.</source>
-      <translation>このモデルにフェーズが定義されている場合のみ意味があります。</translation>
+      <source>PM that falls due in a mission phase waits for the next non-mission phase. PM that falls due in a non-mission phase starts at once, however little of the phase is left. Needs a model with phases.</source>
+      <translation>ミッションフェーズ中に期限が来た PM は、次のミッション外のフェーズまで待ちます。ミッション外のフェーズ中に期限が来た PM は、フェーズの残りがわずかでもすぐに始まります。フェーズのあるモデルが必要です。</translation>
     </message>
     <message>
       <source>Defer PM until a spare or resources are available</source>
@@ -13023,10 +13111,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Red &lt;</source>
       <translation>赤 &lt;</translation>
-    </message>
-    <message>
-      <source>Metric</source>
-      <translation>指標</translation>
     </message>
     <message>
       <source>k* Target</source>
@@ -15055,6 +15139,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>平均改善量（ポイント）</translation>
     </message>
     <message>
+      <source>average change</source>
+      <translation>平均変化量</translation>
+    </message>
+    <message>
       <source>with the change</source>
       <translation>変更後</translation>
     </message>
@@ -16335,6 +16423,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>高</translation>
     </message>
     <message>
+      <source>k by
+phase</source>
+      <translation>フェーズ
+別 k</translation>
+    </message>
+    <message>
+      <source>Per-phase: {phases}</source>
+      <translation>フェーズ別：{phases}</translation>
+    </message>
+    <message>
       <source>Advice</source>
       <translation>助言</translation>
     </message>
@@ -16479,8 +16577,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>システム故障のないミッション数 / 試みたミッション数</translation>
     </message>
     <message>
-      <source>one mission per run</source>
-      <translation>1 回の実行につき 1 ミッション</translation>
+      <source>one mission per run; each return to a mission phase in a phased model</source>
+      <translation>1 回の実行につき 1 ミッション。フェーズのあるモデルではミッションフェーズに戻るたびに 1 つ</translation>
     </message>
     <message>
       <source>A pass/fail question.</source>
@@ -16491,24 +16589,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>条件付き信頼性</translation>
     </message>
     <message>
-      <source>Probability of surviving the rest of the mission given survival so far</source>
-      <translation>ここまで生存したという条件のもとで、残りのミッションを生存する確率</translation>
+      <source>Missions that finished without a system failure, over missions begun</source>
+      <translation>システム故障なしで完了したミッション数を、システムが稼働した状態で開始したミッション数で割った値</translation>
     </message>
     <message>
-      <source>Given it survived to now, will it finish?</source>
-      <translation>ここまで生存した場合、完了できますか？</translation>
+      <source>Of the missions that could start, what fraction survived intact?</source>
+      <translation>開始できたミッションのうち、故障なしで完了した割合は？</translation>
     </message>
     <message>
-      <source>survivals to mission end / runs alive at the condition time</source>
-      <translation>ミッション終了までの生存数 / 条件時刻に生存している実行数</translation>
+      <source>missions with no system failure / missions begun (attempted with the system not Red at the start)</source>
+      <translation>システム故障のないミッション数 / 開始したミッション数（開始時にシステムが赤でないもの）</translation>
     </message>
     <message>
-      <source>mission time</source>
-      <translation>ミッション時間</translation>
-    </message>
-    <message>
-      <source>Needs a model with a condition time.</source>
-      <translation>条件時刻のあるモデルが必要です。</translation>
+      <source>Differs from Reliability only when a mission can start with the system down. The exact solver's figure of the same name is R(t + τ) / R(t).</source>
+      <translation>信頼性と異なるのは、システムがダウンした状態でミッションが始まり得る場合だけです。厳密解の同名の値は R(t + τ) / R(t) です。</translation>
     </message>
     <message>
       <source>Time between failures</source>
@@ -17641,6 +17735,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>あらゆる停止事象が発生しない確率（計画保全を含む）</translation>
+    </message>
+    <message>
+      <source>missions completed with no outage, of all missions attempted</source>
+      <translation>試みた全ミッションのうち、停止なしで完了したミッション</translation>
     </message>
     <message>
       <source>Failure params:</source>
@@ -18831,8 +18929,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>弱点</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>シミュレーション後の可用性、ディペンダビリティ、信頼性に基づいて、すべてのブロック、ノード、イベント、階層をモデルの緑/黄および黄/赤のしきい値で色分けします。値は各要素の下に表示されます（桁数は環境設定 ▸ 詳細）。実行パネルの「分析」セクションで弱点を有効にします。</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>シミュレーション後の可用性、ディペンダビリティ、信頼性に基づいて、すべてのブロック、ノード、イベント、階層をモデルの緑/黄および黄/赤のしきい値で色分けします。値は各要素の下に表示されます（桁数は環境設定 ▸ 詳細）。実行パネルの「計算する結果」グループで弱点を有効にします。</translation>
     </message>
     <message>
       <source>Colour each capacity node by its average utilization (Green &lt; 70% · Yellow &lt; 90% · Red ≥ 90%). Needs Capacity analysis and at least one node without unrestricted flow.</source>
@@ -18847,8 +18945,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>実行中に予備品が不足した、または寿命に達したブロックを赤、それ以外を緑で色分けします（ホバー時に実行時間の割合と予備品供給コストを表示）。弱点分析が必要です。</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>各ブロックを重要度で色分けします。重要度タブが順位付けに使用する指標（定義されている場合は Vesely–Fussell。直列システムでは Birnbaum が飽和するため）を使用します。赤 = 最も高いレバレッジ（最大値の ⅔ 以上）、黄 ≥ ⅓、緑はそれ未満。値は各ブロックの下に表示されます。これは順位であり、健全性の指標ではありません。赤は「これを最初に修正」を意味します。実行に重要度指標が含まれるまでグレー表示されます。実行 ▸ 分析 ▸ 重要度指標をオンにして再実行してください。</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>各ブロックを重要度で色分けします。重要度タブが順位付けに使用する指標（定義されている場合は Vesely–Fussell。直列システムでは Birnbaum が飽和するため）を使用します。赤 = 最も高いレバレッジ（最大値の ⅔ 以上）、黄 ≥ ⅓、緑はそれ未満。値は各ブロックの下に表示されます。これは順位であり、健全性の指標ではありません。赤は「これを最初に修正」を意味します。実行に重要度指標が含まれるまでグレー表示されます。実行パネル ▸ 計算する結果 ▸ 重要度指標をオンにして再実行してください。</translation>
     </message>
     <message>
       <source>Colour each block and event by its share of system downtime (Red from ⅔ of the largest share, Yellow from ⅓), print the share under it, mark the cause that dominates it with a letter in the corner, and ring the letter when the runs disagree on the share. Works out the drivers from the event log when the Drivers tab has not.</source>
@@ -18903,8 +19001,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>イベントにフォーカス</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>各ステップを追跡します。変更された要素のレベルを開き、キャンバスの中央に表示し、ライブログを最新行に保ちます。オフ：表示とログは現在の位置に留まります</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>各ステップを追跡します。変更された要素のレベルを開き、見えていない場合はキャンバスの中央に表示し、ライブログを最新行に保ちます。オフ：表示とログは現在の位置に留まります</translation>
     </message>
     <message>
       <source>Show the Data Tables panel — every block/node in an editable grid</source>
@@ -20323,10 +20421,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>PM の完了後、このブロックは新品として扱われます</translation>
     </message>
     <message>
-      <source>PM waits for a non-mission phase (only meaningful when this model has phases defined)</source>
-      <translation>PM はミッション外のフェーズまで待ちます（モデルにフェーズが定義されている場合のみ意味があります）</translation>
-    </message>
-    <message>
       <source>PM waits until a spare or resources are available</source>
       <translation>PM は予備品またはリソースが利用可能になるまで待ちます</translation>
     </message>
@@ -21639,10 +21733,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>終了済み</translation>
     </message>
     <message>
-      <source>Every feature in the source was represented in the destination.</source>
-      <translation>元ファイルのすべての機能が変換先で表現されました。</translation>
-    </message>
-    <message>
       <source>Classic RAPTOR (*.rbd)</source>
       <translation>クラシック RAPTOR (*.rbd)</translation>
     </message>
@@ -22191,8 +22281,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>アクティブ — 通常のストレス</translation>
     </message>
     <message>
-      <source>Link — in circuit, no stress</source>
-      <translation>直結 — 回路内、ストレスなし</translation>
+      <source>Link — bypassed, still ages at its stress</source>
+      <translation>直結 — バイパス、設定ストレスで劣化は継続</translation>
     </message>
     <message>
       <source>Cut — out of circuit</source>
@@ -22219,10 +22309,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>カット：このフェーズでは回路外です（はさみ）</translation>
     </message>
     <message>
-      <source>Link: in the circuit, not under stress this phase</source>
-      <translation>直結：このフェーズでは回路内にあり、ストレスを受けません</translation>
-    </message>
-    <message>
       <source>Active: normal operation this phase, with the stress multiplier (or event probability) in the value box</source>
       <translation>アクティブ：このフェーズで通常動作します。値欄はストレス倍率（またはイベント確率）です</translation>
     </message>
@@ -22241,6 +22327,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>k paths: the node needs this many working inputs this phase</source>
       <translation>k 経路：ノードはこのフェーズで、この数の機能している入力を必要とします</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked. The block still ages at the cell's stress</source>
+      <translation>直結：このフェーズではバイパスされ、常に動作しているものとして扱われます。ブロックはセルのストレスで劣化し続けます</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked</source>
+      <translation>直結：このフェーズではバイパスされ、常に動作しているものとして扱われます</translation>
     </message>
     <message>
       <source>Resource Pools</source>
@@ -22503,6 +22597,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>ダウンタイムの要因を探しています</translation>
     </message>
     <message>
+      <source>Delivered capacity gain</source>
+      <translation>供給容量の向上</translation>
+    </message>
+    <message>
+      <source>Reliability gain</source>
+      <translation>信頼性の向上</translation>
+    </message>
+    <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>完全なレポート：結果 ▸ 生データ ▸ 保存、または ファイル ▸ エクスポート ▸ 表をエクスポート。</translation>
     </message>
@@ -22511,8 +22613,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>イベントログ</translation>
     </message>
     <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Analysis section and run again to see each element's own measures.</source>
-      <translation>これらの結果では弱点分析がオフでした。実行パネルの「分析」セクションでオンにして再度実行すると、各要素の指標が表示されます。</translation>
+      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
+      <translation>これらの結果では弱点分析がオフでした。実行パネルの「計算する結果」グループでオンにして再度実行すると、各要素の指標が表示されます。</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -23131,6 +23233,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>実行を妨げる問題はありません。クリックすると一覧を表示します (F7)</translation>
     </message>
     <message>
+      <source>Time down per outage</source>
+      <translation>停止事象 1 回のダウン時間</translation>
+    </message>
+    <message>
       <source>A name for the scenario, shown in the results table. Example: Pump_A: one more spare</source>
       <translation>シナリオの名前。結果の表に表示されます。例：Pump_A：予備品をもう 1 個</translation>
     </message>
@@ -23153,20 +23259,20 @@ The command line's `raptor set` takes the same text.</source>
       <translation>シナリオ。「ベース」は現在のモデルそのものです</translation>
     </message>
     <message>
-      <source>Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time</source>
-      <translation>試行の平均可用性。例：0.9935 は 99.35 % の時間稼働</translation>
+      <source>The mean over the trials of the measure chosen above the table, e.g. availability 99.35 % is up 99.35 % of the time</source>
+      <translation>表の上で選んだ指標の、試行の平均。例：可用性 99.35 % は 99.35 % の時間稼働</translation>
     </message>
     <message>
-      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
-      <translation>指標からベースの値を引いた差（パーセントポイント）、± 標準誤差の 2 倍（約 95 %）：+0.40 pt ± 0.10 は 99.35 % から 99.75 % への変化です</translation>
+      <source>The measure minus Base's, ± 2 standard errors (about 95 %), in percentage points for a fraction: +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>指標からベースの値を引いた差、± 標準誤差の 2 倍（約 95 %）。割合の場合はパーセントポイント：+0.40 pt ± 0.10 は 99.35 % から 99.75 % への変化です</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>対応のある差から求めた、シナリオが本当にベースより優れている確率（片側 t 検定）：50 % は試行では両者を区別できないこと、97.5 % は標準誤差約 2 つ分を意味します</translation>
     </message>
     <message>
-      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
-      <translation>停止事象 1 回の平均ダウン時間（MDT）からベースの値を引いた差：負は停止が短いことを示します</translation>
+      <source>The mean time down per outage (MDT) minus Base's, ± 2 standard errors: negative is shorter outages</source>
+      <translation>停止事象 1 回の平均ダウン時間（MDT）からベースの値を引いた差、± 標準誤差の 2 倍：負は停止が短いことを示します</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -23705,8 +23811,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>停止事象の内訳（ダウンタイムに占める割合。各矢印は、次にシステムをダウンさせ続けた要因です）：</translation>
     </message>
     <message>
-      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow.)</source>
-      <translation>（システムをダウンさせる階層はありません。損失容量は、損失フローに占める各階層の割合です。）</translation>
+      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow, largest first.)</source>
+      <translation>（システムをダウンさせる階層はありません。損失容量は、損失フローに占める各階層の割合で、大きい順です。）</translation>
     </message>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
@@ -23751,6 +23857,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Key numbers:</source>
       <translation>主な数値：</translation>
+    </message>
+    <message>
+      <source>Not the model as built</source>
+      <translation>構築したとおりのモデルではありません</translation>
     </message>
     <message>
       <source>Stopped early</source>
@@ -23831,10 +23941,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>so each service is skipped or held waiting for one</source>
       <translation>そのため、保全は毎回スキップされるか、1 個の到着を待ちます</translation>
-    </message>
-    <message>
-      <source>PM duration</source>
-      <translation>PM 継続時間</translation>
     </message>
     <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
@@ -25035,16 +25141,16 @@ Delete anyway?</source>
       <translation>%1 個の注釈を削除しました</translation>
     </message>
     <message>
-      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
-      <translation>注意：別の%1 (%2) にすでに「%3」という名前が付いています（大文字と小文字を区別せずに比較 — レポートでは両方が同じ表示になります</translation>
-    </message>
-    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT 分布</translation>
     </message>
     <message>
       <source>%1 LDT params</source>
       <translation>%1 LDT パラメータ</translation>
+    </message>
+    <message>
+      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
+      <translation>注意：別の%1 (%2) にすでに「%3」という名前が付いています（大文字と小文字を区別せずに比較 — レポートでは両方が同じ表示になります</translation>
     </message>
     <message>
       <source> (%1/%2 nodes down, %3 degraded)</source>
@@ -25887,6 +25993,10 @@ Click to select it on the diagram</source>
       <translation>故障影響 — %1 は%2のため、操作は不要です (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is %2, so a click does not fail it</source>
+      <translation>故障影響 — %1 は%2のため、クリックしても故障しません</translation>
+    </message>
+    <message>
       <source>Could not create log:
 %1</source>
       <translation>ログを作成できませんでした：
@@ -25905,10 +26015,6 @@ Click to select it on the diagram</source>
     <message>
       <source>Imported %1.</source>
       <translation>%1 をインポートしました。</translation>
-    </message>
-    <message>
-      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
-      <translation>%1 種類の機能には、変換先に相当するものがありません。元のファイルは変更していません。除外した内容は詳細に示されています。</translation>
     </message>
     <message>
       <source>%1 annotation(s) (text/shapes) cannot be stored in the .rbd format and will be DROPPED. Save as .rbds to keep them.</source>
@@ -25967,6 +26073,10 @@ Click to select it on the diagram</source>
     <message>
       <source>Preview for %1; nothing was written.</source>
       <translation>%1 のプレビューです。何も書き込まれていません。</translation>
+    </message>
+    <message>
+      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
+      <translation>%1 種類の機能には、変換先に相当するものがありません。元のファイルは変更していません。除外した内容は詳細に示されています。</translation>
     </message>
     <message>
       <source>%1 element link(s) to part types</source>
@@ -27077,6 +27187,10 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
       <translation>ブロック (%1)%2</translation>
     </message>
     <message>
+      <source>The table starts sorted by Birnbaum. Select the %1 heading to sort it by this ranking.</source>
+      <translation>表は最初 Birnbaum の順に並んでいます。この順位で並べ替えるには、見出し %1 を選択します。</translation>
+    </message>
+    <message>
       <source>%1
 
 System %2 with this block unable to fail: %3
@@ -27809,16 +27923,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>プール %1 は定義されていますが、使用するブロックがありません。</translation>
     </message>
     <message>
+      <source>%1 needs all %2 of its %3 inputs in every phase that counts them: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>%1 は、入力を数えるすべてのフェーズで %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
+    </message>
+    <message>
+      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>%1 は %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
+    </message>
+    <message>
       <source>when %1 goes down, %2 reacts every time (%3), so the pair gives no redundancy.</source>
       <translation>%1 がダウンすると %2 は毎回反応するため (%3)、この組には冗長性がありません。</translation>
     </message>
     <message>
       <source>when %1 goes down, %2 reacts %3 of the time (most often %4), so the pair keeps %5 of its redundancy.</source>
       <translation>%1 がダウンすると %2 は %3 の割合で反応するため（最も多いのは%4）、この組に残る冗長性は %5 です。</translation>
-    </message>
-    <message>
-      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
-      <translation>%1 は %3 個の入力のうち %2 個すべてを必要とします：並列に描かれていますが、直列と同じ動作です。</translation>
     </message>
     <message>
       <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
@@ -27833,8 +27951,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>%2 個中 %1 個だけ必要とする</translation>
     </message>
     <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while these were down: %3. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 はシステムダウンタイムの %2 の起点ですが、寿命に限りのある待機要素としてです。次の要素がダウンしている間に使い切りました：%3。そちらの停止を減らすか短くすること、または %4 の寿命を延ばすことが最も効果的です。修復時間（バッテリーの場合は再充電）の間は引き継ぐことができません。</translation>
+    </message>
+    <message>
       <source> at pool %1</source>
       <translation> （プール %1）</translation>
+    </message>
+    <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while %3 was down. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 はシステムダウンタイムの %2 の起点ですが、寿命に限りのある待機要素としてです。%3 がダウンしている間に使い切りました。そちらの停止を減らすか短くすること、または %4 の寿命を延ばすことが最も効果的です。修復時間（バッテリーの場合は再充電）の間は引き継ぐことができません。</translation>
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
@@ -28021,6 +28147,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>（時間とダウンタイムは 1 回の実行あたりの平均、単位：%1）</translation>
     </message>
     <message>
+      <source>Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)</source>
+      <translation>%1 未満：%3 期間中 %2 期間、%4（95 % 区間 %5～%6、期間を独立とみなした場合）</translation>
+    </message>
+    <message>
       <source>%1 periods of %2 %3 from %4 runs (%5 part periods left out)</source>
       <translation>%4 回の実行から %2 %3 の期間を %1 個（端数の期間 %5 個は除外）</translation>
     </message>
@@ -28147,6 +28277,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Where the %1 comes from:</source>
       <translation>%1の内訳：</translation>
+    </message>
+    <message>
+      <source>The results count the last %1 of each run.</source>
+      <translation>結果は各実行の最後の %1 を集計しています。</translation>
     </message>
     <message>
       <source>Only %1 of the %2 runs asked for finished (%3); every number here is from those %4.</source>
@@ -28348,6 +28482,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>File</source>
       <translation>ファイル</translation>
+    </message>
+    <message>
+      <source>unavailable</source>
+      <translation>使用不可</translation>
     </message>
   </context>
   <context>
