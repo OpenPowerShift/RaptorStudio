@@ -2303,9 +2303,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # mode and the "approximately N left" estimate, in fixed fields at
         # the bar's left (its wide, flexible area), so the numbers keep
         # their place as they change. Hidden between runs.
-        from raptor.gui.ui.run_clock import RunClock
+        from raptor.gui.ui.run_clock import ElidedLabel, RunClock
         self._run_clock = RunClock()
         self._statusbar.addWidget(self._run_clock, 1)
+        # How the last run ended, in the clock's place (`_say_run_outcome`).
+        self._run_outcome = ElidedLabel()
+        self._run_outcome.setAccessibleName("Last run")
+        self._run_outcome.hide()
+        self._statusbar.addWidget(self._run_outcome, 1)
+        self._statusbar.messageChanged.connect(
+            lambda _message: self._sync_run_outcome())
         # live Ao/MTBDE/MDT/Red% readouts exist from startup so they're
         # visible (and updating) from the first completed run
         self._ensure_summary_labels()

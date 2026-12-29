@@ -59,6 +59,7 @@ class AutoLayoutMixin(_Base):
         def _apply_scene_layout(self) -> Any: ...
         def _auto_layout_selection(self, selected: Any, members: Any, edges: Any, *, direction: str, max_columns: int | None, spacing: float, anchor: tuple[str, int] | None = ..., text: str = ...) -> None: ...
         _block_items: dict[int, raptor.gui.ui.diagram_item_core._BlockItem]
+        def _clear_route_caches(self) -> None: ...
         def _compute_model_transform(self, rbd: Any, spacing: float = ..., band_aware: bool = ...) -> Any: ...
         _current_parent: int
         _event_items: dict[int, raptor.gui.ui.diagram_element_items._EventItem]
@@ -69,6 +70,7 @@ class AutoLayoutMixin(_Base):
         _model_dx_min: float
         _model_dy_min: float
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
+        _placing: bool
         _pos_overrides: dict[tuple[str, int], tuple[float, float]]
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _rebuild_scene(self) -> Any: ...
@@ -137,10 +139,8 @@ class AutoLayoutMixin(_Base):
         starts, pins = layout_seeds(self._current_parent, self.hiers, self.nodes)
 
         # Positions come from the shared layout engine (legacy_layout.
-        # layout_container_positions): longest-path layering, barycenter
-        # row ordering, and collision refinement so no straight edge
-        # runs through a block -- identical output to what .rbds/.rbd
-        # save normalization produces.
+        # layout_container_positions) -- identical output to what
+        # .rbds/.rbd save normalization produces.
         if not members:
             return
         # Remember the selection to restore it afterwards (the rebuild
@@ -183,6 +183,7 @@ class AutoLayoutMixin(_Base):
         # recomputes self._snap_state to match the new grid before returning.
         self._snap_state["x"] = 0.0
         self._snap_state["y"] = 0.0
+        self._placing = True
         try:
             # Place in model units, not scene pixels. Pixel-step
             # placement then divided by `self._scale` on save collapses
@@ -190,21 +191,17 @@ class AutoLayoutMixin(_Base):
             # sit on the connector lines in the saved file. Model-unit
             # pitches survive the scene<->model round trip verbatim.
             from raptor.core.fileio.legacy_layout import (
-                GUI_REFINE_BUDGET_S, layout_container_positions,
-                refine_budget, LAYER_PITCH, ROW_PITCH,
+                LAYER_PITCH, ROW_PITCH, layout_container_positions,
             )
             from raptor.core.fileio.view_transform import FIXED_SCALE
             # The fixed 108 x 46 body and its 160 px label envelope are
             # the layout's own boxes; no font metrics feed back into the
             # pitch, so the same model lays out identically every time.
-            # This blocks the UI thread: the shorter GUI budget, not the
-            # engine's default.
-            with refine_budget(GUI_REFINE_BUDGET_S):
-                pos = layout_container_positions(
-                    members.keys(), edges, starts, pins=pins,
-                    scale=FIXED_SCALE, direction=direction,
-                    max_columns=max_columns, spacing=spacing,
-                    auto_compact=True)
+            pos = layout_container_positions(
+                members.keys(), edges, starts, pins=pins,
+                scale=FIXED_SCALE, direction=direction,
+                max_columns=max_columns, spacing=spacing,
+                auto_compact=True)
             for k, (mx, my) in pos.items():
                 if k not in moving:
                     continue
@@ -221,10 +218,12 @@ class AutoLayoutMixin(_Base):
             x_step = grid_gap({round(mx, 6) for mx, _my in pos.values()}, LAYER_PITCH)
             y_step = grid_gap({round(my, 6) for _mx, my in pos.values()}, ROW_PITCH)
         finally:
-            self._loading = False
-        with routing_batch(self._scene):
-            for link in self._links:
-                link._update_route()
+            self._loading = self._placing = False
+        self._clear_route_caches()
+        if self._rbd_ref is None:          # else the rebuild below draws them
+            with routing_batch(self._scene):
+                for link in self._links:
+                    link._update_route()
         self._user_arranged = True
         self._remember_flow_direction()
         # sync only (not write_back): the position overlay reads the

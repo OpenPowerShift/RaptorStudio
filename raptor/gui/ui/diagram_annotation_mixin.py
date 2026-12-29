@@ -82,6 +82,7 @@ class AnnotationMixin(_Base):
         _anchor_pick_for: int | None
         _dependency_pick_for: tuple[str, int] | None
         _anno_items: dict[int, Any]
+        _loading: bool
         def _anno_state(self, aid: int) -> dict | None: ...
         def _apply_tool_cursor(self) -> Any: ...
         _arrow_ghost: Any  # really PySide6.QtWidgets.QGraphicsLineItem | None
@@ -89,7 +90,8 @@ class AnnotationMixin(_Base):
         _current_parent: int
         def _element_at(self, scene_pos: Any) -> Any: ...
         _event_items: dict[int, raptor.gui.ui.diagram_element_items._EventItem]
-        _hidden_following: list[int]
+        _following: list[int]
+        _following_geometry: dict[int, dict]
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
         _scene: PySide6.QtWidgets.QGraphicsScene
@@ -317,8 +319,13 @@ class AnnotationMixin(_Base):
         if item is None:
             return None
         if isinstance(item, tuple(_ANNO_TYPES)):
-            entry = self.annotation_entry(int(getattr(item, "_anno_id", 0)))
-            return annotation_geometry(entry) if entry is not None else None
+            aid = int(getattr(item, "_anno_id", 0))
+            entry = self.annotation_entry(aid)
+            if entry is None:
+                return None
+            # During a drag its place on the canvas is ahead of the model's.
+            return annotation_geometry(
+                {**entry, **self._following_geometry.get(aid, {})})
         centre = _LinkItem._true_centre(item)
         if hasattr(item, "_half_w"):           # an event's hexagon
             hw, hh = float(item._half_w), float(item._r)
@@ -435,16 +442,20 @@ class AnnotationMixin(_Base):
     def apply_annotation_visibility(self) -> None:
         by_id = {int(e.get("id", 0) or 0): e
                  for e in getattr(self, "annotations", []) or []}
-        following = set(getattr(self, "_hidden_following", []) or [])
         for aid, item in list(getattr(self, "_anno_items", {}).items()):
             entry = by_id.get(aid)
             shown = entry is not None and self.annotation_shown(entry)
             if not shown and item.isSelected():
                 item.setSelected(False)
-            item.setVisible(shown and aid not in following)
+            item.setVisible(shown)
         self._refresh_anchor_leader()
 
-    def _hide_following_annotations(self, moved: set[tuple[str, int]]) -> None:
+    def _begin_following(self, moved: set[tuple[str, int]]) -> None:
+        """Note which annotations follow the elements a drag is about to
+        move, directly or through another annotation. `_follow_drag` then
+        moves them with the elements. One that is part of the drag itself
+        is left out: the drag moves it already."""
+        dragged = {oid for kind, oid in moved if kind == "annotation"}
         refs: set[str] = set()
         for kind, oid in moved:
             refs.add(f"{self._KIND_REF.get(kind, kind)}:{oid}")
@@ -452,44 +463,73 @@ class AnnotationMixin(_Base):
             if name:
                 refs.add(name)
         entries = [e for e in list(getattr(self, "annotations", []))
-                   if int(e.get("parent", 0) or 0) == self._current_parent]
-        hidden: list[int] = []
+                   if int(e.get("parent", 0) or 0) == self._current_parent
+                   and isinstance(e.get("anchor"), dict)
+                   and int(e.get("id", 0) or 0) not in dragged]
+        #: In the order they were reached, so a note's target is placed
+        #: before the note.
+        following: list[int] = []
         changed = True
         while changed:
             changed = False
             for entry in entries:
                 aid = int(entry.get("id", 0) or 0)
-                if aid in hidden:
+                if aid in following or not refs & {
+                        entry["anchor"].get(k) for k in
+                        ("ref", "target", "from_ref", "to_ref",
+                         "from", "to")}:
                     continue
-                anchor = entry.get("anchor")
-                if not isinstance(anchor, dict):
-                    continue
-                if not refs & {anchor.get(k) for k in
-                               ("ref", "target", "from_ref", "to_ref",
-                                "from", "to")}:
-                    continue
-                item = self._anno_items.get(aid)
-                if item is not None:
-                    item.setVisible(False)
-                hidden.append(aid)
-                # A note anchored to this one follows it too, so hide it
-                # in the next pass even though its target did not move
-                # directly.
+                following.append(aid)
                 refs.add(f"Annotation:{aid}")
                 refs.add(annotation_label(entry))
                 changed = True
-        self._hidden_following = hidden
+        self._following = following
+        self._following_geometry = {}
+
+    def _follow_drag(self) -> None:
+        """Draw the following annotations next to their targets' current
+        places. Only the canvas changes: the model gets the new place from
+        the move command on release (`follow_anchors`), so the drag stays
+        one undo step."""
+        for aid in self._following:
+            entry = self.annotation_entry(aid)
+            geometry = None if entry is None else self._anchored_geometry(entry)
+            if geometry is None:
+                continue
+            self._following_geometry[aid] = geometry
+            self._draw_annotation_at(aid, geometry)
+        if self._following:
+            self._refresh_anchor_leader()
+
+    def _end_following(self) -> None:
+        """The drag is over (or was cancelled): draw every following
+        annotation where the model has it."""
+        following, self._following = self._following, []
+        self._following_geometry = {}
+        for aid in following:
+            entry = self.annotation_entry(aid)
+            if entry is not None:
+                self._draw_annotation_at(aid, entry)
         self._refresh_anchor_leader()
 
-    def _show_following_annotations(self) -> None:
-        for aid in getattr(self, "_hidden_following", []) or []:
-            item = self._anno_items.get(aid)
-            entry = next((e for e in getattr(self, "annotations", []) or []
-                          if int(e.get("id", 0) or 0) == aid), None)
-            if item is not None:
-                item.setVisible(entry is None or self.annotation_shown(entry))
-        self._hidden_following = []
-        self._refresh_anchor_leader()
+    def _draw_annotation_at(self, aid: int, geometry: dict) -> None:
+        """Move annotation `aid`'s canvas item, and nothing else."""
+        item = self._anno_items.get(aid)
+        if item is None:
+            return
+        # The item writes its place to the model when it moves, except
+        # while loading.
+        loading, self._loading = self._loading, True
+        try:
+            if hasattr(item, "setLine"):
+                item.prepareGeometryChange()
+                item.setLine(*(float(geometry[k])
+                               for k in ("x1", "y1", "x2", "y2")))
+                item._sync_handles()
+            else:
+                item.setPos(float(geometry["x"]), float(geometry["y"]))
+        finally:
+            self._loading = loading
 
     def anchor_targets(self, exclude: int | None = None) -> list[tuple[str, str]]:
         """(label, `Kind:id`) for everything on this level an annotation can

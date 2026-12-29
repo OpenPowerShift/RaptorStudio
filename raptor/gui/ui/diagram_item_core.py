@@ -744,6 +744,7 @@ class _NodeItem(QGraphicsEllipseItem):
         inner.setPos(-tm.width() / 2, -tm.height() / 2)
 
         self._name_label = QGraphicsTextItem(name, self)
+        self._name_beside = ""
         font = QFont("sans-serif", 9)
         self._name_label.setFont(font)
         self._inner_label = inner
@@ -1001,7 +1002,22 @@ class _NodeItem(QGraphicsEllipseItem):
 
     def _adjust_label(self):
         ltm = self._name_label.boundingRect()
-        self._name_label.setPos(-ltm.width() / 2, -self._r - ltm.height() - 3)
+        if self._name_beside == "right":
+            self._name_label.setPos(self._r + 1, -ltm.height() / 2)
+        elif self._name_beside == "corner":
+            self._name_label.setPos(2, -self._r - ltm.height() - 3)
+        else:
+            self._name_label.setPos(-ltm.width() / 2, -self._r - ltm.height() - 3)
+
+    def set_name_beside(self, place: str) -> None:
+        """Where the name goes: "" above the node, "right" beside it, or
+        "corner" above it to the right of a link that comes in at the top."""
+        if self._name_beside != place:
+            self._name_beside = place
+            self._adjust_label()
+
+    def name_width(self) -> float:
+        return self._name_label.boundingRect().width()
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:

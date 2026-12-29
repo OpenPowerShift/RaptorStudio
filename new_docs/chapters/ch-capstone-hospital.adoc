@@ -215,7 +215,7 @@ tools of the analysis chapters.
 
 [[fig-hospital4-loaded]]
 .Hospital4: the essential bus extended to the six theatres
-image::hospital4-loaded.png["The Hospital4 diagram. From the left: start, Supply_Split, then Mains, Gen_A, Gen_B and Gen_C into the node Source_Select (1/4), then ATS, Ess_Board and Feeder in series. A long link from Supply_Split goes to the Battery block at the top and on to the node Ride_Through (1/2), which also takes Feeder. Then UPS_Split, with UPS and Bypass in parallel into the node UPS_Out (1/2), then Theatre_DB, then IPS_Split, six blocks IPS_1 to IPS_6 in parallel, and the node All_Theatres (6/6) before the end. The Model Explorer at the left lists the blocks Mains (1) to IPS_6 (17). The status bar says: Loaded: Hospital4.rbds — 17 blocks, 9 nodes, 0 events, 35 links, and Model OK"]
+image::hospital4-loaded.png["The Hospital4 diagram. From the left: start, Supply_Split, then Mains, Gen_A, Gen_B and Gen_C into the node Source_Select (1/4), then ATS, Ess_Board and Feeder in series. A long link from Supply_Split goes to the Battery block at the bottom and on to the node Ride_Through (1/2), which also takes Feeder. Then UPS_Split, with UPS and Bypass in parallel into the node UPS_Out (1/2), then Theatre_DB, then IPS_Split, six blocks IPS_1 to IPS_6 in parallel, and the node All_Theatres (6/6) before the end. The Model Explorer at the left lists the blocks Mains (1) to IPS_6 (17). The status bar says: Loaded: Hospital4.rbds — 17 blocks, 9 nodes, 0 events, 35 links, and Model OK"]
 
 The left half is Hospital3Fixed. The rest is the plant: two cold standby
 nodes and one k-of-n node.
@@ -441,8 +441,7 @@ panels stay single. To draw it:
 . In the *Advisor*, ignore the two battery warnings on *Battery_B* with
   the same reason (<<ch-advisor>>).
 . Click an empty place on the canvas, so that nothing is selected.
-  Select *Arrange → Auto Layout* (kbd:[Ctrl+L]). If two elements land on
-  top of each other, drag them apart.
+  Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
 
 Both paths are live, so the 1-of-2 nodes are not cold.
 

@@ -2253,10 +2253,6 @@
       <translation>运行失败 — 磁盘空间不足</translation>
     </message>
     <message>
-      <source>Stopped before any run completed — no results</source>
-      <translation>在任何运行完成之前已停止 — 无结果</translation>
-    </message>
-    <message>
       <source>Running. The first charts appear in a few seconds.</source>
       <translation>正在运行。首批图表将在几秒后显示。</translation>
     </message>
@@ -2267,10 +2263,6 @@
     <message>
       <source>{now} of {pool} cores</source>
       <translation>{pool} 个核心中的 {now} 个</translation>
-    </message>
-    <message>
-      <source>Stopped — partial event log kept for the interrupted run</source>
-      <translation>已停止 — 已保留中断运行的部分事件日志</translation>
     </message>
     <message>
       <source>Running. The first charts appear when the first run finishes.</source>
@@ -8657,6 +8649,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>就绪——打开 .rbd 或 .rbds 文件以开始 (Ctrl+O)</translation>
+    </message>
+    <message>
+      <source>Last run</source>
+      <translation>上次运行</translation>
     </message>
     <message>
       <source>Time units for THIS model (Project Settings)</source>
@@ -19489,6 +19485,10 @@ k</translation>
       <translation>磁盘已满</translation>
     </message>
     <message>
+      <source>Stopped before any run completed — no results</source>
+      <translation>在任何运行完成之前已停止 — 无结果</translation>
+    </message>
+    <message>
       <source>Type to filter this column (case-insensitive).
   pump         contains 'pump'          Pump*   starts with 'Pump'
   &gt;0.9  &lt;=100  number comparisons       5..10   a number from 5 to 10
@@ -19825,6 +19825,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>ended by the user</source>
       <translation>由用户结束</translation>
+    </message>
+    <message>
+      <source>Stopped — partial event log kept for the interrupted run</source>
+      <translation>已停止 — 已保留中断运行的部分事件日志</translation>
     </message>
     <message>
       <source>Sweep</source>

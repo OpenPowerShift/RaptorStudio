@@ -5797,10 +5797,9 @@ top-to-bottom (auto = right for TB, left for BT). Use the existing
 View > Link style `orthogonal` setting (or `render_diagram`) for
 right-angle links.
 
-The collision-refining step has a time budget (30 s in all): a dense
-model can otherwise take minutes. If it runs out, the layered layout is
-kept with whatever refinement was done, and `refine_cut_short` says how
-many levels were left less than fully refined (0 when none).
+A parallel group stays in one column, even about its split and merge,
+and a long flow is broken into rows only where a single link crosses the
+break. Elements with no links go in rows of their own underneath.
 
 Annotations placed next to an element (`adjacent_to`, or an arrow's
 `from_`/`to`) move with it; ones placed by coordinates stay where they
@@ -5818,7 +5817,7 @@ for them). Any user routing points in the laid-out scope are cleared,
 because a dog-leg belongs to the positions it was drawn against;
 `routing_points_removed` reports how many. The GUI does the same.
 Returns {moved, model_id, scope, elements_moved, annotations_moved,
-routing_points_removed, refine_cut_short}.
+routing_points_removed}.
 
 **Parameters**
 
@@ -5851,7 +5850,6 @@ Parameter notes:
 | `elements_moved` | integer | yes |
 | `model_id` | string | yes |
 | `moved` | boolean | yes |
-| `refine_cut_short` | integer | yes |
 | `routing_points_removed` | integer | yes |
 | `scope` | string | yes |
 

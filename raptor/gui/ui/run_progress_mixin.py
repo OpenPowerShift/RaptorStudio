@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QApplication, QWidget,
 )
 
+from raptor.gui import i18n
 from raptor.gui.ui.window_support import WorkerThread
 
 
@@ -47,6 +48,7 @@ class RunProgressMixin(_Base):
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
         _run_clock: Any  # really raptor.gui.ui.run_clock.RunClock
+        _run_outcome: Any  # really raptor.gui.ui.run_clock.ElidedLabel
         _statusbar: PySide6.QtWidgets.QStatusBar
 
     def _start_run_eta(self) -> None:
@@ -66,6 +68,7 @@ class RunProgressMixin(_Base):
         clock = getattr(self, "_run_clock", None)
         if clock is not None:
             clock.reset()
+        self._set_run_outcome("")
         self._tell_beacon("begin")
 
     def _tell_beacon(self, what: str, *args: Any) -> None:
@@ -181,6 +184,7 @@ class RunProgressMixin(_Base):
                        eta=(self._run_eta_text(done, total) if eta is None
                             else eta),
                        eta_short=short)
+        self._sync_run_outcome()
         fit = getattr(self, "_fit_status_readouts", None)
         if fit is not None:
             fit()
@@ -223,12 +227,40 @@ class RunProgressMixin(_Base):
     def _clear_run_eta(self) -> None:
         self._run_eta = None
         clock = getattr(self, "_run_clock", None)
-        if clock is not None and not clock.isHidden():
+        if clock is not None:
+            # Hidden even if it already is: while a message covers the bar
+            # Qt has hidden the clock itself, and would show it again, with
+            # its last "N left", when the message goes.
             clock.hide()
+            self._sync_run_outcome()
             # Readouts that stepped aside for the clock come back.
             fit = getattr(self, "_fit_status_readouts", None)
             if fit is not None:
                 fit()
+
+    def _say_run_outcome(self, text: str, timeout: int = 0) -> None:
+        """Say how a run ended. The message lasts only until the next one (or
+        a menu's status tip); the outcome stays beneath it, and shows
+        whenever the bar has nothing else to say, until the next run or
+        until the results are discarded."""
+        self._set_run_outcome(text)
+        self._statusbar.showMessage(text, timeout)
+
+    def _set_run_outcome(self, text: str) -> None:
+        outcome = getattr(self, "_run_outcome", None)
+        if outcome is not None:
+            outcome.set_full_text(i18n.tr(text, i18n.WIDGET_CONTEXT)
+                                  if text else "")
+            self._sync_run_outcome()
+
+    def _sync_run_outcome(self) -> None:
+        """Show the last run's outcome when neither a message nor the run
+        clock is using its place."""
+        outcome = getattr(self, "_run_outcome", None)
+        clock = getattr(self, "_run_clock", None)
+        if outcome is not None and clock is not None:
+            outcome.setVisible(bool(outcome.full_text()) and clock.isHidden()
+                               and not self._statusbar.currentMessage())
 
     def _track_paused_eta(self, paused: bool) -> None:
         """Paused time must not inflate the remaining estimate (a long

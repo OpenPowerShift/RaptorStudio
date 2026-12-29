@@ -33,7 +33,9 @@ from raptor.core.annotations import (
 from raptor.core.edit import row_ops
 from raptor.core.edit import clipboard_payload
 from raptor.gui.ui.diagram_items import (
-    _element_box, links_affected_by_moving, routing_batch,
+    _element_box, infer_page_flow, links_affected_by_moving,
+    place_node_names, reroute,
+    routing_batch,
 )
 from raptor.gui.model_edit import (BLOCK_COST_FIELDS, PM_OPTION_ATTRS, EditedFields,
                                    ModelEditor)
@@ -207,6 +209,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: (annotation id) -- drives the Inspector's colour/font tab, same
     #: as block/node/event/hier selection.
     annotation_selected = Signal(int)
+    #: True while Auto Layout puts the elements in place.
+    _placing = False
     #: Emitted when the user actually drags a block/node -- not during
     #: `load_rbd`'s own initial placement (guarded by `_loading` below).
     #: `MainWindow` uses this to mark the model dirty.
@@ -766,7 +770,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # something else, or nothing).
         self._anchor_pick_for = None
         self._dependency_pick_for = None
-        self._hidden_following = []
+        self._following = []
+        self._following_geometry = {}
         self._layout_generation += 1
         self._row_index_cache.clear()
         # Ids from the level that is going away must not reach the next
@@ -805,7 +810,17 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # increasing upward, while Qt's scene axis is down-positive.
         return self._vt.y_to_scene(y)
 
+    def _place_node_names(self) -> None:
+        place_node_names(self._node_items.values(), [
+            *self._block_items.values(), *self._node_items.values(),
+            *self._event_items.values(), *self._hier_items.values()])
+
     def _item_moved(self, obj_id: int, item=None):
+        if self._placing:
+            # Auto Layout draws every link once, when all are in place.
+            if item is not None:
+                item._route_centre = None
+            return
         # Re-route only the links this move can change. It used to re-route
         # every link in the diagram on every drag step, each one scanning
         # the whole scene.
@@ -839,8 +854,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             item._route_flow_sign = None
             item._route_entry_side = None
             item._route_exit_side = None
-        for link in affected:
-            link._update_route()
+        reroute(self._scene, affected, live=True)
         if self._loading:
             return
         self._layout_generation += 1
@@ -1437,6 +1451,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # keeps the scene-wide link index from being rebuilt after every
         # insertion; the first `_update_route` below builds it once, and
         # the rest of the batch reuses it.
+        infer_page_flow(self._links)
+        self._place_node_names()
         with routing_batch(self._scene):
             for link_item in self._links:
                 link_item._update_route()
@@ -1519,11 +1535,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     _KIND_REF = {v: k for k, v in _REF_KIND.items()}
 
 
-    #: Annotations hidden for the duration of a drag of the target they
-    #: follow. Hiding them avoids showing the note at its old position (or
-    #: over the space the target has left) until the element is dropped and
-    #: `follow_anchors` has re-placed it.
-    _hidden_following: list[int]
+    #: Annotations anchored to what is being dragged, and where they are
+    #: drawn meanwhile (`_begin_following`, `_follow_drag`).
+    _following: list[int]
+    _following_geometry: dict[int, dict]
 
 
     #: The annotation waiting for a canvas click to choose its anchor, or

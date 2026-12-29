@@ -53,7 +53,7 @@ def widest_width(fm: QFontMetrics, sample: str) -> int:
     return max(per_glyph, whole)
 
 
-class _ElidedLabel(QLabel):
+class ElidedLabel(QLabel):
     """A label that ends in "…" when its text does not fit, instead of
     being cut mid-word; the full text is its tooltip."""
 
@@ -148,7 +148,7 @@ class RunClock(QWidget):
         # when the bar has the room; only a short bar ends it in "…" (the
         # full words stay in its tooltip) rather than crowding the
         # readouts. It is also the one cell that gives way first (`fit`).
-        self._mode = _ElidedLabel()
+        self._mode = ElidedLabel()
         self._mode.setProperty("statusMuted", True)
         self._mode.setStyleSheet("QLabel { padding: 0; }")
         # measured in `_size_cells`; the current words are at least the above
@@ -157,7 +157,7 @@ class RunClock(QWidget):
                                  QSizePolicy.Policy.Preferred)
         row.addWidget(self._mode)
         row.addSpacing(6)            # `fit` closes it when the mode goes
-        self._eta = _ElidedLabel()
+        self._eta = ElidedLabel()
         self._eta.setStyleSheet("QLabel { padding: 0; }")
         tabular_figures(self._eta)
         self._eta.setSizePolicy(QSizePolicy.Policy.Fixed,

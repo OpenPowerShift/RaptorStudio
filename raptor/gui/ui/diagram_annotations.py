@@ -1453,6 +1453,10 @@ class _AnnoImage(_AnnotationBase, QGraphicsRectItem):
             painter.translate(-box.center())
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
             if self._vector is not None:
+                # An SVG may draw past its own page (a stroke along the
+                # edge does). Outside the item's box Qt does not erase it,
+                # so it would leave a trail behind a dragged picture.
+                painter.setClipRect(box, Qt.ClipOperation.IntersectClip)
                 self._vector.render(painter, box)
             else:
                 pixmap = self._pixmap_for(painter)
@@ -1460,7 +1464,9 @@ class _AnnoImage(_AnnotationBase, QGraphicsRectItem):
         painter.restore()
         if self.pen().style() != Qt.PenStyle.NoPen:
             super().paint(painter, _anno_unselected_option(option), widget)
-        _anno_selection_ring(painter, self, box)
+        # Inside the box, as for a rectangle: half of a ring drawn on the
+        # edge is outside `boundingRect` and is left behind by a drag.
+        _anno_selection_ring(painter, self, box.adjusted(2, 2, -2, -2))
 
     def mouseDoubleClickEvent(self, event):
         edit = getattr(self._view, "edit_image", None)

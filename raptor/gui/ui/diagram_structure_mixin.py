@@ -26,7 +26,9 @@ from raptor.core.fileio.rbd import RbdFile
 from raptor.core.fileio.rbdlib import dist_param_count as _dist_param_count
 from raptor.core.fileio import view_transform
 from raptor.core.edit import row_ops
+from raptor.core.fileio.band_handover import names_beside
 from raptor.gui.ui.diagram_items import routing_batch
+from raptor.gui.ui.diagram_link_items import page_flow
 from raptor.core.edit.hierarchy_plan import (apply_collapse_plan,
                                        collapse_new_violations,
                                        plan_collapse, plan_import)
@@ -741,6 +743,8 @@ class StructureMixin(_Base):
             self._dependency_visual(node.dependency_num, node.dep_type))
         self._scene.addItem(item)
         self._node_items[nid] = item
+        if names_beside(page_flow()):
+            item.set_name_beside("corner")
         self._refresh_lod()
         self._recount_link_ends()
         return nid
@@ -1044,9 +1048,7 @@ class StructureMixin(_Base):
         elements outside the selection are ignored for layering; they do
         not disappear from the model.
         """
-        from raptor.core.fileio.legacy_layout import (
-            GUI_REFINE_BUDGET_S, layout_container_positions, refine_budget,
-        )
+        from raptor.core.fileio.legacy_layout import layout_container_positions
         from raptor.core.fileio.view_transform import (
             FIXED_GRID, FIXED_SCALE,
         )
@@ -1057,11 +1059,10 @@ class StructureMixin(_Base):
         entries = [k for k in selected if k not in predecessors]
         if not entries:
             entries = [sorted(selected)[0]]
-        with refine_budget(GUI_REFINE_BUDGET_S):
-            new_pos = layout_container_positions(
-                selected, inner, entries, pins=set(),
-                scale=FIXED_SCALE, direction=direction,
-                max_columns=max_columns, spacing=spacing)
+        new_pos = layout_container_positions(
+            selected, inner, entries, pins=set(),
+            scale=FIXED_SCALE, direction=direction,
+            max_columns=max_columns, spacing=spacing)
         # Keep the group's centre, then snap every position to the fixed
         # storage grid: the shared engine lays out in model units already,
         # and a sub-grid selection layout would violate the canvas

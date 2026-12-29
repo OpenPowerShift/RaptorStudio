@@ -34,9 +34,14 @@ from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
 from raptor.core.images import drawable, footprint, footprint_offset, number
 from raptor.core.note_text import LINE_HEIGHT, wrap_runs
-from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
+from raptor.core.routing import (
+    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, overlap, path_d,
+    share_gaps,
+)
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
-from raptor.core.fileio.band_handover import handover_polyline
+from raptor.core.fileio.band_handover import (
+    handover_polyline, handover_sides, infer_flow, names_beside, side_port,
+)
 
 #: Hierarchy oval and event hexagon sizes, as the GUI draws them
 #: (`diagram_items._HierItem.W/H`, `_EventItem`'s `NODE_R + 2`).
@@ -88,6 +93,8 @@ class _Shape:
     label: str = ""
     #: A block's parameter lines under its name, as the canvas draws them.
     sub: tuple[str, ...] = ()
+    #: Where a node's name goes (`_place_names`); "" is above it.
+    name_place: str = ""
 
     @property
     def half(self) -> tuple[float, float]:
@@ -102,7 +109,8 @@ class _Shape:
     def bounds(self) -> tuple[float, float, float, float]:
         """The outline's box, plus the name drawn above a node or below an event."""
         hw, hh = self.half
-        top = self.cy - hh - (16.0 if self.kind == "node" and self.name else 0.0)
+        above = self.kind == "node" and self.name and self.name_place != "right"
+        top = self.cy - hh - (16.0 if above else 0.0)
         bottom = self.cy + hh + (14.0 if self.kind == "event" and self.name else 0.0)
         return self.cx - hw, top, self.cx + hw, bottom
 
@@ -248,31 +256,77 @@ def _frame(boxes: list[tuple[float, float, float, float]],
     return x0, y0, max(x1 - x0, 1.0), max(y1 - y0, 1.0)
 
 
-def _routed(src: _Shape, dst: _Shape, boxes: list[tuple[float, float, float, float]],
-            router: Router, mode: str,
-            targets: list[_Shape], sources: list[_Shape]):
-    """A right-angled route from `src` to `dst`, or None (draw it straight).
-    Leaves along the page flow: sideways when the target is more across than
-    up/down, otherwise top/bottom."""
-    if src is dst:
-        return None
+def _stored_flow(rbd: Any, level: int) -> str:
+    return str((getattr(rbd, "flow_directions", None) or {}).get(str(level), "auto"))
+
+
+def _page_flow(rbd: Any, level: int, links: list[_Link]) -> str:
+    """The level's stored page flow, or the one its links plainly follow."""
+    stored = _stored_flow(rbd, level)
+    if stored != "auto":
+        return stored
+    return infer_flow(((a.cx, a.cy, *a.half), (b.cx, b.cy, *b.half))
+                      for a, b, _pts in links)
+
+
+def _name_width(s: _Shape) -> float:
+    return 6.0 * len(_shorten(s.name, _NAME_CHARS["block"])) + 6
+
+
+def _place_names(shapes: list[_Shape], direction: str) -> str:
+    """Keep node names off the links of a vertical flow, as the canvas does
+    (`place_node_names`). Returns `direction`."""
+    if not names_beside(direction):
+        return direction
+    index = ObstacleIndex([(s.cx - s.half[0], s.cy - s.half[1],
+                            s.cx + s.half[0], s.cy + s.half[1]) for s in shapes])
+    for s in shapes:
+        if s.kind == "node" and s.name:
+            right = s.cx + s.half[0] + 1
+            room = index.near(right, s.cy - s.half[1], right + _name_width(s),
+                              s.cy + s.half[1], pad=0.0)
+            s.name_place = "corner" if room else "right"
+    return direction
+
+
+def _sides(src: _Shape, dst: _Shape, direction: str) -> tuple[str, str]:
+    """The sides a link leaves `src` and enters `dst` by. Along the page
+    flow for two elements in different columns (or, in a vertical flow,
+    rows); otherwise sideways when the target is more across than up/down."""
+    (l0, t0, r0, b0), (l1, t1, r1, b1) = src.bounds(), dst.bounds()
+    if direction in ("LR", "RL") and l1 > r0:
+        return "right", "left"
+    if direction in ("LR", "RL") and r1 < l0:
+        return "left", "right"
+    if direction == "TB" and t1 > b0:
+        return "bottom", "top"
+    if direction == "BT" and b1 < t0:
+        return "top", "bottom"
     dx, dy = dst.cx - src.cx, dst.cy - src.cy
     if abs(dx) >= 0.5 * abs(dy):
-        out_side, in_side = ("right", "left") if dx >= 0 else ("left", "right")
-    else:
-        out_side, in_side = ("bottom", "top") if dy >= 0 else ("top", "bottom")
+        return ("right", "left") if dx >= 0 else ("left", "right")
+    return ("bottom", "top") if dy >= 0 else ("top", "bottom")
 
-    def port(s: _Shape, side: str) -> tuple[float, float]:
-        hw, hh = s.half
-        return {"right": (s.cx + hw, s.cy), "left": (s.cx - hw, s.cy),
-                "bottom": (s.cx, s.cy + hh), "top": (s.cx, s.cy - hh)}[side]
 
-    if mode == "angled":
-        return angled(port(src, out_side), out_side, port(dst, in_side), in_side)
-    p0, p3 = port(src, out_side), port(dst, in_side)
-    hint = fan_hint(out_side, in_side, p0, p3,
-                    [t.bounds() for t in targets], [s.bounds() for s in sources])
-    return router.route(p0, out_side, p3, in_side, boxes, hint)
+def _runs(links: list[_Link], direction: str, laid_out: bool = False) -> list[Run]:
+    """Each link as the shared routing code takes it, keyed by its place in
+    `links`."""
+    fans_out: dict[int, list[tuple[float, float, float, float]]] = {}
+    fans_in: dict[int, list[tuple[float, float, float, float]]] = {}
+    for s, d, _pts in links:
+        fans_out.setdefault(id(s), []).append(d.bounds())
+        fans_in.setdefault(id(d), []).append(s.bounds())
+    out = []
+    for i, (src, dst, _pts) in enumerate(links):
+        sides = (handover_sides((src.cx, src.cy), (dst.cx, dst.cy), direction,
+                                named_above=dst.kind == "node")
+                 or _sides(src, dst, direction))
+        out.append(Run(i, *sides,
+                       side_port((src.cx, src.cy, *src.half), sides[0]),
+                       side_port((dst.cx, dst.cy, *dst.half), sides[1]),
+                       id(src), id(dst), fans_out[id(src)], fans_in[id(dst)],
+                       laid_out, overlap(src.bounds(), dst.bounds())))
+    return out
 
 
 #: Same colours as the canvas (`gui/ui/diagram_out_of_service.py`).
@@ -315,23 +369,28 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
                routing: str, c: dict[str, str],
                widths: dict[int, float] | None = None,
                cut: set[tuple[str, int]] | None = None,
-               direction: str = "auto") -> tuple[list[str], int]:
+               direction: str = "auto",
+               laid_out: bool = False) -> tuple[list[str], int]:
     """The SVG for every link, and how many were drawn routed (not as a
     straight line). `widths` (capacity node id -> stroke width) draws each
     link into such a node at that width, and every other link thin."""
     router = Router(per_route_s=0.05, total_s=3.0, window_s=1e9)
-    fans_out: dict[int, list[_Shape]] = {}
-    fans_in: dict[int, list[_Shape]] = {}
-    for s, d, _pts in links:
-        fans_out.setdefault(id(s), []).append(d)
-        fans_in.setdefault(id(d), []).append(s)
+    runs = _runs(links, direction, laid_out)
+    handovers = {i: line for i, (src, dst, pts) in enumerate(links)
+                 if not pts and src is not dst and (line := handover_polyline(
+                     (src.cx, src.cy, *src.half), (dst.cx, dst.cy, *dst.half),
+                     direction, named_above=dst.kind == "node")) is not None}
+    lanes = share_gaps(run for i, run in enumerate(runs)
+                       if i not in handovers and not links[i][2]
+                       and links[i][0] is not links[i][1]
+                       ) if routing == "orthogonal" else {}
     # One obstacle snapshot for the whole render: rebuilding it per link
     # made a large drawing's routing quadratic before the router's own
     # time budget could even start.
-    boxes = [s.bounds() for s in shapes] if routing != "straight" else []
+    boxes = ObstacleIndex([s.bounds() for s in shapes])
     out: list[str] = []
     routed = 0
-    for src, dst, pts in links:
+    for i, (src, dst, pts) in enumerate(links):
         if widths is None:
             stroke = 'stroke-width="1.5" marker-end="url(#arrow)"'
         else:
@@ -350,21 +409,16 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
                        f'{stroke}/>')
             routed += 1
             continue
-        handover = handover_polyline(
-            (src.cx, src.cy, *src.half), (dst.cx, dst.cy, *dst.half),
-            direction)
-        if handover is not None:
-            # Band hand-over: geometric side stubs and an orthogonal run,
-            # matching the canvas (`_LinkItem._update_route`). Nothing is
-            # stored in the model for it.
-            path = " ".join(f"{x:.1f},{y:.1f}" for x, y in handover)
+        route = (draw_link(routing, router, runs[i], boxes, lanes.get(i), handovers.get(i))
+                 if src is not dst else None)
+        if route is not None and i in handovers:
+            # Band hand-over, matching the canvas (`_LinkItem._update_route`).
+            # Nothing is stored in the model for it.
+            path = " ".join(f"{x:.1f},{y:.1f}" for x, y in route)
             out.append(f'<polyline points="{path}" fill="none" stroke="{c["link"]}" '
                        f'{stroke}/>')
             routed += 1
             continue
-        route = (_routed(src, dst, boxes, router, routing,
-                         fans_out[id(src)], fans_in[id(dst)])
-                 if routing != "straight" else None)
         if route is not None:
             routed += 1
             out.append(f'<path d="{path_d(route)}" fill="none" stroke="{c["link"]}" '
@@ -424,6 +478,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
               and (notes != "comments" or a.get("comment_of"))]
              if include_annotations and notes != "none" else [])
 
+    direction = _place_names(shapes, _page_flow(rbd, level, links))
     layer, painted, rolled = _level_marks(rbd, layer, by_key)
     x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
                           + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
@@ -447,10 +502,10 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     ordered = sorted(annos, key=_anno_z)
     out.extend(_annos_svg([a for a in ordered if _anno_z(a) < -1], c, "behind-links", rbd.images))
     out.append('<g class="links">')
-    flow_dir = (getattr(rbd, "flow_directions", None) or {}).get(str(level), "auto")
     link_svg, routed = _links_svg(links, shapes, routing, c, widths,
                                   {key for key, v in _oos_states(rbd).items() if v == "cut"},
-                                  direction=str(flow_dir))
+                                  direction=direction,
+                                  laid_out=_stored_flow(rbd, level) != "auto")
     out.extend(link_svg)
     out.append("</g>")
     out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements", rbd.images))
@@ -599,6 +654,8 @@ def _marked_bounds(s: _Shape, painted: dict[tuple[str, int], dict[str, Any]],
     frame -- and the legend placed under the frame -- clears it (a
     hierarchy's Σ bar used to strike through the legend's first line)."""
     x0, y0, x1, y1 = s.bounds()
+    if s.name_place:
+        x1 += _name_width(s)
     if s.kind == "hier" and s.id in rolled:
         y1 = s.cy + HIER_H / 2 + _ROLLED_BELOW
     elif (s.kind, s.id) in painted:
@@ -832,7 +889,12 @@ def _shape_svg(s: _Shape, c: dict[str, str]) -> str:
     # Start and End are filled, as on the canvas; their letter is white.
     fill = {"S": c["start"], "E": c["end"]}.get(s.label, c["fill"])
     letter = 'fill="#FFFFFF"' if s.label in ("S", "E") else f'fill="{c["text"]}"'
-    name = (f'<text x="{s.cx:.1f}" y="{s.cy - r - 8:.1f}" font-size="10" {text}>'
+    name_x, name_y = {"right": (s.cx + r + 5, s.cy),
+                      "corner": (s.cx + 6, s.cy - r - 8)}.get(
+                          s.name_place, (s.cx, s.cy - r - 8))
+    if s.name_place:
+        text = text.replace('text-anchor="middle"', 'text-anchor="start"')
+    name = (f'<text x="{name_x:.1f}" y="{name_y:.1f}" font-size="10" {text}>'
             f'{escape(_shorten(s.name, _NAME_CHARS["block"]))}</text>' if s.name else "")
     # "k by / phase" (a phased node) takes two small lines, as on the canvas
     lines = s.label.split("\n")

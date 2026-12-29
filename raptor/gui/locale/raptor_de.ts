@@ -2253,10 +2253,6 @@
       <translation>Lauf fehlgeschlagen — kein Speicherplatz mehr</translation>
     </message>
     <message>
-      <source>Stopped before any run completed — no results</source>
-      <translation>Angehalten, bevor ein Lauf abgeschlossen war — keine Ergebnisse</translation>
-    </message>
-    <message>
       <source>Running. The first charts appear in a few seconds.</source>
       <translation>Läuft. Die ersten Diagramme erscheinen in wenigen Sekunden.</translation>
     </message>
@@ -2267,10 +2263,6 @@
     <message>
       <source>{now} of {pool} cores</source>
       <translation>{now} von {pool} Kernen</translation>
-    </message>
-    <message>
-      <source>Stopped — partial event log kept for the interrupted run</source>
-      <translation>Angehalten — Teilprotokoll der Ereignisse des unterbrochenen Laufs behalten</translation>
     </message>
     <message>
       <source>Running. The first charts appear when the first run finishes.</source>
@@ -8657,6 +8649,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>Bereit — öffnen Sie eine .rbd- oder .rbds-Datei, um zu beginnen (Ctrl+O)</translation>
+    </message>
+    <message>
+      <source>Last run</source>
+      <translation>Letzter Lauf</translation>
     </message>
     <message>
       <source>Time units for THIS model (Project Settings)</source>
@@ -19489,6 +19485,10 @@ Phase</translation>
       <translation>der Datenträger ist voll</translation>
     </message>
     <message>
+      <source>Stopped before any run completed — no results</source>
+      <translation>Angehalten, bevor ein Lauf abgeschlossen war — keine Ergebnisse</translation>
+    </message>
+    <message>
       <source>Type to filter this column (case-insensitive).
   pump         contains 'pump'          Pump*   starts with 'Pump'
   &gt;0.9  &lt;=100  number comparisons       5..10   a number from 5 to 10
@@ -19825,6 +19825,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
     <message>
       <source>ended by the user</source>
       <translation>vom Benutzer beendet</translation>
+    </message>
+    <message>
+      <source>Stopped — partial event log kept for the interrupted run</source>
+      <translation>Angehalten — Teilprotokoll der Ereignisse des unterbrochenen Laufs behalten</translation>
     </message>
     <message>
       <source>Sweep</source>

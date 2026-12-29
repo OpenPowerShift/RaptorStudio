@@ -402,9 +402,6 @@
    "moved": {
     "type": "boolean"
    },
-   "refine_cut_short": {
-    "type": "integer"
-   },
    "routing_points_removed": {
     "type": "integer"
    },
@@ -417,7 +414,6 @@
    "elements_moved",
    "model_id",
    "moved",
-   "refine_cut_short",
    "routing_points_removed",
    "scope"
   ],

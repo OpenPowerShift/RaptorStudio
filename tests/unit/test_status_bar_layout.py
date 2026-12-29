@@ -318,6 +318,46 @@ def test_a_temporary_message_covers_the_clock_and_the_next_tick_clears_it(win):
     assert win._run_clock.text() == "Run 1 of 10 · t = 2.000 · Running (1 core)"
 
 
+def test_a_message_over_the_clock_does_not_bring_it_back_after_the_run(win):
+    """Qt hides the clock while a message covers it and shows it again when
+    the message goes. A run that ended meanwhile left "≈ 4 min left" up."""
+    bar = win._statusbar
+    win._start_run_eta()
+    win._show_run_clock("Running (1 core)", 9, 10, eta="4 min left",
+                        eta_short="≈ 4 min left")
+    bar.showMessage("Processing results…")
+    win._clear_run_eta()
+    bar.clearMessage()
+    assert not win._run_clock.isVisible()
+
+
+def test_the_bar_says_how_the_run_ended_until_the_next_one(win):
+    bar, outcome = win._statusbar, win._run_outcome
+    done = "Completed 10 runs successfully — results ready"
+    win._start_run_eta()
+    win._show_run_clock("Running (1 core)", 10, 10)
+    win._clear_run_eta()
+    win._say_run_outcome(done)
+    assert bar.currentMessage() == done and not outcome.isVisible()
+    # Another message, or a menu's status tip, wipes the first one.
+    bar.showMessage("Zoom 100%", 3000)
+    assert not outcome.isVisible()
+    bar.clearMessage()
+    assert outcome.isVisible() and outcome.full_text() == done
+    # Stepping a run uses the same place; the outcome returns after it.
+    win._show_run_clock("Paused", 1, 1)
+    assert not outcome.isVisible()
+    win._clear_run_eta()
+    assert outcome.isVisible()
+    # The next run, or an edit that discards the results, ends it.
+    win._start_run_eta()
+    assert not outcome.isVisible()
+    win._say_run_outcome(done)
+    win._reset_status_summary()
+    bar.clearMessage()
+    assert not outcome.isVisible()
+
+
 def _on_the_bar(win) -> str:
     """What takes the bar's room, for a failure that shows up only on CI."""
     bar = win._statusbar
