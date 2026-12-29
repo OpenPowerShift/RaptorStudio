@@ -280,8 +280,10 @@ def make_resource_row(name, numin, sparecost=1.0, fixed=1.0, perunit=1.0, phases
 
 
 def make_phase_row(name, num, mission=1, dist=D_NORM, params=(5.0, 0.1, 0.0)):
+    # 1/0, as Raptor 7 writes it: `str(True)` left "True" in the cell (#793).
+    from raptor.core.fileio.typed import cell_truthy
     p = list(params) + [0.0] * (3 - len(params))
-    return {"PhaseName": name, "Num": str(num), "Mission": str(mission),
+    return {"PhaseName": name, "Num": str(num), "Mission": "1" if cell_truthy(mission) else "0",
             "Dist": str(dist), "Param1": fnum(p[0]), "Param2": fnum(p[1]),
             "Param3": fnum(p[2])}
 

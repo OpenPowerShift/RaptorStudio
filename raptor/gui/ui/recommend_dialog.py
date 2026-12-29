@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
+from raptor.gui.i18n import tr
 from raptor.gui.ui.analysis_dialog import study_seed
 from raptor.gui.ui.window_support import FolderJob
 
@@ -68,10 +69,10 @@ class RecommendJob(FolderJob):
 
 def _gain_text(row: dict[str, Any]) -> str:
     gain = row["gain"]
-    if gain["availability"] is None:
+    if gain["mean"] is None:
         return "—"
     chance = gain["p_better"]
-    return (f"{100 * gain['availability']:+.3g} pts ± {100 * (gain['sem'] or 0):.2g}"
+    return (f"{100 * gain['mean']:+.3g} pts ± {100 * (gain['sem'] or 0):.2g}"
             f"  (P better {100 * (chance if chance is not None else 0.5):.0f} %)")
 
 
@@ -83,16 +84,18 @@ def _downtime_text(row: dict[str, Any], units: str) -> str:
 
 def _cost_text(row: dict[str, Any], currency: str = "$") -> str:
     from raptor.api.insight.axes import with_currency
+    from raptor.api.scenarios.recommend import amount_words, cost_error
     cost = row["cost"]
     parts = []
     if cost["unit"] is not None:
-        parts.append(with_currency(f"{cost['unit']:,.6g}", currency) + " a unit")
+        parts.append(with_currency(amount_words(cost['unit']), currency) + " a unit")
     change = cost["run_total_change"]
     if change is not None:
         # a signed change: "+$1,200" / "-$300"
         sign = "-" if change < 0 else "+"
         parts.append(f"run cost {sign}"
-                     + with_currency(f"{abs(change):,.6g}", currency))
+                     + with_currency(amount_words(abs(change)), currency)
+                     + cost_error(cost))
     return "; ".join(parts) or (cost["note"] or "unknown")
 
 
@@ -114,10 +117,12 @@ class RecommendDialog(QDialog):
         self._timer.timeout.connect(self._poll)
 
         intro = QLabel(
-            "Finds the blocks that cause the most system downtime, proposes one "
-            "change for each from the cause behind its outages, and tests every "
-            "change against this model with paired runs. Runs on a copy: the "
-            "model changes only when you press Apply.")
+            "Finds the blocks that cause the most system downtime (in a model with "
+            "mission phases, the most outages in those phases; with capacity "
+            "analysis on, the most lost capacity), proposes one change for each "
+            "from the cause behind its outages, and tests every change against "
+            "this model with paired runs. Runs on a copy: the model changes only "
+            "when you press Apply.")
         intro.setWordWrap(True)
         inputs = self._build_inputs(win)
 
@@ -153,11 +158,15 @@ class RecommendDialog(QDialog):
         self._min_gain.setDecimals(3)
         self._min_gain.setSingleStep(0.05)
         self._min_gain.setSuffix(i18n.tr(" pts"))
-        self._min_gain.setSpecialValueText(i18n.tr("5 % of downtime"))
+        self._min_gain.setSpecialValueText(i18n.tr("5 % of the loss"))
         self._min_gain.setToolTip(
-            "Smallest availability gain called 'clearly helps'. The default is "
-            "a change that removes 5 % of the model's downtime; a real gain "
-            "below it is 'helps a little'. No verdict weighs cost.")
+            "Smallest gain called 'clearly helps', in the measure the changes "
+            "are judged on: availability, Reliability for a model with mission "
+            "phases, or the delivered capacity fraction with capacity analysis "
+            "on. The default is a change that removes 5 % of the downtime, the "
+            "failed missions, or the lost capacity that a change could win back; "
+            "a real gain below it is 'helps a little'. No verdict "
+            "weighs cost.")
         inputs = QHBoxLayout()
         inputs.addWidget(QLabel("Top drivers"))
         inputs.addWidget(self._top)
@@ -294,6 +303,13 @@ class RecommendDialog(QDialog):
     def _show(self, result: Any) -> None:
         from raptor.api.money import model_currency
         units = str(result.base.get("units") or "time units")
+        header = self.table.horizontalHeaderItem(2)
+        if header is not None:
+            header.setText(tr({
+                "capacity_weighted_availability": "Delivered capacity gain",
+                "reliability": "Reliability gain"}.get(result.metric, COLUMNS[2])))
+            header.setToolTip(tr("The paired gain in the measure the verdicts use, "
+                                 "± 1 standard error"))
         self.table.setRowCount(len(result.rows))
         for index, row in enumerate(result.rows):
             texts = (row["name"], row["verdict"], _gain_text(row),

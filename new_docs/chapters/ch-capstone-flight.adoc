@@ -223,14 +223,14 @@ the model has nodes):
   column and type Turnaround, Pushback, Taxi_Out and so on.
 . Double-click the *Params* cell of each phase and set its duration in
   hours (Fixed).
+. Clear the *Mission* box of Turnaround. Keep the box ticked for the
+  other phases.
 . On the *Blocks* and *Nodes* tabs, tick *Phased* for each element that
   changes. Click a mode above the grid (on *Blocks*: *Active*, *Link*,
   *Cut*; on *Nodes*: *Linked*, *Cut*, *k paths*), then click cells to
   stamp it. Double-click a cell to type its
   stress or k.
-. Click *OK*. The *Phases* window cannot set the *Mission* flag. Open
-  *Data Tables*, select the *Phases* table, and set *Mission phase* to 0
-  for Turnaround (1 for the others).
+. Click *OK*.
 ====
 
 [[flight-worked-answer]]
@@ -362,18 +362,17 @@ sixth. Check the shares against the delay records by ATA chapter (22,
   **block:FC_1.fail_params=999999999; block:FC_2.fail_params=999999999**.
 . Add a blank row **Perfect APU and generators** with the same change
   for APU, Gen_1 and Gen_2.
-. Set *Trials* to 50 and click *Run*. It takes about 5 minutes.
-. The table shows only *Availability*, which counts hours, not flights.
-  Click *Copy* and paste the text into a note: each scenario lists
-  Availability, Reliability, MTBDE and MDT. Read the *Reliability*
-  lines.
+. Set *Trials* to 50 and click *Run*. It takes about 5 minutes. The numbers
+  below come from one core.
+. Read the table. For a model with missions, *Metric* starts at
+  *Reliability*, which counts flights. *Availability* counts hours.
 
 [cols="4,3,3",options="header"]
 |===
-|Scenario |Reliability |Change vs Base (± 1 SE)
+|Scenario |Reliability |Change vs Base (± 2 SE)
 |Base |99.474 % |
-|Perfect flight computers |about 99.59 % |+0.12 pts ± 0.07
-|Perfect APU and generators |about 99.87 % |+0.40 pts ± 0.06
+|Perfect flight computers |about 99.59 % |+0.12 pts ± 0.14
+|Perfect APU and generators |about 99.87 % |+0.40 pts ± 0.12
 |===
 
 With perfect flight computers, the dispatch reliability is about
@@ -453,10 +452,9 @@ Cut:
 
 [[fig-airliner2-gen1-exact]]
 .The exact solver: one flight with Gen_1 inoperative
-image::airliner2-gen1-exact.png["The Analytical Analysis window for Airliner2 with Gen_1 out of service. Settings: Mode Reliability — no repairs, R(t); Mission time 1.7 hours; Ignore: Repairs ticked; Phase 8. Landing; Standby Treat as fully in service; Dependencies Treat as up. A note says that phase 8 (Landing) is analysed as if the system stayed in it the whole time, with standby paths fully in service, every dependency up and repairs ignored. The Summary tab shows Reliability at 1.7 hours 0.99789 (99.79 %), and the other measures"]
+image::airliner2-gen1-exact.png["The Analytical Analysis window for Airliner2 with Gen_1 out of service. Settings: Mode Reliability — no repairs, R(t); Mission time 1.7 hours; Ignore: Repairs ticked; Phase 8. Landing; Standby Treat as fully in service; Dependencies Treat as up. A note says that phase 8 (Landing) is analysed as if the system stayed in it the whole time, with standby paths fully in service, every dependency up and repairs ignored. The Summary tab shows Reliability at 1.7 hours 0.997893 (99.79 %), and the other measures"]
 
-The card shows about *0.99789*, 1 in 475 (*Copy* gives more digits:
-0.997893). The *2 warning(s) on the Assumptions tab* say that the phase
+The card shows *0.997893*, 1 in 475. The *2 warning(s) on the Assumptions tab* say that the phase
 changes are ignored and that Gen_1 is out of service. By hand, the
 flight fails if Gen_2, the APU or an engine fails in 1.7 hours:
 
@@ -603,8 +601,11 @@ model, decides which deferral risk it accepts.
   10^-3^, 1 in 330.
 ====
 
-=== Going further: the study from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 `MyAirliner2.rbds` now holds the relief (0.99838 and 0.999799), so start
 from a fresh copy of today's model.
 
@@ -622,6 +623,7 @@ raptor edit CliAirliner2.rbds out-of-service Gen_1 --state in-service --in-place
 
 The first line gives 0.99474 and 0.999798. The `--set` option of
 `raptor run` cannot change a phase cell: use the *Phases* window.
+====
 
 === What you learned
 

@@ -12,6 +12,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QGraphicsItem,
 )
 
 from raptor.gui.ui.diagram_common import (
@@ -60,6 +61,7 @@ class NavigationMixin(_Base):
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def cancel_dependency_pick(self, message: str | None = ...) -> None: ...
+        def _legend_strip(self) -> int: ...
         def _reapply_live_states(self) -> None: ...
         def _reapply_result_visuals(self) -> None: ...
         def _rebuild_scene(self) -> Any: ...
@@ -183,10 +185,12 @@ class NavigationMixin(_Base):
             minimap._last_fitted_rect = None
             minimap._refresh()
 
-    def locate_id(self, kind: str, oid: int) -> bool:
+    def locate_id(self, kind: str, oid: int, *,
+                  always_centre: bool = True) -> bool:
         """Select the element `kind` `oid` and centre on it, going to the
         hierarchy level it lives on. By id, so a renamed element or two
-        with one name are found exactly."""
+        with one name are found exactly. With `always_centre` False the
+        view stays where it is when the element is already in full view."""
         rbd = self._rbd_ref
         spec = self._LOCATE.get(kind)
         if rbd is None or spec is None or oid == 0:
@@ -208,8 +212,16 @@ class NavigationMixin(_Base):
         for it in list(self._scene.selectedItems()):
             it.setSelected(False)
         target.setSelected(True)
-        self.centerOn(target)
+        if always_centre or not self.in_full_view(target):
+            self.centerOn(target)
         return True
+
+    def in_full_view(self, item: QGraphicsItem) -> bool:
+        """Whether all of `item` is on the canvas, clear of the state legend."""
+        canvas = self.viewport().rect().adjusted(
+            -3, -3, 3, 3 - self._legend_strip())
+        return canvas.contains(
+            self.mapFromScene(item.sceneBoundingRect()).boundingRect())
 
     def locate_link(self, link_num: int) -> bool:
         """Select connector `link_num` and centre on it.
@@ -267,7 +279,8 @@ class NavigationMixin(_Base):
         return on_screen()
 
     def locate_log_element(self, kind: str, name: str) -> bool:
-        """Select/centre the element a live-log row names.
+        """Select the element a live-log row names, and centre on it if
+        it is not in full view.
 
         Unlike `locate_element`, this handles every element kind and
         searches the raw rows, so it can navigate into the hierarchy the
@@ -299,7 +312,8 @@ class NavigationMixin(_Base):
             return False
         here = [oid for oid, parent in matches
                 if parent == self._current_parent]
-        return self.locate_id(element_kind, (here or [matches[0][0]])[0])
+        return self.locate_id(element_kind, (here or [matches[0][0]])[0],
+                              always_centre=False)
 
     def locate_element(self, kind: str, name: str) -> bool:
         """Select `name` (a block, node or event) and centre the view on

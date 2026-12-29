@@ -15,7 +15,7 @@ format to write; it must match OUT's extension, which is the default
 \&.rbds\-only content (annotations, experiment settings, rate definitions) is dropped in .rbd; AWB conversions report their losses instead and do not need this switch
 .TP
 \fB\-\-strict\fR
-AWB only: write nothing and exit 4 if the summary reports any feature the destination cannot use
+AWB only: write nothing and exit 4 if the summary reports any feature the destination cannot use, or if the sidecar beside the .awb was not used
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json|markdown}\fR
 AWB summary format (default text)
@@ -27,9 +27,9 @@ AWB only: also write the summary as Markdown to FILE
 read the input, print any conversion summary and write nothing
 .TP
 \fB\-\-no\-sidecar\fR
-AWB only: do not write the .raptor.json sidecar of RAPTOR\-only metadata
+AWB only: do not write the .raptor.json sidecar, which holds the whole RAPTOR model
 .TP
 \fB\-\-normalize\-out\fR \fIFILE\fR
-AWB only: write a reduced RAPTOR model carrying only what the AWB file represents, and export that
+AWB only: write a RAPTOR model reduced to what AWB can simulate, and export that
 .SH SEE ALSO
 \fBraptor\fR(1)

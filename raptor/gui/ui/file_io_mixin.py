@@ -711,20 +711,35 @@ class FileIoMixin(_Base):
                         else f"Preview for {path}; nothing was written.")
         else:
             box.setText(f"Imported {path}.")
-        losses = len(report.not_in_target)
-        if losses:
-            box.setInformativeText(
+        from raptor.gui import i18n
+        box.setInformativeText("\n\n".join(self._awb_report_lines(report)))
+        box.setDetailedText(report.summary_text())
+        box.setIcon(QMessageBox.Icon.Warning if report.warnings
+                    else QMessageBox.Icon.Information)
+        i18n.exec_translated(box)
+
+    @staticmethod
+    def _awb_report_lines(report: Any) -> list[str]:
+        """What the summary says without its details: every warning, then
+        whether features were left out. "Every feature" only without either."""
+        out = []
+        if report.sidecar_problem:
+            out.append(i18n.tr(
+                "The sidecar (.raptor.json) beside the project was not used, "
+                "so the model has only what the .awb file holds. AWB cannot "
+                "hold costs, waits, flows, tags or rates: they are not in "
+                "this model. The details give the reason."))
+        out += [w for w in report.warnings if w != report.sidecar_problem]
+        if losses := len(report.not_in_target):
+            out.append(i18n.translate_source(
                 f"{losses} kind(s) of feature have no equivalent in the "
                 "destination. Nothing in the source file was changed; "
-                "the details say what was left out.")
-        else:
-            box.setInformativeText(
+                "the details say what was left out."))
+        elif not out:
+            out.append(i18n.tr(
                 "Every feature in the source was represented in the "
-                "destination.")
-        box.setDetailedText(report.summary_text())
-        box.setIcon(QMessageBox.Icon.Information)
-        from raptor.gui import i18n
-        i18n.exec_translated(box)
+                "destination."))
+        return out
 
     def _render_for_save(self, rbd: RbdFile, path: str) -> str:
         """Render the model; attachment paths are already absolute.
@@ -838,7 +853,8 @@ class FileIoMixin(_Base):
             texts: dict[str, str] = {}
             if (self._saves_results(path) and self._is_current_file(path)
                     and self._file_holds_results()):
-                texts = rbds_io.read_saved_results(path)[1]
+                from raptor.core.fileio.result_entries import without_folders
+                texts = without_folders(rbds_io.read_saved_results(path)[1])
             if not texts:
                 self._save_results = False
             model_text = self._render_for_save(req(self._rbd), path)
@@ -1710,7 +1726,9 @@ class FileIoMixin(_Base):
         self._archive_files = dict(files)
         self._archive_had_results = True
         summary_dict = summary if isinstance(summary, dict) else {}
-        source_name = str(summary_dict.get("model_name") or Path(path).name)
+        from raptor.core.fileio.result_entries import name_only
+        source_name = (name_only(str(summary_dict.get("model_name") or ""))
+                       or Path(path).name)
 
         def populate(progress):
             return self._results.set_archive_results(

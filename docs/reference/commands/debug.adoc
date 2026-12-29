@@ -15,7 +15,7 @@ Available:: When the model has no errors and no run is in progress.
 Undo:: Not needed: stepping does not change the model.
 Terminal:: `raptor step MODEL --fine`
 
-Starts a stepped run and advances to its first event. Each further click advances one entry in the simulation's calendar: the list of things due to happen, such as a failure or the end of a repair. The diagram recolours and the status bar says what changed.
+Starts a stepped run and advances to its first event. Each further click advances one entry in the simulation's calendar: the list of things due to happen, such as a failure or the end of a repair. The diagram recolours and the status bar names the change that started the entry, for example the block that failed.
 
 To run on to the end of the next instant at which any element changed state, however many entries that takes, use *Step to next change* (*F10*).
 
@@ -151,7 +151,7 @@ A run cut short covers less time than you asked for, so its averages are not tho
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Step*
 
-Makes the canvas follow each step: it opens the hierarchy level where the change happened, centres the element and keeps the Live Log on the newest row. It is on by default. Turn it off to keep watching one part of the diagram.
+Makes the canvas follow each step: it opens the hierarchy level where the change happened, selects the element, centres it if it is not in view, and keeps the Live Log on the newest row. It is on by default. Turn it off to keep watching one part of the diagram.
 
 *See also:* <<panel-live-log>>.
 

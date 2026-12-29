@@ -178,7 +178,7 @@ Where:: *File ▸ File*
 Available:: When a model is open.
 Terminal:: `raptor diff A B`
 
-Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, and connections.
+Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, connections, tags and targets.
 
 It compares *models*, not results, and runs nothing. To compare results, use <<cmd-sim-compare>>.
 
@@ -221,6 +221,8 @@ Terminal:: `raptor convert PROJECT.awb MODEL.rbds`
 Reads an Isograph Availability Workbench (AWB) 5.0 project (`.awb`) and opens it as a new, unsaved RAPTOR Studio model. Unlike *Open*, it replaces the model in this window. It asks about unsaved changes first, but results that are not saved in a file are lost.
 
 A summary then counts what was converted, and lists what was substituted, partly converted or left out. Select *Show Details* to read the list. Read it before you trust the model: a feature that did not survive the conversion can change the answer. Save the model as `.rbds` to keep it.
+
+If the sidecar (`PROJECT.awb.raptor.json`) beside the project was not used, for example because the project was changed after the export, the summary has a warning icon and says so. The model then has only what the `.awb` holds. The summary also shows any other warning without *Show Details*.
 
 *See also:* <<awb-interchange>>, <<cmd-file-export-awb>>.
 
@@ -344,7 +346,7 @@ Terminal:: `raptor convert MODEL PROJECT.awb`
 
 Writes the model as an Availability Workbench 5.0 project. A summary lists the features AWB cannot represent, and what was substituted or left out. Read it: a substitution can change the answer that AWB gives. No AWB licence is needed to write the file.
 
-It also writes a companion file, `PROJECT.awb.raptor.json`, with the settings AWB cannot hold. That file contains the block names. Keep it beside the project if you will import the project back; leave it out when you send the project to someone else.
+It also writes a companion file, `PROJECT.awb.raptor.json`, which holds the whole RAPTOR Studio model, comments and tags included. Keep it beside the project if you will import the project back: it restores the model, unless the project was changed in the meantime. Leave it out when you send the project to someone else.
 
 *See also:* <<cmd-file-preview-awb>>, <<cmd-file-export-awb-normalized>>, <<awb-interchange>>.
 
@@ -368,9 +370,9 @@ Where:: *File ▸ Print and Export*
 Available:: When a model is open.
 Terminal:: `raptor convert MODEL PROJECT.awb --normalize-out REDUCED.rbds`
 
-Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it. In both, repair laws become fixed times and unsupported failure laws become exponential, each with the same mean. A third file, ending in `.awb.raptor.json`, holds settings AWB cannot store.
+Writes a matching pair of files: a RAPTOR Studio model that is reduced to what AWB can simulate, and the `.awb` project made from it. In both, repair laws become fixed times and unsupported failure laws become exponential, each with the same mean. Preventive maintenance becomes one task at a fixed interval, and spare orders become one for one with one lead time. The statistics start at 0. A third file, ending in `.awb.raptor.json`, holds the whole reduced model.
 
-Use the pair to compare the availability that the two programs calculate. Read the summary first. If it lists nothing that affects availability, a difference larger than the sampling error comes from the programs' calculations, not from a feature lost in the export. Costs and capacity are not in the AWB project. Do not use the reduced model for decisions about the real system.
+Use the pair to compare the availability that the two programs calculate. Read the summary first. If it lists nothing that affects availability, a difference larger than the sampling error comes from the programs' calculations, not from a feature lost in the export. The costs of blocks and of the system stay in the reduced model, but they are not in the AWB project. Do not use the reduced model for decisions about the real system.
 
 *See also:* <<cmd-file-export-awb>>, <<awb-interchange>>.
 

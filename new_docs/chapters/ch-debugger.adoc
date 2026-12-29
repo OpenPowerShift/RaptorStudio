@@ -12,9 +12,9 @@ Runs) and with `raptor step models/Hospital3Fixed.rbds` (`--until`,
 `--break`, `--run 10`). Run 1 of the batch, default seed:
 - t = 0: Gen_A, Gen_B, Gen_C Standby Too_many_on. F6 #2: 243.000
   Trigger Test_C Fired. Two more F6: Gen_C PM_is_due, then
-  Source_Select Degraded (status bar). Shift+F6: 243.500.
+  PM and Source_Select Degraded (status bar: Block Gen_C -> PM). Shift+F6: 243.500.
 - Run to 1321: 1321.112418 Mains Failed. F6: Mains Repairing,
-  Source_Select Bad 0/4, end Bad, System Red (status "Node end -> Bad").
+  Source_Select Bad 0/4, end Bad, System Red (status "Block Mains -> Repairing").
   F6: 1321.115196 Gen_A Good Prior=Standby, Source_Select Degraded, end
   Good (0.002778 h = 10.0 s later). F6: System Yellow. Shift+F6:
   1327.960297 Mains Repaired MaintTime=6.847879, Gen_A Standby, Green.
@@ -122,8 +122,6 @@ as trial 1 of a normal run on one core.
   Breakpoints are saved in the model, so you change the copy. Save it
   (kbd:[Ctrl+S]) to keep them.
 . Select the *Debug* tab.
-. Click *Focus Event* to turn it off. When on, it moves the canvas to each
-  element that changes, which helps only in a large model.
 . Press kbd:[F6] (*Step*).
 
 The run starts. The *Live Log* tab opens at the right: it lists each
@@ -134,24 +132,25 @@ Log, each set has the line *Standby*, with *Too_many_on* in the *Detail*
 column, as in <<ch-standby>>: the node needs one source, and the mains
 is that source. Time has not moved yet.
 
-With *Focus Event* off, the Live Log stays where you put it: after each
-step, scroll to its foot to see the new rows. The values after the state are in the *Detail* column: scroll
-right, or widen the panel.
+The Live Log keeps the newest rows in view, and selects the row that the
+status bar describes. The values after the state are in the *Detail*
+column: scroll right, widen the panel, or point at the row.
 
-[start=6]
+[start=5]
 . Press kbd:[F6] again.
 
 The clock jumps to *t = 243.000*, and the status bar says *Trigger
 Test_C → Fired*. That entry was only the trigger: the start of Gen_C's monthly test (<<ch-pm>>).
 
-[start=7]
+[start=6]
 . Press kbd:[F6] two more times.
 
 Gen_C turns orange: *PM* (preventive maintenance, here the test). The
-status bar says *Node Source_Select → Degraded*. The bus is live, but
-one of the four sources is out. Each press did one entry at hour 243.
+status bar says *Block Gen_C → PM*. *Source_Select* turns yellow,
+*Degraded*: the bus is live, but one of the four sources is out. Each
+press did one entry at hour 243.
 
-[start=8]
+[start=7]
 . Press kbd:[Shift+F6] (*Next Time*).
 
 *Next Time* does every entry at the next moment. The clock reads *t = 243.500*: the half-hour
@@ -171,11 +170,11 @@ The run pauses at the first entry at or after hour 1,321: *t =
 1321.112*, *Block Mains → Failed*. Mains is still green: the next entry changes its state.
 
 [start=3]
-. Press kbd:[F6]. Scroll to the foot of the Live Log.
+. Press kbd:[F6].
 
 [[fig-hospital3-step-dark]]
 .The bus goes dark at hour 1,321.112 of trial 1
-image::hospital3-step-dark.png["The Debug tab during a stepped run. On the canvas, Mains is red; Gen_A, Gen_B and Gen_C are blue (Standby); the node Source_Select and the end node are red, and the links from Source_Select through the ATS to the end are red. The ATS block is green. The Live Log at the right ends with five rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Node end Bad, System State_change Red; the last four are tinted. The status bar reads Run 1 of 200, t = 1321.112, Node end → Bad"]
+image::hospital3-step-dark.png["The Debug tab during a stepped run. On the canvas, Mains is red; Gen_A, Gen_B and Gen_C are blue (Standby); the node Source_Select and the end node are red, and the links from Source_Select through the ATS to the end are red. The ATS block is green. The Live Log at the right ends with five rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Node end Bad, System State_change Red; Mains Repairing is selected (dark) and the three rows after it are tinted. The status bar reads Run 1 of 200, t = 1321.112, Block Mains → Repairing"]
 
 This one entry made four changes, all at the same time, the red system
 colour among them. Mains goes into repair, with no crew from the model
@@ -187,7 +186,7 @@ ATS is green: it has not failed, but it has nothing to pass on.
 . Press kbd:[F6].
 
 The clock reads *t = 1321.115*. Gen_A has the row *Good*, with
-*Prior=Standby* in *Detail* (the text runs on into *Stress=…*): Gen_A
+*Prior=Standby* in *Detail*, before its load (*Stress=…*): Gen_A
 came from standby and carries the load. Check the gap:
 
 ****
@@ -249,8 +248,7 @@ image::hospital3-breakpoint.png["The New breakpoint window. Name: Gen_B takes th
 [start=5]
 . Click *OK*. The breakpoint is in the *Breakpoints* panel, and a small
   mark is at the top-right corner of Gen_B.
-. On the *Debug* tab, click *Continue*.
-. When the run pauses, scroll to the foot of the Live Log.
+. On the *Debug* tab, click *Continue*, and wait for the run to pause.
 
 [[fig-hospital3-skipped]]
 .Gen_B takes the load at hour 2,444.274, and Gen_A waits in standby
@@ -315,10 +313,8 @@ breakpoint pauses it.
 . Right-click *Gen_C* and make a breakpoint in the same way. Name it
   **Gen_C takes the load**, and tick only *Running*.
 . Click *Continue Runs*. It takes less than half a minute.
-. In the Live Log, choose *Run 10 of 200 (stepping)* in the run list,
-  and scroll to its foot.
 
-The status bar reads *Run 10 of 200*, *t = 8916.171*, *Paused — Gen_C
+The Live Log shows run 10, and the status bar reads *Run 10 of 200*, *t = 8916.171*, *Paused — Gen_C
 takes the load*. Gen_A and Gen_B are both blue. With one trial in 14, the
 first hit comes by trial 10 about half the time, so trial 10 is no
 surprise.
@@ -349,8 +345,8 @@ and then the grid fails. *Failure Effects View* (<<ch-dependency>>)
 puts the plant in the state you choose. No time passes.
 
 . On the *Debug* tab, click *Failure Effects*.
-. Click *Gen_A*. Nothing changes. A cold set has no failure clock in
-  standby (<<ch-standby>>).
+. Click *Gen_A*. Nothing changes, and the status bar says that it is in
+  standby. A cold set has no failure clock there (<<ch-standby>>).
 . Click *Mains*. Gen_A turns green: it carries the load. In this view a
   switchover takes no time.
 . Click *Gen_A*. It turns red, and Gen_B carries the load.
@@ -472,8 +468,20 @@ Your third guess: the ATS.
   Click *Reset All* after.
 ====
 
-=== Going further: the debugger from the command line
+=== Going further
 
+In the *New breakpoint* window, *Advanced* takes a typed condition,
+such as two sets down at once, and *Write a log message* makes a
+*logpoint*, which writes to the Live Log without pausing
+(xref:reference-dialogs:debugger.adoc#dialog-breakpoint[New breakpoint
+and Edit breakpoint]). In the *Breakpoints* panel, *Watch* shows an
+expression at each pause, and *Scope* limits the breakpoints to part of
+a hierarchy (xref:reference-window:debug-panels.adoc#panel-breakpoints[Breakpoints
+panel]).
+
+.From the command line
+[%collapsible]
+====
 The same tools with no window:
 
 [source,bash]
@@ -493,15 +501,7 @@ raptor fev MyHospitalSteps.rbds --fail Mains --fail Gen_A
 * `raptor fev` refuses `--fail Gen_A` alone: Gen_A is in standby.
 * The MCP tools are `failure_effects` and `single_point_failures`
   (<<ch-mcp>>).
-
-In the *New breakpoint* window, *Advanced* takes a typed condition,
-such as two sets down at once, and *Write a log message* makes a
-*logpoint*, which writes to the Live Log without pausing
-(xref:reference-dialogs:debugger.adoc#dialog-breakpoint[New breakpoint
-and Edit breakpoint]). In the *Breakpoints* panel, *Watch* shows an
-expression at each pause, and *Scope* limits the breakpoints to part of
-a hierarchy (xref:reference-window:debug-panels.adoc#panel-breakpoints[Breakpoints
-panel]).
+====
 
 === What you learned
 

@@ -1198,8 +1198,8 @@
       <translation>薄弱环节</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>根据模型的绿/黄和黄色/红色阈值，按仿真后的可用性、可信性或可靠性为每个块、节点、事件和层级着色；数值打印在每个元素下方（位数在首选项 ▸ 高级中设置）。在运行面板的“分析”部分启用薄弱环节。</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>根据模型的绿/黄和黄色/红色阈值，按仿真后的可用性、可信性或可靠性为每个块、节点、事件和层级着色；数值打印在每个元素下方（位数在首选项 ▸ 高级中设置）。在运行面板的“要计算的结果”组启用薄弱环节。</translation>
     </message>
     <message>
       <source>Capacity</source>
@@ -1230,8 +1230,8 @@
       <translation>重要度</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行 ▸ 分析 ▸ 重要度度量”并重新运行。</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行面板 ▸ 要计算的结果 ▸ 重要度度量”并重新运行。</translation>
     </message>
     <message>
       <source>Share of downtime</source>
@@ -1310,8 +1310,8 @@
       <translation>聚焦事件</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>跟随每一步：打开发生变化的元素所在层级，将其居中显示在画布上，并让实时日志停留在最新一行。关闭：视图和日志保持在原位置</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>跟随每一步：打开发生变化的元素所在层级，如果不在视图中则将其居中显示在画布上，并让实时日志停留在最新一行。关闭：视图和日志保持在原位置</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -1505,16 +1505,44 @@
       <translation>意外错误</translation>
     </message>
     <message>
-      <source>No weak link data in these results: enable Weak Link in the Run panel's Analysis section and run again.</source>
-      <translation>这些结果中没有薄弱环节数据：请在运行面板的“分析”部分启用薄弱环节，然后再次运行。</translation>
+      <source>{stem} (copy of {version}, not saved)</source>
+      <translation>{stem}（{version} 的副本，未保存）</translation>
+    </message>
+    <message>
+      <source>cut</source>
+      <translation>切断</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>直连</translation>
+    </message>
+    <message>
+      <source>Out of service: {elements}. These results are for that what-if, not the model as built; put them back in service to compare.</source>
+      <translation>已停用：{elements}。这些结果针对该假设情况，而不是原模型；要进行比较，请将其恢复使用。</translation>
+    </message>
+    <message>
+      <source>{count} elements out of service</source>
+      <translation>{count} 个元素已停用</translation>
+    </message>
+    <message>
+      <source>{names} and {count} more</source>
+      <translation>{names} 及另外 {count} 个</translation>
+    </message>
+    <message>
+      <source>{name} ({state}) out of service</source>
+      <translation>{name}（{state}）已停用</translation>
+    </message>
+    <message>
+      <source>No weak link data in these results: enable Weak Link in the Run panel's Results to calculate group and run again.</source>
+      <translation>这些结果中没有薄弱环节数据：请在运行面板的“要计算的结果”组启用薄弱环节，然后再次运行。</translation>
     </message>
     <message>
       <source>No costs in these results: switch on Cost Analysis and run again.</source>
       <translation>这些结果中没有成本数据：请开启成本分析，然后再次运行。</translation>
     </message>
     <message>
-      <source>No importance measures in these results: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>这些结果中没有重要度度量：请开启“运行 ▸ 分析 ▸ 重要度度量”，然后再次运行。</translation>
+      <source>No importance measures in these results: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>这些结果中没有重要度度量：请开启“运行面板 ▸ 要计算的结果 ▸ 重要度度量”，然后再次运行。</translation>
     </message>
     <message>
       <source>No capacity data in these results: switch on Capacity analysis and run again.</source>
@@ -5333,8 +5361,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>开启薄弱环节时，块、节点、事件和层级下方显示的小数点后位数。默认为三位。</translation>
     </message>
     <message>
-      <source>Developer options: extras that are off by default. They change which files are written or what a report contains, never the simulation itself.</source>
-      <translation>开发者选项：默认关闭的附加功能。它们会改变写入哪些文件或报告包含的内容，但绝不会改变仿真本身。</translation>
+      <source>Developer options: extras that are off by default. Most change only which files are written or what a report contains. Defer trigger changes the simulation. Random draw count and Cumulative parameters by time make a run use one core, so its numbers are the one-core numbers.</source>
+      <translation>开发者选项：默认关闭的附加功能。大多数只改变写入哪些文件或报告包含的内容。“Defer trigger”会改变仿真。启用“Random draw count”或“Cumulative parameters by time”时，运行只使用一个核心，因此其数值是单核心的数值。</translation>
     </message>
     <message>
       <source>Developer</source>
@@ -6673,6 +6701,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>导入失败</translation>
     </message>
     <message>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
+      <translation>未使用项目旁边的附属文件 (.raptor.json)，因此模型只包含 .awb 文件中的内容。AWB 无法保存成本、等待时间、流量、标签或速率：它们不在此模型中。详细信息中给出了原因。</translation>
+    </message>
+    <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>.rbd 格式不支持零件库</translation>
     </message>
@@ -6719,6 +6751,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Versions not copied</source>
       <translation>版本未复制</translation>
+    </message>
+    <message>
+      <source>Every feature in the source was represented in the destination.</source>
+      <translation>源文件中的每项特性都已在目标中表示。</translation>
     </message>
     <message>
       <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
@@ -8127,6 +8163,18 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
+      <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
+      <translation>局部依赖：与此模块自身的下游节点关联。该节点每次停机时，由“影响 (%)”的比例决定此模块的反应：无影响、空闲、PM 或故障。空闲会暂停此模块并停止其故障时钟，直到该节点恢复正常。</translation>
+    </message>
+    <message>
+      <source>System dependent: tied to the whole model's up/down status (across every hierarchy). Each time the system goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the system is up again.</source>
+      <translation>系统依赖：与整个模型（跨越所有层级）的正常/停机状态关联。系统每次停机时，由“影响 (%)”的比例决定此模块的反应：无影响、空闲、PM 或故障。空闲会暂停此模块并停止其故障时钟，直到系统恢复正常。</translation>
+    </message>
+    <message>
+      <source>Dependent on one named element (master). Each time the master goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the master comes back.</source>
+      <translation>依赖某个指定元素（主元素）。主元素每次停机时，由“影响 (%)”的比例决定此模块的反应：无影响、空闲、PM 或故障。空闲会暂停此模块并停止其故障时钟，直到主元素恢复。</translation>
+    </message>
+    <message>
       <source>Find a block…</source>
       <translation>查找块…</translation>
     </message>
@@ -8835,10 +8883,6 @@ Continue?</source>
       <translation>日志点：{name} — {condition}</translation>
     </message>
     <message>
-      <source>{stem} (copy of {version}, not saved)</source>
-      <translation>{stem}（{version} 的副本，未保存）</translation>
-    </message>
-    <message>
       <source>Close the explainer</source>
       <translation>关闭说明</translation>
     </message>
@@ -8891,8 +8935,8 @@ Continue?</source>
       <translation>“聚焦”保留占比至少为最大占比这一比例的元素；其余元素变暗。拓扑保持不变。</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again</source>
-      <translation>没有薄弱环节数据——请在运行面板的“分析”部分启用薄弱环节，然后重新运行</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again</source>
+      <translation>没有薄弱环节数据——请在运行面板的“要计算的结果”组启用薄弱环节，然后重新运行</translation>
     </message>
     <message>
       <source>Computing Weak Link values…</source>
@@ -8919,16 +8963,16 @@ Continue?</source>
       <translation>重要度着色已关闭</translation>
     </message>
     <message>
-      <source>No importance measures in this run. Switch on Run ▸ Analysis ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
-      <translation>本次运行没有重要度度量。请启用“运行 ▸ 分析 ▸ 重要度度量”并重新运行——每个块会多消耗一个批次（选择“两者”时为两个）。</translation>
+      <source>No importance measures in this run. Switch on Run panel ▸ Results to calculate ▸ Importance measures and run again — it costs one extra batch per block (two for Both).</source>
+      <translation>本次运行没有重要度度量。请启用“运行面板 ▸ 要计算的结果 ▸ 重要度度量”并重新运行——每个块会多消耗一个批次（选择“两者”时为两个）。</translation>
     </message>
     <message>
       <source>Capacity colouring off</source>
       <translation>容量着色已关闭</translation>
     </message>
     <message>
-      <source>No capacity data — enable Capacity in the Run panel's Analysis section and run again</source>
-      <translation>没有容量数据——请在运行面板的“分析”部分启用容量，然后重新运行</translation>
+      <source>No capacity data — enable Capacity in the Run panel's Results to calculate group and run again</source>
+      <translation>没有容量数据——请在运行面板的“要计算的结果”组启用容量，然后重新运行</translation>
     </message>
     <message>
       <source>No capacity nodes to colour: every node has unrestricted flow (an infinite pipe). Untick "Unrestricted flow" on a node in the Inspector and give its incoming links a maximum flow, then run again.</source>
@@ -8947,8 +8991,8 @@ Continue?</source>
       <translation>备件着色已关闭</translation>
     </message>
     <message>
-      <source>No weak-link data — enable Weak Link in the Run panel's Analysis section and run again (Spares reads the same per-block state-time data)</source>
-      <translation>没有薄弱环节数据——请在运行面板的“分析”部分启用薄弱环节，然后重新运行（备件读取相同的每块状态时间数据）</translation>
+      <source>No weak-link data — enable Weak Link in the Run panel's Results to calculate group and run again (Spares reads the same per-block state-time data)</source>
+      <translation>没有薄弱环节数据——请在运行面板的“要计算的结果”组启用薄弱环节，然后重新运行（备件读取相同的每块状态时间数据）</translation>
     </message>
     <message>
       <source>Advisor findings off</source>
@@ -9315,8 +9359,8 @@ Continue?</source>
       <translation>推荐更改</translation>
     </message>
     <message>
-      <source>Finds the blocks that cause the most system downtime, proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
-      <translation>找出造成系统停机时间最多的块，针对每个块根据其停机背后的原因提出一项更改，并通过配对运行针对此模型测试每项更改。在副本上运行：只有按下“应用”时模型才会更改。</translation>
+      <source>Finds the blocks that cause the most system downtime (in a model with mission phases, the most outages in those phases; with capacity analysis on, the most lost capacity), proposes one change for each from the cause behind its outages, and tests every change against this model with paired runs. Runs on a copy: the model changes only when you press Apply.</source>
+      <translation>找出造成系统停机时间最多的块（模型含任务阶段时为在这些阶段引发停运最多的块；开启容量分析时为容量损失最多的块），针对每个块根据其停机背后的原因提出一项更改，并通过配对运行针对此模型测试每项更改。在副本上运行：只有按下“应用”时模型才会更改。</translation>
     </message>
     <message>
       <source>How many of the largest downtime drivers get a change</source>
@@ -9327,8 +9371,8 @@ Continue?</source>
       <translation>基准和每项更改的试验次数（配对）</translation>
     </message>
     <message>
-      <source>Smallest availability gain called 'clearly helps'. The default is a change that removes 5 % of the model's downtime; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
-      <translation>被称为“明显有帮助”的最小可用性提升。默认值是能消除模型 5% 停机时间的更改；低于该值的实际提升为“略有帮助”。任何结论都不考虑成本。</translation>
+      <source>Smallest gain called 'clearly helps', in the measure the changes are judged on: availability, Reliability for a model with mission phases, or the delivered capacity fraction with capacity analysis on. The default is a change that removes 5 % of the downtime, the failed missions, or the lost capacity that a change could win back; a real gain below it is 'helps a little'. No verdict weighs cost.</source>
+      <translation>被称为“明显有帮助”的最小提升，以评判更改所用的指标计：可用性、含任务阶段的模型用可靠性、开启容量分析时用交付容量比例。默认值是能消除 5 % 的停机时间、失败任务或更改可挽回的容量损失的更改；低于该值的实际提升为“略有帮助”。任何结论都不考虑成本。</translation>
     </message>
     <message>
       <source>Finding the downtime drivers…</source>
@@ -9339,8 +9383,8 @@ Continue?</source>
       <translation> pts</translation>
     </message>
     <message>
-      <source>5 % of downtime</source>
-      <translation>停机时间的 5 %</translation>
+      <source>5 % of the loss</source>
+      <translation>损失的 5 %</translation>
     </message>
     <message>
       <source>Top drivers</source>
@@ -9349,6 +9393,10 @@ Continue?</source>
     <message>
       <source>Material gain</source>
       <translation>实质提升</translation>
+    </message>
+    <message>
+      <source>The paired gain in the measure the verdicts use, ± 1 standard error</source>
+      <translation>结论所用指标的配对提升，± 1 个标准误</translation>
     </message>
     <message>
       <source>Change</source>
@@ -9475,6 +9523,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>例如 Failed、块名称…</translation>
     </message>
     <message>
+      <source>Run {number}</source>
+      <translation>第 {number} 次运行</translation>
+    </message>
+    <message>
       <source>about {count} times per run</source>
       <translation>每次运行约 {count} 次</translation>
     </message>
@@ -9485,6 +9537,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Importance</source>
       <translation>重要度</translation>
+    </message>
+    <message>
+      <source>Failed runs only</source>
+      <translation>仅故障运行</translation>
     </message>
     <message>
       <source>Run:</source>
@@ -9531,6 +9587,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完成</translation>
     </message>
     <message>
+      <source>List only the runs in which the system failed.</source>
+      <translation>仅列出系统发生故障的运行。</translation>
+    </message>
+    <message>
       <source>Running — results appear here as the first runs finish.</source>
       <translation>正在运行——首批运行完成后，结果将显示在此处。</translation>
     </message>
@@ -9545,6 +9605,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
       <translation>尚无任何运行的日志就绪。日志从运行 1 开始按运行顺序到达，每次几个运行。</translation>
+    </message>
+    <message>
+      <source>No run with a stored event log had a system failure.</source>
+      <translation>在已存储事件日志的运行中，没有发生系统故障。</translation>
+    </message>
+    <message>
+      <source>Lists only the runs in which the system failed. Available when the runs are complete.</source>
+      <translation>仅列出系统发生故障的运行。运行全部完成后可用。</translation>
     </message>
     <message>
       <source>No events to show for this run.</source>
@@ -9589,10 +9657,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>{runs} of {time}{unit} each</source>
       <translation>{runs}，每次 {time}{unit}</translation>
-    </message>
-    <message>
-      <source>Run {number}</source>
-      <translation>第 {number} 次运行</translation>
     </message>
     <message>
       <source>ended early after {n}</source>
@@ -9643,12 +9707,12 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>系统完全停机的频率为{how}{between}。</translation>
     </message>
     <message>
-      <source>Runs with no system failure (reliability): {percent}%.</source>
-      <translation>没有系统故障的运行（可靠性）：{percent}%。</translation>
-    </message>
-    <message>
       <source>{state}{suffix}: {percent}% of the time</source>
       <translation>{state}{suffix}：{percent}% 的时间</translation>
+    </message>
+    <message>
+      <source>Failed runs only ({count})</source>
+      <translation>仅故障运行 ({count})</translation>
     </message>
     <message>
       <source>{runs}, {time}{unit} each on average</source>
@@ -9681,6 +9745,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>recorded: {what}</source>
       <translation>记录：{what}</translation>
+    </message>
+    <message>
+      <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
+      <translation>在尝试的任务中，无系统故障完成的比例（可靠性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>没有系统故障的运行（可靠性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>{count} more failed, but their event logs were not stored.</source>
+      <translation>另有 {count} 次运行发生故障，但其事件日志未存储。</translation>
     </message>
     <message>
       <source>{count} streams</source>
@@ -9941,10 +10017,10 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     <message>
       <source>No importance measures for this run.
 
-Enable Importance measures in the Run panel's Analysis section and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
+Enable Importance measures in the Run panel's Results to calculate group and run again. It costs one extra batch per block (two for Both), so it is off unless asked for.</source>
       <translation>本次运行没有重要度度量。
 
-在运行面板的“分析”部分启用重要度度量，然后重新运行。每个块会额外消耗一个批次（“两者”为两个批次），因此除非主动启用，否则保持关闭。</translation>
+在运行面板的“要计算的结果”组启用重要度度量，然后重新运行。每个块会额外消耗一个批次（“两者”为两个批次），因此除非主动启用，否则保持关闭。</translation>
     </message>
     <message>
       <source>Measured on:</source>
@@ -9953,26 +10029,26 @@ Enable Importance measures in the Run panel's Analysis section and run again. It
     <message>
       <source>No capacity analysis in this model.
 
-Enable Capacity in the Run panel's Analysis section, give Start a Flow Generated value, and run again.</source>
+Enable Capacity in the Run panel's Results to calculate group, give Start a Flow Generated value, and run again.</source>
       <translation>此模型没有容量分析。
 
-在运行面板的“分析”部分启用“容量”，为 Start 设置“生成流量”值，然后重新运行。</translation>
+在运行面板的“要计算的结果”组启用“容量”，为 Start 设置“生成流量”值，然后重新运行。</translation>
     </message>
     <message>
       <source>No Weak Link analysis in this model.
 
-Weak Link Analysis is turned on in the Run panel's Analysis section — enable it and rerun to see per-element availability/dependability here.</source>
+Weak Link Analysis is turned on in the Run panel's Results to calculate group — enable it and rerun to see per-element availability/dependability here.</source>
       <translation>此模型没有薄弱环节分析。
 
-“薄弱环节分析”在运行面板的“分析”部分开启 — 启用后重新运行，即可在此查看各元素的可用性/可信性。</translation>
+“薄弱环节分析”在运行面板的“要计算的结果”组开启 — 启用后重新运行，即可在此查看各元素的可用性/可信性。</translation>
     </message>
     <message>
       <source>No cost analysis in this model.
 
-Cost is simulated when Cost is enabled in the Run panel's Analysis section (and blocks define costs).</source>
+Cost is simulated when Cost is enabled in the Run panel's Results to calculate group (and blocks define costs).</source>
       <translation>此模型没有成本分析。
 
-当在运行面板的“分析”部分启用“成本”时（且块定义了成本），将对成本进行仿真。</translation>
+当在运行面板的“要计算的结果”组启用“成本”时（且块定义了成本），将对成本进行仿真。</translation>
     </message>
     <message>
       <source>What is inside each hierarchy, so a hierarchy inside another is counted in both rows and once in the total.</source>
@@ -11597,8 +11673,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>更改（用 ; 分隔）</translation>
     </message>
     <message>
+      <source>The measure that the table, the sentence and Copy judge the scenarios on. It starts at the one that answers this model's question: delivered capacity for a capacity model, Reliability for a model with mission phases, otherwise Availability</source>
+      <translation>表格、说明语句和复制文本用来评判情景的指标。初始为能回答模型问题的指标：容量模型用交付容量，含任务阶段的模型用可靠性，其他用可用性</translation>
+    </message>
+    <message>
+      <source>Metric</source>
+      <translation>指标</translation>
+    </message>
+    <message>
       <source>no ready-made change for this block</source>
       <translation>此块没有现成的更改</translation>
+    </message>
+    <message>
+      <source>± is 2 standard errors of the change, about 95 %.</source>
+      <translation>± 为变化的 2 个标准误，约 95 %。</translation>
     </message>
     <message>
       <source>Change vs Base</source>
@@ -11629,7 +11717,7 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>键入以搜索…</translation>
     </message>
     <message>
-      <source>Open, save, print, export and recent files (Alt, then E)</source>
+      <source>Open, save, print, export and recent files (Alt, then F)</source>
       <translation>打开、保存、打印、导出和最近使用的文件 (Alt，然后 F)</translation>
     </message>
     <message>
@@ -12277,8 +12365,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>推迟 PM，直到出现非任务阶段</translation>
     </message>
     <message>
-      <source>Only meaningful when this model has phases defined.</source>
-      <translation>仅当此模型定义了阶段时才有意义。</translation>
+      <source>PM that falls due in a mission phase waits for the next non-mission phase. PM that falls due in a non-mission phase starts at once, however little of the phase is left. Needs a model with phases.</source>
+      <translation>在任务阶段到期的 PM 会等到下一个非任务阶段。在非任务阶段到期的 PM 会立即开始，无论该阶段还剩多少。需要带有阶段的模型。</translation>
     </message>
     <message>
       <source>Defer PM until a spare or resources are available</source>
@@ -13023,10 +13111,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Red &lt;</source>
       <translation>红色 &lt;</translation>
-    </message>
-    <message>
-      <source>Metric</source>
-      <translation>指标</translation>
     </message>
     <message>
       <source>k* Target</source>
@@ -15055,6 +15139,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>平均增益（百分点）</translation>
     </message>
     <message>
+      <source>average change</source>
+      <translation>平均变化</translation>
+    </message>
+    <message>
       <source>with the change</source>
       <translation>更改后</translation>
     </message>
@@ -16335,6 +16423,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>高</translation>
     </message>
     <message>
+      <source>k by
+phase</source>
+      <translation>各阶段
+k</translation>
+    </message>
+    <message>
+      <source>Per-phase: {phases}</source>
+      <translation>按阶段：{phases}</translation>
+    </message>
+    <message>
       <source>Advice</source>
       <translation>建议</translation>
     </message>
@@ -16479,8 +16577,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>无系统故障的任务数 / 尝试的任务数</translation>
     </message>
     <message>
-      <source>one mission per run</source>
-      <translation>每次运行一个任务</translation>
+      <source>one mission per run; each return to a mission phase in a phased model</source>
+      <translation>每次运行一个任务；在分阶段模型中，每次返回任务阶段为一个任务</translation>
     </message>
     <message>
       <source>A pass/fail question.</source>
@@ -16491,24 +16589,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>条件可靠性</translation>
     </message>
     <message>
-      <source>Probability of surviving the rest of the mission given survival so far</source>
-      <translation>在已存活至今的条件下，存活到任务结束的概率</translation>
+      <source>Missions that finished without a system failure, over missions begun</source>
+      <translation>未发生系统故障而完成的任务数除以实际开始的任务数</translation>
     </message>
     <message>
-      <source>Given it survived to now, will it finish?</source>
-      <translation>既然已存活至今，能否完成任务？</translation>
+      <source>Of the missions that could start, what fraction survived intact?</source>
+      <translation>在能够开始的任务中，完好完成的比例是多少？</translation>
     </message>
     <message>
-      <source>survivals to mission end / runs alive at the condition time</source>
-      <translation>存活到任务结束的次数 / 条件时间处仍存活的运行数</translation>
+      <source>missions with no system failure / missions begun (attempted with the system not Red at the start)</source>
+      <translation>无系统故障的任务数 / 已开始的任务数（尝试时系统起始状态非红色）</translation>
     </message>
     <message>
-      <source>mission time</source>
-      <translation>任务时间</translation>
-    </message>
-    <message>
-      <source>Needs a model with a condition time.</source>
-      <translation>需要带有条件时间的模型。</translation>
+      <source>Differs from Reliability only when a mission can start with the system down. The exact solver's figure of the same name is R(t + τ) / R(t).</source>
+      <translation>仅当任务可能在系统停机时开始，才与可靠性不同。精确求解器的同名数值为 R(t + τ) / R(t)。</translation>
     </message>
     <message>
       <source>Time between failures</source>
@@ -17641,6 +17735,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>chance of no outage of any kind, planned maintenance included</source>
       <translation>不发生任何类型停运的概率，包括计划维修</translation>
+    </message>
+    <message>
+      <source>missions completed with no outage, of all missions attempted</source>
+      <translation>在所有尝试的任务中，无停运完成的任务</translation>
     </message>
     <message>
       <source>Failure params:</source>
@@ -18831,8 +18929,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>薄弱环节</translation>
     </message>
     <message>
-      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Analysis section.</source>
-      <translation>根据模型的绿/黄和黄色/红色阈值，按仿真后的可用性、可信性或可靠性为每个块、节点、事件和层级着色；数值打印在每个元素下方（位数在首选项 ▸ 高级中设置）。在运行面板的“分析”部分启用薄弱环节。</translation>
+      <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
+      <translation>根据模型的绿/黄和黄色/红色阈值，按仿真后的可用性、可信性或可靠性为每个块、节点、事件和层级着色；数值打印在每个元素下方（位数在首选项 ▸ 高级中设置）。在运行面板的“要计算的结果”组启用薄弱环节。</translation>
     </message>
     <message>
       <source>Colour each capacity node by its average utilization (Green &lt; 70% · Yellow &lt; 90% · Red ≥ 90%). Needs Capacity analysis and at least one node without unrestricted flow.</source>
@@ -18847,8 +18945,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>如果某个块在运行期间用尽备件或达到寿命终点，则将其着为红色（悬停时显示占运行时间的百分比和备件配置成本），否则着为绿色。需要薄弱环节分析。</translation>
     </message>
     <message>
-      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
-      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行 ▸ 分析 ▸ 重要度度量”并重新运行。</translation>
+      <source>Colour each block by its importance, using the measure the Importance tab ranks by (Vesely–Fussell when it is defined, since Birnbaum saturates in a series system). Red = highest leverage (≥ ⅔ of the largest value), Yellow ≥ ⅓, Green below; the value is printed under each block. This is a RANKING, not a health reading: red means 'fix this first'. Greyed out until the run has importance measures: switch on Run panel ▸ Results to calculate ▸ Importance measures and run again.</source>
+      <translation>按重要度为每个块着色，使用“重要度”选项卡排序所用的度量（Vesely–Fussell 有定义时采用它，因为 Birnbaum 在串联系统中会饱和）。红色 = 改进效益最大（≥ 最大值的 ⅔），黄色 ≥ ⅓，绿色低于此值；数值打印在每个块下方。这是排序，不是健康状况指标：红色表示“先修这个”。在运行生成重要度度量之前显示为灰色：请开启“运行面板 ▸ 要计算的结果 ▸ 重要度度量”并重新运行。</translation>
     </message>
     <message>
       <source>Colour each block and event by its share of system downtime (Red from ⅔ of the largest share, Yellow from ⅓), print the share under it, mark the cause that dominates it with a letter in the corner, and ring the letter when the runs disagree on the share. Works out the drivers from the event log when the Drivers tab has not.</source>
@@ -18903,8 +19001,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>聚焦事件</translation>
     </message>
     <message>
-      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
-      <translation>跟随每一步：打开发生变化的元素所在层级，将其居中显示在画布上，并让实时日志停留在最新一行。关闭：视图和日志保持在原位置</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>跟随每一步：打开发生变化的元素所在层级，如果不在视图中则将其居中显示在画布上，并让实时日志停留在最新一行。关闭：视图和日志保持在原位置</translation>
     </message>
     <message>
       <source>Show the Data Tables panel — every block/node in an editable grid</source>
@@ -20323,10 +20421,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>PM 完成后，此块视为全新</translation>
     </message>
     <message>
-      <source>PM waits for a non-mission phase (only meaningful when this model has phases defined)</source>
-      <translation>PM 等待非任务阶段（仅当模型定义了阶段时有意义）</translation>
-    </message>
-    <message>
       <source>PM waits until a spare or resources are available</source>
       <translation>PM 等待备件或资源可用</translation>
     </message>
@@ -21639,10 +21733,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>已关闭</translation>
     </message>
     <message>
-      <source>Every feature in the source was represented in the destination.</source>
-      <translation>源文件中的每项特性都已在目标中表示。</translation>
-    </message>
-    <message>
       <source>Classic RAPTOR (*.rbd)</source>
       <translation>经典 RAPTOR (*.rbd)</translation>
     </message>
@@ -22191,8 +22281,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>活动 — 正常应力</translation>
     </message>
     <message>
-      <source>Link — in circuit, no stress</source>
-      <translation>直连 — 在回路中，无应力</translation>
+      <source>Link — bypassed, still ages at its stress</source>
+      <translation>直连 — 已旁路，仍按其应力老化</translation>
     </message>
     <message>
       <source>Cut — out of circuit</source>
@@ -22219,10 +22309,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>切断：此阶段不在回路中（剪刀）</translation>
     </message>
     <message>
-      <source>Link: in the circuit, not under stress this phase</source>
-      <translation>直连：此阶段在回路中，不受应力</translation>
-    </message>
-    <message>
       <source>Active: normal operation this phase, with the stress multiplier (or event probability) in the value box</source>
       <translation>活动：此阶段正常运行，数值框中为应力倍数（或事件概率）</translation>
     </message>
@@ -22241,6 +22327,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>k paths: the node needs this many working inputs this phase</source>
       <translation>k 条路径：节点在此阶段需要这么多条正常工作的输入</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked. The block still ages at the cell's stress</source>
+      <translation>直连：此阶段被旁路，如同始终正常工作。该块仍按单元格中的应力老化</translation>
+    </message>
+    <message>
+      <source>Link: bypassed this phase, as if it always worked</source>
+      <translation>直连：此阶段被旁路，如同始终正常工作</translation>
     </message>
     <message>
       <source>Resource Pools</source>
@@ -22503,6 +22597,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>正在查找停机主因</translation>
     </message>
     <message>
+      <source>Delivered capacity gain</source>
+      <translation>交付容量提升</translation>
+    </message>
+    <message>
+      <source>Reliability gain</source>
+      <translation>可靠性提升</translation>
+    </message>
+    <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>完整报告：“结果 ▸ 原始 ▸ 保存”，或“文件 ▸ 导出 ▸ 导出表格”。</translation>
     </message>
@@ -22511,8 +22613,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>事件日志</translation>
     </message>
     <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Analysis section and run again to see each element's own measures.</source>
-      <translation>这些结果未启用薄弱环节分析。请在运行面板的“分析”部分启用，然后重新运行以查看每个元素自身的度量。</translation>
+      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
+      <translation>这些结果未启用薄弱环节分析。请在运行面板的“要计算的结果”组启用，然后重新运行以查看每个元素自身的度量。</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -23131,6 +23233,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>没有妨碍运行的问题。单击查看列表 (F7)</translation>
     </message>
     <message>
+      <source>Time down per outage</source>
+      <translation>每次停运的停机时间</translation>
+    </message>
+    <message>
       <source>A name for the scenario, shown in the results table. Example: Pump_A: one more spare</source>
       <translation>方案的名称，显示在结果表中。示例：Pump_A：多一件备件</translation>
     </message>
@@ -23153,20 +23259,20 @@ The command line's `raptor set` takes the same text.</source>
       <translation>方案；“基准”为未作更改的模型</translation>
     </message>
     <message>
-      <source>Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time</source>
-      <translation>各次试验的平均可用性，例如 0.9935 表示 99.35 % 的时间处于工作状态</translation>
+      <source>The mean over the trials of the measure chosen above the table, e.g. availability 99.35 % is up 99.35 % of the time</source>
+      <translation>表格上方所选指标在各次试验中的平均值，例如可用性 99.35 % 表示 99.35 % 的时间处于工作状态</translation>
     </message>
     <message>
-      <source>The measure minus Base's, in percentage points, ± 2 standard errors (about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
-      <translation>该指标减去基准值，以百分点表示，± 2 个标准误（约 95 %）：+0.40 个百分点 ± 0.10 即从 99.35 % 升至 99.75 %</translation>
+      <source>The measure minus Base's, ± 2 standard errors (about 95 %), in percentage points for a fraction: +0.40 pts ± 0.10 takes 99.35 % to 99.75 %</source>
+      <translation>该指标减去基准值，± 2 个标准误（约 95 %），比例类指标以百分点表示：+0.40 个百分点 ± 0.10 即从 99.35 % 升至 99.75 %</translation>
     </message>
     <message>
       <source>The chance that the scenario is really better than Base, from the paired differences (one-sided t test): 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors</source>
       <translation>根据配对差值得出的方案确实优于基准的概率（单侧 t 检验）：50 % 表示试验无法区分两者；97.5 % 约为两个标准误</translation>
     </message>
     <message>
-      <source>The mean time down per outage (MDT) minus Base's: negative is shorter outages</source>
-      <translation>每次停运的平均停机时间（MDT）减去基准值：负值表示停运更短</translation>
+      <source>The mean time down per outage (MDT) minus Base's, ± 2 standard errors: negative is shorter outages</source>
+      <translation>每次停运的平均停机时间（MDT）减去基准值，± 2 个标准误：负值表示停运更短</translation>
     </message>
     <message>
       <source>Compare changes with this model. Pick a block and a ready-made change, or type your own, such as &lt;code&gt;block:Pump_A.stock=3&lt;/code&gt; (what to change, then = and the new value). Base and every scenario run with the same seed, so the difference is measured pair by pair. Runs on a copy: the model changes only when you press Apply.</source>
@@ -23705,8 +23811,8 @@ The command line's `raptor set` takes the same text.</source>
       <translation>停运的构成（停机时间占比；每个箭头表示接下来使系统保持停机的原因）：</translation>
     </message>
     <message>
-      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow.)</source>
-      <translation>（没有层级使系统停机；损失容量为各层级在损失流量中的占比。）</translation>
+      <source>(No hierarchy takes the system down; Lost cap. is each one's share of the lost flow, largest first.)</source>
+      <translation>（没有层级使系统停机；损失容量为各层级在损失流量中的占比，从大到小排列。）</translation>
     </message>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
@@ -23751,6 +23857,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Key numbers:</source>
       <translation>关键数字：</translation>
+    </message>
+    <message>
+      <source>Not the model as built</source>
+      <translation>并非按原样构建的模型</translation>
     </message>
     <message>
       <source>Stopped early</source>
@@ -23831,10 +23941,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>so each service is skipped or held waiting for one</source>
       <translation>因此每次维修都会被跳过或等待一件</translation>
-    </message>
-    <message>
-      <source>PM duration</source>
-      <translation>PM 持续时间</translation>
     </message>
     <message>
       <source>No path from Start to End -- the model's flow is broken (check hierarchy wiring and links)</source>
@@ -25035,16 +25141,16 @@ Delete anyway?</source>
       <translation>已删除 %1 个标注</translation>
     </message>
     <message>
-      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
-      <translation>注意：另一个%1 (%2) 已命名为“%3”（不区分大小写比较 — 报告中两者显示相同</translation>
-    </message>
-    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT 分布</translation>
     </message>
     <message>
       <source>%1 LDT params</source>
       <translation>%1 LDT 参数</translation>
+    </message>
+    <message>
+      <source>Note: another %1 (%2) is already named '%3' (compared ignoring case — reports will show both the same</source>
+      <translation>注意：另一个%1 (%2) 已命名为“%3”（不区分大小写比较 — 报告中两者显示相同</translation>
     </message>
     <message>
       <source> (%1/%2 nodes down, %3 degraded)</source>
@@ -25887,6 +25993,10 @@ Click to select it on the diagram</source>
       <translation>故障影响 — %1 处于%2；无需操作 (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is %2, so a click does not fail it</source>
+      <translation>故障影响 — %1 处于%2，因此单击不会使其失效</translation>
+    </message>
+    <message>
       <source>Could not create log:
 %1</source>
       <translation>无法创建日志：
@@ -25905,10 +26015,6 @@ Click to select it on the diagram</source>
     <message>
       <source>Imported %1.</source>
       <translation>已导入 %1。</translation>
-    </message>
-    <message>
-      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
-      <translation>有 %1 类特性在目标中没有对应项。源文件未作任何更改；详细信息中说明了被省略的内容。</translation>
     </message>
     <message>
       <source>%1 annotation(s) (text/shapes) cannot be stored in the .rbd format and will be DROPPED. Save as .rbds to keep them.</source>
@@ -25967,6 +26073,10 @@ Click to select it on the diagram</source>
     <message>
       <source>Preview for %1; nothing was written.</source>
       <translation>%1 的预览；未写入任何内容。</translation>
+    </message>
+    <message>
+      <source>%1 kind(s) of feature have no equivalent in the destination. Nothing in the source file was changed; the details say what was left out.</source>
+      <translation>有 %1 类特性在目标中没有对应项。源文件未作任何更改；详细信息中说明了被省略的内容。</translation>
     </message>
     <message>
       <source>%1 element link(s) to part types</source>
@@ -27077,6 +27187,10 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
       <translation>块 (%1)%2</translation>
     </message>
     <message>
+      <source>The table starts sorted by Birnbaum. Select the %1 heading to sort it by this ranking.</source>
+      <translation>表格最初按 Birnbaum 排序。选择 %1 标题可按此排名排序。</translation>
+    </message>
+    <message>
       <source>%1
 
 System %2 with this block unable to fail: %3
@@ -27809,16 +27923,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>备件池 %1 已定义，但没有块从中取用。</translation>
     </message>
     <message>
+      <source>%1 needs all %2 of its %3 inputs in every phase that counts them: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>在每个计算输入数的阶段，%1 都需要其 %3 个输入中的全部 %2 个：虽画成并联，但其行为等同于串联。</translation>
+    </message>
+    <message>
+      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
+      <translation>%1 需要其 %3 个输入中的全部 %2 个：虽画成并联，但其行为等同于串联。</translation>
+    </message>
+    <message>
       <source>when %1 goes down, %2 reacts every time (%3), so the pair gives no redundancy.</source>
       <translation>当 %1 停机时，%2 每次都会作出反应 (%3)，因此这一对没有冗余。</translation>
     </message>
     <message>
       <source>when %1 goes down, %2 reacts %3 of the time (most often %4), so the pair keeps %5 of its redundancy.</source>
       <translation>当 %1 停机时，%2 有 %3 的情况会作出反应（最常见为%4），因此这一对保留 %5 的冗余。</translation>
-    </message>
-    <message>
-      <source>%1 needs all %2 of its %3 inputs: it is drawn in parallel but behaves as a series arrangement.</source>
-      <translation>%1 需要其 %3 个输入中的全部 %2 个：虽画成并联，但其行为等同于串联。</translation>
     </message>
     <message>
       <source>The standby switchover %1 takes %2 automatically but %3 by hand: an automatic start slower than a manual one is usually a units mistake.</source>
@@ -27833,8 +27951,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>仅需 %2 中的 %1 个</translation>
     </message>
     <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while these were down: %3. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 引发了 %2 的系统停机时间，但它是寿命有限的待机单元：在以下各项停机期间耗尽：%3。减少或缩短那里的停机，或延长 %4 的寿命，最有帮助。在其修复时间（对电池而言即再充电）内，它无法接替。</translation>
+    </message>
+    <message>
       <source> at pool %1</source>
       <translation> （备件池 %1）</translation>
+    </message>
+    <message>
+      <source>%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while %3 was down. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.</source>
+      <translation>%1 引发了 %2 的系统停机时间，但它是寿命有限的待机单元：在 %3 停机期间耗尽。减少或缩短那里的停机，或延长 %4 的寿命，最有帮助。在其修复时间（对电池而言即再充电）内，它无法接替。</translation>
     </message>
     <message>
       <source>%1: the %2 of system downtime it starts in an average run is %3. %4</source>
@@ -28021,6 +28147,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>（时间和停机时间为每次运行的平均值，单位：%1）</translation>
     </message>
     <message>
+      <source>Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)</source>
+      <translation>低于 %1：%3 个时段中有 %2 个，%4（95 % 区间 %5 至 %6，假设各时段相互独立）</translation>
+    </message>
+    <message>
       <source>%1 periods of %2 %3 from %4 runs (%5 part periods left out)</source>
       <translation>来自 %4 次运行的 %1 个周期，每个 %2 %3（已略去 %5 个不完整周期）</translation>
     </message>
@@ -28147,6 +28277,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Where the %1 comes from:</source>
       <translation>%1的来源：</translation>
+    </message>
+    <message>
+      <source>The results count the last %1 of each run.</source>
+      <translation>结果统计每次运行的最后 %1。</translation>
     </message>
     <message>
       <source>Only %1 of the %2 runs asked for finished (%3); every number here is from those %4.</source>
@@ -28348,6 +28482,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>File</source>
       <translation>文件</translation>
+    </message>
+    <message>
+      <source>unavailable</source>
+      <translation>不可用</translation>
     </message>
   </context>
   <context>

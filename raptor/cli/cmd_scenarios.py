@@ -20,8 +20,10 @@ def add_parser(sub: Any) -> None:
     w = sub.add_parser(
         "whatif", help="compare one or more changes with the open model",
         description="Run the model and each scenario with the same seed and "
-                    "compare them by paired trials: the same change costs far "
-                    "less noise than two independent batches. A scenario is "
+                    "compare them by paired trials. The error of each change "
+                    "is from the paired differences; the pairing itself often "
+                    "removes little of the noise, and the result says how "
+                    "much. A scenario is "
                     "the model plus a short list of PATH=VALUE changes; the "
                     "model file is never modified.")
     w.add_argument("model", metavar="MODEL")
@@ -73,7 +75,10 @@ def add_parser(sub: Any) -> None:
 
     r = sub.add_parser(
         "recommend", help="test a change for each top downtime driver",
-        description="Find the blocks that cause the most system downtime, "
+        description="Find the blocks that cause the most system downtime "
+                    "(start the most outages in the mission phases, when the "
+                    "model has them; with capacity analysis on, lose the most "
+                    "capacity), "
                     "propose one change for each from the cause that "
                     "dominates its outages (halve the repair time, one more "
                     "spare, one more crew, ...), and test every change "
@@ -94,8 +99,11 @@ def add_parser(sub: Any) -> None:
     r.add_argument("-n", "--trials", type=int, metavar="N",
                    help="runs per change (default: the model's own)")
     r.add_argument("--min-gain", type=float, metavar="POINTS",
-                   help="smallest availability gain, in points, called "
-                        "'clearly helps' (default: removing 5 %% of Base's downtime)")
+                   help="smallest gain, in points of the measure judged "
+                        "(availability, reliability or the delivered capacity "
+                        "fraction), called 'clearly helps' (default: removing "
+                        "5 %% of the downtime, the failed missions, or the "
+                        "lost capacity that a change could win back)")
     r.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
     r.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(r)
@@ -135,7 +143,7 @@ def recommend_command(args: Any) -> int:
     if args.top < 1:
         raise CliError("--top must be at least 1", X.USAGE)
     if args.min_gain is not None and not 0 <= args.min_gain <= 100:
-        raise CliError("--min-gain is availability points, 0 to 100", X.USAGE)
+        raise CliError("--min-gain is percentage points, 0 to 100", X.USAGE)
     if args.run and not args.workspace:
         raise CliError("--run needs --workspace DIR, the folder that holds "
                        "the run", X.USAGE)

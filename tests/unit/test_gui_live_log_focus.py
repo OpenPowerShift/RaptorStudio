@@ -380,3 +380,102 @@ def test_focus_off_does_not_navigate_into_a_hierarchy(
 
     _focus_log_line(w, session, "Block", "SolarP_500W", qapp)
     assert view._current_parent == 0
+
+
+def _finish_run_one(window, qapp):
+    window._focus_event_action.setChecked(False)
+    for _ in range(25):
+        window._on_step()
+    window._live_log_panel.tree.scrollToTop()
+    window._on_step_jump()
+    qapp.processEvents()
+
+
+def test_focus_off_moves_on_to_the_new_run_when_no_row_is_selected(
+        window, qapp):
+    """#767: after Continue Runs the log still showed run 1."""
+    panel = window._live_log_panel
+    window._focus_event_action.setChecked(True)
+    window._on_step()                    # Focus Event selects a row itself
+    _finish_run_one(window, qapp)
+    assert window._step_session.run_index == 1
+    assert panel.following and panel.run_combo.currentIndex() == 1
+    assert len(_rows(panel)) == len(window._step_session.logs)
+    assert _visible(panel, _rows(panel)[-1])
+
+
+def test_focus_event_leaves_a_view_that_shows_the_element(
+        hierarchy_window, qapp):
+    """#767: a diagram that fits the canvas was panned at every step."""
+    window = hierarchy_window
+    view = window._diagram_dock.view
+    window.resize(1400, 900)
+    window._on_step()
+    session = window._step_session
+    qapp.processEvents()
+    window._fit_action.trigger()
+    qapp.processEvents()
+
+    def centre():
+        c = view.mapToScene(view.viewport().rect().center())
+        return round(c.x()), round(c.y())
+
+    before = centre()
+    for block in [b for b in view.blocks.values() if b.id > 0]:
+        _focus_log_line(window, session, "Block", block.name, qapp)
+        assert centre() == before
+        assert view._block_items[block.id].isSelected()
+
+    # Out of view, it is brought in.
+    item = view._block_items[block.id]
+    view.resetTransform()
+    view.scale(5, 5)
+    view.centerOn(item.scenePos().x() + 400, item.scenePos().y() + 200)
+    assert not view.in_full_view(item)
+    _focus_log_line(window, session, "Block", block.name, qapp)
+    assert view.in_full_view(item)
+
+
+def _describe(window, lines):
+    session = window._step_session
+    first_new = len(session.logs)
+    session.logs.extend(lines)
+    return window._describe_and_focus_step(session, {}, first_new)
+
+
+def test_a_step_names_the_cause_not_the_last_row(window, qapp):
+    """#767: at a mains failure the status bar said "Node end → Bad"."""
+    window._on_step()
+    name = next(iter(window._diagram_dock.view.blocks.values())).name
+    assert _describe(window, [
+        "998.000\tNode\tend\tGood\t",
+        f"999.000\tBlock\t{name}\tFailed\t",
+        "999.000\tNode\tend\tBad\t",
+        "999.000\tSystem\tState_change\tRed\t",
+    ]) == f"Block {name} → Failed"
+
+
+def test_the_first_step_of_a_run_is_described_by_its_last_row(window, qapp):
+    window._on_step()
+    rows = [parse_event_log_line(line) for line in window._step_session.logs]
+    kind, name, state = next(
+        r for r in reversed(rows) if r[1] != "System")[1:4]
+    assert window._describe_and_focus_step(
+        window._step_session, {}, 0) == f"{kind} {name} → {state}"
+
+
+def test_detail_keeps_the_comment_and_the_stress_apart(window):
+    panel = window._live_log_panel
+    line = "5.000\tBlock\tB\tGood\tPrior=StandbyStress=1.000000"
+    panel.update_session([], [line], 1, 5.0)
+    row = panel.tree.topLevelItem(0)
+    assert row.text(4) == "Prior=Standby Stress=1.000000"
+    assert row.toolTip(3) == row.text(4)
+
+
+def test_spaced_detail():
+    from raptor.api.tables import spaced_detail
+    assert spaced_detail("InitializeStress=1.0") == "Initialize Stress=1.0"
+    assert spaced_detail("CombStress=2.0") == "CombStress=2.0"
+    assert spaced_detail("Stress=2.0") == "Stress=2.0"
+    assert spaced_detail("MaintTime=6.8") == "MaintTime=6.8"

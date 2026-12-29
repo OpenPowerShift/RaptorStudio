@@ -86,6 +86,29 @@ def test_M_STR_003_silent():
     assert "M-STR-003" not in rules_fired(series_spec(block("A"), block("B")))
 
 
+def _phased_need(tmp_path, *cells):
+    """Three parallel blocks whose node needs `cells` paths, one a phase."""
+    ws = Workspace(tmp_path)
+    spec = parallel_spec(block("A"), block("B"), block("C"), k=3, phases=[
+        {"name": f"P{i}", "dist": 19, "params": (10.0, 0.0, 0.0), "mission": 1}
+        for i in range(1, len(cells) + 1)])
+    rbd = ws.get(ws.register_model(build.build_from_spec(spec), name="m")["model_id"]).rbd
+    join = next(r for r in rbd.sections["NODE_DATA"].rows if r["Name"] == "Join")
+    join["Phases"] = "1"
+    join.update({f"P{i:03d}": cell for i, cell in enumerate(cells, 1)})
+    return [f for f in advise_model(rbd) if f.rule == "M-STR-003"]
+
+
+def test_M_STR_003_reads_the_need_of_each_phase(tmp_path):
+    """#801: the node's own k is 3, but one phase needs only 1 of the 3, so
+    the group is redundant there and the one-click change of k did nothing
+    for the phases."""
+    assert _phased_need(tmp_path / "a", "3", "1") == []
+    [f] = _phased_need(tmp_path / "b", "3", "3")
+    assert "in every phase" in f.message and f.fixes == ()
+    assert _phased_need(tmp_path / "c", "C", "C") == []
+
+
 def _switchover_spec(auto: float, manual: float, cold: int = 1,
                      prob: float = 0.97) -> dict:
     """Two sets into a cold-standby node, with the A link's switch times."""

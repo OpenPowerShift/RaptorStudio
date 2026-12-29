@@ -378,3 +378,15 @@ def test_the_canvas_hands_a_right_click_to_the_fev_menu_only_while_it_is_open(wi
     ev = _Ev()
     view._show_context_menu(ev)
     assert len(got) == 1 and ev.accepted
+
+
+def test_a_click_on_a_cold_standby_block_says_why_nothing_happens(qapp, win):
+    """#767: the status bar said only "Gen_A — System Green"."""
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("new_docs/models/Hospital3Fixed.rbds"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    win._on_fev_target_clicked(_id(win, "Gen_A"), "click")
+    assert "Gen_A is Standby" in win._statusbar.currentMessage()
+    win._on_fev_target_clicked(_id(win, "Mains"), "click")
+    assert "System Yellow" in win._statusbar.currentMessage()

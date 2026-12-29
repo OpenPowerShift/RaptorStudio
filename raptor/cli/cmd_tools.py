@@ -58,11 +58,11 @@ def add_parser(sub: Any) -> None:
 
     df = sub.add_parser(
         "diff", help="show what is different between two models",
-        description="Compare two model files (.rbd or .rbds, in any "
-                    "combination) and list the differences: elements "
+        description="Compare two model files (.rbd, .rbds or .rbdz, in "
+                    "any combination) and list the differences: elements "
                     "added, removed, renamed or changed, connections, "
-                    "hierarchy moves, system settings, rates, spare pools "
-                    "and the rest. Nothing is run; this compares the models, "
+                    "hierarchy moves, system settings, rates, spare pools, "
+                    "tags, targets and the rest. Nothing is run; this compares the models, "
                     "not their results (see raptor compare). Elements are "
                     "matched by name, then by id.")
     df.add_argument("a", metavar="A", help="the reference model")
@@ -379,9 +379,11 @@ def sweep_command(args: Any) -> int:
                 [(_fmt(r["metrics"][m]) if not r["error"] else "ERROR")
                  for m in metrics] for r in rows]
         if args.format == "csv":
-            print(",".join(header))
-            for b in body:
-                print(",".join(b))
+            # the trials behind each row: a point --timeout cut short is
+            # otherwise the same as a finished one
+            print(",".join([*header, "trials"]))
+            for b, r in zip(body, rows, strict=True):
+                print(",".join([*b, str(r["num_runs"] or 0)]))
         else:
             for b, r in zip(body, rows, strict=True):
                 if r["partial"] and not r["error"]:
@@ -912,7 +914,7 @@ def step_command(args: Any) -> int:
                     continue
                 print(f"[{record['step']}] "
                       + (f"run {record['run']} " if args.run > 1 else "") + f"t={record['time']:.6g} system {record['system']} ({record['color']}), "
-                      f"{record['failed']} failed" + ("  -- run complete" if record.get("done") else "")
+                      f"{record['failed']} down" + ("  -- run complete" if record.get("done") else "")
                       + (f"  -- breakpoint: {record['breakpoint']}" if record.get("breakpoint") else ""))
                 for c in record["changes"]:
                     print(f"    {c['name']} (#{c['id']}): {c['from']} -> {c['to']}")

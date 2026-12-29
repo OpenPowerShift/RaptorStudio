@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-run \- simulate a model
 .SH SYNOPSIS
-\fBraptor run\fR [\-h] [\-n N] [\-t T] [\-\-stop KIND[=VALUE]] [\-\-stats\-start T] [\-\-seed N|new] [\-\-block\-streams {model,separate}] [\-j N] [\-\-timeout DURATION] [\-\-analysis LIST] [\-\-precision P] [\-\-precision\-metric NAME] [\-\-min\-trials N] [\-\-max\-trials N] [\-\-precision\-batch N] [\-\-precision\-confidence C] [\-\-importance MODE] [\-\-weak\-type TYPE] [\-s PATH=VALUE] [\-\-set\-file FILE] [\-\-save\-model PATH] [\-o DIR] [\-f {text,json,ndjson,csv,markdown,none}] [\-\-json PATH] [\-r NAME] [\-\-legacy\-names] [\-\-metrics LIST] [\-\-progress {auto,bar,json,none}] [\-\-strict] [\-\-workspace DIR] [\-\-hierarchy NAME|ID] [\-\-deps {up,system,refuse}] [\-\-pools {full,share,refuse}] [\-\-streams {keep,separate}] [\-\-treat KEY=VALUE] MODEL
+\fBraptor run\fR [\-h] [\-n N] [\-t T] [\-\-stop KIND[=VALUE]] [\-\-stats\-start T] [\-\-seed N|new] [\-\-block\-streams {model,separate}] [\-j N] [\-\-timeout DURATION] [\-\-analysis LIST] [\-\-precision P] [\-\-precision\-metric NAME] [\-\-min\-trials N] [\-\-max\-trials N] [\-\-precision\-batch N] [\-\-precision\-confidence C] [\-\-importance MODE] [\-\-weak\-type TYPE] [\-s PATH=VALUE] [\-\-set\-file FILE] [\-\-save\-model PATH] [\-o DIR] [\-f {text,json,ndjson,csv,markdown,none}] [\-\-json PATH] [\-r NAME] [\-\-legacy\-names] [\-\-metrics LIST] [\-\-no\-runs] [\-\-progress {auto,bar,json,none}] [\-\-strict] [\-\-workspace DIR] [\-\-hierarchy NAME|ID] [\-\-deps {up,system,refuse}] [\-\-pools {full,share,refuse}] [\-\-streams {keep,separate}] [\-\-treat KEY=VALUE] MODEL
 .SH DESCRIPTION
 Simulate MODEL and print or write the results. The model file is never modified.
 .SH OPTIONS
@@ -30,7 +30,7 @@ separate: every block that shares a random stream gets its own for this run, as 
 parallel workers (default 1; N>1 is reproducible but not draw\-identical to 1)
 .TP
 \fB\-\-timeout\fR \fIDURATION\fR
-give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept
+give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept. The limit is for the whole of a 'raptor sweep', and for each model of a 'raptor compare'
 .TP
 \fB\-\-analysis\fR \fILIST\fR
 weak,cost,capacity (replaces the model's setting); 'none' clears all
@@ -86,7 +86,10 @@ also write a legacy\-format text report, repeatable: ao\-plot, capacity\-plot, c
 use the legacy report file names (rpt_events_<Model>.txt ...); the default
 .TP
 \fB\-\-metrics\fR \fILIST\fR
-limit the summary, e.g. Availability,MTBDE,MDT
+limit the summary, e.g. Availability,MTBDE,MDT; with \-f ndjson, the measures on each trial's line. The \-\-json PATH file keeps every measure
+.TP
+\fB\-\-no\-runs\fR
+leave the list of trials out of the JSON (\-f json and \-\-json PATH): 'runs' is then empty
 .TP
 \fB\-\-progress\fR \fI{auto|bar|json|none}\fR
 progress on stderr: replications, and the model set\-up that precedes them on a large model (json prints one object per line)
@@ -163,7 +166,7 @@ Run until the 10th system failure, 50 times.
 success
 .TP
 \fB1\fR
-runtime error
+runtime error; or, from 'diff \-\-exit\-code' alone, the models differ
 .TP
 \fB2\fR
 usage error

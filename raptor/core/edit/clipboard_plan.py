@@ -157,6 +157,17 @@ def count_elements(buffer: Buffer) -> int:
     return sum(1 for k, _ in buffer if k not in _NOT_ELEMENTS)
 
 
+def placed_elements(buffer: Buffer) -> list[tuple[str, dict]]:
+    """The elements that a paste puts on the level it is made at. What a
+    copied hierarchy holds is left out: it goes to that hierarchy's own
+    level, where its coordinates belong."""
+    inside = {_int(r.get("ID")) for k, r in buffer if k == "hier"}
+    parent = {"block": "ParentId", "node": "parent", "event": "ParentId",
+              "hier": "Parent"}
+    return [(k, r) for k, r in buffer if k not in _NOT_ELEMENTS
+            and _int(r.get(parent[k])) not in inside]
+
+
 @dataclass
 class PastePlan:
     new_rows: dict[str, list[dict]] = field(default_factory=lambda: {
@@ -381,7 +392,10 @@ _NAME_LIMIT = 20
 
 
 def _name_series(base: str) -> tuple[str, Any] | None:
-    """(stem, iterator of suffixes) for a name ending in letters/digits."""
+    """(stem, iterator of suffixes) for a name ending in digits or in a
+    letter set apart from the rest (`Pump_A`, `Pump-A`, `Pump A`). Any other
+    last letter is part of the name: an abbreviation (`UPS`, `NaS`) or a
+    unit (`SolarP_500W`)."""
     import re
     match = re.match(r"^(.*?)(\d+)$", base)
     if match:
@@ -389,7 +403,7 @@ def _name_series(base: str) -> tuple[str, Any] | None:
         width = len(digits)
         return stem, (f"{n:0{width}d}" for n in range(
             int(digits) + 1, int(digits) + 10000))
-    match = re.match(r"^(.*?)([A-Za-z])$", base)
+    match = re.match(r"^(.*[_\- ])([A-Z])$", base)
     if match:
         stem, letter = match.group(1), match.group(2)
         return stem, (chr(code) for code in

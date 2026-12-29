@@ -430,3 +430,123 @@ def test_what_if_plays_the_selected_scenario_before_and_after(win, tmp_path):
     assert dlg.play_selected() is not player and not player.isVisible()
     dlg._change_player.close()
     dlg.close()
+
+
+def test_what_if_offers_the_measure_and_every_surface_follows_it(tmp_path):
+    """#801: a phased model was judged on availability alone, Reliability was
+    only in the copied text, and that text gave 1 SE beside the table's 2."""
+    import re
+
+    from raptor.api import build
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.main_window import MainWindow
+    QApplication.instance() or QApplication([])
+    settings.set_value("files/save_before_run", "never")
+    spec = {**SPEC, "phases": [
+        {"name": "Ground", "dist": 19, "params": (20.0, 0.0, 0.0), "mission": 0},
+        {"name": "Flight", "dist": 19, "params": (50.0, 0.0, 0.0), "mission": 1}]}
+    w = MainWindow()
+    w._load_into_app(build.build_from_spec(spec), str(tmp_path / "p.rbd"))
+    try:
+        dlg = w._open_whatif_dialog()
+        assert not dlg._measure.isEnabled()
+        dlg.add_scenario("Better pump", ["block:Pump.fail_params=2,500,0"])
+        dlg._trials.setValue(30)
+        _run(dlg)
+        assert dlg._measure.currentData() == "reliability"
+        assert dlg.table.horizontalHeaderItem(1).text() == "Reliability"
+        assert " reliability " in dlg.caption.text()
+        table = dlg.table.item(1, 2).text()
+        copied = next(ln for ln in dlg.result_text().split("Better pump", 1)[1].splitlines()
+                      if "Reliability" in ln)
+        shown, text = (re.search(r"± ([\d.]+)", t).group(1) for t in (table, copied))
+        assert float(shown) == pytest.approx(float(text), rel=0.05)
+        # another measure needs no new run, and changes the table, the
+        # sentence and the copied text together
+        job = dlg._job
+        dlg._measure.setCurrentIndex(dlg._measure.findData("availability"))
+        dlg._measure.activated.emit(dlg._measure.currentIndex())
+        assert dlg._job is job
+        assert dlg.table.horizontalHeaderItem(1).text() == "Availability"
+        assert dlg.table.currentRow() == 1
+        assert " availability " in dlg.caption.text()
+        assert dlg.caption.text().splitlines()[0] in dlg.result_text()
+        # the time down is in the model's unit, not in points, and lower is better
+        dlg._measure.setCurrentIndex(dlg._measure.findData("mdt"))
+        dlg._measure.activated.emit(dlg._measure.currentIndex())
+        assert "pts" not in dlg.table.item(1, 2).text()
+        assert "%" not in dlg.table.item(0, 1).text()
+        dlg.close()
+    finally:
+        w._dirty = False
+        w.close()
+
+
+def test_what_if_applies_the_scenario_picked_last_in_either_table(win):
+    """#721: a click in the scenarios table left the first result selected,
+    so Apply wrote another scenario than the one on the reader's row."""
+    dlg = win._open_whatif_dialog()
+    dlg.add_scenario("Faster", ["block:Pump.repair_params=1,0,0"])
+    dlg.add_scenario("Longer", ["block:Pump.fail_params=2,500,0"])
+    dlg._trials.setValue(4)
+    _run(dlg)
+    dlg.scenarios.setCurrentCell(0, 1)
+    assert dlg.selection()[1] == "Faster"
+    dlg.scenarios.setCurrentCell(1, 0)
+    assert dlg.selection()[1] == "Longer" and dlg._apply_btn.isEnabled()
+    dlg.table.selectRow(1)                      # and the other way
+    assert dlg.scenarios.currentRow() == 0 and dlg.selection()[1] == "Faster"
+    # a scenario changed since the run has no result to apply
+    dlg.scenarios.item(1, 1).setText("block:Pump.fail_params=2,900,0")
+    dlg.scenarios.setCurrentCell(1, 1)
+    assert dlg.selection() is None and not dlg._apply_btn.isEnabled()
+    dlg.close()
+
+
+def test_an_edited_scenario_has_no_result_to_apply(win):
+    """Apply wrote the change that was measured, not the one now in the row:
+    editing the row being looked at did not let go of its result."""
+    dlg = win._open_whatif_dialog()
+    dlg.add_scenario("Longer", ["block:Pump.fail_params=2,500,0"])
+    dlg._trials.setValue(4)
+    _run(dlg)
+    assert dlg.selection()[1] == "Longer" and dlg._apply_btn.isEnabled()
+    dlg.scenarios.item(0, 1).setText("block:Pump.fail_params=2,900,0")
+    assert dlg.selection() is None and not dlg._apply_btn.isEnabled()
+    dlg.scenarios.item(0, 1).setText("block:Pump.fail_params=2,500,0")
+    assert dlg.selection() is not None and dlg._apply_btn.isEnabled()
+    dlg.close()
+
+
+def test_the_metric_box_keeps_the_notes_and_leads_the_story(win):
+    from raptor.api.scenarios.runner import LABELS
+    from raptor.gui.ui import whatif_dialog
+    assert whatif_dialog.MEASURES == LABELS
+    dlg = win._open_whatif_dialog()
+    dlg.add_scenario("Faster", ["block:Pump.repair_params=1,0,0"])
+    dlg._trials.setValue(12)
+    _run(dlg)
+    assert any("2 standard errors" in label.text() and not label.isHidden()
+               for label in dlg.findChildren(whatif_dialog.QLabel)
+               if label is not dlg.caption)
+
+    def choose(key):
+        dlg._measure.setCurrentIndex(dlg._measure.findData(key))
+        dlg._measure_chosen(0)
+    choose("mdt")
+    assert dlg._selected_change().field == "mdt"
+    assert dlg.apply_selected()
+    choose("availability")
+    assert dlg._selected_change().field == "availability"
+    text = dlg.caption.text()
+    assert text.startswith("Applied Faster") and "availability" in text
+    win._undo_stack.undo()
+    dlg.close()
+
+
+def test_the_crew_preset_reads_with_a_plural_name(win):
+    dlg = win._open_whatif_dialog()
+    dlg._block.setCurrentText("Pump")
+    labels = [dlg._preset.itemText(i) for i in range(dlg._preset.count())]
+    assert "one more unit of Crew" in labels
+    dlg.close()

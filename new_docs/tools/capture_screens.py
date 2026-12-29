@@ -1445,11 +1445,10 @@ w._inspector_dock.show()
 w._give_canvas_room(force=True)
 
 # 91-95. ch-debugger: Hospital3Fixed, the corrected hospital, on the Debug
-# tab, driven as the reader does. Focus Event off (the diagram fits the
-# canvas; on, it centres each change and hides the sets). Step twice (the
+# tab, driven as the reader does. Step twice (the
 # kickoff, Test_C's trigger at 243 h), Run to 1321 hours (Mains fails at
 # 1,321.112 h, the hour of ch-standby's Event Log), one Step: the bus dark,
-# the Live Log scrolled to its foot as the reader scrolls it; two Steps and
+# the Live Log at its foot; two Steps and
 # Next Time (Mains back at 1,327.960 h). A breakpoint on Gen_B, named by
 # the reader, Running only (the dialog); Continue stops at 2,444.274 h with
 # Gen_A still in Standby (its next start, drawn when its test ended at
@@ -1473,7 +1472,6 @@ w.reset_layout()
 app.processEvents()
 load("Hospital3Fixed")
 tab("_debug_page_index")
-w._focus_event_action.setChecked(False)
 w._step_action.trigger()             # F6: the kickoff, t = 0
 app.processEvents()
 w._step_action.trigger()             # F6: Test_C's trigger fires at 243 h
@@ -1550,8 +1548,6 @@ _modality.exec_dialog = _gen_c_running
 w._open_breakpoint_dialog([_refs["Gen_C"]])
 _modality.exec_dialog = _exec_dialog
 _continue(w._step_continue_all_action)        # Continue Runs: run 10
-_runs = w._live_log_panel.run_combo           # the Live Log stays on run 1:
-_runs.setCurrentIndex(_runs.findText("Run 10 of 200 (stepping)"))  # choose run 10
 _live_log_to_foot()
 _chosen = _cores.chosen
 _cores.chosen = lambda: 1
@@ -1597,7 +1593,7 @@ app.processEvents()
 
 
 # 96-99. ch-capstone: Hospital4, the theatres' supply as built (N). The
-# diagram as loaded; the Debug tab with Focus Event off, Run to 1321
+# diagram as loaded; the Debug tab, Run to 1321
 # hours and one Step: the mains fails at 1,321.112 h of trial 1 and the
 # battery takes the theatres (the system yellow, not red). The stepped
 # session is then ended (as Terminate does, without its partial results)
@@ -1612,7 +1608,6 @@ app.processEvents()
 load("Hospital4")
 shot("hospital4-loaded")
 tab("_debug_page_index")
-w._focus_event_action.setChecked(False)
 w._run_to_time_spin.setValue(1321)
 app.processEvents()
 w._run_to_action.trigger()           # More Steps > Run to 1321 hours...
@@ -1761,7 +1756,11 @@ w._advisor_dock.hide()
 _tabs.setCurrentIndex(next(i for i in range(_tabs.count())
                            if _tabs.tabText(i) == "Tables"))
 _settle(0.8)
+# Room for the whole table under the out-of-service banner.
+w.resizeDocks([w._results_dock], [460], _Qt.Orientation.Vertical)
+_settle(0.5)
 shot("airliner1relief-cut-summary")
+w._give_canvas_room(force=True)
 _tabs.setCurrentIndex(0)
 _exact = _exact103(w)
 _exact.resize(960, 760)

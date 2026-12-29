@@ -24,8 +24,8 @@ class Example:
 #: Basics: one idea each, from the User Guide's first chapters, in teaching order.
 #: Advanced: bigger, realistic systems with several features at once and a
 #: Rates library behind the numbers (`new_docs/tools/gen_advanced_models.py`
-#: builds the hospital, water and airliner models; the data centre is the
-#: guide's capstone).
+#: builds the hospital, water and airliner models). The data centre is a
+#: further example: no chapter of the guide builds it.
 EXAMPLES: tuple[Example, ...] = (
     Example("Gauge1.rbds", "River gauge",
             "Your first model: parts in series"),

@@ -122,6 +122,10 @@ def test_opening_a_tight_old_model_draws_it_larger():
 def test_an_old_model_without_a_saved_scale_keeps_its_derived_drawing():
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
     rbd.view_transform = None
+    # Off the grid, so it is converted (on it, the model stays as it is).
+    for section in ("BLOCK_DATA", "NODE_DATA"):
+        for row in rbd.sections[section].rows:
+            row["xPos"] = str(float(row["xPos"]) + 0.5)
     derived = vt._derive_dynamic(rbd)
     before = _scene(rbd, derived)
     assert vt.ensure(rbd) == vt.fixed()
@@ -280,3 +284,17 @@ def test_relayout_marks_the_file_and_drops_the_old_transform():
     migrate_rbd(rbd, relayout=True)
     assert rbd.rbds_extra[MIGRATION_KEY] == MIGRATION_VALUE
     assert rbd.view_transform in (None, vt.fixed().as_dict())
+
+
+def test_a_model_on_the_grid_keeps_its_positions_through_a_rbd(tmp_path):
+    """A .rbd has no fixed-grid mark: reading one back moved every element
+    by the empty margin at its left and top (#815)."""
+    from raptor.core.fileio.builder import save as save_rbd
+    from raptor.core.fileio.rbds import load_rbds
+    rbd = load_rbds("new_docs/models/WindFarm9.rbds")
+    vt.ensure(rbd)
+    before = vt.collect_positions(rbd)
+    save_rbd(rbd, str(tmp_path / "w.rbd"))
+    back = load_rbd(str(tmp_path / "w.rbd"))
+    vt.ensure(back)
+    assert vt.collect_positions(back) == before

@@ -54,11 +54,12 @@ def test_a_failed_save_keeps_the_old_file(tmp_path, failing_disk, name):
 
 
 def test_a_failed_sidecar_keeps_the_old_one(tmp_path, failing_disk):
+    model = load_rbd(str(MODEL))
     side = awb.sidecar_path(tmp_path / "m.awb")
     side.write_bytes(b"old")
     (tmp_path / "m.awb").write_bytes(b"awb")
     with pytest.raises(OSError, match="No space left"):
-        awb.write_sidecar(tmp_path / "m.awb", {"a": 1})
+        awb.write_sidecar(tmp_path / "m.awb", model)
     assert side.read_bytes() == b"old"
     assert sorted(os.listdir(tmp_path)) == sorted(["m.awb", side.name])
 

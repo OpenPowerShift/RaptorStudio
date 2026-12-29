@@ -59,7 +59,7 @@ def test_dialog_shows_built_states(win, qapp):
     blocks = dlg._tables["block"]
     row = {blocks.item(r, 0).text().split(" ")[0]: [blocks.item(r, c).text() for c in range(1, 5)]
            for r in range(blocks.rowCount())}
-    assert row["A"][1:] == ["1.000", "2.000", "Cut"]
+    assert row["A"][1:] == ["1.000", "2.000", "Cut:1.000"]   # the stress it ages at (#793)
     assert row["B"][1] == "Link:1.000"
     nodes = dlg._tables["node"]
     assert [nodes.item(0, c).text() for c in (2, 3, 4)] == ["Cut", "k=2", "Linked"]

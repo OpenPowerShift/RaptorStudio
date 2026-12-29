@@ -12,6 +12,7 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
 from raptor.gui import i18n
+import os
 import time
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
@@ -142,7 +143,7 @@ class RunMixin(_Base):
         def _sync_overlay_actions(self, report_data: Any) -> None: ...
         _sync_stop: bool
         _undo_stack: PySide6.QtGui.QUndoStack
-        def _update_status_summary(self, report_data: list, units: str | None) -> Any: ...
+        def _update_status_summary(self, report_data: list, units: str | None, *, final: bool = ...) -> Any: ...
 
     def _model_for_engine(self, copy: bool = False):
         """The model as the user sees it, for the engine.
@@ -360,7 +361,7 @@ class RunMixin(_Base):
         """
         if getattr(self, "_results_populating", False):
             return False
-        self._results._source_file_name = self._current_file or ""
+        self._results._source_file_name = os.path.basename(self._current_file or "")
         ok = self._set_results_with_progress(
             logs, eor, fin, report_data=report_data, units=units,
             notes=notes, ao_lines=ao_lines, cap_lines=cap_lines,
@@ -929,7 +930,7 @@ class RunMixin(_Base):
                 self._statusbar.showMessage(
                     "WARNING: run stopped at the t=10,000,000 safety bound — "
                     "termination condition never met", 12000)
-            self._results._source_file_name = self._current_file or ""
+            self._results._source_file_name = os.path.basename(self._current_file or "")
             event_logs = self._dev_filtered_event_logs(event_logs)
             eor_source = streams.get("end_of_run")
             if eor_source is None:
@@ -998,7 +999,7 @@ class RunMixin(_Base):
                 if not baseline_presented:
                     self._present_results()
             self._note_run_profile(len(report_data))
-            self._update_status_summary(report_data, units)
+            self._update_status_summary(report_data, units, final=True)
             from raptor.core import diagnostics as _dg
             self._diag(_dg.end_simulation_line())
             stopped = bool(run_metadata.get("stopped"))
@@ -1014,6 +1015,8 @@ class RunMixin(_Base):
                 self._statusbar.showMessage(ended_early_text(ended))
             elif missed := run_metadata.get("precision_missed"):
                 self._statusbar.showMessage(precision_missed_text(missed))
+            if not stopped:
+                self._mark_status_out_of_service()
         finally:
             # The run is over whether or not presenting its results raised:
             # leaving Run disabled (or `_sync_stop` latched) is the stranding
@@ -1131,7 +1134,17 @@ class RunMixin(_Base):
         text = note(self._rbd) if self._rbd is not None else ""
         if text and ("Note: " + text) not in report_notes:
             report_notes.insert(0, "Note: " + text)
-            self.statusBar().showMessage(text, 15000)
+            from raptor.gui.out_of_service_text import note_text
+            self.statusBar().showMessage(note_text(text), 15000)
+
+    def _mark_status_out_of_service(self) -> None:
+        """The line that says how the run ended stays until replaced, so it
+        says too that the run was not of the model as built (#721)."""
+        from raptor.gui.out_of_service_text import status_text
+        text = status_text(self._rbd) if self._rbd is not None else ""
+        if text:
+            self._statusbar.showMessage(
+                f"{self._statusbar.currentMessage()} — {text}")
 
     def _notify_negative_times(self, per_run, report_notes: list[str]) -> None:
         """After a batch that drew negative times (clamped to 0.000001): a note in the results and,
@@ -1217,7 +1230,7 @@ class RunMixin(_Base):
                              manifest=None):
         units = self._current_units()
         self._push_weak_settings()
-        self._results._source_file_name = self._current_file or ""
+        self._results._source_file_name = os.path.basename(self._current_file or "")
         iso = (manifest or {}).get("isolation") or {}
         if iso.get("banner"):
             # The End-of-Run text is what leaves the app with the report;
@@ -1234,8 +1247,9 @@ class RunMixin(_Base):
         self._apply_hier_status(report_data)
         self._present_results()
         self._note_run_profile(len(report_data))
-        self._update_status_summary(report_data, units)
+        self._update_status_summary(report_data, units, final=True)
         from raptor.core.event_log_store import total_lines
         self._statusbar.showMessage(
             f"Completed {plural(len(event_logs), 'run')} successfully, "
             f"{total_lines(event_logs)} event-log lines")
+        self._mark_status_out_of_service()

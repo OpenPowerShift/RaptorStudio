@@ -161,7 +161,7 @@ SOURCES: tuple[str, ...] = (
     "mean outage length", "run-years", "operating cost a year",
     "operating cost", "running mean", "share of the total",
     # a tested change's story
-    "average gain (points)", "with the change", "today", "today's average",
+    "average gain (points)", "average change", "with the change", "today", "today's average",
     "no change",
     "availability (axis zoomed)",
     # marks and key words drawn inside the chart

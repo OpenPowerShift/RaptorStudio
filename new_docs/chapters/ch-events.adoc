@@ -19,7 +19,7 @@ default seed:
   0.9692 (hand 0.969515, 1 in 33); both 0.9849 (hand 0.98451, not quoted).
 - Hospital5Demand (start all three): 0.9978, SEM 0.00047, 22 failures,
   all transfers; System health Degraded 8.8 %. Exact 0.997973054 (GUI
-  0.99797, 1 in 490); ATS_Transfer criticality 0.987, starts 0.0133. Dual
+  0.997973, 1 in 490); ATS_Transfer criticality 0.987, starts 0.0133. Dual
   0.9997, exact 0.999473 (1 in 1,900); weekly 0.9978, exact 0.997997 (1
   in 500).
 - Hospital5Common (Common_Start 0.9994 after Any_Set): exact 0.997374 (1
@@ -179,19 +179,19 @@ The register asks for 1 in 1,000.
 A failed trial is down for its whole run length, 1 hour, since nothing
 happens after hour 0. So *Availability* equals *Reliability*, and *MDT*
 reads > 1 hours, the run length (the > says only that most trials had no
-outage). *MTBDE* and *MTBM* mean nothing, and nor does the Overview's
-"once every 29.67 hours of working time", since the failure is drawn at
+outage). *MTBDE* and *MTBM* mean nothing, since the failure is drawn at
 hour 0. Trust *Reliability*.
 
 To see the draws, select the *Event Log* tab. The log shows one trial at
-a time: choose it in the *Run* list.
+a time: choose it in the *Run* list. *Failed runs only* leaves the 326
+failed trials in the list.
 
 . Run 1 succeeded. Type *ATS_Transfer* in the *Filter* box. It has three
   rows: *Armed* (*Initialize*) and *Success* (*Fired*) at *0.000000*, and
   *Armed* (*End_sim*) at *1.000000*.
 . Clear the filter.
-. Choose *Run 8* in the *Run* list: on one core, the first trial that
-  failed. From the failure on, it shows these rows:
+. Tick *Failed runs only*. The log shows *Run 8*: on one core, the first
+  trial that failed. From the failure on, it shows these rows:
 
 [cols="2,2,3,3,6",options="header"]
 |===
@@ -229,8 +229,8 @@ The simulation is within 0.4 SE of it. Check it with the exact solver
 . Check that *Mode* is *Reliability — no repairs, R(t)*.
 . Click *Compute*.
 
-The *Summary* tab says *Reliability at 1 hours* *0.9681* (exactly
-0.96806). On the *Elements* tab (scroll right to *Criticality*),
+The *Summary* tab says *Reliability at 1 hours* *0.96806*. On the
+*Elements* tab,
 *Start_Lead* has a *Criticality* of *0.937*: in about
 94 % of the failed demands, the lead set has failed, and the demand would
 succeed if it alone had worked. *ATS_Transfer* has 0.061. Your first
@@ -290,8 +290,7 @@ PFD = 0.0020, about 1 in 490
 [start=4]
 . Select *Analyse → Analytical…*, and click *Compute*.
 
-The *Summary* tab says *0.99797*. On the *Elements* tab (scroll right to
-*Criticality*), *ATS_Transfer* has a *Criticality* of *0.987*. In about
+The *Summary* tab says *0.997973*. On the *Elements* tab, *ATS_Transfer* has a *Criticality* of *0.987*. In about
 99 % of the failed demands, ATS_Transfer has failed, and the demand
 would succeed if it alone had worked. Each start has 0.0133. The shares
 add to a little more than 100 %, as in <<ch-exact>>.
@@ -304,8 +303,7 @@ offers.
 . Close the *Analytical* window. Select *ATS_Transfer*, and set
   *Success probability* to **0.9995**. If asked, select *Discard results
   & edit*.
-. Select *Analyse → Analytical…*, click *Compute*, then select the
-  *Summary* tab.
+. Select *Analyse → Analytical…*, and click *Compute*.
 
 It says *0.999473*: about 1 in 1,900, if the starts fail
 independently. Weekly tests hardly matter now: with the starts at 0.985
@@ -331,10 +329,9 @@ Predict: does the dual controller still meet the line?
   edge of the canvas, select *View → Fit* (kbd:[Ctrl+0]).
 . On the *General* tab, set *Name* to **Common_Start** and *Success
   probability* to **0.9994**.
-. Select *Analyse → Analytical…*, click *Compute*, then select the
-  *Summary* tab.
+. Select *Analyse → Analytical…*, and click *Compute*.
 
-It says *0.99887*: about 1 in 890, which fails the line.
+It says *0.998873*: about 1 in 890, which fails the line.
 (Your model is `models/Hospital5Common.rbds` with *ATS_Transfer* at
 0.9995.) With β = 1 % it gives 1 in 1,210; with 5 %, 1 in 494. Weekly
 tests help again, since they find the hidden part of a common cause
@@ -555,8 +552,11 @@ year.
   one draw for each demand.
 ====
 
-=== Going further: the demand models from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/Hospital5Lead.rbds -j 1 --metrics Reliability
@@ -572,6 +572,7 @@ raptor fev models/Hospital5Demand.rbds --fail ATS_Transfer
   does.
 * An assistant changes an event with the MCP tool `update_element`
   (<<ch-mcp>>).
+====
 
 === What you learned
 

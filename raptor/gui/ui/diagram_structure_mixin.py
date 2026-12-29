@@ -34,13 +34,13 @@ from raptor.core.fileio.typed import (
     block_from_row, node_from_row, link_from_row, hier_from_row,
     cell_truthy,
 )
-from raptor.gui.ui import settings as app_settings
+from raptor.gui.ui import block_labels, settings as app_settings
 from raptor.gui.ui.diagram_common import (
     BLOCK_H,
     BLOCK_W,
     _safe_int,
 )
-from raptor.gui import link_insert
+from raptor.gui import i18n, link_insert
 from raptor.gui.ui.diagram_commands import (
     AddCmd,
     LayoutCmd,
@@ -1121,8 +1121,8 @@ class StructureMixin(_Base):
     def _refresh_node_badges(self) -> None:
         """The k/n badge inside every connect node on this level ("2/3":
         two of three incoming paths must be good), set or cleared. Called
-        on a rebuild, after a k edit and after any change to the links, so
-        the badge never shows an old k or n.
+        on a rebuild, after a k or phase edit and after any change to the
+        links, so the badge never shows an old k or n.
 
         Links are counted only where `connect_t_ref == "RBDNode"`: blocks,
         nodes and events are numbered separately, so a block sharing a
@@ -1136,9 +1136,11 @@ class StructureMixin(_Base):
             item = self._node_items.get(nid)
             if item is None or node.type_node != 2:
                 continue
-            n, k = incoming.get(nid, 0), node.good_paths
-            # One path, or a k that makes no sense yet: no badge.
-            item.set_label_text(f"{k}/{n}" if n > 1 and 1 <= k <= n else "")
+            item.set_label_text(
+                block_labels.node_badge(node, incoming.get(nid, 0),
+                                        getattr(self, "_label_phase", -1),
+                                        i18n.tr),
+                block_labels.node_phase_tip(node, i18n.tr))
 
     def _recount_link_ends(self) -> None:
         """Recompute In/Out and node n from the actual link rows.

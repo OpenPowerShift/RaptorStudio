@@ -491,11 +491,17 @@ class OutageRate:
     outages: int
     runs: int
     up_time: float
+    #: Every outage began at time 0 (an events-only diagram draws success or
+    #: failure at the start), so working time says nothing about how often.
+    at_start: bool = False
 
     @property
     def between(self) -> float | None:
-        """Working time per outage, or None when there was no outage."""
-        return self.up_time / self.outages if self.outages and self.up_time > 0 else None
+        """Working time per outage; None with no outage, or when every
+        outage began at time 0."""
+        if self.at_start or not self.outages or self.up_time <= 0:
+            return None
+        return self.up_time / self.outages
 
     #: Fewer outages than this and the rate is shown as rough.
     FEW = 10
@@ -506,7 +512,8 @@ class OutageRate:
 
     def to_dict(self) -> dict[str, Any]:
         """``{outages, runs, up_time, between, few}``: `between` is working
-        time per outage over every run (None with no outage)."""
+        time per outage over every run (None with no outage, or when every
+        outage began at time 0)."""
         return {"outages": self.outages, "runs": self.runs,
                 "up_time": self.up_time, "between": self.between, "few": self.few}
 
@@ -517,6 +524,10 @@ class OutageRate:
         if not self.outages:
             return (f"No system outage in {runs}: MTBDE is each run's length, "
                     "a floor, not a measured time between outages.")
+        if self.at_start:
+            return (f"System failed at time 0 in {self.outages:,} of {runs}, and at no "
+                    "other time: there is no time between outages to quote. "
+                    "Reliability is the figure to use.")
         between = self.between
         unit = f" {units}" if units else ""
         count = f"{self.outages:,} outage{'s' if self.outages != 1 else ''} in {runs}"
@@ -540,11 +551,16 @@ def pooled_outages(rows: Any) -> OutageRate | None:
         return None
     outages = 0
     up = 0.0
+    at_start = True
     for row in rows:
-        outages += int(_field(row, "num_system_failures") or 0)
+        failures = int(_field(row, "num_system_failures") or 0)
+        outages += failures
+        if failures > 1 or (failures and _field(row, "mttff") != 0.0):
+            at_start = False
         uptime = _field(row, "uptime")
         if uptime is None:
             length = float(_field(row, "ending_sim_time") or 0.0)
             uptime = length * (1 - float(_field(row, "red_percent") or 0.0) / 100)
         up += float(uptime)
-    return OutageRate(outages=outages, runs=len(rows), up_time=up)
+    return OutageRate(outages=outages, runs=len(rows), up_time=up,
+                      at_start=at_start and outages > 0)

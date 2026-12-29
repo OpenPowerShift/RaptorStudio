@@ -43,12 +43,15 @@ def matching(finding: Finding, ignored: Iterable[dict]) -> dict | None:
 
 
 def split(findings: Iterable[Finding], rbd: Any) -> tuple[list[Finding], list[Finding]]:
-    """(shown, ignored): `findings` with the dismissed ones taken out."""
+    """(shown, ignored): `findings` with the dismissed ones taken out. An
+    error is always shown: ignoring every finding of a rule because of its
+    warnings must not hide a model that cannot run."""
     ignored = entries(rbd)
     shown: list[Finding] = []
     hidden: list[Finding] = []
     for finding in findings:
-        (hidden if ignored and matching(finding, ignored) else shown).append(finding)
+        dismissed = finding.severity != "error" and matching(finding, ignored)
+        (hidden if dismissed else shown).append(finding)
     return shown, hidden
 
 

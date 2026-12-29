@@ -68,3 +68,59 @@ def test_every_number_heading_of_the_data_tables_exists(app) -> None:
             assert is_number_column(table, column) == (
                 name in data_tables._NUMBER_COLS), name
     assert names >= data_tables._NUMBER_COLS
+
+
+@pytest.mark.parametrize("order", [Qt.SortOrder.AscendingOrder,
+                                   Qt.SortOrder.DescendingOrder])
+def test_the_sort_arrow_stands_clear_of_a_right_aligned_heading(app, order) -> None:
+    """#783: the style drew it over the end of "Ave Flow"."""
+    from PySide6.QtGui import QImage
+    from raptor.gui.widgets.number_columns import SortHeader
+
+    def picture(sorted_by: int) -> tuple[QImage, int, int]:
+        table = _table()
+        table.setHorizontalHeader(SortHeader(table))
+        align_number_columns(table, (1, 2))
+        table.setSortingEnabled(True)
+        header = table.horizontalHeader()
+        header.setSortIndicator(sorted_by, order)
+        for column in range(3):
+            table.setColumnWidth(column, 120)
+        table.resize(500, 100)
+        image = header.viewport().grab().toImage()
+        ratio = image.devicePixelRatio()
+        return image, round(120 * ratio), round(240 * ratio)
+
+    plain, left, right = picture(0)
+    marked, _, _ = picture(1)
+    changed = [x for x in range(left + 2, right - 2) for y in range(plain.height())
+               if plain.pixel(x, y) != marked.pixel(x, y)]
+    assert changed, "no arrow was drawn"
+    assert max(changed) < left + (right - left) // 4
+
+
+def test_a_long_heading_is_elided_beside_its_arrow(app) -> None:
+    from PySide6.QtWidgets import QStyleOptionHeader
+    from PySide6.QtWidgets import QTableWidget as Table
+    from raptor.gui.widgets.number_columns import SortHeader
+    table = Table(1, 2)
+    header = SortHeader(table)
+    table.setHorizontalHeader(header)
+    table.setHorizontalHeaderLabels(["Name", "Delivered capacity fraction"])
+    align_number_columns(table, (1,))
+    table.setSortingEnabled(True)
+    header.setSortIndicator(1, Qt.SortOrder.AscendingOrder)
+    table.setColumnWidth(1, 80)
+    option = QStyleOptionHeader()
+    option.initFrom(header)
+    header.initStyleOptionForIndex(option, 1)
+    assert option.text.endswith("…")
+    assert table.horizontalHeaderItem(1).text() == "Delivered capacity fraction"
+
+
+def test_the_results_and_data_tables_use_that_heading(app) -> None:
+    from raptor.gui.ui.data_tables import DataTablesDock
+    from raptor.gui.widgets.number_columns import SortHeader
+    table = DataTablesDock._make_table(["ID", "Name"])
+    assert isinstance(table.horizontalHeader(), SortHeader)
+    assert table.horizontalHeader().sectionsClickable()

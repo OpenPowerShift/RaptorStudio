@@ -57,6 +57,16 @@ def registry(monkeypatch):
 
 # -- the registry ----------------------------------------------------------
 
+def test_a_version_opened_as_a_copy_is_listed_by_its_title(registry):
+    a, b = Fake("a.rbds"), Fake()
+    b._copy_of = ("Hillside", "Board approval")
+    open_models.register(a)
+    open_models.register(b)
+    label = open_models.others(a)[0].label
+    assert "Hillside" in label and "Board approval" in label
+    assert "Untitled" not in label
+
+
 def test_register_numbers_windows_and_lists_them_oldest_first(registry):
     a, b = Fake(), Fake()
     assert open_models.register(a) == 1

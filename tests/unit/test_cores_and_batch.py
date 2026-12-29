@@ -677,3 +677,43 @@ def test_a_spare_pool_sweep_runs(win, monkeypatch):
     assert all(not r.get("error") for r in d._job.results), d._job.results
     assert d._chart.x_label == "CRAC_Spares — Initial stock"
     assert win._rbd.section("SPARE_POOL_DATA").rows[0]["Stock"] == "3"
+
+
+def test_an_out_of_service_run_is_marked_wherever_its_results_are_read(win, monkeypatch):
+    """#721: only the Summary table's notes said it. The Overview, the Story
+    and Report Text had no word of it, the last status line said only
+    "Completed 20 runs successfully", and the model id was the same."""
+    from raptor.core.fileio import out_of_service
+    from raptor.gui import cores, out_of_service_text
+    monkeypatch.setattr(cores, "chosen", lambda: 1)
+    win._live_sim_action.setChecked(False)
+    win._run_count_spin.setValue(20)
+    win._run_count_spin.editingFinished.emit()
+
+    def run_it():
+        win._dirty = False
+        win._on_run()
+        _wait(lambda: not win._run_in_progress)
+        return win._results._manifest["model_hash"], win.statusBar().currentMessage()
+
+    built, status = run_it()
+    results = win._results
+    assert "out of service" not in status and results._scope_banner.isHidden()
+    bid = int(float(win._rbd.sections["BLOCK_DATA"].rows[1]["ID"]))
+    out_of_service.set_state(win._rbd, "block", bid, "cut")
+    with monkeypatch.context() as patch:        # in the window's language
+        patch.setattr(out_of_service_text, "_state", lambda _state: "getrennt")
+        _cut, status = run_it()
+        assert "(getrennt) out of service" in status
+        assert "(getrennt)" in results._scope_banner.text()
+    cut, status = run_it()
+    assert "Completed 20 runs" in status and "(cut) out of service" in status
+    assert not results._scope_banner.isHidden()
+    assert "Out of service:" in results._scope_banner.text()
+    story = results._story_page._story
+    assert story.findings[0].rule == "S-RUN-003"
+    assert cut != built
+    out_of_service.set_state(win._rbd, "block", bid, None)
+    again, status = run_it()
+    assert again == built and "out of service" not in status
+    assert results._scope_banner.isHidden()

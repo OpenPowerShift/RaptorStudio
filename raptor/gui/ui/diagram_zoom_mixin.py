@@ -55,6 +55,46 @@ class ZoomMixin(_Base):
         zoom_changed: Any
         def enter_level(self, hier_id: int) -> Any: ...
 
+    def _fit_clear_of_legend(self, content: QRectF) -> None:
+        """Fit *content* in the canvas, above the state legend when the
+        plain fit would put some of it behind the strip."""
+        width, height = self.viewport().width(), self.viewport().height()
+        strip = self._legend_strip()
+        if strip and height > 2 * strip and not content.isEmpty():
+            scale = min(width / content.width(), height / content.height())
+            if (height - content.height() * scale) / 2 < strip:
+                scale = min(width / content.width(),
+                            (height - strip) / content.height())
+                content = content.adjusted(0, 0, 0, strip / scale)
+        self.fitInView(content, Qt.AspectRatioMode.KeepAspectRatio)
+        self._clamp_zoom_scale()
+
+    def _legend_strip(self) -> int:
+        """The height the state legend takes along the bottom of the canvas,
+        0 while it is hidden."""
+        legend = getattr(self, "_state_legend", None)
+        if legend is None or legend.isHidden():
+            return 0
+        return max(0, self.viewport().geometry().bottom() + 1 - legend.y())
+
+    def make_room_for_legend(self) -> None:
+        """The state legend has just appeared: fit again if the canvas still
+        shows the whole level as it was fitted and the legend is over some
+        of it. A view the user zoomed or panned stays where it is."""
+        content = getattr(self, "_content_rect", None)
+        strip = self._legend_strip()
+        if self._user_zoomed or not content or not strip:
+            return
+        shown = self.mapFromScene(content).boundingRect()
+        canvas = self.viewport().rect()
+        # The padding may lap over the edge by a pixel; a pan is more.
+        if not canvas.adjusted(-3, -3, 3, 3).contains(shown):
+            return
+        if shown.bottom() > canvas.bottom() - strip:
+            self._fit_clear_of_legend(content)
+            self._apply_lod()
+            self._notify_zoom()
+
     def _notify_zoom(self) -> None:
         """Tell the window the canvas percentage changed (zoom chips)."""
         self.zoom_changed.emit(self.zoom_percent())
@@ -84,17 +124,17 @@ class ZoomMixin(_Base):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        # Before the fit, which leaves room for it.
+        legend = getattr(self, "_state_legend", None)
+        if legend is not None:
+            legend.reposition()
         # Only auto-fit while the user hasn't taken over the zoom. Fits
         # the content rect, never the world (the scene rect extends far
         # beyond the model for panning).
         if not self._user_zoomed and getattr(self, "_content_rect", None):
-            self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
-            self._clamp_zoom_scale()
+            self._fit_clear_of_legend(self._content_rect)
             self._notify_zoom()
         self._apply_lod()
-        legend = getattr(self, "_state_legend", None)
-        if legend is not None:
-            legend.reposition()
 
     def zoom_percent(self) -> int:
         return round(self.transform().m11() * 100)
@@ -116,8 +156,7 @@ class ZoomMixin(_Base):
     def reset_zoom(self):
         self._user_zoomed = False
         if getattr(self, "_content_rect", None):
-            self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
-            self._clamp_zoom_scale()
+            self._fit_clear_of_legend(self._content_rect)
         self._apply_lod()
         self._notify_zoom()
 

@@ -16,7 +16,7 @@ The dialog is modeless: it stays open while you work.
 
 |*Scope* |choice |Limits *Block* to one hierarchy and the blocks inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
 |*Block* |choice |The block that a ready-made change applies to. Type part of a name to find it. Opens on the block selected on the canvas, when there is one.
-|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more crew, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
+|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more unit of a resource, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
 |*Add scenario* |button |Adds a scenario named `<block>: <change>`, with that change filled in.
 |*Add blank* |button |Adds an empty scenario called `Scenario` to type changes into.
 |*Remove* |button |Removes the selected scenario from the list. The model is not changed.
@@ -24,12 +24,13 @@ The dialog is modeless: it stays open while you work.
 |*Changes (separate with ;)* |text |What to change and its new value, as `kind:name.setting=value`. The same text `raptor set` takes: `block:Pump_A.stock=3`, `pool:Seals.stock=6`, `resource:Fitters.units=2`. Separate several changes with `;`. Hover a heading for examples.
 |*Trials* |number |Trials for Base and for every scenario, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
 |*Scenario* |read-only |In the results table: `Base` first, then each scenario in list order.
-|*Availability* |read-only |Mean availability over the trials, as a percentage.
-|*Change vs Base* |read-only |The scenario's availability minus Base's availability, in percentage points, with its standard error. `+0.40 pts ± 0.05` takes 99.35 % to 99.75 %.
-|*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors.
-|*Mean downtime change* |read-only |Mean downtime per trial minus Base's. The heading adds the model's time unit when it has one. A negative value is less downtime.
+|*Metric* |choice |The measure that the table, the sentence and *Copy* use to judge the scenarios. A new choice does not need a new run. It starts at the measure that answers the model's question: *Delivered capacity fraction* for a capacity model, *Reliability* for a model with a mission phase or with events only, *Availability* for other models. Available after a run.
+|*Availability* |read-only |The mean of the chosen measure over the trials. The heading has the name of the measure.
+|*Change vs Base* |read-only |The scenario's value minus Base's value, ± 2 standard errors (about 95 %). A fraction changes in percentage points: `+0.40 pts ± 0.10` takes 99.35 % to 99.75 %.
+|*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors. If each trial can only pass or fail, an exact sign test sets an upper limit on this chance, because a few changed trials are not proof.
+|*Change in time down per outage* |read-only |The mean time down per outage minus Base's, ± 2 standard errors. The heading adds the model's time unit when it has one. A negative value is shorter outages. A trial without an outage has no such time; the standard error allows for these trials.
 |*Help* |button |Opens this section. *F1* opens it too.
-|*Copy* |button |Puts the whole comparison on the clipboard as text. Disabled until a run finishes.
+|*Copy* |button |Puts the whole comparison on the clipboard as text, with every measure of each scenario and the chosen one first. Each ± is 2 standard errors, as in the table. Disabled until a run finishes.
 |*Play before and after* |button |Plays the selected scenario as a story. See <<dialog-before-and-after,Before and After>>. Disabled for Base, for a scenario that did not run or made no difference, and for a stopped study.
 |*Run* |button |Runs Base and every scenario on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
@@ -43,11 +44,19 @@ the time left. *Stop* ends the study early: the rows that finished stay
 visible, the bar reads `Stopped: partial results`, and the caption starts
 `Stopped before the end`.
 
-*Apply* writes only the selected row. It is disabled for Base, for a row that
+*Apply* writes only the selected row. The two tables have one selection: a click
+on a scenario selects its result, and a click on a result selects its scenario.
+If you edit a scenario after the run, its result is no longer selected; run
+again to measure the new change.
+*Apply* is disabled for Base, for a row that
 did not run, for a row whose change made no difference, and for every row of a
 stopped study. The status bar confirms the write, and the caption adds that
 *Edit ▸ Undo* takes it back and that the other rows were measured before this
 change.
+
+The sentence above the table names a scenario as better only if its change is
+clear of the run-to-run noise: more than 2 standard errors from zero. If the
+trials cannot separate the best two scenarios, the sentence says so.
 
 No model open: the caption reads `Open a model first.` No scenario: it reads
 `Add a scenario first: pick a block and a change, or Add blank and type one.`
@@ -74,6 +83,13 @@ applied a change in this one.
 == Recommend changes
 
 *Analyse ▸ Recommend…* finds the blocks that cause the most system downtime.
+With capacity analysis on, it finds the blocks that lose the most capacity
+instead, and judges each change on the delivered capacity fraction. Flow that
+is lost with every element up, for example at night in a solar farm, is not
+counted against a block. In a model with a mission phase, it finds the blocks
+that start the most outages in the mission phases, and judges each change on
+Reliability, as <<dialog-what-if,What If>> does.
+
 For each block, it proposes one change that acts on the cause of that block's
 outages, and it tests every change against the model with paired trials. The
 dialog is modeless and its title reads `Recommend changes`.
@@ -82,14 +98,14 @@ dialog is modeless and its title reads `Recommend changes`.
 |===
 |Control |Kind |What it does
 
-|*Top drivers* |number |How many of the largest downtime drivers get a change, 1 to 20, default 3.
+|*Top drivers* |number |How many of the largest drivers get a change, 1 to 20, default 3.
 |*Trials* |number |Trials for Base and for every change, paired. Starts at the model's run count, at least 2.
-|*Material gain* |number |The smallest gain in availability that the dialog calls `clearly helps`, 0 to 100 %, to three decimals, in steps of 0.05. The default, shown as `5 % of downtime`, means a change that removes 5 % of the model's downtime. A gain below this threshold is reported as `helps a little`.
+|*Material gain* |number |The smallest gain that the dialog calls `clearly helps`, in the measure that the changes are judged on, 0 to 100 %, to three decimals, in steps of 0.05. The default, shown as `5 % of the loss`, means a change that removes 5 % of the downtime, of the failed missions in a model with a mission phase, or of the lost capacity that a change could win back. A gain below this threshold is reported as `helps a little`.
 |*Change* |read-only |The proposed change, named after what it does to the cause, for example `Pump: halve the repair time`. Hover the row for the exact `PATH=VALUE` change and why it was tried.
 |*Measured effect* |read-only |The verdict from the paired comparison: `clearly helps`, `helps a little`, `may help; run more trials`, `no measurable gain`, `makes it worse`, `no data`, or `error`.
-|*Availability gain* |read-only |The paired gain in availability, in percentage points, plus or minus its standard error, with the chance that the change is really better in brackets.
+|*Availability gain*, *Reliability gain* or *Delivered capacity gain* |read-only |The paired gain in the measure that the verdicts use, in percentage points, ± 1 standard error, with the chance that the change is really better in brackets.
 |*Downtime a run* |read-only |Downtime saved per run, for example `2.19 hours less a run`, or `unchanged`.
-|*Cost* |read-only |The unit cost, stored in the model as `<amount> a unit`, and any change in run cost as `run cost +<amount>`. When the model has no price for the change, the cell names the missing price, for example `no spare cost in the model`.
+|*Cost* |read-only |The unit cost, stored in the model as `<amount> a unit`, and any change in run cost as `run cost +<amount> ± <1 standard error>`. A change smaller than about 2 standard errors is noise. When the model has no price for the change, the cell names the missing price, for example `no spare cost in the model`.
 |*Apply* |button |Writes the selected change into the model as one undo step.
 |*Copy* |button |Puts the whole result on the clipboard as text.
 |*Play before and after* |button |Plays the selected change as a story. See <<dialog-before-and-after,Before and After>>.
@@ -114,8 +130,9 @@ error cannot be applied.
 [NOTE]
 ====
 No verdict weighs cost. `clearly helps` means the gain is real at 95 %
-confidence across the changes tested together, and removes at least the
-material share of downtime. It does not mean the change is worth its price, so
+confidence across the changes tested together, and is at least the
+*Material gain*. A real gain is more than 2 standard errors from zero. The
+caption under the table gives the rule and says what each ± is. It does not mean the change is worth its price, so
 weigh each gain against the cost column yourself. The best measured effect is
 also a little optimistic: a rerun often shows slightly less.
 ====
@@ -136,7 +153,7 @@ input, widest swing first. The dialog is modeless.
 |Control |Kind |What it does
 
 |*Metric* |choice |The value the bars measure: *Availability* (the default), *Mean downtime*, *Time between outages*, or *Delivered capacity fraction*. It also decides which end of a bar is better.
-|*Inputs* |number |How many inputs to vary, 1 to 60, default 10. The likeliest downtime causes come first. They are ranked by the downtime in the last run when the model has results, and otherwise by each block's own failure and repair data.
+|*Inputs* |number |How many inputs to vary, 1 to 60, default 10. The likeliest downtime causes come first. They are ranked by the downtime in the last run when the model has results (by the lost capacity, when that run measured it), and otherwise by each block's own failure and repair data.
 |*Trials* |number |Trials for Base and for each end of every input, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
 |*Bar row* |chart |One input per row, named at the left. Select a row to choose the input that *Apply the better end* writes. The bar starts at the base result in the middle of the chart.
 |*low* and *high* |read-only |Each bar is tagged with the end it shows. The light bar is the input at its low value; the dark bar at its high value. The shade says which end, not whether it is good.
@@ -352,9 +369,10 @@ title says `The gain is real`, `It makes things worse`, or `Too close to call`.
 . *What you could promise*: the value that each share of the runs reached,
 before and after. Left out below 10 runs.
 
-The measure is the delivered capacity fraction when the run includes capacity analysis,
-and availability otherwise. The verdict allows for the number of changes tested
-together, because the more you test, the more likely one looks good by luck.
+The measure is the one that the study judges the change on: in What If, the
+choice in *Metric*. The verdict is the same as in the table of the study. In
+Recommend, it allows for the number of changes tested together, because the
+more you test, the more likely one looks good by luck.
 A cost is quoted only when the model has one.
 
 The story compares averages and spreads. It does not match one run of today's

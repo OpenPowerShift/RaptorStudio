@@ -37,7 +37,7 @@ def test_gauge4_summary_cards():
     shown = (card_number(result["reliability"], "probability"),
              card_number(result["mttf"]) + " hours",
              card_number(result["bx"]["10"]) + " hours")
-    assert shown == ("0.8564", "11,040 hours", "1,509 hours")
+    assert shown == ("0.856449", "11,040 hours", "1,509 hours")
     for text in shown:
         assert text in CHAPTER
     assert result["bdd_nodes"] == 16 and "16 nodes" in CHAPTER

@@ -13,6 +13,7 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtGui import QColor, QPixmap
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 
@@ -243,3 +244,37 @@ def test_app_main_shows_window_only_after_splash_closes(
                splash_fade_ms=10) == 0
     assert order == ["splash_closed", "window_shown"], \
         "the main window must not show until the splash has closed"
+
+
+@pytest.mark.parametrize("extra", ["recovery", "broken"])
+def test_a_startup_dialog_opens_over_the_window_not_behind_it(
+        qapp, monkeypatch, logo_path, tmp_path, extra):
+    """The recovery offer and "Open Failed" came up while the splash still
+    hid the window; the window then opened on top of them."""
+    import raptor.gui.ui.splash as splash_mod
+    from raptor.gui import app as gui_app
+    from raptor.gui.ui.main_window import MainWindow
+    monkeypatch.setattr(splash_mod, "LOGO_PATH", logo_path)
+    seen = []
+    monkeypatch.setattr(MainWindow, "_check_recovery",
+                        lambda self: seen.append(("recovery", self.isVisible())))
+    monkeypatch.setattr(MainWindow, "_open_path",
+                        lambda self, _p: seen.append(("broken", self.isVisible())))
+    windows = []
+    show = MainWindow.show
+    monkeypatch.setattr(MainWindow, "show",
+                        lambda self: (windows.append(self), show(self))[1])
+
+    def run(_app):
+        QTest.qWait(gui_app.RECOVERY_CHECK_MS + 200)
+        return 0
+    monkeypatch.setattr(gui_app, "_run", run)
+    argv = ["raptor.gui.app"] + ([str(tmp_path / "x.rbds")]
+                                 if extra == "broken" else [])
+    try:
+        # longer than the old 600 ms timer
+        assert gui_app.main(argv, splash_delay_ms=700, splash_fade_ms=10) == 0
+        assert (extra, True) in seen and all(visible for _, visible in seen)
+    finally:
+        for window in windows:
+            window.close()

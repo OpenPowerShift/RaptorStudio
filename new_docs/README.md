@@ -22,6 +22,10 @@ Raptor 7 workbook: new structure, new examples, new model files. Written in Simp
                          order. Answers live in each chapter, in a
                          [%collapsible] block under the questions they
                          answer; there is no separate answer key.
+                         Command-line examples beside a desktop
+                         task are in a [%collapsible] block too,
+                         titled "From the command line". ch-cli,
+                         which teaches the command line, shows them.
     models/*.rbds        27 tutorial models (Lantern1, Espresso1, Drone1,
                          EspressoDep1, FinaleShow1, CarWash1, Laundromat1,
                          Toaster_Fixed/Expo/Weibull, Vendo1, TacoTruck1,

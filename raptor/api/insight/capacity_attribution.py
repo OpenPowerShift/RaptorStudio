@@ -69,6 +69,11 @@ MAX_CACHED_MODELS = 8
 
 _STANDALONE_CACHE: OrderedDict[str, dict[Key, float]] = OrderedDict()
 
+CEILING_NOTE = (
+    "Some flow is lost even with every element up (a phase that delivers "
+    "less, or a capacity below the generated flow). No element causes that "
+    "part; it is shown as '(no single element)'.")
+
 CAPACITY_LABEL = "Working out which element loses the capacity"
 STANDALONE_LABEL = "Working out each element's own capacity contribution"
 
@@ -92,6 +97,9 @@ class CapacityRun:
     standalone_of: Callable[[Key], float] | None = None
     #: Caveats for the result: a phased model, a missing standalone map...
     notes: tuple[str, ...] = ()
+    #: Flow delivered with every element up, by phase name (None: a model
+    #: without phases, and phase 1). See `flow_ceilings`.
+    ceilings: Mapping[str | None, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -103,6 +111,8 @@ class TrialCapacity:
     span: float = 0.0
     lost_energy: float = 0.0
     delivered_energy: float = 0.0
+    #: the part of `lost_energy` no element can win back (`flow_ceilings`)
+    unreachable_energy: float = 0.0
     by_element: dict[Key, float] = field(default_factory=dict)
     by_cause: dict[str, float] = field(default_factory=dict)
     #: each element's lost energy split by what caused it
@@ -148,6 +158,8 @@ class CapacityTracker:
         self.standalone_of = run.standalone_of
         self.dependencies = dict(run.dependencies)
         self.marginal_fn = run.marginal
+        self.ceilings = run.ceilings
+        self.enter_phase(None)
         self.out.standalone = dict(self.standalone)
         points = sorted((float(t), float(f)) for t, f in run.flow_points)
         self._points = points
@@ -171,6 +183,11 @@ class CapacityTracker:
         self._marginal_failed = False
 
     # ---- time ------------------------------------------------------------
+    def enter_phase(self, name: str | None) -> None:
+        """From here on the model can carry what phase `name` lets it."""
+        self._ceiling = min(self.generated,
+                            self.ceilings.get(name, self.generated))
+
     def advance(self, to: float, down: Mapping[Key, int],
                 state: Mapping[Key, str]) -> None:
         """Book the loss from the previous call up to `to`."""
@@ -206,9 +223,18 @@ class CapacityTracker:
         loss_rate = max(0.0, self.generated - delivered)
         if loss_rate <= 0.0:
             return
-        lost = loss_rate * dt
-        self.out.lost_energy += lost
-        self._allocate(lost, loss_rate, down, state, lo, end)
+        self.out.lost_energy += loss_rate * dt
+        # What the model cannot carry with everything up is no element's
+        # loss: a solar farm lost each night to the panels being washed.
+        beyond = min(loss_rate, self.generated - self._ceiling)
+        if beyond > 0.0:
+            self.out.unreachable_energy += beyond * dt
+            self._add(SYSTEM_KEY, beyond * dt, "other")
+            self.out.note(CEILING_NOTE)
+            loss_rate -= beyond
+            if loss_rate <= 1e-9 * self.generated:
+                return
+        self._allocate(loss_rate * dt, loss_rate, down, state, lo, end)
 
     # ---- sharing ---------------------------------------------------------
     def _weight(self, key: Key) -> float:
@@ -347,7 +373,7 @@ class CapacityTracker:
                         "state, so the loss was shared proportionally instead.")
                     self._marginal_failed = True
                 return None
-            loss_without = max(0.0, self.generated - delivered)
+            loss_without = max(0.0, self._ceiling - delivered)
             shares[key] = max(0.0, loss_rate - loss_without)
         if sum(shares.values()) <= 0.0:
             if not self._marginal_failed:
@@ -435,6 +461,35 @@ def flow_generated_of(rbd: Any) -> float:
         return max(0.0, float(sec.rows[0].get("flowGenerated", 0) or 0))
     except (TypeError, ValueError):
         return 0.0
+
+
+def flow_ceilings(rbd: Any) -> dict[str | None, float]:
+    """The flow the model delivers with every element up, by phase name.
+
+    None stands for phase 1, and for a model without phases. From the
+    Failure Effects View: no simulation and no random draw. Empty when the
+    model cannot be opened there; the whole loss is then the elements'."""
+    from raptor.api.insight.attribution import FIRST_PHASE, model_phases
+    from raptor.core.engine.fev import FevSession
+
+    out: dict[str | None, float] = {}
+    try:
+        session = FevSession(rbd)
+        session.refresh_all()
+        names = [str(p["name"]) for p in model_phases(rbd) or ()]
+        for number, name in enumerate(names or [FIRST_PHASE], start=1):
+            if number > 1:
+                session.goto_phase(number)
+            capacity = session.capacity()
+            if capacity is None:
+                return {}
+            # two phases can share a name: the more generous one stands
+            out[name] = max(out.get(name, 0.0), float(capacity["delivered"]))
+            if number == 1:
+                out[None] = out[FIRST_PHASE] = out[name]
+    except Exception:  # noqa: BLE001 - an unrunnable model has no ceiling
+        return {}
+    return out
 
 
 def capacity_analysis_on(rbd: Any) -> bool:
@@ -818,6 +873,7 @@ def capacity_runs(
     rule, standalone, standalone_of, marginal, notes = _capacity_plan(
         rbd, rule, abort, standalone)
     dependencies = dependencies_of(rbd)
+    ceilings = flow_ceilings(rbd)
     out = []
     for run in parsed:
         points = tuple(zip(run["t"], run["flow"], strict=False))
@@ -825,7 +881,7 @@ def capacity_runs(
             flow_points=points, generated=generated,
             standalone=dict(standalone), dependencies=dependencies,
             rule=rule, marginal=marginal, standalone_of=standalone_of,
-            notes=tuple(notes)))
+            notes=tuple(notes), ceilings=ceilings))
     return out
 
 
@@ -871,14 +927,15 @@ class CapacityFold:
             rule, standalone, standalone_of, marginal, notes = _capacity_plan(
                 self.rbd, self.rule, self.abort, self._standalone_in)
             self._plan = (rule, standalone, standalone_of, marginal, notes,
-                          dependencies_of(self.rbd))
-        rule, standalone, standalone_of, marginal, notes, dependencies = self._plan
+                          dependencies_of(self.rbd), flow_ceilings(self.rbd))
+        (rule, standalone, standalone_of, marginal, notes, dependencies,
+         ceilings) = self._plan
         return CapacityRun(
             flow_points=tuple(zip(run["t"], run["flow"], strict=False)),
             generated=self.generated,
             standalone=dict(standalone), dependencies=dependencies,
             rule=rule, marginal=marginal, standalone_of=standalone_of,
-            notes=tuple(notes))
+            notes=tuple(notes), ceilings=ceilings)
 
 
 def _capacity_plan(
@@ -1062,6 +1119,7 @@ def aggregate_capacity(
         "generated": entries[0].generated,
         "lost_energy": _stat(total),
         "delivered_energy": _stat([c.delivered_energy for c in entries]),
+        "unreachable_energy": _stat([c.unreachable_energy for c in entries]),
         "elements": rows,
         "causes": causes,
         "notes": notes,

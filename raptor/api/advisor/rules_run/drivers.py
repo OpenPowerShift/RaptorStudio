@@ -152,6 +152,49 @@ def _held_after(ctx: RunContext, row: dict) -> tuple[float, str, str] | None:
     return float(best["share"]), str(best["element"]), str(best["cause"])
 
 
+#: An element out for less than this share of a standby's outages is not
+#: named as what it was covering.
+OUTLASTED_SHARE = 0.10
+
+
+def _outlasted(ctx: RunContext, row: dict) -> str | None:
+    """The advice for a standby with a limited life (a battery): its outages
+    are the ones of the elements it covers that lasted longer than it can
+    carry the load, so "shorter repairs" was the wrong lever."""
+    others = row.get("outlasted_by")
+    if not others:
+        return None
+    from raptor.api.insight.outage_holder import limited_standbys
+    node = limited_standbys(ctx.rbd).get((str(row["kind"]), int(row["id"])))
+    if node is None:
+        return None                    # changed since the run
+    covered: set[tuple[str, int]] = set()
+    todo = [node]
+    while todo:                        # everything that feeds the node
+        for source in ctx.inputs_of(*todo.pop()):
+            if source not in covered:
+                covered.add(source)
+                todo.append(source)
+    names = [str(o["element"]) for o in others
+             if (o["kind"], o["id"]) in covered and o["share"] >= OUTLASTED_SHARE]
+    if not names:
+        return None
+    name = row["name"]
+    share = text.fmt_pct(_share(row))
+    if len(names) == 1:
+        return (f"{name} starts {share} of the system downtime, but as "
+                f"a standby with a limited life: it ran out while {names[0]} "
+                f"was down. Fewer or shorter outages there, or a longer life for {name}, "
+                "help most. Its repair time (for a battery, its recharge) is time "
+                "in which it cannot take over.")
+    # "while Feeder or Alt was down" read as either one alone
+    return (f"{name} starts {share} of the system downtime, but as "
+            f"a standby with a limited life: it ran out while these were down: "
+            f"{', '.join(names)}. Fewer or shorter outages there, or a longer life for "
+            f"{name}, help most. Its repair time (for a battery, its recharge) is time "
+            "in which it cannot take over.")
+
+
 @rule("R-DRV-002", title="Where a top contributor's time goes",
       category="drivers", basis="statistical", severity="advice", needs=("model", "run"))
 def main_cause(ctx: RunContext) -> Iterable[Finding]:
@@ -191,6 +234,7 @@ def main_cause(ctx: RunContext) -> Iterable[Finding]:
                        f"downtime. {name} alone does not stop the system, but for "
                        f"{text.fmt_pct(part_held)} of that time {other} was out too, "
                        f"{what}.")
+        message = (_outlasted(ctx, row) if cause == "repair" else None) or message
         yield Finding(
             rule="R-DRV-002", severity="advice", category="drivers",
             title="Where a top contributor's time goes",
@@ -307,7 +351,9 @@ def _capacity_rows(ctx: RunContext) -> list[dict]:
                 for e in attribution.get("elements") or []}
     rows = []
     for row in (attribution.get("capacity") or {}).get("elements") or []:
-        if (row.get("share", {}).get("mean") or 0.0) <= 0.0:
+        # flow no element could have delivered (a solar farm's nights) has
+        # no element to name
+        if (row.get("share", {}).get("mean") or 0.0) <= 0.0 or row["kind"] == "system":
             continue
         merged = dict(row)
         merged["dtci"] = (downtime.get((row["kind"], row["id"])) or {}).get(
@@ -334,7 +380,7 @@ def delivered_fraction(ctx: RunContext) -> Iterable[Finding]:
     yield Finding(
         rule="R-CAP-101", severity="info", category="capacity",
         title="Some demand is not delivered",
-        message=(f"The runs delivered {text.fmt_pct(mean)} of the flow asked "
+        message=(f"The runs delivered {text.fmt_avail(mean)} of the flow asked "
                  f"for; {top['name']} loses the most capacity "
                  f"({text.fmt_pct(top['share']['mean'] or 0.0)} of the loss)."),
         why="Delivered capacity fraction is mean delivered flow divided "
@@ -353,6 +399,13 @@ def delivered_fraction(ctx: RunContext) -> Iterable[Finding]:
 def capacity_vs_downtime(ctx: RunContext) -> Iterable[Finding]:
     """The many-parallel-units case from issue #256: an element can be down
     for a long time and cost little flow, or the other way round."""
+    capacity = (ctx.attribution or {}).get("capacity") or {}
+    lost, beyond = (float((capacity.get(key) or {}).get("mean") or 0.0)
+                    for key in ("lost_energy", "unreachable_energy"))
+    if beyond > 0.05 * lost:
+        # every element's share is small beside a loss that is no element's,
+        # so a small share says nothing about the element
+        return
     for row in _capacity_rows(ctx)[:5]:
         cap = row["share"]["mean"] or 0.0
         time = row["dtci"]["mean"] or 0.0
@@ -406,7 +459,7 @@ def availability_overstates(ctx: RunContext) -> Iterable[Finding]:
         rule="R-CAP-103", severity="warning", category="capacity",
         title="Availability overstates the service delivered",
         message=(f"Availability is {text.fmt_avail(mean_a)} but only "
-                 f"{text.fmt_pct(mean_c)} of the capacity is delivered"
+                 f"{text.fmt_avail(mean_c)} of the capacity is delivered"
                  + (f"; {top['name']} loses the most." if top else ".")),
         why="A system can be 'up' while delivering less than the demand: "
             "capacity analysis measures the flow that actually arrives, not "

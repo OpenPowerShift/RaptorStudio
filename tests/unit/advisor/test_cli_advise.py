@@ -174,3 +174,60 @@ def test_ignore_refuses_an_unknown_rule(capsys, tmp_path):
 def test_restoring_what_was_not_ignored_warns(capsys, tmp_path):
     code, _, err = run_cli(capsys, "advise", flawed(tmp_path), "--restore", "M-STR-002")
     assert code == X.OK and "was not ignored" in err
+
+
+# ---- #776: a warning the model ignores is not counted -----------------------------
+
+IGNORE = {"rule": "M-VAL-000", "target": "block:1", "reason": "autonomy, then recharge"}
+
+
+def _short_life(tmp_path, *, ignored=()):
+    """One block whose life is shorter than its repair (a validation
+    warning), with the given entries in the model's ignore list."""
+    rbd = build.build_from_spec(series_spec(block(
+        "Battery", fail_dist="Fixed", fail_params=[3, 0, 0],
+        repair_dist="Fixed", repair_params=[48, 0, 0])))
+    if ignored:
+        rbd.advisor = {"ignored": list(ignored)}
+    path = tmp_path / "battery.rbds"
+    save_rbds(rbd, str(path))
+    return str(path)
+
+
+def test_validate_does_not_count_an_ignored_warning_but_says_so(capsys, tmp_path):
+    code, out, _ = run_cli(capsys, "validate", _short_life(tmp_path), "--strict")
+    assert code == X.INVALID and "1 warning(s)" in out and "ignored" not in out
+
+    path = _short_life(tmp_path, ignored=[IGNORE])
+    code, out, _ = run_cli(capsys, "validate", path, "--strict")
+    assert code == X.OK
+    assert "0 error(s), 0 warning(s) (1 more ignored in the model)" in out
+    assert "  ignored: Block 1 'Battery': mean life" in out
+    _, out, _ = run_cli(capsys, "validate", path, "-f", "json")
+    result = json.loads(out)["results"][0]
+    assert result["warnings"] == [] and len(result["ignored"]) == 1
+
+
+def test_run_does_not_repeat_an_ignored_warning(capsys, tmp_path):
+    _, out, err = run_cli(capsys, "run", _short_life(tmp_path), "-n", "2",
+                          "-o", str(tmp_path / "a"))
+    assert "mean life" in out + err
+    code, out, err = run_cli(
+        capsys, "run", _short_life(tmp_path, ignored=[IGNORE]), "-n", "2",
+        "--strict", "-o", str(tmp_path / "b"))
+    assert code == X.OK and "mean life" not in out + err
+
+
+def test_ignoring_the_whole_rule_never_hides_an_error():
+    from raptor.api.advisor import advise_model
+    from raptor.api.validate import issues, split_ignored
+    rbd = build.build_from_spec(series_spec(block("A")))
+    rbd.sections["NODE_DATA"].rows[1]["KofN"] = "5"
+    rbd.sections["LINK_DATA"].rows.pop()
+    errors = [i for i in issues(rbd) if i.severity == "error"]
+    assert errors
+    rbd.advisor = {"ignored": [{"rule": "M-VAL-000", "target": "", "reason": "x"}]}
+    counted, ignored = split_ignored(issues(rbd), rbd)
+    assert [i for i in counted if i.severity == "error"] == errors
+    assert all(i.severity == "warning" for i in ignored)
+    assert any(f.rule == "M-VAL-000" and f.severity == "error" for f in advise_model(rbd))

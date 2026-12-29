@@ -77,7 +77,7 @@ def open_model(path: str) -> CallToolResult:
     edits, so the desktop Version History of that file shows them
     (`list_versions`, `snapshot_version`).
     """
-    path = context.require_relative_path(path)
+    path = context.require_relative_path(path, reads=True)
     ws = context.workspace()
     resolved = _resolve_model_path(path)
     result = ws.open_model(resolved)
@@ -165,7 +165,7 @@ def _allowed_file(path: str, name: str) -> Path | None:
 
     Same boundary as `open_model`: a relative path, resolved under an allowed
     root, and a file outside them answers like one that does not exist."""
-    path = context.require_relative_path(path, name)
+    path = context.require_relative_path(path, name, reads=True)
     roots = [context.workspace().root, *context.allowed_read_dirs()]
     for root in roots:
         try:
@@ -276,7 +276,7 @@ def export_awb(model_id: str, path: str, dry_run: bool = False,
     The report names substituted, partially mapped and dropped features.
     `dry_run=true` writes nothing, not even `normalize_out`.
     `sidecar=true` also writes a `<name>.awb.raptor.json` beside the file
-    with RAPTOR-only metadata.
+    that holds the whole RAPTOR model, comments and tags included.
     `normalize_out` writes a reduced RAPTOR model carrying only what the AWB
     file represents; that reduced copy is what gets exported.
     """
@@ -318,9 +318,9 @@ def import_awb(path: str) -> CallToolResult:
     """Open an Isograph Availability Workbench .awb project as a model.
 
     The report names the AWB features RAPTOR does not import.  A matching
-    `.awb.raptor.json` sidecar, when present and unchanged, restores
-    RAPTOR-only metadata (rates, formulas, triggers, shape annotations,
-    dependencies and costs).
+    `.awb.raptor.json` sidecar restores the whole RAPTOR model.  When the
+    .awb was changed after the export, its values win: the sidecar is not
+    used, and the report warns about it.
     """
     context.require_write()
     ws = context.workspace()
@@ -545,7 +545,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
     ws = context.workspace()
     from raptor.api.build import build_from_spec
     from raptor.api.limits import MAX_SPEC_BYTES
-    from raptor.api.validate import issues
+    from raptor.api.validate import issues, split_ignored
 
     import json as _json
     spec = _choose_spec(spec, spec_path)
@@ -569,7 +569,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
 
     validation: dict[str, Any] | None = None
     if validate_model:
-        found = issues(rbd)
+        found, _ignored = split_ignored(issues(rbd), rbd)
         validation = {
             "errors": [str(e) for e in found if e.severity == "error"],
             "warnings": [str(e) for e in found if e.severity == "warning"],
@@ -1098,7 +1098,7 @@ def diff_models(model_a: str, model_b: str, ignore: list[str] | None = None,
     This compares *the models themselves*: elements added, removed, renamed or
     changed (distributions, sparing, maintenance, costs...), connections added
     or removed, hierarchy moves, k-of-n changes, system settings, rates, spare
-    pools, resources, triggers and phases. It runs nothing. `compare_models`
+    pools, resources, triggers, phases, tags and targets. It runs nothing. `compare_models`
     is the other one: it runs models and compares their *results*.
 
     `model_a` / `model_b` are workspace model ids (the reference and the one

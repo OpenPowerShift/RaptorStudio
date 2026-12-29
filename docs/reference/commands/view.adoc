@@ -309,7 +309,7 @@ A rate here is 1 divided by the mean. It is the true failure rate only for an ex
 Where:: *View ▸ Appearance*
 Available:: When the model has phases.
 
-Which phase the block labels describe. *Model (no phase)* shows the block's own data. A phase shows the failure time after that phase's stress. If the block is cut or linked in that phase, the label says so.
+Which phase the canvas labels describe. *Model (no phase)* shows the block's own data. A phase shows the failure time after that phase's stress. If the block is cut or linked in that phase, the label says so. The label inside a node follows the choice too: it shows the k of that phase, such as `3/3`, or `cut` or `linked`. With *Model (no phase)*, a node whose need changes from phase to phase shows `k by phase`; hover over it to see each phase's k.
 
 *See also:* <<cmd-data-phases>>, <<ctl-block-labels>>.
 

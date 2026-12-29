@@ -16,7 +16,7 @@ from typing import Any
 
 from raptor.api import paths
 from raptor.api.limits import DEFAULT_CLI_RUN_TIMEOUT_S
-from raptor.api.preflight import require_valid
+from raptor.api.preflight import require_valid, require_valid_laws
 from raptor.api.results import metrics_to_dict
 from raptor.api.run import check_seed, run as api_run
 from raptor.api.workspace import Workspace
@@ -178,6 +178,7 @@ def _run_one(ws: Workspace, source: Any, i: int, entry: dict[str, Any],
             ws, vid, (base_assignments or []) + list(entry["assignments"]))
         if edit is not None:
             edit(ws, vid)
+        require_valid_laws(ws.get(vid).rbd)
         requested = num_runs or model_num_runs(ws.get(vid).rbd)
         res = api_run(ws, vid, num_runs=num_runs, workers=workers,
                       timeout_s=timeout_s, confirm_long_run=True,

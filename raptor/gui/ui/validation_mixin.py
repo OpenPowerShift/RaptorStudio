@@ -170,9 +170,9 @@ class ValidationMixin(_Base):
                 issues.append(text)
         return issues
 
-    @staticmethod
-    def _warnings_from_api(api_issues) -> list[str]:
-        """Non-blocking findings from an already-computed API result."""
+    def _warnings_from_api(self, api_issues) -> list[str]:
+        """Non-blocking findings from an already-computed API result,
+        without those the model ignores (the Advisor lists them)."""
         def user_text(msg: str) -> str:
             """Drop the developer source citation from a user-facing warning.
 
@@ -181,13 +181,16 @@ class ValidationMixin(_Base):
             """
             return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
+        from raptor.api.validate import split_ignored
         from raptor.gui.ui.preflight import is_count_drift, issue_line
+        counted = (split_ignored(list(api_issues), self._rbd)[0]
+                   if self._rbd is not None else api_issues)
         # Header-count drift is file bookkeeping, not a model problem:
         # Save re-syncs it and .rbds does not store the counts. The cache
         # holds `for_user`-worded issues, so is_count_drift recognises the
         # window text as well as the library's raw message; without that
         # the drift slipped through once per section as identical text.
-        return [issue_line(i.element, user_text(i.message)) for i in api_issues
+        return [issue_line(i.element, user_text(i.message)) for i in counted
                 if i.severity == "warning" and not is_count_drift(i)]
 
     def _validate_model(self, quiet: bool = False):

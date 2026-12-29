@@ -716,12 +716,24 @@ def first_pm_outage(per_run: Sequence[Any]) -> tuple[int, int, float] | None:
 RELIABILITY_QUALIFIER = ("chance of no outage of any kind, planned "
                          "maintenance included")
 
+#: The same for a phased model, where one run holds many missions and an
+#: outage outside a mission phase does not count (#793).
+MISSION_RELIABILITY_QUALIFIER = ("missions completed with no outage, of all "
+                                 "missions attempted")
 
-def reliability_note(per_run: Sequence[Any], units: str = "") -> str:
+
+def reliability_note(per_run: Sequence[Any], units: str = "",
+                     phased: bool | None = None) -> str:
     """The qualifier for a standalone Reliability figure, with the reason
     when planned maintenance took most of it: "...; 102 of 200 runs first
     went down at exactly 4,000 hours, a scheduled outage such as planned
-    maintenance"."""
+    maintenance".
+
+    `phased` None reads it from the rows (`RunReportData.has_phases`)."""
+    if phased is None:
+        phased = any(bool(_field(row, "has_phases")) for row in per_run)
+    if phased:
+        return MISSION_RELIABILITY_QUALIFIER
     found = first_pm_outage(per_run)
     if found is None:
         return RELIABILITY_QUALIFIER

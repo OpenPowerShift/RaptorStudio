@@ -94,7 +94,8 @@ def share_safe_copy(
     """Write a copy with the identifying prose removed, data intact.
 
     Every flag names one kind of prose and defaults to removing it; set it
-    to False to keep that kind. `annotations` is `all` (every canvas text,
+    to False to keep that kind. Tags are always renamed `tag_1`, `tag_2`...
+    and lose their descriptions, also with `names` False. `annotations` is `all` (every canvas text,
     shape and arrow), `text` (text and images, plus the captions of shapes
     and arrows; the shapes and arrows stay) or `keep`. `metadata` also
     clears the project title block, targets, display unit, currency and
@@ -133,6 +134,7 @@ def share_safe_copy(
         "summary": redaction.summary(),
         "counts": {
             "names": redaction.names,
+            "tags": redaction.tags,
             "comments": redaction.comments,
             "text_annotations": redaction.text_annotations,
             "graphic_annotations": redaction.graphic_annotations,

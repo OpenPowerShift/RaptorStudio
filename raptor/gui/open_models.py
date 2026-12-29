@@ -100,7 +100,8 @@ def window_for_file(path: str | None) -> Any | None:
 @dataclass
 class OpenModel:
     """A model open in another window, for a picker."""
-    label: str              # "Hospital.rbds" or "Untitled (window 2)"
+    label: str              # "Hospital.rbds", "Untitled (window 2)", or
+                            # `copy_title` for a version opened as a copy
     path: str | None        # its file, None when never saved
     dirty: bool
     window: Any
@@ -117,6 +118,14 @@ class OpenModel:
         return f"{self.label} — {state}"
 
 
+def copy_title(copy_of: tuple[str, str]) -> str:
+    """How a version opened with *Open as Copy* is named: `(stem, version)`
+    -> "Hillside (copy of Board approval, not saved)"."""
+    from raptor.gui import i18n
+    return i18n.tr("{stem} (copy of {version}, not saved)"
+                   ).format(stem=copy_of[0], version=copy_of[1])
+
+
 def others(win: Any) -> list[OpenModel]:
     """The models open in every window but `win`."""
     out = []
@@ -124,7 +133,9 @@ def others(win: Any) -> list[OpenModel]:
         if w is win or getattr(w, "_rbd", None) is None:
             continue
         path = getattr(w, "_current_file", None)
+        copy_of = getattr(w, "_copy_of", None)
         label = (os.path.basename(path) if path
+                 else copy_title(copy_of) if copy_of
                  else f"Untitled (window {i})")
         out.append(OpenModel(label, path, _unsaved(w),
                              w))

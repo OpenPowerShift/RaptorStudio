@@ -160,3 +160,24 @@ def test_the_canvas_marks_a_cut_hierarchy(rbd):
     oval = v._hier_items[hid]
     assert oval._oos_mark is not None and "CUT" in oval.toolTip()
     assert any(link._oos_cut for link in v._links if oval in (link._from, link._to))
+
+
+def test_the_window_says_out_of_service_in_its_own_language(monkeypatch):
+    pytest.importorskip("PySide6")
+    from raptor.gui import i18n, out_of_service_text
+    outs = [{"name": f"B, {i}", "state": "linked" if i else "cut"} for i in range(8)]
+    monkeypatch.setattr(oos, "describe", lambda _rbd: outs)
+    english = oos.note(None)
+    assert out_of_service_text.note_text(english) == english
+    words = {"cut": "getrennt", "linked": "verbunden",
+             "{names} and {count} more": "{names} und {count} weitere",
+             "{name} ({state}) out of service": "{name} ({state}) aus",
+             "{count} elements out of service": "{count} Elemente aus"}
+    monkeypatch.setattr(i18n, "tr", lambda text, *_a: words.get(
+        text, "Aus: {elements}." if text.startswith("Out of service") else text))
+    text = out_of_service_text.note_text(english)
+    assert text.startswith("Aus: B, 0 (getrennt), B, 1 (verbunden), ")
+    assert text.endswith("B, 5 (verbunden) und 2 weitere.")
+    assert out_of_service_text.status_text(None) == "8 Elemente aus"
+    del outs[1:]
+    assert out_of_service_text.status_text(None) == "B, 0 (getrennt) aus"

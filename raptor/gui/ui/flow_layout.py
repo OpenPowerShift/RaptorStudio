@@ -78,6 +78,13 @@ class FlowLayout(QLayout):
         m = self.contentsMargins()
         return size + QSize(m.left() + m.right(), m.top() + m.bottom())
 
+    def line_width(self) -> int:
+        """The width that holds every widget on one row."""
+        widths = [i.sizeHint().width() for i in self._items if not i.isEmpty()]
+        m = self.contentsMargins()
+        return (sum(widths) + self._gap * max(0, len(widths) - 1)
+                + m.left() + m.right())
+
     # Layout ------------------------------------------------------------
 
     def _rows(self, avail: int) -> list[list[QLayoutItem]]:

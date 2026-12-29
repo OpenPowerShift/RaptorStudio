@@ -776,7 +776,10 @@ class InspectorBlockMixin(_Base):
                  "II (Failure tab), has part of its age removed."),
                 ("Defer PM until a non-mission phase occurs",
                  "pm_mis_defer", "mis_defer",
-                 "Only meaningful when this model has phases defined."),
+                 "PM that falls due in a mission phase waits for the next "
+                 "non-mission phase. PM that falls due in a non-mission "
+                 "phase starts at once, however little of the phase is "
+                 "left. Needs a model with phases."),
                 ("Defer PM until a spare or resources are available",
                  "pm_req_defer", "req_defer", None),
                 ("A failure resets the time to next PM activity",

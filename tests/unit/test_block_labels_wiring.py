@@ -222,3 +222,11 @@ def test_a_phase_edit_repaints_the_label_of_the_phase_shown(qapp):
     assert "1,218" in v._block_items[4]._sub.toPlainText()
     w._dirty = False
     w.close()
+
+
+def test_an_ordinary_mean_is_never_in_e_notation():
+    """#801: a mean of 50,000 h was drawn as "MTTF 5e+04"."""
+    label = lambda mean: block_labels.sublabel(  # noqa: E731
+        _block(19, (mean, 0.0, 0.0)), mode="mean", units="h")[0]
+    assert "50,000" in label(50000.0)
+    assert "e+" not in label(999900.0)

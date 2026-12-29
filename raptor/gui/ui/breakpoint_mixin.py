@@ -1176,12 +1176,13 @@ class BreakpointMixin(_Base):
         self._refresh_commands()
 
     def _next_breakpoint_number(self) -> int:
-        """1 + the highest N among rules named "Breakpoint N" or
-        "Logpoint N" (so a deleted rule's number is not reused while a
-        later one exists)."""
+        """1 + the number of rules, or 1 + the highest N among rules named
+        "Breakpoint N" or "Logpoint N" if that is larger (so a deleted
+        rule's number is not reused while a later one exists)."""
         import re
-        highest = 0
-        for spec in getattr(self, "_breakpoints_specs", []):
+        specs = getattr(self, "_breakpoints_specs", [])
+        highest = len(specs)
+        for spec in specs:
             words = "|".join(re.escape(w) for w in (
                 "Breakpoint", "Logpoint", tr("Breakpoint"), tr("Logpoint")))
             m = re.fullmatch(rf"(?:{words}) (\d+)", spec.name.strip())

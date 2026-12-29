@@ -518,9 +518,12 @@ class LiveOverlayMixin:
         if legend is None:
             return
         if want:
+            appears = legend.isHidden()
             legend.refresh()
             legend.show()
             legend.raise_()
+            if appears:
+                self.make_room_for_legend()
         else:
             legend.hide()
 
@@ -1174,6 +1177,7 @@ class LiveOverlayMixin:
         capacity node as wide as the flow through that node: per-link flow
         is not recorded, so the width is the node's and the tooltip says
         so."""
+        from raptor.api.insight.canvas import on_level
         from raptor.gui.ui.chart_theme import cause_colour
         c = ThemeManager.instance().colour
         self._last_result_visuals = {"kind": "share", "layer": layer,
@@ -1226,6 +1230,12 @@ class LiveOverlayMixin:
                     rolled[hid] = rolled.get(hid, 0.0) + float(row["value"])
                     rolled_names.setdefault(hid, []).append(row["name"])
                     rolled_rows.setdefault(hid, []).append(row)
+        # one scale for the level: a hierarchy's sum can pass the largest
+        # element, and every hierarchy was then red
+        layer = on_level(layer, rolled.values())
+        for row in layer.get("elements") or []:
+            item = items.get(str(row.get("kind")).lower(), {}).get(int(row["id"]))
+            if item is None:
                 continue
             band, colour = bands[row["band"]]
             value = float(row["value"])

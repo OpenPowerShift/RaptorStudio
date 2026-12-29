@@ -72,8 +72,22 @@ def make_tour() -> None:
     frames: list[Image.Image] = []
     durations: list[int] = []
 
+    def settled() -> None:
+        """Wait for the chart on show: a frame of "Updating…" shows nothing."""
+        import time
+        busy = w._results._charts_page.busy_label
+        quiet = time.monotonic() + 0.3
+        limit = time.monotonic() + 60
+        while time.monotonic() < quiet:
+            app.processEvents()
+            time.sleep(0.02)
+            if busy.isVisible():
+                if time.monotonic() > limit:
+                    raise SystemExit("a chart did not finish drawing")
+                quiet = time.monotonic() + 0.3
+
     def grab(caption: str, ms: int = 2600, dialog=None) -> None:
-        app.processEvents()
+        settled()
         image = w.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
         p = QPainter(image)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -192,7 +206,7 @@ def make_tour() -> None:
         dock.show()
     w._results_dock.raise_()
     app.processEvents()
-    if tab("Final Results"):
+    if tab("Tables"):
         grab("Read the numbers an engineer needs", 2800)
     if tab("Charts"):
         page = w._results._charts_page
@@ -348,7 +362,7 @@ def mcp_session() -> list[tuple[str, str, list[str]]]:
              for e in drivers["elements"][:2]]
     steps.append((f'downtime_drivers(run_id="{sim["run_id"]}", top=2)', "call", lines))
     rec = call("recommend_changes", model_id=mid, run_id=sim["run_id"], top=2, trials=200)
-    lines = [f"{r['name']:<49} +{100 * r['gain']['availability']:.2f} pts "
+    lines = [f"{r['name']:<48}+{100 * r['gain']['availability']:.2f} pts "
              f"(+/- {100 * r['gain']['sem']:.2f})  {r['verdict']}"
              for r in rec["rows"][:3] if r.get("gain")]
     steps.append((f'recommend_changes(model_id="{mid}", top=2, trials=200)', "call", lines))

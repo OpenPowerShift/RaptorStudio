@@ -17,6 +17,19 @@ run this once after cloning and after changing any documentation source.
 Linux headless runs need the Qt runtime libraries listed in
 `.github/workflows/tests.yml`.
 
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `raptor/` | The application: `core/` (with the engine), `api/`, `cli/`, `gui/`, `mcp/`, `render/` |
+| `tests/` | `unit/`, `behaviour/`, `integration/`, `golden/` (Raptor 7's own output), `fixtures/`, `ladder/`, `data/` |
+| `new_docs/` | The User Guide, its models, pictures and build tools |
+| `docs/` | The Reference Manual, engine design, file formats and the MCP guide |
+| `docs-site/` | The Antora site; `docs-site/README.md` says how to build it |
+| `manual/` | The PDF manual: master file, theme and fonts |
+| `tools/` | Tools that the tests and CI run |
+| `installer/`, `packaging/` | The desktop installers, and the small PyPI package for the MCP Registry |
+
 ## Checks CI runs
 
 | Check | Command |

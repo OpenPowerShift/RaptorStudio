@@ -74,6 +74,8 @@ The Windows Command Prompt and PowerShell do not expand `*`: name each file ther
 
 It exits with code 3 when any model has an error, or a warning with `--strict`, and with code 2 when a file cannot be read and no other model has an error. A model that passes can run; that does not make it right. Follow with <<cli-advise>>.
 
+A warning that the model ignores in the Advisor (rule M-VAL-000, with a reason) is not counted, also not by `--strict` or by <<cli-run>>. It is listed as `ignored`, and the first line says how many there are: `0 error(s), 0 warning(s) (1 more ignored in the model)`. An error is always counted.
+
 *In the window:* <<cmd-home-validate>>.
 
 [[cli-advise]]
@@ -278,7 +280,7 @@ An empty list does not prove that the system is safe: two failures together, or 
 [[cli-diff]]
 == raptor diff
 
-Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings. It compares models, not results.
+Lists what differs between two model files: elements added, removed, renamed or changed, connections, settings, tags and targets. It compares models, not results.
 
 // BEGIN GENERATED diff
 [source,console]

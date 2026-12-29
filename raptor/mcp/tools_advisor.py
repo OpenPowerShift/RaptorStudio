@@ -176,7 +176,8 @@ def ignore_finding(model_id: str, rule: str, target: str | None = None,
     `target` is the finding's first target path without a field
     (`"block:3"`, `"pool:Motors"`, from `advise`'s `targets[0].path`), or
     omit it to ignore every finding of `rule` in this model. Give a reason:
-    it is what a reviewer reads. `restore=True` removes the entry. One
+    it is what a reviewer reads. An error is still shown and counted: it
+    stops a run. `restore=True` removes the entry. One
     undoable edit (`undo_last_edit`).
 
     Returns {ignored: [entries], changed}.
@@ -227,7 +228,10 @@ def downtime_drivers(run_id: str, top: int = 10,
     model with hierarchies also gets `hierarchies`: each one's `dtci` for
     everything inside it at any depth, pooled over the runs (its own
     interval, not a sum of the elements'), with `depth`, `parent`,
-    `elements` (how many inside started an outage) and `main_cause`; in a
+    `elements` (how many inside started an outage) and `main_cause`; with
+    capacity analysis also `lost_capacity` and `lost_capacity_share` (its
+    share of the lost flow; no `sem`: the run does not store it), which
+    order the hierarchies whose `dtci` is equal, e.g. all 0; in a
     phased model also `phase_red` (the time down started inside it in each
     phase, a mean per run like `red_time`; a run stored before this change
     holds the total over the runs) and `phase_shares` (the same split as
@@ -249,7 +253,7 @@ def downtime_drivers(run_id: str, top: int = 10,
     `detail` is `summary` by default: each statistic is {mean, sem, n},
     numbers have six significant figures, and `sequences` and the capacity
     `elements` stop at `top` like the elements do. `full` returns the stored
-    attribution as it is (min and max of every statistic, every sequence).
+    attribution in full (min and max of every statistic, every sequence).
 
     This describes the design as simulated. It does not say what a change
     would achieve: for that, change the model and compare (`sweep_parameter`,
@@ -268,6 +272,8 @@ def downtime_drivers(run_id: str, top: int = 10,
     why = drivers.stored_lead_reason(ws, run_id, attribution)
     data = {**attribution, "elements": rows, "run_id": run_id,
             "caption": drivers.caption(attribution, why)}
+    if attribution.get("hierarchies"):
+        data["hierarchies"] = drivers.ranked_hierarchies(attribution)
     data.pop("mission", None)     # the mission view is asked for with `scope`
     if detail == "summary":
         data = drivers.compact(data, top)
@@ -289,7 +295,8 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
     availability per (run, period). `year_length` is in the model's time
     unit and defaults to a year when that unit measures time; `offset` moves the
     first boundary; `below` (e.g. 0.97) adds the share of periods under that
-    availability with a 95 % interval. The last, incomplete period of each
+    availability, and with capacity analysis the share that deliver less
+    than that part of the flow, each with a 95 % interval. The last, incomplete period of each
     run is left out and counted in `dropped_partial_periods`.
 
     Returns `pooled` (n, mean, sd, min, max, p1..p99, and with `below`:
@@ -303,7 +310,7 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
 
     With capacity analysis there is also `capacity`: the same statistics
     for delivered capacity fraction (energy delivered / flow generated x
-    period), which shows a year that stays "available" but loses output.
+    period), its own `p_below` included, which shows a year that stays "available" but loses output.
     `include_runs=True` adds `rows`, one entry per (run, period) with
     `availability` and, with capacity, `capacity_weighted`; it can be long
     (runs x periods), so ask for it only to export or plot every period.

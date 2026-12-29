@@ -103,16 +103,19 @@ def adapted_buffer(rbd: Any, part: PartType) -> tuple[list[tuple[str, dict]],
 
 
 _NAME_COLUMNS = {"block": ("BLOCK_DATA", "blockName"),
+                 "node": ("NODE_DATA", "Name"),
                  "event": ("EVENT_DATA", "eventName"),
                  "hier": ("HIERARCHY_DATA", "hierarchyName")}
 
 
 def renamed_buffer(rbd: Any, buffer: Sequence[tuple[str, dict]]
                    ) -> list[tuple[str, dict]]:
-    """The buffer with each block, event and hierarchy whose name `rbd`
-    already uses given a free one (``Pump`` -> ``Pump_2``), so an inserted
-    assembly never duplicates a name; a free name is kept. The canvas and the command line both insert through
-    this, so they name the copy alike."""
+    """The buffer with each block, node, event and hierarchy whose name
+    `rbd` already uses given a free one (``Pump`` -> ``Pump_2``), so a paste
+    or an inserted assembly never duplicates a name; a free name is kept.
+    The canvas and the command line both insert through this, so they name
+    the copy alike. A hierarchy's In and Out markers keep their names: every
+    hierarchy has a pair."""
     from raptor.core.edit.clipboard_plan import next_free_name
     existing = {kind: {str(row.get(column) or "")
                        for row in rbd.section(section).rows}
@@ -120,7 +123,8 @@ def renamed_buffer(rbd: Any, buffer: Sequence[tuple[str, dict]]
     out: list[tuple[str, dict]] = []
     for kind, row in buffer:
         row = dict(row)
-        if kind in _NAME_COLUMNS:
+        if kind in _NAME_COLUMNS and (
+                kind != "node" or str(row.get("Type")) == "2"):
             column = _NAME_COLUMNS[kind][1]
             name = str(row.get(column) or kind.title())
             if name in existing[kind]:
@@ -156,13 +160,14 @@ def insert_assembly(rbd: Any, part: PartType, *,
             if before.get(column) != after.get(column):
                 renamed[str(before.get(column) or "")] = str(after.get(column))
     buffer = named
-    from raptor.core.edit.clipboard_plan import _NOT_ELEMENTS
+    from raptor.core.edit.clipboard_plan import _NOT_ELEMENTS, placed_elements
     elements = [(kind, row) for kind, row in buffer
                 if kind not in _NOT_ELEMENTS]
     if not elements:
         raise ValueError(f"{part.name!r} holds no element to insert")
-    xs = [float(row.get("xPos") or 0) for _kind, row in elements]
-    ys = [float(row.get("yPos") or 0) for _kind, row in elements]
+    placed = placed_elements(buffer)
+    xs = [float(row.get("xPos") or 0) for _kind, row in placed]
+    ys = [float(row.get("yPos") or 0) for _kind, row in placed]
     if at is None:
         used_x = [float(row.get("xPos") or 0)
                   for section in ("BLOCK_DATA", "NODE_DATA", "EVENT_DATA",

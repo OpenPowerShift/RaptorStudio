@@ -332,13 +332,14 @@ def preflight_warnings(rbd) -> list[str]:
     """Non-blocking model warnings, for the Run panel's readiness line.
 
     Delegated to `api.validate` (the one rule set): every `warning`-severity
-    issue it reports, as "<element>: <message>". Dependency cycles are the
-    main case -- Raptor 7 runs them (five captures, `DepCycle*Probe` and
-    `DepSelfProbe`), so they warn and never block.
+    issue it reports and the model does not ignore, as "<element>:
+    <message>". Dependency cycles are the main case -- Raptor 7 runs them
+    (five captures, `DepCycle*Probe` and `DepSelfProbe`), so they warn and
+    never block.
     """
     if rbd is None:
         return []
-    from raptor.api.validate import issues
+    from raptor.api.validate import issues, split_ignored
 
     def user_text(msg: str) -> str:
         """Drop the developer source citation from a user-facing warning.
@@ -349,7 +350,7 @@ def preflight_warnings(rbd) -> list[str]:
         return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
     return [issue_line(i.element, user_text(i.message))
-            for i in for_user(issues(rbd))
+            for i in for_user(split_ignored(issues(rbd), rbd)[0])
             if i.severity == "warning" and not is_count_drift(i)]
 
 

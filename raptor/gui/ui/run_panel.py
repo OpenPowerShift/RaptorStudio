@@ -225,6 +225,7 @@ class RunPanel(QWidget):
         cols = max(1, min(len(self._sections),
                           self.width() // self.SECTION_MIN_WIDTH))
         self._arrange(cols)
+        self._widen_experiment()
         # `body.sizeHint()` still reports the OLD width at this point --
         # the children are resized after this event -- so a fit computed
         # now is a column count out of date, and left the dock ~350 px too
@@ -232,6 +233,25 @@ class RunPanel(QWidget):
         # once the layout has settled; `fit_height` is a no-op when the
         # answer has not changed, so this cannot spin.
         self._fit_timer.start()
+
+    def _widen_experiment(self) -> None:
+        """Side by side, the sections share the width equally; Experiment
+        takes more where its *Stop early when* sentence needs that to stay
+        on one line and the other sections can spare it."""
+        need = 0
+        if self._columns == len(self._sections):
+            experiment, *others = self._sections
+            box = experiment.layout()
+            assert box is not None
+            m, frame = box.contentsMargins(), experiment.contentsMargins()
+            need = (self._stop_when.line_width() + m.left() + m.right()
+                    + frame.left() + frame.right())
+            spare = (self._scroll.viewport().width()
+                     - self._grid.horizontalSpacing() * len(others)
+                     - sum(b.minimumSizeHint().width() for b in others))
+            if need > spare:
+                need = 0
+        self._grid.setColumnMinimumWidth(0, need)
 
     def content_height(self) -> int:
         """The height the panel's contents actually need at this width.

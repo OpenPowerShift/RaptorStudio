@@ -40,7 +40,7 @@ separate: every block that shares a random stream gets its own for this run, as 
 parallel workers (default 1; N>1 is reproducible but not draw\-identical to 1)
 .TP
 \fB\-\-timeout\fR \fIDURATION\fR
-give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept
+give up after DURATION, e.g. 90s, 10m (default 10m); partial results are kept. The limit is for the whole of a 'raptor sweep', and for each model of a 'raptor compare'
 .TP
 \fB\-\-analysis\fR \fILIST\fR
 weak,cost,capacity (replaces the model's setting); 'none' clears all

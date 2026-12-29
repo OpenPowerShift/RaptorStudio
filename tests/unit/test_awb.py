@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import struct
+from pathlib import Path
 
 import pytest
 
@@ -373,7 +374,7 @@ def test_pm_spares_resources_phases_and_out_of_service_round_trip(tmp_path):
     pump = next(r for r in _rows(back, "BLOCK_DATA")
                 if r["blockName"] == "Pump")
     assert pump["usesPM"] == "1"
-    assert pump["SpType"] == "Pooled"
+    assert pump["SpType"] == "Custom"     # the model's own, from the sidecar
     assert pump["NumRes"] == "1"
     assert pump["Resource1Name"]
     assert pump["P 001"].startswith("C:")
@@ -389,6 +390,7 @@ def test_pm_spares_resources_phases_and_out_of_service_round_trip(tmp_path):
     plain_pump = next(r for r in _rows(plain, "BLOCK_DATA")
                       if r["blockName"] == "Pump")
     assert plain_pump.get("PMSpare", "0") in ("0", "")
+    assert plain_pump["SpType"] == "Pooled"
     assert "planned-task spares" in {
         loss.feature for loss in plain_report.not_in_target}
 
@@ -797,3 +799,347 @@ def test_a_model_without_waits_reports_none(tmp_path):
     report = export_awb(_model(), tmp_path / "plain.awb", sidecar=False)
     assert "waits before and after repair" not in {
         x.feature for x in report.not_in_target}
+
+
+# -- what a model gets back from its .awb (#815) ------------------------------
+
+REPO = Path(__file__).resolve().parents[2]
+WIND = REPO / "new_docs/models/WindFarm9.rbds"
+
+
+def _doc(rbd):
+    from raptor.core.fileio.rbds import render_rbds
+    doc = json.loads(render_rbds(rbd))
+    doc.pop("meta", None)
+    return doc
+
+
+def test_the_sidecar_gives_the_whole_model_back(tmp_path):
+    from raptor.api.model_diff import diff_models
+    from raptor.core.fileio.rbds import load_rbds
+    model = load_rbds(str(WIND))
+    export_awb(model, tmp_path / "w.awb")
+    back, report = import_awb(tmp_path / "w.awb")
+    save_rbds(back, str(tmp_path / "back.rbds"))
+    again = load_rbds(str(tmp_path / "back.rbds"))
+    assert _doc(again) == _doc(model)
+    assert diff_models(model, again, ignore=())["identical"]
+    assert not report.warnings and not report.not_in_target
+    assert not getattr(again, "schema_warnings", None)
+
+
+def test_an_awb_changed_after_the_export_wins_over_its_sidecar(tmp_path):
+    path = tmp_path / "edited.awb"
+    export_awb(_twins(blocks=[{"rep_fixed_cost": 25.0}, {}]), path)
+    tables = read_awb(path)
+    for row in tables["FailureModels"].rows:
+        row["FmMttf"] = 4321.0
+    write_awb(path, tables)
+    back, report = import_awb(path)
+    assert float(_rows(back, "BLOCK_DATA")[0]["FParam1"]) == 4321.0
+    assert float(_rows(back, "BLOCK_DATA")[0]["repFixed"]) == 0.0
+    assert any("was not used" in w for w in report.warnings)
+    assert report.as_dict()["sidecar_rejected"] is True
+
+    from raptor.cli.main import main
+    out = tmp_path / "out.rbds"
+    assert main(["convert", str(path), str(out), "--strict"]) == 4
+    assert not out.exists()
+    # Without a sidecar there is nothing to refuse.
+    path.with_name(path.name + ".raptor.json").unlink()
+    assert main(["convert", str(path), str(out), "--strict"]) == 0
+
+
+@pytest.mark.parametrize("damage", [
+    {"block_extras": [1]}, {"system": "x"}, {"links": 5}, {"comments": [3]},
+    {"annotations": [1]}, {"project_meta": 5},
+    {"spare_pools": [{"PoolName": "Seals", "Stock": [1]}]}])
+def test_a_damaged_old_sidecar_falls_back_to_the_awb(tmp_path, damage):
+    data = Path(__file__).parent / "data"
+    path = tmp_path / "v1.awb"
+    path.write_bytes((data / "awb_sidecar_v1.awb").read_bytes())
+    plain = _doc(import_awb(path)[0])
+    side = json.loads((data / "awb_sidecar_v1.awb.raptor.json").read_text())
+    side["data"].update(damage)
+    path.with_name(path.name + ".raptor.json").write_text(json.dumps(side))
+    back, report = import_awb(path)
+    assert _doc(back) == plain                  # nothing half merged
+    assert "damaged" in report.sidecar_problem
+    assert report.warnings == [report.sidecar_problem]
+
+
+def test_no_sidecar_names_the_one_an_earlier_export_left(tmp_path):
+    path = tmp_path / "twice.awb"
+    assert not export_awb(_twins(), path, sidecar=False).warnings
+    export_awb(_twins(), path)
+    side = path.with_name(path.name + ".raptor.json")
+    before = side.read_bytes()
+    report = export_awb(_twins(), path, sidecar=False)
+    assert any(side.name in w for w in report.warnings)
+    assert side.read_bytes() == before
+
+
+def test_a_sidecar_of_an_older_release_is_still_read():
+    """Written by 0.12.0, from a model in days: raw column names, and times
+    and costs per time in the model's unit. The .awb is in hours."""
+    back, report = import_awb(
+        Path(__file__).parent / "data" / "awb_sidecar_v1.awb")
+    pump, valve = _rows(back, "BLOCK_DATA")
+    assert float(pump["repFixed"]) == 25.0
+    assert float(pump["Running"]) == pytest.approx(2.0 / 24)
+    assert float(valve["Running"]) == pytest.approx(1.0 / 24)
+    system = back.sections["SYSTEM_DATA"].rows[0]
+    assert float(system["flowGenerated"]) == 100.0
+    assert float(system["sysLostCost"]) == pytest.approx(3.0 / 24)
+    assert system["capacityAnalysis"] == "1"
+    flows = [(int(link["nomFlow"]), int(link["MaxFlow"]))
+             for link in _rows(back, "LINK_DATA")]
+    assert flows[0] == (40, 60)
+    pool = back.sections["SPARE_POOL_DATA"].rows[0]
+    assert float(pool["ArriveEvery"]) == 720.0
+    assert float(pool["EmerTime"]) == 120.0
+    # What it could not place is named, not dropped in silence.
+    assert any("rates and formula links" in w and "triggers: 1" in w
+               for w in report.warnings)
+
+
+def _spare_row(tmp_path, **pool):
+    rbd = _twins(spare_pools=[_pool("P") | {"eso": 0} | pool], blocks=[
+        {"sparing_type": "Pooled", "spare_pool": "P"}, {}])
+    path = tmp_path / "lead.awb"
+    report = export_awb(rbd, path, sidecar=False)
+    row = read_awb(path)["Spares"].rows[0]
+    back, _ = import_awb(path)
+    return (row, {loss.feature for loss in report.not_in_target},
+            back.sections["SPARE_POOL_DATA"].rows[0])
+
+
+@pytest.mark.parametrize("pool, lead", [
+    ({"slo": 1, "level": 1, "slo_time": 200.0}, 200.0),
+    ({"eso": 1, "emer_time": 24.0}, 24.0),
+    ({"rso": 1, "arrive_every": 720.0, "eso": 1, "emer_time": 24.0}, 24.0),
+])
+def test_one_spare_lead_time_is_written_never_a_sum(tmp_path, pool, lead):
+    """AWB adds the level delays: the scheduled interval and the emergency
+    lead time went into two of them, and AWB waited for both."""
+    row, _, back = _spare_row(tmp_path, **pool)
+    assert sum(row[f"LogisticDelayLevel{n}"] for n in (1, 2, 3)) == lead
+    assert float(back["EmerTime"]) == lead
+
+
+def test_spare_orders_awb_cannot_hold_are_reported(tmp_path):
+    _, lost, _ = _spare_row(tmp_path, rso=1, eso=1)
+    assert "scheduled spare orders" in lost
+    _, lost, back = _spare_row(tmp_path)
+    assert "spare stock that is never refilled" in lost
+    assert back["ESO"] in ("0", "") and back["SLO"] in ("0", "")
+
+
+def test_a_cost_of_zero_reads_back_as_zero(tmp_path):
+    rbd = _twins(spare_pools=[_pool("P") | {"spare_cost": 0.0,
+                                            "emer_ship_cost": 0.0}],
+                 resources=[{"name": "Crew", "num_in": 1, "spare_cost": 0.0,
+                             "fixed_per_use": 0.0, "per_time_unit": 24.0}],
+                 blocks=[{"sparing_type": "Pooled", "spare_pool": "P",
+                          "num_resources": 1, "resource_name": "Crew",
+                          "repair_resources_needed": 1}, {}])
+    export_awb(rbd, tmp_path / "c.awb", sidecar=False)
+    back, _ = import_awb(tmp_path / "c.awb")
+    for block in _rows(back, "BLOCK_DATA"):
+        for column in ("initial", "Running", "standby", "idle", "repHold",
+                       "repPerTime", "repFixed", "donePerTime", "doneFixed",
+                       "pmHoldCost", "pmCost", "pmFixedCost", "perSpare"):
+            assert float(block[column]) == 0.0, column
+    system = back.sections["SYSTEM_DATA"].rows[0]
+    assert float(system["systemRedCost"]) == 0.0
+    assert float(system["sysLostCost"]) == 0.0
+    pool = back.sections["SPARE_POOL_DATA"].rows[0]
+    assert float(pool["SpCost"]) == 0.0
+    crew = back.sections["RESOURCE_DATA"].rows[0]
+    assert float(crew["SpareCost"]) == 0.0
+    assert float(crew["FixedPerUse"]) == 0.0
+    assert float(crew["PerTimeUnit"]) == 24.0
+    assert system["capacityAnalysis"] in ("0", "")
+
+
+def test_a_statistics_start_is_reported_as_dropped(tmp_path):
+    rbd = _twins(experiment={"trials": 10, "termination_type": "TimeSim",
+                             "term_condition": 1000.0, "start_stats": 100.0})
+    report = export_awb(rbd, tmp_path / "s.awb", write=False)
+    assert "statistics start" in {f.feature for f in report.not_in_target}
+
+
+def _lost(rbd, tmp_path):
+    """The export's losses (feature -> count) and the tables it wrote."""
+    path = tmp_path / "lost.awb"
+    report = export_awb(rbd, path, sidecar=False)
+    return ({f.feature: f.count for f in report.not_in_target}, read_awb(path))
+
+
+def _table_rows(tables, name):
+    return tables[name].rows if name in tables else []
+
+
+def test_an_empty_stock_is_not_refilled_by_a_stock_level_order(tmp_path):
+    """RAPTOR orders when a spare leaves the stock, so a stock of 0 is never
+    filled; the file gave AWB a spare after every lead time, with no word."""
+    row, lost, _ = _spare_row(tmp_path, stock=0, slo=1, slo_time=40.0)
+    assert "spare stock that is never refilled" in lost
+    assert row["LogisticDelayLevel3"] >= 9e8
+    row, lost, _ = _spare_row(tmp_path, stock=0, slo=1, slo_time=40.0, eso=1,
+                              emer_time=12.0)
+    assert row["LogisticDelayLevel3"] == 12.0
+    assert "stock-level orders after an emergency order" in lost
+    row, lost, _ = _spare_row(tmp_path, stock=0, slo=1, slo_time=40.0, rso=1)
+    assert row["LogisticDelayLevel3"] == 40.0
+    assert lost == {"scheduled spare orders"}
+
+
+def test_the_emergency_shipping_cost_is_the_awb_transport_cost(tmp_path):
+    row, lost, back = _spare_row(tmp_path, stock=0, eso=1, emer_ship_cost=250.0)
+    assert row["TransportationCostLevel2"] == 250.0
+    assert float(back["emerShipCost"]) == 250.0
+    assert "emergency shipping cost" not in lost
+    _, lost, _ = _spare_row(tmp_path, stock=2, eso=1, emer_ship_cost=250.0)
+    assert "emergency shipping cost" in lost
+    row, _, _ = _spare_row(tmp_path, slo=1, emer_ship_cost=250.0)
+    assert row["TransportationCostLevel2"] == 0.0     # no emergency order
+
+
+_PM = {"uses_pm": True, "pm_freq": 100.0, "pm_params": [5.0, 0.0, 0.0]}
+
+
+@pytest.mark.parametrize("trigger, interval", [
+    ({"dist": 19, "params": [30.0, 0.0, 0.0], "repeats": 1}, 30.0),
+    ({"dist": 19, "params": [30.0, 0.0, 0.0], "repeats": 0}, None),
+    ({"dist": 4, "params": [30.0, 0.0, 0.0], "repeats": 1}, None),
+])
+def test_triggered_pm_is_not_written_at_the_unused_frequency(
+        tmp_path, trigger, interval):
+    pm = _PM | {"pm_triggered": True, "pm_trigger": "Check"}
+    rbd = _twins(triggers=[{"name": "Check"} | trigger], blocks=[pm, {}])
+    lost, tables = _lost(rbd, tmp_path)
+    tasks = _table_rows(tables, "FailureModelScheduledTasks")
+    if interval is None:
+        assert not tasks
+        assert lost["triggered PM without a fixed interval"] == 1
+    else:
+        assert [(t["TaskInterval"], t["FixedInterval"]) for t in tasks] == [
+            (interval, 1)]
+        assert lost["triggered PM"] == 1
+
+
+_CREW = {"num_resources": 1, "resource_name": "Crew"}
+_PHASES = [{"name": "Fly", "num": 1, "mission": 1, "duration_dist": 19, "params": [10.0, 0, 0]},
+           {"name": "Park", "num": 2, "mission": 0, "duration_dist": 19, "params": [10.0, 0, 0]}]
+
+
+def _phased(first, second):
+    return {"uses_phasing": True, "legacy": {"P 001": first, "P 002": second}}
+
+
+@pytest.mark.parametrize("feature, block, sections", [
+    ("PM stagger", _PM | {"pm_stagger_time": 20.0}, {}),
+    ("PM reset on failure", _PM | {"pm_fail_reset": True}, {}),
+    ("PM deferral to a non-mission phase", _PM | {"pm_mis_defer": True},
+     {"phases": _PHASES}),
+    ("PM deferral until the spare or crew is there",
+     _PM | {"pm_req_defer": True} | _CREW,
+     {"resources": [{"name": "Crew", "num_in": 2}]}),
+    ("state at the start of a run", {"sim_start": 6}, {}),
+    ("state at the start of a run", {"amount_exhausted": 50.0}, {}),
+    ("phase stress", _phased("A: 2.000", "A: 1.000"), {"phases": _PHASES}),
+    ("non-mission phases", {}, {"phases": _PHASES}),
+    ("random phase durations", {},
+     {"phases": [_PHASES[0] | {"duration_dist": 4}]}),
+])
+def test_a_setting_awb_cannot_hold_is_reported_and_normalized(
+        tmp_path, feature, block, sections):
+    from raptor.core.fileio.awb import normalize_for_awb
+    rbd = _twins(blocks=[block, {}], **sections)
+    lost, _ = _lost(rbd, tmp_path)
+    assert lost[feature] == 1
+    reduced, actions = normalize_for_awb(rbd)
+    assert actions
+    save_rbds(reduced, str(tmp_path / "reduced.rbds"))
+    reduced = parse_rbds((tmp_path / "reduced.rbds").read_text(encoding="utf-8"))
+    assert _lost(reduced, tmp_path)[0] == {}
+
+
+def test_plain_pm_and_phases_lose_nothing(tmp_path):
+    rbd = _twins(phases=_PHASES[:1], blocks=[
+        _PM | _phased("C: 1.000", "") | {"pm_req_defer": True, "pm_mis_defer": False},
+        _phased("L: 0.000", "")])
+    assert _lost(rbd, tmp_path)[0] == {}
+
+
+def test_a_task_that_needs_no_crew_has_no_labour_row(tmp_path):
+    def needs(repair, pm):
+        rbd = _twins(resources=[{"name": "Crew", "num_in": 2}], blocks=[
+            _PM | _CREW | {"repair_resources_needed": repair,
+                           "pm_resources_needed": pm}, {}])
+        _, tables = _lost(rbd, tmp_path)
+        back, _ = import_awb(tmp_path / "lost.awb")
+        row = _rows(back, "BLOCK_DATA")[0]
+        assert (int(row["#Res1Rep"]), int(row["#Res1pmRep"])) == (repair, pm)
+        return [[r["Quantity"] for r in _table_rows(tables, f"FailureModel{kind}TaskLabor")]
+                for kind in ("Corr", "Sched")]
+    assert needs(2, 0) == [[2], []]
+    assert needs(0, 2) == [[], [2]]
+
+
+@pytest.mark.parametrize("pool", [
+    {"rso": 1, "slo": 1, "level": 0, "quantity": 2},
+    {"eso": 1, "emer_time": 24.0},
+    {"stock": 0, "slo": 1, "eso": 1, "emer_time": 24.0},
+    {"stock": 0, "rso": 1},
+])
+def test_the_reduced_model_has_the_orders_of_the_awb_file(tmp_path, pool):
+    from raptor.core.fileio.awb import normalize_for_awb
+    rbd = _twins(spare_pools=[_pool("P") | {"eso": 0} | pool], blocks=[
+        {"sparing_type": "Pooled", "spare_pool": "P"}, {}],
+        experiment={"trials": 10, "termination_type": "TimeSim",
+                    "term_condition": 1000.0, "start_stats": 100.0})
+    before, first = _lost(rbd, tmp_path)
+    assert before
+    after, second = _lost(normalize_for_awb(rbd)[0], tmp_path)
+    assert after == {}
+    lead = [t["Spares"].rows[0]["LogisticDelayLevel3"] for t in (first, second)]
+    assert lead[0] == pytest.approx(lead[1], abs=1e-5)
+
+
+def test_the_reduced_model_has_the_pm_of_the_awb_file():
+    from raptor.core.fileio.awb import normalize_for_awb
+    triggers = [{"name": "Check", "dist": 19, "params": [30.0, 0.0, 0.0],
+                 "repeats": 1},
+                {"name": "Once", "dist": 19, "params": [30.0, 0.0, 0.0],
+                 "repeats": 0}]
+    rbd = _twins(triggers=triggers, blocks=[
+        _PM | {"pm_triggered": True, "pm_trigger": "Check",
+               "pm_duration_dist": 4},
+        _PM | {"pm_triggered": True, "pm_trigger": "Once"}])
+    one, two = _rows(normalize_for_awb(rbd)[0], "BLOCK_DATA")
+    assert (one["usesPM"], one["pmTriggered"], one["Dist"]) == ("1", "0", "19")
+    assert float(one["PMFreq"]) == 30.0 and float(one["Param1#3"]) == 5.0
+    assert two["usesPM"] == "0"
+
+
+def test_the_reduced_model_still_validates_and_has_no_capacity_run(tmp_path):
+    """The triggers were removed, but a block could still name one; and the
+    capacity analysis came back from the experiment settings."""
+    from raptor.api.validate import issues
+    from raptor.core.fileio.awb import normalize_for_awb
+    rbd = _twins(
+        triggers=[{"name": "Check", "dist": 19, "params": [30.0, 0.0, 0.0],
+                   "repeats": 1}],
+        blocks=[{"pm_triggered": True, "pm_trigger": "Check",
+                 "fail_params": [1000.0, 50.0, 0.0]}, {}],
+        experiment={"trials": 10, "termination_type": "TimeSim",
+                    "term_condition": 1000.0, "analyses": ["capacity"]})
+    before = _lost(rbd, tmp_path)[0]
+    assert "capacity analysis" in before
+    reduced = normalize_for_awb(rbd)[0]
+    assert not [i for i in issues(reduced) if "trigger" in i.message]
+    save_rbds(reduced, str(tmp_path / "reduced.rbds"))
+    reduced = parse_rbds((tmp_path / "reduced.rbds").read_text(encoding="utf-8"))
+    assert _lost(reduced, tmp_path)[0] == {}

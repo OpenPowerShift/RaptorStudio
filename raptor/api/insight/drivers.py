@@ -397,27 +397,49 @@ def compact(value: Any, top: int = 10) -> Any:
     return _round(value)
 
 
+def ranked_hierarchies(attribution: dict[str, Any]) -> list[dict[str, Any]]:
+    """The hierarchy rows, largest share of system downtime first or, with
+    capacity analysis, largest lost capacity first (then downtime), as the
+    Story and Recommend rank elements. Each row then also gets
+    `lost_capacity` (flow x time a run) and `lost_capacity_share`, as the element rows have. Their `sem` is None: a
+    run stores the errors of the elements, which are not independent, so
+    they cannot be added up."""
+    from raptor.api.insight import hierarchy as hier
+    rows = list(attribution.get("hierarchies") or [])
+    lost_energy = (attribution.get("capacity") or {}).get("lost_energy") or {}
+    if not float(lost_energy.get("mean") or 0.0) > 0:
+        return rows
+    out = []
+    for row in rows:
+        lost, share, _causes = hier.lost_capacity(attribution, row)
+        n = lost_energy.get("n")
+        out.append({**row, "lost_capacity": {"mean": lost, "sem": None, "n": n},
+                    "lost_capacity_share": {"mean": share, "sem": None, "n": n}})
+    out.sort(key=lambda r: (-r["lost_capacity_share"]["mean"],
+                            -float((r.get("dtci") or {}).get("mean") or 0.0)))
+    return out
+
+
 def hierarchy_lines(attribution: dict[str, Any], n: int = 10) -> list[str]:
     """Each hierarchy's share of downtime: the outages started by anything
     inside it, at any depth, pooled over the runs (so ± is its own).  With
     capacity analysis a "Lost cap." column gives its share of the lost flow:
     in a parallel farm no turbine takes the system down, so its downtime
     share is 0 while it loses most of the energy."""
-    from raptor.api.insight import hierarchy as hier
     capacity = (attribution.get("capacity") or {})
     lost_total = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
     head = (f"{'Hierarchy':<22}{'Downtime':>10}{'±':>11}"
             + (f"{'Lost cap.':>11}" if lost_total > 0 else "")
             + f"{'In/Started':>11}  Main cause")
     lines = ["By hierarchy (everything inside it, at any depth):", head]
-    for row in (attribution.get("hierarchies") or [])[:n]:
+    for row in ranked_hierarchies(attribution)[:n]:
         sem = row["dtci"]["sem"]
         indent = "  " * max(0, int(row.get("depth") or 1) - 1)
         starters = int(row.get("starter_count", row.get("elements") or 0))
         members = row.get("member_count")
         inside = (f"{int(members)}/{starters}" if members is not None
                   else str(starters))
-        lost = (f"{_pct(hier.lost_capacity(attribution, row)[1]):>11}"
+        lost = (f"{_pct(row['lost_capacity_share']['mean']):>11}"
                 if lost_total > 0 else "")
         lines.append(f"{(indent + row['name'])[:21]:<22}{_pct(row['dtci']['mean']):>10}"
                      f"{(_pct(sem) if sem is not None else ''):>11}{lost}{inside:>11}  "
@@ -426,7 +448,7 @@ def hierarchy_lines(attribution: dict[str, Any], n: int = 10) -> list[str]:
             float((row.get("dtci") or {}).get("mean") or 0.0)
             for row in attribution.get("hierarchies") or []):
         lines.append("(No hierarchy takes the system down; Lost cap. is "
-                     "each one's share of the lost flow.)")
+                     "each one's share of the lost flow, largest first.)")
     return lines
 
 
@@ -449,6 +471,17 @@ def phase_lines(attribution: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _below_line(pooled: dict[str, Any], summary: dict[str, Any]) -> list[str]:
+    """The share of periods under the threshold with its Wilson interval,
+    and what that interval takes for granted; [] without a threshold."""
+    if summary.get("threshold") is None or "p_below" not in pooled:
+        return []
+    return [f"Below {_avail(summary['threshold'])}: {pooled['below']:,} of "
+            f"{pooled['n']:,} periods, {_pct(pooled['p_below'])} (95 % interval "
+            f"{_pct(pooled['p_below_low'])} to {_pct(pooled['p_below_high'])}, "
+            "taking the periods as independent)"]
+
+
 def period_lines(summary: dict[str, Any]) -> list[str]:
     """The period (yearly) results as plain text."""
     pooled = summary["pooled"]
@@ -461,14 +494,15 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
                     if summary["dropped_partial_periods"] else ""))
     lines.append("Pooled:  " + "  ".join(
         f"P{p} {_avail(pooled[f'p{p}'])}" for p in (1, 5, 10, 50, 90, 95, 99)))
-    lines += ["", f"{'Period':>6}{'Mean':>10}{'P5':>10}{'P50':>10}{'P95':>10}"
-              + (f"{'Below':>10}" if summary.get("threshold") is not None else "")]
+    lines += _below_line(pooled, summary)
+    lines += ["", f"{'Period':>6}{'Mean':>12}{'P5':>12}{'P50':>12}{'P95':>12}"
+              + (f"{'Below':>12}" if summary.get("threshold") is not None else "")]
     for row in summary["by_index"]:
         if not row.get("n"):
             continue
-        lines.append(f"{row['index']:>6}{_avail(row['mean']):>10}{_avail(row['p5']):>10}"
-                     f"{_avail(row['p50']):>10}{_avail(row['p95']):>10}"
-                     + (f"{_avail(row['p_below']):>10}" if "p_below" in row else ""))
+        lines.append(f"{row['index']:>6}{_avail(row['mean']):>12}{_avail(row['p5']):>12}"
+                     f"{_avail(row['p50']):>12}{_avail(row['p95']):>12}"
+                     + (f"{_avail(row['p_below']):>12}" if "p_below" in row else ""))
     worst = summary["worst"][:3]
     if worst:
         lines += ["", "Worst: " + ", ".join(
@@ -480,6 +514,7 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
                       "generated), same periods:",
                   "Pooled:  " + "  ".join(f"P{p} {_avail(cp[f'p{p}'])}"
                                           for p in (1, 5, 10, 50, 90, 95, 99))]
+        lines += _below_line(cp, summary)
         cw = capacity["worst"][:3]
         if cw:
             lines.append("Worst: " + ", ".join(
@@ -489,5 +524,6 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
 
 
 def _avail(x: float | None) -> str:
-    """An availability to enough digits to tell 99.991 % from 100 %."""
-    return "" if x is None else f"{100 * x:.5g} %"
+    """An availability to enough digits to tell 99.9991 % from 100 %."""
+    from raptor.api.insight.periods import share_text
+    return "" if x is None else share_text(x, 5)

@@ -253,6 +253,19 @@ def snapshots(path: str | Path) -> list[Snapshot]:
     return store_for(path).snapshots(path)
 
 
+def find_versions(path: str | Path, text: str) -> list[Snapshot]:
+    """The versions *text* names: the one with that ID, or else every version
+    whose ID starts with it or whose label it is (in any case)."""
+    shots = snapshots(path)
+    text = text.strip()
+    exact = [shot for shot in shots if shot.id == text]
+    if exact or not text:
+        return exact
+    return [shot for shot in shots
+            if shot.id.startswith(text)
+            or shot.label.strip().casefold() == text.casefold()]
+
+
 def available_snapshots(path: str | Path) -> list[Snapshot]:
     """In-file versions plus any older state-folder entries not yet moved.
 
@@ -325,6 +338,7 @@ __all__ = [
     "VersionEdits", "apply", "archive_store", "available_snapshots",
     "copy_history", "digest",
     "discard", "discard_migrated", "discard_results", "export_to_store",
+    "find_versions",
     "in_file", "keeps_results", "legacy_edits", "legacy_snapshots",
     "migrate_legacy", "rbds_store", "record", "restore", "set_description",
     "set_label", "shares_history", "snapshot_ids", "snapshots",

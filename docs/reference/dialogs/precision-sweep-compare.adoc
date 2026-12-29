@@ -30,11 +30,11 @@ dialog is modeless, and it solves nothing until you select *Compute*.
 |*Hierarchy* |choice |Analyse the whole model, or one hierarchy on its own. The hierarchy's In node is treated as the system Start and its Out node as the End, so its input is assumed always available. The home button beside it returns to the whole model.
 |*Show advanced settings* |tick box |Shows the *Limits* row. Cleared by default.
 |*Limits* |number, number, read-only |The most elements (default 5,000) and the most binary decision diagram (BDD) nodes (default 2,000,000) the solver accepts. The label beside them gives the memory the node limit needs and the largest limit this machine allows. A higher limit can make a solve slow.
-|*Compute* |button |Solves with the current settings. It is the default button, so Enter also starts a solve.
+|*Compute* |button |Solves with the current settings, and opens the result on *Summary*. It is the default button, so Enter also starts a solve.
 |*Cancel* |button |Stops the solve. Shown only while one runs. Closing the dialog stops it too.
 |*Progress* |read-only |The share of the whole solve, with the step and the time left beside it.
-|*Summary* |tab |Summary cards: reliability at the mission time, mean time to failure (MTTF), hazard rate, failure density, one card per BX life, and conditional reliability. In availability mode: availability and unavailability.
-|*Elements* |tab |One row per element with its reliability or availability, its MTTF, its mean time to repair (MTTR) in availability mode, and the importance measures when *Importance measures* is ticked. The table is sortable, and the full value is in each cell's tooltip.
+|*Summary* |tab |Summary cards: reliability at the mission time, mean time to failure (MTTF), hazard rate, failure density, one card per BX life, and conditional reliability. In availability mode: availability and unavailability. A probability has six significant figures, and more when it is within 0.0001 of 1. The exact value is in each card's tooltip.
+|*Elements* |tab |One row per element with its reliability or availability, its MTTF, its mean time to repair (MTTR) in availability mode, and the importance measures when *Importance measures* is ticked. The rows are sorted by criticality, the first of the measures. The table is sortable, and the full value is in each cell's tooltip.
 |*Element filter* |text |A filter row under the headings, for a table of more than 10 rows. Press *Ctrl+F* in the table or right-click a heading to show it. It takes expressions such as `>0.9`, `5..10` and `blank`.
 |*Curve* |tab |Reliability against time, with a table of the plotted values. Shown in reliability mode with curve times.
 |*Equation* |tab |The exact system equation, with a note on how to read it. Shown when *Equation* is ticked and the solver produced one.

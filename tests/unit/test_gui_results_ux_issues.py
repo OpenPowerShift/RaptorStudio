@@ -520,6 +520,28 @@ def test_importance_defaults_to_birnbaum_descending(qapp):
     dock.deleteLater()
 
 
+def test_the_importance_page_says_how_its_table_is_sorted(qapp):
+    """#843: "Ranked by Vesely-Fussell" stood over a table sorted by Birnbaum."""
+    from PySide6.QtWidgets import QLabel
+
+    def said(rows):
+        entry = {**IMPORTANCE_SAMPLE["metrics"]["Availability"], "rows": rows}
+        dock = ResultsDock()
+        dock.set_results([], "", "", report_data=[], importance={
+            **IMPORTANCE_SAMPLE, "metrics": {"Availability": entry}})
+        try:
+            return [w.text() for w in dock.findChildren(QLabel)
+                    if w.text().startswith("The table starts sorted")]
+        finally:
+            dock.deleteLater()
+    rows = IMPORTANCE_SAMPLE["metrics"]["Availability"]["rows"]
+    assert said(rows) == [
+        "The table starts sorted by Birnbaum. Select the Vesely-Fussell "
+        "heading to sort it by this ranking."]
+    # one-sided sets have no Birnbaum: the table is then in the ranking's order
+    assert said([{**r, "birnbaum": None} for r in rows]) == []
+
+
 def test_sort_survives_a_filter_pass(qapp):
     dock = ResultsDock()
     _page, table = _demo_table(dock, 30)

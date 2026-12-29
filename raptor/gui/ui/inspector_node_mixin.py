@@ -650,6 +650,28 @@ class InspectorNodeMixin(_Base):
             "goes down this element idles -- not failed, just paused, "
             "its own failure clock stops -- and it picks up where it "
             "left off when the master comes back.")
+        if kind == "block":
+            # A block draws its reaction from its own Effects mix
+            # (`dependency.draw_dependency_action`); a node only idles.
+            r_local.setToolTip(
+                "Locally dependent: tied to this block's own downstream "
+                "node. Each time that node goes down, the Effects (%) mix "
+                "decides what happens to this block: nothing, Idle, PM or "
+                "Failure. Idle pauses the block, and its failure clock "
+                "stops, until the node is up again.")
+            r_sys.setToolTip(
+                "System dependent: tied to the whole model's up/down "
+                "status (across every hierarchy). Each time the system "
+                "goes down, the Effects (%) mix decides what happens to "
+                "this block: nothing, Idle, PM or Failure. Idle pauses "
+                "the block, and its failure clock stops, until the system "
+                "is up again.")
+            r_on.setToolTip(
+                "Dependent on one named element (master). Each time the "
+                "master goes down, the Effects (%) mix decides what happens "
+                "to this block: nothing, Idle, PM or Failure. Idle pauses "
+                "the block, and its failure clock stops, until the master "
+                "comes back.")
         group = QButtonGroup(gb)
         for r in (r_indep, r_local, r_sys, r_on):
             group.addButton(r)

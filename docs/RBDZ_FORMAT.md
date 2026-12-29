@@ -70,6 +70,11 @@ read by the same schema-checked reader; nothing in the archive is executable.
 }
 ```
 
+`model_name` is the file name without its folder. Results saved by RAPTOR Studio 0.12.0 or earlier
+can hold the full path of the model file, here,
+in `summary.json` and in the first line of `events.txt`. A save cleans the
+current results; results kept with versions are not rewritten.
+
 `save_results` is the file's **Save results in this file** setting. Off is
 the default and is not written; an archive that holds results is on even
 without the key (archives written before the setting existed). An `.rbds`

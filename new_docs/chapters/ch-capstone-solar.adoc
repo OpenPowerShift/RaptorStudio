@@ -513,8 +513,11 @@ ____
   year.
 ====
 
-=== Going further: the study from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 The sweeps and runs of this chapter, as a script (<<ch-cli>>):
 
 [source,bash]
@@ -532,6 +535,7 @@ raptor whatif models/SolarFarm1.rbds -j 2 --name "Weekly cleaning" \
 ----
 
 The first line gives a *Capacity_Weighted_Availability* of 0.493465.
+====
 
 === What you learned
 

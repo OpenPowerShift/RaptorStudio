@@ -249,6 +249,6 @@ def test_whatif_refuses_zero_trials_and_two_sources():
 
 
 def test_the_window_numbers_are_never_e_notation():
-    from raptor.gui.ui.whatif_dialog import _pts
-    assert "e-" not in _pts(-4.27e-07, 1e-08)
-    assert _pts(-4.27e-07) == "-0.0000427 pts"
+    from raptor.gui.ui.whatif_dialog import _change
+    assert "e-" not in _change({"mean": -4.27e-07, "sem": 1e-08}, True)
+    assert _change({"mean": -4.27e-07}, True) == "-0.0000427 pts"

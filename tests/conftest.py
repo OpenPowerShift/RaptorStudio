@@ -151,9 +151,8 @@ def _isolated_recovery_copy(tmp_path_factory):
     """Point `MainWindow`'s crash-recovery copy at this session's own temp
     directory.
 
-    The real path is one fixed file under the system temp directory. A new
-    `MainWindow` (and `app.main()`, through the splash) checks it 600 ms
-    after start-up and, if it exists, asks whether to open it with a modal
+    The real path is one fixed file under the system temp directory.
+    `app.main()` checks it shortly after the window is shown and, if it exists, asks whether to open it with a modal
     `question_box` that nobody answers headless. The test then hangs until
     the watchdog kills its worker. The file is left behind by the UI
     sweeps' autosave checks, by a GUI session that crashed, or by another
@@ -239,6 +238,28 @@ def _release_held_modifiers():
     probe.deleteLater()
 
 
+def _release_held_buttons():
+    """Release mouse buttons a test left "held".
+
+    `QTest.mouseDClick`, or a press with no release, leaves the button down
+    as the application's state. Qt sends no enter event while a button is
+    down, so in every later test in the worker `underMouse()` stays False:
+    the click that brings a covered Inspector forward did nothing (#715)."""
+    held = QApplication.mouseButtons()
+    if held == Qt.MouseButton.NoButton:
+        return
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QWidget
+    probe = QWidget()
+    probe.show()
+    for button in (Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton,
+                   Qt.MouseButton.MiddleButton):
+        if held & button:
+            QTest.mouseRelease(probe, button)
+    probe.close()
+    probe.deleteLater()
+
+
 def _reap():
     """Delete stale top-level windows and force their pending deletion.
 
@@ -280,6 +301,34 @@ _BLOCKING_STATICS = (
     ("QColorDialog", ("getColor",)),
     ("QFontDialog", ("getFont",)),
 )
+
+
+def _visible_windows():
+    return [w for w in QApplication.topLevelWidgets() if w.isVisible()]
+
+
+def _hide_new_windows(before):
+    """Hide the windows shown since `before` (a list of windows)."""
+    for window in _visible_windows():
+        if window not in before:
+            window.hide()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _no_window_left_over_the_next_module(request):
+    """Hide the windows a GUI module leaves on screen.
+
+    `_reap` deletes main windows and docks only, so that a module-scoped
+    widget lives through its module. One left visible, such as a bare
+    `ResultsDock`, lies over the windows of later modules, and Qt gives it
+    the mouse moves meant for them (#715)."""
+    if not _is_gui_module(str(request.path)):
+        yield
+        return
+    before = _visible_windows() if QApplication.instance() else []
+    yield
+    if QApplication.instance():
+        _hide_new_windows(before)
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -410,6 +459,7 @@ def _test_hygiene(request):
     timeout_fd.close()
     if is_gui:
         _release_held_modifiers()
+        _release_held_buttons()
         ThemeManager.instance()._callbacks.clear()
         _clear_orphan_undo_stacks()
         _dispose_new_views(views_before)

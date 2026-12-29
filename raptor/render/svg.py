@@ -136,6 +136,7 @@ def _node_shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list
         link = link_from_row(row)
         if link.connect_t_ref.endswith("Node"):
             incoming[link.connect_to_id] = incoming.get(link.connect_to_id, 0) + 1
+    from raptor.gui.ui.block_labels import node_badge
     shapes = []
     for row in _rows(rbd, "NODE_DATA"):
         n = node_from_row(row)
@@ -143,8 +144,8 @@ def _node_shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list
             continue
         label = _NODE_LABEL.get(n.type_node, "")
         n_in = incoming.get(n.id, 0)
-        if n.type_node == 2 and n_in > 1 and 1 <= n.good_paths <= n_in:
-            label = f"{n.good_paths}/{n_in}"   # the canvas's k-of-n badge
+        if n.type_node == 2:                 # the canvas's k-of-n badge
+            label = node_badge(n, n_in) or label
         shapes.append(_Shape("node", n.id, n.node_name or "", vt.x_to_scene(n.x_position),
                              vt.y_to_scene(n.y_position), label))
     return shapes
@@ -423,7 +424,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
               and (notes != "comments" or a.get("comment_of"))]
              if include_annotations and notes != "none" else [])
 
-    painted, rolled = _layer_marks(rbd, layer, by_key) if layer is not None else ({}, {})
+    layer, painted, rolled = _level_marks(rbd, layer, by_key)
     x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
                           + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
     legend: list[str] = []
@@ -547,10 +548,12 @@ def _layer_svg(shapes: list[_Shape], painted: dict[tuple[str, int], dict[str, An
             own = (pooled or {}).get(s.id)
             spread = (f"; ±2 SE {100 * own['low']:.3g} to {pct(own['high'])}, pooled over the runs"
                       if own is not None and own.get("low") is not None else "")
+            label = f"Σ {pct(total)}"
+            out.append(_plate(s.cx, s.cy + HIER_H / 2 + 12, label, c))
             out.append(f'<text x="{s.cx:.1f}" y="{s.cy + HIER_H / 2 + 12:.1f}" font-size="10" '
                        f'font-weight="bold" fill="{c["text"]}" text-anchor="middle">'
                        f'<title>{escape(f"{count} element(s) inside{spread}")}</title>'
-                       f'Σ {pct(total)}</text>')
+                       f'{escape(label)}</text>')
             out.extend(_scent_svg(s, inside, total, c))
     x, bottom = legend_at
     for i, line in enumerate(legend):
@@ -558,6 +561,28 @@ def _layer_svg(shapes: list[_Shape], painted: dict[tuple[str, int], dict[str, An
                    f'font-size="11" fill="{c["text"]}">{escape(line)}</text>')
     out.append("</g>")
     return out
+
+
+def _level_marks(rbd: Any, layer: dict[str, Any] | None, by_key: Any) -> tuple[Any, Any, Any]:
+    """The layer with its bands set for what this level shows (`on_level`),
+    and its marks (`_layer_marks`)."""
+    if layer is None:
+        return None, {}, {}
+    painted, rolled = _layer_marks(rbd, layer, by_key)
+    if rolled and layer.get("layer") != "advisor":
+        from raptor.api.insight.canvas import on_level
+        layer = on_level(layer, [total for total, _count, _rows in rolled.values()])
+        painted, rolled = _layer_marks(rbd, layer, by_key)
+    return layer, painted, rolled
+
+
+def _plate(cx: float, y: float, text: str, c: dict[str, str]) -> str:
+    """A background plate for a 10 px bold label centred at `cx`, baseline
+    `y`: links drawn at their mean flow are up to 10 px wide and ran through
+    the numbers."""
+    width = 6.4 * len(text) + 4
+    return (f'<rect class="plate" x="{cx - width / 2:.1f}" y="{y - 9.5:.1f}" '
+            f'width="{width:.1f}" height="12" rx="2" fill="{c["bg"]}" fill-opacity="0.9"/>')
 
 
 #: Width of the bar of a hierarchy's top contributors, as on the canvas.
@@ -715,7 +740,7 @@ def _legend_lines(layer: dict[str, Any], flow: bool, width: float) -> list[str]:
     from raptor.api.insight.attribution import CAUSE_LABELS
     largest = 100 * float(layer.get("largest") or 0.0)
     measure = str(layer.get("measure") or "share")
-    lines = [f"Colour: {measure}, red from 2/3 of the largest ({largest:.3g} %), "
+    lines = [f"Colour: {measure}, red from 2/3 of the largest shown ({largest:.3g} %), "
              "yellow from 1/3, green below. Σ = the elements inside a hierarchy.",
              "Letter: main cause (" + ", ".join(
                  f"{glyph} {CAUSE_LABELS.get(cause, cause).lower()}"
@@ -754,7 +779,7 @@ def _mark_svg(s: _Shape, row: dict[str, Any], c: dict[str, str]) -> str:
     title = escape(f"{row.get('name')}: {value:.4g} %{spread}; main cause "
                    f"{row.get('cause_label') or 'none recorded'}")
     y = s.cy + hh + (24 if s.kind == "event" else 11)
-    out = [f'<g class="mark"><title>{title}</title>'
+    out = [f'<g class="mark"><title>{title}</title>{_plate(s.cx, y, label, c)}'
            f'<text x="{s.cx:.1f}" y="{y:.1f}" font-size="10" font-weight="bold" '
            f'fill="{c["text"]}" text-anchor="middle">{escape(label)}</text>']
     glyph = str(row.get("glyph") or "")
@@ -809,10 +834,15 @@ def _shape_svg(s: _Shape, c: dict[str, str]) -> str:
     letter = 'fill="#FFFFFF"' if s.label in ("S", "E") else f'fill="{c["text"]}"'
     name = (f'<text x="{s.cx:.1f}" y="{s.cy - r - 8:.1f}" font-size="10" {text}>'
             f'{escape(_shorten(s.name, _NAME_CHARS["block"]))}</text>' if s.name else "")
+    # "k by / phase" (a phased node) takes two small lines, as on the canvas
+    lines = s.label.split("\n")
+    inner = escape(s.label) if len(lines) == 1 else "".join(
+        f'<tspan x="{s.cx:.1f}" dy="{dy}" font-size="6.5">{escape(line)}</tspan>'
+        for line, dy in zip(lines, ("-3.5", "7")))
     return (f'<g id="node-{s.id}">{_title(s)}<circle cx="{s.cx:.1f}" cy="{s.cy:.1f}" r="{r}" '
             f'fill="{fill}" {attrs}/><text x="{s.cx:.1f}" y="{s.cy:.1f}" font-size="9" '
             f'font-weight="bold" {letter} text-anchor="middle" dominant-baseline="central">'
-            f'{escape(s.label)}</text>{name}</g>')
+            f'{inner}</text>{name}</g>')
 
 
 def _anno_z(a: dict) -> float:

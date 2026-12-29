@@ -755,13 +755,31 @@ class ElementEditMixin(_Base):
         block = self.blocks.get(block_id)
         if block is None:
             return
-        _col = ("Pre-LDTDist" if which == "pre" else "Post-LDTDist")
-        attr = ("pre_dist" if which == "pre" else "post_dist")
-        old_v = getattr(block, attr)
-        if old_v == code:
+        self._change_other_dist(
+            block_id, code, getattr(block, f"{which}_dist"),
+            getattr(block, f"{which}_params"),
+            f"{which} LDT dist", f"{which} LDT params")
+
+    def _change_other_dist(self, block_id: int, code: int, old_code: int,
+                           params: list[float], dist_cmd: str,
+                           params_cmd: str) -> None:
+        """A delay's or the PM duration's new distribution, with parameters
+        that suit it, in one undo step (as `change_block_dist`): with the
+        old numbers, Fixed 0 changed to Triangular had no valid shape."""
+        from raptor.core.distro_rules import params_after_change
+        if old_code == code:
             return
-        self._stack.push(ParamsCmd(self, f"{which} LDT dist", block_id,
-                                   old_v, code))
+        old = (list(params) + [0.0] * 3)[:3]
+        seeded = params_after_change(old_code, old, code, "delay",
+                                     default_mean=10.0)
+        self._stack.beginMacro("Change distribution")
+        try:
+            self._stack.push(ParamsCmd(self, dist_cmd, block_id, old_code, code))
+            if seeded is not None and seeded != old:
+                self._stack.push(ParamsCmd(self, params_cmd, block_id,
+                                           list(params), seeded))
+        finally:
+            self._stack.endMacro()
 
     def set_block_pm_trigger(self, block_id: int, triggered: bool,
                              trigger_name: str):
@@ -952,6 +970,7 @@ class ElementEditMixin(_Base):
             return
         self._label_phase = phase
         self.refresh_block_labels()
+        self._refresh_node_badges()
 
     def level_flow_direction(self) -> str:
         """The page flow Auto Layout last used on the level on screen, or
@@ -1111,10 +1130,10 @@ class ElementEditMixin(_Base):
 
     def set_block_pm_dist(self, block_id: int, code: int):
         block = self.blocks.get(block_id)
-        if block is None or block.pm_dist == code:
+        if block is None:
             return
-        self._stack.push(ParamsCmd(self, "PM distribution", block_id,
-                                   block.pm_dist, code))
+        self._change_other_dist(block_id, code, block.pm_dist, block.pm_params,
+                                "PM distribution", "PM params")
 
     def set_block_pm_params(self, block_id: int, values: list[float]):
         block = self.blocks.get(block_id)

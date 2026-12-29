@@ -58,7 +58,7 @@ def test_analytic_dialog_computes_reliability(qapp):
     _win, dialog = _dialog(qapp, "Lantern1")
     assert dialog._pages.currentIndex() == 1
     assert dialog._result["reliability"] == pytest.approx(0.38460369, rel=1e-6)
-    assert "0.3846" in _card_texts(dialog)
+    assert "0.384604" in _card_texts(dialog)
     # Per-element table: every element, sorted by criticality, N/A last.
     table = dialog._elements
     assert table.rowCount() == 3
@@ -80,7 +80,7 @@ def test_analytic_dialog_switches_to_availability(qapp):
     dialog.wait_for_result()
     assert dialog._result["mode"] == "availability"
     assert dialog._result["availability"] == pytest.approx(0.9706853, rel=1e-6)
-    assert "0.9707" in _card_texts(dialog)
+    assert "0.970685" in _card_texts(dialog)
     # Reliability-only settings are hidden, and so is the curve tab.
     assert dialog._times.isHidden() or not dialog._times.isVisibleTo(dialog)
     assert not dialog.tab_shown(dialog._tab_curve)
@@ -700,11 +700,11 @@ def test_a_repairs_refusal_offers_one_click_fixes(qapp):
 
 
 def test_cards_share_one_number_format():
-    """G27: probabilities to four significant figures (near 1, the digits
-    that differ from 1), times the same with thousands separated, rates
+    """G27: probabilities to six significant figures (near 1, the digits
+    that differ from 1), times to four with thousands separated, rates
     plain or in engineering notation, never e-notation or nine decimals."""
     from raptor.gui.ui.analytic_dialog import card_number
-    assert card_number(0.044736288, "probability") == "0.04474"
+    assert card_number(0.044736288, "probability") == "0.0447363"
     assert card_number(0.99998731, "probability") == "0.9999873"
     assert card_number(3466.58) == "3,467"
     assert card_number(1194.4) == "1,194"
@@ -832,4 +832,82 @@ def test_cards_keep_their_height_and_reflow_when_the_window_shrinks(qapp):
     assert dialog._summary_page._columns < 3
     for card in dialog._summary_page._cards:
         assert card.height() >= card.sizeHint().height()
+    dialog.close()
+
+
+def test_a_probability_card_can_be_compared_with_the_command_line(qapp):
+    from raptor.gui.ui.analytic_dialog import card_number
+    for value, shown in ((0.96806, "0.96806"), (0.997973054, "0.997973"),
+                         (0.999472946, "0.999473"), (1.0, "1"), (0.0, "0"),
+                         (1 - 2e-9, "0.99999999800")):
+        assert card_number(value, "probability") == shown
+    _win, dialog = _dialog(qapp, "Hospital5Lead")
+    assert "0.96806" in _card_texts(dialog)
+    dialog.close()
+
+
+def test_compute_opens_the_summary(qapp):
+    """A new Compute reopened on the sub-tab read last."""
+    _win, dialog = _dialog(qapp, "Lantern1")
+    dialog.show_tab(dialog._tab_elements)
+    dialog.compute()                    # answered from the cache
+    assert dialog._tabs.currentWidget() is dialog._tab_summary
+    dialog.show_tab(dialog._tab_elements)
+    dialog._at.setValue(dialog._at.value() + 1)
+    dialog.compute()
+    dialog.wait_for_result()
+    assert dialog._tabs.currentWidget() is dialog._tab_summary
+    dialog.close()
+
+
+def test_criticality_is_the_first_measure(qapp):
+    """The last column was behind a scroll bar at the opening size."""
+    _win, dialog = _dialog(qapp, "Vendo1")
+    dialog._mode.setCurrentIndex(1)
+    dialog.compute()
+    dialog.wait_for_result()
+    table = dialog._elements
+    headers = [table.horizontalHeaderItem(i).text()
+               for i in range(table.columnCount())]
+    assert headers[4:6] == ["Criticality", "Birnbaum"]
+    values = [table.item(r, 4)._value for r in range(table.rowCount())]
+    known = [v for v in values if v is not None]
+    assert known == sorted(known, reverse=True)
+    dialog.close()
+
+
+def test_compute_after_a_fix_button_solved_is_not_an_earlier_answer(qapp):
+    """#801: a fix button solves as soon as its treatment is picked. Compute
+    then found that answer and called it "Shown from earlier"."""
+    _win, dialog = _dialog(qapp, "Lantern1")
+    dialog.show()
+    shown = dialog._result
+    assert dialog._pages.currentIndex() == 1
+    dialog.compute()
+    assert not dialog._busy and dialog._result is shown
+    assert "Shown from earlier" not in dialog._banner.text()
+    dialog.close()
+
+
+def test_a_cancelled_compute_does_not_open_the_summary_later(qapp):
+    _win, dialog = _dialog(qapp, "Lantern1")
+    dialog.show_tab(dialog._tab_elements)
+    before = dialog._at.value()
+    dialog._at.setValue(before + 1)
+    dialog.compute()
+    dialog._show_error(("cancelled", "Cancelled."))
+    dialog.show_tab(dialog._tab_elements)
+    dialog._at.setValue(before)                 # solved before: shown at once
+    qapp.processEvents()
+    dialog.wait_for_result()
+    assert dialog._tabs.currentWidget() is dialog._tab_elements
+    dialog.close()
+
+
+def test_the_elements_heading_keeps_clear_of_its_sort_arrow(qapp):
+    from raptor.gui.widgets.number_columns import SortHeader
+    _win, dialog = _dialog(qapp, "Lantern1")
+    header = dialog._elements.horizontalHeader()
+    assert isinstance(header, SortHeader)
+    assert header._arrow_on_the_left(header.sortIndicatorSection())
     dialog.close()

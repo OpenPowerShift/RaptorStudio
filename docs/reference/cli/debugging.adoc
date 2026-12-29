@@ -45,6 +45,8 @@ The third stops when *Pump_A* changes state, or at the first stop at or after ti
 
 A stop is one change of state. The simulation keeps a calendar, the list of things due to happen; `--fine` stops at every entry in it, even when no state changes.
 
+In the text format, each stop starts with the time, the state and colour of the system, and the number of elements that are down: failed, waiting for a repair, in maintenance, idle or done.
+
 Run 3 sees the same random numbers as the third trial of a run on one core that uses the default seed, so you can step through a trial that surprised you. If the model has a saved seed, both use it. For a run with `--seed`, give `step` the same number.
 
 *In the window:* <<cmd-sim-step>>, <<stepping>>.
@@ -91,6 +93,8 @@ raptor fev plane.rbds --phase 3 --fail Hydraulics_A
 ----
 
 `--cycle` acts as a mouse click. On a working block it is a failure, and on a failed block a repair. A _hatched_ block is one that another element has stopped, not its own failure: each click moves it to the next state that its dependency allows.
+
+The *Down Nodes* and *Degraded Nodes* lists name the nodes between Start and End, as Raptor 7's do. The end node is not in them: *System Status* is its state, and `Red` means that it is down.
 
 The options run in a fixed order: phase, failures, repairs, clicks. For any other order, put the actions in a file, one on each line, and use `--script`:
 

@@ -144,6 +144,10 @@ def test_lost_in_rbd_names_the_run_settings():
     exp["streams"] = "separate"
     lost = run_experiment.lost_in_rbd(exp)
     assert len(lost) == 1 and "separate" in lost[0].lower()
+    exp = run_experiment.normalise(
+        {"recording": {"event_log_all_runs": False, "event_log_runs": 1}})
+    assert run_experiment.lost_in_rbd(exp) == [
+        "recording choices (event log kept for the first 1 run(s))"]
 
 
 def test_levels_below_counts_hierarchies_already_inside():

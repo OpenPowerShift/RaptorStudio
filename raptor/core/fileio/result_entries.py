@@ -21,7 +21,7 @@ from __future__ import annotations
 import bz2
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 #: Bytes of the payload compressed to estimate an `.rbdz`'s size (see
@@ -47,6 +47,37 @@ def entry_texts(sources: dict[str, Any] | None) -> dict[str, str]:
         if text.startswith("﻿"):
             text = text[1:]
         out[clean] = text
+    return out
+
+
+def name_only(name: str) -> str:
+    """The file name in *name*, which may be a full path of any system."""
+    path = PureWindowsPath(name)
+    return path.name if path.root else name
+
+
+def without_folders(texts: dict[str, str]) -> dict[str, str]:
+    """The entries with the model's file name in place of its full path.
+
+    Results saved up to 0.12.0 hold the path in `summary.json` and in the
+    first line of `events.txt`; it names folders (a user, a client) on the
+    computer that ran the model. An entry without a path is not changed."""
+    out = dict(texts)
+    try:
+        summary = json.loads(out.get("summary.json", ""))
+    except ValueError:
+        summary = None
+    if isinstance(summary, dict):
+        old = str(summary.get("model_name") or "")
+        if (new := name_only(old)) != old:
+            out["summary.json"] = json.dumps(summary | {"model_name": new},
+                                             ensure_ascii=False)
+    head, newline, rest = out.get("events.txt", "").partition("\n")
+    cells = head.split("\t")
+    if cells[0].startswith("Event_Log") and len(cells) > 2:
+        if (new := name_only(cells[2])) != cells[2]:
+            cells[2] = new
+            out["events.txt"] = "\t".join(cells) + newline + rest
     return out
 
 

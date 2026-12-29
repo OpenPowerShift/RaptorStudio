@@ -90,12 +90,18 @@ MEASURES: tuple[Measure, ...] = (
        "Missions that finished without a system failure, over missions attempted",
        "What fraction of missions survived intact?",
        "missions with no system failure / missions attempted",
-       "one mission per run", use_when="A pass/fail question."),
+       "one mission per run; each return to a mission phase in a phased model",
+       related=("conditional_reliability",), use_when="A pass/fail question."),
     _m("conditional_reliability", "Conditional reliability", "R(t)",
-       "Probability of surviving the rest of the mission given survival so far",
-       "Given it survived to now, will it finish?",
-       "survivals to mission end / runs alive at the condition time",
-       "mission time", beware="Needs a model with a condition time."),
+       "Missions that finished without a system failure, over missions begun",
+       "Of the missions that could start, what fraction survived intact?",
+       "missions with no system failure / missions begun (attempted with the "
+       "system not Red at the start)",
+       "one mission per run; each return to a mission phase in a phased model",
+       related=("reliability",),
+       beware="Differs from Reliability only when a mission can start with "
+              "the system down. The exact solver's figure of the same name "
+              "is R(t + τ) / R(t)."),
     _m("mtbde", "Time between failures", "MTBDE",
        "Mean working time between events that down the system",
        "How often does it go down?",

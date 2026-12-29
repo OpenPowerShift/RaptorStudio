@@ -461,7 +461,10 @@ The exact solver ignores standby stress once you choose a *Standby*
 treatment. Set *Standby stress* back to 0
 and *Auto Prob* back to 0.97 on both sets.
 
-From the command line (it reads the saved file, so save first):
+.From the command line
+[%collapsible]
+====
+It reads the saved file, so save first:
 
 [source,bash]
 ----
@@ -469,6 +472,7 @@ raptor run MyHospital1.rbds -n 200 -j 1 --set 'block:ATS.repair_params=0.5,0.25'
 raptor run MyHospital1.rbds -n 200 -j 1 --set node:Source_Select.cold=false
 raptor analytic MyHospital1.rbds --mode availability --standby active
 ----
+====
 
 An assistant changes the same fields with the MCP tool `update_element`
 (<<ch-mcp>>).

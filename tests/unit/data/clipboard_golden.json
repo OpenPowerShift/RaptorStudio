@@ -261,7 +261,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -350,7 +350,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -449,7 +449,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -538,7 +538,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -734,7 +734,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -833,7 +833,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1182,7 +1182,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1271,7 +1271,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1301,7 +1301,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "3",
-       "Name": "join",
+       "Name": "join_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -1432,7 +1432,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1521,7 +1521,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1551,7 +1551,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "4",
-       "Name": "join",
+       "Name": "join_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -1779,7 +1779,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -1878,7 +1878,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -2074,7 +2074,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -2173,7 +2173,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -2482,7 +2482,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -2500,8 +2500,8 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "117.500000",
+       "yPos": "46.250000"
       }
      ]
     ],
@@ -2527,8 +2527,8 @@
        "parent": "11",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "33.750000"
+       "xPos": "102.500000",
+       "yPos": "40.000000"
       },
       {
        "Autos": "0",
@@ -2549,8 +2549,8 @@
        "parent": "11",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "33.750000"
+       "xPos": "127.500000",
+       "yPos": "40.000000"
       }
      ]
     ],
@@ -2567,7 +2567,7 @@
        "extraInt2": "10",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "H",
+       "hierarchyName": "H_2",
        "in": "3",
        "isCNd": "1",
        "level": "1",
@@ -2575,10 +2575,10 @@
        "out": "4",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "33.750000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -2694,7 +2694,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -2712,8 +2712,8 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "117.500000",
+       "yPos": "46.250000"
       }
      ]
     ],
@@ -2739,8 +2739,8 @@
        "parent": "12",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "33.750000"
+       "xPos": "102.500000",
+       "yPos": "40.000000"
       },
       {
        "Autos": "0",
@@ -2761,8 +2761,8 @@
        "parent": "12",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "33.750000"
+       "xPos": "127.500000",
+       "yPos": "40.000000"
       }
      ]
     ],
@@ -2779,7 +2779,7 @@
        "extraInt2": "10",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "H",
+       "hierarchyName": "H_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -2787,10 +2787,10 @@
        "out": "7",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "33.750000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -3208,7 +3208,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -3226,7 +3226,7 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       },
       {
@@ -3297,7 +3297,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -3315,7 +3315,7 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       }
      ]
@@ -3342,7 +3342,7 @@
        "parent": "11",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
+       "xPos": "105.000000",
        "yPos": "33.750000"
       },
       {
@@ -3364,7 +3364,7 @@
        "parent": "11",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
+       "xPos": "130.000000",
        "yPos": "33.750000"
       }
      ]
@@ -3382,7 +3382,7 @@
        "extraInt2": "10",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "H",
+       "hierarchyName": "H_2",
        "in": "3",
        "isCNd": "1",
        "level": "1",
@@ -3390,7 +3390,7 @@
        "out": "4",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "122.500000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
        "yPos": "33.750000",
@@ -3509,7 +3509,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -3527,7 +3527,7 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       },
       {
@@ -3598,7 +3598,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -3616,7 +3616,7 @@
        "repPerTime": "1.00",
        "standby": "1.00",
        "usesPM": "0",
-       "xPos": "135.000000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       }
      ]
@@ -3643,7 +3643,7 @@
        "parent": "12",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
+       "xPos": "105.000000",
        "yPos": "33.750000"
       },
       {
@@ -3665,7 +3665,7 @@
        "parent": "12",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
+       "xPos": "130.000000",
        "yPos": "33.750000"
       }
      ]
@@ -3683,7 +3683,7 @@
        "extraInt2": "10",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "H",
+       "hierarchyName": "H_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -3691,7 +3691,7 @@
        "out": "7",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "122.500000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
        "yPos": "33.750000",
@@ -3827,8 +3827,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -3919,8 +3919,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "68.750000"
+     "xPos": "10.000000",
+     "yPos": "60.000000"
     }
    ]
   ],
@@ -3999,7 +3999,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4088,7 +4088,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4187,7 +4187,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4276,7 +4276,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4392,8 +4392,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -4484,8 +4484,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "68.750000"
+     "xPos": "10.000000",
+     "yPos": "60.000000"
     }
    ],
    [
@@ -4509,8 +4509,8 @@
      "parent": "0",
      "repCap": "0",
      "repNA": "0",
-     "xPos": "17.500000",
-     "yPos": "100.000000"
+     "xPos": "18.750000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -4625,7 +4625,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4714,7 +4714,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4744,7 +4744,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "3",
-       "Name": "join",
+       "Name": "join_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -4875,7 +4875,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4964,7 +4964,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -4994,7 +4994,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "4",
-       "Name": "join",
+       "Name": "join_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -5069,8 +5069,8 @@
      "eventName": "GateEvt",
      "failStream": "203",
      "failVal": "0.500000",
-     "xPos": "-1.250000",
-     "yPos": "8.750000"
+     "xPos": "0.000000",
+     "yPos": "0.000000"
     }
    ]
   ],
@@ -5091,7 +5091,7 @@
        "ParentId": "0",
        "Phasing": "0",
        "RepCost": "1.000000",
-       "eventName": "GateEvt",
+       "eventName": "GateEvt_2",
        "failStream": "203",
        "failVal": "0.500000",
        "xPos": "120.000000",
@@ -5117,7 +5117,7 @@
        "ParentId": "0",
        "Phasing": "0",
        "RepCost": "1.000000",
-       "eventName": "GateEvt",
+       "eventName": "GateEvt_3",
        "failStream": "203",
        "failVal": "0.500000",
        "xPos": "120.000000",
@@ -5218,8 +5218,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ]
   ],
@@ -5298,7 +5298,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -5397,7 +5397,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -5897,7 +5897,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -5986,7 +5986,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6075,7 +6075,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6164,7 +6164,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6263,7 +6263,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6352,7 +6352,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6441,7 +6441,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6530,7 +6530,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -6967,7 +6967,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -7056,7 +7056,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -7145,7 +7145,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -7279,7 +7279,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -7368,7 +7368,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -7457,7 +7457,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -9105,7 +9105,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -9123,8 +9123,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -9194,7 +9194,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -9212,8 +9212,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -9283,7 +9283,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -9301,8 +9301,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -9372,7 +9372,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -9390,8 +9390,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -9461,7 +9461,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -9479,8 +9479,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -9550,7 +9550,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -9568,8 +9568,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -9639,7 +9639,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -9657,8 +9657,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -9728,7 +9728,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_2",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -9746,8 +9746,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -9817,7 +9817,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_2",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -9835,8 +9835,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -9847,7 +9847,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -9862,14 +9862,14 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -9884,14 +9884,14 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "900path",
+       "Name": "900path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -9906,8 +9906,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -9928,8 +9928,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -9950,8 +9950,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -9972,8 +9972,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -9994,8 +9994,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -10016,8 +10016,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -10038,8 +10038,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -10056,7 +10056,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -10064,10 +10064,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -10080,7 +10080,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "6",
        "isCNd": "1",
        "level": "1",
@@ -10088,10 +10088,10 @@
        "out": "7",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       },
       {
@@ -10104,7 +10104,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_2",
        "in": "8",
        "isCNd": "1",
        "level": "1",
@@ -10112,10 +10112,10 @@
        "out": "9",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "36.250000",
        "zoom": "15.00"
       }
      ]
@@ -10426,7 +10426,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -10444,8 +10444,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -10515,7 +10515,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -10533,8 +10533,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -10604,7 +10604,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -10622,8 +10622,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -10693,7 +10693,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -10711,8 +10711,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -10782,7 +10782,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -10800,8 +10800,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -10871,7 +10871,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -10889,8 +10889,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -10960,7 +10960,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -10978,8 +10978,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -11049,7 +11049,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_3",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -11067,8 +11067,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -11138,7 +11138,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_3",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -11156,8 +11156,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -11168,7 +11168,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "10",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -11183,14 +11183,14 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "11",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -11205,14 +11205,14 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "12",
-       "Name": "900path",
+       "Name": "900path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -11227,8 +11227,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11249,8 +11249,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11271,8 +11271,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11293,8 +11293,8 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11315,8 +11315,8 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11337,8 +11337,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -11359,8 +11359,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -11377,7 +11377,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "13",
        "isCNd": "1",
        "level": "1",
@@ -11385,10 +11385,10 @@
        "out": "23",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -11401,7 +11401,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "26",
        "isCNd": "1",
        "level": "1",
@@ -11409,10 +11409,10 @@
        "out": "29",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       },
       {
@@ -11425,7 +11425,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_3",
        "in": "32",
        "isCNd": "1",
        "level": "1",
@@ -11433,10 +11433,10 @@
        "out": "33",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "36.250000",
        "zoom": "15.00"
       }
      ]
@@ -12153,7 +12153,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12242,7 +12242,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12331,7 +12331,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12361,7 +12361,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "n1",
+       "Name": "n3",
        "Out": "3",
        "PR": "0",
        "Phases": "0",
@@ -12383,7 +12383,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "n2",
+       "Name": "n4",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -12529,7 +12529,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12618,7 +12618,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12707,7 +12707,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -12737,7 +12737,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "n1",
+       "Name": "n5",
        "Out": "3",
        "PR": "0",
        "Phases": "0",
@@ -12759,7 +12759,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "n2",
+       "Name": "n6",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -13293,7 +13293,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -13382,7 +13382,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -13471,7 +13471,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -13501,7 +13501,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -13647,7 +13647,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -13736,7 +13736,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -13825,7 +13825,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -13855,7 +13855,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -14105,7 +14105,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -14204,7 +14204,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -14407,7 +14407,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -14506,7 +14506,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -15113,7 +15113,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -15131,8 +15131,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -15202,7 +15202,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -15220,8 +15220,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -15291,7 +15291,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -15309,8 +15309,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -15321,7 +15321,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -15336,8 +15336,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -15358,8 +15358,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -15380,8 +15380,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -15398,7 +15398,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "2",
        "isCNd": "1",
        "level": "1",
@@ -15406,10 +15406,10 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -15570,7 +15570,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -15588,8 +15588,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -15659,7 +15659,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -15677,8 +15677,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -15748,7 +15748,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -15766,8 +15766,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -15778,7 +15778,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -15793,8 +15793,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -15815,8 +15815,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -15837,8 +15837,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -15855,7 +15855,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -15863,10 +15863,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -16535,7 +16535,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -16553,8 +16553,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "2",
@@ -16624,7 +16624,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -16642,8 +16642,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "3",
@@ -16713,7 +16713,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -16731,8 +16731,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -16743,7 +16743,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -16758,8 +16758,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -16780,8 +16780,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -16802,8 +16802,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -16820,7 +16820,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "2",
        "isCNd": "1",
        "level": "1",
@@ -16828,10 +16828,10 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -16992,7 +16992,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -17010,8 +17010,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "2",
@@ -17081,7 +17081,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -17099,8 +17099,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "3",
@@ -17170,7 +17170,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -17188,8 +17188,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -17200,7 +17200,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -17215,8 +17215,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -17237,8 +17237,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -17259,8 +17259,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -17277,7 +17277,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -17285,10 +17285,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -18056,7 +18056,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -18074,8 +18074,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -18145,7 +18145,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -18163,8 +18163,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -18234,7 +18234,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -18252,8 +18252,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -18323,7 +18323,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -18341,8 +18341,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "143.750000",
-       "yPos": "36.250000"
+       "xPos": "130.000000",
+       "yPos": "37.500000"
       }
      ]
     ],
@@ -18353,7 +18353,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -18368,8 +18368,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -18390,8 +18390,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -18412,8 +18412,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -18430,7 +18430,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "2",
        "isCNd": "1",
        "level": "1",
@@ -18438,10 +18438,10 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -18602,7 +18602,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -18620,8 +18620,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -18691,7 +18691,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -18709,8 +18709,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -18780,7 +18780,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -18798,8 +18798,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -18869,7 +18869,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -18887,8 +18887,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "143.750000",
-       "yPos": "36.250000"
+       "xPos": "130.000000",
+       "yPos": "37.500000"
       }
      ]
     ],
@@ -18899,7 +18899,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -18914,8 +18914,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -18936,8 +18936,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -18958,8 +18958,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -18976,7 +18976,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -18984,10 +18984,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -19549,7 +19549,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -19638,7 +19638,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -19727,7 +19727,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -19816,7 +19816,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -19915,7 +19915,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -20004,7 +20004,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -20093,7 +20093,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -20182,7 +20182,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -20619,7 +20619,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -20708,7 +20708,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -20797,7 +20797,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -20931,7 +20931,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -21020,7 +21020,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -21109,7 +21109,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -22757,7 +22757,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -22775,8 +22775,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -22846,7 +22846,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -22864,8 +22864,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -22935,7 +22935,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -22953,8 +22953,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -23024,7 +23024,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -23042,8 +23042,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -23113,7 +23113,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -23131,8 +23131,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -23202,7 +23202,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -23220,8 +23220,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -23291,7 +23291,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -23309,8 +23309,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -23380,7 +23380,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_2",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -23398,8 +23398,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -23469,7 +23469,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_2",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -23487,8 +23487,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -23499,7 +23499,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -23514,14 +23514,14 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -23536,14 +23536,14 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "900path",
+       "Name": "900path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -23558,8 +23558,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23580,8 +23580,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23602,8 +23602,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23624,8 +23624,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23646,8 +23646,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23668,8 +23668,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -23690,8 +23690,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -23708,7 +23708,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -23716,10 +23716,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -23732,7 +23732,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "6",
        "isCNd": "1",
        "level": "2",
@@ -23740,10 +23740,10 @@
        "out": "7",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       },
       {
@@ -23756,7 +23756,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_2",
        "in": "8",
        "isCNd": "1",
        "level": "1",
@@ -23764,10 +23764,10 @@
        "out": "9",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "36.250000",
        "zoom": "15.00"
       }
      ]
@@ -24078,7 +24078,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -24096,8 +24096,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -24167,7 +24167,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -24185,8 +24185,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -24256,7 +24256,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -24274,8 +24274,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -24345,7 +24345,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -24363,8 +24363,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -24434,7 +24434,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -24452,8 +24452,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -24523,7 +24523,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -24541,8 +24541,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -24612,7 +24612,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -24630,8 +24630,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -24701,7 +24701,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_3",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -24719,8 +24719,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -24790,7 +24790,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_3",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -24808,8 +24808,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -24820,7 +24820,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "10",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -24835,14 +24835,14 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "11",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -24857,14 +24857,14 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "12",
-       "Name": "900path",
+       "Name": "900path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -24879,8 +24879,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -24901,8 +24901,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -24923,8 +24923,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -24945,8 +24945,8 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -24967,8 +24967,8 @@
        "parent": "34",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -24989,8 +24989,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -25011,8 +25011,8 @@
        "parent": "35",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -25029,7 +25029,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "13",
        "isCNd": "1",
        "level": "1",
@@ -25037,10 +25037,10 @@
        "out": "23",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -25053,7 +25053,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "26",
        "isCNd": "1",
        "level": "2",
@@ -25061,10 +25061,10 @@
        "out": "29",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       },
       {
@@ -25077,7 +25077,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_3",
        "in": "32",
        "isCNd": "1",
        "level": "1",
@@ -25085,10 +25085,10 @@
        "out": "33",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "36.250000",
        "zoom": "15.00"
       }
      ]
@@ -25805,7 +25805,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -25894,7 +25894,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -25983,7 +25983,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -26013,7 +26013,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "n1",
+       "Name": "n3",
        "Out": "3",
        "PR": "0",
        "Phases": "0",
@@ -26035,7 +26035,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "n2",
+       "Name": "n4",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -26181,7 +26181,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -26270,7 +26270,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -26359,7 +26359,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -26389,7 +26389,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "n1",
+       "Name": "n5",
        "Out": "3",
        "PR": "0",
        "Phases": "0",
@@ -26411,7 +26411,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "n2",
+       "Name": "n6",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -26945,7 +26945,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -27034,7 +27034,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -27123,7 +27123,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -27153,7 +27153,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -27299,7 +27299,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -27388,7 +27388,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -27477,7 +27477,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -27507,7 +27507,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -27757,7 +27757,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -27856,7 +27856,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -28059,7 +28059,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -28158,7 +28158,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -29268,7 +29268,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -29286,8 +29286,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -29357,7 +29357,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -29375,8 +29375,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -29446,7 +29446,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -29464,8 +29464,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -29535,7 +29535,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -29553,8 +29553,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -29624,7 +29624,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -29642,8 +29642,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -29713,7 +29713,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -29731,8 +29731,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -29743,7 +29743,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -29758,14 +29758,14 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -29780,8 +29780,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -29802,8 +29802,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -29824,8 +29824,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -29846,8 +29846,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -29868,8 +29868,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -29886,7 +29886,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "3",
        "isCNd": "1",
        "level": "1",
@@ -29894,10 +29894,10 @@
        "out": "4",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -29910,7 +29910,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "5",
        "isCNd": "1",
        "level": "2",
@@ -29918,10 +29918,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       }
      ]
@@ -30157,7 +30157,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -30175,8 +30175,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -30246,7 +30246,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -30264,8 +30264,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -30335,7 +30335,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -30353,8 +30353,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -30424,7 +30424,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -30442,8 +30442,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -30513,7 +30513,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -30531,8 +30531,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -30602,7 +30602,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -30620,8 +30620,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -30632,7 +30632,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "7",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -30647,14 +30647,14 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "8",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -30669,8 +30669,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -30691,8 +30691,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -30713,8 +30713,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -30735,8 +30735,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -30757,8 +30757,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -30775,7 +30775,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "9",
        "isCNd": "1",
        "level": "1",
@@ -30783,10 +30783,10 @@
        "out": "10",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -30799,7 +30799,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "11",
        "isCNd": "1",
        "level": "2",
@@ -30807,10 +30807,10 @@
        "out": "12",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       }
      ]
@@ -31554,7 +31554,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -31572,8 +31572,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "2",
@@ -31643,7 +31643,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -31661,8 +31661,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "3",
@@ -31732,7 +31732,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -31750,8 +31750,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -31762,7 +31762,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -31777,8 +31777,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -31799,8 +31799,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -31821,8 +31821,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -31839,7 +31839,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "2",
        "isCNd": "1",
        "level": "2",
@@ -31847,10 +31847,10 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -32011,7 +32011,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -32029,8 +32029,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "2",
@@ -32100,7 +32100,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -32118,8 +32118,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "43.750000"
       },
       {
        "#FParam": "3",
@@ -32189,7 +32189,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -32207,8 +32207,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -32219,7 +32219,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -32234,8 +32234,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -32256,8 +32256,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "43.750000"
       },
       {
        "Autos": "0",
@@ -32278,8 +32278,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "43.750000"
       }
      ]
     ],
@@ -32296,7 +32296,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "5",
        "isCNd": "1",
        "level": "2",
@@ -32304,10 +32304,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -32976,7 +32976,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -32994,8 +32994,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "45.000000"
       },
       {
        "#FParam": "2",
@@ -33065,7 +33065,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_2",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -33083,8 +33083,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "45.000000"
       },
       {
        "#FParam": "3",
@@ -33154,7 +33154,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_2",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -33172,8 +33172,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -33184,7 +33184,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "900path",
+       "Name": "900path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -33199,8 +33199,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -33221,8 +33221,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -33243,8 +33243,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -33261,7 +33261,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_2",
        "in": "2",
        "isCNd": "1",
        "level": "1",
@@ -33269,10 +33269,10 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -33433,7 +33433,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -33451,8 +33451,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "45.000000"
       },
       {
        "#FParam": "2",
@@ -33522,7 +33522,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_3",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -33540,8 +33540,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "45.000000"
       },
       {
        "#FParam": "3",
@@ -33611,7 +33611,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_3",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -33629,8 +33629,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -33641,7 +33641,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "900path",
+       "Name": "900path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -33656,8 +33656,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -33678,8 +33678,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -33700,8 +33700,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -33718,7 +33718,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_3",
        "in": "5",
        "isCNd": "1",
        "level": "1",
@@ -33726,10 +33726,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "40.000000",
        "zoom": "15.00"
       }
      ]
@@ -35000,7 +35000,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -35018,8 +35018,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -35089,7 +35089,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -35107,8 +35107,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -35178,7 +35178,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -35196,8 +35196,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -35267,7 +35267,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -35285,8 +35285,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "143.750000",
-       "yPos": "36.250000"
+       "xPos": "130.000000",
+       "yPos": "37.500000"
       },
       {
        "#FParam": "3",
@@ -35356,7 +35356,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -35374,8 +35374,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -35445,7 +35445,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -35463,8 +35463,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -35534,7 +35534,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -35552,8 +35552,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -35564,7 +35564,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -35579,14 +35579,14 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -35601,8 +35601,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -35623,8 +35623,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -35645,8 +35645,8 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -35667,8 +35667,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -35689,8 +35689,8 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -35707,7 +35707,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "3",
        "isCNd": "1",
        "level": "1",
@@ -35715,10 +35715,10 @@
        "out": "4",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -35731,7 +35731,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "5",
        "isCNd": "1",
        "level": "2",
@@ -35739,10 +35739,10 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       }
      ]
@@ -35978,7 +35978,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -35996,8 +35996,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
-       "yPos": "40.000000"
+       "xPos": "110.000000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -36067,7 +36067,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -36085,8 +36085,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "127.500000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -36156,7 +36156,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -36174,8 +36174,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "130.000000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -36245,7 +36245,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -36263,8 +36263,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "143.750000",
-       "yPos": "36.250000"
+       "xPos": "130.000000",
+       "yPos": "37.500000"
       },
       {
        "#FParam": "3",
@@ -36334,7 +36334,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -36352,8 +36352,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "2",
@@ -36423,7 +36423,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -36441,8 +36441,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
-       "yPos": "40.000000"
+       "xPos": "118.750000",
+       "yPos": "41.250000"
       },
       {
        "#FParam": "3",
@@ -36512,7 +36512,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -36530,8 +36530,8 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "115.000000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -36542,7 +36542,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "7",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -36557,14 +36557,14 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "8",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -36579,8 +36579,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "121.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -36601,8 +36601,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -36623,8 +36623,8 @@
        "parent": "32",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "138.750000",
-       "yPos": "40.000000"
+       "xPos": "125.000000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -36645,8 +36645,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "106.250000",
+       "yPos": "41.250000"
       },
       {
        "Autos": "0",
@@ -36667,8 +36667,8 @@
        "parent": "33",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "41.250000"
       }
      ]
     ],
@@ -36685,7 +36685,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "9",
        "isCNd": "1",
        "level": "1",
@@ -36693,10 +36693,10 @@
        "out": "10",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "38.750000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -36709,7 +36709,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "11",
        "isCNd": "1",
        "level": "2",
@@ -36717,10 +36717,10 @@
        "out": "12",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "36.250000",
+       "yPos": "37.500000",
        "zoom": "15.00"
       }
      ]
@@ -37563,7 +37563,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -37581,7 +37581,7 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       },
       {
@@ -37652,7 +37652,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -37670,7 +37670,7 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
+       "xPos": "121.250000",
        "yPos": "40.000000"
       },
       {
@@ -37741,7 +37741,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -37759,7 +37759,7 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
+       "xPos": "128.750000",
        "yPos": "40.000000"
       },
       {
@@ -37830,7 +37830,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -37848,7 +37848,7 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
+       "xPos": "125.000000",
        "yPos": "40.000000"
       }
      ]
@@ -37860,7 +37860,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -37875,7 +37875,7 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
+       "xPos": "131.250000",
        "yPos": "40.000000"
       },
       {
@@ -37897,7 +37897,7 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
+       "xPos": "116.250000",
        "yPos": "40.000000"
       },
       {
@@ -37919,7 +37919,7 @@
        "parent": "30",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
+       "xPos": "137.500000",
        "yPos": "40.000000"
       }
      ]
@@ -37937,7 +37937,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "2",
        "isCNd": "1",
        "level": "2",
@@ -37945,7 +37945,7 @@
        "out": "3",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "130.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
        "yPos": "36.250000",
@@ -38109,7 +38109,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -38127,7 +38127,7 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "123.750000",
+       "xPos": "120.000000",
        "yPos": "40.000000"
       },
       {
@@ -38198,7 +38198,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -38216,7 +38216,7 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "125.000000",
+       "xPos": "121.250000",
        "yPos": "40.000000"
       },
       {
@@ -38287,7 +38287,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -38305,7 +38305,7 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "132.500000",
+       "xPos": "128.750000",
        "yPos": "40.000000"
       },
       {
@@ -38376,7 +38376,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -38394,7 +38394,7 @@
        "repPerTime": "900.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "128.750000",
+       "xPos": "125.000000",
        "yPos": "40.000000"
       }
      ]
@@ -38406,7 +38406,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -38421,7 +38421,7 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "135.000000",
+       "xPos": "131.250000",
        "yPos": "40.000000"
       },
       {
@@ -38443,7 +38443,7 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
+       "xPos": "116.250000",
        "yPos": "40.000000"
       },
       {
@@ -38465,7 +38465,7 @@
        "parent": "31",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "141.250000",
+       "xPos": "137.500000",
        "yPos": "40.000000"
       }
      ]
@@ -38483,7 +38483,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "5",
        "isCNd": "1",
        "level": "2",
@@ -38491,7 +38491,7 @@
        "out": "6",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "133.750000",
+       "xPos": "130.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
        "yPos": "36.250000",
@@ -39319,7 +39319,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -39413,7 +39413,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -39502,7 +39502,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -39591,7 +39591,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -39680,7 +39680,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Nuclear_Reactor",
+       "blockName": "Nuclear_Reactor_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -39774,7 +39774,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Tether-A",
+       "blockName": "Tether-C",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -39868,7 +39868,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Tether-B",
+       "blockName": "Tether-D",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -39967,7 +39967,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -40061,7 +40061,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -40150,7 +40150,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -40239,7 +40239,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "HighGain",
+       "blockName": "HighGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -40328,7 +40328,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Nuclear_Reactor",
+       "blockName": "Nuclear_Reactor_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -40422,7 +40422,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Tether-A",
+       "blockName": "Tether-E",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -40516,7 +40516,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Tether-B",
+       "blockName": "Tether-F",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -40952,7 +40952,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -41046,7 +41046,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -41140,7 +41140,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -41279,7 +41279,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -41373,7 +41373,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -41467,7 +41467,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -43035,7 +43035,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -43053,8 +43053,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -43129,7 +43129,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -43147,8 +43147,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -43223,7 +43223,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -43241,8 +43241,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -43312,7 +43312,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -43330,8 +43330,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "37.500000"
+       "xPos": "107.500000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "3",
@@ -43401,7 +43401,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -43419,8 +43419,8 @@
        "repPerTime": "600.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "37.500000"
+       "xPos": "111.250000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "2",
@@ -43490,7 +43490,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -43508,8 +43508,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "37.500000"
+       "xPos": "116.250000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "3",
@@ -43579,7 +43579,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -43597,8 +43597,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "126.250000",
-       "yPos": "40.000000"
+       "xPos": "108.750000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -43668,7 +43668,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_2",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -43686,8 +43686,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "131.250000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -43757,7 +43757,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_2",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -43775,8 +43775,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "117.500000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -43802,8 +43802,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -43829,14 +43829,14 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -43851,8 +43851,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -43873,8 +43873,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -43895,14 +43895,14 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "6",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -43917,8 +43917,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -43939,8 +43939,8 @@
        "parent": "41",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -43961,14 +43961,14 @@
        "parent": "41",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "9",
-       "Name": "900path",
+       "Name": "900path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -43983,8 +43983,8 @@
        "parent": "41",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -44001,7 +44001,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "1",
        "isCNd": "1",
        "level": "1",
@@ -44009,10 +44009,10 @@
        "out": "2",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -44025,7 +44025,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -44033,10 +44033,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "37.500000",
        "zoom": "14.00"
       },
       {
@@ -44049,7 +44049,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_2",
        "in": "7",
        "isCNd": "1",
        "level": "1",
@@ -44057,10 +44057,10 @@
        "out": "8",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "33.750000",
+       "yPos": "36.250000",
        "zoom": "14.00"
       }
      ]
@@ -44376,7 +44376,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -44394,8 +44394,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -44470,7 +44470,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -44488,8 +44488,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -44564,7 +44564,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -44582,8 +44582,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -44653,7 +44653,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -44671,8 +44671,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "37.500000"
+       "xPos": "107.500000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "3",
@@ -44742,7 +44742,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -44760,8 +44760,8 @@
        "repPerTime": "600.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "37.500000"
+       "xPos": "111.250000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "2",
@@ -44831,7 +44831,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -44849,8 +44849,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "37.500000"
+       "xPos": "116.250000",
+       "yPos": "40.000000"
       },
       {
        "#FParam": "3",
@@ -44920,7 +44920,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_900W",
+       "blockName": "SolarP_900W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -44938,8 +44938,8 @@
        "repPerTime": "350.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "126.250000",
-       "yPos": "40.000000"
+       "xPos": "108.750000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -45009,7 +45009,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNaS",
+       "blockName": "BatteriesNaS_3",
        "defDepStateIdle": "1",
        "doneFixed": "12000.00",
        "donePerTime": "0.00",
@@ -45027,8 +45027,8 @@
        "repPerTime": "675.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "131.250000",
-       "yPos": "40.000000"
+       "xPos": "113.750000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -45098,7 +45098,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_FR",
+       "blockName": "Bus_FR_3",
        "defDepStateIdle": "1",
        "doneFixed": "225.00",
        "donePerTime": "0.00",
@@ -45116,8 +45116,8 @@
        "repPerTime": "680.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "135.000000",
-       "yPos": "40.000000"
+       "xPos": "117.500000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -45143,8 +45143,8 @@
        "parent": "42",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -45170,14 +45170,14 @@
        "parent": "42",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "12",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -45192,8 +45192,8 @@
        "parent": "42",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -45214,8 +45214,8 @@
        "parent": "43",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -45236,14 +45236,14 @@
        "parent": "43",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "26",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -45258,8 +45258,8 @@
        "parent": "43",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -45280,8 +45280,8 @@
        "parent": "44",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -45302,14 +45302,14 @@
        "parent": "44",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "33",
-       "Name": "900path",
+       "Name": "900path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -45324,8 +45324,8 @@
        "parent": "44",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -45342,7 +45342,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "10",
        "isCNd": "1",
        "level": "1",
@@ -45350,10 +45350,10 @@
        "out": "11",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       },
       {
@@ -45366,7 +45366,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "13",
        "isCNd": "1",
        "level": "1",
@@ -45374,10 +45374,10 @@
        "out": "23",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "37.500000",
        "zoom": "14.00"
       },
       {
@@ -45390,7 +45390,7 @@
        "extraInt2": "29",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "900path",
+       "hierarchyName": "900path_3",
        "in": "29",
        "isCNd": "1",
        "level": "1",
@@ -45398,10 +45398,10 @@
        "out": "32",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "33.750000",
+       "yPos": "36.250000",
        "zoom": "14.00"
       }
      ]
@@ -46102,7 +46102,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46196,7 +46196,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46285,7 +46285,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46315,7 +46315,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "n1",
+       "Name": "n3",
        "Out": "5",
        "PR": "0",
        "Phases": "0",
@@ -46337,7 +46337,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "n2",
+       "Name": "n4",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -46483,7 +46483,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Attitude",
+       "blockName": "Attitude_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46577,7 +46577,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46666,7 +46666,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "LowGain",
+       "blockName": "LowGain_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -46696,7 +46696,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "n1",
+       "Name": "n5",
        "Out": "5",
        "PR": "0",
        "Phases": "0",
@@ -46718,7 +46718,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "4",
-       "Name": "n2",
+       "Name": "n6",
        "Out": "2",
        "PR": "0",
        "Phases": "0",
@@ -47244,7 +47244,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -47338,7 +47338,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -47432,7 +47432,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -47462,7 +47462,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "1",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -47613,7 +47613,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -47707,7 +47707,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -47801,7 +47801,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -47831,7 +47831,7 @@
        "Autos": "1",
        "Cold": "0",
        "ID": "2",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -47977,7 +47977,7 @@
        "ParentId": "0",
        "Phasing": "1",
        "RepCost": "500.00",
-       "eventName": "Inspection",
+       "eventName": "Inspection_2",
        "failStream": "203",
        "failVal": "0.940000",
        "xPos": "120.000000",
@@ -47998,7 +47998,7 @@
        "ParentId": "0",
        "Phasing": "1",
        "RepCost": "50.00",
-       "eventName": "Ground_Control",
+       "eventName": "Ground_Control_2",
        "failStream": "203",
        "failVal": "0.800000",
        "xPos": "120.000000",
@@ -48029,7 +48029,7 @@
        "ParentId": "0",
        "Phasing": "1",
        "RepCost": "500.00",
-       "eventName": "Inspection",
+       "eventName": "Inspection_3",
        "failStream": "203",
        "failVal": "0.940000",
        "xPos": "120.000000",
@@ -48050,7 +48050,7 @@
        "ParentId": "0",
        "Phasing": "1",
        "RepCost": "50.00",
-       "eventName": "Ground_Control",
+       "eventName": "Ground_Control_3",
        "failStream": "203",
        "failVal": "0.800000",
        "xPos": "120.000000",
@@ -48241,7 +48241,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -48345,7 +48345,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -48551,7 +48551,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -48655,7 +48655,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -49252,7 +49252,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -49270,8 +49270,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -49346,7 +49346,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -49364,8 +49364,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -49440,7 +49440,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -49458,8 +49458,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -49485,8 +49485,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -49512,14 +49512,14 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -49534,8 +49534,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -49552,7 +49552,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "1",
        "isCNd": "1",
        "level": "1",
@@ -49560,10 +49560,10 @@
        "out": "2",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -49729,7 +49729,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -49747,8 +49747,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -49823,7 +49823,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -49841,8 +49841,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -49917,7 +49917,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -49935,8 +49935,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -49962,8 +49962,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -49989,14 +49989,14 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "6",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -50011,8 +50011,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -50029,7 +50029,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -50037,10 +50037,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -50674,7 +50674,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -50692,8 +50692,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "37.500000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -50763,7 +50763,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_2",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -50781,8 +50781,8 @@
        "repPerTime": "600.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "37.500000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -50852,7 +50852,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_2",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -50870,8 +50870,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "37.500000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -50897,8 +50897,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -50919,14 +50919,14 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "650path",
+       "Name": "650path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -50941,8 +50941,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -50959,7 +50959,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_2",
        "in": "1",
        "isCNd": "1",
        "level": "1",
@@ -50967,10 +50967,10 @@
        "out": "2",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -51131,7 +51131,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_650W",
+       "blockName": "SolarP_650W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -51149,8 +51149,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "37.500000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -51220,7 +51220,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "BatteriesNiH",
+       "blockName": "BatteriesNiH_3",
        "defDepStateIdle": "1",
        "doneFixed": "8000.00",
        "donePerTime": "0.00",
@@ -51238,8 +51238,8 @@
        "repPerTime": "600.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "37.500000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -51309,7 +51309,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_QR",
+       "blockName": "Bus_QR_3",
        "defDepStateIdle": "1",
        "doneFixed": "175.00",
        "donePerTime": "0.00",
@@ -51327,8 +51327,8 @@
        "repPerTime": "605.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "37.500000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -51354,8 +51354,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "0",
@@ -51376,14 +51376,14 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "45.000000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "6",
-       "Name": "650path",
+       "Name": "650path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -51398,8 +51398,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "45.000000"
       }
      ]
     ],
@@ -51416,7 +51416,7 @@
        "extraInt2": "26",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "650path",
+       "hierarchyName": "650path_3",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -51424,10 +51424,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "35.000000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -52183,7 +52183,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -52201,8 +52201,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "151.250000",
-       "yPos": "35.000000"
+       "xPos": "133.750000",
+       "yPos": "37.500000"
       },
       {
        "#FParam": "3",
@@ -52277,7 +52277,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_2",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -52295,8 +52295,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -52371,7 +52371,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_2",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -52389,8 +52389,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -52465,7 +52465,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_2",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -52483,8 +52483,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -52510,8 +52510,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -52537,14 +52537,14 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "3",
-       "Name": "500path",
+       "Name": "500path_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -52559,8 +52559,8 @@
        "parent": "39",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -52577,7 +52577,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_2",
        "in": "1",
        "isCNd": "1",
        "level": "1",
@@ -52585,10 +52585,10 @@
        "out": "2",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -52754,7 +52754,7 @@
        "SparePoolName": "unnamed",
        "Stock": "1",
        "addDone": "0",
-       "blockName": "Thermal",
+       "blockName": "Thermal_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -52772,8 +52772,8 @@
        "repPerTime": "55.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "151.250000",
-       "yPos": "35.000000"
+       "xPos": "133.750000",
+       "yPos": "37.500000"
       },
       {
        "#FParam": "3",
@@ -52848,7 +52848,7 @@
        "SparePoolName": "PhotoVPanels",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "SolarP_500W",
+       "blockName": "SolarP_500W_3",
        "defDepStateIdle": "1",
        "doneFixed": "0.00",
        "donePerTime": "0.00",
@@ -52866,8 +52866,8 @@
        "repPerTime": "500.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "125.000000",
-       "yPos": "40.000000"
+       "xPos": "107.500000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "3",
@@ -52942,7 +52942,7 @@
        "SparePoolName": "Cells",
        "Stock": "100",
        "addDone": "1",
-       "blockName": "BatteriesNiCd",
+       "blockName": "BatteriesNiCd_3",
        "defDepStateIdle": "1",
        "doneFixed": "10500.00",
        "donePerTime": "0.00",
@@ -52960,8 +52960,8 @@
        "repPerTime": "1000.00",
        "standby": "0.00",
        "usesPM": "1",
-       "xPos": "128.750000",
-       "yPos": "40.000000"
+       "xPos": "111.250000",
+       "yPos": "42.500000"
       },
       {
        "#FParam": "2",
@@ -53036,7 +53036,7 @@
        "SparePoolName": "Electronics",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "Bus_UR",
+       "blockName": "Bus_UR_3",
        "defDepStateIdle": "1",
        "doneFixed": "135.00",
        "donePerTime": "0.00",
@@ -53054,8 +53054,8 @@
        "repPerTime": "735.00",
        "standby": "0.00",
        "usesPM": "0",
-       "xPos": "133.750000",
-       "yPos": "40.000000"
+       "xPos": "116.250000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -53081,8 +53081,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "120.000000",
-       "yPos": "40.000000"
+       "xPos": "102.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "0",
@@ -53108,14 +53108,14 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "0",
-       "xPos": "145.000000",
-       "yPos": "40.000000"
+       "xPos": "127.500000",
+       "yPos": "42.500000"
       },
       {
        "Autos": "1",
        "Cold": "0",
        "ID": "6",
-       "Name": "500path",
+       "Name": "500path_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -53130,8 +53130,8 @@
        "parent": "40",
        "repCap": "0",
        "repNA": "1",
-       "xPos": "137.500000",
-       "yPos": "40.000000"
+       "xPos": "120.000000",
+       "yPos": "42.500000"
       }
      ]
     ],
@@ -53148,7 +53148,7 @@
        "extraInt2": "23",
        "extraReal1": "0.000000",
        "extraReal2": "80.000000",
-       "hierarchyName": "500path",
+       "hierarchyName": "500path_3",
        "in": "4",
        "isCNd": "1",
        "level": "1",
@@ -53156,10 +53156,10 @@
        "out": "5",
        "xCenter": "0.000000",
        "xOrigin": "0.000000",
-       "xPos": "137.500000",
+       "xPos": "120.000000",
        "yCenter": "0.000000",
        "yOrigin": "80.000000",
-       "yPos": "37.500000",
+       "yPos": "40.000000",
        "zoom": "14.00"
       }
      ]
@@ -53337,8 +53337,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -53429,8 +53429,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "68.750000"
+     "xPos": "10.000000",
+     "yPos": "60.000000"
     }
    ]
   ],
@@ -53509,7 +53509,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -53598,7 +53598,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -53697,7 +53697,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -53786,7 +53786,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -53902,8 +53902,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -53994,8 +53994,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "68.750000"
+     "xPos": "10.000000",
+     "yPos": "60.000000"
     }
    ],
    [
@@ -54019,8 +54019,8 @@
      "parent": "0",
      "repCap": "0",
      "repNA": "0",
-     "xPos": "17.500000",
-     "yPos": "100.000000"
+     "xPos": "18.750000",
+     "yPos": "91.250000"
     }
    ],
    [
@@ -54135,7 +54135,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -54224,7 +54224,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -54254,7 +54254,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "3",
-       "Name": "join",
+       "Name": "join_2",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -54385,7 +54385,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_4",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -54474,7 +54474,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_5",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -54504,7 +54504,7 @@
        "Autos": "0",
        "Cold": "0",
        "ID": "4",
-       "Name": "join",
+       "Name": "join_3",
        "Out": "1",
        "PR": "0",
        "Phases": "0",
@@ -54652,8 +54652,8 @@
      "repPerTime": "1.00",
      "standby": "1.00",
      "usesPM": "0",
-     "xPos": "8.750000",
-     "yPos": "100.000000"
+     "xPos": "10.000000",
+     "yPos": "91.250000"
     }
    ]
   ],
@@ -54732,7 +54732,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_2",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",
@@ -54831,7 +54831,7 @@
        "SparePoolName": "unnamed",
        "Stock": "100",
        "addDone": "0",
-       "blockName": "unnamed",
+       "blockName": "unnamed_3",
        "defDepStateIdle": "0",
        "doneFixed": "1.00",
        "donePerTime": "1.00",

@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.core.fileio.typed import cell_truthy
 from raptor.core.debug.refs import (
     ELEMENT_KINDS,
     ElementKind,
@@ -330,7 +331,7 @@ class ModelIndex:
             self.phases.append(ref)
             self.phase_rows.append({
                 "index": i + 1, "id": pid, "name": name,
-                "mission": _flag(row.get("Mission"))})
+                "mission": cell_truthy(row.get("Mission"))})
             self._add(ref, visible=False)
 
         # Duplicate visible labels get a disambiguating id in the picker.

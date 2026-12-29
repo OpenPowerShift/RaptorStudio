@@ -113,6 +113,26 @@ def test_archive_summary_names_the_run_and_keeps_its_time(
     assert saved._manifest["model_hash"] == "abc123"
 
 
+def test_saved_results_name_the_file_without_its_folder(
+        qapp, two_runs, archive_window):
+    """The full path names folders of the computer it ran on (#815)."""
+    rbd, live = two_runs
+    win = archive_window[0]
+    win._current_file = "/home/jo/Client Acme/plant.rbds"
+    win._present_run_results(live._event_logs, live._eor_lines,
+                             live._final_lines, live._report_data)
+    payload = win._results.archive_payload()
+    assert json.loads(payload["summary.json"])["model_name"] == "plant.rbds"
+    assert "Acme" not in "\n".join(payload["events.txt"])
+
+    # Results saved with a path lose it when they are saved again.
+    old = ResultsDock()
+    summary = json.loads(live.archive_payload()["summary.json"])
+    for path in ("/home/jo/Acme/plant.rbds", r"C:\Acme\plant.rbds"):
+        old.set_archive_results({}, summary | {"model_name": path}, rbd=rbd)
+        assert old._source_file_name == "plant.rbds"
+
+
 def test_save_dialog_filter_chooses_its_own_extension():
     assert _suffix_for_filter(
         "RAPTOR Studio Models and Results (*.rbdz)", ".rbds") == ".rbdz"

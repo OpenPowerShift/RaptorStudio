@@ -32,6 +32,8 @@ and its results. Why there are tags and no groups is recorded in
   filter and the MCP and CLI member lists.
 - A reference to an element the file no longer has is dropped on load. The
   legacy `.rbd` writer drops tags, with a warning before the save.
+- *Differences* and `raptor diff` compare each element's tags, the tag
+  descriptions and, with layout shown, the tag colours.
 - Tags travel with Copy/Paste, Duplicate, Import as Hierarchy and Extract
   Hierarchy; a pasted tag keeps the target's colour if it already has one.
 

@@ -92,10 +92,17 @@ class TestEstimateBasic:
         """The advice states what the estimate cannot cover."""
         est = estimate(workspace, cascade_model, num_runs=10)
         text = est.advice.lower()
-        assert "collect_events" in text
+        assert "collect_events" not in text      # not asked for (#818)
         assert "workers" in text
         assert "phases" in text
         assert "estimate" in text
+
+    def test_the_event_log_caveat_needs_an_event_log(self, workspace,
+                                                     cascade_model):
+        for _cached in (False, True):
+            est = estimate(workspace, cascade_model, num_runs=10,
+                           collect_events=True)
+            assert "collect_events" in est.advice
 
     def test_estimate_to_dict(self, workspace, cascade_model):
         est = estimate(workspace, cascade_model, num_runs=10)

@@ -51,7 +51,8 @@ def test_copy_in_one_model_pastes_in_another(two):
     assert vb.can_paste()
     assert vb.paste() == 2
     added = [x.name for i, x in vb.blocks.items() if i not in before]
-    assert sorted(added) == ["Attitude", "Thermal"]
+    # the target has blocks of these names already: the copies get their own
+    assert sorted(added) == ["Attitude_2", "Thermal_2"]
     vb._stack.undo()                         # one undo step
     assert {i: x.name for i, x in vb.blocks.items()} == before
 
@@ -68,7 +69,7 @@ def test_pasted_block_fits_the_target_model(two):
     vb.status_message_sink = notes.append
     vb.paste()
     new = [r for r in b._rbd.sections["BLOCK_DATA"].rows
-           if r.get("blockName") == "Attitude"][-1]
+           if r.get("blockName") == "Attitude_2"][-1]
     assert new["DepNum"] == "0"
     assert set(new) == set(
         next(r for r in b._rbd.sections["BLOCK_DATA"].rows if r["ID"] == "0"))
@@ -201,8 +202,8 @@ def test_dependent_blocks_copied_together_stay_dependent_in_another_model(two):
     vb.status_message_sink = notes.append
     vb.paste()
     new = {r["blockName"]: r for r in b._rbd.sections["BLOCK_DATA"].rows
-           if r["blockName"] in ("Attitude", "Thermal")}
-    assert new["Thermal"]["DepNum"] == new["Attitude"]["ID"]
+           if r["blockName"] in ("Attitude_2", "Thermal_2")}
+    assert new["Thermal_2"]["DepNum"] == new["Attitude_2"]["ID"]
     assert not any("dependenc" in n for n in notes)
 
 
@@ -218,7 +219,7 @@ def test_a_partial_copy_drops_the_dependency_and_says_so(two):
     vb.status_message_sink = notes.append
     vb.paste()
     new = [r for r in b._rbd.sections["BLOCK_DATA"].rows
-           if r["blockName"] == "Thermal"][-1]
+           if r["blockName"] == "Thermal_2"][-1]
     assert new["DepNum"] == "0" and new["DepType"] == "None"
     assert any("dependenc" in n for n in notes)
 
@@ -233,6 +234,5 @@ def test_copy_paste_in_one_model_remaps_copied_pairs(two):
     va.copy_selection()
     va.paste()
     news = {r["blockName"]: r for r in a._rbd.sections["BLOCK_DATA"].rows
-            if r["ID"] not in (rows["Attitude"]["ID"], rows["Thermal"]["ID"])
-            and r["blockName"] in ("Attitude", "Thermal")}
-    assert news["Thermal"]["DepNum"] == news["Attitude"]["ID"] != rows["Attitude"]["ID"]
+            if r["blockName"] in ("Attitude_2", "Thermal_2")}
+    assert news["Thermal_2"]["DepNum"] == news["Attitude_2"]["ID"] != rows["Attitude"]["ID"]

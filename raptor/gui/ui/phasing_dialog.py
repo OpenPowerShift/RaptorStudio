@@ -562,6 +562,10 @@ class PhasingDialog(QDialog):
             return tr("Active")
         # blocks / events
         if mode == "C":
+            # A cut block still ages at the cell's stress, as in Raptor 7:
+            # a stress that is not 0 is shown, never hidden (#793).
+            if kind == "block" and value:
+                return f"{tr('Cut')}:{value:.3f}"
             return tr("Cut")
         if mode == "L":
             return f"{tr('Link', 'Phase')}:{value:.3f}"
@@ -615,13 +619,14 @@ class PhasingDialog(QDialog):
     def _on_cell_menu(self, t: QTableWidget, kind: str, pos) -> None:
         """Right-click a phase cell: change its type via a menu of the
         modes for this kind, each with its mode icon. The value is
-        untouched (entered separately)."""
+        entered separately; it is kept when it means something in the new
+        mode (`_value_for_mode`)."""
         cell = t.itemAt(pos)
         if cell is None or t.columnAt(pos.x()) < 2:
             return
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
-        modes = {"block": (("A", "Active — normal stress"), ("L", "Link — in circuit, no stress"),
+        modes = {"block": (("A", "Active — normal stress"), ("L", "Link — bypassed, still ages at its stress"),
                            ("C", "Cut — out of circuit")),
                  "hier": (("A", "Active"), ("L", tr("Link", "Phase")), ("C", "Cut")),
                  "node": (("K", "k paths required"), ("L", "Linked"), ("C", "Cut")),
@@ -631,14 +636,13 @@ class PhasingDialog(QDialog):
         for code, label in modes:
             act = menu.addAction(self._mode_icon(code), label)
             act.setData(code)
-        chosen = menu.exec(t.viewport().mapToGlobal(pos))
+        chosen = self._exec_cell_menu(menu, t.viewport().mapToGlobal(pos))
         if chosen is None:
             return
         new_mode = chosen.data()
-        old_val = float(cell.data(_VALUE_ROLE) or 0.0)
-        # mode-specific default when the carried value is out of domain
-        if not self._value_valid(kind, new_mode, old_val):
-            old_val = self._default_value(kind, new_mode)
+        old_val = self._value_for_mode(
+            kind, new_mode, cell.data(_MODE_ROLE),
+            float(cell.data(_VALUE_ROLE) or 0.0), self._row_oid(t, cell.row()))
         t.blockSignals(True)
         try:
             new_cell = self._make_cell(kind, new_mode, old_val)
@@ -646,6 +650,10 @@ class PhasingDialog(QDialog):
                       cell.column(), new_cell)
         finally:
             t.blockSignals(False)
+
+    def _exec_cell_menu(self, menu, pos):
+        """The menu's modal call, on its own so that a test can answer it."""
+        return menu.exec(pos)
 
     def _on_cell_value_edit(self, row: int, col: int):
         """Double-click a phase cell: a separate, validated stress /
@@ -659,8 +667,9 @@ class PhasingDialog(QDialog):
         if item is None:
             return
         mode = item.data(_MODE_ROLE)
-        if mode not in ("A", "P", "K", "L"):
-            return   # Cut / Fire carry no value
+        if mode not in ("A", "P", "K", "L") and not (
+                kind == "block" and mode == "C"):
+            return   # Fire, and Cut for all but a block, carry no value
         cur = float(item.data(_VALUE_ROLE) or 0.0)
         from PySide6.QtWidgets import (QDoubleSpinBox,
                                        QDialog, QDialogButtonBox,
@@ -674,14 +683,15 @@ class PhasingDialog(QDialog):
             spin: QSpinBox | QDoubleSpinBox = QSpinBox()
             spin.setRange(int(limits[0]), int(limits[1]))
             spin.setValue(int(cur))
-            tip = f"Required working paths this phase ({limits[0]}..{limits[1]})"
+            tip = (f"Required working paths this phase "
+                   f"({int(limits[0])}..{int(limits[1])})")
         else:
             spin = QDoubleSpinBox()
             spin.setRange(float(limits[0]), float(limits[1]))
             spin.setDecimals(4)
             spin.setValue(cur)
             tip = (f"Stress multiplier this phase ({limits[0]}..{limits[1]})"
-                   if mode in ("A", "L") else
+                   if mode in ("A", "L", "C") else
                    f"Fire probability this phase ({limits[0]}..{limits[1]})")
         form.addRow(QLabel(tip))
         form.addRow("Value:", spin)
@@ -719,11 +729,23 @@ class PhasingDialog(QDialog):
         lo, hi = _value_domain(kind, mode)
         return lo <= v <= hi
 
-    @staticmethod
-    def _default_value(kind: str, mode: str) -> float:
-        if mode == "K":
-            return 1.0
-        return 1.0 if kind != "event" else 0.5
+    def _value_for_mode(self, kind: str, mode: str, old_mode: str,
+                        carried: float, oid) -> float:
+        """The value a cell takes when its mode becomes `mode`: the one it
+        carried, unless that means nothing in the new mode."""
+        if mode == "C":
+            # Cut takes the block out of service: no stress, no ageing. The
+            # old stress used to stay behind, unseen, and age it (#793).
+            return -1.0 if kind == "node" else 0.0
+        if mode == "K" and carried < 1.0:
+            # k = 0 is Linked under another name: the node's own k, or 1
+            node = self._view.nodes.get(oid)
+            return float(max(int(getattr(node, "good_paths", 0) or 0), 1))
+        # the 0 of a Cut cell is not a stress for the working block to keep
+        cut = kind == "block" and old_mode == "C" and not carried
+        if self._value_valid(kind, mode, carried) and not cut:
+            return carried
+        return 0.5 if kind == "event" else 1.0
 
     def _kind_of_table(self, t) -> str:
         for k, tbl in self._tables.items():
@@ -844,6 +866,10 @@ class PhasingDialog(QDialog):
     def _build_stamp_palette(self, kind: str, t: QTableWidget) -> QWidget:
         page = _StampPage()
         page._stamp_state = {"mode": None, "value": 1.0}
+
+        def stamped() -> float:
+            # Cut is stamped with no stress: the value box is hidden then
+            return 0.0 if page._stamp_state["mode"] == "C" else float(val.value())
         lay = QVBoxLayout(page)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(4)
@@ -874,6 +900,7 @@ class PhasingDialog(QDialog):
                 mode if page._stamp_state["mode"] != mode else None)
             for m, btn in buttons.items():
                 btn.setChecked(m == page._stamp_state["mode"])
+            page._stamp_state["value"] = stamped()
             val.setVisible(page._stamp_state["mode"] in ("A", "P", "K"))
 
         for m, label in modes:
@@ -884,8 +911,10 @@ class PhasingDialog(QDialog):
             btn.setCheckable(True)
             btn.setToolTip(
                 {"C": "Cut: out of the circuit this phase (scissors)",
-                 "L": "Link: in the circuit, not under stress this "
-                      "phase",
+                 "L": ("Link: bypassed this phase, as if it always worked. "
+                       "The block still ages at the cell's stress"
+                       if kind == "block" else
+                       "Link: bypassed this phase, as if it always worked"),
                  "A": "Active: normal operation this phase"
                       + (", with the stress multiplier (or event "
                          "probability) in the value box"
@@ -915,7 +944,7 @@ class PhasingDialog(QDialog):
                        "probability, or k)")
         val.valueChanged.connect(
             lambda _v: page._stamp_state.__setitem__(
-                "value", float(val.value())))
+                "value", stamped()))
         val.setVisible(False)
         bar.addWidget(val)
         bar.addStretch(1)

@@ -37,11 +37,11 @@ _raptor() {
     register-file-types) opts="--dry-run --force --help --unregister" ;;
     render) opts="--capacity-rule --help --highlight --jobs --layer --level --max-px --no-annotations --output --seed --theme --trials --zoom-to" ;;
     report) opts="--format --help --report --workspace" ;;
-    run) opts="--analysis --block-streams --deps --format --help --hierarchy --importance --jobs --json --legacy-names --length --max-trials --metrics --min-trials --output --pools --precision --precision-batch --precision-confidence --precision-metric --progress --report --runs --save-model --seed --set --set-file --stats-start --stop --streams --strict --timeout --treat --weak-type --workspace" ;;
+    run) opts="--analysis --block-streams --deps --format --help --hierarchy --importance --jobs --json --legacy-names --length --max-trials --metrics --min-trials --no-runs --output --pools --precision --precision-batch --precision-confidence --precision-metric --progress --report --runs --save-model --seed --set --set-file --stats-start --stop --streams --strict --timeout --treat --weak-type --workspace" ;;
     schema) opts="--help --output" ;;
     sensitivity) opts="--format --help --jobs --metric --progress --seed --timeout --top --trials" ;;
     set) opts="--backup --help --in-place --output --set-file" ;;
-    simulate) opts="--analysis --block-streams --deps --format --help --hierarchy --importance --jobs --json --legacy-names --length --max-trials --metrics --min-trials --output --pools --precision --precision-batch --precision-confidence --precision-metric --progress --report --runs --save-model --seed --set --set-file --stats-start --stop --streams --strict --timeout --treat --weak-type --workspace" ;;
+    simulate) opts="--analysis --block-streams --deps --format --help --hierarchy --importance --jobs --json --legacy-names --length --max-trials --metrics --min-trials --no-runs --output --pools --precision --precision-batch --precision-confidence --precision-metric --progress --report --runs --save-model --seed --set --set-file --stats-start --stop --streams --strict --timeout --treat --weak-type --workspace" ;;
     spf) opts="--criticality --format --help --output" ;;
     step) opts="--break --events --fine --format --help --run --seed --until" ;;
     sweep) opts="--analysis --block-streams --format --help --importance --jobs --length --max-trials --metric --min-trials --precision --precision-batch --precision-confidence --precision-metric --runs --save-model --seed --set --set-file --stats-start --stop --timeout --vary --weak-type" ;;

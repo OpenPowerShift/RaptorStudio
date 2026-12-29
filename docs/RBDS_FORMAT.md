@@ -1029,8 +1029,12 @@ Saving writes the converted positions and the marker.
 `tools/migrate_fixed_grid.py` applies the same conversion to files on
 disk, or with `--relayout` re-lays them on the 2.5-unit pitch.
 
-Legacy `.rbd` has no representation for either: it derives a transform
-from its positions and is converted on each load.
+Legacy `.rbd` has no representation for either, so a `.rbd` is converted on
+each load. One exception: a file with no marker and no `view_transform`,
+annotations or routing points is not moved if its elements already fit the
+fixed grid. That is the case when every position is a multiple of 1.25,
+`x` is 0 or more, `y` is 100 or less, and no two elements are too close. A
+model saved as `.rbd` therefore keeps its positions.
 
 ## Schema and checking
 

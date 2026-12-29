@@ -417,3 +417,60 @@ def test_a_hierarchical_level_legend_explains_both_shared_meanings(qapp):
     # Unique hierarchy/event colours stay listed too.
     assert "Degraded" in labels and "Event armed" in labels
     d.close()
+
+
+# -- clear of the diagram --------------------------------------------------
+
+
+@pytest.fixture
+def arms(qapp):
+    """Hexa1, whose six arms make it taller than the canvas is wide for it."""
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui.ui.main_window import MainWindow
+    model = str(REPO / "new_docs" / "models" / "Hexa1.rbds")
+    w = MainWindow()
+    w.resize(1600, 1000)
+    w._load_into_app(load_rbds(model), model)
+    w.show()
+    qapp.processEvents()
+    yield w._diagram_dock.view
+    w._dirty = False
+    w.close()
+    w.deleteLater()
+    qapp.processEvents()
+
+
+def _under_the_legend(view) -> list[str]:
+    legend = view._state_legend.geometry().translated(
+        -view.viewport().geometry().topLeft())
+    return [view.blocks[bid].name for bid, item in view._block_items.items()
+            if view.mapFromScene(item.sceneBoundingRect()).boundingRect()
+            .intersects(legend)]
+
+
+def test_a_fitted_diagram_makes_room_for_the_legend(qapp, arms):
+    """#783: Failure Effects View drew its legend over Arm_6."""
+    fitted = arms.zoom_percent()
+    arms.set_fev_view_open(True)
+    qapp.processEvents()
+    assert not _under_the_legend(arms)
+    assert fitted * 0.8 < arms.zoom_percent() < fitted
+    for fit in (arms.fit_all, arms.reset_zoom):
+        fit()
+        assert not _under_the_legend(arms)
+    arms.window().resize(1400, 900)
+    qapp.processEvents()
+    assert not _under_the_legend(arms)
+
+
+@pytest.mark.parametrize("move", ["zoom", "pan"])
+def test_the_legend_does_not_move_a_view_the_user_placed(qapp, arms, move):
+    if move == "zoom":
+        arms.zoom_by(1.1)
+    else:
+        bar = arms.verticalScrollBar()
+        bar.setValue(bar.value() - 40)
+    before = arms.transform(), arms.verticalScrollBar().value()
+    arms.set_fev_view_open(True)
+    qapp.processEvents()
+    assert (arms.transform(), arms.verticalScrollBar().value()) == before

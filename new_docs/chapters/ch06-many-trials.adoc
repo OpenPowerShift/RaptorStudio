@@ -408,8 +408,9 @@ setting. *Streams* in *More
 options* can give each block its own random numbers; see the
 xref:reference-topics:running.adoc#seeds-and-streams[Reference Manual].
 
-==== From the command line
-
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/Gauge4.rbds -j 1 --metrics Reliability
@@ -422,6 +423,7 @@ raptor estimate models/Gauge4.rbds
 The table gives the *sem* of every measure. `-j 1` matches *Cores* 1,
 and `-j 2` or more matches any higher count. `--seed 1234` repeats *Seed*
 *Number* 1234; `--seed new` prints the seed it drew.
+====
 
 === What you learned
 

@@ -126,6 +126,13 @@ def rbds_only_content(rbd: RbdFile) -> list[str]:  # noqa: C901, PLR0912
         lost.append("component tags")
     if getattr(rbd, "tag_info", None):
         lost.append("tag colours and descriptions")
+    lost += [words for name, words in (
+        ("targets", "result targets"), ("display_unit", "display unit"),
+        ("project_meta", "print title block")) if getattr(rbd, name, None)]
+    if any((getattr(rbd, "debug", None) or {}).values()):
+        lost.append("breakpoints and watches")
+    if (currency := getattr(rbd, "currency", "$")) not in (None, "", "$"):
+        lost.append(f"currency ({currency})")
     from raptor.core.fileio.out_of_service import states
     if states(rbd):
         # the .rbd has these elements in service: its results differ
@@ -583,6 +590,7 @@ class Workspace:
         self._check_quota(source_bytes)
 
         rbd = self._load_any(str(src))
+        rbd.file_name = self._disk_name(src)
         summary = self._summarise(rbd)
 
         model_id, model_dir = self._new_model_dir()
@@ -622,6 +630,15 @@ class Workspace:
             handle.saved_rule_keys = None
         self._adopt(handle)
         return {"model_id": model_id, "summary": summary}
+
+    @staticmethod
+    def _disk_name(source: Path) -> str:
+        """The name reports give a model: the file that was opened, as
+        Raptor 7 does and `load_rbd` does for an .rbd. An .rbds carries the
+        name it was first saved under, so the results of a copy saved as
+        Hillside were headed WindFarm9."""
+        return (source.with_suffix(".rbds").name
+                if source.suffix.lower() == ".rbdz" else source.name)
 
     @staticmethod
     def _load_any(path: str) -> RbdFile:
@@ -779,6 +796,9 @@ class Workspace:
 
             rbd = self._load_any(str(path))
             meta = self._index[model_id]
+            if path.name != "model.rbds" and meta.get("source"):
+                # the opened file's snapshot is named source.rbds
+                rbd.file_name = self._disk_name(Path(meta["source"]))
             handle = ModelHandle(
                 model_id=model_id,
                 name=meta.get("name", model_id),
@@ -913,9 +933,11 @@ class Workspace:
                      Path(handle.source) if handle.source else None):
             if path is not None and path.is_file():
                 try:
-                    handle.rbd = self._load_any(str(path))
+                    saved = self._load_any(str(path))
                 except Exception:                         # noqa: BLE001
                     continue
+                saved.file_name = handle.rbd.file_name
+                handle.rbd = saved
                 return
 
     def _refuse_rule_violations(self, handle: ModelHandle) -> set:
@@ -1122,8 +1144,12 @@ class Workspace:
         }
 
     def save_model_as(self, model_id: str, path: str | Path, *,  # noqa: C901
-                      fmt: str = "rbds") -> dict[str, Any]:
+                      fmt: str = "rbds",
+                      file_name: str | None = None) -> dict[str, Any]:
         """Write the model to *path* in the requested format.
+
+        The file carries its own name for the reports; `file_name` gives it
+        when *path* is a temporary one.
 
         A ``.rbd`` export runs the structural validator first and refuses
         on ERROR, so a generated legacy file can never crash Raptor 7.
@@ -1177,7 +1203,7 @@ class Workspace:
                 save_rbd(handle.rbd, str(dest))
             else:
                 save_rbds(handle.rbd, str(dest),
-                          meta={"file_name": handle.rbd.file_name},
+                          meta={"file_name": file_name or dest.name},
                           preserve_versions=False)
             size = dest.stat().st_size
         from raptor.api.validate import layout_warning

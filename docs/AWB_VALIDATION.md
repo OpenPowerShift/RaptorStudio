@@ -136,7 +136,7 @@ hierarchies, 5,184 links and capacity analysis.  It exported in 3.6 s to a
 3.0 MB `.awb` plus a 3.4 MB sidecar; AWB 5.0 opened the `.awb` without
 validation errors.  The `.awb` plus sidecar imported back to RAPTOR with 0
 validation errors.  Capacity and random repair laws were the only reported
-losses: capacity is preserved in the sidecar, and the repair law is
+losses: the sidecar keeps the whole RAPTOR model, and the repair law is
 mean-matched for AWB.  AWB demonstration mode may still refuse to analyse a
 project of this size; that is its object limit, not a file-format failure.
 

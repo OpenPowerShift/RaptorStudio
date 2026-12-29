@@ -183,6 +183,8 @@ class FindingCard(QFrame):
             lambda: self.ignore_requested.emit(self.finding, True))
         self.ignore_rule.setVisible(bool(subject))
         self.ignore_button.setMenu(menu)
+        # An error is always shown (`advisor.ignore.split`): nothing to offer.
+        self.ignore_button.setVisible(finding.severity != "error")
         actions.addWidget(self.ignore_button)
         actions.addStretch(1)
         # the rule id is for documentation and scripts: in Why? and the

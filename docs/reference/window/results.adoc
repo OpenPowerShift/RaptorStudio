@@ -46,7 +46,10 @@ Each cost table ends with its *Total*, which stays last however the table is sor
 |Charts |Every result chart, grouped by the question it answers. See
 <<panel-charts>>.
 |Event Log |The per-trial story, one coloured row per event. Filter by text
-(“Failed”, a block name). During a stepped session it fills line by line.
+(“Failed”, a block name). *Failed runs only* leaves in the *Run* list only the
+runs in which the system failed, with their number in brackets. It is available
+when the runs are complete, and lists only runs whose log was stored. The tick is kept for the next run of
+the same model. During a stepped session it fills line by line.
 |Report Text |The report text exactly as produced, with sub-tabs for End of
 Run, Final Results and Interim Cost. *Save As…* and *Export Data Files…* are
 on this tab.
@@ -190,7 +193,8 @@ The *Results* tab also has these commands:
   does not turn on a colouring.
 ** *Share of downtime*: each block and event by its share of the system's
    downtime, as in the *Drivers* tab. Red means two-thirds or more of the largest
-   share, and Yellow a third or more. <<share-of-downtime-marks>> explains the
+   share on the level you see, the sum of a hierarchy included, and Yellow
+   a third or more. <<share-of-downtime-marks>> explains the
    marks on it.
 ** **Lost capacity** — the same, for each element's share of the lost
    flow, and each link into a capacity node drawn as wide as the

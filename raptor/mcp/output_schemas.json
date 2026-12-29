@@ -1260,6 +1260,9 @@
    "sidecar": {
     "type": "string"
    },
+   "sidecar_rejected": {
+    "type": "boolean"
+   },
    "source": {
     "type": "string"
    },
@@ -1281,6 +1284,7 @@
    "path",
    "schema",
    "sidecar",
+   "sidecar_rejected",
    "source",
    "target",
    "warnings"
@@ -2287,6 +2291,12 @@
     "type": "string"
    },
    "cut_short": {},
+   "judged_by": {
+    "type": "string"
+   },
+   "metric": {
+    "type": "string"
+   },
    "note": {
     "type": "string"
    },
@@ -2315,6 +2325,8 @@
    "base",
    "caption",
    "cut_short",
+   "judged_by",
+   "metric",
    "note",
    "rows",
    "schema",
@@ -3250,6 +3262,9 @@
    "groups": {
     "type": "array"
    },
+   "ignored": {
+    "type": "array"
+   },
    "runnable": {
     "type": "boolean"
    },
@@ -3260,6 +3275,7 @@
   "required": [
    "errors",
    "groups",
+   "ignored",
    "runnable",
    "warnings"
   ],

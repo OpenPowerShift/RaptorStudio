@@ -385,7 +385,10 @@ def test_share_safe_copy_renames_tags_and_drops_descriptions():
     # colours are kept, including a default one (it came from the old name)
     assert t.tag_colour(out, "tag_1") == "#123456"
     assert t.tag_colour(out, "tag_2") == t.default_colour("rotating")
-    # the original is untouched and names=False keeps them
+    # the original is untouched
     assert t.tag_description(rbd, "customer-acme") == "Owned by J. Smith"
-    kept, _ = declassify(rbd, RedactOptions(names=False))
-    assert "customer-acme" in t.all_tags(kept)
+    # Keeping the element names is no reason to keep what was typed (#815).
+    kept, report = declassify(rbd, RedactOptions(names=False))
+    assert t.all_tags(kept) == ["tag_1", "tag_2"]
+    assert "Smith" not in repr(kept.tag_info)
+    assert report.names == 0 and report.tags == 2

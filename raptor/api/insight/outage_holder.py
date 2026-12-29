@@ -13,6 +13,43 @@ Key = tuple[str, int]
 _KIND = {"RBDBlock": "block", "RBDEvent": "event", "RBDNode": "node"}
 
 
+def limited_standbys(rbd: Any) -> dict[Key, Key]:
+    """`{block: its node}` for the standby units that can carry the load only
+    for a limited time: a block that backs up another input of a cold-standby
+    node and whose mean life is shorter than its mean repair (a battery: the
+    life is its autonomy, the repair its recharge)."""
+    from raptor.api.advisor.context import ModelContext, on
+    from raptor.api.distributions import describe_dist
+
+    def mean(block: dict, which: str) -> float | None:
+        try:
+            value = describe_dist(int(block[f"{which}_dist"]),
+                                  block[f"{which}_params"]).get("mean")
+        except (KeyError, TypeError, ValueError):
+            return None
+        return value if isinstance(value, (int, float)) else None
+
+    model = ModelContext(rbd)
+    links = rbd.sections.get("LINK_DATA")
+    out: dict[Key, Key] = {}
+    for node in model.nodes:
+        if not on(node.get("cold_standby")):
+            continue
+        inputs = [(float(row.get("ColdPri") or 0), row)
+                  for row in (links.rows if links else ())
+                  if row.get("ToType") == "Node" and row.get("ToID") == str(node["id"])]
+        first = min((priority for priority, _row in inputs), default=0.0)
+        for priority, row in inputs:
+            block = (model.block_by_id.get(int(float(row.get("FromID") or 0)))
+                     if row.get("FromType") == "Block" else None)
+            if block is None or priority <= first:
+                continue
+            life, repair = mean(block, "fail"), mean(block, "repair")
+            if life is not None and repair is not None and 0.0 < life < repair:
+                out[("block", int(block["id"]))] = ("node", int(node["id"]))
+    return out
+
+
 class SystemPaths:
     """The diagram's k-of-n logic, asked one question: which element, in the
     order they went down, stopped the last path that was needed?
@@ -24,11 +61,26 @@ class SystemPaths:
 
     def __init__(self, rbd: Any) -> None:
         self._rbd = rbd
+        self._source = rbd
+        self._limited: frozenset[Key] | None = None
         self._built = False
         self._end: Key | None = None
         self._out: dict[Key, list[Key]] = {}
         #: node -> how many of its inputs may be lost before it is down
         self._spare: dict[Key, int] = {}
+
+    @property
+    def limited(self) -> frozenset[Key]:
+        """The blocks of `limited_standbys`: an outage that one of them
+        starts is another element's outage that outlasted it."""
+        if self._limited is None:
+            rbd, self._source = self._source, None
+            try:
+                self._limited = frozenset(limited_standbys(rbd))
+            except Exception:      # noqa: BLE001 - the attribution does without
+                log.info("no standby list for the attribution", exc_info=True)
+                self._limited = frozenset()
+        return self._limited
 
     def _build(self) -> None:
         self._built = True

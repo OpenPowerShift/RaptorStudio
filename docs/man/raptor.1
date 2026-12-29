@@ -24,7 +24,7 @@ debug|info|warning|error (default warning)
 also write the log to PATH
 .TP
 \fB\-\-debug\fR
-debug tracing and a native\-crash backtrace (same as RAPTOR_DEBUG=1)
+the full traceback of an error; in the window, debug tracing and a native\-crash backtrace (same as RAPTOR_DEBUG=1)
 .TP
 \fB\-\-config\fR \fIPATH\fR
 settings file (default $XDG_CONFIG_HOME/raptor\-studio/config.toml)
@@ -188,7 +188,7 @@ Simulate 100 runs and read one number.
 success
 .TP
 \fB1\fR
-runtime error
+runtime error; or, from 'diff \-\-exit\-code' alone, the models differ
 .TP
 \fB2\fR
 usage error

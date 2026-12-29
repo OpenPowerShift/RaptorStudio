@@ -140,7 +140,7 @@ def _under_docs_tree(url: QUrl) -> bool:
 
 
 def _resolve_model_rel(rel: str) -> Path | None:
-    """opsmodel:// target (e.g. models/Lantern1.rbds, as written in the
+    """opsmodel:// target (e.g. models/Gauge1.rbds, as written in the
     docs, relative to the doc tree) -> absolute path, trying the docs
     subdirs; None when nothing on disk matches."""
     for root in _DOC_ROOTS:
@@ -451,7 +451,7 @@ if WEBENGINE_OK:
             return False
 
         def _emit_model(self, url: QUrl) -> None:
-            # opsmodel://models/Lantern1.rbds -> host-relative path
+            # opsmodel://models/Gauge1.rbds -> host-relative path
             rel = (url.host() + url.path()).lstrip("/")
             resolved = _resolve_model_rel(rel)
             self.open_model_requested.emit(str(resolved or rel))

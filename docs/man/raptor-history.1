@@ -21,10 +21,10 @@ Markdown description for the snapshot (with \-\-snapshot), or with \-\-describe 
 read the Markdown description from a file ('\-' is standard input)
 .TP
 \fB\-\-describe\fR \fISNAPSHOT\fR
-set (or with an empty description, clear) the description of an existing snapshot
+set (or with an empty description, clear) the description of an existing snapshot, named as for \-\-restore
 .TP
 \fB\-\-restore\fR \fISNAPSHOT\fR
-write this snapshot to \-\-output (or \-\-force over MODEL)
+write this snapshot to \-\-output (or \-\-force over MODEL). SNAPSHOT is its ID, the first characters of its ID, or its label; it must match one version
 .TP
 \fB\-o\fR, \fB\-\-output\fR \fIPATH\fR
 destination for \-\-restore

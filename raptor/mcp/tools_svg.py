@@ -51,8 +51,8 @@ def render_diagram_svg(  # noqa: C901 - the layer/selector branches
     `layer` with `run_id` (a run made with `attribution=True`) draws the
     run's result on the diagram, as the application's Show on canvas
     layers do: 'downtime-share' fills each block and event by its share of
-    system downtime (red from 2/3 of the largest share, yellow from 1/3,
-    green below), prints the share under it, puts its main cause's letter in
+    system downtime (red from 2/3 of the largest share drawn on this level,
+    a hierarchy's sum included, yellow from 1/3, green below), prints the share under it, puts its main cause's letter in
     the corner with a dashed ring when the runs disagree, and sums each
     hierarchy's contents (Σ); 'lost-capacity' does the same for the share of
     lost flow and draws each link into a capacity node as wide as that

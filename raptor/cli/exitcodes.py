@@ -12,7 +12,7 @@ INTERRUPTED = 130  # Ctrl-C; nothing written
 
 DESCRIPTIONS = {
     OK: "success",
-    RUNTIME: "runtime error",
+    RUNTIME: "runtime error; or, from 'diff --exit-code' alone, the models differ",
     USAGE: "usage error",
     INVALID: "model invalid (validation errors)",
     REFUSED: "model refused: it is valid, but has a feature the command cannot handle",

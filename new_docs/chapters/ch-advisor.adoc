@@ -487,8 +487,11 @@ with your copy.
   at every outage.
 ====
 
-=== Going further: the Advisor on the command line and in CI
+=== Going further
 
+.From the command line, and in CI
+[%collapsible]
+====
 `raptor advise` runs the same rules on a file, with no window:
 
 [source,bash]
@@ -510,6 +513,7 @@ window. An assistant uses the MCP tools
 `advise`, `apply_fix`, `ignore_finding` and `project_health`
 (<<ch-mcp>>). Every rule, with its basis, is in
 xref:reference:advisor.adoc[The Advisor: is my model right?].
+====
 
 === What you learned
 

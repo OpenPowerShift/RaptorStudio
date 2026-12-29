@@ -125,7 +125,7 @@ class OverlayMixin(_Base):
         if not runs and not node_runs and not event_runs:
             self._statusbar.showMessage(
                 "No weak-link data — enable Weak Link in the Run panel's "
-                "Analysis section and run again")
+                "Results to calculate group and run again")
             return None
         try:
             cfg = system_config_from_row(
@@ -420,8 +420,8 @@ class OverlayMixin(_Base):
         entry = (data.get("metrics") or {}).get(metric)
         if not entry or not entry.get("rows"):
             self._statusbar.showMessage(
-                "No importance measures in this run. Switch on Run ▸ Analysis "
-                "▸ Importance measures and run again — it costs one extra "
+                "No importance measures in this run. Switch on Run panel ▸ "
+                "Results to calculate ▸ Importance measures and run again — it costs one extra "
                 "batch per block (two for Both).", 12000)
             self._uncheck_overlay("_importance_overlay_action")
             return
@@ -496,7 +496,7 @@ class OverlayMixin(_Base):
         if not caps:
             self._statusbar.showMessage(
                 "No capacity data — enable Capacity in the Run panel's "
-                "Analysis section and run again")
+                "Results to calculate group and run again")
             self._uncheck_overlay("_capacity_overlay_action")
             return
         usage: dict[int, float] = {}
@@ -577,7 +577,7 @@ class OverlayMixin(_Base):
         if not runs:
             self._statusbar.showMessage(
                 "No weak-link data — enable Weak Link in the Run panel's "
-                "Analysis section and run again (Spares reads the "
+                "Results to calculate group and run again (Spares reads the "
                 "same per-block state-time data)")
             self._uncheck_overlay("_spares_overlay_action")
             return

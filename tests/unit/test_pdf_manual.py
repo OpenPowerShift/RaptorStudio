@@ -388,6 +388,36 @@ def test_an_answer_may_hold_a_sidebar_of_its_own() -> None:
     assert out.count("\n****\n") == 2
 
 
+def test_a_command_line_box_is_an_aside_and_not_a_numbered_example() -> None:
+    build = _load("build_manual_pdf")
+    out = build._convert_answers(
+        ".From the command line\n[%collapsible]\n====\n[source,bash]\n----\n"
+        "raptor run a.rbds\n----\n====\nAfter")
+    assert out.split("\n") == [
+        ".From the command line", "******", "[source,bash]", "----",
+        "raptor run a.rbds", "----", "******", "After"]
+
+
+def test_the_guide_keeps_command_line_examples_in_boxes() -> None:
+    """The guide teaches the application (#387). Only the pages that teach the
+    command line, installation, the MCP server or developer options show
+    commands openly."""
+    open_pages = {"ch-cli.adoc", "ch16-mcp.adoc", "ch00-welcome.adoc",
+                  "appendix-developer-options.adoc"}
+    loose = []
+    for path in sorted((REPO / "new_docs" / "chapters").glob("*.adoc")):
+        if path.name in open_pages:
+            continue
+        boxed = False
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines, 1):
+            if line == "====":
+                boxed = not boxed and lines[number - 2] == "[%collapsible]"
+            elif line == "[source,bash]" and not boxed:
+                loose.append(f"{path.name}:{number}")
+    assert not loose, loose
+
+
 def test_reference_paragraphs_are_not_walls_of_text() -> None:
     """A paragraph over about 120 words fills a third of a page and hides the
     one fact that the reader wants.  Split it, or make it a list or a table."""

@@ -2889,6 +2889,7 @@ def update_element(
                 exclude_id=str(row.get("ID")))
             break
     before = dict(row)
+    links = copy.deepcopy(rbd.formulas)
     if section == "NODE_DATA":
         for key in ("type", "ntype"):
             if key in patch:
@@ -2901,6 +2902,7 @@ def update_element(
     except BuildError:
         row.clear()
         row.update(before)
+        rbd.formulas = links
         raise
     _rename_references(rbd, section, before, row)
     if section == "BLOCK_DATA":
@@ -2909,6 +2911,7 @@ def update_element(
         if err:
             row.clear()
             row.update(before)
+            rbd.formulas = links
             raise BuildError(err)
     sync_counts(rbd)
     workspace.save(model_id)

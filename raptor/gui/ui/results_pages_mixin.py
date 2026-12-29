@@ -215,7 +215,7 @@ class ResultsPagesMixin(_Base):
             else:
                 msg = QLabel(
                     "No capacity analysis in this model.\n\n"
-                    "Enable Capacity in the Run panel's Analysis section, "
+                    "Enable Capacity in the Run panel's Results to calculate group, "
                     "give Start a Flow Generated value, and run again.")
             msg.setObjectName("SectionNote")
             msg.setWordWrap(True)
@@ -502,7 +502,7 @@ class ResultsPagesMixin(_Base):
                 msg = QLabel(
                     "No Weak Link analysis in this model.\n\n"
                     "Weak Link Analysis is turned on in the Run panel's "
-                    "Analysis section — enable it and rerun to see "
+                    "Results to calculate group — enable it and rerun to see "
                     "per-element availability/dependability here.")
             msg.setObjectName("SectionNote")
             msg.setWordWrap(True)
@@ -1065,7 +1065,7 @@ class ResultsPagesMixin(_Base):
                 msg = QLabel(
                     "No cost analysis in this model.\n\n"
                     "Cost is simulated when Cost is enabled in the Run "
-                    "panel's Analysis section (and blocks define costs).")
+                    "panel's Results to calculate group (and blocks define costs).")
             msg.setObjectName("SectionNote")
             msg.setWordWrap(True)
             v.addWidget(msg)
@@ -1492,8 +1492,8 @@ class ResultsPagesMixin(_Base):
         if not metrics:
             empty = QLabel(
                 "No importance measures for this run.\n\n"
-                "Enable Importance measures in the Run panel's Analysis "
-                "section and run again. It costs one extra batch per block "
+                "Enable Importance measures in the Run panel's Results to "
+                "calculate group and run again. It costs one extra batch per block "
                 "(two for Both), so it is off unless asked for.")
             empty.setObjectName("SectionNote")
             empty.setWordWrap(True)
@@ -1528,6 +1528,14 @@ class ResultsPagesMixin(_Base):
         head.setObjectName("SummarySentence")
         head.setWordWrap(True)
         v.addWidget(head)
+        if measure_label != "Birnbaum" and any(
+                r.get("birnbaum") is not None for r in rows):
+            order = QLabel(
+                f"The table starts sorted by Birnbaum. Select the "
+                f"{measure_label} heading to sort it by this ranking.")
+            order.setObjectName("SectionNote")
+            order.setWordWrap(True)
+            v.addWidget(order)
 
         picker = QHBoxLayout()
         picker.addWidget(QLabel("Measured on:"))
@@ -1581,9 +1589,8 @@ class ResultsPagesMixin(_Base):
                 f"with this block dead: {_num(r.get('failed'), 4)}\n"
                 f"Combined standard error of the difference: "
                 f"{_num(r.get('sem'), 4)}")
-        # The table's own default: Birnbaum descending. The prose above
-        # ranks by the tab's chosen measure; clicking Birnbaum shows the
-        # sensitivity ordering the column actually contains (#208).
+        # The table's own default: Birnbaum descending (#208). The prose
+        # above ranks by the tab's chosen measure, so it says that too.
         self._apply_sort(table, "IMPORTANCE",
                          (1, Qt.SortOrder.DescendingOrder))
         self._add_table_header(v, "Blocks", table)

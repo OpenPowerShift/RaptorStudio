@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from typing import Any
 
 from raptor.core.engine.step_session import StepSession
+from raptor.core.engine.system_status import analyze_system
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.debug.breakpoints import (
@@ -104,8 +105,11 @@ class _Recorder:
         logs = self.session.logs
         new, self.seen_log = list(logs[self.seen_log:]), len(logs)
         st = self.session.cascade.system_state
+        # The engine sets the colour in the calendar entry after the one that
+        # brings the system up or down: work it out for the state shown.
+        color = analyze_system(st)
         out = {"run": self.run, "step": step, "time": self.session.time, "system": "up" if st.system_up else "down",
-               "color": st.color.value, "failed": st.num_currently_failed, "log": new, "changes": changes}
+               "color": color.value, "failed": st.num_currently_failed, "log": new, "changes": changes}
         if done:
             out["done"] = True
         return out

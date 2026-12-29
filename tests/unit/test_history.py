@@ -110,6 +110,42 @@ def test_the_cli_lists_snapshots_and_restores_a_copy(tmp_path, capsys):
     assert "restored" in capsys.readouterr().out
 
 
+def test_the_cli_takes_the_start_of_an_id_or_a_label(tmp_path, capsys):
+    from raptor.cli.main import main
+    from raptor.api import history
+
+    def trials(file):
+        return json.loads(file.read_text(encoding="utf-8"))["experiment"]["trials"]
+
+    def edit_trials(file, n):
+        doc = json.loads(file.read_text(encoding="utf-8"))
+        doc["experiment"]["trials"] = n
+        file.write_text(json.dumps(doc), encoding="utf-8")
+
+    path = _rbds_model(tmp_path)
+    edit_trials(path, 10)
+    first = history.record(path, reason="manual", label="Baseline")
+    edit_trials(path, 11)
+    second = history.record(path, reason="manual", label="Q1")
+    edit_trials(path, 12)
+    out = tmp_path / "old.rbds"
+
+    def restore(name):
+        out.unlink(missing_ok=True)
+        code = main(["history", str(path), "--restore", name, "-o", str(out)])
+        return code, capsys.readouterr().err
+
+    assert restore("baseline")[0] == 0
+    assert trials(out) == 10
+    assert restore(second.id[:-1])[0] == 0
+    assert trials(out) == 11
+    code, err = restore(first.id[:2])          # both start with the century
+    assert code == 2 and not out.exists()
+    assert first.id in err and second.id in err and "Baseline" in err
+    code, err = restore("nothing")
+    assert code == 2 and "no version" in err
+
+
 def test_restore_checks_the_checksum_and_leaves_the_target_alone(tmp_path):
     from raptor.core.history import HistoryError
     path = _model(tmp_path)

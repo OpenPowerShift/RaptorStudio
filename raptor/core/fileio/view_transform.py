@@ -540,6 +540,27 @@ def _scale_annotations(rbd: Any, k: float) -> None:
                 entry[key] = round(float(entry[key]) * k, 2)
 
 
+def _on_grid_already(rbd: Any) -> bool:
+    """Is this an unmarked model that needs no conversion?
+
+    A `.rbd` has no place for the fixed-grid mark, so a model saved as one
+    came back with its leftmost element at 0 and its top one at 100: every
+    position moved. A model is left where it is when nothing says how it was
+    drawn (no frozen transform, and no note or routing point in canvas
+    pixels), its spacing fits the fixed scale, and every element is on a
+    grid point of the canvas."""
+    if (uses_fixed_grid(rbd) or frozen(rbd) is not None
+            or getattr(rbd, "annotations", None)
+            or getattr(rbd, "link_grips", None)):
+        return False
+    xs, ys = collect_positions(rbd)
+    if not xs or min(xs) < 0.0 or max(ys) > FIXED_FLIP_BASE:
+        return False
+    if any(_snap(v) != v for v in (*xs, *ys)):
+        return False
+    return _derive_dynamic(rbd).scale <= FIXED_SCALE
+
+
 def convert_to_fixed_grid(rbd: Any, spacing: float = 1.0,
                           band_aware: bool = False) -> ViewTransform:
     """Put a model that predates the fixed grid on it, keeping its drawing.
@@ -560,8 +581,10 @@ def convert_to_fixed_grid(rbd: Any, spacing: float = 1.0,
     and notes are stored in canvas pixels: they scale with the drawing, and
     a routing point lined up with an element's centre moves with that
     element's snap so the route stays straight. A model already on the
-    fixed grid is left alone."""
+    fixed grid is left alone, marked or not (`_on_grid_already`)."""
     target = fixed()
+    if _on_grid_already(rbd):
+        mark_fixed_grid(rbd)
     if not uses_fixed_grid(rbd):
         source = frozen(rbd) or _derive_dynamic(rbd, spacing, band_aware)
         f = max(source.scale, FIXED_SCALE) / FIXED_SCALE

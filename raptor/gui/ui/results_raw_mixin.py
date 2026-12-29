@@ -4,7 +4,7 @@ Expects on `self`: the results tabs and the report data held by `ResultsDock`.""
 from __future__ import annotations
 
 from raptor.gui.ui.results_common import (
-    _mono_font,
+    _use_mono_font,
 )
 
 import os
@@ -94,7 +94,7 @@ class ResultsRawMixin(_Base):
         for name in ("End of Run", "Final Results"):
             view = QPlainTextEdit()
             view.setReadOnly(True)
-            view.setFont(_mono_font())
+            _use_mono_font(view)
             view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
             self._raw_views[name] = view
             view.setProperty("rawKey", name)
@@ -103,7 +103,7 @@ class ResultsRawMixin(_Base):
         # cost snapshots (`_cost_sink` rows), byte-exact.
         self._interim_cost_view = QPlainTextEdit()
         self._interim_cost_view.setReadOnly(True)
-        self._interim_cost_view.setFont(_mono_font())
+        _use_mono_font(self._interim_cost_view)
         self._interim_cost_view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self._interim_cost_view.hide()
         self._interim_cost_view.setProperty("rawKey", "Interim Cost")

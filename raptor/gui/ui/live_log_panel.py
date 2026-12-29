@@ -15,13 +15,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QFont
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from raptor.api.tables import parse_event_log_line
+from raptor.api.tables import parse_event_log_line, spaced_detail
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
@@ -60,6 +60,8 @@ class LiveLogPanel(QWidget):
     _follow_latest = True
     #: The row Focus Event selected for the latest step.
     _focus_row: QTreeWidgetItem | None = None
+    #: True while the user has a row of the run on screen selected.
+    _reading = False
 
     def __init__(self, parent: QWidget | None = None):  # noqa: PLR0915
         super().__init__(parent)
@@ -143,6 +145,14 @@ class LiveLogPanel(QWidget):
         header = self.tree.header()
         header.setStretchLastSection(True)
         header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        # As narrow as the usual text allows, so that Detail starts as near
+        # as it can to the visible part of a docked panel.
+        bold = QFont(self.tree.font())
+        bold.setBold(True)              # the latest step's rows are bold
+        width = QFontMetrics(bold).horizontalAdvance
+        for col, text in enumerate(
+                ("0000.000000", "System", "Source_Select", "PM_complete")):
+            header.resizeSection(col, width(text) + 13)
         lay.addWidget(self.tree, 1)
         self.filter_empty = QLabel("", self)
         self.filter_empty.setObjectName("SectionNote")
@@ -167,6 +177,7 @@ class LiveLogPanel(QWidget):
         self.prev_button.clicked.connect(lambda: self._step_run(-1))
         self.next_button.clicked.connect(lambda: self._step_run(+1))
         self.search_edit.textChanged.connect(self._on_filter_changed)
+        self.tree.itemSelectionChanged.connect(self._on_selection)
         self._sync_buttons()
 
     # -- public ---------------------------------------------------------
@@ -226,6 +237,7 @@ class LiveLogPanel(QWidget):
             self.tree.setCurrentItem(item)
         finally:
             blocker.unblock()
+        self._reading = False
         self.tree.scrollToItem(
             item, QAbstractItemView.ScrollHint.PositionAtCenter)
         self._paint_focus_row(item)
@@ -291,11 +303,12 @@ class LiveLogPanel(QWidget):
             self._append_new_lines()
         elif was_on_current:
             # A new run started while its predecessor was on screen. Move
-            # on to it only when following is wanted. With Focus Event off
-            # the user keeps reading the finished run they chose -- append
-            # its closing rows in place so selection and scroll survive.
-            if self._follow_latest:
+            # on to it, unless Focus Event is off and the user has a row of
+            # the finished run selected: then append its closing rows in
+            # place so selection and scroll survive.
+            if self._follow_latest or not self._reading:
                 self._show_run(self.current_index)
+                self.tree.scrollToBottom()
             elif self._shown < len(self._runs):
                 self._append_finished_rows(self._shown)
             else:
@@ -306,6 +319,11 @@ class LiveLogPanel(QWidget):
     def refresh_colours(self) -> None:
         """Re-tint the highlighted rows after a theme change."""
         self._apply_highlight(self._highlighted)
+
+    def _on_selection(self) -> None:
+        # Focus Event selects with the tree's signals blocked, so this is
+        # the user's own row.
+        self._reading = bool(self.tree.selectedItems())
 
     # -- run selection --------------------------------------------------
     def _rebuild_combo(self) -> None:
@@ -425,6 +443,7 @@ class LiveLogPanel(QWidget):
                 blocker.unblock()
             self._highlighted = []
             self._focus_row = None
+            self._reading = False
             lines = self._lines_of(run)
             if not self._is_filtered():
                 self._filter_rows = []
@@ -552,10 +571,15 @@ class LiveLogPanel(QWidget):
         from raptor.gui.ui.results import ResultsDock
         c = active_colour()
         for line in lines:
-            item = QTreeWidgetItem(self.tree, list(parse_event_log_line(line)))
+            fields = parse_event_log_line(line)
+            item = QTreeWidgetItem(
+                self.tree, [*fields[:4], spaced_detail(fields[4])])
             if item.text(1).strip() == "Logpoint":
                 _show_logpoint_message(item, c)
                 continue
+            # Detail is off the right edge of a narrow dock.
+            for col in (2, 3, 4):
+                item.setToolTip(col, item.text(4))
             colour = ResultsDock._state_colour(item.text(3), c)
             if colour is not None:
                 item.setForeground(3, colour)

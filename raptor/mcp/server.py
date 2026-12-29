@@ -23,6 +23,7 @@ if (_problem := _sdk.problem()) is not None:     # clearer than the ImportError 
 
 from mcp.server import MCPServer
 
+from raptor import __version__
 from raptor.mcp.result import READ_ONLY, ok
 
 #: Shown to the model by MCP clients when the server connects.
@@ -103,6 +104,7 @@ mcp = MCPServer(
     description="Reliability, availability and maintainability simulation "
                 "for reliability block diagrams.",
     instructions=INSTRUCTIONS,
+    version=__version__,
 )
 
 
@@ -566,7 +568,6 @@ def _import_tools(args: argparse.Namespace) -> None:
 def _self_check(args: argparse.Namespace) -> int:
     """`raptor-studio-mcp --check`: prove the launcher, SDK and tools load."""
     import asyncio
-    import importlib.metadata
     import pathlib
     import sys
 
@@ -577,13 +578,9 @@ def _self_check(args: argparse.Namespace) -> int:
         print(f"raptor-mcp: tool listing failed: {exc}", file=sys.stderr)
         return 1
     package = pathlib.Path(__file__).resolve().parent.parent
-    try:
-        version = importlib.metadata.version("raptor-studio")
-    except importlib.metadata.PackageNotFoundError:
-        version = "unknown"
     print(f"interpreter: {sys.executable}")
     print(f"package: {package}")
-    print(f"version: {version}")
+    print(f"version: {__version__}")
     print(f"tools: {len(tools)}")
     print("check: ok")
     return 0
@@ -593,6 +590,11 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point for ``raptor-studio-mcp`` and ``python -m raptor.mcp``."""
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    from raptor.mcp import context
+    for folder in context.missing_read_dirs(args):
+        print(f"raptor-mcp: warning: --allow-read folder not found: {folder}",
+              file=sys.stderr)
 
     if args.check:
         return _self_check(args)
@@ -620,7 +622,6 @@ def main(argv: list[str] | None = None) -> int:
     # build the Workspace yet: reading the model index and loading models is
     # the first tool or resource call's job, so initialize/server/discover can
     # be answered before any model is touched.
-    from raptor.mcp import context
     from raptor.api.workspace import WorkspaceError
     try:
         context.prepare_workspace()

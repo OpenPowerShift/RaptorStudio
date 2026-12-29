@@ -17,7 +17,7 @@ from bisect import bisect_left
 from collections.abc import Callable
 from typing import Any, cast
 
-from raptor.gui.widgets.number_columns import align_editor, align_number_columns
+from raptor.gui.widgets.number_columns import SortHeader, align_editor, align_number_columns
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui import i18n
@@ -201,8 +201,10 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "undergoes Preventive Maintenance",
         "Needs spare": "PM cannot start until a spare is available",
         "Refresh": "After PM completes, this block is treated as new",
-        "Defer (non-mission)": "PM waits for a non-mission phase "
-            "(only meaningful when this model has phases defined)",
+        "Defer (non-mission)": "PM that falls due in a mission "
+            "phase waits for the next non-mission phase. PM that falls due "
+            "in a non-mission phase starts at once, however little of the "
+            "phase is left. Needs a model with phases.",
         "Defer (unavailable)": "PM waits until a spare or resources "
             "are available",
         "Failure resets": "A failure resets the time to the next PM "
@@ -823,6 +825,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
     def _make_table(headers: list[str], tips: dict[str, str] | None = None,
                     wide_cols: dict[str, int] | None = None) -> _DataTable:
         t = _DataTable(0, len(headers))
+        t.setHorizontalHeader(SortHeader(t))
         t.setHorizontalHeaderLabels(headers)
         t.verticalHeader().setVisible(False)
         t.setAlternatingRowColors(True)

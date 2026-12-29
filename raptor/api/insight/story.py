@@ -398,11 +398,14 @@ def _residue(share: float) -> float:
 
 
 def _caveats(per_run: list[dict], requested: int | None,
-             why: str) -> list[StoryFinding]:
+             why: str, out_of_service: str = "") -> list[StoryFinding]:
     """What the reader must know before trusting any number: a batch cut
     short was shown as complete ("502 runs" of 100,000 asked for), and
     one run was read as the answer."""
     out = []
+    if out_of_service:
+        out.append(StoryFinding("S-RUN-003", "warning", "Not the model as built",
+                                out_of_service))
     if requested:
         reason = {"time limit": "the time limit ran out",
                   "cancelled": "it was stopped"}.get(why, "it was stopped")
@@ -479,7 +482,8 @@ def pooled_times(per_run: list[dict]) -> tuple[int, float, float]:
 
 
 def _chips(per_run: list[dict], units: str, has_capacity: bool,
-           cost_on: bool, headline_field: str | None = None) -> list[NumberChip]:
+           cost_on: bool, headline_field: str | None = None,
+           has_phases: bool | None = None) -> list[NumberChip]:
     out = []
     choices = list(_METRIC_CHOICES)
     if headline_field:
@@ -507,15 +511,16 @@ def _chips(per_run: list[dict], units: str, has_capacity: bool,
             text = _fmt(value, field_name, units)   # now, in the model's currency
         if value is None and not text:
             continue
-        kind, chip_units, note = _chip_meta(field_name, per_run, units)
+        kind, chip_units, note = _chip_meta(field_name, per_run, units,
+                                            has_phases)
         out.append(NumberChip(label=label, value=value, units=chip_units,
                               field=field_name, text=text, kind=kind,
                               note=note))
     return out[:6]
 
 
-def _chip_meta(field_name: str, per_run: list[dict], units: str
-               ) -> tuple[str, str, str]:
+def _chip_meta(field_name: str, per_run: list[dict], units: str,
+               has_phases: bool | None = None) -> tuple[str, str, str]:
     """(kind, units, note) of one chip.  The units are `describe_metrics`'s
     (C3: every chip said "hours", Availability and money included); a
     standalone Reliability says what it counts (C2)."""
@@ -525,7 +530,7 @@ def _chip_meta(field_name: str, per_run: list[dict], units: str
     note = ""
     if field_name == "reliability":
         from raptor.api.insight.charts import reliability_note
-        note = reliability_note(per_run, units)
+        note = reliability_note(per_run, units, has_phases)
         note = note[:1].upper() + note[1:] + "."
     return kind, chip_units, note
 
@@ -574,11 +579,14 @@ def _sections(per_run: list[dict], attribution: dict | None, has_capacity: bool,
     if has_capacity:
         capacity = (attribution or {}).get("capacity") or {}
         rows = capacity.get("elements") or []
-        top = rows[0] if rows else None
+        top = next((row for row in rows if row["kind"] != "system"), None)
+        delivered = _fmt(
+            _mean(_values(per_run, "capacity_weighted_availability")) or 0.0,
+            "capacity_weighted_availability", "")
         out.append(StorySection(
             "capacity", "Capacity",
             "The runs delivered "
-            f"{pct(_mean(_values(per_run, 'capacity_weighted_availability')) or 0)}"
+            f"{delivered}"
             " of demand"
             + (f"; {top['name']} loses the most capacity." if top else "."),
             "Show the lost-capacity drivers"))
@@ -680,6 +688,7 @@ def build(
     truncated: str = "",
     currency: str | None = None,
     capacity_target: float | None = None,
+    out_of_service: str = "",
 ) -> Story:
     """Build the Story from a finished batch's per-run dicts, money in
     `currency` (the model's; "$" when not given).  See `_build`."""
@@ -691,7 +700,7 @@ def build(
             has_phases=has_phases, phased=phased, cost_on=cost_on,
             model_name=model_name, run_id=run_id, model_hash=model_hash,
             requested_runs=requested_runs, truncated=truncated,
-            capacity_target=capacity_target)
+            capacity_target=capacity_target, out_of_service=out_of_service)
 
 
 def _build(
@@ -711,6 +720,7 @@ def _build(
     requested_runs: int | None = None,
     truncated: str = "",
     capacity_target: float | None = None,
+    out_of_service: str = "",
 ) -> Story:
     """Build the Story from a finished batch's per-run dicts.
 
@@ -740,13 +750,17 @@ def _build(
         met, total = None, None
     drivers, others_share, others_time, measure = _driver_lines(
         attribution, bool(has_capacity))
-    run_length = _mean(_values(per_run, "total_time"))
+    # `total_time` is the statistics window: with statistics from half way,
+    # "87,600 hours each" was said of runs of 175,200
+    counted = _mean(_values(per_run, "total_time"))
+    run_length = _mean(_values(per_run, "ending_sim_time")) or counted
     stopped = bool(requested_runs and requested_runs > len(per_run))
     provenance = {
         "runs": len(per_run),
         "requested_runs": requested_runs if stopped else None,
         "truncated": (truncated or "stopped") if stopped else "",
         "run_length": run_length,
+        "counted_length": counted,
         "units": units,
         "model_name": model_name,
         "model_hash": model_hash,
@@ -761,9 +775,10 @@ def _build(
         drivers=drivers, drivers_available=attribution is not None,
         other_drivers_share=others_share, others_time=others_time,
         findings=_caveats(per_run, requested_runs if stopped else None,
-                          truncated) + _finding_list(list(findings or [])),
+                          truncated, out_of_service) + _finding_list(list(findings or [])),
         numbers=_chips(per_run, units, bool(has_capacity), bool(cost_on),
-                        headline.field if headline else None),
+                       headline.field if headline else None,
+                       bool(has_phases)),
         sections=_sections(per_run, attribution, bool(has_capacity),
                            bool(cost_on)),
         provenance=provenance,
@@ -826,7 +841,9 @@ def from_run(workspace: Any, run_id: str,
         requested_runs=summary.get("requested_runs"),
         truncated=str(summary.get("truncated") or ""),
         currency=getattr(rbd, "currency", None),
-        capacity_target=capacity_target)
+        capacity_target=capacity_target,
+        # the run's own record: the model may have changed since
+        out_of_service=str(summary.get("out_of_service") or ""))
 
 
 def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
@@ -889,4 +906,8 @@ def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
                      if prov.get("run_length") else "")
                   + f" · model {str(prov.get('model_hash') or '')[:8]}"
                   + f" · run {prov.get('run_id') or ''}"]
+    length, counted = prov.get("run_length"), prov.get("counted_length")
+    if length and counted and length - counted > 1e-6 * length:
+        lines.append("The results count the last "
+                     f"{_fmt(counted, 'mtbde', prov['units'])} of each run.")
     return lines

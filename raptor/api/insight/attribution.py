@@ -156,6 +156,10 @@ class TrialAttribution:
     #: red time of outages each element started, while another element was
     #: also out held by a dependency or waiting: {initiator: {(other, cause): t}}
     alongside: dict[Key, dict[tuple[Key, str], float]] = field(default_factory=dict)
+    #: for an initiator that is a standby with a limited life
+    #: (`SystemPaths.limited`), the red time each other element was down too:
+    #: what it was covering when it ran out
+    outlasted_by: dict[Key, dict[Key, float]] = field(default_factory=dict)
     names: dict[Key, str] = field(default_factory=dict)
     kept: list[Outage] = field(default_factory=list)
     #: Every outage's duration, even past MAX_OUTAGES_KEPT.
@@ -212,7 +216,8 @@ class TrialAttribution:
         The start/end/span/scalar counters always stay: `outages.json`
         still needs them."""
         for name in ("initiated", "holding", "cause_time",
-                     "initiator_cause", "own_time", "alongside", "names",
+                     "initiator_cause", "own_time", "alongside",
+                     "outlasted_by", "names",
                      "phase_time", "phase_red", "phase_initiated",
                      "phase_cause", "phase_initiator_cause",
                      "phase_started", "phase_failures"):
@@ -342,6 +347,8 @@ class _Replay:
         self.start_stats = start_stats
         self.capacity = (CapacityTracker(capacity, start_stats)
                          if capacity is not None else None)
+        if self.capacity is not None and first_phase is not None:
+            self.capacity.enter_phase(first_phase)
         self.state: dict[Key, str] = {}
         self.since: dict[Key, float] = {}    # when each element entered its current state
         self.down: dict[Key, int] = {}       # elements down now -> when they went down (a counter)
@@ -428,6 +435,11 @@ class _Replay:
     def note_alongside(self, initiator: Key, dt: float) -> None:
         """Another element out at the same time because it is held or
         waiting: a backup that cannot cover (`ALONGSIDE`)."""
+        if self.paths is not None and initiator in self.paths.limited:
+            covered = self.out.outlasted_by.setdefault(initiator, {})
+            for key in self.down:
+                if key != initiator:
+                    covered[key] = covered.get(key, 0.0) + dt
         for key in self.down:
             cause = self.state.get(key, "")
             if key != initiator and cause in ALONGSIDE:
@@ -540,6 +552,8 @@ class _Replay:
             comment = str(line.comment)
             if comment.startswith(PHASE_PREFIX):
                 self.phase = comment[len(PHASE_PREFIX):]
+                if self.capacity is not None:
+                    self.capacity.enter_phase(self.phase)
         elif line.name != "State_change":
             return
         elif line.action == "Red" and not self.red:
@@ -583,10 +597,11 @@ FIRST_PHASE = "(first phase)"
 def model_phases(rbd: Any) -> list[dict[str, Any]] | None:
     """The model's phases in order, `[{name, mission}]`, or None when it is
     not phased.  Pass it to `attribute_logs` so phase 1 has its name."""
+    from raptor.core.fileio.typed import cell_truthy
     section = getattr(rbd, "sections", {}).get("PHASES") if rbd is not None else None
     rows = getattr(section, "rows", None) or []
     out = [{"name": str(row.get("PhaseName") or f"Phase {i}"),
-            "mission": str(row.get("Mission", "1")).strip() not in ("0", "FALSE", "False")}
+            "mission": cell_truthy(row.get("Mission"))}
            for i, row in enumerate(rows, start=1)]
     return out or None
 
@@ -1088,7 +1103,12 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
                   "share": t / own_red}
                  for (k, c), t in sorted(together.items(), key=lambda kv: -kv[1])[:3]
                  if own_red > 0]
+    covered: dict[Key, float] = {}
+    for trial in trials:
+        for other, t in trial.outlasted_by.get(key, {}).items():
+            covered[other] = covered.get(other, 0.0) + t
     return {
+        **_outlasted_row(covered, own_red, names),
         "alongside": alongside,
         "kind": key[0], "id": key[1], "name": _label(key, names),
         "dtci": _ratio_stat(red, [t.red_time for t in trials]),
@@ -1099,6 +1119,17 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
         "causes": {c: v / total_cause for c, v in cause_means.items()} if total_cause else {},
         "main_cause": max(cause_means, key=lambda c: cause_means[c]) if cause_means else None,
     }
+
+
+def _outlasted_row(covered: dict[Key, float], own_red: float,
+                   names: dict[Key, str]) -> dict[str, Any]:
+    """An element row's ``outlasted_by`` (the longest five), only for a
+    standby with a limited life."""
+    if not covered or own_red <= 0:
+        return {}
+    return {"outlasted_by": [
+        {"element": _label(k, names), "kind": k[0], "id": k[1], "share": t / own_red}
+        for k, t in sorted(covered.items(), key=lambda kv: -kv[1])[:5]]}
 
 
 def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
@@ -1590,6 +1621,7 @@ class _ElementFold:
     causes: dict[str, float] = field(
         default_factory=lambda: {cause: 0.0 for cause in CAUSES})
     alongside: dict[tuple[Key, str], float] = field(default_factory=dict)
+    outlasted_by: dict[Key, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -1907,6 +1939,7 @@ class AttributionFold:
         self.capacity_runs = 0
         self.capacity_lost: array = array("d")
         self.capacity_delivered: array = array("d")
+        self.capacity_unreachable: array = array("d")
         self.capacity_elements: dict[Key, _CapacityFold] = {}
         self.capacity_causes: dict[str, _RunningStat] = {}
         self.capacity_notes: list[str] = []
@@ -2118,6 +2151,7 @@ class AttributionFold:
             self.capacity_generated = float(cap.generated)
         self.capacity_lost.append(cap.lost_energy)
         self.capacity_delivered.append(cap.delivered_energy)
+        self.capacity_unreachable.append(cap.unreachable_energy)
         keys = set(cap.by_element) | set(cap.through_dependents)
         for key in keys:
             self._add_capacity_element(key, cap)
@@ -2250,6 +2284,7 @@ class AttributionFold:
             "generated": self.capacity_generated,
             "lost_energy": _stat(self.capacity_lost),
             "delivered_energy": _stat(self.capacity_delivered),
+            "unreachable_energy": _stat(self.capacity_unreachable),
             "elements": rows,
             "causes": {cause: stat.stat()
                        for cause, stat in sorted(self.capacity_causes.items())},
@@ -2279,6 +2314,8 @@ class AttributionFold:
             data.causes[cause] += mine.get(cause, 0.0)
         for pair, value in trial.alongside.get(key, {}).items():
             data.alongside[pair] = data.alongside.get(pair, 0.0) + value
+        for other, value in trial.outlasted_by.get(key, {}).items():
+            data.outlasted_by[other] = data.outlasted_by.get(other, 0.0) + value
 
     def span_runs_before(self, current_has_span: bool) -> int:
         """Own-time samples before this run: one for each prior trial with
@@ -2397,6 +2434,7 @@ class AttributionFold:
                     together.items(), key=lambda item: -item[1])[:3]
                 if own_red > 0]
             elements.append({
+                **_outlasted_row(data.outlasted_by, own_red, names),
                 "alongside": alongside,
                 "kind": key[0], "id": key[1],
                 "name": _label(key, names),

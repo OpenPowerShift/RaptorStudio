@@ -113,6 +113,7 @@
 ** xref:reference:project-health.adoc[Project health and share-safe copies]
 ** xref:reference:spreadsheet-import.adoc[Spreadsheet data-table import]
 ** xref:reference:drivers.adoc[Downtime drivers]
+** xref:reference:since-raptor-7.adoc[What is new since Raptor 7]
 ** xref:reference:index.adoc[Reference contents]
 
 * Formulas
@@ -160,5 +161,6 @@
 ** xref:development:security.adoc[Security policy]
 ** xref:development:third-party-notices.adoc[Third-party notices]
 ** xref:development:feature-decisions.adoc[Feature decisions]
+** xref:development:roadmap.adoc[Roadmap]
 ** xref:development:design-canvas.adoc[Design note: canvas scale, grid and annotations]
 ** xref:development:ui-guidelines.adoc[UI guidelines: dialogs, buttons and selection]

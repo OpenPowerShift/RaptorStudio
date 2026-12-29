@@ -4,29 +4,42 @@ Each scenario is a name and a list of PATH=VALUE changes. Presets build one
 for a block (half the repair time, one more spare, no PM, ...: the levers
 Recommend proposes); any change `raptor set` accepts can be typed. Run runs
 Base and every scenario with the same seed (`raptor.api.scenarios.compare`)
-on a copy and lists each one's availability, the paired change against Base
-with its standard error, the chance it is better, and the change in mean
-downtime. Apply writes the selected scenario into the model as one undo step.
+on a copy and lists each one's value of the chosen measure, the paired change
+against Base with its error, the chance it is better, and the change in time
+down per outage. The measure starts at the one that answers the model's
+question (`runner.lead_metric`). Apply writes the selected scenario into the model as one undo step.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 from typing import Any
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLayout,
-    QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.api.insight.change_story import Change
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores
-from raptor.gui.i18n import tr
+from raptor.gui.i18n import tr, translate_source
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
 RESULT_COLUMNS = ("Scenario", "Availability", "Change vs Base", "Chance better",
                   "Change in time down per outage")
+
+#: `runner.LABELS`, spelt here for the translation catalogue, which reads the
+#: GUI's own text (a test keeps the two the same).
+MEASURES = {
+    "availability": "Availability",
+    "reliability": "Reliability",
+    "mtbde": "Time between outages",
+    "mdt": "Time down per outage",
+    "capacity_weighted_availability": "Delivered capacity fraction",
+    "lost_flow": "Lost flow",
+    "grand_total": "Grand total",
+}
 
 #: Header tooltips, each with examples (U24).
 SCENARIO_TIPS = (
@@ -40,31 +53,27 @@ SCENARIO_TIPS = (
     "The command line's `raptor set` takes the same text.")
 RESULT_TIPS = (
     "The scenario; Base is the model as it is",
-    "Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time",
-    "The measure minus Base's, in percentage points, ± 2 standard errors "
-    "(about 95 %): +0.40 pts ± 0.10 takes 99.35 % to 99.75 %",
+    "The mean over the trials of the measure chosen above the table, e.g. "
+    "availability 99.35 % is up 99.35 % of the time",
+    "The measure minus Base's, ± 2 standard errors (about 95 %), in "
+    "percentage points for a fraction: +0.40 pts ± 0.10 takes 99.35 % to "
+    "99.75 %",
     "The chance that the scenario is really better than Base, from the paired "
     "differences (one-sided t test): 50 % means the trials cannot tell the two "
     "apart; 97.5 % is about two standard errors",
-    "The mean time down per outage (MDT) minus Base's: negative is shorter "
-    "outages")
+    "The mean time down per outage (MDT) minus Base's, ± 2 standard errors: "
+    "negative is shorter outages")
 
 
-def _plain(value: float, digits: int = 3, sign: bool = True) -> str:
-    """`digits` significant figures, never in e-notation ("-4.27e-05 pts")."""
-    import math
-    if value == 0 or not math.isfinite(value):
-        return "0" if value == 0 else str(value)
-    places = max(0, digits - 1 - math.floor(math.log10(abs(value))))
-    return f"{value:{'+' if sign else ''}.{places}f}"
-
-
-def _pts(value: float | None, sem: float | None = None) -> str:
+def _change(delta: dict[str, Any] | None, fraction: bool) -> str:
+    """"+0.40 pts ± 0.10": a change ± 2 SE, as the caption and Copy give it."""
+    from raptor.api.scenarios.runner import plain
+    value, sem = (delta or {}).get("mean"), (delta or {}).get("sem")
     if value is None:
         return "—"
-    text = f"{_plain(100 * value)} pts"
-    # ± 2 SE, as the caption above the table says it
-    return text + (f" ± {_plain(200 * sem, 2, sign=False)}" if sem else "")
+    scale = 100 if fraction else 1
+    text = plain(scale * value) + (" pts" if fraction else "")
+    return text + (f" ± {plain(2 * scale * sem, 2, sign=False)}" if sem else "")
 
 
 #: Longest error shown in the table; the whole text is in the tooltip.
@@ -73,8 +82,11 @@ _ERROR_CHARS = 90
 
 class WhatIfDialog(AnalysisDialog):
     TITLE = "What If"
+    #: the measure the reader chose, or None for the comparison's own
+    _wanted: str | None = None
     #: the last study's changes, one for each scenario, for the story
-    _changes: Sequence[Change | None] = ()
+    #: (by measure: the story follows the Metric box, as the table does)
+    _changes: Mapping[str, Sequence[Change | None]] = MappingProxyType({})
     INTRO = ("Compare changes with this model. Pick a block and a ready-made "
              "change, or type your own, such as <code>block:Pump_A.stock=3</code> "
              "(what to change, then = and the new value). Base and every "
@@ -152,6 +164,10 @@ class WhatIfDialog(AnalysisDialog):
         self.scenarios.setColumnWidth(0, 240)
         self.scenarios.setMinimumHeight(110)
         self.scenarios.setMaximumHeight(170)
+
+        self.scenarios.itemSelectionChanged.connect(self._scenario_picked)
+        # an edited change is no longer the one that was measured
+        self.scenarios.itemChanged.connect(lambda _item: self._scenario_picked())
 
         self._trials = trials_box(win, "Trials for Base and for every scenario (paired)")
         settings = QWidget()
@@ -241,6 +257,54 @@ class WhatIfDialog(AnalysisDialog):
 
     # ---- results -----------------------------------------------------------------
 
+    def _measure_row(self) -> QHBoxLayout:
+        """The measure the table and the verdict use. Every run holds them
+        all, so a new choice needs no new run."""
+        self._measure = QComboBox()
+        self._measure.setMinimumWidth(220)
+        self._measure.setToolTip(
+            "The measure that the table, the sentence and Copy judge the "
+            "scenarios on. It starts at the one that answers this model's "
+            "question: delivered capacity for a capacity model, Reliability "
+            "for a model with mission phases, otherwise Availability")
+        self._measure.setEnabled(False)          # filled from the results
+        self._measure.activated.connect(self._measure_chosen)
+        label = QLabel("Metric")
+        label.setBuddy(self._measure)
+        row = QHBoxLayout()
+        row.addWidget(label)
+        row.addWidget(self._measure)
+        row.addSpacing(16)
+        # in sight, not only in the headings' tooltips
+        row.addWidget(QLabel("± is 2 standard errors of the change, about 95 %."))
+        row.addStretch(1)
+        return row
+
+    def _measure_chosen(self, _index: int) -> None:
+        self._wanted = self._measure.currentData()
+        if self.result is not None and not self.running():
+            row = self.table.currentRow()
+            self._fill_results(self.result)
+            if self._standing:
+                self.caption.setText(
+                    f"{translate_source(self._standing)}\n{self.caption.text()}")
+            self.table.selectRow(row)
+            self.sync_buttons()
+
+    def _fill_measures(self, result: Any) -> str:
+        """Offer the measures this result has; the one to show now."""
+        from raptor.api.scenarios.runner import LABELS, shown_metrics
+        offered = shown_metrics(result)
+        lead = getattr(result, "metric", "availability") or "availability"
+        # the reader's own choice stays for the next run
+        shown = self._wanted if self._wanted in offered else lead
+        self._measure.clear()
+        for key in offered:
+            self._measure.addItem(tr(MEASURES.get(key, LABELS.get(key, key))), key)
+        self._measure.setCurrentIndex(self._measure.findData(shown))
+        self._measure.setEnabled(len(offered) > 1)
+        return shown
+
     def build_result_area(self) -> QWidget:
         self.table = QTableWidget(0, len(RESULT_COLUMNS))
         self.table.setHorizontalHeaderLabels(
@@ -258,9 +322,13 @@ class WhatIfDialog(AnalysisDialog):
         for column in range(1, len(RESULT_COLUMNS)):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         self.table.itemSelectionChanged.connect(self.sync_buttons)
-        splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.addWidget(self.table)
-        return splitter
+        self.table.itemSelectionChanged.connect(self._result_picked)
+        area = QWidget()
+        inside = QVBoxLayout(area)
+        inside.setContentsMargins(0, 0, 0, 0)
+        inside.addLayout(self._measure_row())
+        inside.addWidget(self.table, 1)
+        return area
 
     def make_work(self) -> Work | str:
         scenarios = self.scenario_list()
@@ -273,16 +341,17 @@ class WhatIfDialog(AnalysisDialog):
         trials, workers = self._trials.value(), cores.chosen()
 
         seed = study_seed(self._win)
-        tested: list[Change | None] = []
+        tested: dict[str, list[Change | None]] = {}
         self._changes = tested
 
         def work(ws, mid, progress, abort):
-            from raptor.api.insight.change_story import read_changes
+            from raptor.api.insight.change_story import changes_by_measure
             from raptor.api.scenarios import compare
+            from raptor.api.scenarios.runner import shown_metrics
             result = compare(ws, mid, scenarios, trials=trials, workers=workers, seed=seed,
                              timeout_s=24 * 3600.0, progress=progress, abort=abort)
             # the runs go with the private workspace: keep what a story needs
-            tested.extend(read_changes(ws, result))
+            tested.update(changes_by_measure(ws, result, shown_metrics(result)))
             return result
         return work
 
@@ -295,10 +364,11 @@ class WhatIfDialog(AnalysisDialog):
 
     def _selected_change(self) -> Change | None:
         index = self.table.currentRow() - 1          # row 0 is Base
+        changes = self._changes.get(self._measure.currentData(), ())
         if (self.result is None or self.running() or getattr(self, "_partial", False)
-                or not 0 <= index < len(self._changes)):
+                or not 0 <= index < len(changes)):
             return None
-        return self._changes[index]
+        return changes[index]
 
     def sync_buttons(self) -> None:
         super().sync_buttons()
@@ -310,47 +380,88 @@ class WhatIfDialog(AnalysisDialog):
         return play_change(self, change, self._win) if change is not None else None
 
     def show_result(self, result: Any) -> None:
-        # a capacity model leads with the delivered capacity fraction: it
-        # loses most of its energy without stopping, which availability misses
-        lead = getattr(result, "metric", "availability") or "availability"
-        from raptor.api.scenarios.runner import LABELS
+        self._fill_results(result)
+        self._scenario_picked()
+        if self.table.currentRow() < 0 and self.table.rowCount() > 1:
+            self.table.selectRow(1)
+
+    def _scenario_picked(self) -> None:
+        """One selection for the two tables: the results row follows the
+        scenario picked above, so Apply writes that one (#721). A scenario
+        added or edited since the run has no results row to select."""
+        if self.result is None or self.running() or self.table.rowCount() < 2:
+            return
+        row, listed = self.scenarios.currentRow(), self.scenario_list()
+        if not 0 <= row < len(listed):
+            return
+        measured = [(r["name"], list(r["changes"])) for r in self.result.rows]
+        picked = (listed[row]["name"], listed[row]["changes"])
+        if row < len(measured) and measured[row] == picked:
+            self.table.selectRow(row + 1)
+        elif picked in measured:
+            self.table.selectRow(measured.index(picked) + 1)
+        else:
+            self.table.clearSelection()
+            self.table.setCurrentCell(-1, -1)
+            self.sync_buttons()
+
+    def _result_picked(self) -> None:
+        """The other way: a click on a result shows which scenario it is."""
+        index, result = self.table.currentRow() - 1, self.result
+        if result is None or not 0 <= index < len(result.rows):
+            return
+        listed = [(s["name"], s["changes"]) for s in self.scenario_list()]
+        wanted = (result.rows[index]["name"], list(result.rows[index]["changes"]))
+        if wanted in listed:
+            row = index if index < len(listed) and listed[index] == wanted \
+                else listed.index(wanted)
+            if row != self.scenarios.currentRow():
+                blocked = self.scenarios.blockSignals(True)
+                self.scenarios.setCurrentCell(row, 1)
+                self.scenarios.blockSignals(blocked)
+
+    def _fill_results(self, result: Any) -> None:
+        """The table and the sentence, both judged on the chosen measure."""
+        from raptor.api.scenarios.runner import FRACTIONS, caption_for, plain
+        lead = self._fill_measures(result)
+        fraction = lead in FRACTIONS
         lead_header = self.table.horizontalHeaderItem(1)
         if lead_header is not None:
-            lead_header.setText(tr(LABELS.get(lead, "Availability")))
+            lead_header.setText(tr(MEASURES.get(lead, "Availability")))
         base = (result.base.get("metrics") or {}).get(lead) or {}
         rows: list[tuple[Any, ...]] = [("Base", base.get("mean"), None, None, None, None,
                                         False)]
         for row in result.rows:
             metric = (row.get("metrics") or {}).get(lead) or {}
             mdt = (row.get("metrics") or {}).get("mdt") or {}
-            delta = metric.get("delta") or {}
             rows.append((row["name"], (metric.get("value") or {}).get("mean"),
-                         delta, metric.get("p_better"), (mdt.get("delta") or {}).get("mean"),
+                         metric.get("delta"), metric.get("p_better"), mdt.get("delta"),
                          row.get("error"), bool(row.get("no_effect"))))
         units = (self._win._current_units() or "") if hasattr(self._win, "_current_units") else ""
         header = self.table.horizontalHeaderItem(len(RESULT_COLUMNS) - 1)
         if header is not None:
-            header.setText(f"{RESULT_COLUMNS[-1]} ({units})" if units else RESULT_COLUMNS[-1])
+            header.setText(translate_source(
+                f"{RESULT_COLUMNS[-1]} ({units})" if units else RESULT_COLUMNS[-1]))
+        # the same figures twice when the measure is the time down itself
+        self.table.setColumnHidden(len(RESULT_COLUMNS) - 1, lead == "mdt")
         self.table.setRowCount(len(rows))
         for index, (name, value, delta, chance, mdt, error, idle) in enumerate(rows):
             short = error if not error or len(error) <= _ERROR_CHARS else (
                 error[:_ERROR_CHARS].rsplit(" ", 1)[0] + " …")
             texts = (name,
-                     "—" if value is None else f"{100 * value:.5g} %",
+                     "—" if value is None else f"{100 * value:.5g} %" if fraction
+                     else plain(value, 5, sign=False),
                      ("did not run: " + short) if error else
-                     "no effect: identical to Base" if idle else
-                     ("—" if not delta else _pts(delta.get("mean"), delta.get("sem"))),
+                     "no effect: identical to Base" if idle else _change(delta, fraction),
                      "—" if chance is None or idle else f"{100 * chance:.0f} %",
-                     "—" if mdt is None or idle else f"{_plain(mdt, 4)}")
+                     "—" if idle else _change(mdt, False))
             for column, text in enumerate(texts):
                 item = QTableWidgetItem(text)
                 if index:
                     tip = "; ".join(result.rows[index - 1]["changes"])
                     item.setToolTip(f"{tip}\n\n{error}" if error else tip)
                 self.table.setItem(index, column, item)
-        self.caption.setText(f"{result.caption}\n{result.note}")
-        if len(rows) > 1:
-            self.table.selectRow(1)
+        self.caption.setText(f"{caption_for(result, lead)}\n{result.note}")
 
     def selection(self) -> tuple[Any, str, list[str]] | None:
         result = self.result
@@ -365,7 +476,8 @@ class WhatIfDialog(AnalysisDialog):
 
     def result_text(self) -> str:
         from raptor.api.scenarios.runner import comparison_lines
-        return "\n".join(comparison_lines(self.result)) if self.result is not None else ""
+        return ("\n".join(comparison_lines(self.result, self._measure.currentData()))
+                if self.result is not None else "")
 
 
 def open_whatif(win: Any) -> WhatIfDialog:

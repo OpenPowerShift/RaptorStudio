@@ -577,12 +577,14 @@ def _readable(table: Table | None, keep: Sequence[str],
     if table is None:
         return None
     from raptor.api.presentation import humanise
+    from raptor.core.fileio.typed import cell_truthy
 
     def cell(header: str, value: Any) -> Any:
         if header in dist_cols:
             return _dist_text(value)
         if header in flag_cols:
-            return {"1": "Yes", "0": "No"}.get(str(value).strip(), value)
+            # any spelling the engine reads: an older file can hold "True"
+            return "Yes" if cell_truthy(value) else "No"
         return value
 
     idx = [table.headers.index(c) for c in keep if c in table.headers]
@@ -832,6 +834,12 @@ def parse_event_log_line(line: str) -> tuple[str, str, str, str, str]:
     if len(parts) == 4:
         return (parts[0], parts[1], parts[2], parts[3], "")
     return (line, "", "", "", "")
+
+
+def spaced_detail(detail: str) -> str:
+    """A log line's Detail for reading. The engine writes a block's stress
+    straight after the comment, as Raptor 7 does: `Prior=StandbyStress=1`."""
+    return re.sub(r"(?<=\S)(?<!Comb)(?=Stress=)", " ", detail)
 
 
 def _event_log_table(per_run: Sequence[Sequence[str]]) -> Table | None:

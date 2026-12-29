@@ -38,7 +38,7 @@ def fmt_avail(fraction: float) -> str:
     if 0.0 < short < 1.0:
         decimals = min(7, 1 - math.floor(math.log10(short)))
         return f"{100.0 * fraction:.{decimals}f} %"
-    return fmt_pct(fraction, 3)
+    return fmt_pct(fraction, 4)       # 97.75 %: a target is often 97 or 98 %
 
 
 def _unit_word(units: str) -> str:

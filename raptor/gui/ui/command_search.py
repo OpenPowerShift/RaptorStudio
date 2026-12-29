@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QDialog, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout,
 )
 
-from raptor.gui.i18n import current_locale, tr
+from raptor.gui.i18n import current_locale, stop_for, tr, translate_source
 from raptor.gui.quick_match import Candidate, rank
 
 #: The empty-query headings that are not ribbon pages.
@@ -197,16 +197,12 @@ class CommandSearch(QDialog):
         item.setData(Qt.ItemDataRole.UserRole, spec.id)
         if action is not None and not action.isEnabled():
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
-            tip = action.toolTip()
-            reason = (tip.split("Unavailable:", 1)[-1].strip()
-                      if "Unavailable:" in tip else "unavailable")
-            # The registry ends a reason with a full stop; look it up
-            # without the stop, then put Chinese punctuation back.
-            stem = reason.rstrip(".?!…")
-            suffix = reason[len(stem):]
-            reason = tr(stem)
-            if suffix and not reason.endswith(("。", "！", "？", "…")):
-                reason += "。"
+            # The registry's reason, not the tooltip: that is in the
+            # window's language, where "Unavailable:" is another word.
+            reason = translate_source(
+                str(action.property("unmetReason") or ""))
+            reason = (reason + stop_for(reason) if reason
+                      else tr("unavailable", "Command search"))
             item.setToolTip(reason)
             item.setText(f"{item.text()}    ({reason})")
         self.results.addItem(item)

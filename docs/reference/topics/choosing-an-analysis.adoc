@@ -48,7 +48,9 @@ crew sizes against an availability target.
 
 |What single change would help most? |*Analyse ▸ Recommend…*
 |<<dialog-recommend,Recommend changes>> proposes
-and tests one change for each top downtime driver.
+and tests one change for each top driver of the downtime (in a model
+with mission phases, of the outages in those phases) or, with capacity analysis on, of the lost
+capacity.
 
 |How many trials do I need? |*Simulate ▸ Trials to Precision…*
 |<<dialog-precision,Trials to Precision>> runs in
@@ -87,8 +89,8 @@ Confidence interval, lower bound::
   Crews recommend a level only when the lower bound reaches the target,
   so a lucky run cannot pass.
 Chance it is really better (P(better))::
-  From the paired differences: the chance that the change truly raises
-  availability rather than only appearing to at this many trials. Near
+  From the paired differences: the chance that the change truly improves
+  the measure rather than only appearing to at this many trials. Near
   50 % means the trials cannot tell; above 97.5 % is about two standard
   errors.
 Elasticity::

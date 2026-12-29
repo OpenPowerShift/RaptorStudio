@@ -367,9 +367,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # One model per window; the registry is what the windows share.
         from raptor.gui import open_models
         self._window_serial = open_models.register(self)
-        # Recovery notice (auto-save of never-saved models): surface a
-        # leftover recovery copy shortly after startup.
-        QTimer.singleShot(600, self._check_recovery)
         self.setWindowTitle("RAPTOR Studio")
         from raptor.gui.ui.splash import app_icon
         self.setWindowIcon(app_icon())
@@ -1026,6 +1023,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         self._discard_results()
         self._sync_results_notice()
+        self._shrink_results()
         self._statusbar.showMessage("Results cleared: the model can be edited", 4000)
 
 
@@ -3559,8 +3557,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             stem = Path(str(getattr(self._rbd, "file_name", "") or "")).stem
             copy_of = getattr(self, "_copy_of", None)
             if copy_of:
-                name = i18n.tr("{stem} (copy of {version}, not saved)"
-                               ).format(stem=copy_of[0], version=copy_of[1])
+                from raptor.gui.open_models import copy_title
+                name = copy_title(copy_of)
             else:
                 name = (f"{stem} (not saved)"
                         if stem and stem not in ("NewModel", "Untitled")
@@ -4934,9 +4932,33 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # a user-expanded strip keeps its size.
             if d.height() >= 280:
                 return
+            before = d.height()
             self._resize_docks([d], [target], Qt.Orientation.Vertical)
+
+            def note_growth() -> None:
+                self._results_growth = (before, d.height())
+            # The new height is there once the layout has run.
+            QTimer.singleShot(0, self, note_growth)
         except Exception:
             pass
+
+    #: (height before, height after) the last time a run made Results
+    #: taller, until Clear Results gives the room back.
+    _results_growth: tuple[int, int] | None = None
+
+    def _shrink_results(self) -> None:
+        """Give the canvas back the room a finished run took for Results,
+        unless the user has changed the panel's height since."""
+        growth, self._results_growth = self._results_growth, None
+        d = self._results_dock
+        if not d.isFloating():
+            # The dock keeps the minimum the results needed after they have
+            # gone; the empty page needs no more than at the start.
+            d.setMinimumHeight(min(120, max(1, d.minimumHeight())))
+        if growth is None or d.isFloating() or not d.isVisible() \
+                or abs(d.height() - growth[1]) > 2:
+            return
+        self._resize_docks([d], [growth[0]], Qt.Orientation.Vertical)
 
     #: How much of the results-population bar each stage represents. The
     #: stage counts are not equal work: detail tables and graphs dominate.

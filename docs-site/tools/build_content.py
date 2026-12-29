@@ -195,6 +195,7 @@ ADOC_PAGES: list[tuple[str, str, str]] = [
 MD_PAGES: list[tuple[str, str, str]] = [
     ("docs/ACCESSIBILITY.md", "reference", "accessibility.adoc"),
     ("docs/DRIVERS.md", "reference", "drivers.adoc"),
+    ("docs/SINCE_RAPTOR7.md", "reference", "since-raptor-7.adoc"),
     ("docs/KEYBOARD_SHORTCUTS.md", "reference", "keyboard-shortcuts.adoc"),
     ("docs/LOCALISATION.md", "reference", "localisation.adoc"),
     ("docs/PROJECT_HEALTH.md", "reference", "project-health.adoc"),
@@ -214,6 +215,7 @@ MD_PAGES: list[tuple[str, str, str]] = [
     ("docs/design/canvas-scale-grid-annotations.md", "development", "design-canvas.adoc"),
     ("docs/design/ui-guidelines.md", "development", "ui-guidelines.adoc"),
     ("docs/FEATURE_DECISIONS.md", "development", "feature-decisions.adoc"),
+    ("docs/ROADMAP.md", "development", "roadmap.adoc"),
     ("CONTRIBUTING.md", "development", "contributing.adoc"),
     ("RELEASING.md", "development", "releasing.adoc"),
     ("SECURITY.md", "development", "security.adoc"),
@@ -354,6 +356,7 @@ MODULE_PAGE_ORDER = {
         "project-health.adoc",
         "spreadsheet-import.adoc",
         "drivers.adoc",
+        "since-raptor-7.adoc",
     ],
     "mcp": ["mcp-guide.adoc", "mcp-reference.adoc"],
     "formats": [
@@ -373,6 +376,7 @@ MODULE_PAGE_ORDER = {
         "security.adoc",
         "third-party-notices.adoc",
         "feature-decisions.adoc",
+        "roadmap.adoc",
         "design-canvas.adoc",
     ],
 }
@@ -397,7 +401,9 @@ DOC_PATH_MAP: dict[str, tuple[str, str]] = {
     "PROJECT_HEALTH.md": ("reference", "project-health.adoc"),
     "SPREADSHEET_IMPORT.md": ("reference", "spreadsheet-import.adoc"),
     "DRIVERS.md": ("reference", "drivers.adoc"),
+    "SINCE_RAPTOR7.md": ("reference", "since-raptor-7.adoc"),
     "FEATURE_DECISIONS.md": ("development", "feature-decisions.adoc"),
+    "ROADMAP.md": ("development", "roadmap.adoc"),
     "CONTRIBUTING.md": ("development", "contributing.adoc"),
     "RELEASING.md": ("development", "releasing.adoc"),
     "SECURITY.md": ("development", "security.adoc"),

@@ -211,7 +211,7 @@ The right side has one tab per element kind present in the model: *Blocks*,
 
 |*Element* |read-only |The element's name and id, for example `Pump_A (101)`.
 |*Phased* |tick box |Whether the element's behaviour changes by phase. Clear it to leave the element unphased.
-|Phase columns |read-only |One column per phase, headed with the phase name. A block or event cell shows `1.000` (Active), `Link:1.000`, `Cut`, `Fire` or `Prior:0.500`; a node cell shows `k=3`, `Linked` or `Cut`; a hierarchy cell shows `Active`, `Link` or `Cut`.
+|Phase columns |read-only |One column per phase, headed with the phase name. A block or event cell shows `1.000` (Active), `Link:1.000`, `Cut`, `Fire` or `Prior:0.500`; a block cut with a stress that is not 0 shows it, as `Cut:1.000`; a node cell shows `k=3`, `Linked` or `Cut`; a hierarchy cell shows `Active`, `Link` or `Cut`.
 |Mode buttons |button |Above each table: *Active*, *Link* and *Cut* for blocks and hierarchies; *Active*, *Linked*, *Cut* and *k paths* for nodes; *Prob*, *Fire*, *Prior*, *Link* and *Cut* for events. Press one to arm it, then click cells to stamp it. Press it again to disarm.
 |Value box |number |The value the armed mode stamps: a stress multiplier, an event probability, or a required path count. It appears for the modes that carry a value.
 |*Fill Row* |button |Stamps the armed mode and value across the selected element's row, or the selected cell's own mode and value when none is armed.
@@ -220,7 +220,14 @@ The right side has one tab per element kind present in the model: *Blocks*,
 |*Reset Column* |button |Resets every element's cell in the selected phase to its default.
 |===
 
-Right-click a phase cell to change its mode. Double-click a cell to enter its
+A linked element is bypassed: the paths through it work as if it never
+failed. A linked block still ages at the cell's stress, as in Raptor 7. A cut
+block also ages at the cell's stress, so *Cut* sets the stress to 0. A model
+that already holds a cut block with a stress keeps it, and the cell shows it:
+double-click the cell to set it to 0 if the block must not age.
+
+Right-click a phase cell to change its mode. A node changed to *k paths
+required* starts from its own k, or 1. Double-click a cell to enter its
 value in the *Phase value* dialog. A stress multiplier must be 0 or more, an
 event probability must be 0 to 1, and a node's k must be 0 to 9,999. The entry
 box is limited to that range. An invalid cell blocks *OK* with a message that
@@ -279,7 +286,7 @@ written, and a *Not allowed* dialog names the phase and the rule.
 [[dialog-phase-value]]
 == Phase value
 
-*Phase value* sets the number one phase cell carries: a stress multiplier for a block or a hierarchy, a probability for an event, or a number of working paths for a node. Open the Phases dialog (*Data ▸ Reliability Data ▸ Phases…*), choose an Assign tab, and double-click a phase cell whose type carries a value. Those types are *Active*, *Probability*, *Prior*, *k paths*, and *Linked*. *Cut* and *Fire* cells carry no value and do not open the dialog.
+*Phase value* sets the number one phase cell carries: a stress multiplier for a block or a hierarchy, a probability for an event, or a number of working paths for a node. Open the Phases dialog (*Data ▸ Reliability Data ▸ Phases…*), choose an Assign tab, and double-click a phase cell whose type carries a value. Those types are *Active*, *Probability*, *Prior*, *k paths*, *Linked*, and a block's *Cut*. *Fire* cells, and the *Cut* cells of nodes and events, carry no value and do not open the dialog.
 
 [cols="2,1,5",options="header"]
 |===
@@ -295,7 +302,7 @@ The allowed range depends on the cell: 0 to 1 for an event's Probability or Prio
 
 *OK* writes the value into the phase grid. The model is not changed until you press *OK* in the Phases dialog, so *Cancel* in either dialog leaves the model as it was. A session's phase edits, values included, become one undo step.
 
-A double-click on a *Cut* or *Fire* cell does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *Help* opens this section; *F1* does the same.
+A double-click on a cell that carries no value does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *Help* opens this section; *F1* does the same.
 
 NOTE: This value is the cell's stress multiplier, probability or path count. It is not the phase length. Set phase lengths in the Define list, through the distribution editor.
 

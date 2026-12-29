@@ -395,3 +395,32 @@ def test_an_unset_k_is_not_a_voting_change():
     changes = [c for e in md.diff_models(a, b)["elements"]["changed"] for c in e["changes"]]
     assert [c for c in changes if c["field"] == "k_of_n"] == []
     assert [c["field"] for c in changes] == ["k"]
+
+
+# --- tags and targets (#815) --------------------------------------------------
+
+def test_tags_descriptions_and_targets_are_compared(dc):
+    from raptor.core import tags as tg
+    a, b = copy.deepcopy(dc), copy.deepcopy(dc)
+    bid = int(next(r["ID"] for r in rows(b, "BLOCK_DATA") if int(r["ID"]) > 0))
+    for rbd in (a, b):
+        tg.set_tags(rbd, f"block:{bid}", ["crane"])
+        tg.set_tag_info(rbd, "crane", description="needs the crane")
+        rbd.targets = {"availability": 0.99}
+    assert md.diff_models(a, b)["identical"]
+
+    tg.set_tags(b, f"block:{bid}", ["crane", "north"])
+    r = md.diff_models(a, b)
+    assert not r["identical"]
+    change = only_change(r)
+    assert (change["field"], change["a"], change["b"]) == (
+        "tags", "crane", "crane, north")
+    assert [c["field"] for c in r["project"]] == ["tag.north"]
+
+    tg.set_tags(b, f"block:{bid}", ["crane"])
+    tg.set_tag_info(b, "crane", description="hired crane")
+    b.targets = {"availability": 0.95}
+    r = md.diff_models(a, b)
+    assert {c["field"] for c in r["project"]} == {
+        "tag.crane.description", "targets.availability"}
+    assert not md.diff_models(a, b, ignore=("project",))["project"]

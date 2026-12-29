@@ -27,6 +27,13 @@ def test_next_free_name_moves_letters_digits_and_plain_names():
     assert next_free_name({"Pump_9"}, "Pump_9") == "Pump_10"
     assert next_free_name({"Pump"}, "Pump") == "Pump_2"
     assert next_free_name({"Pump_2"}, "Pump") == "Pump_3"
+    assert next_free_name({"Pump-A"}, "Pump-A") == "Pump-B"
+    assert next_free_name({"Pump A"}, "Pump A") == "Pump B"
+    # any other last letter is part of the name (#776)
+    for name in ("GenA", "SolarP_500W", "Relay_24V", "BatteriesNiH", "NaS"):
+        assert next_free_name({name}, name) == f"{name}_2"
+    assert next_free_name({"UPS"}, "UPS") == "UPS_2"
+    assert next_free_name({"Theatre_DB"}, "Theatre_DB") == "Theatre_DB_2"
     long = "A" * 20
     assert len(next_free_name({long}, long)) <= 20
 

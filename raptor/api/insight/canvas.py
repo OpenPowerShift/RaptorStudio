@@ -10,12 +10,14 @@ from an attribution dict (`raptor.api.insight.attribution.aggregate`):
 
 Every element row carries a band relative to the largest share (``high``
 from two thirds of it, ``mid`` from a third, ``low`` below; a ranking,
-like the cost and importance layers, not a health threshold), a one-letter
+like the cost and importance layers, not a health threshold; `on_level`
+sets it again for a drawing with hierarchies), a one-letter
 cause glyph, and ``uncertain`` when the ±2 standard-error range is wider
 than the share itself (the runs disagree: read the colour as rough).
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from raptor.api.insight.attribution import CAUSE_LABELS
@@ -40,6 +42,19 @@ _TITLES = {"downtime-share": "share of system downtime",
 def _band(value: float, largest: float) -> str:
     fraction = value / largest if largest > 0 else 0.0
     return "high" if fraction >= 2 / 3 else "mid" if fraction >= 1 / 3 else "low"
+
+
+def on_level(layer: dict[str, Any], totals: Iterable[float]) -> dict[str, Any]:
+    """`layer` with its bands set for one drawing, where each hierarchy oval
+    shows the sum (`totals`) of what is inside it. A sum can be larger than
+    the largest element; with the elements' scale every oval was then red,
+    so the scale is the largest share that the drawing shows."""
+    largest = max(totals, default=0.0)
+    if largest <= float(layer.get("largest") or 0.0):
+        return layer
+    return {**layer, "largest": largest,
+            "elements": [{**row, "band": _band(float(row["value"]), largest)}
+                         for row in layer.get("elements") or []]}
 
 
 def _row(kind: str, oid: int, name: str, stat: dict[str, Any],

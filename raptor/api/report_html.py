@@ -287,6 +287,10 @@ def _between_outages(rate: OutageRate, label: str, unit: str,
     runs = f"{rate.runs:,} run{'s' if rate.runs != 1 else ''}"
     if not rate.outages:
         return "No outage", f"in {runs} (Raptor's per-run MTBDE {mtbde})"
+    if rate.at_start:
+        return (f"{rate.outages:,} of {runs}",
+                "failed at time 0, and at no other time: there is no time "
+                "between outages to quote")
     between = rate.between
     if between is None:
         shown = mtbde

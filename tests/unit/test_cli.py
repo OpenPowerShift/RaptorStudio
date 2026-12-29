@@ -80,8 +80,8 @@ def test_a_mistyped_command_is_a_usage_error_not_a_file_open(capsys):
 
 def test_legacy_slash_switches_translate_and_password_is_ignored(capsys):
     from raptor.cli.main import _legacy_switches
-    assert _legacy_switches(["/sd", "/password-zt", "x.rbd"]) == [
-        "--sim-details", "x.rbd"]
+    assert _legacy_switches(["/sd", "/password-zt", "x.rbd"]) == (
+        ["x.rbd"], ["sim_details"])
     assert "not needed" in capsys.readouterr().err
 
 
@@ -203,7 +203,7 @@ def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path):
 
     code, _, err = run_cli(capsys, "history", str(model), "--restore",
                            "no-such-id", "-o", str(tmp_path / "x.rbds"))
-    assert code == X.USAGE and "not found" in err
+    assert code == X.USAGE and "no version 'no-such-id'" in err
 
 
 def test_history_listing_shows_sizes_total_and_a_large_history_warning(

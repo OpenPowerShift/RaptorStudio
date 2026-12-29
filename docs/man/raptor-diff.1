@@ -4,7 +4,7 @@ raptor\-diff \- show what is different between two models
 .SH SYNOPSIS
 \fBraptor diff\fR [\-h] [\-f {text,json,md,csv}] [\-\-ignore CATS] [\-\-all] [\-\-match {auto,name,id}] [\-\-only GROUPS] [\-\-exit\-code] A B
 .SH DESCRIPTION
-Compare two model files (.rbd or .rbds, in any combination) and list the differences: elements added, removed, renamed or changed, connections, hierarchy moves, system settings, rates, spare pools and the rest. Nothing is run; this compares the models, not their results (see raptor compare). Elements are matched by name, then by id.
+Compare two model files (.rbd, .rbds or .rbdz, in any combination) and list the differences: elements added, removed, renamed or changed, connections, hierarchy moves, system settings, rates, spare pools, tags, targets and the rest. Nothing is run; this compares the models, not their results (see raptor compare). Elements are matched by name, then by id.
 .SH OPTIONS
 .SS Options
 .TP

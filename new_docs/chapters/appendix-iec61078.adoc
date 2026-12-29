@@ -160,8 +160,8 @@ The sentence above the table ranks the blocks by Vesely–Fussell (by
 RAW with *Risk* alone) and names the top one. Vesely–Fussell counts how
 often a block fails; Birnbaum does not: in series, a block that almost
 never fails still has a high Birnbaum value (the battery in
-<<ch-exact>>). The table opens sorted by Birnbaum: click a column
-header to re-sort. Birnbaum and RAW show a dash unless you choose *Risk
+<<ch-exact>>). The table opens sorted by Birnbaum, as the note above it
+says: click a column header to re-sort. Birnbaum and RAW show a dash unless you choose *Risk
 (RAW)* or *Both*. Point at a block's name for the SE (<<ch-weaklink>>).
 On the command line, `raptor run --importance both` does the same. The
 equations are on the *Formulas* page (*Help → Formulas*).

@@ -96,7 +96,12 @@ def add_parser(sub: Any) -> None:
                    help="use the legacy report file names "
                         "(rpt_events_<Model>.txt ...); the default")
     o.add_argument("--metrics", metavar="LIST",
-                   help="limit the summary, e.g. Availability,MTBDE,MDT")
+                   help="limit the summary, e.g. Availability,MTBDE,MDT; "
+                        "with -f ndjson, the measures on each trial's line. "
+                        "The --json PATH file keeps every measure")
+    o.add_argument("--no-runs", action="store_true", dest="no_runs",
+                   help="leave the list of trials out of the JSON (-f json "
+                        "and --json PATH): 'runs' is then empty")
     o.add_argument("--progress", choices=("auto", "bar", "json", "none"),
                    default="auto", help="progress on stderr: replications, and the model set-up that precedes "
                         "them on a large model (json prints one object per line)")
@@ -421,7 +426,7 @@ def results_document(result: Any, ws: Any, model_id: str, model_path: str,
         },
         "summary": {m.name: _null_nan(m.to_dict())
                     for m in result.metrics},
-        "runs": result.per_run,
+        "runs": [] if getattr(args, "no_runs", False) else result.per_run,
         # MTBDE is a mean of per-run figures; this is the pooled rate
         **({"outages": rate.to_dict()} if (rate := pooled_outages(result.per_run)) else {}),
         "warnings": list(warns) + list(result.warnings),
@@ -473,7 +478,9 @@ def summary_text(doc: dict, metrics: list[str] | None) -> str:
     outages = doc.get("outages")
     if outages and (not metrics or "MTBDE" in metrics):
         from raptor.api.presentation import OutageRate
-        rate = OutageRate(outages["outages"], outages["runs"], outages["up_time"])
+        rate = OutageRate(outages["outages"], outages["runs"], outages["up_time"],
+                          at_start=bool(outages["outages"]) and outages["between"] is None
+                          and outages["up_time"] > 0)
         lines.extend(["", rate.sentence(doc["model"].get("units") or "")])
     for wmsg in doc["warnings"]:
         lines.append(f"warning: {wmsg}")
@@ -543,15 +550,30 @@ _SUMMARY_EXT = {"text": "txt", "markdown": "md", "csv": "csv",
                 "json": "json", "ndjson": "ndjson"}
 
 
+def _trial_fields(trial: dict, metrics: list[str]) -> dict:
+    """The fields of one trial that hold `metrics` (`System_Failures` is
+    `num_system_failures`), with `mtbde_censored` beside `mtbde`."""
+    keep: set[str] = set()
+    for name in metrics:
+        low = name.lower()
+        keep.update((low, f"num_{low}", f"{low}_censored"))
+    return {k: v for k, v in trial.items() if k in keep}
+
+
 def _summary(doc: dict, metrics: Any, fmt: str) -> str:
     """The results summary in output format `fmt`, exactly as printed on stdout."""
     import json
     if fmt == "json":
         from raptor.cli.common import _scrub
+        if metrics:
+            doc = {**doc, "summary": {n: m for n, m in doc["summary"].items()
+                                      if n in metrics}}
         return json.dumps(_scrub(doc), indent=2, default=str, allow_nan=False) + "\n"
     if fmt == "ndjson":
-        return "".join(json.dumps({"run": i, **r}, default=str) + "\n"
-                       for i, r in enumerate(doc["runs"], 1))
+        return "".join(
+            json.dumps({"run": i, **(_trial_fields(r, metrics) if metrics else r)},
+                       default=str) + "\n"
+            for i, r in enumerate(doc["runs"], 1))
     if fmt == "csv":
         return summary_csv(doc, metrics)
     if fmt == "markdown":
@@ -561,6 +583,9 @@ def _summary(doc: dict, metrics: Any, fmt: str) -> str:
 
 def run_command(args: Any) -> int:
     wanted = _wanted_reports(args.report)
+    if args.no_runs and args.format == "ndjson":
+        raise CliError("--no-runs leaves nothing to print with -f ndjson, "
+                       "which is one line per trial", X.USAGE)
     metrics = [m.strip() for m in args.metrics.split(",")] if args.metrics \
         else None
     with workspace_for(args.workspace) as ws:

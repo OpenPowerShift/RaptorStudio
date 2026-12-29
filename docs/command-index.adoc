@@ -35,7 +35,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-results-capacity-overlay,Capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %.
 |<<cmd-file-preview-awb,Check Availability Workbench Export…>> |*File ▸ Print and Export* |Shows the same summary as *Export to Availability Workbench…*, and writes nothing.
 |<<cmd-analyse-fev-erase-phase,Clear Failures>> |*Debug ▸ Failure Effects* |Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase.
-|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel and removes any result colouring.
+|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel, removes any result colouring and gives the canvas back the height that the panel took when the run finished.
 |<<cmd-file-close-file,Close>> |*File ▸ File* |Closes the model, after asking what to do with unsaved changes.
 |<<cmd-model-collapse,Collapse Selection>> |*Model ▸ Build* |Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to.
 |<<ctl-colour-by,Colour by>> |*Results ▸ Show on Canvas* |The figure that *Weak Links* colours by: *Availability*, *Dependability* (which leaves out time spent on standby, in planned maintenance or held by a dependency) or *Reliability*.
@@ -56,7 +56,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-import-template,Data Table Template…>> |*File ▸ Import* |Writes this model's block data to an `.xlsx` or `.ods` sheet with exactly the columns that *Import Table…* reads.
 |<<cmd-view-data-tables,Data Tables>> |*View ▸ Panels* |Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
 |<<cmd-model-delete,Delete Selected>> |*Model ▸ Build* |Deletes the selected elements, links and annotations.
-|<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, and connections.
+|<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, connections, tags and targets.
 |<<cmd-results-domains,Domains…>> |*Results ▸ Show* |Shows the *domain* of each node: every element whose failure can affect that node.
 |<<cmd-home-duplicate,Duplicate>> |*Model ▸ Clipboard* |Makes a copy of the selection one grid step below and to the right, without using the clipboard.
 |<<cmd-home-duplicate-parallel,Duplicate in Parallel>> |The canvas right-click menu, *Duplicate* |Adds copies of one selected block side by side with it, between the same neighbours.
@@ -68,7 +68,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-export-library,Export Library>> |*Data ▸ Library* |Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it.
 |<<cmd-file-export-ods,Export OpenDocument Spreadsheet…>> |<<cmd-view-command-search,Run a Command>> |Writes the same workbook as *Export Excel Workbook…* in the OpenDocument format, for LibreOffice and other programs that read it.
 |<<cmd-file-export-pdf,Export PDF…>> |<<cmd-view-command-search,Run a Command>> |Writes the printable report straight to a PDF file, with the same options dialog as *Print…*.
-|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it.
+|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a RAPTOR Studio model that is reduced to what AWB can simulate, and the `.awb` project made from it.
 |<<cmd-file-export-tables,Export Tables…>> |*File ▸ Print and Export* |Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text.
 |<<cmd-file-export-awb,Export to Availability Workbench…>> |*File ▸ Print and Export* |Writes the model as an Availability Workbench 5.0 project.
 |<<cmd-file-export,Export…>> |*File ▸ Print and Export* |Opens one save dialog for every single-file export.
@@ -84,7 +84,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-arrange-flip-v,Flip Vertical>> |*Arrange ▸ Align* |Mirrors the positions of the selected items from top to bottom.
 |<<cmd-results-results-float,Float Window>> |*Results ▸ Show* |Opens the Results panel in a window of its own, for a second screen.
 |<<cmd-view-focus,Focus>> |*View ▸ Appearance* |Dims everything that is not selected, and leaves the links and the rest of the diagram faintly visible.
-|<<cmd-view-focus-event,Focus Event>> |*Debug ▸ Step* |Makes the canvas follow each step: it opens the hierarchy level where the change happened, centres the element and keeps the Live Log on the newest row.
+|<<cmd-view-focus-event,Focus Event>> |*Debug ▸ Step* |Makes the canvas follow each step: it opens the hierarchy level where the change happened, selects the element, centres it if it is not in view, and keeps the Live Log on the newest row.
 |<<cmd-help-formulas,Formulas>> |*Help ▸ Documentation* |Opens the formulas page: how each reported figure is calculated, and the parameters of each distribution.
 |<<ctl-goto-hierarchy,Go to hierarchy>> |*Model ▸ Hierarchy* |Jumps to any hierarchy in the model.
 |<<cmd-analyse-fev-goto-phase,Go To Phase…>> |*Debug ▸ Phase* |Lists the phases and goes straight to the one you choose.
@@ -166,7 +166,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-results-downtime-overlay,Share of downtime>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block and event by its share of the system's downtime, prints the share, and marks the main cause with a letter, such as *S* for waiting for a spare.
 |<<cmd-file-share-safe,Share-safe Copy…>> |*File ▸ Print and Export* |Writes a copy of the model with names, comments, notes and project details removed, for a supplier, a support request or a public example.
 |<<ctl-show-overlay,Show>> |*Results ▸ Show on Canvas* |Paints one result on the diagram.
-|<<ctl-show-phase,Show Phase>> |*View ▸ Appearance* |Which phase the block labels describe.
+|<<ctl-show-phase,Show Phase>> |*View ▸ Appearance* |Which phase the canvas labels describe.
 |<<cmd-results-results-show,Show Results>> |*Results ▸ Show* |Brings the Results panel to the front and makes it tall.
 |<<cmd-results-spof,Single-Point Failures>> |*Results ▸ Show* |Lists every block whose failure, alone, brings the system down.
 |<<cmd-sim-jump,Skip to Next Run>> |*Simulate ▸ Control* |*While stepping:* completes the current run at full speed, counts it, and pauses at the first change in the next one.
@@ -216,10 +216,10 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cli-analytic,`raptor analytic`>> |Calculates reliability or steady-state availability exactly, with no trials and no sampling error.
 |<<cli-compare,`raptor compare`>> |Runs two or more models with the same options and shows their results side by side.
 |<<cli-completion,`raptor completion`>> |Prints a script that lets your shell complete command names with the *Tab* key.
-|<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme.
+|<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme, and shows the command line's own settings file.
 |<<cli-convert,`raptor convert`>> |Writes a model in another format.
 |<<cli-declassify,`raptor declassify`>> |Writes a copy of a model with the names, comments and project details removed.
-|<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings.
+|<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections, settings, tags and targets.
 |<<cli-doctor,`raptor doctor`>> |Checks the installation: Python, the graphics library, the MCP library, write access to the temporary folder, and whether there is a display.
 |<<cli-edit,`raptor edit`>> |Makes the structural edits that the canvas offers.
 |<<cli-edit-duplicate,`raptor edit duplicate`>> |Copies elements, with new ids and free names, and the links between them.

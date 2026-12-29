@@ -303,7 +303,8 @@ is calculated for mild conditions; it is not a measured life. See
 
 |MTBM (mean time between maintenance)
 |The mean time between maintenance actions, repairs and PMs together.
-See <<ch-pm>>.
+With *Statistics from* above 0, it still counts the PMs from before that
+point, as Raptor 7 does, and reads low. See <<ch-pm>>.
 
 |MTTR (mean time to repair)
 |The mean of the repair law: the hands-on repair time. See

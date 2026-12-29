@@ -172,3 +172,45 @@ def test_quantile_dots_are_equal_shares():
     assert len(many["dots"]) == 20 and many["dot_share"] == pytest.approx(0.05)
     assert many["dots"][0] == pytest.approx(0.02) and many["dots"][-1] == pytest.approx(0.97)
     assert quantile_dots([]) == {}
+
+
+@pytest.mark.parametrize(("value", "text"), [
+    (1.0, "100 %"), (1 - 1e-15, "100 %"), (0.99995, "99.995 %"),
+    (0.999963, "99.9963 %"), (0.9999999, "99.99999 %"), (0.9992, "99.92 %"),
+    (0.97, "97 %"), (0.942134, "94.21 %"), (0.0, "0 %"),
+])
+def test_only_a_whole_share_reads_100_percent(value, text):
+    from raptor.api.insight.periods import share_text
+    assert share_text(value) == text
+
+
+def _said(values, threshold=None):
+    return sentence(summarise([values], threshold=threshold,
+                              spec=PeriodSpec(8760)), "hours")
+
+
+def test_the_sentence_does_not_claim_that_one_year_in_twenty_lost_time():
+    """Hospital4: 81 of 2,000 years lost time, so the 5th percentile is 1; it
+    read "one in twenty is below 100 %" and the 0.99995 line as "100 %"."""
+    text = _said([1.0] * 96 + [0.994] * 4, threshold=0.99995)
+    assert "fewer than one in twenty is below 100 %" in text
+    assert "4 of the 100 years (4 %) fall below 99.995 %" in text
+    assert "none is below 100 % and the worst seen was 100 %" in _said([1.0] * 40)
+    assert "one in twenty is below 99.9963 %" in _said([0.999963] * 5 + [1.0] * 95)
+
+
+def test_a_threshold_of_1_counts_losses_not_rounding():
+    text = _said([1.0, 1 - 1e-16 * 5, 0.9999], threshold=1.0)
+    assert "1 of the 3 years" in text and "fall below 100 %" in text
+
+
+def test_the_capacity_clause_follows_the_same_rule():
+    from raptor.api.insight.periods import period_summary
+    outages = {"runs": [{"start": 0.0, "end": 8760.0 * 2, "red": []}]}
+    for flow, clause in ((100.0, "delivers 100 % of the flow, none less than 100 %"),
+                         (99.9963, "delivers 99.9963 % of the flow, one in "
+                                   "twenty less than 99.9963 %")):
+        sink = {"t": [0.0], "flow": [flow]}
+        s = period_summary(outages, PeriodSpec(8760.0), capacity_runs=[sink],
+                           generated=100.0, units="hours")
+        assert clause in s["sentence"]

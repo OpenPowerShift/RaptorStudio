@@ -453,7 +453,12 @@ gauge a *repaired* system, and repaired systems are the subject of
 
 You calculated 0.750 by hand. RAPTOR Studio can also calculate it, without
 simulation, for any system that is made only of series and parallel parts
-with known life laws. From the folder that holds `models`:
+with known life laws. <<ch-exact>> shows the window that does it.
+
+.From the command line
+[%collapsible]
+====
+From the folder that holds `models`:
 
 [source,bash]
 ----
@@ -463,6 +468,7 @@ raptor analytic models/Gauge1.rbds
 It prints the exact reliability at the end of the mission (0.750) and the
 mean time to failure of the whole gauge (7,500 h). <<ch-exact>> explains the
 rest of its output.
+====
 
 ==== A shortcut: failure rates add
 
@@ -477,8 +483,9 @@ the exponential law:
 So the mean life of the gauge is 7,500 hours, about 10 months, and
 R(2,160) = e^(−2160/7500)^ = e^−0.288^ = 0.750, as before.
 
-==== From the command line
-
+.From the command line
+[%collapsible]
+====
 You can run the model without the window:
 
 [source,bash]
@@ -491,6 +498,7 @@ raptor info models/Gauge1.rbds
 standard deviation and standard error. `raptor info` lists the blocks and
 links. A later chapter shows how to automate whole studies with these
 commands.
+====
 
 ==== With an AI assistant
 

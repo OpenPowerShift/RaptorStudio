@@ -111,6 +111,18 @@ as having failed. <<same-instant>> gives the rules.
   interval PM can never fall due unless the unit runs. Give it a small
   standby stress if the maintenance must happen in standby; the Advisor
   warns about this combination (`M-PM-005`).
+* With *Statistics from* above 0, MTBM and MTBMs count every preventive
+  maintenance from the start of the run, although their operating time and the
+  failures count only from that point. So both come out too low when
+  maintenance happens before it. MMTs is the mean of all that maintenance too,
+  and MMT gives it too much weight against the repairs. MTBMu and MMTu are not
+  affected. Raptor 7 does the same.
+* _Defer PM until a non-mission phase occurs_ holds back only the maintenance
+  that falls due in a mission phase. As in Raptor 7, maintenance that falls
+  due in a non-mission phase starts at once and can run on into the mission
+  phase. A repair cancels maintenance that waits for a phase, and maintenance
+  that waited for a spare or a crew is checked again when that arrives (see
+  <<pm-defer-non-mission>>).
 * Failure Effects View does not draw flow numbers for a capacity analysis.
 * The PDF report, the spreadsheet export and the Run Info sheet are new;
   Raptor 7 has no equivalent. Their numbers are those of the reports.

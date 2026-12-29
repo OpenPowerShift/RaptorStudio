@@ -252,6 +252,10 @@ unsaved edits. The dialog is modeless and recomputes the comparison each
 time you change the choice or tick *Also show layout and computed values*.
 Nothing is run and the model is not changed.
 
+The comparison covers the elements and their tags, the connections, the system
+settings, rates, spare pools, resources, triggers, phases, targets and tag
+descriptions.
+
 [cols="2,1,5",options="header"]
 |===
 |Control |Kind |What it does
@@ -261,7 +265,7 @@ Nothing is run and the model is not changed.
 |*Choose…* |button |Opens the *Compare with* file dialog, filtered to `Raptor models (*.rbds *.rbdz *.rbd)`. Choosing a file selects *Another model:*.
 |*(file name beside Another model)* |read-only |The chosen file's name, or `(none chosen)`.
 |*An open or recent model:* |choice |Compares with an entry in the list.
-|*(model list)* |choice |Lists models open in other windows first, then recent files. A model open in another window is compared as it is now, unsaved edits included. The *An open or recent model:* choice is disabled when the list is empty.
+|*(model list)* |choice |Lists models open in other windows first, then recent files. A model open in another window is compared as it is now, unsaved edits included. A version opened with *Open as Copy* is listed by its title, such as `Plant (copy of Baseline, not saved)`. The *An open or recent model:* choice is disabled when the list is empty.
 |*Also show layout and computed values (positions, link counts)* |tick box |Off by default. When off, positions and values derived from links and distributions are ignored.
 |Summary sentence |read-only |Counts the changed, added, removed and renamed elements and states the connection result.
 |Comparison tree (columns *Element*, *Field*, *Saved file* or the other model's name, and *This model*) |table |One row per changed field, grouped by element. A new element reads `new here`; an element only in the other model reads `only in <name>`. Renames appear in the *Field* column as `(renamed)`.
@@ -372,8 +376,8 @@ After a successful write, a message dialog names the destination and gives the
 report summary. When the report lists risks, the message adds them under
 `Residual risk:`. The status bar says `Share-safe copy written: path`.
 
-Tags are prose, so a share-safe copy renames them whatever the options: they
-become `tag_1`, `tag_2` and so on, shared tags stay shared, and tag
+Tags are prose, so a share-safe copy renames them whatever the options, also
+when *Replace element and hierarchy names* is cleared: they become `tag_1`, `tag_2` and so on, shared tags stay shared, and tag
 descriptions are dropped. Tag colours and which elements carry each tag are
 kept.
 

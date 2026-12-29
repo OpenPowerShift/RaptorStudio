@@ -85,12 +85,39 @@ def test_rows_with_nothing_to_show_are_left_out():
     better = [{"availability": v + 0.01, "capacity_weighted_availability": v} for v in BEFORE]
     assert change_story._change("same", base, base, 1) is None
     assert change_story._change("failed", base, [], 1) is None
-    assert change_story._change("one side lacks capacity", base, better, 1).field \
-        == "availability"
+    lead = "capacity_weighted_availability"
+    assert change_story._change("base lacks capacity", base, better, 1, lead) is None
     assert change_story._change("both", better, [
-        {**r, "capacity_weighted_availability": 0.99} for r in better], 1).field \
-        == "capacity_weighted_availability"
+        {**r, lead: 0.99} for r in better], 1, lead).field == lead
     assert change_story.scenes([]) == []
+
+
+def test_a_shorter_outage_is_the_better_one_and_has_its_unit():
+    base = [{"mdt": 10.0 + i % 4} for i in range(30)] + [{"mdt": None}] * 5
+    other = [{"mdt": 8.0 + i % 4 + 0.01 * (i % 2)} for i in range(30)] + [{"mdt": 9.0}] * 5
+    change = change_story._change("Pump: faster", base, other, 1, "mdt", 0.975, "hours")
+    assert change.verdict() == "better" and len(change.before) == 30
+    say = " ".join(s.say for s in change_story.scenes([change]))
+    assert "hours" in say and "points" not in say and " %" in say
+    assert "at most" in say and "at least" not in say
+    dots = _scene(change, "after").chart
+    assert dots.provenance["higher_is_better"] is False
+    assert "above it" in dots.caption
+    worse = change_story._change("Pump: slower", other, base, 1, "mdt", 0.975, "hours")
+    assert worse.verdict() == "worse" and "stays above zero" in _scene(worse, "gain").say
+
+
+def test_the_verdict_is_the_one_in_the_table():
+    """The story had its own bar: What If called a change clear and the
+    story of the same change was too close to call."""
+    from raptor.api.scenarios.runner import _compared, _is_clear
+    base = [{"availability": v} for v in BEFORE]
+    other = [{"availability": v + 0.00182 + 0.005 * (-1) ** i} for i, v in enumerate(BEFORE)]
+    delta, chance, _paired = _compared(base, other, "availability")
+    row = {"metrics": {"availability": {"delta": delta, "p_better": chance}}}
+    change = change_story._change("S", base, other, 20, "availability", 0.975)
+    assert _is_clear(row, "availability") and change.verdict() == "better"
+    assert change.gain() == pytest.approx((delta["mean"], delta["sem"]))
 
 
 def test_the_page_says_the_runs_are_of_each_design():

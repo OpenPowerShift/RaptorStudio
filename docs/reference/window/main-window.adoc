@@ -71,6 +71,8 @@ under-stress and over-stress shades of Running and Standby, and shows a
 diagonal-hatch swatch for phased elements. In Failure Effects View it also
 adds a cross-hatch swatch for a state induced by a dependency. When the
 legend would reach the minimap, the minimap moves up to stay clear of it.
+A diagram fitted to the canvas moves up, and gets a little smaller if it must,
+to stay clear of the legend. A view that you zoomed or panned stays where it is.
 
 The canvas stays blank until you open or create a model. A model with no
 elements shows an empty level, not an error.
@@ -106,6 +108,7 @@ for phased runs, Ao, MTBDE, MDT, tracked average R and the
 green/yellow/red time split.
 |Validation badge |The model's state: *✓ Model OK*, *✓ Model OK · N warnings*,
 or *✗ Invalid: N problems · M warnings*. Click for the Issues list (*F7*).
+Warnings that you ignored in the Advisor are not counted.
 |Overlay chip |The active canvas overlay and, for Focus, the slider that sets
 how much is dimmed.
 |Units chip |The model's display unit.

@@ -459,7 +459,10 @@ def apply_assignments(workspace: Workspace, model_id: str,
 
 
 _PARAMS_OF = {"fail_dist": "fail_params", "fdist": "fail_params",
-              "repair_dist": "repair_params", "rdist": "repair_params"}
+              "repair_dist": "repair_params", "rdist": "repair_params",
+              "pre_ldt_dist": "pre_ldt_params", "pre_dist": "pre_params",
+              "post_ldt_dist": "post_ldt_params", "post_dist": "post_params",
+              "pm_dist": "pm_params", "pm_duration_dist": "pm_params"}
 
 
 def _dist_pair(texts: list[str], index: int

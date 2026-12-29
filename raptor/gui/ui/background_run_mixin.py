@@ -15,6 +15,7 @@ from raptor.gui.plural import plural
 from raptor.gui.run_text import ended_early_text, precision_missed_text
 from raptor.gui.ui.early_stop import EarlyStop
 import math
+import os
 import threading
 import time
 from PySide6.QtCore import (QEventLoop)
@@ -112,6 +113,7 @@ class BackgroundRunMixin(_Base):
         def _present_results(self) -> Any: ...
         def _push_weak_settings(self) -> Any: ...
         def _note_out_of_service(self, report_notes: list[str]) -> None: ...
+        def _mark_status_out_of_service(self) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
         _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
@@ -155,7 +157,7 @@ class BackgroundRunMixin(_Base):
         def _track_paused_eta(self, paused: bool) -> None: ...
         def _update_phase_labels(self, system_state: Any) -> None: ...
         def _update_readiness(self) -> None: ...
-        def _update_status_summary(self, report_data: list, units: str | None) -> Any: ...
+        def _update_status_summary(self, report_data: list, units: str | None, *, final: bool = ...) -> Any: ...
         def _update_system_swatch(self, colour: Any, force: bool = ...) -> None: ...
         current_phase: Any
         op_status: Any
@@ -974,7 +976,7 @@ class BackgroundRunMixin(_Base):
                 self._statusbar.showMessage(
                     "WARNING: run stopped at the t=10,000,000 safety bound — "
                     "termination condition never met", 12000)
-            self._results._source_file_name = self._current_file or ""
+            self._results._source_file_name = os.path.basename(self._current_file or "")
             result_streams = state.get("streams") or {}
             eor_source = result_streams.get("end_of_run")
             if eor_source is None:
@@ -1025,7 +1027,7 @@ class BackgroundRunMixin(_Base):
                 if not baseline_presented:
                     self._present_results()
             self._note_run_profile(len(report_data))
-            self._update_status_summary(report_data, units)
+            self._update_status_summary(report_data, units, final=True)
             if stopped:
                 if not report_data:
                     self._statusbar.showMessage(
@@ -1049,6 +1051,8 @@ class BackgroundRunMixin(_Base):
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))
                 self._beacon_completed(len(report_data))
+            if not stopped:
+                self._mark_status_out_of_service()
         finally:
             # Unlock only now: the run is over whether it succeeded, failed
             # or was stopped. Every flag a later run could inherit is reset

@@ -17,6 +17,7 @@ from raptor.core.distro_rules import (
     DISTRO_PARAM_LABELS, validate_distro_params,
 )
 from raptor.core.distro_rules import DISTRO_NAMES
+from raptor.core.fileio.typed import cell_truthy
 
 
 from raptor.gui.ui.data_tables_common import (
@@ -105,6 +106,10 @@ class DataTablesKeyedMixin(_Base):
                         # screenshots) -- a bare code is unreadable.
                         item2 = _SortItem(
                             DISTRO_NAMES.get(dist_code or 0, f"#{dist_code}"))
+                    elif col == "Mission":
+                        # 1/0 whatever the file holds: one built in code
+                        # before #793 has "True"/"False" here.
+                        item2 = _SortItem("1" if cell_truthy(r.get(col)) else "0")
                     else:
                         item2 = _SortItem(r.get(col, ""))
                     if col == key_col:

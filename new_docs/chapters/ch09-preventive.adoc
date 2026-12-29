@@ -522,13 +522,17 @@ note if it names the Generator. They have no PM, so the tool tried the
 *PM* tab's default, a 1-hour PM that makes the part new: not a real
 job.
 
-From the command line (it reads the saved file, so save first):
+.From the command line
+[%collapsible]
+====
+It reads the saved file, so save first:
 
 [source,bash]
 ----
 raptor optimise pm MyTurbine2.rbds --blocks Gearbox -n 200 -j 8
 raptor optimise pm MyTurbine2.rbds --blocks Gearbox --objective cost -n 200 -j 8
 ----
+====
 
 The cost objective needs cost data and *Cost* analysis, which
 <<ch-cost>> adds. An assistant uses the MCP tool `optimise_pm`

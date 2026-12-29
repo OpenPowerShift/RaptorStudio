@@ -55,7 +55,7 @@ def _has(report_data: Any, field: str) -> bool:
 
 def _no_weak() -> str:
     return tr("No weak link data in these results: enable Weak Link in the "
-              "Run panel's Analysis section and run again.")
+              "Run panel's Results to calculate group and run again.")
 
 
 def _no_cost() -> str:
@@ -65,7 +65,8 @@ def _no_cost() -> str:
 
 def _no_importance() -> str:
     return tr("No importance measures in these results: switch on Run "
-              "▸ Analysis ▸ Importance measures and run again.")
+              "panel ▸ Results to calculate ▸ Importance measures and run "
+              "again.")
 
 
 def _no_capacity() -> str:
