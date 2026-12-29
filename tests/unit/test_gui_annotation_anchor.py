@@ -294,22 +294,40 @@ def test_the_inspector_offers_location_centre_and_pick(setup):
     assert gaps and not gaps[0].isEnabled()
 
 
-def test_notes_that_follow_a_dragged_element_hide_until_the_drop(setup):
-    """A note used to sit at its old position (or over the space the
-    element had left) for the whole drag. It is hidden on press, re-placed
-    and shown on release."""
+def test_notes_that_follow_a_dragged_element_move_with_it(setup):
+    """A note anchored to a dragged element, and a note anchored to that
+    note, stay beside it during the drag. The model is written on release
+    only, so the drag is one undo step."""
+    from PySide6.QtCore import QPointF
+
     _w, v, note, free, _m = setup
-    # A chained note: `free` follows `note`, which follows the block.
     v.set_annotation_props(free, {"anchor": {
         "target": "Annotation", "ref": f"Annotation:{note}",
         "location": "center", "gap": 0.0}})
+    v.follow_anchors()
     bid = _block(v, "ArcticAir_10000")
-    v._hide_following_annotations({("block", bid)})
-    assert not v._anno_items[note].isVisible()
-    assert not v._anno_items[free].isVisible()
-    v._show_following_annotations()
-    assert v._anno_items[note].isVisible()
-    assert v._anno_items[free].isVisible()
+    stored = {a: v.annotation_entry(a) for a in (note, free)}
+    before = {a: v._anno_items[a].pos() for a in (note, free)}
+    block = v._block_items[bid]
+    start = block.pos()
+    step = QPointF(v._snap_state["x"] or 90.0, 0.0)
+
+    v._begin_following({("block", bid)})
+    block.setPos(start + step)
+    v._follow_drag()
+    moved = block.pos() - start
+    assert moved.x() > 0
+    for aid in (note, free):
+        item = v._anno_items[aid]
+        assert item.isVisible()
+        assert (item.pos() - before[aid]).x() == pytest.approx(moved.x(), abs=0.02)
+        assert v.annotation_entry(aid) == stored[aid]
+
+    # Cancelled: back where the model has them.
+    block.setPos(start)
+    v._end_following()
+    for aid in (note, free):
+        assert (v._anno_items[aid].pos() - before[aid]).manhattanLength() < 0.02
 
 
 def test_a_new_note_starts_behind_the_reliability_elements(setup):

@@ -382,3 +382,70 @@ def test_the_exported_svg_looks_like_the_canvas(view, data):
         a, b = canvas.pixelColor(at), exported.pixelColor(at)
         assert max(abs(a.red() - b.red()), abs(a.green() - b.green()),
                    abs(a.blue() - b.blue())) < 12, (x, y, a.name(), b.name())
+
+
+#: Strokes that run along, and past, the edge of the SVG's own page.
+_OVERHANGING_SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" '
+    b'viewBox="0 0 80 60"><rect x="0" y="0" width="80" height="60" '
+    b'fill="#cde" stroke="#a00" stroke-width="16"/></svg>')
+
+
+@pytest.mark.parametrize("selected", [False, True])
+@pytest.mark.parametrize("data", [_OVERHANGING_SVG, None], ids=["svg", "png"])
+def test_a_picture_draws_nothing_outside_the_box_qt_erases(view, data, selected):
+    """What an item draws outside `boundingRect` is not erased when it
+    moves, so it leaves a trail until the whole canvas is redrawn."""
+    from PySide6.QtWidgets import QStyleOptionGraphicsItem
+    _aid, item = add(view, data)
+    item.setSelected(selected)
+    pad, k = 20, 4
+    box = item.boundingRect()
+    image = QImage(int((box.width() + 2 * pad) * k), int((box.height() + 2 * pad) * k),
+                   QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    painter.scale(k, k)
+    painter.translate(pad - box.left(), pad - box.top())
+    item.paint(painter, QStyleOptionGraphicsItem())
+    painter.end()
+    inside = range(pad * k, image.width() - pad * k)
+    rows = range(pad * k, image.height() - pad * k)
+    outside = [(x, y) for x in range(0, image.width(), 2)
+               for y in range(0, image.height(), 2)
+               if image.pixelColor(x, y).alpha() and not (x in inside and y in rows)]
+    assert outside == []
+
+
+def test_a_picture_anchored_to_a_block_moves_with_it_during_the_drag(view):
+    aid, item = add(view)
+    bid, block = next(iter(view._block_items.items()))
+    view.set_annotation_props(aid, {"anchor": {
+        "target": "Block", "ref": f"Block:{bid}", "location": "above",
+        "gap": 12.0}})
+    view.follow_anchors()
+    view.show()
+    gap = item.pos() - block.pos()
+    was, stored = block.pos(), view.annotation_entry(aid)
+    port = view.viewport()
+    at = view.mapFromScene(block.sceneBoundingRect().center())
+    QTest.mousePress(port, Qt.MouseButton.LeftButton, pos=at)
+    for i in range(1, 6):
+        QTest.mouseMove(port, at + QPoint(12 * i, 6 * i))
+        from PySide6.QtGui import QMouseEvent
+        from PySide6.QtCore import QEvent
+        p = QPointF(at + QPoint(12 * i, 6 * i))
+        view.mouseMoveEvent(QMouseEvent(
+            QEvent.Type.MouseMove, p, port.mapToGlobal(p),
+            Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier))
+    assert (block.pos() - was).manhattanLength() > 10
+    assert item.isVisible()
+    assert (item.pos() - block.pos() - gap).manhattanLength() < 0.05
+    assert view.annotation_entry(aid) == stored
+    steps = view._stack.count()
+    QTest.mouseRelease(port, Qt.MouseButton.LeftButton, pos=at + QPoint(60, 30))
+    assert view._stack.count() == steps + 1
+    assert (item.pos() - block.pos() - gap).manhattanLength() < 0.05
+    view._stack.undo()
+    assert (item.pos() - was - gap).manhattanLength() < 0.05

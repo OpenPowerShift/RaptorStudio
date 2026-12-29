@@ -114,7 +114,8 @@ class InputMixin(_Base):
         def _handle_anchor_pick(self, scene_pos: Any) -> Any: ...
         def _handle_dependency_pick(self, scene_pos: Any) -> Any: ...
         def _handle_tool_click(self, scene_pos: Any) -> Any: ...
-        def _hide_following_annotations(self, moved: Any) -> Any: ...
+        def _begin_following(self, moved: Any) -> Any: ...
+        def _follow_drag(self) -> Any: ...
         def _insert_tool_info(self) -> Any: ...
         def nudge_selection(self, dxs: Any, dys: Any, *, fine: Any = ..., off_grid: Any = ...) -> Any: ...
         def paste(self, at_model: Any = ..., offset: Any = ..., buffer: Any = ...) -> Any: ...
@@ -123,7 +124,7 @@ class InputMixin(_Base):
         def set_delete_armed(self, armed: Any) -> Any: ...
         def set_fev_armed(self, mode: Any) -> Any: ...
         def _show_context_menu(self, event: Any) -> Any: ...
-        def _show_following_annotations(self) -> Any: ...
+        def _end_following(self) -> Any: ...
         def show_quick_add(self, at_scene: Any = ...) -> Any: ...
         def _update_link_insert_hover(self, event: Any) -> Any: ...
         def _update_drag_connect_hover(self, scene_pos: Any) -> None: ...
@@ -423,14 +424,11 @@ class InputMixin(_Base):
                 state = self._anno_state(hit_aid)
                 if state is not None:
                     self._drag_start.append(("anno", hit_aid, state))
-            # Notes that follow a moving element would otherwise sit at
-            # their old position, or over the space it has left, for the
-            # whole gesture. Hide them until the release has re-placed
-            # them.
-            moved = {(k, o) for k, o, _s in self._drag_start
-                     if k != "anno"}
+            # Notes and pictures anchored to what is dragged go with it.
+            moved = {("annotation" if k == "anno" else k, o)
+                     for k, o, _s in self._drag_start}
             if moved:
-                self._hide_following_annotations(moved)
+                self._begin_following(moved)
             return
 
     # -------------------------------------------------- align/distribute
@@ -532,8 +530,8 @@ class InputMixin(_Base):
         self.cancel_anchor_pick("Anchoring cancelled")
         self.cancel_dependency_pick("Dependency pick cancelled")
         # A drag interrupted by Esc must not leave its following notes
-        # hidden for good.
-        self._show_following_annotations()
+        # drawn away from where the model has them.
+        self._end_following()
         if self.tool_mode != "select":
             self.tool_mode = "select"
         self._drop_connect_ghost()
@@ -825,6 +823,8 @@ class InputMixin(_Base):
             super().mouseMoveEvent(event)
         if self._drag_primary is not None and self._drag_armed:
             self._move_group_with_primary()
+        if self._drag_armed and event.buttons() & Qt.MouseButton.LeftButton:
+            self._follow_drag()
         if (self.tool_mode == "select" and self._drag_armed
                 and event.buttons() & Qt.MouseButton.LeftButton):
             # An unconnected element dragged over a link or a block shows
@@ -1048,8 +1048,8 @@ class InputMixin(_Base):
                             item.sceneBoundingRect()):
                         self.centerOn(item)
             # The gesture is over and `follow_anchors` has put every note
-            # where it belongs: show the ones hidden at press.
-            self._show_following_annotations()
+            # where it belongs in the model; draw them there.
+            self._end_following()
         if event.button() == Qt.MouseButton.LeftButton and grip_moves:
             # A routing-point drag with no element/annotation part (the
             # common case) still needs its one undo command.

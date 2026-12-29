@@ -766,7 +766,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # something else, or nothing).
         self._anchor_pick_for = None
         self._dependency_pick_for = None
-        self._hidden_following = []
+        self._following = []
+        self._following_geometry = {}
         self._layout_generation += 1
         self._row_index_cache.clear()
         # Ids from the level that is going away must not reach the next
@@ -1519,11 +1520,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     _KIND_REF = {v: k for k, v in _REF_KIND.items()}
 
 
-    #: Annotations hidden for the duration of a drag of the target they
-    #: follow. Hiding them avoids showing the note at its old position (or
-    #: over the space the target has left) until the element is dropped and
-    #: `follow_anchors` has re-placed it.
-    _hidden_following: list[int]
+    #: Annotations anchored to what is being dragged, and where they are
+    #: drawn meanwhile (`_begin_following`, `_follow_drag`).
+    _following: list[int]
+    _following_geometry: dict[int, dict]
 
 
     #: The annotation waiting for a canvas click to choose its anchor, or
