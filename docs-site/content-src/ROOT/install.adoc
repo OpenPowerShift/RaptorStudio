@@ -41,8 +41,8 @@ https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
 |===
 
 Verify the checksums against `SHA256SUMS.txt` in the same release. The
-installers carry the desktop application only; the `raptor` command line
-and the MCP server come with the pip package.
+installers carry the desktop application and the PDF manual; the `raptor`
+command line and the MCP server come with the pip package.
 
 === File types
 
@@ -94,6 +94,20 @@ After a pip install, run `raptor register-file-types` once to make
 double-clicking a `.rbds` or `.rbd` open RAPTOR Studio. `--dry-run` lists
 the changes and `--unregister` undoes them. `.rbd` is left alone when
 another program already opens it, unless you add `--force`.
+
+=== If pip stops on Windows: path too long
+
+PySide6 installs deeply nested files. If `pip` stops with `OSError: [Errno 2]
+No such file or directory` and a hint about _Windows Long Path support_, the
+path is over Windows' limit of 260 characters. Python from the Microsoft
+Store often causes this. Use one of these:
+
+* the Windows installer, which needs no Python;
+* a virtual environment with a short path: `py -m venv C:\raptor`, then
+  `C:\raptor\Scripts\pip install raptor-studio`;
+* `uv tool install raptor-studio` or `pipx install raptor-studio`;
+* https://pip.pypa.io/warnings/enable-long-path[long paths enabled in
+  Windows], which needs an administrator.
 
 == First run
 
