@@ -2521,6 +2521,11 @@ class BlockProcess:
         step = scheduler.time
         if system_state is not None and system_state.mission_status is MissionStatus.MISSION:
             self._misdefer_give_back(step)
+            if self.pm.spare_pickup_pass:
+                # The PM had been deferred for want of its spare (pmReqDefer), which restarted `Run`: the block is
+                # in that wait, and stays in it. The PM starts in the next NonMission phase (issue 853).
+                self.hops.quiet_rewait = True
+                return _Turn.LOOP
             # The postponement has no `Run;` of its own : this PM came clean through, so nothing
             # restarts the `Run` that called `DetermineNewState`, and the block is left with no life process for
             # the rest of the run -- it never fails or PMs again, and the later `Start_Deferred_PM` release finds it
