@@ -3353,8 +3353,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             parts.append(time_phrase)
         rel = _mean([d.reliability for d in data])
         if rel is not None and rel > 0:
-            parts.append(i18n.tr(
-                "Runs with no system failure (reliability): {percent}%."
+            phased = any(getattr(d, "has_phases", False) for d in data)
+            parts.append((i18n.tr(
+                "Missions completed with no system failure, of those "
+                "attempted (reliability): {percent}%.") if phased else i18n.tr(
+                "Runs with no system failure (reliability): {percent}%.")
             ).format(percent=f"{rel * 100:.1f}"))
         self._summary_sentence.setText(i18n.sentence_gap().join(parts))
 

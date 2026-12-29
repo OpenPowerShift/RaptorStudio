@@ -479,7 +479,8 @@ def pooled_times(per_run: list[dict]) -> tuple[int, float, float]:
 
 
 def _chips(per_run: list[dict], units: str, has_capacity: bool,
-           cost_on: bool, headline_field: str | None = None) -> list[NumberChip]:
+           cost_on: bool, headline_field: str | None = None,
+           has_phases: bool | None = None) -> list[NumberChip]:
     out = []
     choices = list(_METRIC_CHOICES)
     if headline_field:
@@ -507,15 +508,16 @@ def _chips(per_run: list[dict], units: str, has_capacity: bool,
             text = _fmt(value, field_name, units)   # now, in the model's currency
         if value is None and not text:
             continue
-        kind, chip_units, note = _chip_meta(field_name, per_run, units)
+        kind, chip_units, note = _chip_meta(field_name, per_run, units,
+                                            has_phases)
         out.append(NumberChip(label=label, value=value, units=chip_units,
                               field=field_name, text=text, kind=kind,
                               note=note))
     return out[:6]
 
 
-def _chip_meta(field_name: str, per_run: list[dict], units: str
-               ) -> tuple[str, str, str]:
+def _chip_meta(field_name: str, per_run: list[dict], units: str,
+               has_phases: bool | None = None) -> tuple[str, str, str]:
     """(kind, units, note) of one chip.  The units are `describe_metrics`'s
     (C3: every chip said "hours", Availability and money included); a
     standalone Reliability says what it counts (C2)."""
@@ -525,7 +527,7 @@ def _chip_meta(field_name: str, per_run: list[dict], units: str
     note = ""
     if field_name == "reliability":
         from raptor.api.insight.charts import reliability_note
-        note = reliability_note(per_run, units)
+        note = reliability_note(per_run, units, has_phases)
         note = note[:1].upper() + note[1:] + "."
     return kind, chip_units, note
 
@@ -770,7 +772,8 @@ def _build(
         findings=_caveats(per_run, requested_runs if stopped else None,
                           truncated) + _finding_list(list(findings or [])),
         numbers=_chips(per_run, units, bool(has_capacity), bool(cost_on),
-                        headline.field if headline else None),
+                       headline.field if headline else None,
+                       bool(has_phases)),
         sections=_sections(per_run, attribution, bool(has_capacity),
                            bool(cost_on)),
         provenance=provenance,

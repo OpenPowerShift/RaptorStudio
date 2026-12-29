@@ -722,6 +722,7 @@ class _NodeItem(QGraphicsEllipseItem):
         self._on_moved = on_moved
         self._on_dep_hover = on_dep_hover
         self._node_type = node_type
+        self._badge_tip = ""
         self._dep_badge: dict | None = None  # None | dict(colour, glyph, tooltip, ...)
 
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
@@ -784,7 +785,8 @@ class _NodeItem(QGraphicsEllipseItem):
         self._name_label.setDefaultTextColor(QColor(c["text"]))
 
     def _inner_tip(self) -> str:
-        return node_kind_tip(self._node_type)
+        kind = node_kind_tip(self._node_type)
+        return f"{kind}\n{self._badge_tip}" if self._badge_tip else kind
 
     def set_anal_label(self, text: str | None,
                        tooltip: str | None = None) -> None:
@@ -810,11 +812,25 @@ class _NodeItem(QGraphicsEllipseItem):
         self._name_label.setPlainText(name)
         self._adjust_label()
 
-    def set_label_text(self, text: str):
-        """Replace the in-circle badge (e.g. the k/n K-of-N label)."""
+    def set_label_text(self, text: str, tip: str = ""):
+        """Replace the in-circle badge (e.g. the k/n K-of-N label); `tip`
+        is a second line for its hover text."""
         if hasattr(self, "_inner_label"):
+            if tip != self._badge_tip:
+                self._badge_tip = tip
+                self._inner_label.setToolTip(self._inner_tip())
+            font = self._inner_label.font()
+            font.setPointSizeF(5.0 if "\n" in text else 7.0)
+            self._inner_label.setFont(font)
             self._inner_label.setPlainText(text)
             tm = self._inner_label.boundingRect()
+            # A word is longer in some languages: keep it in the circle.
+            room = 2 * self._r + 2 * self._inner_label.document().documentMargin()
+            while (tm.width() > room and font.pointSizeF() > 4.0
+                   and any(ch.isalpha() for ch in text)):
+                font.setPointSizeF(font.pointSizeF() - 0.5)
+                self._inner_label.setFont(font)
+                tm = self._inner_label.boundingRect()
             self._inner_label.setPos(-tm.width() / 2, -tm.height() / 2)
 
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):

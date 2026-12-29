@@ -550,6 +550,8 @@ OUTSIDE_WORDS: tuple[str, ...] = (
     "time still down when the run ended",
     "met", "every run met the target", "no run met the target",
     "low", "high",                     # a tornado bar's ends
+    "cut", "linked", "k by\nphase",    # a node's badge, an element out of service
+    "Per-phase: {phases}",
     "Advice", "Error", "Info",         # the Advisor's severities
     # how to repeat a run (raptor.core.run_experiment, raptor.api.run)
     "Raptor 7 seed table, fixed; re-running the same file replays the same "
@@ -597,8 +599,9 @@ def dynamic_sources() -> list[str]:
     out += [example.idea for example in (*EXAMPLES, *TUTORIALS)]
     # Reliability's qualifier comes from the API, but it is the caption
     # under a Results card, not model data.
-    from raptor.api.insight.charts import RELIABILITY_QUALIFIER
-    out += [RELIABILITY_QUALIFIER]
+    from raptor.api.insight.charts import (
+        MISSION_RELIABILITY_QUALIFIER, RELIABILITY_QUALIFIER)
+    out += [RELIABILITY_QUALIFIER, MISSION_RELIABILITY_QUALIFIER]
     # The five laws a block carries, named in the sentences built around
     # them ("Enter data... (Failure)").  Spelt out, not composed: each
     # reads differently in other languages.

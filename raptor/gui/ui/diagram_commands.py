@@ -1557,6 +1557,8 @@ class PhaseCmd(_ViewCmd):
         if self.kind == "block":
             # A label showing one phase describes that phase's law.
             v._refresh_block_sublabels(self.oid)
+        elif self.kind == "node":
+            v._refresh_node_badges()
 
     def redo(self):
         self._apply(True)
@@ -1811,6 +1813,7 @@ class PhaseStructureCmd(_ViewCmd):
                 if hasattr(obj, "phase"):
                     obj.phase = ks
         v._refresh_block_sublabels()
+        v._refresh_node_badges()
 
     def redo(self):
         if self._before is None:
@@ -1897,6 +1900,7 @@ class PhaseSessionCmd(PhaseStructureCmd):
                 item = items.get(oid)
                 if item is not None:
                     item.set_phased(phased)
+        v._refresh_node_badges()       # now that every flag is restored
 
 
 class BlockCellsCmd(_ViewCmd):

@@ -970,6 +970,7 @@ class ElementEditMixin(_Base):
             return
         self._label_phase = phase
         self.refresh_block_labels()
+        self._refresh_node_badges()
 
     def level_flow_direction(self) -> str:
         """The page flow Auto Layout last used on the level on screen, or

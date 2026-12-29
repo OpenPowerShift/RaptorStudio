@@ -136,6 +136,7 @@ def _node_shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list
         link = link_from_row(row)
         if link.connect_t_ref.endswith("Node"):
             incoming[link.connect_to_id] = incoming.get(link.connect_to_id, 0) + 1
+    from raptor.gui.ui.block_labels import node_badge
     shapes = []
     for row in _rows(rbd, "NODE_DATA"):
         n = node_from_row(row)
@@ -143,8 +144,8 @@ def _node_shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list
             continue
         label = _NODE_LABEL.get(n.type_node, "")
         n_in = incoming.get(n.id, 0)
-        if n.type_node == 2 and n_in > 1 and 1 <= n.good_paths <= n_in:
-            label = f"{n.good_paths}/{n_in}"   # the canvas's k-of-n badge
+        if n.type_node == 2:                 # the canvas's k-of-n badge
+            label = node_badge(n, n_in) or label
         shapes.append(_Shape("node", n.id, n.node_name or "", vt.x_to_scene(n.x_position),
                              vt.y_to_scene(n.y_position), label))
     return shapes
@@ -833,10 +834,15 @@ def _shape_svg(s: _Shape, c: dict[str, str]) -> str:
     letter = 'fill="#FFFFFF"' if s.label in ("S", "E") else f'fill="{c["text"]}"'
     name = (f'<text x="{s.cx:.1f}" y="{s.cy - r - 8:.1f}" font-size="10" {text}>'
             f'{escape(_shorten(s.name, _NAME_CHARS["block"]))}</text>' if s.name else "")
+    # "k by / phase" (a phased node) takes two small lines, as on the canvas
+    lines = s.label.split("\n")
+    inner = escape(s.label) if len(lines) == 1 else "".join(
+        f'<tspan x="{s.cx:.1f}" dy="{dy}" font-size="6.5">{escape(line)}</tspan>'
+        for line, dy in zip(lines, ("-3.5", "7")))
     return (f'<g id="node-{s.id}">{_title(s)}<circle cx="{s.cx:.1f}" cy="{s.cy:.1f}" r="{r}" '
             f'fill="{fill}" {attrs}/><text x="{s.cx:.1f}" y="{s.cy:.1f}" font-size="9" '
             f'font-weight="bold" {letter} text-anchor="middle" dominant-baseline="central">'
-            f'{escape(s.label)}</text>{name}</g>')
+            f'{inner}</text>{name}</g>')
 
 
 def _anno_z(a: dict) -> float:

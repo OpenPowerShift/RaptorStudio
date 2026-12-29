@@ -577,12 +577,14 @@ def _readable(table: Table | None, keep: Sequence[str],
     if table is None:
         return None
     from raptor.api.presentation import humanise
+    from raptor.core.fileio.typed import cell_truthy
 
     def cell(header: str, value: Any) -> Any:
         if header in dist_cols:
             return _dist_text(value)
         if header in flag_cols:
-            return {"1": "Yes", "0": "No"}.get(str(value).strip(), value)
+            # any spelling the engine reads: an older file can hold "True"
+            return "Yes" if cell_truthy(value) else "No"
         return value
 
     idx = [table.headers.index(c) for c in keep if c in table.headers]

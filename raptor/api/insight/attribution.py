@@ -593,10 +593,11 @@ FIRST_PHASE = "(first phase)"
 def model_phases(rbd: Any) -> list[dict[str, Any]] | None:
     """The model's phases in order, `[{name, mission}]`, or None when it is
     not phased.  Pass it to `attribute_logs` so phase 1 has its name."""
+    from raptor.core.fileio.typed import cell_truthy
     section = getattr(rbd, "sections", {}).get("PHASES") if rbd is not None else None
     rows = getattr(section, "rows", None) or []
     out = [{"name": str(row.get("PhaseName") or f"Phase {i}"),
-            "mission": str(row.get("Mission", "1")).strip() not in ("0", "FALSE", "False")}
+            "mission": cell_truthy(row.get("Mission"))}
            for i, row in enumerate(rows, start=1)]
     return out or None
 

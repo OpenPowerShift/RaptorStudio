@@ -39,6 +39,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from raptor.core.fileio.typed import cell_truthy
+
 SCHEMA = "raptor.model-diff/1"
 
 CATEGORIES = (
@@ -885,6 +887,9 @@ def _keyed_rows(rbd: Any, section: str, name_col: str) -> dict[str, dict]:
         while name in out:
             n += 1
             name = f"{base} ({n})"
+        if section == "PHASES":
+            # "True" (built in code before #793) and "1" are the same flag
+            row = {**row, "Mission": cell_truthy(row.get("Mission"))}
         out[name] = row
     return out
 

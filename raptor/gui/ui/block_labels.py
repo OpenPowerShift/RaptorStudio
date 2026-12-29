@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import html
 import math
+from collections.abc import Callable
 from functools import lru_cache
 
 #: Label modes, in menu order. `off` is the clean canvas.
@@ -55,6 +56,41 @@ def engineering(value: float) -> str:
     if a >= 1e4:           # `.4g` turns to "2.6e+05" here
         return f"{float(f'{value:.4g}'):,.0f}"
     return f"{value:,.4g}"
+
+
+def node_badge(node, incoming: int, phase: int = -1,
+               word: Callable[[str], str] = str) -> str:
+    """The text inside a connect node: "2/3" when two of three incoming
+    paths must be good, "" for one path or a k that makes no sense yet.
+
+    A phased node's own k is not what any phase uses (#793), so the badge
+    gives the k of the `phase` the canvas shows, or says "k by phase".
+    `word` is the canvas's translation; the SVG, which needs no Qt, is in
+    English."""
+    k = node.good_paths
+    phases = list(node.phase or []) if node.uses_phasing else []
+    if phases and incoming > 1:
+        if 0 <= phase < len(phases):
+            k = phases[phase]
+            if k < 1:
+                # two words take two lines in the circle
+                return word("cut" if k < 0 else "linked").replace(" ", "\n", 1)
+        elif len(set(phases)) == 1 and phases[0] >= 1:
+            k = phases[0]
+        else:
+            return word("k by\nphase")
+    return f"{k}/{incoming}" if incoming > 1 and 1 <= k <= incoming else ""
+
+
+def node_phase_tip(node, word: Callable[[str], str] = str) -> str:
+    """The hover line that gives a phased node's need in every phase."""
+    if not node.uses_phasing or not node.phase:
+        return ""
+    shown = ", ".join(
+        f"P{i + 1} " + (word("cut") if k < 0 else word("linked") if k == 0
+                        else f"k={k}")
+        for i, k in enumerate(node.phase))
+    return word("Per-phase: {phases}").format(phases=shown)
 
 
 def _params_key(params: list[float]) -> tuple[float, ...]:
@@ -135,7 +171,9 @@ def _label_lines(block, mode: str, phase: int, units: str,
     if entry is not None and entry[0] == _CUT:
         return ["cut in this phase"]
     if entry is not None and entry[0] == _LINK:
-        return ["linked in this phase"]     # it cannot fail: no MTTF here
+        # bypassed, so its failures do not count: no MTTF here. (It still
+        # ages at the cell's stress, as in Raptor 7.)
+        return ["linked in this phase"]
     shown_fail_mean = fail_mean
     shown_fail_sigma = fail_sigma
     if entry is not None and entry[1] > 0.0:

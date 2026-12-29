@@ -1601,10 +1601,9 @@ def airliner1_relief() -> dict:
 # turbofan, rounded); repair: 4 h to reach the aircraft and find the
 # fault, then lognormal mean 8 h, sd 4. Cut in Turnaround (engines off):
 # no wear, and their dependents stop. The cell is "C: 0.000": the engine
-# ages a Cut block at the value that the cell carries, and the Phases
-# window keeps the old stress (1.000) hidden when a cell is set to Cut,
-# so "C: 1.000" would wear the engines at the gate (reported; the
-# results differ by noise only). Eng_Need 2 of 2 from Pushback to
+# ages a Cut block at the value that the cell carries (0 when the Phases
+# window sets Cut), so "C: 1.000" would wear the engines at the gate
+# (the results differ by noise only). Eng_Need 2 of 2 from Pushback to
 # Landing (an engine shutdown ends a flight early: a return, a diversion
 # or a landing on one engine), 1 of 2 in Taxi_In.
 #
