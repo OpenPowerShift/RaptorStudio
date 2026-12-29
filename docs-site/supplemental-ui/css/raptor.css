@@ -1051,36 +1051,83 @@ summary:focus-visible {
     margin-right: -0.9rem;
   }
 
-  .doc aside.toc.embedded .toc-menu ul,
-  .doc aside.toc.embedded .toc-details ul {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 0.4rem;
-    max-height: 16rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.35rem 0.5rem;
-    scrollbar-width: thin;
-  }
-
+  /* One box: a heading row that is the whole tap target, with its arrow
+     inside, and the list below it when open. */
   .doc aside.toc.embedded .toc-details {
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 0.4rem;
     margin: 0.5rem 0 1rem;
-    padding: 0.35rem 0.6rem;
+    overflow: hidden;
   }
 
   .doc aside.toc.embedded .toc-details summary {
+    align-items: center;
     color: var(--heading);
     cursor: pointer;
+    display: flex;
     font-weight: 600;
+    gap: 0.6rem;
+    line-height: 1.4;
+    margin: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .doc aside.toc.embedded .toc-details summary:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .doc aside.toc.embedded .toc-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .doc aside.toc.embedded .toc-details summary::before {
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    box-sizing: border-box;
+    content: "";
+    flex: none;
+    height: 0.5rem;
+    position: static;
+    transform: rotate(-45deg);
+    width: 0.5rem;
   }
 
   .doc aside.toc.embedded .toc-details[open] summary {
     border-bottom: 1px solid var(--border);
-    margin-bottom: 0.35rem;
-    padding-bottom: 0.35rem;
+  }
+
+  .doc aside.toc.embedded .toc-details[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .doc aside.toc.embedded .toc-details ul {
+    list-style: none;
+    margin: 0;
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.35rem 0.75rem;
+    scrollbar-width: thin;
+  }
+
+  .doc aside.toc.embedded .toc-details li {
+    margin: 0;
+  }
+
+  .doc aside.toc.embedded .toc-details li a {
+    display: block;
+    line-height: 1.35;
+    padding: 0.3rem 0;
+  }
+
+  .doc aside.toc.embedded .toc-details li[data-level="2"] a {
+    padding-left: 1rem;
+  }
+
+  .doc aside.toc.embedded .toc-details li[data-level="3"] a {
+    padding-left: 2rem;
   }
 
   .doc table.tableblock {
