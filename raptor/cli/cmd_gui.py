@@ -47,6 +47,6 @@ def gui_command(args: Any) -> int:
         argv.append("--new")
     if args.theme:
         argv += ["--theme", args.theme]
-    if os.environ.get("RAPTOR_DEBUG"):
+    if getattr(args, "debug", False):         # RAPTOR_DEBUG sets it too
         argv.append("--debug")
     return int(gui_main(argv, leave_at_end=True) or 0)

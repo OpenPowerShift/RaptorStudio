@@ -244,3 +244,46 @@ def test_negative_time_warning_dialog_sets_the_models_ignore_flag(qapp, monkeypa
     shown.clear()
     w._notify_negative_times([3, 0, 2], notes)        # now ignored: no second dialog
     assert not shown
+
+
+def _dev_check(dlg, text):
+    return next(cb for cb in dlg.findChildren(QCheckBox) if cb.text() == text)
+
+
+def test_ok_does_not_store_the_options_of_this_session(qapp, monkeypatch):
+    """#843: what `--dev-features` turned on stayed on in later sessions."""
+    from raptor.gui.ui.dialogs import SHOW_DEVELOPER_KEY
+    QSettings().remove(SHOW_DEVELOPER_KEY)
+    monkeypatch.setenv("RAPTOR_DEV_FEATURES",
+                       "random_draw_count,cumulative_by_trial=3,event_log_filter=node")
+    dev_settings.store({"domain_tree": True, "defer_trigger": "file"})
+
+    def mutate(dlg):
+        assert _dev_check(dlg, "Random draw count in Final Results").isChecked()
+        assert _dev_check(dlg, "Show developer options").isChecked()
+        _dev_check(dlg, "Show criticality").setChecked(True)
+    _open_prefs(qapp, monkeypatch, mutate)
+    assert set(dev_settings.stored_values()) == {
+        "domain_tree", "defer_trigger", "show_criticality"}
+    assert not QSettings().contains(SHOW_DEVELOPER_KEY)
+    monkeypatch.delenv("RAPTOR_DEV_FEATURES")
+    assert set(dev_settings.current_options().enabled_keys()) == {
+        "domain_tree", "defer_trigger", "show_criticality"}
+
+
+def test_a_stored_option_can_be_turned_off_again(qapp, monkeypatch):
+    dev_settings.store({"domain_tree": True})
+    _open_prefs(qapp, monkeypatch,
+                lambda dlg: _dev_check(dlg, "Domain Tree file").setChecked(False))
+    assert dev_settings.current_options().domain_tree is False
+
+
+def test_the_note_names_the_options_that_change_the_numbers(qapp, monkeypatch):
+    from PySide6.QtWidgets import QLabel
+    seen = []
+    _open_prefs(qapp, monkeypatch, lambda dlg: seen.extend(
+        w.text() for w in dlg.findChildren(QLabel)
+        if w.text().startswith("Developer options:")))
+    assert "never" not in seen[0]
+    for name in ("Defer trigger", "Random draw count", "Cumulative parameters by time"):
+        assert name in seen[0]

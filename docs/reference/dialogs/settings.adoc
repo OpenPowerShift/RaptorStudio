@@ -154,9 +154,15 @@ that do not match.
 
 === Developer
 
-The section is hidden until *Show developer options* is ticked. Its options
-change which files a run writes or what a report contains; they never change
-the simulation.
+The section is hidden until *Show developer options* is ticked. Most of its
+options change only which files a run writes or what a report contains. Three
+change the numbers. *Defer trigger* changes the simulation. *Random draw count
+in Final Results* and *Cumulative parameters by time* make a run use one core,
+so a run set to more cores gives the one-core numbers.
+
+The rows also show the options that `--dev-features` or `RAPTOR_DEV_FEATURES`
+turned on for this session. *OK* saves only the options that you changed in the
+dialog, so those options are off again in the next session.
 
 [cols="2,1,5",options="header"]
 |===

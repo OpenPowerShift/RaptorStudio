@@ -1350,7 +1350,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "post-simulation availability, dependability or reliability, "
             "against the model's G/Y and Y/R thresholds; the value is "
             "printed under each element (digits in Preferences ▸ Advanced). "
-            "Enable Weak Link in the Run panel's Analysis section."),
+            "Enable Weak Link in the Run panel's Results to calculate group."),
         handler="_toggle_weak_colors",
         checkable=True,
         enabled=False),
@@ -1405,8 +1405,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Yellow ≥ ⅓, Green below; the value is printed under each "
             "block. This is a RANKING, not a health reading: red means "
             "'fix this first'. Greyed out until the run has importance "
-            "measures: switch on Run ▸ Analysis ▸ Importance measures and "
-            "run again."),
+            "measures: switch on Run panel ▸ Results to calculate ▸ "
+            "Importance measures and run again."),
         handler="_on_importance_overlay_toggled",
         on="toggled",
         checkable=True,

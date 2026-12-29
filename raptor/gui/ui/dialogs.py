@@ -628,7 +628,8 @@ def _widget_text(widget) -> str:
 
 def _build_developer_rows(form) -> dict:
     """One row per developer option (`core/dev_options.py`); returns
-    {key: reader()} for `_store_developer_rows`."""
+    {key: (reader, the value the row opened with)} for
+    `_store_developer_rows`."""
     from raptor.core import dev_options as dev
     from raptor.gui import dev_settings
     cur = dev_settings.current_options().to_dict()
@@ -675,12 +676,16 @@ def _build_developer_rows(form) -> dict:
             readers[f.key] = w.text
             _pref_row(form, f.label + ":", w, f.description, "app",
                       reset=lambda ww: ww.setText(""), builtins=("empty",))
-    return readers
+    return {k: (read, read()) for k, read in readers.items()}
 
 
-def _store_developer_rows(readers: dict) -> None:
+def _store_developer_rows(rows: dict) -> None:
+    """Store the options changed in the dialog, and only those: a row also
+    shows an option that `--dev-features` or `RAPTOR_DEV_FEATURES` turned on
+    for this session, which must not stay on in the next one."""
     from raptor.gui import dev_settings
-    dev_settings.store({k: r() for k, r in readers.items()})
+    dev_settings.store({k: read() for k, (read, opened) in rows.items()
+                        if read() != opened})
 
 
 #: Settings key: whether Preferences shows its Developer section.
@@ -1102,9 +1107,11 @@ def show_preferences(win):
     dev_form = QFormLayout(dev_page)
     dev_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     dev_note = QLabel(
-        "Developer options: extras that are off by default. They change "
-        "which files are written or what a report contains, never the "
-        "simulation itself.")
+        "Developer options: extras that are off by default. Most change "
+        "only which files are written or what a report contains. Defer "
+        "trigger changes the simulation. Random draw count and Cumulative "
+        "parameters by time make a run use one core, so its numbers are "
+        "the one-core numbers.")
     dev_note.setObjectName("SectionNote")
     dev_note.setWordWrap(True)
     dev_form.addRow("", dev_note)
@@ -1127,7 +1134,8 @@ def show_preferences(win):
     show_dev.setChecked(
         _settings.get_bool(SHOW_DEVELOPER_KEY, False)
         or _dev_settings.current_options() != _dev.DeveloperOptions())
-    tabs.set_section_gated(dev_index, not show_dev.isChecked())
+    show_dev_opened = show_dev.isChecked()
+    tabs.set_section_gated(dev_index, not show_dev_opened)
     show_dev.toggled.connect(
         lambda on: tabs.set_section_gated(dev_index, not on))
 
@@ -1227,7 +1235,8 @@ def show_preferences(win):
         win._toggle_weak_colors()
         win._toggle_weak_colors()
     _store_developer_rows(dev_widgets)
-    _settings.set_value(SHOW_DEVELOPER_KEY, show_dev.isChecked())
+    if show_dev.isChecked() != show_dev_opened:
+        _settings.set_value(SHOW_DEVELOPER_KEY, show_dev.isChecked())
     win._apply_autosave_timer()
     _settings.set_value("appearance/language", str(language.currentData()))
     scale_changed = int(scale.currentData()) != old_scale

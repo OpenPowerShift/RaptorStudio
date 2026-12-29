@@ -93,7 +93,7 @@ one sets the run's length, trials, and statistics start, and **adds** the
 analyses and recordings it needs; it never turns off one you chose.
 |*Stop at* |Sets the stop condition in one row: *Stop at [Time] after [1,000] hours*. The word after the
 number follows the choice: hours, system failures, or phase cycles.
-|*Statistics from* |The point from which the run collects statistics.
+|*Statistics from* |The point from which the run collects statistics. MTBM and MMT still count the preventive maintenance done before it (<<fidelity>>).
 |*More options* |*Model scope* (the whole model, or one hierarchy run on its
 own — see <<extract-hierarchy>>), *Cores*, *Seed*, and *Streams*. It starts
 closed; RAPTOR Studio remembers whether you left it open. Its heading always

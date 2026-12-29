@@ -235,7 +235,7 @@ def _add_results(content: ReportContent, win, opts: dict,
         content.want_weak_link = True
         content.weak_link_note = (
             "Weak link analysis was off for these results. Turn it on in "
-            "the Run panel's Analysis section and run again to see each "
+            "the Run panel's Results to calculate group and run again to see each "
             "element's own measures.")
     if opts.get("graphs"):
         content.graphs = _render_graph(win, folder)

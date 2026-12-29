@@ -80,8 +80,8 @@ def test_a_mistyped_command_is_a_usage_error_not_a_file_open(capsys):
 
 def test_legacy_slash_switches_translate_and_password_is_ignored(capsys):
     from raptor.cli.main import _legacy_switches
-    assert _legacy_switches(["/sd", "/password-zt", "x.rbd"]) == [
-        "--sim-details", "x.rbd"]
+    assert _legacy_switches(["/sd", "/password-zt", "x.rbd"]) == (
+        ["x.rbd"], ["sim_details"])
     assert "not needed" in capsys.readouterr().err
 
 

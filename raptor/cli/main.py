@@ -53,7 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--log-file", metavar="PATH",
                    help="also write the log to PATH")
     g.add_argument("--debug", action="store_true",
-                   help="debug tracing and a native-crash backtrace "
+                   help="the full traceback of an error; in the window, debug "
+                        "tracing and a native-crash backtrace "
                         "(same as RAPTOR_DEBUG=1)")
     g.add_argument("--config", metavar="PATH",
                    help="settings file (default "
@@ -121,34 +122,64 @@ def _setup_logging(args: argparse.Namespace) -> None:
                         handlers=handlers, force=True)
 
 
-def _apply_environment(args: argparse.Namespace) -> None:
+def _apply_environment(args: argparse.Namespace, features: list[str]) -> None:
+    if os.environ.get("RAPTOR_DEBUG", "").strip().lower() not in (
+            "", "0", "false", "no", "off"):
+        args.debug = True
     if args.debug:
         os.environ["RAPTOR_DEBUG"] = "1"
         os.environ["RAPTOR_GUI_DEBUG"] = "1"
+    if features:
+        args.dev_features = _with_features(
+            args.dev_features if args.dev_features is not None
+            else os.environ.get("RAPTOR_DEV_FEATURES"), features)
     if args.dev_features is not None:
         os.environ["RAPTOR_DEV_FEATURES"] = args.dev_features
     from raptor.cli.common import set_color
     set_color(args.color)
 
 
-def _legacy_switches(argv: list[str]) -> list[str]:
-    """Translate Raptor 7's slash switches (`/sd`, `/d`, `/dev`,
-    `/C130`, `/password-*`) into this command line, only when no file of
-    that name exists. `/password-*` is accepted and ignored (nothing here is
-    password protected)."""
-    table = {"/sd": ["--sim-details"], "/d": ["--diagnostics"],
-             "/dev": ["--dev"], "/C130": ["--mission-file"]}
+#: Raptor 7's slash switches (IDisplay.mod): the developer option each one
+#: turned on, and what a run needs to write its file.
+_SLASH_SWITCHES = {
+    "/sd": ("sim_details", "'raptor run' writes the file with -r sim-details"),
+    "/d": ("diagnostics_log", "'raptor run' writes the file with -r diagnostics"),
+    "/C130": ("mission_file", "'raptor run' writes the file with -r mission-file"),
+    "/dev": ("inspector_ids", "it has an effect only in the window"),
+}
+
+
+def _legacy_switches(argv: list[str]) -> tuple[list[str], list[str]]:
+    """The command line without Raptor 7's slash switches, and the developer
+    options they turn on. A word is a switch only when no file of that name
+    exists. `/password-*` and `/cjm` have nothing to act on here: they are
+    accepted, and a note says so."""
     out: list[str] = []
+    features: list[str] = []
     for a in argv:
-        if a.startswith("/") and not os.path.exists(a):
+        if a.startswith("/") and not os.path.isfile(a):    # /dev is a folder
+            if a in _SLASH_SWITCHES:
+                key, how = _SLASH_SWITCHES[a]
+                features.append(key)
+                eprint_once(f"note: {a} is --dev-features {key} here; {how}")
+                continue
             if a.startswith("/password"):
                 eprint_once("note: /password is not needed; ignored")
                 continue
-            if a in table:
-                out.extend(table[a])
+            if a == "/cjm":
+                eprint_once("note: /cjm has no effect here; ignored")
                 continue
         out.append(a)
-    return out
+    return out, features
+
+
+def _with_features(listed: str | None, features: list[str]) -> str:
+    """A `--dev-features` list with `features` turned on as well."""
+    from raptor.core.dev_options import parse_enable_list
+    text = (listed or "").strip()
+    if text.lower() in ("", "none", "all"):        # words that stand alone
+        text = ",".join(parse_enable_list(text))
+    return ",".join([*([text] if text else []), *features])
 
 
 def _apply_config(parser: argparse.ArgumentParser, argv: list[str],
@@ -184,7 +215,7 @@ _GLOBAL_VALUE_OPTIONS = frozenset({"--log-level", "--log-file", "--config",
 
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
     argv = list(sys.argv[1:] if argv is None else argv)
-    argv = _legacy_switches(argv)
+    argv, features = _legacy_switches(argv)
     parser = build_parser()
 
     # No command and no argument: the GUI. A first argument that is neither
@@ -236,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0915
         args.rest = passthrough
     if args.command is None:
         args = parser.parse_args(argv + ["gui"])
-    _apply_environment(args)
+    _apply_environment(args, features)
     _setup_logging(args)
     try:
         code = int(args.func(args) or 0)
