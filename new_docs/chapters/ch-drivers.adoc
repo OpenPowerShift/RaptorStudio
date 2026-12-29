@@ -386,8 +386,11 @@ ____
   a faster crew does not change it. Test the change in the model.
 ====
 
-=== Going further: the same answer from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor explain models/WindFarm8.rbds -j 8 --story
@@ -401,6 +404,7 @@ page (or a PDF, for a name that ends in `.pdf`). `--play` writes the
 story that plays itself. In the JSON of the last command,
 `periods.capacity.pooled.below` counts the contract years below 97 %:
 2,827 of 10,000, about 3 in 10.
+====
 
 === What you learned
 

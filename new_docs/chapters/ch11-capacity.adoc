@@ -476,14 +476,16 @@ selection* is the feeders, the transformer and the grid. More than half
 of each turbine's lost flow is delay and waiting, not repair:
 the crane and the spares of <<ch-crews>> and <<ch-sparing>>.
 
-From the command line:
-
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run MyWindFarm5.rbds -n 1000 -j 8 --timeout 30m --metrics Availability,Capacity_Weighted_Availability,Lost_Flow
 raptor explain MyWindFarm5.rbds -n 200 --target 'system.capacity>=0.97' --story
 raptor explain MyWindFarm5.rbds -n 50 --chart capacity-sankey --chart-svg sankey.svg
 ----
+====
 
 The MCP tool `configure_system` sets `capacity`, `flow_generated` and
 `capacity_target`; `run_story` and `run_chart` (chart `capacity-sankey`)

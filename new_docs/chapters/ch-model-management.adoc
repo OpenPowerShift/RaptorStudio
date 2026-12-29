@@ -403,8 +403,11 @@ about 2 SE of the difference, not to the digit.
   find a lost input.
 ====
 
-=== Going further: the same work on the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 * `raptor history` lists the versions (`--snapshot` saves one):
 +
 [source,bash]
@@ -429,6 +432,7 @@ version to a new file.
 * `raptor convert shared-model.rbds shared-model.awb --strict` exits
   with 4 when AWB cannot carry a feature; to an `.rbd`, `convert` needs
   `--allow-lossy`.
+====
 
 === What you learned
 

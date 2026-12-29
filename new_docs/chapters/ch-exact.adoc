@@ -466,8 +466,11 @@ Importance belongs to a part *in its system*, not to the part.
   0.228 × 0.0405 = 0.009. The solver gives 0.8657.
 ====
 
-=== Going further: the exact answer from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 <<ch-first-model>> promised to explain the rest of this output. From the
 folder that holds `models`:
 
@@ -491,6 +494,7 @@ script) and `--xlsx .` (a workbook). `--bx 15` gives the B15 life: the
 longest first visit interval that still meets 0.85, about 94 days now and
 116 with the better converter. In the window, *Export ▸ This result…*
 saves the same workbook, and *Copy* copies the result as text.
+====
 
 === What you learned
 

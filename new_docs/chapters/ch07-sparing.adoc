@@ -509,14 +509,19 @@ bound 99.20 %. Read the result with care:
   shelf, not a cost a year.
 
 Use the optimiser to find the candidates, then price them in turbine-hours
-and money as you did above. From the command line, on your copy (here
-`MyWindFarm2.rbds`):
+and money as you did above.
+
+.From the command line
+[%collapsible]
+====
+On your copy (here `MyWindFarm2.rbds`):
 
 [source,bash]
 ----
 raptor optimise spares MyWindFarm2.rbds --target "system.ao>=0.992" -n 200 -j 8
 raptor analytic MyWindFarm2.rbds --mode availability --ignore spares
 ----
+====
 
 An assistant can use the MCP tools `manage_spare_pools`,
 `configure_sparing` and `optimise_spares` (<<ch-mcp>>).

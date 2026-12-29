@@ -552,8 +552,11 @@ year.
   one draw for each demand.
 ====
 
-=== Going further: the demand models from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/Hospital5Lead.rbds -j 1 --metrics Reliability
@@ -569,6 +572,7 @@ raptor fev models/Hospital5Demand.rbds --fail ATS_Transfer
   does.
 * An assistant changes an event with the MCP tool `update_element`
   (<<ch-mcp>>).
+====
 
 === What you learned
 

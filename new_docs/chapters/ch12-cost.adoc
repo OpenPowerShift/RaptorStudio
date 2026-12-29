@@ -389,8 +389,10 @@ Condition monitoring (oil-debris and vibration sensors) can find a
 failing gearbox early, when a repair up tower may still replace an
 exchange: in practice a bigger lever on the gearbox cost than any price.
 
-From the command line, the shorter life alone (the price stays the
-model's own):
+.From the command line
+[%collapsible]
+====
+The shorter life alone (the price stays the model's own):
 
 [source,bash]
 ----
@@ -398,6 +400,7 @@ raptor run MyWindFarm7.rbds -n 200 -j 8 --set rate:Gearbox_scale=55000 --metrics
 ----
 
 `--set` cannot change a pool's *Spare purchase cost*.
+====
 
 === Check your understanding
 

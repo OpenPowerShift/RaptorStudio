@@ -564,7 +564,12 @@ as a check.
 
 *Use as Battery's failure law* writes the law into the block as one
 undo step. If you use it, press kbd:[Ctrl+Z] (Undo) afterwards to put
-back the records' law. From the command line, the same fit is:
+back the records' law.
+
+.From the command line
+[%collapsible]
+====
+The same fit:
 
 [source,bash]
 ----
@@ -572,6 +577,8 @@ raptor fit --law weibull --quantile 0.1=26280 --quantile 0.5=39420 --block Batte
 ----
 
 It also prints the `raptor set` line that writes the law into a model.
+====
+
 The xref:reference-dialogs:distributions-and-data.adoc#dialog-experience[Dialog reference] gives the
 details.
 

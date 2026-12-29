@@ -419,20 +419,28 @@ click *Run*. It takes about 10 minutes at 1,000 trials; set *Trials
 each* to 200 for a quick look. The table gives no SE of the difference,
 so test the value that you choose with *What If*.
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor sweep models/WindFarm9.rbds --vary rate:Crew_response=6:18:3 --metric Capacity_Weighted_Availability -j 8
 ----
+====
 
 *Compare.* Click *Compare…*, then *Add models ▸ From a file…*, choose
 `models/WindFarm8.rbds`, and click *Run* (about 4 minutes). The first
 column, *This model*, is WindFarm9. The best value is in bold, but a
 bold number can be noise (<<ch-trials>>).
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor compare models/WindFarm8.rbds models/WindFarm9.rbds --metric Capacity_Weighted_Availability -j 8
 ----
+====
 
 *Out of Service.* What is the most that any transformer project can
 give? Right-click Substation_TX and select *Out of Service → Linked —
@@ -443,7 +451,10 @@ year, or $7,800, and 952 of 1,000 trials meet 97 %. That is the cap on
 any transformer project. *Out of Service → In Service* puts the block
 back.
 
-*The command line.* `raptor recommend`, `raptor whatif` and `raptor
+.Recommend, What If and Sensitivity from the command line
+[%collapsible]
+====
+`raptor recommend`, `raptor whatif` and `raptor
 sensitivity` do what the three windows do. Give `-j 8` for this
 chapter's numbers. `raptor sensitivity` chooses its inputs from the
 blocks' data, not from a run, so its list is different.
@@ -454,6 +465,7 @@ raptor recommend models/WindFarm9.rbds -j 8
 raptor whatif models/WindFarm9.rbds --change rate:Crew_response=9 --name "Priority call-out" -j 8
 raptor sensitivity models/WindFarm9.rbds --metric capacity_weighted_availability -n 200 -j 8
 ----
+====
 
 An AI assistant uses the MCP tools `recommend_changes`, `what_if` and
 `sensitivity`.

@@ -601,8 +601,11 @@ model, decides which deferral risk it accepts.
   10^-3^, 1 in 330.
 ====
 
-=== Going further: the study from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 `MyAirliner2.rbds` now holds the relief (0.99838 and 0.999799), so start
 from a fresh copy of today's model.
 
@@ -620,6 +623,7 @@ raptor edit CliAirliner2.rbds out-of-service Gen_1 --state in-service --in-place
 
 The first line gives 0.99474 and 0.999798. The `--set` option of
 `raptor run` cannot change a phase cell: use the *Phases* window.
+====
 
 === What you learned
 

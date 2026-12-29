@@ -574,22 +574,23 @@ def _shift_headings(text: str, levels: int) -> str:
 
 
 def _convert_answers(text: str) -> str:
-    """Turn the book's collapsible answer blocks into titled sidebars.
+    """Turn the book's collapsible boxes (the answers, the command-line
+    examples) into titled sidebars.
 
     A PDF has no collapsible details.  An example block would print
     "Example 1. Answers"; a sidebar keeps the title "Answers" and gives the
-    key a quiet background that reads as a reveal, not another example.
+    box a quiet background that reads as an aside, not another example.
     """
     lines = text.splitlines()
     out: list[str] = []
     i = 0
     while i < len(lines):
-        if (lines[i] in (".Answer", ".Answers")
+        if (re.match(r"\.[^\s.]", lines[i])
                 and i + 2 < len(lines)
                 and lines[i + 1].strip() == "[%collapsible]"
                 and lines[i + 2].strip() == "===="):
             out.append(lines[i])
-            out.append("******")  # longer, so that an answer may hold a sidebar
+            out.append("******")  # longer, so that a box may hold a sidebar
             i += 3
             while i < len(lines) and lines[i].strip() != "====":
                 out.append(lines[i])

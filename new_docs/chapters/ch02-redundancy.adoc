@@ -413,10 +413,14 @@ Select *File → Export…* (kbd:[Ctrl+E]) and select the file type *Diagram
 as SVG* or *Diagram as PNG*. The export shows the level of the diagram
 that is on the canvas, with its annotations.
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor render models/Gauge2.rbds -o gauge2.svg
 ----
+====
 
 ==== See the node at work
 
@@ -432,8 +436,9 @@ so the gauge still works. If Sat_Modem also fails, the node goes *Bad*
 and the gauge goes silent. The *Detail* column holds short codes for the
 debugger (<<ch-debugger>>).
 
-==== The exact answer from the command line
-
+.The exact answer from the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor analytic models/Gauge2.rbds
@@ -441,6 +446,7 @@ raptor analytic models/Gauge2.rbds
 
 It prints the exact reliability (0.856) and the mean time to failure of
 the whole gauge: about 11,100 h, against 7,500 h for Gauge1.
+====
 
 === What you learned
 

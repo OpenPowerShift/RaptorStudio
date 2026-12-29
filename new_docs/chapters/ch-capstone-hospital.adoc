@@ -617,8 +617,11 @@ ____
   nearly 3 hours more.
 ====
 
-=== Going further: the study from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor whatif MyHospital4.rbds -n 1000 -j 1 --name Spare --change rate:IPS_delivery=0
@@ -630,6 +633,7 @@ raptor spf MyHospital4.rbds
 Each `whatif` line takes about 8 minutes on one core; `-j 4` is faster,
 with numbers about 1 to 2 SE different. `--below 0.99995` counts the
 years below the target.
+====
 
 === What you learned
 

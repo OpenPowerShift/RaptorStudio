@@ -482,8 +482,9 @@ Template…*, fill it in a spreadsheet program, and read it back with
 *Data → Import Table…*. RAPTOR Studio checks every row first, imports
 nothing if one row has an error, and makes the import one undo step.
 
-From the command line:
-
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor import-table MyWindFarm4.rbds contractor-parts.xlsx
@@ -498,6 +499,7 @@ Each line of `gearbox-links.txt` links one field to a rate, for example
 `block:Gearbox_01.fail_params[1]=@Gearbox_scale`. The MCP tools
 `manage_rates`, `update_elements`, `replace_in_table` and
 `import_table_data` do the same for an assistant (<<ch-mcp>>).
+====
 
 === What you learned
 

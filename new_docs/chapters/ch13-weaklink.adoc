@@ -461,8 +461,11 @@ ____
   year: up to about $4,000 a turbine a year.
 ====
 
-=== Going further: the importance from the command line
+=== Going further
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run MyWindFarm8.rbds -n 200 -j 8 --analysis weak,capacity --importance improvement --timeout 8h --json importance.json
@@ -470,6 +473,7 @@ raptor run MyWindFarm8.rbds -n 200 -j 8 --analysis weak,capacity --importance im
 
 The JSON file holds every measure of *Measured on*, under
 `importance.metrics`, with `sem` as the SE of the difference.
+====
 
 === What you learned
 

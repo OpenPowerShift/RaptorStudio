@@ -468,8 +468,20 @@ Your third guess: the ATS.
   Click *Reset All* after.
 ====
 
-=== Going further: the debugger from the command line
+=== Going further
 
+In the *New breakpoint* window, *Advanced* takes a typed condition,
+such as two sets down at once, and *Write a log message* makes a
+*logpoint*, which writes to the Live Log without pausing
+(xref:reference-dialogs:debugger.adoc#dialog-breakpoint[New breakpoint
+and Edit breakpoint]). In the *Breakpoints* panel, *Watch* shows an
+expression at each pause, and *Scope* limits the breakpoints to part of
+a hierarchy (xref:reference-window:debug-panels.adoc#panel-breakpoints[Breakpoints
+panel]).
+
+.From the command line
+[%collapsible]
+====
 The same tools with no window:
 
 [source,bash]
@@ -489,15 +501,7 @@ raptor fev MyHospitalSteps.rbds --fail Mains --fail Gen_A
 * `raptor fev` refuses `--fail Gen_A` alone: Gen_A is in standby.
 * The MCP tools are `failure_effects` and `single_point_failures`
   (<<ch-mcp>>).
-
-In the *New breakpoint* window, *Advanced* takes a typed condition,
-such as two sets down at once, and *Write a log message* makes a
-*logpoint*, which writes to the Live Log without pausing
-(xref:reference-dialogs:debugger.adoc#dialog-breakpoint[New breakpoint
-and Edit breakpoint]). In the *Breakpoints* panel, *Watch* shows an
-expression at each pause, and *Scope* limits the breakpoints to part of
-a hierarchy (xref:reference-window:debug-panels.adoc#panel-breakpoints[Breakpoints
-panel]).
+====
 
 === What you learned
 

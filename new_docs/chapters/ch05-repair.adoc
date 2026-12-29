@@ -553,8 +553,9 @@ Every new block takes its laws from the *Block Defaults*. When most parts of
 a new model share a repair law, set it once in *Block Defaults…* before you
 add the blocks. Then change only the exceptions.
 
-==== From the command line
-
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/WindFarm1.rbds --metrics Availability,MDT,System_Failures
@@ -565,6 +566,7 @@ raptor run models/WindFarm1.rbds --stop failures=1 --metrics MTBDE
 The second command changes one value for that run only, without changing
 the file, and uses 8 processor cores. The third command is the
 failure-truncated run.
+====
 
 === What you learned
 

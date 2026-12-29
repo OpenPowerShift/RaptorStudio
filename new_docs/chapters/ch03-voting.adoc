@@ -217,12 +217,16 @@ R~series~ = e^(−0.5/4,000)^ = 0.999875, and:
 R~hexa~ = 0.999875 × 0.9999991 = 0.999874, or 0.126 losses per 1,000 flights
 ****
 
-`raptor analytic` gives 0.99887563 for Quad1 and 0.99987407 for Hexa1.
+The exact solver gives 0.99887563 for Quad1 and 0.99987407 for Hexa1.
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor analytic models/Hexa1.rbds
 ----
+====
 
 === Why the number is what it is
 

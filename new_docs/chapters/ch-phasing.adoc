@@ -537,8 +537,11 @@ risk it accepts. The model gives it the numbers, with the limits below.
   random draws are the same.
 ====
 
-=== Going further: the command line and an assistant
+=== Going further
 
+.From the command line, and with an assistant
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/Airliner1.rbds -j 1 --metrics Reliability,Conditional_Reliability
@@ -556,6 +559,7 @@ raptor analytic MyInop.rbds --phase 7 --ignore repairs --at 1.45
 * An assistant changes the phase list and the cells with the MCP tool
   `configure_phases`, and cuts a block with `set_out_of_service`
   (<<ch-mcp>>).
+====
 
 === What you learned
 

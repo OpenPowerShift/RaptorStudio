@@ -185,8 +185,8 @@ Most chapters have these parts, in this order.
 * *What you learned*, and a line about the next chapter.
 
 The chapters show the desktop application. Many of them also give the
-same study on the command line, in a *From the command line* box or a
-*Going further* section. <<ch-cli>> teaches the command line as a tool of
+same study on the command line, in a *From the command line* box. Open
+it if you want the commands. <<ch-cli>> teaches the command line as a tool of
 its own. `raptor help` lists the commands, and `raptor help run` explains
 one of them.
 

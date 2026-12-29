@@ -276,13 +276,16 @@ checks it. The exact solver follows hierarchies:
 . Select *Analyse → Analytical…*. The solver window opens.
 . Click *Compute*.
 
-The *Summary* tab gives a reliability at 2,160 hours of *0.914528*. From the
-command line:
+The *Summary* tab gives a reliability at 2,160 hours of *0.914528*.
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor analytic models/GaugeNet1.rbds
 ----
+====
 
 The simulation gave about 0.92. That is well within the simulation's
 noise; <<ch-trials>> explains how close is close enough.
@@ -473,13 +476,16 @@ to the last digit with the same *Cores* setting. An isolated run assumes
 that the input of the hierarchy is always available (*Isolation options…*
 explains more).
 
-Set *Model scope* back to *Whole model* before the next run. From the
-command line:
+Set *Model scope* back to *Whole model* before the next run.
 
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor run models/GaugeNet1.rbds --hierarchy Upper
 ----
+====
 
 === What you learned
 

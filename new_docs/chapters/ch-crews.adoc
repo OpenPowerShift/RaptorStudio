@@ -460,14 +460,16 @@ see every size). The farm cannot see a turbine's waiting, and the
 optimiser sizes pools, not delays. Use it to find candidates, then price
 them turbine by turbine.
 
-From the command line:
-
+.From the command line
+[%collapsible]
+====
 [source,bash]
 ----
 raptor optimise resources MyWindFarm3.rbds --target "system.ao>=0.99" -n 200 -j 8
 raptor run MyWindFarm3.rbds -n 200 -j 8 --set rate:Crane_mobilisation=72
 raptor analytic MyWindFarm3.rbds --mode availability --ignore spares,resources --hierarchy T01
 ----
+====
 
 An assistant can use the MCP tools `manage_resources` and
 `optimise_resources` (<<ch-mcp>>).
