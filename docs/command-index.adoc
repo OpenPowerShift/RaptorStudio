@@ -166,7 +166,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-results-downtime-overlay,Share of downtime>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block and event by its share of the system's downtime, prints the share, and marks the main cause with a letter, such as *S* for waiting for a spare.
 |<<cmd-file-share-safe,Share-safe Copy…>> |*File ▸ Print and Export* |Writes a copy of the model with names, comments, notes and project details removed, for a supplier, a support request or a public example.
 |<<ctl-show-overlay,Show>> |*Results ▸ Show on Canvas* |Paints one result on the diagram.
-|<<ctl-show-phase,Show Phase>> |*View ▸ Appearance* |Which phase the block labels describe.
+|<<ctl-show-phase,Show Phase>> |*View ▸ Appearance* |Which phase the canvas labels describe.
 |<<cmd-results-results-show,Show Results>> |*Results ▸ Show* |Brings the Results panel to the front and makes it tall.
 |<<cmd-results-spof,Single-Point Failures>> |*Results ▸ Show* |Lists every block whose failure, alone, brings the system down.
 |<<cmd-sim-jump,Skip to Next Run>> |*Simulate ▸ Control* |*While stepping:* completes the current run at full speed, counts it, and pauses at the first change in the next one.
