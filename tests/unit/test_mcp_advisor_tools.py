@@ -400,3 +400,19 @@ def test_advise_counts_describe_what_it_returns(server, model):
                                          min_severity="error").content)
     assert "below min_severity and not shown" in text
     assert everything["suppressed"] == {}
+
+
+def test_validate_model_lists_ignored_warnings_apart(server):
+    """#776: a warning the model ignores is not one of `warnings`."""
+    spec = {"blocks": [{"name": "Battery", "fail_dist": "Fixed", "fail_params": [3, 0, 0],
+                        "repair_dist": "Fixed", "repair_params": [48, 0, 0]}],
+            "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+            "links": [{"from": "Start", "to": "Battery"}, {"from": "Battery", "to": "End"}]}
+    mid = ok(call(server, "build_model", name="battery", spec=spec))["model_id"]
+    before = ok(call(server, "validate_model", model_id=mid))
+    assert len(before["warnings"]) == 1 and before["ignored"] == []
+    ok(call(server, "ignore_finding", model_id=mid, rule="M-VAL-000", target="block:1",
+            reason="autonomy"))
+    after = ok(call(server, "validate_model", model_id=mid))
+    assert after["warnings"] == [] and after["ignored"] == before["warnings"]
+    assert after["runnable"] is True

@@ -137,6 +137,7 @@ def test_renamed_buffer_picks_names_the_model_does_not_use():
     class _Rbd:
         def __init__(self):
             self._s = {"BLOCK_DATA": _Section([{"blockName": "Pump"}]),
+                       "NODE_DATA": _Section([]),
                        "EVENT_DATA": _Section([]),
                        "HIERARCHY_DATA": _Section([{"hierarchyName": "Bank"}])}
 
@@ -149,3 +150,15 @@ def test_renamed_buffer_picks_names_the_model_does_not_use():
                                   ("link", {"ID": "1"})])
     assert [r.get("blockName") or r.get("hierarchyName") for _k, r in out
             if _k != "link"] == ["Pump_2", "Pump_3", "Bank_2"]
+
+
+def test_an_inserted_hierarchy_goes_where_it_was_asked():
+    """Its contents have the coordinates of another level (#776)."""
+    from raptor.core.fileio.rbd import load_rbd
+    rbd = load_rbd(str(Path(__file__).resolve().parents[1]
+                       / "golden" / "HierarchyExample" / "input.rbd"))
+    row = next(r for r in rbd.section("HIERARCHY_DATA").rows if r["ID"] == "26")
+    part = assembly_from_elements(rbd, [f"hier:{row['hierarchyName']}"], name="Sub")
+    insert_assembly(rbd, part, at=(100.0, 50.0))
+    made = rbd.section("HIERARCHY_DATA").rows[-1]
+    assert (float(made["xPos"]), float(made["yPos"])) == (100.0, 50.0)

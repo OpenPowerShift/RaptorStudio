@@ -174,6 +174,30 @@ def issues(rbd: RbdFile) -> list[Issue]:
     return result
 
 
+def split_ignored(found: list[Issue], rbd: RbdFile
+                  ) -> tuple[list[Issue], list[Issue]]:
+    """(counted, ignored): `issues(rbd)` without the warnings that the
+    model's owner dismissed in the Advisor (`raptor.api.advisor.ignore`),
+    and those warnings. An error is never taken out."""
+    from raptor.api.advisor import ignore
+    from raptor.api.advisor.context import ModelContext
+    from raptor.api.advisor.rules_model.legacy_validate import (
+        VALIDATION_RULE,
+        finding_for,
+    )
+    entries = [e for e in ignore.entries(rbd) if e.get("rule") == VALIDATION_RULE]
+    if not entries:
+        return list(found), []
+    ctx = ModelContext(rbd)
+    counted: list[Issue] = []
+    ignored: list[Issue] = []
+    for issue in found:
+        dismissed = (issue.severity != "error"
+                     and ignore.matching(finding_for(ctx, issue), entries))
+        (ignored if dismissed else counted).append(issue)
+    return counted, ignored
+
+
 def _stored_params(row: dict, which: str) -> list[float]:
     """A block's failure (`which="F"`) or repair (`"R"`) parameters, as many
     as its count column says. A row has three parameter columns, whatever

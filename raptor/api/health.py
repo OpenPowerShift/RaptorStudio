@@ -114,7 +114,8 @@ def report(rbd: Any) -> HealthReport:  # noqa: C901, PLR0912, PLR0915
     # Validation is the source of truth for correctness.
     try:
         from raptor.api.validate import issues as validate_issues
-        for issue in validate_issues(rbd):
+        from raptor.api.validate import split_ignored
+        for issue in split_ignored(validate_issues(rbd), rbd)[0]:
             text = f"{issue.element}: {issue.message}" if issue.element \
                 else issue.message
             out.issues.append(HealthIssue(issue.severity, text, issue.element))

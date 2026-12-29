@@ -74,6 +74,11 @@ A run on several cores uses other random numbers, so it agrees with Raptor 7 sta
   group whose blocks are all in standby themselves, because of what they depend on.
 - **Several blocks linked side by side straight into a hierarchy are all needed** when it leads to one place.
   Validation warns about this.
+- **A standby block whose switch can never be made still runs after its maintenance.** When neither the automatic nor the
+  manual switch works, the node counts that path as failed for the rest of the run, but the block behind it is not told
+  and stays in standby. Its next maintenance job then ends in Good (running), because Raptor 7 ends every maintenance job
+  of a block that depends on nothing that way, and only a path the node can still use is sent back to standby. The block then runs and ages between
+  maintenance jobs, and the system gets nothing from it (`tests/unit/test_standby_switch_that_cannot_work.py`, #776).
 
 ## Adding to this page
 

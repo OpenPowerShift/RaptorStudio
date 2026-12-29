@@ -501,3 +501,27 @@ def test_an_engine_run_check_finding_can_be_shown(qapp):
     assert target.id == next(int(b["id"]) for b in ctx.blocks if b["name"] == "Pump_B")
     assert _target(ctx, "block 'Nobody'") == ()
     assert _target(ctx, "Block 7 'X'")[0].id == 7
+
+
+def test_an_ignored_validation_warning_leaves_the_status_bar(window, qapp, monkeypatch):
+    """#776: the badge counted a warning that the model ignores with a reason."""
+    monkeypatch.setattr(type(window), "_ask_ignore_reason", lambda self, what: "autonomy")
+    view = window._diagram_dock.view
+    bid = min(view.blocks)
+    row = next(r for r in window._rbd.sections["BLOCK_DATA"].rows if int(r["ID"]) == bid)
+    row["FParam1"], row["RParam1"] = "3", "48"
+    window._mark_dirty()
+    window._validate_model(quiet=True)
+    before = window._validation_warnings()
+    assert any("mean life" in w for w in before)
+    card(window, "M-VAL-000").ignore_one.trigger()
+    window._validate_model(quiet=True)
+    assert not any("mean life" in w for w in window._validation_warnings())
+    view._stack.undo()
+    window._validate_model(quiet=True)
+    assert window._validation_warnings() == before
+
+
+def test_an_error_offers_no_ignore(panel):
+    panel.set_findings([finding(0, "error"), finding(1, "warning")])
+    assert [c.ignore_button.isVisible() for c in panel.cards] == [False, True]

@@ -71,7 +71,6 @@ from raptor.gui.ui.results_raw_mixin import ResultsRawMixin
 from raptor.gui.widgets import change_flash
 from raptor.gui.widgets.sticky_headers import keep_headers
 from raptor.gui.ui.results_common import (  # noqa: F401  (names tests and callers import from here)
-    _mono_font,
     _pct_short,
     RAW_VALUE_ROLE,
     CENSOR_ROLE,

@@ -3254,6 +3254,9 @@
    "groups": {
     "type": "array"
    },
+   "ignored": {
+    "type": "array"
+   },
    "runnable": {
     "type": "boolean"
    },
@@ -3264,6 +3267,7 @@
   "required": [
    "errors",
    "groups",
+   "ignored",
    "runnable",
    "warnings"
   ],

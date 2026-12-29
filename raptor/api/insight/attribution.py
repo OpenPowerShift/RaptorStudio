@@ -156,6 +156,10 @@ class TrialAttribution:
     #: red time of outages each element started, while another element was
     #: also out held by a dependency or waiting: {initiator: {(other, cause): t}}
     alongside: dict[Key, dict[tuple[Key, str], float]] = field(default_factory=dict)
+    #: for an initiator that is a standby with a limited life
+    #: (`SystemPaths.limited`), the red time each other element was down too:
+    #: what it was covering when it ran out
+    outlasted_by: dict[Key, dict[Key, float]] = field(default_factory=dict)
     names: dict[Key, str] = field(default_factory=dict)
     kept: list[Outage] = field(default_factory=list)
     #: Every outage's duration, even past MAX_OUTAGES_KEPT.
@@ -212,7 +216,8 @@ class TrialAttribution:
         The start/end/span/scalar counters always stay: `outages.json`
         still needs them."""
         for name in ("initiated", "holding", "cause_time",
-                     "initiator_cause", "own_time", "alongside", "names",
+                     "initiator_cause", "own_time", "alongside",
+                     "outlasted_by", "names",
                      "phase_time", "phase_red", "phase_initiated",
                      "phase_cause", "phase_initiator_cause",
                      "phase_started", "phase_failures"):
@@ -428,6 +433,11 @@ class _Replay:
     def note_alongside(self, initiator: Key, dt: float) -> None:
         """Another element out at the same time because it is held or
         waiting: a backup that cannot cover (`ALONGSIDE`)."""
+        if self.paths is not None and initiator in self.paths.limited:
+            covered = self.out.outlasted_by.setdefault(initiator, {})
+            for key in self.down:
+                if key != initiator:
+                    covered[key] = covered.get(key, 0.0) + dt
         for key in self.down:
             cause = self.state.get(key, "")
             if key != initiator and cause in ALONGSIDE:
@@ -1088,7 +1098,12 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
                   "share": t / own_red}
                  for (k, c), t in sorted(together.items(), key=lambda kv: -kv[1])[:3]
                  if own_red > 0]
+    covered: dict[Key, float] = {}
+    for trial in trials:
+        for other, t in trial.outlasted_by.get(key, {}).items():
+            covered[other] = covered.get(other, 0.0) + t
     return {
+        **_outlasted_row(covered, own_red, names),
         "alongside": alongside,
         "kind": key[0], "id": key[1], "name": _label(key, names),
         "dtci": _ratio_stat(red, [t.red_time for t in trials]),
@@ -1099,6 +1114,17 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
         "causes": {c: v / total_cause for c, v in cause_means.items()} if total_cause else {},
         "main_cause": max(cause_means, key=lambda c: cause_means[c]) if cause_means else None,
     }
+
+
+def _outlasted_row(covered: dict[Key, float], own_red: float,
+                   names: dict[Key, str]) -> dict[str, Any]:
+    """An element row's ``outlasted_by`` (the longest five), only for a
+    standby with a limited life."""
+    if not covered or own_red <= 0:
+        return {}
+    return {"outlasted_by": [
+        {"element": _label(k, names), "kind": k[0], "id": k[1], "share": t / own_red}
+        for k, t in sorted(covered.items(), key=lambda kv: -kv[1])[:5]]}
 
 
 def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
@@ -1590,6 +1616,7 @@ class _ElementFold:
     causes: dict[str, float] = field(
         default_factory=lambda: {cause: 0.0 for cause in CAUSES})
     alongside: dict[tuple[Key, str], float] = field(default_factory=dict)
+    outlasted_by: dict[Key, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -2279,6 +2306,8 @@ class AttributionFold:
             data.causes[cause] += mine.get(cause, 0.0)
         for pair, value in trial.alongside.get(key, {}).items():
             data.alongside[pair] = data.alongside.get(pair, 0.0) + value
+        for other, value in trial.outlasted_by.get(key, {}).items():
+            data.outlasted_by[other] = data.outlasted_by.get(other, 0.0) + value
 
     def span_runs_before(self, current_has_span: bool) -> int:
         """Own-time samples before this run: one for each prior trial with
@@ -2397,6 +2426,7 @@ class AttributionFold:
                     together.items(), key=lambda item: -item[1])[:3]
                 if own_red > 0]
             elements.append({
+                **_outlasted_row(data.outlasted_by, own_red, names),
                 "alongside": alongside,
                 "kind": key[0], "id": key[1],
                 "name": _label(key, names),

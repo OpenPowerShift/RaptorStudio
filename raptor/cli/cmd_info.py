@@ -123,6 +123,23 @@ def schema_command(args: Any) -> int:
     return X.OK
 
 
+def _print_validation(docs: list[dict]) -> None:
+    for d in docs:
+        if "error" in d:
+            print(f"{d['model']}: {d['error']}")
+            continue
+        ne, nw = len(d["errors"]), len(d["warnings"])
+        ng = len(d["ignored"])
+        print(f"{d['model']}: {ne} error(s), {nw} warning(s)"
+              + (f" ({ng} more ignored in the model)" if ng else ""))
+        for e in d["errors"]:
+            print(f"  error: {e['element']}: {e['message']}")
+        for w in d["warnings"]:
+            print(f"  warning: {w['element']}: {w['message']}")
+        for w in d["ignored"]:
+            print(f"  ignored: {w['element']}: {w['message']}")
+
+
 def validate_command(args: Any) -> int:
     worst = X.OK
     docs: list[dict] = []
@@ -134,8 +151,9 @@ def validate_command(args: Any) -> int:
                 docs.append({"model": path, "error": str(exc)})
                 worst = max(worst, exc.code)
                 continue
-            from raptor.api.validate import issues
-            found = issues(ws.get(mid).rbd)
+            from raptor.api.validate import issues, split_ignored
+            rbd = ws.get(mid).rbd
+            found, ignored = split_ignored(issues(rbd), rbd)
             errs = [i for i in found if i.severity == "error"]
             warns = [i for i in found if i.severity == "warning"]
             docs.append({
@@ -144,6 +162,8 @@ def validate_command(args: Any) -> int:
                            for i in errs],
                 "warnings": [{"element": i.element, "message": i.message}
                              for i in warns],
+                "ignored": [{"element": i.element, "message": i.message}
+                            for i in ignored],
             })
             if errs:
                 worst = max(worst, X.INVALID)
@@ -152,16 +172,7 @@ def validate_command(args: Any) -> int:
     if args.format == "json":
         emit_json({"schema": VALIDATE_SCHEMA, "results": docs}, None)
     else:
-        for d in docs:
-            if "error" in d:
-                print(f"{d['model']}: {d['error']}")
-                continue
-            ne, nw = len(d["errors"]), len(d["warnings"])
-            print(f"{d['model']}: {ne} error(s), {nw} warning(s)")
-            for e in d["errors"]:
-                print(f"  error: {e['element']}: {e['message']}")
-            for w in d["warnings"]:
-                print(f"  warning: {w['element']}: {w['message']}")
+        _print_validation(docs)
     return worst
 
 

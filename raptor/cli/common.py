@@ -116,8 +116,10 @@ def open_model(ws: Any, model_path: str) -> str:
 
 
 def issues_for(ws: Any, model_id: str) -> list[Any]:
-    from raptor.api.validate import issues
-    return issues(ws.get(model_id).rbd)
+    """The model's errors and warnings, without the warnings it ignores."""
+    from raptor.api.validate import issues, split_ignored
+    rbd = ws.get(model_id).rbd
+    return split_ignored(issues(rbd), rbd)[0]
 
 
 def require_runnable(ws: Any, model_id: str, strict: bool = False) -> list[str]:

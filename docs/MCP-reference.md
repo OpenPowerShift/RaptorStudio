@@ -3654,7 +3654,8 @@ showing it for everyone who opens the file and list it under `ignored`.
 `target` is the finding's first target path without a field
 (`"block:3"`, `"pool:Motors"`, from `advise`'s `targets[0].path`), or
 omit it to ignore every finding of `rule` in this model. Give a reason:
-it is what a reviewer reads. `restore=True` removes the entry. One
+it is what a reviewer reads. An error is still shown and counted: it
+stops a run. `restore=True` removes the entry. One
 undoable edit (`undo_last_edit`).
 
 Returns {ignored: [entries], changed}.
@@ -4026,7 +4027,9 @@ Parameter notes:
 
 Validate a model for structural and parameter errors.
 
-Returns {errors, warnings, groups, runnable}. `groups` collapses the
+Returns {errors, warnings, ignored, groups, runnable}. `ignored` holds
+the warnings the model's owner dismissed (`ignore_finding` with rule
+M-VAL-000); an error is never ignored. `groups` collapses the
 same rule firing on many elements into one row (rule, count, example
 elements), which is what makes a 700-error model readable; `errors`
 and `warnings` keep the verbatim per-element list. Always call this
@@ -4048,6 +4051,7 @@ Parameter notes:
 | --- | --- | --- |
 | `errors` | array<any> | yes |
 | `groups` | array<any> | yes |
+| `ignored` | array<any> | yes |
 | `runnable` | boolean | yes |
 | `warnings` | array<any> | yes |
 

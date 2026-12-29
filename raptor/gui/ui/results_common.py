@@ -39,6 +39,18 @@ def _mono_font() -> QFont:
     return f
 
 
+def _use_mono_font(view: QWidget) -> None:
+    """Fixed-width text in `view`, so a report's columns line up.
+
+    `setFont` alone is not enough: the theme's style sheet names the
+    interface font for every widget, and a style sheet wins over it."""
+    font = _mono_font()
+    view.setFont(font)
+    families = ", ".join(f'"{name}"' if name != "monospace" else name
+                         for name in font.families())
+    view.setStyleSheet(f"{type(view).__name__} {{ font-family: {families}; }}")
+
+
 #: Per-item storage for a cell's unrounded value alongside its formatted
 #: display text, so "Copy Table" gets full precision even though the grid
 #: shows fewer digits. Column-0 element names keep their un-elided full

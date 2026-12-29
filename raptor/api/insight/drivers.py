@@ -461,14 +461,14 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
                     if summary["dropped_partial_periods"] else ""))
     lines.append("Pooled:  " + "  ".join(
         f"P{p} {_avail(pooled[f'p{p}'])}" for p in (1, 5, 10, 50, 90, 95, 99)))
-    lines += ["", f"{'Period':>6}{'Mean':>10}{'P5':>10}{'P50':>10}{'P95':>10}"
-              + (f"{'Below':>10}" if summary.get("threshold") is not None else "")]
+    lines += ["", f"{'Period':>6}{'Mean':>12}{'P5':>12}{'P50':>12}{'P95':>12}"
+              + (f"{'Below':>12}" if summary.get("threshold") is not None else "")]
     for row in summary["by_index"]:
         if not row.get("n"):
             continue
-        lines.append(f"{row['index']:>6}{_avail(row['mean']):>10}{_avail(row['p5']):>10}"
-                     f"{_avail(row['p50']):>10}{_avail(row['p95']):>10}"
-                     + (f"{_avail(row['p_below']):>10}" if "p_below" in row else ""))
+        lines.append(f"{row['index']:>6}{_avail(row['mean']):>12}{_avail(row['p5']):>12}"
+                     f"{_avail(row['p50']):>12}{_avail(row['p95']):>12}"
+                     + (f"{_avail(row['p_below']):>12}" if "p_below" in row else ""))
     worst = summary["worst"][:3]
     if worst:
         lines += ["", "Worst: " + ", ".join(
@@ -489,5 +489,6 @@ def period_lines(summary: dict[str, Any]) -> list[str]:
 
 
 def _avail(x: float | None) -> str:
-    """An availability to enough digits to tell 99.991 % from 100 %."""
-    return "" if x is None else f"{100 * x:.5g} %"
+    """An availability to enough digits to tell 99.9991 % from 100 %."""
+    from raptor.api.insight.periods import share_text
+    return "" if x is None else share_text(x, 5)

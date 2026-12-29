@@ -215,7 +215,7 @@ tools of the analysis chapters.
 
 [[fig-hospital4-loaded]]
 .Hospital4: the essential bus extended to the six theatres
-image::hospital4-loaded.png["The Hospital4 diagram. From the left: start, Supply_Split, then Mains, Gen_A, Gen_B and Gen_C into the node Source_Select (1/4), then ATS, Ess_Board and Feeder in series. A long link from Supply_Split goes to the Battery block at the top and on to the node Ride_Through (1/2), which also takes Feeder. Then UPS_Split, with UPS and Bypass in parallel into the node UPS_Out (1/2), then Theatre_DB, then IPS_Split, six blocks IPS_1 to IPS_6 in parallel, and the node All_Theatres (6/6) before the end. The Model Explorer at the left lists the blocks Mains (1) to IPS_6 (17). The status bar says: Loaded: Hospital4.rbds — 17 blocks, 9 nodes, 0 events, 35 links, and Model OK · 1 warning"]
+image::hospital4-loaded.png["The Hospital4 diagram. From the left: start, Supply_Split, then Mains, Gen_A, Gen_B and Gen_C into the node Source_Select (1/4), then ATS, Ess_Board and Feeder in series. A long link from Supply_Split goes to the Battery block at the top and on to the node Ride_Through (1/2), which also takes Feeder. Then UPS_Split, with UPS and Bypass in parallel into the node UPS_Out (1/2), then Theatre_DB, then IPS_Split, six blocks IPS_1 to IPS_6 in parallel, and the node All_Theatres (6/6) before the end. The Model Explorer at the left lists the blocks Mains (1) to IPS_6 (17). The status bar says: Loaded: Hospital4.rbds — 17 blocks, 9 nodes, 0 events, 35 links, and Model OK"]
 
 The left half is Hospital3Fixed. The rest is the plant: two cold standby
 nodes and one k-of-n node.
@@ -245,8 +245,8 @@ is the same as the plant; while the UPS is on bypass it is not (see
 The *Advisor* warns twice that the battery's repair is longer than its
 life, and advises that *All_Theatres* acts as a series arrangement. All
 three are ignored, each with its reason (<<ch-advisor>>); *Show 4
-ignored* also lists the test-run advice of <<ch-advisor>>. The model
-check still counts one warning: *Model OK · 1 warning*.
+ignored* also lists the test-run advice of <<ch-advisor>>. The status
+bar does not count an ignored warning: it says *Model OK*.
 
 *Check it with the debugger.* Do this before you trust the trick.
 
@@ -423,8 +423,8 @@ panels stay single. To draw it:
   *Feeder_A*. Press kbd:[Q]. Rename the node *Board_Split*.
 . Select *Feeder_A* to *Theatre_DB_A*, with *Battery_A* and the nodes
   between them. Copy and paste them.
-. Drag the copy below the original. The copies keep the names: rename
-  them with _B.
+. Drag the copy below the original. The copies have the next free
+  names, which end in _B.
 . Paste copies only the links inside the selection. Link *Board_Split*
   to *Feeder_B*, and *Supply_Split* to *Battery_B*, as the first
   battery is linked.
@@ -491,8 +491,8 @@ Your second guess: neither offer alone meets the target. N misses it by
 ==== Step 6: how sure, and year by year
 
 Run the model with the rate *IPS_delivery* at 0, and the *Overview*
-story says *met*. It then puts *Battery* first ("Shorter repairs help
-most"): read that as the feeder and essential-board outages.
+story says *met*. It then puts *Battery* first, and says what emptied
+it: the feeder and essential-board outages.
 
 With the spare, N gives 22.8 minutes, SE 1.1: 3.5 minutes, about 3 SE,
 under 26.3. The 3 SE are the trials' noise only. If all the failure

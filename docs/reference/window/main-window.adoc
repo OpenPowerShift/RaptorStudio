@@ -106,6 +106,7 @@ for phased runs, Ao, MTBDE, MDT, tracked average R and the
 green/yellow/red time split.
 |Validation badge |The model's state: *✓ Model OK*, *✓ Model OK · N warnings*,
 or *✗ Invalid: N problems · M warnings*. Click for the Issues list (*F7*).
+Warnings that you ignored in the Advisor are not counted.
 |Overlay chip |The active canvas overlay and, for Focus, the slider that sets
 how much is dimmed.
 |Units chip |The model's display unit.

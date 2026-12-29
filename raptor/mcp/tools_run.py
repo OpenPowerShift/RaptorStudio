@@ -99,21 +99,25 @@ def _check_batch_args(num_runs: int | None, timeout_s: float,
 def validate_model(model_id: str) -> CallToolResult:
     """Validate a model for structural and parameter errors.
 
-    Returns {errors, warnings, groups, runnable}. `groups` collapses the
+    Returns {errors, warnings, ignored, groups, runnable}. `ignored` holds
+    the warnings the model's owner dismissed (`ignore_finding` with rule
+    M-VAL-000); an error is never ignored. `groups` collapses the
     same rule firing on many elements into one row (rule, count, example
     elements), which is what makes a 700-error model readable; `errors`
     and `warnings` keep the verbatim per-element list. Always call this
     before a run.
     """
     ws = context.workspace()
-    from raptor.api.validate import issues
+    from raptor.api.validate import issues, split_ignored
     handle = ws.get(model_id)
-    found = issues(handle.rbd)
+    found, dismissed = split_ignored(issues(handle.rbd), handle.rbd)
     errors = [{"element": e.element, "message": e.message}
               for e in found if e.severity == "error"]
     warnings = [{"element": e.element, "message": e.message}
                 for e in found if e.severity == "warning"]
+    ignored = [{"element": e.element, "message": e.message} for e in dismissed]
     data: dict[str, Any] = {"errors": errors, "warnings": warnings,
+                            "ignored": ignored,
                             "groups": _group_messages(errors),
                             "runnable": not errors}
     if errors:
@@ -130,6 +134,9 @@ def validate_model(model_id: str) -> CallToolResult:
             "\n".join(f"- {w['element']}: {w['message']}" for w in warnings)
     else:
         md = "Model is valid and runnable."
+    if ignored:
+        md += (f"\n\n{len(ignored)} warning(s) ignored in this model; "
+               "`ignored` has them.")
     return ok(data, markdown=md)
 
 

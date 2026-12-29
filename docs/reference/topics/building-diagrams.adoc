@@ -29,7 +29,8 @@ RAPTOR Studio can use; other text pasted into the diagram does nothing.
 
 A copy holds the elements, the links between them, the annotations, and hierarchies
 with their contents. You can paste it into another model in the same window, or into
-another copy of RAPTOR Studio. The pasted elements get new IDs.
+another copy of RAPTOR Studio. The pasted elements get new IDs, and a new name
+where the model already uses theirs.
 
 [cols="3,3,3",options="header"]
 |===

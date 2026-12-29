@@ -545,7 +545,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
     ws = context.workspace()
     from raptor.api.build import build_from_spec
     from raptor.api.limits import MAX_SPEC_BYTES
-    from raptor.api.validate import issues
+    from raptor.api.validate import issues, split_ignored
 
     import json as _json
     spec = _choose_spec(spec, spec_path)
@@ -569,7 +569,7 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
 
     validation: dict[str, Any] | None = None
     if validate_model:
-        found = issues(rbd)
+        found, _ignored = split_ignored(issues(rbd), rbd)
         validation = {
             "errors": [str(e) for e in found if e.severity == "error"],
             "warnings": [str(e) for e in found if e.severity == "warning"],

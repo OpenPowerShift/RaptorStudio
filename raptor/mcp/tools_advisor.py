@@ -176,7 +176,8 @@ def ignore_finding(model_id: str, rule: str, target: str | None = None,
     `target` is the finding's first target path without a field
     (`"block:3"`, `"pool:Motors"`, from `advise`'s `targets[0].path`), or
     omit it to ignore every finding of `rule` in this model. Give a reason:
-    it is what a reviewer reads. `restore=True` removes the entry. One
+    it is what a reviewer reads. An error is still shown and counted: it
+    stops a run. `restore=True` removes the entry. One
     undoable edit (`undo_last_edit`).
 
     Returns {ignored: [entries], changed}.

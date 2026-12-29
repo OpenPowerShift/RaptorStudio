@@ -28,7 +28,9 @@ the rule ID.
 |*Show* |Locates the element the finding is about. It is absent for a finding
 about a setting; the status bar then says the finding is about a setting, not
 an element on the diagram.
-|*Ignore* |Hides the finding and keeps your reason with the model.
+|*Ignore* |Hides the finding and keeps your reason with the model. An ignored
+warning is not counted in the status bar either. A problem has no *Ignore*: it
+stops a run.
 |*Show n more* |Expands the list when more findings exist.
 |*Show N ignored* / *Hide N ignored* |Lists or hides what you ignored, with
 the reason and a *Restore* button.

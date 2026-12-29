@@ -27,6 +27,8 @@ from raptor.core.units_conv import HOURS_PER_UNIT
 PERCENTILES = (1, 5, 10, 25, 50, 75, 90, 95, 99)
 #: How many equal-share dots stand for the pooled run-years.
 DOTS = 20
+#: A shortfall smaller than this share of a period is arithmetic, not a loss.
+_NOISE = 1e-12
 #: Hours in a year, converted to the model's unit when it is another.
 HOURS_PER_YEAR = 8760.0
 #: Hours in each unit that measures time, by the names a model may carry.
@@ -224,7 +226,9 @@ def _describe(values: list[float], threshold: float | None) -> dict[str, Any]:
     for p in PERCENTILES:
         out[f"p{p}"] = percentile(ordered, p)
     if threshold is not None:
-        below = sum(v < threshold for v in ordered)
+        # A threshold of exactly 1 counts the periods that lost something,
+        # not the last digit of a sum of flows.
+        below = sum(v < threshold - _NOISE for v in ordered)
         low, high = wilson(below, n)
         out.update({"below": below, "p_below": below / n, "p_below_low": low,
                     "p_below_high": high})
@@ -387,6 +391,29 @@ def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
     return summary
 
 
+def share_text(fraction: float, digits: int = 4) -> str:
+    """An availability or a delivered share as a percentage: `digits`
+    significant figures, and next to 100 % enough decimals for two figures of
+    the shortfall, so 0.999963 reads 99.9963 % and only a value that is 1 (to
+    `_NOISE`) reads 100 %."""
+    short = 100.0 * (1.0 - fraction)
+    if 100.0 * _NOISE < short < 1.0:
+        places = max(digits - 2, 1 - math.floor(math.log10(short)))
+        text = f"{100.0 * fraction:.{places}f}".rstrip("0").rstrip(".")
+        return f"{text} %"
+    return f"{100.0 * fraction:.{digits}g} %"
+
+
+def _low_tail(stats: dict[str, Any], below: str) -> str:
+    """The 1-in-20 clause: "one in twenty is below 97.2 %". When the 5th
+    percentile is 1, fewer than one in twenty lost anything, so nothing can
+    be said to be "below 100 %" for one in twenty."""
+    if 1.0 - stats["p5"] > _NOISE:
+        return f"one in twenty {below} {share_text(stats['p5'])}"
+    few = "none" if 1.0 - stats["min"] <= _NOISE else "fewer than one in twenty"
+    return f"{few} {below} 100 %"
+
+
 def sentence(summary: dict[str, Any], units: str = "") -> str:
     """One sentence a report can quote."""
     pooled = summary["pooled"]
@@ -396,22 +423,22 @@ def sentence(summary: dict[str, Any], units: str = "") -> str:
     year = year_length(units)
     period = "year" if year is not None and math.isclose(length, year, rel_tol=1e-4) \
         else f"{length:,.6g}-{singular(units) or 'unit'} period"
-    lead = (f"A typical {period} has availability {100 * pooled['p50']:.4g} %; "
-            f"one in twenty is below {100 * pooled['p5']:.4g} % and the worst seen was "
-            f"{100 * pooled['min']:.4g} %")
+    lead = (f"A typical {period} has availability {share_text(pooled['p50'])}; "
+            f"{_low_tail(pooled, 'is below')} and the worst seen was "
+            f"{share_text(pooled['min'])}")
     threshold = summary.get("threshold")
     if threshold is not None:
         # "61 % of them ... (61 of 100)": no referent, the count said twice,
         # and the years of one run are not independent draws
         periods = f"{period}s" if period == "year" else "periods"
         lead += (f". {pooled['below']:,} of the {pooled['n']:,} {periods} "
-                 f"({pct(pooled['p_below'])}) fall below {100 * threshold:.4g} %")
+                 f"({pct(pooled['p_below'])}) fall below {share_text(threshold)}")
         if summary.get("periods_per_run", 0) > 1:
             lead += (f"; the {periods} of one run follow each other, so they "
                      "are not independent samples")
     capacity = (summary.get("capacity") or {}).get("pooled") or {}
     if capacity.get("n"):
         lead += (f". Weighted by capacity, a typical {period} delivers "
-                 f"{100 * capacity['p50']:.4g} % of the flow, one in twenty less than "
-                 f"{100 * capacity['p5']:.4g} %")
+                 f"{share_text(capacity['p50'])} of the flow, "
+                 f"{_low_tail(capacity, 'less than')}")
     return lead + "."

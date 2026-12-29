@@ -105,3 +105,64 @@ def test_a_spare_then_a_crew_are_two_waits():
     assert waits_after_delay(lines) == {3: "wait_spare", 5: "wait_resource"}
     # no gap: the repair starts as soon as the delay ends
     assert waits_after_delay([*lines[2:4], at(2, "Repairing", "1Crew")]) == {}
+
+
+# ---- a standby with a limited life (#776) ------------------------------------------
+
+def _battery(*, life=3.0, recharge=48.0):
+    """Feeder, backed up by a cold-standby battery; Lamp in series after them."""
+    spec = parallel(fixed("Feeder", 100, 20), fixed("Battery", life, recharge), length=200.0)
+    spec["blocks"].append(fixed("Lamp", 150, 1))
+    spec["links"] = [link for link in spec["links"] if link != {"from": "J", "to": "End"}]
+    spec["links"] += [{"from": "J", "to": "Lamp"}, {"from": "Lamp", "to": "End"}]
+    for entry in spec["nodes"]:
+        if entry["name"] == "J":
+            entry.update(cold_standby=1, k_star=1, priority_return=1, check_autos_first=1)
+    for link in spec["links"]:
+        if link["to"] == "J":
+            link.update(cold_pri=10 if link["from"] == "Feeder" else 20,
+                        a_prob=1.0, auto_time=0.0, man_time=0.0)
+    return spec
+
+
+def _advice(tmp_path, spec):
+    from raptor.api import run as run_api
+    from raptor.api.advisor import advise_stored_run
+    from raptor.api.insight import drivers
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.register_model(build.build_from_spec(spec), name="m")["model_id"]
+    result = run_api.run(ws, mid, num_runs=2, attribution=True, confirm_long_run=True)
+    rows = {r["name"]: r for r in drivers.read(ws, result.run_id)["elements"]}
+    text = [f.message for f in advise_stored_run(ws, result.run_id) if f.rule == "R-DRV-002"]
+    return rows, " ".join(text)
+
+
+def test_a_battery_that_runs_out_names_what_emptied_it(tmp_path):
+    rows, text = _advice(tmp_path, _battery())
+    assert [o["element"] for o in rows["Battery"]["outlasted_by"]] == ["Feeder"]
+    assert rows["Battery"]["outlasted_by"][0]["share"] == pytest.approx(1.0)
+    assert "it ran out while Feeder was down" in text
+    assert "Battery: the" not in text
+
+
+def test_a_standby_that_outlives_its_repair_keeps_the_ordinary_advice(tmp_path):
+    rows, text = _advice(tmp_path, _battery(life=5.0, recharge=4.0))
+    assert "outlasted_by" not in rows["Battery"]
+    assert "Shorter repairs help most." in text and "ran out" not in text
+
+
+def test_a_battery_that_covers_two_feeders_names_both(tmp_path):
+    """"ran out while Feeder or Alt was down" read as either one alone."""
+    spec = _battery()
+    spec["blocks"] += [fixed("Alt", 100, 20)]
+    spec["nodes"].insert(2, {"name": "N", "type": 2, "k": 1})
+    first = next(link for link in spec["links"] if link["to"] == "Feeder")
+    last = next(link for link in spec["links"] if link["from"] == "Feeder")
+    spec["links"] += [{**first, "to": "Alt"}, {"from": "Feeder", "to": "N"},
+                      {"from": "Alt", "to": "N"}, {**last, "from": "N"}]
+    spec["links"].remove(last)
+    _rows, text = _advice(tmp_path, spec)
+    assert "it ran out while these were down: " in text
+    assert "Feeder" in text and "Alt" in text and " or Alt" not in text
+    assert "for a battery, its recharge" in text
