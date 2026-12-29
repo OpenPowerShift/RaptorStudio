@@ -668,7 +668,10 @@ class RibbonBuilders(_Base):
     def _sync_link_routing_combo(self) -> None:
         if not hasattr(self, "_link_routing_combo"):
             return
-        from raptor.gui.ui.diagram_items import link_routing
+        from raptor.gui.ui.diagram_items import draw_for, link_routing
+        view = getattr(getattr(self, "_diagram_dock", None), "view", None)
+        if view is not None:
+            draw_for(view.scene())
         combo = self._link_routing_combo
         combo.blockSignals(True)
         combo.setCurrentIndex(max(combo.findData(link_routing()), 0))
@@ -676,11 +679,13 @@ class RibbonBuilders(_Base):
 
     def _on_link_routing_changed(self) -> None:
         from raptor.gui.ui import settings as app_settings
-        from raptor.gui.ui.diagram_items import set_link_routing
+        from raptor.gui.ui.diagram_items import draw_for, set_link_routing
         key = self._link_routing_combo.currentData()
+        view = getattr(getattr(self, "_diagram_dock", None), "view", None)
+        if view is not None:
+            draw_for(view.scene())
         set_link_routing(key)
         app_settings.set_value("appearance/link_routing", key)
-        view = getattr(getattr(self, "_diagram_dock", None), "view", None)
         if view is not None:
             view.reroute_links()
         self._mark_view_dirty()

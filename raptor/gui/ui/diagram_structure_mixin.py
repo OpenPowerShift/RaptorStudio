@@ -28,7 +28,7 @@ from raptor.core.fileio import view_transform
 from raptor.core.edit import row_ops
 from raptor.core.fileio.band_handover import names_beside
 from raptor.gui.ui.diagram_items import routing_batch
-from raptor.gui.ui.diagram_link_items import page_flow
+from raptor.gui.ui.diagram_link_items import draw_for, page_flow
 from raptor.core.edit.hierarchy_plan import (apply_collapse_plan,
                                        collapse_new_violations,
                                        plan_collapse, plan_import)
@@ -743,6 +743,7 @@ class StructureMixin(_Base):
             self._dependency_visual(node.dependency_num, node.dep_type))
         self._scene.addItem(item)
         self._node_items[nid] = item
+        draw_for(self._scene)
         if names_beside(page_flow()):
             item.set_name_beside("corner")
         self._refresh_lod()

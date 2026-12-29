@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import weakref
 from itertools import pairwise
 
 from raptor.gui.ui.diagram_item_core import (
@@ -168,6 +169,29 @@ def link_routing() -> str:
     return _ROUTING["mode"]
 
 
+#: The scene `_FLOW` and `_ROUTING` now describe (a weak reference).
+_DRAWN: list = [None]
+
+
+def draw_for(scene) -> None:
+    """Make `_FLOW` and `_ROUTING` those of `scene`.
+
+    Every window is in one process, and each open model has its own page
+    flow and link style. The scene drawn before keeps its settings until it
+    is drawn again. A scene seen for the first time starts from the current
+    ones. Call this before reading or setting either for a canvas."""
+    before = _DRAWN[0]() if _DRAWN[0] is not None else None
+    if scene is None or scene is before:
+        return
+    if before is not None:
+        before._link_drawing = (dict(_FLOW), dict(_ROUTING))
+    kept = getattr(scene, "_link_drawing", None)
+    if kept is not None:
+        _FLOW.update(kept[0])
+        _ROUTING.update(kept[1])
+    _DRAWN[0] = weakref.ref(scene)
+
+
 def _element_box(item) -> tuple[float, float, float, float]:
     """The item's outline box in scene coordinates."""
     c = _LinkItem._true_centre(item)
@@ -236,6 +260,7 @@ def routing_batch(scene, *, lanes_of=None, live: bool = False):
     if scene is None:
         yield
         return
+    draw_for(scene)
     if not live:
         _ROUTER.start_burst()
     _ROUTE_BATCH.append(_Batch(scene, lanes_of, live))
@@ -266,6 +291,7 @@ def reroute(scene, links, *, live: bool = False) -> None:
     """Re-route `links` after elements moved, and any other link whose fan
     has to bend on another line because of it. `live` is for each step of a
     drag."""
+    draw_for(scene)
     links = list(links)
     every = (_all_links(scene) if scene is not None
              and _ROUTING["mode"] == "orthogonal" else [])
@@ -587,6 +613,7 @@ class _LinkItem(QGraphicsPathItem):
                    overlap(_element_box(self._from), _element_box(self._to)))
 
     def _update_route(self):  # noqa: C901, PLR0912
+        draw_for(self.scene())
         from_item, to_item = self._from, self._to
         active = [g.pos() for g in self._active_grips()]
         # User routing points always take precedence over a hand-over.
