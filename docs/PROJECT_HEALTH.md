@@ -51,7 +51,7 @@ Options:
 - **Clear Advisor notes** (the reasons attached to dismissed findings).
 
 Tags are prose the user typed, so a share-safe copy renames them whatever
-the options: tags become `tag_1`, `tag_2`, ..., applied consistently so
+the options, also when element and hierarchy names are kept: tags become `tag_1`, `tag_2`, ..., applied consistently so
 elements that shared a tag still share one. Tag descriptions are dropped;
 tag colours and which elements carry each tag are kept.
 
@@ -72,7 +72,9 @@ copy still discloses:
 Keeping an option also keeps what it protects: names, comments, annotation
 text, project metadata, Advisor reasons or rate names/descriptions. The CLI
 prints the residual-risk lines after every copy, and the GUI repeats them in
-the success message. If costs themselves are sensitive, remove them from the
+the success message. With names kept, the names of spare pools, resources,
+triggers and phases stay too, and so do breakpoints and watch expressions.
+If costs themselves are sensitive, remove them from the
 source model before sharing.
 
 The CLI refuses to write the copy over the source model; the write is atomic.

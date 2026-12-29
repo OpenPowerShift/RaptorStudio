@@ -203,7 +203,7 @@ def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path):
 
     code, _, err = run_cli(capsys, "history", str(model), "--restore",
                            "no-such-id", "-o", str(tmp_path / "x.rbds"))
-    assert code == X.USAGE and "not found" in err
+    assert code == X.USAGE and "no version 'no-such-id'" in err
 
 
 def test_history_listing_shows_sizes_total_and_a_large_history_warning(

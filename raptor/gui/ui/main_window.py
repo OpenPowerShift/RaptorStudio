@@ -3559,8 +3559,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             stem = Path(str(getattr(self._rbd, "file_name", "") or "")).stem
             copy_of = getattr(self, "_copy_of", None)
             if copy_of:
-                name = i18n.tr("{stem} (copy of {version}, not saved)"
-                               ).format(stem=copy_of[0], version=copy_of[1])
+                from raptor.gui.open_models import copy_title
+                name = copy_title(copy_of)
             else:
                 name = (f"{stem} (not saved)"
                         if stem and stem not in ("NewModel", "Untitled")

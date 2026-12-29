@@ -201,7 +201,25 @@ def lost_in_rbd(experiment: dict) -> list[str]:
     if exp["importance"] != "none":
         out.append("importance measures")
     if exp["recording"] != RUN_DEFAULTS["recording"]:
-        out.append("recording choices")
+        out.append("recording choices ("
+                   + ", ".join(_recording_words(exp["recording"])) + ")")
+    return out
+
+
+def _recording_words(recording: dict) -> list[str]:
+    """The recording settings that are not the defaults, in words."""
+    usual = RUN_DEFAULTS["recording"]
+    out = [f"{label} {'on' if recording[key] else 'off'}"
+           for key, label, _hint in RECORDING_FIELDS
+           if recording[key] != usual[key]]
+    if not recording["event_log_all_runs"]:
+        out.append(f"event log kept for the first {recording['event_log_runs']} "
+                   "run(s)")
+    elif recording["event_log_runs"] != usual["event_log_runs"]:
+        out.append(f"event log limit {recording['event_log_runs']} (off)")
+    out += [f"{words} {recording[key]:g}" for key, words in (
+        ("ao_interval", "plot interval"), ("cost_interval", "cost interval"))
+        if recording[key] != usual[key]]
     return out
 
 

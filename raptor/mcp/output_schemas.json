@@ -1260,6 +1260,9 @@
    "sidecar": {
     "type": "string"
    },
+   "sidecar_rejected": {
+    "type": "boolean"
+   },
    "source": {
     "type": "string"
    },
@@ -1281,6 +1284,7 @@
    "path",
    "schema",
    "sidecar",
+   "sidecar_rejected",
    "source",
    "target",
    "warnings"

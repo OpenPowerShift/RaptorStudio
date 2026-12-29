@@ -58,11 +58,11 @@ def add_parser(sub: Any) -> None:
 
     df = sub.add_parser(
         "diff", help="show what is different between two models",
-        description="Compare two model files (.rbd or .rbds, in any "
-                    "combination) and list the differences: elements "
+        description="Compare two model files (.rbd, .rbds or .rbdz, in "
+                    "any combination) and list the differences: elements "
                     "added, removed, renamed or changed, connections, "
-                    "hierarchy moves, system settings, rates, spare pools "
-                    "and the rest. Nothing is run; this compares the models, "
+                    "hierarchy moves, system settings, rates, spare pools, "
+                    "tags, targets and the rest. Nothing is run; this compares the models, "
                     "not their results (see raptor compare). Elements are "
                     "matched by name, then by id.")
     df.add_argument("a", metavar="A", help="the reference model")

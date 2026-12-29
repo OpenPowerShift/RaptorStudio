@@ -1,0 +1,183 @@
+{
+ "schema": "raptor-awb-sidecar/1",
+ "awb": "awb_sidecar_v1.awb",
+ "awb_sha256": "56adb27e4cd9e94ba225d2522dcfbab6174097bee2d8661ed93fc3ca3c234e2a",
+ "data": {
+  "rates": [
+   {
+    "name": "base",
+    "expr": "100",
+    "value": 100.0
+   }
+  ],
+  "formulas": {
+   "block:1:FParam1": {
+    "rate": "base",
+    "value": 100.0
+   }
+  },
+  "triggers": [
+   {
+    "TriggerName": "Storm",
+    "IDnum": "0",
+    "Repeats": "1",
+    "InitUsed": "0.000000",
+    "Dist": "8",
+    "Param1": "288.000000",
+    "Param2": "1.000000",
+    "Param3": "0.000000"
+   }
+  ],
+  "comments": [
+   {
+    "Type": "EndOfFile",
+    "ID": "",
+    "Name": "",
+    "Comment": ""
+   }
+  ],
+  "block_extras": {
+   "Pump": {
+    "DepType": "None",
+    "DepNothing": "0.00",
+    "DepIdle": "100.00",
+    "DepPM": "0.00",
+    "DepFail": "0.00",
+    "DepPMThresh": "75.00",
+    "SimStart": "3",
+    "SBStress": "0.000",
+    "GDRate": "1.000000",
+    "GDLimit": "0.500000",
+    "PMFreq": "100.000000",
+    "Dist": "19",
+    "Param1#3": "1.000000",
+    "initial": "1.00",
+    "Running": "2.00",
+    "standby": "1.00",
+    "idle": "1.00",
+    "repHold": "1.00",
+    "repPerTime": "1.00",
+    "repFixed": "25.00",
+    "donePerTime": "1.00",
+    "doneFixed": "1.00",
+    "pmHoldCost": "1.00",
+    "pmCost": "1.00",
+    "pmFixedCost": "1.00",
+    "perSpare": "1.00",
+    "emerShipping": "1.00"
+   },
+   "Valve": {
+    "DepType": "None",
+    "DepNothing": "0.00",
+    "DepIdle": "100.00",
+    "DepPM": "0.00",
+    "DepFail": "0.00",
+    "DepPMThresh": "75.00",
+    "SimStart": "3",
+    "SBStress": "0.000",
+    "GDRate": "1.000000",
+    "GDLimit": "0.500000",
+    "PMFreq": "100.000000",
+    "Dist": "19",
+    "Param1#3": "1.000000",
+    "initial": "1.00",
+    "Running": "1.00",
+    "standby": "1.00",
+    "idle": "1.00",
+    "repHold": "1.00",
+    "repPerTime": "1.00",
+    "repFixed": "1.00",
+    "donePerTime": "1.00",
+    "doneFixed": "1.00",
+    "pmHoldCost": "1.00",
+    "pmCost": "1.00",
+    "pmFixedCost": "1.00",
+    "perSpare": "1.00",
+    "emerShipping": "1.00"
+   }
+  },
+  "node_extras": {
+   "3": {
+    "Autos": "1",
+    "depType": "None",
+    "repNA": "1",
+    "fullflow": "1",
+    "divFlow": "1",
+    "phases": {
+     "PR": "0",
+     "Phases": "0"
+    }
+   },
+   "4": {
+    "Autos": "1",
+    "depType": "None",
+    "repNA": "1",
+    "fullflow": "1",
+    "divFlow": "1",
+    "phases": {
+     "PR": "0",
+     "Phases": "0"
+    }
+   }
+  },
+  "system": {
+   "capacityAnalysis": "1",
+   "costAnalysis": "1",
+   "flowGenerated": "100",
+   "systemRedCost": "7.000000",
+   "sysLostCost": "3.000000",
+   "nodeAnalType": "Availability",
+   "GYthreshold": "0.950000",
+   "YRthreshold": "0.900000"
+  },
+  "links": [
+   {
+    "id": "5",
+    "ColdPri": "50",
+    "AProb": "1.000000",
+    "AutoTime": "0.000000",
+    "ManTime": "0.000000",
+    "CapPri": "50",
+    "nomFlow": "40",
+    "MaxFlow": "60"
+   },
+   {
+    "id": "6",
+    "ColdPri": "50",
+    "AProb": "1.000000",
+    "AutoTime": "0.000000",
+    "ManTime": "0.000000",
+    "CapPri": "50",
+    "nomFlow": "-2",
+    "MaxFlow": "-1"
+   },
+   {
+    "id": "7",
+    "ColdPri": "50",
+    "AProb": "1.000000",
+    "AutoTime": "0.000000",
+    "ManTime": "0.000000",
+    "CapPri": "50",
+    "nomFlow": "-2",
+    "MaxFlow": "-1"
+   }
+  ],
+  "spare_pools": [
+   {
+    "PoolName": "Seals",
+    "RSO": "1",
+    "Stock": "2",
+    "NewSp": "1",
+    "ArriveEvery": "30.000000",
+    "ESO": "1",
+    "EmerTime": "5.000000",
+    "SLO": "0",
+    "Level": "0",
+    "Quan": "1",
+    "SLOTime": "24.000000",
+    "SpCost": "400.00",
+    "emerShipCost": "1.00"
+   }
+  ]
+ }
+}

@@ -2,10 +2,10 @@
 
 ``diff_models(a, b)`` reads two in-memory models (``RbdFile``, from a ``.rbd``
 or a ``.rbds`` alike -- the rows are the same) and reports their differences in
-friendly terms: elements added, removed, renamed or changed (parameters and
-settings), connections added, removed or changed, hierarchy moves, k-of-n
+friendly terms: elements added, removed, renamed or changed (parameters,
+settings and tags), connections added, removed or changed, hierarchy moves, k-of-n
 changes, and the rest of the model (system settings, rates, spare pools,
-resources, triggers, phases, project details).  It runs nothing; it is not the
+resources, triggers, phases, project details, targets, tag descriptions).  It runs nothing; it is not the
 results comparison (``compare_models``).
 
 Matching.  Elements are matched by name (within a kind; a hierarchy's own
@@ -502,10 +502,15 @@ class _Diff:
     only_a: list[_Elem] = field(default_factory=list)
     only_b: list[_Elem] = field(default_factory=list)
     tok: dict[tuple, int] = field(default_factory=dict)
+    tags_a: dict[str, list[str]] = field(init=False)
+    tags_b: dict[str, list[str]] = field(init=False)
     warnings: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
+        from raptor.core.tags import clean_tags
         self.sa, self.sb = _build_side(self.a), _build_side(self.b)
+        self.tags_a = clean_tags(getattr(self.a, "tags", None))
+        self.tags_b = clean_tags(getattr(self.b, "tags", None))
         for kind, *_ in _KINDS:
             ea = [e for e in self.sa.elems if e.kind == kind]
             eb = [e for e in self.sb.elems if e.kind == kind]
@@ -570,6 +575,15 @@ class _Diff:
                             "a": ta, "b": tb})
         return out
 
+    def tag_change(self, x: _Elem, y: _Elem) -> list[dict]:
+        ta, tb = (", ".join(sorted(tags.get(f"{_FORMULA_KIND[e.kind]}:{e.id}", []),
+                                   key=str.casefold)) or "(none)"
+                  for tags, e in ((self.tags_a, x), (self.tags_b, y)))
+        if ta == tb:
+            return []
+        return [{"field": "tags", "label": "Tags", "category": "project",
+                 "a": ta, "b": tb}]
+
     def element_changes(self, x: _Elem, y: _Elem) -> list[dict]:
         section = _SECTION_OF[x.kind]
         skip = {"ID", _NAME_COL[x.kind], *_parent_cols(section),
@@ -578,7 +592,8 @@ class _Diff:
         deps, dep_cols = self.dependency_change(section, x, y)
         plain = _plain_changes(section, x.row, y.row,
                                skip | consumed | dep_cols)
-        changes = [*dists, *deps, *plain, *self.formula_changes(x, y)]
+        changes = [*dists, *deps, *plain, *self.formula_changes(x, y),
+                   *self.tag_change(x, y)]
         return sorted(self.keep(changes), key=lambda c: (c["field"]))
 
     def parent_token(self, side: int, e: _Elem) -> tuple | None:
@@ -746,6 +761,10 @@ class _Diff:
         ma, mb = a.project_meta or {}, b.project_meta or {}
         pairs += [(f"project_meta.{k}", "project", ma.get(k), mb.get(k))
                   for k in sorted(set(ma) | set(mb))]
+        ta, tb = (getattr(m, "targets", None) or {} for m in (a, b))
+        pairs += [(f"targets.{k}", "project", ta.get(k), tb.get(k))
+                  for k in sorted(set(ta) | set(tb))]
+        pairs += _tag_pairs(a, b)
         changes = [{"field": f, "label": _label(f), "category": c,
                     "a": _show(x), "b": _show(y)}
                    for f, c, x, y in pairs if not _same(x, y)]
@@ -753,6 +772,26 @@ class _Diff:
 
 
 # -- helpers for _Diff -------------------------------------------------------
+
+def _tag_pairs(a: Any, b: Any) -> list[tuple[str, str, Any, Any]]:
+    """What differs about the tags themselves: which there are, and each
+    one's description and colour (how it looks, so ``layout``)."""
+    from raptor.core import tags as tg
+    names_a, names_b = set(tg.all_tags(a)), set(tg.all_tags(b))
+    pairs: list[tuple[str, str, Any, Any]] = []
+    for tag in sorted(names_a | names_b, key=lambda t: (t.casefold(), t)):
+        in_a, in_b = tag in names_a, tag in names_b
+        pairs += [
+            (f"tag.{tag}", "project", "present" if in_a else "",
+             "present" if in_b else ""),
+            (f"tag.{tag}.description", "project",
+             tg.tag_description(a, tag) if in_a else "",
+             tg.tag_description(b, tag) if in_b else "")]
+        if in_a and in_b:
+            pairs.append((f"tag.{tag}.colour", "layout",
+                          tg.tag_colour(a, tag), tg.tag_colour(b, tag)))
+    return pairs
+
 
 def _int(text: str) -> int | str:
     return int(text) if text.lstrip("-").isdigit() else text

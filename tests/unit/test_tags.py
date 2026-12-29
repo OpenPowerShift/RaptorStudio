@@ -137,6 +137,15 @@ def test_a_legacy_save_reports_tags_as_lost(rbd):
     assert "tag colours and descriptions" in lost
 
 
+def test_a_legacy_save_reports_targets_and_settings_as_lost(rbd):
+    from raptor.api.workspace import rbds_only_content
+    rbd.targets = {"capacity": 0.97}
+    rbd.currency = "€"
+    rbd.display_unit = "days"
+    lost = rbds_only_content(rbd)
+    assert {"result targets", "currency (€)", "display unit"} <= set(lost)
+
+
 def test_names_of_reads_each_kinds_name_column():
     rbd = load_rbds(MODEL)
     refs = set()

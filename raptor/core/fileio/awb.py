@@ -15,6 +15,7 @@ The CLI prints the report as a summary before it writes anything.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import struct
@@ -27,6 +28,7 @@ from typing import Any
 
 from raptor.core.atomic_io import atomic_write, atomic_write_text
 from raptor.core.fileio.rbd import RbdFile, RbdSection
+from raptor.core.fileio.typed import cell_truthy
 from raptor.core.units_conv import HOURS_PER_UNIT
 
 # ---------------------------------------------------------------------------
@@ -67,6 +69,13 @@ class AwbReport:
     notes: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     sidecar: str = ""
+    #: Why the sidecar beside an imported .awb was not used ("" when it was,
+    #: or when there is none). The text is also in ``warnings``.
+    sidecar_problem: str = ""
+
+    def reject_sidecar(self, problem: str) -> None:
+        self.sidecar_problem = problem
+        self.warnings.append(problem)
 
     @property
     def has_losses(self) -> bool:
@@ -103,6 +112,7 @@ class AwbReport:
             "notes": list(self.notes),
             "warnings": list(self.warnings),
             "sidecar": self.sidecar,
+            "sidecar_rejected": bool(self.sidecar_problem),
         }
 
     def summary_text(self) -> str:
@@ -425,13 +435,25 @@ _R_EXPO, _R_LOGNORM, _R_NORM, _R_WEIBULL, _R_NONE, _R_FIXED = 4, 7, 8, 15, 18, 1
 #: Blocks share a failure model only when these match as well as the laws.
 _FM_SHARED_FIELDS = (
     "usesPM", "PMFreq", "Dist", "Param1#3", "Param2#3", "Param3#3",
-    "PMRefresh", "PMSpare", "#Res1pmRep",
+    "PMRefresh", "PMSpare", "#Res1pmRep", "pmTriggered", "pmTrig",
     "SpType", "SparePoolName", "Quan", "Stock", "NewSp", "ArriveEvery",
     "EmerTime", "SpCost",
     "NumRes", "Resource1Name", "#Res1Rep")
 
+#: A block's rules for moving its PM; AWB has none of them.
+_PM_RULES = ("PMFailReset", "PMMisDefer", "PMReqDefer")
+
 #: An essentially infinite MTTF, used for a block AWB says never fails.
 _NEVER = 9.0e8
+
+
+#: An AWB project's costs are in its consequences and tasks, which are not
+#: imported: every block cost is 0, not RAPTOR's placeholder of 1.
+_NO_BLOCK_COSTS = dict.fromkeys((
+    "initial_cost", "running_cost", "standby_cost", "idle_cost",
+    "rep_hold_cost", "rep_per_time_cost", "rep_fixed_cost", "done_per_time",
+    "done_fixed", "pm_hold_cost", "pm_cost", "pm_fixed_cost",
+    "per_spare_cost", "emer_ship_cost"), 0.0)
 
 
 def _num(value: Any, default: float = 0.0) -> float:
@@ -576,237 +598,354 @@ def sidecar_path(path: str | Path) -> Path:
     return p.with_name(p.name + _SIDECAR_SUFFIX)
 
 
-def _sidecar_payload(rbd: RbdFile) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915
-    """The RAPTOR-only data an AWB file cannot carry, in one JSON object.
+def write_sidecar(awb_path: str | Path, rbd: RbdFile) -> Path:
+    """Write the RAPTOR model an ``.awb`` was exported from beside it.
 
-    The payload is deliberately separate from the .awb: it should never make
-    AWB validate or open a field it does not know.  Import reads it only when
-    the .awb beside it still has the hash recorded here.
+    The sidecar holds the whole model as an ``.rbds`` document, not a list of
+    the columns AWB lacks: the import then restores every setting, with the
+    model's own IDs, names and time unit, or nothing (see ``read_sidecar``).
     """
-    data: dict[str, Any] = {}
-    annotations = [dict(a) for a in (getattr(rbd, "annotations", None) or [])
-                   if _text(a.get("kind"), "text") != "text"]
-    if annotations:
-        data["annotations"] = annotations
-    if getattr(rbd, "rates", None):
-        data["rates"] = list(rbd.rates)
-    if getattr(rbd, "formulas", None):
-        data["formulas"] = dict(rbd.formulas)
-    triggers = _section_list(rbd, "TRIGGERS")
-    if triggers:
-        data["triggers"] = [dict(t) for t in triggers]
-    events = [dict(e) for e in _section_list(rbd, "EVENT_DATA")
-              if _text(e.get("ID")) not in ("", "0")]
-    if events:
-        data["events"] = events
-    if getattr(rbd, "out_of_service", None):
-        data["out_of_service"] = dict(rbd.out_of_service)
-    if getattr(rbd, "comments", None) or _section_list(rbd, "COMMENTS"):
-        data["comments"] = [dict(c) for c in _section_list(rbd, "COMMENTS")]
-    block_extras = {}
-    for b in _section_list(rbd, "BLOCK_DATA"):
-        if _text(b.get("ID")) in ("", "0"):
-            continue
-        # Keyed by name: the export writes the block name as the AWB Id,
-        # the import names the block from it, and apply_sidecar looks the
-        # block up by that name (the RAPTOR ID is renumbered on import).
-        bid = _text(b.get("blockName")) or _text(b.get("ID"))
-        extra = {k: b.get(k) for k in (
-            "DepType", "DepNum", "DepNothing", "DepIdle", "DepPM",
-            "DepFail", "DepPMThresh", "defDepStateIdle", "Phasing",
-            "SimStart", "AmtExhausted", "SBStress", "GDType", "GDRate",
-            "GDLimit", "_DutyCycle", "_StartAge", "_RestoreFactor",
-            "_RestoreType", "NonOperational", "usesPM", "PMFreq", "PMSpare",
-            "Dist", "Param1#3", "Param2#3", "Param3#3",
-            "initial", "Running", "standby", "idle", "repHold",
-            "repPerTime", "repFixed", "donePerTime", "doneFixed",
-            "pmHoldCost", "pmCost", "pmFixedCost", "perSpare",
-            "emerShipping")
-            if b.get(k) not in (None, "", "0", "0.000000")}
-        phases = {k: v for k, v in b.items() if k.startswith("P ")}
-        if phases:
-            extra["phases"] = phases
-        if extra:
-            block_extras[bid] = extra
-    if block_extras:
-        data["block_extras"] = block_extras
-    node_extras = {}
-    for n in _section_list(rbd, "NODE_DATA"):
-        nid = _text(n.get("ID"))
-        if nid in ("", "0"):
-            continue
-        extra = {k: n.get(k) for k in (
-            "Cold", "PR", "Autos", "k*", "Phases", "depNum", "depType",
-            "repCap", "repNA", "fullflow", "divFlow")
-            if n.get(k) not in (None, "", "0", "0.000000")}
-        phases = {k: v for k, v in n.items() if k.startswith("P")}
-        if phases:
-            extra["phases"] = phases
-        if extra:
-            node_extras[nid] = extra
-    if node_extras:
-        data["node_extras"] = node_extras
-    hier_extras = {}
-    for h in _section_list(rbd, "HIERARCHY_DATA"):
-        hid = _text(h.get("ID"))
-        if hid in ("", "0"):
-            continue
-        extra = {k: h.get(k) for k in ("Phs", "In", "Out")
-                 if h.get(k) not in (None, "", "0")}
-        if extra:
-            hier_extras[hid] = extra
-    if hier_extras:
-        data["hierarchy_extras"] = hier_extras
-    system = _system_row(rbd)
-    system_extra = {k: system.get(k) for k in (
-        "capacityAnalysis", "costAnalysis", "weakAnalysis", "flowGenerated",
-        "systemRedCost", "sysLostCost", "nodeAnalType", "GYthreshold",
-        "YRthreshold") if system.get(k) not in (None, "", "0")}
-    if system_extra:
-        data["system"] = system_extra
-    link_extras = []
-    for link in _section_list(rbd, "LINK_DATA"):
-        extra = {k: link.get(k) for k in (
-            "ColdPri", "AProb", "AutoTime", "ManTime", "CapPri",
-            "nomFlow", "MaxFlow") if link.get(k) not in (None, "", "0")}
-        if extra:
-            link_extras.append({"id": link.get("ID"), **extra})
-    if link_extras:
-        data["links"] = link_extras
-    for key in ("project_meta", "display_unit", "advisor", "debug", "view",
-                "link_grips", "flow_directions"):
-        value = getattr(rbd, key, None)
-        if value:
-            data[key] = value
-    pools = _section_list(rbd, "SPARE_POOL_DATA")
-    if pools:
-        data["spare_pools"] = [dict(p) for p in pools]
-    resources = _section_list(rbd, "RESOURCE_DATA")
-    if resources:
-        data["resources"] = [dict(r) for r in resources]
-    return data
-
-
-def write_sidecar(awb_path: str | Path, payload: dict[str, Any]) -> Path:
-    import hashlib
-    import json
+    from raptor.core.fileio.rbds import render_rbds
     target = Path(awb_path)
     doc = {
-        "schema": "raptor-awb-sidecar/1",
+        "schema": "raptor-awb-sidecar/2",
         "awb": target.name,
         "awb_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
-        "data": payload,
+        "model": json.loads(render_rbds(rbd)),
     }
     path = sidecar_path(target)
-    atomic_write_text(path, json.dumps(doc, indent=1, default=str) + "\n")
+    atomic_write_text(path, json.dumps(doc, indent=1) + "\n")
     return path
 
 
-def read_sidecar(awb_path: str | Path) -> dict[str, Any] | None:
-    import hashlib
-    import json
+def read_sidecar(awb_path: str | Path) -> tuple[dict[str, Any] | None, str]:
+    """``(document, problem)``: the sidecar beside *awb_path*, or why the one
+    that is there cannot be used ("" when there is none).
+
+    A sidecar belongs to the exact ``.awb`` it was written with. When the hash
+    differs the project was changed after the export (in AWB, for example),
+    and its values win: old RAPTOR values must not replace them.
+    """
     path = sidecar_path(awb_path)
     if not path.is_file():
-        return None
+        return None, ""
     try:
-        doc = json.loads(path.read_text())
-    except (OSError, ValueError):
-        return None
-    expected = doc.get("awb_sha256")
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return None, f"{path.name} was not used: it is not a readable sidecar"
+    if not isinstance(doc, dict) or not (
+            isinstance(doc.get("model"), dict) or isinstance(doc.get("data"), dict)):
+        return None, (f"{path.name} was not used: it holds no model data this "
+                      "RAPTOR Studio reads")
     actual = hashlib.sha256(Path(awb_path).read_bytes()).hexdigest()
-    if expected and expected != actual:
+    if doc.get("awb_sha256") != actual:
+        return None, (
+            f"{path.name} was not used: the .awb is not the file it was "
+            "written with, so the values in the .awb are kept. What AWB "
+            "cannot hold (costs, waits, flows, tags, rates) is not in this "
+            "model")
+    return doc, ""
+
+
+def _restore_from_sidecar(model: dict[str, Any], default_name: str,
+                          report: AwbReport) -> RbdFile | None:
+    """The model a sidecar holds, or None (with a warning) if unreadable."""
+    from raptor.core.fileio.rbds import parse_rbds
+    try:
+        rbd = parse_rbds(json.dumps(model), default_name=default_name)
+    except Exception as exc:  # noqa: BLE001 - a damaged file, of any shape
+        report.reject_sidecar(
+            f"the AWB sidecar was not used: its model cannot be read ({exc})")
         return None
-    return doc.get("data") if isinstance(doc.get("data"), dict) else None
+
+    def count(section: str) -> int:
+        return sum(1 for r in _section_list(rbd, section)
+                   if _text(r.get("ID")) not in ("", "0"))
+
+    report.counts.update(
+        blocks=count("BLOCK_DATA"), nodes=count("NODE_DATA"),
+        events=count("EVENT_DATA"), hierarchies=count("HIERARCHY_DATA"),
+        links=len(_section_list(rbd, "LINK_DATA")),
+        spares=len(_section_list(rbd, "SPARE_POOL_DATA")),
+        resources=len(_section_list(rbd, "RESOURCE_DATA")),
+        phases=len(_section_list(rbd, "PHASES")))
+    report.notes.append(
+        "the whole RAPTOR model was restored from the AWB sidecar: the .awb "
+        "is unchanged since RAPTOR Studio wrote it")
+    return rbd
 
 
-def apply_sidecar(doc: dict[str, Any], data: dict[str, Any],  # noqa: C901, PLR0912, PLR0915
-                  report: AwbReport) -> None:
-    """Put RAPTOR-only metadata back into the document before parse_rbds."""
-    if not data:
+# -- sidecars written before schema 2 ----------------------------------------
+#
+# They hold some Raptor 7 columns by section, raw and in the model's own time
+# unit, without the unit. IDs are the RAPTOR ones, but the import renumbers.
+# So a value is restored only where its element and its unit are certain; the
+# report names the rest.
+
+#: Block, link and spare-pool columns that hold a time.
+_V1_TIMES = frozenset({"_StartAge", "AutoTime", "ManTime", "ArriveEvery",
+                       "EmerTime", "SLOTime"})
+_BLOCK_COSTS = ("initial", "Running", "standby", "idle", "repHold",
+                "repPerTime", "repFixed", "donePerTime", "doneFixed",
+                "pmHoldCost", "pmCost", "pmFixedCost", "perSpare",
+                "emerShipping")
+#: Columns that hold a cost per unit of time.
+_COSTS_PER_TIME = frozenset({"Running", "standby", "idle", "repHold",
+                             "repPerTime", "donePerTime", "pmHoldCost",
+                             "pmCost", "systemRedCost", "sysLostCost",
+                             "PerTimeUnit"})
+_V1_BLOCK_COLUMNS = (
+    "DepNothing", "DepIdle", "DepPM", "DepFail", "DepPMThresh",
+    "defDepStateIdle", "SimStart", "AmtExhausted", "SBStress", "GDType",
+    "GDRate", "GDLimit", "_DutyCycle", "_StartAge", "_RestoreFactor",
+    "_RestoreType", *_BLOCK_COSTS)
+
+
+def _v1_hours_factor(data: dict[str, Any],
+                     tables: dict[str, AwbTable]) -> float | None:
+    """Hours per model time unit, from a time that is in both files."""
+    ratios: list[float] = []
+    for row, spare in zip(data.get("spare_pools") or [], _rows(tables, "Spares")):
+        ratios.append(_num(spare.get("LogisticDelayLevel2"))
+                      / (_num(row.get("ArriveEvery")) or math.inf))
+    intervals = {_int(t.get("FailureModel"), -1): _num(t.get("TaskInterval"))
+                 for t in _rows(tables, "FailureModelScheduledTasks")}
+    blocks = [b for b in _rows(tables, "RbdBlocks") if not _int(b.get("Super"))]
+    extras = list((data.get("block_extras") or {}).values())
+    if len(extras) == len(blocks):
+        for extra, block in zip(extras, blocks):
+            if _int(extra.get("usesPM")):
+                ratios.append(intervals.get(_int(block.get("FailureModel"), -1), 0.0)
+                              / (_num(extra.get("PMFreq")) or math.inf))
+    for ratio in ratios:
+        for hours in HOURS_PER_UNIT.values():
+            if math.isclose(ratio, hours, rel_tol=1e-6):
+                return hours
+    return None
+
+
+@dataclass
+class _V1Merge:
+    """Puts raw columns of a schema-1 sidecar on imported elements."""
+
+    factor: float | None
+    #: what was not restored -> how many
+    skipped: dict[str, int] = field(default_factory=dict)
+
+    def skip(self, what: str, count: int = 1) -> None:
+        if count:
+            self.skipped[what] = self.skipped.get(what, 0) + count
+
+    def put(self, target: dict[str, Any], section: str, column: str,
+            value: Any) -> None:
+        """Set one Raptor 7 column, in the import's hours."""
+        from raptor.core.fileio.rbds import _MAPS
+        if isinstance(value, (dict, list)):
+            raise TypeError(f"{column} is not a single value")
+        if column in _V1_TIMES or column in _COSTS_PER_TIME:
+            number = _num(value)
+            if number and self.factor is None:
+                self.skip("times and costs per time (the sidecar does not "
+                          "say the model's time unit)")
+                return
+            if number and self.factor != 1.0:
+                scale = self.factor or 1.0
+                value = repr(number * scale if column in _V1_TIMES
+                             else number / scale)
+        for friendly, col in _MAPS[section].items():
+            if col == column:
+                target.pop(friendly, None)      # it would win over `legacy`
+        target.setdefault("legacy", {})[column] = _text(value)
+
+
+def _v1_blocks(doc: dict[str, Any], data: dict[str, Any],
+               merge: _V1Merge) -> None:
+    blocks = doc["elements"]["blocks"]
+    extras = data.get("block_extras") or {}
+    if len(extras) != len(blocks):
+        # Two blocks of one name shared an entry.
+        merge.skip("block settings and costs", len(extras))
         return
-    if data.get("annotations"):
-        doc.setdefault("annotations", []).extend(data["annotations"])
-        report.notes.append(
-            f"{len(data['annotations'])} non-text annotation(s) restored "
-            "from the AWB sidecar")
-    for key in ("rates", "formulas", "triggers", "out_of_service",
-                "project_meta", "display_unit", "advisor", "debug", "view",
-                "link_grips", "flow_directions"):
+    for block, extra in zip(blocks, extras.values()):
+        for column in _V1_BLOCK_COLUMNS:
+            # The old writer left out what was 0 (RAPTOR Studio's own "_"
+            # columns also when they were not set).
+            if column in extra or not column.startswith("_"):
+                merge.put(block, "BLOCK_DATA", column, extra.get(column, "0"))
+        if _text(extra.get("DepType"), "None") not in ("", "None"):
+            merge.skip("block dependencies")
+        block["pm_spare"] = _text(extra.get("PMSpare")) == "1"
+        if _int(extra.get("usesPM")) and merge.factor == 1.0:
+            block["pm_duration_dist"] = _int(extra.get("Dist"), _R_FIXED)
+            block["pm_params"] = [_num(extra.get(f"Param{n}#3")) for n in (1, 2, 3)]
+        if _int(extra.get("Phasing")):
+            block["uses_phasing"] = True
+            block.setdefault("legacy", {}).update(extra.get("phases") or {})
+
+
+def _v1_nodes(doc: dict[str, Any], data: dict[str, Any],
+              tables: dict[str, AwbTable], merge: _V1Merge) -> None:
+    """Node settings: written in file order, as the ``.awb`` rows were."""
+    extras = data.get("node_extras") or {}
+    if len(extras) != _has_rows(tables, "RbdNodes"):
+        merge.skip("node settings", len(extras))
+        return
+    for node, extra in zip(doc["elements"]["nodes"], extras.values()):
+        # The old writer filed every column that starts with "P" under
+        # `phases`, and left a flag out when it was 0.
+        cells = {**dict.fromkeys(("fullflow", "divFlow", "Autos", "repNA"), "0"),
+                 **extra, **(extra.get("phases") or {})}
+        for column, value in cells.items():
+            if column not in ("phases", "depNum", "depType"):
+                merge.put(node, "NODE_DATA", column, value)
+        if _text(extra.get("depType"), "None") not in ("", "None"):
+            merge.skip("node dependencies")
+
+
+def _v1_links(doc: dict[str, Any], data: dict[str, Any],
+              tables: dict[str, AwbTable], merge: _V1Merge) -> bool:
+    """Flows and switching, in file order; True when they were restored."""
+    links = data.get("links") or []
+    if len(links) != _has_rows(tables, "RbdConnections"):
+        merge.skip("link flows and switching", len(links))
+        return False
+    by_id = {link["id"]: link for link in doc["links"]}
+    for number, extra in enumerate(links, 1):
+        for column in ("ColdPri", "AProb", "AutoTime", "ManTime", "CapPri",
+                       "nomFlow", "MaxFlow"):
+            if number in by_id:
+                merge.put(by_id[number], "LINK_DATA", column,
+                          extra.get(column, "0"))
+    return bool(links)
+
+
+def _v1_named(doc: dict[str, Any], data: dict[str, Any],
+              merge: _V1Merge) -> None:
+    """Spare pools, resources, triggers and comments, matched by name."""
+    for key, section in (("spare_pools", "SPARE_POOL_DATA"),
+                         ("resources", "RESOURCE_DATA")):
+        by_name = {p["name"]: p for p in doc[key]}
+        for row in data.get(key) or []:
+            target = by_name.get(_safe_id(_text(row.get("PoolName")), 20))
+            for column, value in row.items():
+                if target is not None and column != "PoolName":
+                    merge.put(target, section, column, value)
+    triggers = data.get("triggers") or []
+    if merge.factor == 1.0:
+        doc["triggers"] = [
+            {"name": _text(t.get("TriggerName")),
+             "legacy": {k: _text(v) for k, v in t.items() if k != "TriggerName"}}
+            for t in triggers]
+    else:
+        merge.skip("triggers", len(triggers))
+    for old in data.get("comments") or []:
+        if _text(old.get("Type")) == "EndOfFile":
+            continue
+        name = _safe_id(_text(old.get("Name")), 20)
+        same = [c for c in doc["comments"] if c["name"] == name
+                and c["type"].startswith(_text(old.get("Type"), "?"))]
+        if len(same) == 1:
+            same[0]["text"] = _text(old.get("Comment"))
+        else:
+            merge.skip("comments")
+
+
+def _v1_references(doc: dict[str, Any], data: dict[str, Any],
+                   merge: _V1Merge) -> None:
+    """What names elements by RAPTOR ID. Node IDs are in the sidecar; a
+    block's or a hierarchy's is not, so what refers to one stays out."""
+    node_ids = {old: node["id"] for old, node in
+                zip(data.get("node_extras") or {}, doc["elements"]["nodes"])}
+    if merge.factor == 1.0:
+        doc["rates"] = list(data.get("rates") or [])
+        formulas = doc.setdefault("formulas", {})
+        for key, record in (data.get("formulas") or {}).items():
+            kind, _, rest = key.partition(":")
+            old, _, column = rest.partition(":")
+            if kind == "node" and old in node_ids:
+                formulas[f"node:{node_ids[old]}:{column}"] = record
+            else:
+                merge.skip("formula links (the numbers stay)")
+    else:
+        merge.skip("rates and formula links (the numbers stay)",
+                   len(data.get("rates") or []) + len(data.get("formulas") or {}))
+    for shape in data.get("annotations") or []:
+        if _int(shape.get("parent")):
+            merge.skip("annotations inside hierarchies")
+        else:
+            doc["annotations"].append(
+                {k: v for k, v in shape.items() if k != "anchor"})
+    merge.skip("phase schedules of hierarchies", sum(
+        1 for h in (data.get("hierarchy_extras") or {}).values() if h.get("Phs")))
+    for key, what in (("events", "failure events"),
+                      ("link_grips", "link routing points"),
+                      ("flow_directions", "flow directions")):
+        merge.skip(what, len(data.get(key) or ()))
+    merge.skip("dismissed Advisor findings",
+               len((data.get("advisor") or {}).get("ignored") or ()))
+    merge.skip("breakpoints and watches", 1 if data.get("debug") else 0)
+
+
+def _merged_with_v1(doc: dict[str, Any], data: dict[str, Any],
+                    tables: dict[str, AwbTable], report: AwbReport,
+                    default_name: str) -> RbdFile | None:
+    """The imported document with a schema-1 sidecar, or None (with a
+    warning, and *doc* as it was) when the sidecar is damaged."""
+    from raptor.core.fileio.rbds import parse_rbds
+    merged = copy.deepcopy(doc)
+    trial = AwbReport(report.direction, report.source, report.target)
+    try:
+        _apply_v1_sidecar(merged, data, tables, trial)
+        rbd = parse_rbds(json.dumps(merged), default_name=default_name)
+    except Exception:  # noqa: BLE001 - a damaged file, of any shape
+        report.reject_sidecar(
+            "the AWB sidecar was not used: its data is damaged, so the "
+            "values in the .awb are kept")
+        return None
+    report.notes += trial.notes
+    report.warnings += trial.warnings
+    return rbd
+
+
+def _apply_v1_sidecar(doc: dict[str, Any], data: dict[str, Any],
+                      tables: dict[str, AwbTable], report: AwbReport) -> None:
+    """Merge a schema-1 sidecar into the imported document."""
+    merge = _V1Merge(_v1_hours_factor(data, tables))
+    _v1_blocks(doc, data, merge)
+    _v1_nodes(doc, data, tables, merge)
+    flows = _v1_links(doc, data, tables, merge)
+    _v1_named(doc, data, merge)
+    merge.skip("lead times of spares held for one block (the old .awb has "
+               "two times added)", _has_rows(tables, "Spares")
+               - len(data.get("spare_pools") or []))
+    _v1_references(doc, data, merge)
+    system = data.get("system") or {}
+    analyses = doc["experiment"].setdefault("analyses", [])
+    for column, name in (("capacityAnalysis", "capacity"),
+                         ("costAnalysis", "cost"), ("weakAnalysis", "weak")):
+        if _text(system.get(column)) in ("", "0"):
+            continue
+        if name == "capacity" and not flows:
+            merge.skip("capacity analysis (the flows are missing)")
+        else:
+            analyses.append(name)
+    if system:
+        system = {**dict.fromkeys(("flowGenerated", "systemRedCost",
+                                   "sysLostCost"), "0"), **system}
+    for column in ("flowGenerated", "systemRedCost", "sysLostCost",
+                   "nodeAnalType", "GYthreshold", "YRthreshold"):
+        if column in system:
+            merge.put(doc["system"], "SYSTEM_DATA", column, system[column])
+    for key in ("project_meta", "display_unit", "view"):
         if data.get(key):
             doc[key] = data[key]
-    if data.get("system"):
-        system = data["system"]
-        doc.setdefault("system", {}).update(
-            {k: v for k, v in system.items()
-             if k not in ("capacityAnalysis", "costAnalysis", "weakAnalysis")})
-        analyses = doc.setdefault("experiment", {}).setdefault("analyses", [])
-        for flag, name in (("capacityAnalysis", "capacity"),
-                           ("costAnalysis", "cost"),
-                           ("weakAnalysis", "weak")):
-            value = system.get(flag)
-            if value not in (None, "", "0", 0) and name not in analyses:
-                analyses.append(name)
-    if data.get("comments"):
-        existing = doc.get("comments") or []
-        existing.extend(data["comments"])
-        doc["comments"] = existing
-    blocks = {(b.get("name") or str(b.get("id"))): b
-              for b in doc.get("elements", {}).get("blocks", [])}
-    for bid, extra in (data.get("block_extras") or {}).items():
-        target = blocks.get(bid)
-        if target is None:
-            continue
-        for key, value in extra.items():
-            if key == "phases":
-                target["uses_phasing"] = True
-                target.setdefault("legacy", {}).update(value)
-            elif key == "PMSpare":
-                # The import leaves AWB PM off the spare pool; a RAPTOR
-                # model's own setting comes back from the sidecar.
-                target["pm_spare"] = str(value) == "1"
-            elif key not in target:
-                target[key] = value
-    for nid, extra in (data.get("node_extras") or {}).items():
-        for node in doc.get("elements", {}).get("nodes", []):
-            if (node.get("name") or str(node.get("id"))) == nid:
-                for key, value in extra.items():
-                    if key == "phases":
-                        node["uses_phasing"] = True
-                        node.setdefault("legacy", {}).update(value)
-                    elif key not in node:
-                        node[key] = value
-                break
-    for hid, extra in (data.get("hierarchy_extras") or {}).items():
-        for hier in doc.get("elements", {}).get("hierarchies", []):
-            if (hier.get("name") or str(hier.get("id"))) == hid:
-                for key, value in extra.items():
-                    if key == "Phs":
-                        hier["uses_phasing"] = True
-                        hier.setdefault("legacy", {})["Phs"] = value
-                    elif key not in hier:
-                        hier[key] = value
-                break
-    if data.get("spare_pools"):
-        by_name = {p.get("name"): p for p in doc.get("spare_pools", [])}
-        for row in data["spare_pools"]:
-            name = row.get("PoolName") or row.get("name")
-            if name and name in by_name:
-                # Keep the imported values; restore only fields RAPTOR has.
-                for key in ("rso", "stock", "new_spares", "arrive_every",
-                            "eso", "emer_time", "slo", "level", "quantity",
-                            "slo_time", "spare_cost", "emer_ship_cost"):
-                    if key in row:
-                        by_name[name][key] = row[key]
-    if data.get("resources"):
-        by_name = {r.get("name"): r for r in doc.get("resources", [])}
-        for row in data["resources"]:
-            name = row.get("PoolName") or row.get("name")
-            if name and name in by_name:
-                for key in ("num_in", "spare_cost", "fixed_per_use",
-                            "per_time_unit", "phases"):
-                    if key in row:
-                        by_name[name][key] = row[key]
     report.notes.append("AWB sidecar merged with the imported model")
+    if merge.skipped:
+        report.warnings.append(
+            "the AWB sidecar was written by an older RAPTOR Studio and could "
+            "not restore: " + ", ".join(f"{what}: {n}" for what, n in
+                                        sorted(merge.skipped.items()))
+            + "; export the original model again to keep them")
 
 
 # ---------------------------------------------------------------------------
@@ -889,7 +1028,7 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
     src = source or getattr(rbd, "file_name", "") or "model"
     dest = str(path)
     report = AwbReport("rbds-to-awb", src, dest)
-    side_payload = _sidecar_payload(rbd)
+    original = rbd
 
     # RAPTOR's out-of-service what-if is ordinary effective model data: a cut
     # block starts failed with no repair, a linked block never fails.  Apply
@@ -1211,6 +1350,7 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
     pm_duration_by_fm: dict[int, float] = {}
     pm_sub_by_fm: dict[int, int] = {}
     pm_lossy = 0
+    triggered_kept = triggered_lost = 0
     for b in blocks:
         if not _int(b.get("usesPM"), 0):
             continue
@@ -1218,9 +1358,17 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
         fm_idx = fm_index_for_block.get(bid)
         if fm_idx is None:
             continue
+        triggered = cell_truthy(b.get("pmTriggered"))
+        if triggered:
+            pm_freq = _trigger_interval(rbd, b)
+            if pm_freq is None:
+                triggered_lost += 1
+                continue
+            triggered_kept += 1
+        else:
+            pm_freq = _num(b.get("PMFreq"), 100.0)
         if fm_idx in pm_task_by_fm:
             continue        # a block sharing this model: same PM, written once
-        pm_freq = _num(b.get("PMFreq"), 100.0)
         if pm_freq <= 0:
             pm_lossy += 1
             continue
@@ -1249,7 +1397,9 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
             WeibullSet=-1, Distribution=2, OperationalCost=0.0,
             TaskGroup=-1, SecondaryActionTask=1,
             TaskDuration=pm_duration_by_fm[fm_idx], RampTime=0.0,
-            TaskInterval=pm_freq * factor, FixedInterval=0, Offset=0.0,
+            # A trigger fires by the calendar, not by the block's running time.
+            TaskInterval=pm_freq * factor, FixedInterval=int(triggered),
+            Offset=0.0,
             MinimumAge=0.0, OutedDuringMaintenance=1, PfInterval=0.0,
             PfStd=0.0, DetectionP=1.0, PfDistribution=0,
             OptimizationInitialInterval=730.0,
@@ -1259,37 +1409,45 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
             OptimizationCostBenefit=0.0, OptimizationCbr=1.0,
             OptimizationQBenefit=0.0, OptimizationQbr=1.0))
 
-    # Spares: RAPTOR's spare pool is AWB's level-1 stock.  Level-2 is not
-    # populated; a stock-out waits the RAPTOR emergency time as AWB's
-    # level-3 lead time.
+    # Spares: RAPTOR's spare pool is AWB's level-1 stock.  AWB adds the
+    # three delays on the way from level 3 to the task, so the one RAPTOR
+    # lead time goes in level 3 and the others stay 0.
     spare_rows: list[dict[str, Any]] = []
     spare_index: dict[str, int] = {}
     corr_spare_rows: list[dict[str, Any]] = []
     custom_spare_count = 0
 
-    def add_spare(name: str, description: str, stock: int, new_spares: int,
-                  arrive: float, emer: float, cost: float) -> int:
+    supply_losses: dict[tuple[str, str, str], int] = {}
+
+    def add_spare(name: str, description: str, held: dict[str, Any],
+                  cost: float, shipping: float) -> int:
+        """One AWB spare from a pool's or a custom block's sparing columns."""
         key = name
         if key in spare_index:
             return spare_index[key]
         idx = len(spare_rows)
         spare_index[key] = idx
+        lead, losses = _awb_lead_time(held)
+        for loss in losses:
+            supply_losses[loss] = supply_losses.get(loss, 0) + 1
         spare_rows.append(_row(
             "Spares", Id=_unique(name, used_ids), Description=description,
-            Type=-1, UnitCost=max(0.0, cost), CapacityLevel1=max(0, stock),
+            Type=-1, UnitCost=max(0.0, cost),
+            CapacityLevel1=max(0, _int(held.get("Stock"), 0)),
             CapacityLevel2=0, LogisticDelayLevel1=0.0,
-            LogisticDelayLevel2=max(0.0, arrive),
-            LogisticDelayLevel3=max(0.0, emer),
-            MinimumReorderQuantity=max(1, new_spares), Guid=_guid()))
+            LogisticDelayLevel2=0.0,
+            LogisticDelayLevel3=_NEVER if lead is None else lead * factor,
+            MinimumReorderQuantity=(max(1, _int(held.get("Quan"), 1))
+                                    if cell_truthy(held.get("SLO")) else 1),
+            TransportationCostLevel2=(max(0.0, shipping)
+                                      if cell_truthy(held.get("ESO")) else 0.0),
+            Guid=_guid()))
         return idx
 
     for pool in _section_list(rbd, "SPARE_POOL_DATA"):
         add_spare(_text(pool.get("PoolName"), "Spare"),
-                  _text(pool.get("PoolName"), "Spare"),
-                  _int(pool.get("Stock"), 0), _int(pool.get("NewSp"), 1),
-                  _num(pool.get("ArriveEvery"), 720.0) * factor,
-                  _num(pool.get("EmerTime"), 24.0) * factor,
-                  _num(pool.get("SpCost"), 1.0))
+                  _text(pool.get("PoolName"), "Spare"), pool,
+                  _num(pool.get("SpCost")), _num(pool.get("emerShipCost")))
 
     spared_fms: set[int] = set()
     for b in blocks:
@@ -1312,16 +1470,12 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
             # Custom: one AWB spare per block, named after the block.
             custom_spare_count += 1
             spare_i = add_spare(
-                f"{bid}_Spare", f"Spares held for {bid}",
-                _int(b.get("Stock"), 0), _int(b.get("NewSp"), 1),
-                _num(b.get("ArriveEvery"), 720.0) * factor,
-                _num(b.get("EmerTime"), 24.0) * factor,
-                _num(b.get("SpCost"), 1.0))
-        qty = max(1, _int(b.get("Quan"), 1))
+                f"{bid}_Spare", f"Spares held for {bid}", b,
+                _num(b.get("perSpare")), _num(b.get("emerShipping")))
         spared_fms.add(fm_idx)
         corr_spare_rows.append(_row(
             "FailureModelCorrTaskSpares", FailureModel=fm_idx, SubIndex=0,
-            Spare=spare_i, Quantity=qty, ExternalReference=""))
+            Spare=spare_i, Quantity=1, ExternalReference=""))
         if _int(b.get("PMSpare"), 0) and fm_idx in pm_sub_by_fm:
             sched_spare_rows.append(_row(
                 "FailureModelSchedTaskSpares", FailureModel=fm_idx,
@@ -1340,9 +1494,10 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
         labor_index[name] = idx
         labor_rows.append(_row(
             "Labor", Id=_unique(name, used_ids), Description=name, Type=-1,
-            CostRate=max(0.0, _num(res.get("PerTimeUnit"), 1.0)),
-            CorrectiveCalloutCost=max(0.0, _num(res.get("FixedPerUse"), 1.0)),
-            ScheduledCalloutCost=max(0.0, _num(res.get("FixedPerUse"), 1.0)),
+            # RAPTOR's rate is per model time unit, AWB's per hour.
+            CostRate=max(0.0, _num(res.get("PerTimeUnit"))) / factor,
+            CorrectiveCalloutCost=max(0.0, _num(res.get("FixedPerUse"))),
+            ScheduledCalloutCost=max(0.0, _num(res.get("FixedPerUse"))),
             CorrectiveLogisticDelay=0.0,
             NoAvailable=max(1, _int(res.get("NumIn"), 1)), Guid=_guid()))
     staffed_fms: set[int] = set()
@@ -1359,26 +1514,28 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
                 "model; no AWB labour row was written")
             continue
         task_duration = float(task_rows[fm_idx].get("TaskDuration", 0.0))
-        qty = max(1, _int(b.get("#Res1Rep"), 1))
+        # A task that needs nobody has no labour row.
+        qty, pm_qty = _int(b.get("#Res1Rep"), 1), _int(b.get("#Res1pmRep"), 1)
         staffed_fms.add(fm_idx)
-        corr_labor_rows.append(_row(
-            "FailureModelCorrTaskLabor", FailureModel=fm_idx, SubIndex=0,
-            Labor=labor_index[name], ActiveTime=task_duration,
-            SetToTaskDuration=0, Quantity=qty, ExternalReference=""))
-        if _int(b.get("usesPM"), 0) and fm_idx in pm_sub_by_fm:
+        if qty > 0:
+            corr_labor_rows.append(_row(
+                "FailureModelCorrTaskLabor", FailureModel=fm_idx, SubIndex=0,
+                Labor=labor_index[name], ActiveTime=task_duration,
+                SetToTaskDuration=0, Quantity=qty, ExternalReference=""))
+        if pm_qty > 0 and _int(b.get("usesPM"), 0) and fm_idx in pm_sub_by_fm:
             sched_labor_rows.append(_row(
                 "FailureModelSchedTaskLabor", FailureModel=fm_idx,
                 SubIndex=pm_sub_by_fm[fm_idx], SecondarySubIndex=0,
                 Labor=labor_index[name],
                 ActiveTime=pm_duration_by_fm.get(fm_idx, 0.0),
                 SetToTaskDuration=0,
-                Quantity=max(1, _int(b.get("#Res1pmRep"), 1)),
-                ExternalReference=""))
+                Quantity=pm_qty, ExternalReference=""))
 
     # Phases: durations transfer; per-block AWB rules are reproduced for the
     # Active/Cut/Linked status RAPTOR stores in its phase columns.
     phase_rows: list[dict[str, Any]] = []
     phase_index_by_num: dict[int, int] = {}
+    random_phases = 0
     for p in _section_list(rbd, "PHASES"):
         num = _int(p.get("Num"), len(phase_rows) + 1)
         dist = _int(p.get("Dist"), _R_FIXED)
@@ -1389,9 +1546,7 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
         else:
             mean = _dist_mean(dist, params)
             duration = mean if mean is not None else params[0]
-            report.notes.append(
-                f"phase {_text(p.get('PhaseName'), str(num))} had a "
-                f"{_raptor_dist_name(dist)} duration; AWB uses its mean")
+            random_phases += 1
         phase_index_by_num[num] = len(phase_rows)
         phase_rows.append(_row(
             "Phases", Id=_unique(_text(p.get("PhaseName"), f"Phase {num}"),
@@ -1496,12 +1651,18 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
             tables[name] = AwbTable(name, _SCHEMA[name], rows)
     if write:
         write_awb(dest, tables)
-        if sidecar and side_payload:
-            side_path = write_sidecar(dest, side_payload)
+        if sidecar:
+            side_path = write_sidecar(dest, original)
             report.sidecar = str(side_path)
             report.notes.append(
-                f"RAPTOR-only metadata preserved in {side_path.name}; "
-                "import it beside the .awb to restore it")
+                f"the whole RAPTOR model is kept in {side_path.name}; "
+                "keep it beside the .awb to restore the model on import")
+    if not sidecar and sidecar_path(dest).is_file():
+        report.warnings.append(
+            f"{sidecar_path(dest).name} from an earlier export is beside the "
+            ".awb and was not changed. It holds a RAPTOR model, and an import "
+            "of the new .awb does not use it: delete it if you do not need "
+            "it, and do not send it by mistake")
 
     if orphans:
         report.warnings.append(
@@ -1548,6 +1709,17 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
                    "one fixed-duration PM per failure model is written; "
                    "extra tasks and random PM durations are simplified",
                    kind="partial")
+    report.add("triggered PM", triggered_kept,
+               "written at the trigger's fixed interval; the trigger's "
+               "initially used time is not carried", kind="partial")
+    report.add("triggered PM without a fixed interval", triggered_lost,
+               "the trigger is missing, fires once or fires at random times; "
+               "no PM was written")
+    report.add("random phase durations", random_phases,
+               "AWB phases have a fixed duration; the mean was written",
+               kind="substituted")
+    for (feature, detail, kind), count in supply_losses.items():
+        report.add(feature, count, detail, kind=kind)
     if custom_spare_count:
         report.notes.append(
             f"{custom_spare_count} block-owned spare stock(s) became "
@@ -1570,6 +1742,123 @@ def export_awb(rbd: RbdFile, path: str | Path, *,  # noqa: C901, PLR0912, PLR091
     return report
 
 
+def _awb_lead_time(held: dict[str, Any]
+                   ) -> tuple[float | None, list[tuple[str, str, str]]]:
+    """(lead time, losses) of one RAPTOR spare stock, for AWB.
+
+    AWB knows one way to resupply: each spare used is replaced from level 3,
+    and a stock-out waits for the same delay.  RAPTOR has three ways
+    (scheduled orders, orders at a stock level, emergency orders), each on or
+    off with its own time; an order that is off has a time that means
+    nothing.  The lead time is None when no order is on: the stock is never
+    refilled.  A loss is ``(feature, detail, kind)``.
+    """
+    stock = max(0, _int(held.get("Stock"), 0))
+    routine, at_level, emergency = (
+        cell_truthy(held.get(col)) for col in ("RSO", "SLO", "ESO"))
+    level_time = max(0.0, _num(held.get("SLOTime")))
+    emergency_time = max(0.0, _num(held.get("EmerTime")))
+    losses = []
+    if routine:
+        losses.append((
+            "scheduled spare orders",
+            "AWB has no spares that arrive at fixed intervals"
+            + ("" if at_level or emergency else
+               "; the lead time was left at 0, so AWB never waits for a "
+               "spare: set the level 3 delay in AWB"), "dropped"))
+    if at_level and stock:
+        if (_int(held.get("Level")), _int(held.get("Quan"), 1)) != (stock - 1, 1):
+            losses.append((
+                "spare reorder level and quantity",
+                "AWB replaces each spare as it is used", "partial"))
+        if emergency and emergency_time != level_time:
+            losses.append((
+                "emergency spare lead time",
+                "AWB has one lead time per spare; the stock-level order's "
+                "time was written", "partial"))
+        return level_time, losses
+    if emergency:
+        if stock:
+            losses.append((
+                "spare stock without reordering",
+                "RAPTOR orders only when the stock is out; AWB replaces each "
+                "spare as it is used", "partial"))
+        elif at_level:
+            losses.append((
+                "stock-level orders after an emergency order",
+                "RAPTOR builds up a stock with them once the first spare has "
+                "arrived; AWB holds the stock at 0 and waits the emergency "
+                "lead time for every spare", "partial"))
+        return emergency_time, losses
+    # An order at a stock level follows a spare taken from the stock, so an
+    # empty stock never makes one: only scheduled spares start it.
+    if at_level and routine:
+        return level_time, losses
+    if routine:
+        return 0.0, losses
+    losses.append((
+        "spare stock that is never refilled",
+        "exported with a lead time of 9e8 hours", "substituted"))
+    return None, losses
+
+
+def _trigger_interval(rbd: RbdFile, block: dict[str, Any]) -> float | None:
+    """The time between a triggered block's PMs, when it is always the same:
+    its trigger repeats after a fixed time.  Otherwise None."""
+    name = _text(block.get("pmTrig")).casefold()
+    trigger = next((t for t in _section_list(rbd, "TRIGGERS")
+                    if _text(t.get("TriggerName")).casefold() == name), None)
+    if (trigger is None or not cell_truthy(trigger.get("Repeats"))
+            or _int(trigger.get("Dist"), _R_FIXED) != _R_FIXED):
+        return None
+    interval = _num(trigger.get("Param1"))
+    return interval if interval > 0 else None
+
+
+def _phase_stresses(row: dict[str, Any]) -> dict[str, str]:
+    """The phase cells of a block whose stress AWB does not get, each with
+    the cell that says what AWB does: normal stress, or out of the logic."""
+    plain = {"A": "A: 1.000", "C": "C: 1.000", "L": "L: 0.000"}
+    out: dict[str, str] = {}
+    if not _int(row.get("Phasing"), 0):
+        return out
+    for col, cell in row.items():
+        if not (col.startswith("P ") and col[2:].isdigit()):
+            continue
+        status, _, stress = _text(cell).partition(":")
+        want = plain.get(status.strip().upper())
+        if want is not None and _num(stress) != _num(want[2:]):
+            out[col] = want
+    return out
+
+
+def _has_used_life(row: dict[str, Any]) -> bool:
+    """Whether a block starts a run other than up and unused."""
+    return (_int(row.get("SimStart"), 3) != 3
+            or _num(row.get("AmtExhausted")) != 0.0)
+
+
+def _normalize_spares(held: dict[str, Any]) -> bool:
+    """Replace the orders AWB cannot hold by the ones the `.awb` describes:
+    one for one, with one lead time.  True when that changed the stock."""
+    lead, losses = _awb_lead_time(held)
+    if not losses:
+        return False
+    stock = max(0, _int(held.get("Stock"), 0))
+    want = {"RSO": "0", "SLO": "0", "ESO": "0"}
+    if lead is not None:
+        # The engine needs a lead time above 0.
+        time = f"{max(1e-6, lead):.6f}"
+        if stock:
+            want.update(SLO="1", Level=str(stock - 1), Quan="1", SLOTime=time)
+        else:
+            want.update(ESO="1", EmerTime=time)
+    changed = any(_num(held.get(col)) != _num(value)
+                  for col, value in want.items())
+    held.update(want)
+    return changed
+
+
 def _has_repair_wait(row: dict[str, Any]) -> bool:
     """Whether a block waits before or after its repair (a pre- or
     post-LDT that is not a fixed 0)."""
@@ -1589,7 +1878,32 @@ def _clear_repair_waits(row: dict[str, Any]) -> None:
         row[f"Param{n}#1"] = row[f"Param{n}#2"] = "0.000000"
 
 
-def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
+def _normalize_pm(rbd: RbdFile, row: dict[str, Any],
+                  actions: list[str]) -> None:
+    """Make a block's PM the plain interval task that the `.awb` holds."""
+    if cell_truthy(row.get("pmTriggered")):
+        interval = _trigger_interval(rbd, row)
+        if interval is None:
+            row["usesPM"] = "0"
+            actions.append("triggered PM without a fixed interval -> no PM")
+            return
+        row["PMFreq"] = f"{interval:.6f}"
+        actions.append("triggered PM -> PM at the trigger's interval")
+    dist = _int(row.get("Dist"), _R_FIXED)
+    if dist != _R_FIXED:
+        params = [_num(row.get(f"Param{n}#3")) for n in (1, 2, 3)]
+        mean = _dist_mean(dist, params)
+        row.update({"Dist": str(_R_FIXED),
+                    "Param1#3": f"{params[0] if mean is None else mean:.6f}",
+                    "Param2#3": "0.000000", "Param3#3": "0.000000"})
+        actions.append("random PM duration -> fixed mean")
+    if (_num(row.get("PMStaggerTime")) != 0.0
+            or any(cell_truthy(row.get(col)) for col in _PM_RULES)):
+        row.update({"PMStaggerTime": "0.000000", **dict.fromkeys(_PM_RULES, "0")})
+        actions.append("PM stagger, reset and deferral -> none")
+
+
+def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901, PLR0912, PLR0915
     """Return a copy reduced to what the AWB export actually carries.
 
     Used by ``--normalize-out`` and by paired engine comparisons: both
@@ -1610,6 +1924,9 @@ def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
                         "FParam1": f"{mean if mean and mean > 0 else _num(row.get('FParam1')):.6f}",
                         "FParam2": "0.000000", "FParam3": "0.000000"})
             actions.append("unsupported failure law -> exponential mean")
+        elif fdist == _R_EXPO and _num(row.get("FParam2")) != 0.0:
+            row["FParam2"] = "0.000000"
+            actions.append("exponential failure location -> 0")
         rdist = _int(row.get("RDist"), _R_FIXED)
         if rdist not in (_R_NONE, _R_FIXED):
             mean = _dist_mean(rdist, [_num(row.get("RParam1")),
@@ -1629,6 +1946,35 @@ def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
         if _has_repair_wait(row):
             _clear_repair_waits(row)
             actions.append("waits before and after repair -> none")
+        if _has_used_life(row):
+            row.update({"SimStart": "3", "AmtExhausted": "0.000000"})
+            actions.append("state at the start of a run -> up and unused")
+        stresses = _phase_stresses(row)
+        if stresses:
+            row.update(stresses)
+            actions.append("phase stress -> none")
+        if (_text(row.get("SpType")) == "Custom") and _normalize_spares(row):
+            actions.append("spare orders -> one for one, one lead time")
+        if _int(row.get("usesPM"), 0):
+            _normalize_pm(out, row, actions)
+        # The triggers go below, also for a block whose PM is off.
+        row.update({"pmTriggered": "0", "pmTrig": "none"})
+    for pool in _section_list(out, "SPARE_POOL_DATA"):
+        if _normalize_spares(pool):
+            actions.append("spare orders -> one for one, one lead time")
+    for phase in _section_list(out, "PHASES"):
+        dist = _int(phase.get("Dist"), _R_FIXED)
+        if dist != _R_FIXED:
+            params = [_num(phase.get(f"Param{n}")) for n in (1, 2, 3)]
+            mean = _dist_mean(dist, params)
+            phase.update({
+                "Dist": str(_R_FIXED),
+                "Param1": f"{params[0] if mean is None else mean:.6f}",
+                "Param2": "0.000000", "Param3": "0.000000"})
+            actions.append("random phase duration -> fixed mean")
+        if not cell_truthy(phase.get("Mission")):
+            phase["Mission"] = "1"
+            actions.append("non-mission phases -> mission phases")
     # Events are not exported at all; remove them and every link touching one.
     event_ids = {_text(e.get("ID")) for e in _section_list(out, "EVENT_DATA")
                  if _text(e.get("ID")) not in ("", "0")}
@@ -1655,8 +2001,16 @@ def normalize_for_awb(rbd: RbdFile) -> tuple[RbdFile, list[str]]:  # noqa: C901
                     "AutoTime": "0.000000", "ManTime": "0.000000",
                     "CapPri": "50", "nomFlow": "-2", "MaxFlow": "-1"})
     system = _system_row(out)
+    if _num(system.get("StartStats")) > 0:
+        system["StartStats"] = "0.000000"
+        actions.append("statistics start -> 0")
     system.update({"capacityAnalysis": "0", "costAnalysis": "0",
                    "weakAnalysis": "0"})
+    experiment = getattr(out, "experiment", None) or {}
+    if experiment.get("analyses"):
+        experiment["analyses"] = [
+            a for a in experiment["analyses"]
+            if str(a).lower() not in ("capacity", "cost", "weak")]
     out.rates = []
     out.formulas = {}
     triggers = out.sections.get("TRIGGERS")
@@ -1711,6 +2065,32 @@ def _report_raptor_features(rbd: RbdFile, report: AwbReport,  # noqa: C901, PLR0
                    "AWB tasks have no per-block logistic delay before or "
                    "after the repair; the waits are not exported, so the "
                    "AWB model repairs sooner")
+    phases = _section_list(rbd, "PHASES")
+    with_pm = [b for b in blocks if _int(b.get("usesPM"), 0)]
+    on_interval = [b for b in with_pm if not cell_truthy(b.get("pmTriggered"))]
+    report.add("PM stagger", sum(
+        1 for b in on_interval if _num(b.get("PMStaggerTime")) != 0.0),
+        "the first PM comes after a whole interval")
+    report.add("PM reset on failure", sum(
+        1 for b in on_interval if cell_truthy(b.get("PMFailReset"))),
+        "the AWB file does not say that a failure restarts the PM interval")
+    report.add("PM deferral to a non-mission phase", sum(
+        1 for b in with_pm if phases and cell_truthy(b.get("PMMisDefer"))),
+        "AWB does not hold a PM back until a phase")
+    report.add("PM deferral until the spare or crew is there", sum(
+        1 for b in with_pm if cell_truthy(b.get("PMReqDefer"))
+        and (_int(b.get("PMSpare"), 0)
+             or (_int(b.get("NumRes"), 0) and _int(b.get("#Res1pmRep"), 1)))),
+        "the AWB file does not say that a block runs on while its PM waits")
+    report.add("state at the start of a run", sum(
+        1 for b in blocks if _has_used_life(b)),
+        "every AWB block starts up and unused")
+    report.add("phase stress", sum(1 for b in blocks if _phase_stresses(b)),
+               "phase durations and cut or linked blocks are exported; the "
+               "stress of a phase is not")
+    report.add("non-mission phases", sum(
+        1 for p in phases if not cell_truthy(p.get("Mission"))),
+        "an AWB phase has no mission flag")
     dep = sum(1 for b in blocks if _text(b.get("DepType"), "None") not in ("None", ""))
     if dep:
         report.add("block dependencies", dep,
@@ -1731,17 +2111,36 @@ def _report_raptor_features(rbd: RbdFile, report: AwbReport,  # noqa: C901, PLR0
     if aged:
         report.add("age, restoration and growth settings", aged,
                    "AWB initial age is 0 and restoration/growth are not set")
-    # RAPTOR's own default is 1.0 in every cost column; only a value that
-    # differs from both "unset" and that default is real data.
+    system = _system_row(rbd)
+    start_stats = _num(system.get("StartStats"))
+    if start_stats > 0:
+        report.add("statistics start", 1,
+                   f"RAPTOR counts from {start_stats:g} {units}; AWB has no "
+                   "such setting and counts from 0")
+    # RAPTOR's own default is 1.0 in every cost column. Without cost
+    # analysis nothing reads it; with it, a 1 costs money like any price.
+    cost_on = "cost" in analyses or _text(system.get("costAnalysis")) not in ("", "0")
+    unset = (0.0,) if cost_on else (0.0, 1.0)
     costs = sum(1 for b in blocks
-                if any(_num(b.get(col), 0.0) not in (0.0, 1.0) for col in
-                       ("initial", "Running", "standby", "idle", "repHold",
-                        "repPerTime", "repFixed", "donePerTime", "doneFixed",
-                        "pmHoldCost", "pmCost", "pmFixedCost", "perSpare",
-                        "emerShipping")))
+                if any(_num(b.get(col)) not in unset for col in _BLOCK_COSTS))
     if costs:
         report.add("block cost data", costs,
                    "AWB cost fields are not populated")
+    if cost_on:
+        report.add("system cost data", sum(
+            1 for col in ("systemRedCost", "sysLostCost") if _num(system.get(col))),
+            "AWB has no cost per time for a failed or degraded system")
+    report.add("emergency shipping cost", sum(
+        1 for p in _section_list(rbd, "SPARE_POOL_DATA")
+        if cell_truthy(p.get("ESO")) and _num(p.get("emerShipCost")) not in unset
+        and (_int(p.get("Stock")) > 0 or cell_truthy(p.get("RSO"))
+             or cell_truthy(p.get("SLO")))),
+        "written as the transport cost from level 3, which AWB has for "
+        "every order and not only for an emergency order", kind="partial")
+    report.add("resource cost per unit", sum(
+        1 for r in _section_list(rbd, "RESOURCE_DATA")
+        if _num(r.get("SpareCost")) not in unset),
+        "AWB labour has a rate and a call-out cost only")
     standby = sum(1 for n in nodes if _int(n.get("Cold"), 0) or _int(n.get("PR"), 0))
     if standby:
         report.add("node standby/priority settings", standby,
@@ -1803,7 +2202,14 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
     src = source or str(path)
     tables = read_awb(path)
     report = AwbReport("awb-to-rbds", src, "RAPTOR model")
-    side_data = read_sidecar(path)
+    side, problem = read_sidecar(path)
+    if problem:
+        report.reject_sidecar(problem)
+    if side is not None and isinstance(side.get("model"), dict):
+        restored = _restore_from_sidecar(side["model"], Path(src).stem, report)
+        if restored is not None:
+            return restored, report
+    side_data = side.get("data") if side else None
     _check_import_features(tables, report)
 
     blocks = _rows(tables, "RbdBlocks")
@@ -1930,12 +2336,13 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
         spare_doc.append({
             "name": name, "stock": stock,
             "new_spares": max(1, _int(sp.get("MinimumReorderQuantity"), 1)),
-            "arrive_every": resupply, "eso": 1,
-            "emer_time": emer, "slo": 1 if stock else 0,
+            # The export's "never resupplied" (`_awb_lead_time`).
+            "arrive_every": resupply, "eso": 0 if emer >= _NEVER else 1,
+            "emer_time": emer, "slo": 1 if stock and emer < _NEVER else 0,
             "level": max(0, stock - 1), "quantity": 1,
             "slo_time": resupply, "rso": 0,
-            "spare_cost": max(0.0, _num(sp.get("UnitCost"), 1.0)),
-            "emer_ship_cost": max(0.0, _num(sp.get("TransportationCostLevel2"), 1.0)),
+            "spare_cost": max(0.0, _num(sp.get("UnitCost"))),
+            "emer_ship_cost": max(0.0, _num(sp.get("TransportationCostLevel2"))),
         })
         spare_name[i] = name
     report.add("level-1 spare logistic delay on stocked spares",
@@ -1958,9 +2365,10 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
                        used_resources, 20)
         resource_doc.append({
             "name": name, "num_in": max(1, quantity),
-            "spare_cost": max(0.0, _num(row.get("CostRate"), 1.0)),
-            "fixed_per_use": max(0.0, _num(row.get("CorrectiveCalloutCost"), 1.0)),
-            "per_time_unit": max(0.0, _num(row.get("CostRate"), 1.0)),
+            # AWB has a rate and a call-out cost, and no price per unit.
+            "spare_cost": 0.0,
+            "fixed_per_use": max(0.0, _num(row.get("CorrectiveCalloutCost"))),
+            "per_time_unit": max(0.0, _num(row.get("CostRate"))),
             "phases": 0,
         })
         resource_name[(kind, i)] = name
@@ -2055,6 +2463,7 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
     block_losses: dict[str, int] = {}
     block_by_row: dict[int, dict[str, Any]] = {}
     used_inspections = 0
+    several_spares = 0
     for i, b in enumerate(blocks):
         if i == root_i or i in super_rows:
             continue
@@ -2075,6 +2484,7 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
             "id": bid, "name": name, "parent": parent, "x": x, "y": y,
             "fail_dist": fdist, "fail_params": fparams,
             "repair_dist": rdist, "repair_params": rparams,
+            **_NO_BLOCK_COSTS,
         }
         fm_i = _int(b.get("FailureModel"), -1)
         inspection = inspection_by_fm.get(fm_i)
@@ -2124,18 +2534,24 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
                 block.update({
                     "sparing_type": "Pooled",
                     "spare_pool": spare_name[spare_i],
-                    "quantity": max(1, _int(spare_link.get("Quantity"), 1)),
                 })
+                if _int(spare_link.get("Quantity"), 1) > 1:
+                    several_spares += 1
         res_link = corr_labor_by_fm.get(fm_i)
-        if res_link is not None:
-            kind_i = _int(res_link.get("Labor"), -1)
+        pm_link = sched_labor_by_fm.get(fm_i) if pm is not None else None
+        crew_link = res_link if res_link is not None else pm_link
+        if crew_link is not None:
+            kind_i = _int(crew_link.get("Labor"), -1)
             name2 = resource_name.get(("labor", kind_i))
             if name2:
                 block.update({
                     "num_resources": 1, "resource_name": name2,
-                    "repair_resources_needed": max(
+                    # A task without a labour row needs nobody.
+                    "repair_resources_needed": 0 if res_link is None else max(
                         1, _int(res_link.get("Quantity"), 1)),
                 })
+                if pm is not None and pm_link is None:
+                    block["pm_resources_needed"] = 0
         rules = rules_by_block.get(i)
         if rules and phase_doc:
             legacy_obj = block.get("legacy")
@@ -2178,6 +2594,8 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
                 "AWB marks the block non-maintainable; RAPTOR repair is off",
         }.get(feature, "")
         report.add(feature, count, detail)
+    report.add("more than one spare per repair", several_spares,
+               "a RAPTOR repair uses one spare", kind="partial")
     if used_inspections:
         report.notes.append(
             f"{used_inspections} dormant failure(s) approximated by the "
@@ -2231,7 +2649,7 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
                                    .get("LifeTime"), 87600.0), 0.0, 0.0],
             "dep_type": "RBDBlock", "dep_num": block_id[ref],
             "dep_nothing": 0.0, "dep_idle": 100.0, "dep_pm": 0.0,
-            "dep_fail": 0.0,
+            "dep_fail": 0.0, **_NO_BLOCK_COSTS,
         })
         comments.append({"type": "Block", "id": bid, "name": name,
                          "text": "AWB repeat block: same physical item as "
@@ -2491,7 +2909,7 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
         "format": "raptor-studio",
         "version": 4,
         "meta": {"generator": "RAPTOR Studio AWB importer"},
-        "system": {"units": "hours"},
+        "system": {"units": "hours", "red_cost": 0.0, "lost_cost": 0.0},
         "experiment": {
             "trials": trials,
             "termination_type": "TimeSim",
@@ -2506,8 +2924,10 @@ def import_awb(path: str | Path, *,  # noqa: C901, PLR0912, PLR0915
         "phases": phase_doc,
         "out_of_service": out_of_service_doc,
     }
-    if side_data:
-        apply_sidecar(doc, side_data, report)
+    if isinstance(side_data, dict):
+        merged = _merged_with_v1(doc, side_data, tables, report, Path(src).stem)
+        if merged is not None:
+            return merged, report
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(json.dumps(doc), default_name=Path(src).stem)
     return rbd, report

@@ -277,7 +277,7 @@ Write the model as an Isograph Availability Workbench .awb project.
 The report names substituted, partially mapped and dropped features.
 `dry_run=true` writes nothing, not even `normalize_out`.
 `sidecar=true` also writes a `<name>.awb.raptor.json` beside the file
-with RAPTOR-only metadata.
+that holds the whole RAPTOR model, comments and tags included.
 `normalize_out` writes a reduced RAPTOR model carrying only what the AWB
 file represents; that reduced copy is what gets exported.
 
@@ -310,6 +310,7 @@ Parameter notes:
 | `path` | string | yes |
 | `schema` | string | yes |
 | `sidecar` | string | yes |
+| `sidecar_rejected` | boolean | yes |
 | `source` | string | yes |
 | `target` | string | yes |
 | `warnings` | array<any> | yes |
@@ -335,9 +336,9 @@ Parameter notes:
 Open an Isograph Availability Workbench .awb project as a model.
 
 The report names the AWB features RAPTOR does not import.  A matching
-`.awb.raptor.json` sidecar, when present and unchanged, restores
-RAPTOR-only metadata (rates, formulas, triggers, shape annotations,
-dependencies and costs).
+`.awb.raptor.json` sidecar restores the whole RAPTOR model.  When the
+.awb was changed after the export, its values win: the sidecar is not
+used, and the report warns about it.
 
 **Parameters**
 
@@ -1887,7 +1888,7 @@ Say what is different between two models (their inputs, not their results).
 This compares *the models themselves*: elements added, removed, renamed or
 changed (distributions, sparing, maintenance, costs...), connections added
 or removed, hierarchy moves, k-of-n changes, system settings, rates, spare
-pools, resources, triggers and phases. It runs nothing. `compare_models`
+pools, resources, triggers, phases, tags and targets. It runs nothing. `compare_models`
 is the other one: it runs models and compares their *results*.
 
 `model_a` / `model_b` are workspace model ids (the reference and the one
@@ -7011,7 +7012,8 @@ Parameter notes:
 Write a copy with the identifying prose removed, data intact.
 
 Every flag names one kind of prose and defaults to removing it; set it
-to False to keep that kind. `annotations` is `all` (every canvas text,
+to False to keep that kind. Tags are always renamed `tag_1`, `tag_2`...
+and lose their descriptions, also with `names` False. `annotations` is `all` (every canvas text,
 shape and arrow), `text` (text and images, plus the captions of shapes
 and arrows; the shapes and arrows stay) or `keep`. `metadata` also
 clears the project title block, targets, display unit, currency and
@@ -7046,6 +7048,7 @@ Parameter notes:
 - `annotations` — `annotations` is `all` (every canvas text, shape and arrow), `text` (text and images, plus the captions of shapes and arrows; the shapes and arrows stay) or `keep`.
 - `metadata` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
+- `names` — Tags are always renamed `tag_1`, `tag_2`... and lose their descriptions, also with `names` False.
 - `output` — `output` is a path inside the workspace; `.rbds` is appended when the name has no extension.
 - `rates` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
 

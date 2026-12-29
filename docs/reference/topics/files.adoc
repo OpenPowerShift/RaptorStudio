@@ -208,14 +208,15 @@ In short:
 |Failure events |not exported (AWB RBDs use blocks) |not applicable
 |Text annotations |yes (AWB labels) |yes (RAPTOR annotations)
 |Shape annotations, rates, formulas, triggers |not exported |not applicable
-|Mission phases |partial: durations and block cut/linked rules |partial: durations and cut/linked rules; node/hierarchy and capacity/load rules are not imported
+|Mission phases |partial: durations and block cut/linked rules; stress and the mission flag are not exported |partial: durations and cut/linked rules; node/hierarchy and capacity/load rules are not imported
 |Out-of-service states |yes: applied to the AWB copy |yes: AWB global logic state becomes a RAPTOR cut/linked state
 |Block dependencies |not exported |partial: AWB state dependencies become 100 % idle dependencies
-|Preventive maintenance |partial: one planned task per failure model |partial: first enabled planned task; dormant inspections become a detection delay; other inspections/extra tasks are partial
-|Spare holdings |partial: level-1 stock and lead time |partial: level 1 + 2 become one pool that emergency-orders after the level 1 + 2 + 3 delay (AWB never runs out); planned tasks do not wait for spares; repair shop is not imported
+|Preventive maintenance |partial: one planned task per failure model; stagger, reset and deferral are not exported, and triggered maintenance only if its trigger repeats after a fixed time |partial: first enabled planned task; dormant inspections become a detection delay; other inspections/extra tasks are partial
+|Spare holdings |partial: level-1 stock and one lead time; scheduled orders are not exported |partial: level 1 + 2 become one pool that emergency-orders after the level 1 + 2 + 3 delay (AWB never runs out); planned tasks do not wait for spares; repair shop is not imported
 |Labour/equipment resources |partial: resource pools and task links |partial: labour/equipment become RAPTOR resources; call-out delay is not imported
 |Capacity products and capacity targets |not exported |not imported
-|Consequence and cost models |not exported |not imported
+|Consequence and cost models |not exported, except the prices of spares and resources |not imported, except the prices of spares and resources; other costs are 0
+|Statistics start |not exported |not applicable: 0
 |RCM location hierarchy, fault trees, Weibull sets, bitmaps |not applicable |not imported
 |AWB labels, repeat blocks |not applicable |labels become annotations; repeats become dependent blocks
 |Unsupported failure laws |mean-matched exponential |not applicable
@@ -226,6 +227,16 @@ AWB projects can carry more than an RBD. The converter reads and writes
 the AvSim RBD part; it does not transfer an AWB RCMCost study, fault tree,
 capacity network or life-cycle-cost model. The summary names each of these
 with a count, so nothing is lost silently.
+
+The export also writes a sidecar, `PROJECT.awb.raptor.json`, which holds the
+whole RAPTOR Studio model. Import the `.awb` with the sidecar beside it, and
+you get the original model back. If the `.awb` was changed after the export,
+its values win: the sidecar is not used, and the summary shows a warning. On
+the command line, `--strict` then writes nothing. If you export again with
+`--no-sidecar`, an older sidecar stays beside the `.awb`, and the summary names
+it. The sidecar
+contains your names, comments, tags and prices, so do not send it with the
+`.awb` unless the reader may see them.
 
 **File ▸ Check Availability
 Workbench Export…** is the preview: it reports substitutions, partial

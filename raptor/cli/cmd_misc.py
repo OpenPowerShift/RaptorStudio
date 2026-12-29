@@ -63,9 +63,12 @@ def add_parser(sub: Any) -> None:
                         "is standard input)")
     h.add_argument("--describe", metavar="SNAPSHOT",
                    help="set (or with an empty description, clear) the "
-                        "description of an existing snapshot")
+                        "description of an existing snapshot, named as for "
+                        "--restore")
     h.add_argument("--restore", metavar="SNAPSHOT",
-                   help="write this snapshot to --output (or --force over MODEL)")
+                   help="write this snapshot to --output (or --force over "
+                        "MODEL). SNAPSHOT is its ID, the first characters "
+                        "of its ID, or its label; it must match one version")
     h.add_argument("-o", "--output", metavar="PATH",
                    help="destination for --restore")
     h.add_argument("--force", action="store_true",
@@ -94,7 +97,8 @@ def add_parser(sub: Any) -> None:
                     help="remove no annotations, text and images only, or "
                          "every shape (default all)")
     dd.add_argument("--keep-names", action="store_true",
-                    help="keep element and hierarchy names")
+                    help="keep element and hierarchy names (tags are "
+                         "renamed and lose their descriptions all the same)")
     dd.add_argument("--keep-comments", action="store_true",
                     help="keep element comments")
     dd.add_argument("--keep-metadata", action="store_true",
@@ -157,13 +161,29 @@ def _description_text(args: Any) -> str:
     return args.description or ""
 
 
+def _history_version(model: Path, text: str) -> str:
+    """The ID of the one version *text* names (ID, start of an ID, label)."""
+    from raptor.api import history
+    found = history.find_versions(model, text)
+    if len(found) == 1:
+        return found[0].id
+    if not found:
+        raise CliError(f"no version {text!r} in {model}; "
+                       "raptor history MODEL lists them", X.USAGE)
+    listed = "\n".join(f"  {s.id}  {s.time_text()}  {s.label}".rstrip()
+                       for s in found)
+    raise CliError(f"{text!r} matches {len(found)} versions; give more of the "
+                   f"ID:\n{listed}", X.USAGE)
+
+
 def _history_describe(model: Path, args: Any) -> int:
     from raptor.api import history
     text = _description_text(args)
-    if not history.set_description(model, args.describe, text):
+    shot = _history_version(model, args.describe)
+    if not history.set_description(model, shot, text):
         raise CliError(f"no version {args.describe!r} for {model}", X.USAGE)
-    print(f"described {args.describe}" if text.strip()
-          else f"cleared the description of {args.describe}")
+    print(f"described {shot}" if text.strip()
+          else f"cleared the description of {shot}")
     return X.OK
 
 
@@ -193,8 +213,9 @@ def _history_restore(model: Path, args: Any) -> int:
     if args.output and Path(args.output).exists() and not args.force:
         raise CliError(f"{args.output} exists; add --force to overwrite",
                        X.USAGE)
+    shot = _history_version(model, args.restore)
     try:
-        target = history.restore(model, args.restore, args.output or model)
+        target = history.restore(model, shot, args.output or model)
     except FileNotFoundError as exc:
         raise CliError(str(exc), X.USAGE) from exc
     except HistoryError as exc:

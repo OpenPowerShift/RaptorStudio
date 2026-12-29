@@ -94,7 +94,8 @@ def add_parser(sub: Any) -> None:
                         "not need this switch")
     c.add_argument("--strict", action="store_true",
                    help="AWB only: write nothing and exit 4 if the summary "
-                        "reports any feature the destination cannot use")
+                        "reports any feature the destination cannot use, or "
+                        "if the sidecar beside the .awb was not used")
     c.add_argument("-f", "--format", choices=("text", "json", "markdown"),
                    default="text", help="AWB summary format (default text)")
     c.add_argument("--report", metavar="FILE",
@@ -103,11 +104,11 @@ def add_parser(sub: Any) -> None:
                    help="read the input, print any conversion summary "
                         "and write nothing")
     c.add_argument("--no-sidecar", action="store_true",
-                   help="AWB only: do not write the .raptor.json sidecar of "
-                        "RAPTOR-only metadata")
+                   help="AWB only: do not write the .raptor.json sidecar, "
+                        "which holds the whole RAPTOR model")
     c.add_argument("--normalize-out", metavar="FILE",
-                   help="AWB only: write a reduced RAPTOR model carrying only "
-                        "what the AWB file represents, and export that")
+                   help="AWB only: write a RAPTOR model reduced to what AWB "
+                        "can simulate, and export that")
     c.set_defaults(func=convert_command)
 
 
@@ -434,6 +435,11 @@ def _convert_from_awb(args: Any, src: Path, dest: Path, fmt: str) -> int:
     except Exception as exc:
         raise CliError(f"cannot read {src}: {exc}", X.USAGE) from exc
     report.target = str(dest)
+    if args.strict and report.sidecar_problem:
+        _print_awb_report(report, args)
+        raise CliError(
+            f"{report.sidecar_problem}; nothing was written (drop --strict "
+            "to proceed with the .awb alone)", X.REFUSED)
     if args.strict and report.has_losses:
         _print_awb_report(report, args)
         raise CliError(

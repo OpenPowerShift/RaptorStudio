@@ -1014,7 +1014,7 @@ Name every simultaneous failure in one `fail` list.
 ### Compare models and sweep a parameter
 
 `diff_models` answers "what changed between two models?" without a run: the
-elements and fields that differ, the links added or removed, and a one-line
+elements, fields, tags and targets that differ, the links added or removed, and a one-line
 verdict such as "same wiring". To see what you changed since the last save,
 open the file a second time and diff the two copies with `match="id"`.
 `compare_models` answers another question: how the *results* differ. For
@@ -1077,7 +1077,8 @@ field was never applied, not that the model is insensitive.
   `.awb` project, and `import_awb` opens one as a new model. Each returns a
   report of what the other program cannot represent. `dry_run=true` writes
   nothing; `normalize_out` also saves the reduced model that was exported.
-  A `.awb.raptor.json` sidecar carries RAPTOR-only data across a round trip.
+  A `.awb.raptor.json` sidecar holds the whole RAPTOR model, so an unchanged
+  `.awb` comes back complete. If the `.awb` was changed, its values win.
   The format is in `docs/AWB_FORMAT.md`.
 - `render_diagram` returns a PNG (the only picture-valued tool). `level` is a
   **hierarchy id**, not a depth: `0` is the whole model, `900` is hierarchy

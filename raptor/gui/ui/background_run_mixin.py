@@ -15,6 +15,7 @@ from raptor.gui.plural import plural
 from raptor.gui.run_text import ended_early_text, precision_missed_text
 from raptor.gui.ui.early_stop import EarlyStop
 import math
+import os
 import threading
 import time
 from PySide6.QtCore import (QEventLoop)
@@ -974,7 +975,7 @@ class BackgroundRunMixin(_Base):
                 self._statusbar.showMessage(
                     "WARNING: run stopped at the t=10,000,000 safety bound — "
                     "termination condition never met", 12000)
-            self._results._source_file_name = self._current_file or ""
+            self._results._source_file_name = os.path.basename(self._current_file or "")
             result_streams = state.get("streams") or {}
             eor_source = result_streams.get("end_of_run")
             if eor_source is None:

@@ -276,7 +276,7 @@ def export_awb(model_id: str, path: str, dry_run: bool = False,
     The report names substituted, partially mapped and dropped features.
     `dry_run=true` writes nothing, not even `normalize_out`.
     `sidecar=true` also writes a `<name>.awb.raptor.json` beside the file
-    with RAPTOR-only metadata.
+    that holds the whole RAPTOR model, comments and tags included.
     `normalize_out` writes a reduced RAPTOR model carrying only what the AWB
     file represents; that reduced copy is what gets exported.
     """
@@ -318,9 +318,9 @@ def import_awb(path: str) -> CallToolResult:
     """Open an Isograph Availability Workbench .awb project as a model.
 
     The report names the AWB features RAPTOR does not import.  A matching
-    `.awb.raptor.json` sidecar, when present and unchanged, restores
-    RAPTOR-only metadata (rates, formulas, triggers, shape annotations,
-    dependencies and costs).
+    `.awb.raptor.json` sidecar restores the whole RAPTOR model.  When the
+    .awb was changed after the export, its values win: the sidecar is not
+    used, and the report warns about it.
     """
     context.require_write()
     ws = context.workspace()
@@ -1098,7 +1098,7 @@ def diff_models(model_a: str, model_b: str, ignore: list[str] | None = None,
     This compares *the models themselves*: elements added, removed, renamed or
     changed (distributions, sparing, maintenance, costs...), connections added
     or removed, hierarchy moves, k-of-n changes, system settings, rates, spare
-    pools, resources, triggers and phases. It runs nothing. `compare_models`
+    pools, resources, triggers, phases, tags and targets. It runs nothing. `compare_models`
     is the other one: it runs models and compares their *results*.
 
     `model_a` / `model_b` are workspace model ids (the reference and the one

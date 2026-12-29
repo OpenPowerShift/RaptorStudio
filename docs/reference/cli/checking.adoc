@@ -278,7 +278,7 @@ An empty list does not prove that the system is safe: two failures together, or 
 [[cli-diff]]
 == raptor diff
 
-Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings. It compares models, not results.
+Lists what differs between two model files: elements added, removed, renamed or changed, connections, settings, tags and targets. It compares models, not results.
 
 // BEGIN GENERATED diff
 [source,console]

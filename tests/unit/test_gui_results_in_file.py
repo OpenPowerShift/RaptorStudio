@@ -240,6 +240,27 @@ def test_an_old_rbds_with_results_keeps_them_until_removed(
     assert _chip(win) == ""         # nothing on screen, nothing in the file
 
 
+def test_an_old_rbds_loses_the_folder_in_its_results_when_saved(
+        make_window, tmp_path, two_runs):
+    path = _legacy_rbds(tmp_path, two_runs[1])
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    old = r"C:\Acme\plant.rbds"
+    doc["results"]["summary.json"]["model_name"] = old
+    head, _, rest = doc["results"]["events.txt"].partition("\n")
+    head = head.replace(head.split("\t")[2], old)
+    doc["results"]["events.txt"] = head + "\n" + rest
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    win = make_window()
+    win._open_path(str(path))
+    assert win._results._archive_source == "plant.rbds"
+    win._mark_dirty()
+    assert win._save_file()
+    saved = json.loads(path.read_text(encoding="utf-8"))["results"]
+    assert saved["summary.json"]["model_name"] == "plant.rbds"
+    assert "Acme" not in saved["events.txt"]
+    assert saved["events.txt"].partition("\n")[2] == rest
+
+
 def test_clear_results_keeps_today_s_behaviour_and_says_so(
         make_window, tmp_path, two_runs):
     win = make_window()

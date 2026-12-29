@@ -12,6 +12,7 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
 from raptor.gui import i18n
+import os
 import time
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
@@ -360,7 +361,7 @@ class RunMixin(_Base):
         """
         if getattr(self, "_results_populating", False):
             return False
-        self._results._source_file_name = self._current_file or ""
+        self._results._source_file_name = os.path.basename(self._current_file or "")
         ok = self._set_results_with_progress(
             logs, eor, fin, report_data=report_data, units=units,
             notes=notes, ao_lines=ao_lines, cap_lines=cap_lines,
@@ -929,7 +930,7 @@ class RunMixin(_Base):
                 self._statusbar.showMessage(
                     "WARNING: run stopped at the t=10,000,000 safety bound — "
                     "termination condition never met", 12000)
-            self._results._source_file_name = self._current_file or ""
+            self._results._source_file_name = os.path.basename(self._current_file or "")
             event_logs = self._dev_filtered_event_logs(event_logs)
             eor_source = streams.get("end_of_run")
             if eor_source is None:
@@ -1217,7 +1218,7 @@ class RunMixin(_Base):
                              manifest=None):
         units = self._current_units()
         self._push_weak_settings()
-        self._results._source_file_name = self._current_file or ""
+        self._results._source_file_name = os.path.basename(self._current_file or "")
         iso = (manifest or {}).get("isolation") or {}
         if iso.get("banner"):
             # The End-of-Run text is what leaves the app with the report;

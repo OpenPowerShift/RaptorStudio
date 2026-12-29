@@ -57,6 +57,7 @@ class RedactOptions:
 @dataclass
 class RedactReport:
     names: int = 0
+    tags: int = 0
     comments: int = 0
     text_annotations: int = 0
     graphic_annotations: int = 0
@@ -70,7 +71,7 @@ class RedactReport:
 
     @property
     def removed(self) -> int:
-        return (self.names + self.comments + self.text_annotations
+        return (self.names + self.tags + self.comments + self.text_annotations
                 + self.graphic_annotations + self.metadata + self.advisor
                 + self.rates + self.debug)
 
@@ -78,6 +79,8 @@ class RedactReport:
         parts = []
         if self.names:
             parts.append(f"{self.names} name(s) replaced")
+        if self.tags:
+            parts.append(f"{self.tags} tag(s) renamed, without descriptions")
         if self.comments:
             parts.append(f"{self.comments} comment(s) removed")
         if self.text_annotations:
@@ -271,7 +274,10 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
             renamed = namemap.get(old) or namemap.get(old.casefold())
             if renamed is not None:
                 row["Name"] = renamed
-        report.names += _scrub_tags(out)
+
+    # Whatever the options: `names` is about elements and hierarchies, and no
+    # option offers to keep what a user wrote about a tag.
+    report.tags = _scrub_tags(out)
 
     if opts.comments:
         sec = getattr(out, "sections", {}).get("COMMENTS")
@@ -362,7 +368,8 @@ def _residual_risks(opts: RedactOptions) -> list[str]:
              "numerical data remain: the topology and the numbers can still "
              "identify a system even without its names."]
     if not opts.names:
-        risks.append("Element and hierarchy names are kept, and so are "
+        risks.append("Element and hierarchy names are kept, and so are the "
+                     "names of spare pools, resources, triggers and phases, "
                      "breakpoints and watch expressions.")
     if not opts.comments:
         risks.append("Comments and comment notes are kept as free text.")

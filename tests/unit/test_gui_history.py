@@ -53,7 +53,10 @@ def test_dialog_lists_previews_and_chooses_a_version(qapp, tmp_path):
     assert newer.time_text() in dialog._list.item(1).text()
     dialog._list.setCurrentRow(1)
     assert dialog._stats.text().startswith("Model: ")
-    assert "block" in dialog._stats.text()
+    # The ID-0 template row is not an element (#815).
+    n = sum(1 for r in load_rbds(str(model)).sections["BLOCK_DATA"].rows
+            if int(r["ID"]) > 0)
+    assert f"{n} blocks" in dialog._stats.text()
     shown = dialog._preview.toPlainText()
     assert "Same as the model that is open now" in shown
     assert '"blocks"' not in shown and "{" not in dialog._stats.text()

@@ -23,7 +23,7 @@ raptor convert project.awb model.rbd
 
 # report only, write nothing
 raptor convert model.rbds preview.awb --dry-run
-# preserve RAPTOR-only metadata in a companion sidecar (default)
+# keep the whole RAPTOR model in a companion sidecar (default)
 raptor convert model.rbds model.awb
 # write a matched reduced RAPTOR model as well
 raptor convert model.rbds model.awb --normalize-out model.awb.rbds
@@ -260,7 +260,8 @@ Markdown; `--report FILE` also writes the Markdown.  The report has:
 
 Each loss is classed **substituted** (a defensible equivalent was written),
 **partially mapped** (only part of the feature travelled) or **dropped** (no
-AWB field was written; the `.raptor.json` sidecar keeps the RAPTOR copy).
+AWB field was written). The `.raptor.json` sidecar keeps the whole RAPTOR
+model, so nothing in these lists is lost from it.
 
 ### Features reported when exporting to AWB
 
@@ -274,7 +275,20 @@ AWB field was written; the `.raptor.json` sidecar keeps the RAPTOR copy).
 | block dependencies | AWB dependency rules are not populated |
 | node and hierarchy phase schedules | block phase rules are exported; node/hierarchy phase states are not |
 | age, restoration and growth settings | AWB initial age is 0 |
+| triggered PM | written at the trigger's interval (`FixedInterval` = 1) when the trigger repeats after a fixed time; its initially used time is not carried. With any other trigger no PM is written |
+| PM stagger | the first AWB task comes after a whole interval |
+| PM reset on failure | the file does not say that a failure restarts the interval |
+| PM deferral to a non-mission phase, or until the spare or crew is there | AWB does not hold a planned task back; the setting is reported only where it has an effect |
+| state at the start of a run | every AWB block starts up and unused |
+| phase stress | block phase rules carry cut and linked only |
+| non-mission phases | an AWB phase has no mission flag |
+| random phase durations | the mean is written |
+| statistics start | AWB counts from 0; it has no such setting |
 | block cost data | AWB cost fields are not populated |
+| system cost data | AWB has no cost per time for a failed or degraded system |
+| emergency shipping cost | written as `TransportationCostLevel2` when emergency orders are on; AWB has it for every order, so it is reported when RAPTOR also has a stock or other orders |
+| resource cost per unit | AWB labour has a rate and a call-out cost only |
+| spare orders AWB does not have | see *Spare lead times* below |
 | node standby/priority settings | AWB nodes carry only a vote |
 | link switching and priority | AWB connections carry no switching data |
 | link routing grips and view settings | AWB owns the diagram view |
@@ -285,6 +299,28 @@ AWB field was written; the `.raptor.json` sidecar keeps the RAPTOR copy).
 | additional or non-fixed PM | one fixed-duration PM per failure model is written |
 | no-repair blocks | written as `NonMaintainable = 1` |
 | no-failure blocks | written with a fixed time of 9e8 hours |
+
+#### Spare lead times
+
+AWB **adds** the three level delays: a spare that is ordered from level 3
+passes levels 2 and 1. Each spare used is replaced one for one, and level 3
+never runs out. RAPTOR has three separate orders, each on or off with its own
+time. The exporter therefore writes one lead time, in `LogisticDelayLevel3`,
+and 0 in levels 1 and 2:
+
+| Orders that are on in RAPTOR | Lead time written | Reported |
+|---|---|---|
+| when the stock falls to a level (SLO), with a stock above 0 | the time of that order | a level or quantity other than one-for-one; an emergency lead time that differs |
+| emergency only (ESO) | the emergency lead time | stock that is held without reordering |
+| SLO and ESO, with a stock of 0 | the emergency lead time | *stock-level orders after an emergency order*: RAPTOR then builds up a stock, AWB does not |
+| at fixed intervals only (RSO) | 0, because there is no lead time to write | *scheduled spare orders*: set the level 3 delay in AWB |
+| at fixed intervals, with SLO or ESO | as SLO or ESO | *scheduled spare orders*: the interval is not a lead time |
+| none, or SLO only with a stock of 0 | 9e8 hours | *spare stock that is never refilled* |
+
+RAPTOR makes a stock-level order when a spare leaves the stock, so an empty
+stock never starts one.  The time of an order that is off is never written. A repair uses one spare
+(`Quantity` = 1); RAPTOR's `quantity` is the size of an order.
+A repair or PM that needs nobody has no labour row.
 
 ### Features reported when importing from AWB
 
@@ -315,7 +351,8 @@ AWB field was written; the `.raptor.json` sidecar keeps the RAPTOR copy).
 task per failure model, spare holdings (AWB level 1 + 2 become one RAPTOR
 pool), labour/equipment rows as RAPTOR resource pools, phase durations,
 block phase cut/linked rules, text annotations and global out-of-service
-states.  Repeat blocks (`RbdRepeatBlocks`) become never-failing blocks that
+states.  A cost that the `.awb` does not hold is 0 in the
+imported model, not RAPTOR's default. Repeat blocks (`RbdRepeatBlocks`) become never-failing blocks that
 are idle whenever the original block is down.
 
 ---
@@ -323,23 +360,50 @@ are idle whenever the original block is down.
 ## 6. Sidecar and normalization
 
 The `.awb` file is the interchange; it is not a lossless container for
-RAPTOR.  When a conversion has RAPTOR-only data, the exporter also writes
-`<name>.awb.raptor.json` beside it.  It holds things AWB has no field for:
-triggers, rate/formula metadata, failure events, shape annotations,
-dependencies, costs, capacity flags and link/node extras.  It is hashed
-against the `.awb`; changing the AWB file makes the importer ignore a stale
-sidecar rather than apply old values.  `--no-sidecar` disables it.
+RAPTOR.  The exporter also writes `<name>.awb.raptor.json` beside it, which
+holds the whole RAPTOR model.  `--no-sidecar` disables it.  A sidecar that an
+earlier export left there is then not changed or deleted; the report names it.
 
-`--normalize-out FILE` writes a reduced RAPTOR model that carries only what
+**Which side wins.**  The sidecar records the SHA-256 of the `.awb` it was
+written with.  The importer compares the two:
+
+| The `.awb` | What the import gives |
+|---|---|
+| is the file that RAPTOR wrote | the model in the sidecar: every setting, element ID, tag, rate and target |
+| was changed after the export, for example saved by AWB | the values in the `.awb`. Nothing is taken from the sidecar, and the report has a warning; `--strict` writes nothing |
+| has no sidecar beside it, or one that cannot be read | the values in the `.awb` (with a warning, and refused by `--strict`, if the sidecar cannot be read) |
+
+A sidecar value therefore never replaces a value that was edited in AWB.  The
+two are not merged, because AWB renumbers and renames elements and there is no
+safe way to match them.
+
+**Confidential text.**  The sidecar contains the model's names, comments, rate
+descriptions, tags and prices.  Send the `.awb` alone, or export from a
+share-safe copy.  Versions and saved results are not in the sidecar.
+
+**Sidecars from RAPTOR Studio 0.12.0 and earlier** (`raptor-awb-sidecar/1`)
+are still read, under the same rule.  They hold a list of settings, not the
+model: block and system costs, flows, link and node settings, and spare
+orders.  These are put on the imported model, with times and costs per time
+converted to hours.  The report names what such a file cannot give back, such
+as rate links and block dependencies.  Export the original model again to
+keep them.
+
+`--normalize-out FILE` writes a reduced RAPTOR model whose behaviour is what
 the AWB file represents: unsupported failure laws become mean-matched
-exponentials, random repairs become fixed means, dependencies/capacity/
-events/triggers/rates and the waits before and after repair are removed,
-and node/link switching settings return
-to defaults.  Running RAPTOR and AWB on that reduced pair measures engine
+exponentials, random repairs, PM and phase durations become fixed means,
+dependencies/capacity/events/triggers/rates, the waits before and after
+repair, PM stagger, reset and deferral, phase stress and non-mission phases
+are removed, a triggered PM becomes a PM at the trigger's interval (or none),
+spare orders become one for one with the lead time in the file, statistics
+start at 0, every block starts up and unused, and node/link switching
+settings return to defaults.  Block and system costs stay in the reduced
+model; the `.awb` does not have them, and the report says so.  Running RAPTOR and AWB on that reduced pair measures engine
 agreement, not missing-feature effects.
 
 The report separates **substituted**, **partially mapped** and **dropped**
-features.  `--strict` still refuses to write if any of those three lists is
+features.  `--strict` also refuses an import whose sidecar was not used
+(`sidecar_rejected` in the JSON).  It refuses to write if any of those three lists is
 non-empty.
 
 ---

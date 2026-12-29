@@ -1962,7 +1962,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             manifest=run_manifest if isinstance(run_manifest, dict) else None,
             importance=None, rbd=rbd, attribution=attribution,
             run_at=run_at, progress=progress)
-        self._source_file_name = str(summary.get("model_name") or "")
+        # A new save must not repeat the folders in older results.
+        from raptor.core.fileio.result_entries import name_only
+        self._source_file_name = name_only(str(summary.get("model_name") or ""))
         self._archive_source = source_name or self._source_file_name
         self._refresh_scope_banner()
         return bool(runs or event_logs)

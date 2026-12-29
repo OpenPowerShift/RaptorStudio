@@ -47,6 +47,11 @@ model-only version into an `.rbds` that holds old results removes them
   With unsaved changes the file cannot be written without them, so you are
   asked *Save and delete* or *Cancel*; a failed write leaves the file as it
   was.
+- Results saved by RAPTOR Studio 0.12.0 or earlier can hold the full path of the model file
+  (a folder can name a user or a client). A save writes only the file name in
+  the file's current results. The results kept with **versions** are never
+  rewritten, so they keep the path: delete a version's results, or send a
+  share-safe copy, if the reader must not see it.
 - **File ▸ Remove Results from File…** offers *Also remove the results
   kept with saved versions (N versions, size)*, off by default.
 - Saving keeps the versions already in the file. An `.rbdz` copies their
@@ -141,6 +146,10 @@ raptor history plant.rbds --restore ID -o plant-old.rbds
 raptor history plant.rbds --restore ID --force  # overwrite plant.rbds
 ```
 
+`ID` is the version's ID, the first characters of the ID, or the version's
+label (in any case). It must match one version: if it matches more, the
+command writes nothing and lists them.
+
 The listed versions are newest first; the current one carries a leading
 `*`. `-f json` adds `in_file`, `current` and `current_id` alongside each
 snapshot's id, time, reason, label, description (Markdown), size and
@@ -149,7 +158,7 @@ checksum.
 
 The CLI refuses to restore over an existing output without `--force`, and
 never writes a missing model's history. Exit codes: `0` success, `2` a bad
-command line or unknown snapshot (including a missing model for `--snapshot`
+command line, or a snapshot that is unknown or matches more than one (including a missing model for `--snapshot`
 or the plain listing), `1` a damaged snapshot (checksum mismatch) or an
 unreadable store, `6` a destination that could not be written.
 

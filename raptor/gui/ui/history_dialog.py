@@ -1045,8 +1045,11 @@ def _contents_line(model: Any) -> str:
 
     def count(name: str) -> int:
         section = sections.get(name)
-        return len(section.rows) if section is not None else 0
+        # The ID-0 row is the template of a new element, not an element.
+        return sum(1 for row in (section.rows if section is not None else ())
+                   if row_int(row.get("ID"), 0) > 0)
 
+    from raptor.core.fileio.typed import row_int
     # Each word is a literal tr() call so the catalogue scan finds it.
     parts = ((count("BLOCK_DATA"),
               i18n.tr("block"), i18n.tr("blocks")),

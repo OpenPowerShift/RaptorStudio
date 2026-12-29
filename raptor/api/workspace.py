@@ -126,6 +126,13 @@ def rbds_only_content(rbd: RbdFile) -> list[str]:  # noqa: C901, PLR0912
         lost.append("component tags")
     if getattr(rbd, "tag_info", None):
         lost.append("tag colours and descriptions")
+    lost += [words for name, words in (
+        ("targets", "result targets"), ("display_unit", "display unit"),
+        ("project_meta", "print title block")) if getattr(rbd, name, None)]
+    if any((getattr(rbd, "debug", None) or {}).values()):
+        lost.append("breakpoints and watches")
+    if (currency := getattr(rbd, "currency", "$")) not in (None, "", "$"):
+        lost.append(f"currency ({currency})")
     from raptor.core.fileio.out_of_service import states
     if states(rbd):
         # the .rbd has these elements in service: its results differ

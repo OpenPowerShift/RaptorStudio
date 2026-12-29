@@ -56,7 +56,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-import-template,Data Table Template…>> |*File ▸ Import* |Writes this model's block data to an `.xlsx` or `.ods` sheet with exactly the columns that *Import Table…* reads.
 |<<cmd-view-data-tables,Data Tables>> |*View ▸ Panels* |Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
 |<<cmd-model-delete,Delete Selected>> |*Model ▸ Build* |Deletes the selected elements, links and annotations.
-|<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, and connections.
+|<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, connections, tags and targets.
 |<<cmd-results-domains,Domains…>> |*Results ▸ Show* |Shows the *domain* of each node: every element whose failure can affect that node.
 |<<cmd-home-duplicate,Duplicate>> |*Model ▸ Clipboard* |Makes a copy of the selection one grid step below and to the right, without using the clipboard.
 |<<cmd-home-duplicate-parallel,Duplicate in Parallel>> |The canvas right-click menu, *Duplicate* |Adds copies of one selected block side by side with it, between the same neighbours.
@@ -68,7 +68,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-export-library,Export Library>> |*Data ▸ Library* |Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it.
 |<<cmd-file-export-ods,Export OpenDocument Spreadsheet…>> |<<cmd-view-command-search,Run a Command>> |Writes the same workbook as *Export Excel Workbook…* in the OpenDocument format, for LibreOffice and other programs that read it.
 |<<cmd-file-export-pdf,Export PDF…>> |<<cmd-view-command-search,Run a Command>> |Writes the printable report straight to a PDF file, with the same options dialog as *Print…*.
-|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a reduced RAPTOR Studio model that keeps only what AWB can represent, and the `.awb` project made from it.
+|<<cmd-file-export-awb-normalized,Export Reduced AWB Model…>> |*File ▸ Print and Export* |Writes a matching pair of files: a RAPTOR Studio model that is reduced to what AWB can simulate, and the `.awb` project made from it.
 |<<cmd-file-export-tables,Export Tables…>> |*File ▸ Print and Export* |Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text.
 |<<cmd-file-export-awb,Export to Availability Workbench…>> |*File ▸ Print and Export* |Writes the model as an Availability Workbench 5.0 project.
 |<<cmd-file-export,Export…>> |*File ▸ Print and Export* |Opens one save dialog for every single-file export.
@@ -219,7 +219,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cli-config,`raptor config`>> |Reads or changes the settings that the window keeps, such as the theme.
 |<<cli-convert,`raptor convert`>> |Writes a model in another format.
 |<<cli-declassify,`raptor declassify`>> |Writes a copy of a model with the names, comments and project details removed.
-|<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections and settings.
+|<<cli-diff,`raptor diff`>> |Lists what differs between two model files: elements added, removed, renamed or changed, connections, settings, tags and targets.
 |<<cli-doctor,`raptor doctor`>> |Checks the installation: Python, the graphics library, the MCP library, write access to the temporary folder, and whether there is a display.
 |<<cli-edit,`raptor edit`>> |Makes the structural edits that the canvas offers.
 |<<cli-edit-duplicate,`raptor edit duplicate`>> |Copies elements, with new ids and free names, and the links between them.
