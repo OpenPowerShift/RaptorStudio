@@ -137,7 +137,8 @@ release first, then creates or updates the next PR.
 
 In Actions → **Release** → the run for `vX.Y.Z`:
 
-1. **test** runs the full suite, about 30 minutes.
+1. **test** and **long-checks** run the full suite side by side, about 40 minutes on a normal day. Under heavy load
+   it can take longer; a long-checks job is stopped only after 90 minutes.
 2. **Build sdist + wheel** checks the built version matches the tag.
 3. **Publish raptor_studio / raptor_studio_mcp to TestPyPI** uploads each package from its own environment.
 4. **Smoke-test the TestPyPI upload** downloads both packages back from TestPyPI, checks they are byte-identical to
