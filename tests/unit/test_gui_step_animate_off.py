@@ -46,16 +46,20 @@ def window(qapp):
 
 
 def _latest_described(session, prev_lines):
-    """The row the status/focus should describe: newest non-System line,
-    or the newest System line when that is all the step logged."""
+    """The row the status/focus should describe: the first non-System line
+    of the newest instant (the last one while the run is at its first
+    instant), or the newest System line when that is all the step logged."""
     parsed = []
     for index in range(prev_lines, len(session.logs)):
         parts = [p.strip() for p in session.logs[index].split("\t")]
         if len(parts) >= 4:
             parsed.append((index, parts))
-    for index, parts in reversed(parsed):
-        if parts[1] != "System" and parts[2] not in ("--", ""):
-            return index, parts
+    rows = [(index, parts) for index, parts in parsed
+            if parts[1] != "System" and parts[2] not in ("--", "")]
+    if rows:
+        newest = [row for row in rows if row[1][0] == rows[-1][1][0]]
+        start = session.logs[0].split("\t")[0].strip()
+        return newest[-1 if newest[0][1][0] == start else 0]
     return parsed[-1] if parsed else (None, None)
 
 

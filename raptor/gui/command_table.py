@@ -1533,9 +1533,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Focus Event",
         icon="crosshair_icon:accent",
         tooltip=("Follow each step: open the level of the element that "
-                 "changed, centre it on the canvas and keep the Live Log on "
-                 "the newest row. Off: the view and the log stay where you "
-                 "put them"),
+                 "changed, centre it on the canvas if it is not in view, and "
+                 "keep the Live Log on the newest row. Off: the view and the "
+                 "log stay where you put them"),
         checkable=True,
         checked=True),
     CommandSpec(

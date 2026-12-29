@@ -1026,6 +1026,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         self._discard_results()
         self._sync_results_notice()
+        self._shrink_results()
         self._statusbar.showMessage("Results cleared: the model can be edited", 4000)
 
 
@@ -4934,9 +4935,33 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # a user-expanded strip keeps its size.
             if d.height() >= 280:
                 return
+            before = d.height()
             self._resize_docks([d], [target], Qt.Orientation.Vertical)
+
+            def note_growth() -> None:
+                self._results_growth = (before, d.height())
+            # The new height is there once the layout has run.
+            QTimer.singleShot(0, self, note_growth)
         except Exception:
             pass
+
+    #: (height before, height after) the last time a run made Results
+    #: taller, until Clear Results gives the room back.
+    _results_growth: tuple[int, int] | None = None
+
+    def _shrink_results(self) -> None:
+        """Give the canvas back the room a finished run took for Results,
+        unless the user has changed the panel's height since."""
+        growth, self._results_growth = self._results_growth, None
+        d = self._results_dock
+        if not d.isFloating():
+            # The dock keeps the minimum the results needed after they have
+            # gone; the empty page needs no more than at the start.
+            d.setMinimumHeight(min(120, max(1, d.minimumHeight())))
+        if growth is None or d.isFloating() or not d.isVisible() \
+                or abs(d.height() - growth[1]) > 2:
+            return
+        self._resize_docks([d], [growth[0]], Qt.Orientation.Vertical)
 
     #: How much of the results-population bar each stage represents. The
     #: stage counts are not equal work: detail tables and graphs dominate.

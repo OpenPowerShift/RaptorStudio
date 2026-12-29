@@ -35,7 +35,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-results-capacity-overlay,Capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %.
 |<<cmd-file-preview-awb,Check Availability Workbench Export…>> |*File ▸ Print and Export* |Shows the same summary as *Export to Availability Workbench…*, and writes nothing.
 |<<cmd-analyse-fev-erase-phase,Clear Failures>> |*Debug ▸ Failure Effects* |Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase.
-|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel and removes any result colouring.
+|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel, removes any result colouring and gives the canvas back the height that the panel took when the run finished.
 |<<cmd-file-close-file,Close>> |*File ▸ File* |Closes the model, after asking what to do with unsaved changes.
 |<<cmd-model-collapse,Collapse Selection>> |*Model ▸ Build* |Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to.
 |<<ctl-colour-by,Colour by>> |*Results ▸ Show on Canvas* |The figure that *Weak Links* colours by: *Availability*, *Dependability* (which leaves out time spent on standby, in planned maintenance or held by a dependency) or *Reliability*.
@@ -84,7 +84,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-arrange-flip-v,Flip Vertical>> |*Arrange ▸ Align* |Mirrors the positions of the selected items from top to bottom.
 |<<cmd-results-results-float,Float Window>> |*Results ▸ Show* |Opens the Results panel in a window of its own, for a second screen.
 |<<cmd-view-focus,Focus>> |*View ▸ Appearance* |Dims everything that is not selected, and leaves the links and the rest of the diagram faintly visible.
-|<<cmd-view-focus-event,Focus Event>> |*Debug ▸ Step* |Makes the canvas follow each step: it opens the hierarchy level where the change happened, centres the element and keeps the Live Log on the newest row.
+|<<cmd-view-focus-event,Focus Event>> |*Debug ▸ Step* |Makes the canvas follow each step: it opens the hierarchy level where the change happened, selects the element, centres it if it is not in view, and keeps the Live Log on the newest row.
 |<<cmd-help-formulas,Formulas>> |*Help ▸ Documentation* |Opens the formulas page: how each reported figure is calculated, and the parameters of each distribution.
 |<<ctl-goto-hierarchy,Go to hierarchy>> |*Model ▸ Hierarchy* |Jumps to any hierarchy in the model.
 |<<cmd-analyse-fev-goto-phase,Go To Phase…>> |*Debug ▸ Phase* |Lists the phases and goes straight to the one you choose.

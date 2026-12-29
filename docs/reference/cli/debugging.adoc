@@ -45,6 +45,8 @@ The third stops when *Pump_A* changes state, or at the first stop at or after ti
 
 A stop is one change of state. The simulation keeps a calendar, the list of things due to happen; `--fine` stops at every entry in it, even when no state changes.
 
+In the text format, each stop starts with the time, the state and colour of the system, and the number of elements that are down: failed, waiting for a repair, in maintenance, idle or done.
+
 Run 3 sees the same random numbers as the third trial of a run on one core that uses the default seed, so you can step through a trial that surprised you. If the model has a saved seed, both use it. For a run with `--seed`, give `step` the same number.
 
 *In the window:* <<cmd-sim-step>>, <<stepping>>.

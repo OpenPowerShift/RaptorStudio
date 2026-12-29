@@ -914,7 +914,7 @@ def step_command(args: Any) -> int:
                     continue
                 print(f"[{record['step']}] "
                       + (f"run {record['run']} " if args.run > 1 else "") + f"t={record['time']:.6g} system {record['system']} ({record['color']}), "
-                      f"{record['failed']} failed" + ("  -- run complete" if record.get("done") else "")
+                      f"{record['failed']} down" + ("  -- run complete" if record.get("done") else "")
                       + (f"  -- breakpoint: {record['breakpoint']}" if record.get("breakpoint") else ""))
                 for c in record["changes"]:
                     print(f"    {c['name']} (#{c['id']}): {c['from']} -> {c['to']}")

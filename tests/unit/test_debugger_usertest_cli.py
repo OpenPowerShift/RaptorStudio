@@ -74,3 +74,24 @@ def test_event_state_error_uses_an_article():
     with pytest.raises(ValueError, match="is not an event state"):
         canonical_state(ElementKind.EVENT, "Broken")
     assert canonical_state(ElementKind.EVENT, "failed") == "Failure"
+
+
+def test_a_stop_between_entries_has_the_colour_of_its_state():
+    """#767: the engine colours the system one calendar entry late, and a
+    breakpoint stop there printed "system up (Red)"."""
+    from raptor.core.fileio.model_file import load_model_file
+    recs = list(stepping.trace(
+        load_model_file("new_docs/models/Hospital3Fixed.rbds"),
+        break_on='entered(block("Gen_B"), Running)'))
+    assert (recs[-1]["system"], recs[-1]["color"]) == ("up", "Yellow")
+    for rec in recs:
+        assert (rec["system"] == "down") == (rec["color"] == "Red"), rec
+
+
+def test_step_text_counts_a_block_in_maintenance_as_down(capsys):
+    from raptor.cli.main import main
+    main(["step", "new_docs/models/Hospital3Fixed.rbds",
+          "--events", "2", "-f", "text"])
+    out = capsys.readouterr().out
+    assert "[2] t=243 system up (Yellow), 1 down" in out
+    assert "failed" not in out

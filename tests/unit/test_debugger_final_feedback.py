@@ -265,6 +265,9 @@ def test_default_names_count_up_and_follow_the_action(win):
         BreakpointSpec(expression=c.source, compiled=c, name="Logpoint 3"),
         BreakpointSpec(expression=c.source, compiled=c, name="Pump watch")]
     assert win._next_breakpoint_number() == 4
+    # A rule the user named counts too: the next is not "Breakpoint 1" again.
+    del win._breakpoints_specs[:2]
+    assert win._next_breakpoint_number() == 2
     dlg = _dialog(win)
     dlg.set_default_name(4)
     assert dlg.name_edit.text() == "Breakpoint 4"

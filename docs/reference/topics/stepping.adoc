@@ -58,7 +58,8 @@ Conditions read almost as sentences:
 |===
 
 State names need no quotes. New rules are named *Breakpoint 1*, *Breakpoint 2*
-and so on (*Logpoint N* for a logpoint); type over the name to change it.
+and so on (*Logpoint N* for a logpoint); type over the name to change it. The
+number counts the rules that already exist, whatever their names.
 
 A *logpoint* writes a message to the Live Log and the Results event log and
 does not pause. To make one, set *When matched* to *Write a log message* in the
@@ -73,7 +74,8 @@ is the quickest way to stop at one element.
 Select **Step** to start an interactive single run: the first selection
 starts the run and advances to its first event; each later selection advances one entry in
 the simulation's calendar; the diagram re-colours live, and
-the status bar describes the last change. **Next Time**
+the status bar describes the change that started the
+entry: the block that failed, not the nodes that went down with it. **Next Time**
 goes to the next moment of simulation time, finishes everything due then, and
 pauses. **Continue**
 starts or resumes the stepped run and advances at full speed until an enabled
@@ -117,8 +119,12 @@ step added are tinted and in bold, and the newest row is kept in view.
 
 The selector above the list reads *Run 2 of 5 (stepping)*; its arrows
 and drop-down bring back any run that has already finished, so you can
-read run 1 again while run 2 is stepped. Stepping on leaves a finished
-run alone; choose the last entry to follow the live run again.
+read run 1 again while run 2 is stepped.
+
+When a new run starts, the list moves on to it. If **Focus Event** is off and
+you have selected a row, or chosen an earlier run, the list stays there; choose
+the last entry to follow the live run again. The *Detail* column is the last one:
+scroll right, or point at a row to read it.
 
 The list
 holds the newest 5,000 rows of a run and says so when it is cutting; the

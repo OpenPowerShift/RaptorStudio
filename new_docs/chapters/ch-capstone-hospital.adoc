@@ -251,14 +251,13 @@ bar does not count an ignored warning: it says *Model OK*.
 *Check it with the debugger.* Do this before you trust the trick.
 
 . Select the *Debug* tab.
-. Turn off *Focus Event* (<<ch-debugger>>).
 . In the *Step Settings* group, set *Run to (hours)* to **1321**.
 . Click *More Steps → Run to 1321 hours…*.
 . Press kbd:[F6].
 
 [[fig-hospital4-ride-through]]
 .The mains fails, and the battery takes the theatres
-image::hospital4-ride-through.png["The Debug tab during a stepped run of Hospital4 at hour 1,321.112 of trial 1. On the canvas, Mains is red, the three sets are blue (Standby), and the links from Source_Select through ATS, Ess_Board and Feeder are red; Feeder is blue, Battery green and Ride_Through yellow; everything after it is green. The Live Log ends with rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Block Feeder Standby, Block Battery Good, Node Ride_Through Degraded. The status bar reads Run 1 of 1,000, t = 1321.112, Node Ride_Through → Degraded"]
+image::hospital4-ride-through.png["The Debug tab during a stepped run of Hospital4 at hour 1,321.112 of trial 1. On the canvas, Mains is red, the three sets are blue (Standby), and the links from Source_Select through ATS, Ess_Board and Feeder are red; Feeder is blue, Battery green and Ride_Through yellow; everything after it is green. The Live Log ends with rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Block Feeder Standby, Block Battery Good, Node Ride_Through Degraded. The status bar reads Run 1 of 1,000, t = 1321.112, Block Mains → Repairing"]
 
 The mains fails at hour 1,321.112, the hour of <<ch-standby>> and
 <<ch-debugger>>. The bus is dark. In the same entry *Ride_Through*
@@ -266,13 +265,13 @@ switches: *Battery* goes *Good* (scroll right: the *Detail* column says
 *Prior=Standby*), and *Feeder* goes to *Standby*. The end node stays
 green.
 
-[start=6]
+[start=5]
 . Press kbd:[F6].
 
 The press adds one row at the same time, t = 1321.112: the system goes
 *Yellow*, not red.
 
-[start=7]
+[start=6]
 . Press kbd:[F6] again.
 
 Ten seconds later Gen_A carries the bus, *Feeder* is *Good* again, and

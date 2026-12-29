@@ -607,8 +607,11 @@ class StepMixin(_Base):
         target_item = None
         message = None
         focus_index = None
-        # The event described is the LAST new log line that is not System
-        # bookkeeping. Keep its absolute index: that exact Live Log row is
+        # The event described is the FIRST new log line of the last instant
+        # that is not System bookkeeping: the block that failed, not the
+        # nodes that went down with it. At the first instant of a run
+        # nothing has happened yet, and the last line sums it up.
+        # Keep its absolute index: that exact Live Log row is
         # selected, whether or not the element lives on the canvas level
         # currently shown (a block inside a hierarchy has no current-level
         # item; the row must still be the described one).
@@ -619,11 +622,13 @@ class StepMixin(_Base):
                 parsed.append((prev_line_count + offset,
                                parts))  # time, Kind, Name, Status, [comment]
         described: tuple[int, list[str]] | None = None
-        for index, parts in reversed(parsed):
-            if parts[1] == "System" or parts[2] in ("--",):
-                continue
-            described = (index, parts)
-            break
+        elements = [(index, parts) for index, parts in parsed
+                    if parts[1] != "System" and parts[2] != "--"]
+        if elements:
+            stamp = elements[-1][1][0]
+            described = next(e for e in elements if e[1][0] == stamp)
+            if stamp == session.logs[0].split("\t")[0].strip():
+                described = elements[-1]
         if described is None and parsed:
             # Only System bookkeeping in this step: describe/select the
             # newest one rather than leaving the previous row current.
@@ -653,7 +658,8 @@ class StepMixin(_Base):
             if described is not None:
                 navigated = v.locate_log_element(described[1][1],
                                                  described[1][2])
-            if not navigated and target_item is not None:
+            if not navigated and target_item is not None \
+                    and not v.in_full_view(target_item):
                 v.centerOn(target_item)
             if focus_index is not None:
                 self._live_log_panel.focus_event(focus_index)

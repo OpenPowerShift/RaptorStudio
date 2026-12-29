@@ -347,7 +347,14 @@ class FevMixin:
                 self._statusbar.showMessage(
                     f"Failure Effects — {name} is {b.op_status.value}; nothing to {mode}")
                 return
+            hatched = b.run_state.fev_induced_by_dependency
             s.click_block(element_id)
+            if not (operating or failed or hatched):
+                # Raptor 7 ignores the click; say why nothing happened.
+                self._fev_refresh(name)
+                self._statusbar.showMessage(
+                    f"Failure Effects — {name} is {b.op_status.value}, so a click does not fail it")
+                return
         self._fev_refresh(name)
 
     # ---- phases and erasers --------------------------------------------------

@@ -889,7 +889,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Focus Event",
-   "tooltip": "Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them"
+   "tooltip": "Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them"
   },
   "_formulas_action": {
    "checkable": false,
