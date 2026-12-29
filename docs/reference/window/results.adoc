@@ -193,7 +193,8 @@ The *Results* tab also has these commands:
   does not turn on a colouring.
 ** *Share of downtime*: each block and event by its share of the system's
    downtime, as in the *Drivers* tab. Red means two-thirds or more of the largest
-   share, and Yellow a third or more. <<share-of-downtime-marks>> explains the
+   share on the level you see, the sum of a hierarchy included, and Yellow
+   a third or more. <<share-of-downtime-marks>> explains the
    marks on it.
 ** **Lost capacity** — the same, for each element's share of the lost
    flow, and each link into a capacity node drawn as wide as the

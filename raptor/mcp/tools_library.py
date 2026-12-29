@@ -15,7 +15,7 @@ def _library_file(path: str) -> str:
     directory.  Same boundary as `open_model`: a relative path, and a file
     outside the allowed roots answers like one that does not exist."""
     from pathlib import Path
-    path = context.require_relative_path(path, "library_path")
+    path = context.require_relative_path(path, "library_path", reads=True)
     for root in (context.workspace().root, *context.allowed_read_dirs()):
         try:
             base = Path(root).resolve()

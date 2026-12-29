@@ -99,19 +99,24 @@ def workspace() -> Workspace:
     return ws
 
 
-def require_relative_path(path: str, what: str = "path") -> str:
+def require_relative_path(path: str, what: str = "path", *,
+                          reads: bool = False) -> str:
     """Reject an absolute/`~` path at the MCP boundary.
 
     Every file argument names something inside the workspace (or an
     allow-listed directory), never a host path. Refusing absolute paths
     keeps a caller from probing the host filesystem and makes a path mean
-    the same thing on every machine.
+    the same thing on every machine. `reads` is for a path that is also
+    looked up in the `--allow-read` folders, so that the refusal says so.
     """
     text = str(path)
     if (Path(text).is_absolute() or text.startswith("~")
             or re.match(r"^[A-Za-z]:[\\/]", text)):
+        where = ("the workspace root or to an --allow-read folder (both are "
+                 "searched; workspace_info lists them)" if reads
+                 else "the workspace root")
         raise ValueError(
-            f"{what} must be relative to the workspace root; absolute "
+            f"{what} must be relative to {where}; absolute "
             f"paths are not allowed: {text!r}")
     return text
 
@@ -142,6 +147,13 @@ def allowed_read_dirs() -> list[Path]:
     """Extra directories ``open_model`` may read from (``--allow-read``)."""
     args = parsed_args()
     return [Path(p) for p in getattr(args, "allow_read", []) or []]
+
+
+def missing_read_dirs(args: Any) -> list[str]:
+    """The `--allow-read` folders that do not exist: a mistyped one was
+    accepted without a word, and every open from it then failed."""
+    return [str(p) for p in getattr(args, "allow_read", []) or []
+            if not Path(p).is_dir()]
 
 
 def page_args(offset: Any, limit: Any, max_limit: int) -> tuple[int, int]:

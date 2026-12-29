@@ -177,11 +177,11 @@ def get_chapter(chapter: str) -> str:
     assistant; ``mcp`` and ``guide`` return the MCP server guide
     (docs/MCP.md: setup, options, task recipes).
     """
+    from raptor.mcp.docs import read_text
     if chapter.lower() in ("mcp-guide", "ch16-mcp"):
         guide = CHAPTERS / "ch16-mcp.adoc"
         if guide.is_file():
-            return _cap_text(guide.read_text(encoding="utf-8", errors="replace"),
-                             what="chapter")
+            return _cap_text(read_text(guide), what="chapter")
     if chapter.lower() in ("mcp", "guide", "mcp-docs"):
         server_guide = REPO / "docs" / "MCP.md"
         if server_guide.is_file():
@@ -197,9 +197,7 @@ def get_chapter(chapter: str) -> str:
     if _SAFE_ID.fullmatch(chapter):
         candidate = CHAPTERS / f"{chapter}.adoc"
         if candidate.is_file():
-            return _cap_text(
-                candidate.read_text(encoding="utf-8", errors="replace"),
-                what="chapter")
+            return _cap_text(read_text(candidate), what="chapter")
     available = sorted(p.stem for p in CHAPTERS.glob("*.adoc")) \
         if CHAPTERS.is_dir() else []
     raise FileNotFoundError(

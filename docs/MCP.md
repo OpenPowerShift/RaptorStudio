@@ -400,8 +400,9 @@ The server checks the workspace when it starts and exits with an error if it
 cannot use it. It reads the model list on the first tool call, and each model
 when a tool first needs it, so the client's handshake is answered at once.
 
-Every path argument is **relative to the workspace** (or an `--allow-read` /
-`--allow-write` directory). Absolute paths and `~` are refused. Use
+Every path argument is **relative to the workspace**. A model, a spec, a
+picture or a part library is also looked up, by the same relative path, in
+each `--allow-read` directory. Absolute paths and `~` are refused. Use
 `workspace_info` when you need the root or the exact rules.
 
 The server is isolated from the desktop app: `open_model` copies a file in,
@@ -810,7 +811,10 @@ To learn what causes the downtime, run with `attribution=True` (`simulate`
 or `start_run`) and call `downtime_drivers`: each system outage is charged
 to the element that started it and split by cause (hands-on repair, waiting
 for a spare, waiting for people or equipment, logistics delay, planned
-maintenance, held by another element). `advise` with that `run_id` then
+maintenance, held by another element). With capacity analysis each row of
+`hierarchies` also has `lost_capacity` and `lost_capacity_share`; hierarchies
+with the same share of downtime (all 0 in a parallel farm) are listed by lost
+capacity. `advise` with that `run_id` then
 adds the after-run findings: how precisely the downtime is known, which
 few elements cause most of it and which lever fits, and, with `targets`,
 whether each requirement is met, missed or too close to call.
@@ -818,8 +822,10 @@ whether each requirement is met, missed or too close to call.
 `annual_availability` cuts the same run's outages on year boundaries (or any
 period length) and gives the percentiles of availability per period, pooled
 and by year number, the worst periods, and with `below` how often a period
-falls under a guarantee. An average over a whole life hides a bad year; this
-shows it.
+falls under a guarantee. With capacity analysis it gives the same for the
+delivered capacity fraction, in the text and under `capacity`: on a capacity
+model that is the share that answers "how often do we miss the guarantee?".
+An average over a whole life hides a bad year; this shows it.
 
 `run_story` returns the short answer-first Story for a finished run: the
 headline against its target, the run-to-run dots and the share that met it,
@@ -869,18 +875,25 @@ alone; interactions need the global methods.
 `what_if` compares one changed model with Base: `changes` are PATH=VALUE
 edits, Base and the scenario run with the same seed, and the result gives
 each metric's paired difference with its standard error and the chance the
-scenario is better. The open model is untouched.
+scenario is better. In the text each ± is 1 standard error, and the last
+lines say whether the change is outside the run-to-run noise. The open model
+is untouched.
 
-`recommend_changes` goes from the downtime drivers to decisions: it picks
-the `top` blocks causing the most downtime, proposes one change for each
+`recommend_changes` goes from the drivers to decisions: it picks
+the `top` blocks causing the most downtime (in a model with
+mission phases, the most outages in those phases; with capacity analysis,
+the most lost capacity), proposes one change for each
 from the cause behind its outages (repair or delays halved, one more spare
 or crew, PM half as often, a part that lasts twice as long), and tests each
 against Base with paired runs. Every row gives the PATH=VALUE change, the
-availability gain with its standard error and chance of being better, the
+gain in the measure judged with its standard error and chance of being better, the
 downtime saved per run, the unit cost the model holds (null when none) and
 a verdict of what was measured: "clearly helps" needs a real gain (95 %
 confidence shared across the changes tested) that removes at least 5 % of
-the downtime; "helps a little" is real but smaller. No verdict weighs cost,
+the loss that a change could win back; "helps a little" is real but smaller. `judged_by` names the
+measure behind the verdicts. With capacity analysis each row also has
+`gain.lost_flow_avoided` (mean flow) and its paired standard error,
+`gain.lost_flow_sem`. No verdict weighs cost,
 so do not present one as advice to spend money.
 
 `optimise_spares`, `optimise_pm` and `optimise_resources` search rather
@@ -1092,7 +1105,8 @@ field was never applied, not that the model is insensitive.
   diagram as the application's Show on canvas layers do: band fills, the
   share under each element, the main cause's letter, a dashed ring where
   the runs disagree, Σ on each hierarchy, links as wide as their node's
-  flow, and a legend.
+  flow, and a legend. The bands compare what the drawing shows: red from 2/3
+  of the largest share on that level, a hierarchy's Σ included.
 
 Both renderers accept `theme` (`light`/`dark`) and `routing` (`straight`,
 `angled`, `orthogonal`). Renders are content-addressed: an edit changes the
@@ -1190,7 +1204,8 @@ slash command:
 | `improve_availability` | `model_id`, `target` | Propose and test changes that improve availability. |
 
 The server also has `read_doc` and `search_docs`, so a client that cannot read
-resources can still search the shipped documentation. An agent can read this
+resources can still search the shipped documentation (without the authors'
+AsciiDoc comments). An agent can read this
 guide with `read_doc(name="mcp")` (or `"mcp-docs"`), the whole generated
 catalogue with `read_doc(name="mcp-reference")`, and the User Guide chapter on
 asking an assistant and checking its answers with `read_doc(name="mcp-guide")`. The catalogue lists every resource and prompt
@@ -1249,7 +1264,7 @@ raptor-studio-mcp --transport http --port 8765 --token-file ~/.raptor-token
 | `--read-only` | off | Refuse every tool that creates, edits or deletes a model or exports a file. Opening, analysing and simulating stay allowed. |
 | `--no-render` | off | Do not expose `render_diagram` (PNG). `render_diagram_svg` needs no Qt and stays available. |
 | `--allow-write DIR` | none | Extra directory `save_model_as` may write to; repeatable. |
-| `--allow-read DIR` | none | Extra directory `open_model` may read from; repeatable. The workspace and examples are always readable. |
+| `--allow-read DIR` | none | Extra directory `open_model` may read from; repeatable. The workspace and examples are always readable. A folder that does not exist gives a warning on stderr, also with `--check`. |
 | `--retain-days N` | 30 | Days to keep run and render artefacts. Models are kept. |
 | `--max-runs N` | 5000 | Hard cap on `num_runs` per call. |
 | `--check` | off | Start the server in-process, list its tools and exit (finds a stale launcher or a handshake that hangs). |
@@ -1374,7 +1389,7 @@ a hard cap on the run count.
 `estimate_runtime` times a real pilot and extrapolates, for the model's own
 number of runs unless you pass `num_runs`. Models whose failure
 rate changes over time (growth/decay, phases) can have non-uniform per-run
-cost, so the pilot can land off, and `collect_events` adds I/O. A multi-core
+cost, so the pilot can land off, and an event log (`collect_events`) adds I/O. A multi-core
 batch is also faster than the estimate's single-core baseline; the estimate
 accounts for `workers` with a contention-aware speed-up, not a perfect one.
 Ask again on a quiet machine for a cleaner pilot.

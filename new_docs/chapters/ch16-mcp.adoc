@@ -46,8 +46,7 @@ ids are its own.
   ten-year contract; a P5 year loses (1 - 0.9589) x 8,760 = 360 h.
 - render_diagram: 1184 x 1600 px, label 6.1 px, legible false.
   render_diagram_svg(run_id, layer=lost-capacity): 4 elements marked, 12
-  hierarchies rolled up; every element drawn red (the colour scale is the
-  largest element share, 4.06 %; each turbine's sum is about 7 %).
+  hierarchies rolled up.
 - recommend_changes(run_id, top 3, trials 200, workers 2), 244 s: Base
   rerun r_dde7ad14 seed 0; Substation_TX repair 240 -> 120 h: availability
   +0.0499 points (SE 0.0106), 43.7 h less downtime a run,
@@ -61,6 +60,11 @@ ids are its own.
   warm-up; 200 trials x 10 = 2,000. Reliability review: lag-1 correlation
   of the years -0.04; 29 of 200 trials (14.5 %) miss no year, against
   0.85^10 = 19.7 %; counted by trial the interval is 13.7 to 16.3 %.
+- Texts changed by issue #818: the what_if caption and its "(± 1 SE)" heading, the
+  capacity share and the "Below 97 %" line of annual_availability, the
+  lost-capacity colours (red from 2/3 x 7.52 = 5.01 %, yellow from
+  2.51 %: Grid, TX and both feeders yellow, turbines red), and
+  lost_flow_sem = 0.000146 x 43,200 = 6.3 kW.
 ////
 
 === You will learn
@@ -293,14 +297,14 @@ what_if(model_id="m_5c356f1c", name="2027 Q1 data pack", trials=200, workers=2,
 ----
 
 ----
-| Metric | Base | Scenario | Change | P(better) |
+| Metric | Base | Scenario | Change (± 1 SE) | P(better) |
 |---|---|---|---|---|
 | Availability | 99.819 % | 99.8 % | -0.0189 pts ± 0.0168 | 13.2 % |
 ...
 | Delivered capacity fraction | 97.745 % | 97.644 % | -0.101 pts ± 0.0271 | 0.0125 % |
 | Lost flow | 973.976 | 1,017.69 | +43.7101 ± 11.7 | 0.0125 % |
 
-No scenario improves delivered capacity fraction; the least harmful, 2027 Q1 data pack, changes it by -0.101 points.
+2027 Q1 data pack lowers delivered capacity fraction by 0.101 points (SE 0.027 points), 3.7 SE: more than the run-to-run noise.
 Pairing cut the variance by 7.18 % (availability), ... 4.76 % (delivered capacity fraction) and 4.76 % (lost flow).
 ----
 
@@ -317,7 +321,8 @@ and the availability is the wrong measure. A pitch fault never stops
 the whole farm, so the availability cannot see it: its −0.019 points,
 1.1 SE, is noise from the shifted random numbers (<<ch-cli>>). The
 request did not name the measure, and the assistant took the first
-row. Asked again for the delivered capacity fraction, in whole-farm
+row, not the sentence under the table. Asked again for the delivered
+capacity fraction, in whole-farm
 hours a year with its SE, the same result answers:
 
 * −0.00101 × 8,760 = 8.9 whole-farm hours a year, SE 0.00027 × 8,760 =
@@ -374,14 +379,16 @@ annual_availability(run_id="r_909443fb", below=0.97)
 
 ----
 A typical year has availability 99.92 %; one in twenty is below 99.7 % and the worst seen was 94.21 %. 25 of the 2,000 years (1.25 %) fall below 97 %; ...
-Weighted by capacity, a typical year delivers 97.91 % of the flow, one in twenty less than 95.89 %.
+Weighted by capacity, a typical year delivers 97.91 % of the flow, one in twenty less than 95.89 %. 300 of the 2,000 years (15 %) deliver less than 97 % of the flow.
+...
+Below 97 %: 300 of 2,000 periods, 15 % (95 % interval 13.5 % to 16.6 %, taking the periods as independent)
 ...
 ----
 
 A *year* here is 8,760 h of the counted window, after the 10-year
-warm-up: 10 years in each of the 200 trials. The text gives the share
-below 97 % for the availability only. The structured result has it for
-the energy too:
+warm-up: 10 years in each of the 200 trials. The text gives two shares
+below 97 %: first the availability, then the delivered capacity. The
+structured result has the second one with all its digits:
 
 ----
 "capacity": {"pooled": {"n": 2000, "mean": 0.977454..., ..., "p5": 0.95887..., ..., "p50": 0.97914..., ...,
@@ -392,7 +399,7 @@ the energy too:
 ====
 About 15 % of contract years deliver less than 97 % (95 % interval
 13.5 % to 16.6 %): about 1.5 years in a ten-year contract. The 1.25 %
-in the summary is the availability, not the energy.
+in the first line is the availability, not the energy.
 ====
 
 *What the engineer checks.* The request named the measure, so the
@@ -421,10 +428,10 @@ Diagram of Hillside — 1184×1600 px, 22 element(s) in view. Label text ≈ 6.1
 The PNG is in the workspace. Its labels are too small, so a good
 assistant draws parts again with `zoom_to`, or a turbine with
 `hierarchy`. `render_diagram_svg` with `layer="lost-capacity"` and the
-run id prints each element's share of the lost energy, red from 2/3 of
-the largest block share. Each turbine's sum (about 7 %) is above the
-largest block (4.06 %), so all is red: read the numbers, not the
-colours.
+run id prints each element's share of the lost energy. The colours
+compare the shares in the drawing: red from 2/3 of the largest one (a
+turbine's sum, 7.52 %), yellow from 1/3. So the 12 turbines are red, and
+the grid connection, the substation and the feeders are yellow.
 
 === Decide what the assistant may do alone
 
@@ -449,10 +456,10 @@ miss 97 %.
 ====
 * *The model's limits stay*: those of <<ch-cli>> (constant wind, one
   data pack).
-* *Summaries put availability first.* The first line of
-  `downtime_drivers`, the text of `annual_availability` and the
-  verdicts of `recommend_changes` describe the whole-farm outages. For
-  an energy question, ask for the lost-capacity fields.
+* *Summaries put availability first.* The first lines of
+  `downtime_drivers` and `annual_availability` describe the whole-farm
+  outages. For an energy question, read the capacity lines below them.
+  `recommend_changes` says which measure its verdicts are judged by.
 * *The conversation leaves your computer.* The server runs locally, but
   its results go to the assistant's provider, and a result can carry
   the model's notes, such as Hillside's rate descriptions. If a contract
@@ -509,9 +516,9 @@ Feeder_A: halve the repair time  [no measurable gain]
 It took 4 minutes. The drivers and verdicts are for system downtime,
 so no turbine part is in the list. The farm's full flow is 43,200 kW (<<ch-capacity>>). For the
 substation's faster repair, `lost_flow_avoided` is 21.7 kW of mean lost
-flow: 21.7 ÷ 43,200 = 0.0005, about 4.4 whole-farm hours a year, about
-$4,000. The row gives no SE for it, so test the change with `what_if`:
-SE 1.3 h. No verdict weighs the cost. Test a turbine fix with `what_if`
+flow, SE 6.3 kW (`lost_flow_sem`, also in the table at the end of the
+text): 21.7 ÷ 43,200 = 0.0005, about 4.4 whole-farm hours a year (SE
+1.3 h), about $4,000. No verdict weighs the cost. Test a turbine fix with `what_if`
 too, as in Recipe 2.
 
 === What you learned

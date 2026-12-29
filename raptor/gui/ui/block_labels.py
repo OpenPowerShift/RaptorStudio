@@ -48,9 +48,12 @@ def engineering(value: float) -> str:
     """
     if value is None or not math.isfinite(value):
         return "—"
-    a = abs(value)
+    # The size is judged as it is shown: 9999.6 has four figures as 10,000.
+    a = abs(float(f"{value:.4g}"))
     if a != 0.0 and (a < 1e-3 or a >= 1e6):
         return f"{value:.3g}"
+    if a >= 1e4:           # `.4g` turns to "2.6e+05" here
+        return f"{float(f'{value:.4g}'):,.0f}"
     return f"{value:,.4g}"
 
 

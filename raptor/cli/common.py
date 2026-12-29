@@ -512,7 +512,8 @@ def save_model_back(ws: Any, model_id: str, path: str, *,
 
 def _replace_model(ws: Any, model_id: str, target: Path, temp: Path,
                    fmt: str) -> None:
-    result = ws.save_model_as(model_id, str(temp), fmt=fmt)
+    result = ws.save_model_as(model_id, str(temp), fmt=fmt,
+                              file_name=target.name)
     if fmt == "rbds":
         # An ordinary save keeps the versions inside the file. The export
         # above deliberately writes a fresh document to the temp path, so

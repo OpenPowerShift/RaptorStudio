@@ -575,10 +575,13 @@ def _sections(per_run: list[dict], attribution: dict | None, has_capacity: bool,
         capacity = (attribution or {}).get("capacity") or {}
         rows = capacity.get("elements") or []
         top = rows[0] if rows else None
+        delivered = _fmt(
+            _mean(_values(per_run, "capacity_weighted_availability")) or 0.0,
+            "capacity_weighted_availability", "")
         out.append(StorySection(
             "capacity", "Capacity",
             "The runs delivered "
-            f"{pct(_mean(_values(per_run, 'capacity_weighted_availability')) or 0)}"
+            f"{delivered}"
             " of demand"
             + (f"; {top['name']} loses the most capacity." if top else "."),
             "Show the lost-capacity drivers"))
@@ -740,13 +743,17 @@ def _build(
         met, total = None, None
     drivers, others_share, others_time, measure = _driver_lines(
         attribution, bool(has_capacity))
-    run_length = _mean(_values(per_run, "total_time"))
+    # `total_time` is the statistics window: with statistics from half way,
+    # "87,600 hours each" was said of runs of 175,200
+    counted = _mean(_values(per_run, "total_time"))
+    run_length = _mean(_values(per_run, "ending_sim_time")) or counted
     stopped = bool(requested_runs and requested_runs > len(per_run))
     provenance = {
         "runs": len(per_run),
         "requested_runs": requested_runs if stopped else None,
         "truncated": (truncated or "stopped") if stopped else "",
         "run_length": run_length,
+        "counted_length": counted,
         "units": units,
         "model_name": model_name,
         "model_hash": model_hash,
@@ -889,4 +896,8 @@ def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
                      if prov.get("run_length") else "")
                   + f" · model {str(prov.get('model_hash') or '')[:8]}"
                   + f" · run {prov.get('run_id') or ''}"]
+    length, counted = prov.get("run_length"), prov.get("counted_length")
+    if length and counted and length - counted > 1e-6 * length:
+        lines.append("The results count the last "
+                     f"{_fmt(counted, 'mtbde', prov['units'])} of each run.")
     return lines

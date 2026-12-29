@@ -3229,7 +3229,8 @@ Needs a run made with `attribution=True`. Each run's system outages
 availability per (run, period). `year_length` is in the model's time
 unit and defaults to a year when that unit measures time; `offset` moves the
 first boundary; `below` (e.g. 0.97) adds the share of periods under that
-availability with a 95 % interval. The last, incomplete period of each
+availability, and with capacity analysis the share that deliver less
+than that part of the flow, each with a 95 % interval. The last, incomplete period of each
 run is left out and counted in `dropped_partial_periods`.
 
 Returns `pooled` (n, mean, sd, min, max, p1..p99, and with `below`:
@@ -3243,7 +3244,7 @@ band of downtime; `edges` are where the bands end, in the model's unit.
 
 With capacity analysis there is also `capacity`: the same statistics
 for delivered capacity fraction (energy delivered / flow generated x
-period), which shows a year that stays "available" but loses output.
+period), its own `p_below` included, which shows a year that stays "available" but loses output.
 `include_runs=True` adds `rows`, one entry per (run, period) with
 `availability` and, with capacity, `capacity_weighted`; it can be long
 (runs x periods), so ask for it only to export or plot every period.
@@ -3260,10 +3261,10 @@ period), which shows a year that stays "available" but loses output.
 
 Parameter notes:
 
-- `below` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
-- `offset` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
+- `below` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability, and with capacity analysis the share that deliver less than that part of the flow, each with a 95…
+- `offset` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability, and with capacity analysis the share that deliver less than that part of the flow, each with a 95…
 - `run_id` — Id of a finished run in the workspace, from simulate, start_run/run_status or get_run_results.
-- `year_length` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
+- `year_length` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability, and with capacity analysis the share that deliver less than that part of the flow, each with a 95…
 
 **Returns**
 
@@ -3431,7 +3432,10 @@ down) with their share of downtime, and a one-sentence `caption`. A
 model with hierarchies also gets `hierarchies`: each one's `dtci` for
 everything inside it at any depth, pooled over the runs (its own
 interval, not a sum of the elements'), with `depth`, `parent`,
-`elements` (how many inside started an outage) and `main_cause`; in a
+`elements` (how many inside started an outage) and `main_cause`; with
+capacity analysis also `lost_capacity` and `lost_capacity_share` (its
+share of the lost flow; no `sem`: the run does not store it), which
+order the hierarchies whose `dtci` is equal, e.g. all 0; in a
 phased model also `phase_red` (the time down started inside it in each
 phase, a mean per run like `red_time`; a run stored before this change
 holds the total over the runs) and `phase_shares` (the same split as
@@ -3453,7 +3457,7 @@ it has no repair, it is an event), as the Story's advice does.
 `detail` is `summary` by default: each statistic is {mean, sem, n},
 numbers have six significant figures, and `sequences` and the capacity
 `elements` stop at `top` like the elements do. `full` returns the stored
-attribution as it is (min and max of every statistic, every sequence).
+attribution in full (min and max of every statistic, every sequence).
 
 This describes the design as simulated. It does not say what a change
 would achieve: for that, change the model and compare (`sweep_parameter`,
@@ -4935,15 +4939,21 @@ delays, one more spare, one more crew, maintenance half as often, a part
 that lasts twice as long), and tests every change against Base with
 paired trials. Each row gives the PATH=VALUE change (apply it with
 `update_element`/`manage_spare_pools`/`manage_resources`, or `raptor
-set`), the paired availability gain with its standard error and chance
-of being better, the downtime avoided per run, the unit cost the model
+set`), the paired gain in the measure judged with its standard error and
+chance of being better, the downtime avoided per run, with capacity analysis
+the mean lost flow avoided (`gain.lost_flow_avoided`, a flow) with its
+paired standard error (`gain.lost_flow_sem`), the unit cost the model
 holds (null when it holds none), what is left to weigh, and a verdict of
 what was MEASURED: "clearly helps" (a real gain, at a confidence shared
-across all the changes tested, that removes at least 5 % of Base's
-downtime or `min_gain` availability, a fraction), "helps a little" (real
+across all the changes tested, that removes at least 5 % of the loss a
+change could win back, or is at least `min_gain`, a fraction of the
+measure judged), "helps a little" (real
 but smaller), "may help; run more trials", "no measurable gain" or
-"makes it worse". No verdict weighs cost: never present one as advice to
-spend money. `bars` gives the confidence and minimum gain used. `base`
+"makes it worse". `judged_by` names the measure the verdicts used:
+`capacity_weighted_availability` with capacity analysis, `reliability`
+for a model with mission phases (its drivers are then ranked by the
+outages that start in those phases), otherwise `availability`. No verdict weighs cost:
+never present one as advice to spend money. `bars` gives the confidence and minimum gain used. `base`
 is always a fresh run made beside the changes, so `base.run_id` is not
 `run_id`: `base.rerun`, `base.trials`, `base.seed` and `base.note` say
 so, and `base.drivers_from` names the run the drivers came from. The
@@ -4965,7 +4975,7 @@ cancelled.
 
 Parameter notes:
 
-- `min_gain` — Each row gives the PATH=VALUE change (apply it with `update_element`/`manage_spare_pools`/`manage_resources`, or `raptor set`), the paired availability gain with its standard error and chance of being better, the downtime avoided per run, the unit cost the model holds (null when it holds none), wha…
+- `min_gain` — Each row gives the PATH=VALUE change (apply it with `update_element`/`manage_spare_pools`/`manage_resources`, or `raptor set`), the paired gain in the measure judged with its standard error and chance of being better, the downtime avoided per run, with capacity analysis the mean lost flow avoided (…
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `run_id` — Finds the `top` blocks causing the most system downtime (from `run_id`, a stored run made with `attribution=True`, or else from a Base run with attribution made first), proposes a fixed-step lever from the cause that dominates each one's outages (halve the repair time or the logistics delays, one m…
 - `seed` — Non-negative seed that re-rolls the batch reproducibly.
@@ -4983,6 +4993,7 @@ Parameter notes:
 | `base` | object | yes |
 | `caption` | string | yes |
 | `cut_short` | any | yes |
+| `judged_by` | string | yes |
 | `note` | string | yes |
 | `rows` | array<any> | yes |
 | `schema` | string | yes |
@@ -5513,7 +5524,8 @@ Compare a changed model with Base using paired trials.
 `["block:Pump.repair_params=8,0,0"]`. Base and the scenario run with the
 same seed, so trial *i* is paired; the result reports each metric's
 scenario value, the paired difference with its standard error, the
-chance the scenario is better, and how much variance pairing cut (often
+chance the scenario is better (each ± in the text is 1 standard error),
+and how much variance pairing cut (often
 little: the random streams run on between trials, so trials stay in step
 only until the change first moves an event; the standard error is from
 the paired differences, so it is honest either way). The
@@ -6042,8 +6054,8 @@ the full name is in each element's `<title>`) or show state colours.
 `layer` with `run_id` (a run made with `attribution=True`) draws the
 run's result on the diagram, as the application's Show on canvas
 layers do: 'downtime-share' fills each block and event by its share of
-system downtime (red from 2/3 of the largest share, yellow from 1/3,
-green below), prints the share under it, puts its main cause's letter in
+system downtime (red from 2/3 of the largest share drawn on this level,
+a hierarchy's sum included, yellow from 1/3, green below), prints the share under it, puts its main cause's letter in
 the corner with a dashed ring when the runs disagree, and sums each
 hierarchy's contents (Σ); 'lost-capacity' does the same for the share of
 lost flow and draws each link into a capacity node as wide as that
@@ -6090,13 +6102,13 @@ Parameter notes:
 
 - `hierarchy` — `hierarchy` selects one by name or id instead; give one or the other.
 - `highlight` — `zoom_to` frames the named elements on that level, padded by `margin` scene units; `highlight` outlines them.
-- `layer` — `layer` with `run_id` (a run made with `attribution=True`) draws the run's result on the diagram, as the application's Show on canvas layers do: 'downtime-share' fills each block and event by its share of system downtime (red from 2/3 of the largest share, yellow from 1/3, green below), prints the…
+- `layer` — `layer` with `run_id` (a run made with `attribution=True`) draws the run's result on the diagram, as the application's Show on canvas layers do: 'downtime-share' fills each block and event by its share of system downtime (red from 2/3 of the largest share drawn on this level, a hierarchy's sum incl…
 - `level` — `level` is 0 for the top level or a **hierarchy id** (not a depth).
 - `margin` — `zoom_to` frames the named elements on that level, padded by `margin` scene units; `highlight` outlines them.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `notes` — `notes` filters annotations: 'all' (default), 'none', or 'comments' for only the notes linked to an element's comment.
 - `routing` — It draws blocks, nodes (S/E, HI/HO, k/n), events, hierarchy ovals, links with arrowheads and annotations at the GUI's scene positions; `routing` is 'straight' (default), 'angled' (short stubs then a straight run) or 'orthogonal' (right angles only, round the other elements).
-- `run_id` — `layer` with `run_id` (a run made with `attribution=True`) draws the run's result on the diagram, as the application's Show on canvas layers do: 'downtime-share' fills each block and event by its share of system downtime (red from 2/3 of the largest share, yellow from 1/3, green below), prints the…
+- `run_id` — `layer` with `run_id` (a run made with `attribution=True`) draws the run's result on the diagram, as the application's Show on canvas layers do: 'downtime-share' fills each block and event by its share of system downtime (red from 2/3 of the largest share drawn on this level, a hierarchy's sum incl…
 - `theme` — Colour theme of the drawing: light or dark.
 - `zoom_to` — `zoom_to` frames the named elements on that level, padded by `margin` scene units; `highlight` outlines them.
 

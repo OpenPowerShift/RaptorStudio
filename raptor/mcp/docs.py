@@ -31,6 +31,46 @@ _ANCHOR_RE = re.compile(r"^\[\[(?P<anchor>[^\]]+)\]\]\s*$")
 _MD_TITLE_RE = re.compile(r"^#{1,6}\s+(?P<title>.+)$")   # Markdown reference docs
 
 
+#: AsciiDoc blocks whose lines are kept as written, comment marks included
+#: (listing, literal, passthrough, fenced code).
+_VERBATIM_RE = re.compile(r"^(-{4,}|\.{4,}|\+{4,}|```.*)$")
+_COMMENT_BLOCK_RE = re.compile(r"^/{4,}$")
+
+
+def without_comments(text: str) -> str:
+    """AsciiDoc *text* as a reader sees it: no `////` comment blocks and no
+    `//` line comments. Both hold the authors' check notes, whose run ids and
+    numbers come from other sessions. A `//` line inside a listing stays."""
+    out: list[str] = []
+    fence = ""             # the delimiter that ends the block we are in
+    hidden = False         # that block is a comment
+    for line in text.splitlines():
+        mark = line.rstrip()
+        if fence:
+            closes = mark == fence
+            if not hidden:
+                out.append(line)
+            if closes:
+                fence, hidden = "", False
+            continue
+        if _COMMENT_BLOCK_RE.match(mark):
+            fence, hidden = mark, True
+            continue
+        if _VERBATIM_RE.match(mark):
+            fence = "```" if mark.startswith("```") else mark
+        elif line.startswith("//") and not line.startswith("///"):
+            continue
+        out.append(line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def read_text(path: Path) -> str:
+    """A documentation file as it is served: an AsciiDoc page without its
+    comments, anything else unchanged."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return without_comments(text) if path.suffix.lower() == ".adoc" else text
+
+
 def _chapter_files() -> list[Path]:
     if not CHAPTERS.is_dir():
         return []
@@ -55,7 +95,7 @@ def _paragraphs(path: Path) -> list[dict[str, str]]:
     ``[[anchor]]``. AsciiDoc chapters use ``== Title``; Markdown
     reference docs (``.md``) use ``#``..``######`` and carry no anchors."""
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = read_text(path).splitlines()
     except OSError:
         return []
 
@@ -93,6 +133,14 @@ def _paragraphs(path: Path) -> list[dict[str, str]]:
     return paras
 
 
+def _term_pattern(term: str) -> re.Pattern[str]:
+    """A query word where a word starts, so "spare" finds "spares". A word of
+    one or two letters must be the whole word: the "a" of "SE of a difference"
+    counted every letter a, and the longest passage won."""
+    start = r"(?<![A-Za-z0-9])" + re.escape(term)
+    return re.compile(start + r"(?![A-Za-z0-9])" if len(term) <= 2 else start)
+
+
 def search_chapters(query: str, *, limit: int = 5) -> list[dict[str, str]]:
     """Return up to *limit* passages containing **all** terms of *query*.
 
@@ -101,22 +149,27 @@ def search_chapters(query: str, *, limit: int = 5) -> list[dict[str, str]]:
     only exists in the reference doc must still turn up for a plain
     query, not only for a caller who already knows to `read_doc` it by
     name.  Each result is ``{chapter, file, anchor, text, score}``.
-    Paragraphs are ranked by total term frequency, then doc order
-    (tutorial chapters first, in chapter order, then reference docs).
+    Paragraphs that hold the query as a phrase come first, then by total term
+    frequency, then doc order (tutorial chapters first, in chapter order,
+    then reference docs).  AsciiDoc comments are not searched.
     """
     terms = _tokens(query)
     if not terms:
         return []
 
-    scored: list[tuple[int, int, dict[str, str]]] = []
+    patterns = [_term_pattern(t) for t in terms]
+    phrase = " ".join(terms)
+    scored: list[tuple[bool, int, int, dict[str, str]]] = []
     paths = _chapter_files() + _reference_docs()
     for order, path in enumerate(paths):
         rel = str(path.relative_to(REPO))
         for para in _paragraphs(path):
             low = para["text"].lower()
-            if all(t in low for t in terms):
-                freq = sum(low.count(t) for t in terms)
-                scored.append((freq, order, {
+            counts = [len(p.findall(low)) for p in patterns]
+            if all(counts):
+                freq = sum(counts)
+                whole = len(terms) > 1 and phrase in " ".join(_tokens(low))
+                scored.append((not whole, -freq, order, {
                     "chapter": para["chapter"],
                     "file": rel,
                     "anchor": para["anchor"],
@@ -124,8 +177,8 @@ def search_chapters(query: str, *, limit: int = 5) -> list[dict[str, str]]:
                     "score": str(freq),
                 }))
 
-    scored.sort(key=lambda item: (-item[0], item[1]))
-    return [item[2] for item in scored[:limit]]
+    scored.sort(key=lambda item: item[:3])
+    return [item[3] for item in scored[:limit]]
 
 
 #: Friendly names for the docs ``read_doc`` can return.
@@ -228,5 +281,5 @@ def _load(name: str, path: Path) -> dict[str, str]:
     return {
         "name": name,
         "file": rel,
-        "text": path.read_text(encoding="utf-8", errors="replace"),
+        "text": read_text(path),
     }

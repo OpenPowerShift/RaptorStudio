@@ -77,7 +77,7 @@ def open_model(path: str) -> CallToolResult:
     edits, so the desktop Version History of that file shows them
     (`list_versions`, `snapshot_version`).
     """
-    path = context.require_relative_path(path)
+    path = context.require_relative_path(path, reads=True)
     ws = context.workspace()
     resolved = _resolve_model_path(path)
     result = ws.open_model(resolved)
@@ -165,7 +165,7 @@ def _allowed_file(path: str, name: str) -> Path | None:
 
     Same boundary as `open_model`: a relative path, resolved under an allowed
     root, and a file outside them answers like one that does not exist."""
-    path = context.require_relative_path(path, name)
+    path = context.require_relative_path(path, name, reads=True)
     roots = [context.workspace().root, *context.allowed_read_dirs()]
     for root in roots:
         try:

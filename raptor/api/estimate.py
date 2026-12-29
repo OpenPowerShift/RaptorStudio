@@ -353,16 +353,28 @@ def _measure_fixed_overhead(rbd: RbdFile, *,
 # Fitting and advice
 # ---------------------------------------------------------------------------
 
-def _caveats() -> str:
-    """The caveats the estimate cannot cover."""
+def _caveats(collect_events: bool = False) -> str:
+    """The caveats the estimate cannot cover. The event log's is given only
+    when the run would keep one."""
+    log = ("collect_events=true adds I/O roughly proportional to "
+           "the event count; " if collect_events else "")
     return (
-        "Caveats: collect_events=true adds I/O roughly proportional to "
-        "the event count; workers>1 is faster but the results are not "
+        f"Caveats: {log}workers>1 is faster but the results are not "
         "bit-identical to a sequential batch; and a model whose failure "
         "rate changes over time (growth/decay, phases) can have "
         "non-uniform per-run cost, so the pilot may land off.  This is an "
         "estimate, not a promise."
     )
+
+
+def _units(rbd: RbdFile) -> str:
+    """The model's own unit, which need not be hours or even time."""
+    from raptor.core.fileio.typed import system_config_from_row
+    try:
+        return str(system_config_from_row(
+            rbd.section("SYSTEM_DATA").rows[0]).units or "")
+    except (ValueError, KeyError, IndexError, AttributeError):
+        return ""
 
 
 def slow_run_factors(  # noqa: C901 - one independent factor per branch
@@ -509,6 +521,8 @@ def _finalize(
     importance_blocks: int = 0,
     importance_batches: int = 0,
     slow_factors: list[str] | None = None,
+    collect_events: bool = False,
+    units: str = "",
 ) -> Estimate:
     """Build the public :class:`Estimate` from a one-worker fit.
 
@@ -571,10 +585,11 @@ def _finalize(
     if scaled:
         lead = (
             f"Large model: piloted at a reduced horizon "
-            f"({pilot_horizon:g} h) and scaled to {horizon:g} h, so treat "
+            f"({pilot_horizon:g} of {horizon:g} {units or 'time units'}) "
+            f"and scaled up, so treat "
             f"this as an order-of-magnitude answer.  " + lead
         )
-    advice = f"{lead}  {_caveats()}"
+    advice = f"{lead}  {_caveats(collect_events)}"
 
     return Estimate(
         num_runs=num_runs,
@@ -794,6 +809,8 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
         rbd, collect_events=collect_events, importance_mode=mode,
         importance_blocks=importance_blocks)
     mhash = _model_hash(rbd)
+    told: dict[str, Any] = {"collect_events": collect_events,
+                            "units": _units(rbd)}
     started = time.monotonic()
 
     # Adaptive pilot length. The cache stores the FIT, not this batch's
@@ -825,6 +842,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
             importance_blocks=importance_blocks,
             importance_batches=importance_batches,
             slow_factors=factors,
+            **told,
         )
 
     # Fixed per-call cost, so post-loop report work can be separated.
@@ -872,7 +890,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
                         importance_mode=mode,
                         importance_blocks=importance_blocks,
                         importance_batches=importance_batches,
-                        slow_factors=factors)
+                        slow_factors=factors, **told)
         _save_cache(workspace, mhash, run_length, est,
                     pilot_horizon, collect_events=collect_events,
                     raw_setup=0.0, raw_per_run=single,
@@ -899,7 +917,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
                     importance_mode=mode,
                     importance_blocks=importance_blocks,
                     importance_batches=importance_batches,
-                    slow_factors=factors)
+                    slow_factors=factors, **told)
     _save_cache(workspace, mhash, run_length, est,
                 pilot_horizon, collect_events=collect_events,
                 raw_setup=setup, raw_per_run=per_run,

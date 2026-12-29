@@ -1248,7 +1248,8 @@ async def what_if(
     `["block:Pump.repair_params=8,0,0"]`. Base and the scenario run with the
     same seed, so trial *i* is paired; the result reports each metric's
     scenario value, the paired difference with its standard error, the
-    chance the scenario is better, and how much variance pairing cut (often
+    chance the scenario is better (each ± in the text is 1 standard error),
+    and how much variance pairing cut (often
     little: the random streams run on between trials, so trials stay in step
     only until the change first moves an event; the standard error is from
     the paired differences, so it is honest either way). The
@@ -1295,7 +1296,8 @@ async def what_if(
         # checking is_error took a bad change for a finished comparison
         raise ValueError(f"The scenario did not run: {failed}")
     data = comparison.to_dict()
-    data["caption"] = comparison.caption
+    data["caption"] = comparison.caption = _what_if_caption(comparison)
+    data["seed"] = comparison.seed or 0      # 0: Raptor 7's own, as `simulate`
     md = _what_if_markdown(comparison)
     if wanted is not None:
         data["max_trials"] = wanted.max_trials
@@ -1329,15 +1331,21 @@ async def recommend_changes(
     that lasts twice as long), and tests every change against Base with
     paired trials. Each row gives the PATH=VALUE change (apply it with
     `update_element`/`manage_spare_pools`/`manage_resources`, or `raptor
-    set`), the paired availability gain with its standard error and chance
-    of being better, the downtime avoided per run, the unit cost the model
+    set`), the paired gain in the measure judged with its standard error and
+    chance of being better, the downtime avoided per run, with capacity analysis
+    the mean lost flow avoided (`gain.lost_flow_avoided`, a flow) with its
+    paired standard error (`gain.lost_flow_sem`), the unit cost the model
     holds (null when it holds none), what is left to weigh, and a verdict of
     what was MEASURED: "clearly helps" (a real gain, at a confidence shared
-    across all the changes tested, that removes at least 5 % of Base's
-    downtime or `min_gain` availability, a fraction), "helps a little" (real
+    across all the changes tested, that removes at least 5 % of the loss a
+    change could win back, or is at least `min_gain`, a fraction of the
+    measure judged), "helps a little" (real
     but smaller), "may help; run more trials", "no measurable gain" or
-    "makes it worse". No verdict weighs cost: never present one as advice to
-    spend money. `bars` gives the confidence and minimum gain used. `base`
+    "makes it worse". `judged_by` names the measure the verdicts used:
+    `capacity_weighted_availability` with capacity analysis, `reliability`
+    for a model with mission phases (its drivers are then ranked by the
+    outages that start in those phases), otherwise `availability`. No verdict weighs cost:
+    never present one as advice to spend money. `bars` gives the confidence and minimum gain used. `base`
     is always a fresh run made beside the changes, so `base.run_id` is not
     `run_id`: `base.rerun`, `base.trials`, `base.seed` and `base.note` say
     so, and `base.drivers_from` names the run the drivers came from. The
@@ -1349,7 +1357,7 @@ async def recommend_changes(
     if not 1 <= top <= 20:
         raise ValueError("top must be between 1 and 20")
     if min_gain is not None and not 0 <= min_gain <= 1:
-        raise ValueError("min_gain is an availability fraction, 0 to 1 (0.001 = 0.1 points)")
+        raise ValueError("min_gain is a fraction of the measure judged, 0 to 1 (0.001 = 0.1 points)")
     from raptor.api.scenarios.recommend import recommend, text_lines
 
     def work(abort, progress):
@@ -1360,7 +1368,63 @@ async def recommend_changes(
             abort=abort)
 
     result = await run_job(ctx, work, label="Testing changes")
-    return ok(result.to_dict(), "\n".join(text_lines(result)))
+    data = result.to_dict()
+    data["seed"] = result.seed or 0          # 0: Raptor 7's own, as `simulate`
+    data["judged_by"] = getattr(result, "metric", "availability")
+    return ok(data, "\n".join(text_lines(result)
+                              + _recommend_notes(result, data["judged_by"])))
+
+
+def _recommend_notes(result: Any, judged_by: str) -> list[str]:
+    """What the recommendation text leaves unsaid: for a model with a flow,
+    the lost flow each change avoids, with its own standard error."""
+    lines: list[str] = []
+    flows = [(row["name"], row["gain"]["lost_flow_avoided"],
+              row["gain"].get("lost_flow_sem")) for row in result.rows
+             if row["gain"].get("lost_flow_avoided") is not None]
+    if not flows:
+        return lines
+    if judged_by == "availability":
+        lines += ["", "Availability counts only the time with no flow at all: "
+                      "for the delivered capacity, judge the changes by the "
+                      "lost flow below."]
+    lines += ["", "| Change | Mean lost flow avoided (± 1 SE) | In SEs |",
+              "|---|---|---|"]
+    for name, avoided, sem in flows:
+        lines.append(f"| {name} | {avoided:+,.4g}"
+                     + (f" ± {sem:,.3g} | {avoided / sem:+.1f} |" if sem
+                        else " | — |"))
+    if len(flows) > 1:
+        lines += ["", f"{len(flows)} changes were tested: one of them can "
+                      "pass 2 SE by luck."]
+    return lines
+
+
+def _what_if_caption(comparison: Any) -> str:
+    """The caption of a comparison with one scenario. The shared caption
+    speaks of several ("the least harmful, 2027 Q1 data pack")."""
+    from raptor.api.scenarios.runner import LABELS
+    row = comparison.rows[0]
+    if row.get("no_effect"):
+        return str(comparison.caption)
+    metric = (row.get("metrics") or {}).get(comparison.metric) or {}
+    delta = (metric.get("delta") or {}).get("mean")
+    sem = (metric.get("delta") or {}).get("sem")
+    if delta is None:
+        return str(comparison.caption)
+    label = LABELS.get(comparison.metric, comparison.metric).lower()
+    text = f"{comparison.cut_short} " if comparison.cut_short else ""
+    if abs(delta) < 1e-12:
+        return text + f"{row['name']} does not change {label} at this run count."
+    # both measures a comparison leads with are better when they are larger
+    text += (f"{row['name']} {'raises' if delta > 0 else 'lowers'} {label} by "
+             f"{100 * abs(delta):.3g} points")
+    if not sem:
+        return text + "."
+    ratio = abs(delta) / sem
+    return text + (f" (SE {100 * sem:.2g} points), {ratio:.1f} SE: "
+                   + ("more than the run-to-run noise." if ratio >= 2
+                      else "within the run-to-run noise."))
 
 
 def _what_if_markdown(comparison: Any) -> str:
@@ -1368,7 +1432,7 @@ def _what_if_markdown(comparison: Any) -> str:
     row = comparison.rows[0] if comparison.rows else {}
     if row.get("error"):
         return f"The scenario did not run: {row['error']}"
-    lines = ["| Metric | Base | Scenario | Change | P(better) |",
+    lines = ["| Metric | Base | Scenario | Change (± 1 SE) | P(better) |",
              "|---|---|---|---|---|"]
     shown: list[str] = []
     for key in ("availability", "reliability", "mtbde", "mdt",

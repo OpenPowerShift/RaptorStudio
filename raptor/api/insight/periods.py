@@ -441,4 +441,11 @@ def sentence(summary: dict[str, Any], units: str = "") -> str:
         lead += (f". Weighted by capacity, a typical {period} delivers "
                  f"{share_text(capacity['p50'])} of the flow, "
                  f"{_low_tail(capacity, 'less than')}")
+    if threshold is not None and "p_below" in capacity:
+        # a capacity model misses its target in years that stay "available":
+        # the availability count alone said 1.25 % where 15 % fell short
+        periods = f"{period}s" if period == "year" else "periods"
+        lead += (f". {capacity['below']:,} of the {capacity['n']:,} {periods} "
+                 f"({pct(capacity['p_below'])}) deliver less than "
+                 f"{share_text(threshold)} of the flow")
     return lead + "."

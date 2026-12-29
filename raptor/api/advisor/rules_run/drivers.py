@@ -378,7 +378,7 @@ def delivered_fraction(ctx: RunContext) -> Iterable[Finding]:
     yield Finding(
         rule="R-CAP-101", severity="info", category="capacity",
         title="Some demand is not delivered",
-        message=(f"The runs delivered {text.fmt_pct(mean)} of the flow asked "
+        message=(f"The runs delivered {text.fmt_avail(mean)} of the flow asked "
                  f"for; {top['name']} loses the most capacity "
                  f"({text.fmt_pct(top['share']['mean'] or 0.0)} of the loss)."),
         why="Delivered capacity fraction is mean delivered flow divided "
@@ -450,7 +450,7 @@ def availability_overstates(ctx: RunContext) -> Iterable[Finding]:
         rule="R-CAP-103", severity="warning", category="capacity",
         title="Availability overstates the service delivered",
         message=(f"Availability is {text.fmt_avail(mean_a)} but only "
-                 f"{text.fmt_pct(mean_c)} of the capacity is delivered"
+                 f"{text.fmt_avail(mean_c)} of the capacity is delivered"
                  + (f"; {top['name']} loses the most." if top else ".")),
         why="A system can be 'up' while delivering less than the demand: "
             "capacity analysis measures the flow that actually arrives, not "
