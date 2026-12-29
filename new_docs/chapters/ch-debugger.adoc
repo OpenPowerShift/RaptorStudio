@@ -174,7 +174,7 @@ The run pauses at the first entry at or after hour 1,321: *t =
 
 [[fig-hospital3-step-dark]]
 .The bus goes dark at hour 1,321.112 of trial 1
-image::hospital3-step-dark.png["The Debug tab during a stepped run. On the canvas, Mains is red; Gen_A, Gen_B and Gen_C are blue (Standby); the node Source_Select and the end node are red, and the links from Source_Select through the ATS to the end are red. The ATS block is green. The Live Log at the right ends with five rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Node end Bad, System State_change Red; the last four are tinted. The status bar reads Run 1 of 200, t = 1321.112, Block Mains → Repairing"]
+image::hospital3-step-dark.png["The Debug tab during a stepped run. On the canvas, Mains is red; Gen_A, Gen_B and Gen_C are blue (Standby); the node Source_Select and the end node are red, and the links from Source_Select through the ATS to the end are red. The ATS block is green. The Live Log at the right ends with five rows at 1321.112418: Block Mains Failed, Block Mains Repairing, Node Source_Select Bad, Node end Bad, System State_change Red; Mains Repairing is selected (dark) and the three rows after it are tinted. The status bar reads Run 1 of 200, t = 1321.112, Block Mains → Repairing"]
 
 This one entry made four changes, all at the same time, the red system
 colour among them. Mains goes into repair, with no crew from the model

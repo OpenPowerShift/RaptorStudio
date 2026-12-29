@@ -377,7 +377,7 @@ shelf, so the wait is 0.
 
 [[fig-hospital4-whatif]]
 .Two ceilings and the spare, on paired trials
-image::hospital4-whatif.png["The What If window after 1,000 trials on 4 cores, with three scenarios: Spare transformer (rate:IPS_delivery=0), N+1 ceiling: perfect UPS (block:UPS.fail_params=999999999) and 2N ceiling: perfect feeder and board (block:Feeder.fail_params=999999999; block:Theatre_DB.fail_params=999999999). Results, as Availability, Change vs Base and Chance better: Base 99.988 %; Spare transformer 99.996 %, +0.00807 pts ± 0.00072, 100 %; N+1 ceiling 99.987 %, -0.000263 pts ± 0.0012, 33 %; 2N ceiling 99.989 %, +0.00177 pts ± 0.0010, 100 %. The caption says that Spare transformer gives the largest gain in availability."]
+image::hospital4-whatif.png["The What If window after 1,000 trials on 4 cores, with three scenarios: Spare transformer (rate:IPS_delivery=0), N+1 ceiling: perfect UPS (block:UPS.fail_params=999999999) and 2N ceiling: perfect feeder and board (block:Feeder.fail_params=999999999; block:Theatre_DB.fail_params=999999999). The Metric is Availability, with the note: ± is 2 standard errors of the change, about 95 %. Results, as Availability, Change vs Base, Chance better and Change in time down per outage (hours): Base 99.988 %; Spare transformer 99.996 %, +0.00807 pts ± 0.00072, 100 %, -14.4 ± 0.86; N+1 ceiling 99.987 %, -0.000263 pts ± 0.0012, 33 %, +3.12 ± 1.1; 2N ceiling 99.989 %, +0.00177 pts ± 0.0010, 100 %, +0.944 ± 1.1. The caption says that Spare transformer gives the largest gain in availability, +0.00807 ± 0.00072 points."]
 
 The picture's ± is about 2 SE. In minutes a year, from one core:
 

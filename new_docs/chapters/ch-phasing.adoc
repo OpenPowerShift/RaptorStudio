@@ -337,7 +337,7 @@ In the model, that is *Out of Service*.
 
 [[fig-airliner1relief-cut-summary]]
 .With the relief and System 2 inoperative
-image::airliner1relief-cut-summary.png["The main window with Airliner1Relief. On the canvas, Hyd_2 has a red dashed frame and the label CUT, and the links to and from it are dashed. The Results panel shows the Tables tab, Summary, for 20 runs of 1000 cycles: Reliability mean 0.996900 and Conditional reliability mean 0.998895, with Availability, MDT, System failures and the other measures. A note under the table says that Hyd_2 is out of service (cut) and that the results are for that what-if"]
+image::airliner1relief-cut-summary.png["The main window with Airliner1Relief. On the canvas, Hyd_2 has a red dashed frame and the label CUT, and the links to and from it are dashed. The Results panel shows the Tables tab, Summary, for 20 runs of 1000 cycles: Reliability mean 0.996900 and Conditional reliability mean 0.998895, with Availability, MDT, System failures and the other measures. A banner above the tabs says that Hyd_2 is out of service (cut) and that the results are for that what-if, not the model as built"]
 
 *Conditional reliability* is about *0.99890* (SEM 0.0003): about 1
 flight in 910 does not end normally. *Reliability* is about 0.9969: now
