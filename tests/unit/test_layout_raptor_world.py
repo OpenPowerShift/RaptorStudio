@@ -55,13 +55,20 @@ def test_a_small_parallel_lays_out_as_before():
         86.25, 88.75, 91.25, 92.5, 93.75, 96.25, 98.75]
 
 
-def test_a_wide_layer_gets_its_own_chunk_columns():
-    # 24 branches wrap into two 12-row columns; the out node takes the
-    # next column instead of sharing the second chunk's.
+def test_a_parallel_group_keeps_one_column_while_the_canvas_has_room():
+    # Split into chunks, half the branches stood behind the other half and
+    # their links ran through them (#854).
     pos = layout_container_positions(*_parallel(24))
-    blocks_x = {pos[("block", i)][0] for i in range(24)}
-    assert len(blocks_x) == 2
-    assert pos[("node", "out")][0] > max(blocks_x)
+    assert len({pos[("block", i)][0] for i in range(24)}) == 1
+
+
+def test_a_group_too_long_for_the_canvas_is_folded_with_interleaved_rows():
+    pos = layout_container_positions(*_parallel(48))
+    blocks = [pos[("block", i)] for i in range(48)]
+    assert len({x for x, _y in blocks}) == 2
+    assert pos[("node", "out")][0] > max(x for x, _y in blocks)
+    # Every link of the far column passes between two of the near one's.
+    assert len({y for _x, y in blocks}) == 48
 
 
 def test_a_long_series_wraps_back_and_forth():
@@ -159,5 +166,6 @@ def test_explicit_max_columns_many_narrow_bands_reports_outside_world():
     report2: dict = {}
     ks2, edges2, entries2 = _series(40)
     pos2 = layout_container_positions(
-        ks2, edges2, entries2, report=report2, direction="LR", max_columns=1)
+        ks2, edges2, entries2, pins={ks2[-1]}, report=report2,
+        direction="LR", max_columns=1)
     assert _inside(pos2) and "outside_world" not in report2

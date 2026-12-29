@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+from itertools import pairwise
 
 from raptor.gui.ui.diagram_item_core import (
     _BlockItem, _NodeItem, _draw_cut_x, _snap_of, _snapped_x, _snapped_y,
@@ -21,9 +22,12 @@ from PySide6.QtWidgets import (
     QGraphicsEllipseItem, QGraphicsPathItem,
 )
 from PySide6.QtGui import QPainterPath
-from raptor.core.fileio.band_handover import handover_polyline, side_beside
+from raptor.core.fileio.band_handover import (
+    handover_polyline, handover_sides, infer_flow, side_beside,
+)
 from raptor.core.routing import (
-    ROUTING_MODES, ObstacleIndex, Router, angled, fan_hint,
+    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, fan_hint,
+    runs_through, share_gaps,
 )
 from raptor.gui.resources.icons import arrow_head_len, arrow_head_points
 from raptor.gui.resources.design_tokens import (
@@ -36,7 +40,7 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
 
 #: Preferred page-flow direction for port selection. Auto Layout sets it
 #: from its chosen direction; LR is the historical default.
-_FLOW = {"direction": "auto"}
+_FLOW = {"direction": "auto", "inferred": "auto"}
 
 
 #: Paint order for a live (FEV / run / step) link, by state colour.
@@ -70,13 +74,31 @@ def set_flow_direction(direction: str) -> None:
     hand-drawn diagram needs. Auto Layout sets an explicit LR/RL/TB/BT."""
     if direction not in FLOW_DIRECTIONS:
         raise ValueError(f"unknown flow direction {direction!r}")
-    if _FLOW["direction"] != direction:
-        _FLOW["direction"] = direction
+    if _FLOW["direction"] != direction or _FLOW["inferred"] != "auto":
+        _FLOW.update(direction=direction, inferred="auto")
         _LINK_GEN[0] += 1
 
 
 def flow_direction() -> str:
+    """The level's own setting: "auto" unless Auto Layout chose an axis."""
     return _FLOW["direction"]
+
+
+def page_flow() -> str:
+    """The axis links are drawn by: the setting, or for "auto" the one the
+    drawing plainly follows (`infer_page_flow`)."""
+    direction = _FLOW["direction"]
+    return _FLOW["inferred"] if direction == "auto" else direction
+
+
+def infer_page_flow(links) -> None:
+    """Read the page flow off a level's links when it has none stored."""
+    inferred = ("auto" if _FLOW["direction"] != "auto" else infer_flow(
+        (_LinkItem._box(link._from), _LinkItem._box(link._to))
+        for link in links))
+    if _FLOW["inferred"] != inferred:
+        _FLOW["inferred"] = inferred
+        _LINK_GEN[0] += 1
 
 
 #: Bumped whenever a link item is created or enters/leaves a scene, so the
@@ -139,28 +161,101 @@ def _element_box(item) -> tuple[float, float, float, float]:
 
 
 
-#: Scenes a batch re-route is running over, with one snapshot of every
-#: element box for the duration. Without it each link in the batch built
-#: the same O(elements) obstacle list, so re-routing a 3,000-link drawing
-#: was quadratic. A batch never moves an element, so the snapshot holds.
-_ROUTE_BATCH: list[tuple[object, ObstacleIndex]] = []
+class _Batch:
+    """What a burst of re-routing shares: one snapshot of every element box
+    and the bend lane of every link, each made when first asked for. Without
+    it each link in the batch built the same O(elements) obstacle list, so
+    re-routing a 3,000-link drawing was quadratic. A batch never moves an
+    element, so the snapshot holds."""
+
+    def __init__(self, scene, lanes_of=None):
+        self.scene = scene
+        #: The links to work lanes out for: None for every one.
+        self._lanes_of = lanes_of
+        self._index: ObstacleIndex | None = None
+        self._lanes: dict | None = None
+
+    def index(self) -> ObstacleIndex:
+        if self._index is None:
+            self._index = ObstacleIndex(
+                [_element_box(it) for it in self.scene.items()
+                 if isinstance(it, (_BlockItem, _NodeItem, _EventItem, _HierItem))
+                 and isValid(it)])
+        return self._index
+
+    def lanes(self) -> dict:
+        """{id(link): the lane it bends on} for right-angle links."""
+        if self._lanes is None:
+            links = ([] if _ROUTING["mode"] != "orthogonal"
+                     else _all_links(self.scene) if self._lanes_of is None
+                     else self._lanes_of)
+            fans: dict = {}
+            self._lanes = share_gaps(
+                link._run(fans) for link in links
+                if isValid(link) and link._from is not link._to
+                and not link._pinned())
+        return self._lanes
+
+
+#: The batches in force, innermost last.
+_ROUTE_BATCH: list[_Batch] = []
+
+#: Above this many links a moved element has only the fans near it worked
+#: out again, and those on its release, not at each step of a drag.
+ALL_LANES_MAX_LINKS = 600
 
 
 @contextlib.contextmanager
-def routing_batch(scene):
-    """Route a burst of links against one obstacle snapshot."""
-    if scene is None or _ROUTING["mode"] != "orthogonal":
+def routing_batch(scene, *, lanes_of=None):
+    """Route a burst of links against one obstacle snapshot. `lanes_of`
+    limits which links have their fans' lanes worked out."""
+    if scene is None:
         yield
         return
-    items = [it for it in scene.items()
-             if isinstance(it, (_BlockItem, _NodeItem, _EventItem, _HierItem))
-             and isValid(it)]
-    _ROUTE_BATCH.append(
-        (scene, ObstacleIndex([_element_box(it) for it in items])))
+    _ROUTE_BATCH.append(_Batch(scene, lanes_of))
     try:
         yield
     finally:
         _ROUTE_BATCH.pop()
+
+
+def _batch_for(scene) -> _Batch | None:
+    return next((b for b in reversed(_ROUTE_BATCH) if b.scene is scene), None)
+
+
+def _fans_near(every, links) -> list:
+    """The links drawn near any of `links`, each with its whole fan."""
+    rects = [link.sceneBoundingRect() for link in links if isValid(link)]
+    near = [link for link in every if isValid(link)
+            and any(link.sceneBoundingRect().intersects(r) for r in rects)]
+    out = {}
+    for link in near:
+        for fan in (_links_at(link._from)[1], _links_at(link._to)[0]):
+            for member in fan:
+                out[id(member)] = member
+    return list(out.values())
+
+
+def reroute(scene, links, *, live: bool = False) -> None:
+    """Re-route `links` after elements moved, and any other link whose fan
+    has to bend on another line because of it. `live` is for each step of a
+    drag."""
+    links = list(links)
+    every = (_all_links(scene) if scene is not None
+             and _ROUTING["mode"] == "orthogonal" else [])
+    if len(every) > ALL_LANES_MAX_LINKS:
+        every = [] if live else _fans_near(every, links)
+    with routing_batch(scene, lanes_of=every):
+        done = set()
+        for link in links:
+            link._update_route()
+            done.add(id(link))
+        batch = _batch_for(scene)
+        lanes = batch.lanes() if batch is not None else {}
+        for link in every:
+            if (id(link) not in done and id(link) in lanes and isValid(link)
+                    and lanes[id(link)] != link._lane):
+                link._update_route()
 
 
 def _element_boxes(scene, skip) -> ObstacleIndex:
@@ -170,9 +265,9 @@ def _element_boxes(scene, skip) -> ObstacleIndex:
     shared by every link in the redraw, and `Router` queries only the boxes
     near each link's span. The two linked elements need no filtering:
     `Router._search` drops any box containing a port."""
-    for batch_scene, boxes in reversed(_ROUTE_BATCH):
-        if batch_scene is scene:
-            return boxes
+    batch = _batch_for(scene)
+    if batch is not None:
+        return batch.index()
     cache = getattr(scene, "_element_cache", None)
     if cache is None or cache[0] != _LINK_GEN[0]:
         cache = (_LINK_GEN[0], [it for it in scene.items()
@@ -206,10 +301,9 @@ def links_affected_by_moving(item, old_box: tuple[float, float, float, float] | 
     """Every link whose drawn route can change when `item` moves: the links
     touching it, and the links touching its direct neighbours (a
     neighbour's entry/exit side depends on where its neighbours are, and
-    `item` is one of them). Nothing else reads `item`'s position, so this
-    is exact, not an approximation -- for straight links. A right-angle
-    link also steers round other elements, so the links whose drawn path
-    crosses `item`'s new or old position are added. Both are needed: a link
+    `item` is one of them). A link also steers round other elements, so
+    the links whose drawn path crosses `item`'s new or old position are
+    added. Both are needed: a link
     that detoured round the element where it *was* would otherwise keep
     that now-needless dog-leg until something else re-routed it. `old_box`
     is the element's scene box before the move (``left, top, right,
@@ -217,14 +311,23 @@ def links_affected_by_moving(item, old_box: tuple[float, float, float, float] | 
     incoming, outgoing = _links_at(item)
     affected: dict[int, object] = {}
     scene = item.scene()
-    if _ROUTING["mode"] == "orthogonal" and scene is not None:
+    if scene is not None:
         rects = [item.sceneBoundingRect().adjusted(-6, -6, 6, 6)]
         if old_box is not None:
             left, top, right, bottom = old_box
             rects.append(QRectF(left, top, right - left, bottom - top)
                          .adjusted(-6, -6, 6, 6))
+        # A right-angle link picks its lane among all the elements near it. A
+        # straight or angled one minds an element only on its own line, or
+        # when it is already going round something.
+        orthogonal = _ROUTING["mode"] == "orthogonal"
+        # (`_element_box` may still hold the place it has just left.)
+        now = item.sceneBoundingRect()
+        here = ObstacleIndex([(now.left(), now.top(), now.right(), now.bottom())])
         for link in _all_links(scene):
-            if any(link.sceneBoundingRect().intersects(r) for r in rects):
+            if (any(link.sceneBoundingRect().intersects(r) for r in rects)
+                    and (orthogonal or link._detour
+                         or runs_through(link._drawn_points(), here))):
                 affected[id(link)] = link
     for link in (*incoming, *outgoing):
         affected[id(link)] = link
@@ -269,6 +372,10 @@ class _LinkItem(QGraphicsPathItem):
         self._grips: list[_RouteGripItem] = []
         #: The (exit, entry) sides last chosen to face the routing points.
         self._grip_sides: tuple[str | None, str | None] = (None, None)
+        #: Drawn with right angles to get round an element, in another style.
+        self._detour = False
+        #: The lane it was last drawn on, of those its batch worked out.
+        self._lane: tuple[str, float] | None = None
         #: Add-tool hover feedback: None, "allowed" or "blocked". Drawn as
         #: a wide translucent halo under the normal stroke so selection and
         #: live-sim colours keep their own meanings.
@@ -370,16 +477,34 @@ class _LinkItem(QGraphicsPathItem):
         base = super().boundingRect()
         return base.adjusted(-12, -12, 12, 12)
 
-    def _update_route(self):  # noqa: C901, PLR0912
+    def _active_grips(self) -> list:
+        return [g for g in self._grips if isValid(g) and getattr(g, "_active", True)]
+
+    def _handover(self) -> list[tuple[float, float]] | None:
+        """The simple route of a link back to another band, else None. It
+        depends on the band gap, not on anything stored in the file."""
+        if self._from is self._to:
+            return None
+        return handover_polyline(self._box(self._from), self._box(self._to),
+                                 page_flow(),
+                                 named_above=isinstance(self._to, _NodeItem))
+
+    def _pinned(self) -> bool:
+        """True when the user's routing points, or a hand-over between bands,
+        decide where the link runs."""
+        return bool(self._active_grips()) or self._handover() is not None
+
+    def _ports(self) -> tuple[str, QPointF, str, QPointF]:
+        """(exit side, its port, entry side, its port), with no routing
+        points in play."""
         from_item, to_item = self._from, self._to
         # Ports follow the direction of THIS link. An explicit page flow
         # names the downstream edge for links that run forward, but a
         # snaking/banded Auto Layout also contains backwards and vertical
         # hand-over links: forcing those out of the downstream edge sent
         # the line round the target's whole bounding box.
-        fc = self._true_centre(from_item)
         tc = self._true_centre(to_item)
-        exit_side = self._exit_side(from_item, tc)
+        exit_side = self._exit_side(from_item, to_item)
         p0 = self._port_point(from_item, exit_side)
         # Per-link direction, NOT the element's single shared entry side.
         #
@@ -393,60 +518,17 @@ class _LinkItem(QGraphicsPathItem):
         # direction (a vertical port needs the vertical component to
         # dominate by more than `_HORIZONTAL_BIAS`), so asking it per
         # link gives top-above / left-from-the-left with no special case.
-        entry = self._entry_side_for(to_item, fc)
+        entry = self._entry_side_for(to_item, from_item)
         p3 = self._port_point(to_item, entry)
         # A link must never cut through the body of an element it connects
         # to. If the shared port would send this particular line across
         # the shape (fan-in from more than one direction), fall back to
         # the facing side. Iterate: flipping one end can change whether
         # the other end is crossed.
-        # A routing point placed just outside a side of an end element
-        # (Auto Layout puts one at each end of a band hand-over) says which
-        # side the link leaves or enters by. The crossing check below would
-        # otherwise flip that port to avoid the straight line it assumes.
-        active_items = [g for g in self._grips
-                        if isValid(g) and getattr(g, "_active", True)]
-        active = [g.pos() for g in active_items]
-        # A band hand-over between wrapped bands is drawn geometrically:
-        # its side stubs depend on the band gap, not on anything stored
-        # in the file. User routing points always take precedence.
-        handover: list[QPointF] | None = None
-        if not active and from_item is not to_item:
-            route_pts = handover_polyline(
-                self._box(from_item), self._box(to_item), flow_direction())
-            if route_pts is not None:
-                handover = [QPointF(x, y) for x, y in route_pts]
-                p0, p3 = handover[0], handover[-1]
-                exit_side = _LinkItem._side_beside(from_item, p0) or exit_side
-                entry = _LinkItem._side_beside(to_item, p3) or entry
-        # A routing point moves the elbow, not the connection: the ports
-        # keep the sides the link would use without it. Choosing a side
-        # from the grip's position made dragging one across a block swap
-        # the port to the opposite edge, which read as "the link moved to
-        # a different block".
-        pinned = bool(active) or handover is not None
-        if active:
-            # Each end leaves/enters by the side that faces its routing
-            # point (with stickiness so dragging across a boundary does not
-            # flicker). The path between the points is orthogonal (see the
-            # path build below), so a dog-leg no longer turns the whole
-            # link into a diagonal.
-            prev_out, prev_in = self._grip_sides
-            out_side = (self._side_beside(from_item, active[0])
-                        or self._sticky_side(from_item, active[0], prev_out))
-            in_side = (self._side_beside(to_item, active[-1])
-                       or self._sticky_side(to_item, active[-1], prev_in))
-            self._grip_sides = (out_side, in_side)
-            exit_side = out_side
-            p0 = self._port_point(from_item, exit_side)
-            entry = in_side
-            p3 = self._port_point(to_item, entry)
-        else:
-            self._grip_sides = (None, None)
-        for _ in range(0 if pinned else 3):
+        for _ in range(3):
             changed = False
             if self._segment_crosses(to_item, p0, p3):
-                entry = self._entry_side_for(to_item, fc)
+                entry = self._entry_side_for(to_item, from_item)
                 p3 = self._port_point(to_item, entry)
                 changed = True
             if self._segment_crosses(from_item, p0, p3):
@@ -455,35 +537,81 @@ class _LinkItem(QGraphicsPathItem):
                 changed = True
             if not changed:
                 break
-        route = None
-        grips = active
-        mode = _ROUTING["mode"]
-        if grips:
-            # A dragged routing point is a deliberate dog-leg: draw through
-            # it rather than letting the orthogonal router paper over it.
-            mode = "straight"
-        if mode != "straight" and from_item is not to_item \
-                and self.scene() is not None:
-            a, b = (p0.x(), p0.y()), (p3.x(), p3.y())
-            if mode == "angled":
-                route = angled(a, exit_side, b, entry)
+        return exit_side, p0, entry, p3
+
+    def _run(self, fans: dict | None = None,
+             ports: tuple[str, QPointF, str, QPointF] | None = None) -> Run:
+        """This link as the shared routing code takes it. `fans` caches the
+        boxes at the far ends of an element's links."""
+        exit_side, p0, entry, p3 = ports or self._ports()
+        fans = {} if fans is None else fans
+
+        def boxes(item, side: int) -> list:
+            key = (id(item), side)
+            if key not in fans:
+                fans[key] = [
+                    _element_box(link._to if side else link._from)
+                    for link in _links_at(item)[side]]
+            return fans[key]
+
+        return Run(id(self), exit_side, entry, (p0.x(), p0.y()), (p3.x(), p3.y()),
+                   id(self._from), id(self._to),
+                   boxes(self._from, 1), boxes(self._to, 0))
+
+    def _update_route(self):  # noqa: C901, PLR0912
+        from_item, to_item = self._from, self._to
+        active = [g.pos() for g in self._active_grips()]
+        # User routing points always take precedence over a hand-over.
+        handover = None if active else self._handover()
+        route: list[tuple[float, float]] | None = None
+        self._detour = False
+        if active:
+            # Each end leaves/enters by the side that faces its routing
+            # point (with stickiness so dragging across a boundary does not
+            # flicker). A routing point placed just outside a side of an end
+            # element says which side the link uses. The path between the
+            # points is orthogonal (see the path build below), so a dog-leg
+            # no longer turns the whole link into a diagonal.
+            prev_out, prev_in = self._grip_sides
+            exit_side = (self._side_beside(from_item, active[0])
+                         or self._sticky_side(from_item, active[0], prev_out))
+            entry = (self._side_beside(to_item, active[-1])
+                     or self._sticky_side(to_item, active[-1], prev_in))
+            self._grip_sides = (exit_side, entry)
+            p0 = self._port_point(from_item, exit_side)
+            p3 = self._port_point(to_item, entry)
+        else:
+            self._grip_sides = (None, None)
+            if handover is not None:
+                p0, p3 = QPointF(*handover[0]), QPointF(*handover[-1])
+                fc, tc = self._true_centre(from_item), self._true_centre(to_item)
+                exit_side, entry = handover_sides(
+                    (fc.x(), fc.y()), (tc.x(), tc.y()), page_flow(),
+                    named_above=isinstance(to_item, _NodeItem)) or ("bottom", "top")
             else:
-                incoming, outgoing = _links_at(to_item)[0], _links_at(from_item)[1]
-                hint = fan_hint(
-                    exit_side, entry, a, b,
-                    [_element_box(link._to) for link in outgoing],
-                    [_element_box(link._from) for link in incoming])
-                route = _ROUTER.route(
-                    a, exit_side, b, entry,
-                    _element_boxes(self.scene(), (from_item, to_item)), hint)
+                exit_side, p0, entry, p3 = self._ports()
+            scene = self.scene()
+            if from_item is not to_item and scene is not None:
+                run = self._run(ports=(exit_side, p0, entry, p3))
+                batch = _batch_for(scene)
+                lanes = batch.lanes() if batch is not None else {}
+                if id(self) in lanes:
+                    self._lane = lanes[id(self)]
+                else:
+                    self._lane = fan_hint(exit_side, entry, run.p0, run.p3,
+                                          run.targets, run.sources)
+                route = draw_link(
+                    _ROUTING["mode"], _ROUTER, run,
+                    _element_boxes(scene, (from_item, to_item)),
+                    self._lane, handover)
+                self._detour = (route is not None and _ROUTING["mode"] != "orthogonal"
+                                and all(a[0] == b[0] or a[1] == b[1]
+                                        for a, b in pairwise(route)))
+        grips = active
         self.prepareGeometryChange()
         self._p0, self._p3 = p0, p3
         path = QPainterPath(p0)
-        if handover is not None:
-            for point in handover[1:]:
-                path.lineTo(point)
-            tip_from = handover[-2] if len(handover) >= 2 else p0
-        elif grips:
+        if grips:
             # Route orthogonally through the routing points: a dog-leg is
             # a right-angled detour, not a straight diagonal through the
             # grip. The final leg enters the target's port square-on, and
@@ -523,6 +651,11 @@ class _LinkItem(QGraphicsPathItem):
         self._head = arrow_head_points(tip_from.x(), tip_from.y(),
                                        p3.x(), p3.y(), arrow_head_len(1.0))
         self.setPath(path)
+
+    def _drawn_points(self) -> list[tuple[float, float]]:
+        path = self.path()
+        return [(path.elementAt(i).x, path.elementAt(i).y)
+                for i in range(path.elementCount())] or [(0.0, 0.0)]
 
     @staticmethod
     def _box(item) -> tuple[float, float, float, float]:
@@ -601,7 +734,7 @@ class _LinkItem(QGraphicsPathItem):
         bias = (_LinkItem._NODE_HORIZONTAL_BIAS
                 if isinstance(item, _NodeItem)
                 else _LinkItem._HORIZONTAL_BIAS)
-        if flow_direction() in ("TB", "BT"):
+        if page_flow() in ("TB", "BT"):
             # A vertical page flow prefers top/bottom ports; only a
             # clearly horizontal connection takes a side port.
             if abs(dy) >= bias * abs(dx):
@@ -616,30 +749,30 @@ class _LinkItem(QGraphicsPathItem):
     _SIDE_STICKY = 1.08
 
     @staticmethod
-    def _forward_side(item, toward: QPointF, *, entering: bool) -> str | None:
-        """The page-flow side for a link that runs FORWARD under an
-        explicit left-to-right (or right-to-left) flow, else None.
+    def _forward_side(item, other, *, entering: bool) -> str | None:
+        """The page-flow side for a link between `item` and `other` that
+        runs FORWARD under an explicit left-to-right (or right-to-left)
+        flow, else None.
 
         `_side` alone picks the edge facing the other end, so in a wide
-        fan (a hexacopter's six arms between a split and a k-of-n node)
-        the steep links to the outer branches met those blocks on their
-        top or bottom edge and cut across the neighbouring branches. A
-        link whose far end is clearly downstream leaves by the downstream
-        side and enters by the upstream one, as the inner branches do.
-        Backwards links (snaking bands, hand-overs) and near-vertical ones
-        keep the geometric side."""
-        direction = flow_direction()
+        fan (a hexacopter's six arms, or twenty inverters, between a split
+        and a k-of-n node) the steep links to the outer branches met those
+        blocks on their top or bottom edge and cut across the neighbouring
+        branches. A link between two elements in different columns leaves by
+        the downstream side and enters by the upstream one, however steep
+        it is. Backwards links (snaking bands, hand-overs) and ones between
+        elements above one another keep the geometric side."""
+        direction = page_flow()
         if direction not in ("LR", "RL"):
             return None
-        c = _LinkItem._true_centre(item)
-        dx, dy = toward.x() - c.x(), toward.y() - c.y()
-        if abs(dx) < _LinkItem._MONOTONE_MIN_SLOPE * abs(dy) or dx == 0:
-            return None
         sign = 1 if direction == "LR" else -1
-        downstream = dx * sign > 0
-        if entering and not downstream:
+        left, _top, right, _bottom = _element_box(item)
+        oleft, _otop, oright, _obottom = _element_box(other)
+        ahead = oleft - right if sign > 0 else left - oright
+        behind = left - oright if sign > 0 else oleft - right
+        if entering and behind > 0:
             return "left" if sign > 0 else "right"
-        if not entering and downstream:
+        if not entering and ahead > 0:
             return "right" if sign > 0 else "left"
         return None
 
@@ -755,7 +888,7 @@ class _LinkItem(QGraphicsPathItem):
         Such an element takes its ports on the left/right (enter left,
         exit right) even when some inputs arrive from below, which is what
         keeps a join/split visually balanced."""
-        direction = flow_direction()
+        direction = page_flow()
         if direction in ("LR", "RL"):
             return True
         if direction in ("TB", "BT"):
@@ -823,7 +956,7 @@ class _LinkItem(QGraphicsPathItem):
             if side == entry and side in ("left", "right"):
                 c = _LinkItem._true_centre(item)
                 return "bottom" if toward.y() >= c.y() else "top"
-        elif flow_direction() in ("TB", "BT"):
+        elif page_flow() in ("TB", "BT"):
             entry = _LinkItem._entry_side(item)
             if side == entry and side in ("top", "bottom"):
                 c = _LinkItem._true_centre(item)
@@ -848,13 +981,13 @@ class _LinkItem(QGraphicsPathItem):
         c = _LinkItem._true_centre(item)
         incoming, outgoing = _links_at(item)
         total = 0.0
-        if flow_direction() in ("TB", "BT"):
+        if page_flow() in ("TB", "BT"):
             for it in incoming:
                 total += c.y() - _LinkItem._true_centre(it._from).y()
             for it in outgoing:
                 total += _LinkItem._true_centre(it._to).y() - c.y()
             # Scene y is down-positive, so TB is +1 and BT is -1.
-            if flow_direction() == "BT":
+            if page_flow() == "BT":
                 total = -total
         else:
             for it in incoming:
@@ -867,8 +1000,8 @@ class _LinkItem(QGraphicsPathItem):
         return result
 
     @classmethod
-    def _entry_side_for(cls, item, toward: QPointF) -> str:  # noqa: C901
-        """The side an INCOMING link from `toward` should use.
+    def _entry_side_for(cls, item, other) -> str:  # noqa: C901
+        """The side an INCOMING link from the element `other` should use.
 
         `_side` is the pure geometric answer; this adds the one rule that
         keeps the result readable: on an element that flows
@@ -895,7 +1028,8 @@ class _LinkItem(QGraphicsPathItem):
         hand-over can be vertical. Always entering from the page's
         upstream edge sent those links round the element's far side.
         """
-        direction = flow_direction()
+        direction = page_flow()
+        toward = cls._true_centre(other)
         if direction in ("TB", "BT"):
             # A fixed page flow is a constraint, not a hint: every element
             # enters on its upstream edge. Using the item-local sign here
@@ -903,7 +1037,7 @@ class _LinkItem(QGraphicsPathItem):
             # from the bottom, which reads as a backwards arrow.
             return "top" if direction == "TB" else "bottom"
         if direction in ("LR", "RL"):
-            return (cls._forward_side(item, toward, entering=True)
+            return (cls._forward_side(item, other, entering=True)
                     or cls._side(item, toward))
         side = cls._side(item, toward)
         if cls._flow_horizontal(item):
@@ -912,7 +1046,7 @@ class _LinkItem(QGraphicsPathItem):
                     return "left"
             elif side in ("left", "bottom"):     # right-to-left: mirror
                 return "right"
-        elif flow_direction() in ("TB", "BT"):
+        elif page_flow() in ("TB", "BT"):
             if cls._flow_sign(item) > 0:         # top-to-bottom
                 if side in ("bottom", "right"):
                     return "top"
@@ -936,7 +1070,7 @@ class _LinkItem(QGraphicsPathItem):
         for it in _links_at(item)[0]:
             s = _LinkItem._side(item, _LinkItem._true_centre(it._from))
             counts[s] = counts.get(s, 0) + 1
-        direction = flow_direction()
+        direction = page_flow()
         if not counts:
             result = None
         elif direction in ("TB", "BT"):
@@ -945,7 +1079,7 @@ class _LinkItem(QGraphicsPathItem):
             result = "left" if direction == "LR" else "right"
         elif _LinkItem._flow_horizontal(item):
             result = "left" if _LinkItem._flow_sign(item) > 0 else "right"
-        elif flow_direction() in ("TB", "BT"):
+        elif page_flow() in ("TB", "BT"):
             result = "top" if _LinkItem._flow_sign(item) > 0 else "bottom"
         else:
             result = _LinkItem._majority_side(counts)
@@ -954,12 +1088,12 @@ class _LinkItem(QGraphicsPathItem):
         return result
 
     @staticmethod
-    def _exit_side(item, toward: QPointF | None = None) -> str:
+    def _exit_side(item, other=None) -> str:
         """The side an outgoing link leaves `item` from.
 
         With an explicit page flow the downstream edge (bottom for TB,
         right for LR, and their mirrors) is the shared exit for forward
-        links. For an explicit LR/RL flow, `toward` (the target's centre)
+        links. For an explicit LR/RL flow, `other` (the target element)
         makes the choice per link: a snaking/banded layout also has
         backwards and vertical hand-over links, and forcing those out of
         the downstream edge drew them around the target's far side. A TB
@@ -968,10 +1102,10 @@ class _LinkItem(QGraphicsPathItem):
         In auto mode it follows the entry side, or the majority target
         side for a source with no inputs.
         """
-        direction = flow_direction()
-        if toward is not None and direction in ("LR", "RL"):
-            return (_LinkItem._forward_side(item, toward, entering=False)
-                    or _LinkItem._side(item, toward))
+        direction = page_flow()
+        if other is not None and direction in ("LR", "RL"):
+            return (_LinkItem._forward_side(item, other, entering=False)
+                    or _LinkItem._side(item, _LinkItem._true_centre(other)))
         gen = _LINK_GEN[0]
         cached = getattr(item, "_route_exit_side", None)
         if cached is not None and getattr(item, "_route_exit_side_gen", None) == gen:

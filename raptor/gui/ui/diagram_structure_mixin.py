@@ -1044,9 +1044,7 @@ class StructureMixin(_Base):
         elements outside the selection are ignored for layering; they do
         not disappear from the model.
         """
-        from raptor.core.fileio.legacy_layout import (
-            GUI_REFINE_BUDGET_S, layout_container_positions, refine_budget,
-        )
+        from raptor.core.fileio.legacy_layout import layout_container_positions
         from raptor.core.fileio.view_transform import (
             FIXED_GRID, FIXED_SCALE,
         )
@@ -1057,11 +1055,10 @@ class StructureMixin(_Base):
         entries = [k for k in selected if k not in predecessors]
         if not entries:
             entries = [sorted(selected)[0]]
-        with refine_budget(GUI_REFINE_BUDGET_S):
-            new_pos = layout_container_positions(
-                selected, inner, entries, pins=set(),
-                scale=FIXED_SCALE, direction=direction,
-                max_columns=max_columns, spacing=spacing)
+        new_pos = layout_container_positions(
+            selected, inner, entries, pins=set(),
+            scale=FIXED_SCALE, direction=direction,
+            max_columns=max_columns, spacing=spacing)
         # Keep the group's centre, then snap every position to the fixed
         # storage grid: the shared engine lays out in model units already,
         # and a sub-grid selection layout would violate the canvas

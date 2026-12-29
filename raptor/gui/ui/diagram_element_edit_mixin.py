@@ -22,7 +22,9 @@ from raptor.core.annotations import (
     ANNO_AUTO_LAYOUT_GAP,
     ANNO_DEFAULT_LOCATION,
 )
-from raptor.gui.ui.diagram_items import links_affected_by_moving, routing_batch
+from raptor.gui.ui.diagram_items import (
+    links_affected_by_moving, reroute, routing_batch,
+)
 from raptor.gui.model_edit import (DEPENDENCY_BADGE, NODE_BADGE,
                                    SUBLABELS, EditedFields)
 from raptor.gui.ui import block_labels
@@ -906,8 +908,7 @@ class ElementEditMixin(_Base):
         if item is not None:
             item.set_name(name)
             # A block's width follows its name: its links' ports move.
-            for link in links_affected_by_moving(item):
-                link._update_route()
+            reroute(self._scene, links_affected_by_moving(item))
 
     def _sync_hier_row(self, hid: int):
         self._editor.sync_hier_row(hid)
@@ -1103,9 +1104,7 @@ class ElementEditMixin(_Base):
             for item in resized:
                 for link in links_affected_by_moving(item):
                     affected[id(link)] = link
-            with routing_batch(self._scene):
-                for link in affected.values():
-                    link._update_route()
+            reroute(self._scene, affected.values())
 
     def _block_row_by_id(self, bid: int):
         return self._editor.block_row(bid)

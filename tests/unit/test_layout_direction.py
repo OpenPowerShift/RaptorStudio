@@ -194,10 +194,17 @@ def test_max_columns_counts_series_elements_not_parallel_branches():
                                      max_columns=2)
     # B and C are the same series position and share a column.
     assert pos[("block", 3)][0] == pos[("block", 4)][0]
-    # A and the B/C pair fill the two counted positions; D wraps to the
-    # next band's leading edge.
-    assert pos[("block", 5)][1] != pos[("block", 3)][1]
-    assert pos[("block", 5)][0] < pos[("block", 2)][0]
+    # A and the B/C pair fill the two counted positions, but D is where the
+    # pair joins again: a row is never broken inside a parallel group.
+    assert pos[("block", 5)][1] == pos[("block", 2)][1]
+    assert pos[("block", 5)][0] > pos[("block", 3)][0]
+    # With a third counted position after it, that one wraps.
+    more = layout_container_positions(
+        [*members, ("block", 7)],
+        [*edges[:-1], (("block", 5), ("block", 7)), (("block", 7), ("node", 6))],
+        [("node", 1)], pins={("node", 6)}, direction="LR", max_columns=2)
+    assert more[("block", 7)][1] < more[("block", 5)][1]
+    assert more[("block", 7)][0] < more[("block", 2)][0]
 
 
 def test_spacing_factor_scales_gaps_without_reordering():

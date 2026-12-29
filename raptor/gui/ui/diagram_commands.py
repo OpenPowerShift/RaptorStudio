@@ -18,7 +18,9 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
 from raptor.core import rate_links
 from raptor.core.fileio import out_of_service
 from raptor.core.fileio.comments import is_legacy_comment_row, names_agree
-from raptor.gui.ui.diagram_items import links_affected_by_moving, routing_batch
+from raptor.gui.ui.diagram_items import (
+    links_affected_by_moving, reroute, routing_batch,
+)
 
 
 # --- Undo/redo commands -------------------------------------------------
@@ -463,8 +465,7 @@ class MoveCmd(_ViewCmd):
                 continue
             for link in links_affected_by_moving(item):
                 affected[id(link)] = link
-        for link in affected.values():
-            link._update_route()
+        reroute(v._scene, affected.values())
         # Annotations anchored to these elements go with them; on undo too,
         # since their place is a function of the element's.
         follow = getattr(v, "follow_anchors", None)

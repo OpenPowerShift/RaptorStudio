@@ -122,28 +122,26 @@ def test_rerunning_auto_layout_on_long_names_converges(qapp):
         assert left.sceneBoundingRect().right() < right.sceneBoundingRect().left()
 
 
-def test_a_large_wrapped_layout_does_not_run_the_quadratic_refine():
-    """A 500-element chain wraps into bands, where refinement cannot help.
-    Scoring it anyway walked every edge (and the quadratic crossing scan)
-    before the budget could stop the search, taking tens of seconds."""
+def test_a_large_or_dense_level_is_laid_out_quickly():
+    """The old layout searched for a better arrangement against a clock, so
+    a dense level took up to 30 s and its result depended on the machine."""
+    import itertools
+    import time
+
     from raptor.core.fileio import legacy_layout
 
-    members = [("block", i) for i in range(500)]
-    edges = [(members[i], members[i + 1]) for i in range(499)]
-    calls = []
-    original = legacy_layout._seg_seg
-
-    def spy(*args):
-        calls.append(1)
-        return original(*args)
-
-    legacy_layout._seg_seg = spy
-    try:
-        legacy_layout.layout_container_positions(
+    chain = [("block", i) for i in range(2000)]
+    grid = [[("block", 100 * c + r) for r in range(40)] for c in range(8)]
+    dense = [(a, b) for left, right in itertools.pairwise(grid)
+             for a in left for b in right]
+    for members, edges in (
+            (chain, list(itertools.pairwise(chain))),
+            ([k for column in grid for k in column], dense)):
+        t0 = time.perf_counter()
+        pos = legacy_layout.layout_container_positions(
             members, edges, [members[0]], pins={members[-1]})
-    finally:
-        legacy_layout._seg_seg = original
-    assert calls == [], "the wrapped layout scored edges it cannot refine"
+        assert time.perf_counter() - t0 < 10.0
+        assert len(set(pos.values())) == len(members)
 
 
 def test_a_reopened_saved_layout_keeps_the_derived_scale(qapp, tmp_path):

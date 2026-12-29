@@ -16,9 +16,10 @@ Qt-free, so the GUI canvas and the SVG renderer share it.
 """
 from __future__ import annotations
 
-import time
-from collections.abc import Sequence
 import itertools
+import time
+from collections.abc import Hashable, Iterable, Sequence
+from dataclasses import dataclass, field
 
 Point = tuple[float, float]
 Rect = tuple[float, float, float, float]       # left, top, right, bottom
@@ -35,6 +36,8 @@ OUT = {"left": (-1.0, 0.0), "right": (1.0, 0.0),
 STUB = 14.0          # distance a link runs straight out of a port
 CLEARANCE = 8.0      # gap kept between a link and an element's box
 MAX_LANES = 10       # lane coordinates tried per axis (nearest first)
+TRACK = 12.0         # distance between two fans' lanes in one gap
+SIDE_STEP = 6.0      # how far a detour keeps from the middle of a gap
 
 
 class ObstacleIndex:
@@ -176,14 +179,17 @@ class Router:
 
     def route(self, p0: Point, exit_side: str, p3: Point, entry_side: str,
               obstacles: Sequence[Rect] | ObstacleIndex,
-              hint: tuple[str, float] | None = None) -> list[Point] | None:
+              hint: tuple[str, float] | None = None,
+              side_step: float = 0.0) -> list[Point] | None:
         """The polyline p0..p3 (including both ports), or None to fall back.
 
         `obstacles` may be a plain sequence (one link) or an
         :class:`ObstacleIndex` built once for a redraw; the index narrows
         the candidates to the link's span before any box is inspected.
         `hint` is a preferred bend lane `("x" | "y", coordinate)` -- see
-        `fan_hint` -- tried before the router's own choice."""
+        `fan_hint` -- tried before the router's own choice. `side_step`
+        moves a detour that runs along the flow off the middle of the gap it
+        uses (see `detour_side_step`)."""
         t0 = time.monotonic()
         if t0 - self._window_start > self.window_s:
             self._window_start, self._spent = t0, 0.0
@@ -199,7 +205,8 @@ class Router:
                  if index is not None else obstacles)
         try:
             result = self._search(p0, exit_side, p3, entry_side, boxes,
-                                  t0 + self.per_route_s, hint, index=index)
+                                  t0 + self.per_route_s, hint, index=index,
+                                  side_step=side_step)
         finally:
             self._spent += time.monotonic() - t0
         if result is None:
@@ -207,7 +214,7 @@ class Router:
         return result
 
     def _search(self, p0, exit_side, p3, entry_side, obstacles, deadline,
-                hint=None, index=None):
+                hint=None, index=None, side_step=0.0):
         d0, d3 = OUT[exit_side], OUT[entry_side]
         s0 = (p0[0] + d0[0] * STUB, p0[1] + d0[1] * STUB)
         s3 = (p3[0] + d3[0] * STUB, p3[1] + d3[1] * STUB)
@@ -226,8 +233,11 @@ class Router:
                 and b[3] > ylo - 200 and b[1] < yhi + 200]
         xedges = [v for b in near for v in (b[0], b[2])]
         yedges = [v for b in near for v in (b[1], b[3])]
-        xs = _lanes((s0[0] + s3[0]) / 2, xlo, xhi, xedges)
-        ys = _lanes((s0[1] + s3[1]) / 2, ylo, yhi, yedges)
+        across = d0[0] != 0.0
+        xs = _lanes((s0[0] + s3[0]) / 2 + (0.0 if across else side_step),
+                    xlo, xhi, xedges)
+        ys = _lanes((s0[1] + s3[1]) / 2 + (side_step if across else 0.0),
+                    ylo, yhi, yedges)
 
         def clear(pts: list[Point]) -> bool:
             return (_clear_indexed(pts, index, p0, p3)
@@ -295,6 +305,265 @@ def fan_hint(exit_side: str, entry_side: str, p0: Point, p3: Point,
         behind = [e for e in edges if (b - e) * sign > 0]
         return (axis, (max(behind, key=lambda e: e * sign) + b) / 2) if behind else None
     return None
+
+
+def detour_side_step(targets: int, sources: int) -> float:
+    """Which side of the middle of a gap a link's detour runs on: one side
+    for a link that fans out of its source, the other for one that fans into
+    its target. Without it the link into an element and the link out of the
+    one before it ran along the same line, and read as one link between the
+    two."""
+    if max(targets, sources) <= 1:
+        return 0.0
+    return -SIDE_STEP if targets >= sources else SIDE_STEP
+
+
+@dataclass(slots=True)
+class Run:
+    """One link as `share_gaps` needs it. `source` and `target` identify the
+    two elements; `targets` and `sources` are the boxes `fan_hint` takes."""
+    key: Hashable
+    exit_side: str
+    entry_side: str
+    p0: Point
+    p3: Point
+    source: Hashable
+    target: Hashable
+    targets: Sequence[Rect]
+    sources: Sequence[Rect]
+
+
+@dataclass(slots=True)
+class _Net:
+    """The links that bend on one line: a fan, or a single link."""
+    axis: str
+    lane: float
+    reach: float                 # how far the lane may move either way
+    flow: float                  # +1 when the links run up the axis, else -1
+    keys: list[Hashable] = field(default_factory=list)
+    enter: list[float] = field(default_factory=list)
+    leave: list[float] = field(default_factory=list)
+
+    def span(self) -> tuple[float, float]:
+        ends = (*self.enter, *self.leave)
+        return min(ends), max(ends)
+
+
+def _before_cost(a: _Net, b: _Net) -> float:
+    """What it costs to put `a`'s line upstream of `b`'s: a crossing for
+    each branch that has to pass the other's line, and far more for two
+    branches that would run along one another."""
+    (alo, ahi), (blo, bhi) = a.span(), b.span()
+    cost = sum(1.0 for v in a.leave if blo < v < bhi)
+    cost += sum(1.0 for v in b.enter if alo < v < ahi)
+    return cost + 1000.0 * sum(1.0 for v in a.leave for w in b.enter
+                               if abs(v - w) < 2.0)
+
+
+def share_gaps(runs: Iterable[Run]) -> dict[Hashable, tuple[str, float] | None]:
+    """The bend lane of every link of a drawing (`Router.route`'s `hint`).
+
+    A fan bends on one line (`fan_hint`). Two fans between the same two
+    columns had the same line, so nothing showed which branch belonged to
+    which. Fans that would meet get a line each, `TRACK` apart, in the order
+    that crosses least."""
+    nets: dict[Hashable, _Net] = {}
+    out: dict[Hashable, tuple[str, float] | None] = {}
+    known: dict[Hashable, tuple[str, float] | None] = {}
+    for run in runs:
+        fan_out = len(run.targets) >= len(run.sources) and len(run.targets) > 1
+        fan_in = not fan_out and len(run.sources) > 1
+        net_key: Hashable = (("out", run.source, run.exit_side, run.entry_side)
+                             if fan_out else
+                             ("in", run.target, run.exit_side, run.entry_side)
+                             if fan_in else ("one", run.key))
+        if net_key not in known:
+            known[net_key] = fan_hint(run.exit_side, run.entry_side, run.p0,
+                                      run.p3, run.targets, run.sources)
+        hint = known[net_key]
+        out[run.key] = hint
+        horizontal = {run.exit_side, run.entry_side} == {"left", "right"}
+        if not horizontal and {run.exit_side, run.entry_side} != {"top", "bottom"}:
+            continue
+        i = 0 if horizontal else 1
+        a, b = run.p0[i], run.p3[i]
+        if (b - a) * OUT[run.exit_side][i] <= 2 * STUB:
+            continue                     # runs back: the router's business
+        if hint is None and abs(run.p0[1 - i] - run.p3[1 - i]) < 1.0:
+            continue                     # a level link has no bend
+        lane = hint[1] if hint is not None else (a + b) / 2
+        net = nets.get(net_key)
+        if net is None:
+            near = b if fan_in else a
+            net = nets[net_key] = _Net("x" if horizontal else "y", lane,
+                                       max(0.0, abs(lane - near) - STUB),
+                                       OUT[run.exit_side][i])
+        net.keys.append(run.key)
+        net.enter.append(run.p0[1 - i])
+        net.leave.append(run.p3[1 - i])
+
+    # Lines are ordered along the flow, so links that run the other way (a
+    # row that turns back) are a gap of their own.
+    ordered = sorted(nets.values(),
+                     key=lambda n: (n.axis, n.flow, n.lane, n.span()))
+    for _axis, group in itertools.groupby(ordered, key=lambda n: (n.axis, n.flow)):
+        for gap in _meeting(list(group)):
+            _spread(gap, out)
+    return out
+
+
+def _meeting(nets: list[_Net]) -> list[list[_Net]]:
+    """The groups of nets whose lines would touch, directly or through
+    another. `nets` is in lane order."""
+    parent = list(range(len(nets)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, a in enumerate(nets):
+        alo, ahi = a.span()
+        for j in range(i + 1, len(nets)):
+            b = nets[j]
+            if b.lane - a.lane >= TRACK:
+                break
+            blo, bhi = b.span()
+            if blo <= ahi + 2.0 and alo <= bhi + 2.0:
+                parent[root(j)] = root(i)
+    groups: dict[int, list[_Net]] = {}
+    for i, net in enumerate(nets):
+        groups.setdefault(root(i), []).append(net)
+    return [g for g in groups.values() if len(g) > 1]
+
+
+def _spread(nets: list[_Net], out: dict[Hashable, tuple[str, float] | None]) -> None:
+    """Give each net of one group its own lane."""
+    nets.sort(key=lambda n: (n.span(), n.lane))
+    for _pass in range(min(len(nets), 12)):
+        swapped = False
+        for i in range(len(nets) - 1):
+            if _before_cost(nets[i + 1], nets[i]) < _before_cost(nets[i], nets[i + 1]):
+                nets[i], nets[i + 1] = nets[i + 1], nets[i]
+                swapped = True
+        if not swapped:
+            break
+    # Nets that do not meet can share a track.
+    track: list[int] = []
+    for i, net in enumerate(nets):
+        lo, hi = net.span()
+        met = [track[j] for j in range(i)
+               if nets[j].span()[0] <= hi + 2.0 and lo <= nets[j].span()[1] + 2.0]
+        track.append(max(met) + 1 if met else 0)
+    last = max(track)
+    if not last:
+        return
+    middle = sum(n.lane for n in nets) / len(nets)
+    flow = nets[0].flow
+    step = min(TRACK, 2.0 * min(n.reach for n in nets) / last)
+    for net, t in zip(nets, track, strict=True):
+        lane = middle + flow * (t - last / 2.0) * step
+        for key in net.keys:
+            out[key] = (net.axis, round(lane, 1))
+
+
+def runs_through(points: Sequence[Point], obstacles: ObstacleIndex) -> bool:
+    """Does a drawn link (its ports first and last) go through an element
+    other than its own two?"""
+    p0, p3 = points[0], points[-1]
+
+    def own(box: Rect) -> bool:
+        l, t, r, b = box
+        return any(l - 1 <= p[0] <= r + 1 and t - 1 <= p[1] <= b + 1
+                   for p in (p0, p3))
+
+    for a, b in itertools.pairwise(points):
+        for box in obstacles.near(a[0], a[1], b[0], b[1], pad=0.0):
+            if not own(box) and _clips(a, b, box):
+                return True
+    return False
+
+
+def _clips(a: Point, b: Point, box: Rect, inset: float = 3.0) -> bool:
+    """Does the segment a-b, at any angle, pass through the box? Grazing its
+    outline does not count."""
+    left, top, right, bottom = (box[0] + inset, box[1] + inset,
+                                box[2] - inset, box[3] - inset)
+    if left >= right or top >= bottom:
+        return False
+    t0, t1 = 0.0, 1.0
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    for p, q in ((-dx, a[0] - left), (dx, right - a[0]),
+                 (-dy, a[1] - top), (dy, bottom - a[1])):
+        if p == 0:
+            if q < 0:
+                return False
+        elif p < 0:
+            t0 = max(t0, q / p)
+        else:
+            t1 = min(t1, q / p)
+    return t0 < t1
+
+
+def _between_bands(p0: Point, side: str, p3: Point, entry: str,
+                   obstacles: ObstacleIndex) -> list[Point] | None:
+    """A link back to another band, run along the middle of the widest gap
+    between the two bands: clear of their elements, names and links. None
+    when nothing is free between the ports."""
+    i = 1 if side in ("top", "bottom") else 0
+    lo, hi = sorted((p0[i], p3[i]))
+    if hi - lo < 2 * STUB or abs(p0[1 - i] - p3[1 - i]) < 1.0:
+        return None
+    taken = sorted((box[i], box[i + 2])
+                   for box in obstacles.near(p0[0], p0[1], p3[0], p3[1], pad=0.0))
+    best, at = (0.0, 0.0), lo
+    for near, far in (*taken, (hi, hi)):
+        best = max(best, (min(near, hi) - at, at))
+        at = max(at, far)
+    width, start = best
+    if width < 2 * CLEARANCE:
+        return None
+    lane = round(start + width / 2.0, 1)
+    if i:
+        x = p3[0] + OUT[entry][0] * STUB     # beside it, when entered sideways
+        route = [p0, (p0[0], lane), (x, lane)]
+        route += [(x, p3[1]), p3] if x != p3[0] else [p3]
+    else:
+        route = [p0, (lane, p0[1]), (lane, p3[1]), p3]
+    return None if runs_through(route, obstacles) else route
+
+
+def draw_link(mode: str, router: Router, run: Run, obstacles: ObstacleIndex,
+              hint: tuple[str, float] | None,
+              handover: list[Point] | None = None) -> list[Point] | None:
+    """The points a link is drawn through, or None for a plain straight line
+    between its ports.
+
+    In every style a link goes round an element that is not one of its own:
+    drawn through it, the element reads as part of the link's path. A
+    straight or angled link that would is drawn with right angles instead.
+    `handover` is the simple route of a link back to another band
+    (`band_handover`); it is used when the router finds nothing better."""
+    step = detour_side_step(len(run.targets), len(run.sources))
+
+    def routed(lane: tuple[str, float] | None) -> list[Point] | None:
+        return router.route(run.p0, run.exit_side, run.p3, run.entry_side,
+                            obstacles, lane, step)
+
+    if handover is not None:
+        across = _between_bands(run.p0, run.exit_side, run.p3, run.entry_side,
+                                obstacles)
+        if across is not None or not runs_through(handover, obstacles):
+            return across or handover
+        return routed(None) or handover
+    if mode == "orthogonal":
+        return routed(hint)
+    points = (angled(run.p0, run.exit_side, run.p3, run.entry_side)
+              if mode == "angled" else None)
+    if runs_through(points or [run.p0, run.p3], obstacles):
+        return routed(hint) or points
+    return points
 
 
 def angled(p0: Point, exit_side: str, p3: Point, entry_side: str) -> list[Point] | None:

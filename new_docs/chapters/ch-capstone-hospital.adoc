@@ -441,8 +441,7 @@ panels stay single. To draw it:
 . In the *Advisor*, ignore the two battery warnings on *Battery_B* with
   the same reason (<<ch-advisor>>).
 . Click an empty place on the canvas, so that nothing is selected.
-  Select *Arrange → Auto Layout* (kbd:[Ctrl+L]). If two elements land on
-  top of each other, drag them apart.
+  Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
 
 Both paths are live, so the 1-of-2 nodes are not cold.
 

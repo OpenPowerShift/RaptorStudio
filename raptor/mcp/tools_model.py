@@ -1662,10 +1662,9 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
                            max_columns: int | None = None,
                            spacing: float = 1.0) -> int:
     """Lay out only `selected` rows, centred on their old bounding box."""
-    import time
     from raptor.core.fileio import element_size
     from raptor.core.fileio.legacy_layout import (
-        _link_endpoints, layout_container_positions, refine_budget_s,
+        _link_endpoints, layout_container_positions,
     )
     kind_of = {"BLOCK_DATA": "block", "NODE_DATA": "node",
                "EVENT_DATA": "event", "HIERARCHY_DATA": "hier"}
@@ -1694,10 +1693,9 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
             element_size.model_half_height(
                 sec, row.get(col, ""), element_size.REFERENCE_SCALE),
         )
-    deadline = time.monotonic() + refine_budget_s()
     pos = layout_container_positions(
-        members.keys(), edges, entries, pins=set(), deadline=deadline,
-        report=report, sizes=sizes, scale=element_size.REFERENCE_SCALE,
+        members.keys(), edges, entries, pins=set(), report=report,
+        sizes=sizes, scale=element_size.REFERENCE_SCALE,
         direction=direction, max_columns=max_columns, spacing=spacing)
     old = []
     for row in members.values():
@@ -1792,10 +1790,9 @@ def auto_layout(model_id: str,
     View > Link style `orthogonal` setting (or `render_diagram`) for
     right-angle links.
 
-    The collision-refining step has a time budget (30 s in all): a dense
-    model can otherwise take minutes. If it runs out, the layered layout is
-    kept with whatever refinement was done, and `refine_cut_short` says how
-    many levels were left less than fully refined (0 when none).
+    A parallel group stays in one column, even about its split and merge,
+    and a long flow is broken into rows only where a single link crosses the
+    break. Elements with no links go in rows of their own underneath.
 
     Annotations placed next to an element (`adjacent_to`, or an arrow's
     `from_`/`to`) move with it; ones placed by coordinates stay where they
@@ -1813,7 +1810,7 @@ def auto_layout(model_id: str,
     because a dog-leg belongs to the positions it was drawn against;
     `routing_points_removed` reports how many. The GUI does the same.
     Returns {moved, model_id, scope, elements_moved, annotations_moved,
-    routing_points_removed, refine_cut_short}.
+    routing_points_removed}.
     """
     _validate_layout_args(direction, max_columns)
     spacing = _layout_spacing(spacing)
@@ -1866,20 +1863,14 @@ def auto_layout(model_id: str,
         # nothing moved: leave the model as it was (freezing a transform
         # changed its content with no save or undo step)
         handle.rbd.view_transform = had_transform
-    cut = int(report.get("refine_cut_short", 0))
     data = {"model_id": model_id, "moved": bool(applied), "scope": scope,
             "elements_moved": applied, "annotations_moved": annotations_moved,
-            "routing_points_removed": points_removed,
-            "refine_cut_short": cut}
+            "routing_points_removed": points_removed}
     md = (f"Auto-laid out {scope}: {applied} element(s) moved"
           + (f", {annotations_moved} anchored annotation(s) with them."
              if annotations_moved else ".")
           if applied else
           f"Auto layout over {scope}: nothing needed to move.")
-    if cut:
-        md += (f"\n\nThe refinement stopped at its time budget on {cut} "
-               "level(s); the layout is layered and valid but may still have "
-               "connectors crossing blocks.")
     return ok(data, markdown=md)
 
 

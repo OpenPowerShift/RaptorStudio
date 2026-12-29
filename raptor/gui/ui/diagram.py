@@ -33,7 +33,8 @@ from raptor.core.annotations import (
 from raptor.core.edit import row_ops
 from raptor.core.edit import clipboard_payload
 from raptor.gui.ui.diagram_items import (
-    _element_box, links_affected_by_moving, routing_batch,
+    _element_box, infer_page_flow, links_affected_by_moving, reroute,
+    routing_batch,
 )
 from raptor.gui.model_edit import (BLOCK_COST_FIELDS, PM_OPTION_ATTRS, EditedFields,
                                    ModelEditor)
@@ -840,8 +841,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             item._route_flow_sign = None
             item._route_entry_side = None
             item._route_exit_side = None
-        for link in affected:
-            link._update_route()
+        reroute(self._scene, affected, live=True)
         if self._loading:
             return
         self._layout_generation += 1
@@ -1438,6 +1438,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # keeps the scene-wide link index from being rebuilt after every
         # insertion; the first `_update_route` below builds it once, and
         # the rest of the batch reuses it.
+        infer_page_flow(self._links)
         with routing_batch(self._scene):
             for link_item in self._links:
                 link_item._update_route()

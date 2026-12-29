@@ -137,10 +137,8 @@ class AutoLayoutMixin(_Base):
         starts, pins = layout_seeds(self._current_parent, self.hiers, self.nodes)
 
         # Positions come from the shared layout engine (legacy_layout.
-        # layout_container_positions): longest-path layering, barycenter
-        # row ordering, and collision refinement so no straight edge
-        # runs through a block -- identical output to what .rbds/.rbd
-        # save normalization produces.
+        # layout_container_positions) -- identical output to what
+        # .rbds/.rbd save normalization produces.
         if not members:
             return
         # Remember the selection to restore it afterwards (the rebuild
@@ -190,21 +188,17 @@ class AutoLayoutMixin(_Base):
             # sit on the connector lines in the saved file. Model-unit
             # pitches survive the scene<->model round trip verbatim.
             from raptor.core.fileio.legacy_layout import (
-                GUI_REFINE_BUDGET_S, layout_container_positions,
-                refine_budget, LAYER_PITCH, ROW_PITCH,
+                LAYER_PITCH, ROW_PITCH, layout_container_positions,
             )
             from raptor.core.fileio.view_transform import FIXED_SCALE
             # The fixed 108 x 46 body and its 160 px label envelope are
             # the layout's own boxes; no font metrics feed back into the
             # pitch, so the same model lays out identically every time.
-            # This blocks the UI thread: the shorter GUI budget, not the
-            # engine's default.
-            with refine_budget(GUI_REFINE_BUDGET_S):
-                pos = layout_container_positions(
-                    members.keys(), edges, starts, pins=pins,
-                    scale=FIXED_SCALE, direction=direction,
-                    max_columns=max_columns, spacing=spacing,
-                    auto_compact=True)
+            pos = layout_container_positions(
+                members.keys(), edges, starts, pins=pins,
+                scale=FIXED_SCALE, direction=direction,
+                max_columns=max_columns, spacing=spacing,
+                auto_compact=True)
             for k, (mx, my) in pos.items():
                 if k not in moving:
                     continue
