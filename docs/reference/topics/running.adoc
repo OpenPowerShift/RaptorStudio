@@ -162,8 +162,10 @@ a hierarchy and choose *Out of Service*:
 A hierarchy covers everything inside it; an element's own setting wins over
 its hierarchy's. Each change is one undo step.
 The element's data never changes: a run, a study and an analytical result
-see the state, and the results say so ("Out of service: …" in the notes, the
-status bar, the CLI's warnings and MCP's `warnings`). Nodes cannot be taken
+see the state, and the results say so ("Out of service: …" above every
+tab of the Results panel, in the Story and in the notes; the status bar; the
+CLI's warnings; and MCP's `warnings`). The model id of the results also differs
+from the id of the model with everything in service. Nodes cannot be taken
 out of service; cut the elements on a path instead.
 
 How it runs: RAPTOR Studio has no "never fails" distribution, so a linked block runs

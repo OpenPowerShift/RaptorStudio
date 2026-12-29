@@ -316,7 +316,7 @@ def test_the_text_gives_two_standard_errors_and_says_so():
                             caption=_caption([row], "reliability"), metric="reliability")
     text = "\n".join(comparison_lines(comparison))
     assert "± is 2 standard errors" in text
-    assert "+1 pts ± 0.2" in text and "+2 pts ± 10" in text
+    assert "+1.00 pts ± 0.200" in text and "+2.00 pts ± 10.0" in text
     # the measure judged on comes first, and the sentence is about it
     assert text.index("Reliability") < text.index("Availability")
     assert "No scenario's change in reliability is clear" in text
@@ -341,3 +341,23 @@ def test_a_phased_model_is_compared_on_reliability(tmp_path):
     assert "gain in reliability" in comparison.caption
     from raptor.api.insight.change_story import read_changes
     assert [c.field for c in read_changes(ws, comparison)] == ["reliability"]
+
+
+def test_the_text_lines_up_and_has_no_e_notation():
+    """#721: the longest label pushed its value out of line, and a cost of
+    20 million read 1.99975e+07 ± 7.95e+04."""
+    from raptor.api.scenarios.runner import TEXT_METRICS, _metric_line
+    lines = [_metric_line({"value": {"mean": 0.5}, "delta": {"mean": 0.1, "sem": 0.01}},
+                          label, True) for _key, label, _fraction in TEXT_METRICS]
+    assert len({line.index("%") for line in lines}) == 1
+    cost = _metric_line({"value": {"mean": 19997500.0},
+                         "delta": {"mean": -312218.2, "sem": 39750.0}}, "Grand total", False)
+    assert "19,997,500" in cost and "-312,218 ± 79,500" in cost and "e+" not in cost
+
+
+def test_recommend_text_groups_the_runs_and_rounds_money_one_way():
+    from raptor.api.scenarios.recommend import Recommendations, amount_words, text_lines
+    text = text_lines(Recommendations(trials=1000, seed=None, base={}, rows=[]))[0]
+    assert "1,000 paired runs" in text
+    assert [amount_words(v) for v in (-27577.6, 1200.0, 12.5, 0.0)] == [
+        "-27,578", "1,200", "12.50", "0"]

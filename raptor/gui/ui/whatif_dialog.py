@@ -165,6 +165,10 @@ class WhatIfDialog(AnalysisDialog):
         self.scenarios.setMinimumHeight(110)
         self.scenarios.setMaximumHeight(170)
 
+        self.scenarios.itemSelectionChanged.connect(self._scenario_picked)
+        # an edited change is no longer the one that was measured
+        self.scenarios.itemChanged.connect(lambda _item: self._scenario_picked())
+
         self._trials = trials_box(win, "Trials for Base and for every scenario (paired)")
         settings = QWidget()
         srow = QHBoxLayout(settings)
@@ -318,6 +322,7 @@ class WhatIfDialog(AnalysisDialog):
         for column in range(1, len(RESULT_COLUMNS)):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         self.table.itemSelectionChanged.connect(self.sync_buttons)
+        self.table.itemSelectionChanged.connect(self._result_picked)
         area = QWidget()
         inside = QVBoxLayout(area)
         inside.setContentsMargins(0, 0, 0, 0)
@@ -376,8 +381,44 @@ class WhatIfDialog(AnalysisDialog):
 
     def show_result(self, result: Any) -> None:
         self._fill_results(result)
-        if self.table.rowCount() > 1:
+        self._scenario_picked()
+        if self.table.currentRow() < 0 and self.table.rowCount() > 1:
             self.table.selectRow(1)
+
+    def _scenario_picked(self) -> None:
+        """One selection for the two tables: the results row follows the
+        scenario picked above, so Apply writes that one (#721). A scenario
+        added or edited since the run has no results row to select."""
+        if self.result is None or self.running() or self.table.rowCount() < 2:
+            return
+        row, listed = self.scenarios.currentRow(), self.scenario_list()
+        if not 0 <= row < len(listed):
+            return
+        measured = [(r["name"], list(r["changes"])) for r in self.result.rows]
+        picked = (listed[row]["name"], listed[row]["changes"])
+        if row < len(measured) and measured[row] == picked:
+            self.table.selectRow(row + 1)
+        elif picked in measured:
+            self.table.selectRow(measured.index(picked) + 1)
+        else:
+            self.table.clearSelection()
+            self.table.setCurrentCell(-1, -1)
+            self.sync_buttons()
+
+    def _result_picked(self) -> None:
+        """The other way: a click on a result shows which scenario it is."""
+        index, result = self.table.currentRow() - 1, self.result
+        if result is None or not 0 <= index < len(result.rows):
+            return
+        listed = [(s["name"], s["changes"]) for s in self.scenario_list()]
+        wanted = (result.rows[index]["name"], list(result.rows[index]["changes"]))
+        if wanted in listed:
+            row = index if index < len(listed) and listed[index] == wanted \
+                else listed.index(wanted)
+            if row != self.scenarios.currentRow():
+                blocked = self.scenarios.blockSignals(True)
+                self.scenarios.setCurrentCell(row, 1)
+                self.scenarios.blockSignals(blocked)
 
     def _fill_results(self, result: Any) -> None:
         """The table and the sentence, both judged on the chosen measure."""

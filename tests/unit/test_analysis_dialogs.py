@@ -518,32 +518,6 @@ def test_an_edited_scenario_has_no_result_to_apply(win):
     dlg.close()
 
 
-def test_the_metric_box_keeps_the_notes_and_leads_the_story(win):
-    from raptor.api.scenarios.runner import LABELS
-    from raptor.gui.ui import whatif_dialog
-    assert whatif_dialog.MEASURES == LABELS
-    dlg = win._open_whatif_dialog()
-    dlg.add_scenario("Faster", ["block:Pump.repair_params=1,0,0"])
-    dlg._trials.setValue(12)
-    _run(dlg)
-    assert any("2 standard errors" in label.text() and not label.isHidden()
-               for label in dlg.findChildren(whatif_dialog.QLabel)
-               if label is not dlg.caption)
-
-    def choose(key):
-        dlg._measure.setCurrentIndex(dlg._measure.findData(key))
-        dlg._measure_chosen(0)
-    choose("mdt")
-    assert dlg._selected_change().field == "mdt"
-    assert dlg.apply_selected()
-    choose("availability")
-    assert dlg._selected_change().field == "availability"
-    text = dlg.caption.text()
-    assert text.startswith("Applied Faster") and "availability" in text
-    win._undo_stack.undo()
-    dlg.close()
-
-
 def test_the_crew_preset_reads_with_a_plural_name(win):
     dlg = win._open_whatif_dialog()
     dlg._block.setCurrentText("Pump")

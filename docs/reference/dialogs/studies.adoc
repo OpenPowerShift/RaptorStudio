@@ -16,7 +16,7 @@ The dialog is modeless: it stays open while you work.
 
 |*Scope* |choice |Limits *Block* to one hierarchy and the blocks inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
 |*Block* |choice |The block that a ready-made change applies to. Type part of a name to find it. Opens on the block selected on the canvas, when there is one.
-|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more crew, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
+|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more unit of a resource, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
 |*Add scenario* |button |Adds a scenario named `<block>: <change>`, with that change filled in.
 |*Add blank* |button |Adds an empty scenario called `Scenario` to type changes into.
 |*Remove* |button |Removes the selected scenario from the list. The model is not changed.
@@ -44,7 +44,9 @@ the time left. *Stop* ends the study early: the rows that finished stay
 visible, the bar reads `Stopped: partial results`, and the caption starts
 `Stopped before the end`.
 
-*Apply* writes only the selected row. It is disabled for Base, for a row that
+*Apply* writes only the selected row. The two tables have one selection: a click
+on a scenario selects its result, and a click on a result selects its scenario.
+*Apply* is disabled for Base, for a row that
 did not run, for a row whose change made no difference, and for every row of a
 stopped study. The status bar confirms the write, and the caption adds that
 *Edit ▸ Undo* takes it back and that the other rows were measured before this

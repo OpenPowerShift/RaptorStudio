@@ -233,7 +233,8 @@ def presets(rbd: Any, block: str) -> list[tuple[str, tuple[str, ...]]]:
             out.append((f"double the spares ({held} to {2 * held})", (f"{target}={2 * held}",)))
     crew = _crew(rbd, row)
     if crew:
-        out.append((f"one more {crew[0]}", (crew[1],)))
+        # a resource is often named in the plural: "one more Crews"
+        out.append((f"one more unit of {crew[0]}", (crew[1],)))
     pm = _pm(row)
     if pm:
         target, _, longer = pm.rpartition("=")
@@ -276,7 +277,7 @@ def _for_cause(rbd: Any, row: dict[str, Any], name: str, cause: str,
             return None
         crew_name, change, cost = crew
         return Proposal(
-            f"{name}: one more {crew_name}", name, "crew", cause, (change,),
+            f"{name}: one more unit of {crew_name}", name, "crew", cause, (change,),
             why=f"{part}; one more unit of {crew_name}.", unit_cost=cost,
             cost_note="" if cost is not None else "no crew cost in the model")
     if cause == "pm":
@@ -596,6 +597,13 @@ def _note(bars: dict[str, Any]) -> str:
                    "The step is not an optimum: size the lever with 'raptor optimise'.")
 
 
+def amount_words(value: float) -> str:
+    """An amount of money: whole from 100 up, else with any cents. One rule
+    for every row, where `,.6g` mixed "-27,577.6" with whole dollars."""
+    whole = abs(value) >= 100 or value == round(value)
+    return f"{value:,.0f}" if whole else f"{value:,.2f}"
+
+
 def downtime_words(avoided: float, units: str) -> str:
     """`2.19 hours less a run`, `0.3 hours more a run`, `unchanged`."""
     if abs(avoided) < 5e-5:
@@ -606,7 +614,7 @@ def downtime_words(avoided: float, units: str) -> str:
 def text_lines(result: Recommendations) -> list[str]:
     """The recommendations as plain text (the command line)."""
     lines = [f"Tested {len(result.rows)} change(s) against Base, "
-             f"{result.trials} paired runs each, " + (f"seed {result.seed}." if result.seed else "the default seed.")]
+             f"{result.trials:,} paired runs each, " + (f"seed {result.seed}." if result.seed else "the default seed.")]
     if result.base.get("availability") is not None:
         lines.append(f"Base availability {100 * result.base['availability']:.5g} %.")
     lines.extend(filter(None, [result.base.get("note")]))
@@ -630,9 +638,10 @@ def text_lines(result: Recommendations) -> list[str]:
         cost = row["cost"]
         parts: list[str] = []
         if cost["unit"] is not None:
-            parts.append(f"{cost['unit']:,.6g} a unit")
+            parts.append(f"{amount_words(cost['unit'])} a unit")
         if cost["run_total_change"] is not None:
-            parts.append(f"run cost {cost['run_total_change']:+,.6g}")
+            parts.append(f"run cost {'+' if cost['run_total_change'] > 0 else ''}"
+                         + amount_words(cost['run_total_change']))
         if cost["note"]:
             parts.append(cost["note"])
         lines.append("  cost:   " + ("; ".join(parts) or "unknown"))

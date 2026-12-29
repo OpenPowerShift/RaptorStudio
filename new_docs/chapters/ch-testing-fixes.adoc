@@ -441,8 +441,8 @@ raptor compare models/WindFarm8.rbds models/WindFarm9.rbds --metric Capacity_Wei
 *Out of Service.* What is the most that any transformer project can
 give? Right-click Substation_TX and select *Out of Service → Linked —
 never fails*. Press kbd:[F5] and select *Run Without Saving*. The mark
-on the canvas shows that the block is out of service; the results do
-not. The energy goes from 0.97311 to 0.97409: 8.6 whole-farm hours a
+on the canvas shows that the block is out of service, and a line above
+the results says so too. The energy goes from 0.97311 to 0.97409: 8.6 whole-farm hours a
 year, or $7,800, and 952 of 1,000 trials meet 97 %. That is the cap on
 any transformer project. *Out of Service → In Service* puts the block
 back.

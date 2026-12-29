@@ -113,6 +113,7 @@ class BackgroundRunMixin(_Base):
         def _present_results(self) -> Any: ...
         def _push_weak_settings(self) -> Any: ...
         def _note_out_of_service(self, report_notes: list[str]) -> None: ...
+        def _mark_status_out_of_service(self) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
         _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
@@ -1050,6 +1051,8 @@ class BackgroundRunMixin(_Base):
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))
                 self._beacon_completed(len(report_data))
+            if not stopped:
+                self._mark_status_out_of_service()
         finally:
             # Unlock only now: the run is over whether it succeeded, failed
             # or was stopped. Every flag a later run could inherit is reset

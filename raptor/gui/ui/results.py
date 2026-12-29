@@ -2692,10 +2692,22 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
     def _refresh_scope_banner(self) -> None:
         """State, in the dock itself, when the numbers are an isolated
-        hierarchy run or a saved result set rather than a live run."""
+        hierarchy run, a saved result set rather than a live run, or a run
+        with elements out of service."""
         banner = getattr(self, "_scope_banner", None)
         if banner is None:
             return
+        self._show_scope(banner)
+        out = (getattr(self, "_manifest", None) or {}).get("out_of_service")
+        if out:
+            # above every tab: only the Summary table's notes said it (#721)
+            from html import escape
+            from raptor.gui.out_of_service_text import note_text
+            text = escape(note_text(str(out)))
+            banner.setText(f"{banner.text()}<br>{text}" if banner.text() else text)
+            banner.setVisible(True)
+
+    def _show_scope(self, banner: QLabel) -> None:
         iso = (getattr(self, "_manifest", None) or {}).get("isolation")
         archive = getattr(self, "_archive_source", "")
         if not iso:
@@ -2993,6 +3005,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 findings=findings, requirements=requirements,
                 has_phases=any(bool(getattr(rd, "has_phases", False))
                                for rd in data),
+                out_of_service=str(manifest.get("out_of_service") or ""),
                 cost_on=any(getattr(rd, "cost", None) is not None
                             for rd in data),
                 model_name=str(manifest.get("model_name") or ""),

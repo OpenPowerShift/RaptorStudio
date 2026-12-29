@@ -398,11 +398,14 @@ def _residue(share: float) -> float:
 
 
 def _caveats(per_run: list[dict], requested: int | None,
-             why: str) -> list[StoryFinding]:
+             why: str, out_of_service: str = "") -> list[StoryFinding]:
     """What the reader must know before trusting any number: a batch cut
     short was shown as complete ("502 runs" of 100,000 asked for), and
     one run was read as the answer."""
     out = []
+    if out_of_service:
+        out.append(StoryFinding("S-RUN-003", "warning", "Not the model as built",
+                                out_of_service))
     if requested:
         reason = {"time limit": "the time limit ran out",
                   "cancelled": "it was stopped"}.get(why, "it was stopped")
@@ -685,6 +688,7 @@ def build(
     truncated: str = "",
     currency: str | None = None,
     capacity_target: float | None = None,
+    out_of_service: str = "",
 ) -> Story:
     """Build the Story from a finished batch's per-run dicts, money in
     `currency` (the model's; "$" when not given).  See `_build`."""
@@ -696,7 +700,7 @@ def build(
             has_phases=has_phases, phased=phased, cost_on=cost_on,
             model_name=model_name, run_id=run_id, model_hash=model_hash,
             requested_runs=requested_runs, truncated=truncated,
-            capacity_target=capacity_target)
+            capacity_target=capacity_target, out_of_service=out_of_service)
 
 
 def _build(
@@ -716,6 +720,7 @@ def _build(
     requested_runs: int | None = None,
     truncated: str = "",
     capacity_target: float | None = None,
+    out_of_service: str = "",
 ) -> Story:
     """Build the Story from a finished batch's per-run dicts.
 
@@ -770,7 +775,7 @@ def _build(
         drivers=drivers, drivers_available=attribution is not None,
         other_drivers_share=others_share, others_time=others_time,
         findings=_caveats(per_run, requested_runs if stopped else None,
-                          truncated) + _finding_list(list(findings or [])),
+                          truncated, out_of_service) + _finding_list(list(findings or [])),
         numbers=_chips(per_run, units, bool(has_capacity), bool(cost_on),
                        headline.field if headline else None,
                        bool(has_phases)),
@@ -836,7 +841,9 @@ def from_run(workspace: Any, run_id: str,
         requested_runs=summary.get("requested_runs"),
         truncated=str(summary.get("truncated") or ""),
         currency=getattr(rbd, "currency", None),
-        capacity_target=capacity_target)
+        capacity_target=capacity_target,
+        # the run's own record: the model may have changed since
+        out_of_service=str(summary.get("out_of_service") or ""))
 
 
 def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912

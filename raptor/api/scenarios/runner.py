@@ -598,6 +598,7 @@ TEXT_METRICS = (("availability", "Availability", True),
                 ("capacity_weighted_availability", "Delivered capacity fraction", True),
                 ("lost_flow", "Lost flow", False),
                 ("grand_total", "Grand total", False))
+_LABEL_WIDTH = max(len(label) for _key, label, _fraction in TEXT_METRICS)
 
 
 def _metric_line(metric: dict[str, Any], label: str, fraction: bool) -> str:
@@ -609,14 +610,14 @@ def _metric_line(metric: dict[str, Any], label: str, fraction: bool) -> str:
     sem = 2 * ((metric.get("delta") or {}).get("sem") or 0.0)
     if value is None:
         return ""
-    shown = f"{100 * value:.5g} %" if fraction else f"{value:,.6g}"
-    change = (f"{100 * delta:+.3g} pts" if fraction and delta is not None
-              else f"{delta:+,.3g}" if delta is not None else "—")
-    error = (f" ± {100 * sem:.3g}" if fraction and sem
-             else f" ± {sem:.3g}" if sem else "")
+    scale = 100 if fraction else 1
+    shown = f"{100 * value:.5g} %" if fraction else plain(value, 6, sign=False)
+    change = ("—" if delta is None else
+              plain(scale * delta) + (" pts" if fraction else ""))
+    error = f" ± {plain(scale * sem, sign=False)}" if sem else ""
     chance = metric.get("p_better")
     chance_text = f"  P(better) {pct(chance)}" if chance is not None else ""
-    return f"  {label:<22} {shown:>14}   {change}{error}{chance_text}"
+    return f"  {label:<{_LABEL_WIDTH}} {shown:>14}   {change}{error}{chance_text}"
 
 
 def variance_cut_line(comparison: Any, keys: Sequence[str]) -> str:

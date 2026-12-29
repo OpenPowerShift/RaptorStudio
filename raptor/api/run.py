@@ -1226,6 +1226,9 @@ def run(
         summary["attribution"] = True
     if skipped_attribution:
         summary["attribution_skipped"] = skipped_attribution
+    from raptor.core.fileio.out_of_service import note as _oos_note
+    if (_oos := _oos_note(sim_rbd)):
+        summary["out_of_service"] = _oos
     (runs_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, default=str)
     )
@@ -1236,8 +1239,7 @@ def run(
     _negative_note = _neg.note(_negative)
     if _negative and not _neg.ignoring(sim_rbd) and _negative_note:
         warnings.append(_negative_note)
-    from raptor.core.fileio.out_of_service import note as _oos_note
-    if (_oos := _oos_note(sim_rbd)):
+    if _oos:
         warnings.append(_oos)
     if skipped_attribution:
         warnings.append(skipped_attribution)

@@ -1015,6 +1015,8 @@ class RunMixin(_Base):
                 self._statusbar.showMessage(ended_early_text(ended))
             elif missed := run_metadata.get("precision_missed"):
                 self._statusbar.showMessage(precision_missed_text(missed))
+            if not stopped:
+                self._mark_status_out_of_service()
         finally:
             # The run is over whether or not presenting its results raised:
             # leaving Run disabled (or `_sync_stop` latched) is the stranding
@@ -1132,7 +1134,17 @@ class RunMixin(_Base):
         text = note(self._rbd) if self._rbd is not None else ""
         if text and ("Note: " + text) not in report_notes:
             report_notes.insert(0, "Note: " + text)
-            self.statusBar().showMessage(text, 15000)
+            from raptor.gui.out_of_service_text import note_text
+            self.statusBar().showMessage(note_text(text), 15000)
+
+    def _mark_status_out_of_service(self) -> None:
+        """The line that says how the run ended stays until replaced, so it
+        says too that the run was not of the model as built (#721)."""
+        from raptor.gui.out_of_service_text import status_text
+        text = status_text(self._rbd) if self._rbd is not None else ""
+        if text:
+            self._statusbar.showMessage(
+                f"{self._statusbar.currentMessage()} — {text}")
 
     def _notify_negative_times(self, per_run, report_notes: list[str]) -> None:
         """After a batch that drew negative times (clamped to 0.000001): a note in the results and,
@@ -1240,3 +1252,4 @@ class RunMixin(_Base):
         self._statusbar.showMessage(
             f"Completed {plural(len(event_logs), 'run')} successfully, "
             f"{total_lines(event_logs)} event-log lines")
+        self._mark_status_out_of_service()

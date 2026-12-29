@@ -83,16 +83,17 @@ def _downtime_text(row: dict[str, Any], units: str) -> str:
 
 def _cost_text(row: dict[str, Any], currency: str = "$") -> str:
     from raptor.api.insight.axes import with_currency
+    from raptor.api.scenarios.recommend import amount_words
     cost = row["cost"]
     parts = []
     if cost["unit"] is not None:
-        parts.append(with_currency(f"{cost['unit']:,.6g}", currency) + " a unit")
+        parts.append(with_currency(amount_words(cost['unit']), currency) + " a unit")
     change = cost["run_total_change"]
     if change is not None:
         # a signed change: "+$1,200" / "-$300"
         sign = "-" if change < 0 else "+"
         parts.append(f"run cost {sign}"
-                     + with_currency(f"{abs(change):,.6g}", currency))
+                     + with_currency(amount_words(abs(change)), currency))
     return "; ".join(parts) or (cost["note"] or "unknown")
 
 

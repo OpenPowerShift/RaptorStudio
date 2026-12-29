@@ -28,6 +28,8 @@ from __future__ import annotations
 import hashlib
 import json
 
+from raptor.core.fileio.out_of_service import note as out_of_service_note
+from raptor.core.fileio.out_of_service import states
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.run_experiment import manifest as _experiment_manifest
 
@@ -120,6 +122,11 @@ def model_content_hash(rbd: RbdFile, *,
                           "IgnoreStartFail")
         }
 
+    # Out of service (cut or linked) changes what runs, not the rows. Only
+    # when there is any: every other model keeps the hash it always had.
+    if out := states(rbd):
+        payload["OUT_OF_SERVICE"] = out
+
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":"),
                       default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -132,12 +139,15 @@ def build_manifest(rbd: RbdFile, experiment: dict, *, profile: str = "",
     Called ONCE at run start, before the engine is handed anything, so
     the values cannot drift during the run even if the user keeps
     editing."""
-    return _experiment_manifest(
+    out = _experiment_manifest(
         experiment,
         model_hash=model_content_hash(rbd),
         model_name=rbd.file_name or "(unnamed)",
         engine_version=engine_version,
         profile=profile, seed=seed)
+    if text := out_of_service_note(rbd):
+        out["out_of_service"] = text
+    return out
 
 
 def stats_start(manifest: dict | None) -> float:
