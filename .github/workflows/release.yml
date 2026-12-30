@@ -150,6 +150,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0     # the next step needs the branch's commit too
       # A manual rebuild of a tag that predates the PDF feature still needs
       # the current builder and theme; the prose comes from the tag.
       - name: Take the manual builder from ${{ github.ref_name }}
