@@ -7,6 +7,8 @@ installers, wheel and release workflow actually carry the file.
 """
 from __future__ import annotations
 
+import datetime as dt
+import os
 import re
 import shutil
 import stat
@@ -28,6 +30,23 @@ def test_manual_inputs_are_present() -> None:
     assert result.returncode == 0, result.stderr + result.stdout
     assert "book.adoc" in result.stdout
     assert "raptor-studio-theme.yml" in result.stdout
+
+
+@pytest.mark.parametrize(("built_at_utc", "cover"), [
+    ("2026-12-29T13:59:59", "29 December 2026"),
+    ("2026-12-29T14:00:00", "30 December 2026"),
+    ("2026-12-29T21:44:10", "30 December 2026"),   # when 0.13.0's was built
+    ("2026-06-30T14:00:00", "1 July 2026"),
+])
+def test_the_cover_date_is_the_date_in_brisbane(built_at_utc, cover) -> None:
+    """CI runs on UTC, and 0.13.0's manual came out dated the day before."""
+    epoch = int(dt.datetime.fromisoformat(built_at_utc + "+00:00").timestamp())
+    result = subprocess.run(
+        [sys.executable, "tools/build_manual_pdf.py", "--check"],
+        cwd=REPO, capture_output=True, text=True,
+        env={**os.environ, "TZ": "UTC", "SOURCE_DATE_EPOCH": str(epoch)})
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert result.stdout.splitlines()[0].endswith(f", {cover}")
 
 
 def test_theme_uses_the_brand_fonts_and_fallbacks() -> None:

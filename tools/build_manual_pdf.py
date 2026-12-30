@@ -61,6 +61,10 @@ DOCS_SITE = REPO / "docs-site"
 FORMULA_SCRIPT = DOCS_SITE / "tools" / "render_formulas.js"
 FORMULA_MAX_WIDTH_PT = 430.0
 FORMULA_INLINE_MAX_WIDTH_PT = 210.0
+#: The cover date is the date in Brisbane, where releases are made. CI machines
+#: run on UTC, which put yesterday's date on a manual built before 10 am. A fixed
+#: offset is right all year: Queensland has no daylight saving.
+COVER_TIMEZONE = dt.timezone(dt.timedelta(hours=10), "AEST")
 
 sys.path.insert(0, str(DOCS_SITE / "tools"))
 from build_content import (  # noqa: E402
@@ -1006,7 +1010,7 @@ def main() -> int:
     parser.add_argument("--status", choices=("unstable", "published"),
                         default="unstable",
                         help="build channel (default: unstable)")
-    parser.add_argument("--date", help="build date shown on the cover")
+    parser.add_argument("--date", help="build date shown on the cover (default: today in Brisbane)")
     parser.add_argument("--output", type=Path,
                         help="PDF path (default: manual/raptor-studio-manual[-unstable].pdf)")
     parser.add_argument("--asciidoctor-pdf",
@@ -1038,8 +1042,8 @@ def main() -> int:
     date = args.date
     if not date:
         epoch = os.environ.get("SOURCE_DATE_EPOCH")
-        when = (dt.datetime.fromtimestamp(int(epoch), dt.timezone.utc)
-                if epoch else dt.datetime.now(dt.timezone.utc))
+        when = (dt.datetime.fromtimestamp(int(epoch), COVER_TIMEZONE)
+                if epoch else dt.datetime.now(COVER_TIMEZONE))
         date = when.strftime("%d %B %Y").lstrip("0")
     output = args.output or (MANUAL / (
         "raptor-studio-manual-unstable.pdf" if channel == "unstable"
