@@ -27,10 +27,6 @@ https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
 | macOS 13+ (Apple Silicon)
 | Open the DMG and drag RAPTOR Studio to Applications.
 
-| `raptor-studio-*-macos-x64.dmg`
-| macOS 13+ (Intel)
-| Open the DMG and drag RAPTOR Studio to Applications.
-
 | `raptor-studio-*-linux-amd64.deb`
 | Debian/Ubuntu (x64)
 | Double-click, or run `sudo apt install ./…deb`.
@@ -39,6 +35,9 @@ https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
 | Most Linux distributions (x64)
 | `chmod +x` the file, then run it.
 |===
+
+There is no installer for Intel Macs. Install the Python package instead, as
+described under <<pypi>>.
 
 Verify the checksums against `SHA256SUMS.txt` in the same release. The
 installers carry the desktop application and the PDF manual; the `raptor`
@@ -62,6 +61,7 @@ macOS builds are unsigned, so Gatekeeper blocks the first launch. Open
 Windows builds are unsigned too. If SmartScreen shows "Windows protected
 your PC", choose **More info**, then **Run anyway**.
 
+[#pypi]
 == PyPI (command line and MCP server)
 
 [source,bash]
@@ -87,7 +87,8 @@ so activate the virtual environment first or give the full path.
 
 Requirements: Python 3.12 or newer. PDF export uses WeasyPrint, which needs
 system Pango. On Linux install `libpango-1.0-0` and `libpangocairo-1.0-0`;
-on macOS install `pango` with Homebrew. The Windows and macOS installers
+on macOS install `pango` with Homebrew. On an Intel Mac, Homebrew has to
+compile it, which can take a long time. The Windows and macOS installers
 bundle it.
 
 After a pip install, run `raptor register-file-types` once to make

@@ -225,12 +225,11 @@ jobs:
     # jobs. They are excluded by `addopts`, and passing `-m` here replaces
     # that expression, as the comment in tests/conftest.py explains.
     runs-on: ubuntu-latest
-    # 45, not the matrix's usual 30: the docs gate's 1,000-trial wind-farm
-    # rows are slow and a runner can be busy. Shards should take about 20
-    # minutes: the slow rows are dealt out evenly by their expected time
-    # (new_docs/tools/row_seconds.json; before that, a hash put five of the
-    # slowest in shard 1, which needed 37 to 45).
-    timeout-minutes: 45
+    # 90, over twice the slowest shard seen (37 minutes, December 2026), so a
+    # busy runner makes a shard late, not failed. Shards usually take 10 to
+    # 30 minutes: the slow rows are dealt out evenly by their expected time
+    # (new_docs/tools/row_seconds.json).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -250,8 +249,9 @@ jobs:
           # A `long` case is one simulation of minutes; side by side on a
           # shared runner a 20-year wind-farm case passed the default 300 s
           # watchdog (tests/conftest.py) and its worker was killed; 900 s
-          # was then passed by 1,000-trial wind-farm rows sharing a runner.
-          RAPTOR_TEST_TIMEOUT: "1500"
+          # was then passed by 1,000-trial wind-farm rows sharing a runner,
+          # and a passing Hospital4AB row came to 1,416 s of a 1,500 s limit.
+          RAPTOR_TEST_TIMEOUT: "2700"
           # A docs-gate row asking for 4 worker processes gets 2: the
           # rows already share the cores (-n auto), and the numbers are
           # the same for any count above 1 (new_docs/tools/check_numbers.py).

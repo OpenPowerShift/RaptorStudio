@@ -18,8 +18,8 @@ them fully.*
 
 === You need
 
-* A 64-bit computer with Windows 10 or 11, macOS 13 or newer (Apple Silicon
-  or Intel), or Linux (x86-64).
+* A 64-bit computer with Windows 10 or 11, macOS 13 or newer, or Linux
+  (x86-64).
 * No earlier knowledge of reliability engineering.
 
 === The three questions
@@ -214,7 +214,8 @@ Download the installer for your computer from the
 https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
 
 * Windows: the setup program (`.exe`), or the portable `.zip`.
-* macOS: the `.dmg` for Apple Silicon or for Intel.
+* macOS: the `.dmg`, for Apple Silicon. On an Intel Mac, install the Python
+  package described below instead.
 * Linux: the `.deb` for Debian and Ubuntu, or the `.AppImage`.
 
 The installers contain the desktop application. The `raptor` command line

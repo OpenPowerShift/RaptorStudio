@@ -64,15 +64,43 @@ jobs:
           extras: "dev,mcp"
       # A release is the one run that must not skip a tier. `addopts`
       # excludes `fidelity`, `long` and `slow` for everyday speed; `-m`
-      # here replaces that expression and re-enables the two that run
-      # headless. `slow` (the UI sweeps) needs local-only `legacy/rbd/`
-      # models and is exercised by the push workflow, not the release gate.
+      # here replaces that expression and re-enables `fidelity`. `long` has
+      # its own job below. `slow` (the UI sweeps) needs local-only
+      # `legacy/rbd/` models and is exercised by the push workflow, not the
+      # release gate.
       - name: Run test suite
         env:
           QT_QPA_PLATFORM: offscreen
           RAPTOR_TEST_TIMEOUT: "900"
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
-        run: pytest -q -n auto -m "not slow"
+        run: pytest -q -n auto -m "not slow and not long"
+
+  # --------------------------------------------------------- long checks
+  # The push workflow's `long-checks` job: same ten shards, same limits (the
+  # reasons are there; tests/unit/test_ci_shards.py keeps the two in step).
+  # Inside the four `test` shards above, these took 0.13.0's to two hours.
+  long-checks:
+    name: long-checks (${{ matrix.shard }}/10)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-qt
+        with:
+          python-version: "3.13"
+          extras: "dev,mcp"
+      - name: Long checks
+        env:
+          QT_QPA_PLATFORM: offscreen
+          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/10
+          RAPTOR_TEST_TIMEOUT: "2700"
+          RAPTOR_DOCS_MAX_JOBS: "2"
+        run: pytest -q -n auto --dist worksteal -m "long and not slow" --durations=10
 
   # ---------------------------------------------------------- docs bundle
   docs-bundle:
@@ -186,7 +214,7 @@ jobs:
   # --------------------------------------------------------------- build
   build:
     name: Build sdist + wheel
-    needs: [test, docs-bundle, manual-pdf]
+    needs: [test, long-checks, docs-bundle, manual-pdf]
     runs-on: ubuntu-latest
     # `attestations: write` because the provenance step uploads an
     # attestation to the repository. Without it the step fails 403 on the
@@ -442,11 +470,9 @@ jobs:
               platform: windows
             - os: macos-latest
               platform: macos-arm64
-            # Intel: macos-13 was retired on 2025-12-04; macos-15-intel is the
-            # last Intel image GitHub hosts. The DMG still targets macOS 13+
-            # (Qt 6.11's minimum deployment target).
-            - os: macos-15-intel
-              platform: macos-x64
+            # No Intel Mac: Homebrew ended support for it in September 2026,
+            # so `brew install pango` compiles from source and outran this
+            # job's limit in 0.13.0, which held the whole Release back (#866).
             - os: ubuntu-latest
               platform: linux
     env:
@@ -764,7 +790,6 @@ jobs:
           case "${{ matrix.platform }}" in
             windows)      FILES="dist/raptor-studio-$V-windows-setup.exe dist/raptor-studio-$V-windows-portable.zip" ;;
             macos-arm64)  FILES="dist/raptor-studio-$V-macos-arm64.dmg" ;;
-            macos-x64)    FILES="dist/raptor-studio-$V-macos-x64.dmg" ;;
             linux)        FILES="dist/raptor-studio-$V-linux-amd64.deb dist/raptor-studio-$V-linux-x86_64.AppImage" ;;
           esac
           echo "files=$FILES" >> "$GITHUB_OUTPUT"
@@ -850,7 +875,6 @@ jobs:
           | `*-windows-setup.exe` | Windows 10/11 x64 — double-click |
           | `*-windows-portable.zip` | Windows — unzip, run `raptor-studio.exe` |
           | `*-macos-arm64.dmg` | macOS 13+ Apple Silicon |
-          | `*-macos-x64.dmg` | macOS 13+ Intel |
           | `*-linux-amd64.deb` | Debian/Ubuntu x64 — `sudo apt install ./…deb` |
           | `*-linux-x86_64.AppImage` | Most Linux distros x64 — `chmod +x`, run |
           | `raptor-studio-manual.pdf` | Complete manual (tutorial, reference, shortcuts, formulas) |

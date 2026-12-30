@@ -1,6 +1,7 @@
 """How `RAPTOR_TEST_SHARD` splits the tests between CI jobs (`tests/conftest.py`)."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -42,3 +43,26 @@ def test_a_row_is_known_by_its_settings_and_a_new_one_gets_its_models_middle_val
     assert check_numbers.cost(rows) == 90.0
     assert check_numbers.cost(new) == 30.0
     assert check_numbers.cost([("Unmeasured.rbds", "MDT", 5.0, 0.1, None, "note")]) is None
+
+
+def _long_checks_job(workflow):
+    text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+    return re.search(r"^  long-checks:\n(.*?)(?=^  [\w-]+:\n|\Z)", text, re.M | re.S).group(1)
+
+
+def test_the_release_runs_the_long_checks_with_the_push_workflows_shards_and_limits():
+    """The release once ran them with fewer jobs and a shorter limit than CI, so
+    a check that passed on `main` could still have stopped a release."""
+    settings = (r"^    timeout-minutes: (\d+)", r"^        shard: (.+)", r"RAPTOR_TEST_SHARD: (.+)",
+                r'RAPTOR_TEST_TIMEOUT: "(\d+)"', r'RAPTOR_DOCS_MAX_JOBS: "(\d+)"')
+    push, release = ([re.search(s, _long_checks_job(w), re.M).group(1) for s in settings]
+                     for w in ("tests.yml", "release.yml"))
+    assert push == release
+    job_minutes, test_seconds = int(push[0]), int(push[3])
+    assert test_seconds < job_minutes * 60, "the job would be stopped before the test that hung is named"
+
+
+def test_the_release_builds_only_after_both_test_jobs():
+    text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    build = re.search(r"^  build:\n.*?needs: \[(.*?)\]", text, re.M | re.S).group(1)
+    assert {"test", "long-checks"} <= set(build.split(", "))

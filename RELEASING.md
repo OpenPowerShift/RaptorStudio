@@ -137,7 +137,8 @@ release first, then creates or updates the next PR.
 
 In Actions → **Release** → the run for `vX.Y.Z`:
 
-1. **test** runs the full suite, about 30 minutes.
+1. **test** and **long-checks** run the full suite side by side, about 40 minutes on a normal day. Under heavy load
+   it can take longer; a long-checks job is stopped only after 90 minutes.
 2. **Build sdist + wheel** checks the built version matches the tag.
 3. **Publish raptor_studio / raptor_studio_mcp to TestPyPI** uploads each package from its own environment.
 4. **Smoke-test the TestPyPI upload** downloads both packages back from TestPyPI, checks they are byte-identical to
@@ -179,7 +180,7 @@ These run on their own, about 30 minutes:
   catches up.
 - **PDF manual**: `raptor-studio-manual.pdf` and `raptor-studio-manual-<version>.pdf`, attached to the Release and
   bundled into every installer.
-- **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
+- **Installers** for Windows, macOS (Apple Silicon) and Linux, smoke-tested and uploaded to the GitHub
   Release, together with their CycloneDX SBOMs.
 - **SHA256SUMS**, covering the PDFs, installers and SBOMs, plus the install notes appended to the Release text.
 - **Make the GitHub Release public**: checks both packages are on PyPI, then publishes the draft. If an earlier job
@@ -196,7 +197,7 @@ uvx raptor-studio-mcp --help
 
 Then:
 
-- The Release page lists six installers, the PDF manual (current and versioned), five SBOMs (one bundle inventory
+- The Release page lists five installers, the PDF manual (current and versioned), four SBOMs (one bundle inventory
   per platform, plus `sbom-python-dependencies.cdx.json`) and `SHA256SUMS.txt`; download **all** assets to one
   directory and run `sha256sum -c SHA256SUMS.txt`.
 - Install at least one installer on a clean machine. It should launch, open an example, simulate, export a PDF, and
