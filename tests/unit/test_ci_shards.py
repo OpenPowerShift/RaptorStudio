@@ -66,3 +66,13 @@ def test_the_release_builds_only_after_both_test_jobs():
     text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     build = re.search(r"^  build:\n.*?needs: \[(.*?)\]", text, re.M | re.S).group(1)
     assert {"test", "long-checks"} <= set(build.split(", "))
+
+
+def test_a_manual_release_run_fetches_the_commit_it_takes_newer_files_from():
+    """A job that checks out the tag alone does not have the branch's commit, so
+    `git checkout <that commit> -- files` fails. It stopped the 0.13.0 rebuild."""
+    text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    jobs = re.split(r"^  (?=[\w-]+:\n)", text, flags=re.M)
+    takes_files = [job for job in jobs if "git checkout ${{ github.sha }} --" in job]
+    assert len(takes_files) == 2
+    assert all("fetch-depth: 0" in job for job in takes_files)
