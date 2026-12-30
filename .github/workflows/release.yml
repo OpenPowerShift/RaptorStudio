@@ -470,11 +470,9 @@ jobs:
               platform: windows
             - os: macos-latest
               platform: macos-arm64
-            # Intel: macos-13 was retired on 2025-12-04; macos-15-intel is the
-            # last Intel image GitHub hosts. The DMG still targets macOS 13+
-            # (Qt 6.11's minimum deployment target).
-            - os: macos-15-intel
-              platform: macos-x64
+            # No Intel Mac: Homebrew ended support for it in September 2026,
+            # so `brew install pango` compiles from source and outran this
+            # job's limit in 0.13.0, which held the whole Release back (#866).
             - os: ubuntu-latest
               platform: linux
     env:
@@ -792,7 +790,6 @@ jobs:
           case "${{ matrix.platform }}" in
             windows)      FILES="dist/raptor-studio-$V-windows-setup.exe dist/raptor-studio-$V-windows-portable.zip" ;;
             macos-arm64)  FILES="dist/raptor-studio-$V-macos-arm64.dmg" ;;
-            macos-x64)    FILES="dist/raptor-studio-$V-macos-x64.dmg" ;;
             linux)        FILES="dist/raptor-studio-$V-linux-amd64.deb dist/raptor-studio-$V-linux-x86_64.AppImage" ;;
           esac
           echo "files=$FILES" >> "$GITHUB_OUTPUT"
@@ -878,7 +875,6 @@ jobs:
           | `*-windows-setup.exe` | Windows 10/11 x64 — double-click |
           | `*-windows-portable.zip` | Windows — unzip, run `raptor-studio.exe` |
           | `*-macos-arm64.dmg` | macOS 13+ Apple Silicon |
-          | `*-macos-x64.dmg` | macOS 13+ Intel |
           | `*-linux-amd64.deb` | Debian/Ubuntu x64 — `sudo apt install ./…deb` |
           | `*-linux-x86_64.AppImage` | Most Linux distros x64 — `chmod +x`, run |
           | `raptor-studio-manual.pdf` | Complete manual (tutorial, reference, shortcuts, formulas) |
