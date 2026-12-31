@@ -17,7 +17,7 @@ import os
 from typing import Any, cast
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QLayout, QVBoxLayout, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QTabWidget, QLineEdit,
+    QApplication, QWidget, QLayout, QVBoxLayout, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QTabWidget, QLineEdit,
     QCheckBox, QSpinBox, QDoubleSpinBox, QComboBox, QPushButton,
     QRadioButton, QTableWidget,
     QFrame,
@@ -590,7 +590,19 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         # `_populating`, so a timer/focus-out that lands during a rebuild
         # cannot silently discard a real user edit either.
         self.flush_pending_comment()
+        self._drop_window_focus()
         self._populating = True
+
+    def _drop_window_focus(self) -> None:
+        """Take the focus from a widget here while another window is active.
+
+        This window remembers which widget gets the focus back. A table's
+        closed editor can be that widget, and the rebuild deletes it: Qt
+        would then crash as this window is activated again."""
+        focus = self.window().focusWidget()
+        if (focus is not None and focus is not QApplication.focusWidget()
+                and self.isAncestorOf(focus)):
+            focus.clearFocus()
 
     def _restore_tab(self):
         """End a populate: re-open the tab the USER had selected, not

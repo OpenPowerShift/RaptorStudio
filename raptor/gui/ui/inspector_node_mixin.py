@@ -19,7 +19,7 @@ from raptor.gui.ui.row_highlight import LinkTable, RowShows
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QLayout, QLineEdit, QScrollArea, QLabel,
+    QAbstractItemView, QLayout, QLineEdit, QScrollArea, QLabel,
     QComboBox, QRadioButton, QButtonGroup,
     QHBoxLayout, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
     QWidget,
@@ -167,8 +167,11 @@ class InspectorNodeMixin(_Base):
 
     def _focused_link_cell(self, node_id: int) -> _LinkCell | None:
         """The link-table cell with the focus, when the same node is about
-        to be shown again: every edit builds its tables anew."""
-        focus = QApplication.focusWidget()
+        to be shown again: every edit builds its tables anew.
+
+        By this window's own focus, which it keeps while another window is
+        the active one."""
+        focus = self.window().focusWidget()
         table = focus
         while table is not None and not isinstance(table, LinkTable):
             table = table.parentWidget()
@@ -176,14 +179,16 @@ class InspectorNodeMixin(_Base):
                 or not self.isAncestorOf(table)
                 or not 0 <= table.currentRow() < len(table.link_ids)):
             return None
+        # A closed editor can still have the focus of an inactive window.
+        editing = table.state() == QAbstractItemView.State.EditingState
         draft = None
-        if isinstance(focus, QLineEdit) and focus.isModified():
+        if editing and isinstance(focus, QLineEdit) and focus.isModified():
             # The draft goes on in the new editor. The old one would commit
             # it, half typed, as it is taken down.
             draft = focus.text()
             table.blockSignals(True)
         return _LinkCell(table.objectName(), table.link_ids[table.currentRow()],
-                         table.currentColumn(), focus is not table, draft)
+                         table.currentColumn(), editing, draft)
 
     def _restore_link_cell(self, cell: _LinkCell | None) -> None:
         """Give that cell the focus again, so that the arrow keys, or the

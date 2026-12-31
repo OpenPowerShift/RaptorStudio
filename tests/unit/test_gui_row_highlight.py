@@ -232,6 +232,31 @@ def test_typing_goes_on_when_the_table_is_built_again(win, view):
     assert view._stack.count() == undo + 2       # one step for each cell
 
 
+def test_another_window_takes_over_with_a_number_half_typed(win, view):
+    """The window must not go on remembering an editor that the rebuild
+    deletes: Qt crashed on it when the window was activated again."""
+    from PySide6.QtWidgets import QMainWindow
+    editor = _edit(win, _table(win, "FlowInLinks"), 1, 2)
+    editor.setText("5")
+    QTest.keyClick(editor, Qt.Key.Key_Tab)
+    QTest.keyClicks(QApplication.focusWidget(), "365")
+    other = QMainWindow()
+    field = QLineEdit(other)                 # the focus is somewhere else,
+    other.setCentralWidget(field)            # not merely nowhere
+    other.show()
+    other.activateWindow()
+    field.setFocus()
+    QTest.qWait(200)
+    assert QApplication.focusWidget() is field
+    kept = win.focusWidget()
+    assert kept is None or win.isAncestorOf(kept)
+    other.close()
+    win.activateWindow()
+    QTest.qWait(100)
+    table = _table(win, "FlowInLinks")
+    assert [table.item(1, c).text() for c in (2, 3)] == ["5", "365"]
+
+
 def test_a_run_ends_an_edit_in_progress(win, view):
     table = _table(win, "FlowInLinks")
     _edit(win, table, 1, 3)
