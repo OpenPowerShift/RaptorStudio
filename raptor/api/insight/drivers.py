@@ -361,20 +361,24 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
     return " ".join(parts)
 
 
-def text_lines(attribution: dict[str, Any], n: int = 10,
-               why: str | None = None) -> list[str]:
-    """The drivers as a plain-text table."""
-    units = attribution.get("units") or ""
-    system = attribution["system"]
-    lines = [caption(attribution, why), ""]
+def _down_line(attribution: dict[str, Any], units: str) -> str:
+    """How long the system was down a run, and in how many outages."""
+    system, runs = attribution["system"], attribution["runs"]
     red, outs = system["red_time"]["mean"], system["outages"]["mean"]
-    runs = attribution["runs"]
     down = (f"System down {red:,.4g} {units} a run in {outs:,.3g} outages "
             f"({runs:,} run{'s' if runs != 1 else ''})".replace("  ", " "))
     if scope_of(attribution) != phase_scope.ALL:
         down = down.replace(" a run in ", " a run in the "
                             f"{scope_of(attribution)} phases in ", 1)
-    lines.append(down)
+    return down
+
+
+def text_lines(attribution: dict[str, Any], n: int = 10,
+               why: str | None = None) -> list[str]:
+    """The drivers as a plain-text table."""
+    units = attribution.get("units") or ""
+    lines = [caption(attribution, why), ""]
+    lines.append(_down_line(attribution, units))
     by_cause = sorted(attribution["causes"].items(), key=lambda kv: -kv[1])
     if by_cause:
         lines.append("By cause: " + ", ".join(
