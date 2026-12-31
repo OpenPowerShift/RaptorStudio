@@ -1665,7 +1665,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "Speed",
-   "tooltip": "How fast an animated run or Debug \u25b8 Continue goes. Applies only while Animate is on"
+   "tooltip": "How many events a second an animated run or Debug \u25b8 Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on"
   },
   "_speed_faster": {
    "checkable": false,
@@ -1801,7 +1801,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "More Steps",
-   "tooltip": "Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits"
+   "tooltip": "Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows"
   },
   "_step_multi_action": {
    "checkable": false,

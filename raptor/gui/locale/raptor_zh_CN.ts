@@ -2169,6 +2169,10 @@
       <translation>批次已结束 — 其运行未保留</translation>
     </message>
     <message>
+      <source>To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab</source>
+      <translation>要加快速度，请提高速度或关闭“动画”：两者都在“调试 ▸ 更多单步”和“仿真”选项卡中</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>正在完成单步运行 — 请等待其结果</translation>
     </message>
@@ -2185,8 +2189,8 @@
       <translation>正在更新</translation>
     </message>
     <message>
-      <source>Stop requested — pausing Continue after the current event…</source>
-      <translation>已请求停止 — 正在当前事件后暂停“继续”…</translation>
+      <source>Pausing Continue after the current event…</source>
+      <translation>将在当前事件后暂停“继续”…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -2223,6 +2227,10 @@
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
       <translation>正在完成单步运行 — 结果就绪后显示</translation>
+    </message>
+    <message>
+      <source>Animate off — this run goes on at full speed, on one core</source>
+      <translation>“动画”已关闭 — 本次运行以单核全速继续</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -6917,6 +6925,14 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
+      <source>Animating at full speed — Esc stops</source>
+      <translation>全速动画显示 — Esc 停止</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc stops</source>
+      <translation>以 {speed} 事件/秒动画显示 — Esc 停止</translation>
+    </message>
+    <message>
       <source>Group name</source>
       <translation>组名称</translation>
     </message>
@@ -8815,10 +8831,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>清除</translation>
     </message>
     <message>
-      <source>Escape — stop requested</source>
-      <translation>Escape——已请求停止</translation>
-    </message>
-    <message>
       <source>Saving — wait for the save to finish</source>
       <translation>正在保存——请等待保存完成</translation>
     </message>
@@ -8861,6 +8873,10 @@ Continue?</source>
     <message>
       <source>Logpoint row — open Breakpoints to see its condition</source>
       <translation>日志点行 — 打开“断点”以查看其条件</translation>
+    </message>
+    <message>
+      <source>Escape — stop requested</source>
+      <translation>Escape——已请求停止</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -10203,8 +10219,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>继续直至断点、调度条目/时间限制、运行结束或暂停</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>其他推进方式：到下一次变化、一次多个事件、到目标时间、到下一次运行（跳到下一次运行）或带限制继续</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows</source>
+      <translation>其他推进方式：到下一次变化、一次多个事件、到目标时间、到下一次运行（跳到下一次运行）或带限制继续。还有“继续”所遵循的“动画”及其速度</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10231,8 +10247,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>运行到（时间）</translation>
     </message>
     <message>
-      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
-      <translation>动画运行或“调试 ▸ 继续”进行的速度。仅在“动画”开启时适用</translation>
+      <source>How many events a second an animated run or Debug ▸ Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on</source>
+      <translation>动画运行或“调试 ▸ 继续”每秒显示多少个事件。不改变屏幕内容的事件不占用时间。仅在“动画”开启时适用</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -10393,6 +10409,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>绿色/黄色必须高于黄色/红色，且最多为 1.0</translation>
+    </message>
+    <message>
+      <source>This run started on one core and keeps to it.</source>
+      <translation>本次运行以单核启动，并保持单核。</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -11009,8 +11029,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>“继续”失败</translation>
     </message>
     <message>
-      <source>Continuing at {speed} ev/s — select Pause to pause</source>
-      <translation>正在以 {speed} 事件/秒继续——选择“暂停”可暂停</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>以 {speed} 事件/秒动画显示 — Esc 暂停</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -19273,10 +19293,6 @@ k</translation>
       <translation>“继续”正在进行 — 选择“暂停”可将其暂停</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>当前没有正在进行的运行 — 请按“运行”（关闭“动画”时在后台运行，可在后台暂停）</translation>
-    </message>
-    <message>
       <source>select at least one element first</source>
       <translation>请先选择至少一个元素</translation>
     </message>
@@ -19315,6 +19331,14 @@ k</translation>
     <message>
       <source>the .rbd format cannot hold versions — Save As .rbds or .rbdz</source>
       <translation>.rbd 格式无法保存版本 — 请另存为 .rbds 或 .rbdz</translation>
+    </message>
+    <message>
+      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
+      <translation>以“动画”开启方式启动的运行无法暂停或立即结束 — 请使用“停止”，已完成的运行会保留</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
+      <translation>当前没有正在进行的运行 — 请按“运行”（关闭“动画”时在后台运行，可在后台暂停）</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

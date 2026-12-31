@@ -117,6 +117,7 @@ class StepMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _STEP_CONTINUE_POLL_MS: int
         def _effective_event_delay(self) -> float: ...
+        def _go_faster_tip(self) -> str: ...
         _debug_page_index: int
         _breakpoints_active: bool
         _breakpoint_runtime: dict
@@ -313,7 +314,15 @@ class StepMixin(_Base):
             return
         show(text, int(getattr(session, "run_index", 0)) + 1,
              max(1, int(getattr(session, "num_runs", 1) or 1)),
-             t=float(getattr(session, "time", 0.0)), eta="", eta_short="")
+             t=float(getattr(session, "time", 0.0)), eta="", eta_short="",
+             mode_tip=self._continue_tip())
+
+    def _continue_tip(self) -> str:
+        """How to make a Continue in progress go faster ("" at full speed)."""
+        if self._step_continue_state is None \
+                or not self._effective_event_delay():
+            return ""
+        return self._go_faster_tip()
 
     def step_status_text(self) -> str:
         """The status line as the user reads it (tests, accessibility):
@@ -1127,12 +1136,12 @@ class StepMixin(_Base):
         self._step_continue_timer.start()
 
     def _continue_words(self) -> str:
-        """The status bar's words while Continue runs: how fast it goes, as
-        the speed is set on another ribbon tab."""
+        """The status bar's words while Continue runs. With an animation
+        speed set they say so: it is why Continue takes its time."""
         delay = self._effective_event_delay()
         if not delay:
             return tr("Continuing — select Pause to pause")
-        return tr("Continuing at {speed} ev/s — select Pause to pause").format(
+        return tr("Animating at {speed} ev/s — Esc pauses").format(
             speed=f"{1.0 / delay:g}")
 
     def _set_continue_poll_interval(self) -> None:
@@ -1231,7 +1240,8 @@ class StepMixin(_Base):
         show = getattr(self, "_show_run_clock", None)
         if show is not None and not state["stop_ev"].is_set():
             show(getattr(self, "_step_status_text", ""), run + 1, total,
-                 t=float(state.get("t") or 0.0), eta="", eta_short="")
+                 t=float(state.get("t") or 0.0), eta="", eta_short="",
+                 mode_tip=self._continue_tip())
         if state.get("cross_runs") and total > 1:
             pct = 100 * run // total
             self._run_progress.setValue(pct)

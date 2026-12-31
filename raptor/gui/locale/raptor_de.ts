@@ -2169,6 +2169,10 @@
       <translation>Stapel beendet — seine Läufe wurden nicht behalten</translation>
     </message>
     <message>
+      <source>To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab</source>
+      <translation>Für mehr Tempo die Geschwindigkeit erhöhen oder „Animieren“ ausschalten: beides unter Debuggen ▸ Weitere Schritte und auf der Registerkarte „Simulieren“</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Der schrittweise Lauf wird abgeschlossen — warten Sie auf die Ergebnisse</translation>
     </message>
@@ -2185,8 +2189,8 @@
       <translation>wird aktualisiert</translation>
     </message>
     <message>
-      <source>Stop requested — pausing Continue after the current event…</source>
-      <translation>Stopp angefordert — „Fortsetzen“ wird nach dem aktuellen Ereignis angehalten…</translation>
+      <source>Pausing Continue after the current event…</source>
+      <translation>„Fortsetzen“ wird nach dem aktuellen Ereignis angehalten…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -2223,6 +2227,10 @@
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
       <translation>Der schrittweise Lauf wird abgeschlossen — die Ergebnisse erscheinen, sobald sie bereit sind</translation>
+    </message>
+    <message>
+      <source>Animate off — this run goes on at full speed, on one core</source>
+      <translation>„Animieren“ aus — dieser Lauf geht mit voller Geschwindigkeit weiter, auf einem Kern</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -6917,6 +6925,14 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
       <translation>Zoom auf %1% gesetzt</translation>
     </message>
     <message>
+      <source>Animating at full speed — Esc stops</source>
+      <translation>Animiert mit voller Geschwindigkeit — Esc stoppt</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc stops</source>
+      <translation>Animiert mit {speed} Ereign./s — Esc stoppt</translation>
+    </message>
+    <message>
       <source>Group name</source>
       <translation>Gruppenname</translation>
     </message>
@@ -8815,10 +8831,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Löschen</translation>
     </message>
     <message>
-      <source>Escape — stop requested</source>
-      <translation>Esc — Stopp angefordert</translation>
-    </message>
-    <message>
       <source>Saving — wait for the save to finish</source>
       <translation>Wird gespeichert — bitte warten, bis das Speichern abgeschlossen ist</translation>
     </message>
@@ -8861,6 +8873,10 @@ Fortfahren?</translation>
     <message>
       <source>Logpoint row — open Breakpoints to see its condition</source>
       <translation>Zeile eines Protokollpunkts — öffnen Sie „Haltepunkte“, um die Bedingung zu sehen</translation>
+    </message>
+    <message>
+      <source>Escape — stop requested</source>
+      <translation>Esc — Stopp angefordert</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -10203,8 +10219,8 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Fortsetzen bis zu einem Haltepunkt, einer Grenze für Planereinträge/Zeit, dem Laufende oder „Pause“</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>Weitere Arten vorzurücken: zur nächsten Änderung, mehrere Ereignisse auf einmal, zu einer Zielzeit, zum nächsten Lauf (Zum nächsten Lauf) oder „Mit Grenzen fortsetzen“</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows</source>
+      <translation>Weitere Arten vorzurücken: zur nächsten Änderung, mehrere Ereignisse auf einmal, zu einer Zielzeit, zum nächsten Lauf (Zum nächsten Lauf) oder „Mit Grenzen fortsetzen“. Auch „Animieren“ und dessen Geschwindigkeit, denen „Fortsetzen“ folgt</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10231,8 +10247,8 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Ausführen bis (Zeit)</translation>
     </message>
     <message>
-      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
-      <translation>Wie schnell ein animierter Lauf oder Debuggen ▸ Fortsetzen abläuft. Gilt nur, solange „Animieren“ eingeschaltet ist</translation>
+      <source>How many events a second an animated run or Debug ▸ Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on</source>
+      <translation>Wie viele Ereignisse pro Sekunde ein animierter Lauf oder Debuggen ▸ Fortsetzen zeigt. Ereignisse, die auf dem Bildschirm nichts ändern, brauchen keine Zeit. Gilt nur, solange „Animieren“ eingeschaltet ist</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -10393,6 +10409,10 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
     <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>Grün/Gelb muss über Gelb/Rot liegen und darf höchstens 1.0 sein</translation>
+    </message>
+    <message>
+      <source>This run started on one core and keeps to it.</source>
+      <translation>Dieser Lauf wurde auf einem Kern gestartet und bleibt dabei.</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -11009,8 +11029,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Fortsetzen fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Continuing at {speed} ev/s — select Pause to pause</source>
-      <translation>{speed} Ereign./s — „Pause“ hält an</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>Läuft weiter mit {speed} Ereign./s — Esc hält an</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -19273,10 +19293,6 @@ Phase</translation>
       <translation>Fortsetzen läuft — wählen Sie Pause, um es anzuhalten</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>es läuft keine Simulation — klicken Sie auf Ausführen (bei ausgeschalteter Animation läuft sie im Hintergrund und kann dort angehalten werden)</translation>
-    </message>
-    <message>
       <source>select at least one element first</source>
       <translation>wählen Sie zuerst mindestens ein Element aus</translation>
     </message>
@@ -19315,6 +19331,14 @@ Phase</translation>
     <message>
       <source>the .rbd format cannot hold versions — Save As .rbds or .rbdz</source>
       <translation>das .rbd-Format kann keine Versionen enthalten — speichern Sie als .rbds oder .rbdz</translation>
+    </message>
+    <message>
+      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
+      <translation>ein mit „Animieren“ gestarteter Lauf kann weder angehalten noch sofort beendet werden — verwenden Sie „Stopp“; die fertigen Läufe bleiben erhalten</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
+      <translation>es läuft keine Simulation — klicken Sie auf Ausführen (bei ausgeschalteter Animation läuft sie im Hintergrund und kann dort angehalten werden)</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

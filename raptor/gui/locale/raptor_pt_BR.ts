@@ -2169,6 +2169,10 @@
       <translation>Lote encerrado — suas execuções não foram mantidas</translation>
     </message>
     <message>
+      <source>To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab</source>
+      <translation>Para ir mais rápido, aumente a velocidade ou desative Animar: ambos estão em Depurar ▸ Mais passos e na guia Simular</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
@@ -2185,8 +2189,8 @@
       <translation>atualizando agora</translation>
     </message>
     <message>
-      <source>Stop requested — pausing Continue after the current event…</source>
-      <translation>Parada solicitada — pausando Continuar após o evento atual…</translation>
+      <source>Pausing Continue after the current event…</source>
+      <translation>Pausando Continuar após o evento atual…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -2223,6 +2227,10 @@
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
       <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
+    </message>
+    <message>
+      <source>Animate off — this run goes on at full speed, on one core</source>
+      <translation>Animar desativado — esta execução segue em velocidade máxima, em um núcleo</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -6917,6 +6925,14 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
       <translation>Zoom definido como %1%</translation>
     </message>
     <message>
+      <source>Animating at full speed — Esc stops</source>
+      <translation>Animando em velocidade máxima — Esc para</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc stops</source>
+      <translation>Animando a {speed} ev/s — Esc para</translation>
+    </message>
+    <message>
       <source>Group name</source>
       <translation>Nome do grupo</translation>
     </message>
@@ -8815,10 +8831,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Limpar</translation>
     </message>
     <message>
-      <source>Escape — stop requested</source>
-      <translation>Escape — parada solicitada</translation>
-    </message>
-    <message>
       <source>Saving — wait for the save to finish</source>
       <translation>Salvando — aguarde o salvamento terminar</translation>
     </message>
@@ -8861,6 +8873,10 @@ Continuar?</translation>
     <message>
       <source>Logpoint row — open Breakpoints to see its condition</source>
       <translation>Linha de ponto de registro — abra Pontos de interrupção para ver a condição</translation>
+    </message>
+    <message>
+      <source>Escape — stop requested</source>
+      <translation>Escape — parada solicitada</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -10203,8 +10219,8 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
       <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo do agendador, o fim da execução ou Pausar</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, até um tempo-alvo, até a próxima execução (Pular para a próxima execução) ou Continuar com limites</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows</source>
+      <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, até um tempo-alvo, até a próxima execução (Pular para a próxima execução) ou Continuar com limites. Também Animar e sua velocidade, que Continuar segue</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10231,8 +10247,8 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
       <translation>Executar até (instante)</translation>
     </message>
     <message>
-      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
-      <translation>Com que rapidez avança uma execução animada ou Depurar ▸ Continuar. Aplica-se somente enquanto Animar está ativado</translation>
+      <source>How many events a second an animated run or Debug ▸ Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on</source>
+      <translation>Quantos eventos por segundo uma execução animada ou Depurar ▸ Continuar mostra. Eventos que não mudam nada na tela não tomam tempo. Aplica-se somente enquanto Animar está ativado</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -10393,6 +10409,10 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
     <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>Verde/Amarelo deve ficar acima de Amarelo/Vermelho e no máximo 1.0</translation>
+    </message>
+    <message>
+      <source>This run started on one core and keeps to it.</source>
+      <translation>Esta execução começou em um núcleo e continua nele.</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -11009,8 +11029,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha ao continuar</translation>
     </message>
     <message>
-      <source>Continuing at {speed} ev/s — select Pause to pause</source>
-      <translation>Continuando a {speed} ev/s — selecione Pausar para pausar</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>Animando a {speed} ev/s — Esc pausa</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -19273,10 +19293,6 @@ fase</translation>
       <translation>Continuar está em andamento — selecione Pausar para pausá-lo</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>nenhuma execução em andamento — pressione Executar (com Animar desativado, ela roda em segundo plano, onde pode ser pausada)</translation>
-    </message>
-    <message>
       <source>select at least one element first</source>
       <translation>selecione primeiro pelo menos um elemento</translation>
     </message>
@@ -19315,6 +19331,14 @@ fase</translation>
     <message>
       <source>the .rbd format cannot hold versions — Save As .rbds or .rbdz</source>
       <translation>o formato .rbd não pode guardar versões — salve como .rbds ou .rbdz</translation>
+    </message>
+    <message>
+      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
+      <translation>uma execução iniciada com Animar ativado não pode ser pausada nem encerrada na hora — use Parar, que mantém as execuções concluídas</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
+      <translation>nenhuma execução em andamento — pressione Executar (com Animar desativado, ela roda em segundo plano, onde pode ser pausada)</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

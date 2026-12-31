@@ -2191,6 +2191,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     self._statusbar.showMessage(
                         "Escape — paused (Esc again to stop, or "
                         "Pause/Resume to continue)")
+            elif getattr(self, "_step_continue_state", None) is not None:
+                self._stop_bg_run()         # says that Continue pauses
             else:
                 self._stop_bg_run()
                 self._statusbar.showMessage("Escape — stop requested", 6000)

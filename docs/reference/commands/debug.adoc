@@ -30,7 +30,7 @@ Available:: When the model has no errors, no run is in progress and at least one
 
 Starts a stepped run if none is open, then runs it until a breakpoint fires or the run ends. It stops at the end of the current run; select it again to go on into the next.
 
-With <<cmd-sim-live-sim,Animate>> on, it goes at the animation speed set with <<ctl-speed>>, and the status bar shows that speed. With *Animate* off, it goes at full speed. You can change either one while it runs.
+With <<cmd-sim-live-sim,Animate>> on, it goes at the animation speed set with <<ctl-speed>>, and the status bar shows that speed. With *Animate* off, it goes at full speed. You can change either one while it runs, from *More Steps* or the *Simulate* tab.
 
 It needs at least one enabled breakpoint. To run on without one, use *Continue with limits…* in *More Steps*, or *Finish*.
 
@@ -81,7 +81,7 @@ Where:: *Debug ▸ Step*
 Available:: When the model has no errors and no run is in progress.
 Terminal:: `raptor step MODEL --events N`, `--until T` or `--break CONDITION`
 
-A menu with the other ways to advance.
+A menu with the other ways to advance. It also has *Animate* and the four speeds of <<ctl-speed>>, because *Continue* follows them. Those stay available while *Continue* runs.
 
 [cols="2,4",options="header"]
 |===

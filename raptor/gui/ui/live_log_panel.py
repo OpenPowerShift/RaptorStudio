@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QModelIndex, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
@@ -510,7 +510,7 @@ class LiveLogPanel(QWidget):
             current = self.tree.currentItem()
             if current is not None \
                     and self.tree.indexOfTopLevelItem(current) < extra:
-                self.tree.setCurrentItem(None)
+                self.tree.setCurrentIndex(QModelIndex())
                 self.tree.clearSelection()
                 self._reading = False
             for _ in range(extra):

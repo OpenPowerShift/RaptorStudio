@@ -2169,6 +2169,10 @@
       <translation>バッチを終了しました — 実行は保持されていません</translation>
     </message>
     <message>
+      <source>To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab</source>
+      <translation>速くするには、速度を上げるかアニメーションをオフにします。どちらも「デバッグ ▸ その他のステップ」とシミュレーションタブにあります</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>ステップ実行を終了処理中 — 結果を待ってください</translation>
     </message>
@@ -2185,8 +2189,8 @@
       <translation>更新中</translation>
     </message>
     <message>
-      <source>Stop requested — pausing Continue after the current event…</source>
-      <translation>停止を要求しました — 現在のイベントの後に続行を一時停止します…</translation>
+      <source>Pausing Continue after the current event…</source>
+      <translation>現在のイベントの後で「続行」を一時停止します…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -2223,6 +2227,10 @@
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
       <translation>ステップ実行を終了処理中 — 結果は準備ができ次第表示されます</translation>
+    </message>
+    <message>
+      <source>Animate off — this run goes on at full speed, on one core</source>
+      <translation>アニメーションはオフ — この実行は 1 コアのままフルスピードで続きます</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -6917,6 +6925,14 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>ズームを %1% に設定しました</translation>
     </message>
     <message>
+      <source>Animating at full speed — Esc stops</source>
+      <translation>フルスピードでアニメーション中 — Esc で停止</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc stops</source>
+      <translation>{speed} イベント/秒でアニメーション中 — Esc で停止</translation>
+    </message>
+    <message>
       <source>Group name</source>
       <translation>グループ名</translation>
     </message>
@@ -8815,10 +8831,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>クリア</translation>
     </message>
     <message>
-      <source>Escape — stop requested</source>
-      <translation>Escape — 停止を要求しました</translation>
-    </message>
-    <message>
       <source>Saving — wait for the save to finish</source>
       <translation>保存中 — 保存の完了を待ってください</translation>
     </message>
@@ -8861,6 +8873,10 @@ Continue?</source>
     <message>
       <source>Logpoint row — open Breakpoints to see its condition</source>
       <translation>ログポイント行 — 条件を確認するには「ブレークポイント」を開いてください</translation>
+    </message>
+    <message>
+      <source>Escape — stop requested</source>
+      <translation>Escape — 停止を要求しました</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -10203,8 +10219,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または一時停止まで続行</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>その他の進め方：次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows</source>
+      <translation>その他の進め方：次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行。「続行」が従うアニメーションとその速度もあります</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10231,8 +10247,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>時刻まで実行</translation>
     </message>
     <message>
-      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
-      <translation>アニメーション実行または「デバッグ ▸ 続行」の進む速度。アニメーションがオンの間のみ適用されます</translation>
+      <source>How many events a second an animated run or Debug ▸ Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on</source>
+      <translation>アニメーション実行または「デバッグ ▸ 続行」が 1 秒あたりに表示するイベント数。画面上で何も変わらないイベントには時間をかけません。アニメーションがオンの間のみ適用されます</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -10393,6 +10409,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>緑／黄は黄／赤より大きく、最大 1.0 にする必要があります</translation>
+    </message>
+    <message>
+      <source>This run started on one core and keeps to it.</source>
+      <translation>この実行は 1 コアで開始され、そのまま続きます。</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -11009,8 +11029,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>続行に失敗しました</translation>
     </message>
     <message>
-      <source>Continuing at {speed} ev/s — select Pause to pause</source>
-      <translation>{speed} イベント/秒で続行中 — 一時停止するには「一時停止」を選択</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>{speed} イベント/秒でアニメーション中 — Esc で一時停止</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -19273,10 +19293,6 @@ phase</source>
       <translation>続行中です — 止めるには「一時停止」を選択してください</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>進行中の実行はありません — 「実行」を押してください（アニメーションがオフの場合はバックグラウンドで実行され、一時停止できます）</translation>
-    </message>
-    <message>
       <source>select at least one element first</source>
       <translation>先に要素を 1 つ以上選択してください</translation>
     </message>
@@ -19315,6 +19331,14 @@ phase</source>
     <message>
       <source>the .rbd format cannot hold versions — Save As .rbds or .rbdz</source>
       <translation>.rbd 形式はバージョンを保持できません — .rbds または .rbdz で保存してください</translation>
+    </message>
+    <message>
+      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
+      <translation>アニメーションをオンにして開始した実行は、一時停止も即時終了もできません — 「停止」を使ってください。完了した実行は保持されます</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
+      <translation>進行中の実行はありません — 「実行」を押してください（アニメーションがオフの場合はバックグラウンドで実行され、一時停止できます）</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

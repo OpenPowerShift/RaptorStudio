@@ -514,7 +514,7 @@ def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     words = win.step_status_text()
     _wait_for_continue(win, qapp)
     took = time.monotonic() - started
-    assert ("at 20 ev/s" in words) is animate
+    assert ("Animating at 20 ev/s — Esc pauses" in words) is animate
     if animate:
         assert took >= 10 * 0.05
     else:
@@ -641,3 +641,86 @@ def test_the_speed_controls_work_while_animate_is_on(win):
     seen.append([action.isEnabled() for action in controls])
     win._step_pause_action.trigger()
     assert seen == [[True] * 5] * 2
+
+
+# -- what the window says ---------------------------------------------------------
+def test_an_animated_run_says_its_speed_and_how_to_go_faster(win):
+    said = []
+
+    def look(run):
+        clock = win._run_clock
+        said.append((clock._mode.full_text(), clock._mode.tip_text()))
+        win._stop_run_action.trigger()
+
+    win._set_exp_field("trials", 2000)
+    for speed, words in ((0.1, "Animating at 10"), (None, "Animating at full")):
+        win._set_speed(speed)
+        _keep = _During(
+            win, look, lambda run, words=words:
+            win._run_clock._mode.full_text().startswith(words))
+        win._on_run()
+    (slow, how), (fast, plain) = said
+    assert slow == "Animating at 10 ev/s — Esc stops"
+    assert "raise the speed or turn off Animate" in how
+    assert fast == plain == "Animating at full speed — Esc stops"
+
+
+def test_a_slow_continue_can_be_sped_up_from_more_steps(win, qapp):
+    controls = (win._live_sim_action, win._speed_slower, win._speed_reset_1,
+                win._speed_faster, win._speed_reset_max)
+    assert set(controls) <= set(win._step_menu.actions())
+    win._set_speed(LONG)
+    win._on_step_continue(max_entries=50)
+    assert "raise the speed" in win._run_clock._mode.tip_text()
+    assert win._step_menu_action.isEnabled()
+    assert all(action.isEnabled() for action in controls)
+    # Escape pauses, and says so.
+    assert win._handle_escape()
+    assert "Pausing Continue" in win._statusbar.currentMessage()
+    _wait_for_continue(win, qapp)
+    assert win._step_session is not None
+    assert "raise the speed" not in win._run_clock._mode.tip_text()
+
+
+def test_the_controls_explain_themselves_during_an_animated_run(win):
+    seen = {}
+
+    def look(run):
+        seen["pause"] = win._pause_action.toolTip()
+        win._live_sim_action.setChecked(False)
+        seen["said"] = win._statusbar.currentMessage()
+        seen["cores"] = win._cores_chip.text()
+        win._stop_run_action.trigger()
+
+    win._set_speed(LONG)
+    during = _During(win, look)
+    win._on_run()
+    assert during.at is not None
+    assert "no run is in progress" not in seen["pause"]
+    assert "use Stop" in seen["pause"]
+    assert "on one core" in seen["said"]
+    assert seen["cores"].startswith("1/")
+    from raptor.gui import cores
+    assert win._cores_chip.text().startswith(f"{cores.chosen()}/")
+
+
+def test_a_run_without_an_estimate_keeps_no_room_for_one(win):
+    clock = win._run_clock
+    win._show_run_clock("Running", 1, 3, t=1.0)
+    with_room = clock.minimum_width()
+    assert clock._eta.width() > 0
+    win._show_run_clock("Paused", 1, 3, t=1.0, eta="", eta_short="")
+    assert clock._eta.width() == 0 and clock.minimum_width() < with_room
+
+
+def test_the_run_number_cell_fits_its_translation(win, monkeypatch):
+    from raptor.gui.ui import run_clock
+    monkeypatch.setattr(
+        run_clock.i18n, "tr",
+        lambda text, *a: text.replace(" of ", " von insgesamt "))
+    clock = win._run_clock
+    clock.reset()
+    win._show_run_clock("Running", 1, 1, t=1.0)
+    label = clock._run
+    assert label.text() == "1 von insgesamt 1"
+    assert label.fontMetrics().horizontalAdvance(label.text()) <= label.width()

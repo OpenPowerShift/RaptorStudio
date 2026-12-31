@@ -183,16 +183,19 @@ class ForegroundRun:
             self.request_stop()
         thread.join()
         self._latest = None
-        # An edit handled with the last events is still to be reverted. That
-        # is only done while the run is in progress, so do it now: the
-        # results would not match the model on screen.
-        if getattr(self.window, "_edit_during_run_guard", False):
-            self.window._confirm_edit_during_run()
+        self._revert_a_last_edit()
         error = self._window_error or self._error
         if error is not None:
             raise error
         self._show_progress(last=True)
         return self._result
+
+    def _revert_a_last_edit(self) -> None:
+        """An edit handled with the batch's last events is still to be
+        reverted. That is only done while the run is in progress, so do it
+        now: the results would not match the model on screen."""
+        if getattr(self.window, "_edit_during_run_guard", False):
+            self.window._confirm_edit_during_run()
 
     def _next_look(self, frames: LiveFrames) -> int:
         """Milliseconds until the worker is looked at again."""
@@ -249,10 +252,17 @@ class ForegroundRun:
 
     def _show_clock(self, current: int, **how: Any) -> None:
         w = self.window
-        w._show_run_clock(
-            i18n.tr("Running ({threads})").format(
-                threads=i18n.translate_source(w._threads_label(1))),
-            current, self.num_runs, **how)
+        delay = w._effective_event_delay()
+        if delay:
+            words = i18n.tr("Animating at {speed} ev/s — Esc stops").format(
+                speed=f"{1.0 / delay:g}")
+        elif self._animating():
+            words = i18n.tr("Animating at full speed — Esc stops")
+        else:
+            words = i18n.tr("Running ({threads})").format(
+                threads=i18n.translate_source(w._threads_label(1)))
+        w._show_run_clock(words, current, self.num_runs,
+                          mode_tip=w._go_faster_tip() if delay else "", **how)
 
     def _show_progress(self, *, last: bool = False) -> None:
         """Show the runs finished since the last call. `last`: the batch

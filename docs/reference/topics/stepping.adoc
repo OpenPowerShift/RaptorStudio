@@ -94,8 +94,8 @@ the rising-edge conditions, so a condition on `run == 2` can fire there.
 the last run ends.
 
 While it runs, the status bar keeps the run clock (run,
-time and progress) and adds what the debugger is doing, such as *Continuing at
-10 ev/s* (events per second). With **Animate** on, the canvas shows the element
+time and progress) and adds what the debugger is doing, such as *Animating at
+10 ev/s* (events per second). Point at those words to see how to go faster. With **Animate** on, the canvas shows the element
 colours as they change; with it off, it repaints them a few times a second. Going Home, up or into
 a hierarchy pauses the simulation for the moment the new level takes to
 draw, so it is as quick as when the run is paused.
@@ -167,6 +167,11 @@ speed dial is then greyed, because there is no animation to slow down.
 With *Animate* on, you can pan, zoom, open a hierarchy and use the menus while the
 run goes on. *Stop* and a new speed take effect at once, also at one event every
 two seconds.
+
+The speed counts only the events that you can see: those that move the clock or
+change the diagram. Many events do neither. A large model starts with one for
+each block, all at time 0. These take no time, so the run moves on at each step
+that you wait for.
 
 **Animate is a display setting, not part of the model.** Toggling it
 never marks your file unsaved, adds nothing to the undo stack, and works
