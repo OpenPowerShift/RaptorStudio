@@ -426,8 +426,8 @@
       <translation>タグの色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます。色はタグパネルで設定します</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -1346,16 +1346,24 @@
       <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>エクスプローラ</translation>
+      <source>Model Explorer</source>
+      <translation>モデルエクスプローラ</translation>
+    </message>
+    <message>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>モデルエクスプローラを表示します。モデルの全要素を階層ごとのツリーで表示します</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>インスペクタ</translation>
     </message>
     <message>
-      <source>Library</source>
-      <translation>ライブラリ</translation>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>インスペクタを表示します。選択した要素の値を、何も選択していないときはモデルの値を表示します</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -1370,20 +1378,20 @@
       <translation>結果</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>実行パネル</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>結果パネルを表示します。前回の実行で得られた内容です</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
     </message>
     <message>
-      <source>Breakpoints…</source>
-      <translation>ブレークポイント…</translation>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントパネルを表示します。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1406,16 +1414,40 @@
       <translation>タグ</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます。「タグの色」でキャンバスに表示されます</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>レイアウトをリセット</translation>
+      <source>Reset Panels</source>
+      <translation>パネルをリセット</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>すべてのパネルを初期位置（ドック、開いた状態、フルサイズ）に戻します。保存されたレイアウトも破棄されます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>左のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>左のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>右のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>右のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>下のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>下のドックをタブだけに折りたたむか、もう一度開きます</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1685,8 +1717,8 @@
       <translation>この指摘は設定に関するもので、図上の要素ではありません</translation>
     </message>
     <message>
-      <source>The Advisor lists what this run found; View &gt; Advisor shows or hides it</source>
-      <translation>Advisor にはこの実行で見つかった内容が一覧表示されます。表示 &gt; Advisor で表示 / 非表示を切り替えられます</translation>
+      <source>The Advisor lists what this run found; View ▸ Panels shows or hides it</source>
+      <translation>Advisor にはこの実行で見つかった内容が一覧表示されます。表示 ▸ パネル で表示 / 非表示を切り替えられます</translation>
     </message>
     <message>
       <source>That tool is not available right now</source>
@@ -5789,36 +5821,32 @@ A logpoint shows Logged/Matched.</source>
       <translation>種類：</translation>
     </message>
     <message>
-      <source>Maximise</source>
-      <translation>最大化</translation>
-    </message>
-    <message>
-      <source>Show the Results full screen in their own window</source>
-      <translation>結果を専用ウィンドウで全画面表示します</translation>
-    </message>
-    <message>
-      <source>Maximise the Results</source>
-      <translation>結果を最大化</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>結果</translation>
-    </message>
-    <message>
       <source>Redock</source>
       <translation>再ドック</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>レイアウトをリセット</translation>
+      <source>Reset Panels</source>
+      <translation>パネルをリセット</translation>
     </message>
     <message>
       <source>Float Window</source>
       <translation>ウィンドウをフロート</translation>
     </message>
     <message>
-      <source>Layout reset</source>
-      <translation>レイアウトをリセットしました</translation>
+      <source>Panels reset</source>
+      <translation>パネルをリセットしました</translation>
+    </message>
+    <message>
+      <source>Expand the left dock</source>
+      <translation>左のドックを展開</translation>
+    </message>
+    <message>
+      <source>Expand the right dock</source>
+      <translation>右のドックを展開</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>{panel} を表示</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -8637,6 +8665,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Live Log</source>
       <translation>ライブログ</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>結果</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -13583,20 +13615,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依存の割合の合計は 100 にする必要があります（現在 %1）</translation>
     </message>
     <message>
-      <source>Minimise %1</source>
-      <translation>%1 を最小化</translation>
-    </message>
-    <message>
-      <source>Restore %1</source>
-      <translation>%1 を元に戻す</translation>
+      <source>Hide %1</source>
+      <translation>%1 を非表示</translation>
     </message>
     <message>
       <source>Restore the default (%1)</source>
       <translation>既定値に戻す (%1)</translation>
-    </message>
-    <message>
-      <source>Close %1</source>
-      <translation>%1 を閉じる</translation>
     </message>
     <message>
       <source>Redock %1</source>
@@ -13609,6 +13633,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Return %1 to the dock</source>
       <translation>%1 をドックに戻す</translation>
+    </message>
+    <message>
+      <source>Show %1 full screen in its own window</source>
+      <translation>%1 を独立したウィンドウで全画面表示</translation>
+    </message>
+    <message>
+      <source>Put %1 back in the main window</source>
+      <translation>%1 をメインウィンドウに戻す</translation>
     </message>
     <message>
       <source>Loaded: %1 — %2 blocks, %3 nodes, %4 events, %5 links</source>
@@ -18317,8 +18349,8 @@ phase</source>
       <translation>タグの色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます。色はタグパネルで設定します</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -19021,8 +19053,12 @@ phase</source>
       <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>エクスプローラ</translation>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>モデルエクスプローラを表示します。モデルの全要素を階層ごとのツリーで表示します</translation>
+    </message>
+    <message>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>インスペクタを表示します。選択した要素の値を、何も選択していないときはモデルの値を表示します</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -19033,16 +19069,16 @@ phase</source>
       <translation>故障影響パネルを表示します。故障影響ビューが開いている間のライブシステム状態、故障、影響、容量を表示します</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>実行パネル</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>結果パネルを表示します。前回の実行で得られた内容です</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントパネルを表示します。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
       <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
@@ -19053,12 +19089,36 @@ phase</source>
       <translation>Advisor を表示します。モデル内で問題がある、または適切でないと思われる点、その理由、対処方法を表示します</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます。「タグの色」でキャンバスに表示されます</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>すべてのパネルを初期位置（ドック、開いた状態、フルサイズ）に戻します。保存されたレイアウトも破棄されます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>左のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>左のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>右のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>右のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>下のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>下のドックをタブだけに折りたたむか、もう一度開きます</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -19333,8 +19393,8 @@ phase</source>
       <translation>先に階層の楕円を選択してください</translation>
     </message>
     <message>
-      <source>add a breakpoint in Debug ▸ Breakpoints… first</source>
-      <translation>先に「デバッグ ▸ ブレークポイント…」でブレークポイントを追加してください</translation>
+      <source>add a breakpoint in Debug ▸ Breakpoints first</source>
+      <translation>先に「デバッグ ▸ ブレークポイント」でブレークポイントを追加してください</translation>
     </message>
     <message>
       <source>select one hierarchy oval first</source>
@@ -21353,8 +21413,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>ダブルクリックで検索します</translation>
     </message>
     <message>
-      <source>Put the Results back in the main window</source>
-      <translation>結果をメインウィンドウに戻します</translation>
+      <source>Collapse the left dock</source>
+      <translation>左のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock</source>
+      <translation>右のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock</source>
+      <translation>下のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Expand the bottom dock</source>
+      <translation>下のドックを展開</translation>
+    </message>
+    <message>
+      <source>Maximise</source>
+      <translation>最大化</translation>
     </message>
     <message>
       <source>Move to Left Dock</source>
@@ -21367,6 +21443,18 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Dock at Bottom</source>
       <translation>下部にドッキング</translation>
+    </message>
+    <message>
+      <source>needs an open model</source>
+      <translation>モデルを開く必要があります</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>故障影響ビューが必要です</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
     </message>
     <message>
       <source>Discard results &amp;&amp; edit</source>
@@ -22901,6 +22989,18 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>上下に等間隔で配置</translation>
     </message>
     <message>
+      <source>Choose which panels the left dock shows, or collapse it to a strip</source>
+      <translation>左のドックに表示するパネルを選択するか、細い帯に折りたたみます</translation>
+    </message>
+    <message>
+      <source>Choose which panels the right dock shows, or collapse it to a strip</source>
+      <translation>右のドックに表示するパネルを選択するか、細い帯に折りたたみます</translation>
+    </message>
+    <message>
+      <source>Choose which panels the bottom dock shows, or collapse it to its tabs</source>
+      <translation>下のドックに表示するパネルを選択するか、タブだけに折りたたみます</translation>
+    </message>
+    <message>
       <source>Left → right</source>
       <translation>左 → 右</translation>
     </message>
@@ -24103,6 +24203,10 @@ The reason is saved with the model, for whoever reviews it.</source>
     <message>
       <source>Ignored %1. 'Show ignored' in the Advisor or Edit &gt; Undo brings it back</source>
       <translation>%1 を無視しました。Advisor の「無視したものを表示」または「編集 &gt; 元に戻す」で復元できます</translation>
+    </message>
+    <message>
+      <source>Restore %1</source>
+      <translation>%1 を元に戻す</translation>
     </message>
     <message>
       <source>Advisor (%1)</source>
@@ -25333,10 +25437,10 @@ High importance means the system follows this block — it is not a fault readin
     <message>
       <source>%1: %2 Advisor finding(s)
 %3
-Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
+Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>%1：Advisor の指摘 %2 件
 %3
-理由と対処方法は Advisor（表示 ▸ Advisor）を開いて確認してください。</translation>
+理由と対処方法は Advisor（表示 ▸ パネル ▸ 右）を開いて確認してください。</translation>
     </message>
     <message>
       <source>%1 Advisor finding(s), worst: %2</source>
@@ -25675,10 +25779,6 @@ Include the node where the paths split and the node where they join so the bound
     <message>
       <source>%1. Not applied until this is fixed.</source>
       <translation>%1。修正されるまで適用されません。</translation>
-    </message>
-    <message>
-      <source>%1 — click to restore this panel</source>
-      <translation>%1 — クリックするとこのパネルが元に戻ります</translation>
     </message>
     <message>
       <source>See what causes the downtime: which elements start the outages, and whether the time goes on repair, waiting for spares, waiting for a crew or planned maintenance. These are worked out from the event log. %1</source>
@@ -26655,12 +26755,12 @@ Wait for the export to finish.</source>
       <translation>自動レイアウトで %2 %1 個を配置しました</translation>
     </message>
     <message>
-      <source>%1 is not available right now</source>
-      <translation>%1は現在利用できません</translation>
-    </message>
-    <message>
       <source>%1 (not saved)</source>
       <translation>%1（未保存）</translation>
+    </message>
+    <message>
+      <source>%1 is not available right now</source>
+      <translation>%1は現在利用できません</translation>
     </message>
     <message>
       <source>spare stock %1</source>
@@ -28490,6 +28590,33 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>unavailable</source>
       <translation>使用不可</translation>
+    </message>
+    <message>
+      <source>{panel} (panel)</source>
+      <translation>{panel}（パネル）</translation>
+    </message>
+  </context>
+  <context>
+    <name>Panels</name>
+    <message>
+      <source>needs an open model</source>
+      <translation>モデルを開く必要があります</translation>
+    </message>
+    <message>
+      <source>needs a stepped run</source>
+      <translation>ステップ実行が必要です</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>故障影響ビューが必要です</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
+    </message>
+    <message>
+      <source>in its own window</source>
+      <translation>独立したウィンドウ</translation>
     </message>
   </context>
   <context>

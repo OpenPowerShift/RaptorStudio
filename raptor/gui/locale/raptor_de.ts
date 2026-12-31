@@ -426,8 +426,8 @@
       <translation>Tag-Farben</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>Nach Tag einfärben: ein Streifen über jedem Element mit Tag, eine Farbe je Tag (bis zu drei). Nur Anzeige; erscheint neben jeder Ergebnisüberlagerung</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>Nach Tag einfärben: ein Streifen über jedem Element mit Tag, eine Farbe je Tag (bis zu drei). Nur Anzeige; erscheint neben jeder Ergebnisüberlagerung. Die Farben legt der Bereich „Tags“ fest</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -1346,16 +1346,24 @@
       <translation>Einstellungen: Vorgaben für neue Modelle, Arbeitsgewohnheiten, erweiterte und Entwickleroptionen</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>Explorer</translation>
+      <source>Model Explorer</source>
+      <translation>Modell-Explorer</translation>
+    </message>
+    <message>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>Den Modell-Explorer anzeigen — alle Elemente des Modells als Baum, nach Hierarchie</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>Inspektor</translation>
     </message>
     <message>
-      <source>Library</source>
-      <translation>Bibliothek</translation>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>Den Inspektor anzeigen — die Werte des ausgewählten Elements oder, wenn nichts ausgewählt ist, des Modells</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>Teilebibliothek</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -1370,20 +1378,20 @@
       <translation>Ergebnisse</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>Ausführungsbereich</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>Den Bereich Ergebnisse anzeigen — was der letzte Lauf ergeben hat</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>Den Ausführungsbereich anzeigen — Versuche, Abbruchbedingung, Analysen und Aufzeichnung für den nächsten Lauf</translation>
     </message>
     <message>
-      <source>Breakpoints…</source>
-      <translation>Haltepunkte…</translation>
+      <source>Breakpoints</source>
+      <translation>Haltepunkte</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>Den Bereich Haltepunkte öffnen: mehrere Bedingungen, Aktivierung und der mit diesem Modell gespeicherte Satz</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Den Bereich Haltepunkte anzeigen: mehrere Bedingungen, Aktivierung und der mit diesem Modell gespeicherte Satz</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1406,16 +1414,40 @@
       <translation>Tags</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>Den Tags-Bereich anzeigen — Komponenten-Tags benennen, einfärben und zuweisen, während Sie auf der Zeichenfläche auswählen</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>Den Tags-Bereich anzeigen — Komponenten-Tags benennen, einfärben und zuweisen, während Sie auf der Zeichenfläche auswählen. „Tag-Farben“ zeigt sie auf der Zeichenfläche</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>Layout zurücksetzen</translation>
+      <source>Reset Panels</source>
+      <translation>Bereiche zurücksetzen</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>Alle Bereiche in den Anfangszustand versetzen: angedockt, geöffnet und in voller Größe. Auch das gespeicherte Layout wird verworfen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>Linkes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>Das linke Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>Rechtes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>Das rechte Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>Unteres Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>Das untere Dock bis auf seine Register einklappen oder wieder öffnen</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1685,8 +1717,8 @@
       <translation>Dieser Befund betrifft eine Einstellung, kein Element im Diagramm</translation>
     </message>
     <message>
-      <source>The Advisor lists what this run found; View &gt; Advisor shows or hides it</source>
-      <translation>Der Advisor führt auf, was dieser Lauf ergeben hat; Ansicht &gt; Advisor blendet ihn ein oder aus</translation>
+      <source>The Advisor lists what this run found; View ▸ Panels shows or hides it</source>
+      <translation>Der Advisor führt auf, was dieser Lauf ergeben hat; Ansicht ▸ Bereiche blendet ihn ein oder aus</translation>
     </message>
     <message>
       <source>That tool is not available right now</source>
@@ -5789,36 +5821,32 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Typ:</translation>
     </message>
     <message>
-      <source>Maximise</source>
-      <translation>Maximieren</translation>
-    </message>
-    <message>
-      <source>Show the Results full screen in their own window</source>
-      <translation>Die Ergebnisse im Vollbild in einem eigenen Fenster zeigen</translation>
-    </message>
-    <message>
-      <source>Maximise the Results</source>
-      <translation>Ergebnisse maximieren</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>Ergebnisse</translation>
-    </message>
-    <message>
       <source>Redock</source>
       <translation>Wieder andocken</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>Layout zurücksetzen</translation>
+      <source>Reset Panels</source>
+      <translation>Bereiche zurücksetzen</translation>
     </message>
     <message>
       <source>Float Window</source>
       <translation>Fenster abdocken</translation>
     </message>
     <message>
-      <source>Layout reset</source>
-      <translation>Layout zurückgesetzt</translation>
+      <source>Panels reset</source>
+      <translation>Bereiche zurückgesetzt</translation>
+    </message>
+    <message>
+      <source>Expand the left dock</source>
+      <translation>Linkes Dock ausklappen</translation>
+    </message>
+    <message>
+      <source>Expand the right dock</source>
+      <translation>Rechtes Dock ausklappen</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>{panel} anzeigen</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -8637,6 +8665,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>Live Log</source>
       <translation>Live-Protokoll</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>Ergebnisse</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -13583,20 +13615,12 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Die Abhängigkeitsprozente müssen zusammen 100 ergeben (derzeit %1)</translation>
     </message>
     <message>
-      <source>Minimise %1</source>
-      <translation>%1 minimieren</translation>
-    </message>
-    <message>
-      <source>Restore %1</source>
-      <translation>%1 wiederherstellen</translation>
+      <source>Hide %1</source>
+      <translation>%1 ausblenden</translation>
     </message>
     <message>
       <source>Restore the default (%1)</source>
       <translation>Vorgabe wiederherstellen (%1)</translation>
-    </message>
-    <message>
-      <source>Close %1</source>
-      <translation>%1 schließen</translation>
     </message>
     <message>
       <source>Redock %1</source>
@@ -13609,6 +13633,14 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>Return %1 to the dock</source>
       <translation>%1 wieder andocken</translation>
+    </message>
+    <message>
+      <source>Show %1 full screen in its own window</source>
+      <translation>%1 in einem eigenen Fenster im Vollbild anzeigen</translation>
+    </message>
+    <message>
+      <source>Put %1 back in the main window</source>
+      <translation>%1 wieder ins Hauptfenster setzen</translation>
     </message>
     <message>
       <source>Loaded: %1 — %2 blocks, %3 nodes, %4 events, %5 links</source>
@@ -18317,8 +18349,8 @@ Phase</translation>
       <translation>Tag-Farben</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>Nach Tag einfärben: ein Streifen über jedem Element mit Tag, eine Farbe je Tag (bis zu drei). Nur Anzeige; erscheint neben jeder Ergebnisüberlagerung</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>Nach Tag einfärben: ein Streifen über jedem Element mit Tag, eine Farbe je Tag (bis zu drei). Nur Anzeige; erscheint neben jeder Ergebnisüberlagerung. Die Farben legt der Bereich „Tags“ fest</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -19021,8 +19053,12 @@ Phase</translation>
       <translation>Einstellungen: Vorgaben für neue Modelle, Arbeitsgewohnheiten, erweiterte und Entwickleroptionen</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>Explorer</translation>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>Den Modell-Explorer anzeigen — alle Elemente des Modells als Baum, nach Hierarchie</translation>
+    </message>
+    <message>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>Den Inspektor anzeigen — die Werte des ausgewählten Elements oder, wenn nichts ausgewählt ist, des Modells</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -19033,16 +19069,16 @@ Phase</translation>
       <translation>Den Bereich Ausfallwirkungen anzeigen — Live-Systemzustand, Ausfälle, Wirkungen und Kapazität, während die Ausfallwirkungsansicht geöffnet ist</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>Ausführungsbereich</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>Den Bereich Ergebnisse anzeigen — was der letzte Lauf ergeben hat</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>Den Ausführungsbereich anzeigen — Versuche, Abbruchbedingung, Analysen und Aufzeichnung für den nächsten Lauf</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>Den Bereich Haltepunkte öffnen: mehrere Bedingungen, Aktivierung und der mit diesem Modell gespeicherte Satz</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Den Bereich Haltepunkte anzeigen: mehrere Bedingungen, Aktivierung und der mit diesem Modell gespeicherte Satz</translation>
     </message>
     <message>
       <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
@@ -19053,12 +19089,36 @@ Phase</translation>
       <translation>Den Advisor anzeigen — was am Modell falsch oder ungünstig aussieht, warum, und was zu tun ist</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>Den Tags-Bereich anzeigen — Komponenten-Tags benennen, einfärben und zuweisen, während Sie auf der Zeichenfläche auswählen</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>Den Tags-Bereich anzeigen — Komponenten-Tags benennen, einfärben und zuweisen, während Sie auf der Zeichenfläche auswählen. „Tag-Farben“ zeigt sie auf der Zeichenfläche</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>Alle Bereiche in den Anfangszustand versetzen: angedockt, geöffnet und in voller Größe. Auch das gespeicherte Layout wird verworfen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>Linkes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>Das linke Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>Rechtes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>Das rechte Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>Unteres Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>Das untere Dock bis auf seine Register einklappen oder wieder öffnen</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -19333,8 +19393,8 @@ Phase</translation>
       <translation>wählen Sie zuerst ein Hierarchie-Oval aus</translation>
     </message>
     <message>
-      <source>add a breakpoint in Debug ▸ Breakpoints… first</source>
-      <translation>fügen Sie zuerst unter Debuggen ▸ Haltepunkte… einen Haltepunkt hinzu</translation>
+      <source>add a breakpoint in Debug ▸ Breakpoints first</source>
+      <translation>fügen Sie zuerst unter Debuggen ▸ Haltepunkte einen Haltepunkt hinzu</translation>
     </message>
     <message>
       <source>select one hierarchy oval first</source>
@@ -21353,8 +21413,24 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Doppelklicken, um es zu finden</translation>
     </message>
     <message>
-      <source>Put the Results back in the main window</source>
-      <translation>Ergebnisse zurück ins Hauptfenster holen</translation>
+      <source>Collapse the left dock</source>
+      <translation>Linkes Dock einklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock</source>
+      <translation>Rechtes Dock einklappen</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock</source>
+      <translation>Unteres Dock einklappen</translation>
+    </message>
+    <message>
+      <source>Expand the bottom dock</source>
+      <translation>Unteres Dock ausklappen</translation>
+    </message>
+    <message>
+      <source>Maximise</source>
+      <translation>Maximieren</translation>
     </message>
     <message>
       <source>Move to Left Dock</source>
@@ -21367,6 +21443,18 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
     <message>
       <source>Dock at Bottom</source>
       <translation>Unten andocken</translation>
+    </message>
+    <message>
+      <source>needs an open model</source>
+      <translation>erfordert ein geöffnetes Modell</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>erfordert die Ausfallwirkungsansicht</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>Hier ist kein Bereich: Ziehen Sie einen an seiner Titelleiste hierher</translation>
     </message>
     <message>
       <source>Discard results &amp;&amp; edit</source>
@@ -22901,6 +22989,18 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Vertikal verteilen</translation>
     </message>
     <message>
+      <source>Choose which panels the left dock shows, or collapse it to a strip</source>
+      <translation>Auswählen, welche Bereiche das linke Dock zeigt, oder es zu einem Streifen einklappen</translation>
+    </message>
+    <message>
+      <source>Choose which panels the right dock shows, or collapse it to a strip</source>
+      <translation>Auswählen, welche Bereiche das rechte Dock zeigt, oder es zu einem Streifen einklappen</translation>
+    </message>
+    <message>
+      <source>Choose which panels the bottom dock shows, or collapse it to its tabs</source>
+      <translation>Auswählen, welche Bereiche das untere Dock zeigt, oder es bis auf seine Register einklappen</translation>
+    </message>
+    <message>
       <source>Left → right</source>
       <translation>Links → rechts</translation>
     </message>
@@ -24103,6 +24203,10 @@ Der Grund wird mit dem Modell gespeichert, für alle, die es prüfen.</translati
     <message>
       <source>Ignored %1. 'Show ignored' in the Advisor or Edit &gt; Undo brings it back</source>
       <translation>%1 ignoriert. „Ignorierte anzeigen“ im Advisor oder Bearbeiten &gt; Rückgängig holt den Befund zurück</translation>
+    </message>
+    <message>
+      <source>Restore %1</source>
+      <translation>%1 wiederherstellen</translation>
     </message>
     <message>
       <source>Advisor (%1)</source>
@@ -25333,10 +25437,10 @@ Hohe Importanz heißt, dass das System diesem Block folgt — sie zeigt keinen F
     <message>
       <source>%1: %2 Advisor finding(s)
 %3
-Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
+Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>%1: %2 Advisor-Befund(e)
 %3
-Gründe und Abhilfe finden Sie im Advisor (Ansicht ▸ Advisor).</translation>
+Gründe und Abhilfe finden Sie im Advisor (Ansicht ▸ Bereiche ▸ Rechts).</translation>
     </message>
     <message>
       <source>%1 Advisor finding(s), worst: %2</source>
@@ -25675,10 +25779,6 @@ Beziehen Sie den Knoten, an dem sich die Pfade teilen, und den, an dem sie zusam
     <message>
       <source>%1. Not applied until this is fixed.</source>
       <translation>%1. Wird erst angewendet, wenn dies korrigiert ist.</translation>
-    </message>
-    <message>
-      <source>%1 — click to restore this panel</source>
-      <translation>%1 — klicken, um diesen Bereich wiederherzustellen</translation>
     </message>
     <message>
       <source>See what causes the downtime: which elements start the outages, and whether the time goes on repair, waiting for spares, waiting for a crew or planned maintenance. These are worked out from the event log. %1</source>
@@ -26655,12 +26755,12 @@ Warten Sie, bis der Export beendet ist.</translation>
       <translation>Automatisches Layout hat %1 %2 angeordnet</translation>
     </message>
     <message>
-      <source>%1 is not available right now</source>
-      <translation>%1 ist derzeit nicht verfügbar</translation>
-    </message>
-    <message>
       <source>%1 (not saved)</source>
       <translation>%1 (nicht gespeichert)</translation>
+    </message>
+    <message>
+      <source>%1 is not available right now</source>
+      <translation>%1 ist derzeit nicht verfügbar</translation>
     </message>
     <message>
       <source>spare stock %1</source>
@@ -28490,6 +28590,33 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>unavailable</source>
       <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+      <source>{panel} (panel)</source>
+      <translation>{panel} (Bereich)</translation>
+    </message>
+  </context>
+  <context>
+    <name>Panels</name>
+    <message>
+      <source>needs an open model</source>
+      <translation>erfordert ein geöffnetes Modell</translation>
+    </message>
+    <message>
+      <source>needs a stepped run</source>
+      <translation>erfordert einen schrittweisen Lauf</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>erfordert die Ausfallwirkungsansicht</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>Hier ist kein Bereich: Ziehen Sie einen an seiner Titelleiste hierher</translation>
+    </message>
+    <message>
+      <source>in its own window</source>
+      <translation>in eigenem Fenster</translation>
     </message>
   </context>
   <context>

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -35,8 +36,10 @@ ENGLISH_UI = (
     "Capacity plot", "Interim cost", "Availability plot",
     "Results to calculate", "Size on disk",
     "Colour by", "Green ≥", "Red <", "Minimise ", "Close Run",
-    "Float ", "cores", "Whole model",
+    "Float ", "Whole model",
 )
+#: The core count, as in "8/8 cores": "cores" alone is Portuguese for colours.
+ENGLISH_CORES = re.compile(r"\d cores")
 
 
 @pytest.fixture(scope="module")
@@ -82,7 +85,8 @@ def test_a_portuguese_window_has_no_english_chrome(pt_window):
     texts = _texts(pt_window)
     leftovers = sorted({(kind, text[:70]) for kind, text in texts
                         for english in ENGLISH_UI
-                        if english in text and kind != "name"})
+                        if (english in text or ENGLISH_CORES.search(text))
+                        and kind != "name"})
     assert not leftovers, leftovers
 
 
@@ -94,17 +98,16 @@ def test_dock_titles_are_translated_and_keyed_by_a_stable_id(pt_window):
     assert docks["Part Library"] == "Biblioteca de peças"
     assert docks["Data Tables"] == "Tabelas de dados"
     assert docks["Inspector"] == "Inspetor"
-    # the chrome and the compact-layout policy still find every dock by id
-    for ident in ("Model Explorer", "Inspector", "Results"):
-        assert ident in pt_window._dock_chrome
+    # a saved layout names every panel by its id
+    assert set(pt_window._layout_blob()["chrome"]) == set(docks)
 
 
-def test_the_title_bar_buttons_and_stub_follow_the_language(pt_window):
+def test_the_title_bar_buttons_follow_the_language(pt_window):
     from raptor.gui.ui.dock_chrome import dock_id
     entry = next(e for d, e in pt_window._dock_chrome_entries.items()
                  if dock_id(d) == "Inspector")
-    assert entry["min_btn"].toolTip() == "Minimizar Inspetor"
-    assert entry["close_btn"].toolTip() in ("Fechar", "Fechar Inspetor")
+    assert entry["min_btn"].toolTip() == "Recolher a doca direita"
+    assert entry["close_btn"].toolTip() == "Ocultar Inspetor"
 
 
 def test_the_run_panel_reads_in_portuguese(pt_window):
@@ -122,7 +125,7 @@ def test_status_and_template_sentences_translate(pt_window):
     assert pt_window._statusbar.currentMessage() == (
         "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 ligações")
     assert i18n.translate_source("8/8 cores") == "8/8 núcleos"
-    assert i18n.translate_source("Minimise Advisor") == "Minimizar Advisor"
+    assert i18n.translate_source("Hide Advisor") == "Ocultar Advisor"
 
 
 def test_a_note_assembled_from_two_sentences_translates_whole(pt_window):

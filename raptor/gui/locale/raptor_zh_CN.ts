@@ -426,8 +426,8 @@
       <translation>标签颜色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>按标签着色：每个带标签元素上方显示一条色带，每个标签一种颜色（最多三种）。仅用于查看；可与任何结果叠加层同时显示</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>按标签着色：每个带标签元素上方显示一条色带，每个标签一种颜色（最多三种）。仅用于查看；可与任何结果叠加层同时显示。颜色在标签面板中设置</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -1346,16 +1346,24 @@
       <translation>首选项：新模型默认值、工作习惯、高级和开发者选项</translation>
     </message>
     <message>
-      <source>Explorer</source>
+      <source>Model Explorer</source>
       <translation>模型浏览器</translation>
+    </message>
+    <message>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>显示模型浏览器 — 按层级以树形列出模型的所有元素</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>检查器</translation>
     </message>
     <message>
-      <source>Library</source>
-      <translation>库</translation>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>显示检查器 — 所选元素的值；未选择任何内容时显示模型的值</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>零件库</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -1370,20 +1378,20 @@
       <translation>结果</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>运行面板</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>显示结果面板 — 上次运行的结果</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>显示运行面板 — 下次运行的试验、终止、分析和记录设置</translation>
     </message>
     <message>
-      <source>Breakpoints…</source>
-      <translation>断点…</translation>
+      <source>Breakpoints</source>
+      <translation>断点</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>打开断点停靠面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>显示断点面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1406,16 +1414,40 @@
       <translation>标签</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签。“标签颜色”可在画布上显示它们</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>重置布局</translation>
+      <source>Reset Panels</source>
+      <translation>重置面板</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被清除</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>折叠或展开左侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>将左侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>折叠或展开右侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>将右侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>折叠或展开底部停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>将底部停靠区折叠为选项卡，或重新打开</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1685,8 +1717,8 @@
       <translation>该发现项针对的是某项设置，而不是图上的元素</translation>
     </message>
     <message>
-      <source>The Advisor lists what this run found; View &gt; Advisor shows or hides it</source>
-      <translation>Advisor 会列出本次运行的发现项；视图 &gt; Advisor 可显示或隐藏它</translation>
+      <source>The Advisor lists what this run found; View ▸ Panels shows or hides it</source>
+      <translation>Advisor 会列出本次运行的发现项；视图 ▸ 面板可显示或隐藏它</translation>
     </message>
     <message>
       <source>That tool is not available right now</source>
@@ -5789,36 +5821,32 @@ A logpoint shows Logged/Matched.</source>
       <translation>类型：</translation>
     </message>
     <message>
-      <source>Maximise</source>
-      <translation>最大化</translation>
-    </message>
-    <message>
-      <source>Show the Results full screen in their own window</source>
-      <translation>在独立窗口中以全屏显示结果</translation>
-    </message>
-    <message>
-      <source>Maximise the Results</source>
-      <translation>最大化结果</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>结果</translation>
-    </message>
-    <message>
       <source>Redock</source>
       <translation>重新停靠</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>重置布局</translation>
+      <source>Reset Panels</source>
+      <translation>重置面板</translation>
     </message>
     <message>
       <source>Float Window</source>
       <translation>浮动窗口</translation>
     </message>
     <message>
-      <source>Layout reset</source>
-      <translation>布局已重置</translation>
+      <source>Panels reset</source>
+      <translation>面板已重置</translation>
+    </message>
+    <message>
+      <source>Expand the left dock</source>
+      <translation>展开左侧停靠区</translation>
+    </message>
+    <message>
+      <source>Expand the right dock</source>
+      <translation>展开右侧停靠区</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>显示 {panel}</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -8637,6 +8665,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Live Log</source>
       <translation>实时日志</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>结果</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -13583,20 +13615,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依赖百分比之和必须为 100（当前为 %1）</translation>
     </message>
     <message>
-      <source>Minimise %1</source>
-      <translation>最小化 %1</translation>
-    </message>
-    <message>
-      <source>Restore %1</source>
-      <translation>还原 %1</translation>
+      <source>Hide %1</source>
+      <translation>隐藏 %1</translation>
     </message>
     <message>
       <source>Restore the default (%1)</source>
       <translation>恢复默认值 (%1)</translation>
-    </message>
-    <message>
-      <source>Close %1</source>
-      <translation>关闭 %1</translation>
     </message>
     <message>
       <source>Redock %1</source>
@@ -13609,6 +13633,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Return %1 to the dock</source>
       <translation>将 %1 返回停靠区</translation>
+    </message>
+    <message>
+      <source>Show %1 full screen in its own window</source>
+      <translation>在独立窗口中全屏显示 %1</translation>
+    </message>
+    <message>
+      <source>Put %1 back in the main window</source>
+      <translation>将 %1 放回主窗口</translation>
     </message>
     <message>
       <source>Loaded: %1 — %2 blocks, %3 nodes, %4 events, %5 links</source>
@@ -18317,8 +18349,8 @@ k</translation>
       <translation>标签颜色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>按标签着色：每个带标签元素上方显示一条色带，每个标签一种颜色（最多三种）。仅用于查看；可与任何结果叠加层同时显示</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>按标签着色：每个带标签元素上方显示一条色带，每个标签一种颜色（最多三种）。仅用于查看；可与任何结果叠加层同时显示。颜色在标签面板中设置</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -19021,8 +19053,12 @@ k</translation>
       <translation>首选项：新模型默认值、工作习惯、高级和开发者选项</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>模型浏览器</translation>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>显示模型浏览器 — 按层级以树形列出模型的所有元素</translation>
+    </message>
+    <message>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>显示检查器 — 所选元素的值；未选择任何内容时显示模型的值</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -19033,16 +19069,16 @@ k</translation>
       <translation>显示故障影响面板 — 故障影响视图打开时的实时系统状态、故障、影响和容量</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>运行面板</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>显示结果面板 — 上次运行的结果</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>显示运行面板 — 下次运行的试验、终止、分析和记录设置</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>打开断点停靠面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>显示断点面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
     </message>
     <message>
       <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
@@ -19053,12 +19089,36 @@ k</translation>
       <translation>显示 Advisor — 模型中看起来错误或不妥之处、原因以及处理建议</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>显示标签面板 — 在画布上选择时命名、着色并应用部件标签。“标签颜色”可在画布上显示它们</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被清除</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>折叠或展开左侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>将左侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>折叠或展开右侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>将右侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>折叠或展开底部停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>将底部停靠区折叠为选项卡，或重新打开</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -19333,8 +19393,8 @@ k</translation>
       <translation>请先选择一个层级椭圆</translation>
     </message>
     <message>
-      <source>add a breakpoint in Debug ▸ Breakpoints… first</source>
-      <translation>请先在“调试 ▸ 断点…”中添加断点</translation>
+      <source>add a breakpoint in Debug ▸ Breakpoints first</source>
+      <translation>请先在“调试 ▸ 断点”中添加断点</translation>
     </message>
     <message>
       <source>select one hierarchy oval first</source>
@@ -21353,8 +21413,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>双击以定位</translation>
     </message>
     <message>
-      <source>Put the Results back in the main window</source>
-      <translation>将结果放回主窗口</translation>
+      <source>Collapse the left dock</source>
+      <translation>折叠左侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock</source>
+      <translation>折叠右侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock</source>
+      <translation>折叠底部停靠区</translation>
+    </message>
+    <message>
+      <source>Expand the bottom dock</source>
+      <translation>展开底部停靠区</translation>
+    </message>
+    <message>
+      <source>Maximise</source>
+      <translation>最大化</translation>
     </message>
     <message>
       <source>Move to Left Dock</source>
@@ -21367,6 +21443,18 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Dock at Bottom</source>
       <translation>停靠到底部</translation>
+    </message>
+    <message>
+      <source>needs an open model</source>
+      <translation>需要打开模型</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>需要故障影响视图</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
     </message>
     <message>
       <source>Discard results &amp;&amp; edit</source>
@@ -22901,6 +22989,18 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>垂直均匀分布</translation>
     </message>
     <message>
+      <source>Choose which panels the left dock shows, or collapse it to a strip</source>
+      <translation>选择左侧停靠区显示哪些面板，或将其折叠为窄条</translation>
+    </message>
+    <message>
+      <source>Choose which panels the right dock shows, or collapse it to a strip</source>
+      <translation>选择右侧停靠区显示哪些面板，或将其折叠为窄条</translation>
+    </message>
+    <message>
+      <source>Choose which panels the bottom dock shows, or collapse it to its tabs</source>
+      <translation>选择底部停靠区显示哪些面板，或将其折叠为选项卡</translation>
+    </message>
+    <message>
       <source>Left → right</source>
       <translation>左 → 右</translation>
     </message>
@@ -24103,6 +24203,10 @@ The reason is saved with the model, for whoever reviews it.</source>
     <message>
       <source>Ignored %1. 'Show ignored' in the Advisor or Edit &gt; Undo brings it back</source>
       <translation>已忽略 %1。可通过 Advisor 中的“显示已忽略项”或“编辑 &gt; 撤销”恢复</translation>
+    </message>
+    <message>
+      <source>Restore %1</source>
+      <translation>还原 %1</translation>
     </message>
     <message>
       <source>Advisor (%1)</source>
@@ -25333,10 +25437,10 @@ High importance means the system follows this block — it is not a fault readin
     <message>
       <source>%1: %2 Advisor finding(s)
 %3
-Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
+Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>%1：%2 个 Advisor 发现项
 %3
-请打开 Advisor（视图 ▸ Advisor）查看原因和解决方法。</translation>
+请打开 Advisor（视图 ▸ 面板 ▸ 右）查看原因和解决方法。</translation>
     </message>
     <message>
       <source>%1 Advisor finding(s), worst: %2</source>
@@ -25675,10 +25779,6 @@ Include the node where the paths split and the node where they join so the bound
     <message>
       <source>%1. Not applied until this is fixed.</source>
       <translation>%1。修复之前不会应用。</translation>
-    </message>
-    <message>
-      <source>%1 — click to restore this panel</source>
-      <translation>%1 — 单击可恢复此面板</translation>
     </message>
     <message>
       <source>See what causes the downtime: which elements start the outages, and whether the time goes on repair, waiting for spares, waiting for a crew or planned maintenance. These are worked out from the event log. %1</source>
@@ -26655,12 +26755,12 @@ Wait for the export to finish.</source>
       <translation>自动布局已排列 %1 个%2</translation>
     </message>
     <message>
-      <source>%1 is not available right now</source>
-      <translation>%1当前不可用</translation>
-    </message>
-    <message>
       <source>%1 (not saved)</source>
       <translation>%1（未保存）</translation>
+    </message>
+    <message>
+      <source>%1 is not available right now</source>
+      <translation>%1当前不可用</translation>
     </message>
     <message>
       <source>spare stock %1</source>
@@ -28490,6 +28590,33 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>unavailable</source>
       <translation>不可用</translation>
+    </message>
+    <message>
+      <source>{panel} (panel)</source>
+      <translation>{panel}（面板）</translation>
+    </message>
+  </context>
+  <context>
+    <name>Panels</name>
+    <message>
+      <source>needs an open model</source>
+      <translation>需要打开模型</translation>
+    </message>
+    <message>
+      <source>needs a stepped run</source>
+      <translation>需要单步运行</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>需要故障影响视图</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
+    </message>
+    <message>
+      <source>in its own window</source>
+      <translation>在独立窗口中</translation>
     </message>
   </context>
   <context>

@@ -418,7 +418,6 @@
 "%1 · no clear change": [],
 "%1 — %2 · click to change": [],
 "%1 — Details": [],
-"%1 — click to restore this panel": [],
 "%1 — inside hierarchy %2": [],
 "%1 — phase %2: k %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
 "%1 — phase %2: value %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
@@ -437,7 +436,7 @@
 202
 ],
 "%1: %2\n%3 of downtime passes through this step (%4 outages)": [],
-"%1: %2 Advisor finding(s)\n%3\nOpen the Advisor (View ▸ Advisor) for the reasons and fixes.": [],
+"%1: %2 Advisor finding(s)\n%3\nOpen the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.": [],
 "%1: %2 Advisor finding(s) about %3 element(s) inside it: %4": [],
 "%1: %2 block(s) change%3.": [
 201
@@ -1125,6 +1124,7 @@
 "Reset %1 Default to Factory": [
 201
 ],
+"Restore %1": [],
 "Rule %1": [],
 "Run is unavailable: %1": [],
 "Run length unit: %1": [
