@@ -353,14 +353,13 @@ class SelectionMixin(_Base):
 
     @staticmethod
     def _is_remainder(name: str) -> bool:
-        """A row that gathers what has no element of its own."""
+        """A row that gathers what has no element of its own. An element can
+        have such a name too, so look for one first."""
         return name in {"(no hierarchy)", "Not in a hierarchy", "other"}
 
     def _find_result(self, kind: str, name: str) -> tuple[str, int] | None:
         """(kind, id) of the element a result row names, for showing it and
         for going to it alike."""
-        if self._is_remainder(name):
-            return None
         view = self._diagram_dock.view
         for candidate in self._RESULT_KINDS.get(kind, (kind,)):
             if oid := view.element_id(candidate, name):

@@ -2040,10 +2040,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         found = self._find_result(kind, name)
         if kind == "hierarchy":
-            if self._is_remainder(name):
-                return
             if found is not None:
                 v.enter_level(found[1])
+                return
+            if self._is_remainder(name):
                 return
             self._statusbar.showMessage(
                 f"Couldn't find hierarchy '{name}' in the model", 6000)

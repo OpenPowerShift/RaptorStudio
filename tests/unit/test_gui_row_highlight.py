@@ -585,6 +585,26 @@ def test_a_result_row_shows_and_goes_to_the_same_element(win, view, kind):
         assert view._hier_items[STATION].isSelected()
 
 
+def test_an_element_can_have_the_name_of_a_remainder_row(win, view):
+    """A result table's "other" row is the rest, unless an element is
+    really called that."""
+    win._statusbar.clearMessage()
+    win._results.row_shown.emit("element", "other")
+    win._on_result_element_clicked("hierarchy", "other")
+    assert view.highlight is None and not win._statusbar.currentMessage()
+    for r in win._rbd.sections["BLOCK_DATA"].rows:
+        if int(r["ID"]) == TRACKER:
+            r["blockName"] = "other"
+    for r in win._rbd.sections["HIERARCHY_DATA"].rows:
+        if int(r["ID"]) == STATION:
+            r["hierarchyName"] = "other"
+    win._results.row_shown.emit("element", "other")
+    assert view.highlight == ("block", TRACKER, None)
+    view.go_home()
+    win._on_result_element_clicked("hierarchy", "other")
+    assert view._current_parent == STATION
+
+
 def test_a_path_tells_two_hierarchies_of_one_name_apart(win, view):
     rows = {int(r["ID"]): r for r in win._rbd.sections["HIERARCHY_DATA"].rows}
     rows[107]["hierarchyName"] = "Station_05"
