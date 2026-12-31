@@ -213,10 +213,28 @@ class FileIoMixin(_Base):
                 dlg.selectNameFilter("Classic RAPTOR (*.rbd)")
         return dlg
 
-    def _commit_open_edits(self) -> None:
+    def _commit_open_edits(self) -> bool:
         """Take in what is still being typed, before the model is saved or
         asked about unsaved changes: neither takes the focus away, which is
-        what commits a table cell or a field."""
+        what commits a table cell or a field.
+
+        False when the value was refused, so that a close can stop and let
+        the user correct it."""
+        stack = self._diagram_dock.view._stack
+        refusals = getattr(stack, "refusals", 0)
+        invalid: list[str] = []
+        signals = (self._inspector.validation_failed,
+                   self._data_tables.validation_failed)
+        for signal in signals:
+            signal.connect(invalid.append)
+        try:
+            self._commit_typed_value()
+        finally:
+            for signal in signals:
+                signal.disconnect(invalid.append)
+        return not invalid and getattr(stack, "refusals", 0) == refusals
+
+    def _commit_typed_value(self) -> None:
         focus = QApplication.focusWidget()
         table = edited_table(focus)
         if table is not None:
@@ -237,8 +255,8 @@ class FileIoMixin(_Base):
             return
         # The discard prompt must see what is being typed as part of the
         # model; otherwise Cancel/Don't Save loses/writes it too late.
-        self._commit_open_edits()
-        if not self._confirm_discard_unsaved(closing=True, on_close=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True, on_close=True):
             return
         from raptor.gui import open_models
         target = open_models.most_recent_other(self)
@@ -355,8 +373,8 @@ class FileIoMixin(_Base):
             return
         if self._refuse_during_run("create a new model"):
             return
-        self._commit_open_edits()
-        if not self._confirm_discard_unsaved(closing=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True):
             return
         # A new model is seeded from the Preferences dialog's "Advanced"
         # section -- the time unit AND the starting experiment profile -- so
@@ -699,8 +717,8 @@ class FileIoMixin(_Base):
             "Availability Workbench projects (*.awb);;All files (*)")
         if not path:
             return
-        self._commit_open_edits()
-        if not self._confirm_discard_unsaved(closing=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True):
             return
         from raptor.core.fileio.awb import import_awb
         try:

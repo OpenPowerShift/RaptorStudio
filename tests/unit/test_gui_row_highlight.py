@@ -449,6 +449,33 @@ def test_save_during_a_run_does_not_write_an_edit_the_run_refuses(
     assert len(boxes) == 1
 
 
+@pytest.mark.parametrize("text, box", [("9000", ["Not allowed"]),
+                                       ("abc", [])])
+def test_a_close_stops_at_a_refused_value(
+        win, view, boxes, monkeypatch, tmp_path, text, box):
+    """The window stays open to correct it, though nothing is unsaved.
+    Save goes on, with the value the model has."""
+    from raptor.gui.ui import msgbox
+    refused = []
+    monkeypatch.setattr(msgbox, "warning",
+                        lambda _w, title, *_a: refused.append(title))
+    model = win._rbd
+
+    def type_it():
+        _edit(win, _table(win, "FlowInLinks"), 1, 2).setText(text)
+        win._dirty = False
+
+    for close in (win.close, win._close_current_file):
+        type_it()
+        close()
+        assert win.isVisible() and win._rbd is model
+        QTest.qWait(150)
+    assert refused == box * 2 and boxes == []
+    type_it()
+    win._current_file = str(tmp_path / "typed.rbds")
+    assert win._save_file() and not win._dirty
+
+
 def test_a_run_ends_an_edit_in_progress(win, view):
     table = _table(win, "FlowInLinks")
     _edit(win, table, 1, 3)

@@ -4671,7 +4671,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 i18n.tr("Loading results — wait for them to finish"), 6000)
             event.ignore()
             return
-        self._commit_open_edits()
+        if not self._commit_open_edits():
+            event.ignore()               # refused: stay, to correct it
+            return
         if getattr(self, "_export_in_progress", False):
             self._statusbar.showMessage(
                 "Wait for the export to finish before closing", 6000)
