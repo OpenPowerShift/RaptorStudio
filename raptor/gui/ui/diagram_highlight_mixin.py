@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from PySide6.QtCore import QPoint, QRect, QRectF, Qt
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPainterPathStroker, QPen
 from shiboken6 import isValid
 
@@ -56,6 +56,8 @@ class HighlightMixin(_Base):
     _highlight_items: tuple[Any, Any] = (None, None)
     #: The scene area it was last drawn in.
     _highlight_area: QRectF | None = None
+
+    _highlight_refresh_queued = False
 
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy).
@@ -129,6 +131,18 @@ class HighlightMixin(_Base):
             return
         self._highlight_items = (element, link_item)
         self._repaint_highlight()
+
+    def refresh_highlight_soon(self) -> None:
+        """The same, once for all the elements that one step of a drag or
+        a nudge moves."""
+        if self._highlight is None or self._highlight_refresh_queued:
+            return
+        self._highlight_refresh_queued = True
+        QTimer.singleShot(0, self, self._refresh_highlight_now)
+
+    def _refresh_highlight_now(self) -> None:
+        self._highlight_refresh_queued = False
+        self.refresh_highlight()
 
     # -- finding the items ------------------------------------------------
 

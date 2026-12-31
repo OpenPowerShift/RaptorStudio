@@ -274,6 +274,29 @@ def test_a_new_selection_ends_it(shown):
     assert shown.highlight is None
 
 
+def test_a_click_on_empty_canvas_ends_it_with_nothing_selected(win, view):
+    view._scene.clearSelection()
+    view.show_highlight("block", TRACKER)
+    corner = view._block_items[TRACKER].sceneBoundingRect().topRight()
+    from PySide6.QtCore import QPointF
+    empty = view.mapFromScene(corner + QPointF(60, -60))
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=empty)
+    assert view.highlight is None
+
+
+def test_moving_many_elements_works_the_highlight_out_once(shown, monkeypatch):
+    done = []
+    refresh = type(shown).refresh_highlight
+    monkeypatch.setattr(type(shown), "refresh_highlight",
+                        lambda self: done.append(1) or refresh(self))
+    before = shown._highlight_area
+    for item in shown._block_items.values():
+        item.setPos(item.pos().x() + 40, item.pos().y())
+    assert not done
+    QTest.qWait(20)
+    assert len(done) == 1 and shown._highlight_area != before
+
+
 def test_deleting_the_element_ends_it_and_undo_does_not_bring_it_back(shown):
     from raptor.gui.ui.diagram_commands import DeleteCmd
     sections = shown._rbd_ref.sections

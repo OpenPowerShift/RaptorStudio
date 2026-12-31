@@ -120,8 +120,9 @@ LIGHT_COLOUR = {
     "maintenance": APPENDIX_D_STATE_COLOURS["maintenance"],
     "idle": APPENDIX_D_STATE_COLOURS["idle"],
     "relationship": "#7454A6",
-    # The outline round the element a table row names. No state, result or
-    # selection colour is a magenta.
+    # The outline round the element a table row names. To a colour-blind
+    # reader it can look like a state colour: the frame's heavy corners
+    # tell it apart.
     "highlight": "#B0127B",
     "failed": APPENDIX_D_STATE_COLOURS["repairing"],
     # Traffic-light colours for the RESULTS health bar specifically --

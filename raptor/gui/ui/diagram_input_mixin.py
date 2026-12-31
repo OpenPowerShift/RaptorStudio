@@ -30,6 +30,7 @@ from raptor.gui.ui.diagram_items import (
     _NUDGE_DIRS,
     _BlockItem,
     _EventItem,
+    _GridBackground,
     _HierItem,
     _LinkItem,
     _NodeItem,
@@ -267,6 +268,12 @@ class InputMixin(_Base):
             self._show_context_menu(event)
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            pressed = self.itemAt(event.position().toPoint())
+            if pressed is None or isinstance(pressed, _GridBackground):
+                # Empty canvas. With nothing selected there is no change of
+                # selection to end the highlight.
+                self.clear_highlight()
         if (event.button() == Qt.MouseButton.LeftButton and self._delete_armed):
             item = self._element_at(self.mapToScene(
                 event.position().toPoint()))

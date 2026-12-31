@@ -415,7 +415,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # a tag edit changes the stripes without rebuilding the scene
         self.model_changed.connect(self._restripe_if_on)
         self.model_changed.connect(self.refresh_highlight)
-        self.layout_changed.connect(self.refresh_highlight)
+        self.layout_changed.connect(self.refresh_highlight_soon)
         #: Canvas tool mode: "select" | "add_block" | "add_node" | "add_event" | "connect".
         self._tool_mode = "select"
         #: Add-tool hover-on-link state. The link is held only while it is
@@ -865,7 +865,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         reroute(self._scene, affected, live=True)
         if self._loading:
             return
-        self.refresh_highlight()
+        self.refresh_highlight_soon()
         self._layout_generation += 1
         # Which kind moved is a property of the item's class (O(1)); the
         # old form probed four id->item dicts on every mouse step. An item
