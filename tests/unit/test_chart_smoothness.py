@@ -183,6 +183,7 @@ def test_the_foreground_run_redraws_the_live_rows_on_a_throttle(qapp, monkeypatc
         run_metadata={}, ao_lines=["ao"], cap_lines=["cap"])
     for done in range(1, 5):
         run.progress(done, 5)
+        run._show_progress()
     assert calls == [{"ao_lines": ["ao"], "cap_lines": ["cap"]}]
 
 

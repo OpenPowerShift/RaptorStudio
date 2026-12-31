@@ -1,29 +1,39 @@
-"""The callbacks and bookkeeping of one synchronous (foreground) batch.
+"""One animated (one-core) batch: the engine on a worker thread, its
+pictures and its progress on the GUI thread.
 
-The engine runs on the GUI thread, so the hooks below pump the event loop to keep
-the window responsive and let Stop land mid-run. `RunMixin._run_simulation` builds one
-`ForegroundRun` per batch and hands its methods to the engine.
+`RunMixin._run_simulation` builds one `ForegroundRun` per batch, hands the
+engine its hooks and calls `run`, which returns when the batch has ended. In
+the meantime `run` keeps an event loop going, so the window handles clicks,
+panning and Stop as they come.
+
+The hooks run on the worker. They only write plain attributes, and wait out
+the animation delay between two events. Everything that touches Qt is in the
+GUI-thread half, which a timer calls and which reads the engine with the
+worker parked (`StepGate`).
 """
 from __future__ import annotations
 
+import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEventLoop, Qt, QTimer
 
+from raptor.core.debug.step_gate import (
+    StepGate, begin_fast_handoff, end_fast_handoff)
 from raptor.core.engine.errors import RunAborted
 from raptor.gui import i18n
-from raptor.gui.ui.window_support import _live_state_signature
+from raptor.gui.ui.live_frames import LiveFrames
+from raptor.gui.ui.window_support import WorkerThread
 
 
 class ForegroundRun:
-    """State shared by the engine's event and progress hooks for one batch."""
+    """State shared by the engine's hooks and the window for one batch."""
 
-    #: Live Sim repaints at most this often (seconds); ~30 updates a second so
-    #: huge models do not drown in repaints.
-    PAINT_INTERVAL = 1 / 30
-    #: With Live Sim off the run only needs to keep the loop alive.
-    KEEPALIVE_INTERVAL = 0.5
+    #: Longest time between two looks at the worker (seconds): how soon a
+    #: speed change, a question or the end of the batch is noticed.
+    POLL_INTERVAL = 1 / 30
 
     def __init__(self, window: Any, *, num_runs: int, units: Any, live_view: bool,
                  report_data: Any, run_metadata: dict, ao_lines: Any,
@@ -31,16 +41,18 @@ class ForegroundRun:
         self.window = window
         self.num_runs = num_runs
         self.units = units
+        #: The canvas shows this batch: Animate was on at some time in it.
         self.live_view = live_view
         self.report_data = report_data
         self.run_metadata = run_metadata
         self.ao_lines = ao_lines
         self.cap_lines = cap_lines
         self.cost_lines = cost_lines
+        self.gate = StepGate()
+        #: runs finished, and how many of them the window shows
         self.runs_done = 0
-        self.runaway_asked = False
+        self._runs_shown = 0
         self.live_logs: list[list[str]] = []
-        self._last_paint = time.monotonic()
         from raptor.gui.ui.partial_results import ApplyThrottle
         #: when the Charts page may redraw the runs so far again
         self._lines_throttle = ApplyThrottle()
@@ -48,96 +60,192 @@ class ForegroundRun:
         #: the one last drawn
         self.partial: Any = None
         self._partial_shown: Any = None
+        #: the engine's live objects after its latest event: (scheduler,
+        #: system state, blocks, capacity data, model). Read only while the
+        #: worker is parked.
+        self._latest: tuple | None = None
+        self._stage: tuple[int, int, str] | None = None
+        #: the runaway-run question: its (runs done, runs asked for) until
+        #: the window has taken it, and the answer
+        self._question: tuple[int, int] | None = None
+        self.runaway_asked = False
+        self._answered = threading.Event()
+        self._keep_going = False
+        self._ended = threading.Event()
+        self._result: Any = None
+        #: what ended the batch: raised by the engine, or by the drawing
+        self._error: BaseException | None = None
+        self._window_error: Exception | None = None
+
+    # -- engine hooks (worker thread) -----------------------------------------
+    def on_event(self, scheduler, system_state, blocks, cap_data=None,
+                 model=None) -> None:
+        """After every event: note the engine's state for the next picture,
+        then wait out the animation delay."""
+        self._latest = (scheduler, system_state, blocks, cap_data, model)
+        self.gate.pace()
+        if self.stopping():
+            raise RunAborted()
+
+    def progress(self, completed: int, total: int) -> None:
+        """After every finished run. Raising ends the batch between two
+        runs, with the finished runs kept."""
+        self.runs_done = completed
+        if self.run_metadata.get("runaway_runs") and not self.runaway_asked:
+            self.runaway_asked = True
+            if completed < total:
+                self._question = (completed, total)
+                self._answered.wait()
+                if not self._keep_going:
+                    raise RunAborted()
+        if self.stopping():
+            raise RunAborted()
 
     def publish(self, snap: Any) -> None:
-        """`PartialPublisher`'s sink: keep the snapshot for `progress`, which
-        the engine calls straight after, to draw."""
+        """`PartialPublisher`'s sink: keep the snapshot for the window."""
         self.partial = snap
 
-    # -- engine hooks ---------------------------------------------------------------
-    @property
-    def on_event(self):
-        """The per-event hook, with the animation delay applied to EVERY event (not
-        just those passing the paint throttle). The delay is 0.0 while Animate is
-        off, so a non-animated run pays nothing."""
-        raw = self._on_event if self.live_view else self._on_event_keepalive
+    def report_stage(self, done: int, total: int, label: str) -> None:
+        """The report-building phase after the last run."""
+        self._stage = (done, total, label)
 
-        def throttled(*args, **kwargs):
-            self._throttle()
-            return raw(*args, **kwargs)
-        return throttled
+    def stopping(self) -> bool:
+        return self.gate.stop_event.is_set()
 
-    def _stop_requested(self) -> bool:
-        return bool(getattr(self.window, "_sync_stop", False))
+    # -- the batch (GUI thread) -----------------------------------------------
+    def request_stop(self) -> None:
+        """End the batch after the event in hand. Ends a delay between two
+        events at once."""
+        self.gate.stop_event.set()
+        self._answered.set()
 
-    def _on_event(self, scheduler, system_state, blocks, cap_data=None, model=None):
-        now = time.monotonic()
-        if now - self._last_paint < self.PAINT_INTERVAL:
-            return
-        self._last_paint = now
+    def run(self, engine: Callable[[], Any]) -> Any:
+        """Call `engine` on a worker thread and return its result, or raise
+        its exception. The window's events are handled until it has ended."""
+        def work() -> None:
+            try:
+                self._result = engine()
+            except BaseException as exc:  # noqa: BLE001 - raised again below
+                self._error = exc
+            finally:
+                self._ended.set()
+                self.gate.finish()
+                end_fast_handoff()
+
+        self.gate.set_delay(self.window._effective_event_delay())
+        frames = LiveFrames(self.window._diagram_dock.view, self.gate)
+        loop = QEventLoop()
+        timer = QTimer()
+        timer.setSingleShot(True)
+        timer.setTimerType(Qt.TimerType.PreciseTimer)
+
+        def tick() -> None:
+            # Not armed again before it is done: a question box or a chart
+            # may handle events, and must not start a second look.
+            try:
+                self._look(frames)
+            except Exception as exc:  # noqa: BLE001 - raised again below
+                self._window_error = self._window_error or exc
+                self.request_stop()
+            if self._ended.is_set():
+                loop.quit()
+                return
+            timer.start(self._next_look(frames))
+
+        timer.timeout.connect(tick)
+        # The panels just locked and cleared for the run.
+        frames.paint_now()
+        thread = WorkerThread(target=work, daemon=True,
+                              name="raptor-animated-run")
+        begin_fast_handoff()
+        try:
+            thread.start()
+        except BaseException:
+            end_fast_handoff()
+            raise
+        timer.start(0)
+        loop.exec()
+        timer.stop()
+        if not self._ended.is_set():
+            # The application is quitting, which ends every event loop.
+            self.request_stop()
+        thread.join()
+        self._latest = None
+        error = self._window_error or self._error
+        if error is not None:
+            raise error
+        self._show_progress(last=True)
+        return self._result
+
+    def _next_look(self, frames: LiveFrames) -> int:
+        """Milliseconds until the worker is looked at again."""
+        wait = min(self.POLL_INTERVAL, frames.wait(self._animating()))
+        return max(1, int(1000 * wait))
+
+    def _animating(self) -> bool:
+        return bool(self.window._live_sim_action.isChecked())
+
+    def _look(self, frames: LiveFrames) -> None:
+        """One look at the worker: pass on what the user changed, and show
+        what the run did."""
         w = self.window
+        if getattr(w, "_sync_stop", False):
+            self.request_stop()
+        animate = self._animating()
+        self.live_view = self.live_view or animate
+        self.gate.set_delay(w._effective_event_delay())
+        question, self._question = self._question, None
+        if question is not None:
+            self._keep_going = bool(w._ask_keep_going_after_runaway(*question))
+            self._answered.set()
+        stage, self._stage = self._stage, None
+        if stage is not None:
+            w._report_stage_progress(*stage)
+        if self._ended.is_set() or frames.wait(animate):
+            return
+        with frames.moment() as parked:
+            if parked:
+                self._show_picture(frames, animate)
+                self._show_progress()
+
+    def _show_picture(self, frames: LiveFrames, animate: bool) -> None:
+        if not self.live_view or self._latest is None:
+            return
+        w = self.window
+        scheduler, system_state, blocks, cap_data, model = self._latest
         # System-status square and Raptor 7's status panels 2/3/4: cycles completed,
         # the current phase name, and MISSION/Nonmission (phased models).
         w._update_system_swatch(getattr(system_state, "color", None))
         w._update_phase_labels(system_state)
-        # Repaint only when something painted actually changed. The kickoff burst at
-        # t=0 is thousands of scheduler steps with an identical picture; repainting
-        # each one looked frozen and dominated the run. `model` is the live engine
-        # model: node/link/event/hierarchy colours are painted from it (the canvas's
-        # own objects are a stale separate parse).
-        sig = _live_state_signature(blocks, cap_data, model, system_state)
-        if sig != getattr(w, "_live_sig", None):
-            w._live_sig = sig
-            w._diagram_dock.view.update_live_states(
-                blocks, cap_data=cap_data, model=model,
-                phase=getattr(system_state, "current_phase", None))
-        # While Live Sim is on this is the sole writer of the status text.
+        # `model` is the live engine model: node/link/event/hierarchy colours are
+        # painted from it (the canvas's own objects are a stale separate parse).
+        frames.draw(blocks, model=model, system_state=system_state,
+                    cap_data=cap_data)
+        # While Animate is on this is the sole writer of the status text.
+        if animate:
+            self._show_clock(self.runs_done + 1, done=self.runs_done,
+                             t=float(scheduler.time))
+        else:
+            self._show_clock(self.runs_done, complete=True)
+
+    def _show_clock(self, current: int, **how: Any) -> None:
+        w = self.window
         w._show_run_clock(
             i18n.tr("Running ({threads})").format(
                 threads=i18n.translate_source(w._threads_label(1))),
-            self.runs_done + 1, self.num_runs,
-            done=self.runs_done, t=float(scheduler.time))
-        QApplication.processEvents()
-        if self._stop_requested():
-            raise RunAborted()
+            current, self.num_runs, **how)
 
-    def _on_event_keepalive(self, scheduler, system_state, blocks, cap_data=None,
-                            model=None):
-        # Animate off: skip the repaint and status work, but still pump the loop
-        # occasionally so a long run at max speed does not go unresponsive.
-        now = time.monotonic()
-        if now - self._last_paint < self.KEEPALIVE_INTERVAL:
+    def _show_progress(self, *, last: bool = False) -> None:
+        """Show the runs finished since the last call. `last`: the batch
+        has ended, so its results replace the charts of the runs so far."""
+        completed, total = self.runs_done, self.num_runs
+        if completed == self._runs_shown:
             return
-        self._last_paint = now
-        QApplication.processEvents()
-        if self._stop_requested():
-            raise RunAborted()
-
-    def _throttle(self) -> None:
-        """Animation pacing: the speed dial's per-event delay, via
-        `_effective_event_delay` (0 whenever Animate is off, matching Raptor 7's
-        "no graphics = full speed" rule)."""
-        delay = self.window._effective_event_delay()
-        if delay:
-            time.sleep(delay)
-
-    def progress(self, completed: int, total: int) -> None:
-        """Fired by the engine after every completed run."""
+        self._runs_shown = completed
         w = self.window
-        self.runs_done = completed
-        if self.run_metadata.get("runaway_runs") and not self.runaway_asked:
-            self.runaway_asked = True
-            if completed < total and not w._ask_keep_going_after_runaway(completed, total):
-                raise RunAborted()
-        if self._stop_requested():
-            # Raise through the engine so it stops between draws with results kept.
-            raise RunAborted()
         pct = 100 * completed // max(total, 1)
         if not self.live_view:
-            w._show_run_clock(
-                i18n.tr("Running ({threads})").format(
-                    threads=i18n.translate_source(w._threads_label(1))),
-                completed, total, complete=True)
+            self._show_clock(completed, complete=True)
         w._run_progress.setValue(pct)
         w._run_progress.setVisible(True)
         w._run_progress_label.setText(f"{pct}%")
@@ -146,6 +254,8 @@ class ForegroundRun:
         # from every completed run's data, independent of any toggle.
         w._update_status_summary(self.report_data, self.units)
         w._results.show_live_overview(self.report_data, total, self.units)
+        if last:
+            return
         if self.live_view and self.live_logs:
             self._show_results_dock()
             w._results.show_live_logs(self.live_logs, total,
@@ -174,7 +284,6 @@ class ForegroundRun:
                                          cap_lines=self.cap_lines or None)
             self._show_results_dock()
             self._lines_throttle.done(started)
-        QApplication.processEvents()
 
     def _show_results_dock(self) -> None:
         if not self.window._results_dock.isVisible():

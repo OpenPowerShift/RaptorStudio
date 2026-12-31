@@ -1158,8 +1158,11 @@ class StepMixin(_Base):
                                cross_runs=cross, cross_one=cross)
 
     def _hold_step_worker(self):
-        """Pause a running Continue at its next step for a block of GUI
-        work (a level change, a repaint); a no-op otherwise."""
+        """Pause a running Continue or animated run at its next step for a
+        block of GUI work (a level change, a repaint); a no-op otherwise."""
+        run = getattr(self, "_foreground_run", None)
+        if run is not None:
+            return run.gate.hold()
         state = self._step_continue_state
         gate = state.get("gate") if state is not None else None
         if gate is None or state.get("done"):

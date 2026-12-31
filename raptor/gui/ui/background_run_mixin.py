@@ -1143,8 +1143,9 @@ class BackgroundRunMixin(_Base):
         return False
 
     def _stop_bg_run(self):
-        # Sync (in-thread) runs pump the event loop and check this flag
-        # between runs; threaded runs use their own event below.
+        # An animated run keeps this flag (its end-of-run passes read it
+        # too) and is told at once; background runs use their own event
+        # below.
         #
         # "This is a sync run, not a background one" is decided from
         # `_run_in_progress` (True for the whole lifetime of either run
@@ -1170,6 +1171,9 @@ class BackgroundRunMixin(_Base):
             if getattr(self, "_sync_stop", False) or \
                     getattr(self, "_run_in_progress", False):
                 self._sync_stop = True
+                run = getattr(self, "_foreground_run", None)
+                if run is not None:
+                    run.request_stop()
                 bar = getattr(self, "_run_progress", None)
                 end_of_run = bool(bar is not None and bar.maximum() > 0
                                   and bar.value() >= bar.maximum())
@@ -1312,8 +1316,9 @@ class BackgroundRunMixin(_Base):
                 act.setToolTip(act._speed_tip)   # type: ignore[attr-defined]
 
     def _effective_event_delay(self) -> float:
-        """Seconds of real time to sleep per processed event, for BOTH
-        run paths.
+        """Seconds of real time between two events, for an animated run,
+        Continue and the background worker. Read on the GUI thread, which
+        hands it to the worker's `StepGate`.
 
         Returns 0.0 (no throttle) whenever animation is off, matching the
         original's rule that a non-graphics run always goes at full
@@ -1333,8 +1338,6 @@ class BackgroundRunMixin(_Base):
         """`delay` = seconds per processed event; None = as fast as
         possible. Log-scale steps via _adjust_speed."""
         self._speed_state["delay"] = delay
-        if self._bg_state.get("event_delay") is not None or delay:
-            self._bg_state["event_delay"] = delay
         self._sync_bg_poll_interval(delay)
         self._sync_speed_label()
 

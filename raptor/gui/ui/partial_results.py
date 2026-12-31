@@ -2,8 +2,7 @@
 runs finished so far.
 
 `PartialPublisher.on_run` is the runner's `on_run` hook (it runs on the
-engine's thread: the background worker, or the GUI thread for a foreground
-run). It feeds the downtime fold, keeps each run's report row, and now and then
+engine's thread, the worker of a background or an animated run). It feeds the downtime fold, keeps each run's report row, and now and then
 publishes a `PartialResults`: a frozen snapshot that the GUI thread only
 reads. The snapshot's lists are tuples and its attribution is a fresh
 reduction (`BatchAttribution.partial`), so it shares nothing mutable with the

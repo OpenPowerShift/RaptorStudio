@@ -60,12 +60,13 @@ class _Clock:
 
 
 def test_an_animate_run_draws_the_runs_so_far(window, qapp, monkeypatch):
-    """Animate on runs on the GUI thread; its Charts page used to stay on
-    "No results yet — click Run (F5)." until the whole batch was over."""
+    """The Charts page of an animated run used to stay on "No results yet
+    — click Run (F5)." until the whole batch was over."""
     for cls in (PartialPublisher, ApplyThrottle):
         monkeypatch.setattr(cls, "MIN_INTERVAL", 0.0)
         monkeypatch.setattr(cls, "COST_FACTOR", 0.0)
-    monkeypatch.setattr(window, "_effective_event_delay", lambda: 0.0)
+    # Slow enough for the window to draw between the runs.
+    monkeypatch.setattr(window, "_effective_event_delay", lambda: 0.002)
     results = window._results
     page = results._charts_page
     seen = []
@@ -89,8 +90,11 @@ def test_an_animate_run_draws_the_runs_so_far(window, qapp, monkeypatch):
     window._on_run()
     qapp.processEvents()
     assert texts[0] == RUNNING
-    # Unthrottled here: every run that landed was drawn, while it ran.
-    assert [done for done, _p, _v in seen] == list(range(1, RUNS + 1))
+    # Unthrottled here: the runs were drawn as they landed, in order, and
+    # none twice. (Two that land between two pictures are drawn as one.)
+    drawn = [done for done, _p, _v in seen]
+    assert len(drawn) >= 2, drawn
+    assert drawn == sorted(set(drawn)) and drawn[-1] <= RUNS
     assert all(partial == (done, RUNS) for done, partial, _v in seen)
     assert not any(visible for *_rest, visible in seen)
     # The final results replace the partial ones.

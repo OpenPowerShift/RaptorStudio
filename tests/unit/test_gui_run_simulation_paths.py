@@ -85,7 +85,7 @@ def test_declining_the_save_prompt_cancels_the_run(win, engine_calls, monkeypatc
 
 
 def test_an_unready_run_model_cancels_the_run(win, engine_calls, monkeypatch):
-    monkeypatch.setattr(type(win), "_prepare_run_model", lambda self: (None, None))
+    monkeypatch.setattr(type(win), "_prepare_run_model", lambda self, copy=False: (None, None))
     win._run_simulation()
     assert engine_calls == [] and not win._run_in_progress
 
