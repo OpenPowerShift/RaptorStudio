@@ -35,6 +35,7 @@ class RunProgressMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
+        def _effective_event_delay(self) -> float: ...
         _bg_last_paused: bool
         def _current_experiment(self) -> dict: ...
         _imp_eta: Any  # really None
@@ -159,14 +160,17 @@ class RunProgressMixin(_Base):
                         done: int | None = None, complete: bool = False,
                         t: float | None = None,
                         eta: str | None = None,
-                        eta_short: str | None = None) -> None:
+                        eta_short: str | None = None,
+                        mode_tip: str = "") -> None:
         """Where the batch stands, in the status bar's fixed run fields.
 
         *mode* is the words ("Running (1 core)"), *current* of *total* the
         run in progress (or, with *complete*, the runs finished), *t* the
         simulated time, *done* the completed runs the estimate is based on
         (default *current*), *eta* / *eta_short* a ready-made estimate
-        (sentence and short form) instead. Replaces the message a run used to re-set as
+        (sentence and short form) instead; "" for a run that never has one, such
+        as a stepped run. *mode_tip* is added to the tooltip of the words.
+        Replaces the message a run used to re-set as
         one sentence, whose numbers slid about as their digits changed."""
         clock = getattr(self, "_run_clock", None)
         if clock is None:
@@ -183,7 +187,8 @@ class RunProgressMixin(_Base):
                        horizon=self._run_horizon() if t is not None else None,
                        eta=(self._run_eta_text(done, total) if eta is None
                             else eta),
-                       eta_short=short)
+                       eta_short=short, estimates=eta != "",
+                       mode_tip=mode_tip)
         self._sync_run_outcome()
         fit = getattr(self, "_fit_status_readouts", None)
         if fit is not None:
@@ -218,8 +223,12 @@ class RunProgressMixin(_Base):
             # its whole run mode beside them: that cell says why the run
             # stopped ("Paused at breakpoint …"), which matters more
             # than the last results' figures (the Results panel has them).
-            debugging = getattr(self, "_step_session", None) is not None
-            if clock.fit(beside) and not (debugging and clock.mode_cut()):
+            # So does a run at an animation speed: it says why it is slow.
+            words_matter = (
+                getattr(self, "_step_session", None) is not None
+                or (getattr(self, "_foreground_run", None) is not None
+                    and self._effective_event_delay() > 0))
+            if clock.fit(beside) and not (words_matter and clock.mode_cut()):
                 return True
         clock.fit(room)
         return False

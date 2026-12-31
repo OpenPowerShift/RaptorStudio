@@ -1143,8 +1143,9 @@ class BackgroundRunMixin(_Base):
         return False
 
     def _stop_bg_run(self):
-        # Sync (in-thread) runs pump the event loop and check this flag
-        # between runs; threaded runs use their own event below.
+        # An animated run keeps this flag (its end-of-run passes read it
+        # too) and is told at once; background runs use their own event
+        # below.
         #
         # "This is a sync run, not a background one" is decided from
         # `_run_in_progress` (True for the whole lifetime of either run
@@ -1155,8 +1156,7 @@ class BackgroundRunMixin(_Base):
             state = self._step_continue_state
             state["stop_ev"].set()
             self._statusbar.showMessage(
-                "Stop requested — pausing Continue after the current "
-                "event…")
+                "Pausing Continue after the current event…")
             return
         if getattr(self, "_step_finalize_state", None) is not None:
             # A Finish stops like a batch; a Terminate cannot be cancelled.
@@ -1170,6 +1170,9 @@ class BackgroundRunMixin(_Base):
             if getattr(self, "_sync_stop", False) or \
                     getattr(self, "_run_in_progress", False):
                 self._sync_stop = True
+                run = getattr(self, "_foreground_run", None)
+                if run is not None:
+                    run.request_stop()
                 bar = getattr(self, "_run_progress", None)
                 end_of_run = bool(bar is not None and bar.maximum() > 0
                                   and bar.value() >= bar.maximum())
@@ -1289,7 +1292,16 @@ class BackgroundRunMixin(_Base):
         self._sync_cores_box()
         self._update_readiness()
         from raptor.gui import cores
-        self._statusbar.showMessage(cores.describe(on), 4000)
+        self._statusbar.showMessage(
+            i18n.tr("Animate off — this run goes on at full speed, on one core")
+            if not on and self._runs_on_one_core() else cores.describe(on),
+            4000)
+
+    def _runs_on_one_core(self) -> bool:
+        """An animated run or a Continue is in progress. Each keeps to one
+        core until it ends, also after Animate is turned off."""
+        return (getattr(self, "_foreground_run", None) is not None
+                or getattr(self, "_step_continue_state", None) is not None)
 
     def _set_speed_state_enabled(self, on: bool) -> None:
         """Enable/disable the speed dial with the Animate toggle.
@@ -1312,29 +1324,29 @@ class BackgroundRunMixin(_Base):
                 act.setToolTip(act._speed_tip)   # type: ignore[attr-defined]
 
     def _effective_event_delay(self) -> float:
-        """Seconds of real time to sleep per processed event, for BOTH
-        run paths.
+        """Seconds of real time between two events that show, for an
+        animated run and Continue. Read on the GUI thread, which hands it to
+        the worker's `StepGate`. (A background run reads it once, at its
+        start, when Animate is off.)
 
-        Returns 0.0 (no throttle) whenever animation is off, matching the
-        original's rule that a non-graphics run always goes at full
-        speed (sets `timeSlice := 0.0000001` when
-        graphics are off, having deactivated the field).
-
-        Previously `_speed_state` was consulted ONLY inside the
-        background worker, so the dial did nothing at all in the default
-        foreground run mode.
+        0.0 (no delay) whenever Animate is off, as in Raptor 7, where a run
+        without graphics always goes at full speed.
         """
         if not self._live_sim_action.isChecked():
             return 0.0
         d = self._speed_state.get("delay")
         return float(d) if d else 0.0
 
+    @staticmethod
+    def _go_faster_tip() -> str:
+        """The status bar's tooltip while an animation speed holds a run back."""
+        return i18n.tr("To go faster, raise the speed or turn off Animate: "
+                       "both are in Debug ▸ More Steps and on the Simulate tab")
+
     def _set_speed(self, delay):
         """`delay` = seconds per processed event; None = as fast as
         possible. Log-scale steps via _adjust_speed."""
         self._speed_state["delay"] = delay
-        if self._bg_state.get("event_delay") is not None or delay:
-            self._bg_state["event_delay"] = delay
         self._sync_bg_poll_interval(delay)
         self._sync_speed_label()
 

@@ -866,8 +866,8 @@
       <translation>Continuar</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>Continuar a toda velocidad hasta que se active un punto de interrupción habilitado (o termine la ejecución)</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>Continuar hasta que se active un punto de interrupción habilitado (o termine la ejecución). Con Animar activado, a la velocidad fijada en Simular ▸ Velocidad; si no, a toda velocidad</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -882,8 +882,8 @@
       <translation>Continuar ejecuciones</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>Continuar en esta ejecución y en todas las posteriores hasta que se active un punto de interrupción habilitado (o termine la última). Continuar se detiene al final de esta ejecución</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>Continuar en esta ejecución y en todas las posteriores hasta que se active un punto de interrupción habilitado (o termine la última), a la misma velocidad que Continuar. Continuar se detiene al final de esta ejecución</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -1046,8 +1046,8 @@
       <translation>Animar</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>Animar: una ejecución limpia que se puede observar -- en un núcleo, con el diagrama recoloreado en cada evento y el registro de eventos volcado en el panel Resultados. Desactivado: a toda velocidad en varios núcleos (el cuadro Núcleos). Se recuerda entre sesiones; no forma parte del modelo.</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>Animar: una ejecución limpia que se puede observar -- en un núcleo, con el diagrama recoloreado en cada evento y el registro de eventos volcado en el panel Resultados. Depurar ▸ Continuar también se anima. Desactivado: a toda velocidad, y una ejecución usa varios núcleos (el cuadro Núcleos). Se recuerda entre sesiones; no forma parte del modelo.</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -2201,6 +2201,10 @@
       <translation>Lote terminado — sus ejecuciones no se conservaron</translation>
     </message>
     <message>
+      <source>To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab</source>
+      <translation>Para ir más rápido, aumente la velocidad o desactive Animar: ambos están en Depurar ▸ Más pasos y en la pestaña Simular</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Finalizando la ejecución paso a paso; espere sus resultados</translation>
     </message>
@@ -2217,8 +2221,8 @@
       <translation>actualizando ahora</translation>
     </message>
     <message>
-      <source>Stop requested — pausing Continue after the current event…</source>
-      <translation>Parada solicitada; Continuar se pausará tras el evento actual…</translation>
+      <source>Pausing Continue after the current event…</source>
+      <translation>Pausando Continuar después del evento actual…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -2255,6 +2259,10 @@
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
       <translation>Finalizando la ejecución paso a paso; los resultados aparecerán cuando estén listos</translation>
+    </message>
+    <message>
+      <source>Animate off — this run goes on at full speed, on one core</source>
+      <translation>Animar desactivado: esta ejecución sigue a toda velocidad, en un núcleo</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -6917,6 +6925,14 @@ Los valores de los elementos se quedan como están, pero los elementos vinculado
       <translation>Zoom fijado en %1%</translation>
     </message>
     <message>
+      <source>Animating at full speed — Esc stops</source>
+      <translation>Animando a toda velocidad; Esc detiene</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc stops</source>
+      <translation>Animando a {speed} ev/s; Esc detiene</translation>
+    </message>
+    <message>
       <source>Group name</source>
       <translation>Nombre del grupo</translation>
     </message>
@@ -8819,10 +8835,6 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Borrar</translation>
     </message>
     <message>
-      <source>Escape — stop requested</source>
-      <translation>Escape — parada solicitada</translation>
-    </message>
-    <message>
       <source>Saving — wait for the save to finish</source>
       <translation>Guardando; espere a que termine</translation>
     </message>
@@ -8865,6 +8877,10 @@ Continue?</source>
     <message>
       <source>Logpoint row — open Breakpoints to see its condition</source>
       <translation>Fila de punto de registro; abra Puntos de interrupción para ver su condición</translation>
+    </message>
+    <message>
+      <source>Escape — stop requested</source>
+      <translation>Escape — parada solicitada</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -10203,8 +10219,8 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Continuar hasta un punto de interrupción, un límite de entradas del planificador o de tiempo, el final de la ejecución o Pausar</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
-      <translation>Otras formas de avanzar: hasta el próximo cambio, varios eventos a la vez, hasta un tiempo concreto, a la ejecución siguiente (Saltar a la siguiente ejecución) o Continuar con límites</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows</source>
+      <translation>Otras formas de avanzar: hasta el próximo cambio, varios eventos a la vez, hasta un tiempo concreto, a la ejecución siguiente (Saltar a la siguiente ejecución) o Continuar con límites. También Animar y su velocidad, que Continuar sigue</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10231,8 +10247,8 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Ejecutar hasta (tiempo)</translation>
     </message>
     <message>
-      <source>How fast an animated run is drawn. Applies only while Animate is on</source>
-      <translation>Con qué rapidez se dibuja una ejecución animada. Solo se aplica mientras Animar está activado</translation>
+      <source>How many events a second an animated run or Debug ▸ Continue shows. Events that change nothing on screen take no time. Applies only while Animate is on</source>
+      <translation>Cuántos eventos por segundo muestra una ejecución animada o Depurar ▸ Continuar. Los eventos que no cambian nada en pantalla no consumen tiempo. Solo se aplica mientras Animar está activado</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -10393,6 +10409,10 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
     <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>Verde/Amarillo debe estar por encima de Amarillo/Rojo y no pasar de 1.0</translation>
+    </message>
+    <message>
+      <source>This run started on one core and keeps to it.</source>
+      <translation>Esta ejecución empezó en un núcleo y sigue en él.</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -11007,6 +11027,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>Continue Failed</source>
       <translation>La continuación falló</translation>
+    </message>
+    <message>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>Animando a {speed} ev/s; Esc pausa</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -19201,8 +19225,8 @@ fase</translation>
       <translation>Continuar</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>Continuar a toda velocidad hasta que se active un punto de interrupción habilitado (o termine la ejecución)</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>Continuar hasta que se active un punto de interrupción habilitado (o termine la ejecución). Con Animar activado, a la velocidad fijada en Simular ▸ Velocidad; si no, a toda velocidad</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
@@ -19213,8 +19237,8 @@ fase</translation>
       <translation>Continuar ejecuciones</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>Continuar en esta ejecución y en todas las posteriores hasta que se active un punto de interrupción habilitado (o termine la última). Continuar se detiene al final de esta ejecución</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>Continuar en esta ejecución y en todas las posteriores hasta que se active un punto de interrupción habilitado (o termine la última), a la misma velocidad que Continuar. Continuar se detiene al final de esta ejecución</translation>
     </message>
     <message>
       <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
@@ -19337,8 +19361,8 @@ fase</translation>
       <translation>En el paso a paso: dejar terminar esta ejecución y detenerse en el primer cambio de la siguiente. En un lote en segundo plano: abandonar la ejecución actual e iniciar la siguiente</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>Animar: una ejecución limpia que se puede observar -- en un núcleo, con el diagrama recoloreado en cada evento y el registro de eventos volcado en el panel Resultados. Desactivado: a toda velocidad en varios núcleos (el cuadro Núcleos). Se recuerda entre sesiones; no forma parte del modelo.</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>Animar: una ejecución limpia que se puede observar -- en un núcleo, con el diagrama recoloreado en cada evento y el registro de eventos volcado en el panel Resultados. Depurar ▸ Continuar también se anima. Desactivado: a toda velocidad, y una ejecución usa varios núcleos (el cuadro Núcleos). Se recuerda entre sesiones; no forma parte del modelo.</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -19825,10 +19849,6 @@ fase</translation>
       <translation>Continuar está en marcha; seleccione Pausar para detenerlo</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>no hay ninguna ejecución en curso; pulse Ejecutar (con Animar desactivado se ejecuta en segundo plano, donde se puede pausar)</translation>
-    </message>
-    <message>
       <source>select at least one element first</source>
       <translation>seleccione antes al menos un elemento</translation>
     </message>
@@ -19867,6 +19887,14 @@ fase</translation>
     <message>
       <source>the .rbd format cannot hold versions — Save As .rbds or .rbdz</source>
       <translation>el formato .rbd no puede contener versiones; guarde como .rbds o .rbdz</translation>
+    </message>
+    <message>
+      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
+      <translation>una ejecución iniciada con Animar activado no se puede pausar ni finalizar al instante; use Detener, que conserva las ejecuciones terminadas</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
+      <translation>no hay ninguna ejecución en curso; pulse Ejecutar (con Animar desactivado se ejecuta en segundo plano, donde se puede pausar)</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

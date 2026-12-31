@@ -168,7 +168,11 @@ def test_the_foreground_run_redraws_the_live_rows_on_a_throttle(qapp, monkeypatc
     class Dock:
         def isVisible(self): return True
 
+    class Animate:
+        def isChecked(self): return False
+
     class Window:
+        _live_sim_action = Animate()
         _results = Results()
         _run_progress = _run_progress_label = Progress()
         _results_dock = Dock()
@@ -176,6 +180,7 @@ def test_the_foreground_run_redraws_the_live_rows_on_a_throttle(qapp, monkeypatc
 
         def _update_status_summary(self, *_a): pass
         def _show_run_clock(self, *_a, **_k): pass
+        def _effective_event_delay(self): return 0.0
         def _threads_label(self, _n): return ""
 
     run = foreground_run.ForegroundRun(
@@ -183,6 +188,7 @@ def test_the_foreground_run_redraws_the_live_rows_on_a_throttle(qapp, monkeypatc
         run_metadata={}, ao_lines=["ao"], cap_lines=["cap"])
     for done in range(1, 5):
         run.progress(done, 5)
+        run._show_progress()
     assert calls == [{"ao_lines": ["ao"], "cap_lines": ["cap"]}]
 
 

@@ -34,6 +34,8 @@ Undo:: Not needed: it is a display setting and is remembered between sessions.
 
 Chooses how *Run* behaves. On: one core, with the diagram recoloured at every event, so that you can watch the system fail and recover. Off: full speed.
 
+<<cmd-sim-step-continue>> and *Continue Runs* on the *Debug* tab follow it too. You can turn it on or off during an animated run or a *Continue*. If you turn it off, the rest of that run goes at full speed on one core.
+
 Use it to check that a model behaves as you expect, then turn it off for the run you will quote.
 
 *See also:* <<ctl-speed>>, <<cmd-sim-step>>.
@@ -153,9 +155,9 @@ CAUTION: Dropping trials because they look bad biases the result. Do not quote n
 Where:: *Simulate ▸ Animation*
 Available:: When *Animate* is on.
 
-A menu that sets how fast an animated run is drawn. The speeds go from one event every two seconds to 1000 events a second, in steps of about ten times, and *Max*. The current speed is shown under the menu. It never changes the results.
+A menu that sets how fast an animated run, or <<cmd-sim-step-continue>> on the *Debug* tab, goes. The speeds go from one event every two seconds to 1000 events a second, in steps of about ten times, and *Max*. Only the events that move the clock or change the diagram count, so a start with many events at time 0 passes at once. The current speed is shown under the menu. A change applies at once, also during a run. It never changes the results.
 
-*See also:* <<cmd-sim-live-sim>>.
+*See also:* <<cmd-sim-live-sim>>, <<cmd-sim-step-continue>>.
 
 [[cmd-sim-speed-slower]]
 === Slower

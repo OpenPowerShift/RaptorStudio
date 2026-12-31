@@ -53,7 +53,7 @@ class AppState:
     has_file: bool = False
     #: The open model passes validation (False when no model is open).
     valid: bool = False
-    #: "idle", "sync" (a batch on the GUI thread) or "background".
+    #: "idle", "sync" (an animated batch) or "background".
     run: str = "idle"
     #: Selected canvas items that can be moved (elements and annotations):
     #: what Align & Distribute acts on.
@@ -315,6 +315,9 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
     "background_run": lambda s: (
         "Continue is running — select Pause to pause it"
         if s.continuing else
+        "a run started with Animate on cannot be paused or ended at once — "
+        "use Stop, which keeps the finished runs"
+        if s.run == "sync" else
         "no run is in progress — press Run (with Animate off "
         "it runs in the background, where it can be paused)"),
     "jump_available": lambda s: (
