@@ -6925,8 +6925,8 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
       <translation>Zoom auf %1% gesetzt</translation>
     </message>
     <message>
-      <source>Animating at full speed — Esc stops</source>
-      <translation>Animiert mit voller Geschwindigkeit — Esc stoppt</translation>
+      <source>Animating at Max — Esc stops</source>
+      <translation>Animiert mit Max. — Esc stoppt</translation>
     </message>
     <message>
       <source>Animating at {speed} ev/s — Esc stops</source>

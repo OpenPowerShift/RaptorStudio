@@ -6925,8 +6925,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>ズームを %1% に設定しました</translation>
     </message>
     <message>
-      <source>Animating at full speed — Esc stops</source>
-      <translation>フルスピードでアニメーション中 — Esc で停止</translation>
+      <source>Animating at Max — Esc stops</source>
+      <translation>最大速度でアニメーション中 — Esc で停止</translation>
     </message>
     <message>
       <source>Animating at {speed} ev/s — Esc stops</source>

@@ -1484,7 +1484,7 @@
   "Continue, save plain values": "Continuar, guardar valores simples",
   "Animating at {speed} ev/s — Esc pauses": "Animando a {speed} ev/s; Esc pausa",
   "Animating at {speed} ev/s — Esc stops": "Animando a {speed} ev/s; Esc detiene",
-  "Animating at full speed — Esc stops": "Animando a toda velocidad; Esc detiene",
+  "Animating at Max — Esc stops": "Animando al máx.; Esc detiene",
   "To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab": "Para ir más rápido, aumente la velocidad o desactive Animar: ambos están en Depurar ▸ Más pasos y en la pestaña Simular",
   "Animate off — this run goes on at full speed, on one core": "Animar desactivado: esta ejecución sigue a toda velocidad, en un núcleo",
   "This run started on one core and keeps to it.": "Esta ejecución empezó en un núcleo y sigue en él.",

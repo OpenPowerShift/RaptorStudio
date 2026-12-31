@@ -6925,8 +6925,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
-      <source>Animating at full speed — Esc stops</source>
-      <translation>全速动画显示 — Esc 停止</translation>
+      <source>Animating at Max — Esc stops</source>
+      <translation>最大速度动画显示 — Esc 停止</translation>
     </message>
     <message>
       <source>Animating at {speed} ev/s — Esc stops</source>

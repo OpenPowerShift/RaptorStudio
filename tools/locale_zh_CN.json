@@ -1508,7 +1508,7 @@
   "Continue, save plain values": "继续，保存普通数值",
   "Animating at {speed} ev/s — Esc pauses": "以 {speed} 事件/秒动画显示 — Esc 暂停",
   "Animating at {speed} ev/s — Esc stops": "以 {speed} 事件/秒动画显示 — Esc 停止",
-  "Animating at full speed — Esc stops": "全速动画显示 — Esc 停止",
+  "Animating at Max — Esc stops": "最大速度动画显示 — Esc 停止",
   "To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab": "要加快速度，请提高速度或关闭“动画”：两者都在“调试 ▸ 更多单步”和“仿真”选项卡中",
   "Animate off — this run goes on at full speed, on one core": "“动画”已关闭 — 本次运行以单核全速继续",
   "This run started on one core and keeps to it.": "本次运行以单核启动，并保持单核。",

@@ -143,7 +143,7 @@ class StatusSummaryMixin(_Base):
         self._phase_label.setStyleSheet("QLabel { padding: 0 6px; }")
         self._phase_label.setAccessibleName("Active phase")
         self._freeze_status_label(
-            self._phase_label, "Phase 99/99 · " + "M" * 20)
+            self._phase_label, self._PHASE_ROOM)
         self._phase_label.hide()
         _live.addWidget(self._phase_label)
         self._mission_label = QLabel("")
@@ -242,6 +242,23 @@ class StatusSummaryMixin(_Base):
                 self._summary_labels[key],
                 self._summary_sample(key, units or ""))
 
+    def _size_phase_cells(self, phases: list[str]) -> None:
+        """Fix the phase and mission cells to the widest words this model
+        shows in the language on screen. A cell for any phase name took the
+        run clock's room; one for the English words cut longer ones."""
+        def widest(label, words) -> str:
+            return max(map(i18n.translate_source, words),
+                       key=label.fontMetrics().horizontalAdvance)
+
+        self._freeze_status_label(self._phase_label, min(
+            widest(self._phase_label, phases), self._PHASE_ROOM,
+            key=self._phase_label.fontMetrics().horizontalAdvance))
+        self._freeze_status_label(self._mission_label, widest(
+            self._mission_label, ("MISSION", "Nonmission")))
+
+    #: The most room the phase cell takes.
+    _PHASE_ROOM = "Phase 99/99 · " + "M" * 20
+
     def _update_phase_labels(self, system_state) -> None:
         """Refresh the cycles / phase-name / MISSION-Nonmission status
         readouts from the engine's live SystemState (Raptor 7's
@@ -277,6 +294,11 @@ class StatusSummaryMixin(_Base):
         if 1 <= phase_idx <= len(phase_rows):
             from raptor.core.fileio.typed import phase_from_row
             phase = phase_from_row(phase_rows[phase_idx - 1])
+            if self._phase_label.isHidden():
+                self._size_phase_cells([
+                    f"Phase {i}/{len(phase_rows)} · "
+                    f"{phase_from_row(row).phase_name}"
+                    for i, row in enumerate(phase_rows, 1)])
             self._phase_label.setText(
                 f"Phase {phase_idx}/{len(phase_rows)} · {phase.phase_name}")
             self._phase_label.setToolTip(

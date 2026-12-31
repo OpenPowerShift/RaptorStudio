@@ -455,6 +455,18 @@ def test_a_level_change_does_not_wait_for_a_busy_worker(win):
     assert gate._holds == 0
 
 
+def test_a_worker_that_ends_during_a_level_change_is_not_held_again(win):
+    """A dialog opened by the change handles events, and so the end of the
+    Continue, inside the hold."""
+    from raptor.core.debug.step_gate import StepGate
+    from raptor.gui.ui.live_frames import InputHold, LiveFrames
+    gate = StepGate()
+    hold = InputHold(gate, LiveFrames(win._diagram_dock.view, gate))
+    with hold.during():
+        hold.close()
+    assert gate._holds == 0 and not hold._timer.isActive()
+
+
 def test_steps_that_show_nothing_cost_no_delay(win, qapp):
     """The first 193 steps of this model are at time 0 and change nothing
     on screen: at two a second that was a minute and a half."""
@@ -653,7 +665,7 @@ def test_an_animated_run_says_its_speed_and_how_to_go_faster(win):
         win._stop_run_action.trigger()
 
     win._set_exp_field("trials", 2000)
-    for speed, words in ((0.1, "Animating at 10"), (None, "Animating at full")):
+    for speed, words in ((0.1, "Animating at 10"), (None, "Animating at Max")):
         win._set_speed(speed)
         _keep = _During(
             win, look, lambda run, words=words:
@@ -662,7 +674,7 @@ def test_an_animated_run_says_its_speed_and_how_to_go_faster(win):
     (slow, how), (fast, plain) = said
     assert slow == "Animating at 10 ev/s — Esc stops"
     assert "raise the speed or turn off Animate" in how
-    assert fast == plain == "Animating at full speed — Esc stops"
+    assert fast == plain == "Animating at Max — Esc stops"
 
 
 def test_a_slow_continue_can_be_sped_up_from_more_steps(win, qapp):
@@ -744,3 +756,44 @@ def test_the_run_number_cell_fits_its_translation(win, monkeypatch):
     label = clock._run
     assert label.text() == "1 von insgesamt 1"
     assert label.fontMetrics().horizontalAdvance(label.text()) <= label.width()
+
+
+@pytest.mark.parametrize("language", ["en", "de", "es", "ja", "pt_BR", "zh_CN"])
+def test_the_status_cells_fit_their_words_at_1280(win, monkeypatch, language):
+    """The way to stop a run is not cut, and the phase and mission words do
+    not run into each other, in any language."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QTranslator
+
+    from raptor.core.engine.system_status import MissionStatus
+    from raptor.core.fileio.model_file import load_model_file
+    from raptor.gui import i18n
+    from raptor.gui.ui import run_eta
+    translator = QTranslator()
+    if language != "en":
+        assert translator.load(f"raptor/gui/locale/raptor_{language}.qm")
+
+    def said(source):
+        return translator.translate(i18n.WIDGET_CONTEXT, source) or source
+
+    path = "new_docs/models/SolarFarm1.rbds"
+    win._load_into_app(load_model_file(path), path)
+    win.resize(1280, 900)
+    monkeypatch.setattr(i18n, "translate_source",
+                        lambda text, *a: said(text))
+    label = win._mission_label
+    for flag, source in ((MissionStatus.NON_MISSION, "Nonmission"),
+                         (MissionStatus.MISSION, "MISSION")):
+        win._update_phase_labels(SimpleNamespace(
+            current_phase=2, term_counter=0, mission_status=flag))
+        padding = 12
+        assert (label.fontMetrics().horizontalAdvance(said(source)) + padding
+                <= label.width()), said(source)
+    for source in ("Animating at Max — Esc stops",
+                   "Animating at {speed} ev/s — Esc stops"):
+        words = said(source).format(speed=10)
+        assert language == "en" or words != source.format(speed=10)
+        win._show_run_clock(words, 1, 100, t=8760.0,
+                            eta="x", eta_short=run_eta.short_samples()[2])
+        assert not win._run_clock.mode_cut(), words

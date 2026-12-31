@@ -1508,7 +1508,7 @@
   "Continue, save plain values": "続行し、通常の値を保存",
   "Animating at {speed} ev/s — Esc pauses": "{speed} イベント/秒でアニメーション中 — Esc で一時停止",
   "Animating at {speed} ev/s — Esc stops": "{speed} イベント/秒でアニメーション中 — Esc で停止",
-  "Animating at full speed — Esc stops": "フルスピードでアニメーション中 — Esc で停止",
+  "Animating at Max — Esc stops": "最大速度でアニメーション中 — Esc で停止",
   "To go faster, raise the speed or turn off Animate: both are in Debug ▸ More Steps and on the Simulate tab": "速くするには、速度を上げるかアニメーションをオフにします。どちらも「デバッグ ▸ その他のステップ」とシミュレーションタブにあります",
   "Animate off — this run goes on at full speed, on one core": "アニメーションはオフ — この実行は 1 コアのままフルスピードで続きます",
   "This run started on one core and keeps to it.": "この実行は 1 コアで開始され、そのまま続きます。",
