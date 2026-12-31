@@ -71,7 +71,8 @@
         "raptor/gui/ui/inspector.py",
         "raptor/gui/ui/inspector_*_mixin.py",
         "raptor/gui/ui/inspector_common.py",
-        "raptor/gui/ui/inspector_image.py"
+        "raptor/gui/ui/inspector_image.py",
+        "raptor/gui/ui/row_highlight.py"
       ],
       "line": 84.5,
       "branch": 67.5
