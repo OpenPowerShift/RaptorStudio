@@ -36,11 +36,12 @@ the same rules and is one undo step.
 rows*.
 |===
 
-A click on a row of the open level selects its element on the canvas, so the
-Inspector follows the row. The arrow keys only highlight the element. With
-*Whole model* ticked, a click also only highlights, because the element can be
-on another level. Right-click a row and choose *Go to element* or *Go to
-level* to select it. See <<rows-on-canvas>>.
+Click a row of the open level, or move to it with the arrow keys, to select its
+element on the canvas. The Inspector follows the row. With *Whole model*
+ticked, a row of another level only highlights its element, or the hierarchy
+that holds it: the Data Tables select, but never change the level by
+themselves. Right-click the row and choose *Go to level* to open that level and
+select the element. See <<rows-on-canvas>>.
 
 Selecting several rows and editing one cell applies the change to that column
 on every selected row, in one undo step. A message above the table says “N
