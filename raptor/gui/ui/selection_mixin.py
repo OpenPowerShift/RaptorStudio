@@ -342,6 +342,7 @@ class SelectionMixin(_Base):
             return
         self._diagram_dock.view.clear_highlight()
         if not self._is_remainder(name):
+            name = name.removeprefix(" > ")
             self._say_shown(f"Couldn't find {kind} '{name}' in the model")
 
     #: What a result row's kind can be on the canvas. The results call every

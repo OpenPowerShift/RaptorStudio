@@ -317,7 +317,8 @@ class NavigationMixin(_Base):
         For the logs and result tables that name an element without its id.
         Names may repeat: the one on the level on screen comes first (so
         stepping a hierarchy stays put), then the first in the file. A
-        chart's path, "Plant > Pumps > P1", finds the one at that place."""
+        chart's path, "Plant > Pumps > P1", finds the one at that place,
+        and " > Plant" the one at the top level."""
         spec = self._LOCATE.get(kind)
         rbd = self._rbd_ref
         if spec is None or rbd is None:
@@ -326,6 +327,9 @@ class NavigationMixin(_Base):
         sec = rbd.sections.get(section)
         name_col = self._NAME_COLUMN[section]
         *levels, last = name.split(" > ")
+        placed = bool(levels)
+        if levels == [""]:
+            levels = []
         first = at_path = 0
         for row in (sec.rows if sec is not None else ()):
             oid = _safe_int(row.get("ID"))
@@ -339,10 +343,10 @@ class NavigationMixin(_Base):
                 if parent == self._current_parent:
                     return oid
                 first = first or oid
-            elif (levels and own == last and not at_path
+            elif (placed and own == last and not at_path
                     and self._level_names(parent) == levels):
                 at_path = oid
-        if first or at_path or not levels:
+        if first or at_path or not placed:
             return first or at_path
         return self.element_id(kind, last)   # a path from an older run
 

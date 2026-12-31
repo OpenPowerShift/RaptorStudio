@@ -178,8 +178,11 @@ class RankedItemsDialog(QDialog):
 
 def _where(row: dict[str, Any]) -> str:
     """The row's path when it has one, which tells two elements of one name
-    apart; else its name."""
+    apart; else its name. A hierarchy whose path is only its name is at the
+    top level: " > Plant" (see `DiagramView.element_id`)."""
     name, path = str(row.get("name") or ""), str(row.get("path") or "")
+    if row.get("element_kind") == "hierarchy" and path == name:
+        return f" > {name}"
     return path if path.endswith(f" > {name}") else name
 
 

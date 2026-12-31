@@ -2045,12 +2045,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 return
             if self._is_remainder(name):
                 return
+            name = name.removeprefix(" > ")
             self._statusbar.showMessage(
                 f"Couldn't find hierarchy '{name}' in the model", 6000)
             return
         if kind not in ("block", "node", "event", "hier"):
             return
         if found is None or not v.locate_id(*found):
+            name = name.removeprefix(" > ")
             self._statusbar.showMessage(
                 f"Couldn't find {kind} '{name}' in the model", 6000)
 

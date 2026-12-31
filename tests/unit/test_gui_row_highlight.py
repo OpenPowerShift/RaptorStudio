@@ -693,6 +693,25 @@ def test_optimise_maintenance_rows_show_their_block(win, view):
     dialog.close()
 
 
+def test_a_top_level_hierarchy_is_not_its_namesake_on_the_open_level(
+        win, view):
+    from raptor.gui.ui.ranked_items_dialog import _where
+    rows = {int(r["ID"]): r for r in win._rbd.sections["HIERARCHY_DATA"].rows}
+    rows[107]["hierarchyName"] = "Station_05"
+    rows[107][view._LOCATE["hier"][1]] = STATION       # inside Station_06
+    view.enter_level(STATION)
+    assert view.element_id("hier", "Station_05") == 107        # a bare name
+    row = {"name": "Station_05", "path": "Station_05",
+           "element_kind": "hierarchy"}
+    win._on_result_element_clicked("hierarchy", _where(row))
+    assert view._current_parent == 105
+    # No longer at the top level: the name alone. Not in the model: no mark
+    # of a path in the message.
+    assert view.element_id("block", " > Tracker_06") == TRACKER
+    win._show_named_on_canvas("hierarchy", " > Gone")
+    assert "'Gone'" in win._statusbar.currentMessage()
+
+
 def test_all_items_rows_show_and_go_to_their_element(win):
     from types import SimpleNamespace
     from raptor.api.insight.ranking import Column, RankedTable
