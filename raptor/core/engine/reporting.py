@@ -15,6 +15,7 @@ from raptor.core.model import RBDBlock
 
 if TYPE_CHECKING:
     from raptor.core.engine.capacity import CapacityRunReport
+    from raptor.core.engine.phase_split import PhaseFigures
     from raptor.core.engine.reporting import CostRunReport as _CostRunReport  # noqa: F401
 
 
@@ -198,6 +199,9 @@ class RunReportData:
     #: (`cascade.out_of_spares`, source's `OutOfSpares` global) -- drives the
     #: FailSim final-results note.
     out_of_spares: bool = False
+    #: This run's figures by kind of phase, `{"mission": ..., "non-mission":
+    #: ...}` (`phase_split.PhaseSplit`), or None for a model without both.
+    phase_split: dict[str, PhaseFigures] | None = None
 
     # --- additive availability/criticality data (not in legacy text) ------
     #: Absolute sim time of the first system failure, or ``None`` if the run
@@ -601,8 +605,13 @@ def build_run_report_data(
     mtbe_total = _availability_ratio(total_time, float(state.sys_fail_stat.count)) \
         if state.sys_fail_stat.count > 0 else None
 
+    phase_split = None if state.phase_split is None else state.phase_split.figures
+    if phase_split is not None:
+        for figures in phase_split.values():
+            figures.auto_stopped = auto_stopped
+
     return RunReportData(
-        out_of_spares=out_of_spares,
+        out_of_spares=out_of_spares, phase_split=phase_split,
         run_number=run_number,
         ending_sim_time=effective_sim_time,
         availability=availability,

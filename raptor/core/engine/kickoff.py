@@ -27,6 +27,7 @@ from raptor.core.engine.events import change_event_state
 from raptor.core.engine.interrupts import InterruptReason
 from raptor.core.engine.nodes import NodeStatistics, change_node_state, reconfigure_node
 from raptor.core.engine.orchestrator import _Cascade, _FAR_FUTURE, _init_event
+from raptor.core.engine.phase_split import split_for
 from raptor.core.engine.phasing import control_phase_changes_process
 from raptor.core.engine.errors import require
 from raptor.core.engine.pool import (
@@ -173,6 +174,9 @@ def _reset_run(self: SingleRunDriver):
     cascade.system_state.missions_completed = 0
     cascade.system_state.missions_attempted = 1 if phase_1_mission else 0
     cascade.system_state.missions_began = 1 if phase_1_mission else 0
+    cascade.system_state.phase_split = split_for(
+        model.phases, self.capacity_state,
+        next((node.id for node in model.cap_node_group if node.type_node == 1), None))
     if model.phases and phase_1_mission:
         logs.append(format_event_log_line(0.0, "System", "State_change", "Mission", "Began_a_mission"))
 

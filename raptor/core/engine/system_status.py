@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from raptor.core.engine.eventlog import format_event_log_line
+from raptor.core.engine.phase_split import PhaseSplit
 from raptor.core.engine.stats import RunningStat
 from raptor.core.model import ActiveStatus, BlockStatus, EventStatus, NodeStatus, RBDBlock
 
@@ -235,6 +236,9 @@ class SystemState:
     #: phasing isn't configured, matching the implicit "always phase 1"
     #: behavior of the real models.
     current_phase: int = 1
+    #: This run's figures by kind of phase (report data only), or None unless
+    #: the model has both mission and non-mission phases. Set at kickoff.
+    phase_split: PhaseSplit | None = None
 
 
 def block_fail_count_delta(old_status: BlockStatus, new_status: BlockStatus) -> int:
@@ -576,16 +580,20 @@ def record_component_failure(state: SystemState, sim_time: float) -> None:
         state.first_failure_time = sim_time
 
 
-def record_component_repair(state: SystemState, repair_time: float) -> None:
+def record_component_repair(state: SystemState, repair_time: float, sim_time: float) -> None:
     """Port of `CompTimeToRepair:=TimeToRepair` -- call at every block's own "Repaired" line site."""
     state.comp_repair_stat.add(repair_time)
+    if state.phase_split is not None:
+        state.phase_split.repaired(sim_time, repair_time)
 
 
-def record_component_pm(state: SystemState, maint_time: float) -> None:
+def record_component_pm(state: SystemState, maint_time: float, sim_time: float) -> None:
     """Port of `CompTimeToDoPM:=maintTime` -- call
     at every block's own "PM_complete" line site (`PerformPM`'s own
     completion, `block_lifecycle.py`)."""
     state.comp_pm_stat.add(maint_time)
+    if state.phase_split is not None:
+        state.phase_split.maintained(sim_time, maint_time)
 
 
 #: The comment tag of each block status `red_change_line` reports (a CUT

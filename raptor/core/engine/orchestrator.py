@@ -489,6 +489,8 @@ class _Cascade:
                 if cap_stat is not None:
                     cap_stat.reset(0, sim_time)
                     cap_stat.update(self.capacity_state.node_capacity.get(node.id, 0), sim_time)
+        if ss.phase_split is not None:
+            ss.phase_split.restart()
         for hier in self.model.hiers_by_id.values():
             # Raptor 7 -- `hierDE[hier.seqNum]:=0`.
             hier.down_event_count = 0

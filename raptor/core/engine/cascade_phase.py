@@ -119,6 +119,8 @@ def _conduct_phase_change_body(self: _Cascade, new_phase: int, sim_time: float, 
             self.release_trigger("phaseTrigger", sim_time)
 
     self.system_state.current_phase = new_phase  # phaseNumber:=newPhase 
+    if self.system_state.phase_split is not None:
+        self.system_state.phase_split.enter(phase.mission, self.system_state, sim_time)
 
     block_groups: dict[str, list[tuple]] = {"improve": [], "degrade": [], "stress": []}
     for block in self.model.blocks_by_id.values():
