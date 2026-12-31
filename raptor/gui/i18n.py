@@ -365,16 +365,16 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "Stream %1": (),
     "%1 block - %2": (),
     "Dependency percentages must sum to 100 (got %1)": (),
-    # The title bar's buttons name their dock ("Minimise Inspector"); the
+    # The title bar's buttons name their dock ("Hide Inspector"); the
     # dock is the translated piece, so a window title that the code reads
     # back already translated is never mistaken for English.
-    "Minimise %1": (201,),
-    "Restore %1": (201,),
+    "Hide %1": (201,),
     "Restore the default (%1)": (201,),
-    "Close %1": (201,),
     "Redock %1": (201,),
     "Float %1 in its own window": (201,),
     "Return %1 to the dock": (201,),
+    "Show %1 full screen in its own window": (201,),
+    "Put %1 back in the main window": (201,),
     # The status bar after a model opens.
     "Loaded: %1 \u2014 %2 blocks, %3 nodes, %4 events, %5 links": (),
     # The cores the Run panel and the status bar report.

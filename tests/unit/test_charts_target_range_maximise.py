@@ -113,7 +113,7 @@ def test_back_from_maximised_fits_the_window(window, way):
     and the next Float reopened full screen."""
     from PySide6.QtTest import QTest
     dock = window._results_dock
-    window._maximise_results()
+    window._maximise_panel(dock)
     QTest.qWait(200)
     if way == "redock":
         window._redock(dock)
@@ -123,6 +123,6 @@ def test_back_from_maximised_fits_the_window(window, way):
     assert not dock.isFloating() and not dock.isMaximized()
     assert dock.height() <= window._max_bottom_dock_height()
     assert window.statusBar().geometry().bottom() <= window.height()
-    remembered = window._results_float_geom
+    remembered = window._dock_chrome_entries[dock]["float_geometry"]
     screen = window.screen().availableGeometry()
     assert remembered is not None and remembered.size() != screen.size()

@@ -122,9 +122,8 @@ class BreakpointMixin(_Base):
         _rbd: Any
         _inspector_dock: Any
         _explorer_dock: Any
-        _dock_chrome: dict
-        _dock_chrome_entries: dict
-        _dock_stubs: dict
+        def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
+        _panel_openers: dict
         _step_continue_state: Any
         _step_session: Any
         _run_in_progress: bool
@@ -186,6 +185,7 @@ class BreakpointMixin(_Base):
         self.tabifyDockWidget(self._explorer_dock, dock)
         dock.hide()
         self._breakpoints_dock = dock
+        self._panel_openers[dock] = lambda: self._sync_breakpoints_panel()
         self._breakpoints_specs: list[BreakpointSpec] = []
         self._breakpoints_active = True
         self._breakpoints_scope = DebugScope()
@@ -246,20 +246,7 @@ class BreakpointMixin(_Base):
         dock = getattr(self, "_breakpoints_dock", None)
         if dock is None:
             return
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock)) or {}
-        if entry.get("closed"):
-            stub = (getattr(self, "_dock_stubs", None) or {}).get(dock)
-            if stub is not None:
-                stub(False)
-        if entry.get("minimized"):
-            chrome = (getattr(self, "_dock_chrome", None) or {}).get(
-                dock.windowTitle())
-            if chrome is not None:
-                chrome["set_minimized"](False)
-        dock.show()
-        dock.raise_()
-        self._sync_breakpoints_panel()
+        self._show_panel(dock)
         if focus:
             self._breakpoints_panel.focus_list()
 

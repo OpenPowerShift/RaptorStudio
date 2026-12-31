@@ -20,12 +20,10 @@ class DiagramDock(QWidget):
         # direct `import diagram_dock` a circular import.
         from raptor.gui.ui.diagram import DiagramView
         self.view = DiagramView()
-        # The canvas should stay usable, but a hard 430px floor summed
-        # with the ribbon, menus and an expanded bottom dock exceeded
-        # short screens -- the layout overflowed and clipped the status
-        # bar off the window. 260px keeps context visible while letting
-        # every other region get its share.
-        self.view.setMinimumHeight(260)
+        # The least the user can drag the canvas down to, to work in
+        # Results or Data Tables: a band that shows where it went. The
+        # window itself always leaves `DockLayoutMixin.CANVAS_ROOM`.
+        self.view.setMinimumHeight(60)
         self._minimap = _MinimapView(self.view)
 
         # A second, duplicate search box once lived here at the top of

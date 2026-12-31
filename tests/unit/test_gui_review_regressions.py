@@ -71,7 +71,7 @@ def test_simulate_restores_a_minimised_run_panel():
     win.show()
     for _ in range(5):
         app.processEvents()
-    win._dock_chrome["Results"]["set_minimized"](True)
+    win._set_dock_collapsed("bottom", True)
     app.processEvents()
     assert win._run_dock.widget().isHidden()
     win._ribbon.select_page("Simulate")
