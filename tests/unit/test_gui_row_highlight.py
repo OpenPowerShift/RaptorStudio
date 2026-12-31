@@ -257,6 +257,32 @@ def test_another_window_takes_over_with_a_number_half_typed(win, view):
     assert [table.item(1, c).text() for c in (2, 3)] == ["5", "365"]
 
 
+@pytest.mark.parametrize("key", [Qt.Key.Key_Return, Qt.Key.Key_Tab])
+def test_a_refused_edit_keeps_its_editor_until_the_box_is_closed(
+        win, view, monkeypatch, key):
+    """The box opens inside the editor's commit, and Qt uses the editor
+    again when it closes."""
+    from PySide6.QtWidgets import QMessageBox
+    from shiboken6 import isValid
+    alive = []
+
+    def box(*_args, **_kwargs):
+        QTest.qWait(150)                     # it runs its own event loop
+        alive.append(isValid(editor))
+        assert alive[-1], "the cell's editor was deleted under the box"
+
+    monkeypatch.setattr(QMessageBox, "warning", box)
+    table = _table(win, "FlowInLinks")
+    before = table.item(1, 2).text()
+    editor = _edit(win, table, 1, 2)
+    editor.setText("9000")                   # above the link's maximum
+    QTest.keyClick(editor, key)
+    QTest.qWait(200)
+    assert alive == [True]
+    assert _table(win, "FlowInLinks") is not table      # built again after it
+    assert _table(win, "FlowInLinks").item(1, 2).text() == before
+
+
 def test_a_run_ends_an_edit_in_progress(win, view):
     table = _table(win, "FlowInLinks")
     _edit(win, table, 1, 3)

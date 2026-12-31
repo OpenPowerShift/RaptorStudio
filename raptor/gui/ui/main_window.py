@@ -3253,7 +3253,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         a limit because a window system can swallow a release.
 
         After a click, the Explorer's rows also stay for the time of a
-        double-click: a second press on a rebuilt row would be a first one."""
+        double-click: a second press on a rebuilt row would be a first one.
+
+        Nor while a message box is open. A refused cell edit shows its box
+        from inside the editor's commit; a rebuild under the box deletes
+        that editor, and Qt goes on using it when the box closes."""
+        if msgbox.is_open():
+            QTimer.singleShot(15, self._refresh_views_when_released)
+            return
         if (QApplication.mouseButtons() != Qt.MouseButton.NoButton
                 and self._view_refresh_waited.elapsed()
                 < VIEW_REFRESH_MAX_WAIT_MS):
