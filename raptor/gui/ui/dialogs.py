@@ -41,7 +41,7 @@ def ask_apply_to_rows(parent, n: int) -> tuple[bool, bool]:
     yes.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogYesButton))
     no = box.addButton("Cancel", QMessageBox.ButtonRole.NoRole)
     no.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogNoButton))
-    again = QCheckBox("Don't ask again")
+    again = QCheckBox("Don't ask again", box)    # on the box: see ask_again.add_box
     box.setCheckBox(again)
     box.setDefaultButton(yes)
     from raptor.gui import i18n
@@ -110,7 +110,7 @@ def question_box_with_check(parent, title: str, text: str, *,
     no = box.addButton(no_text, QMessageBox.ButtonRole.NoRole)
     yes.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogYesButton))
     no.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogNoButton))
-    check = QCheckBox(check_text)
+    check = QCheckBox(check_text, box)          # on the box: see ask_again.add_box
     check.setChecked(bool(check_default))
     box.setCheckBox(check)
     box.setDefaultButton(no)

@@ -358,6 +358,7 @@ run_check("10.select_all", t_select_all)
 
 # --------------------------------------------------- 7b. level filter
 def t_level_filter():
+    from shiboken6 import isValid
     w._run_count_spin.setValue(1)
     v.go_home(); app.processEvents()
     w._run_simulation(); app.processEvents()
@@ -368,6 +369,8 @@ def t_level_filter():
         if cap is not None:
             tables.append(cap)
         tables.extend(getattr(res, "_cost_tables", []))
+        # as the app does: an earlier run's page can be gone already
+        tables = [t for t in tables if isValid(t)]
         total_rows = sum(t.rowCount() for t in tables)
         hidden = sum(1 for t in tables for r in range(t.rowCount())
                      if t.isRowHidden(r))
