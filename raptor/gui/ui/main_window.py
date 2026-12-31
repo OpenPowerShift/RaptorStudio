@@ -613,7 +613,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if btn.property("ribbonKeyTip") == text:
                 label = btn.property("ribbonActionText") or ""
                 self._dismiss_key_tips()
-                if btn.isEnabled():
+                if btn.isEnabled() and btn.popupMode() \
+                        == QToolButton.ToolButtonPopupMode.InstantPopup:
+                    # Later: the open menu runs its own event loop.
+                    QTimer.singleShot(0, btn, btn.showMenu)
+                elif btn.isEnabled():
                     btn.click()
                 else:
                     self._statusbar.showMessage(
@@ -677,6 +681,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._align_action.setIcon(icons.align_hcenter_icon(c["accent"]))
         for icon_fn, act in self._align_menu_actions:
             act.setIcon(getattr(icons, icon_fn)(c["accent"]))
+        for icon_fn, act in self._dock_button_actions:
+            act.setIcon(getattr(icons, icon_fn)(c["text"]))
         # The docks' own title-bar Float / Close buttons.
         for btn in self.findChildren(QToolButton):
             fn = btn.property("titleIcon")

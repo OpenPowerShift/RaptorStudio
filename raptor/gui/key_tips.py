@@ -9,7 +9,8 @@ tabs, and among the buttons of one tab (`tests/unit/test_key_tips.py`
 checks both, and that every ribbon button has one).
 
 Custom controls (combo boxes, spin boxes, the Align menu...) are reached
-with Tab or the mouse and carry no tip.
+with Tab or the mouse and carry no tip, except View's three dock lists,
+which `_build_dock_buttons` letters itself.
 """
 from __future__ import annotations
 
@@ -43,7 +44,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "arrange.lock_positions": "P",
         "arrange.order_forward": "O", "arrange.order_backward": "K",
         "arrange.order_back": "B", "arrange.flip_h": "H",
-        "arrange.flip_v": "V", "view.reset_layout": "R",
+        "arrange.flip_v": "V",
     },
     "Data": {
         "data.phases": "P", "data.block_defaults": "D", "data.mass_edit": "M",
@@ -84,11 +85,9 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "arrange.fit": "F", "arrange.zoom_selection": "S",
         "arrange.zoom_in": "I", "arrange.zoom_out": "O",
         "arrange.zoom_percent": "Z", "arrange.zoom_hierarchy": "H",
-        "view.explorer_toggle": "E", "view.inspector_toggle": "N",
-        "view.library_toggle": "B",
-        "view.fev_inspector_toggle": "V", "view.results_toggle": "R",
-        "view.run_toggle": "U", "view.data_tables": "D",
-        "view.live_log_toggle": "G", "view.advisor_toggle": "A",
+        # L, R and B are the Left, Right and Bottom lists
+        # (`_build_dock_buttons`).
+        "view.reset_layout": "D", "view.state_legend": "G",
         "view.theme": "T", "view.prefs": "P",
         "view.tag_colours": "Y",
         "view.focus": "M", "view.show_annotations": "W",

@@ -98,7 +98,8 @@ class CommandSearch(QDialog):
         QSettings().setValue("quick_add/recent_commands", recent[:12])
 
     def _candidates(self) -> list[Candidate]:
-        from raptor.gui.command_table import COMMANDS, palette_areas
+        from raptor.gui.command_table import (
+            COMMANDS, PANEL_COMMANDS, palette_areas)
         recent = {value: index for index, value in
                   enumerate(self._recent())}
         areas = palette_areas()
@@ -111,7 +112,8 @@ class CommandSearch(QDialog):
                 spec.text, "Command")
             out.append(Candidate(
                 text=shown, category=spec.id.split(".", 1)[0],
-                keywords=(spec.id.split(".", 1)[-1], spec.text),
+                keywords=(spec.id.split(".", 1)[-1], spec.text,
+                          *(("panel",) if spec.id in PANEL_COMMANDS else ())),
                 data=spec, recent=recent.get(spec.id, 99),
                 section=areas.get(spec.id, "")))
         view = getattr(getattr(self._window, "_diagram_dock", None),
@@ -188,12 +190,16 @@ class CommandSearch(QDialog):
             item.setData(Qt.ItemDataRole.UserRole, spec)
             self.results.addItem(item)
             return
+        from raptor.gui.command_table import PANEL_COMMANDS
         action = self._window.__dict__.get(spec.attr)
         shortcut = ""
         if action is not None:
             shortcut = action.shortcut().toString()
+        name = candidate.text
+        if spec.id in PANEL_COMMANDS:
+            name = tr("{panel} (panel)", "Command search").format(panel=name)
         item = QListWidgetItem(
-            f"{candidate.text}" + (f"    {shortcut}" if shortcut else ""))
+            f"{name}" + (f"    {shortcut}" if shortcut else ""))
         item.setData(Qt.ItemDataRole.UserRole, spec.id)
         if action is not None and not action.isEnabled():
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)

@@ -285,7 +285,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "Continue is already running — select Pause to pause it"
         if s.continuing else
         _why_cannot_simulate(s) if not _can_simulate(s) else
-        "add a breakpoint in Debug ▸ Breakpoints… first"
+        "add a breakpoint in Debug ▸ Breakpoints first"
         if not s.breakpoints_defined else
         "breakpoints are switched off — tick Breakpoints active"
         if not s.breakpoints_active else

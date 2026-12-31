@@ -29,6 +29,8 @@ def test_every_ribbon_button_has_a_letter_unique_on_its_tab():
         tips = KEY_TIPS[page.title]
         assert set(tips) == set(ids), page.title
         letters = list(tips.values())
+        if page.title == "View":        # the Left, Right and Bottom lists
+            letters += ["L", "R", "B"]
         assert len(letters) == len(set(letters)), page.title
         assert all(len(t) == 1 and t.isalpha() and t.isupper()
                    for t in letters)

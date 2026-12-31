@@ -26,9 +26,13 @@ OFF_RIBBON = {
     "sim.speed_reset_max", "sim.run_to",
     # In Stop's drop-down (`Btn.menu`).
     "sim.end_now",
-    # Placed by _build_step_settings in the Debug Step Settings group, so
-    # the View ▸ Panels grid keeps its nine controls at 1280 px.
-    "view.breakpoints_toggle",
+    # In the View ▸ Panels lists, placed by _build_dock_buttons.
+    "view.explorer_toggle", "view.library_toggle", "view.inspector_toggle",
+    "view.advisor_toggle", "view.tags_toggle", "view.fev_inspector_toggle",
+    "view.live_log_toggle", "view.results_toggle", "view.data_tables",
+    "view.run_toggle",
+    # The first line of each of those lists.
+    "view.left_dock", "view.right_dock", "view.bottom_dock",
     # On the quick-access bar beside the tabs (always visible), with
     # Ctrl+Z / Ctrl+Y; the Home tab that also held them was merged away.
     "home.undo", "home.redo",
@@ -40,12 +44,6 @@ OFF_RIBBON = {
     # A modeless dialog opened by Ctrl+Shift+H; a ribbon button pushed
     # View's other tools off a 1280 px window.
     "view.undo_history",
-    # Data ▸ Tags opens the Tags panel; a tenth View ▸ Panels toggle added
-    # a column and shrank View ▸ Appearance at 1280 px.
-    "view.tags_toggle",
-    # Preferences and command search; a fourth toggle under Zoom and Show
-    # added a column and shrank View ▸ Appearance at 1280 px on CI fonts.
-    "view.state_legend",
     # The canvas menu's Duplicate submenu and shortcuts (Ctrl+Alt+D,
     # Ctrl+Shift+V); on the ribbon they pushed Build off a 1280 px window.
     "home.duplicate_parallel", "home.array", "home.paste_data",
@@ -91,7 +89,7 @@ def test_every_palette_command_has_one_real_heading():
     assert areas["home.duplicate"] == "Model"
     assert areas["arrange.fit"] == "View"
     assert areas["arrange.actual_size"] == "View"
-    assert areas["view.tags_toggle"] == "Data"
+    assert areas["view.tags_toggle"] == "View"
     assert areas["sim.run_to"] == "Debug"
     assert areas["results.weak_color"] == "Results"
 
@@ -159,13 +157,18 @@ def test_the_layout_has_the_expected_tabs():
         "Results", "View", "Help"]
 
 
-def test_the_live_log_is_in_view_panels():
-    """The Live Log is a dock, so once hidden it must be recoverable
-    from View > Panels like every other dock."""
+def test_every_panel_has_a_command_the_view_lists_can_show():
+    """A panel is a dock, so once hidden it must be recoverable from
+    View > Panels, whose lists are made from these commands."""
+    from raptor.gui.command_table import PANEL_COMMANDS
     view = next(p for p in LAYOUT if p.title == "View")
     panels = next(g for g in view.groups if g.title == "Panels")
-    assert "view.live_log_toggle" in {i.id for i in panels.items
-                                      if isinstance(i, Btn)}
+    assert [i.builder for i in panels.items if isinstance(i, Custom)] \
+        == ["_build_dock_buttons"]
+    assert [i.id for i in panels.items if isinstance(i, Btn)] \
+        == ["view.reset_layout"]
+    assert all(c.checkable for c in COMMANDS if c.id in PANEL_COMMANDS)
+    assert {c.id for c in COMMANDS} >= PANEL_COMMANDS
     spec = next(c for c in COMMANDS if c.id == "view.live_log_toggle")
     assert spec.checkable
     assert spec.enabled_when == "live_session"
