@@ -77,8 +77,9 @@ the simulation's calendar; the diagram re-colours live, and
 the status bar describes the change that started the
 entry: the block that failed, not the nodes that went down with it. **Next Time**
 goes to the next moment of simulation time, finishes everything due then, and
-pauses. **Continue**
-starts or resumes the stepped run and advances until an enabled
+pauses.
+
+**Continue** starts or resumes the stepped run and advances until an enabled
 breakpoint fires, the run ends, a limit in **Continue with limits…** is
 reached, or **Pause** is selected. With **Animate** on it goes at the speed set
 in *Simulate ▸ Speed*; with **Animate** off it goes at full speed.
