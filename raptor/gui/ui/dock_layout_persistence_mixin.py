@@ -48,6 +48,8 @@ class DockLayoutPersistenceMixin(_Base):
         def _normalize_side_slots(self) -> None: ...
         def _apply_dock_home_rules(self) -> None: ...
         _breakpoints_dock: PySide6.QtWidgets.QDockWidget
+        def _current_dock_edge(self, dock: Any, fallback: Any = ...) -> Any: ...
+        def _dock_home(self, dock: Any) -> str: ...
         def _detach_state(self, dock: Any) -> dict[str, Any]: ...
         def _front_panel(self, edge: str) -> PySide6.QtWidgets.QDockWidget | None: ...
         _panel_windows: Any  # really dock_float_mixin._PanelWindows
@@ -145,6 +147,7 @@ class DockLayoutPersistenceMixin(_Base):
             if entry["docked_height"]:
                 state["docked_height"] = int(entry["docked_height"])
             if dock.isFloating():
+                state["edge"] = self._panel_edge(dock)
                 state.update(self._detach_state(dock))
             elif entry.get("float_geometry") is not None:
                 state["float_geometry"] = list(entry["float_geometry"].getRect())
@@ -244,6 +247,13 @@ class DockLayoutPersistenceMixin(_Base):
             saved = chrome.get(dock_id(dock))
             if not isinstance(saved, dict):
                 continue
+            if dock.isFloating():
+                # The dock a detached panel goes back to. Nothing on screen shows it, so it would stay the one the
+                # panel had before the layout was restored.
+                edge = saved.get("edge") or self._current_dock_edge(dock)
+                if self._dock_home(dock) == "side" and edge in ("left", "right"):
+                    entry["edge"] = edge
+                    entry["chrome"].label_collapse_button()
             if self._panel_edge(dock) == "bottom":
                 self._set_panel_height(dock, size(saved.get("docked_height")))
             rect = saved.get("float_geometry")

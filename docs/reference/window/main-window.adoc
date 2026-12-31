@@ -216,7 +216,10 @@ panel full screen in its own window. Click it again to put the panel back.
 it. To hide a panel, use the ✕ in its title bar when it is docked, or its
 shortcut.
 * The shortcuts of the main window (*Ctrl+S*, *Ctrl+Z*, *F5* and the rest) also
-work in the window of a detached panel.
+work in the window of a detached panel. Those that change the canvas selection or
+the canvas tool, such as *Ctrl+A*, *Ctrl+D* and *Del*, do not. *Del* still works
+in Data Tables and the Model Explorer, where a click on a row selects that
+element.
 * *View ▸ Panels ▸ Reset Panels* puts every panel back where it starts, docked
 and open, and forgets the saved layout. It is also in the right-click menu of
 every title bar.

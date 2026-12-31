@@ -275,6 +275,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # ---- Home --------------------------------------------------------
     CommandSpec(
         id="home.select_all",
+        on_canvas=True,
         attr="_select_all_action",
         text="Select All",
         icon="select_all_icon:accent",
@@ -391,6 +392,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_data_tables_find_replace"),
     CommandSpec(
         id="home.duplicate",
+        on_canvas=True,
         attr="_duplicate_action",
         text="Duplicate",
         icon="duplicate_icon:accent",
@@ -400,6 +402,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_duplicate"),
     CommandSpec(
         id="home.duplicate_parallel",
+        on_canvas=True,
         attr="_duplicate_parallel_action",
         text="Duplicate in Parallel",
         icon="duplicate_parallel_icon:text",
@@ -418,6 +421,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_duplicate"),
     CommandSpec(
         id="home.paste_data",
+        on_canvas=True,
         attr="_paste_data_action",
         text="Paste Special…",
         icon="paste_data_icon:text",
@@ -485,6 +489,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.select",
+        on_canvas=True,
         attr="_select_action",
         text="Select",
         icon="mouse_arrow_icon:accent",
@@ -498,6 +503,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         checked=True,),
     CommandSpec(
         id="model.auto_layout",
+        on_canvas=True,
         attr="_auto_layout_action",
         text="Auto Layout",
         icon="autolayout_icon:accent",
@@ -525,6 +531,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="model.collapse",
+        on_canvas=True,
         shortcut="Ctrl+G",
         attr="_collapse_action",
         text="Collapse Selection",
@@ -536,6 +543,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_collapse"),
     CommandSpec(
         id="model.delete",
+        on_canvas=True,
         attr="_delete_tool",
         text="Delete Selected",
         icon="delete_icon:text",
@@ -545,6 +553,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="has_deletable"),
     CommandSpec(
         id="model.add_block",
+        on_canvas=True,
         shortcut="Ctrl+2",
         attr="_add_block_tool",
         text="Add Block",
@@ -559,6 +568,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_node",
+        on_canvas=True,
         shortcut="Ctrl+3",
         attr="_add_node_tool",
         text="Add Node",
@@ -572,6 +582,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_event",
+        on_canvas=True,
         shortcut="Ctrl+4",
         attr="_add_event_tool",
         text="Add Event",
@@ -587,6 +598,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_hier",
+        on_canvas=True,
         shortcut="Ctrl+5",
         attr="_add_hier_tool",
         text="Add Hierarchy",
@@ -601,6 +613,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_add_hierarchy"),
     CommandSpec(
         id="model.connect",
+        on_canvas=True,
         shortcut="Ctrl+6",
         attr="_connect_tool",
         text="Connect",
@@ -658,6 +671,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Ctrl+-",),
     CommandSpec(
         id="arrange.zoom_selection",
+        on_canvas=True,
         attr="_zoom_selection_action",
         text="Selection",
         icon="zoom_selection_icon:accent",
@@ -755,6 +769,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="arrange.order_front",
+        on_canvas=True,
         attr="_anno_order_front_action",
         text="Bring to Front",
         icon="bring_to_front_icon:accent",
@@ -766,6 +781,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_forward",
+        on_canvas=True,
         attr="_anno_order_forward_action",
         text="Bring Forward",
         icon="bring_forward_icon:accent",
@@ -777,6 +793,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_backward",
+        on_canvas=True,
         attr="_anno_order_backward_action",
         text="Send Backward",
         icon="send_backward_icon:accent",
@@ -788,6 +805,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_back",
+        on_canvas=True,
         attr="_anno_order_back_action",
         text="Send to Back",
         icon="send_to_back_icon:accent",

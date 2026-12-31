@@ -638,3 +638,38 @@ def test_the_three_dock_buttons_shrink_together(win):
         assert len(modes) <= 1, width
         seen |= modes
     assert len(seen) > 1 and ICON_ONLY not in seen
+
+
+def test_the_tag_buttons_are_never_cut(win):
+    w = win()
+    w._show_panel(w._tags_dock)
+    panel = w._tags_panel
+    pair = (panel._add_sel, panel._remove_sel)
+    for width in (520, 400, 300):
+        w.resizeDocks([w._tags_dock], [width], Qt.Orientation.Horizontal)
+        _pump()
+        for button in pair:
+            assert button.width() >= button.sizeHint().width(), width
+        assert not pair[0].geometry().intersects(pair[1].geometry())
+    assert pair[0].y() < pair[1].y()        # one above the other
+
+
+def test_a_panel_that_shows_while_its_dock_collapses_does_not_open_it(win):
+    """Qt can bring another tab forward while the front one is drawn as a
+    strip. Taken for a panel the user opened, it left the front one pinned to
+    the strip's width in an open dock, which no longer had a divider."""
+    w = win()
+    chrome = w._dock_chrome_entries[w._explorer_dock]["chrome"]
+    describe = chrome.strip.describe
+
+    def showing_another():
+        describe()
+        w._on_panel_visibility(w._library_dock, True)
+    chrome.strip.describe = showing_another
+    w._set_dock_collapsed("left", True)
+    _pump()
+    assert w._collapsed_docks == {"left"}
+    w._set_dock_collapsed("left", False)
+    _pump()
+    assert w._explorer_dock.maximumWidth() > 10_000
+    assert w._explorer_dock.width() > 100

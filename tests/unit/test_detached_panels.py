@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QRect, QSettings, Qt
 from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLineEdit
+from PySide6.QtWidgets import QApplication, QLineEdit, QTableWidget
 
 from raptor.gui.ui.main_window import MainWindow
 
@@ -232,3 +232,138 @@ def test_closing_one_model_window_takes_its_panels_with_it(win):
     _pump()
     assert not second._inspector_dock.isVisible()
     assert first._inspector_dock.isVisible()
+
+
+def _load(w):
+    from raptor.core.fileio.model_file import load_model_file
+    path = "new_docs/models/SolarFarm1.rbds"
+    w._load_into_app(load_model_file(path), path)
+    _pump()
+
+
+def _select_a_block(w):
+    v = w._diagram_dock.view
+    v._scene.clearSelection()
+    next(iter(v._block_items.values())).setSelected(True)
+    _pump()
+
+
+def _blocks(w):
+    return len(w._rbd.sections["BLOCK_DATA"].rows)
+
+
+@pytest.mark.parametrize("name", PANELS)
+def test_canvas_keys_stay_out_of_detached_panels(win, name):
+    w = win()
+    _load(w)
+    dock = _detach(w, name)
+    shared = {a.shortcut().toString() for a in dock.actions()}
+    canvas = {"Ctrl+A", "Ctrl+D", "Ctrl+Alt+D", "Ctrl+Shift+V", "Ctrl+G",
+              "Ctrl+L", "Q", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5",
+              "Ctrl+6", "Ctrl+[", "Ctrl+]", "Ctrl+Shift+[", "Ctrl+Shift+]",
+              "Alt+Up", "Ctrl+Shift+0"}
+    every = {a.shortcut().toString() for a in w._window_shortcuts()}
+    assert canvas < every and not shared & canvas
+    assert {"Ctrl+S", "Ctrl+Z", "F5"} <= shared
+    # Rows of these two are elements: a click selects the element on the
+    # canvas, and Delete is for that one.
+    assert ("Del" in shared) == (name in ("explorer", "data_tables"))
+    w._redock(dock)
+    assert not {a.shortcut().toString() for a in dock.actions()} - {""}
+
+
+@pytest.mark.parametrize(("name", "deletes"), [
+    ("results", False), ("inspector", False), ("data_tables", True)])
+def test_select_all_and_delete_in_a_detached_panel(win, name, deletes):
+    w = win()
+    _load(w)
+    _select_a_block(w)
+    before = _blocks(w)
+    dock = _detach(w, name)
+    QTest.keyClick(dock, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+    assert len(w._diagram_dock.view._scene.selectedItems()) == 1
+    QTest.keyClick(dock, Qt.Key.Key_Delete)
+    _pump()
+    assert _blocks(w) == before - (1 if deletes else 0)
+
+
+def test_text_and_table_keys_work_in_detached_panels(win):
+    w = win()
+    _load(w)
+    ctrl = Qt.KeyboardModifier.ControlModifier
+    clipboard = QApplication.clipboard()
+    dock = _detach(w, "explorer")
+    field = next(f for f in dock.findChildren(QLineEdit)
+                 if f.isVisible() and f.placeholderText())
+    field.setFocus()
+    QTest.keyClicks(field, "Feeder")
+    QTest.keyClick(field, Qt.Key.Key_A, ctrl)
+    QTest.keyClick(field, Qt.Key.Key_C, ctrl)
+    QTest.keyClick(field, Qt.Key.Key_Delete)
+    assert clipboard.text() == "Feeder" and field.text() == ""
+    QTest.keyClick(field, Qt.Key.Key_V, ctrl)
+    assert field.text() == "Feeder"
+
+    dock = _detach(w, "data_tables")
+    table = next(t for t in dock.findChildren(QTableWidget)
+                 if t.isVisible() and t.rowCount() > 2)
+    table.setFocus()
+    QTest.keyClick(table, Qt.Key.Key_A, ctrl)
+    assert len({i.row() for i in table.selectedIndexes()}) > 2
+    QTest.keyClick(table, Qt.Key.Key_C, ctrl)
+    assert clipboard.text() == table.currentItem().text() != "Feeder"
+
+
+@pytest.mark.parametrize("detached", [False, True])
+def test_delete_in_the_breakpoint_list_is_for_the_breakpoint(win, detached):
+    w = win()
+    _load(w)
+    _select_a_block(w)
+    before = _blocks(w)
+    dock = w._breakpoints_dock
+    w._show_panel(dock)
+    if detached:
+        _detach(w, "breakpoints")
+    else:
+        w.activateWindow()
+    _pump()
+    tree = w._breakpoints_panel.tree
+    from PySide6.QtWidgets import QTreeWidgetItem
+    row = QTreeWidgetItem(["a breakpoint"])
+    row.setData(0, Qt.ItemDataRole.UserRole, "bp-1")
+    tree.addTopLevelItem(row)
+    tree.setCurrentItem(row)
+    tree.delete_key.disconnect()
+    asked = []
+    tree.delete_key.connect(asked.append)
+    _select_a_block(w)
+    tree.show()
+    tree.setFocus()
+    QTest.keyClick(tree, Qt.Key.Key_Delete)
+    _pump()
+    assert asked == ["bp-1"] and _blocks(w) == before
+
+
+@pytest.mark.parametrize(("name", "edge"), [
+    ("breakpoints", "right"), ("inspector", "left")])
+def test_a_detached_panel_keeps_its_dock_over_a_restart(win, name, edge):
+    src = win()
+    dock = getattr(src, f"_{name}_dock")
+    src._show_panel(dock)
+    src._move_dock_to_edge(dock, edge)
+    _pump()
+    src._float_panel(dock, True)
+    _pump()
+    blob = json.loads(json.dumps(src._layout_blob()))
+    old = json.loads(json.dumps(blob))
+    for state in old["chrome"].values():        # saved without it
+        state.pop("edge", None)
+    for saved in (blob, old):
+        w = win()
+        assert w._apply_layout_blob(saved)
+        _pump()
+        dock = getattr(w, f"_{name}_dock")
+        assert dock.isFloating() and w._panel_edge(dock) == edge
+        w._redock(dock)
+        _pump()
+        assert w._panel_edge(dock) == edge

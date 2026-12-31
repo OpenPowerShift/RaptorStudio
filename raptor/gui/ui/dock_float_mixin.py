@@ -82,6 +82,8 @@ class DockFloatMixin(_Base):
         def _dock_area_for(self, dock: Any, area: Any, *, x_fraction: float = ...) -> Any: ...
         _dock_chrome_entries: dict[QDockWidget, dict[str, Any]]
         def _dock_panels(self, edge: str, *, shown: bool = ...) -> list[QDockWidget]: ...
+        _delete_tool: QAction
+        _explorer_dock: PySide6.QtWidgets.QDockWidget
         _data_tables_dock: PySide6.QtWidgets.QDockWidget
         def _ensure_status_bar_visible(self) -> Any: ...
         def _hide_panel(self, dock: Any) -> None: ...
@@ -264,6 +266,16 @@ class DockFloatMixin(_Base):
                 and a.shortcutContext()
                 == Qt.ShortcutContext.WindowShortcut]
 
+    def _shared_with(self, dock: QDockWidget) -> list[QAction]:
+        """The commands whose shortcuts a detached panel answers: those that
+        do not work on the canvas selection, which cannot be seen from the
+        panel. Delete is kept where a click on a row selects that element."""
+        rows_are_elements = dock in (self._explorer_dock,
+                                     self._data_tables_dock)
+        return [a for a in self._window_shortcuts()
+                if not a.property("onCanvas")
+                or (rows_are_elements and a is self._delete_tool)]
+
     def _share_shortcuts(self, dock: QDockWidget, floating: bool) -> None:
         """Save, Undo, Run and the rest work from a detached panel too.
 
@@ -271,7 +283,7 @@ class DockFloatMixin(_Base):
         the commands are added to the panel's window while it has one. They
         stay the same commands: a key has one meaning, a field being edited
         still gets Ctrl+Z and Ctrl+C first, and a panel keeps its own keys."""
-        for action in self._window_shortcuts():
+        for action in self._shared_with(dock):
             if floating:
                 dock.addAction(action)
             else:

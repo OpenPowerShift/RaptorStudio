@@ -410,6 +410,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # when there is nothing to move.
         self._fine_nudge_up_action = QAction("Fine Move Up", self)
         self._fine_nudge_up_action.setShortcut(QKeySequence("Alt+Up"))
+        self._fine_nudge_up_action.setProperty("onCanvas", True)
         self._fine_nudge_up_action.setShortcutContext(
             Qt.ShortcutContext.WindowShortcut)
         self._fine_nudge_up_action.setToolTip(

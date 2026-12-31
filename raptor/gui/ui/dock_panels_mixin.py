@@ -235,6 +235,18 @@ class DockPanelsMixin(_Base):
 
     def _sync_dock_chrome(self) -> None:
         """Draw every panel to match its dock. Safe to call at any time."""
+        if self._drawing_docks:
+            return
+        self._drawing_docks = True
+        try:
+            self._draw_docks()
+        finally:
+            self._drawing_docks = False
+
+    #: True while the panels are being redrawn as collapsed or open.
+    _drawing_docks = False
+
+    def _draw_docks(self) -> None:
         for edge in ("left", "right", "bottom"):
             if edge in self._collapsed_docks \
                     and not self._dock_panels(edge, shown=True):
@@ -306,7 +318,9 @@ class DockPanelsMixin(_Base):
     def _on_panel_visibility(self, dock: QDockWidget, visible: bool) -> None:
         """Keep the chrome right however a panel came or went (Qt's own
         `show()`, a restored layout, a tab)."""
-        if self._restoring_layout:
+        if self._restoring_layout or self._drawing_docks:
+            # Drawing one panel collapsed can bring another to the front for
+            # a moment: nobody opened that one.
             return
         try:
             if dock.isFloating():
