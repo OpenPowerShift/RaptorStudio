@@ -92,6 +92,7 @@ class FileIoMixin(_Base):
         def _bump_model_revision(self) -> None: ...
         _busy_dialog: Any  # really PySide6.QtWidgets.QProgressDialog | None
         def _cancel_pending_block_selection(self) -> None: ...
+        def _settle_edit_questions(self) -> None: ...
         def _confirm_discard_unsaved(self, *, closing: bool = ...,
                                      on_close: bool = ...) -> bool: ...
         def _screen_results_size(self, suffix: str | None = ...
@@ -223,6 +224,8 @@ class FileIoMixin(_Base):
         elif isinstance(focus, (QLineEdit, QAbstractSpinBox)):
             focus.clearFocus()
             focus.setFocus()
+        # Before the comment, which would be a step on top of the edit.
+        self._settle_edit_questions()
         self._inspector.flush_pending_comment()
 
     def _close_current_file(self):

@@ -340,6 +340,115 @@ def test_closing_asks_about_the_value_being_typed(
     QTest.qWait(100)
 
 
+@pytest.fixture
+def boxes(monkeypatch):
+    """Answers each QMessageBox with the first of `boxes.press` it has, and
+    records its title."""
+    from PySide6.QtWidgets import QMessageBox
+
+    class Boxes(list):
+        press: tuple = ()
+
+    record, pressed = Boxes(), {}
+
+    def answer(box):
+        record.append(box.windowTitle())
+        pressed[id(box)] = next(
+            (b for text in record.press for b in box.buttons()
+             if text in b.text().replace("&&", "&")), None)
+        return 0
+
+    monkeypatch.setattr(QMessageBox, "exec", answer)
+    monkeypatch.setattr(QMessageBox, "clickedButton",
+                        lambda box: pressed.get(id(box)))
+    return record
+
+
+def _show_results(win):
+    win._dirty = False                       # nothing to save before the run
+    win._set_exp_field("trials", 2)
+    win._live_sim_action.setChecked(False)
+    win._confirm_long_batch = lambda _n: True
+    win._dirty = False
+    win._run_simulation()
+    QTest.qWait(100)
+    assert win._results.has_results() and not win._results_are_stale()
+
+
+# None: the box is dismissed without an answer.
+@pytest.mark.parametrize("answer", ["Discard results", "Keep results", None])
+@pytest.mark.parametrize("suffix", [".rbds", ".rbdz"])
+@pytest.mark.parametrize("save_as", [False, True])
+def test_save_asks_about_the_results_before_it_writes(
+        win, view, boxes, monkeypatch, tmp_path, answer, suffix, save_as):
+    import zipfile
+    from types import SimpleNamespace
+    from raptor.core.fileio.model_file import load_model_file
+    path = tmp_path / f"typed{suffix}"
+    _show_results(win)
+    win._save_results = True
+    value = _type_in(win, view, "link table")
+    link = _table(win, "FlowInLinks").link_ids[1]
+    boxes.press = (answer,) if answer else ()
+    if save_as:
+        monkeypatch.setattr(win, "_make_file_dialog", lambda *_a:
+                            SimpleNamespace(
+                                selectFile=lambda _n: None, exec=lambda: 1,
+                                selectedFiles=lambda: [str(path)]))
+        monkeypatch.setattr(win, "_ask_save_as_options", lambda *_a:
+                            SimpleNamespace(include_results=True,
+                                            copy_versions=False))
+        assert win._save_file_as()
+    else:
+        win._current_file = str(path)
+        assert win._save_file()
+    kept = answer != "Discard results"
+    saved = next(r["MaxFlow"] for r in
+                 load_model_file(str(path)).sections["LINK_DATA"].rows
+                 if int(r["ID"]) == link)
+    assert saved == value() == ("1000" if kept else "371")
+    assert win._results.has_results() == kept
+    if suffix == ".rbdz":
+        names = zipfile.ZipFile(path).namelist()
+        assert any("results" in n for n in names) == kept
+    QTest.qWait(150)                         # the question queued for later
+    assert boxes == ["Results on screen"]
+    assert value() == saved and not win._results_are_stale()
+    assert not win._dirty
+
+
+@pytest.mark.parametrize("answer", ["Discard results", "Keep results"])
+def test_closing_asks_about_the_results_first(win, view, boxes, answer):
+    _show_results(win)
+    value = _type_in(win, view, "link table")
+    win._dirty = False
+    boxes.press = (answer, "Cancel")
+    assert not win.close()
+    assert boxes == ["Results on screen", "Unsaved Changes"]
+    assert value() == ("371" if answer == "Discard results" else "1000")
+    QTest.qWait(150)
+    assert len(boxes) == 2
+
+
+def test_save_during_a_run_does_not_write_an_edit_the_run_refuses(
+        win, view, boxes, monkeypatch, tmp_path):
+    value = _type_in(win, view, "link table")
+    monkeypatch.setattr(win, "_run_or_step_active", lambda: True)
+    win._note_run_basis()
+    win._current_file = str(tmp_path / "typed.rbds")
+    boxes.press = ("Continue run",)
+    assert win._save_file()
+    assert boxes == ["Simulation in progress"]
+    assert value() == "1000"
+    from raptor.core.fileio.model_file import load_model_file
+    link = _table(win, "FlowInLinks").link_ids[1]
+    assert next(r["MaxFlow"] for r in load_model_file(
+        win._current_file).sections["LINK_DATA"].rows
+        if int(r["ID"]) == link) == "1000"
+    QTest.qWait(150)
+    assert len(boxes) == 1
+
+
 def test_a_run_ends_an_edit_in_progress(win, view):
     table = _table(win, "FlowInLinks")
     _edit(win, table, 1, 3)
