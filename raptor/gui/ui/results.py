@@ -165,6 +165,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     #: The log stores names, not IDs; MainWindow resolves the name against
     #: the loaded model to make the canvas selection.
     element_clicked = Signal(str, str)
+    #: (kind, element name) -- a row was clicked or moved to in a table that
+    #: shows its element on the canvas without selecting it.
+    row_shown = Signal(str, str)
     _overview_page: QWidget
     _cap_lines: Any         # a list of sink lines or a ResultStream
     #: A result set arrived or the dock was cleared (`has_results()` may
@@ -254,6 +257,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._charts_page.locate_requested.connect(
             lambda kind, name: self.element_clicked.emit(
                 "block" if kind == "element" else kind, name))
+        self._charts_page.row_shown.connect(self.row_shown)
         self._charts_page.target_changed.connect(self.set_target)
         self._charts_page.compare_changed.connect(self.chart_compare_changed)
         self._charts_page.capacity_target_changed.connect(

@@ -57,6 +57,7 @@ from raptor.gui.ui.diagram_annotation_mixin import AnnotationMixin
 from raptor.gui.ui.diagram_image_mixin import ImageMixin
 from raptor.gui.ui.diagram_quick_add_mixin import QuickAddMixin
 from raptor.gui.ui.diagram_presentation_mixin import PresentationMixin
+from raptor.gui.ui.diagram_highlight_mixin import HighlightMixin
 from raptor.gui.ui.diagram_writeback_mixin import WriteBackMixin
 from raptor.gui.ui.diagram_input_mixin import InputMixin
 from raptor.gui.ui import block_labels  # noqa: F401  (re-exported: tests patch describe)
@@ -185,7 +186,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                   PhaseKeyedMixin, HierarchyMoveMixin, ZoomMixin,
                   LinkInsertMixin, ClipboardMixin, StructureMixin,
                   ElementEditMixin, ImageMixin, AnnotationMixin, QuickAddMixin,
-                  PresentationMixin, WriteBackMixin, InputMixin,
+                  PresentationMixin, HighlightMixin, WriteBackMixin, InputMixin,
                   ContextMenuMixin, LiveOverlayMixin, QGraphicsView):
     block_selected = Signal(int, str)
     #: Lock Positions turned on or off (the ribbon toggle follows it)
@@ -260,6 +261,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: already at the front). The per-kind signals above stay for
     #: anything that needs to know *which* element.
     selection_changed = Signal()
+    #: (Highlight | None) -- a table row's temporary highlight was shown,
+    #: moved to another row's element, or taken off.
+    highlight_changed = Signal(object)
     #: The paste buffer changed: Paste may have become (un)available.
     paste_state_changed = Signal()
     #: (percent) -- the canvas zoom changed: by wheel, shortcut, Fit,
@@ -410,6 +414,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self.model_changed.connect(self._refresh_accessible_counts)
         # a tag edit changes the stripes without rebuilding the scene
         self.model_changed.connect(self._restripe_if_on)
+        self.model_changed.connect(self.refresh_highlight)
+        self.layout_changed.connect(self.refresh_highlight_soon)
         #: Canvas tool mode: "select" | "add_block" | "add_node" | "add_event" | "connect".
         self._tool_mode = "select"
         #: Add-tool hover-on-link state. The link is held only while it is
@@ -727,6 +733,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             # selection changes on dead items. Non-fatal; ignore.
             return
         self._note_selection_order(items)
+        self.clear_highlight()
         self._refresh_anchor_leader()
         if len(items) != getattr(self, "_accessible_selected", -1):
             self._accessible_selected = len(items)
@@ -858,6 +865,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         reroute(self._scene, affected, live=True)
         if self._loading:
             return
+        self.refresh_highlight_soon()
         self._layout_generation += 1
         # Which kind moved is a property of the item's class (O(1)); the
         # old form probed four id->item dicts on every mouse step. An item
@@ -1072,7 +1080,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         dashed connector to (`_on_dep_hover`), or None when the target
         isn't on the level currently displayed -- `target_kind`/
         `target_name` are still filled in that case so a badge click
-        can still navigate there via `locate_element`."""
+        can still navigate there, by `target_id`: names may repeat."""
         if not dependency_num:
             return None
         c = COLOUR
@@ -1081,7 +1089,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             colour_key, glyph, label, detail = virtual
             return {"colour": c[colour_key], "glyph": glyph,
                    "tooltip": f"{label} -- {detail}",
-                   "target_kind": None, "target_name": None,
+                   "target_kind": None, "target_id": None,
+                   "target_name": None,
                    "target_item": None}
         spec = self._DEP_TARGET_KINDS.get(dep_type)
         if spec is None or dependency_num <= 0:
@@ -1098,7 +1107,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         else:
             tooltip += " -- click to jump to it, hover to see the link"
         return {"colour": c["accent"], "glyph": "D", "tooltip": tooltip,
-               "target_kind": kind, "target_name": name,
+               "target_kind": kind, "target_id": dependency_num,
+               "target_name": name,
                "target_item": target_item}
 
     def _apply_dependency_badges(self):
@@ -1150,7 +1160,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
 
     def _on_dep_click(self, item):
         """Navigate to a dependency's target even when it's on a
-        different hierarchy level (`locate_element` already handles
+        different hierarchy level (`locate_id` already handles
         that), covering the cross-level case a same-scene dashed line
         can't reach.
 
@@ -1160,7 +1170,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         if not badge or badge.get("target_kind") is None or \
                 not badge.get("target_name"):
             return
-        self.locate_element(badge["target_kind"], badge["target_name"])
+        self.locate_id(badge["target_kind"], badge["target_id"])
 
     def _resolve_link_endpoint(self, ref: str, oid: int):
         """The correct canvas item for one of a link's endpoints --
@@ -1518,6 +1528,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             link.add_grip(grip)
             self._route_grips.setdefault(link_id, []).append(grip)
 
+        self.refresh_highlight()
         self._loading = False
         if not keep_view:
             self.reset_zoom()   # frame the model on open (zoom stays free)

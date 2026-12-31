@@ -138,6 +138,8 @@ class ChartWidget(QWidget):
     """Paints one `ChartSpec`; click a named mark to locate the element."""
 
     locate_requested = Signal(str, str)
+    #: (kind, name) -- a row of the *All items* table was clicked or moved to.
+    row_shown = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -2906,7 +2908,9 @@ class ChartWidget(QWidget):
         """The table of every item behind a ranked chart, the ones in an
         "N others" cell and past the chart's Show count included."""
         from raptor.gui.ui.ranked_items_dialog import show_ranked_items
-        return show_ranked_items(self._spec, self)
+        return show_ranked_items(
+            self._spec, self, show_row=self.row_shown.emit,
+            go_to=self.locate_requested.emit)
 
     def save_all_items_csv(self, path: str) -> None:
         """Every item behind a ranked chart as a CSV (see `ranking`)."""

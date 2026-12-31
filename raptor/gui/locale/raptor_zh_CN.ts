@@ -4345,8 +4345,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>整个模型</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>显示每个层级的块、节点和事件，并带有“级别”列。当前打开级别的行仍可编辑；其他级别的行为只读，除非勾选“编辑所有级别”（或右键单击 ▸ 转到级别）。</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>显示每个层级的块、节点和事件，并带有“级别”列。当前打开级别的行仍可编辑；其他级别的行为只读，除非勾选“编辑所有级别”（或右键单击 ▸ 转到级别）。单击当前打开级别的行会选中其元素；其他级别的行只显示其元素的位置。</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -6451,14 +6451,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Copy the complete System Status Summary text, as written to the interactive log</source>
       <translation>复制完整的系统状态摘要文本，与写入交互日志的内容相同</translation>
-    </message>
-    <message>
-      <source>Go to element</source>
-      <translation>转到元素</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>在画布上选择此元素，必要时进入其层级</translation>
     </message>
     <message>
       <source>SYSTEM</source>
@@ -9271,6 +9263,10 @@ Continue?</source>
       <translation>“%2”中有 %1 个条目。单击标题可排序。</translation>
     </message>
     <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>单击一行可在画布上查看；右键单击 ▸ 转到元素可选中它。</translation>
+    </message>
+    <message>
       <source>All items: %1</source>
       <translation>所有条目：%1</translation>
     </message>
@@ -9905,10 +9901,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     <message>
       <source>Capacity by node</source>
       <translation>各节点容量</translation>
-    </message>
-    <message>
-      <source>Go to selected element</source>
-      <translation>转到所选元素</translation>
     </message>
     <message>
       <source>Selected elements only</source>
@@ -11437,8 +11429,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>带有此标签的元素</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>单击标题可排序。双击元素可在画布上找到它。</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>单击标题可排序。单击元素可在画布上显示它；双击可选中它。</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12449,6 +12441,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>入站连接切换</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>从</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>报告</translation>
     </message>
@@ -12483,6 +12479,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Outgoing link priorities</source>
       <translation>出站连接优先级</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>到</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -21189,14 +21189,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>元素不能连接到自身 — 请单击其他目标</translation>
     </message>
     <message>
-      <source>From</source>
-      <translation>从</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>到</translation>
-    </message>
-    <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
       <translation>节点已放置：只需一条良好的输入路径 (k = 1)。如需 n 中取 k，请连接其路径，然后在检查器中设置“所需正常数 (k)”。</translation>
     </message>
@@ -22745,8 +22737,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有元素）</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>选择一种模式，然后单击单元格进行应用 — 或右键单击单元格更改其类型，双击输入其应力/概率/k（所有值都会验证）。然后按“确定”。</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>选择一种模式，然后单击单元格进行应用 — 或右键单击单元格更改其类型，双击输入其应力/概率/k（所有值都会验证）。然后按“确定”。单击还会在画布上显示该行的元素。</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -23463,6 +23455,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>A run is using these cores. Change the number when it has finished; it applies to the next run.</source>
       <translation>某次运行正在使用这些核心。请在其完成后更改数量；更改将应用于下次运行。</translation>
+    </message>
+    <message>
+      <source>Go to element</source>
+      <translation>转到元素</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>在画布上选择此元素，必要时进入其层级</translation>
     </message>
     <message>
       <source>Refused edit</source>
@@ -25429,10 +25429,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>转到级别：%1 ▸ %2</translation>
     </message>
     <message>
-      <source>Go to %1 on canvas</source>
-      <translation>在画布上转到 %1</translation>
-    </message>
-    <message>
       <source>; %1 read-only rows on other levels skipped</source>
       <translation>；已跳过其他级别上的 %1 个只读行</translation>
     </message>
@@ -26775,6 +26771,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1 必须介于 %2 之间</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1（ID %2），连接 %3。单击可在画布上显示两者。右键单击 ▸ 转到元素可选中该元素。</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>尚未应用：%1。%2。其他字段使其有效后即应用。</translation>
     </message>
@@ -28035,6 +28035,22 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
       <translation>现在有 %1 个%2名为“%3”。这是允许的，但使用该名称的选择器、搜索和报告将匹配全部元素。</translation>
+    </message>
+    <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 位于突出显示的层级内。右键单击其所在行可转到该处。</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 位于另一个级别。右键单击其所在行可转到该处。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>正在显示 %1。右键单击 ▸ 转到元素可选中它。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>正在显示 %1。按 Esc 可清除；右键单击 ▸ 转到元素可选中它。</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>
