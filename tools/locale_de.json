@@ -1482,7 +1482,7 @@
   "Continue with limits…": "Mit Grenzen fortsetzen…",
   "Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.": "Fortsetzen, Schritt, Nächster Zeitpunkt, Mehrere und Bis Zeitpunkt ausführen halten an jedem aktivierten Haltepunkt an. Fügen Sie für eine andere Bedingung einen weiteren Haltepunkt hinzu.",
   "Continue, save plain values": "Fortfahren, einfache Werte speichern",
-  "Continuing at {speed} ev/s — select Pause to pause": "{speed} Ereign./s — zum Anhalten „Pause“ wählen",
+  "Continuing at {speed} ev/s — select Pause to pause": "{speed} Ereign./s — „Pause“ hält an",
   "Continuing — select Pause to pause": "Wird fortgesetzt — zum Anhalten „Pause“ wählen",
   "Contrast": "Kontrast",
   "Contrast:": "Kontrast:",

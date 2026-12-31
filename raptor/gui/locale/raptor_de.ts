@@ -11010,7 +11010,7 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     </message>
     <message>
       <source>Continuing at {speed} ev/s — select Pause to pause</source>
-      <translation>{speed} Ereign./s — zum Anhalten „Pause“ wählen</translation>
+      <translation>{speed} Ereign./s — „Pause“ hält an</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
