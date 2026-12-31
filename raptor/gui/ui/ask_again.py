@@ -33,7 +33,9 @@ def should_ask(key: str) -> bool:
 
 def add_box(box: QMessageBox, text: str = DONT_ASK) -> QCheckBox:
     """Put the "Don't ask again" box on `box`; read it after `exec()`."""
-    check = QCheckBox(text)
+    # On the box: `setCheckBox` leaves it to Python, which would destroy it while
+    # the box still points to it, and the next change of theme would crash.
+    check = QCheckBox(text, box)
     check.setToolTip("Preferences ▸ Working ▸ Show all confirmations again "
                      "brings it back")
     box.setCheckBox(check)

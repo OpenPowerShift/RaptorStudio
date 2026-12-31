@@ -1170,7 +1170,7 @@ class RunMixin(_Base):
         box.setWindowTitle(neg.DIALOG_TITLE)
         box.setText(neg.DIALOG_BODY)
         from PySide6.QtWidgets import QCheckBox
-        again = QCheckBox(neg.DIALOG_DONT_SHOW)
+        again = QCheckBox(neg.DIALOG_DONT_SHOW, box)    # on the box: see ask_again.add_box
         box.setCheckBox(again)
         box.addButton(QMessageBox.StandardButton.Ok)
         i18n.exec_translated(box)
