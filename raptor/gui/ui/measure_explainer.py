@@ -180,9 +180,10 @@ class MeasureExplainer(QFrame):
     def show_measure(self, measure_id: str, *,
                      ladder: dict[str, Any] | None = None,
                      values: dict[str, Any] | None = None,
-                     about: str = "") -> None:
+                     about: str = "", scope: str = "all") -> None:
         """Show one measure.  Unknown ids are ignored, not fatal. `about`
-        ("{name}, mission phases") says which phases the ladder covers."""
+        ("{name}, mission phases") says which phases the ladder covers, and
+        `scope` (`raptor.api.phase_scope`) which the definition does."""
         try:
             measure = measures.get(measure_id)
         except ValueError:
@@ -190,7 +191,8 @@ class MeasureExplainer(QFrame):
         self._measure_id = measure.id
         name = f"{measure.name} ({measure.short})"
         self._title.setText(about.format(name=name) if about else name)
-        self._body.setText(measures.explainer_text(measure.id, values=values))
+        self._body.setText(measures.explainer_text(
+            measure.id, values=values, scope=scope))
         self._ladder.set_ladder(ladder)
         self._ladder.setVisible(ladder is not None)
         self._scroll.verticalScrollBar().setValue(0)

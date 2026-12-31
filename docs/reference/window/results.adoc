@@ -94,12 +94,20 @@ the daylight flow that the plant delivers.
   Time and flow in *Mission* and *Non-mission* add up to *All phases*.
 * A repair or a maintenance job counts, with its whole length, in the phase where
   it starts.
-* *Reliability* shows *n/a* under *Non-mission*, because it counts missions.
+* *Reliability* shows *N/A* under *Non-mission*, because it counts missions.
 * The *Stop early* line always describes all phases, and says so. The target
   verdict, the causes and the Advisor's findings under the cards give way to a
   note, as do *Downtime year by year* and the charts that follow the clock.
 * *Tables*, *Event Log* and *Report Text* always cover all phases. The line
   beside the control says so.
+* An outage that runs on into the other kind of phase has only a part of its
+  length here. The charts and the *Drivers* tab give the share that is elsewhere.
+* When no run reached the phases that you chose, the results say so and show no
+  figures.
+* *Targets* are for the whole run. The charts draw a target line and a verdict
+  only under *All phases*.
+* The status bar always covers all phases. Under *Mission* or *Non-mission* it
+  starts with *All phases:*.
 * The choice stays when you run the same model again.
 * A run made before RAPTOR Studio kept these figures shows the control greyed.
   Run the model again to use it.

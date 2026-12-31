@@ -171,6 +171,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     #: have changed). The window uses it to tell the Inspector whether an
     #: edit will cost the user their results.
     contents_changed = Signal()
+    #: the Phases control's choice (`raptor.api.phase_scope`)
+    phase_scope_changed = Signal(str)
     #: *Stop early when…* was changed on the Overview.
     stop_when_changed = Signal(dict)
     #: *Use these trials*: the number of runs an early stop took.
@@ -288,6 +290,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         from raptor.gui.ui.phase_scope_bar import PhaseScopeBar
         self._phase_bar = PhaseScopeBar()
         self._phase_bar.chosen.connect(self.set_phase_scope)
+        self._charts_page.all_phases_requested.connect(
+            lambda: self.set_phase_scope(phase_scope.ALL))
         self._tabs.currentChanged.connect(lambda _i: self._sync_phase_bar())
 
         # The measure explainer sits to the right of the tabs (WP-2.4): it
@@ -451,6 +455,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # sets actual proportions from the simulated percentages.
             bar_lay.addWidget(seg, 1)
         self._gyr_lay = bar_lay
+        self._gyr_holder = bar_holder
         gyr_row.addWidget(bar_holder, 1)
         lay.addLayout(gyr_row)
 
@@ -1637,8 +1642,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         """Count all phases, or the mission or the non-mission phases alone,
         on every page that can."""
         scope = phase_scope.normalise(scope)
-        if scope != phase_scope.ALL and not phase_scope.has_split(
-                self._figure_rows[0]):
+        rows, live = self._figure_rows
+        # before a re-run's first results, the choice waits for them
+        if scope != phase_scope.ALL and not self._awaits_rows() \
+                and not phase_scope.has_split(rows):
             scope = phase_scope.ALL
         changed, self._phase_scope = scope != self._phase_scope, scope
         self._drivers_page.set_phase_scope(scope)
@@ -1646,8 +1653,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._sync_phase_bar()
         if not changed:
             return
+        self.phase_scope_changed.emit(scope)
         self._explainer.hide()      # its worked figures are of the old scope
-        rows, live = self._figure_rows
         if len(rows):
             self._show_figures(rows, live=live)
             self._show_precision()
@@ -1655,6 +1662,14 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 self._runs_table.clear()
                 self._fill_runs_table(rows)
         self._show_story_scope()
+
+    #: the model running again had the control on its last results
+    _split_before = False
+
+    def _awaits_rows(self) -> bool:
+        """The same model runs again and no run has finished yet."""
+        return (self._split_before and self._run_options is not None
+                and not len(self._figure_rows[0]))
 
     def _both_kinds(self) -> bool:
         """The run has mission and non-mission phases."""
@@ -1683,8 +1698,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         rows = self._figure_rows[0]
         split = phase_scope.has_split(rows)
         old = not split and len(rows) > 0 and self._both_kinds()
-        self._phase_bar.setVisible(split or old)
-        if not (split or old):
+        waiting = self._awaits_rows()
+        self._phase_bar.setVisible(split or old or waiting)
+        if not (split or old or waiting):
             return
         reason = (i18n.tr("This run was made before results were split by "
                           "phase: run it again to choose.") if old else "")
@@ -1694,15 +1710,18 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         chosen = self._phase_scope != phase_scope.ALL
         note = (reason or (i18n.tr(phase_scope_text.ASIDE)
                            if chosen and not follows else
+                           "" if waiting and chosen else
                            self._scope_note() if chosen else
                            i18n.tr(phase_scope_text.FOLLOWS)))
         self._phase_bar.show_scope(self._phase_scope, note,
                                    aside=chosen and not follows)
 
-    def _scope_words(self) -> dict[str, str]:
-        """The Overview's words for the chosen phases, {} for all phases."""
+    def _scope_words(self, scope: str | None = None) -> dict[str, str]:
+        """The Overview's words for the chosen phases (or `scope`), {} for
+        all phases."""
         return {key: i18n.tr(text) for key, text in
-                phase_scope_text.OVERVIEW.get(self._phase_scope, {}).items()}
+                phase_scope_text.OVERVIEW.get(
+                    scope or self._phase_scope, {}).items()}
 
     def _show_story_scope(self) -> None:
         """The Story is about the whole run: not under figures of some of it."""
@@ -2487,6 +2506,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._live_overview_next = 0.0
         self._live_overview_runs = -1
         self._live_attribution = None
+        self._split_before = keep_chart_state and (
+            self._split_before or phase_scope.has_split(self._figure_rows[0]))
         self._figure_rows = ((), False)
         if not keep_chart_state:
             self.set_phase_scope(phase_scope.ALL)
@@ -3077,10 +3098,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return
         item = table.item(table.currentRow(), 0)
         if item is not None:
-            self._explain_measure(item.text())
+            self._explain_measure(item.text(), phase_scope.ALL)
 
-    def _explain_measure(self, label: str) -> None:
-        """Open the non-modal explainer for a card or label (WP-2.4)."""
+    def _explain_measure(self, label: str, scope: str | None = None) -> None:
+        """Open the non-modal explainer for a card or label (WP-2.4), over
+        the phases shown or, for what does not follow them, `scope`."""
+        scope = scope or self._phase_scope
         explainer = getattr(self, "_explainer", None)
         if explainer is None:
             return
@@ -3100,13 +3123,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 from raptor.api.run import _rd_to_dict
                 ladder = measure_registry.availability_ladder(
                     phase_scope.scoped_rows(
-                        [_rd_to_dict(rd) for rd in self._report_data],
-                        self._phase_scope))
+                        [_rd_to_dict(rd) for rd in self._report_data], scope))
             except Exception:  # noqa: BLE001 - the definition still shows
                 ladder = None
         explainer.show_measure(
             measure.id, ladder=ladder,
-            about=self._scope_words().get("about", "") if ladder else "")
+            about=self._scope_words(scope).get("about", ""), scope=scope)
 
     def _refresh_story(self) -> None:
         """Rebuild the Story from the held results (WP-2.3)."""
@@ -3282,6 +3304,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 return          # a batch's first runs, before they are known
             data = [phase_scope.scoped_report(d, scope) for d in data]
         words = self._scope_words()
+        # every run ended before the chosen phases: no figures, not zeros
+        reached = not words or any(d.total_time for d in data)
 
         def stat(field_getter, fmt=_fmt) -> tuple[float | None, float | None, float | None]:
             """(mean, min, max) of a per-run quantity."""
@@ -3343,6 +3367,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         rel_m, rel_lo, rel_hi = stat(lambda d: d.reliability)
         fails_m, fails_lo, fails_hi = stat(lambda d: float(d.num_system_failures),
                                            fmt=lambda v: f"{v:,.0f}")
+        if not reached:
+            fails_m = None
 
         # Availability/Dependability as a decimal with at least four places
         # and up to the report's nine (0.998884325); rounding to a percent
@@ -3352,12 +3378,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._cards["Availability"].set_value(
             probability_text(avail_m),
             _min_max_text(probability_text(avail_lo),
-                          probability_text(avail_hi)),
+                          probability_text(avail_hi)) if reached else "",
                 roll=live)
         # Reliability card: same full-precision treatment as the
         # Availability card.
         if scope == phase_scope.NON_MISSION:
-            self._cards["Reliability"].set_value(i18n.tr("n/a"))
+            self._cards["Reliability"].set_value("N/A")
         elif rel_m is not None:
             self._cards["Reliability"].set_value(
                 probability_text(rel_m),
@@ -3378,7 +3404,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             (_fmt_si(mtbde_m) + time_u) if mtbde_m is not None else "N/A",
             _min_max_text(f"{_fmt_si(mtbde_lo)}{time_u}",
                           f"{_fmt_si(mtbde_hi)}{time_u}")
-            if mtbde_lo is not None else "N/A",
+            if mtbde_lo is not None else "N/A" if reached else "",
             censored=bool(mtbde_m is not None and censored(
                 lambda d: d.mtbde, "mtbde_suspected")),
                 roll=live)
@@ -3386,7 +3412,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             (_fmt_si(mdt_m) + time_u) if mdt_m is not None else "N/A",
             _min_max_text(f"{_fmt_si(mdt_lo)}{time_u}",
                           f"{_fmt_si(mdt_hi)}{time_u}")
-            if mdt_lo is not None else "N/A",
+            if mdt_lo is not None else "N/A" if reached else "",
             censored=bool(mdt_m is not None and censored(lambda d: d.mdt)),
                 roll=live)
         self._cards["MTBM"].set_value(
@@ -3398,8 +3424,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             (_fmt_si(mmt_m) + time_u) if mmt_m is not None else "N/A",
                 roll=live)
         self._cards["System_Failures"].set_value(
-            _fmt_count(fails_m),
-            _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}"),
+            _fmt_count(fails_m) if reached else "N/A",
+            _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}")
+            if reached else "",
                 roll=live)
         from raptor.api.results import capacity_values
 
@@ -3460,6 +3487,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._gyr_label.setToolTip(
             words.get("health_tip", i18n.tr(self._gyr_tip)))
         self._style_gyr_bar()
+        for part in (self._gyr_label, self._gyr_holder,
+                     *self._gyr_legend_labels.values()):
+            part.setVisible(reached)
 
         # Only shown for a phased model with mission
         # tracking. Two gates: `has_phases` rules out non-phased models
@@ -3491,6 +3521,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         runs = (i18n.tr("{count} run").format(count=len(data))
                 if len(data) == 1 else
                 i18n.tr("{count} runs").format(count=len(data)))
+        if not reached:
+            self._summary_sentence.setText(words["not_reached"])
+            return
         if y and y > 0:
             parts = [words.get("split3", i18n.tr(
                 "Across {runs}, the system was fully working {green} of the "
@@ -3518,7 +3551,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 "failed", i18n.tr("It went fully down {how}{between}.")).format(
                 how=how_often, between=between))
         elif fails_m == 0:
-            parts.append(words.get(
+            # down, but in outages that began in the other kind of phase
+            carried = bool(words) and r > 0
+            parts.append(words["none_started"] if carried else words.get(
                 "never", i18n.tr("It never went fully down in any run.")))
         if time_phrase:
             parts.append(time_phrase)
@@ -3547,10 +3582,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 split = [phase_scope.run_figures(found) for found in
                          (phase_scope.figures_of(d, scope) for d in rows)
                          if found is not None]
+                if not any(row.get("total_time") for row in split):
+                    continue        # no run came that far: nothing to compare
                 out[scope] = {key: figure(row.get(name) for row in split)
                               for key, name in keys.items()}
             # these are figures of the mission phases to begin with
-            out[phase_scope.MISSION].update(
+            out.setdefault(phase_scope.MISSION, {}).update(
                 {key: out[key] for key in ("Reliability", "Dependability")})
         return out
 
@@ -3568,7 +3605,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 mtbde = ">" + mtbde
             self._runs_table.addTopLevelItem(QTreeWidgetItem([
                 str(d.run_number),
-                "—" if d.availability is None else f"{d.availability:.9f}",
+                "N/A" if d.availability is None else f"{d.availability:.9f}",
                 mtbde,
                 _fmt(d.mdt) + (time_u if d.mdt is not None else ""),
                 f"{d.num_system_failures:,}",
@@ -3975,6 +4012,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             page.set_running(
                 self._run_options is not None,
                 bool((self._run_options or {}).get("attribution")))
+        self._sync_phase_bar()
 
     def set_partial_when(self, when: str) -> None:
         page = getattr(self, "_charts_page", None)

@@ -114,6 +114,9 @@ PARTIAL_THUMB_AGE = PARTIAL_REFRESH
 #: gone once more runs land)
 _PARTIAL_HELD = object()
 
+#: The button of a chart that has no Mission or Non-mission view.
+SHOW_ALL_PHASES = "Show all phases"
+
 #: The charts that draw a target line, where the Target button is shown.
 TARGET_CHARTS = ("trial-outcome", "ecdf", "convergence", "availability-through-run",
                  "interval-availability", "availability-band", "availability-ladder",
@@ -168,6 +171,8 @@ class ChartsPage(QWidget):
     y_floor_changed = Signal(float)
     #: the target line, a fraction, or None when cleared
     target_changed = Signal(object)
+    #: "Show all phases", on a chart that has no view of some of them
+    all_phases_requested = Signal()
     #: the delivered capacity fraction target, a fraction or None
     capacity_target_changed = Signal(object)
     #: "availability" or "capacity": save the recorded plot rows (Raptor's rpt_* file)
@@ -839,6 +844,11 @@ class ChartsPage(QWidget):
         self._phase_scope = scope
         self._inputs = self._scoped_inputs()
         self._invalidate_chart_cache()
+        # what is on screen is of other phases: nothing to keep meanwhile
+        self._thumbs.clear()
+        self.overview.forget_pictures()
+        self._shown_key = None
+        self.chart.set_spec(None)
         self._rebuild()
 
     def phase_scope(self) -> str:
@@ -854,8 +864,9 @@ class ChartsPage(QWidget):
             return dict(given)
         from raptor.api.insight import drivers
         scope = self._phase_scope
+        # a target is on the whole run: it is not judged over some phases
         out = {**given, "report_data": [], "periods": None, "per_run": [],
-               "attribution": None}
+               "attribution": None, "target": None}
         report = given.get("report_data") or []
         compact = (report.compact_rows() if hasattr(report, "compact_rows")
                    else None)
@@ -877,6 +888,11 @@ class ChartsPage(QWidget):
             out["measure"] = "availability"
         return out
 
+    def _judged_capacity_target(self) -> float | None:
+        """The capacity target where a chart may judge it: over all phases."""
+        return (self._capacity_target
+                if self._phase_scope == phase_scopes.ALL else None)
+
     def _in_phase_scope(self, entry: _Entry) -> _Entry:
         """`entry` over the phases chosen: its chart says which phases it
         covers, or the reason there is none stands in its place."""
@@ -886,16 +902,20 @@ class ChartsPage(QWidget):
         reason = charts.phase_scope_reason(name)
         if reason:
             return _Entry(entry.key, entry.title, entry.group, None, reason,
-                          whole_missing=entry.missing)
-        build, found = entry.build, self._scope_facts
-        if entry.missing or build is None or found is None:
+                          SHOW_ALL_PHASES, whole_missing=entry.missing)
+        build = entry.build
+        if entry.missing or build is None:
             return entry
 
-        def scoped() -> charts.ChartSpec | None:
-            spec = build()
-            return (charts.with_scope_note(spec, found, entry.key)
-                    if spec is not None else None)
-        return replace(entry, build=scoped)
+        return replace(entry, build=lambda: self._with_phases(entry.key, build()))
+
+    def _with_phases(self, key: str,
+                     spec: charts.ChartSpec | None) -> charts.ChartSpec | None:
+        """A chart just built, saying which phases it covers."""
+        found = self._scope_facts
+        if spec is None or found is None:
+            return spec
+        return charts.with_scope_note(spec, found, key)
 
     def _on_depth_changed(self, _index: int) -> None:
         self._depth = int(self.depth_box.currentData() or 0)
@@ -1103,7 +1123,7 @@ class ChartsPage(QWidget):
             None if self._scope is not None else (
                 self._compare_refs("capacity-sankey") if self._selected else None),
             by_hierarchy=by_hierarchy, show_delivered=shown,
-            capacity_target=self._capacity_target)
+            capacity_target=self._judged_capacity_target())
         if self._sankey_auto and not shown:
             spec.caption += (
                 f" Showing the lost flow only: it is {pct(share)} of the "
@@ -1705,14 +1725,15 @@ class ChartsPage(QWidget):
         scoped_per_run = (hier.per_run(attribution, row) if row is not None
                           else scalar_rows)
         scoped_target = None if row is not None else target
-        if (row is None and target is None and self._capacity_target is not None
+        # (which measure is the headline follows the whole run's targets)
+        if (row is None and self._given.get("target") is None and self._capacity_target is not None
                 and measure == "availability"
                 and any(r.get("capacity_weighted_availability") is not None
                         for r in scalar_rows)):
             # the only target is on capacity: the answer charts follow the
             # Story's headline, not the time the system delivers anything
             measure = "capacity_weighted_availability"
-            scoped_target = self._capacity_target
+            scoped_target = self._judged_capacity_target()
         scoped_label = ("share of system downtime" if row is not None
                         else "Delivered capacity fraction"
                         if measure == "capacity_weighted_availability"
@@ -1929,6 +1950,8 @@ class ChartsPage(QWidget):
                 "This result has no per-component failure counts."))
         a = source
         operational = None if row is not None else _operational(scalar_rows)
+        if operational is None and row is None and self._scope_facts:
+            operational = self._scope_facts.get("availability")
         for key, title, build, extra in (
                 ("downtime-pareto", "Who causes the downtime",
                  lambda: charts.downtime_pareto(
@@ -1986,7 +2009,7 @@ class ChartsPage(QWidget):
                      a, top=self._top("capacity-vs-downtime"))),
                 ("capacity-waterfall", "Lost capacity by cause",
                  lambda: charts.capacity_waterfall(
-                     a, self._capacity_target if row is None else None)),
+                     a, self._judged_capacity_target() if row is None else None)),
                 ("lost-capacity-treemap", "Lost capacity treemap",
                  lambda row=row: charts.lost_capacity_treemap(
                      a, depth=self._depth_value(), scope_row=row))):
@@ -2492,10 +2515,12 @@ class ChartsPage(QWidget):
                     if spec is not None else None)
 
         if entry.key == "hierarchy-map":
-            return stamped(self._hierarchy_map_spec(layout))
+            return stamped(self._with_phases(
+                entry.key, self._hierarchy_map_spec(layout)))
         if entry.key == "capacity-sankey":
-            return stamped(self._capacity_sankey_spec(
-                by_hierarchy=sankey_by, shown=sankey_shown))
+            return stamped(self._with_phases(
+                entry.key, self._capacity_sankey_spec(
+                    by_hierarchy=sankey_by, shown=sankey_shown)))
         if entry.key == "hierarchy-hops":
             # The frame is applied cheaply on presentation; rebuilding the
             # whole base spec every 500 ms starved the animation.
@@ -2904,7 +2929,9 @@ class ChartsPage(QWidget):
 
     def _on_missing_action(self) -> None:
         entry = self._entries.get(self.selected_key() or "")
-        if entry is not None and entry.needs:
+        if entry is not None and entry.action == SHOW_ALL_PHASES:
+            self.all_phases_requested.emit()
+        elif entry is not None and entry.needs:
             self.enable_requested.emit(list(entry.needs))
         else:
             self.drivers_requested.emit()
@@ -3057,10 +3084,12 @@ class ChartsPage(QWidget):
         self.floor_button.setVisible(floor)
         self.capacity_axis_button.setVisible(
             key in ("capacity-through-run", "capacity-band"))
+        whole = self._phase_scope == phase_scopes.ALL
         self.target_button.setVisible(
-            key in TARGET_CHARTS and self._scope_row() is None)
+            key in TARGET_CHARTS and self._scope_row() is None and whole)
         self.capacity_target_button.setVisible(
-            key in CAPACITY_TARGET_CHARTS and self._scope_row() is None)
+            key in CAPACITY_TARGET_CHARTS and self._scope_row() is None
+            and whole)
         self.fold_box.setVisible(False)      # _show_current shows it when it applies
         self.items_button.setVisible(False)  # ... and this, once it has the chart
         self.all_items_action.setEnabled(False)
@@ -3351,7 +3380,7 @@ class ChartsPage(QWidget):
 
     @property
     def target(self) -> float | None:
-        value = self._inputs.get("target")
+        value = self._given.get("target")
         return float(value) if isinstance(value, (int, float)) else None
 
     def set_target(self, value: float | None) -> None:
@@ -3360,7 +3389,9 @@ class ChartsPage(QWidget):
         value = value if value and 0.0 < value <= 1.0 else None
         if value == self.target:
             return
-        self._inputs["target"] = self._given["target"] = value
+        self._given["target"] = value
+        if self._phase_scope == phase_scopes.ALL:
+            self._inputs["target"] = value
         self._time_cache.clear()
         self._invalidate_chart_cache()
         self._rebuild()

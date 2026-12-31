@@ -41,7 +41,8 @@ def _together(split: dict[str, PhaseFigures]) -> PhaseFigures:
     values = {}
     for name in FIGURE_FIELDS:
         x, y = getattr(a, name), getattr(b, name)
-        values[name] = x if name == "auto_stopped" or x is None else x + y
+        values[name] = (x or y if name == "auto_stopped" else
+                        x if x is None else x + y)
     return PhaseFigures(**values)
 
 

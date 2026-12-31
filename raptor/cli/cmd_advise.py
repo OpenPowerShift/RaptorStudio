@@ -165,7 +165,8 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="count all phases, or the mission or non-mission "
                         "phases alone, in the drivers and the chart (a phased "
                         "model with both kinds; default all). The Story, the "
-                        "report and the yearly figures always cover all phases")
+                        "report, the yearly figures and the target always cover "
+                        "all phases")
     e.add_argument("--hierarchy", metavar="NAME|ID", default=None,
                    help="scope an element chart to one hierarchy (name, id or "
                         "path like 'Intake > Pump house')")
@@ -415,9 +416,9 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
             # the batch stopped before the replay: the Story of the runs that
             # finished still says what it can, and that it stopped early
             if args.story or args.target:
-                from raptor.api.insight.story import from_run, text_lines
-                print("\n".join(text_lines(from_run(ws, result.run_id,
-                                                      requirements=targets))))
+                from raptor.api.insight.story import from_run
+                _print_story(from_run(ws, result.run_id, requirements=targets),
+                             args.scope)
                 print(f"raptor: {exc}", file=sys.stderr)
                 return X.TIMEOUT
             raise CliError(str(exc), X.RUNTIME) from exc
@@ -501,24 +502,41 @@ def _write_report(ws: Any, run_id: str, args: Any) -> None:
     print(f"report: {args.report}", file=sys.stderr)
 
 
+def _print_story(story: Any, scope: str) -> None:
+    from raptor.api.insight.story import text_lines
+    if scope != "all":
+        print("The Story, over all phases:\n")
+    print("\n".join(text_lines(story)))
+
+
+def _explain_json(attribution: dict, story: Any, yearly: Any,
+                  chart: Any, args: Any) -> dict:
+    attribution = {**attribution}
+    # the other views are asked for with --scope
+    attribution.pop("scopes", None)
+    attribution["elements"] = attribution["elements"][:max(0, args.top)]
+    if yearly is not None:
+        attribution["periods"] = yearly
+    if story is not None:
+        attribution["story"] = story.to_dict()
+    if args.scope != "all":
+        # neither follows --scope
+        for key in ("story", "periods"):
+            if key in attribution:
+                attribution[key] = {**attribution[key],
+                                    "phase_scope": {"scope": "all"}}
+    if chart is not None:
+        attribution["chart"] = chart.to_dict()
+    return attribution
+
+
 def _explain_output(attribution: dict, story: Any, yearly: Any,
                     chart: Any, args: Any) -> None:
     if args.format == "json":
-        attribution = {**attribution}
-        # the other views are asked for with --scope
-        attribution.pop("scopes", None)
-        attribution["elements"] = attribution["elements"][:max(0, args.top)]
-        if yearly is not None:
-            attribution["periods"] = yearly
-        if story is not None:
-            attribution["story"] = story.to_dict()
-        if chart is not None:
-            attribution["chart"] = chart.to_dict()
-        emit_json(attribution, None)
+        emit_json(_explain_json(attribution, story, yearly, chart, args), None)
         return
     if story is not None:
-        from raptor.api.insight.story import text_lines as story_lines
-        print("\n".join(story_lines(story)))
+        _print_story(story, args.scope)
         print()
     from raptor.api.insight import drivers
     if chart is None or yearly is not None:
@@ -640,7 +658,8 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
     baseline = None
     if compare_to:
         try:
-            baseline = drivers.read(ws, compare_to).get("hierarchies")
+            # the whole of it, for a chart over one kind of phase to cut
+            baseline = drivers.read(ws, compare_to)
         except Exception as exc:  # noqa: BLE001 - a CLI error, not a traceback
             raise CliError(f"cannot read baseline run {compare_to}: {exc}",
                            X.USAGE) from exc

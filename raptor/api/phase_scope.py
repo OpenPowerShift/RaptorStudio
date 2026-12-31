@@ -220,7 +220,15 @@ def facts(rows: Iterable[Any], scope: str) -> dict[str, Any]:
             "excluded_share": 1.0 - red[scope] / whole if whole > 0 else 0.0,
             "availability": (1.0 - red[scope] / time[scope]
                              if time[scope] > 0 else None),
-            "carried_share": 0.0}
+            "carried_share": 0.0, "ran_on_share": 0.0}
+
+
+def part_text(share: float) -> str:
+    """A share of a whole as a percentage that reads "100 %" only when it is
+    the whole: "> 99.9 %" for 0.9997."""
+    from raptor.api.insight.axes import pct
+    text = pct(share)
+    return "> 99.9 %" if text == "100 %" and share < 1.0 - 1e-9 else text
 
 
 def note(found: Mapping[str, Any] | None) -> str:
@@ -229,10 +237,9 @@ def note(found: Mapping[str, Any] | None) -> str:
     of all downtime." Empty for all phases."""
     if not found:
         return ""
-    from raptor.api.insight.axes import pct
     scope = found.get("scope") or MISSION
     other = LABELS[NON_MISSION if scope == MISSION else MISSION].lower()
-    share = pct(float(found.get("excluded_share") or 0.0))
+    share = part_text(float(found.get("excluded_share") or 0.0))
     names = [str(name) for name in found.get("excluded") or []]
     head = f"{LABELS[scope]} phases only: excludes"
     if len(names) == 1:

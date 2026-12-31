@@ -9563,10 +9563,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>アーカイブには、作成時のモデルと実行設定が含まれています。</translation>
     </message>
     <message>
-      <source>n/a</source>
-      <translation>該当なし</translation>
-    </message>
-    <message>
       <source> (mission time)</source>
       <translation>（ミッション時間）</translation>
     </message>
@@ -9655,10 +9651,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>各実行のシミュレーション時間は {time}{unit}です。</translation>
     </message>
     <message>
-      <source>It never went fully down in any run.</source>
-      <translation>どの実行でも完全ダウンは発生しませんでした。</translation>
-    </message>
-    <message>
       <source>{state}{suffix}: {percent}% of the time</source>
       <translation>{state}{suffix}：{percent}% の時間</translation>
     </message>
@@ -9713,6 +9705,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>It went fully down {how}{between}.</source>
       <translation>完全ダウンは、{how}{between}発生しました。</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>どの実行でも完全ダウンは発生しませんでした。</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -15439,6 +15435,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ダウンタイムの原因となった単一の要素はありません。</translation>
     </message>
     <message>
+      <source>No single element is behind the lost capacity: it comes from changes no one element started.</source>
+      <translation>失われた容量の原因となる特定の要素はありません。どの要素も引き起こしていない変化によるものです。</translation>
+    </message>
+    <message>
+      <source>No capacity was lost in these runs, so there is nothing to show.</source>
+      <translation>これらの実行では容量損失がなかったため、表示する内容はありません。</translation>
+    </message>
+    <message>
       <source>No element inside %1 caused downtime.</source>
       <translation>%1 内でダウンタイムを引き起こした要素はありません。</translation>
     </message>
@@ -16075,28 +16079,76 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ミッション外のフェーズのみ：全ダウンタイムの %1 を占めるミッションフェーズを除外しています。</translation>
     </message>
     <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。その経路はこれらのフェーズの開始時点から始まり、ここでは停止事象として数えません。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるもので、除外しています。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。そのため、ここでの長さは、開始した停止事象 1 回あたりのダウンタイムです。</translation>
+    </message>
+    <message>
       <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
       <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるものです。その経路はこれらのフェーズの開始時点から始まり、ここでは停止事象として数えません。</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
-      <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるもので、除外しています。また、ミッション外のフェーズまで続く停止事象は、ここでの時間だけを数えます。</translation>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out.</source>
+      <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるもので、除外しています。</translation>
     </message>
     <message>
       <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
       <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるものです。そのため、ここでの長さは、開始した停止事象 1 回あたりのダウンタイムです。</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
-      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。その経路はこれらのフェーズの開始時点から始まり、ここでは停止事象として数えません。</translation>
+      <source>%1 of the time in the outages that began here ran on into a mission phase: their paths end where these phases end.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッションフェーズに及びました。その経路はこれらのフェーズの終わりで終わります。</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
-      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるもので、除外しています。また、ミッションフェーズまで続く停止事象は、ここでの時間だけを数えます。</translation>
+      <source>%1 of the time in the outages that began here ran on into a mission phase, so a length is only the part in these phases.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッションフェーズに及びました。そのため、長さはこれらのフェーズ内の部分だけです。</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
-      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。そのため、ここでの長さは、開始した停止事象 1 回あたりのダウンタイムです。</translation>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase: their paths end where these phases end.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッション外のフェーズに及びました。その経路はこれらのフェーズの終わりで終わります。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase, so a length is only the part in these phases.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッション外のフェーズに及びました。そのため、長さはこれらのフェーズ内の部分だけです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases in %1: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>%1 ではミッションフェーズで始まった停止事象はありません。そのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>ミッションフェーズで始まった停止事象はありません。そのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so there is nothing to show.</source>
+      <translation>ミッションフェーズに達した実行はありません。そのため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases.</source>
+      <translation>ミッションフェーズに達した実行はありません。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases in %1: the downtime there is in outages that began in a mission phase.</source>
+      <translation>%1 ではミッション外のフェーズで始まった停止事象はありません。そのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases: the downtime there is in outages that began in a mission phase.</source>
+      <translation>ミッション外のフェーズで始まった停止事象はありません。そのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so there is nothing to show.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。そのため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。</translation>
     </message>
     <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
@@ -16399,10 +16451,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>この実行の停止事象タイムラインは保存されていません。</translation>
     </message>
     <message>
-      <source>No capacity was lost in these runs, so there is nothing to show.</source>
-      <translation>これらの実行では容量損失がなかったため、表示する内容はありません。</translation>
-    </message>
-    <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>停止事象が記録されなかったため、すべての年で可用性 100% でした。年別に描画する内容はありません。</translation>
     </message>
@@ -16545,6 +16593,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>どの実行でも、これらのフェーズで完全ダウンは発生しませんでした。</translation>
     </message>
     <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a non-mission phase.</source>
+      <translation>どの実行でも、これらのフェーズで始まった停止事象はありません。ここでのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so they have no figures.</source>
+      <translation>ミッションフェーズに達した実行はありません。そのため、数値はありません。</translation>
+    </message>
+    <message>
       <source>Each run spent {time}{unit} in the mission phases.</source>
       <translation>各実行のミッションフェーズの時間は {time}{unit}です。</translation>
     </message>
@@ -16611,6 +16667,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation> — ミッション外のフェーズの稼働時間でおよそ {every}{unit}に 1 回</translation>
     </message>
     <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a mission phase.</source>
+      <translation>どの実行でも、これらのフェーズで始まった停止事象はありません。ここでのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so they have no figures.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。そのため、数値はありません。</translation>
+    </message>
+    <message>
       <source>Each run spent {time}{unit} in the non-mission phases.</source>
       <translation>各実行のミッション外のフェーズの時間は {time}{unit}です。</translation>
     </message>
@@ -16673,6 +16737,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Over all phases:</source>
       <translation>全フェーズ：</translation>
+    </message>
+    <message>
+      <source>All phases:</source>
+      <translation>全フェーズ：</translation>
+    </message>
+    <message>
+      <source>The status bar always covers all phases. The Results panel shows the phases chosen there.</source>
+      <translation>ステータスバーは常に全フェーズを対象とします。結果パネルには、そこで選択したフェーズが表示されます。</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -20565,6 +20637,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>Replace</source>
       <translation>置換</translation>
+    </message>
+    <message>
+      <source>Show all phases</source>
+      <translation>全フェーズを表示</translation>
     </message>
     <message>
       <source>Page size</source>
@@ -28661,6 +28737,14 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source> %1's outages are mostly %2 (%3 of its own downtime).</source>
       <translation> %1 の停止事象の大半は%2です（自身のダウンタイムの %3）。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases. %1</source>
+      <translation>ミッションフェーズに達した実行はありません。%1</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases. %1</source>
+      <translation>ミッション外のフェーズに達した実行はありません。%1</translation>
     </message>
     <message>
       <source>No down time was recorded in %1 runs (the model has no run length, so a failure takes no time).</source>

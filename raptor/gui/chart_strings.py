@@ -4,6 +4,7 @@ Kept free of Qt so `raptor.gui.i18n` can read it."""
 from __future__ import annotations
 
 from raptor.api import phase_scope
+from raptor.api.insight.drivers import CARRIED_NOTES, RAN_ON_NOTES
 
 #: Sources the catalogue scan cannot see (they are built in `raptor.api`).
 #: Titles first, then the pieces a subtitle is made of.
@@ -289,6 +290,9 @@ CAPTIONS: dict[str, str] = {
     "%1 causes the largest share (%2).": "dd",
     "%1 of the downtime was started by no single element.": "d",
     "No single element is behind the downtime.": "",
+    "No single element is behind the lost capacity: it comes from changes no "
+    "one element started.": "",
+    "No capacity was lost in these runs, so there is nothing to show.": "",
     "No element inside %1 caused downtime.": "d",
     "Inside %1: %2 is the largest part (%3).": "ddd",
     "%1 has no downtime below it in this run.": "d",
@@ -461,15 +465,15 @@ SCOPED_CAPTIONS: dict[str, str] = {
            (f"%1, a {other} phase holding %2 of all downtime.", "dd"),
            (f"%1, {other} phases holding %2 of all downtime.", "dd"),
            (f"the {other} phases holding %1 of all downtime.", "d"))},
-    # the same text as `raptor.api.insight.drivers.CARRIED_NOTES`
-    **{text.replace("%2", other): "d"
-       for _scope, other in _SCOPES for text in (
-           "%1 of this downtime is in outages that began in a %2 phase: their "
-           "paths start where these phases begin, and they are not counted as "
-           "outages here.",
-           "%1 of this downtime is in outages that began in a %2 phase: they "
-           "are left out, and an outage that runs on into one counts only its "
-           "time here.",
-           "%1 of this downtime is in outages that began in a %2 phase, so a "
-           "length here is the time down per outage started.")},
+    **dict.fromkeys((*CARRIED_NOTES.values(), *RAN_ON_NOTES.values()), "d"),
+    # `charts.nothing_down`, when it was down or never came that far
+    **{text: kinds for scope, other in _SCOPES for text, kinds in (
+        (f"No outage started in the {scope} phases in %1: the downtime there "
+         f"is in outages that began in a {other} phase.", "c"),
+        (f"No outage started in the {scope} phases: the downtime there is in "
+         f"outages that began in a {other} phase.", ""),
+        (f"No run reached the {scope} phases, so there is nothing to show.",
+         ""),
+        # `drivers.caption`
+        (f"No run reached the {scope} phases.", ""))},
 }

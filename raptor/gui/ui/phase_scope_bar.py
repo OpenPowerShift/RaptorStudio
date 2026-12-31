@@ -34,6 +34,7 @@ class PhaseScopeBar(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("PhaseScopeBar")
+        self.setAccessibleName("Phases")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(SPACING["md"], SPACING["xs"], SPACING["md"], SPACING["xs"])

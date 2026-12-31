@@ -3449,8 +3449,10 @@ phases only. An outage is counted in the phase it starts in and its time
 in the phases it lasts through, so the two scopes add up to `all`.
 `phase_scope` gives `phases` and `excluded` (the phase names),
 `excluded_share` (the share of all downtime left out), `availability`
-in these phases and `carried_share` (the share of this scope's downtime
-in outages that began in the other kind of phase).
+in these phases, `ran_on_share` (the part of the length of the outages
+that began here spent in the other kind of phase) and `carried_share`
+(the share of this scope's downtime in outages that began in the other
+kind of phase).
 
 When the top driver was mostly still down when its runs ended, the
 caption says why when the run's model is open (its spare pool ran out,

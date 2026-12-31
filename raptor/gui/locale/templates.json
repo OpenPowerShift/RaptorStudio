@@ -1014,6 +1014,8 @@
 "No problems stop a run, %1. Click for the list (F7)": [],
 "No recent file matches “%1”.": [],
 "No rows match the selected filter/search for this run (%1 total events). Clear the search or choose All rows to see them.": [],
+"No run reached the mission phases. %1": [],
+"No run reached the non-mission phases. %1": [],
 "No stream pairs left: %1": [],
 "No system downtime in the mission phases in %1 runs. %2": [],
 "No system downtime in the non-mission phases in %1 runs. %2": [],

@@ -25,7 +25,7 @@ from raptor.api import phase_scope, run_needs
 from raptor.api.insight.anatomy import Cell, icicle
 from raptor.api.insight.attribution import CAUSE_LABELS, CAUSES
 from raptor.api.insight.drivers import (
-    CARRIED_FLOOR, CARRIED_NOTES, NoAttribution, caption, scope_note, scope_of, scoped, top)
+    NoAttribution, caption, carried_parts, not_reached, scope_note, scope_of, scoped, top)
 from raptor.api.insight.periods import singular
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import TYPE, active_colour, px
@@ -668,13 +668,9 @@ class DriversChart(QWidget):
         x0, w, fm = self._x0, self._w, self._fm
         says = i18n.tr("Left to right: what started an outage, then what kept "
                        "the system down. Height is the share of downtime.")
-        found = (self._attribution or {}).get("phase_scope") or {}
-        carried = float(found.get("carried_share") or 0.0)
-        if carried >= CARRIED_FLOOR:
-            other = ("non-mission" if found["scope"] == phase_scope.MISSION
-                     else "mission")
-            says += i18n.sentence_gap() + i18n.tr(
-                CARRIED_NOTES["paths", other]).replace("%1", _pct(carried))
+        found = (self._attribution or {}).get("phase_scope")
+        for text, share in carried_parts(found) if found else ():
+            says += i18n.sentence_gap() + i18n.tr(text).replace("%1", share)
         y = self._heading(p, y, "anatomy", i18n.tr("How the outages unfold"),
                           says)
         # As tall as its paths need: two of them filled a third of a page.
@@ -895,6 +891,8 @@ class DriversPage(QWidget):
                         "are worked out as each run finishes and fill in "
                         "here during the run.")
                 if waiting else EMPTY_TEXT)
+        elif not_reached(attribution):
+            self.caption.setText(words["not_reached"])
         elif not has_outages and not has_capacity:
             self.caption.setText(i18n.translate_source(
                 words.get("none", NO_OUTAGE_TEXT)).format(runs=attribution["runs"]))

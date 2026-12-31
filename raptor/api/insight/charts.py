@@ -16,7 +16,7 @@ import math
 import itertools
 
 from dataclasses import asdict, dataclass, field, replace
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from raptor.api.insight import cost_series
@@ -137,14 +137,18 @@ def _pareto_caption(rows: list[dict], attribution: dict,
     return lead
 
 
+#: Capacity was lost, and none of it to an element that was down.
+_NO_ELEMENT_LOSES = ("No single element is behind the lost capacity: it comes "
+                     "from changes no one element started.")
+
+
 def _capacity_caption(rows: list[dict], attribution: dict,
                       complete: bool = True) -> str:
     if not rows:
         return _no_capacity(attribution)
     named = [r for r in rows if r.get("name") not in _NOT_A_CAUSE]
     if not named:
-        return ("No single element is behind the lost capacity: it comes from "
-                "changes no one element started.")
+        return _NO_ELEMENT_LOSES
     caption = _lead([(r["name"], float(r["share"]["mean"] or 0),
                       r["share"].get("sem")) for r in named],
                     lambda name, value: f"{name} loses the largest share of "
@@ -166,7 +170,10 @@ def _capacity_caption(rows: list[dict], attribution: dict,
 def _no_capacity(attribution: dict[str, Any]) -> str:
     """Why a lost-capacity chart is empty: nothing was lost, or the analysis
     was not made. "Needs capacity analysis" was said with it ticked."""
-    if attribution.get("capacity"):
+    capacity = attribution.get("capacity")
+    if capacity and float((capacity.get("lost_energy") or {}).get("mean") or 0.0) > 0:
+        return _NO_ELEMENT_LOSES
+    if capacity:
         return "No capacity was lost in these runs, so there is nothing to show."
     return _needs("capacity")
 
@@ -185,9 +192,24 @@ def _quantity(value: float, unit: str = "") -> str:
 def nothing_down(attribution: dict[str, Any]) -> str:
     """The one sentence every downtime chart gives when the system never
     went down: three charts said three different things ("No system
-    outage.", "No loss to attribute.", "No outage sequences recorded.")."""
+    outage.", "No loss to attribute.", "No outage sequences recorded."). Over
+    one kind of phase it can have been down and yet no outage have begun
+    there, or no run have come that far."""
+    from raptor.api import phase_scope as phase_scopes
+    from raptor.api.insight import drivers
     runs = int(attribution.get("runs") or 0)
     where = f" in {runs_text(runs)}" if runs else ""
+    scope = drivers.scope_of(attribution)
+    if scope != phase_scopes.ALL:
+        other = (phase_scopes.NON_MISSION if scope == phase_scopes.MISSION
+                 else phase_scopes.MISSION)
+        if drivers.not_reached(attribution):
+            return f"No run reached the {scope} phases, so there is nothing to show."
+        red = ((attribution.get("system") or {}).get("red_time") or {}).get("mean")
+        if red:
+            return (f"No outage started in the {scope} phases{where}: the "
+                    "downtime there is in outages that began in a "
+                    f"{other} phase.")
     return f"The system never went down{where}, so there is nothing to show."
 
 
@@ -203,6 +225,8 @@ def cut_note(shown: int, total: int, rest: float | None = None) -> str:
 
 
 def _with_note(subtitle: str, note: str) -> str:
+    if not subtitle:
+        return note
     return f"{subtitle} ({note})" if note else subtitle
 
 
@@ -1641,7 +1665,7 @@ def capacity_vs_downtime(attribution: dict[str, Any],
         marks=[{"kind": "diagonal"}],
         caption=(("Points above the diagonal are understated by availability "
                   "alone." if points else _no_capacity(attribution))
-                 + ("" if not lost else
+                 + ("" if not points else
                     (f" {pct(sum(share for name, share in lost.items() if name in _NOT_A_CAUSE))}"
                      " of the lost flow is not attributed to a single element."
                      if any(name in _NOT_A_CAUSE for name in lost) else ""))),
@@ -3869,7 +3893,8 @@ def chart_named(name: str, *, currency: str | None = None,
 
     `phase_scope="mission"` or `"non-mission"` draws it over those phases
     alone (`PHASE_SCOPE_CHARTS`), with what was left out stated in the
-    caption; "all" (or None) is every phase."""
+    caption, a `baseline` cut to the same phases and no target drawn; "all"
+    (or None) is every phase."""
     from raptor.api import phase_scope as phase_scopes
     from raptor.api.insight.axes import currency as _currency
     scope = phase_scopes.normalise(phase_scope)
@@ -3904,6 +3929,14 @@ def _scope_inputs(inputs: dict[str, Any], scope: str) -> dict[str, Any]:
     elif rows:
         # never the whole run's figures under one kind of phase
         inputs["per_run"] = []
+    # a target is on the whole run: it is not judged over some of its phases
+    inputs["target"] = inputs["capacity_target"] = None
+    if (baseline := inputs.get("baseline")) is not None:
+        if not isinstance(baseline, Mapping):
+            raise ValueError("over one kind of phase the baseline must be the "
+                             "other run's whole attribution")
+        inputs["baseline"] = drivers.scoped(
+            dict(baseline), scope).get("hierarchies")
     if found is None:
         raise ValueError(f"scope={scope!r} {phase_scopes.NOT_SPLIT}"
                          if rows and not rows[0].get("has_phases")
@@ -3930,7 +3963,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 surface: str | None = None,
                 hierarchy: int | str | None = None,
                 hierarchies: Sequence[int | str] | None = None,
-                baseline: list[dict[str, Any]] | None = None,
+                baseline: list[dict[str, Any]] | Mapping[str, Any] | None = None,
                 baseline_label: str | None = None,
                 depth: int | None = None,
                 by_hierarchy: bool = True,
@@ -3956,6 +3989,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
     is drawn, its reason as the caption. `surface` ("cli", "mcp", "gui")
     words the how-to for that surface alone.
     """
+    if isinstance(baseline, Mapping):
+        baseline = baseline.get("hierarchies")
     if name not in CHARTS:
         raise ValueError(
             f"unknown chart {name!r}; known charts: {', '.join(sorted(CHARTS))}")
@@ -4160,8 +4195,11 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "cost-annual": lambda: cost_annual(cost_runs, year=a_year()),
         "downtime-waterfall": lambda: downtime_waterfall(
             need_attribution(),
-            measures.availability_ladder(per_run or [])["operational"]["value"]
-            if per_run and row is None else None,
+            None if row is not None else
+            measures.availability_ladder(per_run)["operational"]["value"]
+            if per_run else
+            # over one kind of phase, the attribution has it too
+            ((attribution or {}).get("phase_scope") or {}).get("availability"),
             target if row is None else None,
             ladder=(measures.availability_ladder(per_run or [])
                     if per_run and row is None else None)),

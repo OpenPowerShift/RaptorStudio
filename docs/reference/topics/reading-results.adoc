@@ -435,10 +435,16 @@ The caption names the phases left out and their share of all downtime.
 * *The charts that do not:* those that run along the clock, such as reliability
   over time, availability through a run and the year by year charts; and those
   whose data is not kept by phase, such as cost, component failures, importance
-  and the change against a baseline. In place of the chart, the panel says why.
+  and the change against a baseline. In place of the chart, the panel says why
+  and offers *Show all phases*.
 * An outage that starts in the other kind of phase is not counted, but its time
   in these phases is. Its path is drawn from the point where these phases begin.
   When there is such time, the caption gives its share.
+* An outage that starts here and runs on into the other kind of phase is cut
+  where these phases end. The caption gives the share of the time that is left
+  out.
+* A target is for the whole run, so its line and verdict show only under *All
+  phases*.
 * *Scope* and *Phases* work together: one hierarchy, over the mission phases.
 * A run made before RAPTOR Studio kept these figures must be run again.
 

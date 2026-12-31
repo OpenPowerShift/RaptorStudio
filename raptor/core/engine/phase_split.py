@@ -58,7 +58,8 @@ class PhaseFigures:
     delivered: float | None = None
     capacity: float | None = None
     #: the run could not reach the failure count it was to end on, so its
-    #: mean times are scaled for the last, unfinished period (Raptor 7)
+    #: mean times are scaled for the last, unfinished period (Raptor 7); set
+    #: on the kind of phase that period began in, and on no other
     auto_stopped: bool = False
 
 
@@ -87,6 +88,8 @@ class PhaseSplit:
         self._first_is_mission = first_is_mission
         #: when the run passed from one kind of phase to the other
         self._changes: list[float] = []
+        #: the kind of phase the latest down period began in
+        self._last_outage = MISSION if first_is_mission else NON_MISSION
 
     def _totals(self, state: SystemState, sim_time: float) -> list[float]:
         """The run's totals at `sim_time`, what is under way included."""
@@ -111,7 +114,10 @@ class PhaseSplit:
 
     def _book(self, state: SystemState, sim_time: float) -> None:
         now = self._totals(state, sim_time)
-        figures = self.figures[MISSION if self.mission else NON_MISSION]
+        kind = MISSION if self.mission else NON_MISSION
+        figures = self.figures[kind]
+        if now[_OUTAGES] > self._before[_OUTAGES]:
+            self._last_outage = kind
         for name, value, before in zip(_TOTALS, now, self._before, strict=True):
             held = getattr(figures, name)
             if held is not None:
@@ -129,6 +135,10 @@ class PhaseSplit:
     def close(self, state: SystemState, sim_time: float) -> None:
         """The run has ended."""
         self._book(state, sim_time)
+
+    def stopped_early(self) -> None:
+        """The run ended short of its failure count, in its last down period."""
+        self.figures[self._last_outage].auto_stopped = True
 
     def restart(self) -> None:
         """Statistics start again (`ResetAllStatistics`). Maintenance jobs

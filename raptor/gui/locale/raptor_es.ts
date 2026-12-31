@@ -9563,10 +9563,6 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>El archivo contiene el modelo y los ajustes de ejecución con los que se creó.</translation>
     </message>
     <message>
-      <source>n/a</source>
-      <translation>n/d</translation>
-    </message>
-    <message>
       <source> (mission time)</source>
       <translation> (tiempo de misión)</translation>
     </message>
@@ -9655,10 +9651,6 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>Cada ejecución simuló {time}{unit}.</translation>
     </message>
     <message>
-      <source>It never went fully down in any run.</source>
-      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
-    </message>
-    <message>
       <source>{state}{suffix}: {percent}% of the time</source>
       <translation>{state}{suffix}: {percent}% del tiempo</translation>
     </message>
@@ -9713,6 +9705,10 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>It went fully down {how}{between}.</source>
       <translation>Quedó totalmente inactivo {how}{between}.</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -15439,6 +15435,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>No hay un único elemento detrás de la inactividad.</translation>
     </message>
     <message>
+      <source>No single element is behind the lost capacity: it comes from changes no one element started.</source>
+      <translation>Ningún elemento concreto causa la capacidad perdida: procede de cambios que no inició ningún elemento.</translation>
+    </message>
+    <message>
+      <source>No capacity was lost in these runs, so there is nothing to show.</source>
+      <translation>No se perdió capacidad en estas ejecuciones, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
       <source>No element inside %1 caused downtime.</source>
       <translation>Ningún elemento dentro de %1 causó inactividad.</translation>
     </message>
@@ -16075,28 +16079,76 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Solo fases fuera de misión: excluye las fases de misión con %1 de toda la inactividad.</translation>
     </message>
     <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: se omiten.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+    </message>
+    <message>
       <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
       <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
-      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: se omiten, y de una parada que se prolonga hasta una de ellas solo cuenta el tiempo de aquí.</translation>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: se omiten.</translation>
     </message>
     <message>
       <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
       <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
-      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+      <source>%1 of the time in the outages that began here ran on into a mission phase: their paths end where these phases end.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase de misión: sus recorridos terminan donde terminan estas fases.</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
-      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: se omiten, y de una parada que se prolonga hasta una de ellas solo cuenta el tiempo de aquí.</translation>
+      <source>%1 of the time in the outages that began here ran on into a mission phase, so a length is only the part in these phases.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase de misión, así que una duración es solo la parte en estas fases.</translation>
     </message>
     <message>
-      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
-      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase: their paths end where these phases end.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase fuera de misión: sus recorridos terminan donde terminan estas fases.</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase, so a length is only the part in these phases.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase fuera de misión, así que una duración es solo la parte en estas fases.</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases in %1: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en las fases de misión en %1: la inactividad de esas fases está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en las fases de misión: la inactividad de esas fases está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so there is nothing to show.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases in %1: the downtime there is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en las fases fuera de misión en %1: la inactividad de esas fases está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases: the downtime there is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en las fases fuera de misión: la inactividad de esas fases está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so there is nothing to show.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión.</translation>
     </message>
     <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
@@ -16399,10 +16451,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>No se conservó la cronología de paradas de esta ejecución.</translation>
     </message>
     <message>
-      <source>No capacity was lost in these runs, so there is nothing to show.</source>
-      <translation>No se perdió capacidad en estas ejecuciones, así que no hay nada que mostrar.</translation>
-    </message>
-    <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>No se registró ninguna parada, así que todos los años estuvieron totalmente disponibles: no hay nada que dibujar año a año.</translation>
     </message>
@@ -16545,6 +16593,14 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>El sistema nunca quedó totalmente inactivo en estas fases en ninguna ejecución.</translation>
     </message>
     <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en estas fases en ninguna ejecución: la inactividad de aquí está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so they have no figures.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión, así que no tienen cifras.</translation>
+    </message>
+    <message>
       <source>Each run spent {time}{unit} in the mission phases.</source>
       <translation>Cada ejecución pasó {time}{unit} en las fases de misión.</translation>
     </message>
@@ -16611,6 +16667,14 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation> — más o menos una vez cada {every}{unit} de tiempo operativo en fases fuera de misión</translation>
     </message>
     <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en estas fases en ninguna ejecución: la inactividad de aquí está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so they have no figures.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión, así que no tienen cifras.</translation>
+    </message>
+    <message>
       <source>Each run spent {time}{unit} in the non-mission phases.</source>
       <translation>Cada ejecución pasó {time}{unit} en las fases fuera de misión.</translation>
     </message>
@@ -16673,6 +16737,14 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>Over all phases:</source>
       <translation>En todas las fases:</translation>
+    </message>
+    <message>
+      <source>All phases:</source>
+      <translation>Todas las fases:</translation>
+    </message>
+    <message>
+      <source>The status bar always covers all phases. The Results panel shows the phases chosen there.</source>
+      <translation>La barra de estado siempre abarca todas las fases. El panel de resultados muestra las fases elegidas en él.</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -20565,6 +20637,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>Replace</source>
       <translation>Reemplazar</translation>
+    </message>
+    <message>
+      <source>Show all phases</source>
+      <translation>Mostrar todas las fases</translation>
     </message>
     <message>
       <source>Page size</source>
@@ -28661,6 +28737,14 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source> %1's outages are mostly %2 (%3 of its own downtime).</source>
       <translation> Las paradas de %1 son sobre todo %2 (%3 de su propia inactividad).</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases. %1</source>
+      <translation>Ninguna ejecución llegó a las fases de misión. %1</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases. %1</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión. %1</translation>
     </message>
     <message>
       <source>No down time was recorded in %1 runs (the model has no run length, so a failure takes no time).</source>

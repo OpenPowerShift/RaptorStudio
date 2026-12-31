@@ -158,7 +158,7 @@ class CapacityTracker:
         self.outs: tuple[TrialCapacity, ...] = (self.out,)
         self._scope: str | None = None
         for note in run.notes:
-            self._note(note)
+            self.out.note(note)         # `enter_scope` passes them on
         self.start_stats = max(0.0, float(start_stats))
         self.generated = max(0.0, float(run.generated))
         self.standalone = {k: max(0.0, float(v)) for k, v in run.standalone.items()}
@@ -180,15 +180,11 @@ class CapacityTracker:
             self._delivered = points[self._index][1]
             self._index += 1
         self._marginal_cache: dict[frozenset[Key], float | None] = {}
-        self._no_element_noted = False
         self._last_group: tuple[list[Key], dict[Key, list[Key]],
                                 dict[Key, str]] | None = None
         self._last_keyed_end = -math.inf
         self._pending = 0.0          # a leading sliver waiting for its owner
         self._pending_in: dict[str, float] = {}     # ... by kind of phase
-        self._zero_weight_noted = False
-        self._fallback_noted = False
-        self._marginal_failed = False
 
     # ---- time ------------------------------------------------------------
     def enter_phase(self, name: str | None) -> None:
@@ -207,7 +203,9 @@ class CapacityTracker:
         self.outs = (self.out, self.scopes[kind])
 
     def _note(self, text: str) -> None:
-        for out in (self.out, *self.scopes.values()):
+        """A caveat on the loss being booked, where it is booked: a note on
+        the night's loss is not one on the day's."""
+        for out in self.outs:
             out.note(text)
 
     def advance(self, to: float, down: Mapping[Key, int],
@@ -327,13 +325,11 @@ class CapacityTracker:
             return
         if not keys:
             self._add(SYSTEM_KEY, lost, "other")
-            if not self._no_element_noted:
-                self._note(
-                    "Some flow was lost while no element was down (the "
-                    "generated flow is more than the model can carry with "
-                    "everything up, or a phase or node change); it is shown as "
-                    "'(no single element)'.")
-                self._no_element_noted = True
+            self._note(
+                "Some flow was lost while no element was down (the "
+                "generated flow is more than the model can carry with "
+                "everything up, or a phase or node change); it is shown as "
+                "'(no single element)'.")
             return
         charges, cause_of = self._groups(keys, state)
         master_keys = sorted(charges)
@@ -387,12 +383,10 @@ class CapacityTracker:
         share = lost / len(master_keys)
         for key in master_keys:
             self._add_group(key, share, cause_of[key], charges[key])
-        if not self._zero_weight_noted:
-            self._note(
-                "No element's own failure explains the loss at some instants "
-                "(redundancy still met, or a phase change); it was split "
-                "equally among the elements down then.")
-            self._zero_weight_noted = True
+        self._note(
+            "No element's own failure explains the loss at some instants "
+            "(redundancy still met, or a phase change); it was split "
+            "equally among the elements down then.")
 
     def _cause(self, key: Key, state: Mapping[Key, str]) -> str:
         cause = state.get(key)
@@ -409,21 +403,17 @@ class CapacityTracker:
             restored = down_set - {key}
             delivered = self._evaluate(restored)
             if delivered is None:
-                if not self._marginal_failed:
-                    self._note(
-                        "The marginal rule could not evaluate a multi-element "
-                        "state, so the loss was shared proportionally instead.")
-                    self._marginal_failed = True
+                self._note(
+                    "The marginal rule could not evaluate a multi-element "
+                    "state, so the loss was shared proportionally instead.")
                 return None
             loss_without = max(0.0, self._ceiling - delivered)
             shares[key] = max(0.0, loss_rate - loss_without)
         if sum(shares.values()) <= 0.0:
-            if not self._marginal_failed:
-                self._note(
-                    "Restoring any one down element would not restore flow "
-                    "(a redundancy or a phase limit binds), so the loss was "
-                    "shared proportionally instead.")
-                self._marginal_failed = True
+            self._note(
+                "Restoring any one down element would not restore flow "
+                "(a redundancy or a phase limit binds), so the loss was "
+                "shared proportionally instead.")
             return None
         self._note(
             "Marginal shares answer 'what would fixing this one buy?': "

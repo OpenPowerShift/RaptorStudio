@@ -138,8 +138,7 @@ CARRIED_NOTES = {
         "as outages here.",
     ("lengths", "mission"):
         "%1 of this downtime is in outages that began in a mission phase: "
-        "they are left out, and an outage that runs on into one counts only "
-        "its time here.",
+        "they are left out.",
     ("means", "mission"):
         "%1 of this downtime is in outages that began in a mission phase, so "
         "a length here is the time down per outage started.",
@@ -149,25 +148,55 @@ CARRIED_NOTES = {
         "as outages here.",
     ("lengths", "non-mission"):
         "%1 of this downtime is in outages that began in a non-mission phase: "
-        "they are left out, and an outage that runs on into one counts only "
-        "its time here.",
+        "they are left out.",
     ("means", "non-mission"):
         "%1 of this downtime is in outages that began in a non-mission phase, so "
         "a length here is the time down per outage started.",
 }
 
 
-def carried_note(found: dict[str, Any] | None, about: str = "paths") -> str:
-    """How a scope (its ``phase_scope`` facts) treats the outages that began
-    outside it, for what shows single outages (`CARRIED_NOTES`); empty when
-    there are none to speak of."""
-    share = float((found or {}).get("carried_share") or 0.0)
-    if share < CARRIED_FLOOR:
-        return ""
+#: ... and the outages that began here and ran on into the other kind: "%1"
+#: is the share of their whole length spent there.
+RAN_ON_NOTES = {
+    ("paths", "mission"):
+        "%1 of the time in the outages that began here ran on into a mission "
+        "phase: their paths end where these phases end.",
+    ("lengths", "mission"):
+        "%1 of the time in the outages that began here ran on into a mission "
+        "phase, so a length is only the part in these phases.",
+    ("paths", "non-mission"):
+        "%1 of the time in the outages that began here ran on into a "
+        "non-mission phase: their paths end where these phases end.",
+    ("lengths", "non-mission"):
+        "%1 of the time in the outages that began here ran on into a "
+        "non-mission phase, so a length is only the part in these phases.",
+}
+RAN_ON_NOTES.update({("means", other): RAN_ON_NOTES["lengths", other]
+                     for other in ("mission", "non-mission")})
+
+
+def carried_parts(found: dict[str, Any] | None,
+                  about: str = "paths") -> list[tuple[str, str]]:
+    """How a scope (its ``phase_scope`` facts) treats the outages that cross
+    into or out of it, for what shows single outages: each sentence that
+    applies (`CARRIED_NOTES`, `RAN_ON_NOTES`) with its share."""
+    found = found or {}
     other = (phase_scope.NON_MISSION
-             if (found or {}).get("scope") == phase_scope.MISSION
+             if found.get("scope") == phase_scope.MISSION
              else phase_scope.MISSION)
-    return CARRIED_NOTES[about, other].replace("%1", _pct(share))
+    out = []
+    for key, notes in (("carried_share", CARRIED_NOTES),
+                       ("ran_on_share", RAN_ON_NOTES)):
+        share = float(found.get(key) or 0.0)
+        if share >= CARRIED_FLOOR:
+            out.append((notes[about, other], phase_scope.part_text(share)))
+    return out
+
+
+def carried_note(found: dict[str, Any] | None, about: str = "paths") -> str:
+    """`carried_parts` as text, "" when no outage to speak of crosses."""
+    return " ".join(text.replace("%1", share)
+                    for text, share in carried_parts(found, about))
 
 
 def _pct(x: float | None) -> str:
@@ -211,6 +240,12 @@ def scope_of(attribution: dict[str, Any] | None) -> str:
     """The phase scope an attribution covers."""
     found = (attribution or {}).get("phase_scope")
     return (found.get("scope") or phase_scope.MISSION) if found else phase_scope.ALL
+
+
+def not_reached(attribution: dict[str, Any]) -> bool:
+    """A scope no run spent any time in: every run ended before it."""
+    span = (attribution.get("system") or {}).get("span") or {}
+    return bool(attribution.get("phase_scope")) and span.get("mean") == 0
 
 
 def downtime_of(attribution: dict[str, Any]) -> str:
@@ -321,6 +356,9 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
     drivers = top(attribution, 3)
     if not drivers and attribution.get("phase_scope"):
         inside = scope_of(attribution) == phase_scope.MISSION
+        if not_reached(attribution):
+            return (f"No run reached the {'mission' if inside else 'non-mission'} "
+                    f"phases. {scope_note(attribution)}")
         return (f"No system downtime in the {'mission' if inside else 'non-mission'} phases in "
                 f"{attribution['runs']:,} runs. {scope_note(attribution)}")
     if not drivers:

@@ -40,6 +40,11 @@ OVERVIEW: dict[str, dict[str, str]] = {
         "between": " — roughly once every {every}{unit} of mission-phase "
                    "working time",
         "never": "It never went fully down in these phases in any run.",
+        "none_started": "No outage started in these phases in any run: the "
+                        "downtime here is in outages that began in a "
+                        "non-mission phase.",
+        "not_reached": "No run reached the mission phases, so they have no "
+                       "figures.",
         "time": "Each run spent {time}{unit} in the mission phases.",
     },
     phase_scope.NON_MISSION: {
@@ -71,6 +76,11 @@ OVERVIEW: dict[str, dict[str, str]] = {
         "between": " — roughly once every {every}{unit} of non-mission-phase "
                    "working time",
         "never": "It never went fully down in these phases in any run.",
+        "none_started": "No outage started in these phases in any run: the "
+                        "downtime here is in outages that began in a mission "
+                        "phase.",
+        "not_reached": "No run reached the non-mission phases, so they have "
+                       "no figures.",
         "time": "Each run spent {time}{unit} in the non-mission phases.",
     },
 }
@@ -78,6 +88,7 @@ OVERVIEW: dict[str, dict[str, str]] = {
 #: The Drivers page, per scope, where it says what a share is a share of.
 DRIVERS: dict[str, dict[str, str]] = {
     phase_scope.MISSION: {
+        "not_reached": OVERVIEW[phase_scope.MISSION]["not_reached"],
         "none": "The system was never down in the mission phases, in "
                 "{runs:,} runs, so there is no downtime to explain.",
         "none_capacity": "The system was never down in the mission phases, in "
@@ -92,6 +103,7 @@ DRIVERS: dict[str, dict[str, str]] = {
                   "± 2 standard errors",
     },
     phase_scope.NON_MISSION: {
+        "not_reached": OVERVIEW[phase_scope.NON_MISSION]["not_reached"],
         "none": "The system was never down in the non-mission phases, in "
                 "{runs:,} runs, so there is no downtime to explain.",
         "none_capacity": "The system was never down in the non-mission phases, "
@@ -120,10 +132,15 @@ STORY_ASIDE = ("The target verdict, the main cause of downtime and the "
                "them.")
 #: before the precision line, which always measures the whole run
 PRECISION_ALL = "Over all phases:"
+#: in the status bar, whose readouts follow the run and not the control
+STATUS_ALL = "All phases:"
+STATUS_TIP = ("The status bar always covers all phases. The Results panel "
+              "shows the phases chosen there.")
 
 
 def texts() -> list[str]:
     """Every text above, for the catalogue."""
     held = [text for words in (OVERVIEW, DRIVERS) for scope in words.values()
             for text in scope.values()]
-    return [*held, YEARS, FOLLOWS, ASIDE, STORY_ASIDE, PRECISION_ALL]
+    return [*held, YEARS, FOLLOWS, ASIDE, STORY_ASIDE, PRECISION_ALL,
+            STATUS_ALL, STATUS_TIP]

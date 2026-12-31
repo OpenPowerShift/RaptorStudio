@@ -452,6 +452,13 @@ class ChartGroupOverview(QScrollArea):
         return [view.heading.text() for view in self._sections
                 if view.heading is not None]
 
+    def forget_pictures(self) -> None:
+        """Blank every card: its picture is of something else from now on,
+        not only an older one of the same."""
+        for card in self.cards:
+            if not card.data.missing:
+                card.thumb.set_pixmap(None, "\u2026")
+
     def _refresh_pictures(self) -> None:
         """Show the pictures held for the current width; queue the rest."""
         self._timer.stop()

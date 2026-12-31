@@ -1414,7 +1414,9 @@ def _aggregate_scope(kind: str, trials: list[TrialAttribution],
         kind, phases, red=sum(p.red_time for p in parts),
         span=sum(p.span for p in parts),
         all_red=sum(t.red_time for t in trials),
-        carried=sum(p.carried_red for p in parts))
+        carried=sum(p.carried_red for p in parts),
+        ran_on=sum(t.scopes[_other(kind)].carried_red for t in trials
+                   if _other(kind) in t.scopes))
     return part
 
 
@@ -1486,8 +1488,11 @@ def _other(kind: str) -> str:
 
 def _scope_facts(kind: str, phases: list[dict[str, Any]] | None, *,
                  red: float, span: float, all_red: float,
-                 carried: float) -> dict[str, Any]:
-    """What a scope covers and what it leaves out, beside its figures."""
+                 carried: float, ran_on: float) -> dict[str, Any]:
+    """What a scope covers and what it leaves out, beside its figures.
+    `carried` is its downtime in outages from the other kind of phase, and
+    `ran_on` the downtime there of the outages that began in this one."""
+    own = red - carried + ran_on
     return {
         "scope": kind,
         "phases": sorted({str(p["name"]) for p in _of_kind(phases, kind)}),
@@ -1498,6 +1503,9 @@ def _scope_facts(kind: str, phases: list[dict[str, Any]] | None, *,
         # ... and of its own downtime, the part in outages that began in the
         # other kind of phase, which this scope does not count as outages
         "carried_share": carried / red if red > 0 else 0.0,
+        # of the whole length of the outages that began here, the part spent
+        # in the other kind of phase, which their lengths here leave out
+        "ran_on_share": ran_on / own if own > 0 else 0.0,
     }
 
 
@@ -2466,7 +2474,8 @@ class AttributionFold:
                 kind: {**fold.result(), "phase_scope": _scope_facts(
                     kind, self.phase_model, red=sum(fold.system_red),
                     span=sum(fold.system_span), all_red=sum(self.system_red),
-                    carried=fold.carried_red)}
+                    carried=fold.carried_red,
+                    ran_on=self.scopes[_other(kind)].carried_red)}
                 for kind, fold in self.scopes.items()}
         return result
 

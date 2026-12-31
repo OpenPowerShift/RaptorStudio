@@ -605,10 +605,9 @@ def build_run_report_data(
     mtbe_total = _availability_ratio(total_time, float(state.sys_fail_stat.count)) \
         if state.sys_fail_stat.count > 0 else None
 
+    if state.phase_split is not None and auto_stopped:
+        state.phase_split.stopped_early()
     phase_split = None if state.phase_split is None else state.phase_split.figures
-    if phase_split is not None:
-        for figures in phase_split.values():
-            figures.auto_stopped = auto_stopped
 
     return RunReportData(
         out_of_spares=out_of_spares, phase_split=phase_split,
