@@ -24,7 +24,7 @@ from raptor.core.debug.step_gate import (
     StepGate, begin_fast_handoff, end_fast_handoff)
 from raptor.core.engine.errors import RunAborted
 from raptor.gui import i18n
-from raptor.gui.ui.live_frames import LiveFrames
+from raptor.gui.ui.live_frames import InputHold, LiveFrames, VisibleSteps
 from raptor.gui.ui.window_support import WorkerThread
 
 
@@ -49,6 +49,9 @@ class ForegroundRun:
         self.cap_lines = cap_lines
         self.cost_lines = cost_lines
         self.gate = StepGate()
+        self._steps = VisibleSteps()
+        #: parks the worker for the window's own work, while `run` is going
+        self.input_hold: InputHold | None = None
         #: runs finished, and how many of them the window shows
         self.runs_done = 0
         self._runs_shown = 0
@@ -81,9 +84,14 @@ class ForegroundRun:
     def on_event(self, scheduler, system_state, blocks, cap_data=None,
                  model=None) -> None:
         """After every event: note the engine's state for the next picture,
-        then wait out the animation delay."""
+        then wait out the animation delay if the event shows."""
         self._latest = (scheduler, system_state, blocks, cap_data, model)
-        self.gate.pace()
+        if self.gate.delay and self._steps.shows(
+                scheduler.time, blocks, model=model,
+                system_state=system_state, cap_data=cap_data):
+            self.gate.pace()
+        else:
+            self.gate.checkpoint()
         if self.stopping():
             raise RunAborted()
 
@@ -163,9 +171,12 @@ class ForegroundRun:
         except BaseException:
             end_fast_handoff()
             raise
+        self.input_hold = InputHold(self.gate, frames)
         timer.start(0)
         loop.exec()
         timer.stop()
+        self.input_hold.close()
+        self.input_hold = None
         if not self._ended.is_set():
             # The application is quitting, which ends every event loop.
             self.request_stop()
@@ -191,6 +202,8 @@ class ForegroundRun:
         w = self.window
         if getattr(w, "_sync_stop", False):
             self.request_stop()
+        if self.input_hold is not None:
+            self.input_hold.watch_windows()
         animate = self._animating()
         self.live_view = self.live_view or animate
         self.gate.set_delay(w._effective_event_delay())

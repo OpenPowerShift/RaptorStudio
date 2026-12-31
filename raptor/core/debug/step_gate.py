@@ -112,22 +112,32 @@ class StepGate:
     def parked(self) -> bool:
         return self._parked
 
+    def begin_hold(self, timeout: float | None = None) -> bool:
+        """GUI thread: park the worker until the matching `end_hold`.
+        Returns whether it is parked (or has ended): False when it did not
+        reach a step boundary within `timeout` seconds. It then parks at
+        the next one."""
+        with self._cond:
+            self._holds += 1
+            return self._cond.wait_for(
+                lambda: self._parked or not self._active,
+                self.PARK_TIMEOUT if timeout is None else timeout)
+
+    def end_hold(self) -> None:
+        """GUI thread: give up one `begin_hold`."""
+        with self._cond:
+            self._holds -= 1
+            self._cond.notify_all()
+
     @contextmanager
     def hold(self, timeout: float | None = None) -> Iterator[bool]:
         """GUI thread: keep the worker parked for the body of the block.
-        Yields whether it is parked (or has ended): False when it did not
-        reach a step boundary within `timeout` seconds."""
-        with self._cond:
-            self._holds += 1
-            parked = self._cond.wait_for(
-                lambda: self._parked or not self._active,
-                self.PARK_TIMEOUT if timeout is None else timeout)
+        Yields what `begin_hold` returns."""
+        parked = self.begin_hold(timeout)
         try:
             yield parked
         finally:
-            with self._cond:
-                self._holds -= 1
-                self._cond.notify_all()
+            self.end_hold()
 
 
 #: Interpreter switch interval while a simulation worker runs (seconds).

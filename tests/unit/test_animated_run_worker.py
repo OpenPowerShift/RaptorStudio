@@ -331,6 +331,100 @@ def test_repeated_runs_stopped_at_random_moments(win, qapp):
     assert threading.active_count() <= before + 1, "a worker was left behind"
 
 
+# -- the window's own work ---------------------------------------------------------
+def test_a_click_holds_the_worker_until_its_work_is_done(win):
+    """A click's own work, and what it puts off to the event loop, do not
+    compete with the engine; the engine then goes on."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    win._set_speed(None)
+    win._set_exp_field("trials", 400)
+    seen: dict = {}
+
+    def click(run):
+        view = win._diagram_dock.view.viewport()
+        real = win._diagram_dock.view.mousePressEvent
+
+        def pressed(event):
+            seen["pressed"] = run.gate.parked
+            QTimer.singleShot(0, lambda: seen.update(after=run.gate.parked))
+            real(event)
+
+        win._diagram_dock.view.mousePressEvent = pressed
+        QTest.mouseClick(win.windowHandle(), Qt.MouseButton.LeftButton,
+                         Qt.KeyboardModifier.NoModifier,
+                         view.mapTo(win, QPoint(5, 5)))
+        del win._diagram_dock.view.mousePressEvent
+        QTimer.singleShot(200, lambda: seen.update(holds=run.gate._holds))
+
+    during = _During(win, click)
+    win._on_run()
+    assert during.at is not None
+    assert seen == {"pressed": True, "after": True, "holds": 0}
+    assert len(win._results._report_data) == 400
+
+
+def test_a_level_change_does_not_wait_for_a_busy_worker(win):
+    """Between two runs, or while the reports are built, the worker does not
+    reach a step for a long time."""
+    from types import SimpleNamespace
+
+    from raptor.core.debug.step_gate import StepGate
+    from raptor.gui.ui.live_frames import InputHold, LiveFrames
+    gate = StepGate()
+    hold = InputHold(gate, LiveFrames(win._diagram_dock.view, gate))
+    win._foreground_run = SimpleNamespace(input_hold=hold)
+    started = time.monotonic()
+    try:
+        win._diagram_dock.view.go_home()
+    finally:
+        win._foreground_run = None
+        hold.close()
+    assert time.monotonic() - started < StepGate.PARK_TIMEOUT / 2
+    assert gate._holds == 0
+
+
+def test_steps_that_show_nothing_cost_no_delay(win, qapp):
+    """The first 193 steps of this model are at time 0 and change nothing
+    on screen: at two a second that was a minute and a half."""
+    from raptor.core.fileio.model_file import load_model_file
+    path = "new_docs/models/SolarFarm1.rbds"
+    win._load_into_app(load_model_file(path), path)
+    win._live_sim_action.setChecked(True)
+    win._set_speed(0.5)
+    win._on_step_continue(max_time=1e6)
+    state = win._step_continue_state
+    end = time.monotonic() + 6
+    while not state["t"] and time.monotonic() < end:
+        qapp.processEvents()
+    reached = state["t"]
+    win._step_pause_action.trigger()
+    _wait_for_continue(win, qapp)
+    assert reached > 0
+
+
+def test_visible_steps_are_the_clock_and_the_picture(monkeypatch):
+    from raptor.gui.ui import live_frames
+    picture, looks = [0], []
+    monkeypatch.setattr(live_frames, "_live_state_signature",
+                        lambda *a: (looks.append(1), (picture[0],))[1])
+    steps = live_frames.VisibleSteps()
+
+    def shows(t):
+        return steps.shows(t, [], model=None, system_state=None)
+
+    assert shows(0.0) and not shows(0.0)
+    picture[0] = 1
+    assert shows(0.0)
+    assert not shows(0.0)
+    assert shows(1.0), "the clock moved"
+    picture[0] = 2
+    assert shows(1.0), "changed by the second step of an instant"
+    looks.clear()
+    assert not any(shows(1.0) for _ in range(7000))
+    assert len(looks) < 200, "a long start is not compared step by step"
+
+
 # -- debug Continue --------------------------------------------------------------
 def _continue_time(win, qapp, target: float) -> float:
     """Wall seconds Continue takes to a time limit."""
@@ -345,15 +439,15 @@ def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     win._live_sim_action.setChecked(animate)
     win._set_speed(0.05)
     started = time.monotonic()
-    win._on_step_continue(max_entries=12)
+    win._on_step_continue(max_entries=40)
     words = win.step_status_text()
     _wait_for_continue(win, qapp)
     took = time.monotonic() - started
     assert ("at 20 ev/s" in words) is animate
     if animate:
-        assert took >= 11 * 0.05
+        assert took >= 10 * 0.05
     else:
-        assert took < 11 * 0.05
+        assert took < 10 * 0.05
 
 
 def test_continue_repaints_as_often_as_an_animated_run(win, qapp,

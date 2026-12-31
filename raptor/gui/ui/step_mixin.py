@@ -24,7 +24,7 @@ from raptor.core.debug.step_gate import (
     StepGate, begin_fast_handoff, end_fast_handoff)
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
-from raptor.gui.ui.live_frames import LiveFrames
+from raptor.gui.ui.live_frames import InputHold, LiveFrames, VisibleSteps
 from raptor.gui.ui.window_support import WorkerThread
 
 
@@ -1043,6 +1043,16 @@ class StepMixin(_Base):
                 state, getattr(getattr(s, "cascade", None),
                                "system_state", None), s.time)
 
+        steps = VisibleSteps()
+
+        def pace():
+            # The animation delay, after a step that shows.
+            if gate.delay and steps.shows(
+                    session.time, session.blocks, model=session.model,
+                    system_state=getattr(getattr(session, "cascade", None),
+                                         "system_state", None)):
+                gate.pace()
+
         def worker():
             try:
                 remaining = max_entries
@@ -1053,7 +1063,7 @@ class StepMixin(_Base):
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
                         max_entries=remaining, max_time=max_time,
-                        pace=gate.pace)
+                        pace=pace)
                     result = advance(session, policy, on_step=on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
@@ -1112,6 +1122,7 @@ class StepMixin(_Base):
                 self, "Continue Failed",
                 f"The Continue worker could not start:\n\n{e}")
             return
+        state["input_hold"] = InputHold(gate, state["frames"])
         self._set_continue_poll_interval()
         self._step_continue_timer.start()
 
@@ -1184,15 +1195,13 @@ class StepMixin(_Base):
 
     def _hold_step_worker(self):
         """Pause a running Continue or animated run at its next step for a
-        block of GUI work (a level change); a no-op otherwise."""
+        block of GUI work (a level change) and what it leaves to the event
+        loop (`InputHold`); a no-op otherwise."""
         run = getattr(self, "_foreground_run", None)
-        if run is not None:
-            return run.gate.hold()
         state = self._step_continue_state
-        gate = state.get("gate") if state is not None else None
-        if gate is None or state.get("done"):
-            return contextlib.nullcontext()
-        return gate.hold()
+        hold = (run.input_hold if run is not None
+                else state.get("input_hold") if state is not None else None)
+        return contextlib.nullcontext() if hold is None else hold.during()
 
     def _paint_continue_live_states(self, state: dict) -> None:
         """Repaint the canvas from the running session when a picture is
@@ -1208,6 +1217,28 @@ class StepMixin(_Base):
                     system_state=getattr(getattr(session, "cascade", None),
                                          "system_state", None))
 
+    def _show_continue_clock(self, state: dict, session: Any) -> None:
+        """Where the run stands, as a background run shows it: the run and
+        time move on while Continue runs (Continue Runs crosses runs, which
+        the start message alone never showed)."""
+        run = int(getattr(session, "run_index", 0))
+        key = (run, state.get("t"))
+        if key == state.get("clock_key"):
+            return
+        state["clock_key"] = key
+        self._show_live_status(state)
+        total = max(1, int(getattr(session, "num_runs", 1) or 1))
+        show = getattr(self, "_show_run_clock", None)
+        if show is not None and not state["stop_ev"].is_set():
+            show(getattr(self, "_step_status_text", ""), run + 1, total,
+                 t=float(state.get("t") or 0.0), eta="", eta_short="")
+        if state.get("cross_runs") and total > 1:
+            pct = 100 * run // total
+            self._run_progress.setValue(pct)
+            self._run_progress.setVisible(True)
+            self._run_progress_label.setText(f"{pct}%")
+            self._run_progress_label.setVisible(True)
+
     def _step_continue_poll_tick(self):
         """Present a Continue result on the GUI thread, or refresh its clock
         while the worker is still running."""
@@ -1218,37 +1249,23 @@ class StepMixin(_Base):
         if not state["done"]:
             # Animate and the speed may change while Continue runs.
             state["gate"].set_delay(self._effective_event_delay())
+            state["input_hold"].watch_windows()
             self._set_continue_poll_interval()
             words = self._continue_words()
             if words != state["words"]:
                 state["words"], state["clock_key"] = words, None
                 self._step_status_text = words
-            # Where the run stands, as a background run shows it: the run
-            # and time move on while Continue runs (Continue Runs crosses
-            # runs, which the start message alone never showed).
             session = state.get("session")
-            key = (getattr(session, "run_index", 0), state.get("t"))
             if session is not None:
-                self._paint_continue_live_states(state)
-            if session is not None and key != state.get("clock_key"):
-                state["clock_key"] = key
-                self._show_live_status(state)
-                show = getattr(self, "_show_run_clock", None)
-                if show is not None and not state["stop_ev"].is_set():
-                    show(getattr(self, "_step_status_text", ""),
-                         int(key[0]) + 1,
-                         max(1, int(getattr(session, "num_runs", 1) or 1)),
-                         t=float(state.get("t") or 0.0), eta="",
-                         eta_short="")
-                total = max(1, int(getattr(session, "num_runs", 1) or 1))
-                if state.get("cross_runs") and total > 1:
-                    pct = 100 * int(key[0]) // total
-                    self._run_progress.setValue(pct)
-                    self._run_progress.setVisible(True)
-                    self._run_progress_label.setText(f"{pct}%")
-                    self._run_progress_label.setVisible(True)
+                # Parked for all of it: against a busy worker the status
+                # bar alone took tens of milliseconds.
+                with state["gate"].hold(LiveFrames.PARK_WAIT):
+                    self._paint_continue_live_states(state)
+                    self._show_continue_clock(state, session)
+                    state["frames"].paint_now()
             return
         self._step_continue_timer.stop()
+        state["input_hold"].close()
         if state.get("cross_runs"):
             self._run_progress.setVisible(False)
             self._run_progress_label.setVisible(False)
