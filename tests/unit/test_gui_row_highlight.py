@@ -1,0 +1,475 @@
+"""A table row shows its element on the canvas without selecting it (#859)."""
+from __future__ import annotations
+
+import pytest
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import (
+    QAbstractItemView, QApplication, QLineEdit, QTableWidgetItem,
+)
+
+pytestmark = pytest.mark.gui
+
+MODEL = "new_docs/models/SolarFarm1.rbds"
+STATION, BUS, ARRAY, TRACKER = 106, 23, 24, 54       # Station_06's elements
+DIRECT, VIA_TRACKER = 226, 227                       # links out of the bus
+
+
+@pytest.fixture
+def win():
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.main_window import MainWindow
+    QApplication.instance() or QApplication([])
+    settings.set_value("startup/show_start_page", False)
+    w = MainWindow()
+    w._load_into_app(load_rbds(MODEL), MODEL)
+    w.resize(1400, 900)
+    w.show()
+    QTest.qWait(50)
+    yield w
+    w._dirty = False
+    w.close()
+
+
+@pytest.fixture
+def view(win):
+    v = win._diagram_dock.view
+    v.locate_id("node", BUS)
+    QTest.qWait(50)
+    v.set_node_any_path(BUS, False)          # so that Flow Out has its table
+    win._inspector._tabs.setCurrentIndex(1)
+    QTest.qWait(100)
+    return v
+
+
+def _table(win, name):
+    from raptor.gui.ui.row_highlight import LinkTable
+    return win._inspector.findChild(LinkTable, name)
+
+
+def _click(table, row, col=0):
+    table.scrollToItem(table.item(row, col))
+    QTest.mouseClick(
+        table.viewport(), Qt.MouseButton.LeftButton,
+        pos=table.visualItemRect(table.item(row, col)).center())
+
+
+def _selected(view):
+    return [(type(i).__name__, getattr(i, "_node_id", None))
+            for i in view._scene.selectedItems()]
+
+
+def _row(table, name, col=0):
+    return next(r for r in range(table.rowCount())
+                if table.item(r, col).text() == name)
+
+
+def _picture(view):
+    """What an export draws: the scene, not the view."""
+    from PySide6.QtGui import QImage, QPainter
+    image = QImage(500, 300, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.white)
+    painter = QPainter(image)
+    view._scene.render(painter, QRectF(), view._scene.itemsBoundingRect())
+    painter.end()
+    return image
+
+
+# -- the Inspector's link tables -------------------------------------------
+
+def test_a_flow_row_shows_its_element_and_link(win, view):
+    before, undo = _selected(view), view._stack.count()
+    zoom, dirty = view.transform().m11(), win._dirty
+    table = _table(win, "FlowOutLinks")
+    _click(table, _row(table, "Array_06"))
+    assert view.highlight == ("node", ARRAY, DIRECT)
+    assert table.selectionModel().isRowSelected(_row(table, "Array_06"))
+    assert _selected(view) == before
+    assert view._stack.count() == undo and win._dirty == dirty
+    assert view.transform().m11() == zoom
+
+
+def test_the_link_beside_the_direct_one_is_a_different_highlight(win, view):
+    table = _table(win, "FlowOutLinks")
+    _click(table, _row(table, "Array_06"))
+    direct, _corners = view._highlight_shapes()
+    _click(table, _row(table, "Tracker_06"))
+    assert view.highlight == ("block", TRACKER, VIA_TRACKER)
+    assert view._highlight_shapes()[0].boundingRect() != direct.boundingRect()
+
+
+def test_two_links_between_the_same_elements_are_told_apart(win, view):
+    section = win._rbd.sections["LINK_DATA"]
+    twin = dict(next(r for r in section.rows if int(r["ID"]) == DIRECT),
+                ID=9001)
+    section.rows.append(twin)
+    view._rebuild_scene()
+    view.locate_id("node", BUS)
+    win._inspector.show_node(BUS, view.nodes)
+    table = _table(win, "FlowOutLinks")
+    rows = [r for r in range(table.rowCount())
+            if table.item(r, 0).text() == "Array_06"]
+    assert len(rows) == 2
+    for row in rows:
+        _click(table, row)
+        assert view.highlight.link == table.link_ids[row]
+        assert view._highlight_items[1]._link_num == table.link_ids[row]
+        assert str(table.link_ids[row]) in table.item(row, 0).toolTip()
+        chosen = {i.row() for i in table.selectedItems()}
+        assert chosen == {row}
+
+
+def test_the_arrow_keys_show_rows_and_the_table_keeps_the_focus(win, view):
+    table = _table(win, "FlowInLinks")
+    _click(table, 0)
+    table.setFocus()
+    QTest.keyClick(table, Qt.Key.Key_Down)
+    assert table.currentRow() == 1
+    assert view.highlight.link == table.link_ids[1]
+    if QApplication.focusWidget() is not None:
+        assert QApplication.focusWidget() is table
+
+
+def test_the_standby_rows_show_too(win, view):
+    table = _table(win, "StandbyLinks")
+    win._inspector._tabs.setCurrentIndex(2)
+    QTest.qWait(20)
+    _click(table, 3)
+    assert view.highlight.link == table.link_ids[3]
+    # The same link's row is active in the Capacity table as well.
+    flow = _table(win, "FlowInLinks")
+    assert flow.selectionModel().isRowSelected(3)
+
+
+def test_filling_a_table_shows_nothing(win, view):
+    table = _table(win, "FlowInLinks")
+    table.setCurrentCell(2, 0)               # by the program, not the user
+    assert view.highlight is None
+
+
+def test_go_to_element_selects_it(win, view):
+    from raptor.gui.ui.row_highlight import RowShows
+    table = _table(win, "FlowOutLinks")
+    row = _row(table, "Tracker_06")
+    menu = table.findChild(RowShows).menu(
+        table.visualItemRect(table.item(row, 0)).center())
+    assert [a.text() for a in menu.actions()] == ["Go to element"]
+    menu.actions()[0].trigger()
+    assert view._block_items[TRACKER].isSelected()
+    assert view.highlight is None
+
+
+def test_a_double_click_still_edits_and_the_edit_is_not_interrupted(win, view):
+    table = _table(win, "FlowOutLinks")
+    priority = table.columnCount() - 1
+    item = table.item(0, priority)
+    _click(table, 0, priority)
+    table.editItem(item)
+    editor = table.findChild(QLineEdit)
+    assert editor is not None and view.highlight is not None
+    view.refresh_highlight()
+    assert table.state() == QAbstractItemView.State.EditingState
+    editor.setText("30")
+    QTest.keyClick(editor, Qt.Key.Key_Return)
+    QTest.qWait(80)                          # the Inspector is built again
+    fresh = _table(win, "FlowOutLinks")
+    assert fresh.item(0, priority).text() == "30"
+    assert view.highlight.link == fresh.link_ids[0]
+    assert fresh.selectionModel().isRowSelected(0)
+
+
+def test_rows_still_show_during_a_run_but_do_not_edit(win, view):
+    win._inspector.set_read_only(True)
+    table = _table(win, "FlowInLinks")
+    assert table.isEnabled()
+    assert table.editTriggers() == QAbstractItemView.EditTrigger.NoEditTriggers
+    _click(table, 1)
+    assert view.highlight is not None
+    win._inspector.set_read_only(False)
+    assert table.editTriggers() != QAbstractItemView.EditTrigger.NoEditTriggers
+
+
+# -- when it ends ----------------------------------------------------------
+
+@pytest.fixture
+def shown(win, view):
+    table = _table(win, "FlowOutLinks")
+    _click(table, _row(table, "Tracker_06"))
+    assert view.highlight is not None
+    return view
+
+
+def test_esc_ends_it_and_keeps_the_selection(win, shown):
+    before = _selected(shown)
+    win._handle_escape_activated()
+    assert shown.highlight is None and _selected(shown) == before
+    assert not _table(win, "FlowOutLinks").selectedItems()
+
+
+def test_a_new_selection_ends_it(shown):
+    shown._scene.clearSelection()
+    shown._block_items[TRACKER].setSelected(True)
+    assert shown.highlight is None
+
+
+def test_deleting_the_element_ends_it_and_undo_does_not_bring_it_back(shown):
+    from raptor.gui.ui.diagram_commands import DeleteCmd
+    sections = shown._rbd_ref.sections
+    block = [r for r in sections["BLOCK_DATA"].rows if int(r["ID"]) == TRACKER]
+    links = [r for r in sections["LINK_DATA"].rows
+             if int(r["ID"]) in (VIA_TRACKER, 228)]
+    shown._stack.push(DeleteCmd(shown, block, [], [], links))
+    assert TRACKER not in shown._block_items and shown.highlight is None
+    shown.grab()                             # paints without the lost items
+    shown._stack.undo()
+    assert TRACKER in shown._block_items and shown.highlight is None
+
+
+def test_undoing_a_new_link_ends_its_highlight(shown):
+    link = shown.connect_elements("Node", 22, "Node", ARRAY)
+    assert link and shown.show_highlight("node", 22, link) == "element"
+    shown._stack.undo()
+    assert shown.highlight is None
+
+
+def test_deleting_only_the_link_ends_it(shown):
+    shown._remove_link(VIA_TRACKER)
+    assert shown.highlight is None
+
+
+def test_another_level_or_model_ends_it(win, shown):
+    from raptor.core.fileio.rbds import load_rbds
+    shown.go_home()
+    assert shown.highlight is None
+    assert shown.show_highlight("hier", STATION) == "element"
+    win._load_into_app(load_rbds(MODEL), MODEL)
+    assert shown.highlight is None
+
+
+# -- where it is drawn -----------------------------------------------------
+
+def test_exports_do_not_have_it(shown):
+    with_it = _picture(shown)
+    on_screen = shown.viewport().grab().toImage()
+    shown.clear_highlight()
+    assert _picture(shown) == with_it
+    assert shown.viewport().grab().toImage() != on_screen
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_it_is_a_shape_as_well_as_a_colour(shown, dark):
+    """Brackets on a frame outside the element: not the selection's look, and
+    not told by colour alone."""
+    from raptor.gui.resources.design_tokens import DARK_COLOUR, LIGHT_COLOUR
+    tokens = DARK_COLOUR if dark else LIGHT_COLOUR
+    assert tokens["highlight"] not in (tokens["accent"], tokens["canvas"])
+    outline, corners = shown._highlight_shapes()
+    item = shown._block_items[TRACKER]
+    assert outline.boundingRect().contains(item.sceneBoundingRect())
+    assert corners.elementCount() == 12
+
+
+def test_the_frame_has_a_smallest_size_on_screen(shown):
+    shown.zoom_by(0.05)
+    frame = shown._highlight_frame(shown._block_items[TRACKER])
+    assert frame.width() * shown.transform().m11() >= 25
+
+
+def test_the_frame_leaves_a_node_s_name_readable(win, view):
+    view.show_highlight("node", ARRAY, DIRECT)
+    item = view._node_items[ARRAY]
+    label = item.mapRectToScene(
+        item._name_label.mapRectToParent(item._name_label.boundingRect()))
+    assert view._highlight_frame(item).contains(label)
+
+
+def test_the_view_moves_only_when_the_element_is_out_of_sight(view):
+    def bars():
+        return (view.horizontalScrollBar().value(),
+                view.verticalScrollBar().value())
+    view.zoom_by(4)
+    view.centerOn(view._node_items[ARRAY])
+    zoom, start = view.transform().m11(), bars()
+    view.show_highlight("node", ARRAY)
+    assert bars() == start
+    view.show_highlight("block", 49)
+    assert bars() != start and view.transform().m11() == zoom
+    centre = view.mapFromScene(
+        view._block_items[49].sceneBoundingRect().center())
+    assert view.viewport().rect().contains(centre)
+
+
+def test_an_element_under_the_minimap_is_moved_clear_of_it(view):
+    from PySide6.QtCore import QPoint, QRect
+    minimap = view._minimap
+    view.zoom_by(3)
+    view.centerOn(view._node_items[ARRAY])
+    QTest.qWait(50)
+    minimap.show()
+
+    def corner():
+        return QRect(view.viewport().mapFromGlobal(
+            minimap.mapToGlobal(QPoint(0, 0))), minimap.size())
+
+    def element():
+        return view.mapFromScene(view._highlight_frame(
+            view._node_items[ARRAY])).boundingRect()
+    away = corner().center() - element().center()
+    view.horizontalScrollBar().setValue(
+        view.horizontalScrollBar().value() - away.x())
+    view.verticalScrollBar().setValue(
+        view.verticalScrollBar().value() - away.y())
+    assert corner().intersects(element())
+    view.show_highlight("node", ARRAY)
+    assert not corner().intersects(element())
+
+
+# -- elements on other levels, and hidden ones -----------------------------
+
+def test_an_element_in_a_hierarchy_highlights_the_hierarchy(win, view):
+    view.go_home()
+    win._show_on_canvas("block", TRACKER)
+    assert view._highlight_items[0] is view._hier_items[STATION]
+    assert "Tracker_06 is inside" in win._statusbar.currentMessage()
+    assert view._current_parent == 0
+
+
+def test_an_element_on_a_level_not_shown_says_so(win, view):
+    win._show_on_canvas("block", 4)                      # in Station_01
+    assert view.highlight is None
+    assert "on another level" in win._statusbar.currentMessage()
+    win._show_on_canvas("block", 99999)
+    assert "Couldn't find" in win._statusbar.currentMessage()
+
+
+def test_a_hidden_element_leaves_its_link_highlighted(view):
+    view._block_items[TRACKER].setVisible(False)
+    assert view.show_highlight("block", TRACKER) == ""
+    assert view.highlight is None
+    view.show_highlight("block", TRACKER, VIA_TRACKER)
+    assert view._highlight_items[0] is None
+    assert view._highlight_items[1]._link_num == VIA_TRACKER
+
+
+# -- the other tables ------------------------------------------------------
+
+def test_a_data_tables_click_selects_by_id_and_the_keys_only_show(win, view):
+    names = win._rbd.sections["BLOCK_DATA"].rows
+    for row in names:                                    # two of one name
+        if int(row["ID"]) == 55:
+            row["blockName"] = "Tracker_06"
+    view._rebuild_scene()
+    dock, table = win._data_tables, win._data_tables._blocks_table
+    dock.refresh()
+    row = next(r for r in range(table.rowCount())
+               if table.item(r, 1).text() == "55")
+    dock._goto_clicked_row(table.item(row, 0), "block")
+    assert view._block_items[55].isSelected()
+    table.setCurrentCell(row, 0)
+    QTest.keyClick(table, Qt.Key.Key_Up)
+    assert view.highlight == ("block", TRACKER, None)
+    assert view._block_items[55].isSelected()
+
+
+def test_a_click_in_whole_model_shows_and_stays_on_the_level(win, view):
+    dock, table = win._data_tables, win._data_tables._blocks_table
+    dock._whole_box.setChecked(True)
+    row = _row(table, "Feeder_A")
+    dock._goto_clicked_row(table.item(row, 0), "block")
+    assert view._current_parent == STATION
+    row = _row(table, "Tracker_06")
+    dock._goto_clicked_row(table.item(row, 0), "block")
+    assert view.highlight == ("block", TRACKER, None)
+
+
+def test_a_result_row_shows_a_name_of_any_kind(win, view):
+    win._results.row_shown.emit("element", "Array_06")
+    assert view.highlight == ("node", ARRAY, None)
+    win._results.row_shown.emit("block", "Tracker_06")
+    assert view.highlight == ("block", TRACKER, None)
+    win._results.row_shown.emit("block", "no such block")
+    assert view.highlight is None
+
+
+def test_a_phases_row_shows_its_element(win, view, monkeypatch):
+    from raptor.gui.ui.phasing_dialog import PhasingDialog
+    dialog = PhasingDialog(win)
+    dialog._add_phase()
+    table = dialog._tables["block"]
+    row = next(r for r in range(table.rowCount())
+               if dialog._row_oid(table, r) == TRACKER)
+    table.cellClicked.emit(row, 0)
+    assert view.highlight == ("block", TRACKER, None)
+    offered = []
+    monkeypatch.setattr(dialog, "_exec_cell_menu", lambda menu, _pos:
+                        offered.extend(a.text() for a in menu.actions()))
+    table.scrollToItem(table.item(row, 0))
+    dialog._on_cell_menu(table, "block",
+                         table.visualItemRect(table.item(row, 0)).center())
+    assert offered == ["Go to element"]
+    dialog.reject()
+
+
+def test_a_node_on_another_level_keeps_its_own_k_in_phases(win, view):
+    from raptor.gui.ui.phasing_dialog import PhasingDialog
+    dialog = PhasingDialog(win)
+    here = dialog._own_k(ARRAY)
+    view.go_home()
+    assert ARRAY not in view.nodes
+    assert dialog._own_k(ARRAY) == here >= 1
+    dialog.reject()
+
+
+def test_optimise_maintenance_rows_show_their_block(win, view):
+    from raptor.gui.ui.optimise_dialogs import PmDialog
+    dialog = PmDialog(win)
+    dialog.table.setRowCount(1)
+    dialog.table.setItem(0, 0, QTableWidgetItem("Tracker_06"))
+    dialog.table.cellClicked.emit(0, 0)
+    assert view.highlight == ("block", TRACKER, None)
+    dialog.close()
+
+
+def test_all_items_rows_show_and_go_to_their_element(win):
+    from types import SimpleNamespace
+    from raptor.api.insight.ranking import Column, RankedTable
+    from raptor.gui.ui.ranked_items_dialog import (
+        RankedItemsDialog, _canvas_kind)
+    spec = SimpleNamespace(kind="pareto", provenance={})
+    rows = [{"rank": 1, "name": "Array_06"}, {"rank": 2, "name": "Tracker_06"},
+            {"rank": 3, "name": "Not in a hierarchy"}]
+    for row in rows:
+        row["element_kind"] = _canvas_kind(spec, row)
+    shown, gone = [], []
+    dialog = RankedItemsDialog(
+        RankedTable("t", [Column("rank", "rank", "count"),
+                          Column("name", "name", "text")], rows), win,
+        show_row=lambda *ref: shown.append(ref),
+        go_to=lambda *ref: gone.append(ref))
+    table = dialog.table_widget
+    table.sortItems(0, Qt.SortOrder.DescendingOrder)
+    table.cellClicked.emit(0, 0)                     # not on the canvas
+    table.cellClicked.emit(1, 0)
+    assert shown == [("element", "Tracker_06")]
+    menu = dialog.rows_shown.menu(
+        table.visualItemRect(table.item(1, 0)).center())
+    menu.actions()[0].trigger()
+    assert gone == [("element", "Tracker_06")]
+    spec.provenance["row_kind"] = "phase"
+    assert _canvas_kind(spec, {"name": "Cruise"}) is None
+
+
+def test_the_row_menu_and_tooltip_are_translated(win, view):
+    from raptor.gui import i18n
+    from raptor.gui.ui.row_highlight import RowShows
+    i18n.install(QApplication.instance(), "de")
+    try:
+        win._inspector.show_node(BUS, view.nodes)
+        table = _table(win, "FlowInLinks")
+        assert "Verbindung" in table.item(0, 0).toolTip()
+        menu = table.findChild(RowShows).menu(
+            table.visualItemRect(table.item(0, 0)).center())
+        assert menu.actions()[0].text() == "Zum Element gehen"
+    finally:
+        i18n.install(QApplication.instance(), "en")

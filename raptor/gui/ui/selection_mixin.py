@@ -298,6 +298,53 @@ class SelectionMixin(_Base):
             self._inspector.show_event(event)
         self._select_canvas_item(v._event_items.get(event_id))
 
+    # A table row shows its element with a highlight, which leaves the
+    # selection, and so the Inspector, as they are (`row_highlight`).
+    def _show_on_canvas(self, kind: str, oid: int,
+                        link: int | None = None) -> None:
+        """Highlight the element, and the link, that a table row names."""
+        view = self._diagram_dock.view
+        found = view.show_highlight(kind, oid, link)
+        if found == "element" or (link is not None and view.highlight):
+            return
+        name = view.element_name(kind, oid)
+        if not name:
+            self._statusbar.showMessage(
+                f"Couldn't find {kind} id {oid} on the canvas", 6000)
+        elif found == "inside":
+            self._statusbar.showMessage(
+                f"{name} is inside the highlighted hierarchy. Right-click "
+                "its row to go there.", 6000)
+        else:
+            self._statusbar.showMessage(
+                f"{name} is on another level. Right-click its row to go "
+                "there.", 6000)
+
+    def _show_named_on_canvas(self, kind: str, name: str) -> None:
+        """The same for a result table, whose rows have names, not ids."""
+        view = self._diagram_dock.view
+        for candidate in self._RESULT_KINDS.get(kind, (kind,)):
+            oid = view.element_id(candidate, name)
+            if oid:
+                self._show_on_canvas(candidate, oid)
+                return
+        view.clear_highlight()
+
+    #: What a result row's kind can be on the canvas: a ranking's "element"
+    #: may be any element that can fail.
+    _RESULT_KINDS = {"element": ("block", "event", "node", "hier"),
+                     "hierarchy": ("hier",)}
+
+    def _go_to_element(self, kind: str, oid: int) -> None:
+        """Select a table row's element, opening its level if necessary."""
+        if not self._diagram_dock.view.locate_id(kind, oid,
+                                                 always_centre=False):
+            self._statusbar.showMessage(
+                f"Couldn't find {kind} id {oid} on the canvas", 6000)
+
+    def _on_highlight_changed(self, shown: Any) -> None:
+        self._inspector.mark_shown_link(shown.link if shown else None)
+
     def _on_explorer_sysconfig_selected(self):
         """The Explorer's Project Settings entry opens the dialog."""
         self._open_project_settings()

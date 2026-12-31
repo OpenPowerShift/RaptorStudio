@@ -37,6 +37,7 @@ from raptor.gui.ui.inspector_block_mixin import InspectorBlockMixin
 from raptor.gui.ui.inspector_annotation_mixin import InspectorAnnotationMixin
 from raptor.gui.ui.inspector_node_mixin import InspectorNodeMixin
 
+from raptor.gui.ui.row_highlight import LinkTable
 from raptor.gui.ui.inspector_common import (  # noqa: F401  (names tests and callers import from here)
     RAPTOR7_UNITS,
     COMMENT_COMMIT_DELAY_MS,
@@ -189,6 +190,11 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     #: routed through DiagramView.set_link_flow_field, one undoable
     #: IdCellCmd per commit.
     flow_cell_changed = Signal(int, str, str, str)
+    #: (element kind, element id, link id) -- a row of the Capacity or
+    #: Standby link tables was clicked or moved to: show both on the canvas.
+    link_row_shown = Signal(str, int, int)
+    #: (element kind, element id) -- *Go to element* in such a row's menu.
+    element_go_requested = Signal(str, int)
     #: (node_id, on) -- Advanced tab "Include node analysis information
     #: for this node in the output tables and reports" (repNA column).
     node_report_anal_changed = Signal(int, bool)
@@ -1171,12 +1177,16 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 if page is None:
                     continue
                 for w in page.findChildren(QWidget):
-                    if isinstance(w, self._READ_ONLY_WIDGETS) \
+                    if isinstance(w, LinkTable):
+                        w.set_locked(True)   # its rows still show elements
+                    elif isinstance(w, self._READ_ONLY_WIDGETS) \
                             and w not in prior:
                         prior[w] = w.isEnabled()
                         w.setEnabled(False)
             self._ro_prior = prior
             return
+        for table in self.findChildren(LinkTable):
+            table.set_locked(False)
         if not prior:
             return
         dead = []

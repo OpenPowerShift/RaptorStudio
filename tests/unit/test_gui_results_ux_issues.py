@@ -631,7 +631,7 @@ def test_weak_link_context_menu_selects_row_and_emits_element(rich_dock):
     assert isinstance(menu, QMenu)
     assert table.currentRow() == row
     action = next(a for a in menu.actions()
-                  if a.text() == "Go to selected element")
+                  if a.text() == "Go to element")
     action.trigger()
     name = table.item(row, 0).data(Qt.ItemDataRole.UserRole) or \
         table.item(row, 0).text()
@@ -654,7 +654,7 @@ def test_weak_link_context_menu_uses_the_right_kind_per_table(rich_dock):
         menu = rich_dock._goto_menu_at(table, kind, point)
         assert menu is not None
         next(a for a in menu.actions()
-             if a.text() == "Go to selected element").trigger()
+             if a.text() == "Go to element").trigger()
         assert seen[-1][0] == kind
     assert [k for k, _n in seen] == kinds
 

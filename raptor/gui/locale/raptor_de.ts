@@ -6481,14 +6481,6 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Den vollständigen Text der Systemstatusübersicht kopieren, wie er in das interaktive Protokoll geschrieben wird</translation>
     </message>
     <message>
-      <source>Go to element</source>
-      <translation>Zum Element gehen</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>Dieses Element auf der Zeichenfläche auswählen und bei Bedarf seine Hierarchieebene öffnen</translation>
-    </message>
-    <message>
       <source>SYSTEM</source>
       <translation>SYSTEM</translation>
     </message>
@@ -9939,10 +9931,6 @@ Randknoten mit vollem Fluss zeigen bei Auslastung/Kapazitätsgrad N/A.</translat
       <translation>Kapazität nach Knoten</translation>
     </message>
     <message>
-      <source>Go to selected element</source>
-      <translation>Zum ausgewählten Element</translation>
-    </message>
-    <message>
       <source>Selected elements only</source>
       <translation>Nur ausgewählte Elemente</translation>
     </message>
@@ -11469,8 +11457,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Elemente mit diesem Tag</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>Zum Sortieren auf eine Überschrift klicken. Ein Doppelklick auf ein Element zeigt es auf der Zeichenfläche.</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>Zum Sortieren auf eine Überschrift klicken. Ein Klick auf ein Element zeigt es auf der Zeichenfläche; ein Doppelklick wählt es aus.</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12481,6 +12469,10 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>Umschaltung eingehender Verbindungen</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>Von</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>Berichte</translation>
     </message>
@@ -12515,6 +12507,10 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
     <message>
       <source>Outgoing link priorities</source>
       <translation>Prioritäten der ausgehenden Verbindungen</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>Nach</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -20697,14 +20693,6 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Ein Element kann nicht mit sich selbst verbunden werden — klicken Sie auf ein anderes Ziel</translation>
     </message>
     <message>
-      <source>From</source>
-      <translation>Von</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>Nach</translation>
-    </message>
-    <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
       <translation>Knoten platziert: Ein intakter Eingangspfad genügt (k = 1). Für k-aus-n verbinden Sie die Pfade und legen dann im Inspektor „Erforderlich intakt (k)“ fest.</translation>
     </message>
@@ -22953,6 +22941,14 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Ein Lauf verwendet diese Kerne. Ändern Sie die Anzahl, wenn er beendet ist; sie gilt für den nächsten Lauf.</translation>
     </message>
     <message>
+      <source>Go to element</source>
+      <translation>Zum Element gehen</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>Dieses Element auf der Zeichenfläche auswählen und bei Bedarf seine Hierarchieebene öffnen</translation>
+    </message>
+    <message>
       <source>Refused edit</source>
       <translation>Abgelehnte Bearbeitung</translation>
     </message>
@@ -24929,10 +24925,6 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Zur Ebene gehen: %1 ▸ %2</translation>
     </message>
     <message>
-      <source>Go to %1 on canvas</source>
-      <translation>Auf der Zeichenfläche zu %1 gehen</translation>
-    </message>
-    <message>
       <source>; %1 read-only rows on other levels skipped</source>
       <translation>; %1 schreibgeschützte Zeilen auf anderen Ebenen übersprungen</translation>
     </message>
@@ -26223,6 +26215,10 @@ Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `
       <translation>%1 muss zwischen %2 liegen</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1 (ID %2), Verbindung %3. Klicken zeigt beide auf der Zeichenfläche. Rechtsklick ▸ Zum Element gehen wählt das Element aus.</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>Noch nicht übernommen: %1. %2. Wird übernommen, sobald die anderen Felder es gültig machen.</translation>
     </message>
@@ -27483,6 +27479,14 @@ Importanzmaße sind eingeschaltet: %1, %2 zusätzliche(r) Stapel, %3 insgesamt. 
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
       <translation>%1 Elemente (%2) heißen jetzt „%3“. Das ist zulässig, aber Selektoren, Suchen und Berichte, die den Namen verwenden, treffen auf alle zu.</translation>
+    </message>
+    <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 liegt in der hervorgehobenen Hierarchie. Mit einem Rechtsklick auf die Zeile gelangen Sie dorthin.</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 liegt auf einer anderen Ebene. Mit einem Rechtsklick auf die Zeile gelangen Sie dorthin.</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

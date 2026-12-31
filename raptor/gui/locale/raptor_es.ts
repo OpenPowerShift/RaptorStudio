@@ -6481,14 +6481,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Copiar el texto completo del Resumen del estado del sistema, tal como se escribe en el registro interactivo</translation>
     </message>
     <message>
-      <source>Go to element</source>
-      <translation>Ir al elemento</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>Seleccionar este elemento en el lienzo, entrando en su nivel de jerarquía si hace falta</translation>
-    </message>
-    <message>
       <source>SYSTEM</source>
       <translation>SISTEMA</translation>
     </message>
@@ -9939,10 +9931,6 @@ Los nodos frontera de flujo completo muestran N/A en uso/grado de capacidad.</tr
       <translation>Capacidad por nodo</translation>
     </message>
     <message>
-      <source>Go to selected element</source>
-      <translation>Ir al elemento seleccionado</translation>
-    </message>
-    <message>
       <source>Selected elements only</source>
       <translation>Solo elementos seleccionados</translation>
     </message>
@@ -11469,8 +11457,8 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Elementos con esta etiqueta</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>Haga clic en un encabezado para ordenar. Haga doble clic en un elemento para encontrarlo en el lienzo.</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>Haga clic en un encabezado para ordenar. Haga clic en un elemento para mostrarlo en el lienzo; haga doble clic para seleccionarlo.</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12481,6 +12469,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>Conmutación de los enlaces de entrada</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>Desde</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>Informes</translation>
     </message>
@@ -12515,6 +12507,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
     <message>
       <source>Outgoing link priorities</source>
       <translation>Prioridades de los enlaces de salida</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>Hasta</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -20697,14 +20693,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Un elemento no se puede enlazar consigo mismo; haga clic en otro destino</translation>
     </message>
     <message>
-      <source>From</source>
-      <translation>Desde</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>Hasta</translation>
-    </message>
-    <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
       <translation>Nodo colocado: basta un camino de entrada en buen estado (k = 1). Para k de n, conecte sus caminos y establezca Buenos necesarios (k) en el Inspector.</translation>
     </message>
@@ -22953,6 +22941,14 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Una ejecución está usando estos núcleos. Cambie el número cuando haya terminado; se aplica a la siguiente ejecución.</translation>
     </message>
     <message>
+      <source>Go to element</source>
+      <translation>Ir al elemento</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>Seleccionar este elemento en el lienzo, entrando en su nivel de jerarquía si hace falta</translation>
+    </message>
+    <message>
       <source>Refused edit</source>
       <translation>Edición rechazada</translation>
     </message>
@@ -24929,10 +24925,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Ir al nivel: %1 ▸ %2</translation>
     </message>
     <message>
-      <source>Go to %1 on canvas</source>
-      <translation>Ir a %1 en el lienzo</translation>
-    </message>
-    <message>
       <source>; %1 read-only rows on other levels skipped</source>
       <translation>; se omitieron %1 filas de solo lectura de otros niveles</translation>
     </message>
@@ -26223,6 +26215,10 @@ Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm
       <translation>%1 debe estar entre %2</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1 (ID %2), enlace %3. Haga clic para mostrar ambos en el lienzo. Botón derecho ▸ Ir al elemento selecciona el elemento.</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>Aún no aplicado: %1. %2. Se aplica cuando los demás campos lo hagan válido.</translation>
     </message>
@@ -27483,6 +27479,14 @@ Las medidas de importancia están activadas: %1, %2 lote(s) adicional(es), %3 en
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
       <translation>%1 elementos (%2) se llaman ahora «%3». Está permitido, pero los selectores, búsquedas e informes que usen el nombre los incluirán a todos.</translation>
+    </message>
+    <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 está dentro de la jerarquía resaltada. Haga clic derecho en su fila para ir allí.</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 está en otro nivel. Haga clic derecho en su fila para ir allí.</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

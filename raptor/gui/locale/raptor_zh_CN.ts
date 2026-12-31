@@ -6481,14 +6481,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>复制完整的系统状态摘要文本，与写入交互日志的内容相同</translation>
     </message>
     <message>
-      <source>Go to element</source>
-      <translation>转到元素</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>在画布上选择此元素，必要时进入其层级</translation>
-    </message>
-    <message>
       <source>SYSTEM</source>
       <translation>系统</translation>
     </message>
@@ -9939,10 +9931,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>各节点容量</translation>
     </message>
     <message>
-      <source>Go to selected element</source>
-      <translation>转到所选元素</translation>
-    </message>
-    <message>
       <source>Selected elements only</source>
       <translation>仅所选元素</translation>
     </message>
@@ -11469,8 +11457,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>带有此标签的元素</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>单击标题可排序。双击元素可在画布上找到它。</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>单击标题可排序。单击元素可在画布上显示它；双击可选中它。</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12481,6 +12469,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>入站连接切换</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>从</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>报告</translation>
     </message>
@@ -12515,6 +12507,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Outgoing link priorities</source>
       <translation>出站连接优先级</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>到</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -20697,14 +20693,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>元素不能连接到自身 — 请单击其他目标</translation>
     </message>
     <message>
-      <source>From</source>
-      <translation>从</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>到</translation>
-    </message>
-    <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
       <translation>节点已放置：只需一条良好的输入路径 (k = 1)。如需 n 中取 k，请连接其路径，然后在检查器中设置“所需正常数 (k)”。</translation>
     </message>
@@ -22953,6 +22941,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>某次运行正在使用这些核心。请在其完成后更改数量；更改将应用于下次运行。</translation>
     </message>
     <message>
+      <source>Go to element</source>
+      <translation>转到元素</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>在画布上选择此元素，必要时进入其层级</translation>
+    </message>
+    <message>
       <source>Refused edit</source>
       <translation>被拒绝的编辑</translation>
     </message>
@@ -24929,10 +24925,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>转到级别：%1 ▸ %2</translation>
     </message>
     <message>
-      <source>Go to %1 on canvas</source>
-      <translation>在画布上转到 %1</translation>
-    </message>
-    <message>
       <source>; %1 read-only rows on other levels skipped</source>
       <translation>；已跳过其他级别上的 %1 个只读行</translation>
     </message>
@@ -26223,6 +26215,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1 必须介于 %2 之间</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1（ID %2），连接 %3。单击可在画布上显示两者。右键单击 ▸ 转到元素可选中该元素。</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>尚未应用：%1。%2。其他字段使其有效后即应用。</translation>
     </message>
@@ -27483,6 +27479,14 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
       <translation>现在有 %1 个%2名为“%3”。这是允许的，但使用该名称的选择器、搜索和报告将匹配全部元素。</translation>
+    </message>
+    <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 位于突出显示的层级内。右键单击其所在行可转到该处。</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 位于另一个级别。右键单击其所在行可转到该处。</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

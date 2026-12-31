@@ -6481,14 +6481,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インタラクティブログに書き出されるのと同じ、システム状態概要の全文をコピーします</translation>
     </message>
     <message>
-      <source>Go to element</source>
-      <translation>要素へ移動</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>キャンバス上でこの要素を選択します。必要に応じてその階層レベルに入ります</translation>
-    </message>
-    <message>
       <source>SYSTEM</source>
       <translation>システム</translation>
     </message>
@@ -9939,10 +9931,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>ノード別の容量</translation>
     </message>
     <message>
-      <source>Go to selected element</source>
-      <translation>選択した要素へ移動</translation>
-    </message>
-    <message>
       <source>Selected elements only</source>
       <translation>選択した要素のみ</translation>
     </message>
@@ -11469,8 +11457,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>このタグを持つ要素</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>見出しをクリックすると並べ替えます。要素をダブルクリックすると、キャンバス上でその要素を表示します。</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>見出しをクリックすると並べ替えます。要素をクリックするとキャンバス上に表示し、ダブルクリックすると選択します。</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12481,6 +12469,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>入力リンクの切替</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>始点</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>レポート</translation>
     </message>
@@ -12515,6 +12507,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Outgoing link priorities</source>
       <translation>出力リンクの優先度</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>終点</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -20697,14 +20693,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>要素を自分自身にリンクすることはできません — 別の対象をクリックしてください</translation>
     </message>
     <message>
-      <source>From</source>
-      <translation>始点</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>終点</translation>
-    </message>
-    <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
       <translation>ノードを配置しました：正常な入力経路が 1 本あれば十分です (k = 1)。k-out-of-n にするには、経路を接続してからインスペクタで「必要な正常数 (k)」を設定してください。</translation>
     </message>
@@ -22953,6 +22941,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>実行がこれらのコアを使用中です。完了してから数を変更してください。変更は次の実行に適用されます。</translation>
     </message>
     <message>
+      <source>Go to element</source>
+      <translation>要素へ移動</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>キャンバス上でこの要素を選択します。必要に応じてその階層レベルに入ります</translation>
+    </message>
+    <message>
       <source>Refused edit</source>
       <translation>拒否された編集</translation>
     </message>
@@ -24929,10 +24925,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>レベルへ移動：%1 ▸ %2</translation>
     </message>
     <message>
-      <source>Go to %1 on canvas</source>
-      <translation>キャンバスで %1 へ移動</translation>
-    </message>
-    <message>
       <source>; %1 read-only rows on other levels skipped</source>
       <translation>；他のレベルにある読み取り専用の %1 行をスキップしました</translation>
     </message>
@@ -26223,6 +26215,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1は %2 の間でなければなりません</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1（ID %2）、リンク %3。クリックすると両方をキャンバス上に表示します。右クリック ▸ 要素へ移動で要素を選択します。</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>未適用: %1。%2。他のフィールドが有効になると適用されます。</translation>
     </message>
@@ -27483,6 +27479,14 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
       <translation>%1 個の%2の名前が「%3」になりました。許容されますが、名前を使うセレクタ、検索、レポートはそのすべてに一致します。</translation>
+    </message>
+    <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 は強調表示された階層の中にあります。行を右クリックすると、そこへ移動できます。</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 は別のレベルにあります。行を右クリックすると、そこへ移動できます。</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

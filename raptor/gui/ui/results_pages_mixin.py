@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
 
 from raptor.core.engine import weak_metric
 from raptor.core.engine.reports import flow_loss_across_runs
+from raptor.gui.ui.row_highlight import GO_TEXT, RowShows
 from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 
@@ -91,6 +92,7 @@ class ResultsPagesMixin(_Base):
         _weak_sel_only: Any
         _weak_yr: float
         element_clicked: PySide6.QtCore.SignalInstance
+        row_shown: PySide6.QtCore.SignalInstance
         importance_metric_changed: PySide6.QtCore.SignalInstance
 
     @staticmethod
@@ -412,11 +414,17 @@ class ResultsPagesMixin(_Base):
             self._status_hint_f and self._status_hint_f(
                 "Select a row first")
             return
-        item = table.item(row, 0)
-        if item is not None:
-            # Full name (elision keeps it in UserRole data)
-            name = item.data(Qt.ItemDataRole.UserRole) or item.text()
+        name = self._row_name(table, row)
+        if name:
             self.element_clicked.emit(kind, name)
+
+    @staticmethod
+    def _row_name(table: QTableWidget, row: int) -> str | None:
+        """The element a Weak Link row names (elision keeps the full name in
+        the item's data)."""
+        item = table.item(row, 0)
+        return (item.data(Qt.ItemDataRole.UserRole) or item.text()
+                if item is not None else None)
 
     def _goto_menu_at(self, table: QTableWidget, kind: str, pos):
         """The Weak Link row menu at `pos`, or None on empty space.
@@ -435,7 +443,7 @@ class ResultsPagesMixin(_Base):
         table.setCurrentCell(row, max(index.column(), 0))
         table.selectRow(row)
         menu = QMenu(table)
-        action = menu.addAction("Go to selected element")
+        action = menu.addAction(i18n.tr(GO_TEXT))
         action.triggered.connect(
             lambda _checked=False, t=table, k=kind:
             self._goto_selected_row(t, k))
@@ -450,10 +458,13 @@ class ResultsPagesMixin(_Base):
                 menu.deleteLater()
 
     def attach_goto_menu(self, table: QTableWidget, kind: str) -> None:
-        """Give a Weak Link table a right-click "Go to selected element"
-        action, sharing the double-click signal path (#211)."""
+        """Give a Weak Link table a right-click "Go to element" action,
+        sharing the double-click signal path (#211), and make a click or the
+        arrow keys show the row's element."""
         if getattr(table, "_goto_menu_filter", None) is not None:
             return
+        RowShows(table, lambda row: self._row_name(table, row),
+                 lambda name: self.row_shown.emit(kind, name))
         # Handle the real viewport ContextMenu event: relying only on
         # `customContextMenuRequested` left the menu silent in use.
         table_ref = weakref.ref(table)
