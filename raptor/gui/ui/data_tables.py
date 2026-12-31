@@ -98,11 +98,12 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
     #: Emitted after ANY committed edit so MainWindow can mark dirty.
     model_edited = Signal()
     #: (kind, id) -- select this row's element on the canvas: a click on a
-    #: row of the open level, or *Go to element* in any row's menu. By id,
-    #: because two elements can have one name.
+    #: row of the open level, moving to it with the keyboard, or *Go to
+    #: element* in any row's menu. By id, because two elements can have one
+    #: name.
     element_locate_id_requested = Signal(str, int)
     #: (kind, id) -- show this row's element on the canvas without selecting
-    #: it: the row was moved to with the keyboard, or clicked in Whole model.
+    #: it: the row, in Whole model, is of a level that is not open.
     row_shown = Signal(str, int)
     #: A line for the window's status bar ("Set ... on 12 rows").
     status_message = Signal(str)
@@ -500,14 +501,14 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         self._attach_filters()
         self._tabs.currentChanged.connect(self._on_tab_changed)
 
-        # A click on a row selects its element, so the Inspector follows
-        # the row. The arrow keys only show it (`row_highlight`), as a
-        # click does in Whole model, where the element may be on a level
-        # that is not open.
+        # A click on a row, or moving to it with the keyboard, selects its
+        # element, so the Inspector follows the row. In Whole model a row
+        # of a level that is not open is only shown (`row_highlight`): the
+        # tables never change the level by themselves.
         from PySide6.QtCore import Qt as _Qt
         for table, kind in self._level_tables():
             RowShows(table, partial(self._row_ref, table, kind),
-                     lambda ref: self.row_shown.emit(*ref), clicks=False)
+                     lambda ref: self._follow_row(*ref), clicks=False)
             table.setContextMenuPolicy(_Qt.ContextMenuPolicy.CustomContextMenu)
             table.customContextMenuRequested.connect(
                 lambda pos, t=table, k=kind: self._show_row_context_menu(t, k, pos))
@@ -542,7 +543,9 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "Show the blocks, nodes and events of every hierarchy level, "
             "with a Level column. Rows on the open level stay editable; "
             "rows of other levels are read-only unless Edit all levels is "
-            "ticked (or right-click \u25b8 Go to level).")
+            "ticked (or right-click \u25b8 Go to level). A click on a row of "
+            "the open level selects its element; a row of another level only "
+            "shows where its element is.")
         self._whole_box.toggled.connect(self._on_whole_toggled)
         bar.addSpacing(SPACING["md"])
         bar.addWidget(self._whole_box)
@@ -2020,12 +2023,16 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
 
     def _goto_clicked_row(self, item: QTableWidgetItem, kind: str) -> None:
         ref = self._row_ref(item.tableWidget(), kind, item.row())
-        if ref is None:
-            return
-        if self._whole:
-            self.row_shown.emit(*ref)     # Go to level is explicit
+        if ref is not None:
+            self._follow_row(*ref)
+
+    def _follow_row(self, kind: str, oid: int) -> None:
+        """Select a row's element, or only show it when that would change
+        the level: *Go to level* is explicit."""
+        if self._is_foreign(kind, oid):
+            self.row_shown.emit(kind, oid)
         else:
-            self.element_locate_id_requested.emit(*ref)
+            self.element_locate_id_requested.emit(kind, oid)
 
     def _row_ref(self, table: QTableWidget, kind: str,
                  row: int) -> tuple[str, int] | None:

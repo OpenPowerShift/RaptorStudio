@@ -354,32 +354,50 @@ def test_a_hidden_element_leaves_its_link_highlighted(view):
 
 # -- the other tables ------------------------------------------------------
 
-def test_a_data_tables_click_selects_by_id_and_the_keys_only_show(win, view):
-    names = win._rbd.sections["BLOCK_DATA"].rows
-    for row in names:                                    # two of one name
+def _block_row(table, oid):
+    return next(r for r in range(table.rowCount())
+                if table.item(r, 1).text() == str(oid))
+
+
+def test_a_data_tables_click_selects_by_id(win, view):
+    for row in win._rbd.sections["BLOCK_DATA"].rows:     # two of one name
         if int(row["ID"]) == 55:
             row["blockName"] = "Tracker_06"
     view._rebuild_scene()
     dock, table = win._data_tables, win._data_tables._blocks_table
     dock.refresh()
-    row = next(r for r in range(table.rowCount())
-               if table.item(r, 1).text() == "55")
+    dock._goto_clicked_row(table.item(_block_row(table, 55), 0), "block")
+    assert view._block_items[55].isSelected()
+
+
+def test_the_arrow_keys_in_data_tables_take_the_inspector_along(win, view):
+    dock, table = win._data_tables, win._data_tables._blocks_table
+    dock.refresh()
+    row = _block_row(table, 55)
     dock._goto_clicked_row(table.item(row, 0), "block")
-    assert view._block_items[55].isSelected()
     table.setCurrentCell(row, 0)
-    QTest.keyClick(table, Qt.Key.Key_Up)
-    assert view.highlight == ("block", TRACKER, None)
-    assert view._block_items[55].isSelected()
+    for _step in range(2):
+        QTest.keyClick(table, Qt.Key.Key_Up)
+    oid = int(table.item(row - 2, 1).text())
+    assert view._block_items[oid].isSelected() and view.highlight is None
+    QTest.qWait(250)                         # the Inspector follows later
+    assert win._inspector._current_block_id == oid
+    assert table.currentRow() == row - 2
 
 
-def test_a_click_in_whole_model_shows_and_stays_on_the_level(win, view):
+def test_whole_model_selects_on_the_open_level_and_only_there(win, view):
     dock, table = win._data_tables, win._data_tables._blocks_table
     dock._whole_box.setChecked(True)
-    row = _row(table, "Feeder_A")
+    row = _block_row(table, TRACKER)
     dock._goto_clicked_row(table.item(row, 0), "block")
+    assert view._block_items[TRACKER].isSelected()
+    foreign = _row(table, "Feeder_A")
+    dock._goto_clicked_row(table.item(foreign, 0), "block")
     assert view._current_parent == STATION
-    row = _row(table, "Tracker_06")
-    dock._goto_clicked_row(table.item(row, 0), "block")
+    assert view._block_items[TRACKER].isSelected()
+    view.go_home()
+    dock._goto_clicked_row(table.item(_block_row(table, TRACKER), 0), "block")
+    assert view._current_parent == 0
     assert view.highlight == ("block", TRACKER, None)
 
 
