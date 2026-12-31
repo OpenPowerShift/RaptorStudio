@@ -496,14 +496,31 @@ class LiveLogPanel(QWidget):
         if visible_new:
             self._add_rows(visible_new)
         self._fed = len(lines)
+        self._trim(filtered)
+
+    def _trim(self, filtered: bool) -> None:
+        """Keep the tree bounded: the session still holds every line."""
         extra = self.tree.topLevelItemCount() - ROW_CAP
-        if extra > 0:
+        if extra <= 0:
+            return
+        # Taking the current row makes the next one current. That is not the
+        # user choosing a row, and each one would be located on the canvas.
+        blocker = QSignalBlocker(self.tree)
+        try:
+            current = self.tree.currentItem()
+            if current is not None \
+                    and self.tree.indexOfTopLevelItem(current) < extra:
+                self.tree.setCurrentItem(None)
+                self.tree.clearSelection()
+                self._reading = False
             for _ in range(extra):
                 self.tree.takeTopLevelItem(0)
-            if not filtered:
-                self._cut += extra
-            elif len(self._filter_rows) >= extra:
-                del self._filter_rows[:extra]
+        finally:
+            blocker.unblock()
+        if not filtered:
+            self._cut += extra
+        elif len(self._filter_rows) >= extra:
+            del self._filter_rows[:extra]
 
     def _append_new_lines(self) -> None:  # noqa: C901
         lines = self._current
@@ -512,6 +529,10 @@ class LiveLogPanel(QWidget):
             return
         new = lines[self._fed:]
         if not new:
+            return
+        if len(new) >= ROW_CAP:
+            # A long Continue: no row on screen now would stay.
+            self._show_run(self.current_index)
             return
         filtered = self._is_filtered()
         if not filtered:
@@ -524,15 +545,7 @@ class LiveLogPanel(QWidget):
         if visible_new:
             self._add_rows(visible_new)
         self._fed = len(lines)
-        # Keep the tree bounded: the session still holds every line.
-        extra = self.tree.topLevelItemCount() - ROW_CAP
-        if extra > 0:
-            for _ in range(extra):
-                self.tree.takeTopLevelItem(0)
-            if not filtered:
-                self._cut += extra
-            elif len(self._filter_rows) >= extra:
-                del self._filter_rows[:extra]
+        self._trim(filtered)
         if not filtered:
             self._apply_highlight(self._last_step_rows(len(lines), len(new)))
         elif visible_new:
