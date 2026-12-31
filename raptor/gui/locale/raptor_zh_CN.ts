@@ -866,8 +866,8 @@
       <translation>继续</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>全速继续，直到启用的断点触发（或运行结束）</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>继续，直到启用的断点触发（或运行结束）。“动画”开启时，按“仿真 ▸ 速度”中设置的速度进行；关闭时全速进行</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -882,8 +882,8 @@
       <translation>继续后续运行</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>在本次运行及之后所有运行中继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>在本次运行及之后所有运行中以与“继续”相同的速度继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -1046,8 +1046,8 @@
       <translation>动画</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。“调试 ▸ 继续”也会以动画显示。关闭：全速，运行使用多个核心（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -10231,8 +10231,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>运行到（时间）</translation>
     </message>
     <message>
-      <source>How fast an animated run is drawn. Applies only while Animate is on</source>
-      <translation>动画运行绘制的速度。仅在“动画”开启时适用</translation>
+      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
+      <translation>动画运行或“调试 ▸ 继续”进行的速度。仅在“动画”开启时适用</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -11007,6 +11007,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Continue Failed</source>
       <translation>“继续”失败</translation>
+    </message>
+    <message>
+      <source>Continuing at {speed} ev/s — select Pause to pause</source>
+      <translation>正在以 {speed} 事件/秒继续——选择“暂停”可暂停</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -18673,8 +18677,8 @@ k</translation>
       <translation>继续</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>全速继续，直到启用的断点触发（或运行结束）</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>继续，直到启用的断点触发（或运行结束）。“动画”开启时，按“仿真 ▸ 速度”中设置的速度进行；关闭时全速进行</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
@@ -18685,8 +18689,8 @@ k</translation>
       <translation>继续后续运行</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>在本次运行及之后所有运行中继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>在本次运行及之后所有运行中以与“继续”相同的速度继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
     </message>
     <message>
       <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
@@ -18809,8 +18813,8 @@ k</translation>
       <translation>单步执行时：让本次运行完成，并在下一次运行的第一个变化处停止。后台批次中：放弃当前运行并开始下一次运行</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。关闭：在多个核心上全速运行（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。“调试 ▸ 继续”也会以动画显示。关闭：全速，运行使用多个核心（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
     </message>
     <message>
       <source>Slower</source>

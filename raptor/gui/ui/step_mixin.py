@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 import contextlib
-import threading
 import time
 
 
@@ -25,8 +24,8 @@ from raptor.core.debug.step_gate import (
     StepGate, begin_fast_handoff, end_fast_handoff)
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
-from raptor.gui.ui.window_support import (
-    WorkerThread, _live_state_signature)
+from raptor.gui.ui.live_frames import LiveFrames
+from raptor.gui.ui.window_support import WorkerThread
 
 
 
@@ -116,6 +115,8 @@ class StepMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
+        _STEP_CONTINUE_POLL_MS: int
+        def _effective_event_delay(self) -> float: ...
         _debug_page_index: int
         _breakpoints_active: bool
         _breakpoint_runtime: dict
@@ -957,9 +958,10 @@ class StepMixin(_Base):
                           max_time: float | None = None,
                           cross_runs: bool = False,
                           cross_one: bool = False):
-        """Continue: run the stepped session at full speed until any enabled
-        breakpoint, an optional time/entry limit, the run ends, or Stop is
-        pressed.
+        """Continue: run the stepped session until any enabled breakpoint,
+        an optional time/entry limit, the run ends, or Stop is pressed. With
+        Animate on it runs at the animation speed, drawn as an animated run
+        is; with Animate off it runs at full speed.
 
         The events and condition checks run on a worker thread (the session is
         not thread-safe); the GUI only reads plain state until the worker
@@ -984,10 +986,13 @@ class StepMixin(_Base):
         runtime = self._seed_breakpoint_runtime(plan, session)
         if resumed_run:
             plan.begin_run(session, runtime)
-        stop_ev = threading.Event()
         gate = StepGate()
+        gate.set_delay(self._effective_event_delay())
+        # Setting it also ends an animation delay in progress.
+        stop_ev = gate.stop_event
         state = {
             "gate": gate,
+            "frames": LiveFrames(self._diagram_dock.view, gate),
             "done": False, "error": None, "result": None,
             "t": session.time, "session": session, "stop_ev": stop_ev,
             "discard": False, "discard_message": None,
@@ -1008,7 +1013,8 @@ class StepMixin(_Base):
         if hasattr(self, "_breakpoints_panel"):
             self._breakpoints_panel.clear_stop()
         self._sync_breakpoints_panel()
-        self._step_status(session, tr("Continuing — select Pause to pause"))
+        state["words"] = self._continue_words()
+        self._step_status(session, state["words"])
         outside = []
         check_scope = getattr(self, "_breakpoints_outside_scope", None)
         if check_scope is not None:
@@ -1046,7 +1052,8 @@ class StepMixin(_Base):
                 while True:
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
-                        max_entries=remaining, max_time=max_time)
+                        max_entries=remaining, max_time=max_time,
+                        pace=gate.pace)
                     result = advance(session, policy, on_step=on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
@@ -1105,7 +1112,25 @@ class StepMixin(_Base):
                 self, "Continue Failed",
                 f"The Continue worker could not start:\n\n{e}")
             return
+        self._set_continue_poll_interval()
         self._step_continue_timer.start()
+
+    def _continue_words(self) -> str:
+        """The status bar's words while Continue runs: how fast it goes, as
+        the speed is set on another ribbon tab."""
+        delay = self._effective_event_delay()
+        if not delay:
+            return tr("Continuing — select Pause to pause")
+        return tr("Continuing at {speed} ev/s — select Pause to pause").format(
+            speed=f"{1.0 / delay:g}")
+
+    def _set_continue_poll_interval(self) -> None:
+        """Look at the worker as often as the canvas is drawn."""
+        interval = (int(1000 * LiveFrames.ANIMATED)
+                    if self._live_sim_action.isChecked()
+                    else self._STEP_CONTINUE_POLL_MS)
+        if self._step_continue_timer.interval() != interval:
+            self._step_continue_timer.setInterval(interval)
 
     def _on_step_continue_all(self):
         """Continue across every remaining trial, not just this one."""
@@ -1159,7 +1184,7 @@ class StepMixin(_Base):
 
     def _hold_step_worker(self):
         """Pause a running Continue or animated run at its next step for a
-        block of GUI work (a level change, a repaint); a no-op otherwise."""
+        block of GUI work (a level change); a no-op otherwise."""
         run = getattr(self, "_foreground_run", None)
         if run is not None:
             return run.gate.hold()
@@ -1169,33 +1194,19 @@ class StepMixin(_Base):
             return contextlib.nullcontext()
         return gate.hold()
 
-    #: How often Continue repaints the canvas's live colours (seconds).
-    _CONTINUE_PAINT_INTERVAL = 0.25
-
     def _paint_continue_live_states(self, state: dict) -> None:
-        """Repaint the canvas from the running session, with the worker
-        parked so the picture is one consistent moment. Throttled, and
-        skipped when nothing painted has changed."""
-        now = time.monotonic()
-        if now - state.get("painted_at", 0.0) < self._CONTINUE_PAINT_INTERVAL:
+        """Repaint the canvas from the running session when a picture is
+        due: as smoothly as an animated run with Animate on, now and then
+        with it off (`LiveFrames`)."""
+        session, frames = state.get("session"), state["frames"]
+        if session is None or frames.wait(self._live_sim_action.isChecked()):
             return
-        state["painted_at"] = now
-        session = state.get("session")
-        if session is None:
-            return
-        with self._hold_step_worker():
-            if state.get("done"):
-                return
-            ss = getattr(getattr(session, "cascade", None),
-                         "system_state", None)
-            sig = _live_state_signature(session.blocks, None,
-                                        session.model, ss)
-            if sig == state.get("painted_sig"):
-                return
-            state["painted_sig"] = sig
-            self._diagram_dock.view.update_live_states(
-                session.blocks, model=session.model,
-                phase=getattr(ss, "current_phase", None))
+        with frames.moment() as parked:
+            if parked and not state.get("done"):
+                frames.draw(
+                    session.blocks, model=session.model,
+                    system_state=getattr(getattr(session, "cascade", None),
+                                         "system_state", None))
 
     def _step_continue_poll_tick(self):
         """Present a Continue result on the GUI thread, or refresh its clock
@@ -1205,6 +1216,13 @@ class StepMixin(_Base):
             self._step_continue_timer.stop()
             return
         if not state["done"]:
+            # Animate and the speed may change while Continue runs.
+            state["gate"].set_delay(self._effective_event_delay())
+            self._set_continue_poll_interval()
+            words = self._continue_words()
+            if words != state["words"]:
+                state["words"], state["clock_key"] = words, None
+                self._step_status_text = words
             # Where the run stands, as a background run shows it: the run
             # and time move on while Continue runs (Continue Runs crosses
             # runs, which the start message alone never showed).

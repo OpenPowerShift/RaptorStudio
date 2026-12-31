@@ -866,8 +866,8 @@
       <translation>続行</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>有効なブレークポイントが発生するまで（または実行終了まで）続行します。アニメーションがオンのときは「シミュレーション ▸ 速度」で設定した速度、オフのときはフルスピードです</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -882,8 +882,8 @@
       <translation>実行を続行</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで続行します。「続行」はこの実行の終わりで停止します</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで、「続行」と同じ速度で続行します。「続行」はこの実行の終わりで停止します</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -1046,8 +1046,8 @@
       <translation>アニメーション</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>アニメーション：観察できるクリーンな実行です。1 コアで、各イベントが発生するたびに図を再色分けし、イベントログを結果パネルにストリーミングします。オフ：複数のコア（コアボックス）でフルスピード実行します。セッション間で記憶され、モデルの一部ではありません。</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>アニメーション：観察できるクリーンな実行です。1 コアで、各イベントが発生するたびに図を再色分けし、イベントログを結果パネルにストリーミングします。「デバッグ ▸ 続行」もアニメーション表示されます。オフ：フルスピードで、実行には複数のコア（コアボックス）を使います。セッション間で記憶され、モデルの一部ではありません。</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -10231,8 +10231,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>時刻まで実行</translation>
     </message>
     <message>
-      <source>How fast an animated run is drawn. Applies only while Animate is on</source>
-      <translation>アニメーション実行の描画速度。アニメーションがオンの間のみ適用されます</translation>
+      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
+      <translation>アニメーション実行または「デバッグ ▸ 続行」の進む速度。アニメーションがオンの間のみ適用されます</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -11007,6 +11007,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Continue Failed</source>
       <translation>続行に失敗しました</translation>
+    </message>
+    <message>
+      <source>Continuing at {speed} ev/s — select Pause to pause</source>
+      <translation>{speed} イベント/秒で続行中 — 一時停止するには「一時停止」を選択</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -18673,8 +18677,8 @@ phase</source>
       <translation>続行</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>有効なブレークポイントが発生するまで（または実行終了まで）続行します。アニメーションがオンのときは「シミュレーション ▸ 速度」で設定した速度、オフのときはフルスピードです</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
@@ -18685,8 +18689,8 @@ phase</source>
       <translation>実行を続行</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで続行します。「続行」はこの実行の終わりで停止します</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで、「続行」と同じ速度で続行します。「続行」はこの実行の終わりで停止します</translation>
     </message>
     <message>
       <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
@@ -18809,8 +18813,8 @@ phase</source>
       <translation>ステップ実行中：この実行を完了させ、次の実行の最初の変化で停止します。バックグラウンドバッチでは、現在の実行を中止して次の実行を開始します</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>アニメーション：観察できるクリーンな実行です。1 コアで、各イベントが発生するたびに図を再色分けし、イベントログを結果パネルにストリーミングします。オフ：複数のコア（コアボックス）でフルスピード実行します。セッション間で記憶され、モデルの一部ではありません。</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>アニメーション：観察できるクリーンな実行です。1 コアで、各イベントが発生するたびに図を再色分けし、イベントログを結果パネルにストリーミングします。「デバッグ ▸ 続行」もアニメーション表示されます。オフ：フルスピードで、実行には複数のコア（コアボックス）を使います。セッション間で記憶され、モデルの一部ではありません。</translation>
     </message>
     <message>
       <source>Slower</source>

@@ -526,8 +526,8 @@ class RibbonBuilders(_Base):
         self._speed_action = QAction(
             icons.stopwatch_icon(active_colour()["text"]), "Speed", self)
         self._speed_action.setToolTip(
-            "How fast an animated run is drawn. Applies only while "
-            "Animate is on")
+            "How fast an animated run or Debug ▸ Continue goes. Applies "
+            "only while Animate is on")
         self._speed_action.setMenu(_speed_menu)
         self._speed_btn = group.add_action(self._speed_action)
         self._speed_btn.setAccessibleName("Animation speed")

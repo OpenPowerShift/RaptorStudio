@@ -1061,7 +1061,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Animate",
-   "tooltip": "Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model."
+   "tooltip": "Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug \u25b8 Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model."
   },
   "_lock_positions_action": {
    "checkable": true,
@@ -1665,7 +1665,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "Speed",
-   "tooltip": "How fast an animated run is drawn. Applies only while Animate is on"
+   "tooltip": "How fast an animated run or Debug \u25b8 Continue goes. Applies only while Animate is on"
   },
   "_speed_faster": {
    "checkable": false,
@@ -1759,7 +1759,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Continue",
-   "tooltip": "Continue at full speed until an enabled breakpoint fires (or the run ends)\n\nUnavailable: open or create a model first."
+   "tooltip": "Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate \u25b8 Speed; with it off, at full speed.\n\nUnavailable: open or create a model first."
   },
   "_step_continue_all_action": {
    "checkable": false,
@@ -1769,7 +1769,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Continue Runs",
-   "tooltip": "Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run.\n\nUnavailable: open or create a model first."
+   "tooltip": "Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run.\n\nUnavailable: open or create a model first."
   },
   "_step_continue_limits_action": {
    "checkable": false,

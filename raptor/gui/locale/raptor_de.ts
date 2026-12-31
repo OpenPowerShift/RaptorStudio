@@ -866,8 +866,8 @@
       <translation>Fortsetzen</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>Mit voller Geschwindigkeit fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet)</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>Fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet). Ist „Animieren“ eingeschaltet, mit der unter Simulieren ▸ Geschwindigkeit eingestellten Geschwindigkeit; sonst mit voller Geschwindigkeit</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -882,8 +882,8 @@
       <translation>Läufe fortsetzen</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>Über diesen und alle weiteren Läufe fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der letzte Lauf endet). „Fortsetzen“ hält am Ende dieses Laufs an</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>Über diesen und alle weiteren Läufe fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der letzte Lauf endet), mit derselben Geschwindigkeit wie „Fortsetzen“. „Fortsetzen“ hält am Ende dieses Laufs an</translation>
     </message>
     <message>
       <source>Pause</source>
@@ -1046,8 +1046,8 @@
       <translation>Animieren</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>Animieren: ein sauberer Lauf zum Zusehen -- auf einem Kern, wobei das Diagramm bei jedem Ereignis neu eingefärbt und das Ereignisprotokoll fortlaufend im Ergebnisbereich gezeigt wird. Aus: volle Geschwindigkeit auf mehreren Kernen (Feld „Kerne“). Wird zwischen Sitzungen gemerkt; gehört nicht zum Modell.</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>Animieren: ein sauberer Lauf zum Zusehen -- auf einem Kern, wobei das Diagramm bei jedem Ereignis neu eingefärbt und das Ereignisprotokoll fortlaufend im Ergebnisbereich gezeigt wird. Auch Debuggen ▸ Fortsetzen wird animiert. Aus: volle Geschwindigkeit, bei einem Lauf auf mehreren Kernen (Feld „Kerne“). Wird zwischen Sitzungen gemerkt; gehört nicht zum Modell.</translation>
     </message>
     <message>
       <source>Slower</source>
@@ -10231,8 +10231,8 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Ausführen bis (Zeit)</translation>
     </message>
     <message>
-      <source>How fast an animated run is drawn. Applies only while Animate is on</source>
-      <translation>Wie schnell ein animierter Lauf gezeichnet wird. Gilt nur, solange „Animieren“ eingeschaltet ist</translation>
+      <source>How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on</source>
+      <translation>Wie schnell ein animierter Lauf oder Debuggen ▸ Fortsetzen abläuft. Gilt nur, solange „Animieren“ eingeschaltet ist</translation>
     </message>
     <message>
       <source>Animation speed</source>
@@ -11007,6 +11007,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>Continue Failed</source>
       <translation>Fortsetzen fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Continuing at {speed} ev/s — select Pause to pause</source>
+      <translation>{speed} Ereign./s — zum Anhalten „Pause“ wählen</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -18673,8 +18677,8 @@ Phase</translation>
       <translation>Fortsetzen</translation>
     </message>
     <message>
-      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
-      <translation>Mit voller Geschwindigkeit fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet)</translation>
+      <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
+      <translation>Fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet). Ist „Animieren“ eingeschaltet, mit der unter Simulieren ▸ Geschwindigkeit eingestellten Geschwindigkeit; sonst mit voller Geschwindigkeit</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
@@ -18685,8 +18689,8 @@ Phase</translation>
       <translation>Läufe fortsetzen</translation>
     </message>
     <message>
-      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
-      <translation>Über diesen und alle weiteren Läufe fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der letzte Lauf endet). „Fortsetzen“ hält am Ende dieses Laufs an</translation>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
+      <translation>Über diesen und alle weiteren Läufe fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der letzte Lauf endet), mit derselben Geschwindigkeit wie „Fortsetzen“. „Fortsetzen“ hält am Ende dieses Laufs an</translation>
     </message>
     <message>
       <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
@@ -18809,8 +18813,8 @@ Phase</translation>
       <translation>Bei Schrittausführung: diesen Lauf beenden lassen und bei der ersten Änderung des nächsten Laufs anhalten. In einem Hintergrundstapel: den aktuellen Lauf abbrechen und den nächsten starten</translation>
     </message>
     <message>
-      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
-      <translation>Animieren: ein sauberer Lauf zum Zusehen -- auf einem Kern, wobei das Diagramm bei jedem Ereignis neu eingefärbt und das Ereignisprotokoll fortlaufend im Ergebnisbereich gezeigt wird. Aus: volle Geschwindigkeit auf mehreren Kernen (Feld „Kerne“). Wird zwischen Sitzungen gemerkt; gehört nicht zum Modell.</translation>
+      <source>Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model.</source>
+      <translation>Animieren: ein sauberer Lauf zum Zusehen -- auf einem Kern, wobei das Diagramm bei jedem Ereignis neu eingefärbt und das Ereignisprotokoll fortlaufend im Ergebnisbereich gezeigt wird. Auch Debuggen ▸ Fortsetzen wird animiert. Aus: volle Geschwindigkeit, bei einem Lauf auf mehreren Kernen (Feld „Kerne“). Wird zwischen Sitzungen gemerkt; gehört nicht zum Modell.</translation>
     </message>
     <message>
       <source>Slower</source>
