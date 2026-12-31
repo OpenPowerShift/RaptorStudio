@@ -120,6 +120,9 @@ LIGHT_COLOUR = {
     "maintenance": APPENDIX_D_STATE_COLOURS["maintenance"],
     "idle": APPENDIX_D_STATE_COLOURS["idle"],
     "relationship": "#7454A6",
+    # The outline round the element a table row names. No state, result or
+    # selection colour is a magenta.
+    "highlight": "#B0127B",
     "failed": APPENDIX_D_STATE_COLOURS["repairing"],
     # Traffic-light colours for the RESULTS health bar specifically --
     # deliberate exception to the Appendix D rule: Green/Yellow/Red
@@ -168,6 +171,7 @@ DARK_COLOUR = {
     # tests/unit/test_theme_audit.py holds every coloured token used as
     # text to 4.5:1 on each panel background.
     "relationship": "#9F83CD",
+    "highlight": "#FF7AD1",
     "failed": APPENDIX_D_STATE_COLOURS["repairing"],
     # Same traffic-light exception in dark.
     "result_green": "#34A873",
@@ -214,6 +218,7 @@ HIGH_CONTRAST_LIGHT = {
     "maintenance": "#8A4B00",
     "idle": "#5B2F1A",
     "relationship": "#5B3B8C",
+    "highlight": "#99005F",
     "failed": "#8B0000",
     "result_green": "#166B4A",
     "result_yellow": "#8A5E00",
@@ -248,6 +253,7 @@ HIGH_CONTRAST_DARK = {
     "idle": "#D9A066",
     # The normal dark relationship purple is only 3.3:1 on black.
     "relationship": "#C4A9F0",
+    "highlight": "#FF8FDA",
     "failed": "#FF7777",
     "result_green": "#34A873",
     "result_yellow": "#E6A91A",
