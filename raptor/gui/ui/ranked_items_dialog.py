@@ -27,6 +27,8 @@ from raptor.gui.ui.row_highlight import RowShows
 
 #: On a name cell: "element" or "hierarchy", what the row is on the canvas.
 _KIND_ROLE = Qt.ItemDataRole.UserRole + 1
+#: On a name cell: the name, or the path, that finds it in the model.
+_WHERE_ROLE = Qt.ItemDataRole.UserRole + 2
 
 
 class _SortItem(QTableWidgetItem):
@@ -84,6 +86,10 @@ class RankedItemsDialog(QDialog):
         else:
             text = i18n.tr("%1 items in “%2”. Click a heading to sort.")
         text = text.replace("%1", f"{count:,}").replace("%2", title)
+        if show_row is not None:
+            text += " " + i18n.tr(
+                "Click a row to see it on the canvas; right-click ▸ Go to "
+                "element selects it.")
         if table.note:
             text += " " + i18n.tr(table.note[:1].upper() + table.note[1:] + ".")
         self.summary = QLabel(text)
@@ -142,14 +148,16 @@ class RankedItemsDialog(QDialog):
                                               | Qt.AlignmentFlag.AlignVCenter)
                     if column.key == "name":
                         item.setData(_KIND_ROLE, row.get("element_kind"))
+                        item.setData(_WHERE_ROLE, _where(row))
                     self.table_widget.setItem(r, c, item)
 
     def _row_element(self, row: int) -> tuple[str, str] | None:
-        """(kind, name) of the element or hierarchy in `row`; None for a row
-        that is not on the canvas."""
+        """(kind, name or path) of the element or hierarchy in `row`; None
+        for a row that is not on the canvas."""
         item = self.table_widget.item(row, self._name_column)
         kind = item.data(_KIND_ROLE) if item is not None else None
-        return (kind, item.text()) if item is not None and kind else None
+        return ((kind, item.data(_WHERE_ROLE))
+                if item is not None and kind else None)
 
     def _go(self, ref: tuple[str, str]) -> None:
         """Select the element, and close: this window blocks the canvas."""
@@ -166,6 +174,13 @@ class RankedItemsDialog(QDialog):
         if path := ask_chart_path(self, "Export all items", "all-items",
                                   "CSV", ".csv"):
             try_export(self, path, lambda: self.write_csv(path))
+
+
+def _where(row: dict[str, Any]) -> str:
+    """The row's path when it has one, which tells two elements of one name
+    apart; else its name."""
+    name, path = str(row.get("name") or ""), str(row.get("path") or "")
+    return path if path.endswith(f" > {name}") else name
 
 
 def _canvas_kind(spec: Any, row: dict[str, Any]) -> str | None:

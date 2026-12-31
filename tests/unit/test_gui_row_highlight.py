@@ -436,6 +436,35 @@ def test_a_hidden_element_leaves_its_link_highlighted(view):
     assert view._highlight_items[1]._link_num == VIA_TRACKER
 
 
+def _message(win):
+    return win._statusbar.currentMessage()
+
+
+def test_every_highlight_says_so_and_how_to_end_it(win, view):
+    view.go_home()
+    win._show_on_canvas("block", 4)
+    win._show_on_canvas("hier", STATION)
+    assert "on another level" not in _message(win)
+    assert _message(win).startswith("Showing Station_06. Esc clears it")
+    view.clear_highlight()
+    assert not _message(win)
+
+
+def test_the_message_leaves_esc_to_a_run(win, view, monkeypatch):
+    monkeypatch.setitem(win.__dict__, "_run_in_progress", True)
+    win._run_action.setEnabled(False)
+    assert win._run_owns_escape()
+    win._show_on_canvas("block", TRACKER)
+    assert _message(win).startswith("Showing Tracker_06. Right-click")
+
+
+def test_a_result_name_that_is_not_in_the_model_says_so(win, view):
+    win._show_on_canvas("block", TRACKER)
+    win._show_named_on_canvas("block", "Nowhere")
+    assert view.highlight is None
+    assert _message(win) == "Couldn't find block 'Nowhere' in the model"
+
+
 # -- the other tables ------------------------------------------------------
 
 def _block_row(table, oid):
@@ -492,6 +521,33 @@ def test_a_result_row_shows_a_name_of_any_kind(win, view):
     assert view.highlight == ("block", TRACKER, None)
     win._results.row_shown.emit("block", "no such block")
     assert view.highlight is None
+
+
+@pytest.mark.parametrize("kind", ["block", "element"])
+def test_a_result_row_shows_and_goes_to_the_same_element(win, view, kind):
+    """A hierarchy among a ranking's "elements"."""
+    view.go_home()
+    win._show_named_on_canvas(kind, "Station_06")
+    assert view.highlight == ("hier", STATION, None)
+    if kind == "block":                      # what the charts send for one
+        win._on_result_element_clicked(kind, "Station_06")
+        assert view._hier_items[STATION].isSelected()
+
+
+def test_a_path_tells_two_hierarchies_of_one_name_apart(win, view):
+    rows = {int(r["ID"]): r for r in win._rbd.sections["HIERARCHY_DATA"].rows}
+    rows[107]["hierarchyName"] = "Station_05"
+    inner = view._LOCATE["hier"][1]
+    rows[107][inner] = STATION                      # inside Station_06
+    view.go_home()
+    view._rebuild_scene()
+    assert view.element_id("hier", "Station_05") == 105
+    assert view.element_id("hier", "Station_06 > Station_05") == 107
+    assert view.element_id("block", "Station_06 > Tracker_06") == TRACKER
+    # A place that is no longer there: the name alone.
+    assert view.element_id("hier", "Gone > Station_06") == STATION
+    win._on_result_element_clicked("hierarchy", "Station_06 > Station_05")
+    assert view._current_parent == 107
 
 
 def test_a_tags_row_shows_and_a_double_click_selects(win, view):
@@ -573,7 +629,8 @@ def test_all_items_rows_show_and_go_to_their_element(win):
         RankedItemsDialog, _canvas_kind)
     spec = SimpleNamespace(kind="pareto", provenance={})
     rows = [{"rank": 1, "name": "Array_06"}, {"rank": 2, "name": "Tracker_06"},
-            {"rank": 3, "name": "Not in a hierarchy"}]
+            {"rank": 3, "name": "Not in a hierarchy"},
+            {"rank": 4, "name": "Array_06", "path": "Station_06 > Array_06"}]
     for row in rows:
         row["element_kind"] = _canvas_kind(spec, row)
     shown, gone = [], []
@@ -584,11 +641,14 @@ def test_all_items_rows_show_and_go_to_their_element(win):
         go_to=lambda *ref: gone.append(ref))
     table = dialog.table_widget
     table.sortItems(0, Qt.SortOrder.DescendingOrder)
-    table.cellClicked.emit(0, 0)                     # not on the canvas
-    table.cellClicked.emit(1, 0)
-    assert shown == [("element", "Tracker_06")]
+    table.cellClicked.emit(1, 0)                     # not on the canvas
+    table.cellClicked.emit(2, 0)
+    table.cellClicked.emit(0, 0)
+    assert shown == [("element", "Tracker_06"),
+                     ("element", "Station_06 > Array_06")]
+    assert "Click a row to see it on the canvas" in dialog.summary.text()
     menu = dialog.rows_shown.menu(
-        table.visualItemRect(table.item(1, 0)).center())
+        table.visualItemRect(table.item(2, 0)).center())
     menu.actions()[0].trigger()
     assert gone == [("element", "Tracker_06")]
     spec.provenance["row_kind"] = "phase"

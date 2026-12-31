@@ -4361,8 +4361,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Todo el modelo</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>Mostrar los bloques, nodos y eventos de todos los niveles de jerarquía, con una columna Nivel. Las filas del nivel abierto se pueden editar; las de otros niveles son de solo lectura salvo que se marque Editar todos los niveles (o clic derecho ▸ Ir al nivel).</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>Mostrar los bloques, nodos y eventos de todos los niveles de jerarquía, con una columna Nivel. Las filas del nivel abierto se pueden editar; las de otros niveles son de solo lectura salvo que se marque Editar todos los niveles (o clic derecho ▸ Ir al nivel). Un clic en una fila del nivel abierto selecciona su elemento; una fila de otro nivel solo muestra dónde está su elemento.</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -9285,6 +9285,10 @@ Continue?</source>
     <message>
       <source>%1 items in “%2”. Click a heading to sort.</source>
       <translation>%1 elementos en «%2». Haga clic en un encabezado para ordenar.</translation>
+    </message>
+    <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>Haga clic en una fila para verla en el lienzo; botón derecho ▸ Ir al elemento lo selecciona.</translation>
     </message>
     <message>
       <source>All items: %1</source>
@@ -22221,8 +22225,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos)</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>Elija un modo y HAGA CLIC en las celdas para estamparlo, o use el BOTÓN DERECHO en una celda para cambiar su tipo y el DOBLE CLIC para introducir su estrés/probabilidad/k (todos los valores se validan). Después pulse Aceptar.</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>Elija un modo y HAGA CLIC en las celdas para estamparlo, o use el BOTÓN DERECHO en una celda para cambiar su tipo y el DOBLE CLIC para introducir su estrés/probabilidad/k (todos los valores se validan). Después pulse Aceptar. Un clic también muestra en el lienzo el elemento de la fila.</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -27487,6 +27491,14 @@ Las medidas de importancia están activadas: %1, %2 lote(s) adicional(es), %3 en
     <message>
       <source>%1 is on another level. Right-click its row to go there.</source>
       <translation>%1 está en otro nivel. Haga clic derecho en su fila para ir allí.</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>Se muestra %1. Botón derecho ▸ Ir al elemento lo selecciona.</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>Se muestra %1. Esc quita el resaltado; botón derecho ▸ Ir al elemento lo selecciona.</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

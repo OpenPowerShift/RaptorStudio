@@ -4361,8 +4361,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>モデル全体</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>すべての階層レベルのブロック、ノード、イベントをレベル列付きで表示します。開いているレベルの行は編集可能のままです。他のレベルの行は、「すべてのレベルを編集」がチェックされていない限り読み取り専用です（または右クリック ▸ レベルへ移動）。</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>すべての階層レベルのブロック、ノード、イベントをレベル列付きで表示します。開いているレベルの行は編集可能のままです。他のレベルの行は、「すべてのレベルを編集」がチェックされていない限り読み取り専用です（または右クリック ▸ レベルへ移動）。開いているレベルの行をクリックすると、その要素が選択されます。別のレベルの行では、要素の場所が表示されるだけです。</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -9285,6 +9285,10 @@ Continue?</source>
     <message>
       <source>%1 items in “%2”. Click a heading to sort.</source>
       <translation>「%2」の %1 項目。見出しをクリックすると並べ替えます。</translation>
+    </message>
+    <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>行をクリックするとキャンバス上に表示し、右クリック ▸ 要素へ移動で選択します。</translation>
     </message>
     <message>
       <source>All items: %1</source>
@@ -22221,8 +22225,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、すべての要素）</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>モードを選び、セルをクリックして適用します — セルを右クリックすると種類を変更でき、ダブルクリックするとストレス・確率・k を入力できます（値はすべて検証されます）。最後に OK を押してください。</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>モードを選び、セルをクリックして適用します — セルを右クリックすると種類を変更でき、ダブルクリックするとストレス・確率・k を入力できます（値はすべて検証されます）。最後に OK を押してください。クリックすると、その行の要素もキャンバス上に表示されます。</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -27487,6 +27491,14 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 is on another level. Right-click its row to go there.</source>
       <translation>%1 は別のレベルにあります。行を右クリックすると、そこへ移動できます。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>%1 を表示しています。右クリック ▸ 要素へ移動で選択します。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>%1 を表示しています。Esc で解除し、右クリック ▸ 要素へ移動で選択します。</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>

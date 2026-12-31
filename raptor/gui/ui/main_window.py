@@ -2038,25 +2038,19 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     tr("Logpoint row — open Breakpoints to see its "
                        "condition"), 4000)
             return
+        found = self._find_result(kind, name)
         if kind == "hierarchy":
-            if name in {"(no hierarchy)", "Not in a hierarchy", "other"}:
+            if self._is_remainder(name):
                 return
-            target = name.split(" > ")[-1]
-            found = next((hid for hid, h in v.hiers.items()
-                          if h.name in (name, target)), None)
             if found is not None:
-                v.enter_level(found)
+                v.enter_level(found[1])
                 return
             self._statusbar.showMessage(
                 f"Couldn't find hierarchy '{name}' in the model", 6000)
             return
         if kind not in ("block", "node", "event", "hier"):
             return
-        # A ranking calls every element a block, though a node or an event
-        # can be in it too.
-        kinds = ((kind, "event", "node", "hier") if kind == "block"
-                 else (kind,))
-        if not any(v.locate_element(k, name) for k in kinds):
+        if found is None or not v.locate_id(*found):
             self._statusbar.showMessage(
                 f"Couldn't find {kind} '{name}' in the model", 6000)
 
@@ -2154,6 +2148,19 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         super().keyReleaseEvent(event)
 
+    def _run_owns_escape(self) -> bool:
+        """Whether Esc pauses or stops a run now."""
+        if getattr(self, "_step_finalize_state", None) is not None:
+            return True
+        bg_state = getattr(self, "_bg_state", None)
+        # Run is also disabled with no model open or an invalid one: only a
+        # run that is really going has anything to pause or stop (Esc used
+        # to say "stop requested" with nothing running, and it stayed).
+        running = (bool(bg_state and not bg_state.get("done"))
+                   or getattr(self, "_run_in_progress", False))
+        action = getattr(self, "_run_action", None)
+        return running and action is not None and not action.isEnabled()
+
     def _handle_escape(self) -> bool:
         """Esc routing: first press pauses, second stops. Returns True
         when consumed. During a run: background runs pause on the first
@@ -2173,12 +2180,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return True
         bg_state = getattr(self, "_bg_state", None)
         bg_running = bool(bg_state and not bg_state.get("done"))
-        # Run is also disabled with no model open or an invalid one: only a
-        # run that is really going has anything to pause or stop (Esc used
-        # to say "stop requested" with nothing running, and it stayed).
-        running = bg_running or getattr(self, "_run_in_progress", False)
-        if running and getattr(self, "_run_action", None) is not None and \
-                not self._run_action.isEnabled():
+        if self._run_owns_escape():
             if bg_running:
                 resume_ev = req(bg_state).get("resume_ev")
                 already_paused = (resume_ev is not None

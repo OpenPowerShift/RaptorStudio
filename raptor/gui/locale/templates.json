@@ -1206,6 +1206,8 @@
 201
 ],
 "Showing %1 of %2": [],
+"Showing %1. Esc clears it; right-click ▸ Go to element selects it.": [],
+"Showing %1. Right-click ▸ Go to element selects it.": [],
 "Sim speed: ~%1 events/sec": [],
 "SimStart type %1 is not a Raptor start type (valid: 1 to 6)": [],
 "Size limits: %1 elements and %2 BDD nodes (the BDD is the solver's internal map of which failures bring the system down). Higher limits can make a solve slow.": [],

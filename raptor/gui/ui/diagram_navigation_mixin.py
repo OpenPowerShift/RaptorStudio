@@ -316,7 +316,8 @@ class NavigationMixin(_Base):
 
         For the logs and result tables that name an element without its id.
         Names may repeat: the one on the level on screen comes first (so
-        stepping a hierarchy stays put), then the first in the file."""
+        stepping a hierarchy stays put), then the first in the file. A
+        chart's path, "Plant > Pumps > P1", finds the one at that place."""
         spec = self._LOCATE.get(kind)
         rbd = self._rbd_ref
         if spec is None or rbd is None:
@@ -324,17 +325,36 @@ class NavigationMixin(_Base):
         section, parent_col, _items = spec
         sec = rbd.sections.get(section)
         name_col = self._NAME_COLUMN[section]
-        first = 0
+        *levels, last = name.split(" > ")
+        first = at_path = 0
         for row in (sec.rows if sec is not None else ()):
             oid = _safe_int(row.get("ID"))
             # ID 0 is BLOCK_DATA's column template, not an element, and it
             # is called "unnamed" -- the same as a new model's block.
-            if oid <= 0 or (row.get(name_col) or row.get("Name")) != name:
+            if oid <= 0:
                 continue
-            if _safe_int(row.get(parent_col)) == self._current_parent:
-                return oid
-            first = first or oid
-        return first
+            parent = _safe_int(row.get(parent_col))
+            own = row.get(name_col) or row.get("Name")
+            if own == name:
+                if parent == self._current_parent:
+                    return oid
+                first = first or oid
+            elif (levels and own == last and not at_path
+                    and self._level_names(parent) == levels):
+                at_path = oid
+        if first or at_path or not levels:
+            return first or at_path
+        return self.element_id(kind, last)   # a path from an older run
+
+    def _level_names(self, level: int) -> list[str]:
+        """The names of the hierarchies down to `level`, outermost first."""
+        names: list[str] = []
+        seen: set[int] = set()
+        while level in self.hiers and level not in seen:
+            seen.add(level)                  # guards against a parent loop
+            names.insert(0, self.hiers[level].name)
+            level = self.hiers[level].parent_id
+        return names
 
     def locate_element(self, kind: str, name: str) -> bool:
         """Select `name` (a block, node or event) and centre the view on

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
+from PySide6.QtWidgets import QApplication
+
 
 
 
@@ -41,6 +43,7 @@ class SelectionMixin(_Base):
         _statusbar: PySide6.QtWidgets.QStatusBar
         def _open_project_settings(self) -> None: ...
         def _schedule_view_refresh(self) -> None: ...
+        def _run_owns_escape(self) -> bool: ...
 
     def _queue_inspector_selection(self, kind: str, oid: int) -> None:
         """Queue one Inspector rebuild on the debounce timer (see
@@ -302,38 +305,67 @@ class SelectionMixin(_Base):
     # selection, and so the Inspector, as they are (`row_highlight`).
     def _show_on_canvas(self, kind: str, oid: int,
                         link: int | None = None) -> None:
-        """Highlight the element, and the link, that a table row names."""
+        """Highlight the element, and the link, that a table row names, and
+        say so in the status bar."""
         view = self._diagram_dock.view
         found = view.show_highlight(kind, oid, link)
-        if found == "element" or (link is not None and view.highlight):
-            return
         name = view.element_name(kind, oid)
         if not name:
-            self._statusbar.showMessage(
-                f"Couldn't find {kind} id {oid} on the canvas", 6000)
+            self._say_shown(f"Couldn't find {kind} id {oid} on the canvas")
         elif found == "inside":
-            self._statusbar.showMessage(
+            self._say_shown(
                 f"{name} is inside the highlighted hierarchy. Right-click "
-                "its row to go there.", 6000)
+                "its row to go there.")
+        elif not found and view.highlight is None:
+            self._say_shown(f"{name} is on another level. Right-click its row "
+                            "to go there.")
+        elif self._run_owns_escape() or QApplication.activeModalWidget():
+            # Esc pauses the run, or closes the window with the table.
+            self._say_shown(f"Showing {name}. Right-click ▸ Go to element "
+                            "selects it.")
         else:
-            self._statusbar.showMessage(
-                f"{name} is on another level. Right-click its row to go "
-                "there.", 6000)
+            self._say_shown(f"Showing {name}. Esc clears it; right-click ▸ "
+                            "Go to element selects it.")
+
+    #: The status bar's message about the highlight, as shown.
+    _shown_message = ""
+
+    def _say_shown(self, text: str) -> None:
+        self._statusbar.showMessage(text, 6000)
+        self._shown_message = self._statusbar.currentMessage()
 
     def _show_named_on_canvas(self, kind: str, name: str) -> None:
         """The same for a result table, whose rows have names, not ids."""
+        found = self._find_result(kind, name)
+        if found is not None:
+            self._show_on_canvas(*found)
+            return
+        self._diagram_dock.view.clear_highlight()
+        if not self._is_remainder(name):
+            self._say_shown(f"Couldn't find {kind} '{name}' in the model")
+
+    #: What a result row's kind can be on the canvas. The results call every
+    #: element a block, though an event, a node or a hierarchy can be in a
+    #: ranking too.
+    _RESULT_KINDS = {"block": ("block", "event", "node", "hier"),
+                     "element": ("block", "event", "node", "hier"),
+                     "hierarchy": ("hier",)}
+
+    @staticmethod
+    def _is_remainder(name: str) -> bool:
+        """A row that gathers what has no element of its own."""
+        return name in {"(no hierarchy)", "Not in a hierarchy", "other"}
+
+    def _find_result(self, kind: str, name: str) -> tuple[str, int] | None:
+        """(kind, id) of the element a result row names, for showing it and
+        for going to it alike."""
+        if self._is_remainder(name):
+            return None
         view = self._diagram_dock.view
         for candidate in self._RESULT_KINDS.get(kind, (kind,)):
-            oid = view.element_id(candidate, name)
-            if oid:
-                self._show_on_canvas(candidate, oid)
-                return
-        view.clear_highlight()
-
-    #: What a result row's kind can be on the canvas: a ranking's "element"
-    #: may be any element that can fail.
-    _RESULT_KINDS = {"element": ("block", "event", "node", "hier"),
-                     "hierarchy": ("hier",)}
+            if oid := view.element_id(candidate, name):
+                return candidate, oid
+        return None
 
     def _go_to_element(self, kind: str, oid: int) -> None:
         """Select a table row's element, opening its level if necessary."""
@@ -344,6 +376,9 @@ class SelectionMixin(_Base):
 
     def _on_highlight_changed(self, shown: Any) -> None:
         self._inspector.mark_shown_link(shown.link if shown else None)
+        if (shown is None and self._shown_message
+                and self._statusbar.currentMessage() == self._shown_message):
+            self._statusbar.clearMessage()
 
     def _on_explorer_sysconfig_selected(self):
         """The Explorer's Project Settings entry opens the dialog."""

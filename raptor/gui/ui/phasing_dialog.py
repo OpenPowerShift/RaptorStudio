@@ -911,7 +911,8 @@ class PhasingDialog(QDialog):
         hint = ("Pick a mode, then CLICK cells to stamp it — or "
                 "RIGHT-CLICK a cell to change its type, and "
                 "DOUBLE-CLICK to enter its stress/probability/k (all "
-                "values are validated). Then press OK.")
+                "values are validated). Then press OK. A click also shows "
+                "the row's element on the canvas.")
         hint_lbl = QLabel(hint)
         hint_lbl.setWordWrap(True)
         hint_lbl.setStyleSheet(

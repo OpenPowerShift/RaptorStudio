@@ -4361,8 +4361,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>整个模型</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>显示每个层级的块、节点和事件，并带有“级别”列。当前打开级别的行仍可编辑；其他级别的行为只读，除非勾选“编辑所有级别”（或右键单击 ▸ 转到级别）。</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>显示每个层级的块、节点和事件，并带有“级别”列。当前打开级别的行仍可编辑；其他级别的行为只读，除非勾选“编辑所有级别”（或右键单击 ▸ 转到级别）。单击当前打开级别的行会选中其元素；其他级别的行只显示其元素的位置。</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -9285,6 +9285,10 @@ Continue?</source>
     <message>
       <source>%1 items in “%2”. Click a heading to sort.</source>
       <translation>“%2”中有 %1 个条目。单击标题可排序。</translation>
+    </message>
+    <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>单击一行可在画布上查看；右键单击 ▸ 转到元素可选中它。</translation>
     </message>
     <message>
       <source>All items: %1</source>
@@ -22221,8 +22225,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有元素）</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>选择一种模式，然后单击单元格进行应用 — 或右键单击单元格更改其类型，双击输入其应力/概率/k（所有值都会验证）。然后按“确定”。</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>选择一种模式，然后单击单元格进行应用 — 或右键单击单元格更改其类型，双击输入其应力/概率/k（所有值都会验证）。然后按“确定”。单击还会在画布上显示该行的元素。</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -27487,6 +27491,14 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 is on another level. Right-click its row to go there.</source>
       <translation>%1 位于另一个级别。右键单击其所在行可转到该处。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>正在显示 %1。右键单击 ▸ 转到元素可选中它。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>正在显示 %1。按 Esc 可清除；右键单击 ▸ 转到元素可选中它。</translation>
     </message>
     <message>
       <source>Phase 99/99 · %1</source>
