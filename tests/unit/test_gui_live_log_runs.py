@@ -179,6 +179,28 @@ def test_trimming_old_rows_selects_nothing(window, qapp, monkeypatch, cap):
     assert not chosen and not panel.tree.selectedItems()
 
 
+def test_a_filtered_log_keeps_the_chosen_row_over_a_long_continue(
+        window, qapp, monkeypatch):
+    """Only the new rows that match count towards the cap: a log with room
+    for them was rebuilt, and lost the row the user was reading."""
+    from raptor.gui.ui import live_log_panel
+    from tests.unit.test_gui_step_continue import _wait_for_continue
+    monkeypatch.setattr(live_log_panel, "ROW_CAP", 40)
+    window._focus_event_action.setChecked(False)
+    window._live_sim_action.setChecked(False)
+    window._on_step()
+    panel = window._live_log_panel
+    before = len(window._step_session.logs)
+    panel.search_edit.setText("InitializeStress")
+    row = panel.tree.topLevelItem(0)
+    panel.tree.setCurrentItem(row)
+    window._on_step_continue(max_entries=20)
+    _wait_for_continue(window, qapp)
+    assert len(window._step_session.logs) - before >= 40
+    assert 0 < len(_rows(panel)) < 40
+    assert panel.tree.selectedItems() == [row]
+
+
 def test_the_results_event_log_lists_every_run_so_far(window, qapp):
     window._results.show()
     window._on_step()
