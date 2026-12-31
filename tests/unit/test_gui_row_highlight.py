@@ -506,3 +506,18 @@ def test_the_row_menu_and_tooltip_are_translated(win, view):
         assert menu.actions()[0].text() == "Zum Element gehen"
     finally:
         i18n.install(QApplication.instance(), "en")
+
+
+# -- going to an element by its id -----------------------------------------
+
+def test_focus_on_dependency_goes_to_the_master_not_its_namesake(win, view):
+    """Two blocks have one name: the master is on Home, the other on the open
+    level."""
+    rows = {int(r["ID"]): r for r in win._rbd.sections["BLOCK_DATA"].rows}
+    rows[1]["blockName"] = rows[49]["blockName"] = "Twin"
+    view.set_block_dep_master(TRACKER, 1, "RBDBlock")
+    view._rebuild_scene()
+    assert view._current_parent == STATION
+    view._on_dep_click(view._block_items[TRACKER])
+    assert view._current_parent == 0
+    assert view._block_items[1].isSelected()

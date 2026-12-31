@@ -1080,7 +1080,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         dashed connector to (`_on_dep_hover`), or None when the target
         isn't on the level currently displayed -- `target_kind`/
         `target_name` are still filled in that case so a badge click
-        can still navigate there via `locate_element`."""
+        can still navigate there, by `target_id`: names may repeat."""
         if not dependency_num:
             return None
         c = COLOUR
@@ -1089,7 +1089,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             colour_key, glyph, label, detail = virtual
             return {"colour": c[colour_key], "glyph": glyph,
                    "tooltip": f"{label} -- {detail}",
-                   "target_kind": None, "target_name": None,
+                   "target_kind": None, "target_id": None,
+                   "target_name": None,
                    "target_item": None}
         spec = self._DEP_TARGET_KINDS.get(dep_type)
         if spec is None or dependency_num <= 0:
@@ -1106,7 +1107,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         else:
             tooltip += " -- click to jump to it, hover to see the link"
         return {"colour": c["accent"], "glyph": "D", "tooltip": tooltip,
-               "target_kind": kind, "target_name": name,
+               "target_kind": kind, "target_id": dependency_num,
+               "target_name": name,
                "target_item": target_item}
 
     def _apply_dependency_badges(self):
@@ -1158,7 +1160,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
 
     def _on_dep_click(self, item):
         """Navigate to a dependency's target even when it's on a
-        different hierarchy level (`locate_element` already handles
+        different hierarchy level (`locate_id` already handles
         that), covering the cross-level case a same-scene dashed line
         can't reach.
 
@@ -1168,7 +1170,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         if not badge or badge.get("target_kind") is None or \
                 not badge.get("target_name"):
             return
-        self.locate_element(badge["target_kind"], badge["target_name"])
+        self.locate_id(badge["target_kind"], badge["target_id"])
 
     def _resolve_link_endpoint(self, ref: str, oid: int):
         """The correct canvas item for one of a link's endpoints --
