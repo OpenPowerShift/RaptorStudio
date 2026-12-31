@@ -31,7 +31,7 @@
 | Alt+drag | Move/drag at one tenth of the snap step (finer sub-grid positions) |
 | F2 | Edit the text of the selected text annotation |
 | Ctrl+F | Find item: the cursor goes to the Find box (from the canvas or the Explorer) |
-| Esc | Cancel armed tool / delete mode / connect / Failure Effects fail-repair targeting; cancels a running batch |
+| Esc | Cancel armed tool / delete mode / connect / Failure Effects fail-repair targeting; remove a table row's highlight; cancels a running batch |
 
 Nudging with the arrow keys (one grid step; Shift: 1 px; Alt: one tenth of a
 step) also moves selected routing points, and the routing points of a link

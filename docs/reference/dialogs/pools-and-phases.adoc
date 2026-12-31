@@ -226,6 +226,10 @@ block also ages at the cell's stress, so *Cut* sets the stress to 0. A model
 that already holds a cut block with a stress keeps it, and the cell shows it:
 double-click the cell to set it to 0 if the block must not age.
 
+Click a row, or move to it with the arrow keys, to highlight its element on the
+canvas behind the dialog. Right-click a row and choose *Go to element* to select
+it there; the dialog stays open. See <<rows-on-canvas>>.
+
 Right-click a phase cell to change its mode. A node changed to *k paths
 required* starts from its own k, or 1. Double-click a cell to enter its
 value in the *Phase value* dialog. A stress multiplier must be 0 or more, an

@@ -333,7 +333,7 @@ is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Results*.
 |Control |Kind |What it does
 
 |*Summary* |read-only |`N items in "<chart title>".` When the chart draws fewer than all, it adds how many it draws. Any note the chart carries follows.
-|*Table* |table |One row per item, one column per measure. Click a heading to sort by that column; click it again to reverse. Opens sorted by `rank`, smallest first.
+|*Table* |table |One row per item, one column per measure. Click a heading to sort by that column; click it again to reverse. Opens sorted by `rank`, smallest first. Click a row to highlight its element or hierarchy on the canvas behind the dialog. Right-click it and choose *Go to element* to close the dialog and select the element (see <<rows-on-canvas>>).
 |*rank* |read-only |The item's place in the chart's own order.
 |*name* |read-only |The item's name, as the chart labels it.
 |*level / path* |read-only |The item's hierarchy path. Shown when the items have hierarchy paths (always on the comparison charts).
