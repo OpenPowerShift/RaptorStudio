@@ -331,6 +331,77 @@ def test_repeated_runs_stopped_at_random_moments(win, qapp):
     assert threading.active_count() <= before + 1, "a worker was left behind"
 
 
+def test_an_edit_handled_with_the_last_events_is_reverted(win, monkeypatch):
+    """Its results would stand beside a model they do not match."""
+    from raptor.gui.ui import edit_guard_mixin
+    monkeypatch.setattr(edit_guard_mixin.i18n, "exec_translated",
+                        lambda box: 0)
+    view = win._diagram_dock.view
+    block = min(view.blocks)
+    before = list(view.blocks[block].fail_values)
+    edited = []
+
+    def edit():
+        edited.append(1)
+        view.set_block_fail_params(block, [before[0] * 3 + 1, *before[1:]])
+
+    def start(run):
+        real = run._look
+
+        def look(frames):
+            real(frames)
+            if run._ended.is_set() and not edited:
+                edit()
+
+        run._look = look
+
+    # Without event logs nothing handles events between the run's end and
+    # its results, so the edit's own turn comes too late.
+    win._report_stream_actions["event_log"].setChecked(False)
+    during = _During(win, start)
+    win._set_speed(0.001)
+    win._on_run()
+    assert during.at is not None and edited
+    assert list(view.blocks[block].fail_values) == before
+    assert win._results.has_results() and not win._results_are_stale()
+
+
+def test_the_engine_gets_a_model_of_its_own(win, monkeypatch):
+    """The worker reads it while the window shows, and may change, its own."""
+    from raptor.gui.ui import run_mixin
+    real, given = run_mixin.run_simulation_with_reports, []
+
+    def spy(model, *a, **k):
+        given.append(model)
+        return real(model, *a, **k)
+
+    monkeypatch.setattr(run_mixin, "run_simulation_with_reports", spy)
+    win._on_run()
+    assert given and given[0] is not win._rbd
+    assert given[0].sections is not win._rbd.sections
+    for name, section in win._rbd.sections.items():
+        theirs = given[0].sections[name]
+        assert theirs is not section and (
+            not section.rows or theirs.rows[0] is not section.rows[0]), name
+
+
+def test_a_stopping_run_does_not_ask_whether_to_go_on(win, monkeypatch):
+    from raptor.gui.ui.foreground_run import ForegroundRun
+    asked = []
+    monkeypatch.setattr(win, "_ask_keep_going_after_runaway",
+                        lambda *a: asked.append(a) or True)
+    real = ForegroundRun.progress
+
+    def progress(self, completed, total):
+        self.run_metadata["runaway_runs"] = 1
+        self.gate.stop_event.set()
+        real(self, completed, total)
+
+    monkeypatch.setattr(ForegroundRun, "progress", progress)
+    win._on_run()
+    assert not asked and len(win._results._report_data) == 1
+
+
 # -- the window's own work ---------------------------------------------------------
 def test_a_click_holds_the_worker_until_its_work_is_done(win):
     """A click's own work, and what it puts off to the event loop, do not

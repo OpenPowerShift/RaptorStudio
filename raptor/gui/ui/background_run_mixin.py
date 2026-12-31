@@ -1316,18 +1316,13 @@ class BackgroundRunMixin(_Base):
                 act.setToolTip(act._speed_tip)   # type: ignore[attr-defined]
 
     def _effective_event_delay(self) -> float:
-        """Seconds of real time between two events, for an animated run,
-        Continue and the background worker. Read on the GUI thread, which
-        hands it to the worker's `StepGate`.
+        """Seconds of real time between two events that show, for an
+        animated run and Continue. Read on the GUI thread, which hands it to
+        the worker's `StepGate`. (A background run reads it once, at its
+        start, when Animate is off.)
 
-        Returns 0.0 (no throttle) whenever animation is off, matching the
-        original's rule that a non-graphics run always goes at full
-        speed (sets `timeSlice := 0.0000001` when
-        graphics are off, having deactivated the field).
-
-        Previously `_speed_state` was consulted ONLY inside the
-        background worker, so the dial did nothing at all in the default
-        foreground run mode.
+        0.0 (no delay) whenever Animate is off, as in Raptor 7, where a run
+        without graphics always goes at full speed.
         """
         if not self._live_sim_action.isChecked():
             return 0.0

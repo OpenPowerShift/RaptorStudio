@@ -55,7 +55,6 @@ class ForegroundRun:
         #: runs finished, and how many of them the window shows
         self.runs_done = 0
         self._runs_shown = 0
-        self.live_logs: list[list[str]] = []
         from raptor.gui.ui.partial_results import ApplyThrottle
         #: when the Charts page may redraw the runs so far again
         self._lines_throttle = ApplyThrottle()
@@ -99,6 +98,8 @@ class ForegroundRun:
         """After every finished run. Raising ends the batch between two
         runs, with the finished runs kept."""
         self.runs_done = completed
+        if self.stopping():
+            raise RunAborted()
         if self.run_metadata.get("runaway_runs") and not self.runaway_asked:
             self.runaway_asked = True
             if completed < total:
@@ -182,6 +183,11 @@ class ForegroundRun:
             self.request_stop()
         thread.join()
         self._latest = None
+        # An edit handled with the last events is still to be reverted. That
+        # is only done while the run is in progress, so do it now: the
+        # results would not match the model on screen.
+        if getattr(self.window, "_edit_during_run_guard", False):
+            self.window._confirm_edit_during_run()
         error = self._window_error or self._error
         if error is not None:
             raise error
@@ -208,7 +214,7 @@ class ForegroundRun:
         self.live_view = self.live_view or animate
         self.gate.set_delay(w._effective_event_delay())
         question, self._question = self._question, None
-        if question is not None:
+        if question is not None and not self.stopping():
             self._keep_going = bool(w._ask_keep_going_after_runaway(*question))
             self._answered.set()
         stage, self._stage = self._stage, None
@@ -269,10 +275,6 @@ class ForegroundRun:
         w._results.show_live_overview(self.report_data, total, self.units)
         if last:
             return
-        if self.live_view and self.live_logs:
-            self._show_results_dock()
-            w._results.show_live_logs(self.live_logs, total,
-                                      bring_forward=False)
         snap = self.partial
         if snap is not None and snap is not self._partial_shown \
                 and self._lines_throttle.due():
