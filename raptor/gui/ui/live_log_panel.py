@@ -530,15 +530,14 @@ class LiveLogPanel(QWidget):
         new = lines[self._fed:]
         if not new:
             return
-        if len(new) >= ROW_CAP:
+        filtered = self._is_filtered()
+        visible_new = (new if not filtered else
+                       [ln for ln in new if self._line_matches(ln)])
+        if len(visible_new) >= ROW_CAP:
             # A long Continue: no row on screen now would stay.
             self._show_run(self.current_index)
             return
-        filtered = self._is_filtered()
-        if not filtered:
-            visible_new = new
-        else:
-            visible_new = [ln for ln in new if self._line_matches(ln)]
+        if filtered:
             self._filter_rows.extend(
                 self._fed + i for i, ln in enumerate(new)
                 if self._line_matches(ln))

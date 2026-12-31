@@ -257,7 +257,7 @@ class ForegroundRun:
             words = i18n.tr("Animating at {speed} ev/s — Esc stops").format(
                 speed=f"{1.0 / delay:g}")
         elif self._animating():
-            words = i18n.tr("Animating at full speed — Esc stops")
+            words = i18n.tr("Animating at Max — Esc stops")
         else:
             words = i18n.tr("Running ({threads})").format(
                 threads=i18n.translate_source(w._threads_label(1)))

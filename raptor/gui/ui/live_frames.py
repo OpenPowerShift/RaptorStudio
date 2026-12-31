@@ -156,7 +156,7 @@ class InputHold(QObject):
         super().__init__()
         self._gate, self._frames = gate, frames
         self._windows: list[Any] = []
-        self._held = False
+        self._held = self._closed = False
         self._turns = 0
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -183,7 +183,10 @@ class InputHold(QObject):
 
     def take(self) -> bool:
         """Hold the worker until the event loop has come round. Returns
-        whether it is parked."""
+        whether it is parked. Does nothing after `close`: the worker can end
+        inside `during`, while a dialog is open."""
+        if self._closed:
+            return False
         if not self._held:
             self._held = True
             self._gate.begin_hold(LiveFrames.PARK_WAIT)
@@ -219,6 +222,7 @@ class InputHold(QObject):
 
     def close(self) -> None:
         """The worker has ended, or is about to."""
+        self._closed = True
         self._timer.stop()
         for window in QGuiApplication.topLevelWindows():
             window.removeEventFilter(self)
