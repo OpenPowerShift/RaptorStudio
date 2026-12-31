@@ -5,7 +5,7 @@ import pytest
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QLineEdit, QTableWidgetItem,
+    QAbstractItemView, QApplication, QLineEdit, QTableWidget, QTableWidgetItem,
 )
 
 pytestmark = pytest.mark.gui
@@ -390,6 +390,39 @@ def test_a_result_row_shows_a_name_of_any_kind(win, view):
     assert view.highlight == ("block", TRACKER, None)
     win._results.row_shown.emit("block", "no such block")
     assert view.highlight is None
+
+
+def test_a_tags_row_shows_and_a_double_click_selects(win, view):
+    panel = win._tags_panel
+    item = QTableWidgetItem("Tracker_06")
+    item.setData(Qt.ItemDataRole.UserRole, f"block:{TRACKER}")
+    panel._table.setRowCount(1)
+    panel._table.setItem(0, 0, item)
+    panel._table.cellClicked.emit(0, 0)
+    assert view.highlight == ("block", TRACKER, None)
+    assert not view._block_items[TRACKER].isSelected()
+    panel._table.cellDoubleClicked.emit(0, 0)
+    assert view._block_items[TRACKER].isSelected()
+
+
+def test_a_failure_effects_row_shows_its_element(win, view):
+    panel = win._fev_inspector
+    panel._row_locators = [None, ("block", TRACKER)]
+    table = next(t for t in panel.findChildren(QTableWidget))
+    table.cellClicked.emit(0, 0)                         # a heading
+    assert view.highlight is None
+    table.cellClicked.emit(1, 0)
+    assert view.highlight == ("block", TRACKER, None)
+
+
+def test_a_weak_link_row_shows_the_full_name(win, view):
+    table = QTableWidget(1, 1)
+    item = QTableWidgetItem("Tracker…")
+    item.setData(Qt.ItemDataRole.UserRole, "Tracker_06")
+    table.setItem(0, 0, item)
+    win._results.attach_goto_menu(table, "block")
+    table.cellClicked.emit(0, 0)
+    assert view.highlight == ("block", TRACKER, None)
 
 
 def test_a_phases_row_shows_its_element(win, view, monkeypatch):
