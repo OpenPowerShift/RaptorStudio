@@ -172,7 +172,7 @@ class InspectorNodeMixin(_Base):
         By this window's own focus, which it keeps while another window is
         the active one."""
         focus = self.window().focusWidget()
-        table = focus
+        table: QWidget | None = focus
         while table is not None and not isinstance(table, LinkTable):
             table = table.parentWidget()
         if (focus is None or table is None or self._current_node_id != node_id
