@@ -27,6 +27,7 @@ from raptor.gui import i18n
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import (
     RIBBON, ThemeManager, active_colour, px as _scaled)
+from raptor.gui.ui.dock_menu import DockMenu
 from raptor.gui.ui.run_experiment_mixin import _ANALYSIS_TIPS
 from raptor.gui.widgets.tidy_spin import TidySpinBox
 
@@ -259,6 +260,35 @@ class RibbonBuilders(_Base):
         # from its action whenever the action changes (an icon repaint).
         self._commands.track(self._align_action, "can_align")
         self._align_btn = group.add_action(self._align_action, large=True)
+
+    def _build_dock_buttons(self, group) -> None:
+        """View > Panels: Left, Right and Bottom, each a list of the panels
+        in that dock to tick.
+
+        The whole button opens the list: choosing what is shown is what it
+        is for. Collapsing the dock is the list's first line, and one click
+        on the arrow in any of the dock's title bars."""
+        self._dock_buttons = {}
+        self._dock_button_actions = []
+        for edge, icon, text, letter, tip in (
+                ("left", "left_dock_icon", "Left", "L",
+                 "Choose which panels the left dock shows, or collapse it "
+                 "to a strip"),
+                ("right", "right_dock_icon", "Right", "R",
+                 "Choose which panels the right dock shows, or collapse it "
+                 "to a strip"),
+                ("bottom", "bottom_dock_icon", "Bottom", "B",
+                 "Choose which panels the bottom dock shows, or collapse it "
+                 "to its tabs")):
+            action = QAction(
+                getattr(icons, icon)(active_colour()["text"]), text, self)
+            action.setToolTip(tip)
+            action.setMenu(DockMenu(self, edge))
+            button = group.add_action(action, large=True)
+            button.setProperty("ribbonKeyTip", letter)
+            self._dock_buttons[edge] = button
+            self._dock_button_actions.append((icon, action))
+        group.keep_together(self._dock_buttons.values())
 
     def _build_trials_box(self, group) -> None:
         """Simulate > Run: the trial count beside Run, as a read-out.

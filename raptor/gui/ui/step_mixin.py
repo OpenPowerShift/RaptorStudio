@@ -134,18 +134,18 @@ class StepMixin(_Base):
         def _build_run_manifest(self, rbd: Any = ..., isolation: Any = ..., seed: int = ...) -> dict: ...
         def _clear_run_eta(self) -> None: ...
         def _command_state(self, *, reuse_validity: bool = ...) -> Any: ...
-        _compact_minimized: set[str]
         def _current_experiment(self) -> dict: ...
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         def _disable_run_panel_for_run(self) -> None: ...
-        def _ensure_dock_in_side_slot(self, dock: Any) -> None: ...
-        _dock_chrome: dict
-        _dock_stubs: dict
+        def _hide_panel(self, dock: Any) -> None: ...
+        def _sync_dock_toggles(self) -> None: ...
+        def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
         _edit_run_abandoned: bool
         def _end_step_session(self, *, clear_sink: bool = ...) -> bool: ...
         _focus_event_action: Any
         _inspector_dock: PySide6.QtWidgets.QDockWidget
         _last_run_model: Any  # really raptor.core.fileio.rbd.RbdFile | None
+        _fev_inspector_dock: PySide6.QtWidgets.QDockWidget
         _live_log_dock: PySide6.QtWidgets.QDockWidget
         _live_log_panel: raptor.gui.ui.live_log_panel.LiveLogPanel
         _live_log_session_shown: bool
@@ -373,33 +373,16 @@ class StepMixin(_Base):
         return tr("Paused at breakpoint {detail} — {run}, t = {time:.3f}"
                   ).format(detail=detail, run=run_text, time=session.time)
 
-    def _show_inspector_dock(self, *, expand_minimized: bool = False):
-        """Bring the Inspector dock to front -- same show()+raise_()
-        pattern used elsewhere for a tabbed dock (`_show_live_log_dock`).
+    def _show_inspector_dock(self) -> None:
+        """Bring the Inspector to the front, opening its dock if need be."""
+        self._show_panel(self._inspector_dock)
 
-        `show()` alone is not enough: a *closed* Inspector is collapsed
-        to its rotated stub by hiding its content, and the QDockWidget
-        stays visible, so `show()` was a no-op and right-click >
-        Properties appeared to do nothing. Go through the stub's own
-        restore -- but only when it is actually closed, and never touch
-        a minimised dock's constraints unless an explicit reveal asks to
-        expand it (`set_minimized(False)` restores its content first)."""
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(self._inspector_dock)) or {}
-        if entry.get("closed"):
-            stub = (self._dock_stubs or {}).get(self._inspector_dock)
-            if stub is not None:
-                stub(False)
-        if expand_minimized and entry.get("minimized"):
-            try:
-                self._compact_minimized.discard("Inspector")
-            except AttributeError:
-                pass
-            chrome = (self._dock_chrome or {}).get("Inspector")
-            if chrome is not None:
-                chrome["set_minimized"](False)
-        self._inspector_dock.show()
-        self._inspector_dock.raise_()
+    def _return_to_inspector(self) -> None:
+        """Put the Inspector back in front of the panel that covered it. A
+        user who hid it, or collapsed its dock, keeps it that way."""
+        if not self._inspector_dock.isHidden() \
+                and not self._inspector_dock.isFloating():
+            self._inspector_dock.raise_()
 
     def _show_live_log_dock(self, show: bool, *, tabify: bool = True,
                             raise_: bool = True):
@@ -409,61 +392,46 @@ class StepMixin(_Base):
         re-tabifying or raising on every event would pull the tab back
         from the Inspector and rebuild tab bars needlessly."""
         if show:
-            if tabify:
-                self._ensure_dock_in_side_slot(self._live_log_dock)
-                self._sync_dock_tab_bars()
-            if not self._live_log_dock.isVisible():
-                self._live_log_dock.show()
-            if raise_:
+            if tabify or self._live_log_dock.isHidden():
+                self._show_panel(self._live_log_dock, raise_=raise_)
+            elif raise_:
                 self._live_log_dock.raise_()
             self._live_log_session_shown = True
         else:
-            self._live_log_dock.hide()
-            self._show_inspector_dock()
+            self._hide_panel(self._live_log_dock)
+            self._return_to_inspector()
         self._refresh_commands(self._command_state(reuse_validity=True),
                                only={"live_session"})
+
+    def _park_session_panels(self) -> None:
+        """Hide the panels that only mean something in a mode or a session.
+        A restored layout can hold one, even as its own window."""
+        for dock in (self._live_log_dock, self._fev_inspector_dock):
+            if dock is self._fev_inspector_dock \
+                    and getattr(self, "_fev", None) is not None:
+                continue
+            if dock.isFloating():
+                # Docked before it is hidden, or the next Show reopens a
+                # window over the Inspector.
+                dock.setFloating(False)
+            dock.hide()
 
     def _reset_right_docks(self):
         """The one right-hand dock policy for an unrun/closed session.
 
-        A new or opened model, and the end of a stepped run, show the
-        Inspector; the Live Log is hidden and emptied until a session
-        starts. Other docks are deliberately left alone -- a user's
-        Results/Run/Explorer arrangement is not this method's business.
-        The corresponding View > Panels actions are synced from the live
-        dock state (and the Live Log action's availability from the
-        session predicate)."""
-        live = getattr(self, "_live_log_dock", None)
-        if live is not None:
-            try:
-                if live.isFloating():
-                    # A restored layout can leave the Live Log as its own
-                    # window. It belongs back in the right dock before it
-                    # is hidden, or the next Show reopens a floating
-                    # panel over the Inspector.
-                    live.setFloating(False)
-                    self.addDockWidget(
-                        Qt.DockWidgetArea.RightDockWidgetArea, live)
-                live.hide()
-                self._reset_live_log()
-            except RuntimeError:
-                pass
-        inspector = getattr(self, "_inspector_dock", None)
-        if inspector is not None:
-            try:
-                self._show_inspector_dock()
-            except RuntimeError:
-                pass
+        A new or opened model, and the end of a stepped run, bring the
+        Inspector back to the front; the Live Log is hidden and emptied
+        until a session starts. Other docks are deliberately left alone: a
+        user's Results/Run/Explorer arrangement, an Inspector they hid or
+        a dock they collapsed is not this method's business."""
+        try:
+            self._park_session_panels()
+            self._reset_live_log()
+            self._return_to_inspector()
+            self._sync_dock_toggles()
+        except RuntimeError:
+            pass
         self._live_log_session_shown = False
-        for dock in (live, inspector):
-            if dock is None:
-                continue
-            fn = (getattr(self, "_dock_state_sync", None) or {}).get(dock)
-            if fn is not None:
-                try:
-                    fn(dock.isVisible())
-                except RuntimeError:
-                    pass
         self._refresh_commands(self._command_state(reuse_validity=True),
                                only={"live_session"})
 
@@ -566,10 +534,8 @@ class StepMixin(_Base):
             session,
             f"Stepping{self._step_scope_suffix()} · {len(logs)} event-log "
             f"lines{self._phase_status_suffix(session)}")
-        # Live progress in the Live Log dock/tab title -- the tabified
-        # label doubles as the tab text. The Live Log dock uses the plain
-        # Qt titlebar, which re-reads windowTitle() on show, so there is
-        # no cached custom-titlebar label to keep in sync.
+        # Live progress in the Live Log's title, which its tab and its title
+        # bar both show.
         self._live_log_dock.setWindowTitle(
             f"Live Log — t = {session.time:.3f} ({len(logs)} events)")
         if self._results_dock.isVisible() and live:

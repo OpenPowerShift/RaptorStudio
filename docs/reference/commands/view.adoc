@@ -55,7 +55,7 @@ Makes the diagram smaller, one step at a time. Below about 25 % the names and la
 === Zoom %
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Zoom and Show*
+Where:: The menu of the zoom box (on the canvas, or in the status bar of a wide window), or <<cmd-view-command-search,Run a Command>>
 Available:: When a model is open.
 
 Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %. Use it to make two screenshots at the same scale.
@@ -109,7 +109,7 @@ Shows or hides only the notes that display an element's comment. Other annotatio
 === State Legend
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: <<cmd-view-command-search,Run a Command>>
+Where:: *View ▸ Zoom and Show*
 
 Shows or hides the key to the element colours along the bottom of the canvas. The key appears only while something is being coloured by state: a stepped run, a run with <<cmd-sim-live-sim,Animate>> on or Failure Effects View.
 
@@ -118,111 +118,168 @@ Shows or hides the key to the element colours along the bottom of the canvas. Th
 [[group-view-panels]]
 == Panels
 
+[[ctl-view-dock-lists]]
+*Left*, *Right* and *Bottom* each open the list of the panels in that dock (that edge of the window). A tick means that the panel is shown. Click a panel to show it. If it is open but behind another tab, or its dock is collapsed, the click brings it to the front. Click the panel that is in front to hide it. The list stays open, so that you can set several panels, and closes when you click elsewhere or press *Esc*.
+
+* The first line collapses the whole dock, or expands it again.
+* A panel that is not available now is grey, and the list says what it needs.
+* When a dock has several panels open, the one that you see has the words _in front_.
+* A panel that you detached has the words _in its own window_.
+* A panel that you move to the other side moves to the other list. The entries below give the list that each panel starts in. <<cmd-view-breakpoints-toggle,*Breakpoints*>> starts in the left one.
+
+From the keyboard, press *Alt*, *W*, then *L*, *R* or *B*. The arrow keys move through the list and *Space* does the same as a click.
+
+A panel's shortcut does the same as its line in the list.
+
 [[cmd-view-explorer-toggle]]
-=== Explorer
+=== Model Explorer
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
+Where:: *View ▸ Panels ▸ Left*
 Shortcut:: *Ctrl+Shift+E*
 
 Shows or hides the <<panel-model-explorer,Model Explorer>>: the tree of hierarchies and elements, with the *Find* box.
 
 *See also:* <<panel-model-explorer>>.
 
+[[cmd-view-library-toggle]]
+=== Part Library
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Left*
+Shortcut:: *Ctrl+Shift+L*
+
+Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
+
+*See also:* <<panel-part-library>>.
+
 [[cmd-view-inspector-toggle]]
 === Inspector
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
+Where:: *View ▸ Panels ▸ Right*
 Shortcut:: *Ctrl+Shift+I*
 
 Shows or hides the <<panel-inspector,Inspector>>: every setting of the selected element.
 
 *See also:* <<panel-inspector>>.
 
-[[cmd-view-library-toggle]]
-=== Library
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
-
-Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
-
-*See also:* <<panel-part-library>>.
-
-[[cmd-view-fev-inspector-toggle]]
-=== Failure Effects
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
-Available:: While Failure Effects View is open.
-
-Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system. Open the view with *Debug ▸ Failure Effects*.
-
-*See also:* <<cmd-analyse-fev-view>>.
-
-[[cmd-view-results-toggle]]
-=== Results
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
-
-Shows or hides the <<panel-results,Results>> panel. To bring it forward without the risk of hiding it, use *Show Results*.
-
-*See also:* <<cmd-results-results-show>>.
-
-[[cmd-view-run-toggle]]
-=== Run Panel
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
-
-Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
-
-*See also:* <<cmd-sim-run-settings>>.
-
-[[cmd-view-live-log-toggle]]
-=== Live Log
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
-Available:: While a stepped run is open.
-
-Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
-
-*See also:* <<cmd-sim-step>>.
-
 [[cmd-view-advisor-toggle]]
 === Advisor
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
+Where:: *View ▸ Panels ▸ Right*
+Shortcut:: *Ctrl+Shift+A*
 Terminal:: `raptor advise MODEL`
 
 Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it. For errors that stop a run, use *Issues*.
 
 *See also:* <<cmd-home-validate>>.
 
+[[cmd-view-tags-toggle]]
+=== Tags
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Right*
+Shortcut:: *Ctrl+Shift+T*
+
+Shows or hides the <<panel-tags,Tags>> panel, where you name, colour and apply tags. *Data ▸ Tags…* opens it too. To show the colours on the canvas, use <<cmd-view-tag-colours,*Tag Colours*>>.
+
+*See also:* <<cmd-data-tags>>, <<cmd-view-tag-colours>>.
+
+[[cmd-view-fev-inspector-toggle]]
+=== Failure Effects
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Right*
+Available:: While Failure Effects View is open.
+
+Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system. Open the view with *Debug ▸ Failure Effects*.
+
+*See also:* <<cmd-analyse-fev-view>>.
+
+[[cmd-view-live-log-toggle]]
+=== Live Log
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Right*
+Available:: While a stepped run is open.
+
+Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+
+*See also:* <<cmd-sim-step>>.
+
+[[cmd-view-results-toggle]]
+=== Results
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Bottom*
+
+Shows or hides the <<panel-results,Results>> panel. To bring it forward without the risk of hiding it, use *Show Results* (*Ctrl+Shift+R*).
+
+*See also:* <<cmd-results-results-show>>.
+
 [[cmd-view-data-tables]]
 === Data Tables
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Panels*
+Where:: *View ▸ Panels ▸ Bottom*
 Shortcut:: *Ctrl+Shift+D*
 
 Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
 
 *See also:* <<panel-data-tables>>.
 
-[[cmd-view-tags-toggle]]
-=== Tags
+[[cmd-view-run-toggle]]
+=== Run
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels ▸ Bottom*
+
+Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run. It also opens with the *Simulate* tab.
+
+*See also:* <<cmd-sim-run-settings>>.
+
+[[cmd-view-reset-layout]]
+=== Reset Panels
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *View ▸ Panels*
+Undo:: Not undoable. The saved panel layout is forgotten.
+
+Puts the panels back where they were when RAPTOR Studio first started: docked, open and at full size. The diagram does not change. Use it when a panel has disappeared or is off the screen.
+
+*See also:* <<panel-layout>>.
+
+[[cmd-view-left-dock]]
+=== Collapse or Expand the Left Dock
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: <<cmd-view-command-search,Run a Command>>
 
-Shows or hides the <<panel-tags,Tags>> panel. *Data ▸ Tags…* opens it too.
+Collapses the left dock to a strip that names its panels, or opens it again at the size it had. Click a name on the strip to open the dock with that panel in front. The first line of *View ▸ Panels ▸ Left* and the arrow in a panel's title bar do the same.
 
-*See also:* <<cmd-data-tags>>.
+*See also:* <<panel-layout>>.
+
+[[cmd-view-right-dock]]
+=== Collapse or Expand the Right Dock
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+
+Collapses the right dock to a strip that names its panels, or opens it again at the size it had. Click a name on the strip to open the dock with that panel in front. The first line of *View ▸ Panels ▸ Right* and the arrow in a panel's title bar do the same.
+
+*See also:* <<panel-layout>>.
+
+[[cmd-view-bottom-dock]]
+=== Collapse or Expand the Bottom Dock
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: <<cmd-view-command-search,Run a Command>>
+
+Collapses the bottom dock to its tabs, or opens it again at the size it had. Click a tab to open the dock with that panel in front. The first line of *View ▸ Panels ▸ Bottom* and the arrow in a panel's title bar do the same.
+
+*See also:* <<panel-layout>>.
 
 [[group-view-appearance]]
 == Appearance
@@ -257,7 +314,7 @@ Available:: When a model is open.
 
 Draws a stripe above each tagged element in the colour of its tag, for up to three tags, and shows a key. It works at the same time as the colours in <<ctl-show-overlay,*Results ▸ Show on Canvas*>>. Click a tag in the key to list its elements in the Model Explorer.
 
-*See also:* <<panel-tags>>.
+*See also:* <<panel-tags>>, <<cmd-view-tags-toggle>>.
 
 [[cmd-view-prefs]]
 === Preferences…

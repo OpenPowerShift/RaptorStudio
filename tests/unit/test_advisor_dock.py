@@ -168,14 +168,13 @@ def test_dock_lists_the_models_findings_and_titles_the_problem_count(window):
 
 def test_closing_and_reopening_the_advisor_keeps_its_size(window, qapp):
     """User report: "each time I open the Advisor panel it seems to get
-    larger". The stub restore added the missing width on top of the target,
-    so every close/reopen ratcheted the right-hand slot wider."""
+    larger": every close and reopen added to the right-hand dock's width."""
     dock = window._advisor_dock
     for _ in range(10):
         qapp.processEvents()
     width, height = dock.width(), dock.height()
     for _ in range(4):
-        window._advisor_toggle_action.trigger()      # close to the stub
+        window._advisor_toggle_action.trigger()      # hide
         for _ in range(10):
             qapp.processEvents()
         window._advisor_toggle_action.trigger()      # open again
@@ -186,31 +185,31 @@ def test_closing_and_reopening_the_advisor_keeps_its_size(window, qapp):
 
 
 def test_show_advisor_restores_a_collapsed_panel(window, qapp):
-    """The stub keeps the QDockWidget "visible" while hiding its content:
-    show() alone left the Advisor empty until the next click."""
+    """In a collapsed dock the QDockWidget is still "visible" with its
+    content hidden: show() alone left the Advisor empty."""
     dock = window._advisor_dock
-    window._advisor_toggle_action.trigger()
+    window._set_dock_collapsed("right", True)
     for _ in range(10):
         qapp.processEvents()
     entry = window._dock_chrome_entries[dock]
-    assert entry["closed"] and dock.widget().isHidden()
+    assert entry["collapsed"] and dock.widget().isHidden()
 
     window._show_advisor()
     for _ in range(10):
         qapp.processEvents()
-    assert not entry["closed"]
+    assert not entry["collapsed"]
     assert not dock.widget().isHidden()
     assert window._advisor_panel.cards
 
 
 def test_the_introduction_reopens_a_collapsed_advisor(window, qapp):
-    """On an upgrade the saved layout may hold the Advisor as a stub while
-    the introduction setting is still unset; opening it must show the
-    findings, not leave the stub (the setting is then consumed)."""
+    """The saved layout may hold the Advisor in a collapsed dock while the
+    introduction setting is still unset; opening it must show the findings
+    (the setting is then consumed)."""
     from raptor.gui.ui import settings
     from raptor.gui.ui.advisor_mixin import ADVISOR_INTRODUCED
     dock = window._advisor_dock
-    window._advisor_toggle_action.trigger()
+    window._set_dock_collapsed("right", True)
     for _ in range(10):
         qapp.processEvents()
     assert dock.widget().isHidden()

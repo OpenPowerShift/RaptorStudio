@@ -264,7 +264,8 @@ def test_repeated_steps_do_not_retabify_or_reraise_the_live_log(
     original = window.tabifyDockWidget
 
     def spy(first, second):
-        calls.append((first, second))
+        if window._live_log_dock in (first, second):
+            calls.append((first, second))
         return original(first, second)
 
     monkeypatch.setattr(window, "tabifyDockWidget", spy)

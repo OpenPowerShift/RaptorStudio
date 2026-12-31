@@ -7,7 +7,7 @@ Dialogs that define where a stepped run stops.
 
 *New breakpoint* creates one named condition for the stepping debugger;
 *Edit breakpoint* changes the selected definition. Open either from *Debug
-▸ Breakpoints…*, the dock's *New…* or *Edit…* button, the dock's element
+▸ Breakpoints*, the dock's *New…* or *Edit…* button, the dock's element
 *Show* action, or right-click an element on the canvas and choose
 *Breakpoints ▸ Breakpoint…*. Breakpoints are saved with the model in its
 `debug` section.

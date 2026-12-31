@@ -6,7 +6,7 @@ element in it.
 [[panel-model-explorer]]
 == The Model Explorer panel
 
-*View ▸ Panels ▸ Explorer* (*Ctrl+Shift+E*) shows the whole model as a tree
+*View ▸ Panels ▸ Left ▸ Model Explorer* (*Ctrl+Shift+E*) shows the whole model as a tree
 under the bold *Model* root. The root's first child is *Project Settings*; the
 rest of the tree holds the home level, every hierarchy inside it, and the
 blocks, nodes and events on each level.

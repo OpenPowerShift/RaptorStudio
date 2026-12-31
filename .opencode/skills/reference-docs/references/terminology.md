@@ -29,6 +29,7 @@ prose.
 | File view | The full-page view behind the File button | Not “backstage” in user text |
 | dialog | A separate window that asks for input | Not “box”, “popup”, “form” |
 | panel | A docked or floating pane in the main window | Not “dock”, “pane”, “view” |
+| dock | The left, right or bottom edge of the main window, which holds panels as tabs | Not for one panel |
 | dock | The container that holds a panel | Use only when describing docking behaviour |
 | status bar | The bar along the bottom | |
 | canvas | The diagram drawing area | |

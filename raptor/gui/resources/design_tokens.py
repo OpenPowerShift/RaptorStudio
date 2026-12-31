@@ -901,6 +901,24 @@ def _build_stylesheet(c: dict) -> str:
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
+    /* A dock's checklist (View > Panels): room for a square tick box, and
+       panels that cannot be opened now read as unavailable. */
+    #DockMenu::item {{
+        padding: {px(5)}px {px(20)}px {px(5)}px {px(32)}px;
+    }}
+    #DockMenu::item:disabled {{
+        color: {c['muted']};
+    }}
+    #DockMenu::separator {{
+        height: 1px;
+        margin: {px(3)}px 0;
+        background: {c['border']};
+    }}
+    #DockMenu::indicator {{
+        width: {px(16)}px;
+        height: {px(16)}px;
+        left: {px(9)}px;
+    }}
     /* Groups are divided by a hairline, not boxed: a full frame round
        every group made the ribbon read as a form. */
     #RibbonGroup {{

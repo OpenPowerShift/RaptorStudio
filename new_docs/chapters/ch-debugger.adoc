@@ -330,7 +330,7 @@ A stepped run stays open until you end it. There are three ways:
 * *Restart* (kbd:[Ctrl+Shift+F5]) goes back to hour 0 of run 1.
 
 . Press kbd:[F8]. The 200 runs take about a minute.
-. Click *Arrange → Reset Layout* to give the canvas its room back. It
+. Click *View → Reset Panels* to give the canvas its room back. It
   also closes the *Breakpoints* panel and the Live Log.
 
 *Availability* is about 0.9999953 (200 trials): (1 − 0.9999953) ×

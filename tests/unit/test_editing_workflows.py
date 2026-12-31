@@ -610,7 +610,9 @@ def test_arrow_two_click_placement_ghost_and_undo(qapp):
     assert v._arrow_ghost is not None
     ln = v._arrow_ghost.line()
     assert (round(ln.x1()), round(ln.y1())) == (round(tail.x()), round(tail.y()))
-    assert abs(ln.x2() - cur.x()) < 1.5 and abs(ln.y2() - cur.y()) < 1.5
+    # the mouse moves in whole pixels, which are several units when zoomed out
+    pixel = 1 / v.transform().m11()
+    assert abs(ln.x2() - cur.x()) < pixel and abs(ln.y2() - cur.y()) < pixel
 
     head = _scene_pt(v, 250, 130)
     v._handle_tool_click(head)
@@ -1046,15 +1048,17 @@ def test_arrow_whole_drag_translates_both_endpoints(qapp):
     qapp.processEvents()
 
     ln = item.line()
-    assert abs((ln.x1() - start.x1()) - 60) < 2
-    assert abs((ln.y1() - start.y1()) - 40) < 2
-    assert abs((ln.x2() - start.x2()) - 60) < 2
-    assert abs((ln.y2() - start.y2()) - 40) < 2
+    # the mouse moves in whole pixels, which are several units when zoomed out
+    pixel = 1 / v.transform().m11()
+    assert abs((ln.x1() - start.x1()) - 60) < pixel
+    assert abs((ln.y1() - start.y1()) - 40) < pixel
+    assert abs((ln.x2() - start.x2()) - 60) < pixel
+    assert abs((ln.y2() - start.y2()) - 40) < pixel
     assert ln.length() == pytest.approx(start.length(), abs=0.01), \
         "translating the whole arrow must not change its length"
     moved = next(dict(a) for a in v.annotations
                  if int(a.get("id", 0)) == aid)
-    assert abs((moved["x1"] - start_model["x1"]) - 60) < 2
+    assert abs((moved["x1"] - start_model["x1"]) - 60) < pixel
 
     v._stack.undo()
     qapp.processEvents()

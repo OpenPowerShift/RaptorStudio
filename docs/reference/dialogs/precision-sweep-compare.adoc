@@ -326,7 +326,7 @@ command line.
 *All items…* on a ranking chart, or *All items…* in the chart's right-click
 menu, opens a sortable table of every item behind that chart, including the
 items folded into `N others` and those past the chart's Show count. The dialog
-is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Results*.
+is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Bottom ▸ Results*.
 
 [cols="2,1,5",options="header"]
 |===

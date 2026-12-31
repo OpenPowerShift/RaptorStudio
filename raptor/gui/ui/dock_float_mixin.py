@@ -1,17 +1,20 @@
-"""Floating, redocking and dragging docks, and the floating Results window.
+"""Detaching, redocking and dragging panels.
+
+A detached panel is an ordinary window: the system draws its title bar, with
+minimise, maximise and close, and it has its own place in the taskbar.
 
 Expects on `self`: the docks built by `_setup_docks` and `_statusbar`."""
 from __future__ import annotations
 
-from raptor.gui.ui.dock_chrome import dock_id
-
-
 from typing import Any, TYPE_CHECKING
-from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QAction, QKeyEvent
 from PySide6.QtWidgets import (
-    QDockWidget,
+    QDockWidget, QToolButton,
 )
 
+from raptor.gui.i18n import translate_source
+from raptor.gui.ui.dock_chrome import _NO_MAX, dock_id
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QMainWindow as _Base
@@ -21,8 +24,52 @@ else:
     _Base = object
 
 
+class _PanelWindows(QObject):
+    """What a detached panel's window does with its own events.
+
+    Closing it puts the panel back in its dock: the window is closed, the
+    panel is not. The cross in a docked panel's title bar is what hides a
+    panel.
+
+    The close itself is accepted, never refused: a refused one would stop
+    `closeAllWindows()`, and so the end of a desktop session."""
+
+    def __init__(self, window: Any) -> None:
+        super().__init__(window)
+        self._win = window
+        #: Panels whose window has just been closed.
+        self.closed: list[QDockWidget] = []
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
+        if not isinstance(obj, QDockWidget) or not obj.isFloating():
+            return False
+        if event.type() == QEvent.Type.KeyPress:
+            # Escape that nothing in the panel used: pause or stop the run,
+            # as in the main window.
+            return (isinstance(event, QKeyEvent)
+                    and event.key() == Qt.Key.Key_Escape
+                    and bool(self._win._handle_escape()))
+        if event.type() != QEvent.Type.Close:
+            return False
+        event.accept()
+        self.closed.append(obj)
+        # Once Qt has hidden the window. When everything is being closed
+        # there is no next turn, and the panel is saved as detached.
+        QTimer.singleShot(0, self, self._redock)
+        return True
+
+    def _redock(self) -> None:
+        closed, self.closed = self.closed, []
+        for dock in closed:
+            try:
+                if dock.isFloating():
+                    self._win._redock(dock)
+            except RuntimeError:        # torn down
+                continue
+
+
 class DockFloatMixin(_Base):
-    """Floating, redocking and dragging docks, and the floating Results window."""
+    """Detaching, redocking and dragging panels."""
 
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy, so a typo or a removed
@@ -30,150 +77,267 @@ class DockFloatMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
-        _bottom_active_dock: Any  # really PySide6.QtWidgets.QDockWidget | None
-        def _clamp_dock_height(self, target: int) -> int: ...
-        def _make_dock_horizontally_free(self, dock: Any) -> None: ...
+        SIDE_DEFAULT_WIDTHS: dict[str, int]
+        def _comfortable_bottom_height(self) -> int: ...
         def _dock_area_for(self, dock: Any, area: Any, *, x_fraction: float = ...) -> Any: ...
-        def _merge_side_tabs(self, area: Any, *, focus_dock: Any = ...) -> None: ...
-        def _place_side_dock(self, dock: Any, area: Any, *, raise_dock: bool = ...) -> None: ...
-        def _remember_side_width(self, dock: Any, edge: str | None = ...) -> None: ...
-        def _side_dock_min_width(self) -> int: ...
-        def _side_width_memory(self) -> dict[str, int | None]: ...
-        def _sync_dock_edge_state(self, dock: Any, area: Any = ...) -> None: ...
-        _compact_minimized: set[str]
+        _dock_chrome_entries: dict[QDockWidget, dict[str, Any]]
+        def _dock_panels(self, edge: str, *, shown: bool = ...) -> list[QDockWidget]: ...
         _data_tables_dock: PySide6.QtWidgets.QDockWidget
-        _dock_chrome: dict
-        _dock_resize_generation: int
-        _dock_stubs: dict
         def _ensure_status_bar_visible(self) -> Any: ...
-        _inspector_dock: PySide6.QtWidgets.QDockWidget
-        def _release_bottom_strip_ceiling(self) -> None: ...
-        def _resize_docks(self, docks: Any, sizes: Any, orientation: Any) -> None: ...
-        def _restore_results_chrome(self) -> None: ...
+        def _hide_panel(self, dock: Any) -> None: ...
+        _live_log_dock: PySide6.QtWidgets.QDockWidget
+        def _make_dock_horizontally_free(self, dock: Any) -> None: ...
+        def _merge_side_tabs(self, area: Any, *, focus_dock: Any = ...) -> None: ...
+        def _panel_edge(self, dock: Any) -> str: ...
+        def _panels(self) -> list[QDockWidget]: ...
+        def _place_side_dock(self, dock: Any, area: Any, *, raise_dock: bool = ...) -> None: ...
+        def _remember_dock_size(self, edge: str) -> None: ...
+        _restoring_layout: bool
         _results_dock: PySide6.QtWidgets.QDockWidget
-        _results_dock_height_before_float: Any  # None until set; really int | None
-        _results_float_geom: Any  # None until set; really QRect | None
         @staticmethod
         def _set_dock_min_width(dock: Any, width: int) -> None: ...
+        def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
+        def _side_dock_min_width(self) -> int: ...
+        def _side_width_memory(self) -> dict[str, int | None]: ...
+        def _sync_dock_chrome(self) -> None: ...
+        def _sync_dock_edge_state(self, dock: Any, area: Any = ...) -> None: ...
         def _sync_dock_tab_bars(self) -> Any: ...
         def _update_dock_max_heights(self) -> None: ...
-        def _vertical_chrome_reserve(self) -> int: ...
 
-    def _results_full_target(self) -> int:
-        """Height for the near-full Results stretch: everything except
-        the ribbon/status-bar chrome and the canvas's own minimum,
-        floored at a usable strip."""
-        return self._clamp_dock_height(
-            max(280, self.height() - self._vertical_chrome_reserve()))
+    # ------------------------------------------------------ detach and redock
 
-    def _results_window_title(self) -> str:
-        """"Results — <model>" for the floated window, so it is told
-        apart from the main window in the taskbar and Alt+Tab."""
-        return self.windowTitle().replace("RAPTOR Studio", "Results", 1)
+    def _panel_window_title(self, dock: QDockWidget) -> str:
+        """"Results — <model>" for a detached panel, so it is told apart
+        from the main window, and from another model's, in the taskbar."""
+        return self.windowTitle().replace(
+            "RAPTOR Studio", translate_source(dock_id(dock)), 1)
 
-    def _maximise_results(self) -> None:
-        """Maximise: the Results in their own window, full screen; pressed
-        again (Restore), back in the main window at their docked size."""
-        dock = self._results_dock
+    def _retitle_detached_panels(self) -> None:
+        """Follow the model's name. The Advisor's and the Live Log's titles
+        say how many findings and what time it is, and stay as they are."""
+        for dock in self._panels():
+            if dock.isFloating() and not self._titles_itself(dock):
+                dock.setWindowTitle(self._panel_window_title(dock))
+
+    def _titles_itself(self, dock: QDockWidget) -> bool:
+        return dock in (getattr(self, "_advisor_dock", None),
+                        getattr(self, "_live_log_dock", None))
+
+    def _maximise_panel(self, dock: QDockWidget) -> None:
+        """Maximise: the panel in its own window, full screen; pressed
+        again (Restore), back in the main window at its docked size."""
         if dock.isFloating() and dock.isMaximized():
-            self._float_results_properly(dock, False)
+            self._redock(dock)
         else:
             if not dock.isFloating():
-                self._float_results_properly(dock, True)
+                self._float_panel(dock, True)
             dock.showMaximized()
             dock.raise_()
             dock.activateWindow()
-        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock) or {}
-        if entry.get("max_btn") is not None:
-            from raptor.gui.ui.dock_chrome import _sync_maximise
-            _sync_maximise(entry["max_btn"], dock)
+        self._sync_maximise_button(dock)
+
+    def _add_maximise_button(self, dock: QDockWidget) -> None:
+        """Results and Data Tables are wide: give them Maximise while they
+        are docked too, not only from their own window."""
+        entry = self._dock_chrome_entries[dock]
+        button = QToolButton()
+        button.setAutoRaise(True)
+        button.clicked.connect(
+            lambda _checked=False: self._maximise_panel(dock))
+        layout = entry["titlebar"].layout()
+        layout.insertWidget(layout.indexOf(entry["min_btn"]), button)
+        entry["max_btn"] = button
+        self._sync_maximise_button(dock)
+
+    def _sync_maximise_button(self, dock: QDockWidget) -> None:
+        button = (self._dock_chrome_entries.get(dock) or {}).get("max_btn")
+        if button is None:
+            return
+        name = dock_id(dock)
+        full = dock.isFloating() and dock.isMaximized()
+        button.setText("Restore" if full else "Maximise")
+        tip = (f"Put {name} back in the main window" if full
+               else f"Show {name} full screen in its own window")
+        button.setToolTip(tip)
+        button.setAccessibleName(tip)
 
     def _float_results(self, checked: bool):
-        self._float_results_properly(self._results_dock, checked)
+        self._float_panel(self._results_dock, checked)
 
-    def _float_results_properly(self, dock: QDockWidget, floating: bool):
-        """One float path for every entry point (ribbon Float, the
-        dock's own title-bar float button, ...): plain `setFloating(True)`
-        leaves the dock as a docked-sized sliver floating mid-screen,
-        and re-docking then keeps the floated size. Floating now sizes
-        and positions the window; docking restores the standard
-        bottom-strip geometry."""
-        if floating:
-            # Never carry a titlebar collapse into the floating window:
-            # set_minimized pins the dock to its titlebar height, so the
-            # new window would be an empty 36px strip. The un-collapse
-            # is deferred, so seed the remembered height from the saved
-            # extent instead of reading the strip that is still on screen.
-            entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                     .get(dock)) or {}
-            chrome = (self._dock_chrome or {}).get("Results")
-            was_minimized = bool(chrome and chrome["get"]()["minimized"])
-            self._restore_results_chrome()
-            if was_minimized and entry.get("docked_height"):
-                self._results_dock_height_before_float = int(
-                    entry["docked_height"])
-            else:
-                self._results_dock_height_before_float = dock.height()
-            if was_minimized:
-                # Qt restores the previous floating geometry before the
-                # topLevelChanged handler; do not remember that as the
-                # docked height.
-                entry["_skip_extent_remember"] = True
-        if not floating and dock.isFloating():
-            self._unmaximise_floating_results(dock)
-        dock.setFloating(floating)
-        if floating:
-            # A floated dock is a frameless tool window: no taskbar entry,
-            # no maximise, and it hides behind the main window. Make it
-            # an ordinary window the window manager decorates. Docking
-            # again (setFloating(False)) puts Qt's own flags back.
-            dock.setWindowFlags(Qt.WindowType.Window)
-            dock.setWindowTitle(self._results_window_title())
-            # a floating window owns its own size: lift the docked
-            # ceiling so resize(1080, 760) isn't clamped by it
-            dock.setMaximumHeight(16777215)
-            host = self.window()
-            geometry = getattr(self, "_results_float_geom", None)
-            if geometry is not None and geometry.width() > 200 and geometry.height() > 120:
-                dock.setGeometry(geometry)
-            else:
-                dock.resize(1080, 760)
-                # Top-right of the main window, inside the screen: a
-                # sensible cascade position, not Qt's centre default.
-                geo = host.geometry()
-                x = geo.x() + max(0, geo.width() - 1080 - 40)
-                y = geo.y() + 120
-                dock.move(x, y)
-            dock.show()
-            dock.raise_()
-            dock.activateWindow()
+    def _float_panel(self, dock: QDockWidget, floating: bool) -> None:
+        """Detach a panel into its own window, or put it back.
+
+        The first time, the window is a useful size for the panel, near the
+        top right of the main window; after that it is where the user last
+        had it."""
+        if not floating:
+            self._redock(dock)
+            return
+        if not dock.isFloating():
+            self._remember_dock_size(self._panel_edge(dock))
+            dock.setFloating(True)      # the rest: _on_dock_top_level_changed
+            geometry = self._dock_chrome_entries[dock].get("float_geometry")
+            dock.setGeometry(self._on_a_screen(
+                geometry if geometry is not None
+                else self._first_float_geometry(dock)))
+        dock.show()
+        dock.raise_()
+        dock.activateWindow()
+
+    def _first_float_geometry(self, dock: QDockWidget) -> QRect:
+        host = self.window().geometry()
+        if self._dock_home(dock) == "bottom":
+            width, height = 1080, 760
         else:
-            dock.setWindowState(Qt.WindowState.WindowNoState)
-            dock.setWindowTitle("Results")      # its tab's text again
-            dock.raise_()       # back in front of its tabbed neighbours
-            # Re-docked: drop the leftover floated geometry, give the
-            # strip a usable height and let the splitter control it
-            # from there (not 50-60% of the screen, not a 260px sliver).
-            # Deferred, and asked twice: on the turn of setFloating(False)
-            # the layout has not taken the dock back and discards the
-            # request, and a full-screen dock then pushed the window, its
-            # status bar and the chart's foot off the screen.
-            target = getattr(self, "_results_dock_height_before_float", None) or 480
-            self._settle_docked_results(dock, target)
-            QTimer.singleShot(0, lambda: self._settle_docked_results(dock, target))
-            QTimer.singleShot(120, lambda: self._settle_docked_results(dock, target))
+            edge = self._panel_edge(dock)
+            width = max(360, self._side_width_memory()[edge]
+                        or self.SIDE_DEFAULT_WIDTHS[edge])
+            height = min(720, max(400, host.height() - 200))
+        # Inside the main window's right side: a sensible cascade position,
+        # not Qt's centre default.
+        screen = self.window().screen()
+        if screen is not None:
+            room = screen.availableGeometry()
+            width = min(width, room.width())
+            height = min(height, room.height())
+        return QRect(host.x() + max(0, host.width() - width - 40),
+                     host.y() + 120, width, height)
 
-    def _unmaximise_floating_results(self, dock: QDockWidget) -> None:
-        """Before the Results go back in the dock: remember the floating
-        window's own size (not the full screen it was maximised to, which
-        the next Float would reopen at) and take it out of maximised."""
+    def _on_a_screen(self, rect: QRect) -> QRect:
+        """`rect`, moved and shrunk to fit a screen if that is needed to
+        reach the window: its screen can be gone (an unplugged monitor) or
+        smaller than it was. One the user left partly outside stays."""
+        from PySide6.QtGui import QGuiApplication
+        areas = [s.availableGeometry() for s in QGuiApplication.screens()]
+        if not areas:
+            return rect
+        everywhere = QRect()
+        for area in areas:
+            everywhere = everywhere.united(area)
+        # The title bar is what a window is moved by.
+        bar = QRect(rect.x(), rect.y(), rect.width(), 24)
+        grip = max((bar.intersected(area).width() for area in areas
+                    if bar.intersects(area)), default=0)
+        if grip >= min(100, rect.width()) and rect.y() >= everywhere.top() \
+                and rect.width() <= everywhere.width() \
+                and rect.height() <= everywhere.height():
+            return rect
+        host = self.window().geometry()
+        def shared(area: QRect, other: QRect) -> int:
+            both = area.intersected(other)
+            return max(0, both.width()) * max(0, both.height())
+        room = max(areas, key=lambda a: (shared(a, rect), shared(a, host)))
+        # The geometry is without the window's own title bar and edges.
+        room = room.adjusted(8, 32, -8, -8)
+        width = min(rect.width(), room.width())
+        height = min(rect.height(), room.height())
+        return QRect(
+            min(max(rect.x(), room.left()), room.right() + 1 - width),
+            min(max(rect.y(), room.top()), room.bottom() + 1 - height),
+            width, height)
+
+    def _detach_state(self, dock: QDockWidget) -> dict[str, Any]:
+        """A detached panel's window, for the saved layout. The size of a
+        maximised one is the screen's: what is kept is its own size, and
+        that it was maximised."""
+        full = dock.isMaximized() or dock.isFullScreen()
+        geometry: Any = dock.normalGeometry() if full else dock.geometry()
+        if full and geometry.width() <= 80:
+            geometry = (self._dock_chrome_entries[dock].get("float_geometry")
+                        or self._first_float_geometry(dock))
+        state: dict[str, Any] = {"float_geometry": list(geometry.getRect())}
+        if full:
+            state["maximized"] = True
+        return state
+
+    def _restore_detached(self, dock: QDockWidget, maximised: bool) -> None:
+        """Place a panel that a saved layout has detached."""
+        geometry = self._dock_chrome_entries[dock].get("float_geometry")
+        dock.setGeometry(self._on_a_screen(
+            geometry if geometry is not None else dock.geometry()))
+        if maximised and not dock.isHidden():
+            dock.showMaximized()
+
+    def _window_shortcuts(self) -> list[QAction]:
+        """The main window's commands that have a shortcut for that window."""
+        return [a for a in self.actions() if not a.shortcut().isEmpty()
+                and a.shortcutContext()
+                == Qt.ShortcutContext.WindowShortcut]
+
+    def _share_shortcuts(self, dock: QDockWidget, floating: bool) -> None:
+        """Save, Undo, Run and the rest work from a detached panel too.
+
+        Qt answers a shortcut only in the window its command belongs to, so
+        the commands are added to the panel's window while it has one. They
+        stay the same commands: a key has one meaning, a field being edited
+        still gets Ctrl+Z and Ctrl+C first, and a panel keeps its own keys."""
+        for action in self._window_shortcuts():
+            if floating:
+                dock.addAction(action)
+            else:
+                dock.removeAction(action)
+
+    def _put_away_detached_panels(self) -> None:
+        """The main window is closing: its panels' windows go with it."""
+        for dock in self._panels():
+            if dock.isFloating():
+                dock.hide()
+
+    if TYPE_CHECKING:
+        def _dock_home(self, dock: Any) -> str: ...
+
+    def _leave_float(self, dock: QDockWidget) -> bool:
+        """Before a panel goes back in its dock: note its window's own size
+        (not the full screen it was maximised to, which the next detach
+        would reopen at) and take it out of maximised. True if it was."""
         full = dock.isMaximized() or dock.isFullScreen()
         geometry = dock.normalGeometry() if full else dock.geometry()
-        if geometry.isValid() and geometry.width() > 200 and geometry.height() > 120:
-            self._results_float_geom = geometry
+        if geometry.isValid() and geometry.width() > 80 \
+                and geometry.height() > 60:
+            self._dock_chrome_entries[dock]["float_geometry"] = geometry
         if full:
             dock.showNormal()
             dock.setWindowState(Qt.WindowState.WindowNoState)
+        return full
+
+    def _redock(self, dock: QDockWidget) -> None:
+        """Put a detached panel back where it was docked, at the size it had
+        there."""
+        was_full = False
+        if dock.isFloating():
+            # Docked while still maximised, it kept the full screen's size.
+            was_full = self._leave_float(dock)
+            dock.setFloating(False)
+        self._show_panel(dock)
+        self._restore_docked_size(dock, was_full)
+
+    def _restore_docked_size(self, dock: QDockWidget, was_full: bool) -> None:
+        """Size the dock a panel has just joined. Asked twice: on the turn
+        of `setFloating(False)` the layout has not taken the panel back, and
+        a panel that was full screen could push the window, its status bar
+        and the panel's own foot off the screen."""
+        edge = self._panel_edge(dock)
+
+        def settle() -> None:
+            try:
+                if dock.isFloating():
+                    return
+                if was_full:
+                    self._fit_window_to_screen()
+                self._update_dock_max_heights()
+                if edge == "bottom":
+                    self._apply_panel_height(dock)
+                self._ensure_status_bar_visible()
+            except RuntimeError:
+                pass
+        if len(self._dock_panels(edge, shown=True)) == 1:
+            self._restore_dock_size(edge)
+        QTimer.singleShot(0, settle)
+        QTimer.singleShot(120, settle)
+
+    if TYPE_CHECKING:
+        def _apply_panel_height(self, dock: Any) -> None: ...
+        def _restore_dock_size(self, edge: str) -> None: ...
 
     def _fit_window_to_screen(self) -> None:
         """A window that a full-screen dock stretched past its screen goes
@@ -192,33 +356,18 @@ class DockFloatMixin(_Base):
             host.move(host.x(), max(room.top(), host.y()) if
                       host.y() + room.height() <= room.bottom() + extra else room.top())
 
-    def _settle_docked_results(self, dock: QDockWidget, target: int) -> None:
-        """Size the re-docked Results to `target`, never past what fits."""
-        try:
-            if dock.isFloating():
-                return
-            self._fit_window_to_screen()
-            self._update_dock_max_heights()
-            self._resize_docks([dock], [self._clamp_dock_height(int(target))],
-                               Qt.Orientation.Vertical)
-            self._ensure_status_bar_visible()
-        except (RuntimeError, AttributeError, TypeError):
-            pass
-
     def _show_dock_back_button(self, dock, entry, show: bool) -> None:
         """A detached panel gets a "Redock" button: one click re-docks it
         where it belonged and restores the docked size (the window menu was
-        otherwise the only obvious way home). The minimise arrow stays, so
-        a floating panel can still be collapsed to its title bar.
+        otherwise the only obvious way home).
         """
         btn = entry.get("dock_btn")
         if btn is None and show:
-            from PySide6.QtWidgets import QToolButton
-
             btn = QToolButton(entry["titlebar"])
             btn.setText("Redock")
             btn.setAutoRaise(True)
-            btn.setToolTip(f"Redock {dock_id(dock)}")
+            btn.setToolTip(f"Redock {dock_id(dock)}. Closing its window does "
+                           "the same.")
             btn.setAccessibleName(f"Return {dock_id(dock)} to the dock")
             btn.clicked.connect(lambda _c=False, d=dock: self._redock(d))
             lay = entry["titlebar"].layout()
@@ -245,10 +394,8 @@ class DockFloatMixin(_Base):
     def _current_dock_edge(self, dock, fallback=None):
         """The edge a dock is on *now*.
 
-        The edge passed to `_make_dock_minimizable` is only the
-        construction-time default: a user can drag Explorer to the
-        bottom, and a minimised/redocked dock must then restore a height
-        rather than its old width minimum."""
+        `fallback` answers for a panel that is in no dock (detached, or
+        not placed yet)."""
         try:
             area = self.dockWidgetArea(dock)
         except RuntimeError:
@@ -287,44 +434,6 @@ class DockFloatMixin(_Base):
         except RuntimeError:
             pass
 
-    def _remember_docked_extent(self, dock, entry) -> None:
-        """Remember the docked size before a float so Redock restores the
-        user's width/height, not a hard-coded one."""
-        if entry is None:
-            return
-        if entry.get("minimized") or entry.get("closed"):
-            return
-        if entry.pop("_skip_extent_remember", False):
-            return
-        try:
-            width, height = max(dock.width(), 1), max(dock.height(), 1)
-        except RuntimeError:
-            return
-        edge = self._current_dock_edge(dock, entry.get("edge"))
-        if edge in ("left", "right"):
-            entry["docked_width"] = width
-            entry.setdefault("edge_widths", {})[edge] = width
-            self._remember_side_width(dock, edge)
-        else:
-            entry["docked_height"] = height
-
-    def _unminimize_before_float(self, dock, entry) -> None:
-        """A minimised dock floated as-is is an empty 36 px window.
-        Restore its content before it becomes a free window."""
-        if entry is not None and entry.get("minimized"):
-            setter = entry.get("set_minimized")
-            if setter is not None:
-                setter(False)
-            # Floating is the user's next explicit state; compact must
-            # not later widen/restore this dock behind their back.
-            try:
-                self._compact_minimized.discard(dock_id(dock))
-            except AttributeError:
-                pass
-            # The un-minimise restore is deferred; the titlebar strip
-            # geometry on this turn is not the user's docked extent.
-            entry["_skip_extent_remember"] = True
-
     @staticmethod
     def _system_move_supported() -> bool:
         """Wayland forbids client-side top-level positioning."""
@@ -353,34 +462,17 @@ class DockFloatMixin(_Base):
                                   grab_offset=None) -> None:
         """A custom title bar must float the dock itself: replacing Qt's
         title bar also removes its built-in drag gesture."""
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock))
-        self._remember_docked_extent(dock, entry)
-        if dock is not getattr(self, "_results_dock", None):
-            self._unminimize_before_float(dock, entry)
         if not dock.isFloating():
-            if dock is getattr(self, "_results_dock", None):
-                self._float_results_properly(dock, True)
-            else:
-                dock.setFloating(True)
-                dock.show()
-                dock.raise_()
-        if dock.isFloating():
-            # Put the new window under the pointer at the exact offset
-            # where the title bar was grabbed, instead of leaving it at
-            # Qt's default position or snapping the grab point to a fixed
-            # (40, 12) constant (which made the window jump).
-            if grab_offset is None:
-                grab_offset = QPoint(40, 12)
-            try:
-                target = press_global - grab_offset
-                origin = dock.mapToGlobal(QPoint(0, 0))
-                delta = target - origin
-                if delta.x() or delta.y():
-                    dock.move(dock.pos() + delta)
-            except RuntimeError:
-                dock.move(max(0, press_global.x() - 40),
-                          max(0, press_global.y() - 12))
+            self._float_panel(dock, True)
+        # Put the new window under the pointer at the exact offset
+        # where the title bar was grabbed, instead of leaving it at
+        # Qt's default position or snapping the grab point to a fixed
+        # (40, 12) constant (which made the window jump).
+        if grab_offset is None:
+            grab_offset = QPoint(40, 12)
+        delta = press_global - grab_offset - dock.mapToGlobal(QPoint(0, 0))
+        if delta.x() or delta.y():
+            dock.move(dock.pos() + delta)
 
     def _finish_dock_titlebar_drag(self, dock: QDockWidget,
                                    global_pos) -> None:
@@ -430,167 +522,43 @@ class DockFloatMixin(_Base):
         self._dock_to_area(dock, area)
 
     def _dock_to_area(self, dock: QDockWidget, area) -> None:
-        """Dock a dragged floating panel into `area`, restoring its own
-        remembered size and keeping each side one tabbed slot."""
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock)) or {}
+        """Dock a dragged floating panel into `area`, keeping each dock one
+        tabbed slot."""
         area = self._dock_area_for(dock, area)
+        was_full = dock.isFloating() and self._leave_float(dock)
         if area in (Qt.DockWidgetArea.LeftDockWidgetArea,
                     Qt.DockWidgetArea.RightDockWidgetArea):
             self._place_side_dock(dock, area, raise_dock=True)
-            if dock is getattr(self, "_results_dock", None):
-                dock.setWindowTitle("Results")
-            dock.show()
-            dock.raise_()
-            return
-        dock.setFloating(False)
-        self.addDockWidget(area, dock)
-        if area == Qt.DockWidgetArea.BottomDockWidgetArea:
-            # Join the bottom strip's tabs. Dropping Data Tables itself
-            # used to add it as a second column beside Results and Run.
-            mate = next(
-                (d for d in (getattr(self, "_data_tables_dock", None),
-                             getattr(self, "_results_dock", None),
-                             getattr(self, "_run_dock", None))
-                 if d is not None and d is not dock and not d.isFloating()
-                 and not d.isHidden()
-                 and self.dockWidgetArea(d) == area), None)
-            if mate is not None:
-                self.tabifyDockWidget(mate, dock)
-                dock.raise_()
-            self._bottom_active_dock = dock
-        edge = self._edge_for_area(area) or entry.get("edge")
-        entry["edge"] = edge
-        if not dock.isFloating() and entry:
-            self._apply_docked_dock_constraints(dock, entry, edge)
-        if entry:
-            self._restore_dock_extent(dock, entry, edge)
-        if dock is getattr(self, "_results_dock", None):
-            dock.setWindowTitle("Results")
-        dock.show()
-        dock.raise_()
+        else:
+            dock.setFloating(False)
+            self.addDockWidget(area, dock)
+        self._sync_dock_chrome()
+        self._show_panel(dock)
+        self._restore_docked_size(dock, was_full)
 
     def _toggle_dock_floating(self, dock: QDockWidget) -> None:
         """Double-clicking a custom title bar toggles float, like the
         native one."""
-        if dock.isFloating():
-            self._redock(dock)
-            return
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock))
-        self._remember_docked_extent(dock, entry)
-        if dock is not getattr(self, "_results_dock", None):
-            self._unminimize_before_float(dock, entry)
-        if dock is getattr(self, "_results_dock", None):
-            self._float_results_properly(dock, True)
-        else:
-            dock.setFloating(True)
-            dock.show()
-            dock.raise_()
+        self._float_panel(dock, not dock.isFloating())
 
     def _on_dock_location_changed(self, dock, area) -> None:
         """Update chrome/constraints after a move and keep side slots single."""
         self._sync_dock_edge_state(dock, area)
         if (area in (Qt.DockWidgetArea.LeftDockWidgetArea,
                      Qt.DockWidgetArea.RightDockWidgetArea)
+                and not self._restoring_layout
                 and not getattr(self, "_in_side_merge", False)):
             def merge(d=dock, a=area):
                 try:
-                    self._merge_side_tabs(a, focus_dock=d)
+                    # Not raised: whoever moved the panel did that, and a
+                    # layout being restored has its own front tab.
+                    self._merge_side_tabs(a)
                     self._sync_dock_edge_state(d, a)
                 except RuntimeError:
                     pass
             QTimer.singleShot(0, merge)
         QTimer.singleShot(0, self._sync_dock_tab_bars)
         QTimer.singleShot(0, self._update_dock_max_heights)
-
-    def _restore_dock_extent(self, dock, entry, edge) -> None:
-        """Reassert the user's docked width/height after a float/redock.
-
-        Deferred: on the same turn as setFloating(False) the main layout
-        has not re-adopted the dock yet, and a synchronous resizeDocks
-        request is discarded. Release the shared strip's tab ceiling
-        first or the smallest maximumHeight in the group wins. One
-        correction pass compensates for the tab-bar allowance Qt leaves
-        outside the dock's own height.
-        """
-        if edge in ("left", "right"):
-            per_edge = (entry.get("edge_widths") or {}).get(edge)
-            width = (entry.get("docked_width") or per_edge
-                     or self._side_width_memory().get(edge)
-                     or entry.get("normal_min_width") or 320)
-            width = max(int(width), self._dock_min_dimension(entry, edge))
-            generation = self._dock_resize_generation
-
-            def restore_width(d=dock, w=width, attempt=0):
-                if generation != self._dock_resize_generation:
-                    return
-                try:
-                    actual = d.width()
-                    if attempt and actual >= w - 4:
-                        return
-                    # `resizeDocks` sizes the dock area, not this dock alone:
-                    # adding the deficit made each float/redock wider than the
-                    # last (the same ratchet as the close/reopen stub).
-                    self._resize_docks([d], [w],
-                                       Qt.Orientation.Horizontal)
-                except (RuntimeError, TypeError):
-                    return
-                if attempt < 1:
-                    QTimer.singleShot(
-                        0, lambda: restore_width(d, w, attempt + 1))
-            QTimer.singleShot(0, restore_width)
-            return
-
-        target = entry.get("docked_height")
-        if dock is getattr(self, "_results_dock", None):
-            target = self._results_dock_height_before_float or target
-        height = self._clamp_dock_height(int(target or 480))
-        generation = self._dock_resize_generation
-
-        def restore_height(d=dock, h=height, attempt=0, asked=height):
-            if generation != self._dock_resize_generation:
-                return
-            try:
-                self._bottom_active_dock = d
-                self._release_bottom_strip_ceiling()
-                self._update_dock_max_heights()
-                actual = d.height()
-                if attempt and actual >= h - 4:
-                    return
-                # From what was last asked for: starting again from `h` each
-                # time swung between two heights, both short of it.
-                requested = asked + (h - actual) if actual < h - 4 else h
-                self._resize_docks([d], [requested],
-                                   Qt.Orientation.Vertical)
-            except (RuntimeError, TypeError):
-                return
-            if attempt < 2:
-                QTimer.singleShot(
-                    0, lambda: restore_height(d, h, attempt + 1, requested))
-        QTimer.singleShot(0, restore_height)
-        if target is None and hasattr(dock, "fit_height"):
-            QTimer.singleShot(0, dock.fit_height)
-
-    def _redock(self, dock: QDockWidget) -> None:
-        """Put a floating panel back where it was docked, at its own size."""
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock)) or {}
-        results = dock is getattr(self, "_results_dock", None)
-        if results and dock.isFloating():
-            # docked while still maximised, it kept the full screen's size
-            self._unmaximise_floating_results(dock)
-        edge = self._current_dock_edge(dock, entry.get("edge"))
-        entry["edge"] = edge
-        dock.setFloating(False)
-        self._restore_dock_extent(dock, entry, edge)
-        if results:
-            QTimer.singleShot(0, self._fit_window_to_screen)
-            QTimer.singleShot(150, self._ensure_status_bar_visible)
-        if dock is getattr(self, "_results_dock", None):
-            dock.setWindowTitle("Results")
-        dock.show()
-        dock.raise_()
 
     #: A floating panel can shrink to this (scaled px): its title bar and
     #: a sliver of content. The user decides how big their own window is.
@@ -630,81 +598,38 @@ class DockFloatMixin(_Base):
                 pass
 
     def _on_dock_top_level_changed(self, dock, floating: bool) -> None:
-        """A floating dock is the user's own window: no caps.
+        """A detached panel is the user's own window: no caps, and the
+        window manager's title bar.
 
-        Docked, each panel is held to a size that suits the layout (a
-        minimised strip, the Run panel's content height, the Explorer's
-        normal width). Detached, those caps made the window unable to grow
-        or shrink -- the reported "when it's detached I should be able to
-        expand it and resize it too". Release them here, and put them back
-        when the dock is docked again.
-        """
-        if dock is None:
+        Runs however the panel was detached (its button, a drag, a restored
+        layout), so all of them give the same window."""
+        entry = self._dock_chrome_entries.get(dock)
+        if entry is None:
             return
-        try:
-            dock.objectName()          # liveness: the deferred call can
-        except RuntimeError:           # outlive a closed window
-            return
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock))
+        self._sync_dock_chrome()        # never carry a collapsed look along
+        entry["chrome"].set_floating(floating)
+        self._show_dock_back_button(dock, entry, floating)
+        self._share_shortcuts(dock, floating)
         if floating:
-            try:
-                self._compact_minimized.discard(dock_id(dock))
-            except AttributeError:
-                pass
-            if entry is not None and entry.get("closed"):
-                restore = (self._dock_stubs or {}).get(dock)
-                if restore is not None:
-                    restore(False)
-                # set_closed() pinned the stub to 24 px; keep the real
-                # docked width and do not let the float transition
-                # remember the stub instead.
-                entry["_skip_extent_remember"] = True
-                width = int(entry.get("docked_width") or 0)
-                if width > 160:
-                    try:
-                        dock.resize(width, max(dock.height(), 120))
-                    except RuntimeError:
-                        pass
-            self._unminimize_before_float(dock, entry)
-            self._remember_docked_extent(dock, entry)
+            # Qt floats a dock as a frameless tool window: no taskbar entry,
+            # no maximise, and it hides behind the main window. Docking
+            # again puts Qt's own flags back.
+            hidden = dock.isHidden()
+            geometry = dock.geometry()
+            dock.setWindowFlags(Qt.WindowType.Window)
+            dock.setGeometry(geometry)
             self._release_float_minimums(dock)
-            dock.setMaximumSize(16777215, 16777215)
-            # A floating window keeps its minimize/restore control, so
-            # the panel can still be expanded/collapsed anywhere. The
-            # float button is meaningless once detached; Close and Back
-            # stay.
-            if entry is not None:
-                min_btn = entry.get("min_btn")
-                if min_btn is not None:
-                    min_btn.setVisible(True)
-                float_btn = entry.get("float_btn")
-                if float_btn is not None:
-                    float_btn.setVisible(False)
-                self._show_dock_back_button(dock, entry, True)
-            return
-        self._restore_docked_minimums(dock)
-        if entry is not None:
-            for key in ("min_btn", "float_btn"):
-                widget = entry.get(key)
-                if widget is not None:
-                    widget.setVisible(True)
-            self._show_dock_back_button(dock, entry, False)
-            edge = self._current_dock_edge(dock, entry.get("edge"))
-            entry["edge"] = edge
-            self._apply_docked_dock_constraints(dock, entry, edge)
+            dock.setMaximumSize(_NO_MAX, _NO_MAX)
+            if not self._titles_itself(dock):
+                dock.setWindowTitle(self._panel_window_title(dock))
+            if not hidden:
+                dock.show()
         else:
-            dock.setMaximumSize(16777215, 16777215)
-        self._update_dock_max_heights()
-        # The bottom strip sizes itself from the panel that is showing.
-        # Run hugs its content; Results keeps the height the user had
-        # before floating, which `_redock` restores immediately after
-        # this signal.
-        for attr in ("_run_dock", "_results_dock"):
-            panel_dock = getattr(self, attr, None)
-            fit = getattr(dock, "fit_height", None)
-            remembered = (entry or {}).get("docked_height")
-            if panel_dock is dock and fit is not None \
-                    and (dock is getattr(self, "_run_dock", None)
-                         or remembered is None):
-                QTimer.singleShot(0, fit)
+            if not self._titles_itself(dock):
+                dock.setWindowTitle(dock_id(dock))     # its tab's text again
+            entry["label"].setText(dock.windowTitle())
+            self._restore_docked_minimums(dock)
+            self._apply_docked_dock_constraints(
+                dock, entry, self._panel_edge(dock))
+            self._update_dock_max_heights()
+        self._sync_maximise_button(dock)
