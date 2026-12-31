@@ -179,6 +179,67 @@ def test_a_double_click_still_edits_and_the_edit_is_not_interrupted(win, view):
     assert fresh.selectionModel().isRowSelected(0)
 
 
+def _edit(win, table, row, col):
+    win.activateWindow()
+    QTest.qWait(50)
+    _click(table, row, col)
+    table.setFocus()
+    table.editItem(table.item(row, col))
+    editor = QApplication.focusWidget()
+    assert isinstance(editor, QLineEdit)
+    return editor
+
+
+@pytest.mark.parametrize("text", [None, "7"])
+@pytest.mark.parametrize("key, row, col", [(Qt.Key.Key_Tab, 1, 3),
+                                           (Qt.Key.Key_Backtab, 1, 0)])
+def test_tab_out_of_a_cell_shows_the_row_it_goes_to(
+        win, view, text, key, row, col):
+    table = _table(win, "FlowInLinks")
+    if col == 0:                   # the first cell: Backtab goes a row up
+        item = table.item(row, col)
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+    editor = _edit(win, table, row, col)
+    if text is not None and col:
+        editor.setText(text)
+    QTest.keyClick(editor, key)
+    QTest.qWait(150)                         # the Inspector is built again
+    table = _table(win, "FlowInLinks")
+    after = row + (1 if key == Qt.Key.Key_Tab else -1)
+    assert table.currentRow() == after
+    assert view.highlight.link == table.link_ids[after]
+    assert table.selectionModel().isRowSelected(after)
+
+
+def test_typing_goes_on_when_the_table_is_built_again(win, view):
+    """Tab commits a cell and opens the next one; the table is built again a
+    moment later, when the next number is half typed."""
+    undo = view._stack.count()
+    editor = _edit(win, _table(win, "FlowInLinks"), 1, 2)
+    editor.setText("5")
+    QTest.keyClick(editor, Qt.Key.Key_Tab)
+    old = QApplication.focusWidget()
+    QTest.keyClicks(old, "36")
+    QTest.qWait(150)
+    editor = QApplication.focusWidget()
+    assert editor is not old and editor.text() == "36"
+    assert not editor.hasSelectedText()
+    QTest.keyClicks(editor, "5")
+    QTest.keyClick(editor, Qt.Key.Key_Return)
+    QTest.qWait(150)
+    table = _table(win, "FlowInLinks")
+    assert [table.item(1, c).text() for c in (2, 3)] == ["5", "365"]
+    assert view._stack.count() == undo + 2       # one step for each cell
+
+
+def test_a_run_ends_an_edit_in_progress(win, view):
+    table = _table(win, "FlowInLinks")
+    _edit(win, table, 1, 3)
+    win._inspector.set_read_only(True)
+    assert table.state() != QAbstractItemView.State.EditingState
+    win._inspector.set_read_only(False)
+
+
 def test_rows_still_show_during_a_run_but_do_not_edit(win, view):
     win._inspector.set_read_only(True)
     table = _table(win, "FlowInLinks")

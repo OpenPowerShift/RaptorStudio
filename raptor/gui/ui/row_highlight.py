@@ -11,7 +11,9 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableWidget, QWidget
+from PySide6.QtWidgets import (
+    QAbstractItemDelegate, QAbstractItemView, QMenu, QTableWidget, QWidget,
+)
 
 from raptor.gui import i18n
 
@@ -45,7 +47,18 @@ class RowShows(QObject):
         self._show = show
         self._go = go
         self._key_pressed = False
+        #: The current row, when it changed without being shown.
+        self._unshown_row = -1
         table.installEventFilter(self)
+        # Tab in an open editor goes to the next cell. The key goes to the
+        # editor, not to the table, so its delegate says so. Number columns
+        # have their own.
+        delegates = {id(d): d for d in (
+            table.itemDelegate(),
+            *(table.itemDelegateForColumn(c)
+              for c in range(table.columnCount()))) if d is not None}
+        for delegate in delegates.values():
+            delegate.closeEditor.connect(self._on_editor_closed)
         table.currentCellChanged.connect(self._on_current_changed)
         if clicks:
             table.cellClicked.connect(self._on_clicked)
@@ -68,13 +81,27 @@ class RowShows(QObject):
 
     def _on_current_changed(self, row: int, _col: int, old_row: int,
                             _old_col: int) -> None:
-        if self._key_pressed and row != old_row:
+        if row == old_row:
+            return
+        self._unshown_row = row
+        if self._key_pressed:
             self.show_row(row)
+
+    def _on_editor_closed(
+            self, _editor: QWidget,
+            hint: QAbstractItemDelegate.EndEditHint =
+            QAbstractItemDelegate.EndEditHint.NoHint) -> None:
+        # The table connected first, so it has moved to the next cell.
+        if hint in (QAbstractItemDelegate.EndEditHint.EditNextItem,
+                    QAbstractItemDelegate.EndEditHint.EditPreviousItem) \
+                and self._table.currentRow() == self._unshown_row:
+            self.show_row(self._unshown_row)
 
     def _on_clicked(self, row: int, _col: int) -> None:
         self.show_row(row)
 
     def show_row(self, row: int) -> None:
+        self._unshown_row = -1
         target = self._target(row) if row >= 0 else None
         if target is not None:
             self._show(target)
@@ -128,6 +155,8 @@ class LinkTable(QTableWidget):
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
 
     def set_locked(self, locked: bool) -> None:
+        if locked and self.state() == QAbstractItemView.State.EditingState:
+            self.setFocus()              # commits and closes the editor
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers
                              if locked else self._unlocked)
 

@@ -19,7 +19,8 @@ from raptor.gui.ui.row_highlight import LinkTable, RowShows
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtWidgets import (
-    QApplication, QLayout, QScrollArea, QLabel, QComboBox, QRadioButton, QButtonGroup,
+    QAbstractItemView, QApplication, QLayout, QLineEdit, QScrollArea, QLabel,
+    QComboBox, QRadioButton, QButtonGroup,
     QHBoxLayout, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
     QWidget,
 )
@@ -41,6 +42,8 @@ class _LinkCell(NamedTuple):
     link: int
     column: int
     editing: bool
+    #: What was typed so far in the open editor, or None.
+    draft: str | None = None
 
 
 class InspectorNodeMixin(_Base):
@@ -173,8 +176,14 @@ class InspectorNodeMixin(_Base):
                 or not self.isAncestorOf(table)
                 or not 0 <= table.currentRow() < len(table.link_ids)):
             return None
+        draft = None
+        if isinstance(focus, QLineEdit) and focus.isModified():
+            # The draft goes on in the new editor. The old one would commit
+            # it, half typed, as it is taken down.
+            draft = focus.text()
+            table.blockSignals(True)
         return _LinkCell(table.objectName(), table.link_ids[table.currentRow()],
-                         table.currentColumn(), focus is not table)
+                         table.currentColumn(), focus is not table, draft)
 
     def _restore_link_cell(self, cell: _LinkCell | None) -> None:
         """Give that cell the focus again, so that the arrow keys, or the
@@ -189,8 +198,16 @@ class InspectorNodeMixin(_Base):
                              QItemSelectionModel.SelectionFlag.NoUpdate)
         table.setFocus()
         item = table.item(row, cell.column)
-        if cell.editing and item is not None:
-            table.editItem(item)
+        if (not cell.editing or item is None or table.editTriggers()
+                == QAbstractItemView.EditTrigger.NoEditTriggers):
+            return
+        table.editItem(item)
+        editor = table.viewport().findChild(QLineEdit)
+        if cell.draft is not None and editor is not None:
+            # At the end and with nothing selected, or the next key typed
+            # would replace the draft.
+            editor.setText(cell.draft)
+            editor.setModified(True)
 
     def _link_rows_shown(self, t: LinkTable, rows: list[dict],
                          side: str) -> None:
