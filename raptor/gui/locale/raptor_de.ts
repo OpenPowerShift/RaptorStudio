@@ -5837,16 +5837,24 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Bereiche zurückgesetzt</translation>
     </message>
     <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>Linkes Dock, eingeklappt: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>Rechtes Dock, eingeklappt: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>{panel} anzeigen</translation>
+    </message>
+    <message>
       <source>Expand the left dock</source>
       <translation>Linkes Dock ausklappen</translation>
     </message>
     <message>
       <source>Expand the right dock</source>
       <translation>Rechtes Dock ausklappen</translation>
-    </message>
-    <message>
-      <source>Show {panel}</source>
-      <translation>{panel} anzeigen</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -13623,12 +13631,12 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Vorgabe wiederherstellen (%1)</translation>
     </message>
     <message>
-      <source>Redock %1</source>
-      <translation>%1 wieder andocken</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>%1 in ein eigenes Fenster lösen</translation>
+    </message>
+    <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>%1 wieder andocken. Das Schließen des Fensters bewirkt dasselbe.</translation>
     </message>
     <message>
       <source>Return %1 to the dock</source>
@@ -28617,6 +28625,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>in its own window</source>
       <translation>in eigenem Fenster</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>vorn</translation>
     </message>
   </context>
   <context>

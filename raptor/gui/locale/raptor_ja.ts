@@ -5837,16 +5837,24 @@ A logpoint shows Logged/Matched.</source>
       <translation>パネルをリセットしました</translation>
     </message>
     <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>左のドック（折りたたみ中）: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>右のドック（折りたたみ中）: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>{panel} を表示</translation>
+    </message>
+    <message>
       <source>Expand the left dock</source>
       <translation>左のドックを展開</translation>
     </message>
     <message>
       <source>Expand the right dock</source>
       <translation>右のドックを展開</translation>
-    </message>
-    <message>
-      <source>Show {panel}</source>
-      <translation>{panel} を表示</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -13623,12 +13631,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>既定値に戻す (%1)</translation>
     </message>
     <message>
-      <source>Redock %1</source>
-      <translation>%1 を再ドック</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>%1 を独立したウィンドウでフロート</translation>
+    </message>
+    <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>%1 を再ドックします。ウィンドウを閉じても同じです。</translation>
     </message>
     <message>
       <source>Return %1 to the dock</source>
@@ -28617,6 +28625,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>in its own window</source>
       <translation>独立したウィンドウ</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>最前面</translation>
     </message>
   </context>
   <context>

@@ -188,7 +188,9 @@ to Left Dock* or *Move to Right Dock*, to move it to the other side.
 * Results, Data Tables and Run dock only along the bottom.
 * The arrow in a title bar (◂ or ▸ on a side, ▾ at the bottom) collapses the
 whole dock. A side becomes a narrow strip with the names of its panels: click
-a name to open the dock with that panel in front. The bottom keeps its tabs:
+a name to open the dock with that panel in front. A coloured bar marks the panel
+that was in front. From the keyboard, press *Tab* until the strip has the focus,
+choose a name with the arrow keys and press *Enter*. The bottom keeps its tabs:
 click a tab to open it. The dock gets its size back.
 * The ✕ in a title bar hides that panel. The other panels in the dock stay.
 Open it again from <<ctl-view-dock-lists,*View ▸ Panels*>> or with its
@@ -210,13 +212,16 @@ panel goes to the nearer side, a bottom panel to the bottom. On a Linux
 Wayland desktop the window manager moves the window, so use *Redock* instead.
 * The Maximise button in the title bar of Results and Data Tables shows the
 panel full screen in its own window. Click it again to put the panel back.
-Closing either window docks the panel. Closing the window of any other panel
-hides it, and it opens again in its own window.
+* Closing the window of a detached panel docks the panel again; it does not hide
+it. To hide a panel, use the ✕ in its title bar when it is docked, or its
+shortcut.
+* The shortcuts of the main window (*Ctrl+S*, *Ctrl+Z*, *F5* and the rest) also
+work in the window of a detached panel.
 * *View ▸ Panels ▸ Reset Panels* puts every panel back where it starts, docked
 and open, and forgets the saved layout. It is also in the right-click menu of
 every title bar.
 * RAPTOR Studio saves the layout when the window closes and restores it next
-time.
+time. A detached panel whose screen is no longer there opens on one that is.
 
 [[several-models]]
 == Several models at once

@@ -5837,16 +5837,24 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Painéis redefinidos</translation>
     </message>
     <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>Doca esquerda, recolhida: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>Doca direita, recolhida: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>Mostrar {panel}</translation>
+    </message>
+    <message>
       <source>Expand the left dock</source>
       <translation>Expandir a doca esquerda</translation>
     </message>
     <message>
       <source>Expand the right dock</source>
       <translation>Expandir a doca direita</translation>
-    </message>
-    <message>
-      <source>Show {panel}</source>
-      <translation>Mostrar {panel}</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -13623,12 +13631,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Restaurar o padrão (%1)</translation>
     </message>
     <message>
-      <source>Redock %1</source>
-      <translation>Reencaixar %1</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>Destacar %1 em uma janela própria</translation>
+    </message>
+    <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>Reencaixar %1. Fechar a janela faz o mesmo.</translation>
     </message>
     <message>
       <source>Return %1 to the dock</source>
@@ -28617,6 +28625,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>in its own window</source>
       <translation>em janela própria</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>à frente</translation>
     </message>
   </context>
   <context>

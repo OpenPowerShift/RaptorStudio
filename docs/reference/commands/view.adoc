@@ -55,7 +55,7 @@ Makes the diagram smaller, one step at a time. Below about 25 % the names and la
 === Zoom %
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *View ▸ Zoom and Show*
+Where:: The menu of the zoom box (on the canvas, or in the status bar of a wide window), or <<cmd-view-command-search,Run a Command>>
 Available:: When a model is open.
 
 Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %. Use it to make two screenshots at the same scale.
@@ -119,16 +119,17 @@ Shows or hides the key to the element colours along the bottom of the canvas. Th
 == Panels
 
 [[ctl-view-dock-lists]]
-*Left*, *Right* and *Bottom* each open the list of the panels in that dock (that edge of the window). A tick means that the panel is shown. Click a panel to show or hide it. The list stays open, so that you can set several panels, and closes when you click elsewhere or press *Esc*.
+*Left*, *Right* and *Bottom* each open the list of the panels in that dock (that edge of the window). A tick means that the panel is shown. Click a panel to show it. If it is open but behind another tab, or its dock is collapsed, the click brings it to the front. Click the panel that is in front to hide it. The list stays open, so that you can set several panels, and closes when you click elsewhere or press *Esc*.
 
 * The first line collapses the whole dock, or expands it again.
 * A panel that is not available now is grey, and the list says what it needs.
+* When a dock has several panels open, the one that you see has the words _in front_.
 * A panel that you detached has the words _in its own window_.
 * A panel that you move to the other side moves to the other list. The entries below give the list that each panel starts in. <<cmd-view-breakpoints-toggle,*Breakpoints*>> starts in the left one.
 
-From the keyboard, press *Alt*, *W*, then *L*, *R* or *B*. The arrow keys move through the list and *Space* sets or clears a tick.
+From the keyboard, press *Alt*, *W*, then *L*, *R* or *B*. The arrow keys move through the list and *Space* does the same as a click.
 
-A panel's shortcut does the same as its line in the list. If the panel is open but behind another tab, the shortcut brings it to the front first.
+A panel's shortcut does the same as its line in the list.
 
 [[cmd-view-explorer-toggle]]
 === Model Explorer

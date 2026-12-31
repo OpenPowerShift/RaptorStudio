@@ -5837,16 +5837,24 @@ A logpoint shows Logged/Matched.</source>
       <translation>面板已重置</translation>
     </message>
     <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>左侧停靠区（已折叠）：{panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>右侧停靠区（已折叠）：{panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>显示 {panel}</translation>
+    </message>
+    <message>
       <source>Expand the left dock</source>
       <translation>展开左侧停靠区</translation>
     </message>
     <message>
       <source>Expand the right dock</source>
       <translation>展开右侧停靠区</translation>
-    </message>
-    <message>
-      <source>Show {panel}</source>
-      <translation>显示 {panel}</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -13623,12 +13631,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>恢复默认值 (%1)</translation>
     </message>
     <message>
-      <source>Redock %1</source>
-      <translation>重新停靠 %1</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>将 %1 浮动到独立窗口</translation>
+    </message>
+    <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>重新停靠 %1。关闭其窗口效果相同。</translation>
     </message>
     <message>
       <source>Return %1 to the dock</source>
@@ -28617,6 +28625,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>in its own window</source>
       <translation>在独立窗口中</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>在最前</translation>
     </message>
   </context>
   <context>

@@ -378,7 +378,6 @@ current value).
 |Selection |Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0) |Ctrl+Shift+0
 |Zoom In |Zoom into the diagram (Ctrl+= or Ctrl+wheel) |Ctrl+=
 |Zoom Out |Zoom out of the diagram (Ctrl+- or Ctrl+wheel) |Ctrl+-
-|Zoom % |Zoom percent: set an exact zoom percentage |
 |Hierarchy |Zoom to hierarchy: enter the selected hierarchy oval (like double-clicking it) |
 |Annotations |Show or hide every annotation (text, shapes, arrows) on the canvas. Hidden annotations stay in the model and are saved. |
 |Comments |Show or hide only the canvas notes that show an element's comment; other annotations stay. |

@@ -5837,16 +5837,24 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Paneles restablecidos</translation>
     </message>
     <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>Área acoplada izquierda, contraída: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>Área acoplada derecha, contraída: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>Mostrar {panel}</translation>
+    </message>
+    <message>
       <source>Expand the left dock</source>
       <translation>Expandir el área acoplada izquierda</translation>
     </message>
     <message>
       <source>Expand the right dock</source>
       <translation>Expandir el área acoplada derecha</translation>
-    </message>
-    <message>
-      <source>Show {panel}</source>
-      <translation>Mostrar {panel}</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
@@ -13623,12 +13631,12 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Restaurar el valor predeterminado (%1)</translation>
     </message>
     <message>
-      <source>Redock %1</source>
-      <translation>Volver a acoplar %1</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>Separar %1 en su propia ventana</translation>
+    </message>
+    <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>Volver a acoplar %1. Cerrar su ventana hace lo mismo.</translation>
     </message>
     <message>
       <source>Return %1 to the dock</source>
@@ -28617,6 +28625,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>in its own window</source>
       <translation>en su propia ventana</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>al frente</translation>
     </message>
   </context>
   <context>

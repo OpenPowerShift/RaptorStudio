@@ -201,7 +201,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-file-history,Version History…>> |*File ▸ File* |Opens <<dialog-version-history,Version History>>: the versions saved in this file, with their labels, sizes and what changed since each one.
 |<<cmd-results-weak-color,Weak Links>> |*Results ▸ Show on Canvas ▸ Show* |In the list this is *Weak link (own metric)*.
 |<<cmd-analyse-whatif,What If…>> |*Analyse ▸ What If* |Opens <<dialog-what-if,What If>>, which measures changes you name, such as one more spare or half the repair time, against the model as it is.
-|<<cmd-arrange-zoom-percent,Zoom %>> |*View ▸ Zoom and Show* |Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %.
+|<<cmd-arrange-zoom-percent,Zoom %>> |The menu of the zoom box (on the canvas, or in the status bar of a wide window), or <<cmd-view-command-search,Run a Command>> |Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %.
 |<<cmd-arrange-zoom-in,Zoom In>> |*View ▸ Zoom and Show* |Makes the diagram larger, one step at a time.
 |<<cmd-arrange-zoom-out,Zoom Out>> |*View ▸ Zoom and Show* |Makes the diagram smaller, one step at a time.
 |===
