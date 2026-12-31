@@ -211,6 +211,7 @@ raptor explain [options] [MODEL]
 |`--no-delivered` |capacity-sankey: leave out the delivered branch so a small loss fills the figure.
 |`--chart-run` `N` |The run a one-run chart over time shows (availability-through-run, interval-availability, capacity-through-run; default 1).
 |`--y-floor` `F` |Lower limit of an availability chart over time, 0 to 1 (default: fitted to the data).
+|`--scope` `all\|mission\|non-mission` |Count all phases, or the mission or non-mission phases alone, in the drivers and the chart (a phased model with both kinds; default all). The Story, the report and the yearly figures always cover all phases.
 |`--hierarchy` `NAME\|ID` |Scope an element chart to one hierarchy (name, id or path like 'Intake > Pump house').
 |`--hierarchies` `LIST` |Two to six hierarchies for the overlay, comma separated (name, id or path).
 |`--compare-to` `RUN-ID` |A stored run whose hierarchy table is the baseline for hierarchy-delta (needs `--workspace`).
@@ -226,6 +227,7 @@ raptor explain [options] [MODEL]
 ----
 raptor explain plant.rbds -n 500 -j 4 --top 5
 raptor explain plant.rbds --yearly --below 0.97
+raptor explain solar.rbds --scope mission
 raptor explain plant.rbds --report plant.html
 raptor explain plant.rbds --chart downtime-pareto --chart-svg drivers.svg
 ----

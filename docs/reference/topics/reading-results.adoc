@@ -111,7 +111,8 @@ phases.
 [[charts-controls]]
 == Control what a chart shows
 
-The strip above a chart holds only the controls that the chart uses.
+The strip above a chart holds only the controls that the chart uses. *Phases*,
+above the tabs, is for the whole panel: see <<charts-phases>>.
 
 [cols="1,4",options="header"]
 |===
@@ -147,10 +148,6 @@ the last 5 % of the total.
 |*Baseline*
 |Keeps this run's hierarchy table, so that the next run can show what moved. It
 stays when you run the same model again, and is cleared when the model changes.
-
-|*Phases*
-|*Mission only* leaves out the phases that are not part of the mission. See
-<<charts-phases>>.
 
 |*Axis from*
 |Sets where the axis of an availability chart over time starts. At 0 it is
@@ -422,20 +419,28 @@ A model with hierarchies does not list the flat element treemap, because the
 hierarchy treemap already holds those elements. A flat model keeps it.
 
 [[charts-phases]]
-=== Mission phases only
+=== Mission or non-mission phases only
 
-*Phases* appears only for a phased model that has a phase outside the mission.
-*Mission only* redraws the downtime Pareto, the waterfall, the downtime treemap
-and frequency against duration over the mission phases alone. The caption names
-the phases left out and their share of all downtime, and the waterfall steps down
-to the availability of the mission phases.
+*Phases*, above the tabs, appears for a run with both kinds of phase. *Mission*
+or *Non-mission* draws the charts over those phases alone, as
+<<results-phases>> explains. The subtitle says which phases the chart covers.
+The caption names the phases left out and their share of all downtime.
 
-* The choice holds while you move between charts, and goes back to *All* for a new
-  result.
-* On every other chart, and while *Scope* is a hierarchy, the control is greyed and
-  reads *All*, because that is what the chart draws.
-* A run made before this view existed must be run again.
-* The *Drivers* tab always counts every phase.
+* *The charts that follow the choice:* the run-to-run outcome, the chance of
+  reaching a value, whether the run has settled and the availability ladder;
+  who causes the downtime, where availability is lost, the treemap, downtime by
+  phase and by cause, outage paths, outage lengths, and frequency against
+  duration; every lost capacity chart; and the hierarchy charts that rank or
+  compare.
+* *The charts that do not:* those that run along the clock, such as reliability
+  over time, availability through a run and the year by year charts; and those
+  whose data is not kept by phase, such as cost, component failures, importance
+  and the change against a baseline. In place of the chart, the panel says why.
+* An outage that starts in the other kind of phase is not counted, but its time
+  in these phases is. Its path is drawn from the point where these phases begin.
+  When there is such time, the caption gives its share.
+* *Scope* and *Phases* work together: one hierarchy, over the mission phases.
+* A run made before RAPTOR Studio kept these figures must be run again.
 
 [[charts-story]]
 == Play the results as a story
@@ -465,7 +470,8 @@ landscape* (the default) or *A3 landscape*.
   more room. A treemap cell that is too small for its name has a number, and is
   named under the chart.
 * A share and its range of uncertainty never pass 100 %.
-* A mission-only CSV has a `phases` column that names what it leaves out.
+* The CSV of a chart over one kind of phase has a `phases` column that names what
+  it leaves out.
 
 === Charts from the command line and MCP
 
@@ -487,5 +493,6 @@ landscape* (the default) or *A3 landscape*.
 |Others |`--chart-fold` with `top:10`, `top:20`, `fraction:0.25` or `tail:0.05` |`fold`
 |Sankey by cause only |`--sankey cause` |`by_hierarchy=false`
 |Sankey without the delivered flow |`--no-delivered` |`show_delivered=false`
-|Mission phases only | |`scope="mission"`
+|One kind of phase |`--scope mission` or `non-mission` |`scope="mission"` or
+`"non-mission"`
 |===

@@ -53,6 +53,17 @@ run — only ever printed for a *phased* model. Mission uptime
 excludes standby/PM/dependency time that stem:[A_o]'s Green+Yellow would
 still count.
 
+|Results for one kind of phase
+|stem:[A_o = "Uptime in the phases" / "Time in the phases"]
+
+*Phases* in the Results panel counts the mission or the non-mission phases
+alone. Time (Green, Yellow and Red) and flow are split at each change of phase.
+A downing event counts in the phase where it starts, and a repair or a
+maintenance job in the phase where it starts, with its whole length. The
+formulas in this table then apply to those times and counts, so the mission
+stem:[A_o] equals stem:[D_o]. A run with no downing event in these phases has no
+MDT for them, even if an outage that began earlier runs on into them.
+
 |Reliability (stem:[R])
 |stem:[R = ("missions completed with no system failure") / ("missions attempted")]
 

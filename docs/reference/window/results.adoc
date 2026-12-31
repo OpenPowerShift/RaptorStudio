@@ -65,6 +65,49 @@ in sight as you scroll. *Delays* under *Spare pools*, for example, is the
 average number of times per run that a spare was needed and none was in stock;
 it is a count, not a time.
 
+[[results-phases]]
+=== Results for the mission or the non-mission phases
+
+*Phases*, above the tabs, appears when the run has both mission and non-mission
+phases. The *Mission* column of the <<dialog-phases,Phases dialog>> says which
+kind a phase is.
+
+[cols="1,4",options="header"]
+|===
+|Choice |What the results count
+
+|*All phases* |The whole run. Each new model starts here.
+|*Mission* |Only the time in the mission phases, and the outages that start in
+them.
+|*Non-mission* |Only the time in the non-mission phases, and the outages that
+start in them.
+|===
+
+The *Overview*, *Drivers* and *Charts* tabs follow the choice. The line beside
+the control names the phases left out and their share of all downtime. For a
+solar plant whose nights are a non-mission phase, *Mission* shows the share of
+the daylight flow that the plant delivers.
+
+* *Time is split; an outage is not.* An outage counts once, in the phase where
+  it starts. Its downtime counts in the phases where the time passes. *MDT* is
+  therefore the time down in these phases for each outage that started in them.
+  Time and flow in *Mission* and *Non-mission* add up to *All phases*.
+* A repair or a maintenance job counts, with its whole length, in the phase where
+  it starts.
+* *Reliability* shows *n/a* under *Non-mission*, because it counts missions.
+* The *Stop early* line always describes all phases, and says so. The target
+  verdict, the causes and the Advisor's findings under the cards give way to a
+  note, as do *Downtime year by year* and the charts that follow the clock.
+* *Tables*, *Event Log* and *Report Text* always cover all phases. The line
+  beside the control says so.
+* The choice stays when you run the same model again.
+* A run made before RAPTOR Studio kept these figures shows the control greyed.
+  Run the model again to use it.
+
+`raptor explain MODEL --scope mission` and the MCP tools `downtime_drivers` and
+`run_chart` (`scope="mission"`) give the same downtime figures and charts. Both
+also take `non-mission`.
+
 [[stop-early]]
 === Stop early when the result is precise enough
 
@@ -118,10 +161,11 @@ multiples and run-by-run charts, and four for the Sankey diagram. A parent and
 its child cannot be compared with each other.
 |*Baseline* |Stores this run's hierarchy table so the next run can show what
 moved.
-|*Phases* |Mission only or all phases, for a phased model.
 |*Animate* |Draws the chart step by step, or from left to right, in the order the simulation produced it. Shown for the charts that support it.
 |*Export* |*Copy*, portable network graphics (PNG), scalable vector graphics (SVG), portable document format (PDF), the chart's data as CSV, and, for a chart over time, every recorded plot row. *Page size* chooses Screen, Slide, A4, or A3.
 |===
+
+The charts also follow *Phases*, above the tabs: see <<results-phases>>.
 
 A chart the run cannot draw because a switch is off stays in the list,
 greyed. When you choose it, the panel names the tick box to tick and where it
@@ -138,7 +182,8 @@ The Drivers tab is one page of charts, and the list on the left goes to each of
 them: *Where the downtime goes*, *What starts the outages*, *How the outages
 unfold*, *Downtime year by year*, and, with capacity analysis, *Lost capacity*
 and *Downtime against lost capacity*. A chart the run has no data for is left
-out.
+out. The page follows <<results-phases,*Phases*>>, except *Downtime year by
+year*, which covers all phases.
 
 *What starts the outages* ranks the elements by their share of system downtime. Each
 row can be expanded to show the causes behind that share: hands-on repair,
