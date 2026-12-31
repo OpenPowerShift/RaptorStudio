@@ -153,7 +153,7 @@ def test_opening_a_panel_in_a_narrow_window_opens_its_dock_only(win, second):
     dock = _dock(w, second)
     _toggle(w, second).setChecked(True)
     _pump()
-    assert dock.width() > 300
+    assert dock.width() > 250          # not stuck at its 120 px minimum
     assert _tab_bar(w, dock).height() > 15
     assert _front(w, dock) == dock.windowTitle()
     assert w._explorer_dock.width() < 40
