@@ -25,11 +25,12 @@ from raptor.api import phase_scope, run_needs
 from raptor.api.insight.anatomy import Cell, icicle
 from raptor.api.insight.attribution import CAUSE_LABELS, CAUSES
 from raptor.api.insight.drivers import (
-    CARRIED_FLOOR, CARRIED_NOTES, NoAttribution, caption, scope_of, scoped, top)
+    CARRIED_FLOOR, CARRIED_NOTES, NoAttribution, caption, scope_note, scope_of, scoped, top)
 from raptor.api.insight.periods import singular
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import TYPE, active_colour, px
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern, is_dark
+from raptor.gui.ui import phase_scope_text
 from raptor.gui.ui.preview_note import PreviewNote
 from raptor.gui.widgets.side_nav import NavItem, SideNav
 
@@ -42,43 +43,6 @@ NO_OUTAGE_CAPACITY_TEXT = ("The system never went Red in {runs:,} runs, but some
                           "still not delivered: the capacity loss is below.")
 CANCELLED_TEXT = ("Working out the downtime drivers was cancelled. Open this tab "
                   "again to work them out from the event log this run recorded.")
-#: The page's words for each kind of phase, where they say what a share is a
-#: share of. All phases use the words in place.
-SCOPE_TEXT = {
-    phase_scope.MISSION: {
-        "none": "The system was never down in the mission phases, in "
-                "{runs:,} runs, so there is no downtime to explain.",
-        "none_capacity": "The system was never down in the mission phases, in "
-                         "{runs:,} runs, but some demand was still not "
-                         "delivered: the capacity loss is below.",
-        "causes": "All the downtime in the mission phases, by what the time "
-                  "went on.",
-        "starters": "Share of the downtime in the mission phases, in outages "
-                    "each one started. The line is ± 2 standard errors.",
-        "footer": "{runs} runs · down {time} {unit} a run in the mission "
-                  "phases · outages started there: {outages} · error bars are "
-                  "± 2 standard errors",
-        "elsewhere": "it began in a non-mission phase",
-    },
-    phase_scope.NON_MISSION: {
-        "none": "The system was never down in the non-mission phases, in "
-                "{runs:,} runs, so there is no downtime to explain.",
-        "none_capacity": "The system was never down in the non-mission phases, "
-                         "in {runs:,} runs, but some demand was still not "
-                         "delivered: the capacity loss is below.",
-        "causes": "All the downtime in the non-mission phases, by what the "
-                  "time went on.",
-        "starters": "Share of the downtime in the non-mission phases, in "
-                    "outages each one started. The line is ± 2 standard "
-                    "errors.",
-        "footer": "{runs} runs · down {time} {unit} a run in the non-mission "
-                  "phases · outages started there: {outages} · error bars are "
-                  "± 2 standard errors",
-        "elsewhere": "it began in a mission phase",
-    },
-}
-YEARS_ALL_PHASES = ("Downtime year by year covers all phases: choose All phases "
-                    "to see it.")
 TOP_ELEMENTS = 8
 ROW_H = 22
 #: the page's left and right margin, and the space above a section
@@ -175,12 +139,8 @@ class DriversChart(QWidget):
 
     def _words(self, key: str, whole: str) -> str:
         """The text for the phases on the page, translated."""
-        words = SCOPE_TEXT.get(scope_of(self._attribution))
+        words = phase_scope_text.DRIVERS.get(scope_of(self._attribution))
         return i18n.tr(words[key] if words else whole)
-
-    def _downtime(self, text: str) -> str:
-        """`text`, about "system downtime", for the phases on the page."""
-        return phase_scope.reword(text, scope_of(self._attribution))
 
     def set_highlight(self, kind: str, element_id: int) -> None:
         """Mark one element row as selected on the canvas."""
@@ -742,12 +702,15 @@ class DriversChart(QWidget):
     # ---- interaction -----------------------------------------------------
     def mouseMoveEvent(self, event) -> None:  # noqa: N802, C901 - Qt name
         pos = event.position()
+        scope = scope_of(self._attribution)
+        whole, inside = scope == phase_scope.ALL, scope == phase_scope.MISSION
         for rect, row in self._hit:
             if rect.contains(pos):
                 parts = ", ".join(f"{_cause(c)} {_pct(v, 2)}"
                                   for c, v in sorted(row["causes"].items(), key=lambda kv: -kv[1]))
                 self.setToolTip(
-                    f"{row['name']}\n{self._downtime('Share of system downtime')}: "
+                    f"{row['name']}\nShare of "
+                    f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'} downtime: "
                     f"{_pct(row['dtci']['mean'])}\n"
                     f"Share of outages started: {_pct(row['deci']['mean'])}\n"
                     f"Share of failures that failed the system: {_pct(row['fci']['mean'])}\n"
@@ -755,22 +718,24 @@ class DriversChart(QWidget):
                 return
         for rect, cell in self._cell_hit:
             if rect.contains(pos):
-                scope = scope_of(self._attribution)
-                # one going when these phases began is not counted in them
-                count = (f"{cell.outages:,} outages"
-                         if cell.outages or scope == phase_scope.ALL
-                         else SCOPE_TEXT[scope]["elsewhere"])
+                # one under way when these phases began is not counted in them
+                here = bool(cell.outages) or whole
                 self.setToolTip(
                     f"{cell.element}: {_cause(cell.cause)}\n"
                     f"{_pct(cell.height)} of downtime passes through this step "
-                    f"({count})")
+                    f"({cell.outages:,} outages)" if here else
+                    f"{cell.element}: {_cause(cell.cause)}\n"
+                    f"{_pct(cell.height)} of downtime passes through this step "
+                    f"(it began in a {'non-mission' if inside else 'mission'} phase)")
                 return
         for rect, cause in self._cause_hit:
             if rect.contains(pos):
                 share = ((self._attribution or {}).get("causes") or {}).get(
                     cause, 0.0)
                 self.setToolTip(f"{CAUSE_LABELS[cause]}: "
-                                f"{_pct(share, 2)} {self._downtime('of system downtime')}")
+                                f"{_pct(share, 2)} of "
+                                f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'}"
+                                " downtime")
                 return
         for rect, row in self._year_hit:
             if rect.contains(pos):
@@ -914,7 +879,7 @@ class DriversPage(QWidget):
                 f"{reason[:1].upper()}{reason[1:]}."))
 
     def _show_attribution(self, attribution: dict[str, Any] | None) -> None:
-        words = SCOPE_TEXT.get(scope_of(attribution), {})
+        words = phase_scope_text.DRIVERS.get(scope_of(attribution), {})
         has_outages = bool(attribution and top(attribution, 1))
         has_capacity = bool(attribution and (attribution.get("capacity") or {}).get("elements"))
         # A run in progress with the log on is not a reason to offer to
@@ -937,7 +902,9 @@ class DriversPage(QWidget):
             self.caption.setText(i18n.translate_source(
                 words.get("none_capacity", NO_OUTAGE_CAPACITY_TEXT)).format(runs=attribution["runs"]))
         else:
-            self.caption.setText(caption(attribution))
+            # what the phases leave out stands beside the control, just above
+            self.caption.setText(caption(attribution).removesuffix(
+                scope_note(attribution)).rstrip())
         self.chart.set_attribution(attribution if (has_outages or has_capacity) else None)
         self.chart.setVisible(has_outages or has_capacity)
         if has_outages and attribution is not None:
@@ -987,7 +954,7 @@ class DriversPage(QWidget):
         self.chart.show_years(whole)
         self.years.setVisible(bool(self._years_text))
         self.years.setText(self._years_text if whole or not self._years_text
-                           else i18n.tr(YEARS_ALL_PHASES))
+                           else i18n.tr(phase_scope_text.YEARS))
 
     def set_target(self, target: float | None) -> None:
         self.chart.set_target(target)

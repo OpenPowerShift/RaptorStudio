@@ -37,7 +37,7 @@ from raptor.api.presentation import probability_text
 from raptor.api.insight.charts import RELIABILITY_QUALIFIER, reliability_note
 from raptor.gui.widgets.number_columns import SortHeader, align_number_columns
 from raptor.gui import i18n
-from raptor.gui.ui import chart_i18n, overview_scope
+from raptor.gui.ui import chart_i18n, phase_scope_text
 from raptor.gui.ui.drivers_page import CANCELLED_TEXT
 from raptor.gui.ui.qtcompat import req
 
@@ -535,7 +535,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             lambda: self._tabs.setCurrentWidget(self._drivers_page))
         self._story_page.play_requested.connect(self.play_story)
         lay.addWidget(self._story_page)
-        self._story_aside = QLabel(overview_scope.STORY_ASIDE)
+        self._story_aside = QLabel(phase_scope_text.STORY_ASIDE)
         self._story_aside.setObjectName("SectionNote")
         self._story_aside.setWordWrap(True)
         self._story_aside.hide()
@@ -1692,17 +1692,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         follows = self._tabs.currentWidget() in (
             self._overview_page, self._drivers_page, self._charts_page)
         chosen = self._phase_scope != phase_scope.ALL
-        note = (reason or (i18n.tr(overview_scope.ASIDE)
+        note = (reason or (i18n.tr(phase_scope_text.ASIDE)
                            if chosen and not follows else
                            self._scope_note() if chosen else
-                           i18n.tr(overview_scope.FOLLOWS)))
+                           i18n.tr(phase_scope_text.FOLLOWS)))
         self._phase_bar.show_scope(self._phase_scope, note,
                                    aside=chosen and not follows)
 
     def _scope_words(self) -> dict[str, str]:
         """The Overview's words for the chosen phases, {} for all phases."""
         return {key: i18n.tr(text) for key, text in
-                overview_scope.TEXT.get(self._phase_scope, {}).items()}
+                phase_scope_text.OVERVIEW.get(self._phase_scope, {}).items()}
 
     def _show_story_scope(self) -> None:
         """The Story is about the whole run: not under figures of some of it."""
@@ -2435,7 +2435,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 text += " " + i18n.tr("It needs about {n} runs in all.").format(
                     n=f"{more:,}")
         if self._phase_scope != phase_scope.ALL:
-            text = i18n.tr(overview_scope.PRECISION_ALL) + " " + text
+            text = i18n.tr(phase_scope_text.PRECISION_ALL) + " " + text
         self._stop_when.show_status(text, int(ended.get("runs", 0)), more)
 
     def set_requested_runs(self, requested: int | None, why: str = "") -> None:

@@ -1,15 +1,18 @@
 """The chart strings the GUI translates but the catalogue scan cannot see.
 
-Kept free of imports so `raptor.gui.i18n` can read it."""
+Kept free of Qt so `raptor.gui.i18n` can read it."""
 from __future__ import annotations
+
+from raptor.api import phase_scope
 
 #: Sources the catalogue scan cannot see (they are built in `raptor.api`).
 #: Titles first, then the pieces a subtitle is made of.
 SOURCES: tuple[str, ...] = (
-    # the Phases control's tooltip (raptor.api.insight.charts.MISSION_SCOPE_REASON)
-    "Mission only works on Who causes the downtime, Where availability is "
-    "lost, Frequent or long outages? and the Downtime treemap: this chart "
-    "reads data that is not split by phase.",
+    # why a chart covers all phases (raptor.api.insight.charts.phase_scope_reason)
+    "This chart runs along the clock through every phase, so it has no "
+    "Mission or Non-mission view. Set Phases to All phases to see it.",
+    "This chart reads data that is not split by phase, so it has no Mission "
+    "or Non-mission view. Set Phases to All phases to see it.",
     # button texts set through `ChartsPage._retext` (not a literal setText)
     "Baseline: none", "Baseline: set", "Compare: top 4", "Scope: System",
     "Compare: top 5", "Compare: top 6", "Compare: top 8", "Compare: top 10",
@@ -60,9 +63,6 @@ SOURCES: tuple[str, ...] = (
     "Chance of reaching dependability",
     # measure words inside titles
     "availability", "dependability", "share of system downtime",
-    # the mission-only view's axis labels (Phases: Mission only)
-    "share of mission-phase downtime", "mission-phase outages started per run",
-    "mission-phase downtime", "area = share of mission-phase downtime",
     # subtitle pieces
     "one dot per quantile slice of the runs",
     "read across from a share of runs to the value they reached",
@@ -80,12 +80,8 @@ SOURCES: tuple[str, ...] = (
     "log scale: many short outages or a few long ones",
     "x = system outages it starts a run, y = how long they last, area = "
     "share of downtime",
-    "x = mission-phase outages it starts a run, y = how long they last, "
-    "area = share of mission-phase downtime",
     "x = share of outages started, y = outage length relative to the "
     "average (1 = average), area = share of downtime",
-    "x = share of mission-phase outages started, y = outage length relative "
-    "to the average (1 = average), area = share of mission-phase downtime",
     "x = RAW (what losing it costs), y = RRW (what fixing it buys)",
     "the band is +/- 2 standard errors", "it should stop moving",
     "life-cycle cost a run", "capacity-related rows are separated from the rest",
@@ -437,4 +433,43 @@ CAPTIONS: dict[str, str] = {
     "%1; best %2 up, worst %3 up.": "cdd",
     "Delivered %1 of the generated flow: it missed the capacity target %2 by "
     "%3 points (loss allowed %4, lost %5).": "ddddd",
+}
+
+#: The two kinds of phase a chart can be drawn over, each with the other.
+_SCOPES = ((phase_scope.MISSION, phase_scope.NON_MISSION),
+           (phase_scope.NON_MISSION, phase_scope.MISSION))
+
+
+def _scoped(texts: dict[str, str] | dict[str, tuple[int, ...]]) -> dict:
+    """`texts` that speak of the system's downtime or outages, as a chart
+    over the mission or the non-mission phases says them."""
+    return {phase_scope.reword(text, scope): kinds
+            for scope, _other in _SCOPES for text, kinds in texts.items()
+            if phase_scope.reword(text, scope) != text}
+
+
+#: The strings above over one kind of phase (`charts.with_scope_note`), and
+#: the sentences that say what was left out.
+SCOPED_SOURCES: tuple[str, ...] = (
+    *_scoped(dict.fromkeys(SOURCES, "")),
+    *(f"{scope} phases only" for scope, _other in _SCOPES))
+SCOPED_TEMPLATES: dict[str, tuple[int, ...]] = _scoped(TEMPLATES)
+SCOPED_CAPTIONS: dict[str, str] = {
+    **_scoped(CAPTIONS),
+    **{f"{phase_scope.LABELS[scope]} phases only: excludes {what}": kinds
+       for scope, other in _SCOPES for what, kinds in (
+           (f"%1, a {other} phase holding %2 of all downtime.", "dd"),
+           (f"%1, {other} phases holding %2 of all downtime.", "dd"),
+           (f"the {other} phases holding %1 of all downtime.", "d"))},
+    # the same text as `raptor.api.insight.drivers.CARRIED_NOTES`
+    **{text.replace("%2", other): "d"
+       for _scope, other in _SCOPES for text in (
+           "%1 of this downtime is in outages that began in a %2 phase: their "
+           "paths start where these phases begin, and they are not counted as "
+           "outages here.",
+           "%1 of this downtime is in outages that began in a %2 phase: they "
+           "are left out, and an outage that runs on into one counts only its "
+           "time here.",
+           "%1 of this downtime is in outages that began in a %2 phase, so a "
+           "length here is the time down per outage started.")},
 }

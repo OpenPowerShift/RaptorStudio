@@ -1,16 +1,18 @@
-"""The Overview's words over the mission or the non-mission phases alone.
+"""What the Overview and the Drivers say over the mission or the non-mission
+phases alone.
 
-The page's own words are written about the whole run. Under the Phases
-control's other two choices each card, the health bar and the summary take
-theirs from here, so that no figure of some phases reads as one of the run.
+Their own words are written about the whole run. Under the Phases control's
+other two choices they take theirs from here, so that no figure of some
+phases reads as one of the run. Kept free of Qt so `raptor.gui.i18n` can
+read it.
 """
 from __future__ import annotations
 
 from raptor.api import phase_scope
 
-#: per scope: what stands under each card ("Availability" to
+#: The Overview, per scope: what stands under each card ("Availability" to
 #: "System_Failures"), then the health bar, the summary and the run list
-TEXT: dict[str, dict[str, str]] = {
+OVERVIEW: dict[str, dict[str, str]] = {
     phase_scope.MISSION: {
         "Availability": "fraction of mission-phase time working (full precision)",
         "Delivered capacity fraction":
@@ -73,6 +75,42 @@ TEXT: dict[str, dict[str, str]] = {
     },
 }
 
+#: The Drivers page, per scope, where it says what a share is a share of.
+DRIVERS: dict[str, dict[str, str]] = {
+    phase_scope.MISSION: {
+        "none": "The system was never down in the mission phases, in "
+                "{runs:,} runs, so there is no downtime to explain.",
+        "none_capacity": "The system was never down in the mission phases, in "
+                         "{runs:,} runs, but some demand was still not "
+                         "delivered: the capacity loss is below.",
+        "causes": "All the downtime in the mission phases, by what the time "
+                  "went on.",
+        "starters": "Share of the downtime in the mission phases, in outages "
+                    "each one started. The line is ± 2 standard errors.",
+        "footer": "{runs} runs · down {time} {unit} a run in the mission "
+                  "phases · outages started there: {outages} · error bars are "
+                  "± 2 standard errors",
+    },
+    phase_scope.NON_MISSION: {
+        "none": "The system was never down in the non-mission phases, in "
+                "{runs:,} runs, so there is no downtime to explain.",
+        "none_capacity": "The system was never down in the non-mission phases, "
+                         "in {runs:,} runs, but some demand was still not "
+                         "delivered: the capacity loss is below.",
+        "causes": "All the downtime in the non-mission phases, by what the "
+                  "time went on.",
+        "starters": "Share of the downtime in the non-mission phases, in "
+                    "outages each one started. The line is ± 2 standard "
+                    "errors.",
+        "footer": "{runs} runs · down {time} {unit} a run in the non-mission "
+                  "phases · outages started there: {outages} · error bars are "
+                  "± 2 standard errors",
+    },
+}
+#: in place of the Drivers page's period-by-period section
+YEARS = ("Downtime year by year covers all phases: choose All phases "
+                    "to see it.")
+
 #: beside the control
 FOLLOWS = "Overview, Drivers and Charts follow this choice."
 ASIDE = "This page always covers all phases."
@@ -82,3 +120,10 @@ STORY_ASIDE = ("The target verdict, the main cause of downtime and the "
                "them.")
 #: before the precision line, which always measures the whole run
 PRECISION_ALL = "Over all phases:"
+
+
+def texts() -> list[str]:
+    """Every text above, for the catalogue."""
+    held = [text for words in (OVERVIEW, DRIVERS) for scope in words.values()
+            for text in scope.values()]
+    return [*held, YEARS, FOLLOWS, ASIDE, STORY_ASIDE, PRECISION_ALL]

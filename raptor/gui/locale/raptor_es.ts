@@ -3977,18 +3977,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Si está activado, entrar en una jerarquía en el lienzo cambia también el ámbito de los gráficos</translation>
     </message>
     <message>
-      <source>Phases</source>
-      <translation>Fases</translation>
-    </message>
-    <message>
-      <source>Phases: All</source>
-      <translation>Fases: Todas</translation>
-    </message>
-    <message>
-      <source>Phases: Mission only</source>
-      <translation>Fases: Solo misión</translation>
-    </message>
-    <message>
       <source>Hierarchy depth</source>
       <translation>Profundidad de jerarquía</translation>
     </message>
@@ -4189,20 +4177,12 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Una disponibilidad objetivo dibujada como línea discontinua en estos gráficos y evaluada en el Relato de la Vista general (cumplida o no, y por cuántas ejecuciones). Se guarda en el archivo del modelo; no cambia la simulación.</translation>
     </message>
     <message>
-      <source>Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was</source>
-      <translation>Fases: Todas cuenta todas las fases; Solo misión excluye el tiempo en fases ajenas a la misión, y la leyenda indica cuánto fue</translation>
-    </message>
-    <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>Los gráficos de todos los grupos en una página, con un encabezado por grupo</translation>
     </message>
     <message>
       <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
       <translation>Las medidas de importancia se calculan cuando termina el lote; este gráfico aparece entonces.</translation>
-    </message>
-    <message>
-      <source>Mission only covers the whole system: set Scope to System to use it.</source>
-      <translation>Solo misión abarca todo el sistema: ponga Ámbito en Sistema para usarla.</translation>
     </message>
     <message>
       <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
@@ -4331,6 +4311,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>Triggers</source>
       <translation>Activadores</translation>
+    </message>
+    <message>
+      <source>Phases</source>
+      <translation>Fases</translation>
     </message>
     <message>
       <source>Sparing</source>
@@ -5825,20 +5809,16 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>En la línea discontinua las dos partes son iguales. Por encima, un elemento cuesta más flujo de lo que sugiere su inactividad; por debajo, menos.</translation>
     </message>
     <message>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>De izquierda a derecha: qué inició una parada y luego qué mantuvo inactivo el sistema. La altura es la parte de la inactividad.</translation>
+    </message>
+    <message>
       <source>Where the downtime goes</source>
       <translation>Dónde se produce la inactividad</translation>
     </message>
     <message>
-      <source>All the system's downtime, by what the time went on.</source>
-      <translation>Toda la inactividad del sistema, según en qué se fue el tiempo.</translation>
-    </message>
-    <message>
       <source>What starts the outages</source>
       <translation>Qué inicia las paradas</translation>
-    </message>
-    <message>
-      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
-      <translation>Parte de la inactividad del sistema en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
     </message>
     <message>
       <source>Downtime year by year</source>
@@ -5871,10 +5851,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>How the outages unfold</source>
       <translation>Cómo se desarrollan las paradas</translation>
-    </message>
-    <message>
-      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
-      <translation>De izquierda a derecha: qué inició una parada y luego qué mantuvo inactivo el sistema. La altura es la parte de la inactividad.</translation>
     </message>
     <message>
       <source>Drivers</source>
@@ -5959,10 +5935,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>Loss is {how}.</source>
       <translation>Reparto de la pérdida: {how}.</translation>
-    </message>
-    <message>
-      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
-      <translation>{runs} ejecuciones · sistema inactivo {time} {unit} por ejecución en {outages} paradas · las barras de error son ± 2 errores estándar</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -9023,6 +8995,10 @@ Continue?</source>
       <translation>Reemplazar etiquetas</translation>
     </message>
     <message>
+      <source>Phases:</source>
+      <translation>Fases:</translation>
+    </message>
+    <message>
       <source>Mission</source>
       <translation>Misión</translation>
     </message>
@@ -9475,18 +9451,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
     </message>
     <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>Fallos del sistema</translation>
-    </message>
-    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>Mostrar solo los resultados de los elementos de la jerarquía elegida</translation>
     </message>
@@ -9547,6 +9511,10 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>Filtro:</translation>
     </message>
     <message>
+      <source>This run was made before results were split by phase: run it again to choose.</source>
+      <translation>Esta ejecución se hizo antes de que los resultados se separaran por fase: vuelva a ejecutar para elegir.</translation>
+    </message>
+    <message>
       <source>Working out what caused the downtime…</source>
       <translation>Determinando qué causó la inactividad…</translation>
     </message>
@@ -9575,10 +9543,6 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>Totalmente inactivo</translation>
     </message>
     <message>
-      <source> (mission time)</source>
-      <translation> (tiempo de misión)</translation>
-    </message>
-    <message>
       <source>Complete</source>
       <translation>Completo</translation>
     </message>
@@ -9597,6 +9561,14 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>El archivo contiene el modelo y los ajustes de ejecución con los que se creó.</translation>
+    </message>
+    <message>
+      <source>n/a</source>
+      <translation>n/d</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation> (tiempo de misión)</translation>
     </message>
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
@@ -9627,20 +9599,12 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>modelo: {name}</translation>
     </message>
     <message>
-      <source>Each run simulated {time}{unit}.</source>
-      <translation>Cada ejecución simuló {time}{unit}.</translation>
-    </message>
-    <message>
       <source>{count} run</source>
       <translation>{count} ejecución</translation>
     </message>
     <message>
       <source>{count} runs</source>
       <translation>{count} ejecuciones</translation>
-    </message>
-    <message>
-      <source>It never went fully down in any run.</source>
-      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
     </message>
     <message>
       <source>Run {count} of {total} complete</source>
@@ -9687,20 +9651,12 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>semillas: {strategy}</translation>
     </message>
     <message>
-      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
-      <translation>En {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>Cada ejecución simuló {time}{unit}.</translation>
     </message>
     <message>
-      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
-      <translation>En {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
-    </message>
-    <message>
-      <source> — roughly once every {every}{unit} of working time</source>
-      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo</translation>
-    </message>
-    <message>
-      <source>It went fully down {how}{between}.</source>
-      <translation>Quedó totalmente inactivo {how}{between}.</translation>
+      <source>It never went fully down in any run.</source>
+      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
     </message>
     <message>
       <source>{state}{suffix}: {percent}% of the time</source>
@@ -9741,6 +9697,22 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>recorded: {what}</source>
       <translation>registrado: {what}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>Quedó totalmente inactivo {how}{between}.</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -13361,6 +13333,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>fallos completos por ejecución</translation>
     </message>
     <message>
+      <source>System Failures</source>
+      <translation>Fallos del sistema</translation>
+    </message>
+    <message>
       <source>of the unavailability</source>
       <translation>de la indisponibilidad</translation>
     </message>
@@ -13735,6 +13711,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 elementos causan %2 del tiempo de inactividad en fases de misión: %3.</translation>
     </message>
     <message>
+      <source>%1 element causes %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 elemento causa %2 del tiempo de inactividad en fases fuera de misión: %3.</translation>
+    </message>
+    <message>
+      <source>%1 elements cause %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 elementos causan %2 del tiempo de inactividad en fases fuera de misión: %3.</translation>
+    </message>
+    <message>
       <source>All of %1's downtime is %2.</source>
       <translation>Toda la inactividad de %1 es %2.</translation>
     </message>
@@ -14075,6 +14059,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 (ajeno a la misión)</translation>
     </message>
     <message>
+      <source>each run's share of mission-phase downtime at %1</source>
+      <translation>parte de la inactividad en fases de misión de cada ejecución en %1</translation>
+    </message>
+    <message>
+      <source>each run's share of non-mission-phase downtime at %1</source>
+      <translation>parte de la inactividad en fases fuera de misión de cada ejecución en %1</translation>
+    </message>
+    <message>
       <source>%1 run</source>
       <translation>%1 ejecución</translation>
     </message>
@@ -14239,8 +14231,12 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 dentro de ± %2 % con un %3 % de confianza</translation>
     </message>
     <message>
-      <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
-      <translation>Solo misión funciona únicamente en Quién causa la inactividad, Dónde se pierde la disponibilidad, ¿Paradas frecuentes o largas? y el Mapa de árbol de la inactividad: este gráfico lee datos que no están separados por fase.</translation>
+      <source>This chart runs along the clock through every phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>Este gráfico sigue el reloj a través de todas las fases, así que no tiene vista de Misión ni de Fuera de misión. Elija Todas las fases en Fases para verlo.</translation>
+    </message>
+    <message>
+      <source>This chart reads data that is not split by phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>Este gráfico usa datos que no están separados por fase, así que no tiene vista de Misión ni de Fuera de misión. Elija Todas las fases en Fases para verlo.</translation>
     </message>
     <message>
       <source>Baseline: none</source>
@@ -14615,22 +14611,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>parte de la inactividad del sistema</translation>
     </message>
     <message>
-      <source>share of mission-phase downtime</source>
-      <translation>parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
-      <source>mission-phase outages started per run</source>
-      <translation>paradas en fases de misión iniciadas por ejecución</translation>
-    </message>
-    <message>
-      <source>mission-phase downtime</source>
-      <translation>inactividad en fases de misión</translation>
-    </message>
-    <message>
-      <source>area = share of mission-phase downtime</source>
-      <translation>área = parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
       <source>one dot per quantile slice of the runs</source>
       <translation>un punto por cada tramo de cuantiles de las ejecuciones</translation>
     </message>
@@ -14687,16 +14667,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>x = paradas del sistema que inicia por ejecución, y = cuánto duran, área = parte de la inactividad</translation>
     </message>
     <message>
-      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
-      <translation>x = paradas en fases de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = parte de las paradas iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad</translation>
-    </message>
-    <message>
-      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
-      <translation>x = parte de las paradas en fases de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases de misión</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -15895,6 +15867,238 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Entregó %1 del flujo generado: no alcanzó el objetivo de capacidad %2 por %3 puntos (pérdida admitida %4, perdido %5).</translation>
     </message>
     <message>
+      <source>share of mission-phase downtime</source>
+      <translation>parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = paradas en fases de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = parte de las paradas en fases de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>una ficha por jerarquía: parte de la inactividad en fases de misión, ±2 errores estándar, miembros e iniciadores</translation>
+    </message>
+    <message>
+      <source>share of mission-phase downtime, stacked by main cause</source>
+      <translation>parte de la inactividad en fases de misión, apilada por causa principal</translation>
+    </message>
+    <message>
+      <source>area = share of mission-phase downtime</source>
+      <translation>área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>cumulative mission-phase downtime caused by each hierarchy</source>
+      <translation>inactividad acumulada en fases de misión causada por cada jerarquía</translation>
+    </message>
+    <message>
+      <source>share of all mission-phase downtime in each phase, in phase order</source>
+      <translation>parte de toda la inactividad en fases de misión en cada fase, en el orden de las fases</translation>
+    </message>
+    <message>
+      <source>width = share of mission-phase downtime</source>
+      <translation>ancho = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>mission-phase outages started per run</source>
+      <translation>paradas en fases de misión iniciadas por ejecución</translation>
+    </message>
+    <message>
+      <source>mission-phase downtime</source>
+      <translation>inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime</source>
+      <translation>parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>x = non-mission-phase outages it starts a run, y = how long they last, area = share of non-mission-phase downtime</source>
+      <translation>x = paradas en fases fuera de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>x = share of non-mission-phase outages started, y = outage length relative to the average (1 = average), area = share of non-mission-phase downtime</source>
+      <translation>x = parte de las paradas en fases fuera de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of non-mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>una ficha por jerarquía: parte de la inactividad en fases fuera de misión, ±2 errores estándar, miembros e iniciadores</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime, stacked by main cause</source>
+      <translation>parte de la inactividad en fases fuera de misión, apilada por causa principal</translation>
+    </message>
+    <message>
+      <source>area = share of non-mission-phase downtime</source>
+      <translation>área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>cumulative non-mission-phase downtime caused by each hierarchy</source>
+      <translation>inactividad acumulada en fases fuera de misión causada por cada jerarquía</translation>
+    </message>
+    <message>
+      <source>share of all non-mission-phase downtime in each phase, in phase order</source>
+      <translation>parte de toda la inactividad en fases fuera de misión en cada fase, en el orden de las fases</translation>
+    </message>
+    <message>
+      <source>width = share of non-mission-phase downtime</source>
+      <translation>ancho = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>non-mission-phase outages started per run</source>
+      <translation>paradas en fases fuera de misión iniciadas por ejecución</translation>
+    </message>
+    <message>
+      <source>non-mission-phase downtime</source>
+      <translation>inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>mission phases only</source>
+      <translation>solo fases de misión</translation>
+    </message>
+    <message>
+      <source>non-mission phases only</source>
+      <translation>solo fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of mission-phase downtime (%2).</source>
+      <translation>%1 tiene la mayor parte de la inactividad en fases de misión (%2).</translation>
+    </message>
+    <message>
+      <source>%1 of mission-phase downtime is not inside a hierarchy.</source>
+      <translation>El %1 de la inactividad en fases de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 causa la mayor parte (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>Most mission-phase downtime is not inside a hierarchy.</source>
+      <translation>La mayor parte de la inactividad en fases de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of mission-phase downtime).</source>
+      <translation>%1 es la mayor jerarquía (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of mission-phase downtime.</source>
+      <translation>%1; cada punto es la parte de la inactividad en fases de misión de una ejecución.</translation>
+    </message>
+    <message>
+      <source>%1: mean share of mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1: parte media de la inactividad en fases de misión, %2 en %3 ejecuciones.</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 inicia la mayor parte (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of mission-phase downtime.</source>
+      <translation>El inicio más habitual es %1, %2: las paradas que empezaron así suman %3 de la inactividad en fases de misión.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases in %1, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases de misión en %1, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of non-mission-phase downtime (%2).</source>
+      <translation>%1 tiene la mayor parte de la inactividad en fases fuera de misión (%2).</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>El %1 de la inactividad en fases fuera de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 causa la mayor parte (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>Most non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>La mayor parte de la inactividad en fases fuera de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of non-mission-phase downtime).</source>
+      <translation>%1 es la mayor jerarquía (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of non-mission-phase downtime.</source>
+      <translation>%1; cada punto es la parte de la inactividad en fases fuera de misión de una ejecución.</translation>
+    </message>
+    <message>
+      <source>%1: mean share of non-mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1: parte media de la inactividad en fases fuera de misión, %2 en %3 ejecuciones.</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 inicia la mayor parte (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of non-mission-phase downtime.</source>
+      <translation>El inicio más habitual es %1, %2: las paradas que empezaron así suman %3 de la inactividad en fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases in %1, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases fuera de misión en %1, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases fuera de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
+      <translation>Solo fases de misión: excluye %1, una fase fuera de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
+      <translation>Solo fases de misión: excluye %1, fases fuera de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes the non-mission phases holding %1 of all downtime.</source>
+      <translation>Solo fases de misión: excluye las fases fuera de misión con %1 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, a mission phase holding %2 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye %1, una fase de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, mission phases holding %2 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye %1, fases de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes the mission phases holding %1 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye las fases de misión con %1 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: se omiten, y de una parada que se prolonga hasta una de ellas solo cuenta el tiempo de aquí.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out, and an outage that runs on into one counts only its time here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: se omiten, y de una parada que se prolonga hasta una de ellas solo cuenta el tiempo de aquí.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+    </message>
+    <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
       <translation>Un punto por ejecución. Si están muy juntos, el resultado es de fiar; si están dispersos, la suerte cuenta.</translation>
     </message>
@@ -16277,6 +16481,198 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Turn on Importance measures and run</source>
       <translation>Activar Medidas de importancia y ejecutar</translation>
+    </message>
+    <message>
+      <source>fraction of mission-phase time working (full precision)</source>
+      <translation>fracción del tiempo en fases de misión operativo (precisión completa)</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the mission phases that was delivered</source>
+      <translation>parte del flujo generado en las fases de misión que se entregó</translation>
+    </message>
+    <message>
+      <source>average of each run's mission-phase working time per outage started there</source>
+      <translation>promedio del tiempo operativo en fases de misión por parada iniciada en ellas, de cada ejecución</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase time fully down per outage started there</source>
+      <translation>tiempo medio totalmente inactivo en fases de misión por parada iniciada en ellas</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase working time between maintenance</source>
+      <translation>tiempo operativo medio en fases de misión entre mantenimientos</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the mission phases</source>
+      <translation>duración media del mantenimiento iniciado en las fases de misión</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the mission phases</source>
+      <translation>fallos completos por ejecución, en las fases de misión</translation>
+    </message>
+    <message>
+      <source>How the time in the mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>Cómo se repartió el tiempo en las fases de misión entre los estados del sistema (promedio de las ejecuciones):
+Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
+    </message>
+    <message>
+      <source>{name} (mission)</source>
+      <translation>{name} (misión)</translation>
+    </message>
+    <message>
+      <source>{name}, mission phases</source>
+      <translation>{name}, fases de misión</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En las fases de misión de {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En las fases de misión de {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>It went fully down in these phases {how}{between}.</source>
+      <translation>En estas fases quedó totalmente inactivo {how}{between}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of mission-phase working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo en fases de misión</translation>
+    </message>
+    <message>
+      <source>It never went fully down in these phases in any run.</source>
+      <translation>El sistema nunca quedó totalmente inactivo en estas fases en ninguna ejecución.</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the mission phases.</source>
+      <translation>Cada ejecución pasó {time}{unit} en las fases de misión.</translation>
+    </message>
+    <message>
+      <source>fraction of non-mission-phase time working (full precision)</source>
+      <translation>fracción del tiempo en fases fuera de misión operativo (precisión completa)</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the non-mission phases that was delivered</source>
+      <translation>parte del flujo generado en las fases fuera de misión que se entregó</translation>
+    </message>
+    <message>
+      <source>average of each run's non-mission-phase working time per outage started there</source>
+      <translation>promedio del tiempo operativo en fases fuera de misión por parada iniciada en ellas, de cada ejecución</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase time fully down per outage started there</source>
+      <translation>tiempo medio totalmente inactivo en fases fuera de misión por parada iniciada en ellas</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase working time between maintenance</source>
+      <translation>tiempo operativo medio en fases fuera de misión entre mantenimientos</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the non-mission phases</source>
+      <translation>duración media del mantenimiento iniciado en las fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the non-mission phases</source>
+      <translation>fallos completos por ejecución, en las fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>Non-mission health</source>
+      <translation>Salud fuera de misión</translation>
+    </message>
+    <message>
+      <source>How the time in the non-mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>Cómo se repartió el tiempo en las fases fuera de misión entre los estados del sistema (promedio de las ejecuciones):
+Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
+    </message>
+    <message>
+      <source> (non-mission time)</source>
+      <translation> (tiempo fuera de misión)</translation>
+    </message>
+    <message>
+      <source>{name} (non-mission)</source>
+      <translation>{name} (fuera de misión)</translation>
+    </message>
+    <message>
+      <source>{name}, non-mission phases</source>
+      <translation>{name}, fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En las fases fuera de misión de {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En las fases fuera de misión de {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of non-mission-phase working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the non-mission phases.</source>
+      <translation>Cada ejecución pasó {time}{unit} en las fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases de misión, en {runs:,} ejecuciones, así que no hay inactividad que explicar.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases de misión, en {runs:,} ejecuciones, pero parte de la demanda no se entregó: la pérdida de capacidad está abajo.</translation>
+    </message>
+    <message>
+      <source>All the downtime in the mission phases, by what the time went on.</source>
+      <translation>Toda la inactividad en las fases de misión, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad en las fases de misión en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} ejecuciones · {time} {unit} inactivo por ejecución en las fases de misión · paradas iniciadas en ellas: {outages} · las barras de error son ± 2 errores estándar</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases fuera de misión, en {runs:,} ejecuciones, así que no hay inactividad que explicar.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases fuera de misión, en {runs:,} ejecuciones, pero parte de la demanda no se entregó: la pérdida de capacidad está abajo.</translation>
+    </message>
+    <message>
+      <source>All the downtime in the non-mission phases, by what the time went on.</source>
+      <translation>Toda la inactividad en las fases fuera de misión, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the non-mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad en las fases fuera de misión en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the non-mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} ejecuciones · {time} {unit} inactivo por ejecución en las fases fuera de misión · paradas iniciadas en ellas: {outages} · las barras de error son ± 2 errores estándar</translation>
+    </message>
+    <message>
+      <source>Downtime year by year covers all phases: choose All phases to see it.</source>
+      <translation>La inactividad año a año abarca todas las fases: elija Todas las fases para verla.</translation>
+    </message>
+    <message>
+      <source>Overview, Drivers and Charts follow this choice.</source>
+      <translation>Vista general, Causas y Gráficos siguen esta elección.</translation>
+    </message>
+    <message>
+      <source>This page always covers all phases.</source>
+      <translation>Esta página siempre abarca todas las fases.</translation>
+    </message>
+    <message>
+      <source>The target verdict, the main cause of downtime and the Advisor's findings cover all phases: choose All phases to see them.</source>
+      <translation>El veredicto del objetivo, la causa principal de la inactividad y las conclusiones del Asesor abarcan todas las fases: elija Todas las fases para verlos.</translation>
+    </message>
+    <message>
+      <source>Over all phases:</source>
+      <translation>En todas las fases:</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -17737,6 +18133,18 @@ fase</translation>
       <translation>misiones completadas sin paradas, de todas las misiones intentadas</translation>
     </message>
     <message>
+      <source>Reliability counts missions completed without a failure, so it has no value for the non-mission phases.</source>
+      <translation>La fiabilidad cuenta las misiones completadas sin fallos, así que no tiene valor en las fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>All phases</source>
+      <translation>Todas las fases</translation>
+    </message>
+    <message>
+      <source>Non-mission</source>
+      <translation>Fuera de misión</translation>
+    </message>
+    <message>
       <source>Failure params:</source>
       <translation>Parámetros de fallo:</translation>
     </message>
@@ -18019,6 +18427,14 @@ fase</translation>
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -21369,6 +21785,14 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Acoplar abajo</translation>
     </message>
     <message>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>Toda la inactividad del sistema, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad del sistema en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
       <source>Discard results &amp;&amp; edit</source>
       <translation>Descartar resultados &amp;&amp; editar</translation>
     </message>
@@ -22223,6 +22647,18 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>Tick what to paste.</source>
       <translation>Marque lo que desea pegar.</translation>
+    </message>
+    <message>
+      <source>Every figure counts the whole run</source>
+      <translation>Cada cifra cuenta la ejecución completa</translation>
+    </message>
+    <message>
+      <source>Count only the time in the mission phases, and the outages that start in them</source>
+      <translation>Contar solo el tiempo en las fases de misión y las paradas que empiezan en ellas</translation>
+    </message>
+    <message>
+      <source>Count only the time in the non-mission phases, and the outages that start in them</source>
+      <translation>Contar solo el tiempo en las fases fuera de misión y las paradas que empiezan en ellas</translation>
     </message>
     <message>
       <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)</source>
@@ -23807,10 +24243,6 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Inactividad por fase:</translation>
     </message>
     <message>
-      <source>this run was attributed before the mission-only view existed: run it again to get it</source>
-      <translation>esta ejecución se analizó antes de que existiera la vista de solo misión: vuelva a ejecutarla para obtenerla</translation>
-    </message>
-    <message>
       <source>What the outages look like (share of downtime; each arrow is the next thing that kept the system down):</source>
       <translation>Cómo son las paradas (parte de la inactividad; cada flecha es lo siguiente que mantuvo inactivo el sistema):</translation>
     </message>
@@ -23821,10 +24253,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
       <translation>Fracción de capacidad entregada (energía entregada / flujo generado), mismos periodos:</translation>
-    </message>
-    <message>
-      <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>
-      <translation>scope='mission' necesita un modelo con fases que incluya una fuera de misión: todas las fases de esta ejecución ya cuentan para la misión</translation>
     </message>
     <message>
       <source>Time between outages (average of each run's)</source>
@@ -24763,10 +25191,6 @@ Fuera del alcance de parada actual</translation>
       <translation>, 90 % entre %1 y %2</translation>
     </message>
     <message>
-      <source>%1: %2 of system downtime</source>
-      <translation>%1: %2 de la inactividad del sistema</translation>
-    </message>
-    <message>
       <source>Show %1 item in “%2”…</source>
       <translation>Mostrar %1 elemento de «%2»…</translation>
     </message>
@@ -25699,10 +26123,44 @@ Sus paradas: %5
 Haga clic para seleccionarlo en el diagrama</translation>
     </message>
     <message>
-      <source>%1: %2
-%3 of downtime passes through this step (%4 outages)</source>
-      <translation>%1: %2
-%3 de la inactividad pasa por este paso (%4 paradas)</translation>
+      <source>%1
+Share of mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+Parte de la inactividad en fases de misión: %2
+Parte de las paradas iniciadas: %3
+Parte de los fallos que hicieron caer el sistema: %4
+Sus paradas: %5
+Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1
+Share of non-mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+Parte de la inactividad en fases fuera de misión: %2
+Parte de las paradas iniciadas: %3
+Parte de los fallos que hicieron caer el sistema: %4
+Sus paradas: %5
+Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1: %2 of system downtime</source>
+      <translation>%1: %2 de la inactividad del sistema</translation>
+    </message>
+    <message>
+      <source>%1: %2 of mission-phase downtime</source>
+      <translation>%1: %2 de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>%1: %2 of non-mission-phase downtime</source>
+      <translation>%1: %2 de la inactividad en fases fuera de misión</translation>
     </message>
     <message>
       <source>%1
@@ -25729,6 +26187,24 @@ Parte de la capacidad perdida: %2
 Energía perdida: %3 (flujo x tiempo)
 Parte de la inactividad: %4
 Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (%4 outages)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (%4 paradas)</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a non-mission phase)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (empezó en una fase fuera de misión)</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a mission phase)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (empezó en una fase de misión)</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
@@ -28103,16 +28579,16 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>Tamaños de muestra: %1.</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
-      <translation>Solo fases de misión: excluye %1, fases fuera de misión con %2 de toda la inactividad.</translation>
-    </message>
-    <message>
       <source>%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).</source>
       <translation>%1 de la inactividad del sistema no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
-      <translation>Solo fases de misión: excluye %1, una fase fuera de misión con %2 de toda la inactividad.</translation>
+      <source>%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 de la inactividad en fases de misión no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 de la inactividad en fases fuera de misión no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
     </message>
     <message>
       <source>%1 and %2 in turn, about %3 hand-overs</source>
@@ -28135,12 +28611,20 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>%1 de la inactividad del sistema es tiempo en una fase fuera de misión (%2), contado como inactivo por diseño, no un fallo.</translation>
     </message>
     <message>
+      <source>%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.</source>
+      <translation>%1 de la inactividad del sistema es tiempo en una fase fuera de misión (%2), contado como inactivo por diseño, no un fallo.</translation>
+    </message>
+    <message>
       <source> All of %1's downtime is %2.</source>
       <translation> Toda la inactividad de %1 es %2.</translation>
     </message>
     <message>
       <source>No system downtime in the mission phases in %1 runs. %2</source>
       <translation>Ninguna inactividad del sistema en las fases de misión en %1 ejecuciones. %2</translation>
+    </message>
+    <message>
+      <source>No system downtime in the non-mission phases in %1 runs. %2</source>
+      <translation>Ninguna inactividad del sistema en las fases fuera de misión en %1 ejecuciones. %2</translation>
     </message>
     <message>
       <source>No system outage occurred in %1 runs.</source>
@@ -28183,6 +28667,14 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>No se registró inactividad en %1 ejecuciones (el modelo no tiene duración de ejecución, así que un fallo no ocupa tiempo).</translation>
     </message>
     <message>
+      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
+      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecuciones)</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
+      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecución)</translation>
+    </message>
+    <message>
       <source>By cause: %1</source>
       <translation>Por causa: %1</translation>
     </message>
@@ -28193,14 +28685,6 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>the model's unit is %1, which has no years: give the period length in that unit</source>
       <translation>la unidad del modelo es %1, que no tiene años: indique la duración del periodo en esa unidad</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
-      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecuciones)</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
-      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecución)</translation>
     </message>
     <message>
       <source>on the line: %1 above the target, but these runs only resolve ± %2</source>

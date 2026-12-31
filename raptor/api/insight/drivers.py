@@ -132,18 +132,29 @@ CARRIED_FLOOR = 0.0005
 #: single outages are shown: "%1" is its share. By (what is shown, the other
 #: kind of phase).
 CARRIED_NOTES = {
-    (about, other): text.replace("%2", other)
-    for other in (phase_scope.MISSION, phase_scope.NON_MISSION)
-    for about, text in {
-        "paths": "%1 of this downtime is in outages that began in a %2 phase: "
-                 "their paths start where these phases begin, and they are "
-                 "not counted as outages here.",
-        "lengths": "%1 of this downtime is in outages that began in a %2 "
-                   "phase: they are left out, and an outage that runs on into "
-                   "one counts only its time here.",
-        "means": "%1 of this downtime is in outages that began in a %2 phase, "
-                 "so a length here is the time down per outage started.",
-    }.items()}
+    ("paths", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase: "
+        "their paths start where these phases begin, and they are not counted "
+        "as outages here.",
+    ("lengths", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase: "
+        "they are left out, and an outage that runs on into one counts only "
+        "its time here.",
+    ("means", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase, so "
+        "a length here is the time down per outage started.",
+    ("paths", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase: "
+        "their paths start where these phases begin, and they are not counted "
+        "as outages here.",
+    ("lengths", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase: "
+        "they are left out, and an outage that runs on into one counts only "
+        "its time here.",
+    ("means", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase, so "
+        "a length here is the time down per outage started.",
+}
 
 
 def carried_note(found: dict[str, Any] | None, about: str = "paths") -> str:
@@ -224,11 +235,17 @@ def system_sentence(attribution: dict[str, Any], share: float) -> str:
     idle = [row["name"] for row in attribution.get("phases") or []
             if row.get("mission") is False and (row.get("down") or row.get("share_of_downtime"))
             and scope_of(attribution) != phase_scope.MISSION]
-    of = downtime_of(attribution)
+    # each wording spelt out, for the window's translations
+    scope = scope_of(attribution)
     if idle:
-        return (f"{_pct(share)} of {of} is time in a non-mission phase "
+        return (f"{_pct(share)} of "
+                f"{'system' if scope == phase_scope.ALL else 'non-mission-phase'} "
+                "downtime is time in a non-mission phase "
                 f"({', '.join(idle)}), counted as down by design, not a failure.")
-    return (f"{_pct(share)} of {of} is not started by any one element "
+    whole, inside = scope == phase_scope.ALL, scope == phase_scope.MISSION
+    return (f"{_pct(share)} of "
+            f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'} "
+            "downtime is not started by any one element "
             "(a phase change or a node, not a block failure).")
 
 
@@ -303,8 +320,8 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
     top driver when it was still down at the end of its runs (C5)."""
     drivers = top(attribution, 3)
     if not drivers and attribution.get("phase_scope"):
-        kind = attribution["phase_scope"].get("scope") or phase_scope.MISSION
-        return (f"No system downtime in the {kind} phases in "
+        inside = scope_of(attribution) == phase_scope.MISSION
+        return (f"No system downtime in the {'mission' if inside else 'non-mission'} phases in "
                 f"{attribution['runs']:,} runs. {scope_note(attribution)}")
     if not drivers:
         if (attribution.get("system") or {}).get("outages", {}).get("mean"):
@@ -352,10 +369,12 @@ def text_lines(attribution: dict[str, Any], n: int = 10,
     lines = [caption(attribution, why), ""]
     red, outs = system["red_time"]["mean"], system["outages"]["mean"]
     runs = attribution["runs"]
-    scope = scope_of(attribution)
-    where = "" if scope == phase_scope.ALL else f" in the {scope} phases"
-    lines.append(f"System down {red:,.4g} {units} a run{where} in {outs:,.3g} outages "
-                 f"({runs:,} run{'s' if runs != 1 else ''})".replace("  ", " "))
+    down = (f"System down {red:,.4g} {units} a run in {outs:,.3g} outages "
+            f"({runs:,} run{'s' if runs != 1 else ''})".replace("  ", " "))
+    if scope_of(attribution) != phase_scope.ALL:
+        down = down.replace(" a run in ", " a run in the "
+                            f"{scope_of(attribution)} phases in ", 1)
+    lines.append(down)
     by_cause = sorted(attribution["causes"].items(), key=lambda kv: -kv[1])
     if by_cause:
         lines.append("By cause: " + ", ".join(

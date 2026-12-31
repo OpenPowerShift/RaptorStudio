@@ -154,7 +154,8 @@ def translate_title(text: str) -> str:
 @lru_cache(maxsize=1)
 def _caption_patterns() -> tuple[tuple[re.Pattern[str], str, str], ...]:
     built = []
-    for template, kinds in chart_strings.CAPTIONS.items():
+    for template, kinds in {**chart_strings.CAPTIONS,
+                            **chart_strings.SCOPED_CAPTIONS}.items():
         pieces = re.split(r"(%\d)", template)
         body = ""
         for piece in pieces:
@@ -330,6 +331,11 @@ def _ladder(text: str) -> str | None:
                             joined[:1].upper() + joined[1:])
 
 
+#: a ladder's caption, and the sentence saying which phases it leaves out
+_SCOPE_NOTE = re.compile(r"^(.*?)(?: ((?:M|Non-m)ission phases only:)(.*))?$",
+                         re.DOTALL)
+
+
 def translate_caption(text: str) -> str:
     """A caption in the GUI language; unchanged when any sentence of it is
     not a known template."""
@@ -337,7 +343,10 @@ def translate_caption(text: str) -> str:
         return text
     if text.startswith(("Inherent (repair only)", "Achieved (+ planned",
                         "Operational (+")):
-        return _ladder(text) or text
+        head, mark, note = _SCOPE_NOTE.match(text).groups()  # type: ignore[union-attr]
+        found = _ladder(head)
+        return (text if found is None else
+                f"{found} {translate_caption(mark + note)}" if mark else found)
     out: list[str] = []
     rest = text
     first = True

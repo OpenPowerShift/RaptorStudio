@@ -23,7 +23,7 @@ from raptor.api.insight import charts, drivers
 from raptor.api.presentation import probability_text
 from raptor.core.engine.runner import run_simulation_with_reports
 from raptor.core.fileio.rbd import load_rbd
-from raptor.gui.ui import overview_scope
+from raptor.gui.ui import phase_scope_text
 from raptor.gui.ui.results import ResultsDock
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden"
@@ -97,7 +97,7 @@ def test_hidden_where_there_is_nothing_to_leave_out(qapp, all_mission):
 def test_every_page_starts_at_all_phases(dock):
     assert not dock._phase_bar.isHidden()
     assert dock._phase_bar.scope() == dock.shown_phases() == "all"
-    assert dock._phase_bar.note.text() == overview_scope.FOLLOWS
+    assert dock._phase_bar.note.text() == phase_scope_text.FOLLOWS
 
 
 @pytest.mark.parametrize("scope", SCOPES)
@@ -112,7 +112,7 @@ def test_the_cards_are_of_the_chosen_phases_and_say_so(dock, phased, scope):
         if key != "Reliability":
             assert scope in _card(dock, key)[1]
             assert _card(dock, key) != before[key]
-    assert dock._gyr_label.text() == overview_scope.TEXT[scope]["health"]
+    assert dock._gyr_label.text() == phase_scope_text.OVERVIEW[scope]["health"]
     assert dock._mission_gyr_container.isHidden()
     assert f"In the {scope} phases of 4 runs" in dock._summary_sentence.text()
     assert dock._runs_table.headerItem().text(1) == f"Availability ({scope})"
@@ -139,10 +139,10 @@ def test_what_covers_all_phases_is_put_away_or_marked(dock):
     assert dock._story_page.isVisibleTo(dock)
     _press(dock, "mission")
     assert dock._story_page.isHidden() and not dock._story_aside.isHidden()
-    assert dock._stop_when.status.text().startswith(overview_scope.PRECISION_ALL)
+    assert dock._stop_when.status.text().startswith(phase_scope_text.PRECISION_ALL)
     for page in (dock._details_holder, dock._event_page, dock._raw_page):
         dock._tabs.setCurrentWidget(page)
-        assert dock._phase_bar.note.text() == overview_scope.ASIDE
+        assert dock._phase_bar.note.text() == phase_scope_text.ASIDE
     for page in (dock._overview_page, dock._drivers_page, dock._charts_page):
         dock._tabs.setCurrentWidget(page)
         assert "Mission phases only: excludes D301-360_Orbit" in \

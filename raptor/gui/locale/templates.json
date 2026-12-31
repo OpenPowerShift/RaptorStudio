@@ -68,6 +68,12 @@
 "%1\nOutside the current stop scope": [],
 "%1\nShare of lost capacity: %2\nLost energy: %3 (flow x time)\nOf which through dependants: %4\nShare of downtime: %5\nClick to select it on the diagram": [],
 "%1\nShare of lost capacity: %2\nLost energy: %3 (flow x time)\nShare of downtime: %4\nClick to select it on the diagram": [],
+"%1\nShare of mission-phase downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
+205
+],
+"%1\nShare of non-mission-phase downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
+205
+],
 "%1\nShare of system downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
 205
 ],
@@ -295,6 +301,9 @@
 "%1 of %2 — running %3": [],
 "%1 of %2 — running %3 · %4": [],
 "%1 of all downtime came from the worst %2 of %3 runs: rare long outages drive the average. %4": [],
+"%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).": [],
+"%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).": [],
+"%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.": [],
 "%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).": [],
 "%1 of system downtime is time in a non-mission phase (%2), counted as down by design, not a failure.": [],
 "%1 of the %2 runs had no downtime at all.": [],
@@ -437,6 +446,8 @@
 202
 ],
 "%1: %2\n%3 of downtime passes through this step (%4 outages)": [],
+"%1: %2\n%3 of downtime passes through this step (it began in a mission phase)": [],
+"%1: %2\n%3 of downtime passes through this step (it began in a non-mission phase)": [],
 "%1: %2 Advisor finding(s)\n%3\nOpen the Advisor (View ▸ Advisor) for the reasons and fixes.": [],
 "%1: %2 Advisor finding(s) about %3 element(s) inside it: %4": [],
 "%1: %2 block(s) change%3.": [
@@ -452,6 +463,8 @@
 "%1: %2 of downtime, %3 of lost capacity": [],
 "%1: %2 of its parent": [],
 "%1: %2 of lost capacity, %3 of downtime": [],
+"%1: %2 of mission-phase downtime": [],
+"%1: %2 of non-mission-phase downtime": [],
 "%1: %2 of system downtime": [],
 "%1: %2 of this hierarchy's total": [],
 "%1: %2 — Ctrl+Z to undo": [],
@@ -951,8 +964,6 @@
 "Mass Edit — %1, %2, %3, %4": [],
 "Mass edit applied to %1": [],
 "Mean%1:": [],
-"Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.": [],
-"Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.": [],
 "Model checked — %1 warning": [],
 "Model checked — %1 warnings": [],
 "More stock at pool %1, or faster delivery, helps most.": [],
@@ -1005,6 +1016,7 @@
 "No rows match the selected filter/search for this run (%1 total events). Clear the search or choose All rows to see them.": [],
 "No stream pairs left: %1": [],
 "No system downtime in the mission phases in %1 runs. %2": [],
+"No system downtime in the non-mission phases in %1 runs. %2": [],
 "No system failure occurred in %1 runs. With 95 % confidence the chance of a failure in one run is below %2.": [],
 "No system outage occurred in %1 runs.": [],
 "Node  %1": [],
