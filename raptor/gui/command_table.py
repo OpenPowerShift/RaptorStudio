@@ -1974,7 +1974,8 @@ LAYOUT: tuple[Page, ...] = (
        Group("Zoom and Show", (Btn("arrange.fit", True),
                       Btn("arrange.zoom_selection", True),
                       Btn("arrange.zoom_in"), Btn("arrange.zoom_out"),
-                      Btn("arrange.zoom_percent"),
+                      # Zoom Percent is in the menu of the zoom box on the
+                      # canvas; without it these are two full columns.
                       Btn("arrange.zoom_hierarchy"),
                       Btn("view.show_annotations"),
                       Btn("view.show_comment_notes"),

@@ -3498,11 +3498,6 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Zoom %"
-      },
-      {
-       "kind": "action",
-       "large": false,
        "text": "Hierarchy"
       },
       {

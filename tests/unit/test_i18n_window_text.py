@@ -161,3 +161,55 @@ def test_the_run_panels_core_vocabulary_is_in_the_catalogue():
     assert "Detailed event log" in sources
     assert "Capacity plot (needs Capacity)" in sources
     assert any(s.startswith("Off: the Cost results") for s in sources)
+
+
+@pytest.mark.parametrize("language", ["de", "es", "ja", "pt_BR", "zh_CN"])
+def test_ribbon_labels_are_translated_once_and_shown_at_1280(qapp, language):
+    """German "Left" is "Links", which is also an English word in the
+    catalogue ("Verbindungen"): a label looked up twice becomes that."""
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.main_window import MainWindow
+    from raptor.gui.widgets.ribbon import ICON_ONLY, RibbonButton
+    old = settings.get("appearance/language", "system")
+    settings.set_value("appearance/language", language)
+    window = MainWindow()
+    try:
+        window.resize(1280, 800)
+        window.show()
+        for index in range(window._ribbon.tab_bar.count()):
+            window._ribbon.select_page_index(index)
+            qapp.processEvents()
+        i18n.translate_widgets(window)
+        wrong = []
+
+        def check():
+            for button in window.findChildren(RibbonButton):
+                action = button.defaultAction()
+                source = i18n._originals(action).get("text")
+                if source is None:
+                    continue
+                want = i18n._lookup(i18n.WIDGET_CONTEXT, source, language)
+                got = button.text().replace("\n", " ")
+                if action.text() != want or "".join(got.split()) != \
+                        "".join(want.split()):
+                    wrong.append((source, want, action.text(), got))
+
+        check()
+        # The program renames a command while the window is open.
+        left = window._dock_buttons["left"]
+        left.defaultAction().setText("Left")
+        check()
+        assert not wrong
+
+        # View keeps every label at the smallest common window width.
+        window._ribbon.select_page_index(window._view_page_index)
+        qapp.processEvents()
+        buttons = [b for b in window._ribbon.findChildren(RibbonButton)
+                   if b.isVisible()]
+        assert buttons and not [b.text() for b in buttons
+                                if b.mode() == ICON_ONLY]
+    finally:
+        window._dirty = False
+        window.close()
+        settings.set_value("appearance/language", old)
+        i18n.install(qapp, "en")

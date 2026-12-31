@@ -84,7 +84,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
     "View": {
         "arrange.fit": "F", "arrange.zoom_selection": "S",
         "arrange.zoom_in": "I", "arrange.zoom_out": "O",
-        "arrange.zoom_percent": "Z", "arrange.zoom_hierarchy": "H",
+        "arrange.zoom_hierarchy": "H",
         # L, R and B are the Left, Right and Bottom lists
         # (`_build_dock_buttons`).
         "view.reset_layout": "D", "view.state_legend": "G",

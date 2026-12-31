@@ -19,6 +19,7 @@ The anatomy is Office's:
 from __future__ import annotations
 
 from raptor.gui.ui.qtcompat import req
+from collections.abc import Iterable
 from dataclasses import dataclass
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QIcon
@@ -80,6 +81,10 @@ class RibbonButton(QToolButton):
         self.setAutoRaise(True)
         if action.menu() is not None:
             self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        # The label is the command's own text, which is translated on the
+        # command: translated here as well, German "Links" (left) would be
+        # looked up again as the English word "Links".
+        self.setProperty("raptor_i18n_data", True)
         self.preferred_large = large
         self._mode = ""
         self.setAccessibleName(action.text())
@@ -169,6 +174,7 @@ class RibbonGroup(QFrame):
         self.collapse_priority = self.DEFAULT_PRIORITY
         self._collapsed_button: CollapsedGroup | None = None
         self._items: list[tuple[QWidget, str]] = []
+        self._peers: set[QWidget] = set()
         self._level = self.FULL
         self._width_cache: dict[int, int] = {}
         self._body = QHBoxLayout()
@@ -210,6 +216,15 @@ class RibbonGroup(QFrame):
     def items(self) -> list[tuple[QWidget, str]]:
         return list(self._items)
 
+    def keep_together(self, widgets: Iterable[QWidget]) -> None:
+        """Mark buttons that are choices of one kind (the Left, Right and
+        Bottom docks). They always have the same size, so none looks like
+        the main one, and they keep their labels: their icons say little
+        without them."""
+        self._peers.update(widgets)
+        self._width_cache.clear()
+        self._build_columns()
+
     # -- size levels ---------------------------------------------------
 
     def _sizes_at(self, level: int) -> list[str]:
@@ -218,9 +233,12 @@ class RibbonGroup(QFrame):
         REDUCED turns every large item small except the group's first --
         its primary command keeps the big target (Run, Add Block). ICONS
         then drops the labels of the small BUTTONS; input controls keep
-        theirs, since a bare combo or number box says nothing."""
+        theirs, since a bare combo or number box says nothing.
+
+        A group with `keep_together` buttons has no one primary command:
+        its large items turn small at the same step."""
         sizes = []
-        primary_seen = False
+        primary_seen = bool(self._peers)
         for _widget, size in self._items:
             if size == LARGE:
                 keep = level == self.FULL or not primary_seen
@@ -230,7 +248,7 @@ class RibbonGroup(QFrame):
                 sizes.append(SMALL)
         if level >= self.ICONS:
             sizes = [ICON_ONLY if s == SMALL and isinstance(w, RibbonButton)
-                     else s for s, (w, _) in zip(sizes, self._items)]
+                     and w not in self._peers else s for s, (w, _) in zip(sizes, self._items)]
         return sizes
 
     def level_count(self) -> int:

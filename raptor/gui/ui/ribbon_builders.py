@@ -288,6 +288,7 @@ class RibbonBuilders(_Base):
             button.setProperty("ribbonKeyTip", letter)
             self._dock_buttons[edge] = button
             self._dock_button_actions.append((icon, action))
+        group.keep_together(self._dock_buttons.values())
 
     def _build_trials_box(self, group) -> None:
         """Simulate > Run: the trial count beside Run, as a read-out.

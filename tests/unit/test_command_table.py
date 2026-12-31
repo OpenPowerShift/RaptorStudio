@@ -21,6 +21,7 @@ pytestmark = pytest.mark.gui
 
 #: Commands built here but placed in a menu by a builder, not on a page.
 OFF_RIBBON = {
+    "arrange.zoom_percent",     # the zoom box on the canvas, Run a Command
     # Menu items, placed by _build_speed_controls / _build_step_menu.
     "sim.speed_slower", "sim.speed_reset_1", "sim.speed_faster",
     "sim.speed_reset_max", "sim.run_to",

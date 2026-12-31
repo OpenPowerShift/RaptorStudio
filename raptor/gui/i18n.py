@@ -370,8 +370,8 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     # back already translated is never mistaken for English.
     "Hide %1": (201,),
     "Restore the default (%1)": (201,),
-    "Redock %1": (201,),
     "Float %1 in its own window": (201,),
+    "Redock %1. Closing its window does the same.": (201,),
     "Return %1 to the dock": (201,),
     "Show %1 full screen in its own window": (201,),
     "Put %1 back in the main window": (201,),
@@ -1285,9 +1285,15 @@ def translate_widgets(root: QWidget) -> None:  # noqa: C901, PLR0912 - one flat 
             _translate_property(action, "statusTip", action.statusTip,
                                 action.setStatusTip,
                                 context=WIDGET_CONTEXT)
+        done = set(actions)
         for menu in menus:
-            _translate_property(menu, "title", menu.title, menu.setTitle,
-                                context=WIDGET_CONTEXT)
+            # A menu's title is the text of the action that opens it, so it
+            # is translated once: a second time takes the German "Links"
+            # (left) for the English word "Links".
+            opener = menu.menuAction()
+            if opener not in done:
+                _translate_property(opener, "text", opener.text,
+                                    opener.setText, context=WIDGET_CONTEXT)
         _TRANSLATED_WINDOWS.add(root.window())
         if _CHANGES:
             _relayout(root)
