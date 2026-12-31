@@ -704,6 +704,26 @@ def test_the_controls_explain_themselves_during_an_animated_run(win):
     assert win._cores_chip.text().startswith(f"{cores.chosen()}/")
 
 
+def test_a_slow_runs_words_come_before_the_readouts(win):
+    """At a width where both do not fit, "Ani…" explained nothing."""
+    cut = []
+
+    def look(run):
+        for width in range(1300, 2100, 100):
+            win.resize(width, 900)
+            win._fit_status_readouts()
+            if win._run_clock.mode_cut():
+                cut.append(width)
+        win._stop_run_action.trigger()
+
+    win._set_speed(0.05)
+    during = _During(win, look, lambda run: win._run_clock.isVisible()
+                     and win._run_clock._mode.full_text()
+                     .startswith("Animating"))
+    win._on_run()
+    assert during.at is not None and not cut
+
+
 def test_a_run_without_an_estimate_keeps_no_room_for_one(win):
     clock = win._run_clock
     win._show_run_clock("Running", 1, 3, t=1.0)

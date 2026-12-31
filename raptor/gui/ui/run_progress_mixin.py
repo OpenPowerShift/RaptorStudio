@@ -35,6 +35,7 @@ class RunProgressMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
+        def _effective_event_delay(self) -> float: ...
         _bg_last_paused: bool
         def _current_experiment(self) -> dict: ...
         _imp_eta: Any  # really None
@@ -222,8 +223,12 @@ class RunProgressMixin(_Base):
             # its whole run mode beside them: that cell says why the run
             # stopped ("Paused at breakpoint …"), which matters more
             # than the last results' figures (the Results panel has them).
-            debugging = getattr(self, "_step_session", None) is not None
-            if clock.fit(beside) and not (debugging and clock.mode_cut()):
+            # So does a run at an animation speed: it says why it is slow.
+            words_matter = (
+                getattr(self, "_step_session", None) is not None
+                or (getattr(self, "_foreground_run", None) is not None
+                    and self._effective_event_delay() > 0))
+            if clock.fit(beside) and not (words_matter and clock.mode_cut()):
                 return True
         clock.fit(room)
         return False
