@@ -865,7 +865,7 @@ class ChartsPage(QWidget):
         from raptor.api.insight import drivers
         scope = self._phase_scope
         # a target is on the whole run: it is not judged over some phases
-        out = {**given, "report_data": [], "periods": None, "per_run": [],
+        out: dict[str, Any] = {**given, "report_data": [], "periods": None, "per_run": [],
                "attribution": None, "target": None}
         report = given.get("report_data") or []
         compact = (report.compact_rows() if hasattr(report, "compact_rows")
