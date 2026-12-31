@@ -745,6 +745,30 @@ def test_all_items_rows_show_and_go_to_their_element(win):
     assert _canvas_kind(spec, {"name": "Cruise"}) is None
 
 
+def test_cost_categories_are_not_elements(win, view):
+    """Not in All items, and not on the chart either."""
+    from raptor.api.insight import ranking
+    from raptor.api.insight.charts import cost_categories
+    from raptor.gui.ui.chart_widget import ChartWidget
+    from raptor.gui.ui.ranked_items_dialog import (
+        RankedItemsDialog, _canvas_kind)
+    spec = cost_categories(None, {"capital": 100.0, "repair": 40.0}, 1)
+    items = ranking.ranked_table(spec)
+    for row in items.rows:
+        row["element_kind"] = _canvas_kind(spec, row)
+    shown = []
+    dialog = RankedItemsDialog(items, win,
+                               show_row=lambda *ref: shown.append(ref))
+    dialog.table_widget.cellClicked.emit(0, 0)
+    assert len(items.rows) == 2 and shown == []
+    assert "Click a row" not in dialog.summary.text()
+    chart = ChartWidget()
+    chart.resize(600, 300)
+    chart.set_spec(spec)
+    chart.grab()
+    assert {kind for _r, kind, _n in chart._hits} == {"category"}
+
+
 def test_the_row_menu_and_tooltip_are_translated(win, view):
     from raptor.gui import i18n
     from raptor.gui.ui.row_highlight import RowShows

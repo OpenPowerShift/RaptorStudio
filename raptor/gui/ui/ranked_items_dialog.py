@@ -86,7 +86,8 @@ class RankedItemsDialog(QDialog):
         else:
             text = i18n.tr("%1 items in “%2”. Click a heading to sort.")
         text = text.replace("%1", f"{count:,}").replace("%2", title)
-        if show_row is not None:
+        if show_row is not None and any(
+                row.get("element_kind") for row in table.rows):
             text += " " + i18n.tr(
                 "Click a row to see it on the canvas; right-click ▸ Go to "
                 "element selects it.")
