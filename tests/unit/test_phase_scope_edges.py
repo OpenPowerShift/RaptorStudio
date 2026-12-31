@@ -13,6 +13,8 @@ from raptor.api.insight.capacity_attribution import CapacityRun, CapacityTracker
 from raptor.api.phase_scope import MISSION, NON_MISSION
 from raptor.api.run import _rd_to_dict
 from raptor.cli.main import main
+from raptor.core.engine.phase_split import PhaseSplit
+from raptor.core.engine.system_status import SystemState
 from tests.unit.phase_edge_models import ROOT, model, run
 
 DEMO = str(ROOT / "tests/golden/PhasingDemo/input.rbd")
@@ -52,6 +54,66 @@ def test_running_out_of_spares_ends_one_kinds_outage_only(tmp_path, stock):
         ended = part.outages - part.auto_stopped
         assert phase_scope.scoped_report(ran.report[0], kind).mdt == \
             pytest.approx(part.red_time / ended)
+
+
+@pytest.mark.parametrize("given, mission, non_mission", (
+    # repairs begin at 10, 25, 40 and 55 h: three by day; the last is by day,
+    # and the outage the run ends in (70 h) by night
+    ({"stock": 4}, 15 / 2, 5.0),
+    # repairs begin at 11, 25 and 39 h, all but the second by night, and the
+    # outage the run ends in (53 h) by day
+    ({"stock": 3, "fail": 11, "repair": 3, "day": 9, "night": 6}, None, 4.5)))
+def test_running_out_of_spares_ends_the_last_repair_where_it_began(
+        tmp_path, given, mission, non_mission):
+    ran = run(model(tmp_path, end=50, ends_by="FailSim", **given), runs=1)
+    row = ran.report[0]
+    assert row.out_of_spares
+    if mission is not None:
+        assert phase_scope.scoped_report(row, MISSION).mmt == pytest.approx(mission)
+    assert phase_scope.scoped_report(row, NON_MISSION).mmt == pytest.approx(non_mission)
+
+
+def test_running_out_of_spares_ends_the_last_maintenance_where_it_began():
+    split = PhaseSplit(True)
+    state = SystemState()
+    split.maintained(4.0, 2.0)
+    split.enter(False, state, 10.0)
+    split.maintained(14.0, 3.0)
+    split.maintained(18.0, 1.0)
+    split.stopped_early()
+    by_day, by_night = split.figures[MISSION], split.figures[NON_MISSION]
+    assert (by_day.auto_stopped_pms, by_night.auto_stopped_pms) == (False, True)
+    assert not (by_day.auto_stopped_repairs or by_night.auto_stopped_repairs)
+    assert phase_scope.run_figures(by_day)["mmts"] == 2.0
+    assert phase_scope.run_figures(by_night)["mmts"] == 4.0    # 4 h over 2 - 1
+
+
+# -- what starts at the very instant of a change ---------------------------
+
+@pytest.mark.parametrize("given, starts", (
+    ({"end": 24, "fail": 12}, (0, 1)),              # at 12 h, as Night begins
+    ({"end": 40, "fail": 24, "repair": 6}, (1, 0)),     # at 24 h, as Day begins
+    ({"end": 30, "fail": 1e13, "pm": (12, 2)}, None)))     # maintenance
+def test_what_starts_at_a_change_belongs_to_the_phase_that_begins(
+        tmp_path, given, starts):
+    ran = run(model(tmp_path, **given), runs=1)
+    row = ran.report[0]
+    scopes = attribute_batch(ran.rbd, ran.logs)["scopes"]
+    split = row.phase_split
+    assert row.red_stat.count > 0
+    for kind in (MISSION, NON_MISSION):
+        system = scopes[kind]["system"]
+        assert split[kind].outages == split[kind].failures \
+            == system["outages"]["mean"], kind
+        assert split[kind].red_time == pytest.approx(system["red_time"]["mean"])
+        assert scopes[kind]["phase_scope"]["carried_share"] == 0.0
+    if starts is not None:
+        assert (split[MISSION].outages, split[NON_MISSION].outages) == starts
+        assert (split[MISSION].component_failures,
+                split[NON_MISSION].component_failures) == starts
+        assert [len(scopes[kind]["elements"])
+                for kind in (MISSION, NON_MISSION)] == list(starts)
+    assert sum(split[kind].outages for kind in split) == row.red_stat.count
 
 
 # -- outages that cross into the other kind --------------------------------

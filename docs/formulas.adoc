@@ -62,9 +62,10 @@ A downing event counts in the phase where it starts, and a repair or a
 maintenance job in the phase where it starts, with its whole length. The
 formulas in this table then apply to those times and counts, so the mission
 stem:[A_o] equals stem:[D_o]. A run with no downing event in these phases has no
-MDT for them, even if an outage that began earlier runs on into them. If a
-downing event falls exactly on a change of phase, the *Overview* counts it in the
-phase that ends, and *Drivers* and the charts in the phase that begins.
+MDT for them, even if an outage that began earlier runs on into them. A
+failure, a downing event or a job that starts exactly on a change of phase counts
+in the phase that begins. A mission that fails at its last instant therefore
+fails for stem:[R], but shows no failure in the mission phases.
 
 |Reliability (stem:[R])
 |stem:[R = ("missions completed with no system failure") / ("missions attempted")]

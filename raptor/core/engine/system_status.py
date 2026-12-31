@@ -576,6 +576,8 @@ def record_component_failure(state: SystemState, sim_time: float) -> None:
     process`, see that module)."""
     state.comp_fail_stat.add(sim_time - state.time_of_comp_failure)
     state.time_of_comp_failure = sim_time
+    if state.phase_split is not None:
+        state.phase_split.failed(sim_time)
     if state.first_failure_time is None:
         state.first_failure_time = sim_time
 

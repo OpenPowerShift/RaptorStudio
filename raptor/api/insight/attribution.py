@@ -660,6 +660,7 @@ class _Replay:
                 if self.cycle.split:
                     self.cycle.enter(self.phase)
                     self.enter_scope()
+                    self.started_with_phase(t)
         elif line.name != "State_change":
             return
         elif line.action == "Red" and not self.red:
@@ -681,11 +682,29 @@ class _Replay:
         self.started_in = self.cycle.kind if self.cycle.split else None
         if t >= self.start_stats:
             for out in self.outs:
-                out.outages += 1
-                out.failure_outages += bool(failed)
-                rec = out.initiated.setdefault(initiator, Initiated())
-                rec.outages += 1
-                rec.failures += bool(failed)
+                self.count_outage(out, self.current)
+
+    @staticmethod
+    def count_outage(out: TrialAttribution, outage: Outage, by: int = 1) -> None:
+        out.outages += by
+        out.failure_outages += by * outage.by_failure
+        rec = out.initiated.setdefault(outage.initiator, Initiated())
+        rec.outages += by
+        rec.failures += by * outage.by_failure
+        if rec == Initiated():
+            del out.initiated[outage.initiator]
+
+    def started_with_phase(self, t: float) -> None:
+        """An outage logged just before the change of phase, at the same
+        instant, belongs to the phase that begins."""
+        outage, before = self.current, self.started_in
+        if (outage is None or before is None or outage.start != t
+                or before == self.cycle.kind):
+            return
+        self.started_in = self.cycle.kind
+        if t >= self.start_stats:
+            self.count_outage(self.out.scopes[before], outage, -1)
+            self.count_outage(self.out.scopes[self.cycle.kind], outage)
 
 
 #: The comment of the event-log line that starts a phase: `Begin_phase_<name>`.

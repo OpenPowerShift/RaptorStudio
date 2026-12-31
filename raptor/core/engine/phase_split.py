@@ -11,6 +11,8 @@ Time (up, degraded and down, and what the down time went on) and flow are
 split where the phase changes. What happens at an instant (a system failure,
 an outage, an element failure) belongs to the phase it happens in, and a
 repair or maintenance job, with its whole length, to the phase it started in.
+At the very instant of a change, that is the phase that begins, whichever of
+the two the engine took first.
 """
 from __future__ import annotations
 
@@ -58,9 +60,11 @@ class PhaseFigures:
     delivered: float | None = None
     capacity: float | None = None
     #: the run could not reach the failure count it was to end on, so its
-    #: mean times are scaled for the last, unfinished period (Raptor 7); set
-    #: on the kind of phase that period began in, and on no other
+    #: mean times leave out the last down period, repair and maintenance job
+    #: (Raptor 7); each is set on the kind of phase that one began in
     auto_stopped: bool = False
+    auto_stopped_repairs: bool = False
+    auto_stopped_pms: bool = False
 
 
 FIGURE_FIELDS = tuple(f.name for f in fields(PhaseFigures))
@@ -70,7 +74,9 @@ _TOTALS = ("green_time", "yellow_time", "red_time", "failures", "outages",
            "component_failures", "red_corrective_time", "red_pm_time",
            "red_logistics_time", "red_done_time", "red_other_time",
            "delivered", "capacity")
+_FAILURES = _TOTALS.index("failures")
 _OUTAGES = _TOTALS.index("outages")
+_COMPONENT_FAILURES = _TOTALS.index("component_failures")
 _CAUSE_AT = {"corrective": 6, "preventive": 7, "logistics": 8, "done": 9, "other": 10}
 
 
@@ -90,6 +96,12 @@ class PhaseSplit:
         self._changes: list[float] = []
         #: the kind of phase the latest down period began in
         self._last_outage = MISSION if first_is_mission else NON_MISSION
+        #: the figures the latest repair and maintenance job were booked to
+        self._last_repair: str | None = None
+        self._last_pm: str | None = None
+        #: when an element last failed, and how many did at that instant
+        self._failed_at = -1.0
+        self._failed_then = 0
 
     def _totals(self, state: SystemState, sim_time: float) -> list[float]:
         """The run's totals at `sim_time`, what is under way included."""
@@ -112,8 +124,22 @@ class PhaseSplit:
             out[12] = self._capacity.cap_stats[self._node].area_at(sim_time)
         return out
 
-    def _book(self, state: SystemState, sim_time: float) -> None:
+    def _started_now(self, state: SystemState, sim_time: float,
+                     now: list[float]) -> None:
+        """Take out of the totals what began at this very instant: it belongs
+        to the phase that begins, and is booked with it."""
+        if state.color.value == "Red" and state.last_color_change == sim_time:
+            for index in (_FAILURES, _OUTAGES):
+                if now[index] > self._before[index]:
+                    now[index] -= 1
+        if self._failed_at == sim_time:
+            now[_COMPONENT_FAILURES] -= self._failed_then
+
+    def _book(self, state: SystemState, sim_time: float,
+              changing: bool = False) -> None:
         now = self._totals(state, sim_time)
+        if changing:
+            self._started_now(state, sim_time, now)
         kind = MISSION if self.mission else NON_MISSION
         figures = self.figures[kind]
         if now[_OUTAGES] > self._before[_OUTAGES]:
@@ -128,7 +154,7 @@ class PhaseSplit:
         """A phase begins."""
         if mission == self.mission:
             return
-        self._book(state, sim_time)
+        self._book(state, sim_time, changing=True)
         self.mission = mission
         self._changes.append(sim_time)
 
@@ -139,6 +165,10 @@ class PhaseSplit:
     def stopped_early(self) -> None:
         """The run ended short of its failure count, in its last down period."""
         self.figures[self._last_outage].auto_stopped = True
+        if self._last_repair is not None:
+            self.figures[self._last_repair].auto_stopped_repairs = True
+        if self._last_pm is not None:
+            self.figures[self._last_pm].auto_stopped_pms = True
 
     def restart(self) -> None:
         """Statistics start again (`ResetAllStatistics`). Maintenance jobs
@@ -149,18 +179,28 @@ class PhaseSplit:
                 fresh.delivered = fresh.capacity = 0.0
             self.figures[key] = fresh
         self._before = [0] * len(_TOTALS)
+        self._last_repair = None
+        self._failed_at, self._failed_then = -1.0, 0
 
-    def _at(self, sim_time: float) -> PhaseFigures:
+    def _at(self, sim_time: float) -> str:
         changed = bisect_right(self._changes, sim_time + _ROUNDING) % 2 == 1
-        return self.figures[MISSION if self._first_is_mission != changed else NON_MISSION]
+        return MISSION if self._first_is_mission != changed else NON_MISSION
+
+    def failed(self, sim_time: float) -> None:
+        """An element failed."""
+        if sim_time != self._failed_at:
+            self._failed_at, self._failed_then = sim_time, 0
+        self._failed_then += 1
 
     def repaired(self, sim_time: float, duration: float) -> None:
-        figures = self._at(sim_time - duration)
+        self._last_repair = self._at(sim_time - duration)
+        figures = self.figures[self._last_repair]
         figures.repairs += 1
         figures.repair_time += duration
 
     def maintained(self, sim_time: float, duration: float) -> None:
-        figures = self._at(sim_time - duration)
+        self._last_pm = self._at(sim_time - duration)
+        figures = self.figures[self._last_pm]
         figures.pms += 1
         figures.pm_time += duration
 

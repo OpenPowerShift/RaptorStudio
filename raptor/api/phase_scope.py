@@ -85,11 +85,11 @@ def run_figures(f: PhaseFigures, generated: float | None = None) -> dict[str, An
     up = f.green_time + f.yellow_time
     total = up + f.red_time
     jobs = f.component_failures + f.pms
-    mmtu = _mean_time(f.repair_time, f.repairs, f.auto_stopped)
-    mmts = _mean_time(f.pm_time, f.pms, f.auto_stopped)
-    kept = int(f.auto_stopped)
-    weights = [(mean, count - kept) for mean, count in
-               ((mmtu, f.repairs), (mmts, f.pms)) if mean is not None]
+    mmtu = _mean_time(f.repair_time, f.repairs, f.auto_stopped_repairs)
+    mmts = _mean_time(f.pm_time, f.pms, f.auto_stopped_pms)
+    weights = [(mean, count) for mean, count in
+               ((mmtu, f.repairs - f.auto_stopped_repairs),
+                (mmts, f.pms - f.auto_stopped_pms)) if mean is not None]
     out: dict[str, Any] = {
         "availability": _ratio(up, total),
         "operational_availability": _ratio(up, total),
