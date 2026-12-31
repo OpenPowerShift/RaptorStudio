@@ -2,8 +2,10 @@
 
 One checklist per dock. It lists every panel that is in the dock now, or
 goes back to it: a panel moved from left to right moves to the other list.
-A tick means the panel is on show. The list stays open while boxes are
-ticked, so a dock can be arranged in one visit.
+A tick means the panel is in the dock. A click on a panel does what its
+shortcut does: it shows the panel, brings it to the front if another tab
+covers it, and hides it if it is the one in front. The list stays open, so a
+dock can be arranged in one visit.
 """
 from __future__ import annotations
 
@@ -46,7 +48,7 @@ class DockMenu(QMenu):
             row = self.addAction("")
             row.setCheckable(True)
             row.triggered.connect(
-                lambda checked, d=dock: self._set_shown(d, checked))
+                lambda _checked=False, d=dock: self._toggle_panel(d))
             self._rows[dock] = row
         if not self._rows:
             none = self.addAction(
@@ -54,11 +56,11 @@ class DockMenu(QMenu):
             none.setEnabled(False)
         self.refresh()
 
-    def _set_shown(self, dock: Any, shown: bool) -> None:
-        if shown:
-            self._window._show_panel(dock)
-        else:
+    def _toggle_panel(self, dock: Any) -> None:
+        if self._window._panel_is_on_view(dock):
             self._window._hide_panel(dock)
+        else:
+            self._window._show_panel(dock)
 
     def refresh(self) -> None:
         """Bring the ticks and the texts up to date."""
@@ -75,6 +77,7 @@ class DockMenu(QMenu):
         self._toggle.setEnabled(
             bool(win._dock_panels(self.edge, shown=True)))
         commands = win._panel_commands()
+        several = len(win._dock_panels(self.edge, shown=True)) > 1
         for dock, row in self._rows.items():
             command = commands[dock]
             shown = not dock.isHidden()
@@ -86,6 +89,8 @@ class DockMenu(QMenu):
                 text += " — " + self._reason(dock)
             elif dock.isFloating():
                 text += " — " + tr("in its own window", "Panels")
+            elif several and win._panel_is_on_view(dock):
+                text += " — " + tr("in front", "Panels")
             keys = command.shortcut().toString(
                 QKeySequence.SequenceFormat.NativeText)
             row.setText(f"{text}\t{keys}" if keys else text)

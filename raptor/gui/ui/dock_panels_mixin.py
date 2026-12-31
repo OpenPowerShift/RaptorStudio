@@ -124,6 +124,15 @@ class DockPanelsMixin(_Base):
         return (not dock.isHidden() and geometry.right() >= 0
                 and geometry.bottom() >= 0)
 
+    def _panel_is_on_view(self, dock: QDockWidget) -> bool:
+        """The user can see the panel: it has a window of its own, or it is
+        the front tab of an open dock."""
+        if dock.isHidden():
+            return False
+        return dock.isFloating() or (
+            self._panel_is_front(dock)
+            and not self._dock_is_collapsed(self._panel_edge(dock)))
+
     def _front_panel(self, edge: str) -> QDockWidget | None:
         shown = self._dock_panels(edge, shown=True)
         return next((d for d in shown if self._panel_is_front(d)),

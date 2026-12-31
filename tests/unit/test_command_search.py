@@ -39,7 +39,10 @@ def test_every_command_with_an_action_appears_once(win):
            for i in range(dialog.results.count())]
     commands = [value for value in ids if isinstance(value, str)]
     expected = [spec.id for spec in COMMANDS
-                if getattr(win, spec.attr, None) is not None]
+                if getattr(win, spec.attr, None) is not None
+                # Data > Tags opens the Tags panel, which is listed once.
+                and spec.id != "data.tags"]
+    assert "view.tags_toggle" in commands
     assert len(commands) == len(set(commands))
     assert set(commands) == set(expected)
     assert any(isinstance(value, tuple) and value[0] == "element"

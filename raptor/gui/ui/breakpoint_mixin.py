@@ -25,6 +25,7 @@ from raptor.core.debug.refs import ELEMENT_KINDS, ElementKind, ElementRef
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import px
 from raptor.gui.ui.breakpoint_dialog import BreakpointDialog
+from raptor.gui.ui.dock_chrome import PanelScroll
 from raptor.gui.ui.breakpoint_labels import (
     name_label, state_label, summary_label,
 )
@@ -179,7 +180,7 @@ class BreakpointMixin(_Base):
         dock = QDockWidget("Breakpoints", self)
         dock.setObjectName("BreakpointsDock")
         self._set_dock_icon(dock, "breakpoint_icon")
-        dock.setWidget(self._breakpoints_panel)
+        dock.setWidget(PanelScroll(self._breakpoints_panel))
         dock.setMinimumSize(px(340), 1)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
         self.tabifyDockWidget(self._explorer_dock, dock)

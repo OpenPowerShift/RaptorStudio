@@ -452,10 +452,7 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
         def toggle(checked: bool) -> None:
             # A shortcut for a panel behind another tab, or in a collapsed
             # dock, asks to see it: hide it only when it is on view.
-            covered = not dock.isFloating() and (
-                self._dock_is_collapsed(self._panel_edge(dock))
-                or not self._panel_is_front(dock))
-            if checked or covered:
+            if checked or not self._panel_is_on_view(dock):
                 self._show_panel(dock)
             else:
                 self._hide_panel(dock)

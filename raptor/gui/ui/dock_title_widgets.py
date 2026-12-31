@@ -171,7 +171,8 @@ class _DockStrip(QWidget):
 
     Every panel in the dock carries a strip and Qt shows the front one, so
     each draws the same list. A click on a name opens the dock with that
-    panel in front; a click anywhere else opens it as it was."""
+    panel in front; a click anywhere else opens it as it was. From the
+    keyboard: Tab to the strip, the arrow keys to a name, Enter to open."""
 
     #: Strip width and the space around each name, unscaled px.
     THICKNESS, PAD, ICON = 26, 12, 16
@@ -181,6 +182,9 @@ class _DockStrip(QWidget):
         self._dock = dock
         self._window = window
         self._hover: QDockWidget | None = None
+        #: The name the keyboard is on, while the strip has the focus.
+        self._current: QDockWidget | None = None
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setFixedWidth(self.thickness())
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -224,12 +228,54 @@ class _DockStrip(QWidget):
             super().mousePressEvent(event)
             return
         event.accept()
-        panel = self.panel_at(event.position().toPoint())
+        self._open(self.panel_at(event.position().toPoint()))
+
+    def _open(self, panel: QDockWidget | None) -> None:
+        """Open the dock, with `panel` in front if one is named."""
         edge = self.edge()
         # Later: opening the dock takes this strip out of it.
         QTimer.singleShot(0, self._window, lambda: (
             self._window._show_panel(panel) if panel is not None
             else self._window._set_dock_collapsed(edge, False)))
+
+    def describe(self) -> None:
+        """Tell a screen reader what the strip is and what is on it."""
+        names = [d.windowTitle() for d, _r in self.segments()]
+        self.setAccessibleName(
+            tr("Left dock, collapsed: {panels}").format(
+                panels=", ".join(names)) if self.edge() == "left" else
+            tr("Right dock, collapsed: {panels}").format(
+                panels=", ".join(names)))
+        if self._current is not None:
+            self.setAccessibleDescription(
+                tr("Show {panel}").format(panel=self._current.windowTitle()))
+
+    def focusInEvent(self, event) -> None:
+        self._current = self._dock          # the one that was in front
+        self.describe()
+        self.update()
+        super().focusInEvent(event)
+
+    def focusOutEvent(self, event) -> None:
+        self._current = None
+        self.update()
+        super().focusOutEvent(event)
+
+    def keyPressEvent(self, event) -> None:
+        panels = [d for d, _r in self.segments()]
+        step = {Qt.Key.Key_Down: 1, Qt.Key.Key_Up: -1}.get(event.key())
+        if step is not None and panels:
+            at = panels.index(self._current) if self._current in panels else 0
+            self._current = panels[(at + step) % len(panels)]
+            self.describe()
+            self.update()
+        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter,
+                             Qt.Key.Key_Space):
+            self._open(self._current)
+        else:
+            super().keyPressEvent(event)
+            return
+        event.accept()
 
     def mouseMoveEvent(self, event) -> None:
         hover = self.panel_at(event.position().toPoint())
@@ -277,6 +323,15 @@ class _DockStrip(QWidget):
                 p.fillRect(rect.adjusted(1, 0, -1, 0), QColor(c["border"]))
             p.setPen(QColor(c["border"]))
             p.drawLine(rect.left() + 4, rect.top(), rect.right() - 4, rect.top())
+            if dock is self._dock:
+                # The panel that was in front, marked as the front tab is.
+                width = 3
+                p.fillRect(rect.right() - width if left else rect.left() + 1,
+                           rect.top() + 1, width, rect.height() - 1,
+                           QColor(c["accent"]))
+            if dock is self._current:
+                p.setPen(QColor(c["accent"]))
+                p.drawRect(rect.adjusted(2, 2, -3, -2))
             p.save()
             # Read upwards on the left, downwards on the right, so the tops
             # of the letters face the canvas's outside edge on both.

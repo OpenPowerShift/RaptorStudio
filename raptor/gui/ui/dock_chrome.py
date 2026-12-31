@@ -21,7 +21,9 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDockWidget, QHBoxLayout, QLabel, QToolButton
+from PySide6.QtWidgets import (
+    QDockWidget, QFrame, QHBoxLayout, QLabel, QScrollArea, QToolButton, QWidget,
+)
 
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import active_colour
@@ -49,6 +51,27 @@ def dock_id(dock: QDockWidget) -> str:
         ident = dock.windowTitle()
         dock.setProperty("raptor_dock_id", ident)
     return str(ident)
+
+
+class PanelScroll(QScrollArea):
+    """A panel made of a form and lists, in a dock that can be very short.
+
+    Below the height its parts need the panel scrolls. Without this the
+    fields were squeezed on top of each other: at 1280 x 800 the Tags panel
+    has less than half the height of its form."""
+
+    def __init__(self, panel: QWidget) -> None:
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        # Across, the panel still narrows with its dock.
+        panel.setMinimumWidth(1)
+        self.setWidget(panel)
+        # A scroll area fills its panel with the window colour otherwise.
+        panel.setAutoFillBackground(False)
+        self.viewport().setAutoFillBackground(False)
 
 
 class PanelChrome:
@@ -109,8 +132,8 @@ class PanelChrome:
         dock.setTitleBarWidget(titlebar)
         if edge in _SIDE:
             # Side panels stand beside the canvas: one that insisted on its
-            # height (the Tags form, the Part Library) would stop the bottom
-            # dock from being dragged up past it.
+            # height would stop the bottom dock from being dragged up past
+            # it. Tall forms scroll (`PanelScroll`).
             dock.widget().setMinimumHeight(1)
         entry = {"dock": dock, "chrome": self, "content": dock.widget(),
                  "titlebar": titlebar, "icon_label": icon_label,
@@ -207,6 +230,7 @@ class PanelChrome:
                 | QDockWidget.DockWidgetFeature.DockWidgetVerticalTitleBar)
             dock.setTitleBarWidget(self.strip)
             self.strip.show()
+            self.strip.describe()
             # Only the width is pinned. A fixed height would become a floor
             # for the whole window.
             dock.setMinimumHeight(0)

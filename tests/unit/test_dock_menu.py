@@ -8,9 +8,9 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint, QSettings, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 from raptor.gui.ui.main_window import MainWindow
 
@@ -84,6 +84,12 @@ def test_ticking_shows_and_hides_panels_and_the_list_stays_open(win):
     _click(menu, advisor)
     assert menu.isVisible() and advisor.isChecked()
     assert win._advisor_dock.isVisible()
+    # The Inspector is behind the Advisor now: the first click brings it
+    # to the front, the second hides it.
+    assert "in front" in advisor.text() and "in front" not in inspector.text()
+    _click(menu, inspector)
+    assert inspector.isChecked() and win._panel_is_front(win._inspector_dock)
+    assert "in front" in inspector.text() and "in front" not in advisor.text()
     _click(menu, inspector)
     assert menu.isVisible() and not inspector.isChecked()
     assert win._inspector_dock.isHidden()
@@ -93,6 +99,52 @@ def test_ticking_shows_and_hides_panels_and_the_list_stays_open(win):
     _pump()
     assert menu.isVisible() and win._advisor_dock.isHidden()
     menu.close()
+
+
+def test_a_row_in_a_collapsed_dock_opens_it(win):
+    win._show_panel(win._advisor_dock)
+    win._set_dock_collapsed("right", True)
+    _pump()
+    menu = _open(win, "right")
+    assert not any("in front" in name for name in _names(menu))
+    _click(menu, _row(menu, "Inspector"))
+    assert not win._collapsed_docks
+    assert win._panel_is_front(win._inspector_dock)
+    menu.close()
+
+
+def test_the_advisor_with_findings_leaves_the_list_open(win):
+    """A card's buttons were shown before they had a parent: a window for a
+    moment, which closed the list and took the focus."""
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("new_docs/models/SolarFarm1.rbds"),
+                       "new_docs/models/SolarFarm1.rbds")
+    _pump()
+    shown = []
+
+    class Windows(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.Show and isinstance(obj, QWidget) \
+                    and obj.isWindow() and not isinstance(obj, QMenu):
+                shown.append(type(obj).__name__)
+            return False
+
+    watch = Windows()
+    app = QApplication.instance()
+    menu = _open(win, "right")
+    app.installEventFilter(watch)
+    try:
+        _click(menu, _row(menu, "Advisor"))
+        QTest.qWait(300)
+    finally:
+        app.removeEventFilter(watch)
+    assert win._advisor_panel.cards            # it did load findings
+    assert not shown
+    assert menu.isVisible()
+    menu.close()
+    win._advisor_toggle_action.trigger()
+    _pump()
+    assert win._advisor_dock.isHidden()
 
 
 def test_the_first_line_collapses_and_expands_the_dock(win):
@@ -124,7 +176,7 @@ def test_an_unavailable_panel_is_greyed_and_says_why(win):
 def test_the_lists_follow_panels_and_mark_detached_ones(win):
     win._move_dock_to_edge(win._inspector_dock, "left")
     _pump()
-    assert "Inspector" in _names(_open(win, "left"))
+    assert "Inspector — in front" in _names(_open(win, "left"))
     assert "Inspector" not in _names(_open(win, "right"))
     win._float_panel(win._inspector_dock, True)
     _pump()

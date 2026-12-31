@@ -414,18 +414,20 @@ def test_a_wide_panel_maximises_from_its_dock_and_goes_back(win, name):
     assert not dock.isFloating() and dock.isVisible()
 
 
-def test_a_closed_side_window_can_be_opened_again(win):
+@pytest.mark.parametrize("name", ["inspector", "library", "run"])
+def test_closing_any_detached_window_docks_the_panel(win, name):
     w = win()
-    dock = w._inspector_dock
+    dock = _dock(w, name)
+    w._show_panel(dock)
     w._float_panel(dock, True)
     _pump()
     dock.setGeometry(50, 60, 420, 510)
-    dock.close()
+    assert dock.close()         # accepted: a refusal would block a log-out
     _pump()
-    assert not w._inspector_toggle_action.isChecked()
-    w._inspector_toggle_action.trigger()
+    assert not dock.isFloating() and dock.isVisible()
+    assert _toggle(w, name).isChecked()
+    w._float_panel(dock, True)
     _pump()
-    assert dock.isVisible() and dock.isFloating()
     assert dock.geometry().getRect() == (50, 60, 420, 510)
 
 
@@ -515,8 +517,43 @@ def test_a_new_layout_round_trips_docks_heights_and_windows(win):
     assert w._advisor_dock.isFloating() and w._advisor_dock.isVisible()
     assert w._advisor_dock.windowType() == Qt.WindowType.Window
     assert w._advisor_dock.geometry().getRect() == (40, 50, 450, 520)
+    assert _front(w, w._run_dock) == "Run"
     _click_tab(w, w._results_dock)
     assert w._results_dock.height() == height
+
+
+@pytest.mark.parametrize("fronts", [
+    ("explorer", "inspector", "data_tables"),
+    ("library", "advisor", "run"),
+])
+def test_the_front_tabs_are_the_same_after_a_restart(win, fronts):
+    src = win()
+    src._show_panel(src._advisor_dock)
+    for name in fronts:
+        src._show_panel(_dock(src, name))
+    _pump()
+    blob = json.loads(json.dumps(src._layout_blob()))
+    w = win()
+    assert w._apply_layout_blob(blob)
+    QTest.qWait(150)            # nothing queued changes it either
+    for name in fronts:
+        assert _front(w, _dock(w, name)) == _dock(w, name).windowTitle()
+
+
+def test_a_0_13_layout_with_the_explorer_closed_adds_no_breakpoints_tab(win):
+    """0.13.0 left the hidden Breakpoints panel in the strip as well."""
+    closed = {"closed": True, "minimized": False}
+    src = win()
+    src._breakpoints_dock.show()
+    _pump()
+    blob = _as_0_13(src, {
+        "Model Explorer": {**closed, "docked_width": 240},
+        "Part Library": {**closed, "docked_width": 121},
+        "Breakpoints": {**closed, "docked_width": 121}})
+    w = win()
+    assert w._apply_layout_blob(blob)
+    _pump()
+    assert w._collapsed_docks == {"left"} and w._breakpoints_dock.isHidden()
 
 
 def test_a_layout_collapsed_by_a_narrow_window_opens_in_a_wide_one(win):
@@ -527,3 +564,77 @@ def test_a_layout_collapsed_by_a_narrow_window_opens_in_a_wide_one(win):
     assert w._apply_layout_blob(blob)
     _pump()
     assert not w._collapsed_docks and w._explorer_dock.width() > 100
+
+
+def test_a_side_dock_reopens_at_its_reset_width(win):
+    w = win()
+    w.reset_layout()
+    QTest.qWait(150)
+    width = w._explorer_dock.width()
+    assert width == w.SIDE_DEFAULT_WIDTHS["left"]
+    w._hide_panel(w._library_dock)
+    w._hide_panel(w._explorer_dock)
+    _pump()
+    w._show_panel(w._explorer_dock)
+    QTest.qWait(50)
+    assert w._explorer_dock.width() == width
+
+
+def test_the_strip_works_from_the_keyboard(win):
+    w = win()
+    w._show_panel(w._advisor_dock)
+    w._set_dock_collapsed("right", True)
+    _pump()
+    strip = w._dock_chrome_entries[w._front_panel("right")]["chrome"].strip
+    assert strip.focusPolicy() & Qt.FocusPolicy.TabFocus
+    assert strip.accessibleName() == \
+        "Right dock, collapsed: Inspector, Advisor"
+    strip.setFocus()
+    QTest.keyClick(strip, Qt.Key.Key_Down)      # from the Advisor, round
+    assert strip.accessibleDescription() == "Show Inspector"
+    QTest.keyClick(strip, Qt.Key.Key_Return)
+    _pump()
+    assert not w._collapsed_docks
+    assert _front(w, w._inspector_dock) == "Inspector"
+
+
+@pytest.mark.parametrize("name", ["tags", "library", "breakpoints"])
+def test_a_tall_form_scrolls_in_a_short_dock(win, name):
+    """No part of the form is smaller than it can be: at 1280 x 800 the
+    fields of the Tags panel were drawn on top of each other."""
+    w = win(1280, 800)
+    dock = _dock(w, name)
+    w._show_panel(dock)
+    _pump()
+    w.resizeDocks([w._results_dock], [450], Qt.Orientation.Vertical)
+    _pump()
+    area = dock.widget()
+    panel = area.widget()
+    assert area.height() < panel.minimumSizeHint().height()
+    assert panel.height() >= panel.minimumSizeHint().height()
+    assert area.verticalScrollBar().maximum() > 0
+    assert panel.width() <= area.viewport().width()
+    if name == "tags":
+        # A note that wraps gets its lines without covering its neighbours.
+        panel._selection_label.setText("Select elements on the canvas. " * 5)
+        _pump()
+        assert panel._selection_label.height() >= \
+            panel._selection_label.heightForWidth(
+                panel._selection_label.width())
+        assert panel._list.geometry().bottom() < \
+            panel._new_button.geometry().top()
+
+
+def test_the_three_dock_buttons_shrink_together(win):
+    from raptor.gui.widgets.ribbon import ICON_ONLY
+    w = win(1500, 800)
+    w._ribbon.select_page_index(w._view_page_index)
+    seen = set()
+    for width in range(1500, 640, -40):
+        w.resize(width, 800)
+        _pump(4)
+        modes = {b.mode() for b in w._dock_buttons.values()
+                 if b.isVisible()}
+        assert len(modes) <= 1, width
+        seen |= modes
+    assert len(seen) > 1 and ICON_ONLY not in seen

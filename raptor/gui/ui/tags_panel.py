@@ -25,7 +25,7 @@ from types import SimpleNamespace
 from typing import Any
 from collections.abc import Iterable
 
-from PySide6.QtCore import QEvent, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QIcon, QKeyEvent, QPainter, QPixmap, QUndoCommand,
 )
@@ -89,6 +89,22 @@ def _kind_word(kind: str) -> str:
     if kind == "event":
         return i18n.tr("Event")
     return i18n.tr("Hierarchy")
+
+
+class _WrappedLabel(QLabel):
+    """A wrapped label that asks for the height of its text at the width it
+    has. A splitter above it reads only minimum sizes, so a second line
+    (German) was taken from the parts around it."""
+
+    def minimumSizeHint(self) -> QSize:             # noqa: N802
+        hint = super().minimumSizeHint()
+        return QSize(hint.width(), max(
+            hint.height(), self.heightForWidth(self.width())))
+
+    def resizeEvent(self, event) -> None:           # noqa: N802
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
 
 
 class TagsPanel(QWidget):
@@ -185,7 +201,7 @@ class TagsPanel(QWidget):
         form.addRow("Description", self._description)
         outer.addLayout(form)
 
-        self._selection_label = QLabel()
+        self._selection_label = _WrappedLabel()
         self._selection_label.setWordWrap(True)
         outer.addWidget(self._selection_label)
         self._add_sel = QPushButton("Add to selection")

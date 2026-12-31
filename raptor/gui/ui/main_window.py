@@ -42,7 +42,8 @@ from raptor.gui.ui.step_mixin import StepMixin
 from raptor.gui.ui.breakpoint_mixin import BreakpointMixin
 from raptor.gui.ui.breakpoint_labels import name_label
 from raptor.gui.i18n import tr
-from raptor.gui.ui.dock_float_mixin import _RedockOnClose
+from raptor.gui.ui.dock_chrome import PanelScroll
+from raptor.gui.ui.dock_float_mixin import _PanelWindows
 from raptor.gui.ui.dock_layout_mixin import DockLayoutMixin
 from raptor.gui.ui.validation_mixin import ValidationMixin
 from raptor.gui.ui import settings
@@ -1375,7 +1376,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dock_library = QDockWidget("Part Library", self)
         dock_library.setObjectName("LibraryDock")
         self._set_dock_icon(dock_library, "library_dock_icon")
-        dock_library.setWidget(self._library_dock_widget)
+        dock_library.setWidget(PanelScroll(self._library_dock_widget))
         dock_library.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_library)
         self.tabifyDockWidget(dock_left, dock_library)
@@ -1560,6 +1561,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._apply_dock_icons()
 
         # Every panel gets the same title bar.
+        self._panel_windows = _PanelWindows(self)
         bottom = (self._results_dock, self._data_tables_dock, self._run_dock)
         for dock in self._panels():
             self._build_panel_chrome(
@@ -1577,11 +1579,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             dock.topLevelChanged.connect(
                 lambda _floating: QTimer.singleShot(
                     0, self._sync_dock_tab_bars))
-        # Wide panels: Maximise, whose window redocks when it is closed.
-        self._redock_on_close = _RedockOnClose(self)
+            dock.installEventFilter(self._panel_windows)
+        # Wide panels: Maximise, docked or not.
         for dock in (self._results_dock, self._data_tables_dock):
             self._add_maximise_button(dock)
-            dock.installEventFilter(self._redock_on_close)
         # Snapshot the first-run arrangement. Reset Panels restores this
         # instead of re-tabifying repeatedly (which created orphan tab
         # bars and could leave Data Tables in front).
@@ -4126,7 +4127,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tags_panel.edit_requested.connect(self._on_tags_panel_edit)
         self._tags_panel.locate_requested.connect(self._on_tags_panel_locate)
         dock = QDockWidget("Tags", self)
-        dock.setWidget(self._tags_panel)
+        dock.setWidget(PanelScroll(self._tags_panel))
         dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         dock.hide()
@@ -4553,6 +4554,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # offered as a "crash" on the next launch.
             self._clear_recovery()
             self._save_layout()
+            self._put_away_detached_panels()
             # The Analytical window is a window of its own too: left open,
             # it kept the application (and its solve) running after the
             # main window closed. Closing it cancels the solve.

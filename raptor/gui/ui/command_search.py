@@ -105,6 +105,8 @@ class CommandSearch(QDialog):
         areas = palette_areas()
         out = []
         for spec in COMMANDS:
+            if spec.id == "data.tags":
+                continue        # opens the Tags panel, which is listed
             action = self._window.__dict__.get(spec.attr)
             if action is None and not spec.handler:
                 continue

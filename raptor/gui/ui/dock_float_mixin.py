@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, TYPE_CHECKING
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QAction, QKeyEvent
 from PySide6.QtWidgets import (
     QDockWidget, QToolButton,
 )
@@ -23,22 +24,48 @@ else:
     _Base = object
 
 
-class _RedockOnClose(QObject):
-    """Closing a detached Results or Data Tables window puts it back in the
-    main window. Maximise opens one, so closing it means "I have seen it",
-    not "take the results away"."""
+class _PanelWindows(QObject):
+    """What a detached panel's window does with its own events.
+
+    Closing it puts the panel back in its dock: the window is closed, the
+    panel is not. The cross in a docked panel's title bar is what hides a
+    panel.
+
+    The close itself is accepted, never refused: a refused one would stop
+    `closeAllWindows()`, and so the end of a desktop session."""
 
     def __init__(self, window: Any) -> None:
         super().__init__(window)
         self._win = window
+        #: Panels whose window has just been closed.
+        self.closed: list[QDockWidget] = []
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
-        if event.type() == QEvent.Type.Close \
-                and isinstance(obj, QDockWidget) and obj.isFloating():
-            event.ignore()
-            self._win._float_panel(obj, False)
-            return True
-        return False
+        if not isinstance(obj, QDockWidget) or not obj.isFloating():
+            return False
+        if event.type() == QEvent.Type.KeyPress:
+            # Escape that nothing in the panel used: pause or stop the run,
+            # as in the main window.
+            return (isinstance(event, QKeyEvent)
+                    and event.key() == Qt.Key.Key_Escape
+                    and bool(self._win._handle_escape()))
+        if event.type() != QEvent.Type.Close:
+            return False
+        event.accept()
+        self.closed.append(obj)
+        # Once Qt has hidden the window. When everything is being closed
+        # there is no next turn, and the panel is saved as detached.
+        QTimer.singleShot(0, self, self._redock)
+        return True
+
+    def _redock(self) -> None:
+        closed, self.closed = self.closed, []
+        for dock in closed:
+            try:
+                if dock.isFloating():
+                    self._win._redock(dock)
+            except RuntimeError:        # torn down
+                continue
 
 
 class DockFloatMixin(_Base):
@@ -150,8 +177,9 @@ class DockFloatMixin(_Base):
             self._remember_dock_size(self._panel_edge(dock))
             dock.setFloating(True)      # the rest: _on_dock_top_level_changed
             geometry = self._dock_chrome_entries[dock].get("float_geometry")
-            dock.setGeometry(geometry if geometry is not None
-                             else self._first_float_geometry(dock))
+            dock.setGeometry(self._on_a_screen(
+                geometry if geometry is not None
+                else self._first_float_geometry(dock)))
         dock.show()
         dock.raise_()
         dock.activateWindow()
@@ -167,8 +195,93 @@ class DockFloatMixin(_Base):
             height = min(720, max(400, host.height() - 200))
         # Inside the main window's right side: a sensible cascade position,
         # not Qt's centre default.
+        screen = self.window().screen()
+        if screen is not None:
+            room = screen.availableGeometry()
+            width = min(width, room.width())
+            height = min(height, room.height())
         return QRect(host.x() + max(0, host.width() - width - 40),
                      host.y() + 120, width, height)
+
+    def _on_a_screen(self, rect: QRect) -> QRect:
+        """`rect`, moved and shrunk to fit a screen if that is needed to
+        reach the window: its screen can be gone (an unplugged monitor) or
+        smaller than it was. One the user left partly outside stays."""
+        from PySide6.QtGui import QGuiApplication
+        areas = [s.availableGeometry() for s in QGuiApplication.screens()]
+        if not areas:
+            return rect
+        everywhere = QRect()
+        for area in areas:
+            everywhere = everywhere.united(area)
+        # The title bar is what a window is moved by.
+        bar = QRect(rect.x(), rect.y(), rect.width(), 24)
+        grip = max((bar.intersected(area).width() for area in areas
+                    if bar.intersects(area)), default=0)
+        if grip >= min(100, rect.width()) and rect.y() >= everywhere.top() \
+                and rect.width() <= everywhere.width() \
+                and rect.height() <= everywhere.height():
+            return rect
+        host = self.window().geometry()
+        def shared(area: QRect, other: QRect) -> int:
+            both = area.intersected(other)
+            return max(0, both.width()) * max(0, both.height())
+        room = max(areas, key=lambda a: (shared(a, rect), shared(a, host)))
+        # The geometry is without the window's own title bar and edges.
+        room = room.adjusted(8, 32, -8, -8)
+        width = min(rect.width(), room.width())
+        height = min(rect.height(), room.height())
+        return QRect(
+            min(max(rect.x(), room.left()), room.right() + 1 - width),
+            min(max(rect.y(), room.top()), room.bottom() + 1 - height),
+            width, height)
+
+    def _detach_state(self, dock: QDockWidget) -> dict[str, Any]:
+        """A detached panel's window, for the saved layout. The size of a
+        maximised one is the screen's: what is kept is its own size, and
+        that it was maximised."""
+        full = dock.isMaximized() or dock.isFullScreen()
+        geometry: Any = dock.normalGeometry() if full else dock.geometry()
+        if full and geometry.width() <= 80:
+            geometry = (self._dock_chrome_entries[dock].get("float_geometry")
+                        or self._first_float_geometry(dock))
+        state: dict[str, Any] = {"float_geometry": list(geometry.getRect())}
+        if full:
+            state["maximized"] = True
+        return state
+
+    def _restore_detached(self, dock: QDockWidget, maximised: bool) -> None:
+        """Place a panel that a saved layout has detached."""
+        geometry = self._dock_chrome_entries[dock].get("float_geometry")
+        dock.setGeometry(self._on_a_screen(
+            geometry if geometry is not None else dock.geometry()))
+        if maximised and not dock.isHidden():
+            dock.showMaximized()
+
+    def _window_shortcuts(self) -> list[QAction]:
+        """The main window's commands that have a shortcut for that window."""
+        return [a for a in self.actions() if not a.shortcut().isEmpty()
+                and a.shortcutContext()
+                == Qt.ShortcutContext.WindowShortcut]
+
+    def _share_shortcuts(self, dock: QDockWidget, floating: bool) -> None:
+        """Save, Undo, Run and the rest work from a detached panel too.
+
+        Qt answers a shortcut only in the window its command belongs to, so
+        the commands are added to the panel's window while it has one. They
+        stay the same commands: a key has one meaning, a field being edited
+        still gets Ctrl+Z and Ctrl+C first, and a panel keeps its own keys."""
+        for action in self._window_shortcuts():
+            if floating:
+                dock.addAction(action)
+            else:
+                dock.removeAction(action)
+
+    def _put_away_detached_panels(self) -> None:
+        """The main window is closing: its panels' windows go with it."""
+        for dock in self._panels():
+            if dock.isFloating():
+                dock.hide()
 
     if TYPE_CHECKING:
         def _dock_home(self, dock: Any) -> str: ...
@@ -253,7 +366,8 @@ class DockFloatMixin(_Base):
             btn = QToolButton(entry["titlebar"])
             btn.setText("Redock")
             btn.setAutoRaise(True)
-            btn.setToolTip(f"Redock {dock_id(dock)}")
+            btn.setToolTip(f"Redock {dock_id(dock)}. Closing its window does "
+                           "the same.")
             btn.setAccessibleName(f"Return {dock_id(dock)} to the dock")
             btn.clicked.connect(lambda _c=False, d=dock: self._redock(d))
             lay = entry["titlebar"].layout()
@@ -280,10 +394,8 @@ class DockFloatMixin(_Base):
     def _current_dock_edge(self, dock, fallback=None):
         """The edge a dock is on *now*.
 
-        The edge passed to `_make_dock_minimizable` is only the
-        construction-time default: a user can drag Explorer to the
-        bottom, and a minimised/redocked dock must then restore a height
-        rather than its old width minimum."""
+        `fallback` answers for a panel that is in no dock (detached, or
+        not placed yet)."""
         try:
             area = self.dockWidgetArea(dock)
         except RuntimeError:
@@ -434,10 +546,13 @@ class DockFloatMixin(_Base):
         self._sync_dock_edge_state(dock, area)
         if (area in (Qt.DockWidgetArea.LeftDockWidgetArea,
                      Qt.DockWidgetArea.RightDockWidgetArea)
+                and not self._restoring_layout
                 and not getattr(self, "_in_side_merge", False)):
             def merge(d=dock, a=area):
                 try:
-                    self._merge_side_tabs(a, focus_dock=d)
+                    # Not raised: whoever moved the panel did that, and a
+                    # layout being restored has its own front tab.
+                    self._merge_side_tabs(a)
                     self._sync_dock_edge_state(d, a)
                 except RuntimeError:
                     pass
@@ -494,6 +609,7 @@ class DockFloatMixin(_Base):
         self._sync_dock_chrome()        # never carry a collapsed look along
         entry["chrome"].set_floating(floating)
         self._show_dock_back_button(dock, entry, floating)
+        self._share_shortcuts(dock, floating)
         if floating:
             # Qt floats a dock as a frameless tool window: no taskbar entry,
             # no maximise, and it hides behind the main window. Docking

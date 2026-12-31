@@ -47,6 +47,11 @@ class DockLayoutPersistenceMixin(_Base):
         _persist_layout: bool
         def _normalize_side_slots(self) -> None: ...
         def _apply_dock_home_rules(self) -> None: ...
+        _breakpoints_dock: PySide6.QtWidgets.QDockWidget
+        def _detach_state(self, dock: Any) -> dict[str, Any]: ...
+        def _front_panel(self, edge: str) -> PySide6.QtWidgets.QDockWidget | None: ...
+        _panel_windows: Any  # really dock_float_mixin._PanelWindows
+        def _restore_detached(self, dock: Any, maximised: bool) -> None: ...
         def _remember_visible_side_widths(self) -> None: ...
         def _panel_edge(self, dock: Any) -> str: ...
         def _park_session_panels(self) -> None: ...
@@ -55,6 +60,7 @@ class DockLayoutPersistenceMixin(_Base):
         def _set_panel_height(self, dock: Any, height: int | None) -> None: ...
         def _settle_side_width(self, edge: str, width: int) -> None: ...
         def _sync_dock_chrome(self) -> None: ...
+        def _side_dock_min_width(self) -> int: ...
         def _side_width_memory(self) -> dict[str, int | None]: ...
         def _sync_all_dock_edges(self) -> None: ...
         _restoring_layout: bool
@@ -129,22 +135,27 @@ class DockLayoutPersistenceMixin(_Base):
         import base64
         self._remember_visible_side_widths()
         self._remember_dock_size("bottom")
+        for dock in self._panel_windows.closed:
+            # Its window has been closed along with this one.
+            dock.show()
         chrome = {}
         for dock, entry in self._dock_chrome_entries.items():
             state: dict[str, Any] = {
                 "closed": False, "minimized": bool(entry["collapsed"])}
             if entry["docked_height"]:
                 state["docked_height"] = int(entry["docked_height"])
-            geometry: Any = (dock.normalGeometry() if dock.isMaximized() else dock.geometry()) \
-                if dock.isFloating() else entry.get("float_geometry")
-            if geometry is not None:
-                state["float_geometry"] = list(geometry.getRect())
+            if dock.isFloating():
+                state.update(self._detach_state(dock))
+            elif entry.get("float_geometry") is not None:
+                state["float_geometry"] = list(entry["float_geometry"].getRect())
             chrome[dock_id(dock)] = state
         return {"v": self._LAYOUT_VERSION,
                 "state": base64.b64encode(self.saveState().data()).decode("ascii"),
                 "chrome": chrome,
                 "collapsed": sorted(self._collapsed_docks),
                 "compact": sorted(self._compact_collapsed),
+                "front": {edge: dock_id(front) for edge in ("left", "right", "bottom")
+                          if (front := self._front_panel(edge)) is not None},
                 "side_widths": {edge: int(width) for edge, width in
                                 self._side_width_memory().items() if width}}
 
@@ -180,6 +191,7 @@ class DockLayoutPersistenceMixin(_Base):
             collapsed = self._saved_collapsed(blob, chrome)
             self._collapsed_docks.update(collapsed)
             self._sync_dock_chrome()
+            self._raise_saved_front(blob)
         except (KeyError, TypeError, ValueError, RuntimeError):
             return False
         finally:
@@ -207,6 +219,17 @@ class DockLayoutPersistenceMixin(_Base):
     if TYPE_CHECKING:
         def _panel_is_front(self, dock: Any) -> bool: ...
 
+    def _raise_saved_front(self, blob: dict) -> None:
+        """The tab that was in front in each dock. Qt restores it as well,
+        but putting a dock back into one tab group can bring up another."""
+        front = blob.get("front")
+        if not isinstance(front, dict):
+            return
+        for edge in ("left", "right", "bottom"):
+            for dock in self._dock_panels(edge, shown=True):
+                if dock_id(dock) == front.get(edge):
+                    dock.raise_()
+
     def _apply_saved_sizes(self, blob: dict, chrome: dict) -> None:
         """The sizes the docks and detached panels open at."""
         def size(value: Any) -> int | None:
@@ -227,6 +250,8 @@ class DockLayoutPersistenceMixin(_Base):
             if isinstance(rect, list) and len(rect) == 4 \
                     and all(isinstance(n, int) for n in rect):
                 entry["float_geometry"] = QRect(*rect)
+            if dock.isFloating():
+                self._restore_detached(dock, saved.get("maximized") is True)
 
     def _saved_collapsed(self, blob: dict, chrome: dict) -> set[str]:
         """The docks a saved layout has collapsed.
@@ -238,12 +263,23 @@ class DockLayoutPersistenceMixin(_Base):
         saved = blob.get("collapsed")
         if isinstance(saved, list):
             return {e for e in ("left", "right", "bottom") if e in saved}
+        def size(value: Any) -> int | None:
+            return value if isinstance(value, int) else None
+
         out = set()
         for edge in ("left", "right", "bottom"):
             states = {}
             for dock in self._dock_panels(edge, shown=True):
                 state = chrome.get(dock_id(dock))
                 states[dock] = state if isinstance(state, dict) else {}
+            if edge == "left" and len(states) > 1:
+                # Closing or collapsing the Model Explorer drew the hidden Breakpoints panel into the strip as well,
+                # at no width of its own.
+                state = states.get(self._breakpoints_dock) or {}
+                if (state.get("closed") is True or state.get("minimized") is True) \
+                        and (size(state.get("docked_width")) or 0) <= self._side_dock_min_width() + 1:
+                    self._breakpoints_dock.hide()
+                    del states[self._breakpoints_dock]
             shut = {d: s for d, s in states.items()
                     if s.get("closed") is True or s.get("minimized") is True}
             if not shut:
@@ -332,7 +368,6 @@ class DockLayoutPersistenceMixin(_Base):
             self._inspector_dock.raise_()
             self._give_canvas_room(force=True)
             self._sync_all_dock_edges()
-            self._remember_visible_side_widths()
             self._queue_bottom_front(self._results_dock)
             self._sync_dock_tab_bars()
             # Reset must also restore the fixed chrome, not just the docks.
