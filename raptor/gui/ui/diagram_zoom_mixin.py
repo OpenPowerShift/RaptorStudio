@@ -7,8 +7,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import (
-    Qt, QRectF,
+    QRectF, QSize, Qt,
 )
+from PySide6.QtGui import QTransform
 
 from contextlib import contextmanager
 from raptor.gui.ui.diagram_items import (
@@ -52,22 +53,76 @@ class ZoomMixin(_Base):
         def _force_sublabels(self) -> Any: ...
         _scene: PySide6.QtWidgets.QGraphicsScene
         _user_zoomed: bool
+        _fitting: bool
         zoom_changed: Any
         def enter_level(self, hier_id: int) -> Any: ...
 
     def _fit_clear_of_legend(self, content: QRectF) -> None:
         """Fit *content* in the canvas, above the state legend when the
-        plain fit would put some of it behind the strip."""
-        width, height = self.viewport().width(), self.viewport().height()
-        strip = self._legend_strip()
-        if strip and height > 2 * strip and not content.isEmpty():
+        plain fit would put some of it behind the strip.
+
+        The zoom depends on the size of the canvas without scroll bars, and
+        not on the bars on show now. Zooming can show or hide a bar, which
+        resizes the canvas, which fits again: a zoom taken from the canvas as
+        it was at that moment undid itself forever at some heights."""
+        if self._fitting or content.isEmpty():
+            return
+        self._fitting = True
+        try:
+            strip = -1
+            # The legend can wrap on to more rows when a bar takes some of
+            # its width. It only ever gets more room here, so this ends.
+            while self._legend_strip() > strip:
+                strip = self._legend_strip()
+                scale, shown = self._fit_scale(content, strip)
+                # In one step: `fitInView` resets the zoom first, which
+                # shows and hides the bars on the way.
+                self.setTransform(QTransform.fromScale(scale, scale))
+                self.centerOn(shown.center())
+        finally:
+            self._fitting = False
+
+    def _fit_scale(self, content: QRectF, strip: int) -> tuple[float, QRectF]:
+        """The zoom that fits *content* above a legend *strip* px high, and
+        the part of the scene to centre on."""
+        full = self.maximumViewportSize()
+        across = self.verticalScrollBar().sizeHint().width()
+        down = self.horizontalScrollBar().sizeHint().height()
+        # The largest canvas that its own fit leaves as it is; failing that,
+        # the one with both bars, which nothing can make smaller.
+        for bars in ((0, 0), (across, 0), (0, down), (across, down)):
+            size = QSize(full.width() - bars[0], full.height() - bars[1])
+            scale, shown = self._fit_scale_in(content, strip, size)
+            if self._bars_at(scale, full, across, down) == bars:
+                break
+        return scale, shown
+
+    @staticmethod
+    def _fit_scale_in(content: QRectF, strip: int,
+                      size: QSize) -> tuple[float, QRectF]:
+        width, height = size.width(), size.height()
+        margin = 4              # 2 px on each side, as `fitInView` leaves
+        if strip and height > 2 * strip:
             scale = min(width / content.width(), height / content.height())
             if (height - content.height() * scale) / 2 < strip:
                 scale = min(width / content.width(),
                             (height - strip) / content.height())
                 content = content.adjusted(0, 0, 0, strip / scale)
-        self.fitInView(content, Qt.AspectRatioMode.KeepAspectRatio)
-        self._clamp_zoom_scale()
+        scale = min(max(1, width - margin) / content.width(),
+                    max(1, height - margin) / content.height())
+        return max(ZOOM_MIN, min(ZOOM_MAX, scale)), content
+
+    def _bars_at(self, scale: float, full: QSize, across: int,
+                 down: int) -> tuple[int, int]:
+        """The room the scroll bars take at a zoom: the width of the
+        vertical one and the height of the horizontal one, 0 when the scene
+        needs no bar that way."""
+        scene = self.sceneRect()
+        wide, high = scene.width() * scale, scene.height() * scale
+        horizontal = wide > full.width()
+        vertical = high > full.height() - (down if horizontal else 0)
+        horizontal = wide > full.width() - (across if vertical else 0)
+        return across if vertical else 0, down if horizontal else 0
 
     def _legend_strip(self) -> int:
         """The height the state legend takes along the bottom of the canvas,
@@ -133,7 +188,8 @@ class ZoomMixin(_Base):
         # beyond the model for panning).
         if not self._user_zoomed and getattr(self, "_content_rect", None):
             self._fit_clear_of_legend(self._content_rect)
-            self._notify_zoom()
+            if not self._fitting:
+                self._notify_zoom()
         self._apply_lod()
 
     def zoom_percent(self) -> int:

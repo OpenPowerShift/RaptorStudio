@@ -326,6 +326,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._selection_order: list[int] = []
         self._scene.selectionChanged.connect(self._on_selection_changed)
         self._user_zoomed = False
+        self._fitting = False
         #: Current semantic-zoom state: None until first applied, then
         #: whether element text is shown at the present view scale.
         self._lod_labels_visible: bool | None = None
