@@ -43,6 +43,7 @@ class RecentFilesMixin(_Base):
         _RECENT_KEY: str
         _RECENT_MAX: int
         _backstage: raptor.gui.ui.backstage.Backstage
+        def _commit_open_edits(self) -> None: ...
         def _confirm_discard_unsaved(self, *, closing: bool = ...) -> bool: ...
         _current_file: str | None
         _dirty: bool
@@ -90,7 +91,7 @@ class RecentFilesMixin(_Base):
             return
         if self._refuse_during_run("open an example"):
             return
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         if not self._confirm_discard_unsaved(closing=True):
             return
         path = next((p for p in self._doc_candidates(f"models/{file_name}")
@@ -220,7 +221,7 @@ class RecentFilesMixin(_Base):
             return
         if self._refuse_during_run("open another file"):
             return
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         if not self._confirm_discard_unsaved(closing=True):
             return
         try:

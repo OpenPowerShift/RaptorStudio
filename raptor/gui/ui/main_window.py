@@ -2229,7 +2229,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         if self._handle_escape():
             return
-        from raptor.gui.ui.row_highlight import editing_cell
+        from raptor.gui.ui.row_highlight import edited_table
         focus = QApplication.focusWidget()
         # An armed canvas tool is cancelled directly, whatever has focus.
         # Forwarding the key press (below) never reached the canvas: Qt
@@ -2240,7 +2240,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         # A row's highlight goes next, unless a cell is being edited: that
         # Esc belongs to the cell.
-        if not editing_cell(focus) and v.clear_highlight():
+        if edited_table(focus) is None and v.clear_highlight():
             return
         if focus is None:
             return
@@ -4094,7 +4094,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         """File ▸ Share-safe Copy: declassify a copy of the open model."""
         if self._rbd is None:
             return
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         self._diagram_dock.view.write_back_to_rbd(self._rbd)
         self._diagram_dock.view.write_back_annotations()
         from raptor.gui.ui.project_health_dialog import ShareSafeDialog
@@ -4655,7 +4655,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def closeEvent(self, event):
         """Confirm unsaved changes before closing."""
-        # Commit a Comment draft before the unsaved-change prompt/write
+        # Commit what is being typed before the unsaved-change prompt/write
         # path, so closing cannot silently discard the last few keystrokes.
         if getattr(self, "_save_in_progress", False):
             # Do not abandon a half-written archive: finish it, then close.
@@ -4671,7 +4671,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 i18n.tr("Loading results — wait for them to finish"), 6000)
             event.ignore()
             return
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         if getattr(self, "_export_in_progress", False):
             self._statusbar.showMessage(
                 "Wait for the export to finish before closing", 6000)

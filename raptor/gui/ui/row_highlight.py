@@ -123,13 +123,16 @@ class RowShows(QObject):
             menu.deleteLater()
 
 
-def editing_cell(focus: QWidget | None) -> bool:
-    """Whether the widget with the focus is the open editor of a cell."""
+def edited_table(focus: QWidget | None) -> QAbstractItemView | None:
+    """The table in which the widget with the focus is the open editor of a
+    cell, or None."""
     view = focus.parentWidget() if focus is not None else None
     while view is not None and not isinstance(view, QAbstractItemView):
         view = view.parentWidget()
-    return (view is not None
-            and view.state() == QAbstractItemView.State.EditingState)
+    if (view is None
+            or view.state() != QAbstractItemView.State.EditingState):
+        return None
+    return view
 
 
 def add_go_action(menu: QMenu, go: Callable[[Any], Any], target: Any) -> Any:

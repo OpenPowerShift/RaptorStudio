@@ -283,6 +283,63 @@ def test_a_refused_edit_keeps_its_editor_until_the_box_is_closed(
     assert _table(win, "FlowInLinks").item(1, 2).text() == before
 
 
+def _type_in(win, view, where):
+    """Leave a value typed but not committed; returns what reads it back."""
+    links = win._rbd.sections["LINK_DATA"].rows
+    if where == "link table":
+        editor = _edit(win, _table(win, "FlowInLinks"), 1, 3)
+        link = _table(win, "FlowInLinks").link_ids[1]
+        editor.setText("371")
+        return lambda: next(r["MaxFlow"] for r in links
+                            if int(r["ID"]) == link)
+    view.locate_id("block", TRACKER)
+    QTest.qWait(100)
+    win.activateWindow()
+    if where == "data table":
+        win._data_tables_dock.show()
+        table = win._data_tables._blocks_table
+        QTest.qWait(100)
+        table.setFocus()
+        table.editItem(table.item(_block_row(table, TRACKER), 0))
+        editor = QApplication.focusWidget()
+    else:
+        win._inspector._tabs.setCurrentIndex(0)
+        editor = next(e for e in win._inspector.findChildren(QLineEdit)
+                      if e.isVisible() and e.isEnabled()
+                      and e.text() == "Tracker_06")
+        editor.setFocus()
+    assert editor.text() == "Tracker_06"
+    editor.selectAll()
+    QTest.keyClicks(editor, "371")
+    return lambda: view.blocks[TRACKER].name
+
+
+@pytest.mark.parametrize("where", ["link table", "data table", "field"])
+def test_save_takes_in_the_value_being_typed(win, view, tmp_path, where):
+    value = _type_in(win, view, where)
+    win._current_file = str(tmp_path / "typed.rbds")
+    assert value() != "371"
+    assert win._save_file()
+    assert value() == "371"
+    assert "371" in (tmp_path / "typed.rbds").read_text(encoding="utf-8")
+    assert not win._dirty                    # the file has all of it
+    QTest.qWait(100)
+
+
+@pytest.mark.parametrize("where", ["link table", "data table", "field"])
+def test_closing_asks_about_the_value_being_typed(
+        win, view, monkeypatch, where):
+    value = _type_in(win, view, where)
+    win._dirty = False
+    asked = []
+    monkeypatch.setattr(win, "_confirm_discard_unsaved", lambda **_k:
+                        asked.append((win._dirty, value())))
+    win.close()
+    assert asked == [(True, "371")]
+    monkeypatch.undo()
+    QTest.qWait(100)
+
+
 def test_a_run_ends_an_edit_in_progress(win, view):
     table = _table(win, "FlowInLinks")
     _edit(win, table, 1, 3)
