@@ -28,7 +28,9 @@ To run on to the end of the next instant at which any element changed state, how
 Where:: *Debug ▸ Step*
 Available:: When the model has no errors, no run is in progress and at least one breakpoint is enabled.
 
-Starts a stepped run if none is open, then runs it at full speed until a breakpoint fires or the run ends. It stops at the end of the current run; select it again to go on into the next.
+Starts a stepped run if none is open, then runs it until a breakpoint fires or the run ends. It stops at the end of the current run; select it again to go on into the next.
+
+With <<cmd-sim-live-sim,Animate>> on, it goes at the animation speed set with <<ctl-speed>>, and the status bar shows that speed. With *Animate* off, it goes at full speed. You can change either one while it runs.
 
 It needs at least one enabled breakpoint. To run on without one, use *Continue with limits…* in *More Steps*, or *Finish*.
 
@@ -55,7 +57,7 @@ Many entries can share one time: a block fails, its crew is called and its repai
 Where:: *Debug ▸ Step*
 Available:: When the model has no errors, no run is in progress and at least one breakpoint is enabled.
 
-Like *Continue*, but goes on through every remaining run until a breakpoint fires or the last run ends. Use it to hunt for something rare, such as the first run in which two generators are down together.
+Like *Continue*, but goes on through every remaining run until a breakpoint fires or the last run ends. It follows *Animate* and the animation speed in the same way. Use it, with *Animate* off, to hunt for something rare, such as the first run in which two generators are down together.
 
 *See also:* <<cmd-sim-step-continue>>, <<cmd-view-breakpoints-toggle>>.
 
@@ -126,7 +128,7 @@ Where:: *Debug ▸ Step*
 Shortcut:: *Esc*
 Available:: While *Continue* or *Continue Runs* is running.
 
-Pauses *Continue* or *Continue Runs* after the event in hand. The run stays open: step on, or continue. For a run started with *Run*, use <<cmd-sim-pause,Pause on the *Simulate* tab>>.
+Pauses *Continue* or *Continue Runs* after the event in hand. At a slow animation speed it does not wait for the next event. The run stays open: step on, or continue. For a run started with *Run*, use <<cmd-sim-pause,Pause on the *Simulate* tab>>.
 
 *See also:* <<cmd-sim-step-continue>>.
 

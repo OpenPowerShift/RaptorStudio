@@ -42,7 +42,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-view-show-comment-notes,Comments>> |*View ▸ Zoom and Show* |Shows or hides only the notes that display an element's comment.
 |<<cmd-sim-compare,Compare…>> |*Analyse ▸ Compare* |Opens <<dialog-compare,Compare>>, which runs this model and others with the same number of trials and shows the results side by side.
 |<<cmd-model-connect,Connect>> |*Model ▸ Tools* |Draws a link from one element to another: click the source, then the target.
-|<<cmd-sim-step-continue,Continue>> |*Debug ▸ Step* |Starts a stepped run if none is open, then runs it at full speed until a breakpoint fires or the run ends.
+|<<cmd-sim-step-continue,Continue>> |*Debug ▸ Step* |Starts a stepped run if none is open, then runs it until a breakpoint fires or the run ends.
 |<<cmd-sim-step-continue-all,Continue Runs>> |*Debug ▸ Step* |Like *Continue*, but goes on through every remaining run until a breakpoint fires or the last run ends.
 |<<cmd-home-copy,Copy>> |*Model ▸ Clipboard* |Copies the selected elements to the clipboard, with the links between them, their tags, their comments and any selected annotations.
 |<<cmd-file-copy-path,Copy File Path>> |<<cmd-view-command-search,Run a Command>> |Copies the model's full file path to the clipboard as text, ready to paste into a terminal, an email or a script.
@@ -176,7 +176,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-spare-pools,Spare Pools…>> |*Data ▸ Reliability Data* |Opens the <<dialog-spare-pools,Spare Pools>> dialog.
 |<<cmd-results-spares-overlay,Spares>> |*Results ▸ Show on Canvas ▸ Show* |Colours a block red if it was ever down for good in a run, because it cannot be repaired, or because no spare was left or could be had, and green if it never was.
 |<<cmd-analyse-optimise-spares,Spares…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-spares,Optimise spares>>, which looks for the cheapest stock of spares that meets an availability target, among the stock levels it simulates, or shows the whole trade-off between cost and availability.
-|<<ctl-speed,Speed>> |*Simulate ▸ Animation* |A menu that sets how fast an animated run is drawn.
+|<<ctl-speed,Speed>> |*Simulate ▸ Animation* |A menu that sets how fast an animated run, or <<cmd-sim-step-continue>> on the *Debug* tab, goes.
 |<<cmd-results-weak-spread,Spread>> |*Results ▸ Bands* |Sets the bands from the results themselves: the best quarter green, the worst quarter red, the rest yellow.
 |<<cmd-view-state-legend,State Legend>> |<<cmd-view-command-search,Run a Command>> |Shows or hides the key to the element colours along the bottom of the canvas.
 |<<cmd-analyse-fev-status,Status>> |*Debug ▸ Failure Effects* |Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour.

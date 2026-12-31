@@ -154,7 +154,7 @@ run scope.
 [[dialog-continue-limits]]
 == Continue with limits
 
-*Continue with limits* runs a stepped session at full speed with an optional
+*Continue with limits* does what <<cmd-sim-step-continue>> does, with an optional
 bound, so you can stop after a number of scheduler entries or at a simulation
 time even when no breakpoint fires. Open it from *Debug ▸ More Steps ▸
 Continue with limits…*. It is available whenever a valid model can be

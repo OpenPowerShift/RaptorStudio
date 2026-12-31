@@ -231,8 +231,10 @@ The chair's second question is about a set that does not start. When does Gen_B 
 of times, tell the debugger what to look for.
 
 A *breakpoint* is a condition that the debugger checks after each
-calendar entry. *Continue* runs at full speed and pauses when the
-condition becomes true.
+calendar entry. *Continue* runs on and pauses when the condition
+becomes true. It goes at full speed when *Animate*, on the *Simulate*
+tab, is off. With *Animate* on, it goes at the animation speed, so that
+you can watch.
 
 . On the canvas, right-click *Gen_B*. Select *Breakpoints →
   Breakpoint…*.

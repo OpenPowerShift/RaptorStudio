@@ -226,7 +226,7 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Run |Run the simulation (F5): at full speed on the cores shown beside it, or animated on one core when Animate is on |F5
-|Animate |Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model. |
+|Animate |Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Debug ▸ Continue is animated too. Off: full speed, for a run on several cores (the Cores box). Remembered between sessions; not part of the model. |
 |Run Settings… |Open the Run panel — the single editor for trials, termination, analyses and recording |
 |Trials to Precision… |How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run. |
 |Trials |Trials the next run will use. Edit them in the Run panel (Simulate ▸ Run Settings), which owns every run setting. |number, now 1
@@ -250,7 +250,7 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Speed |How fast an animated run is drawn. Applies only while Animate is on |
+|Speed |How fast an animated run or Debug ▸ Continue goes. Applies only while Animate is on |
 |===
 
 [[ui-debug-tab]]
@@ -263,9 +263,9 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Step |Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change |F6
-|Continue |Continue at full speed until an enabled breakpoint fires (or the run ends) |
+|Continue |Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed |
 |Next Time |Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6) |Shift+F6
-|Continue Runs |Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run |
+|Continue Runs |Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run |
 |Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again |F8
 |More Steps |Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits |
 |Restart |Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5) |Ctrl+Shift+F5
