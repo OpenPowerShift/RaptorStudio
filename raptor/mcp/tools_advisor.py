@@ -211,7 +211,8 @@ def ignore_finding(model_id: str, rule: str, target: str | None = None,
 @guarded
 def downtime_drivers(run_id: str, top: int = 10,
                      detail: Literal["summary", "full"] = "summary",
-                     scope: Literal["all", "mission"] = "all") -> CallToolResult:
+                     scope: Literal["all", "mission", "non-mission"] = "all"
+                     ) -> CallToolResult:
     """What causes the system's downtime in a finished run.
 
     Needs a run made with `attribution=True` (`simulate` or `start_run`).
@@ -239,12 +240,14 @@ def downtime_drivers(run_id: str, top: int = 10,
     time, interval availability, share of all downtime, the top starting
     elements and the cause split of that phase's time.
 
-    `scope="mission"` (a phased model with a non-mission phase) counts the
-    mission phases only: `elements`, `causes`, `system` and the caption
-    leave out the time in non-mission phases, `phase_scope` names the
-    phases left out and their share of all downtime (`excluded_share`), and
-    `sequences`, `outage_durations`, `hierarchies` and `capacity` are
-    dropped (they are not split by phase). Default `all`.
+    `scope` (a phased model with mission and non-mission phases) is `all`
+    (default), `mission` or `non-mission`: every figure then counts those
+    phases only. An outage is counted in the phase it starts in and its time
+    in the phases it lasts through, so the two scopes add up to `all`.
+    `phase_scope` gives `phases` and `excluded` (the phase names),
+    `excluded_share` (the share of all downtime left out), `availability`
+    in these phases and `carried_share` (the share of this scope's downtime
+    in outages that began in the other kind of phase).
 
     When the top driver was mostly still down when its runs ended, the
     caption says why when the run's model is open (its spare pool ran out,
@@ -274,7 +277,8 @@ def downtime_drivers(run_id: str, top: int = 10,
             "caption": drivers.caption(attribution, why)}
     if attribution.get("hierarchies"):
         data["hierarchies"] = drivers.ranked_hierarchies(attribution)
-    data.pop("mission", None)     # the mission view is asked for with `scope`
+    data.pop("scopes", None)      # the other views are asked for with `scope`
+    data.pop("mission", None)     # ... the same, from a run of an older version
     if detail == "summary":
         data = drivers.compact(data, top)
     elif detail != "full":
@@ -378,7 +382,8 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
               fold: str | None = None,
               by_hierarchy: bool = True,
               show_delivered: bool = True,
-              scope: Literal["all", "mission"] = "all") -> CallToolResult:
+              scope: Literal["all", "mission", "non-mission"] = "all"
+              ) -> CallToolResult:
     """One chart of a finished run, as data and optionally as SVG.
 
     `chart` is the chart's name: one of those listed below.
@@ -457,11 +462,11 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     needed), and `show_delivered=False` leaves out the delivered branch so
     a small loss fills the figure.
 
-    `scope="mission"` draws `downtime-pareto`, `downtime-waterfall`,
-    `frequency-duration` or `downtime-treemap` over the mission phases only
-    (a phased model with a non-mission phase); the caption names the phases
-    left out and their share of all downtime. Other charts refuse it
-    (outage paths and the hierarchy roll-up are not split by phase).
+    `scope="mission"` or `"non-mission"` draws a chart over those phases only
+    (a phased model with both kinds); the caption names the phases left out
+    and their share of all downtime. It works on the run-to-run charts, the
+    downtime, outage, lost-capacity and hierarchy charts. Charts along the
+    clock or by year, component failures, cost and importance refuse it.
 
     When the run's model has been edited since the run, the result says so
     (`stale: true` and a `stale_warning`).

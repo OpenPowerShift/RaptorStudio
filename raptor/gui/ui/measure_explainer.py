@@ -179,14 +179,17 @@ class MeasureExplainer(QFrame):
 
     def show_measure(self, measure_id: str, *,
                      ladder: dict[str, Any] | None = None,
-                     values: dict[str, Any] | None = None) -> None:
-        """Show one measure.  Unknown ids are ignored, not fatal."""
+                     values: dict[str, Any] | None = None,
+                     about: str = "") -> None:
+        """Show one measure.  Unknown ids are ignored, not fatal. `about`
+        ("{name}, mission phases") says which phases the ladder covers."""
         try:
             measure = measures.get(measure_id)
         except ValueError:
             return
         self._measure_id = measure.id
-        self._title.setText(f"{measure.name} ({measure.short})")
+        name = f"{measure.name} ({measure.short})"
+        self._title.setText(about.format(name=name) if about else name)
         self._body.setText(measures.explainer_text(measure.id, values=values))
         self._ladder.set_ladder(ladder)
         self._ladder.setVisible(ladder is not None)

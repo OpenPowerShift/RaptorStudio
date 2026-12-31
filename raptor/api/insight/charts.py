@@ -119,13 +119,6 @@ def _lead(items: Sequence[tuple[str, float, float | None]],
             f"{who} are indistinguishable (about {pct(mean, 2)} each).")
 
 
-def _downtime_of(attribution: dict) -> str:
-    """What a driver share is a share of: the system's downtime, or only
-    its mission phases' downtime in a mission-only view (C4, C11)."""
-    return ("mission-phase downtime" if attribution.get("phase_scope")
-            else "system downtime")
-
-
 def _pareto_caption(rows: list[dict], attribution: dict,
                     complete: bool = True) -> str:
     if not rows:
@@ -135,7 +128,7 @@ def _pareto_caption(rows: list[dict], attribution: dict,
                     r["dtci"].get("sem")) for r in named],
                   # each share names its denominator (C11)
                   lambda name, value: f"{name} causes the largest share "
-                                      f"({pct(value)} of {_downtime_of(attribution)}).",
+                                      f"({pct(value)} of system downtime).",
                   complete=complete) if named else
             "No single element is behind the downtime.")
     if named and named[0] is not rows[0]:
@@ -365,18 +358,19 @@ def _csv_table(chart: ChartSpec) -> tuple[list[str], list[list[Any]]]:  # noqa: 
 
 
 def csv_table(chart: ChartSpec) -> tuple[list[str], list[list[Any]]]:
-    """The chart's numbers plus its scope, for a CSV file. A mission-only
-    chart (`with_mission_note`) adds a `phases` column naming the
-    non-mission phases it leaves out."""
+    """The chart's numbers plus its scope, for a CSV file. A mission or
+    non-mission chart (`with_scope_note`) adds a `phases` column naming the
+    phases it leaves out."""
     header, rows = _csv_table(chart)
     if chart.scope:
         scope = " > ".join(str(part) for part in chart.scope.get("path") or [])
         header = [*header, "scope"]
         rows = [[*row, scope] for row in rows]
     phase_scope = (chart.provenance or {}).get("phase_scope") or {}
-    if phase_scope.get("excluded"):
-        phases = ("mission phases only; excludes "
-                  + ", ".join(str(p) for p in phase_scope["excluded"]))
+    if phase_scope:
+        left_out = ", ".join(str(p) for p in phase_scope.get("excluded") or [])
+        phases = (f"{phase_scope.get('scope') or 'mission'} phases only"
+                  + (f"; excludes {left_out}" if left_out else ""))
         header = [*header, "phases"]
         rows = [[*row, phases] for row in rows]
     return header, rows
@@ -911,7 +905,7 @@ def downtime_pareto(attribution: dict[str, Any], top: int | None = 10) -> ChartS
         _with_note("each outage charged to the element that started it, "
                    "stacked by what that element was doing",
                    cut_note(len(rows), len(ranked), rest)), "element",
-        f"share of {_downtime_of(attribution)}",
+        "share of system downtime",
         series=[{"name": r["name"], "value": r["dtci"]["mean"] or 0.0,
                  "sem": r["dtci"].get("sem"),
                  "causes": r.get("causes") or {},
@@ -1135,24 +1129,14 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
     phase_scope = attribution.get("phase_scope") or {}
     if absolute:
         points = [absolute_point(r) for r in rows]
-        subtitle = (
-            "x = mission-phase outages it starts a run, y = how long they "
-            "last, area = share of mission-phase downtime" if phase_scope
-            else "x = system outages it starts a run, y = how long they "
-                 "last, area = share of downtime")
-        x_label, y_label = (
-            "mission-phase outages started per run"
-            if phase_scope else
-            "system outages started per run"), (
+        subtitle = ("x = system outages it starts a run, y = how long they "
+                    "last, area = share of downtime")
+        x_label, y_label = "system outages started per run", (
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]
-        subtitle = (
-            "x = share of mission-phase outages started, y = outage length "
-            "relative to the average (1 = average), area = share of "
-            "mission-phase downtime" if phase_scope
-            else "x = share of outages started, y = outage length relative "
-                 "to the average (1 = average), area = share of downtime")
+        subtitle = ("x = share of outages started, y = outage length relative "
+                    "to the average (1 = average), area = share of downtime")
         x_label, y_label = "share of outages started", "relative outage length"
     return ChartSpec(
         "bubble", "Frequent or long outages?", _with_note(subtitle, note),
@@ -1180,7 +1164,8 @@ def bubble_tip(spec: ChartSpec, point: dict[str, Any]) -> str:
     the whole point of the chart."""
     from raptor.api.insight.axes import pct
     share = pct(float(point.get("area") or 0))
-    scope = "mission-phase " if spec.provenance.get("phase_scope") else ""
+    found = spec.provenance.get("phase_scope")
+    scope = f"{found.get('scope') or 'mission'}-phase " if found else ""
     if spec.provenance.get("absolute"):
         units = spec.provenance.get("units") or ""
         count = float(point["x"])
@@ -2390,7 +2375,9 @@ def hierarchy_hops(attribution: dict[str, Any],
             rows[shares.index(max(shares))]["first"] += 1
     n = len(keep)
     lead = rows[0]
-    if len(rows) > 1 and n and contested < n:
+    if not contested:
+        caption = "No hierarchy has downtime in these runs."
+    elif len(rows) > 1 and n and contested < n:
         # "17 of 120 runs" hid that 103 runs had no hierarchy downtime (C10)
         caption = (f"{lead['name']} causes the most downtime in "
                    f"{lead['first']} of the {contested} runs where a hierarchy "
@@ -3100,6 +3087,10 @@ def phase_downtime(attribution: dict[str, Any]) -> ChartSpec:
     if rows and not any(r.get("share_of_downtime") for r in rows):
         caption = nothing_down(attribution)
         series = []
+    elif rows and (attribution.get("phase_scope") or {}).get("scope") == "non-mission":
+        most = max(rows, key=lambda r: r.get("share_of_downtime") or 0.0)
+        caption = (f"{most['name']} holds the most downtime "
+                   f"({pct(most['share_of_downtime'])}).")
     elif rows and mission_red <= 0 and nonmission:
         # All the down time is outside the mission: say so, rather than
         # naming a fully available mission phase "weakest".
@@ -3132,7 +3123,8 @@ def phase_downtime(attribution: dict[str, Any]) -> ChartSpec:
         elif most is not worst and (most.get("share_of_downtime") or 0) > 0:
             caption += (f" {most['name']} holds the most downtime "
                         f"({pct(most['share_of_downtime'])}).")
-    non_mission = any(r.get("mission") is False for r in rows)
+    non_mission = (not attribution.get("phase_scope")
+                   and any(r.get("mission") is False for r in rows))
     return ChartSpec(
         "pareto", "Downtime by phase",
         "share of all system downtime in each phase, in phase order"
@@ -3205,7 +3197,7 @@ def downtime_treemap(attribution: dict[str, Any], *, width: float = 1000.0,
               "cause": row.get("main_cause"),
               "kind": row.get("kind"), "id": row.get("id")} for row in rows]
     items = hier.roll_up(attribution, items, scope_row, depth)
-    what = f"{scope['name']} downtime" if scope else _downtime_of(attribution)
+    what = f"{scope['name']} downtime" if scope else "system downtime"
     return _treemap(items, title="Downtime treemap",
                     subtitle=f"area = share of {what}; colour = main "
                              "cause; click a cell to locate",
@@ -3715,64 +3707,100 @@ CHARTS = {
     "hierarchy-sunburst": hierarchy_sunburst,
 }
 
-#: Charts that need the hierarchy roll-up from an attributed run.
-#: The charts `scope="mission"` can draw: those built from per-element
-#: shares and causes, which the attribution keeps per phase. Outage
-#: sequences (outage-anatomy), durations and the hierarchy roll-up are not
-#: split by phase.
-MISSION_SCOPE_CHARTS = frozenset({
+#: The charts drawn over the mission or the non-mission phases alone: those
+#: read from the per-run figures or the attribution, which are both kept by
+#: kind of phase.
+PHASE_SCOPE_CHARTS = frozenset({
+    "trial-outcome", "ecdf", "convergence", "availability-ladder",
     "downtime-pareto", "downtime-waterfall", "frequency-duration",
-    "downtime-treemap"})
+    "downtime-treemap", "phase-downtime", "phase-cause-heatmap",
+    "outage-histogram", "outage-anatomy", "lost-capacity-treemap",
+    "lost-capacity-pareto", "capacity-vs-downtime", "capacity-waterfall",
+    "capacity-sankey", "hierarchy-scorecard", "hierarchy-pareto",
+    "hierarchy-treemap", "hierarchy-sunburst", "hierarchy-small-multiples",
+    "hierarchy-hops", "hierarchy-heatmap", "hierarchy-phase-heatmap",
+    "hierarchy-anatomy"})
+
+#: Why each other chart covers all phases, in plain words (the Charts page
+#: shows it in place of the chart; `raptor.gui.chart_strings` holds the same
+#: text for translation).
+_TIME_AXIS = ("This chart runs along the clock through every phase, so it has "
+              "no Mission or Non-mission view. Set Phases to All phases to "
+              "see it.")
+_NOT_BY_PHASE = ("This chart reads data that is not split by phase, so it has "
+                 "no Mission or Non-mission view. Set Phases to All phases to "
+                 "see it.")
+_ON_THE_CLOCK = frozenset({
+    "reliability-curve", "ensemble-ribbon", "hierarchy-overlay",
+    "hierarchy-ribbon", "annual-fan", "annual-dots", "annual-capacity-fan",
+    "availability-through-run", "interval-availability", "availability-band",
+    "capacity-through-run", "capacity-band", "cost-cumulative", "cost-annual"})
 
 
-#: Why the other charts have no mission-only view, in plain words and the
-#: Charts page's own titles: the Phases control's tooltip, and the core of
-#: `mission_scope_refusal` (`raptor.gui.chart_strings` holds the same text
-#: for translation).
-MISSION_SCOPE_REASON = (
-    "Mission only works on Who causes the downtime, Where availability is "
-    "lost, Frequent or long outages? and the Downtime treemap: this chart "
-    "reads data that is not split by phase.")
-
-
-def mission_scope_reason(name: str) -> str:
-    """`MISSION_SCOPE_REASON` for a chart that cannot be drawn over the
-    mission phases alone, "" for one that can."""
-    return "" if name in MISSION_SCOPE_CHARTS else MISSION_SCOPE_REASON
-
-
-def mission_scope_refusal(name: str) -> str:
-    """The error `chart_named(phase_scope="mission")` raises for `name`
-    ("" when it can draw it): chart ids, then the plain reason."""
-    if not mission_scope_reason(name):
+def phase_scope_reason(name: str) -> str:
+    """Why chart `name` cannot be drawn over one kind of phase, "" for one
+    that can."""
+    if name in PHASE_SCOPE_CHARTS:
         return ""
-    return (f"scope='mission' is only available for "
-            f"{', '.join(sorted(MISSION_SCOPE_CHARTS))}, not {name}. "
-            + MISSION_SCOPE_REASON)
+    return _TIME_AXIS if name in _ON_THE_CLOCK else _NOT_BY_PHASE
 
 
-def mission_waterfall(attribution: dict[str, Any],
-                      target: float | None = None) -> ChartSpec:
-    """The waterfall of a mission-only attribution (`drivers.scoped`): the
-    ladder is every phase's Red time, so the mission view steps down to the
-    mission phases' own availability, by their causes."""
-    return downtime_waterfall(
-        attribution, (attribution.get("phase_scope") or {}).get("availability"),
-        target)
+def phase_scope_refusal(name: str, scope: str) -> str:
+    """The error `chart_named(phase_scope=...)` raises for `name` ("" when
+    it can draw it): the plain reason, then the charts that can."""
+    reason = phase_scope_reason(name)
+    if not reason:
+        return ""
+    reason = reason.replace("Set Phases to All phases to see it.",
+                            "Ask for scope='all'.")
+    return (f"{name} cannot take scope={scope!r}. {reason} The charts that can: "
+            f"{', '.join(sorted(PHASE_SCOPE_CHARTS))}.")
 
 
-def with_mission_note(spec: ChartSpec, attribution: dict[str, Any]) -> ChartSpec:
-    """`spec`, drawn from a mission-only attribution, captioned with what
-    the view leaves out and marked "mission phases only" in its subtitle
-    and provenance (so an export says so too)."""
-    from raptor.api.insight.drivers import mission_note
-    note = mission_note(attribution)
-    spec.caption = f"{spec.caption} {note}".strip()
-    spec.subtitle = _with_note(spec.subtitle, "mission phases only")
-    spec.provenance = {**(spec.provenance or {}),
-                       "phase_scope": attribution.get("phase_scope") or {}}
+#: The charts that show single outages, so one that began in the other kind
+#: of phase needs a word.
+_SHOWS_OUTAGES = {"outage-anatomy": "paths", "hierarchy-anatomy": "paths",
+                  "outage-histogram": "lengths", "frequency-duration": "means"}
+
+
+def downtime_words(spec: ChartSpec) -> str:
+    """What a chart's shares are of: "system downtime", or the downtime of
+    the phases it is drawn over."""
+    from raptor.api import phase_scope as phase_scopes
+    found = (spec.provenance or {}).get("phase_scope") or {}
+    return phase_scopes.reword("system downtime",
+                               str(found.get("scope") or phase_scopes.ALL))
+
+
+def with_scope_note(spec: ChartSpec, found: dict[str, Any],
+                    name: str = "") -> ChartSpec:
+    """`spec`, drawn over one kind of phase, saying so wherever it said
+    "system downtime", captioned with what it leaves out and marked in its
+    subtitle and provenance (so an export says so too). `found` is the
+    ``phase_scope`` of the attribution or the runs it was drawn from."""
+    from raptor.api import phase_scope as phase_scopes
+    from raptor.api.insight.drivers import carried_note
+    scope = str(found.get("scope") or phase_scopes.MISSION)
+    for part in (spec, *spec.facets):
+        for text in ("title", "subtitle", "x_label", "y_label", "caption"):
+            setattr(part, text, phase_scopes.reword(getattr(part, text), scope))
+        provenance = {**(part.provenance or {}), "phase_scope": found}
+        if isinstance(provenance.get("measure"), str):
+            provenance["measure"] = phase_scopes.reword(
+                provenance["measure"], scope)
+        part.provenance = provenance
+    notes = [phase_scopes.note(found)]
+    if name in _SHOWS_OUTAGES:
+        notes.append(carried_note(found, _SHOWS_OUTAGES[name]))
+    caption = spec.caption.rstrip()
+    if caption and caption[-1] not in ".:!?":
+        caption += "."
+    spec.caption = " ".join(text for text in (caption, *notes) if text)
+    spec.subtitle = _with_note(spec.subtitle, f"{scope} phases only")
     return spec
 
+
+#: Charts that need the hierarchy roll-up from an attributed run.
 HIERARCHY_CHARTS = frozenset(
     name for name in CHARTS if name.startswith("hierarchy-")) | {
         "capacity-sankey"}
@@ -3834,13 +3862,53 @@ def with_currency_stamp(spec: ChartSpec) -> ChartSpec:
 
 
 def chart_named(name: str, *, currency: str | None = None,
-                **kwargs: Any) -> ChartSpec:
+                phase_scope: str | None = None, **kwargs: Any) -> ChartSpec:
     """Build one chart by name (see `_chart_named` for the inputs), its
     money printed in `currency` ("$" when not given: the model's
-    `currency`, from `run_tables.run_currency` for a stored run)."""
+    `currency`, from `run_tables.run_currency` for a stored run).
+
+    `phase_scope="mission"` or `"non-mission"` draws it over those phases
+    alone (`PHASE_SCOPE_CHARTS`), with what was left out stated in the
+    caption; "all" (or None) is every phase."""
+    from raptor.api import phase_scope as phase_scopes
     from raptor.api.insight.axes import currency as _currency
+    scope = phase_scopes.normalise(phase_scope)
     with _currency(currency):
-        return with_currency_stamp(_chart_named(name, **kwargs))
+        if scope == phase_scopes.ALL or name not in CHARTS:
+            return with_currency_stamp(_chart_named(name, **kwargs))
+        if refusal := phase_scope_refusal(name, scope):
+            raise ValueError(refusal)
+        found = _scope_inputs(kwargs, scope)
+        return with_currency_stamp(
+            with_scope_note(_chart_named(name, **kwargs), found, name))
+
+
+def _scope_inputs(inputs: dict[str, Any], scope: str) -> dict[str, Any]:
+    """Cut a chart's inputs to one kind of phase, in place, and return what
+    that leaves out. Raises for a run that has no such split."""
+    from raptor.api import phase_scope as phase_scopes
+    from raptor.api.insight import drivers
+    rows, attribution = inputs.get("per_run"), inputs.get("attribution")
+    found = None
+    if attribution is not None:
+        inputs["attribution"] = drivers.scoped(attribution, scope)
+        found = inputs["attribution"]["phase_scope"]
+    if rows and phase_scopes.has_split(rows):
+        inputs["per_run"] = phase_scopes.scoped_rows(rows, scope)
+        found = found or phase_scopes.facts(rows, scope)
+        field_name = inputs.get("field_name") or "availability"
+        if all(row.get(field_name) is None for row in inputs["per_run"]):
+            raise ValueError(
+                phase_scopes.RELIABILITY_REASON if field_name == "reliability"
+                else f"{field_name} has no value for the {scope} phases")
+    elif rows:
+        # never the whole run's figures under one kind of phase
+        inputs["per_run"] = []
+    if found is None:
+        raise ValueError(f"scope={scope!r} {phase_scopes.NOT_SPLIT}"
+                         if rows and not rows[0].get("has_phases")
+                         else phase_scopes.RUN_AGAIN)
+    return found
 
 
 def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901, PLR0912, PLR0915 - one table of charts
@@ -3868,13 +3936,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 by_hierarchy: bool = True,
                 show_delivered: bool = True,
                 capacity_target: float | None = None,
-                phase_scope: str | None = None,
                 stats_start: float | None = None) -> ChartSpec:
     """Build one chart by name, from whichever inputs it needs.
-
-    `phase_scope="mission"` restricts the driver charts
-    (`MISSION_SCOPE_CHARTS`) to the mission phases, the left-out share
-    stated in the caption; "all" (or None) is every phase.
 
     `target` is the availability target; `capacity_target` (a fraction of
     the generated flow) is drawn on the capacity charts over time and
@@ -3897,18 +3960,6 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         raise ValueError(
             f"unknown chart {name!r}; known charts: {', '.join(sorted(CHARTS))}")
     has_one = hierarchy not in (None, "", 0, "0")
-    mission_only = phase_scope not in (None, "", "all")
-    if mission_only:
-        from raptor.api.insight import drivers
-        if phase_scope != "mission":
-            raise ValueError(f"scope must be one of {', '.join(drivers.SCOPES)}; "
-                             f"got {phase_scope!r}")
-        if refusal := mission_scope_refusal(name):
-            raise ValueError(refusal)
-        if has_one or hierarchies:
-            raise ValueError("pass a hierarchy or scope='mission', not both")
-        if attribution is not None:
-            attribution = drivers.scoped(attribution, phase_scope)
     if has_one and hierarchies:
         raise ValueError("pass hierarchy for one scope, or hierarchies for a "
                          "comparison, not both")
@@ -4140,11 +4191,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "annual-capacity-fan": lambda: annual_capacity_fan(
             need_years(), capacity_target),
     }
-    if mission_only and name == "downtime-waterfall":
-        builders[name] = lambda: mission_waterfall(need_attribution(), target)
     spec = builders[name]()
-    if mission_only:
-        spec = with_mission_note(spec, attribution or {})
     if row is not None:
         if name == "outage-anatomy":
             note = ("Shares are of the selected hierarchy's downtime."

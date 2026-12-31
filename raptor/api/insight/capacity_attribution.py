@@ -48,6 +48,8 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.core.engine.phase_split import MISSION, NON_MISSION
+
 Key = tuple[str, int]
 SYSTEM_KEY: Key = ("system", 0)
 
@@ -150,8 +152,13 @@ class CapacityTracker:
     def __init__(self, run: CapacityRun, start_stats: float = 0.0) -> None:
         self.out = TrialCapacity(rule=normalise_rule(run.rule),
                                  generated=float(run.generated))
+        #: the same loss by kind of phase, for a model with both kinds
+        #: (`enter_scope`); `outs` is where it is booked now
+        self.scopes: dict[str, TrialCapacity] = {}
+        self.outs: tuple[TrialCapacity, ...] = (self.out,)
+        self._scope: str | None = None
         for note in run.notes:
-            self.out.note(note)
+            self._note(note)
         self.start_stats = max(0.0, float(start_stats))
         self.generated = max(0.0, float(run.generated))
         self.standalone = {k: max(0.0, float(v)) for k, v in run.standalone.items()}
@@ -178,6 +185,7 @@ class CapacityTracker:
                                 dict[Key, str]] | None = None
         self._last_keyed_end = -math.inf
         self._pending = 0.0          # a leading sliver waiting for its owner
+        self._pending_in: dict[str, float] = {}     # ... by kind of phase
         self._zero_weight_noted = False
         self._fallback_noted = False
         self._marginal_failed = False
@@ -187,6 +195,20 @@ class CapacityTracker:
         """From here on the model can carry what phase `name` lets it."""
         self._ceiling = min(self.generated,
                             self.ceilings.get(name, self.generated))
+
+    def enter_scope(self, kind: str) -> None:
+        """From here on the loss belongs to this kind of phase as well."""
+        if not self.scopes:
+            self.scopes = {name: TrialCapacity(
+                rule=self.out.rule, generated=self.out.generated,
+                standalone=dict(self.standalone), notes=list(self.out.notes))
+                for name in (MISSION, NON_MISSION)}
+        self._scope = kind
+        self.outs = (self.out, self.scopes[kind])
+
+    def _note(self, text: str) -> None:
+        for out in (self.out, *self.scopes.values()):
+            out.note(text)
 
     def advance(self, to: float, down: Mapping[Key, int],
                 state: Mapping[Key, str]) -> None:
@@ -208,8 +230,24 @@ class CapacityTracker:
         self.advance(at, down, state)
         if self._pending:
             # Nothing went down after it: no element owns it.
-            self._add(SYSTEM_KEY, self._pending, "other")
-            self._pending = 0.0
+            self._settle(lambda lost: self._add(SYSTEM_KEY, lost, "other"))
+
+    def _hold(self, lost: float) -> None:
+        self._pending += lost
+        if self._scope is not None:
+            self._pending_in[self._scope] = (
+                self._pending_in.get(self._scope, 0.0) + lost)
+
+    def _settle(self, book: Callable[[float], None]) -> None:
+        """Book the waiting sliver, each part where it was lost."""
+        outs = self.outs
+        self.outs = (self.out,)
+        book(self._pending)
+        for kind, lost in self._pending_in.items():
+            self.outs = (self.scopes[kind],)
+            book(lost)
+        self.outs = outs
+        self._pending, self._pending_in = 0.0, {}
 
     def _book(self, start: float, end: float, down: Mapping[Key, int],
               state: Mapping[Key, str]) -> None:
@@ -218,19 +256,22 @@ class CapacityTracker:
             return
         dt = end - lo
         delivered = max(0.0, self._delivered)
-        self.out.span += dt
-        self.out.delivered_energy += delivered * dt
+        for out in self.outs:
+            out.span += dt
+            out.delivered_energy += delivered * dt
         loss_rate = max(0.0, self.generated - delivered)
         if loss_rate <= 0.0:
             return
-        self.out.lost_energy += loss_rate * dt
+        for out in self.outs:
+            out.lost_energy += loss_rate * dt
         # What the model cannot carry with everything up is no element's
         # loss: a solar farm lost each night to the panels being washed.
         beyond = min(loss_rate, self.generated - self._ceiling)
         if beyond > 0.0:
-            self.out.unreachable_energy += beyond * dt
+            for out in self.outs:
+                out.unreachable_energy += beyond * dt
             self._add(SYSTEM_KEY, beyond * dt, "other")
-            self.out.note(CEILING_NOTE)
+            self._note(CEILING_NOTE)
             loss_rate -= beyond
             if loss_rate <= 1e-9 * self.generated:
                 return
@@ -248,7 +289,8 @@ class CapacityTracker:
         except Exception:  # noqa: BLE001 - a bad element must not break the trial
             value = 0.0
         self.standalone[key] = value
-        self.out.standalone[key] = value
+        for out in (self.out, *self.scopes.values()):
+            out.standalone[key] = value
         return value
 
     def _charge(self, key: Key, state: Mapping[Key, str]) -> Key:
@@ -281,12 +323,12 @@ class CapacityTracker:
                     and start - self._last_keyed_end <= SINK_TIME_RESOLUTION):
                 self._spread(lost, *self._last_group)
             else:
-                self._pending += lost
+                self._hold(lost)
             return
         if not keys:
             self._add(SYSTEM_KEY, lost, "other")
             if not self._no_element_noted:
-                self.out.note(
+                self._note(
                     "Some flow was lost while no element was down (the "
                     "generated flow is more than the model can carry with "
                     "everything up, or a phase or node change); it is shown as "
@@ -298,8 +340,8 @@ class CapacityTracker:
         self._last_group = (master_keys, charges, cause_of)
         self._last_keyed_end = end
         if self._pending:
-            self._spread(self._pending, master_keys, charges, cause_of)
-            self._pending = 0.0
+            self._settle(lambda waiting: self._spread(
+                waiting, master_keys, charges, cause_of))
         if self.out.rule == "first_failed":
             first = self._charge(min(keys, key=lambda k: (down.get(k, 0), k)), state)
             self._add_group(first, lost, cause_of[first], charges[first])
@@ -346,7 +388,7 @@ class CapacityTracker:
         for key in master_keys:
             self._add_group(key, share, cause_of[key], charges[key])
         if not self._zero_weight_noted:
-            self.out.note(
+            self._note(
                 "No element's own failure explains the loss at some instants "
                 "(redundancy still met, or a phase change); it was split "
                 "equally among the elements down then.")
@@ -368,7 +410,7 @@ class CapacityTracker:
             delivered = self._evaluate(restored)
             if delivered is None:
                 if not self._marginal_failed:
-                    self.out.note(
+                    self._note(
                         "The marginal rule could not evaluate a multi-element "
                         "state, so the loss was shared proportionally instead.")
                     self._marginal_failed = True
@@ -377,13 +419,13 @@ class CapacityTracker:
             shares[key] = max(0.0, loss_rate - loss_without)
         if sum(shares.values()) <= 0.0:
             if not self._marginal_failed:
-                self.out.note(
+                self._note(
                     "Restoring any one down element would not restore flow "
                     "(a redundancy or a phase limit binds), so the loss was "
                     "shared proportionally instead.")
                 self._marginal_failed = True
             return None
-        self.out.note(
+        self._note(
             "Marginal shares answer 'what would fixing this one buy?': "
             "overlapping losses are counted once per element, so the shares "
             "need not add up to the whole.")
@@ -399,10 +441,11 @@ class CapacityTracker:
         return value
 
     def _add(self, key: Key, amount: float, cause: str) -> None:
-        self.out.by_element[key] = self.out.by_element.get(key, 0.0) + amount
-        self.out.by_cause[cause] = self.out.by_cause.get(cause, 0.0) + amount
-        own = self.out.element_causes.setdefault(key, {})
-        own[cause] = own.get(cause, 0.0) + amount
+        for out in self.outs:
+            out.by_element[key] = out.by_element.get(key, 0.0) + amount
+            out.by_cause[cause] = out.by_cause.get(cause, 0.0) + amount
+            own = out.element_causes.setdefault(key, {})
+            own[cause] = own.get(cause, 0.0) + amount
 
     def _add_group(self, key: Key, amount: float, cause: str,
                    group: list[Key]) -> None:
@@ -422,8 +465,9 @@ class CapacityTracker:
             portion = amount * min(their, base) / base
         else:
             portion = amount * len(dependants) / len(group)
-        self.out.through_dependents[key] = (
-            self.out.through_dependents.get(key, 0.0) + portion)
+        for out in self.outs:
+            out.through_dependents[key] = (
+                out.through_dependents.get(key, 0.0) + portion)
 
 
 def attribute_capacity(

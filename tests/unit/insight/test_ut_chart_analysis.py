@@ -43,23 +43,23 @@ def test_ladder_caption_has_one_precision():
     assert "Inherent (repair only) 99.7 %; Achieved (+ planned maintenance) 99.6 %" in caption
 
 
-# ---- C4: a mission-only view ------------------------------------------------
+# ---- C4: the mission or the non-mission phases alone ------------------------
 
 PHASES = [{"name": "Launch", "mission": True}, {"name": "Cruise", "mission": False}]
 
 
-def _mission_attribution():
+def _phased_attribution():
     # Launch 0..10 (mission), Cruise 10..30 (not): Pump down 5..15 (5 h in
     # each phase), Valve 20..22 (all in Cruise)
     return attribute_logs([_phased_log(), _phased_log()], phases=PHASES)
 
 
 def test_mission_scope_counts_mission_phase_time_only():
-    attribution = _mission_attribution()
-    mission = attribution["mission"]
-    assert mission["excluded"] == ["Cruise"]
-    assert mission["excluded_share"] == pytest.approx(7 / 12)
-    assert mission["availability"] == pytest.approx(0.5)
+    mission = drivers.scoped(_phased_attribution(), "mission")
+    assert mission["phase_scope"]["excluded"] == ["Cruise"]
+    assert mission["phase_scope"]["excluded_share"] == pytest.approx(7 / 12)
+    assert mission["phase_scope"]["availability"] == pytest.approx(0.5)
+    assert mission["phase_scope"]["carried_share"] == 0.0
     rows = {row["name"]: row for row in mission["elements"]}
     assert set(rows) == {"Pump"}                   # Valve was down in Cruise only
     assert rows["Pump"]["dtci"]["mean"] == pytest.approx(1.0)
@@ -68,42 +68,103 @@ def test_mission_scope_counts_mission_phase_time_only():
     assert mission["system"]["red_time"]["mean"] == pytest.approx(5.0)
 
 
-def test_a_model_with_every_phase_in_the_mission_has_no_mission_view():
+def test_an_outage_counts_where_it_starts_and_its_time_where_it_is_spent():
+    other = drivers.scoped(_phased_attribution(), "non-mission")
+    rows = {row["name"]: row for row in other["elements"]}
+    assert rows["Pump"]["red_time"]["mean"] == pytest.approx(5.0)
+    assert rows["Pump"]["outages"]["mean"] == 0.0        # it started in Launch
+    assert rows["Valve"]["outages"]["mean"] == pytest.approx(1.0)
+    assert other["phase_scope"]["carried_share"] == pytest.approx(5 / 7)
+    # the Pump's outage has no length here, and its path is not an outage
+    assert other["outage_durations"]["count"] == 2       # Valve's, in two runs
+    assert other["outage_durations"]["max"] == pytest.approx(2.0)
+    paths = {seq["steps"][0]["element"]: seq for seq in other["sequences"]}
+    assert paths["Pump"]["outages"] == 0
+    assert paths["Pump"]["time"] == pytest.approx(10.0)
+    assert [row["name"] for row in other["phases"]] == ["Cruise"]
+
+
+@pytest.mark.parametrize("key", ["red_time", "outages", "failure_outages", "span"])
+def test_the_two_scopes_add_up_to_all_phases(key):
+    attribution = _phased_attribution()
+    parts = [drivers.scoped(attribution, scope)["system"][key]["mean"]
+             for scope in ("mission", "non-mission")]
+    assert sum(parts) == pytest.approx(attribution["system"][key]["mean"])
+
+
+def test_a_model_with_every_phase_in_the_mission_has_no_scopes():
     both = [{"name": "Launch", "mission": True}, {"name": "Cruise", "mission": True}]
     attribution = attribute_logs([_phased_log()], phases=both)
-    assert "mission" not in attribution
-    with pytest.raises(ValueError, match="non-mission phase"):
-        drivers.scoped(attribution, "mission")
+    assert "scopes" not in attribution
+    for scope in ("mission", "non-mission"):
+        with pytest.raises(ValueError, match="every phase is of one kind"):
+            drivers.scoped(attribution, scope)
 
 
-def test_mission_scope_on_the_driver_charts_states_what_it_leaves_out():
-    attribution = _mission_attribution()
+def test_phases_that_share_a_name_are_told_apart_by_their_order():
+    from raptor.api.insight.attribution import _PhaseCycle
+    cycle = _PhaseCycle([{"name": "Day", "mission": True},
+                         {"name": "Idle", "mission": False},
+                         {"name": "Day", "mission": False}])
+    kinds = [cycle.kind]
+    for name in ("Idle", "Day", "Day", "Idle"):
+        cycle.enter(name)
+        kinds.append(cycle.kind)
+    assert kinds == ["mission", "non-mission", "non-mission", "mission", "non-mission"]
+
+
+def test_a_scope_on_the_driver_charts_states_what_it_leaves_out():
+    attribution = _phased_attribution()
     spec = charts.chart_named("downtime-pareto", attribution=attribution,
                               phase_scope="mission")
     assert [row["name"] for row in spec.series] == ["Pump"]
     assert "of mission-phase downtime" in spec.caption
     assert ("Mission phases only: excludes Cruise, a non-mission phase holding "
             "58.3 % of all downtime.") in spec.caption
+    other = charts.chart_named("downtime-pareto", attribution=attribution,
+                               phase_scope="non-mission")
+    assert other.y_label == "share of non-mission-phase downtime"
+    assert ("Non-mission phases only: excludes Launch, a mission phase holding "
+            "41.7 % of all downtime.") in other.caption
     waterfall = charts.chart_named("downtime-waterfall", attribution=attribution,
                                    per_run=[], phase_scope="mission")
-    assert waterfall.marks[0]["value"] == pytest.approx(0.5)   # mission availability
+    assert "mission phases only" in waterfall.subtitle
     # the default is unchanged
     whole = charts.chart_named("downtime-pareto", attribution=attribution)
     assert {row["name"] for row in whole.series} == {"Pump", "Valve"}
-    assert "Mission phases only" not in whole.caption
+    assert "phases only" not in whole.caption
 
 
-def test_charts_without_a_per_phase_split_refuse_the_mission_scope():
-    with pytest.raises(ValueError, match="only available for"):
-        charts.chart_named("outage-anatomy", attribution=_mission_attribution(),
-                           phase_scope="mission")
+def test_a_chart_of_single_outages_says_what_was_carried_in():
+    spec = charts.chart_named("outage-anatomy", attribution=_phased_attribution(),
+                              phase_scope="non-mission")
+    assert "71.4 % of this downtime is in outages that began in a mission phase" \
+        in spec.caption
 
 
-def test_drivers_caption_in_mission_scope():
-    scoped = drivers.scoped(_mission_attribution(), "mission")
-    text = drivers.caption(scoped)
+def test_charts_without_a_split_refuse_a_scope_with_the_reason():
+    for name in charts.CHARTS:
+        reason = charts.phase_scope_reason(name)
+        assert bool(reason) != (name in charts.PHASE_SCOPE_CHARTS)
+        if reason:
+            with pytest.raises(ValueError, match="no Mission or Non-mission view"):
+                charts.chart_named(name, attribution=_phased_attribution(),
+                                   phase_scope="mission")
+
+
+def test_per_run_figures_without_the_split_are_never_drawn_under_a_scope():
+    rows = [{"availability": 0.9, "has_phases": True}] * 3
+    with pytest.raises(ValueError, match="run it again"):
+        charts.chart_named("ecdf", per_run=rows, phase_scope="mission")
+
+
+def test_drivers_caption_in_a_scope():
+    attribution = _phased_attribution()
+    text = drivers.caption(drivers.scoped(attribution, "mission"))
     assert "of mission-phase downtime" in text and "excludes Cruise" in text
     assert "non-mission phase (" not in text
+    other = drivers.caption(drivers.scoped(attribution, "non-mission"))
+    assert "of non-mission-phase downtime" in other and "excludes Launch" in other
 
 
 # ---- C11: each caption names its denominator -------------------------------
@@ -196,7 +257,7 @@ def test_heatmaps_carry_a_colour_scale_and_the_svg_draws_it():
     assert scale["low"] == 0.0 and scale["high"] == pytest.approx(1.0)
     import html
     assert html.escape("share of the row's downtime") in render(spec)
-    phased = charts.phase_cause_heatmap(_mission_attribution())
+    phased = charts.phase_cause_heatmap(_phased_attribution())
     assert phased.provenance["colour_scale"]["label"] == "share of the row's downtime"
 
 

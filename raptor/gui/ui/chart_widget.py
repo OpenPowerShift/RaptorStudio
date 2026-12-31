@@ -34,7 +34,7 @@ from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
     period_axis, place_labels, ribbon_coverage, tick_text,
 )
-from raptor.api.insight.charts import ChartSpec, bubble_tip
+from raptor.api.insight.charts import ChartSpec, bubble_tip, downtime_words
 from raptor.gui.i18n import translate_source
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui import chart_i18n
@@ -1899,7 +1899,8 @@ class ChartWidget(QWidget):
             if fmt != "percent" and _number(row.get("share")):
                 amount += f" ({pct(float(row['share']))})"
             self._cell_text(painter, cell, cause, [str(row["name"]), amount])
-            what = str(spec.provenance.get("measure") or "system downtime")
+            what = str(spec.provenance.get("measure")
+                       or downtime_words(spec))
             labels = {**CAUSE_LABELS, **(spec.provenance.get("group_labels") or {})}
             if str(row.get("name")) != "Not in a hierarchy":
                 # a hierarchy gathered by Depth locates as a hierarchy
@@ -2039,7 +2040,7 @@ class ChartWidget(QWidget):
                                  chart_i18n.cause_label(cause))
             self._hit(rect, "hierarchy", str(row.get("name") or ""),
                       f"{row.get('name')}: {format_value(value, 'percent', 3)} of "
-                      "system downtime")
+                      f"{downtime_words(spec)}")
 
     def _scorecard_footer(self, painter: QPainter, row: dict, rect: QRectF,
                           height: float) -> None:

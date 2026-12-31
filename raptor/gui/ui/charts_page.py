@@ -26,7 +26,7 @@ import os
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt, QTimer, Signal
@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui import i18n
+from raptor.api import phase_scope as phase_scopes
 from raptor.api import run_needs
 from raptor.api.insight import (
     charts, cost_series, hierarchy as hier, ranking, timecharts,
@@ -77,6 +78,8 @@ class _Entry:
     missing: str = ""          # why it cannot be drawn ("" when it can)
     action: str = ""           # a button that fixes it, when there is one
     needs: tuple[str, ...] = ()  # run options the button turns on (run_needs keys)
+    #: `missing` over all phases, when only the phases chosen rule it out
+    whole_missing: str | None = None
 
 
 #: The heading above the groups that shows every group's cards on one page.
@@ -190,6 +193,8 @@ class ChartsPage(QWidget):
         self._build_errors: dict[str, str] = {}
         self._time_cache: dict[tuple[str, int, float], charts.ChartSpec] = {}
         self._inputs: dict[str, Any] = {}
+        #: ... as given, before `set_phase_scope` cuts them to some phases
+        self._given: dict[str, Any] = {}
         self._ao_runs: list[dict[str, Any]] = []
         self._cap_runs: list[dict[str, Any]] = []
         self._cost_runs: list[dict[str, Any]] = []
@@ -197,9 +202,9 @@ class ChartsPage(QWidget):
         self._wanted = "Run-to-run outcome"
         #: hierarchy id/name for the scope chip, or None for the system
         self._scope: int | str | None = None
-        #: "all" or "mission": the Phases control, kept across chart
-        #: switches and reset to "all" for a new result (`set_inputs`)
-        self._phase_scope = "all"
+        #: the phases drawn (`set_phase_scope`), and what they leave out
+        self._phase_scope = phase_scopes.ALL
+        self._scope_facts: dict[str, Any] | None = None
         #: follow the canvas level unless the user picked a scope by hand
         self._follow_canvas = True
         #: the canvas level, remembered even while Follow canvas is off
@@ -417,14 +422,6 @@ class ChartsPage(QWidget):
             "chart scope too")
         self.follow_button.toggled.connect(self._on_follow_toggled)
         bar.addWidget(self.follow_button)
-        self.phases_box = QComboBox()
-        self.phases_box.setObjectName("ChartPhases")
-        self.phases_box.setAccessibleName("Phases")
-        self.phases_box.addItem("Phases: All", "all")
-        self.phases_box.addItem("Phases: Mission only", "mission")
-        self.phases_box.currentIndexChanged.connect(self._on_phases_changed)
-        self.phases_box.hide()
-        bar.addWidget(self.phases_box)
         self.depth_box = QComboBox()
         self.depth_box.setAccessibleName("Hierarchy depth")
         self.depth_box.setToolTip(
@@ -832,68 +829,73 @@ class ChartsPage(QWidget):
             f"QToolButton#CompareChipClose:focus {{ border: 2px solid"
             f" {c['accent']}; }}")
 
-    # -- mission phases ---------------------------------------------------
+    # -- mission and non-mission phases -------------------------------------
 
-    def _set_phase_scope(self, scope: str) -> None:
+    def set_phase_scope(self, scope: str) -> None:
+        """Draw the charts over all phases, or the mission or the
+        non-mission phases alone (the Results dock's Phases control)."""
+        if scope == self._phase_scope:
+            return
         self._phase_scope = scope
-        self._show_phase_scope(scope)
-
-    def _show_phase_scope(self, scope: str) -> None:
-        """Show `scope` in the control without changing the choice."""
-        self.phases_box.blockSignals(True)
-        self.phases_box.setCurrentIndex(max(0, self.phases_box.findData(scope)))
-        self.phases_box.blockSignals(False)
-
-    def _on_phases_changed(self, _index: int) -> None:
-        self._phase_scope = str(self.phases_box.currentData() or "all")
+        self._inputs = self._scoped_inputs()
+        self._invalidate_chart_cache()
         self._rebuild()
 
-    def _mission_view(self, attribution: dict[str, Any] | None
-                      ) -> tuple[bool, str, dict[str, Any] | None]:
-        """The Phases control's state for `attribution`: (shown, why it is
-        unavailable for the whole result or "", the mission-only
-        attribution). `drivers.scoped` decides, as for `downtime_drivers`
-        and `run_chart`: hidden unless the run has a non-mission phase."""
-        if not attribution:
-            return False, "", None
+    def phase_scope(self) -> str:
+        return self._phase_scope
+
+    def _scoped_inputs(self) -> dict[str, Any]:
+        """The results the page was given, cut to the phases chosen: what a
+        run did not split is left out, so no chart can draw it as if it
+        were."""
+        given = self._given
+        self._scope_facts = None
+        if self._phase_scope == phase_scopes.ALL or not given:
+            return dict(given)
         from raptor.api.insight import drivers
-        try:
-            scoped = drivers.scoped(attribution, "mission")
-        except drivers.NoAttribution as exc:
-            # a run attributed before the mission view existed
-            text = str(exc)
-            return True, text[:1].upper() + text[1:] + ".", None
-        except ValueError:
-            return False, "", None       # no non-mission phase
-        if self._scope_row() is not None:
-            return True, i18n.tr("Mission only covers the whole system: set "
-                                 "Scope to System to use it."), None
-        return True, "", scoped
+        scope = self._phase_scope
+        out = {**given, "report_data": [], "periods": None, "per_run": [],
+               "attribution": None}
+        report = given.get("report_data") or []
+        compact = (report.compact_rows() if hasattr(report, "compact_rows")
+                   else None)
+        if compact is not None:
+            from raptor.api.run import _rd_to_dict
+            rows = [_rd_to_dict(rd) for rd in compact]
+        else:
+            rows = list(given.get("per_run") or [])
+        if phase_scopes.has_split(rows):
+            out["per_run"] = phase_scopes.scoped_rows(rows, scope)
+            self._scope_facts = phase_scopes.facts(rows, scope)
+        if given.get("attribution"):
+            try:
+                out["attribution"] = drivers.scoped(given["attribution"], scope)
+                self._scope_facts = out["attribution"]["phase_scope"]
+            except (ValueError, drivers.NoAttribution):
+                pass
+        if out["measure"] == "dependability" and scope != phase_scopes.MISSION:
+            out["measure"] = "availability"
+        return out
 
-    def _mission_attribution(self, attribution: dict[str, Any] | None
-                             ) -> dict[str, Any] | None:
-        """The mission-only attribution when Mission only is chosen and
-        this result can give it, else None."""
-        if self._phase_scope != "mission":
-            return None
-        return self._mission_view(attribution)[2]
+    def _in_phase_scope(self, entry: _Entry) -> _Entry:
+        """`entry` over the phases chosen: its chart says which phases it
+        covers, or the reason there is none stands in its place."""
+        # the nested map is drawn as the treemap or the sunburst
+        name = ("hierarchy-treemap" if entry.key == "hierarchy-map"
+                else entry.key)
+        reason = charts.phase_scope_reason(name)
+        if reason:
+            return _Entry(entry.key, entry.title, entry.group, None, reason,
+                          whole_missing=entry.missing)
+        build, found = entry.build, self._scope_facts
+        if entry.missing or build is None or found is None:
+            return entry
 
-    def _sync_phases(self, key: str) -> None:
-        shown, reason, _scoped = self._mission_view(self._inputs.get("attribution"))
-        self.phases_box.setVisible(shown)
-        if not reason and key and charts.mission_scope_reason(key):
-            reason = i18n.tr(charts.mission_scope_reason(key))
-        self.phases_box.setEnabled(shown and not reason)
-        # greyed out, the chart is drawn over every phase: say so, and keep
-        # the choice for the next chart that can take it
-        self._show_phase_scope(self._phase_scope if shown and not reason
-                               else "all")
-        tip = reason or i18n.tr(
-            "Phases: All counts every phase; Mission only leaves out the "
-            "time in non-mission phases, and the caption says how much "
-            "that was")
-        self.phases_box.setToolTip(tip)
-        self.phases_box.setAccessibleDescription(tip)
+        def scoped() -> charts.ChartSpec | None:
+            spec = build()
+            return (charts.with_scope_note(spec, found, entry.key)
+                    if spec is not None else None)
+        return replace(entry, build=scoped)
 
     def _on_depth_changed(self, _index: int) -> None:
         self._depth = int(self.depth_box.currentData() or 0)
@@ -1169,7 +1171,8 @@ class ChartsPage(QWidget):
         return list(self._selected)
 
     def _set_baseline(self) -> None:
-        attribution = self._inputs.get("attribution") or {}
+        # over all phases, as the chart that compares with it is
+        attribution = self._given.get("attribution") or {}
         if not attribution.get("hierarchies"):
             return
         self._baseline_rows = list(attribution["hierarchies"])
@@ -1236,11 +1239,7 @@ class ChartsPage(QWidget):
         no data yet says it is filling in, rather than offering to switch
         the option on and run again (the options are locked mid-run)."""
         before_run = str(self._inputs.get("run_id") or "")
-        if ((not per_run and attribution is None and partial is None)
-                or (before_run and run_id and run_id != before_run)):
-            # a cleared dock (a re-run) or another run: start from every phase
-            self._set_phase_scope("all")
-        self._inputs = {"per_run": per_run or [], "attribution": attribution,
+        self._given = {"per_run": per_run or [], "attribution": attribution,
                         "importance": importance, "report_data": report_data or [],
                         "periods": periods, "units": units, "run_id": run_id,
                         "target": target, "drivers": drivers, "measure": measure,
@@ -1249,6 +1248,7 @@ class ChartsPage(QWidget):
                         "model_phases": model_phases,
                         "currency": currency, "tags_changed": tags_changed,
                         "stats_start": stats_start}
+        self._inputs = self._scoped_inputs()
         # New result data: every cached spec describes the old inputs.
         self._invalidate_chart_cache()
         self._run_options = dict(run_options or {})
@@ -1809,7 +1809,9 @@ class ChartsPage(QWidget):
         add("hierarchy-scorecard", "Hierarchy scorecard", "By hierarchy",
             lambda: charts.hierarchy_scorecard(
                 attribution or {}, top=self._top("hierarchy-scorecard"),
-                depth=self._ranking_depth(), baseline=self._baseline_rows),
+                depth=self._ranking_depth(),
+                baseline=(self._baseline_rows
+                          if self._phase_scope == phase_scopes.ALL else None)),
             scope_reason or no_hier)
         add("hierarchy-pareto", "Hierarchy Pareto", "By hierarchy",
             lambda: charts.hierarchy_pareto(attribution or {}, self._scope,
@@ -1927,34 +1929,18 @@ class ChartsPage(QWidget):
                 "This result has no per-component failure counts."))
         a = source
         operational = None if row is not None else _operational(scalar_rows)
-        # Phases: Mission only redraws the charts `run_chart(scope="mission")`
-        # can, from the same mission-only attribution (`drivers.scoped`)
-        mission = self._mission_attribution(attribution)
-
-        def mission_or(key: str, build: Callable[..., charts.ChartSpec],
-                       build_mission: Callable[[dict[str, Any]], charts.ChartSpec]
-                       ) -> Callable[[], charts.ChartSpec]:
-            if mission is None or charts.mission_scope_refusal(key):
-                return build
-            return lambda: charts.with_mission_note(build_mission(mission), mission)
-
         for key, title, build, extra in (
                 ("downtime-pareto", "Who causes the downtime",
-                 mission_or("downtime-pareto", lambda: charts.downtime_pareto(
-                     a, top=self._top("downtime-pareto")),
-                     lambda m: charts.downtime_pareto(
-                         m, top=self._top("downtime-pareto"))), ""),
+                 lambda: charts.downtime_pareto(
+                     a, top=self._top("downtime-pareto")), ""),
                 ("downtime-waterfall", "Where availability is lost",
-                 mission_or("downtime-waterfall", lambda row=row: charts.downtime_waterfall(
+                 lambda row=row: charts.downtime_waterfall(
                      a, None if row is not None else operational,
                      scoped_target,
-                     ladder=None if row is not None else _ladder(scalar_rows)),
-                     lambda m: charts.mission_waterfall(m, scoped_target)), ""),
+                     ladder=None if row is not None else _ladder(scalar_rows)), ""),
                 ("downtime-treemap", "Downtime treemap",
-                 mission_or("downtime-treemap", lambda row=row: charts.downtime_treemap(
-                     a, depth=self._depth_value(), scope_row=row),
-                     lambda m: charts.downtime_treemap(
-                         m, depth=self._depth_value())), ""),
+                 lambda row=row: charts.downtime_treemap(
+                     a, depth=self._depth_value(), scope_row=row), ""),
                 ("phase-downtime", "Downtime by phase",
                  lambda: charts.phase_downtime(a),
                  scope_reason or phase_missing),
@@ -1974,10 +1960,8 @@ class ChartsPage(QWidget):
                 ("outage-histogram", "How long is an outage?",
                  lambda: charts.outage_histogram(a), scope_reason),
                 ("frequency-duration", "Frequent or long outages?",
-                 mission_or("frequency-duration", lambda: charts.frequency_duration(
-                     a, top=self._top("frequency-duration")),
-                     lambda m: charts.frequency_duration(
-                         m, top=self._top("frequency-duration"))), "")):
+                 lambda: charts.frequency_duration(
+                     a, top=self._top("frequency-duration")), "")):
             add(key, title, "Why it goes down", build, drivers_missing() or extra,
                 action if not attribution else "",
                 needs=() if attribution or action else ("attribution",))
@@ -2156,6 +2140,8 @@ class ChartsPage(QWidget):
                                             "hierarchy-anatomy")]
         if self._partial is not None:
             entries = [self._pending_entry(entry) for entry in entries]
+        if self._phase_scope != phase_scopes.ALL:
+            entries = [self._in_phase_scope(entry) for entry in entries]
         return entries
 
     def _option_on(self, key: str) -> bool:
@@ -2776,7 +2762,8 @@ class ChartsPage(QWidget):
         """True when every completed system run reports exactly 100 %
         availability. Scoped (hierarchy/tag) and partial views do not
         qualify: their numbers are not the whole system's final answer."""
-        if self._scope is not None or self._partial is not None:
+        if (self._scope is not None or self._partial is not None
+                or self._phase_scope != phase_scopes.ALL):
             return False
         rows = self._inputs.get("per_run") or []
         values = [row.get("availability") for row in rows]
@@ -3043,7 +3030,6 @@ class ChartsPage(QWidget):
         has_hier = self._has_hierarchies()
         self.scope_button.setVisible(has_hier)
         self.follow_button.setVisible(has_hier)
-        self._sync_phases(key)
         self._compare_applies = bool(
             has_hier and key in charts.MULTI_HIERARCHY_CHARTS
             # Cause only has no hierarchy column to compare
@@ -3374,7 +3360,7 @@ class ChartsPage(QWidget):
         value = value if value and 0.0 < value <= 1.0 else None
         if value == self.target:
             return
-        self._inputs["target"] = value
+        self._inputs["target"] = self._given["target"] = value
         self._time_cache.clear()
         self._invalidate_chart_cache()
         self._rebuild()
@@ -3476,10 +3462,16 @@ class ChartsPage(QWidget):
         return [e.title for e in self._entries.values()
                 if not available or not e.missing]
 
-    def missing_reason(self, key_or_title: str) -> str:
+    def missing_reason(self, key_or_title: str, *, whole_run: bool = False) -> str:
+        """Why a chart cannot be drawn, "" when it can. `whole_run`: over all
+        phases, whatever the page draws (the printed report)."""
         entry = next((e for e in self._entries.values()
                       if key_or_title in (e.key, e.title)), None)
-        return entry.missing if entry is not None else ""
+        if entry is None:
+            return ""
+        if whole_run and entry.whole_missing is not None:
+            return entry.whole_missing
+        return entry.missing
 
     # -- actions --------------------------------------------------------
 
