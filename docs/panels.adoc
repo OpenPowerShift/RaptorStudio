@@ -8,9 +8,10 @@ what is selected, the Data Tables show the model as rows, and the Results
 panel shows what a run produced.
 
 Panels can be docked, floated, tabbed together or hidden. RAPTOR Studio
-remembers their positions between sessions. *View ▸ Panels* shows or hides each
-one. *Arrange ▸ Layout ▸ Reset Layout* puts them back where they start (also
-in *Run a Command…*, *Ctrl+Shift+P*).
+remembers their positions between sessions. *Left*, *Right* and *Bottom* in
+*View ▸ Panels* each list the panels in that dock: click one to
+show or hide it. *View ▸ Panels ▸ Reset Panels* puts them back where they
+start. The table gives the list that each panel starts in.
 
 [[panel-index]]
 == Panel index
@@ -23,37 +24,37 @@ in *Run a Command…*, *Ctrl+Shift+P*).
 |Always open
 
 |<<panel-model-explorer,Model Explorer>> |The model's levels and elements, as a tree
-|*View ▸ Panels ▸ Explorer* (*Ctrl+Shift+E*)
+|*View ▸ Panels ▸ Left* (*Ctrl+Shift+E*)
 
 |<<panel-part-library,Part Library>> |Reusable part types and assemblies
-|*View ▸ Panels ▸ Library*
+|*View ▸ Panels ▸ Left* (*Ctrl+Shift+L*)
 
 |<<panel-inspector,Inspector>> |The selected element's data, in tabs
-|*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*)
+|*View ▸ Panels ▸ Right* (*Ctrl+Shift+I*)
 
 |<<panel-data-tables,Data Tables>> |The model as spreadsheet-style tables
-|*View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*)
+|*View ▸ Panels ▸ Bottom* (*Ctrl+Shift+D*)
 
 |<<panel-results,Results>> |The last run's summary, tables, charts, event log and report text
-|*View ▸ Panels ▸ Results* (*Ctrl+Shift+R*)
+|*View ▸ Panels ▸ Bottom* or *Results ▸ Show Results* (*Ctrl+Shift+R*)
 
 |<<panel-run,Run panel>> |The settings for the next run
-|*View ▸ Panels ▸ Run Panel*
+|*View ▸ Panels ▸ Bottom*
 
 |<<panel-advisor,Advisor>> |What looks wrong or unwise in the model
-|*View ▸ Panels ▸ Advisor*
+|*View ▸ Panels ▸ Right* (*Ctrl+Shift+A*)
 
 |<<panel-tags,Tags>> |Named labels applied to elements
-|*Data ▸ Tags…*
+|*View ▸ Panels ▸ Right* (*Ctrl+Shift+T*) or *Data ▸ Tags…*
 
 |<<panel-live-log,Live Log>> |The events of the run being stepped
-|*View ▸ Panels ▸ Live Log*
+|*View ▸ Panels ▸ Right*
 
 |<<panel-breakpoints,Breakpoints>> |The conditions that pause a stepped run
-|*Debug ▸ Breakpoints ▸ Breakpoints…*
+|*View ▸ Panels ▸ Left* (*Ctrl+Shift+B*) or *Debug ▸ Breakpoints ▸ Breakpoints*
 
 |<<panel-failure-effects,Failure Effects>> |The state of every element in Failure Effects View
-|*View ▸ Panels ▸ Failure Effects*
+|*View ▸ Panels ▸ Right*
 
 |<<panel-status-bar,Status bar>> |What the application is doing
 |Always at the bottom

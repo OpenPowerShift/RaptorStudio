@@ -23,7 +23,7 @@ display stay as they are, and the *Debug* tab comes forward when it stops.
 
 === Breakpoints and logpoints
 
-*Breakpoints…* opens the <<panel-breakpoints,Breakpoints panel>>. It has its
+*Breakpoints* opens the <<panel-breakpoints,Breakpoints panel>>. It has its
 own *Continue*, *Pause*, *Step* and *Next Time* buttons, a *Scope* that limits
 where any breakpoint can stop, and a *Watch* tab for expressions that are
 worked out at the paused position. A breakpoint that cannot fire is noted
@@ -212,7 +212,7 @@ block means that the phase stresses it less or more than usual.
 
 While the view is open, the *Failure Effects* panel gives the same state as a
 table, which follows every click. It is a tab beside the Inspector. *View ▸ Panels
-▸ Failure Effects* hides or shows it. A headline gives the system's colour and the
+▸ Right ▸ Failure Effects* hides or shows it. A headline gives the system's colour and the
 number of failures ("Red · 1 failed block"), and the rows are in groups:
 
 *System*:: The status, and the phase of a phased model.

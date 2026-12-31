@@ -94,7 +94,6 @@ current value).
 |Auto Layout |Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L) |Ctrl+L
 |Snap to Grid |Align dragged/placed items to the grid (new work only — opened files are never reshuffled) |
 |Lock Positions |Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model. |
-|Reset Layout |Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too |
 |Layout max series elements per band |Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: choose a band width that keeps the diagram readable instead of one very wide row. |number, now 0
 |Auto Layout spacing |Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it. |number, now 1
 |Layout direction |Auto Layout flow: left-to-right (default), right-to-left, top-to-bottom or bottom-to-top. |choice, now Left → right
@@ -280,7 +279,7 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Breakpoints… |Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model |
+|Breakpoints |Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model (Ctrl+Shift+B) |Ctrl+Shift+B
 |===
 
 [[ui-debug-step-settings]]
@@ -383,6 +382,7 @@ current value).
 |Hierarchy |Zoom to hierarchy: enter the selected hierarchy oval (like double-clicking it) |
 |Annotations |Show or hide every annotation (text, shapes, arrows) on the canvas. Hidden annotations stay in the model and are saved. |
 |Comments |Show or hide only the canvas notes that show an element's comment; other annotations stay. |
+|State Legend |Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it. |
 |===
 
 [[ui-view-panels]]
@@ -391,15 +391,10 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Explorer |Explorer (Ctrl+Shift+E) |Ctrl+Shift+E
-|Inspector |Inspector (Ctrl+Shift+I) |Ctrl+Shift+I
-|Library |Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer |
-|Failure Effects |Show the Failure Effects panel — the live system state, failures, effects and capacity while Failure Effects View is open |
-|Results |Results |
-|Run Panel |Show the Run panel — trials, termination, analyses and recording for the next run |
-|Live Log |Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector |
-|Advisor |Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it |
-|Data Tables |Show the Data Tables panel — every block/node in an editable grid (Ctrl+Shift+D) |Ctrl+Shift+D
+|Left |Choose which panels the left dock shows, or collapse it to a strip |
+|Right |Choose which panels the right dock shows, or collapse it to a strip |
+|Bottom |Choose which panels the bottom dock shows, or collapse it to its tabs |
+|Reset Panels |Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too |
 |===
 
 [[ui-view-appearance]]
@@ -410,7 +405,7 @@ current value).
 |Control |What it does |Shortcut / value
 |Dark Theme |Theme: Light. Click to switch to Dark. |
 |Focus |Dim everything except the selection (topology stays) |
-|Tag Colours |Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay |
+|Tag Colours |Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours |
 |Preferences… |Preferences: defaults for new models, working habits, advanced and developer options (Ctrl+,) |Ctrl+,
 |Link style |How links are drawn: straight, angled (short stubs, then a straight run) or right-angle. No block is ever moved. |choice, now Straight
 |Block labels |What the small lines under each block name show: the mean, the mean and standard deviation, the failure/repair rate, or nothing |choice, now Mean

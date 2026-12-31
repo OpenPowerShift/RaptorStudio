@@ -6,7 +6,7 @@ change many elements at once.
 [[panel-data-tables]]
 == The Data Tables panel
 
-*View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*) edits the model as
+*View ▸ Panels ▸ Bottom ▸ Data Tables* (*Ctrl+Shift+D*) edits the model as
 spreadsheets, one tab per element type or per section of the `.rbds` file.
 
 Only some cells are editable; invalid values are put back when you leave the cell.
@@ -56,7 +56,7 @@ and each tab shows its own empty-state note.
 [[data-tables]]
 == Columns and editing rules
 
-Open Data Tables from *View ▸ Panels ▸ Data Tables*. It shows the model as
+Open Data Tables from *View ▸ Panels ▸ Bottom ▸ Data Tables*. It shows the model as
 spreadsheets, one tab per element type or per section of the `.rbds` file.
 <<panel-data-tables>> lists every control. This section lists the columns and
 explains the editing rules.

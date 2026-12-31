@@ -95,17 +95,6 @@ Use it once a layout has been agreed for a report, so that a stray drag cannot s
 
 *See also:* <<cmd-model-auto-layout>>.
 
-[[cmd-view-reset-layout]]
-=== Reset Layout
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *Arrange ▸ Layout*
-Undo:: Not undoable. The saved panel layout is forgotten.
-
-Puts the *panels* back where they were when RAPTOR Studio first started: docked, open and at full size. The diagram does not change. Use it when a panel has disappeared or is off the screen.
-
-*See also:* <<panel-layout>>.
-
 [[group-arrange-order]]
 == Order
 

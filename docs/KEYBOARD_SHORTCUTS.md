@@ -85,7 +85,11 @@ Front* and *Bring Forward* disabled.
 | Shortcut | Action |
 |---|---|
 | Ctrl+Shift+E | Show or hide the Model Explorer |
+| Ctrl+Shift+L | Show or hide the Part Library |
+| Ctrl+Shift+B | Show or hide the Breakpoints |
 | Ctrl+Shift+I | Show or hide the Inspector |
+| Ctrl+Shift+A | Show or hide the Advisor |
+| Ctrl+Shift+T | Show or hide the Tags panel |
 | Ctrl+Shift+D | Show or hide the Data Tables |
 | Ctrl+Shift+H | Show the Undo History — the retained undo steps, with jump-to-step |
 | Ctrl+, | Preferences… |
@@ -177,8 +181,10 @@ The button letters are shown over the buttons themselves (a button that
 has none, such as a box or combo, is reached with Tab or the mouse). A
 command that is unavailable right now says so in the status bar rather
 than doing nothing. **Backspace** goes back from a tab's letters to the
-tab letters; Alt again, Esc or any other key hides the tips. The **Run**
-panel is under View ▸ Panels ▸ Run Panel.
+tab letters; Alt again, Esc or any other key hides the tips. On **View**,
+**L**, **R** and **B** open the lists of the left, right and bottom docks:
+the arrow keys move through a list and Space ticks a panel. The **Run**
+panel is under View ▸ Panels ▸ Bottom.
 
 ## Help
 | Shortcut | Action |

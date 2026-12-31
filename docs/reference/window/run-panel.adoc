@@ -5,7 +5,7 @@ The Run panel holds every setting that describes a run.
 [[panel-run]]
 == The Run panel and its controls
 
-*View ▸ Panels ▸ Run Panel*, or *Simulate ▸ Run Settings…*, opens the single
+*View ▸ Panels ▸ Bottom ▸ Run*, or *Simulate ▸ Run Settings…*, opens the single
 editor for everything that describes a run. The *Trials* and *Cores* fields on
 the Simulate ribbon, *Project Settings*, and *Preferences* show the same
 values read-only.
@@ -51,7 +51,7 @@ the settings affect a run.
 Every setting that describes a **run** is edited in the **Run** panel,
 tabbed alongside Results and Data Tables at the bottom of the window,
 raised automatically on the Simulate tab (and openable any time from
-*View ▸ Panels ▸ Run Panel*, or the Simulate tab's **Run Settings…**
+*View ▸ Panels ▸ Bottom ▸ Run*, or the Simulate tab's **Run Settings…**
 button).
 
 The Run panel is the single editor for trials, stop condition,

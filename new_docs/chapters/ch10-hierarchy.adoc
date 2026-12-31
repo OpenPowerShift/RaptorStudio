@@ -92,8 +92,8 @@ step.
 
 ==== Change the 12 converters
 
-. Select *View → Data Tables* (in the *Panels* group, or press
-  kbd:[Ctrl+Shift+D]).
+. Select *View → Bottom → Data Tables* (in the *Panels* group, or
+  press kbd:[Ctrl+Shift+D]).
 . Select the *Blocks* tab.
 . Tick *Whole model*. The table shows 88 blocks.
 . Tick *Edit all levels*.
