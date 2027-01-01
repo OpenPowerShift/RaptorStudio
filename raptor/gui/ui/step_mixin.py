@@ -124,6 +124,9 @@ class StepMixin(_Base):
         _step_status_text: str
         _foreground_run: Any
         _pause_action: Any
+        def _stop_bg_run(self) -> Any: ...
+        _step_pause_action: Any
+        def _toggle_bg_pause(self) -> None: ...
         def _track_paused_eta(self, paused: bool) -> None: ...
         def _update_readiness(self) -> None: ...
         def _on_step_terminate(self) -> None: ...
@@ -580,6 +583,7 @@ class StepMixin(_Base):
         panel.set_batch(ended=ended, recorded=run.event_logs is not None)
         if ended and run.event_logs is None:
             return          # the engine has let the last log go: keep the rows
+        panel.set_brief(not ended and not run.gate.delay)
         panel.update_session(session.finished_logs, logs, session.num_runs,
                              session.time)
         self._live_log_dock.setWindowTitle(
@@ -597,6 +601,7 @@ class StepMixin(_Base):
         self._step_continue_at_run_end = False
         self._step_session = session
         self._live_log_session_shown = shown
+        self._live_log_panel.set_brief(False)
         self._refresh_live_step_view(session, pump=False)
         self._step_status(session, tr("Paused — F9 resumes, Esc stops"))
         self._track_paused_eta(True)
@@ -608,12 +613,28 @@ class StepMixin(_Base):
         self._run_in_progress = True
         self._step_continue_at_run_end = False
         self._step_status_text = ""
-        self._pause_action.setText("Pause")
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.clear_stop()
         self._track_paused_eta(False)
         self._batch_pause_changed()
+
+    def _on_debug_pause(self) -> None:
+        """Pause on the Debug tab: a Continue, or the animated run."""
+        if self._foreground_run is not None:
+            self._toggle_bg_pause()
+        else:
+            self._stop_bg_run()
+
+    def _name_pause_buttons(self, *, over: bool = False) -> None:
+        """What the two Pause buttons do next to an animated run."""
+        run = self._foreground_run
+        if run is None:
+            return
+        held = (run.paused or run.pausing) and not over \
+            and self._step_continue_state is None
+        for action in (self._pause_action, self._step_pause_action):
+            action.setText("Resume" if held else "Pause")
 
     def _batch_pause_changed(self) -> None:
         self._sync_run_settings_lock(announce=False)

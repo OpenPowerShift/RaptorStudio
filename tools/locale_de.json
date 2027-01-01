@@ -6906,5 +6906,7 @@
   "Used when standby logic is engaged for this node.": "Wird verwendet, wenn die Standby-Logik für diesen Knoten eingeschaltet ist.",
   "Swap left and right": "Links und rechts tauschen",
   "⇄ or the Right arrow key: move it to the right dock": "⇄ oder Pfeiltaste rechts: in das rechte Dock verschieben",
-  "⇄ or the Left arrow key: move it to the left dock": "⇄ oder Pfeiltaste links: in das linke Dock verschieben"
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ oder Pfeiltaste links: in das linke Dock verschieben",
+  "Pause a running Continue, or an animated run, after the current event (Esc)": "Ein laufendes „Fortsetzen“ oder einen animierten Lauf nach dem aktuellen Ereignis anhalten (Esc)",
+  "Nothing is continuing and no animated run is going": "Es läuft weder „Fortsetzen“ noch ein animierter Lauf"
 }

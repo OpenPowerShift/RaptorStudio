@@ -959,10 +959,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_step_pause_action",
         text="Pause",
         icon="step_pause_icon:text",
-        tooltip=("Pause a running Continue after the current event; "
-                 "Continue resumes from there (Esc)"),
-        handler="_stop_bg_run",
-        enabled_when="continuing"),
+        tooltip=("Pause a running Continue, or an animated run, after the "
+                 "current event (Esc)"),
+        handler="_on_debug_pause",
+        enabled_when="can_debug_pause"),
     CommandSpec(
         id="sim.step_finish",
         attr="_step_finish_action",

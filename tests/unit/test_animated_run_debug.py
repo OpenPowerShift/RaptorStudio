@@ -341,3 +341,38 @@ def test_an_edit_while_paused_is_reverted(win, monkeypatch):
 
     _script(win, edit)
     _whole(win)
+
+
+def test_at_max_the_log_lists_the_newest_events_and_all_when_paused(win):
+    """A row for each of thousands of events held the window up."""
+    from raptor.gui.ui.live_log_panel import BRIEF_CAP
+    panel = win._live_log_panel
+    lines = [f"{i}.0\tBlock\tA{i}\tGreen\tx" for i in range(3000)]
+    panel.update_session([], lines[:10], 1, 1.0)
+    panel.set_brief(True)
+    panel.update_session([], lines[:2900], 1, 2.0)
+    assert panel.tree.topLevelItemCount() == BRIEF_CAP
+    panel.update_session([], lines, 1, 3.0)
+    assert panel.tree.topLevelItemCount() == BRIEF_CAP
+    assert "newest 200" in panel.status.text()
+    panel.set_brief(False)
+    assert panel.tree.topLevelItemCount() == 3000
+
+
+def test_the_debug_tabs_pause_holds_and_resumes_the_run(win):
+    """Resume is where the other debug controls are, not only on Simulate."""
+    seen = []
+
+    def script(run):
+        seen.append((win._step_pause_action.isEnabled(),
+                     win._step_pause_action.text()))
+        win._set_speed(None)
+        win._step_pause_action.trigger()
+
+    _watch = _During(win, script, lambda run: run.paused)
+    win._set_speed(0.05)
+    QTimer.singleShot(300, lambda: win._step_pause_action.trigger())
+    win._on_run()
+    assert seen == [(True, "Resume")]
+    assert win._step_pause_action.text() == "Pause"
+    _whole(win)

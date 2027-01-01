@@ -890,8 +890,8 @@
       <translation>Pausar</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>Pausar um Continuar em andamento após o evento atual; Continuar retoma a partir daí (Esc)</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>Pausar um Continuar em andamento, ou uma execução animada, após o evento atual (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19285,8 +19285,8 @@ fase</translation>
       <translation>Continuar nesta execução e em todas as seguintes até um ponto de interrupção ativo disparar (ou a última execução terminar), na mesma velocidade de Continuar. Continuar para no fim desta execução</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>Pausar um Continuar em andamento após o evento atual; Continuar retoma a partir daí (Esc)</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>Pausar um Continuar em andamento, ou uma execução animada, após o evento atual (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19867,6 +19867,10 @@ fase</translation>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
       <translation>Pausar interrompe um Continuar; nada está continuando</translation>
+    </message>
+    <message>
+      <source>Nothing is continuing and no animated run is going</source>
+      <translation>Nenhum Continuar e nenhuma execução animada em andamento</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>

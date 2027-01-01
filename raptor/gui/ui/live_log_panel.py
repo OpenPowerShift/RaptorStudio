@@ -28,6 +28,9 @@ from raptor.gui.resources.design_tokens import active_colour
 
 #: Most rows the tree holds for one run (the newest are kept).
 ROW_CAP = 5000
+#: ...and while an animated run goes at Max, when thousands of events pass
+#: between two pictures: making a row for each held the window up.
+BRIEF_CAP = 200
 #: Opacity of the "this step" tint over the row (0-255), so the State
 #: colouring and the alternating rows underneath stay readable.
 _HIGHLIGHT_ALPHA = 80
@@ -169,6 +172,7 @@ class LiveLogPanel(QWidget):
         self._shown = 0                          # run index on screen
         self._fed = 0                            # lines of `_shown` in tree
         self._highlighted: list[QTreeWidgetItem] = []
+        self._brief = False
         self._cut = 0                            # rows dropped from the top
         self._filter_rows: list[int] = []        # raw indices shown when filtered
         self._t = 0.0
@@ -253,6 +257,7 @@ class LiveLogPanel(QWidget):
         self._total = 0
         self._shown = 0
         self._fed = 0
+        self._brief = False
         self._cut = 0
         self._highlighted = []
         self._focus_row = None
@@ -296,6 +301,19 @@ class LiveLogPanel(QWidget):
             self.caption.setText(i18n.tr(
                 "Live event log. Recording of the Event Log is off, so only "
                 "the run in progress is listed."))
+
+    def set_brief(self, brief: bool) -> None:
+        """List only the newest events of the run in progress, or all again."""
+        if brief == self._brief:
+            return
+        self._brief = brief
+        if not brief and self._cut and self.following:
+            self._show_run(self._shown)
+
+    def _cap(self) -> int:
+        # A filter needs few rows, and a rebuild would read every line again.
+        return (BRIEF_CAP if self._brief and self.following
+                and not self._is_filtered() else ROW_CAP)
 
     @property
     def has_rows(self) -> bool:
@@ -477,7 +495,7 @@ class LiveLogPanel(QWidget):
             lines = self._lines_of(run)
             if not self._is_filtered():
                 self._filter_rows = []
-                start = max(0, len(lines) - ROW_CAP)
+                start = max(0, len(lines) - self._cap())
                 self._cut = start
                 self._fed = start
                 self._add_rows(lines[start:])
@@ -530,7 +548,7 @@ class LiveLogPanel(QWidget):
 
     def _trim(self, filtered: bool) -> None:
         """Keep the tree bounded: the session still holds every line."""
-        extra = self.tree.topLevelItemCount() - ROW_CAP
+        extra = self.tree.topLevelItemCount() - self._cap()
         if extra <= 0:
             return
         # Taking the current row makes the next one current. That is not the
@@ -563,7 +581,7 @@ class LiveLogPanel(QWidget):
         filtered = self._is_filtered()
         visible_new = (new if not filtered else
                        [ln for ln in new if self._line_matches(ln)])
-        if len(visible_new) >= ROW_CAP:
+        if len(visible_new) >= self._cap():
             # A long Continue: no row on screen now would stay.
             self._show_run(self.current_index)
             return

@@ -890,8 +890,8 @@
       <translation>Pause</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>Ein laufendes „Fortsetzen“ nach dem aktuellen Ereignis anhalten; „Fortsetzen“ macht dort weiter (Esc)</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>Ein laufendes „Fortsetzen“ oder einen animierten Lauf nach dem aktuellen Ereignis anhalten (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19285,8 +19285,8 @@ Phase</translation>
       <translation>Über diesen und alle weiteren Läufe fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der letzte Lauf endet), mit derselben Geschwindigkeit wie „Fortsetzen“. „Fortsetzen“ hält am Ende dieses Laufs an</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>Ein laufendes „Fortsetzen“ nach dem aktuellen Ereignis anhalten; „Fortsetzen“ macht dort weiter (Esc)</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>Ein laufendes „Fortsetzen“ oder einen animierten Lauf nach dem aktuellen Ereignis anhalten (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19867,6 +19867,10 @@ Phase</translation>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
       <translation>Pause hält ein Fortsetzen an; derzeit wird nichts fortgesetzt</translation>
+    </message>
+    <message>
+      <source>Nothing is continuing and no animated run is going</source>
+      <translation>Es läuft weder „Fortsetzen“ noch ein animierter Lauf</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>

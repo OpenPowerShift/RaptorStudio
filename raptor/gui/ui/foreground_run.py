@@ -40,6 +40,8 @@ class ForegroundRun:
     #: Longest time between two looks at the worker (seconds): how soon a
     #: speed change, a question or the end of the batch is noticed.
     POLL_INTERVAL = 1 / 30
+    #: seconds between two updates of the Live Log when nothing slows the run
+    LOG_INTERVAL_AT_MAX = 0.25
 
     def __init__(self, window: Any, *, num_runs: int, units: Any, live_view: bool,
                  report_data: Any, run_metadata: dict, ao_lines: Any,
@@ -198,11 +200,11 @@ class ForegroundRun:
         elif self.pausing:
             self.pausing = False
             self.gate.resume()
-            self.window._pause_action.setText("Pause")
+            self.window._name_pause_buttons()
         elif not self.stopping():
             self.pausing = True
             self.gate.pause()
-            self.window._pause_action.setText("Resume")
+            self.window._name_pause_buttons()
             self._pause_if_parked()
 
     def _pause_if_parked(self) -> None:
@@ -304,7 +306,7 @@ class ForegroundRun:
         thread.join()
         if self.paused:
             self._leave_pause()     # it ended while the debugger had it
-        self.window._pause_action.setText("Pause")
+        self.window._name_pause_buttons(over=True)
         if self._latest is not None and self.live_view \
                 and not self.close_window:
             self.window._show_batch_live_log(self, ended=True)
@@ -363,12 +365,15 @@ class ForegroundRun:
                                             self.num_runs)
 
     def _show_live_log(self) -> None:
-        """Bring the Live Log up to date, in at most a tenth of the time."""
+        """Bring the Live Log up to date, in at most a tenth of the time. At
+        Max nobody can read it as it goes, and its repaint comes on top."""
         started = time.monotonic()
         if started < self._log_due:
             return
         self.window._show_batch_live_log(self)
-        self._log_due = started + 10 * (time.monotonic() - started)
+        self._log_due = started + max(
+            10 * (time.monotonic() - started),
+            0.0 if self.gate.delay else self.LOG_INTERVAL_AT_MAX)
 
     def current_log(self) -> SoFar:
         """The run in hand's event log as it is now."""

@@ -890,8 +890,8 @@
       <translation>一時停止</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>実行中の「続行」を現在のイベントの後で一時停止します。「続行」でそこから再開します（Esc）</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>実行中の「続行」またはアニメーション実行を、現在のイベントの後で一時停止します (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19285,8 +19285,8 @@ phase</source>
       <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで、「続行」と同じ速度で続行します。「続行」はこの実行の終わりで停止します</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>実行中の「続行」を現在のイベントの後で一時停止します。「続行」でそこから再開します（Esc）</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>実行中の「続行」またはアニメーション実行を、現在のイベントの後で一時停止します (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19867,6 +19867,10 @@ phase</source>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
       <translation>「一時停止」は「続行」を止めるものです。続行中のものはありません</translation>
+    </message>
+    <message>
+      <source>Nothing is continuing and no animated run is going</source>
+      <translation>「続行」もアニメーション実行も行われていません</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>

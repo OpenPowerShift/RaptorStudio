@@ -30,7 +30,9 @@ stepped.
 
 The newest step's rows are tinted and bold, and the newest row is kept in
 view. The list holds the newest 5,000 rows of a run and says when it is
-dropping older rows; the full log is in the Results Event Log when the run ends.
+dropping older rows. While an animated run goes at *Max*, it holds only the
+newest 200 rows; pause the run to see the others. The full log is in the
+Results Event Log when the run ends.
 
 With no stepped or animated run, the panel is empty. It does not show a finished run
 unless you choose that run in the selector.

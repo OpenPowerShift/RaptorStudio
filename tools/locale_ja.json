@@ -7005,5 +7005,7 @@
   "Used when standby logic is engaged for this node.": "このノードで待機ロジックが有効なときに使われます。",
   "Swap left and right": "左右を入れ替え",
   "⇄ or the Right arrow key: move it to the right dock": "⇄ または右矢印キー: 右のドックへ移動",
-  "⇄ or the Left arrow key: move it to the left dock": "⇄ または左矢印キー: 左のドックへ移動"
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ または左矢印キー: 左のドックへ移動",
+  "Pause a running Continue, or an animated run, after the current event (Esc)": "実行中の「続行」またはアニメーション実行を、現在のイベントの後で一時停止します (Esc)",
+  "Nothing is continuing and no animated run is going": "「続行」もアニメーション実行も行われていません"
 }

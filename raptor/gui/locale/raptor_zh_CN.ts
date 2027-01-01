@@ -890,8 +890,8 @@
       <translation>暂停</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>在当前事件之后暂停正在进行的“继续”；“继续”从该处恢复（Esc）</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>在当前事件之后暂停正在进行的“继续”或动画运行 (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19285,8 +19285,8 @@ k</translation>
       <translation>在本次运行及之后所有运行中以与“继续”相同的速度继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>在当前事件之后暂停正在进行的“继续”；“继续”从该处恢复（Esc）</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>在当前事件之后暂停正在进行的“继续”或动画运行 (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -19867,6 +19867,10 @@ k</translation>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
       <translation>“暂停”用于停止“继续”；当前没有正在继续的运行</translation>
+    </message>
+    <message>
+      <source>Nothing is continuing and no animated run is going</source>
+      <translation>当前没有正在进行的“继续”或动画运行</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>

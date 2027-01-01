@@ -964,6 +964,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if only is None:
             self._applied_command_state = state
         self._commands.refresh(state, only=only)
+        self._name_pause_buttons()
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.set_read_only(state.run != "idle" and not state.can_step)

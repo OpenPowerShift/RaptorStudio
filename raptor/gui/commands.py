@@ -186,6 +186,9 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
         (s.stepping and (s.run == "idle" or s.continuing)) or s.finishing),
     # Pause (Debug tab): only a Continue can be paused.
     "continuing": lambda s: s.model_open and s.continuing,
+    # ...or an animated run, which it also resumes.
+    "can_debug_pause": lambda s: s.model_open and (
+        s.continuing or s.animated_run),
     # The Live Log holds the event list of a stepped or animated run;
     # without one the action is unavailable with a reason rather than a
     # dead checkbox.
@@ -332,6 +335,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         _NOT_FOR_AN_ANIMATED_RUN if s.animated_run else
         "nothing is being stepped — press Step (Debug tab) first"),
     "continuing": "Pause stops a Continue; nothing is continuing",
+    "can_debug_pause": "Nothing is continuing and no animated run is going",
     "background_run": lambda s: (
         "Continue is running — select Pause to pause it"
         if s.continuing else

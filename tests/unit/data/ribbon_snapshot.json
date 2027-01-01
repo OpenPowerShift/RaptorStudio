@@ -1869,7 +1869,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Pause",
-   "tooltip": "Pause a running Continue after the current event; Continue resumes from there (Esc)\n\nUnavailable: Pause stops a Continue; nothing is continuing."
+   "tooltip": "Pause a running Continue, or an animated run, after the current event (Esc)\n\nUnavailable: Nothing is continuing and no animated run is going."
   },
   "_stop_run_action": {
    "checkable": false,
