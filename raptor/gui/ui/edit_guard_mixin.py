@@ -300,7 +300,8 @@ class EditGuardMixin(_Base):
             getattr(self, "_importance_running", False)
             or (getattr(self, "_bg_state", None) or {}).get("phase")
             == "importance")
-        stepped = getattr(self, "_step_session", None) is not None
+        stepped = (getattr(self, "_step_session", None) is not None
+                   and getattr(self, "_foreground_run", None) is None)
         try:
             stack = getattr(self._diagram_dock.view, "_stack", None)
             target = getattr(self, "_edit_guard_stack_target", None)

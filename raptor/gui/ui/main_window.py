@@ -787,7 +787,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         end is how a control ends up disabled forever after a run that
         ended oddly."""
         model_open = self._rbd is not None
-        if not getattr(self, "_run_in_progress", False):
+        # A paused animated run is a run, though the debugger has it.
+        animated = getattr(self, "_foreground_run", None)
+        if not getattr(self, "_run_in_progress", False) and animated is None:
             run = "idle"
         elif getattr(self, "_bg_poll", None) is not None \
                 and self._bg_poll.isActive():
@@ -848,6 +850,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                         or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
             stepping=getattr(self, "_step_session", None) is not None,
+            animated_run=animated is not None and not animated.stopping(),
+            batch_paused=animated is not None and animated.paused,
+            live_log=self._live_log_panel.has_rows
+            if hasattr(self, "_live_log_panel") else False,
             finishing=(getattr(self, "_step_finalize_state", None) or {}
                        ).get("kind") == "finish",
             has_results=bool(getattr(self, "_results", None)
@@ -960,7 +966,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._commands.refresh(state, only=only)
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
-            panel.set_read_only(state.run != "idle")
+            panel.set_read_only(state.run != "idle" and not state.can_step)
             panel.set_transport_state(
                 can_continue=(self._step_continue_action.isEnabled()
                               if hasattr(self, "_step_continue_action")
@@ -2058,17 +2064,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # run that is really going has anything to pause or stop (Esc used
         # to say "stop requested" with nothing running, and it stayed).
         running = (bool(bg_state and not bg_state.get("done"))
+                   or getattr(self, "_foreground_run", None) is not None
                    or getattr(self, "_run_in_progress", False))
         action = getattr(self, "_run_action", None)
         return running and action is not None and not action.isEnabled()
 
     def _handle_escape(self) -> bool:
         """Esc routing: first press pauses, second stops. Returns True
-        when consumed. During a run: background runs pause on the first
-        Esc and stop on the second (only the background path has a pause
-        concept -- a synchronous run's `_sync_stop` is a one-way abort,
-        so Esc stops directly); a Continue pauses, and a paused stepped
-        session is left alone. With no run
+        when consumed. During a run: background and animated runs pause on
+        the first Esc and stop on the second; a Continue pauses, and a
+        paused stepped session is left alone. With no run
         active: False -- the focused widget's own Esc semantics (canvas
         tool-cancel, annotation-edit exit) take over via the re-dispatch;
         a stepped session is left alone (Terminate ends it)."""
@@ -2097,6 +2102,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                         "Pause/Resume to continue)")
             elif getattr(self, "_step_continue_state", None) is not None:
                 self._stop_bg_run()         # says that Continue pauses
+            elif self._foreground_run is not None \
+                    and not self._foreground_run.paused \
+                    and not self._foreground_run.pausing \
+                    and not self._foreground_run.stopping():
+                self._toggle_bg_pause()
             else:
                 self._stop_bg_run()
                 self._statusbar.showMessage("Escape — stop requested", 6000)
@@ -3085,7 +3095,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             i18n.translate_widgets(box)
             box.exec()
             return True
-        if not getattr(self, "_run_in_progress", False):
+        if not getattr(self, "_run_in_progress", False) \
+                and getattr(self, "_foreground_run", None) is None:
             return False
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
@@ -3430,6 +3441,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         Finish/Terminate are about to present."""
         if getattr(self, "_step_session", None) is None:
             return False
+        run = getattr(self, "_foreground_run", None)
+        if run is not None and run.paused:
+            # The session is the animated run itself, so that ends too.
+            run.request_stop()
+            return True
         self._step_session = None
         if clear_sink:
             self._step_sink = []
@@ -4565,7 +4581,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 "Wait for the export to finish before closing", 6000)
             event.ignore()
             return
-        if getattr(self, "_run_in_progress", False) and \
+        if (getattr(self, "_run_in_progress", False)
+                or self._foreground_run is not None) and \
                 not self._stop_run_for_close():
             event.ignore()
             return
@@ -4618,12 +4635,19 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         """Closing during a run. A background run works on its own copy of
         the model in a worker thread: ask, stop it, wait for the worker,
         then let the close go on. An animated run works in a worker too, but
-        `_run_simulation` is still on this thread's stack, waiting to show
-        its results in this window, so it has to be stopped first; say so
-        plainly. Closing used to be refused with only a status-bar
-        note, which read as the window ignoring the click (and in Qt 6 it
-        also cancels Quit)."""
+        `_run_simulation` is still on this thread's stack: it closes the
+        window itself as soon as the run has stopped."""
         from raptor.gui.ui.dialogs import question_box
+        run = self._foreground_run
+        if run is not None:
+            if question_box(self, "Simulation running",
+                            "A simulation is in progress. Stop it and close? "
+                            "Its results so far are not kept.",
+                            yes_text="Stop and close",
+                            no_text="Keep running"):
+                run.close_window = self._sync_stop = True
+                run.request_stop()
+            return False
         if getattr(self, "_step_continue_state", None) is not None:
             # Pause, do not discard: the unsaved-changes prompt may still
             # be cancelled, and the user should get the stepped position
@@ -4647,13 +4671,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._discard_step_finalize()
             self._wait_step_finalize(15.0)
             return True
-        bg_state = getattr(self, "_bg_state", None) or {}
-        if not bg_state or bg_state.get("done"):
-            msgbox.information(
-                self, "Simulation running",
-                "An animated run is in progress. Stop it (Simulate > Stop, "
-                "or Esc), then close.")
-            return False
         if not question_box(self, "Simulation running",
                             "A simulation is running in the background. "
                             "Stop it and close? Its results so far are not "

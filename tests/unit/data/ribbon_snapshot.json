@@ -565,7 +565,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "End Now",
-   "tooltip": "End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results.\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
+   "tooltip": "End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results.\n\nUnavailable: no run is in progress \u2014 press Run first."
   },
   "_explorer_toggle_action": {
    "checkable": true,
@@ -1077,7 +1077,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Live Log",
-   "tooltip": "Show the Live Log \u2014 the stepped simulation's event list, tabbed beside the Inspector.\n\nUnavailable: start a stepped simulation (Debug \u25b8 Step) to use the Live Log."
+   "tooltip": "Show the Live Log \u2014 the event list of a stepped or animated run, tabbed beside the Inspector.\n\nUnavailable: step a run (Debug \u25b8 Step), or run with Animate on, to use the Live Log."
   },
   "_live_sim_action": {
    "checkable": true,
@@ -1235,7 +1235,7 @@
     "F9"
    ],
    "text": "Pause",
-   "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
+   "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run first."
   },
   "_pdf_manual_action": {
    "checkable": false,

@@ -312,6 +312,11 @@ class StepTerminateMixin(_Base):
         if self._step_session is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None:
             return
+        batch = getattr(self, "_foreground_run", None)
+        if batch is not None:
+            # An animated run, stepped to its end: the batch finishes it.
+            batch.toggle_pause()
+            return
         session = self._step_session
         # Read on the GUI thread before the worker owns the session. The
         # manifest says how many runs the numbers on screen come from.

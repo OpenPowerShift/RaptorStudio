@@ -353,7 +353,8 @@ class RibbonBuilders(_Base):
         from raptor.gui import cores
         animate = bool(getattr(self, "_live_sim_action", None)
                        and self._live_sim_action.isChecked())
-        running = bool(getattr(self, "_run_in_progress", False))
+        running = bool(getattr(self, "_run_in_progress", False)
+                       or getattr(self, "_foreground_run", None) is not None)
         state = getattr(self, "_bg_state", None)
         # A multi-core background batch can be told to use fewer cores (or
         # more again, up to what it started with) while it runs.

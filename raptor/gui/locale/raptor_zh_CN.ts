@@ -1398,8 +1398,8 @@
       <translation>实时日志</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>显示实时日志 — 单步仿真的事件列表，以选项卡形式位于检查器旁</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>显示实时日志——单步或动画运行的事件列表，位于检查器旁的选项卡</translation>
     </message>
     <message>
       <source>Advisor</source>
@@ -6925,12 +6925,12 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
-      <source>Animating at Max — Esc stops</source>
-      <translation>最大速度动画显示 — Esc 停止</translation>
+      <source>Animating at Max — Esc pauses</source>
+      <translation>最大速度动画显示 — Esc 暂停</translation>
     </message>
     <message>
-      <source>Animating at {speed} ev/s — Esc stops</source>
-      <translation>以 {speed} 事件/秒动画显示 — Esc 停止</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>以 {speed} 事件/秒动画显示 — Esc 暂停</translation>
     </message>
     <message>
       <source>Group name</source>
@@ -8603,16 +8603,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>显示：</translation>
     </message>
     <message>
-      <source> (finished)</source>
-      <translation>（已完成）</translation>
-    </message>
-    <message>
       <source> (stepping)</source>
       <translation>（单步执行中）</translation>
     </message>
     <message>
+      <source>Live event log. Recording of the Event Log is off, so only the run in progress is listed.</source>
+      <translation>实时事件日志。事件日志记录已关闭，因此只列出正在进行的运行。</translation>
+    </message>
+    <message>
       <source>Run {number} of {total}</source>
       <translation>第 {number} 次运行，共 {total} 次</translation>
+    </message>
+    <message>
+      <source> (finished)</source>
+      <translation>（已完成）</translation>
+    </message>
+    <message>
+      <source> (running)</source>
+      <translation>（运行中）</translation>
     </message>
     <message>
       <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
@@ -8811,16 +8819,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>关闭前请等待导出完成</translation>
     </message>
     <message>
-      <source>Stopping Continue — pausing before close…</source>
-      <translation>正在停止“继续” — 关闭前暂停…</translation>
-    </message>
-    <message>
       <source>Simulation running</source>
       <translation>仿真正在运行</translation>
     </message>
     <message>
-      <source>An animated run is in progress. Stop it (Simulate &gt; Stop, or Esc), then close.</source>
-      <translation>动画运行正在进行。请先停止（仿真 &gt; 停止，或按 Esc），然后关闭。</translation>
+      <source>A simulation is in progress. Stop it and close? Its results so far are not kept.</source>
+      <translation>仿真正在进行。是否停止并关闭？目前的结果不会保留。</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>正在停止“继续” — 关闭前暂停…</translation>
     </message>
     <message>
       <source>A simulation is running in the background. Stop it and close? Its results so far are not kept.</source>
@@ -11005,8 +11013,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>在已完成的运行中，完全正常 / 降级 / 完全停机的时间平均百分比</translation>
     </message>
     <message>
+      <source>Paused — F9 resumes, Esc stops</source>
+      <translation>已暂停 — F9 继续，Esc 停止</translation>
+    </message>
+    <message>
       <source>Continuing — select Pause to pause</source>
       <translation>正在继续——选择“暂停”可暂停</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run</source>
+      <translation>运行 {run} 已完成——正在单步执行下一次运行</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>第 {run} 次运行已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>run {run} of {runs}</source>
@@ -11027,10 +11047,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Continue Failed</source>
       <translation>“继续”失败</translation>
-    </message>
-    <message>
-      <source>Animating at {speed} ev/s — Esc pauses</source>
-      <translation>以 {speed} 事件/秒动画显示 — Esc 暂停</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -11087,10 +11103,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Paused — select Continue to resume</source>
       <translation>已暂停——选择“继续”以恢复</translation>
-    </message>
-    <message>
-      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>第 {run} 次运行已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -19601,8 +19613,8 @@ k</translation>
       <translation>显示断点面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>显示实时日志 — 单步仿真的事件列表，以选项卡形式位于检查器旁</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>显示实时日志——单步或动画运行的事件列表，位于检查器旁的选项卡</translation>
     </message>
     <message>
       <source>Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it</source>
@@ -19801,6 +19813,10 @@ k</translation>
       <translation>支持</translation>
     </message>
     <message>
+      <source>this is an animated run — Resume (F9) goes on with it and Stop ends it</source>
+      <translation>这是动画运行——“继续”(F9) 使其继续，“停止”将其结束</translation>
+    </message>
+    <message>
       <source>this model has not been saved yet — use Save As</source>
       <translation>此模型尚未保存 — 请使用“另存为”</translation>
     </message>
@@ -19813,12 +19829,8 @@ k</translation>
       <translation>当前没有正在进行的运行</translation>
     </message>
     <message>
-      <source>start a stepped simulation (Debug ▸ Step) to use the Live Log</source>
-      <translation>请启动单步仿真（调试 ▸ 单步）以使用实时日志</translation>
-    </message>
-    <message>
-      <source>nothing is being stepped — press Step (Debug tab) first</source>
-      <translation>当前没有单步运行 — 请先按“单步”（“调试”选项卡）</translation>
+      <source>step a run (Debug ▸ Step), or run with Animate on, to use the Live Log</source>
+      <translation>要使用实时日志，请单步运行（调试 ▸ 单步），或打开动画后运行</translation>
     </message>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
@@ -19833,12 +19845,12 @@ k</translation>
       <translation>“仿真”选项卡中的运行面板已打开</translation>
     </message>
     <message>
-      <source>Continue is already running — select Pause to pause it</source>
-      <translation>“继续”已在进行 — 选择“暂停”可将其暂停</translation>
+      <source>a run is in progress — pause it (F9) or stop it first</source>
+      <translation>运行正在进行——请先暂停 (F9) 或停止</translation>
     </message>
     <message>
-      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
-      <translation>有打开的单步会话 — 请先完成、终止或重新开始该会话</translation>
+      <source>Continue is already running — select Pause to pause it</source>
+      <translation>“继续”已在进行 — 选择“暂停”可将其暂停</translation>
     </message>
     <message>
       <source>the model has no phases</source>
@@ -19847,6 +19859,10 @@ k</translation>
     <message>
       <source>Continue is running — select Pause to pause it</source>
       <translation>“继续”正在进行 — 选择“暂停”可将其暂停</translation>
+    </message>
+    <message>
+      <source>nothing is being stepped — press Step (Debug tab) first</source>
+      <translation>当前没有单步运行 — 请先按“单步”（“调试”选项卡）</translation>
     </message>
     <message>
       <source>select at least one element first</source>
@@ -19889,12 +19905,20 @@ k</translation>
       <translation>.rbd 格式无法保存版本 — 请另存为 .rbds 或 .rbdz</translation>
     </message>
     <message>
-      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
-      <translation>以“动画”开启方式启动的运行无法暂停或立即结束 — 请使用“停止”，已完成的运行会保留</translation>
+      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
+      <translation>有打开的单步会话 — 请先完成、终止或重新开始该会话</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>当前没有正在进行的运行 — 请按“运行”（关闭“动画”时在后台运行，可在后台暂停）</translation>
+      <source>a run started with Animate on cannot be ended at once — use Stop, which keeps the finished runs</source>
+      <translation>打开动画启动的运行不能立即结束——请使用“停止”，它会保留已完成的运行</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run first</source>
+      <translation>没有正在进行的运行——请先按“运行”</translation>
+    </message>
+    <message>
+      <source>the run is ending</source>
+      <translation>运行正在结束</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

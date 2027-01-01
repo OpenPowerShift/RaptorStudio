@@ -100,6 +100,12 @@ class AppState:
     bg_parallel: bool = False
     #: A stepped session is open (Terminate / Finish / Restart act on it).
     stepping: bool = False
+    #: An animated run is in progress (and not being stopped), and whether
+    #: it is paused: the stepping commands then act on that run.
+    animated_run: bool = False
+    batch_paused: bool = False
+    #: The Live Log lists a run, which may have ended.
+    live_log: bool = False
     #: Finish is running the stepped session's remaining runs (the session
     #: itself has ended; Terminate stops the Finish).
     finishing: bool = False
@@ -116,6 +122,11 @@ class AppState:
     #: The Simulate ribbon page is the one being shown; its Run panel is
     #: already on screen, so "Run Settings…" has nothing to open.
     run_page: bool = False
+
+    @property
+    def can_step(self) -> bool:
+        return (_can_simulate(self)
+                or (self.batch_paused and self.valid and not self.continuing))
 
 
 def _idle_and_valid(s: AppState) -> bool:
@@ -138,16 +149,15 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # them, so Save Version sends the user to Save As instead.
     "can_save_version": lambda s: (
         s.model_open and s.has_file and s.file_format in (".rbds", ".rbdz")),
-    # Start a batch, step, run to a time, fail/repair a block ...: anything
-    # that begins or advances a simulation. Needs a valid model and NO run
-    # already in progress.
-    "can_simulate": _can_simulate,
+    # Step, run to a time ...: whatever begins or advances a stepped run.
+    # Needs a valid model and no run in progress, or a paused animated one.
+    "can_simulate": lambda s: s.can_step,
     # Continue needs a target: without a breakpoint it would be a second
     # Finish. It runs only while idle, like Step.
-    "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
+    "can_continue_step": lambda s: s.can_step and s.breakpoint_selected,
     # Limits make Continue useful without a breakpoint: it then advances to
     # the first limit or the run end.
-    "can_continue_limits": _can_simulate,
+    "can_continue_limits": lambda s: s.can_step,
     # Start a NEW batch while a stepped session is open. Step/Next Time
     # stay available to advance that session; Run/Sweep/Compare would
     # silently discard it.
@@ -157,27 +167,29 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     "can_fev": _idle_and_valid,
     "fev_active": lambda s: s.model_open and s.fev_active,
     "fev_phased": lambda s: s.model_open and s.fev_active and s.fev_phased,
-    # Stop works on any run (the synchronous batch checks a flag between
-    # runs); Pause and Jump exist only for a background run.
+    # Stop and Pause work on any run.
     "run_active": lambda s: s.run != "idle",
     # Open / New: replace the model, so not while a run is reading it.
     "not_running": lambda s: s.run == "idle",
     # Close: needs a model, and not while a run is reading it.
     "can_close": lambda s: s.model_open and s.run == "idle",
     "background_run": lambda s: s.run == "background",
+    "can_pause": lambda s: s.run == "background" or s.animated_run,
     # Terminate / Finish / Restart: they end or restart a stepped session,
     # so they need one (they were enabled with none, and did nothing).
     "stepping": lambda s: s.model_open and s.stepping and s.run == "idle",
     # Terminate: whenever a debug run is open -- paused, Continuing (it
     # pauses first) or Finishing (it stops the Finish, keeping the runs
     # already done).
-    "can_terminate": lambda s: s.model_open and (
+    # A paused animated run is not theirs: Resume and Stop end that pause.
+    "can_terminate": lambda s: s.model_open and not s.animated_run and (
         (s.stepping and (s.run == "idle" or s.continuing)) or s.finishing),
     # Pause (Debug tab): only a Continue can be paused.
     "continuing": lambda s: s.model_open and s.continuing,
-    # The Live Log holds a stepped session's event list; without one the
-    # action is unavailable with a reason rather than a dead checkbox.
-    "live_session": lambda s: s.model_open and s.stepping,
+    # The Live Log holds the event list of a stepped or animated run;
+    # without one the action is unavailable with a reason rather than a
+    # dead checkbox.
+    "live_session": lambda s: s.model_open and (s.stepping or s.live_log),
     # Jump: the next run of a stepped session, or skip a run of a background batch.
     "jump_available": lambda s: ((s.run == "background" and not s.bg_parallel)
                                  or (s.step_next_run and not s.continuing)),
@@ -232,6 +244,8 @@ def _too_deep(s: AppState) -> str:
 def _why_cannot_simulate(s: AppState) -> str:
     if not s.model_open:
         return "open or create a model first"
+    if s.animated_run and not s.batch_paused:
+        return "a run is in progress — pause it (F9) or stop it first"
     if s.run != "idle":
         return "a run is in progress — stop it first"
     return "the model has errors — see the ✗ badge in the status bar"
@@ -269,6 +283,9 @@ def _why_cannot_fev(s: AppState) -> str:
     return "the model has errors — see the ✗ badge in the status bar"
 
 
+_NOT_FOR_AN_ANIMATED_RUN = (
+    "this is an animated run — Resume (F9) goes on with it and Stop ends it")
+
 #: predicate -> the reason shown after "Unavailable:" in the tooltip of a
 #: command whose predicate is false. A callable gets the state, for rules
 #: that can fail for more than one reason. A spec's own `unmet` wins.
@@ -284,7 +301,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
     "can_continue_step": lambda s: (
         "Continue is already running — select Pause to pause it"
         if s.continuing else
-        _why_cannot_simulate(s) if not _can_simulate(s) else
+        _why_cannot_simulate(s) if not s.can_step else
         "add a breakpoint in Debug ▸ Breakpoints first"
         if not s.breakpoints_defined else
         "breakpoints are switched off — tick Breakpoints active"
@@ -294,6 +311,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "Continue is already running — select Pause to pause it"
         if s.continuing else _why_cannot_simulate(s)),
     "can_start_batch": lambda s: (
+        "a run is in progress — stop it first" if s.animated_run else
         _why_cannot_simulate(s) if not _can_simulate(s) else
         "a stepped session is open — Finish, Terminate or Restart it first"),
     "can_fev": _why_cannot_fev,
@@ -307,19 +325,25 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "a run is in progress — stop it first"),
     "stepping": lambda s: (
         "Continue is running — select Pause to pause it"
-        if s.continuing else
+        if s.continuing else _NOT_FOR_AN_ANIMATED_RUN if s.animated_run else
         "nothing is being stepped — press Step (Debug tab) first"),
-    "live_session": "start a stepped simulation (Debug ▸ Step) to use the Live Log",
-    "can_terminate": "nothing is being stepped — press Step (Debug tab) first",
+    "live_session": "step a run (Debug ▸ Step), or run with Animate on, to use the Live Log",
+    "can_terminate": lambda s: (
+        _NOT_FOR_AN_ANIMATED_RUN if s.animated_run else
+        "nothing is being stepped — press Step (Debug tab) first"),
     "continuing": "Pause stops a Continue; nothing is continuing",
     "background_run": lambda s: (
         "Continue is running — select Pause to pause it"
         if s.continuing else
-        "a run started with Animate on cannot be paused or ended at once — "
+        "a run started with Animate on cannot be ended at once — "
         "use Stop, which keeps the finished runs"
         if s.run == "sync" else
-        "no run is in progress — press Run (with Animate off "
-        "it runs in the background, where it can be paused)"),
+        "no run is in progress — press Run first"),
+    "can_pause": lambda s: (
+        "Continue is running — select Pause to pause it"
+        if s.continuing else
+        "the run is ending" if s.run == "sync" else
+        "no run is in progress — press Run first"),
     "jump_available": lambda s: (
         "Continue is running — select Pause to pause it"
         if s.continuing else

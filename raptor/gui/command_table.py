@@ -1147,7 +1147,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Pause or resume the run (F9; Esc also pauses, Esc again stops)",
         handler="_toggle_bg_pause",
         shortcut="F9",
-        enabled_when="background_run"),
+        enabled_when="can_pause"),
     CommandSpec(
         id="sim.stop_run",
         attr="_stop_run_action",
@@ -1666,8 +1666,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Live Log",
         icon="log_icon:text",
         tooltip=(
-            "Show the Live Log — the stepped simulation's event list, "
-            "tabbed beside the Inspector"),
+            "Show the Live Log — the event list of a stepped or animated "
+            "run, tabbed beside the Inspector"),
         checkable=True,
         enabled=False,
         enabled_when="live_session"),

@@ -1398,8 +1398,8 @@
       <translation>ライブログ</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>ライブログを表示します。ステップ実行シミュレーションのイベント一覧を、インスペクタの横のタブに表示します</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>ライブログを表示 — ステップ実行またはアニメーション実行のイベント一覧（インスペクターの隣のタブ）</translation>
     </message>
     <message>
       <source>Advisor</source>
@@ -6925,12 +6925,12 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>ズームを %1% に設定しました</translation>
     </message>
     <message>
-      <source>Animating at Max — Esc stops</source>
-      <translation>最大速度でアニメーション中 — Esc で停止</translation>
+      <source>Animating at Max — Esc pauses</source>
+      <translation>最大速度でアニメーション中 — Esc で一時停止</translation>
     </message>
     <message>
-      <source>Animating at {speed} ev/s — Esc stops</source>
-      <translation>{speed} イベント/秒でアニメーション中 — Esc で停止</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>{speed} イベント/秒でアニメーション中 — Esc で一時停止</translation>
     </message>
     <message>
       <source>Group name</source>
@@ -8603,16 +8603,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>表示：</translation>
     </message>
     <message>
-      <source> (finished)</source>
-      <translation>（完了）</translation>
-    </message>
-    <message>
       <source> (stepping)</source>
       <translation>（ステップ実行中）</translation>
     </message>
     <message>
+      <source>Live event log. Recording of the Event Log is off, so only the run in progress is listed.</source>
+      <translation>ライブイベントログ。イベントログの記録がオフのため、実行中の回だけを表示します。</translation>
+    </message>
+    <message>
       <source>Run {number} of {total}</source>
       <translation>実行 {number} / {total}</translation>
+    </message>
+    <message>
+      <source> (finished)</source>
+      <translation>（完了）</translation>
+    </message>
+    <message>
+      <source> (running)</source>
+      <translation>（実行中）</translation>
     </message>
     <message>
       <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
@@ -8811,16 +8819,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>閉じる前にエクスポートの完了を待ってください</translation>
     </message>
     <message>
-      <source>Stopping Continue — pausing before close…</source>
-      <translation>続行を停止しています — 閉じる前に一時停止します…</translation>
-    </message>
-    <message>
       <source>Simulation running</source>
       <translation>シミュレーション実行中</translation>
     </message>
     <message>
-      <source>An animated run is in progress. Stop it (Simulate &gt; Stop, or Esc), then close.</source>
-      <translation>アニメーション実行中です。停止して（シミュレーション &gt; 停止、または Esc）から閉じてください。</translation>
+      <source>A simulation is in progress. Stop it and close? Its results so far are not kept.</source>
+      <translation>シミュレーションが実行中です。停止して閉じますか？これまでの結果は保持されません。</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>続行を停止しています — 閉じる前に一時停止します…</translation>
     </message>
     <message>
       <source>A simulation is running in the background. Stop it and close? Its results so far are not kept.</source>
@@ -11005,8 +11013,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>完了した実行全体での、完全稼働／劣化／完全ダウンの時間の平均割合</translation>
     </message>
     <message>
+      <source>Paused — F9 resumes, Esc stops</source>
+      <translation>一時停止中 — F9 で再開、Esc で停止</translation>
+    </message>
+    <message>
       <source>Continuing — select Pause to pause</source>
       <translation>続行中 — 一時停止するには「一時停止」を選択</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run</source>
+      <translation>実行 {run} が完了 — 次の実行をステップ実行中</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「最後まで実行」で残りを止めずに実行）</translation>
     </message>
     <message>
       <source>run {run} of {runs}</source>
@@ -11027,10 +11047,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Continue Failed</source>
       <translation>続行に失敗しました</translation>
-    </message>
-    <message>
-      <source>Animating at {speed} ev/s — Esc pauses</source>
-      <translation>{speed} イベント/秒でアニメーション中 — Esc で一時停止</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -11087,10 +11103,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Paused — select Continue to resume</source>
       <translation>一時停止中 — 再開するには「続行」を選択</translation>
-    </message>
-    <message>
-      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「最後まで実行」で残りを止めずに実行）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -19601,8 +19613,8 @@ phase</source>
       <translation>ブレークポイントパネルを表示します。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>ライブログを表示します。ステップ実行シミュレーションのイベント一覧を、インスペクタの横のタブに表示します</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>ライブログを表示 — ステップ実行またはアニメーション実行のイベント一覧（インスペクターの隣のタブ）</translation>
     </message>
     <message>
       <source>Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it</source>
@@ -19801,6 +19813,10 @@ phase</source>
       <translation>サポート</translation>
     </message>
     <message>
+      <source>this is an animated run — Resume (F9) goes on with it and Stop ends it</source>
+      <translation>これはアニメーション実行です — 「再開」(F9) で続行、「停止」で終了します</translation>
+    </message>
+    <message>
       <source>this model has not been saved yet — use Save As</source>
       <translation>このモデルはまだ保存されていません — 「名前を付けて保存」を使用してください</translation>
     </message>
@@ -19813,12 +19829,8 @@ phase</source>
       <translation>進行中の実行はありません</translation>
     </message>
     <message>
-      <source>start a stepped simulation (Debug ▸ Step) to use the Live Log</source>
-      <translation>ライブログを使うにはステップシミュレーションを開始してください（デバッグ ▸ ステップ）</translation>
-    </message>
-    <message>
-      <source>nothing is being stepped — press Step (Debug tab) first</source>
-      <translation>ステップ実行中ではありません — 先に「ステップ」を押してください（デバッグタブ）</translation>
+      <source>step a run (Debug ▸ Step), or run with Animate on, to use the Live Log</source>
+      <translation>ライブログを使うには、ステップ実行（デバッグ ▸ ステップ）するか、アニメーションをオンにして実行してください</translation>
     </message>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
@@ -19833,12 +19845,12 @@ phase</source>
       <translation>実行パネルはシミュレーションタブですでに開いています</translation>
     </message>
     <message>
-      <source>Continue is already running — select Pause to pause it</source>
-      <translation>すでに続行中です — 止めるには「一時停止」を選択してください</translation>
+      <source>a run is in progress — pause it (F9) or stop it first</source>
+      <translation>実行中です — 先に一時停止（F9）または停止してください</translation>
     </message>
     <message>
-      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
-      <translation>ステップセッションが開いています — 先に「最後まで実行」「終了」「再開始」のいずれかを実行してください</translation>
+      <source>Continue is already running — select Pause to pause it</source>
+      <translation>すでに続行中です — 止めるには「一時停止」を選択してください</translation>
     </message>
     <message>
       <source>the model has no phases</source>
@@ -19847,6 +19859,10 @@ phase</source>
     <message>
       <source>Continue is running — select Pause to pause it</source>
       <translation>続行中です — 止めるには「一時停止」を選択してください</translation>
+    </message>
+    <message>
+      <source>nothing is being stepped — press Step (Debug tab) first</source>
+      <translation>ステップ実行中ではありません — 先に「ステップ」を押してください（デバッグタブ）</translation>
     </message>
     <message>
       <source>select at least one element first</source>
@@ -19889,12 +19905,20 @@ phase</source>
       <translation>.rbd 形式はバージョンを保持できません — .rbds または .rbdz で保存してください</translation>
     </message>
     <message>
-      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
-      <translation>アニメーションをオンにして開始した実行は、一時停止も即時終了もできません — 「停止」を使ってください。完了した実行は保持されます</translation>
+      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
+      <translation>ステップセッションが開いています — 先に「最後まで実行」「終了」「再開始」のいずれかを実行してください</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>進行中の実行はありません — 「実行」を押してください（アニメーションがオフの場合はバックグラウンドで実行され、一時停止できます）</translation>
+      <source>a run started with Animate on cannot be ended at once — use Stop, which keeps the finished runs</source>
+      <translation>アニメーションをオンにして開始した実行は即時終了できません — 「停止」を使うと完了した実行が保持されます</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run first</source>
+      <translation>実行中のものはありません — 先に「実行」を押してください</translation>
+    </message>
+    <message>
+      <source>the run is ending</source>
+      <translation>実行は終了処理中です</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

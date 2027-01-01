@@ -278,7 +278,7 @@ def test_during_a_synchronous_run(win, monkeypatch):
     states, run = _during_sync_run(win, monkeypatch, probe)
     assert run == "sync"
     assert states["_stop_run_action"], "Stop must work on a batch"
-    assert not states["_pause_action"] and not states["_jump_action"]
+    assert states["_pause_action"] and not states["_jump_action"]
     assert not states["_run_action"]
     stepping = {k: v for k, v in states.items() if k in STEP_FAMILY}
     assert not any(stepping.values()), \

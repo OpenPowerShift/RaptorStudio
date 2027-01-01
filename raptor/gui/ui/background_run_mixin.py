@@ -1070,6 +1070,13 @@ class BackgroundRunMixin(_Base):
             self._early_stop = None
 
     def _toggle_bg_pause(self):
+        run = getattr(self, "_foreground_run", None)
+        if run is not None:
+            if getattr(self, "_step_continue_state", None) is not None:
+                self._stop_bg_run()         # Continue pauses
+            else:
+                run.toggle_pause()
+            return
         # Pre-arm: Pause before any Run kicks off a stepped session
         # paused at t = 0, ready for Step/Multi/Run-To.
         bg_active = bool(getattr(self, "_bg_state", None))
@@ -1167,10 +1174,10 @@ class BackgroundRunMixin(_Base):
         bg_state = getattr(self, "_bg_state", None)
         bg_running = bool(bg_state and not bg_state.get("done"))
         if not bg_running:
-            if getattr(self, "_sync_stop", False) or \
+            run = getattr(self, "_foreground_run", None)
+            if getattr(self, "_sync_stop", False) or run is not None or \
                     getattr(self, "_run_in_progress", False):
                 self._sync_stop = True
-                run = getattr(self, "_foreground_run", None)
                 if run is not None:
                     run.request_stop()
                 bar = getattr(self, "_run_progress", None)

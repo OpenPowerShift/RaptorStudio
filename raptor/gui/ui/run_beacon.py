@@ -113,7 +113,10 @@ class RunBeacon(QObject):
         background = getattr(window, "_bg_state", None) or {}
         stopping = bool(background.get("stopping")
                         or getattr(window, "_sync_stop", False))
-        paused = bool(background.get("paused")) and not stopping
+        animated = getattr(window, "_foreground_run", None)
+        paused = bool(background.get("paused")
+                      or (animated is not None and animated.paused)
+                      ) and not stopping
         if self._importance():
             percent = self._bar.value()
             words = i18n.tr("Importance {percent}").format(percent=f"{percent}%")
@@ -132,7 +135,8 @@ class RunBeacon(QObject):
         """Bring the title and the button up to date; writes only changes."""
         if not self._active:
             return
-        if not getattr(self._window, "_run_in_progress", False):
+        if not getattr(self._window, "_run_in_progress", False) \
+                and getattr(self._window, "_foreground_run", None) is None:
             # `begin` comes a moment before the flag; a run that never got
             # that far, or that ended without a word, just goes.
             if self._seen or time.monotonic() - self._started > 30:
