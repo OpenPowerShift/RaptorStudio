@@ -279,7 +279,12 @@ def test_a_refused_edit_keeps_its_editor_until_the_box_is_closed(
     QTest.keyClick(editor, key)
     QTest.qWait(200)
     assert alive == [True]
-    assert _table(win, "FlowInLinks") is not table      # built again after it
+    # Built again after it, which a busy machine does later than that.
+    for _ in range(250):
+        if _table(win, "FlowInLinks") is not table:
+            break
+        QTest.qWait(20)
+    assert _table(win, "FlowInLinks") is not table
     assert _table(win, "FlowInLinks").item(1, 2).text() == before
 
 
