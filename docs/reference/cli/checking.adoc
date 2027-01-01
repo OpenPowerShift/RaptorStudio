@@ -199,7 +199,8 @@ raptor explain [options] [MODEL]
 |`--below` `A` |Report the share of periods with availability below A, e.g. 0.97 (implies `--yearly`).
 |`--capacity-rule` `proportional\|marginal\|first_failed` |How to share a capacity-analysis run's lost flow among the elements that were down (default proportional).
 |`--report` `PATH` |Also write the report for a reader who wants the answer: PATH.pdf or one self-contained PATH.html (the GUI's File > Export PDF).
-|`--report-include` `LIST` |Report sections, comma separated, from diagram, story, results (every result table) and data_tables (default diagram,story).
+|`--report-include` `LIST` |What the report holds, comma separated: a use case (study, decision, data, describe, record) or sections (summary, charts, basis, results, model, inputs, element_results, per_run, checks, reproduce, event_log, raw); default study.
+|`--report-attach-model` |Put the model file inside the PDF, so that its reader can open and run the model.
 |`--play` `PATH.html` |Also write the results as a story that plays itself: one self-contained web page, the charts drawn one at a time with a sentence each (the GUI's Play the story).
 |`--story` |Print the Story: headline against target, distribution, drivers, findings and key numbers.
 |`--chart` `NAME` |Also build one chart from this run, e.g. downtime-pareto or availability-ladder (see `--list-charts`).

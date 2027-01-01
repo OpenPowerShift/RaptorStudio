@@ -568,6 +568,13 @@ def _end(row: dict, side: str) -> str:
 # tables
 # --------------------------------------------------------------------------
 
+#: The titles that the tables can have.
+TABLE_TITLES = (
+    "Settings", "Rates", "Values to confirm", "Hierarchies", "Elements",
+    "Input sets", "Links", "Spare pools", "Resources", "Triggers", "Phases",
+    "Comments and notes", "Defaults", "Not used by the simulation")
+
+
 def _table(key: str, title: str, headers: list[str], rows: list[list[Any]],
            notes: Sequence[str] = (), text: Iterable[str] = ()) -> Table:
     return Table(f"model.{key}", title, INPUTS, headers, rows,

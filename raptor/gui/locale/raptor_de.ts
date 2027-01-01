@@ -9771,10 +9771,6 @@ Fortfahren?</translation>
       <translation>Vorläufig</translation>
     </message>
     <message>
-      <source>Include</source>
-      <translation>Einbeziehen</translation>
-    </message>
-    <message>
       <source>Title block</source>
       <translation>Titelblock</translation>
     </message>
@@ -9807,24 +9803,48 @@ Fortfahren?</translation>
       <translation>Ausrichtung:</translation>
     </message>
     <message>
+      <source>Include the model file in the PDF</source>
+      <translation>Modelldatei in das PDF aufnehmen</translation>
+    </message>
+    <message>
+      <source>Whoever gets the PDF can then open the model and run it. Leave this off for a reader who may not have the model.</source>
+      <translation>Wer das PDF erhält, kann dann das Modell öffnen und ausführen. Lassen Sie dies aus, wenn der Leser das Modell nicht haben darf.</translation>
+    </message>
+    <message>
       <source>Print</source>
       <translation>Drucken</translation>
     </message>
     <message>
-      <source>Run a simulation first</source>
-      <translation>Führen Sie zuerst eine Simulation aus</translation>
+      <source>What the report is for</source>
+      <translation>Wofür der Bericht ist</translation>
+    </message>
+    <message>
+      <source>Use:</source>
+      <translation>Zweck:</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>Ein großes Diagramm auf so viele Seiten verteilen, jede im gleichen lesbaren Maßstab, statt alles auf eine Seite zu verkleinern</translation>
     </message>
     <message>
-      <source>Printing cancelled</source>
-      <translation>Drucken abgebrochen</translation>
+      <source>My own choice</source>
+      <translation>Eigene Auswahl</translation>
     </message>
     <message>
       <source>Pages across:</source>
       <translation>Seiten nebeneinander:</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>Drucken abgebrochen</translation>
+    </message>
+    <message>
+      <source>The sections ticked below.</source>
+      <translation>Die unten angekreuzten Abschnitte.</translation>
+    </message>
+    <message>
+      <source>Run a simulation first</source>
+      <translation>Führen Sie zuerst eine Simulation aus</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -11929,6 +11949,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Ordner danach öffnen</translation>
     </message>
     <message>
+      <source>What the tables are for</source>
+      <translation>Wofür die Tabellen sind</translation>
+    </message>
+    <message>
       <source>File format</source>
       <translation>Dateiformat</translation>
     </message>
@@ -11945,8 +11969,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Ordner für die Tabellen</translation>
     </message>
     <message>
-      <source>Choose the tables to write. Inputs are the model's data; Results are what the last run produced.</source>
-      <translation>Wählen Sie die zu schreibenden Tabellen. „Eingaben“ sind die Daten des Modells; „Ergebnisse“ hat der letzte Lauf erzeugt.</translation>
+      <source>Choose the tables to write. They have the sections and the references of the PDF report.</source>
+      <translation>Wählen Sie die zu schreibenden Tabellen. Sie haben die Abschnitte und Referenzen des PDF-Berichts.</translation>
     </message>
     <message>
       <source>Folder:</source>
@@ -17559,6 +17583,154 @@ Phase</translation>
     <message>
       <source>Raptor 7 seed table, fixed; re-running the same file replays the same draws</source>
       <translation>Startwerttabelle von Raptor 7, fest; ein erneuter Lauf derselben Datei wiederholt dieselben Ziehungen</translation>
+    </message>
+    <message>
+      <source>The answer, what drives it, and how to read the measures.</source>
+      <translation>Die Antwort, was sie bestimmt und wie die Kenngrößen zu lesen sind.</translation>
+    </message>
+    <message>
+      <source>The charts of the results.</source>
+      <translation>Die Diagramme der Ergebnisse.</translation>
+    </message>
+    <message>
+      <source>Basis of the study</source>
+      <translation>Grundlagen der Studie</translation>
+    </message>
+    <message>
+      <source>Run settings, rates with their sources, values to confirm.</source>
+      <translation>Laufeinstellungen, Raten mit ihren Quellen, zu bestätigende Werte.</translation>
+    </message>
+    <message>
+      <source>System results</source>
+      <translation>Systemergebnisse</translation>
+    </message>
+    <message>
+      <source>The system's measures, costs and flows, and what caused them.</source>
+      <translation>Kenngrößen, Kosten und Flüsse des Systems und ihre Ursachen.</translation>
+    </message>
+    <message>
+      <source>Model by level</source>
+      <translation>Modell nach Ebenen</translation>
+    </message>
+    <message>
+      <source>A diagram of each level, with its elements and their results.</source>
+      <translation>Ein Diagramm jeder Ebene mit ihren Elementen und deren Ergebnissen.</translation>
+    </message>
+    <message>
+      <source>Model inputs</source>
+      <translation>Modelleingaben</translation>
+    </message>
+    <message>
+      <source>Every input, so that the model can be built again.</source>
+      <translation>Jede Eingabe, damit das Modell neu aufgebaut werden kann.</translation>
+    </message>
+    <message>
+      <source>Results for each element</source>
+      <translation>Ergebnisse je Element</translation>
+    </message>
+    <message>
+      <source>Long tables: a row for each element.</source>
+      <translation>Lange Tabellen: eine Zeile je Element.</translation>
+    </message>
+    <message>
+      <source>Results for each run</source>
+      <translation>Ergebnisse je Lauf</translation>
+    </message>
+    <message>
+      <source>A row for each run.</source>
+      <translation>Eine Zeile je Lauf.</translation>
+    </message>
+    <message>
+      <source>Model checks</source>
+      <translation>Modellprüfungen</translation>
+    </message>
+    <message>
+      <source>What the model checks found.</source>
+      <translation>Was die Modellprüfungen gefunden haben.</translation>
+    </message>
+    <message>
+      <source>How to repeat the run</source>
+      <translation>So wiederholen Sie den Lauf</translation>
+    </message>
+    <message>
+      <source>Versions, seed, and the figures to expect.</source>
+      <translation>Versionen, Startwert und die zu erwartenden Werte.</translation>
+    </message>
+    <message>
+      <source>Event log</source>
+      <translation>Ereignisprotokoll</translation>
+    </message>
+    <message>
+      <source>The run and the filter shown; long.</source>
+      <translation>Der angezeigte Lauf und Filter; lang.</translation>
+    </message>
+    <message>
+      <source>Raw reports</source>
+      <translation>Rohberichte</translation>
+    </message>
+    <message>
+      <source>End of Run, Final Results, Interim Cost; long.</source>
+      <translation>End of Run, Final Results, Interim Cost; lang.</translation>
+    </message>
+    <message>
+      <source>Explain the study</source>
+      <translation>Die Studie erklären</translation>
+    </message>
+    <message>
+      <source>For a reviewer: the answer, why, and every input behind it.</source>
+      <translation>Für Prüfer: die Antwort, die Gründe und jede Eingabe dahinter.</translation>
+    </message>
+    <message>
+      <source>Give the answer</source>
+      <translation>Die Antwort geben</translation>
+    </message>
+    <message>
+      <source>For a manager or a client: a few pages and the charts.</source>
+      <translation>Für Führungskräfte oder Kunden: wenige Seiten und die Diagramme.</translation>
+    </message>
+    <message>
+      <source>Hand over the results</source>
+      <translation>Die Ergebnisse übergeben</translation>
+    </message>
+    <message>
+      <source>For someone who does their own analysis: the numbers, with no explanation.</source>
+      <translation>Für eigene Auswertungen: die Zahlen ohne Erläuterung.</translation>
+    </message>
+    <message>
+      <source>Describe the model</source>
+      <translation>Das Modell beschreiben</translation>
+    </message>
+    <message>
+      <source>To check the inputs, before or after a run: no results.</source>
+      <translation>Zum Prüfen der Eingaben, vor oder nach einem Lauf: keine Ergebnisse.</translation>
+    </message>
+    <message>
+      <source>Keep a full record</source>
+      <translation>Vollständig dokumentieren</translation>
+    </message>
+    <message>
+      <source>For the file: everything but the event log and the raw reports.</source>
+      <translation>Für die Akten: alles außer dem Ereignisprotokoll und den Rohberichten.</translation>
+    </message>
+    <message>
+      <source>Values to confirm</source>
+      <translation>Zu bestätigende Werte</translation>
+    </message>
+    <message>
+      <source>Input sets</source>
+      <translation>Eingabesätze</translation>
+    </message>
+    <message>
+      <source>Comments and notes</source>
+      <translation>Kommentare und Notizen</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Standardwerte</translation>
+    </message>
+    <message>
+      <source>Not used by the simulation</source>
+      <translation>Von der Simulation nicht verwendet</translation>
     </message>
     <message>
       <source>Mean fraction of simulated time the system was working</source>
@@ -23457,36 +23629,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>CycleSim-Abbruch ohne definierte Phasen — dieses Modell kann nicht ausgeführt werden ('You cannot use cycle terminated without phases defined')</translation>
     </message>
     <message>
-      <source>Diagram (every hierarchy level)</source>
-      <translation>Diagramm (alle Hierarchieebenen)</translation>
-    </message>
-    <message>
-      <source>Model data (blocks, nodes, pools, ...)</source>
-      <translation>Modelldaten (Blöcke, Knoten, Pools, ...)</translation>
-    </message>
-    <message>
-      <source>Story, charts and model checks</source>
-      <translation>Auswertung, Diagramme und Modellprüfungen</translation>
-    </message>
-    <message>
-      <source>Results (summary, logistics, sparing, cost, ...)</source>
-      <translation>Ergebnisse (Übersicht, Logistik, Ersatzteilversorgung, Kosten, ...)</translation>
-    </message>
-    <message>
-      <source>Weak link analysis</source>
-      <translation>Schwachstellenanalyse</translation>
-    </message>
-    <message>
-      <source>Chart over time (the one shown on the Charts tab)</source>
-      <translation>Zeitverlaufsdiagramm (das im Register Diagramme gezeigte)</translation>
-    </message>
-    <message>
-      <source>Event log (the current run and filter; long)</source>
-      <translation>Ereignisprotokoll (aktueller Lauf und Filter; lang)</translation>
-    </message>
-    <message>
-      <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
-      <translation>Rohberichte (Laufende, Endergebnisse, Zwischenkosten; lang)</translation>
+      <source>Include</source>
+      <translation>Einbeziehen</translation>
     </message>
     <message>
       <source>Sent to printer</source>
@@ -23587,14 +23731,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>Der vollständige Bericht: Ergebnisse ▸ Rohdaten ▸ Speichern oder Datei ▸ Exportieren ▸ Tabellen exportieren.</translation>
-    </message>
-    <message>
-      <source>Event log</source>
-      <translation>Ereignisprotokoll</translation>
-    </message>
-    <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
-      <translation>Für diese Ergebnisse war die Schwachstellenanalyse ausgeschaltet. Schalten Sie sie in der Gruppe „Zu berechnende Ergebnisse“ des Ausführungsbereichs ein und führen Sie das Modell erneut aus, um die Kennzahlen jedes Elements zu sehen.</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -24029,6 +24165,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>die gefilterte Tabelle ist nicht mehr vorhanden</translation>
     </message>
     <message>
+      <source>The model file's own columns</source>
+      <translation>Die eigenen Spalten der Modelldatei</translation>
+    </message>
+    <message>
       <source>Excel workbook (.xlsx) — one tab per table</source>
       <translation>Excel-Arbeitsmappe (.xlsx) — ein Register je Tabelle</translation>
     </message>
@@ -24075,10 +24215,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>Select None</source>
       <translation>Nichts auswählen</translation>
-    </message>
-    <message>
-      <source>Defaults</source>
-      <translation>Standardwerte</translation>
     </message>
     <message>
       <source>Choose at least one table.</source>

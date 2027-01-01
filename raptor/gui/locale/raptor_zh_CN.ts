@@ -9771,10 +9771,6 @@ Continue?</source>
       <translation>初步</translation>
     </message>
     <message>
-      <source>Include</source>
-      <translation>包含</translation>
-    </message>
-    <message>
       <source>Title block</source>
       <translation>标题栏</translation>
     </message>
@@ -9807,24 +9803,48 @@ Continue?</source>
       <translation>方向：</translation>
     </message>
     <message>
+      <source>Include the model file in the PDF</source>
+      <translation>在 PDF 中包含模型文件</translation>
+    </message>
+    <message>
+      <source>Whoever gets the PDF can then open the model and run it. Leave this off for a reader who may not have the model.</source>
+      <translation>收到 PDF 的人可以打开并运行该模型。如果读者不应拥有该模型，请保持关闭。</translation>
+    </message>
+    <message>
       <source>Print</source>
       <translation>打印</translation>
     </message>
     <message>
-      <source>Run a simulation first</source>
-      <translation>请先运行仿真</translation>
+      <source>What the report is for</source>
+      <translation>报告的用途</translation>
+    </message>
+    <message>
+      <source>Use:</source>
+      <translation>用途：</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>将大型图分块打印到这么多页上，每页都以相同的清晰比例打印，而不是将整个图缩小到一页</translation>
     </message>
     <message>
-      <source>Printing cancelled</source>
-      <translation>已取消打印</translation>
+      <source>My own choice</source>
+      <translation>自定义选择</translation>
     </message>
     <message>
       <source>Pages across:</source>
       <translation>横向页数：</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>已取消打印</translation>
+    </message>
+    <message>
+      <source>The sections ticked below.</source>
+      <translation>下方勾选的部分。</translation>
+    </message>
+    <message>
+      <source>Run a simulation first</source>
+      <translation>请先运行仿真</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -11929,6 +11949,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>完成后打开文件夹</translation>
     </message>
     <message>
+      <source>What the tables are for</source>
+      <translation>表格的用途</translation>
+    </message>
+    <message>
       <source>File format</source>
       <translation>文件格式</translation>
     </message>
@@ -11945,8 +11969,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>表格的文件夹</translation>
     </message>
     <message>
-      <source>Choose the tables to write. Inputs are the model's data; Results are what the last run produced.</source>
-      <translation>选择要写入的表格。输入是模型的数据；结果是上次运行产生的内容。</translation>
+      <source>Choose the tables to write. They have the sections and the references of the PDF report.</source>
+      <translation>选择要写出的表格。其部分和引用编号与 PDF 报告相同。</translation>
     </message>
     <message>
       <source>Folder:</source>
@@ -17559,6 +17583,154 @@ k</translation>
     <message>
       <source>Raptor 7 seed table, fixed; re-running the same file replays the same draws</source>
       <translation>Raptor 7 种子表，固定；重新运行同一文件会重现相同的抽样</translation>
+    </message>
+    <message>
+      <source>The answer, what drives it, and how to read the measures.</source>
+      <translation>结论、影响因素以及如何解读各项指标。</translation>
+    </message>
+    <message>
+      <source>The charts of the results.</source>
+      <translation>结果图表。</translation>
+    </message>
+    <message>
+      <source>Basis of the study</source>
+      <translation>研究依据</translation>
+    </message>
+    <message>
+      <source>Run settings, rates with their sources, values to confirm.</source>
+      <translation>运行设置、各比率及其来源、待确认的值。</translation>
+    </message>
+    <message>
+      <source>System results</source>
+      <translation>系统结果</translation>
+    </message>
+    <message>
+      <source>The system's measures, costs and flows, and what caused them.</source>
+      <translation>系统的指标、成本和流量及其成因。</translation>
+    </message>
+    <message>
+      <source>Model by level</source>
+      <translation>按层级显示的模型</translation>
+    </message>
+    <message>
+      <source>A diagram of each level, with its elements and their results.</source>
+      <translation>每个层级的图，及其元素和结果。</translation>
+    </message>
+    <message>
+      <source>Model inputs</source>
+      <translation>模型输入</translation>
+    </message>
+    <message>
+      <source>Every input, so that the model can be built again.</source>
+      <translation>所有输入，可据此重建模型。</translation>
+    </message>
+    <message>
+      <source>Results for each element</source>
+      <translation>每个元素的结果</translation>
+    </message>
+    <message>
+      <source>Long tables: a row for each element.</source>
+      <translation>长表：每个元素一行。</translation>
+    </message>
+    <message>
+      <source>Results for each run</source>
+      <translation>每次运行的结果</translation>
+    </message>
+    <message>
+      <source>A row for each run.</source>
+      <translation>每次运行一行。</translation>
+    </message>
+    <message>
+      <source>Model checks</source>
+      <translation>模型检查</translation>
+    </message>
+    <message>
+      <source>What the model checks found.</source>
+      <translation>模型检查发现的问题。</translation>
+    </message>
+    <message>
+      <source>How to repeat the run</source>
+      <translation>如何重复运行</translation>
+    </message>
+    <message>
+      <source>Versions, seed, and the figures to expect.</source>
+      <translation>版本、种子以及预期的数值。</translation>
+    </message>
+    <message>
+      <source>Event log</source>
+      <translation>事件日志</translation>
+    </message>
+    <message>
+      <source>The run and the filter shown; long.</source>
+      <translation>当前显示的运行和筛选；内容较长。</translation>
+    </message>
+    <message>
+      <source>Raw reports</source>
+      <translation>原始报告</translation>
+    </message>
+    <message>
+      <source>End of Run, Final Results, Interim Cost; long.</source>
+      <translation>End of Run、Final Results、Interim Cost；内容较长。</translation>
+    </message>
+    <message>
+      <source>Explain the study</source>
+      <translation>解释研究</translation>
+    </message>
+    <message>
+      <source>For a reviewer: the answer, why, and every input behind it.</source>
+      <translation>供审查者使用：结论、原因及其背后的所有输入。</translation>
+    </message>
+    <message>
+      <source>Give the answer</source>
+      <translation>给出结论</translation>
+    </message>
+    <message>
+      <source>For a manager or a client: a few pages and the charts.</source>
+      <translation>供管理者或客户使用：几页内容和图表。</translation>
+    </message>
+    <message>
+      <source>Hand over the results</source>
+      <translation>移交结果</translation>
+    </message>
+    <message>
+      <source>For someone who does their own analysis: the numbers, with no explanation.</source>
+      <translation>供自行分析的人使用：仅数字，不含解释。</translation>
+    </message>
+    <message>
+      <source>Describe the model</source>
+      <translation>描述模型</translation>
+    </message>
+    <message>
+      <source>To check the inputs, before or after a run: no results.</source>
+      <translation>用于在运行前后检查输入：不含结果。</translation>
+    </message>
+    <message>
+      <source>Keep a full record</source>
+      <translation>保留完整记录</translation>
+    </message>
+    <message>
+      <source>For the file: everything but the event log and the raw reports.</source>
+      <translation>供存档：除事件日志和原始报告外的所有内容。</translation>
+    </message>
+    <message>
+      <source>Values to confirm</source>
+      <translation>待确认的值</translation>
+    </message>
+    <message>
+      <source>Input sets</source>
+      <translation>输入集</translation>
+    </message>
+    <message>
+      <source>Comments and notes</source>
+      <translation>注释和备注</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>默认值</translation>
+    </message>
+    <message>
+      <source>Not used by the simulation</source>
+      <translation>仿真不使用</translation>
     </message>
     <message>
       <source>Mean fraction of simulated time the system was working</source>
@@ -23457,36 +23629,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>使用了 CycleSim 终止方式但未定义任何阶段 — 此模型无法运行 ('You cannot use cycle terminated without phases defined')</translation>
     </message>
     <message>
-      <source>Diagram (every hierarchy level)</source>
-      <translation>图（所有层级级别）</translation>
-    </message>
-    <message>
-      <source>Model data (blocks, nodes, pools, ...)</source>
-      <translation>模型数据（块、节点、备件池等）</translation>
-    </message>
-    <message>
-      <source>Story, charts and model checks</source>
-      <translation>叙述、图表和模型检查</translation>
-    </message>
-    <message>
-      <source>Results (summary, logistics, sparing, cost, ...)</source>
-      <translation>结果（摘要、后勤保障、备件、成本等）</translation>
-    </message>
-    <message>
-      <source>Weak link analysis</source>
-      <translation>薄弱环节分析</translation>
-    </message>
-    <message>
-      <source>Chart over time (the one shown on the Charts tab)</source>
-      <translation>随时间变化的图表（“图表”选项卡中显示的图表）</translation>
-    </message>
-    <message>
-      <source>Event log (the current run and filter; long)</source>
-      <translation>事件日志（当前运行和筛选；较长）</translation>
-    </message>
-    <message>
-      <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
-      <translation>原始报告（运行结束、最终结果、中间成本；较长）</translation>
+      <source>Include</source>
+      <translation>包含</translation>
     </message>
     <message>
       <source>Sent to printer</source>
@@ -23587,14 +23731,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>完整报告：“结果 ▸ 原始 ▸ 保存”，或“文件 ▸ 导出 ▸ 导出表格”。</translation>
-    </message>
-    <message>
-      <source>Event log</source>
-      <translation>事件日志</translation>
-    </message>
-    <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
-      <translation>这些结果未启用薄弱环节分析。请在运行面板的“要计算的结果”组启用，然后重新运行以查看每个元素自身的度量。</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -24029,6 +24165,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>筛选的表已不存在</translation>
     </message>
     <message>
+      <source>The model file's own columns</source>
+      <translation>模型文件自身的列</translation>
+    </message>
+    <message>
       <source>Excel workbook (.xlsx) — one tab per table</source>
       <translation>Excel 工作簿 (.xlsx) — 每个表一个工作表</translation>
     </message>
@@ -24075,10 +24215,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Select None</source>
       <translation>全不选</translation>
-    </message>
-    <message>
-      <source>Defaults</source>
-      <translation>默认值</translation>
     </message>
     <message>
       <source>Choose at least one table.</source>

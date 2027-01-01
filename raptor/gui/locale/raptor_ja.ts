@@ -9771,10 +9771,6 @@ Continue?</source>
       <translation>暫定</translation>
     </message>
     <message>
-      <source>Include</source>
-      <translation>含める</translation>
-    </message>
-    <message>
       <source>Title block</source>
       <translation>タイトルブロック</translation>
     </message>
@@ -9807,24 +9803,48 @@ Continue?</source>
       <translation>方向：</translation>
     </message>
     <message>
+      <source>Include the model file in the PDF</source>
+      <translation>モデルファイルを PDF に含める</translation>
+    </message>
+    <message>
+      <source>Whoever gets the PDF can then open the model and run it. Leave this off for a reader who may not have the model.</source>
+      <translation>PDF を受け取った人は、モデルを開いて実行できます。モデルを渡せない相手の場合はオフのままにしてください。</translation>
+    </message>
+    <message>
       <source>Print</source>
       <translation>印刷</translation>
     </message>
     <message>
-      <source>Run a simulation first</source>
-      <translation>先にシミュレーションを実行してください</translation>
+      <source>What the report is for</source>
+      <translation>レポートの用途</translation>
+    </message>
+    <message>
+      <source>Use:</source>
+      <translation>用途：</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>大きな図をこのページ数に分割し、全体を 1 ページに縮小する代わりに、各ページを同じ読みやすい縮尺で印刷します</translation>
     </message>
     <message>
-      <source>Printing cancelled</source>
-      <translation>印刷をキャンセルしました</translation>
+      <source>My own choice</source>
+      <translation>自分で選択</translation>
     </message>
     <message>
       <source>Pages across:</source>
       <translation>横方向のページ数：</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>印刷をキャンセルしました</translation>
+    </message>
+    <message>
+      <source>The sections ticked below.</source>
+      <translation>下でチェックしたセクション。</translation>
+    </message>
+    <message>
+      <source>Run a simulation first</source>
+      <translation>先にシミュレーションを実行してください</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -11929,6 +11949,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>完了時にフォルダを開く</translation>
     </message>
     <message>
+      <source>What the tables are for</source>
+      <translation>表の用途</translation>
+    </message>
+    <message>
       <source>File format</source>
       <translation>ファイル形式</translation>
     </message>
@@ -11945,8 +11969,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>表のフォルダ</translation>
     </message>
     <message>
-      <source>Choose the tables to write. Inputs are the model's data; Results are what the last run produced.</source>
-      <translation>書き出す表を選択します。入力はモデルのデータ、結果は最後の実行で生成されたものです。</translation>
+      <source>Choose the tables to write. They have the sections and the references of the PDF report.</source>
+      <translation>書き出す表を選択します。セクションと参照番号は PDF レポートと同じです。</translation>
     </message>
     <message>
       <source>Folder:</source>
@@ -17559,6 +17583,154 @@ phase</source>
     <message>
       <source>Raptor 7 seed table, fixed; re-running the same file replays the same draws</source>
       <translation>Raptor 7 のシード表、固定。同じファイルを再実行すると同じ抽出が再現されます</translation>
+    </message>
+    <message>
+      <source>The answer, what drives it, and how to read the measures.</source>
+      <translation>答え、それを左右する要因、指標の読み方。</translation>
+    </message>
+    <message>
+      <source>The charts of the results.</source>
+      <translation>結果のグラフ。</translation>
+    </message>
+    <message>
+      <source>Basis of the study</source>
+      <translation>検討の前提</translation>
+    </message>
+    <message>
+      <source>Run settings, rates with their sources, values to confirm.</source>
+      <translation>実行設定、レートとその出典、確認が必要な値。</translation>
+    </message>
+    <message>
+      <source>System results</source>
+      <translation>システムの結果</translation>
+    </message>
+    <message>
+      <source>The system's measures, costs and flows, and what caused them.</source>
+      <translation>システムの指標、コスト、フローとその原因。</translation>
+    </message>
+    <message>
+      <source>Model by level</source>
+      <translation>レベル別のモデル</translation>
+    </message>
+    <message>
+      <source>A diagram of each level, with its elements and their results.</source>
+      <translation>各レベルの図と、その要素および結果。</translation>
+    </message>
+    <message>
+      <source>Model inputs</source>
+      <translation>モデルの入力</translation>
+    </message>
+    <message>
+      <source>Every input, so that the model can be built again.</source>
+      <translation>モデルを再構築できる、すべての入力。</translation>
+    </message>
+    <message>
+      <source>Results for each element</source>
+      <translation>要素ごとの結果</translation>
+    </message>
+    <message>
+      <source>Long tables: a row for each element.</source>
+      <translation>長い表：要素ごとに 1 行。</translation>
+    </message>
+    <message>
+      <source>Results for each run</source>
+      <translation>実行ごとの結果</translation>
+    </message>
+    <message>
+      <source>A row for each run.</source>
+      <translation>実行ごとに 1 行。</translation>
+    </message>
+    <message>
+      <source>Model checks</source>
+      <translation>モデルのチェック</translation>
+    </message>
+    <message>
+      <source>What the model checks found.</source>
+      <translation>モデルのチェックで見つかったこと。</translation>
+    </message>
+    <message>
+      <source>How to repeat the run</source>
+      <translation>実行を再現する方法</translation>
+    </message>
+    <message>
+      <source>Versions, seed, and the figures to expect.</source>
+      <translation>バージョン、シード、得られるはずの値。</translation>
+    </message>
+    <message>
+      <source>Event log</source>
+      <translation>イベントログ</translation>
+    </message>
+    <message>
+      <source>The run and the filter shown; long.</source>
+      <translation>表示中の実行とフィルター。長くなります。</translation>
+    </message>
+    <message>
+      <source>Raw reports</source>
+      <translation>生レポート</translation>
+    </message>
+    <message>
+      <source>End of Run, Final Results, Interim Cost; long.</source>
+      <translation>End of Run、Final Results、Interim Cost。長くなります。</translation>
+    </message>
+    <message>
+      <source>Explain the study</source>
+      <translation>検討を説明する</translation>
+    </message>
+    <message>
+      <source>For a reviewer: the answer, why, and every input behind it.</source>
+      <translation>レビュー担当者向け：答え、その理由、根拠となるすべての入力。</translation>
+    </message>
+    <message>
+      <source>Give the answer</source>
+      <translation>答えを伝える</translation>
+    </message>
+    <message>
+      <source>For a manager or a client: a few pages and the charts.</source>
+      <translation>管理者や顧客向け：数ページとグラフ。</translation>
+    </message>
+    <message>
+      <source>Hand over the results</source>
+      <translation>結果を引き渡す</translation>
+    </message>
+    <message>
+      <source>For someone who does their own analysis: the numbers, with no explanation.</source>
+      <translation>自分で分析する人向け：説明なしの数値。</translation>
+    </message>
+    <message>
+      <source>Describe the model</source>
+      <translation>モデルを説明する</translation>
+    </message>
+    <message>
+      <source>To check the inputs, before or after a run: no results.</source>
+      <translation>実行の前後に入力を確認するため：結果は含みません。</translation>
+    </message>
+    <message>
+      <source>Keep a full record</source>
+      <translation>完全な記録を残す</translation>
+    </message>
+    <message>
+      <source>For the file: everything but the event log and the raw reports.</source>
+      <translation>保管用：イベントログと生レポートを除くすべて。</translation>
+    </message>
+    <message>
+      <source>Values to confirm</source>
+      <translation>確認が必要な値</translation>
+    </message>
+    <message>
+      <source>Input sets</source>
+      <translation>入力セット</translation>
+    </message>
+    <message>
+      <source>Comments and notes</source>
+      <translation>コメントとメモ</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>既定値</translation>
+    </message>
+    <message>
+      <source>Not used by the simulation</source>
+      <translation>シミュレーションでは未使用</translation>
     </message>
     <message>
       <source>Mean fraction of simulated time the system was working</source>
@@ -23457,36 +23629,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>フェーズが定義されていないのに CycleSim 終了が指定されています — このモデルは実行できません ('You cannot use cycle terminated without phases defined')</translation>
     </message>
     <message>
-      <source>Diagram (every hierarchy level)</source>
-      <translation>図（すべての階層レベル）</translation>
-    </message>
-    <message>
-      <source>Model data (blocks, nodes, pools, ...)</source>
-      <translation>モデルデータ（ブロック、ノード、プールなど）</translation>
-    </message>
-    <message>
-      <source>Story, charts and model checks</source>
-      <translation>結果の解説、グラフ、モデルチェック</translation>
-    </message>
-    <message>
-      <source>Results (summary, logistics, sparing, cost, ...)</source>
-      <translation>結果（概要、ロジスティクス、予備品、コストなど）</translation>
-    </message>
-    <message>
-      <source>Weak link analysis</source>
-      <translation>弱点分析</translation>
-    </message>
-    <message>
-      <source>Chart over time (the one shown on the Charts tab)</source>
-      <translation>時系列グラフ（「グラフ」タブに表示中のもの）</translation>
-    </message>
-    <message>
-      <source>Event log (the current run and filter; long)</source>
-      <translation>イベントログ（現在の実行とフィルタ。長くなります）</translation>
-    </message>
-    <message>
-      <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
-      <translation>生レポート（実行終了、最終結果、中間コスト。長くなります）</translation>
+      <source>Include</source>
+      <translation>含める</translation>
     </message>
     <message>
       <source>Sent to printer</source>
@@ -23587,14 +23731,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>The whole report: Results ▸ Raw ▸ Save, or File ▸ Export ▸ Export Tables.</source>
       <translation>完全なレポート：結果 ▸ 生データ ▸ 保存、または ファイル ▸ エクスポート ▸ 表をエクスポート。</translation>
-    </message>
-    <message>
-      <source>Event log</source>
-      <translation>イベントログ</translation>
-    </message>
-    <message>
-      <source>Weak link analysis was off for these results. Turn it on in the Run panel's Results to calculate group and run again to see each element's own measures.</source>
-      <translation>これらの結果では弱点分析がオフでした。実行パネルの「計算する結果」グループでオンにして再度実行すると、各要素の指標が表示されます。</translation>
     </message>
     <message>
       <source>RAPTOR Studio report</source>
@@ -24029,6 +24165,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>フィルタした表がなくなっています</translation>
     </message>
     <message>
+      <source>The model file's own columns</source>
+      <translation>モデルファイル自体の列</translation>
+    </message>
+    <message>
       <source>Excel workbook (.xlsx) — one tab per table</source>
       <translation>Excel ブック (.xlsx) — 表ごとに 1 シート</translation>
     </message>
@@ -24075,10 +24215,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Select None</source>
       <translation>選択をすべて解除</translation>
-    </message>
-    <message>
-      <source>Defaults</source>
-      <translation>既定値</translation>
     </message>
     <message>
       <source>Choose at least one table.</source>

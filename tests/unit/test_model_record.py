@@ -276,3 +276,11 @@ def test_a_model_is_built_again_from_its_tables(path):
     again = model_record(made)
     assert {t.key: t.rows for t in again.tables} == {
         t.key: t.rows for t in record.tables}
+
+
+def test_every_table_title_is_known_to_the_translations():
+    from raptor.api.model_record import TABLE_TITLES
+    seen = set()
+    for path in MODELS[:60]:
+        seen |= {t.title for t in model_record(load_model_file(str(path))).tables}
+    assert len(seen) > 8 and seen <= set(TABLE_TITLES)
