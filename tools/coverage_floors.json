@@ -24,6 +24,8 @@
   "raptor/core/engine/events.py": 86.0,
   "raptor/core/engine/extended_results.py": 100.0,
   "raptor/core/engine/fev.py": 93.9,
+  "raptor/core/engine/fev_causes.py": 88.0,
+  "raptor/core/engine/fev_history.py": 85.0,
   "raptor/core/engine/fmeca.py": 90.7,
   "raptor/core/engine/graph.py": 93.9,
   "raptor/core/engine/interrupts.py": 100.0,

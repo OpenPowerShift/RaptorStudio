@@ -108,3 +108,43 @@ def test_an_action_that_changes_nothing_is_not_a_step():
     assert history.do("click_block", session.block_by_name("Comb_07_01").id)
     assert len(history.actions) == 1
     assert history.do("refresh_all") and history.actions == ()
+
+
+def test_the_usual_flow_is_that_of_the_phase_with_everything_working():
+    session = _session(SOLAR)
+    history = FevHistory(session)
+    first = history.usual_flow()
+    history.do("next_phase")
+    history.do("click_block", session.block_by_name("Inverter_09").id)
+    state = session.snapshot()
+    other = history.usual_flow()
+    assert session.snapshot() == state and session.phase_number == 2
+    assert other is history.usual_flow()     # worked out once for each phase
+    assert first.keys() == other.keys()
+
+
+def test_what_works_or_is_unknown_has_no_causes():
+    session = _session(SOLAR)
+    causes = FevCauses(session)
+    station = next(iter(session.model.hiers_by_id))
+    assert causes.of("hier", station) == []
+    assert causes.of("hier", 999_999) == []
+
+
+@pytest.mark.parametrize(("model", "dependent", "kind", "failed"), [
+    ("MotorDemo", "Armature", "block", "PowerSupply"),
+    ("LadL4Block", "S2B1", "block", "S1B4"),
+    ("EventDepProbe", "unnamed", "event", "GateEvt")])
+def test_an_induced_state_is_due_to_what_it_depends_on(
+        model, dependent, kind, failed):
+    session = _session(ROOT / "tests" / "golden" / model / "input.rbd")
+    elements = (session.model.blocks_by_id if kind == "block"
+                else session.model.events_by_id)
+    cause = next(e for e in elements.values() if e.name == failed)
+    (session.click_block if kind == "block" else session.click_event)(cause.id)
+    block = session.block_by_name(dependent)
+    assert block.run_state.fev_induced_by_dependency
+    node = session.model.links_by_id[block.downstream_link_id].landing_node_id
+    causes = FevCauses(session)
+    assert causes.of("block", block.id) == [(kind, cause.id)]
+    assert causes.of("node", node) == [(kind, cause.id)]
