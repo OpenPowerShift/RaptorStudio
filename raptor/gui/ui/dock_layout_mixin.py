@@ -390,12 +390,19 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             except RuntimeError:
                 pass
 
-    def _move_dock_to_edge(self, dock: QDockWidget, edge: str) -> None:
-        """Move a panel to a named edge (context/titlebar route)."""
+    def _move_dock_to_edge(self, dock: QDockWidget, edge: str, *,
+                           show: bool = True) -> None:
+        """Move a panel to a named edge. Without `show` it is only put
+        there: a hidden panel stays hidden, and the front tab stays."""
         if edge in ("left", "right"):
             area = self._side_area_for(edge)
-            if area is not None:
+            if area is not None and show:
                 self._dock_to_area(dock, area)
+            elif area is not None:
+                hidden = dock.isHidden()
+                self._place_side_dock(dock, area, raise_dock=False)
+                if hidden:
+                    dock.hide()
         elif edge == "bottom" and self._dock_home(dock) == "bottom":
             self._dock_to_area(
                 dock, Qt.DockWidgetArea.BottomDockWidgetArea)
@@ -403,7 +410,9 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
     def _dock_context_menu(self, dock: QDockWidget):
         """Build the title-bar context menu with explicit edge moves."""
         from PySide6.QtWidgets import QMenu
-        menu = QMenu(self)
+        # The panel's own, not the main window's: Wayland places a menu
+        # relative to the window that it belongs to (#884).
+        menu = QMenu(dock)
         edge = self._current_dock_edge(dock)
         floating = dock.isFloating()
         targets: tuple[tuple[str, str], ...]

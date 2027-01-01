@@ -1040,7 +1040,7 @@ class BreakpointMixin(_Base):
         if len(refs) == 1:
             self._show_ref_on_canvas(refs[0])
             return
-        menu = QMenu(self)
+        menu = QMenu(self._breakpoints_dock)     # it can be a window of its own
         for ref in refs:
             label = idx.label_for(ref)
             act = menu.addAction(label)
