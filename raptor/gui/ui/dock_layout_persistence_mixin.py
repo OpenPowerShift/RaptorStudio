@@ -209,6 +209,7 @@ class DockLayoutPersistenceMixin(_Base):
         for dock in self._dock_panels("bottom", shown=True):
             if self._panel_is_front(dock):
                 self._queue_bottom_front(dock)
+        self._widen_docks_left_at_the_floor()
         QTimer.singleShot(0, self._sync_dock_tab_bars)
         # The user's saved widths/heights are deliberate; a later model
         # load must not replace them with the designed defaults.
@@ -219,7 +220,19 @@ class DockLayoutPersistenceMixin(_Base):
         self._sync_dock_toggles()
         return True
 
+    def _widen_docks_left_at_the_floor(self) -> None:
+        """A side dock saved at its smallest width that nobody dragged it to
+        (a dragged width is in `side_widths`): up to 0.13.0, closing the app
+        from the start page saved that, and every start kept it (#874)."""
+        for edge, width in self.SIDE_DEFAULT_WIDTHS.items():
+            front = self._front_panel(edge)
+            if front is not None and edge not in self._collapsed_docks \
+                    and not self._side_width_memory()[edge] \
+                    and front.width() <= self._side_dock_min_width() + 1:
+                self._settle_side_width(edge, width)
+
     if TYPE_CHECKING:
+        SIDE_DEFAULT_WIDTHS: dict[str, int]
         def _panel_is_front(self, dock: Any) -> bool: ...
 
     def _raise_saved_front(self, blob: dict) -> None:

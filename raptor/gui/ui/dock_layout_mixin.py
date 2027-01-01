@@ -697,6 +697,7 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
                             explorer.raise_()
                         except RuntimeError:
                             pass
+                    self._give_side_docks_room()
                 # Snapshot after the policy's layout pass so it is not
                 # mistaken for a user resizing a side dock.
                 QTimer.singleShot(0, self._snapshot_startup_dock_sizes)
@@ -1224,6 +1225,21 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             except RuntimeError:
                 continue
         return False
+
+    def _give_side_docks_room(self) -> None:
+        """The designed widths from the first show on, with no model open
+        yet: the start page had both docks at their 120 px floor (#874)."""
+        if self._rbd is not None or self._canvas_room_defaults_done \
+                or self._dock_user_sized:
+            return
+        for edge, width in self.SIDE_DEFAULT_WIDTHS.items():
+            front = self._front_panel(edge)
+            if front is not None and edge not in self._collapsed_docks:
+                self._resize_docks([front], [width],
+                                   Qt.Orientation.Horizontal)
+        layout = self.layout()
+        if layout is not None:
+            layout.activate()           # before the snapshot that follows
 
     def _give_canvas_room(self, *, force: bool = False):
         """Apply the designed first-load dock sizes exactly once.
