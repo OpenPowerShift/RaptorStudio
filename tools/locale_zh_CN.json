@@ -5106,7 +5106,7 @@
   "St. dev.": "标准差",
   "Stagger them evenly": "将它们均匀错开",
   "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)": "将调色板中选定的模式+值（若未选定，则使用所选单元格自身的模式+值）应用到整行（此元素，所有阶段）",
-  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)": "将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有元素）",
+  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)": "将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有显示的元素）",
   "Standard Dev": "标准差",
   "Standard Error of the Mean — how much this average would wobble if the simulation were repeated. Smaller = more precise estimate.": "均值标准误 — 若重复仿真，该平均值的波动程度。越小表示估计越精确。",
   "Standby": "待机",
@@ -6981,5 +6981,16 @@
   "✖ Not ready — the model has %1 problem. <a href='issues'>Show them</a>": "✖ 未就绪 — 模型有 %1 个问题。<a href='issues'>显示问题</a>",
   "✖ Not ready — the model has %1 problems. <a href='issues'>Show them</a>": "✖ 未就绪 — 模型有 %1 个问题。<a href='issues'>显示问题</a>",
   "✗ Invalid: %1": "✗ 无效：%1",
-  "✗ Invalid: %1 · %2": "✗ 无效：%1 · %2"
+  "✗ Invalid: %1 · %2": "✗ 无效：%1 · %2",
+  "Hide not phased": "隐藏不分阶段的元素",
+  "Show not phased ({count} hidden)": "显示不分阶段的元素(已隐藏 {count} 个)",
+  "Show every element again. Fill Column and Reset Column change only the elements shown.": "重新显示所有元素。“填充列”和“重置列”只更改显示的元素。",
+  "Hide the elements whose Phased box is not ticked": "隐藏未勾选“分阶段”的元素",
+  "Every element here is phased": "此处的所有元素都已分阶段",
+  "Nothing here is phased yet: tick Phased for an element first": "此处尚无分阶段的元素:请先为某个元素勾选“分阶段”",
+  "Changed here. In {phase}: {value}": "此处有变化。在 {phase} 中:{value}",
+  "Used when standby logic is engaged for this node.": "为此节点启用待机逻辑时使用。",
+  "Swap left and right": "左右互换",
+  "⇄ or the Right arrow key: move it to the right dock": "⇄ 或右箭头键:移到右侧停靠区",
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ 或左箭头键:移到左侧停靠区"
 }

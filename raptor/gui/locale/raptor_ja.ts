@@ -8171,6 +8171,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。隣のリストでは他の階層のブロックも引き続き選択できます。</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>このノードで待機ロジックが有効なときに使われます。</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>ローカル依存：このブロック自身の下流ノードに結び付いています。そのノードがダウンするたびに、「効果 (%)」の配分によってこのブロックに起こること（影響なし、アイドル、PM、故障）が決まります。アイドルの間、ブロックは一時停止し、故障クロックも停止します。ノードが正常に戻ると再開します。</translation>
     </message>
@@ -9115,6 +9119,18 @@ Continue?</source>
       <translation>発生</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>フェーズ別でないものを隠す</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>「フェーズ別」にチェックがない要素を隠します</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>ここで変わります。{phase} では: {value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>フェーズ別を適用する要素がありません。</translation>
     </message>
@@ -9123,12 +9139,28 @@ Continue?</source>
       <translation>直結</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>すべての要素を再表示します。「列を一括設定」と「列をリセット」は、表示中の要素だけを変更します。</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>ここの要素はすべてフェーズ別です</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>まだフェーズ別の要素がありません。先に要素の「フェーズ別」にチェックを入れてください</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>チェックあり：このフェーズの時間はミッション時間です（ディペンダビリティとミッション故障の対象）</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>事前</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>フェーズ別でないものを表示({count} 件が非表示)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -21969,12 +22001,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>モデルを開く必要があります</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ または左矢印キー: 左のドックへ移動</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>故障影響ビューが必要です</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ または右矢印キー: 右のドックへ移動</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右を入れ替え</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22857,8 +22901,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>パレットで選択中のモードと値（未選択の場合は、選択セルのモードと値）を行全体に適用します（この要素、すべてのフェーズ）</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、すべての要素）</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、表示中のすべての要素）</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -29233,6 +29277,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右を入れ替え</translation>
     </message>
     <message>
       <source>in its own window</source>

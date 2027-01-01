@@ -8171,6 +8171,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista ao lado ainda abrange blocos em outros níveis.</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>Usado quando a lógica de espera está ativada neste nó.</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>Dependente local: vinculado ao nó a jusante do próprio bloco. Cada vez que esse nó cai, a distribuição de Efeitos (%) decide o que acontece com este bloco: nada, Ocioso, MP ou Falha. Ocioso pausa o bloco, com o relógio de falha interrompido, até o nó voltar a funcionar.</translation>
     </message>
@@ -9115,6 +9119,18 @@ Continuar?</translation>
       <translation>Ocorre</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>Ocultar não faseados</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>Ocultar os elementos cuja caixa Faseado não está marcada</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>Muda aqui. Em {phase}: {value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>Nenhum elemento para aplicar faseamento.</translation>
     </message>
@@ -9123,12 +9139,28 @@ Continuar?</translation>
       <translation>Ligado direto</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>Mostrar todos os elementos novamente. Preencher coluna e Redefinir coluna alteram apenas os elementos visíveis.</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>Todos os elementos aqui são faseados</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>Nada aqui é faseado ainda: marque primeiro Faseado em um elemento</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>Marcada: o tempo nesta fase é tempo de missão (para a dependabilidade e as falhas de missão)</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>Prévia</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>Mostrar não faseados ({count} ocultos)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -21969,12 +22001,24 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>requer um modelo aberto</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ ou a seta para a esquerda: mover para a doca esquerda</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>requer a Visualização de efeitos de falha</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ ou a seta para a direita: mover para a doca direita</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>Nenhum painel aqui: arraste um pela barra de título</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Trocar esquerda e direita</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22857,8 +22901,8 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Aplicar o modo+valor ativo da PALETA (ou, se nenhum, o da célula selecionada) a toda a linha (este elemento, todas as fases)</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>Aplicar o modo+valor ativo da PALETA (ou, se nenhum, o da célula selecionada) a toda a coluna (esta fase, todos os elementos)</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>Aplicar o modo+valor ativo da PALETA (ou, se nenhum, o da célula selecionada) a toda a coluna (esta fase, todos os elementos visíveis)</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -29233,6 +29277,10 @@ Verde = funcionando por completo · Amarelo = degradado · Vermelho = totalmente
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>Nenhum painel aqui: arraste um pela barra de título</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Trocar esquerda e direita</translation>
     </message>
     <message>
       <source>in its own window</source>

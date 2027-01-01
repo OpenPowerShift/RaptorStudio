@@ -8171,6 +8171,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>为此节点启用待机逻辑时使用。</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>局部依赖：与此模块自身的下游节点关联。该节点每次停机时，由“影响 (%)”的比例决定此模块的反应：无影响、空闲、PM 或故障。空闲会暂停此模块并停止其故障时钟，直到该节点恢复正常。</translation>
     </message>
@@ -9115,6 +9119,18 @@ Continue?</source>
       <translation>触发</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>隐藏不分阶段的元素</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>隐藏未勾选“分阶段”的元素</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>此处有变化。在 {phase} 中:{value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>没有可分阶段的元素。</translation>
     </message>
@@ -9123,12 +9139,28 @@ Continue?</source>
       <translation>直连</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>重新显示所有元素。“填充列”和“重置列”只更改显示的元素。</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>此处的所有元素都已分阶段</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>此处尚无分阶段的元素:请先为某个元素勾选“分阶段”</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>勾选：此阶段的时间为任务时间（用于可信性和任务故障）</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>先验</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>显示不分阶段的元素(已隐藏 {count} 个)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -21969,12 +22001,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>需要打开模型</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ 或左箭头键:移到左侧停靠区</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>需要故障影响视图</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ 或右箭头键:移到右侧停靠区</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右互换</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22857,8 +22901,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的模式+值）应用到整行（此元素，所有阶段）</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有元素）</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有显示的元素）</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -29233,6 +29277,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右互换</translation>
     </message>
     <message>
       <source>in its own window</source>

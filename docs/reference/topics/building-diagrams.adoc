@@ -310,8 +310,9 @@ canvas edit. *Snap to Grid*, *Lock Positions* and *Tag Colours* are not.
 == Find a table row on the canvas
 
 Many tables list elements by name. Click a row, or move to it with the arrow
-keys, to see its element on the canvas. A frame with heavy corners goes round
-the element. In a table of links, an outline goes round the link too, so you
+keys, to see its element on the canvas. A frame with heavy corners and a soft
+glow goes round the element. A selected element has a dashed ring in the same
+colour, without the glow. In a table of links, an outline goes round the link too, so you
 can tell a direct link from the paths beside it. Two links between the same
 two elements are drawn on one line and look the same; the row's tooltip gives
 the link's number.

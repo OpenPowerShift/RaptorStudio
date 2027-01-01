@@ -784,6 +784,19 @@ def _build_stylesheet(c: dict) -> str:
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
+    /* Values that have no effect now: still there to read (#875). */
+    QTableWidget[unused="true"], QTableWidget[unused="true"]::item {{
+        color: {c['muted']};
+    }}
+    /* The fixed first columns, over the left edge of their own table. */
+    #FrozenColumns {{
+        font-family: {TYPE['family']};
+        font-size: {TYPE['caption']}px;
+        gridline-color: {c['border']};
+        background: {c['surface']};
+        border: none;
+        border-right: 2px solid {c['border']};
+    }}
     /* The header's own background shows wherever there is no section (past the last column, the empty part of a
        row-number strip, the corner): left unset it fell back to the dark platform palette in the light theme. */
     QHeaderView {{
@@ -904,7 +917,7 @@ def _build_stylesheet(c: dict) -> str:
     /* A dock's checklist (View > Panels): room for a square tick box, and
        panels that cannot be opened now read as unavailable. */
     #DockMenu::item {{
-        padding: {px(5)}px {px(20)}px {px(5)}px {px(32)}px;
+        padding: {px(5)}px {px(36)}px {px(5)}px {px(32)}px;
     }}
     #DockMenu::item:disabled {{
         color: {c['muted']};

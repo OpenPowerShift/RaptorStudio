@@ -8171,6 +8171,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Elegir el bloque maestro haciendo clic en él en el lienzo (Esc cancela). La lista de al lado incluye también los bloques de otros niveles.</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>Se usa cuando la lógica de reserva está activada en este nodo.</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>Dependiente local: ligado al nodo situado aguas abajo de este bloque. Cada vez que ese nodo cae, el reparto de Efectos (%) decide qué le ocurre a este bloque: nada, Ocioso, MP o Fallo. Ocioso pone el bloque en pausa, con su reloj de fallo detenido, hasta que el nodo vuelve a funcionar.</translation>
     </message>
@@ -9115,6 +9119,18 @@ Continue?</source>
       <translation>Ocurre</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>Ocultar los que no van por fases</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>Ocultar los elementos cuya casilla Por fases no está marcada</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>Cambia aquí. En {phase}: {value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>No hay elementos a los que asignar fases.</translation>
     </message>
@@ -9123,12 +9139,28 @@ Continue?</source>
       <translation>Puenteado</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>Volver a mostrar todos los elementos. Rellenar columna y Restablecer columna solo cambian los elementos visibles.</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>Todos los elementos de aquí van por fases</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>Aquí todavía no hay nada por fases: marque primero Por fases en un elemento</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>Marcada: el tiempo en esta fase es tiempo de misión (para la confiabilidad y los fallos de misión)</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>Previa</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>Mostrar los que no van por fases ({count} ocultos)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -21969,12 +22001,24 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>requiere un modelo abierto</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ o la tecla de flecha izquierda: moverlo al área acoplada izquierda</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>requiere la Vista de efectos de fallo</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ o la tecla de flecha derecha: moverlo al área acoplada derecha</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>No hay paneles aquí: arrastre uno por su barra de título</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Intercambiar izquierda y derecha</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22857,8 +22901,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su fila (este elemento, todas las fases)</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos)</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos visibles)</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -29233,6 +29277,10 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>No hay paneles aquí: arrastre uno por su barra de título</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Intercambiar izquierda y derecha</translation>
     </message>
     <message>
       <source>in its own window</source>

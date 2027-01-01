@@ -183,8 +183,10 @@ the window. Each dock is one unit with a tab for every panel in it.
 
 * The Model Explorer, Part Library and Breakpoints start on the left. The
 Inspector, Advisor, Tags, Failure Effects and Live Log start on the right.
-Drag a panel by its title bar, or right-click the title bar and choose *Move
-to Left Dock* or *Move to Right Dock*, to move it to the other side.
+To move a panel to the other side, click the ⇄ on its line in
+<<ctl-view-dock-lists,*View ▸ Panels*>>. You can also drag it by its title bar,
+or right-click the title bar and choose *Move to Left Dock* or *Move to Right
+Dock*.
 * Results, Data Tables and Run dock only along the bottom.
 * The arrow in a title bar (◂ or ▸ on a side, ▾ at the bottom) collapses the
 whole dock. A side becomes a narrow strip with the names of its panels: click

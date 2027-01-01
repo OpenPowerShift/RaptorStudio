@@ -5034,7 +5034,7 @@
   "St. dev.": "Desv. est.",
   "Stagger them evenly": "Escalonarlos de manera uniforme",
   "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)": "Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su fila (este elemento, todas las fases)",
-  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)": "Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos)",
+  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)": "Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos visibles)",
   "Standard Dev": "Desviación estándar",
   "Standard Error of the Mean — how much this average would wobble if the simulation were repeated. Smaller = more precise estimate.": "Error estándar de la media: cuánto variaría esta media si se repitiera la simulación. Menor = estimación más precisa.",
   "Standby": "En espera",
@@ -6882,5 +6882,16 @@
   "✖ Not ready — the model has %1 problem. <a href='issues'>Show them</a>": "✖ No está listo — el modelo tiene %1 problema. <a href='issues'>Mostrarlo</a>",
   "✖ Not ready — the model has %1 problems. <a href='issues'>Show them</a>": "✖ No está listo — el modelo tiene %1 problemas. <a href='issues'>Mostrarlos</a>",
   "✗ Invalid: %1": "✗ No válido: %1",
-  "✗ Invalid: %1 · %2": "✗ No válido: %1 · %2"
+  "✗ Invalid: %1 · %2": "✗ No válido: %1 · %2",
+  "Hide not phased": "Ocultar los que no van por fases",
+  "Show not phased ({count} hidden)": "Mostrar los que no van por fases ({count} ocultos)",
+  "Show every element again. Fill Column and Reset Column change only the elements shown.": "Volver a mostrar todos los elementos. Rellenar columna y Restablecer columna solo cambian los elementos visibles.",
+  "Hide the elements whose Phased box is not ticked": "Ocultar los elementos cuya casilla Por fases no está marcada",
+  "Every element here is phased": "Todos los elementos de aquí van por fases",
+  "Nothing here is phased yet: tick Phased for an element first": "Aquí todavía no hay nada por fases: marque primero Por fases en un elemento",
+  "Changed here. In {phase}: {value}": "Cambia aquí. En {phase}: {value}",
+  "Used when standby logic is engaged for this node.": "Se usa cuando la lógica de reserva está activada en este nodo.",
+  "Swap left and right": "Intercambiar izquierda y derecha",
+  "⇄ or the Right arrow key: move it to the right dock": "⇄ o la tecla de flecha derecha: moverlo al área acoplada derecha",
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ o la tecla de flecha izquierda: moverlo al área acoplada izquierda"
 }

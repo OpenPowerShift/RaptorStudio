@@ -209,16 +209,20 @@ The right side has one tab per element kind present in the model: *Blocks*,
 |===
 |Control |Kind |What it does
 
-|*Element* |read-only |The element's name and id, for example `Pump_A (101)`.
+|*Hide not phased* |button |Hides the elements whose *Phased* box is not ticked, in this tab. It becomes *Show not phased*, with the number that are hidden. If you clear a tick while the others are hidden, the row stays until you use the button again. Grey when nothing, or everything, is phased.
+|*Element* |read-only |The element's name and id, for example `Pump_A (101)`. This column and *Phased* stay in place when you scroll through the phases.
 |*Phased* |tick box |Whether the element's behaviour changes by phase. Clear it to leave the element unphased.
 |Phase columns |read-only |One column per phase, headed with the phase name. A block or event cell shows `1.000` (Active), `Link:1.000`, `Cut`, `Fire` or `Prior:0.500`; a block cut with a stress that is not 0 shows it, as `Cut:1.000`; a node cell shows `k=3`, `Linked` or `Cut`; a hierarchy cell shows `Active`, `Link` or `Cut`.
 |Mode buttons |button |Above each table: *Active*, *Link* and *Cut* for blocks and hierarchies; *Active*, *Linked*, *Cut* and *k paths* for nodes; *Prob*, *Fire*, *Prior*, *Link* and *Cut* for events. Press one to arm it, then click cells to stamp it. Press it again to disarm.
 |Value box |number |The value the armed mode stamps: a stress multiplier, an event probability, or a required path count. It appears for the modes that carry a value.
 |*Fill Row* |button |Stamps the armed mode and value across the selected element's row, or the selected cell's own mode and value when none is armed.
 |*Reset Row* |button |Resets the selected element's phase cells to their default: Active 1.0 for a block or hierarchy, Prior 0.0 for an event, and the node's own k, or Linked when it has none.
-|*Fill Column* |button |Stamps the armed mode and value down the selected phase's column, or the selected cell's own mode and value when none is armed.
-|*Reset Column* |button |Resets every element's cell in the selected phase to its default.
+|*Fill Column* |button |Stamps the armed mode and value down the selected phase's column, or the selected cell's own mode and value when none is armed. It changes only the rows that are shown.
+|*Reset Column* |button |Resets the cells in the selected phase to their defaults, in the rows that are shown.
 |===
+
+A cell with a tinted background differs from the phase to its left. Point at it
+to see what the value was there.
 
 A linked element is bypassed: the paths through it work as if it never
 failed. A linked block still ages at the cell's stress, as in Raptor 7. A cut

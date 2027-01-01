@@ -5106,7 +5106,7 @@
   "St. dev.": "標準偏差",
   "Stagger them evenly": "均等にずらす",
   "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)": "パレットで選択中のモードと値（未選択の場合は、選択セルのモードと値）を行全体に適用します（この要素、すべてのフェーズ）",
-  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)": "パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、すべての要素）",
+  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)": "パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、表示中のすべての要素）",
   "Standard Dev": "標準偏差",
   "Standard Error of the Mean — how much this average would wobble if the simulation were repeated. Smaller = more precise estimate.": "平均の標準誤差 — シミュレーションを繰り返した場合に、この平均がどの程度変動するか。小さいほど推定の精度が高くなります。",
   "Standby": "待機",
@@ -6981,5 +6981,16 @@
   "✖ Not ready — the model has %1 problem. <a href='issues'>Show them</a>": "✖ 準備ができていません — モデルに問題が %1 件あります。<a href='issues'>表示</a>",
   "✖ Not ready — the model has %1 problems. <a href='issues'>Show them</a>": "✖ 準備ができていません — モデルに問題が %1 件あります。<a href='issues'>表示</a>",
   "✗ Invalid: %1": "✗ 無効：%1",
-  "✗ Invalid: %1 · %2": "✗ 無効：%1 · %2"
+  "✗ Invalid: %1 · %2": "✗ 無効：%1 · %2",
+  "Hide not phased": "フェーズ別でないものを隠す",
+  "Show not phased ({count} hidden)": "フェーズ別でないものを表示({count} 件が非表示)",
+  "Show every element again. Fill Column and Reset Column change only the elements shown.": "すべての要素を再表示します。「列を一括設定」と「列をリセット」は、表示中の要素だけを変更します。",
+  "Hide the elements whose Phased box is not ticked": "「フェーズ別」にチェックがない要素を隠します",
+  "Every element here is phased": "ここの要素はすべてフェーズ別です",
+  "Nothing here is phased yet: tick Phased for an element first": "まだフェーズ別の要素がありません。先に要素の「フェーズ別」にチェックを入れてください",
+  "Changed here. In {phase}: {value}": "ここで変わります。{phase} では: {value}",
+  "Used when standby logic is engaged for this node.": "このノードで待機ロジックが有効なときに使われます。",
+  "Swap left and right": "左右を入れ替え",
+  "⇄ or the Right arrow key: move it to the right dock": "⇄ または右矢印キー: 右のドックへ移動",
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ または左矢印キー: 左のドックへ移動"
 }

@@ -5034,7 +5034,7 @@
   "St. dev.": "Std.-Abw.",
   "Stagger them evenly": "Gleichmäßig staffeln",
   "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)": "Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Zeile übertragen (dieses Element, alle Phasen)",
-  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)": "Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Spalte übertragen (diese Phase, alle Elemente)",
+  "Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)": "Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Spalte übertragen (diese Phase, alle angezeigten Elemente)",
   "Standard Dev": "Standardabweichung",
   "Standard Error of the Mean — how much this average would wobble if the simulation were repeated. Smaller = more precise estimate.": "Standardfehler des Mittelwerts — wie stark dieser Mittelwert bei Wiederholung der Simulation schwanken würde. Kleiner = genauere Schätzung.",
   "Standby": "Standby",
@@ -6882,5 +6882,16 @@
   "✖ Not ready — the model has %1 problem. <a href='issues'>Show them</a>": "✖ Nicht bereit — das Modell hat %1 Problem. <a href='issues'>Anzeigen</a>",
   "✖ Not ready — the model has %1 problems. <a href='issues'>Show them</a>": "✖ Nicht bereit — das Modell hat %1 Probleme. <a href='issues'>Anzeigen</a>",
   "✗ Invalid: %1": "✗ Ungültig: %1",
-  "✗ Invalid: %1 · %2": "✗ Ungültig: %1 · %2"
+  "✗ Invalid: %1 · %2": "✗ Ungültig: %1 · %2",
+  "Hide not phased": "Nicht phasenabhängige ausblenden",
+  "Show not phased ({count} hidden)": "Nicht phasenabhängige einblenden ({count} ausgeblendet)",
+  "Show every element again. Fill Column and Reset Column change only the elements shown.": "Alle Elemente wieder anzeigen. „Spalte füllen“ und „Spalte zurücksetzen“ ändern nur die angezeigten Elemente.",
+  "Hide the elements whose Phased box is not ticked": "Elemente ausblenden, bei denen „Phasenabhängig“ nicht angekreuzt ist",
+  "Every element here is phased": "Alle Elemente hier sind phasenabhängig",
+  "Nothing here is phased yet: tick Phased for an element first": "Hier ist noch nichts phasenabhängig: Kreuzen Sie zuerst bei einem Element „Phasenabhängig“ an",
+  "Changed here. In {phase}: {value}": "Hier geändert. In {phase}: {value}",
+  "Used when standby logic is engaged for this node.": "Wird verwendet, wenn die Standby-Logik für diesen Knoten eingeschaltet ist.",
+  "Swap left and right": "Links und rechts tauschen",
+  "⇄ or the Right arrow key: move it to the right dock": "⇄ oder Pfeiltaste rechts: in das rechte Dock verschieben",
+  "⇄ or the Left arrow key: move it to the left dock": "⇄ oder Pfeiltaste links: in das linke Dock verschieben"
 }

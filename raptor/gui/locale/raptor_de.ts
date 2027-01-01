@@ -8171,6 +8171,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Den Hauptblock durch Klicken auf der Zeichenfläche wählen (Esc bricht ab). Die Liste daneben enthält auch Blöcke anderer Ebenen.</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>Wird verwendet, wenn die Standby-Logik für diesen Knoten eingeschaltet ist.</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>Lokal abhängig: an den nachgelagerten Knoten dieses Blocks gebunden. Bei jedem Ausfall dieses Knotens entscheidet die Aufteilung unter Wirkungen (%), was mit diesem Block geschieht: nichts, Leerlauf, PM oder Ausfall. Im Leerlauf ist der Block angehalten und seine Ausfalluhr steht, bis der Knoten wieder funktioniert.</translation>
     </message>
@@ -9115,6 +9119,18 @@ Fortfahren?</translation>
       <translation>Auslösen</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>Nicht phasenabhängige ausblenden</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>Elemente ausblenden, bei denen „Phasenabhängig“ nicht angekreuzt ist</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>Hier geändert. In {phase}: {value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>Keine Elemente für Phasen vorhanden.</translation>
     </message>
@@ -9123,12 +9139,28 @@ Fortfahren?</translation>
       <translation>Verbunden</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>Alle Elemente wieder anzeigen. „Spalte füllen“ und „Spalte zurücksetzen“ ändern nur die angezeigten Elemente.</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>Alle Elemente hier sind phasenabhängig</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>Hier ist noch nichts phasenabhängig: Kreuzen Sie zuerst bei einem Element „Phasenabhängig“ an</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>Angekreuzt: Die Zeit in dieser Phase ist Missionszeit (für die Verlässlichkeit und Missionsausfälle)</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>Bedingt</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>Nicht phasenabhängige einblenden ({count} ausgeblendet)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -21969,12 +22001,24 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>erfordert ein geöffnetes Modell</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ oder Pfeiltaste links: in das linke Dock verschieben</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>erfordert die Ausfallwirkungsansicht</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ oder Pfeiltaste rechts: in das rechte Dock verschieben</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>Hier ist kein Bereich: Ziehen Sie einen an seiner Titelleiste hierher</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Links und rechts tauschen</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22857,8 +22901,8 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Zeile übertragen (dieses Element, alle Phasen)</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Spalte übertragen (diese Phase, alle Elemente)</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>Den in der PALETTE gewählten Modus+Wert (oder, falls keiner gewählt ist, den der ausgewählten Zelle) auf die ganze Spalte übertragen (diese Phase, alle angezeigten Elemente)</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -29233,6 +29277,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>Hier ist kein Bereich: Ziehen Sie einen an seiner Titelleiste hierher</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>Links und rechts tauschen</translation>
     </message>
     <message>
       <source>in its own window</source>
