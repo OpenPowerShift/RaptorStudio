@@ -29,6 +29,7 @@ from raptor.gui.ui.modality import exec_dialog
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui.ui import msgbox
+from raptor.gui.ui.row_highlight import RowShows, add_go_action
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
@@ -533,7 +534,15 @@ class PhasingDialog(QDialog):
         t.customContextMenuRequested.connect(
             lambda pos, t=t, kind=kind: self._on_cell_menu(t, kind, pos))
         t.cellDoubleClicked.connect(self._on_cell_value_edit)
+        RowShows(t, lambda r: self._row_ref(t, kind, r),
+                 lambda ref: self._win._show_on_canvas(*ref))
         return t
+
+    def _row_ref(self, t: QTableWidget, kind: str,
+                 row: int) -> tuple[str, int] | None:
+        """(kind, id) of the element in `row`, or None."""
+        oid = self._row_oid(t, row)
+        return (kind, int(oid)) if oid else None
 
     def _make_cell(self, kind: str, mode: str, value: float) -> QTableWidgetItem:
         # READ-ONLY display: type changes go through the right-click
@@ -622,10 +631,16 @@ class PhasingDialog(QDialog):
         entered separately; it is kept when it means something in the new
         mode (`_value_for_mode`)."""
         cell = t.itemAt(pos)
-        if cell is None or t.columnAt(pos.x()) < 2:
+        if cell is None:
             return
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
+        ref = self._row_ref(t, kind, cell.row())
+        if t.columnAt(pos.x()) < 2:
+            if ref is not None:
+                add_go_action(menu, self._go_to, ref)
+                self._exec_cell_menu(menu, t.viewport().mapToGlobal(pos))
+            return
         modes = {"block": (("A", "Active — normal stress"), ("L", "Link — bypassed, still ages at its stress"),
                            ("C", "Cut — out of circuit")),
                  "hier": (("A", "Active"), ("L", tr("Link", "Phase")), ("C", "Cut")),
@@ -636,8 +651,11 @@ class PhasingDialog(QDialog):
         for code, label in modes:
             act = menu.addAction(self._mode_icon(code), label)
             act.setData(code)
+        if ref is not None:
+            menu.addSeparator()
+            add_go_action(menu, self._go_to, ref)
         chosen = self._exec_cell_menu(menu, t.viewport().mapToGlobal(pos))
-        if chosen is None:
+        if chosen is None or chosen.data() is None:   # Go to element ran
             return
         new_mode = chosen.data()
         old_val = self._value_for_mode(
@@ -650,6 +668,22 @@ class PhasingDialog(QDialog):
                       cell.column(), new_cell)
         finally:
             t.blockSignals(False)
+
+    def _go_to(self, ref: tuple[str, int]) -> None:
+        """Select a row's element on the canvas behind this window, which
+        stays open: closing it would keep or drop the edits made in it."""
+        self._win._go_to_element(*ref)
+
+    def _own_k(self, oid) -> int:
+        """A node's own k, from the canvas, or from its row when the node is
+        on a level that is not open."""
+        node = self._view.nodes.get(oid)
+        if node is None:
+            from raptor.core.fileio.typed import node_from_row, row_int
+            node = next((node_from_row(row) for row in
+                         self._view._rbd_ref.sections["NODE_DATA"].rows
+                         if row_int(row.get("ID"), 0) == oid), None)
+        return int(getattr(node, "good_paths", 0) or 0)
 
     def _exec_cell_menu(self, menu, pos):
         """The menu's modal call, on its own so that a test can answer it."""
@@ -739,8 +773,7 @@ class PhasingDialog(QDialog):
             return -1.0 if kind == "node" else 0.0
         if mode == "K" and carried < 1.0:
             # k = 0 is Linked under another name: the node's own k, or 1
-            node = self._view.nodes.get(oid)
-            return float(max(int(getattr(node, "good_paths", 0) or 0), 1))
+            return float(max(self._own_k(oid), 1))
         # the 0 of a Cut cell is not a stress for the working block to keep
         cut = kind == "block" and old_mode == "C" and not carried
         if self._value_valid(kind, mode, carried) and not cut:
@@ -760,8 +793,7 @@ class PhasingDialog(QDialog):
         if kind == "event":
             return "P", 0.0
         if kind == "node":
-            node = self._view.nodes.get(oid)
-            k = int(getattr(node, "good_paths", 0) or 0)
+            k = self._own_k(oid)
             return ("K", float(k)) if k >= 1 else ("L", 0.0)
         return "A", 1.0
 
@@ -879,7 +911,8 @@ class PhasingDialog(QDialog):
         hint = ("Pick a mode, then CLICK cells to stamp it — or "
                 "RIGHT-CLICK a cell to change its type, and "
                 "DOUBLE-CLICK to enter its stress/probability/k (all "
-                "values are validated). Then press OK.")
+                "values are validated). Then press OK. A click also shows "
+                "the row's element on the canvas.")
         hint_lbl = QLabel(hint)
         hint_lbl.setWordWrap(True)
         hint_lbl.setStyleSheet(

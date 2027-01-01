@@ -306,6 +306,49 @@ results and do not ask before editing. Moving,
 aligning, flipping, reordering and *Auto Layout* are undo steps like any other
 canvas edit. *Snap to Grid*, *Lock Positions* and *Tag Colours* are not.
 
+[[rows-on-canvas]]
+== Find a table row on the canvas
+
+Many tables list elements by name. Click a row, or move to it with the arrow
+keys, to see its element on the canvas. A frame with heavy corners goes round
+the element. In a table of links, an outline goes round the link too, so you
+can tell a direct link from the paths beside it. Two links between the same
+two elements are drawn on one line and look the same; the row's tooltip gives
+the link's number.
+
+This highlight is not the selection. The Inspector keeps what it shows, and
+the table keeps the keyboard focus. The canvas scrolls only when the element
+is out of view, and the zoom does not change. The highlight is not saved,
+and it is not in an export, a print or a copied picture. It goes when you
+press *Esc*, click an empty part of the canvas, show another row, change the
+selection, open another level, or delete the element or link. While a run is
+going, *Esc* pauses or stops the run and the highlight stays; click an empty
+part of the canvas instead.
+
+The status bar names the element that is shown. If the element is inside a
+hierarchy on the open level, the hierarchy is highlighted and the status bar
+says so. If it is on another level, the status bar says that.
+
+To select the element, right-click the row and choose *Go to element*. Its
+hierarchy level opens if necessary.
+
+[cols="3,2,3",options="header"]
+|===
+|Table |Click or arrow keys |Other gestures
+
+|Inspector ▸ Capacity (Flow In, Flow Out) and Standby |Highlight |Double-click
+edits a value cell.
+|Phases, Optimise maintenance, All items, Failure Effects |Highlight |In
+Phases, a double-click on a phase cell edits its value.
+|Tags, Weak Link |Highlight |Double-click selects the element.
+|Data Tables: Blocks, Costs, Nodes, Events, Sparing, Preventive Maintenance
+|Selects the element, so that the Inspector follows the row. |With *Whole
+model* ticked, a row of another level is highlighted instead. The Data Tables
+never change the open level by themselves; *Go to level* does.
+|Event Log |A click selects the element and opens its level. The arrow keys do
+nothing on the canvas. |
+|===
+
 [[overlapping-elements]]
 == Elements on top of each other
 

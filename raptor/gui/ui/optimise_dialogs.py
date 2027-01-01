@@ -22,6 +22,7 @@ from raptor.api.insight.axes import with_currency
 from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
+from raptor.gui.ui.row_highlight import RowShows
 
 
 def _pct(value: float | None) -> str:
@@ -304,6 +305,9 @@ class PmDialog(AnalysisDialog):
         self.table = _table(("Block", "Formula screen", "Best simulated option",
                              "Its availability", "Recommendation"))
         self.table.itemSelectionChanged.connect(self.sync_buttons)
+        RowShows(self.table, self._row_block,
+                 lambda name: self._win._show_named_on_canvas("block", name),
+                 lambda name: self._win._on_result_element_clicked("block", name))
         return self.table
 
     def make_work(self) -> Work | str:
@@ -317,6 +321,10 @@ class PmDialog(AnalysisDialog):
                                workers=workers, timeout_s=24 * 3600.0,
                                progress=progress, abort=abort)
         return work
+
+    def _row_block(self, row: int) -> str | None:
+        item = self.table.item(row, 0)
+        return item.text() if item is not None else None
 
     def _rows(self) -> list[dict[str, Any]]:
         result = self.result or {}

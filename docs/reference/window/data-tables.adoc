@@ -36,6 +36,13 @@ the same rules and is one undo step.
 rows*.
 |===
 
+Click a row of the open level, or move to it with the arrow keys, to select its
+element on the canvas. The Inspector follows the row. With *Whole model*
+ticked, a row of another level only highlights its element, or the hierarchy
+that holds it: the Data Tables select, but never change the level by
+themselves. Right-click the row and choose *Go to level* to open that level and
+select the element. See <<rows-on-canvas>>.
+
 Selecting several rows and editing one cell applies the change to that column
 on every selected row, in one undo step. A message above the table says “N
 rows selected. Editing a cell will change all N.” Rows hidden by a filter are

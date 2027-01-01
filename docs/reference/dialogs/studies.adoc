@@ -284,6 +284,10 @@ interval, as one undo step; *Edit ▸ Undo* takes it back. A row whose
 write, so *Apply* stays disabled for it. The dialog selects the first row that
 is worth changing, when there is one.
 
+Click a row, or move to it with the arrow keys, to highlight its block on the
+canvas. Right-click the row and choose *Go to element* to select the block. See
+<<rows-on-canvas>>.
+
 With no blocks, the dialog shows `No block has a life law PM could act on.` and
 leaves the table empty. A block whose PM is off is listed as `not enough data`
 and is not simulated: the model does not say how long the work takes or what it
