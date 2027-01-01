@@ -152,7 +152,7 @@ sessions.
 | F8 | Finish — run the stepped simulation to completion and produce reports |
 | Shift+F5 | Terminate — end the stepped run at the current sim time, keeping partial results |
 | Ctrl+Shift+F5 | Restart — discard the stepped run and begin a fresh one |
-| F9 | Pause or resume a running batch |
+| F9 | Pause or resume a running batch, animated or not |
 | Ctrl+Shift+R | Show the Results panel full height |
 | F7 | Validate model |
 | Esc | Pause a running batch; Esc again stops it. A table row's highlight stays: click an empty part of the canvas to remove it |

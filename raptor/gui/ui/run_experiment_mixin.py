@@ -563,6 +563,7 @@ class RunExperimentMixin:
         hide = getattr(self, "_hide_summary_while_stepping", None)
         if hide is not None:
             hide(getattr(self, "_step_session", None) is not None
+                 and getattr(self, "_foreground_run", None) is None
                  and not getattr(self, "_run_in_progress", False))
         if active and announce:
             self._statusbar.showMessage(
@@ -725,7 +726,9 @@ class RunExperimentMixin:
                 "%1", f"{trials:,}")
         summary = f"{trials_label} · {self._term_words(experiment)}"
         if getattr(self, "_run_or_step_active", lambda: False)():
-            stepped = (getattr(self, "_step_session", None) is not None
+            run = getattr(self, "_foreground_run", None)
+            stepped = (run is None
+                       and getattr(self, "_step_session", None) is not None
                        and not getattr(self, "_run_in_progress", False))
             if stepped:
                 panel.set_readiness(
@@ -734,7 +737,8 @@ class RunExperimentMixin:
                     "run again.")
                 return
             state = getattr(self, "_bg_state", None) or {}
-            paused = bool(state.get("paused"))
+            paused = bool(run.paused if run is not None
+                          else state.get("paused"))
             # Cores stays live on a multi-core batch (`_sync_cores_box`);
             # the banner said every setting was locked beside a Cores hint
             # saying "Takes effect while the run is going".

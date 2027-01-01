@@ -1398,8 +1398,8 @@
       <translation>Registro ao vivo</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>Mostrar o Registro ao vivo — a lista de eventos da simulação passo a passo, em aba ao lado do Inspetor</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>Mostrar o registro ao vivo — a lista de eventos de uma execução passo a passo ou animada, em uma aba ao lado do Inspetor</translation>
     </message>
     <message>
       <source>Advisor</source>
@@ -6925,12 +6925,12 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
       <translation>Zoom definido como %1%</translation>
     </message>
     <message>
-      <source>Animating at Max — Esc stops</source>
-      <translation>Animando no máx. — Esc para</translation>
+      <source>Animating at Max — Esc pauses</source>
+      <translation>Animando no máx. — Esc pausa</translation>
     </message>
     <message>
-      <source>Animating at {speed} ev/s — Esc stops</source>
-      <translation>Animando a {speed} ev/s — Esc para</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>Animando a {speed} ev/s — Esc pausa</translation>
     </message>
     <message>
       <source>Group name</source>
@@ -8607,16 +8607,24 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Mostrar:</translation>
     </message>
     <message>
-      <source> (finished)</source>
-      <translation> (concluída)</translation>
-    </message>
-    <message>
       <source> (stepping)</source>
       <translation> (passo a passo)</translation>
     </message>
     <message>
+      <source>Live event log. Recording of the Event Log is off, so only the run in progress is listed.</source>
+      <translation>Registro de eventos ao vivo. A gravação do registro de eventos está desativada; por isso só a execução em andamento é listada.</translation>
+    </message>
+    <message>
       <source>Run {number} of {total}</source>
       <translation>Execução {number} de {total}</translation>
+    </message>
+    <message>
+      <source> (finished)</source>
+      <translation> (concluída)</translation>
+    </message>
+    <message>
+      <source> (running)</source>
+      <translation> (em execução)</translation>
     </message>
     <message>
       <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
@@ -8815,16 +8823,16 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Aguarde a exportação terminar antes de fechar</translation>
     </message>
     <message>
-      <source>Stopping Continue — pausing before close…</source>
-      <translation>Parando Continuar — pausando antes de fechar…</translation>
-    </message>
-    <message>
       <source>Simulation running</source>
       <translation>Simulação em execução</translation>
     </message>
     <message>
-      <source>An animated run is in progress. Stop it (Simulate &gt; Stop, or Esc), then close.</source>
-      <translation>Uma execução animada está em andamento. Interrompa-a (Simular &gt; Parar ou Esc) e feche.</translation>
+      <source>A simulation is in progress. Stop it and close? Its results so far are not kept.</source>
+      <translation>Há uma simulação em andamento. Pará-la e fechar? Os resultados obtidos até agora não serão mantidos.</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>Parando Continuar — pausando antes de fechar…</translation>
     </message>
     <message>
       <source>A simulation is running in the background. Stop it and close? Its results so far are not kept.</source>
@@ -11037,8 +11045,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Percentual médio do tempo plenamente funcional / degradado / totalmente inativo, entre as execuções concluídas</translation>
     </message>
     <message>
+      <source>Paused — F9 resumes, Esc stops</source>
+      <translation>Pausado — F9 retoma, Esc para</translation>
+    </message>
+    <message>
       <source>Continuing — select Pause to pause</source>
       <translation>Continuando — selecione Pausar para pausar</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run</source>
+      <translation>Execução {run} concluída — agora avançando passo a passo na próxima</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>Execução {run} concluída — agora passo a passo na próxima execução (Concluir executa o resto sem parar)</translation>
     </message>
     <message>
       <source>run {run} of {runs}</source>
@@ -11059,10 +11079,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Continue Failed</source>
       <translation>Falha ao continuar</translation>
-    </message>
-    <message>
-      <source>Animating at {speed} ev/s — Esc pauses</source>
-      <translation>Animando a {speed} ev/s — Esc pausa</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -11119,10 +11135,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Paused — select Continue to resume</source>
       <translation>Pausado — selecione Continuar para retomar</translation>
-    </message>
-    <message>
-      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>Execução {run} concluída — agora passo a passo na próxima execução (Concluir executa o resto sem parar)</translation>
     </message>
     <message>
       <source>entry</source>
@@ -19633,8 +19645,8 @@ fase</translation>
       <translation>Mostrar o painel Pontos de interrupção: múltiplas condições, estado ativo/inativo e o conjunto salvo com este modelo</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>Mostrar o Registro ao vivo — a lista de eventos da simulação passo a passo, em aba ao lado do Inspetor</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>Mostrar o registro ao vivo — a lista de eventos de uma execução passo a passo ou animada, em uma aba ao lado do Inspetor</translation>
     </message>
     <message>
       <source>Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it</source>
@@ -19833,6 +19845,10 @@ fase</translation>
       <translation>Suporte</translation>
     </message>
     <message>
+      <source>this is an animated run — Resume (F9) goes on with it and Stop ends it</source>
+      <translation>esta é uma execução animada — Retomar (F9) a continua e Parar a encerra</translation>
+    </message>
+    <message>
       <source>this model has not been saved yet — use Save As</source>
       <translation>este modelo ainda não foi salvo — use Salvar como</translation>
     </message>
@@ -19845,12 +19861,8 @@ fase</translation>
       <translation>nenhuma execução em andamento</translation>
     </message>
     <message>
-      <source>start a stepped simulation (Debug ▸ Step) to use the Live Log</source>
-      <translation>inicie uma simulação passo a passo (Depurar ▸ Avançar) para usar o Registro ao vivo</translation>
-    </message>
-    <message>
-      <source>nothing is being stepped — press Step (Debug tab) first</source>
-      <translation>nada está sendo executado passo a passo — pressione primeiro Avançar (aba Depurar)</translation>
+      <source>step a run (Debug ▸ Step), or run with Animate on, to use the Live Log</source>
+      <translation>avance passo a passo (Depurar ▸ Passo) ou execute com Animar ativado para usar o registro ao vivo</translation>
     </message>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
@@ -19865,12 +19877,12 @@ fase</translation>
       <translation>o Painel de execução já está aberto na aba Simular</translation>
     </message>
     <message>
-      <source>Continue is already running — select Pause to pause it</source>
-      <translation>Continuar já está em andamento — selecione Pausar para pausá-lo</translation>
+      <source>a run is in progress — pause it (F9) or stop it first</source>
+      <translation>há uma execução em andamento — pause-a (F9) ou pare-a primeiro</translation>
     </message>
     <message>
-      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
-      <translation>há uma sessão passo a passo aberta — use antes Concluir, Encerrar ou Reiniciar</translation>
+      <source>Continue is already running — select Pause to pause it</source>
+      <translation>Continuar já está em andamento — selecione Pausar para pausá-lo</translation>
     </message>
     <message>
       <source>the model has no phases</source>
@@ -19879,6 +19891,10 @@ fase</translation>
     <message>
       <source>Continue is running — select Pause to pause it</source>
       <translation>Continuar está em andamento — selecione Pausar para pausá-lo</translation>
+    </message>
+    <message>
+      <source>nothing is being stepped — press Step (Debug tab) first</source>
+      <translation>nada está sendo executado passo a passo — pressione primeiro Avançar (aba Depurar)</translation>
     </message>
     <message>
       <source>select at least one element first</source>
@@ -19921,12 +19937,20 @@ fase</translation>
       <translation>o formato .rbd não pode guardar versões — salve como .rbds ou .rbdz</translation>
     </message>
     <message>
-      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
-      <translation>uma execução iniciada com Animar ativado não pode ser pausada nem encerrada na hora — use Parar, que mantém as execuções concluídas</translation>
+      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
+      <translation>há uma sessão passo a passo aberta — use antes Concluir, Encerrar ou Reiniciar</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>nenhuma execução em andamento — pressione Executar (com Animar desativado, ela roda em segundo plano, onde pode ser pausada)</translation>
+      <source>a run started with Animate on cannot be ended at once — use Stop, which keeps the finished runs</source>
+      <translation>uma execução iniciada com Animar ativado não pode ser encerrada de imediato — use Parar, que mantém as execuções concluídas</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run first</source>
+      <translation>nenhuma execução em andamento — pressione Executar primeiro</translation>
+    </message>
+    <message>
+      <source>the run is ending</source>
+      <translation>a execução está terminando</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>

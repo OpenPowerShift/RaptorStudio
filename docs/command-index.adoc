@@ -106,7 +106,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-block-labels,Labels>> |*View ▸ Appearance* |What the small lines under each block's name show: the mean of its failure and repair times (the default), the mean and standard deviation, the failure and repair rates, or nothing.
 |<<ctl-layout-direction,Layout>> |*Arrange ▸ Layout* |The box beside *Auto Layout*: the direction it makes the diagram flow: *Left → right* (the default), *Right → left*, *Top → bottom* or *Bottom → top*.
 |<<ctl-link-style,Links>> |*View ▸ Appearance* |How links are drawn.
-|<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+|<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-live-log,Live Log>>: the events of the stepped or animated run.
 |<<cmd-arrange-lock-positions,Lock Positions>> |*Arrange ▸ Layout* |Stops everything on the canvas from moving: dragging, nudging with the arrow keys, *Align*, *Flip* and *Auto Layout*.
 |<<ctl-fev-log,Log>> |*Debug ▸ Failure Effects* |A menu that records the system's state in a text file as you work.
 |<<cmd-results-lost-capacity-overlay,Lost capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each element by its share of the flow that was lost, and draws each link into a capacity node as wide as the flow through that node.
@@ -124,7 +124,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-view-library-toggle,Part Library>> |*View ▸ Panels ▸ Left* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
 |<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
 |<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
-|<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses a background run after the event in hand, and frees the processor.
+|<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses the run after the event in hand, and frees the processor.
 |<<cmd-sim-step-pause,Pause>> |*Debug ▸ Step* |Pauses *Continue* or *Continue Runs* after the event in hand.
 |<<cmd-help-pdf,PDF Manual>> |*Help ▸ Documentation* |Opens the User Guide, this Reference Manual and the formulas as one PDF file, for printing or reading away from the program.
 |<<cmd-data-phases,Phases…>> |*Data ▸ Reliability Data* |Opens the <<dialog-phases,Phases>> dialog.

@@ -205,9 +205,9 @@ Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists 
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *View ▸ Panels ▸ Right*
-Available:: While a stepped run is open.
+Available:: While a stepped run is open, and during and after a run with *Animate* on.
 
-Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+Shows or hides the <<panel-live-log,Live Log>>: the events of the stepped or animated run.
 
 *See also:* <<cmd-sim-step>>.
 

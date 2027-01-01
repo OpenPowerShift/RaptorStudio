@@ -16,7 +16,7 @@ import os
 import time
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
-from PySide6.QtCore import QEventLoop
+from PySide6.QtCore import QEventLoop, QTimer
 from PySide6.QtWidgets import (
     QApplication, QMessageBox,
 )
@@ -103,6 +103,7 @@ class RunMixin(_Base):
         _last_run_model: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _leave_fev(self) -> None: ...
         _foreground_run: ForegroundRun | None
+        _live_log_session_shown: bool
         _live_sim_action: PySide6.QtGui.QAction
         def _mark_dirty(self) -> Any: ...
         def _maybe_save_before_run(self) -> bool: ...
@@ -685,15 +686,18 @@ class RunMixin(_Base):
             live_view=self._live_sim_action.isChecked(),
             report_data=report_data, run_metadata=run_metadata,
             ao_lines=ao_lines, cap_lines=cap_lines,
-            cost_lines=streams.get("cost"))
-        # The runs finished so far, for the Charts and Drivers pages: built
+            cost_lines=streams.get("cost"), rbd=run_model,
+            isolation=isolation, event_logs=streams.get("event_log"),
+            end_of_run=streams.get("end_of_run"))
+        # The runs finished so far, for the Results pages: built
         # on the worker as each run lands (at most every `PARTIAL_REFRESH`
         # seconds), drawn with the batch's progress.
+        from raptor.api.insight.live_runs import ReportSoFar
         from raptor.gui.ui.partial_results import PartialPublisher
         publisher = PartialPublisher(
             hooks.publish, total=num_runs, fold=fold, units=units,
             rbd=run_model, run_options=run_options, batch=report_data,
-            stop_check=hooks.stopping)
+            stop_check=hooks.stopping, report=ReportSoFar(run_model))
         from raptor.gui.ui.early_stop import EarlyStop
         early_stop = self._early_stop = EarlyStop(
             self._current_experiment()["stop_when"], num_runs, report_data)
@@ -708,7 +712,7 @@ class RunMixin(_Base):
             return run_simulation_with_reports(
                 run_model, num_runs=num_runs, report_sink=report_data,
                 progress=hooks.progress, notes_sink=report_notes,
-                on_event=hooks.on_event,
+                on_event=hooks.on_event, on_run_start=hooks.on_run_start,
                 # Enabled sinks pass their ResultStream (never truthiness
                 # tests — a fresh empty stream must still collect);
                 # disabled ones pass None so the engine skips them.
@@ -739,6 +743,7 @@ class RunMixin(_Base):
             )
 
         self._foreground_run = hooks
+        self._refresh_commands()        # Pause acts on this run from here on
         try:
             event_logs, end_of_run_lines, final_results_lines = hooks.run(engine)
         except RunAborted:
@@ -767,6 +772,11 @@ class RunMixin(_Base):
             return
         finally:
             self._foreground_run = None
+            self._refresh_commands()
+        if hooks.close_window:
+            self._abandon_foreground_run(streams, failed=False)
+            QTimer.singleShot(0, self.close)
+            return
         attribution = self._compute_drivers_now(
             run_model, event_logs, run_metadata, units,
             streams.get("capacity"), report_notes, folded=fold)
@@ -856,8 +866,9 @@ class RunMixin(_Base):
         self._diagram_dock.view.clear_result_overlays()
         self._reset_status_summary()
         self._start_run_eta()
-        # ...and the stepping Live Log dock.
+        # ...and the Live Log, which then follows this run.
         self._reset_live_log()
+        self._live_log_session_shown = False
         # Stop sets this and tells the running `ForegroundRun`.
         self._sync_stop = False
 
@@ -869,13 +880,14 @@ class RunMixin(_Base):
         self._run_progress.setVisible(False)
         self._run_progress_label.setVisible(False)
 
-    def _abandon_foreground_run(self, streams) -> None:
-        """A failed run is over too: restore the window and drop its report streams."""
+    def _abandon_foreground_run(self, streams, *, failed: bool = True) -> None:
+        """A run without results is over too: restore the window and drop its report streams."""
         # Its partial charts are not results: drop the "Partial" mark and
         # the "Running" placeholder.
         self._results.end_partial()
         self._unlock_after_run()
-        self._tell_beacon("failed")
+        if failed:
+            self._tell_beacon("failed")
         self._clear_run_eta()
         self._hide_phase_labels()
         self._discard_report_streams(streams)

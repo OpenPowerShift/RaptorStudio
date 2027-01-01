@@ -47,6 +47,7 @@ class StepGate:
         self._cond = threading.Condition()
         self._holds = 0
         self._parked = False
+        self._paused = False
         self._active = True
         self._delay = 0.0
         #: Ask the worker to stop. The worker reads it between steps.
@@ -69,18 +70,42 @@ class StepGate:
             self._delay = seconds
             self._cond.notify_all()
 
+    def pause(self) -> None:
+        """Park the worker at its next step boundary until `resume`, or until
+        it is asked to stop. Either thread may call it."""
+        with self._cond:
+            self._paused = True
+            self._cond.notify_all()
+
+    def resume(self) -> None:
+        with self._cond:
+            self._paused = False
+            self._cond.notify_all()
+
+    def _kept_waiting(self) -> bool:
+        return bool(self._holds) or (self._paused
+                                     and not self.stop_event.is_set())
+
+    def wait_paused(self, timeout: float) -> bool:
+        """Wait until the worker has paused or ended; False after `timeout`
+        seconds."""
+        with self._cond:
+            return self._cond.wait_for(
+                lambda: (self._paused and self._parked) or not self._active,
+                timeout)
+
     def pace(self) -> None:
         """Worker thread, between steps: wait out the delay, parked. Also
-        parks while the GUI holds the gate, as `checkpoint` does; a hold
+        parks while the GUI holds the gate, as `checkpoint` does; that
         does not lengthen the delay."""
-        if not self._delay and not self._holds:
+        if not self._delay and not self._kept_waiting():
             return
         started = time.monotonic()
         with self._cond:
             self._parked = True
             self._cond.notify_all()
             while True:
-                if self._holds:
+                if self._kept_waiting():
                     self._cond.wait()
                     continue
                 left = started + self._delay - time.monotonic()
@@ -90,15 +115,16 @@ class StepGate:
             self._parked = False
 
     def checkpoint(self) -> None:
-        """Worker thread, between steps: park while the GUI holds the gate."""
-        if not self._holds:          # fast path: one int read per step
+        """Worker thread, between steps: park while the GUI holds the gate
+        or the run is paused."""
+        if not self._holds and not self._paused:    # fast path, every step
             return
         with self._cond:
-            if not self._holds:
+            if not self._kept_waiting():
                 return
             self._parked = True
             self._cond.notify_all()
-            while self._holds:
+            while self._kept_waiting():
                 self._cond.wait()
             self._parked = False
 

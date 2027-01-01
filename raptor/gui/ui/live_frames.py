@@ -195,6 +195,10 @@ class InputHold(QObject):
         self._timer.start()
         return self._gate.parked
 
+    def let_go(self) -> None:
+        """Let the worker go on now: the window is about to wait for it."""
+        self._release()
+
     @contextmanager
     def during(self) -> Iterator[bool]:
         """Hold the worker for the block, even if it handles events, and
