@@ -23,7 +23,7 @@ from raptor.gui.resources.design_tokens import SPACING, TYPE, px
 from raptor.gui.ui import chart_i18n
 from raptor.gui.ui.chart_motion import RevealClock
 from raptor.gui.ui.chart_widget import ChartWidget
-from raptor.gui.ui.dialog_help import help_button
+from raptor.gui.ui.dialog_help import add_help_button
 from raptor.gui.ui.export_files import replacing
 
 #: The position slider's steps for one chart's drawing.
@@ -117,8 +117,9 @@ class StoryPlayer(QDialog):
         for widget in (self.back_button, self.play_button, self.next_button, self.where):
             row.addWidget(widget)
         row.addStretch(1)
-        for widget in (self.recommend_button, self.save_button, help_button(self), close):
+        for widget in (self.recommend_button, self.save_button, close):
             row.addWidget(widget)
+        add_help_button(self, row)
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
         return row

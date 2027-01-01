@@ -7078,5 +7078,6 @@
   "Edit %1.%2": "%1.%2 を編集",
   "Edit system %1": "システムの %1 を編集",
   "Set phasing (%1)": "フェーズ設定 (%1)",
-  "%1 — RAPTOR Studio Help": "%1 — RAPTOR Studio ヘルプ"
+  "%1 — RAPTOR Studio Help": "%1 — RAPTOR Studio ヘルプ",
+  "Help for this window (F1)": "このウィンドウのヘルプ (F1)"
 }

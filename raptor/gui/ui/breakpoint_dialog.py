@@ -88,6 +88,8 @@ class _RefPickDialog(QDialog):
                                | QDialogButtonBox.StandardButton.Cancel)
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, box)
         lay.addWidget(box)
         fit_dialog(self, 460, 130)
 
@@ -227,14 +229,8 @@ class BreakpointDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel)
         self.buttons = buttons
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        help_btn = add_help_to_box(self, buttons)
-        try:
-            help_btn.clicked.disconnect()
-        except (RuntimeError, TypeError):
-            pass
-        help_btn.clicked.connect(self._open_help)
-        help_btn.setToolTip("Open Expression help (F1 does the same)")
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
@@ -252,7 +248,6 @@ class BreakpointDialog(QDialog):
         self.builder_button.toggled.connect(self._toggle_builder)
         self.builder_pane.insert_field.connect(self._insert_at_cursor)
         self.builder_pane.insert_condition.connect(self._insert_condition)
-        self.builder_pane.help_requested.connect(self._open_help)
         self.insert_ref_button.clicked.connect(self._insert_reference)
         self.options_button.clicked.connect(self._show_options)
         self.help_button.clicked.connect(self._open_help)
@@ -1715,10 +1710,6 @@ class BreakpointDialog(QDialog):
     def _open_help(self) -> None:
         from raptor.gui.ui.expression_help import show_expression_help
         show_expression_help(self)
-
-    def _open_context_help(self) -> None:
-        """F1 on this dialog opens Expression help even without docs bundle."""
-        self._open_help()
 
     @staticmethod
     def _state_current(raw: str, family: str, canonical: str) -> bool:

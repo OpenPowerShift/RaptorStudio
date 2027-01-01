@@ -6979,5 +6979,6 @@
   "Edit %1.%2": "Editar %1.%2",
   "Edit system %1": "Editar sistema: %1",
   "Set phasing (%1)": "Definir fases (%1)",
-  "%1 — RAPTOR Studio Help": "%1 — Ayuda de RAPTOR Studio"
+  "%1 — RAPTOR Studio Help": "%1 — Ayuda de RAPTOR Studio",
+  "Help for this window (F1)": "Ayuda de esta ventana (F1)"
 }

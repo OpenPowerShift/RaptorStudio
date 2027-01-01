@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (  # noqa: E402
     QApplication,
     QDialog,
     QDockWidget,
+    QHBoxLayout,
     QMainWindow,
     QWidget,
 )
@@ -244,7 +245,7 @@ def test_a_dialog_help_button_opens_the_registry_target():
     host._open_doc = lambda doc, anchor=None: opened.append((doc, anchor))  # type: ignore[attr-defined]
     dlg = QDialog(host)
     dlg.setWindowTitle("Preferences")
-    button = dialog_help.help_button(dlg)
+    button = dialog_help.add_help_button(dlg, QHBoxLayout(dlg))
     button.click()
     app.processEvents()
     assert opened == [context_help.DIALOG_TITLES["Preferences"]]

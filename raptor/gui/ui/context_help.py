@@ -67,6 +67,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Expression help": (help_targets.DIALOG_DEBUGGER, "dialog-expression-help"),
     "New group": (help_targets.DIALOG_DEBUGGER, "dialog-breakpoint-group"),
     "Edit group": (help_targets.DIALOG_DEBUGGER, "dialog-breakpoint-group"),
+    "Watch expression": (help_targets.PANEL_DEBUG, "panel-breakpoints"),
     "Import breakpoints": (help_targets.DIALOG_DEBUGGER, "dialog-import-breakpoints"),
     "failure distribution": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-distribution"),
     "repair distribution": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-distribution"),

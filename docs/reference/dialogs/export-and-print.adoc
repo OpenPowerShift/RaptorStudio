@@ -30,7 +30,7 @@ palette. Both produce the same report.
 |*Orientation:* |choice |*Portrait* (the default) or *Landscape*. Wide tables, diagrams and report text still get a landscape page of their own.
 |*OK* |button |Accepts the options and continues to the printer or the save dialog.
 |*Cancel* |button |Stops the command. Nothing is printed, saved or changed.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *OK* stores the title block in the open model. If the title block changed, the
@@ -85,7 +85,7 @@ the model as it is on screen, including unsaved edits.
 |Preview |read-only |States `N table(s) → M file(s) in <folder>`. When a file of the same name exists, a second line states how many files will be replaced.
 |*Export* |button |Accepts the dialog and writes the files. It is disabled while the selection is not valid.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Export* is enabled only when at least one table is ticked, at least one
@@ -140,7 +140,7 @@ folder is chosen after you press *Export…*.
 |*Availability Plot Data (time-truncated runs only)* |tick box |Writes `rpt_availability_plot.txt`. Ticked only when the run recorded availability plot rows. Otherwise it is disabled, with the tooltip `Not available for this run — Availability Plot Data only generates for time-truncated simulations`.
 |*Export…* |button |Accepts the dialog and opens the *Export Data Files To…* folder dialog. Nothing is written if you cancel the folder dialog.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 The key parameters are availability (Ao), dependability (Do), reliability (R),
@@ -190,7 +190,7 @@ dependencies and standby count. On a large model this can take seconds.
 |Failure list |table |One row per component: `<phase>: <name>  (<kind> #<id>)`. The phase prefix appears only for a phased model.
 |*Export…* |button |Writes the list as a text file. The default name is `single_point_failures.txt` and the filter is `Text files (*.txt)`.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 There is no OK or Apply: the list is complete when the dialog opens, and
@@ -230,7 +230,7 @@ The dialog is modeless.
 |Intro |read-only |`For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.`
 |Domain tree |table |One top-level row per node: `<name> (<Regular or End>) — N source(s), path via: <paths>`. The children are the source elements, as `<name>  (<kind>)`.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 There is no OK or Apply. *Close* closes the dialog. The tree is

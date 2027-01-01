@@ -1,7 +1,7 @@
 """Embedded selectable-field Expression Builder pane."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QSpinBox, QStackedWidget, QWidget,
@@ -82,7 +82,6 @@ class ExpressionBuilderPane(QWidget):
 
     insert_field = Signal(str)
     insert_condition = Signal(str)
-    help_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None):  # noqa: PLR0915
         super().__init__(parent)
@@ -96,11 +95,6 @@ class ExpressionBuilderPane(QWidget):
         title = QLabel(tr("Builder"))
         title.setObjectName("SectionNote")
         lay.addWidget(title, 0, 0, 1, 6)
-        self.help_button = QPushButton("?")
-        self.help_button.setToolTip(tr("Open Expression help (F1)"))
-        self.help_button.setAccessibleName(tr("Expression help"))
-        self.help_button.clicked.connect(self.help_requested)
-        lay.addWidget(self.help_button, 0, 5, 1, 1, Qt.AlignmentFlag.AlignRight)
 
         lay.addWidget(QLabel(tr("Field:")), 1, 0)
         self.subject_combo = QComboBox()

@@ -7078,5 +7078,6 @@
   "Edit %1.%2": "编辑 %1.%2",
   "Edit system %1": "编辑系统 %1",
   "Set phasing (%1)": "设置阶段 (%1)",
-  "%1 — RAPTOR Studio Help": "%1 — RAPTOR Studio 帮助"
+  "%1 — RAPTOR Studio Help": "%1 — RAPTOR Studio 帮助",
+  "Help for this window (F1)": "此窗口的帮助 (F1)"
 }

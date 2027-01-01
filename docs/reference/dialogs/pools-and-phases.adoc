@@ -34,7 +34,7 @@ pool. Edits stay in the dialog until you press *Apply*.
 |*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
 |*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Spare Pools`.
 |*Close* |button |Closes the dialog and discards everything not applied.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The summary sentence follows the fields as you edit them. When a field holds a
@@ -92,7 +92,7 @@ press *Apply*.
 |*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
 |*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Resource Pools`.
 |*Close* |button |Closes the dialog and discards everything not applied.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule.
@@ -141,7 +141,7 @@ in the dialog until you press *Apply*.
 |*Delete* |button |Removes the selected trigger. The removal is applied with *Apply*.
 |*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Triggers`.
 |*Close* |button |Closes the dialog and discards everything not applied.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The summary names the blocks that use the trigger: those with preventive
@@ -247,7 +247,7 @@ grid-only OK names the step `Phases dialog`. A list-only OK keeps that edit's
 name (`Add phase`, `Insert phase`, `Delete phase`, `Clear phases`, or `Phase
 <name> distribution`). A session with more than one step is folded into one
 step named `Phases`. *Cancel*, *Esc*, and closing the dialog discard every
-phase edit made since the dialog opened, and leave no redo. *Help* opens this
+phase edit made since the dialog opened, and leave no redo. *?* opens this
 section.
 
 A duplicate or blank phase name is refused with a message and the old name is
@@ -280,7 +280,7 @@ the assign grids.
 |*Delete* |button |Removes the selected phase.
 |*Apply* |button |Writes the buffered phase edits as one undo step named `Edit Phases`.
 |*Close* |button |Closes the dialog and discards unapplied edits.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 With no phases, the card shows `(no entries — press Add)`. A duplicate name
@@ -310,7 +310,7 @@ The allowed range depends on the cell: 0 to 1 for an event's Probability or Prio
 
 *OK* writes the value into the phase grid. The model is not changed until you press *OK* in the Phases dialog, so *Cancel* in either dialog leaves the model as it was. A session's phase edits, values included, become one undo step.
 
-A double-click on a cell that carries no value does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *Help* opens this section; *F1* does the same.
+A double-click on a cell that carries no value does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *?* opens this section; *F1* does the same.
 
 NOTE: This value is the cell's stress multiplier, probability or path count. It is not the phase length. Set phase lengths in the Define list, through the distribution editor.
 

@@ -2657,10 +2657,6 @@
       <translation>現在の一時停止位置でこの条件をプレビュー</translation>
     </message>
     <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>式ヘルプを開く（F1 でも同じ）</translation>
-    </message>
-    <message>
       <source>Pause the run</source>
       <translation>実行を一時停止</translation>
     </message>
@@ -4929,8 +4925,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>ヘルプ</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>このダイアログのヘルプを開く（F1 も同じ）</translation>
+      <source>Help for this window (F1)</source>
+      <translation>このウィンドウのヘルプ (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -6191,10 +6187,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>OR</source>
       <translation>または</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>式ヘルプを開く（F1）</translation>
     </message>
     <message>
       <source>Builder subject</source>

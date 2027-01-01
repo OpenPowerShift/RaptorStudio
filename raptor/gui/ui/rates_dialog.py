@@ -282,10 +282,8 @@ class RatesDialog(QDialog):
         del_b = QPushButton("Delete")
         add_b.clicked.connect(self._add_rate)
         del_b.clicked.connect(self._delete_rate)
-        from raptor.gui.ui.dialog_help import help_button
-        self.help_b = help_button(self)
-        bottom.addWidget(self.help_b)
-        bottom.addSpacing(SPACING["md"])
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, bottom)
         bottom.addWidget(add_b)
         bottom.addWidget(del_b)
         bottom.addStretch(1)

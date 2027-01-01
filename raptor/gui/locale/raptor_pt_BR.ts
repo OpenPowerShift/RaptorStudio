@@ -2657,10 +2657,6 @@
       <translation>Pré-visualizar esta condição na posição pausada atual</translation>
     </message>
     <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>Abrir ajuda de expressões (F1 faz o mesmo)</translation>
-    </message>
-    <message>
       <source>Pause the run</source>
       <translation>Pausar a execução</translation>
     </message>
@@ -4929,8 +4925,8 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Ajuda</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>Abrir a ajuda deste diálogo (F1 faz o mesmo)</translation>
+      <source>Help for this window (F1)</source>
+      <translation>Ajuda desta janela (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -6191,10 +6187,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>OR</source>
       <translation>OU</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>Abrir ajuda de expressões (F1)</translation>
     </message>
     <message>
       <source>Builder subject</source>

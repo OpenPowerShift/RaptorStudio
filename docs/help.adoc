@@ -29,8 +29,8 @@ disabled.
 |Press *F1*.
 |Where the reference section for the panel, dialog or ribbon tab in use is.
 
-|Dialog *Help* button
-|Click *Help* in a dialog.
+|*?* in a dialog
+|Click *?* in the bottom left corner of a dialog.
 |What the dialog asks for, field by field.
 
 |Reference Manual
@@ -68,13 +68,13 @@ If there is no section for it, *F1* opens the Getting help overview, where you
 can choose a topic.
 
 [[help-buttons]]
-== Help buttons in dialogs
+== The ? button in dialogs
 
-Dialogs that ask for model data have a *Help* button next to *OK* and
-*Cancel*. The button opens the section for that dialog, so you can read about
-a field without closing the dialog or losing what you have typed.
+Dialogs have a small *?* button in the bottom left corner. It opens the
+section for that dialog, so you can read about a field without closing the
+dialog or losing what you have typed. *F1* opens the same section.
 
-A dialog's *Help* button and *F1* open the same section.
+Short questions, the command search and the help windows have no *?*.
 
 [[help-viewer]]
 == The Help window
@@ -88,7 +88,7 @@ toolbar and one find bar.
 
 |*User Guide* |Opens the User Guide at its first chapter.
 |*Reference Manual* |Opens the Reference Manual. If you arrived from *F1* or a
-dialog *Help* button, the matching section is already open.
+*?* button, the matching section is already open.
 |*Formulas* |Opens the formulas quick reference.
 |*←* and *→* |Go back or forward through the pages you have visited in this
 session.

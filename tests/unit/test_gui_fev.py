@@ -152,6 +152,7 @@ def test_go_to_element_from_the_panel_makes_the_element_glow(win):
 
 
 def _solar_farm(win, *failed):
+    win._fev_inspector._group.setCurrentIndex(0)     # the choice is remembered
     from raptor.core.fileio.model_file import load_model_file
     win._load_into_app(load_model_file("new_docs/models/SolarFarm1.rbds"), None)
     win._dirty = False

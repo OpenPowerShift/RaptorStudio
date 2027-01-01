@@ -353,9 +353,8 @@ class PhasingDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self._apply)
         buttons.rejected.connect(self.reject)
-        from raptor.gui.ui.dialog_help import help_button
-        self.help_b = help_button(self)
-        buttons.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         root.addWidget(buttons)
         # Enter in a cell finishes that cell: it never inserts, adds,
         # deletes or closes the window with OK (#824).
@@ -806,8 +805,8 @@ class PhasingDialog(QDialog):
         form.addRow(err)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(dlg, buttons)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, buttons)
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         form.addRow(buttons)

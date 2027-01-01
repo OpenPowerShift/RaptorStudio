@@ -3661,6 +3661,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         from raptor.gui.ui.dialog_help import add_help_button
         add_help_button(dlg, buttons)
         ok = QPushButton("OK")
+        ok.setDefault(True)
         cancel = QPushButton("Cancel")
         before = v.transform().m11()
         before_user_zoomed = v._user_zoomed

@@ -697,8 +697,12 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         cancel.clicked.connect(dlg.reject)
         run.clicked.connect(dlg.accept)
         from raptor.gui.ui.dialog_help import add_help_button
-        add_help_button(dlg, form)
-        form.addRow(run, cancel)
+        buttons = QHBoxLayout()
+        add_help_button(dlg, buttons)
+        buttons.addStretch(1)
+        buttons.addWidget(cancel)
+        buttons.addWidget(run)
+        form.addRow(buttons)
 
         def update_count() -> None:
             n = len(self._matching_cells(

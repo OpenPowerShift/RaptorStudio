@@ -4,8 +4,8 @@ A dialog is a window that opens to ask you something. Every dialog has a
 section that says how to open it, what each field does, what the buttons do,
 and what happens when a value is refused.
 
-The quickest route to a section is *F1* with the dialog open, or its *Help*
-button.
+The quickest route to a section is *F1* with the dialog open, or the *?*
+in its bottom left corner.
 
 [[dialog-index]]
 == Find a dialog

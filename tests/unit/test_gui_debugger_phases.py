@@ -730,21 +730,24 @@ def test_switch_advanced_to_simple_confirms_replacement(win, monkeypatch):
     _ = refs
 
 
-def test_help_and_f1_open_expression_help_not_missing_docs(win, monkeypatch):
-    from PySide6.QtWidgets import QPushButton
-    from raptor.gui.ui import expression_help
-    seen = []
+def test_help_opens_the_dialogs_page_and_the_editors_help_the_expressions(
+        win, monkeypatch):
+    """The "?" is about the dialog, as in every other dialog; help on the
+    expression language is on the editor."""
+    from raptor.gui.ui import context_help, expression_help
+    from raptor.gui.ui.dialog_help import HelpButton
+    seen, opened = [], []
     monkeypatch.setattr(expression_help, "show_expression_help",
                         lambda parent, **kw: seen.append(parent))
+    monkeypatch.setattr(win, "_open_doc",
+                        lambda name, anchor=None: opened.append((name, anchor)))
     dlg = _dialog(win)
-    dlg._open_context_help()
-    assert seen
-    help_btn = next(b for b in dlg.buttons.buttons()
-                    if b.text() == "Help") if hasattr(
-                        dlg.buttons, "buttons") else next(
-        b for b in dlg.findChildren(QPushButton) if b.text() == "Help")
-    help_btn.click()
-    assert len(seen) >= 2
+    dlg.findChild(HelpButton).click()
+    assert opened == [context_help.DIALOG_TITLES["New breakpoint"]]
+    assert seen == []
+    dlg.expr_edit.help_requested.emit()
+    dlg.help_button.click()
+    assert seen == [dlg, dlg]
 
 
 def test_live_log_search_filter_focus_and_finished_append(qapp):

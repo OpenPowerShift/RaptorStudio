@@ -2657,10 +2657,6 @@
       <translation>Probar esta condición en la posición de pausa actual</translation>
     </message>
     <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>Abrir la ayuda de expresiones (F1 hace lo mismo)</translation>
-    </message>
-    <message>
       <source>Pause the run</source>
       <translation>Pausar la ejecución</translation>
     </message>
@@ -4929,8 +4925,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Ayuda</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>Abrir la ayuda de este diálogo (F1 hace lo mismo)</translation>
+      <source>Help for this window (F1)</source>
+      <translation>Ayuda de esta ventana (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -6191,10 +6187,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>OR</source>
       <translation>O</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>Abrir la ayuda de expresiones (F1)</translation>
     </message>
     <message>
       <source>Builder subject</source>

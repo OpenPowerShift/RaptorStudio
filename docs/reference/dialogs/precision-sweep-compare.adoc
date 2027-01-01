@@ -44,7 +44,7 @@ dialog is modeless, and it solves nothing until you select *Compute*.
 |*Copy* |button |Puts the full result on the clipboard as plain text.
 |*Export* |menu |*This result…* saves a spreadsheet: summary, elements with their measures, curve, equation and assumptions. *Reliability and availability…* saves both modes with the same settings in one workbook.
 |*Close* |button |Closes the dialog. A running solve is cancelled first.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 The notice page replaces the tabs until a result is shown. For a refused
@@ -112,7 +112,7 @@ run. The dialog is modeless.
 |*Estimate* |read-only |The watched value at that pass. The heading takes the watched quantity's name: `Unavailability`, `1 − reliability`, `Time between outages`, and so on.
 |*± half-width* |read-only |Half the confidence interval at that pass, in the watched value's units.
 |*Relative width* |read-only |The half-width as a percentage of the watched value, or of the lost part for availability, reliability, and delivered capacity fraction.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the summary and the table on the clipboard as text.
 |*Run* |button |Starts the first batch on a copy of the model.
 |*Stop* |button |Stops after the batch in hand. The last whole pass is kept.
@@ -171,7 +171,7 @@ results as a table and a chart. The dialog is modeless.
 |*Metric columns* |read-only |One number per ticked measure, at that value. The best value in each column is in bold.
 |*Chart* |chart |The chosen measure against the swept value: a line, a point per run, a 95 % band (the mean ± 1.96 standard errors), and a dashed line at the model's current value labelled `now`. When a run gives no standard error for the measure, for example a run of one trial, the chart draws the line without a band.
 |*Export…* |button |Saves the table as shown, as CSV or XLSX.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Run* |button |Runs the model once per value, on copies.
 |*Stop* |button |Stops after the current run. The points that finished stay.
 |*Close* |button |Closes the dialog. A running sweep is stopped first.
@@ -225,7 +225,7 @@ modeless.
 |*Trials each* |number |Trials for every model, at least 1. Starts at the model's run count.
 |*Results table* |table |One row per measure, one column per model, with `This model` first. The best value in each row is in bold. Hover a cell for its change against this model, as a percentage.
 |*Export CSV…* |button |Saves the table as CSV.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Run* |button |Runs every model in the list on copies.
 |*Stop* |button |Stops after the current run. The models that finished stay.
 |*Close* |button |Closes the dialog. A running comparison is stopped first.
@@ -305,7 +305,7 @@ capacity when the run includes capacity analysis.
 |*Next* |button |Goes to the next scene. The *Right* key does the same.
 |*Recommend changes…* |button |Opens <<dialog-recommend,Recommend changes>>.
 |*Save as web page…* |button |Saves the sequence as one HTML file that plays in a web browser. The file needs no other file and no network connection.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Close* |button |Closes the dialog.
 |===
 
@@ -346,7 +346,7 @@ is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Bottom ▸ Res
 |*before*, *after*, *change* |read-only |For a change chart against a baseline: the value in the earlier run, the value now, and the difference.
 |*status* |read-only |For a change chart: `same` when the item was in both runs, `added` when only the current run has it, `removed` when only the earlier run had it.
 |*Export CSV…* |button |Saves every item, with its value, share and cumulative share. Shares are fractions in the file (`1` is 100 %), and the rows stay in rank order whatever the table's current sort.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Close* |button |Closes the dialog.
 |===
 
@@ -375,7 +375,7 @@ edits the chart or the model. Closing it changes nothing.
 |Summary line |read-only |Names the cell, the number of items in it, their total, and the hint that a heading sorts the table.
 |Item table |table |Read-only, with the columns *Name*, *Value*, *Share* and *Cause*. Rows start sorted by *Value*, highest first; click a heading to sort by it.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 *Value* is formatted the way the chart formats its values: a percentage, a count or money. *Share* is the item's percentage of the cell, and it is blank when the item has no share. *Cause* is the chart's cause label, not a code.

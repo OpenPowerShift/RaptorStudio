@@ -146,16 +146,6 @@ def choice_box(parent, title: str, text: str,
     return None
 
 
-def _add_help_button(dlg, win, buttons_lay):
-    """Help button: opens the documentation at the section covering this
-    dialog (`context_help`; F1 context help otherwise)."""
-    del win     # the dialog's own parent chain finds the window
-    from raptor.gui.ui.dialog_help import help_button
-    b = help_button(dlg)
-    buttons_lay.addWidget(b)
-    return b
-
-
 def export_block_library(win):
     if win._rbd is None:
         return
@@ -1144,7 +1134,8 @@ def show_preferences(win):
     cancel = QPushButton("Cancel")
     ok.clicked.connect(dlg.accept)
     cancel.clicked.connect(dlg.reject)
-    _add_help_button(dlg, win, buttons)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     buttons.addWidget(show_dev)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
@@ -1475,7 +1466,8 @@ def show_system_config(win):
         want_run_panel.append(True)
         dlg.accept()
     go_run.clicked.connect(to_run_panel)
-    _add_help_button(dlg, win, buttons)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
     buttons.addWidget(ok)
@@ -1795,7 +1787,8 @@ def edit_block_defaults(win):
     _DistGuard(rcombo, rspins, "Repair", dist_msg, ok, guards=guards,
                to_canonical=to_canonical)
     guards[0].check()
-    _add_help_button(dlg, win, buttons)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     buttons.addWidget(reset)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
@@ -2233,7 +2226,8 @@ def on_mass_edit(win):
     for box in (change_failure, change_repair):
         box.toggled.connect(lambda _on: guards[0].check())
     guards[0].check()
-    _add_help_button(dlg, win, buttons)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
     buttons.addWidget(ok)

@@ -868,6 +868,29 @@ def _build_stylesheet(c: dict) -> str:
     }}
     /* The narrow-window placement: a floating pill at the canvas's
        top-right, so the status bar keeps its result readouts. */
+    /* The "?" in the bottom left corner of a dialog: round, and lighter
+       than the buttons that answer the dialog. */
+    QToolButton#DialogHelpButton {{
+        min-width: 24px;  max-width: 24px;
+        min-height: 24px; max-height: 24px;
+        padding: 0;
+        font-weight: 600;
+        color: {c['muted']};
+        background: transparent;
+        border: 1px solid {c['border']};
+        border-radius: 13px;
+    }}
+    QToolButton#DialogHelpButton:hover {{
+        color: {c['text']};
+        background: {c['group_header']};
+    }}
+    QToolButton#DialogHelpButton:pressed {{
+        background: {_rgba(c['accent'], 0.20)};
+    }}
+    QToolButton#DialogHelpButton:focus {{
+        color: {c['text']};
+        border: 1px solid {c['accent']};
+    }}
     QToolButton#CanvasZoomChip {{
         padding: 2px 6px;
         font-weight: 600;

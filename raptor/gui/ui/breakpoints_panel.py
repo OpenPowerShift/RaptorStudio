@@ -631,7 +631,9 @@ class BreakpointsPanel(QWidget):
             tr("Add to Watch"))
         from raptor.gui.ui.expression_help import show_expression_help
         help_button = buttons.addButton(
-            tr("Expression help"), QDialogButtonBox.ButtonRole.HelpRole)
+            tr("Expression help"), QDialogButtonBox.ButtonRole.ActionRole)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, buttons)
         help_button.clicked.connect(lambda: show_expression_help(dlg))
         editor.help_requested.connect(lambda: show_expression_help(dlg))
         buttons.accepted.connect(dlg.accept)

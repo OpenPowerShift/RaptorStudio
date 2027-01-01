@@ -2657,10 +2657,6 @@
       <translation>Diese Bedingung an der aktuellen Halteposition testen</translation>
     </message>
     <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>Hilfe zu Ausdrücken öffnen (auch mit F1)</translation>
-    </message>
-    <message>
       <source>Pause the run</source>
       <translation>Den Lauf anhalten</translation>
     </message>
@@ -4929,8 +4925,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Hilfe</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>Die Hilfe zu diesem Dialog öffnen (auch mit F1)</translation>
+      <source>Help for this window (F1)</source>
+      <translation>Hilfe zu diesem Fenster (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -6191,10 +6187,6 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
     <message>
       <source>OR</source>
       <translation>ODER</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>Hilfe zu Ausdrücken öffnen (F1)</translation>
     </message>
     <message>
       <source>Builder subject</source>

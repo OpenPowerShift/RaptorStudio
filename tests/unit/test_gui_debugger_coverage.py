@@ -322,12 +322,9 @@ def test_expression_edit_completion_branches_and_tokens(qapp, idx, monkeypatch):
 
 def test_builder_every_subject_values_and_signals(qapp, idx, phased_idx):
     p = ExpressionBuilderPane()
-    fields, conditions, help_seen = [], [], []
+    fields, conditions = [], []
     p.insert_field.connect(fields.append)
     p.insert_condition.connect(conditions.append)
-    p.help_requested.connect(lambda: help_seen.append(1))
-    p.help_button.click()
-    assert help_seen
     # No index: no field expression; emit is a no-op.
     p._emit_field()
     p._emit_condition()

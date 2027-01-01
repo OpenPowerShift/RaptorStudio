@@ -49,7 +49,7 @@ def test_a_failure_shows_the_delivered_flow(qapp):
         rows = w._fev_inspector._rows
         delivered = next(row for row in rows if row[1] == "Delivered flow")
         assert delivered[2] == "1150" and "1500" in delivered[3]
-        assert ("CAPACITY", "", "", "") in rows
+        assert any(row.heading and row.element == "CAPACITY" for row in rows)
     finally:
         _close(w)
 
@@ -62,6 +62,7 @@ def test_a_model_without_capacity_analysis_shows_no_flow(qapp):
         assert "CAPACITY" not in w._fev_text()
         rows = w._fev_inspector._rows
         assert not any(row[1] == "Delivered flow" for row in rows)
-        assert ("Capacity", "Not analysed", "", "Capacity analysis is off") in rows
+        assert ("Capacity", "Not analysed", "", "Capacity analysis is off") \
+            in [row[:4] for row in rows]
     finally:
         _close(w)

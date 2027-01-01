@@ -241,8 +241,8 @@ class EditImageDialog(QDialog):
         self.buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(self, self.buttons)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, self.buttons)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         outer.addWidget(self.buttons)

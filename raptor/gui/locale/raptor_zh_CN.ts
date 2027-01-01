@@ -2657,10 +2657,6 @@
       <translation>在当前暂停位置预览此条件</translation>
     </message>
     <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>打开表达式帮助（F1 同样有效）</translation>
-    </message>
-    <message>
       <source>Pause the run</source>
       <translation>暂停运行</translation>
     </message>
@@ -4929,8 +4925,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>帮助</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>打开此对话框的帮助（F1 相同）</translation>
+      <source>Help for this window (F1)</source>
+      <translation>此窗口的帮助 (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -6191,10 +6187,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>OR</source>
       <translation>或</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>打开表达式帮助（F1）</translation>
     </message>
     <message>
       <source>Builder subject</source>

@@ -22,6 +22,7 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from raptor.gui.ui import help_targets
+from raptor.gui.ui.dialog_help import HelpButton
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox,
                                QComboBox, QDialog, QFormLayout, QLabel,
                                QLineEdit, QPushButton, QSpinBox)
@@ -118,7 +119,7 @@ def test_project_settings_is_a_dialog_with_ok_cancel_and_help(win, monkeypatch):
     dlg = seen["dialog"]
     assert dlg.windowTitle() == "Project Settings"
     texts = {b.text() for b in dlg.findChildren(QPushButton)}
-    assert {"OK", "Cancel", "Help"} <= texts
+    assert {"OK", "Cancel"} <= texts
     # It is not a mode of the Inspector: opening it leaves the Inspector
     # as it was.
     assert win._inspector.current_target() is None
@@ -142,9 +143,7 @@ def test_help_opens_the_project_settings_section(win, monkeypatch):
                         raising=False)
 
     def press_help(dlg):
-        help_btn = next(b for b in dlg.findChildren(QPushButton)
-                        if b.text() == "Help")
-        help_btn.click()
+        dlg.findChild(HelpButton).click()
     _run_dialog(monkeypatch, win, press_help, QDialog.DialogCode.Rejected)
     assert opened == [(help_targets.DIALOG_SETTINGS, "dialog-project-settings")]
 

@@ -2992,8 +2992,8 @@ class ChartWidget(QWidget):
         table.sortItems(1, Qt.SortOrder.DescendingOrder)
         layout.addWidget(table, 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(dialog, buttons)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dialog, buttons)
         buttons.rejected.connect(dialog.reject)
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)

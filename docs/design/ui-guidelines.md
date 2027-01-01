@@ -26,6 +26,13 @@ re-decide them.
    styling still says what it costs. The `Don't ask again` box, when
    present, belongs beside the consequence it remembers.
 
+5. **Help is a small "?" in the bottom left corner**, never a button among the
+   answers. Add it with `dialog_help.add_help_button(dialog, row)`, which
+   takes a button row or a `QDialogButtonBox` and puts it at the left end.
+   It opens the page F1 opens, so give the dialog an entry in `context_help`.
+   Message boxes, the command search and the help windows have none.
+   `test_dialog_help_button.py` fails for a dialog without one.
+
 The results-on-screen prompt (`edit_guard_mixin._confirm_edit_discarding_results`)
 is the reference implementation.
 
