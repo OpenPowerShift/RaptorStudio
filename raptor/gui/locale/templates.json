@@ -675,6 +675,7 @@
 ],
 "Capacity target: %1 %": [],
 "Capacity — %1: usage %2%%3 → %4\n(bands: Green < 70%, Yellow < 90%, Red ≥ 90%)": [],
+"Change %1": [],
 "Change %1 distribution": [],
 "Change %1 rows": [],
 "Check %1 (%2) failed: %3: %4": [
@@ -720,7 +721,6 @@
 "Cost — %1: %2 total life-cycle cost → %3\n%4": [],
 "Could not build the run manifest: %1": [],
 "Could not create a new model:\n%1": [],
-"Could not create log:\n%1": [],
 "Could not export the PDF:\n\n%1": [],
 "Could not import %1:\n\n%2": [],
 "Could not locate %1 in the diagram; it may have been deleted after the report was made.": [],
@@ -732,6 +732,7 @@
 "Could not read library:\n%1": [],
 "Could not render the diagram:\n\n%1": [],
 "Could not restore the version:\n\n%1": [],
+"Could not save the report:\n%1": [],
 "Could not save:\n%1": [],
 "Could not show %1 on the canvas.": [
 201
@@ -793,6 +794,8 @@
 201
 ],
 "Drop to create a breakpoint from %1 selected element(s)": [],
+"Due to %1": [],
+"Due to %1 and %2 more": [],
 "Duplicated %1": [],
 "Early Terminate at t = %1 — partial results kept": [
 201
@@ -833,6 +836,7 @@
 "Exported %1 to %2": [],
 "Exporting %1 table(s)…": [],
 "Extract Hierarchy — %1": [],
+"Fail %1": [],
 "Failed to save:\n%1": [],
 "Failure Effects View could not start:\n%1": [],
 "Failure Effects — %1 is %2, so a click does not fail it": [
@@ -944,7 +948,6 @@
 "Inside: %1, others %2 of the hierarchy's total; colour = main cause.": [
 201
 ],
-"Interactive Log open: %1": [],
 "Invalid value — %1": [],
 "Isolated run of %1": [],
 "Issues — %1, %2": [],
@@ -1421,7 +1424,6 @@
 "Writing %1…": [],
 "Wrote %1\n\n%2": [],
 "Wrote %1.": [],
-"Wrote to %1": [],
 "Zoom set to %1%": [],
 "Zoomed to %1 selected element(s)": [],
 "about %1 hours": [],
@@ -1450,6 +1452,7 @@
 "duplicate command id %1": [],
 "e.g. entered(%1, Failed) — press ? for options, Ctrl+Space for suggestions": [],
 "every %1 finding": [],
+"flow %1 of %2": [],
 "from %1, with a new join node": [],
 "group run scope ends at run %1, but the model has %2 run(s)": [],
 "group run scope starts at run %1, but the model has %2 run(s)": [],

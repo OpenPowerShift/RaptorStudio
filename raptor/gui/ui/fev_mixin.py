@@ -10,7 +10,7 @@ A mixin rather than a collaborator for the same reason as
 `run_experiment_mixin`: every method reaches a dozen pieces of window state.
 
 Expects on `self`: `_rbd`, `_diagram_dock.view`, `_statusbar`,
-`_fev_view_action`, `_fev_log_*_action`, `_fev_status_dialog`,
+`_fev_view_action`, `_fev_undo_stack`, `_undo_group`, `_fev_status_dialog`,
 `_fev_status_text`, `_fev_inspector`, `_fev_inspector_dock`,
 `_inspector_dock`, `_step_session`, `_run_or_step_active()`,
 `_invalidate_step_session()`, `_refresh_commands()`, `_update_system_swatch()`.
@@ -19,11 +19,14 @@ from __future__ import annotations
 
 from raptor.gui.ui import msgbox
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
+from raptor.core.engine.fev_history import FevHistory
 from raptor.gui.ui import filedialogs as fdg
 
 if TYPE_CHECKING:
@@ -40,7 +43,7 @@ class FevMixin:
     _fev: FevSession | None = None
     _fev_status_dialog: Any = None
     _fev_status_text: Any = None
-    _fev_log: Any = None
+    _fev_history: FevHistory | None = None
 
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy, so a typo or a removed
@@ -51,9 +54,11 @@ class FevMixin:
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         def _hide_panel(self, dock: Any) -> None: ...
         def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
-        _fev_log_close_action: PySide6.QtGui.QAction
-        _fev_log_write_action: PySide6.QtGui.QAction
-        _fev_status_write_btn: PySide6.QtWidgets.QPushButton
+        _fev_undo_stack: PySide6.QtGui.QUndoStack
+        _undo_stack: PySide6.QtGui.QUndoStack
+        _undo_group: PySide6.QtGui.QUndoGroup
+        _fev_inspector: Any
+        def _on_fev_element_locate(self, kind: str, element_id: int) -> None: ...
         def _hide_phase_labels(self) -> None: ...
         def _invalidate_step_session(self) -> Any: ...
         def _model_for_engine(self, copy: bool = ...) -> Any: ...
@@ -136,6 +141,9 @@ class FevMixin:
         """Put a built session into the window and paint its first state."""
         progress.report("Colouring the diagram", 0, 1)
         self._fev = session
+        self._fev_history = FevHistory(session)
+        self._fev_undo_stack.clear()
+        self._undo_group.setActiveStack(self._fev_undo_stack)
         self._set_fev_check(True)
         if not self._diagram_dock.isVisible():
             self._diagram_dock.show()
@@ -144,9 +152,6 @@ class FevMixin:
         refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
         if callable(refresh_chips):
             refresh_chips()
-        fev_inspector = getattr(self, "_fev_inspector", None)
-        if fev_inspector is not None:
-            fev_inspector.set_summary_provider(self._fev_text)
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
             self._show_panel(fev_inspector_dock)
@@ -190,10 +195,11 @@ class FevMixin:
     def _leave_fev(self) -> None:
         if self._fev is None:
             return
-        self._on_fev_log_close()
         if getattr(self, "_fev_status_dialog", None) is not None:
             self._fev_status_dialog.close()
-        self._fev = None
+        self._fev = self._fev_history = None
+        self._undo_group.setActiveStack(self._undo_stack)
+        self._fev_undo_stack.clear()
         view = self._diagram_dock.view
         view.set_fev_view_open(False)
         view.clear_live_states()
@@ -234,7 +240,9 @@ class FevMixin:
         fev_inspector = getattr(self, "_fev_inspector", None)
         if fev_inspector is not None:
             fev_inspector.update_session(
-                s, show_criticality=show_criticality, capacity=flow)
+                s, show_criticality=show_criticality, capacity=flow,
+                usual_flow=self._fev_history.usual_flow()
+                if flow is not None and self._fev_history else None)
         text = f"{message} — " if message else ""
         text += f"System {s.system_color.value}"
         if s.phased:
@@ -335,7 +343,8 @@ class FevMixin:
                     (mode == "repair" and event.op_status != EventStatus.FAILURE):
                 self._statusbar.showMessage(f"Failure Effects — {name} is {event.op_status.value}; nothing to {mode}")
                 return
-            s.click_event(element_id)
+            self._fev_do(self._fev_word(mode, event.op_status.value, name),
+                         "click_event", element_id)
         else:
             b = s.model.blocks_by_id[element_id]
             operating = b.op_status == BlockStatus.RUNNING or (
@@ -346,7 +355,8 @@ class FevMixin:
                     f"Failure Effects — {name} is {b.op_status.value}; nothing to {mode}")
                 return
             hatched = b.run_state.fev_induced_by_dependency
-            s.click_block(element_id)
+            self._fev_do(self._fev_word(mode, b.op_status.value, name),
+                         "click_block", element_id)
             if not (operating or failed or hatched):
                 # Raptor 7 ignores the click; say why nothing happened.
                 self._fev_refresh(name)
@@ -355,16 +365,49 @@ class FevMixin:
                 return
         self._fev_refresh(name)
 
+    @staticmethod
+    def _fev_word(mode: str, state: str, name: str) -> str:
+        """What a click did, for *Undo*."""
+        if mode == "fail" or state in ("Running", "Standby", "Success"):
+            return f"Fail {name}"
+        if mode == "repair" or state in ("Repairing", "PM", "Failure"):
+            return f"Repair {name}"
+        return f"Change {name}"
+
+    def _fev_do(self, text: str, action: str, *args: int) -> None:
+        """Take a `FevSession` action, as one step of *Undo*."""
+        history = self._fev_history
+        if history is None:
+            return
+        before = history.actions
+        if history.do(action, *args):
+            self._fev_undo_stack.push(_FevStep(
+                text, before, history.actions, self._fev_restore))
+
+    def _fev_restore(self, actions: tuple) -> None:
+        if self._fev is not None and self._fev_history is not None:
+            self._fev_history.restore(actions)
+            self._fev_refresh()
+
+    def _on_fev_act(self, mode: str, kind: str, element_id: int) -> None:
+        """*Fail* or *Repair* in a right-click menu."""
+        if self._fev is None:
+            return
+        found = (self._fev.model.events_by_id if kind == "event"
+                 else self._fev.model.blocks_by_id).get(element_id)
+        if found is not None:
+            self._fev_apply(mode, kind, element_id, found.name)
+
     # ---- phases and erasers --------------------------------------------------
 
     def _on_fev_phase_prev(self) -> None:
         if self._fev is not None and self._fev.phased:
-            self._fev.previous_phase()
+            self._fev_do("Go to Phase", "previous_phase")
             self._fev_refresh()
 
     def _on_fev_phase_next(self) -> None:
         if self._fev is not None and self._fev.phased:
-            self._fev.next_phase()
+            self._fev_do("Go to Phase", "next_phase")
             self._fev_refresh()
 
     def _choose_fev_phase(self, labels: list[str], current: int) -> int | None:
@@ -383,15 +426,47 @@ class FevMixin:
         labels = [f"{i:03d}  {p.phase_name}" for i, p in enumerate(s.model.phases, 1)]
         choice = self._choose_fev_phase(labels, s.phase_number)
         if choice is not None:
-            s.goto_phase(choice)
+            self._on_fev_phase_chosen(choice)
+
+    def _on_fev_phase_chosen(self, number: int) -> None:
+        if self._fev is not None and self._fev.phased \
+                and number != self._fev.phase_number:
+            self._fev_do("Go to Phase", "goto_phase", number)
             self._fev_refresh()
 
-    def _build_fev_menu(self):
-        """Raptor 7's Failure Effects right-click menu, with the ribbon's
-        names and icons. As there, an entry is disabled with no log open, with
-        no phases, or at the top level."""
+    def _fev_element_at(self, global_pos: Any) -> tuple[str, int] | None:
+        """The element under the pointer, which the menu then acts on."""
+        view = self._diagram_dock.view
+        if global_pos is None:
+            return None
+        item = view._menu_item(view.mapToScene(
+            view.viewport().mapFromGlobal(global_pos)))
+        for kind, attribute in (("block", "_block_id"), ("event", "_event_id"),
+                                ("hier", "_hier_id"), ("node", "_node_id")):
+            oid = getattr(item, attribute, None)
+            if oid is not None:
+                if not item.isSelected():
+                    view._scene.clearSelection()
+                    item.setSelected(True)
+                return kind, int(oid)
+        return None
+
+    def _add_fev_element_entries(self, menu: Any, element: tuple[str, int]) -> None:
+        from raptor.gui.ui.fev_inspector import add_causes, add_fail_and_repair
+        if element[0] in ("block", "event"):
+            add_fail_and_repair(menu, self._fev, element, self._on_fev_act)
+        add_causes(menu, self._fev_inspector.causes_of(element),
+                   lambda target: self._on_fev_element_locate(*target))
+        menu.group()
+
+    def _build_fev_menu(self, element: tuple[str, int] | None = None):
+        """What can be done with `element`, then Raptor 7's Failure Effects
+        right-click menu, with the ribbon's names and icons. As there, an
+        entry is disabled with no phases, or at the top level."""
         from raptor.gui.ui.context_menu import ContextMenu
         menu = ContextMenu(cast(QWidget, self))
+        if element is not None:
+            self._add_fev_element_entries(menu, element)
         view = self._diagram_dock.view
         below = view._current_parent != 0
         phased = bool(self._fev and self._fev.phased)
@@ -401,12 +476,7 @@ class FevMixin:
         menu.command("analyse.fev_erase_all", self._on_fev_erase_all,
                      tip="Everything operating, in every phase")
         menu.group()
-        menu.command("analyse.fev_status", self._on_fev_show_status,
-                     text="Status…")
-        menu.item("Write to Log", self._on_fev_log_write,
-                  icon_name="log_icon:text",
-                  enabled=self._fev_log is not None,
-                  why="open a log first, with Log on the Debug tab")
+        menu.command("analyse.fev_status", self._on_fev_show_status)
         menu.group()
         for command, run in (("model.hier_home", view.go_home),
                              ("model.hier_up", view.go_up)):
@@ -457,23 +527,25 @@ class FevMixin:
 
     def _on_fev_menu(self, global_pos) -> None:
         if self._fev is not None:
-            self._exec_fev_menu(self._build_fev_menu(), global_pos)
+            self._exec_fev_menu(
+                self._build_fev_menu(self._fev_element_at(global_pos)),
+                global_pos)
 
     def _on_fev_erase_phase(self) -> None:
         if self._fev is not None and self._fev.phased:
-            self._fev.refresh_phase()
+            self._fev_do("Clear Failures", "refresh_phase")
             self._fev_refresh("Failures cleared")
 
     def _on_fev_erase_all(self) -> None:
         if self._fev is not None:
-            self._fev.refresh_all()
+            self._fev_do("Reset All", "refresh_all")
             self._fev_refresh("Everything operating")
 
-    # ---- the text: System Status Summary and the Interactive Log --------------
+    # ---- the report ----------------------------------------------------------
 
     def _on_fev_show_status(self) -> None:
-        """"Display Failure Effects": the same text the log receives, in a
-        non-modal window that follows the session."""
+        """The state as text, in Raptor 7's layout, in a window that follows
+        the session: to read, copy or save."""
         if self._fev is None:
             self._statusbar.showMessage("Failure Effects: open Failure Effects View first")
             return
@@ -484,75 +556,69 @@ class FevMixin:
         dlg = self._fev_status_dialog
         if dlg is None or not dlg.isVisible():
             dlg = QDialog(self)  # type: ignore[arg-type]
-            dlg.setWindowTitle("System Status Summary")
-            dlg.resize(560, 420)
+            dlg.setWindowTitle("Failure Effects Report")
+            dlg.resize(640, 480)
             v = QVBoxLayout(dlg)
             self._fev_status_text = QPlainTextEdit()
             self._fev_status_text.setReadOnly(True)
+            self._fev_status_text.setAccessibleName("Failure Effects Report")
             self._fev_status_text.setFont(
                 QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
             v.addWidget(self._fev_status_text)
             row = QHBoxLayout()
             from raptor.gui.ui.dialog_help import add_help_button
             add_help_button(dlg, row)
-            write = QPushButton("Write to Log")
-            write.clicked.connect(self._on_fev_log_write)
             row.addStretch(1)
-            row.addWidget(write)
+            for text, run in (("Copy", self._copy_fev_report),
+                              ("Save As…", self._save_fev_report),
+                              ("Close", dlg.close)):
+                button = QPushButton(text)
+                button.setAutoDefault(False)
+                button.clicked.connect(run)
+                row.addWidget(button)
             v.addLayout(row)
-            self._fev_status_write_btn = write
             self._fev_status_dialog = dlg
-        self._fev_status_write_btn.setEnabled(self._fev_log is not None)
         self._fev_status_text.setPlainText(self._fev_text())
         dlg.show()
         dlg.raise_()
         dlg.activateWindow()
 
-    def _on_fev_log_open(self) -> None:
-        if self._fev is None:
-            self._statusbar.showMessage("Interactive Log: open Failure Effects View first")
-            return
+    def _copy_fev_report(self) -> None:
+        QApplication.clipboard().setText(self._fev_text())
+        self._statusbar.showMessage("Copied the report", 4000)
+
+    def _save_fev_report(self) -> None:
         path, _ = fdg.getSaveFileName(
-            self, "Open Interactive Log", "interactive_log.txt",
-            "Text files (*.txt)")
+            self._fev_status_dialog, "Save Failure Effects Report",
+            "failure_effects.txt", "Text files (*.txt)")
         if not path:
             return
         try:
-            fh = open(path, "wb")          # noqa: SIM115 -- held open until Close Log
-        except OSError as e:
-            msgbox.warning(self, "Interactive Log", f"Could not create log:\n{e}")
+            Path(path).write_text(self._fev_text() + "\n", encoding="utf-8")
+        except OSError as problem:
+            msgbox.warning(self._fev_status_dialog, "Failure Effects Report",
+                           f"Could not save the report:\n{problem}")
             return
-        self._fev_log = {"path": path, "fh": fh}
-        self._fev_log_write_action.setEnabled(True)
-        self._fev_log_close_action.setEnabled(True)
-        self._statusbar.showMessage(f"Interactive Log open: {Path(path).name}", 6000)
+        self._statusbar.showMessage(f"Saved {Path(path).name}", 6000)
 
-    def _on_fev_log_write(self) -> None:
-        """One more block of the Failure Effects text, in Raptor 7's layout
-        (CRLF line ends)."""
-        if not self._fev_log or self._fev is None:
-            return
-        from raptor.core.engine.fmeca import build_fmeca, format_fmeca_file_block
-        block = format_fmeca_file_block(
-            build_fmeca(self._fev, show_criticality=self._fev_show_criticality()))
-        self._fev_log["fh"].write(block.encode("latin-1", "replace"))
-        self._fev_log["fh"].flush()
-        self._statusbar.showMessage(
-            f"Wrote to {Path(self._fev_log['path']).name}", 6000)
 
-    def _on_fev_log_close(self) -> None:
-        log = getattr(self, "_fev_log", None)
-        if not log:
-            return
-        try:
-            log["fh"].close()
-        except OSError:
-            pass
-        self._fev_log = None
-        if getattr(self, "_fev_log_write_action", None) is not None:
-            self._fev_log_write_action.setEnabled(False)
-            self._fev_log_close_action.setEnabled(False)
-        self._statusbar.showMessage("Interactive Log closed", 4000)
+class _FevStep(QUndoCommand):
+    """One action of Failure Effects View."""
+
+    def __init__(self, text: str, before: tuple, after: tuple,
+                 restore: Callable[[tuple], None]) -> None:
+        super().__init__(text)
+        self._before, self._after = before, after
+        self._restore = restore
+        self._taken = True               # pushing a command calls redo()
+
+    def undo(self) -> None:
+        self._restore(self._before)
+
+    def redo(self) -> None:
+        if not self._taken:
+            self._restore(self._after)
+        self._taken = False
 
 
 class _FevProgress:

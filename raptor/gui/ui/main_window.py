@@ -502,7 +502,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if isValid(action):
                 action.setText(f"{word} {text}".strip())
 
-        stack = self._undo_stack
+        stack = self._undo_group
         for word, changed, action in (
                 ("Undo", stack.undoTextChanged, self._undo_action),
                 ("Redo", stack.redoTextChanged, self._redo_action)):
@@ -681,7 +681,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             _act = self._analysis_actions.get(_col)
             if _act is not None:
                 _act.setIcon(getattr(icons, _icon_fn)(c["accent"]))
-        self._fev_log_action.setIcon(icons.log_icon(c["text"]))
         self._align_action.setIcon(icons.align_hcenter_icon(c["accent"]))
         for icon_fn, act in self._align_menu_actions:
             act.setIcon(getattr(icons, icon_fn)(c["accent"]))
@@ -707,9 +706,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._init_edit_and_run_state()
         self._commands = CommandRegistry(self, COMMANDS, factories={
             # Qt creates these itself: they follow the undo stack.
-            "undo": lambda win, spec: win._undo_stack.createUndoAction(
+            "undo": lambda win, spec: win._undo_group.createUndoAction(
                 win, spec.text),
-            "redo": lambda win, spec: win._undo_stack.createRedoAction(
+            "redo": lambda win, spec: win._undo_group.createRedoAction(
                 win, spec.text),
         })
         self._commands.create_all()
@@ -1415,8 +1414,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _build_fev_inspector_dock(self):
         from raptor.gui.ui.fev_inspector import FevInspectorDock
-        self._fev_inspector = FevInspectorDock(
-            summary_provider=self._fev_text)
+        self._fev_inspector = FevInspectorDock()
+        self._fev_inspector.act_requested.connect(self._on_fev_act)
+        self._fev_inspector.phase_requested.connect(self._on_fev_phase_chosen)
+        self._fev_inspector.copied.connect(
+            lambda note: self._statusbar.showMessage(note, 4000))
         self._fev_inspector.locate_requested.connect(
             self._on_fev_element_locate)
         self._fev_inspector.row_shown.connect(self._show_on_canvas)
@@ -3466,7 +3468,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _invalidate_step_session(self):
         self._leave_fev()
-        self._on_fev_log_close()
         if getattr(self, "_fev_status_dialog", None) is not None:
             cast(Any, self)._fev_status_dialog.close()
         if getattr(self, "_step_continue_state", None) is not None:

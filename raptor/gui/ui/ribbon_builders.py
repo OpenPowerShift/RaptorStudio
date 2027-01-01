@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QSize, QStringListModel, Qt
-from PySide6.QtGui import QAction, QFontMetrics, QUndoStack
+from PySide6.QtGui import QAction, QFontMetrics, QUndoGroup, QUndoStack
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
     QLineEdit, QMenu, QSizePolicy, QSpinBox, QWidget,
@@ -113,6 +113,13 @@ class RibbonBuilders(_Base):
         stack that the Undo / Redo actions wrap, and the run / step /
         export flags the other groups read."""
         self._undo_stack = QUndoStack(self)
+        # Undo and Redo act on the model's steps, or on those of Failure
+        # Effects View while it is open.
+        self._fev_undo_stack = QUndoStack(self)
+        self._undo_group = QUndoGroup(self)
+        for stack in (self._undo_stack, self._fev_undo_stack):
+            self._undo_group.addStack(stack)
+        self._undo_group.setActiveStack(self._undo_stack)
         self._apply_undo_limit()
         # Analyses live in the Run panel now; keep the dict present so
         # every sync path can treat the ribbon mirror as optional.
@@ -581,36 +588,6 @@ class RibbonBuilders(_Base):
         # when Animate is OFF, where speed is meaningless by the
         # original's own rule).
         self._speed_slower.setEnabled(True)
-
-    def _build_fev_log_button(self, group) -> None:
-        """Debug > Failure Effects: the Interactive Log menu."""
-        # Raptor 7 "Interactive Log": append the stepped session's system
-        # status summary to a text file as often as the user wants;
-        # closes automatically when the session ends.
-        self._fev_log_menu = QMenu(self)
-        self._fev_log_open_action = self._fev_log_menu.addAction(
-            "Open Interactive Log…")
-        self._fev_log_write_action = self._fev_log_menu.addAction(
-            "Write to Log")
-        self._fev_log_close_action = self._fev_log_menu.addAction(
-            "Close Interactive Log")
-        self._fev_log_write_action.setEnabled(False)
-        self._fev_log_close_action.setEnabled(False)
-        self._fev_log_open_action.triggered.connect(
-            self._on_fev_log_open)
-        self._fev_log_write_action.triggered.connect(
-            self._on_fev_log_write)
-        self._fev_log_close_action.triggered.connect(
-            self._on_fev_log_close)
-        self._fev_log_action = QAction(
-            icons.log_icon(active_colour()["text"]), "Log", self)
-        self._fev_log_action.setToolTip(
-            "Interactive Log: write this session's system "
-            "status summary to a text file")
-        self._fev_log_action.setMenu(self._fev_log_menu)
-        self._fev_log: dict | None = None
-        self._commands.track(self._fev_log_action, "fev_active")
-        self._fev_log_btn = group.add_action(self._fev_log_action)
 
     def _build_hidden_analysis_actions(self) -> None:
         """Create the analysis mirror actions without a ribbon group.

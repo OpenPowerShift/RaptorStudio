@@ -135,7 +135,30 @@ def legend_entries(view=None) -> list[tuple[str, str, str]]:
         entries.append(("FevDependency",
                         i18n.tr("Induced by dependency"),
                         COLOUR["text"]))
+        entries = _on_canvas(view, entries)
     return entries
+
+
+def _on_canvas(view, entries: list[tuple[str, str, str]]
+               ) -> list[tuple[str, str, str]]:
+    """The entries for what this level shows now. In Failure Effects View
+    nothing changes but by a click, so the strip need not list what could
+    come, and most states of a run never do."""
+    items = [item for name in ("_block_items", "_node_items", "_event_items",
+                               "_hier_items")
+             for item in getattr(view, name, {}).values()]
+
+    def have(name: str) -> set:
+        return {getattr(item, name, None) for item in items}
+    colours, links, stresses = (
+        have("_live_colour"), have("_link_cut"), have("_stress_marker"))
+    marks = {"Phased": True in have("_phased"),
+             "Linked": "linked" in links, "Cut": "cut" in links,
+             "FevDependency": True in have("_fev_hatch"),
+             "StressUnder": "under" in stresses,
+             "StressOver": "over" in stresses}
+    return [entry for entry in entries
+            if marks.get(entry[0], QColor(entry[2]).name() in colours)]
 
 
 class StateLegend(QWidget):

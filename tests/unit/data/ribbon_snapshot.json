@@ -741,46 +741,6 @@
    "text": "Failure Effects",
    "tooltip": "Show the Failure Effects panel \u2014 the live system state, failures, effects and capacity while Failure Effects View is open.\n\nUnavailable: open Failure Effects View first."
   },
-  "_fev_log_action": {
-   "checkable": false,
-   "checked": false,
-   "context": 1,
-   "has_icon": true,
-   "has_menu": true,
-   "shortcuts": [],
-   "text": "Log",
-   "tooltip": "Interactive Log: write this session's system status summary to a text file.\n\nUnavailable: open Failure Effects View first."
-  },
-  "_fev_log_close_action": {
-   "checkable": false,
-   "checked": false,
-   "context": 1,
-   "has_icon": false,
-   "has_menu": false,
-   "shortcuts": [],
-   "text": "Close Interactive Log",
-   "tooltip": "Close Interactive Log"
-  },
-  "_fev_log_open_action": {
-   "checkable": false,
-   "checked": false,
-   "context": 1,
-   "has_icon": false,
-   "has_menu": false,
-   "shortcuts": [],
-   "text": "Open Interactive Log\u2026",
-   "tooltip": "Open Interactive Log"
-  },
-  "_fev_log_write_action": {
-   "checkable": false,
-   "checked": false,
-   "context": 1,
-   "has_icon": false,
-   "has_menu": false,
-   "shortcuts": [],
-   "text": "Write to Log",
-   "tooltip": "Write to Log"
-  },
   "_fev_phase_next_action": {
    "checkable": false,
    "checked": false,
@@ -818,8 +778,8 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Status",
-   "tooltip": "Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status.\n\nUnavailable: open Failure Effects View first."
+   "text": "Report\u2026",
+   "tooltip": "The failures, their effects and the system status as text, to read, copy or save. The window follows each change.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_view_action": {
    "checkable": true,
@@ -2151,10 +2111,6 @@
    "_fev_fail_action": false,
    "_fev_goto_phase_action": false,
    "_fev_inspector_toggle_action": false,
-   "_fev_log_action": false,
-   "_fev_log_close_action": false,
-   "_fev_log_open_action": true,
-   "_fev_log_write_action": false,
    "_fev_phase_next_action": false,
    "_fev_phase_prev_action": false,
    "_fev_repair_action": false,
@@ -2349,10 +2305,6 @@
    "_fev_fail_action": false,
    "_fev_goto_phase_action": false,
    "_fev_inspector_toggle_action": false,
-   "_fev_log_action": false,
-   "_fev_log_close_action": false,
-   "_fev_log_open_action": true,
-   "_fev_log_write_action": false,
    "_fev_phase_next_action": false,
    "_fev_phase_prev_action": false,
    "_fev_repair_action": false,
@@ -2547,10 +2499,6 @@
    "_fev_fail_action": false,
    "_fev_goto_phase_action": false,
    "_fev_inspector_toggle_action": false,
-   "_fev_log_action": false,
-   "_fev_log_close_action": false,
-   "_fev_log_open_action": true,
-   "_fev_log_write_action": false,
    "_fev_phase_next_action": false,
    "_fev_phase_prev_action": false,
    "_fev_repair_action": false,
@@ -3313,7 +3261,7 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Status"
+       "text": "Report\u2026"
       },
       {
        "kind": "action",
@@ -3324,11 +3272,6 @@
        "kind": "action",
        "large": false,
        "text": "Reset All"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Log"
       }
      ],
      "title": "Failure Effects"

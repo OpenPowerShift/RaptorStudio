@@ -90,7 +90,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Keyboard Shortcuts": (help_targets.HELP, "help-shortcuts"),
     "PDF manual not found": (help_targets.HELP, "help-layers"),
     "Export PDF": (help_targets.DIALOG_EXPORT, "dialog-print"),
-    "System Status Summary": (help_targets.PANEL_DEBUG, "panel-failure-effects"),
+    "Failure Effects Report": (help_targets.PANEL_DEBUG, "panel-failure-effects"),
     "Failure Effects View": (help_targets.PANEL_DEBUG, "panel-failure-effects"),
     "Estimate failure law from experience": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-experience"),
     "Estimate repair law from experience": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-experience"),

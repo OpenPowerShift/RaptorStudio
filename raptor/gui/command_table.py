@@ -1302,11 +1302,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(
         id="analyse.fev_status",
         attr="_fev_status_action",
-        text="Status",
+        text="Report…",
         icon="status_summary_icon:text",
         tooltip=(
-            "Display Failure Effects: the failed components, the induced failures, "
-            "the down and degraded nodes and the system status"),
+            "The failures, their effects and the system status as text, to "
+            "read, copy or save. The window follows each change."),
         handler="_on_fev_show_status",
         enabled_when="fev_active"),
     # ---- Results -----------------------------------------------------
@@ -1971,8 +1971,7 @@ LAYOUT: tuple[Page, ...] = (
                                  Btn("analyse.fev_repair"),
                                  Btn("analyse.fev_status"),
                                  Btn("analyse.fev_erase_phase"),
-                                 Btn("analyse.fev_erase_all"),
-                                 Custom("_build_fev_log_button")), priority=3),
+                                 Btn("analyse.fev_erase_all")), priority=3),
        Group("Phase", (Btn("analyse.fev_phase_prev"),
                        Btn("analyse.fev_phase_next"),
                        Btn("analyse.fev_goto_phase")), priority=2)),

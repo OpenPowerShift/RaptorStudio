@@ -1146,12 +1146,12 @@
       <translation>Großer Radiergummi: alles wieder in Betrieb, zurück zu Phase 1.</translation>
     </message>
     <message>
-      <source>Status</source>
-      <translation>Status</translation>
+      <source>Report…</source>
+      <translation>Bericht…</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>Ausfallwirkungen anzeigen: die ausgefallenen Komponenten, die induzierten Ausfälle, die ausgefallenen und beeinträchtigten Knoten und den Systemstatus</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>Die Ausfälle, ihre Auswirkungen und der Systemzustand als Text zum Lesen, Kopieren oder Speichern. Das Fenster folgt jeder Änderung.</translation>
     </message>
     <message>
       <source>Clear Results</source>
@@ -1525,6 +1525,670 @@
   <context>
     <name>Gui</name>
     <message>
+      <source>Open</source>
+      <translation>Öffnen</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Speichern</translation>
+    </message>
+    <message>
+      <source>Save As</source>
+      <translation>Speichern unter</translation>
+    </message>
+    <message>
+      <source>Copy File Path</source>
+      <translation>Dateipfad kopieren</translation>
+    </message>
+    <message>
+      <source>Copy Folder Path</source>
+      <translation>Ordnerpfad kopieren</translation>
+    </message>
+    <message>
+      <source>Import Availability Workbench…</source>
+      <translation>Availability Workbench importieren…</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>Neu</translation>
+    </message>
+    <message>
+      <source>Version History…</source>
+      <translation>Versionsverlauf…</translation>
+    </message>
+    <message>
+      <source>Remove Results from File…</source>
+      <translation>Ergebnisse aus Datei entfernen…</translation>
+    </message>
+    <message>
+      <source>Save Version Now…</source>
+      <translation>Version jetzt speichern…</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>Beenden</translation>
+    </message>
+    <message>
+      <source>Print…</source>
+      <translation>Drucken…</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>Exportieren…</translation>
+    </message>
+    <message>
+      <source>Export PDF…</source>
+      <translation>PDF exportieren…</translation>
+    </message>
+    <message>
+      <source>Share-safe Copy…</source>
+      <translation>Kopie zur Weitergabe…</translation>
+    </message>
+    <message>
+      <source>Export to Availability Workbench…</source>
+      <translation>Nach Availability Workbench exportieren…</translation>
+    </message>
+    <message>
+      <source>Check Availability Workbench Export…</source>
+      <translation>Availability-Workbench-Export prüfen…</translation>
+    </message>
+    <message>
+      <source>Export Reduced AWB Model…</source>
+      <translation>Reduziertes AWB-Modell exportieren…</translation>
+    </message>
+    <message>
+      <source>Export Tables…</source>
+      <translation>Tabellen exportieren…</translation>
+    </message>
+    <message>
+      <source>Export Excel Workbook…</source>
+      <translation>Excel-Arbeitsmappe exportieren…</translation>
+    </message>
+    <message>
+      <source>Export OpenDocument Spreadsheet…</source>
+      <translation>OpenDocument-Tabelle exportieren…</translation>
+    </message>
+    <message>
+      <source>Export Diagram SVG…</source>
+      <translation>Diagramm als SVG exportieren…</translation>
+    </message>
+    <message>
+      <source>Save Bitmap</source>
+      <translation>Bitmap speichern</translation>
+    </message>
+    <message>
+      <source>Copy View</source>
+      <translation>Ansicht kopieren</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Alles auswählen</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Kopieren</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>Einfügen</translation>
+    </message>
+    <message>
+      <source>Focus</source>
+      <translation>Fokus</translation>
+    </message>
+    <message>
+      <source>Tag Colours</source>
+      <translation>Tag-Farben</translation>
+    </message>
+    <message>
+      <source>State Legend</source>
+      <translation>Zustandslegende</translation>
+    </message>
+    <message>
+      <source>Annotations</source>
+      <translation>Anmerkungen</translation>
+    </message>
+    <message>
+      <source>Comments</source>
+      <translation>Kommentare</translation>
+    </message>
+    <message>
+      <source>Quick Add</source>
+      <translation>Schnell hinzufügen</translation>
+    </message>
+    <message>
+      <source>Run a Command…</source>
+      <translation>Befehl ausführen…</translation>
+    </message>
+    <message>
+      <source>Find and Replace…</source>
+      <translation>Suchen und Ersetzen…</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>Duplizieren</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>Parallel duplizieren</translation>
+    </message>
+    <message>
+      <source>Array…</source>
+      <translation>Mehrfach kopieren…</translation>
+    </message>
+    <message>
+      <source>Paste Special…</source>
+      <translation>Inhalte einfügen…</translation>
+    </message>
+    <message>
+      <source>Project Settings</source>
+      <translation>Projekteinstellungen</translation>
+    </message>
+    <message>
+      <source>Project Health</source>
+      <translation>Projektzustand</translation>
+    </message>
+    <message>
+      <source>Issues</source>
+      <translation>Probleme</translation>
+    </message>
+    <message>
+      <source>Separate Streams</source>
+      <translation>Zufallsströme trennen</translation>
+    </message>
+    <message>
+      <source>Import RBD</source>
+      <translation>RBD importieren</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Auswählen</translation>
+    </message>
+    <message>
+      <source>Auto Layout</source>
+      <translation>Automatisches Layout</translation>
+    </message>
+    <message>
+      <source>Up</source>
+      <translation>Nach oben</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Oberste Ebene</translation>
+    </message>
+    <message>
+      <source>Collapse Selection</source>
+      <translation>Auswahl zusammenfassen</translation>
+    </message>
+    <message>
+      <source>Delete Selected</source>
+      <translation>Auswahl löschen</translation>
+    </message>
+    <message>
+      <source>Add Block</source>
+      <translation>Block hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add Node</source>
+      <translation>Knoten hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add Event</source>
+      <translation>Ereignis hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add Hierarchy</source>
+      <translation>Hierarchie hinzufügen</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>Verbinden</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Einpassen</translation>
+    </message>
+    <message>
+      <source>Zoom %</source>
+      <translation>Zoom %</translation>
+    </message>
+    <message>
+      <source>Actual Size (100%)</source>
+      <translation>Originalgröße (100%)</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Vergrößern</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Verkleinern</translation>
+    </message>
+    <message>
+      <source>Selection</source>
+      <translation>Auswahl</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>Hierarchie</translation>
+    </message>
+    <message>
+      <source>Flip Horizontal</source>
+      <translation>Horizontal spiegeln</translation>
+    </message>
+    <message>
+      <source>Flip Vertical</source>
+      <translation>Vertikal spiegeln</translation>
+    </message>
+    <message>
+      <source>Text</source>
+      <translation>Text</translation>
+    </message>
+    <message>
+      <source>Rectangle</source>
+      <translation>Rechteck</translation>
+    </message>
+    <message>
+      <source>Ellipse</source>
+      <translation>Ellipse</translation>
+    </message>
+    <message>
+      <source>Arrow</source>
+      <translation>Pfeil</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Bild</translation>
+    </message>
+    <message>
+      <source>Bring to Front</source>
+      <translation>In den Vordergrund</translation>
+    </message>
+    <message>
+      <source>Bring Forward</source>
+      <translation>Eine Ebene nach vorn</translation>
+    </message>
+    <message>
+      <source>Send Backward</source>
+      <translation>Eine Ebene nach hinten</translation>
+    </message>
+    <message>
+      <source>Send to Back</source>
+      <translation>In den Hintergrund</translation>
+    </message>
+    <message>
+      <source>Export Library</source>
+      <translation>Bibliothek exportieren</translation>
+    </message>
+    <message>
+      <source>Import Library</source>
+      <translation>Bibliothek importieren</translation>
+    </message>
+    <message>
+      <source>Block Defaults…</source>
+      <translation>Blockvorgaben…</translation>
+    </message>
+    <message>
+      <source>Mass Edit…</source>
+      <translation>Massenbearbeitung…</translation>
+    </message>
+    <message>
+      <source>Tags…</source>
+      <translation>Tags…</translation>
+    </message>
+    <message>
+      <source>Import Table…</source>
+      <translation>Tabelle importieren…</translation>
+    </message>
+    <message>
+      <source>Data Table Template…</source>
+      <translation>Datentabellenvorlage…</translation>
+    </message>
+    <message>
+      <source>Phases…</source>
+      <translation>Phasen…</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Ausführen</translation>
+    </message>
+    <message>
+      <source>Step</source>
+      <translation>Schritt</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>Fortsetzen</translation>
+    </message>
+    <message>
+      <source>Next Time</source>
+      <translation>Nächster Zeitpunkt</translation>
+    </message>
+    <message>
+      <source>Continue Runs</source>
+      <translation>Läufe fortsetzen</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pause</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>Abschließen</translation>
+    </message>
+    <message>
+      <source>Run to time…</source>
+      <translation>Bis Zeitpunkt ausführen…</translation>
+    </message>
+    <message>
+      <source>Terminate</source>
+      <translation>Beenden</translation>
+    </message>
+    <message>
+      <source>Restart</source>
+      <translation>Neu starten</translation>
+    </message>
+    <message>
+      <source>Run Settings…</source>
+      <translation>Laufeinstellungen…</translation>
+    </message>
+    <message>
+      <source>Trials to Precision…</source>
+      <translation>Versuche nach Genauigkeit…</translation>
+    </message>
+    <message>
+      <source>Sweep…</source>
+      <translation>Parametervariation…</translation>
+    </message>
+    <message>
+      <source>Compare…</source>
+      <translation>Vergleichen…</translation>
+    </message>
+    <message>
+      <source>Recommend…</source>
+      <translation>Empfehlen…</translation>
+    </message>
+    <message>
+      <source>What If…</source>
+      <translation>Was wäre wenn…</translation>
+    </message>
+    <message>
+      <source>Sensitivity…</source>
+      <translation>Sensitivität…</translation>
+    </message>
+    <message>
+      <source>Spares…</source>
+      <translation>Ersatzteile…</translation>
+    </message>
+    <message>
+      <source>Maintenance…</source>
+      <translation>Instandhaltung…</translation>
+    </message>
+    <message>
+      <source>Crews…</source>
+      <translation>Teams…</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy…</source>
+      <translation>Hierarchie extrahieren…</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Stopp</translation>
+    </message>
+    <message>
+      <source>End Now</source>
+      <translation>Sofort beenden</translation>
+    </message>
+    <message>
+      <source>Skip to Next Run</source>
+      <translation>Zum nächsten Lauf</translation>
+    </message>
+    <message>
+      <source>Animate</source>
+      <translation>Animieren</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>Langsamer</translation>
+    </message>
+    <message>
+      <source>1x</source>
+      <translation>1x</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>Schneller</translation>
+    </message>
+    <message>
+      <source>Max</source>
+      <translation>Max.</translation>
+    </message>
+    <message>
+      <source>Failure Effects</source>
+      <translation>Ausfallwirkungen</translation>
+    </message>
+    <message>
+      <source>Fail</source>
+      <translation>Ausfallen lassen</translation>
+    </message>
+    <message>
+      <source>Repair</source>
+      <translation>Reparatur</translation>
+    </message>
+    <message>
+      <source>Prev Phase</source>
+      <translation>Vorherige Phase</translation>
+    </message>
+    <message>
+      <source>Next Phase</source>
+      <translation>Nächste Phase</translation>
+    </message>
+    <message>
+      <source>Go To Phase…</source>
+      <translation>Gehe zu Phase…</translation>
+    </message>
+    <message>
+      <source>Clear Failures</source>
+      <translation>Ausfälle löschen</translation>
+    </message>
+    <message>
+      <source>Reset All</source>
+      <translation>Alles zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Report…</source>
+      <translation>Bericht…</translation>
+    </message>
+    <message>
+      <source>Clear Results</source>
+      <translation>Ergebnisse löschen</translation>
+    </message>
+    <message>
+      <source>Save Results in File</source>
+      <translation>Ergebnisse in Datei speichern</translation>
+    </message>
+    <message>
+      <source>Single-Point Failures</source>
+      <translation>Einzelausfallstellen</translation>
+    </message>
+    <message>
+      <source>Domains…</source>
+      <translation>Bereiche…</translation>
+    </message>
+    <message>
+      <source>Analytical…</source>
+      <translation>Analytisch…</translation>
+    </message>
+    <message>
+      <source>Weak Links</source>
+      <translation>Schwachstellen</translation>
+    </message>
+    <message>
+      <source>Capacity</source>
+      <translation>Kapazität</translation>
+    </message>
+    <message>
+      <source>Cost</source>
+      <translation>Kosten</translation>
+    </message>
+    <message>
+      <source>Spares</source>
+      <translation>Ersatzteile</translation>
+    </message>
+    <message>
+      <source>Importance</source>
+      <translation>Importanz</translation>
+    </message>
+    <message>
+      <source>Share of downtime</source>
+      <translation>Anteil an der Ausfallzeit</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>Entgangene Kapazität</translation>
+    </message>
+    <message>
+      <source>Advisor findings</source>
+      <translation>Advisor-Befunde</translation>
+    </message>
+    <message>
+      <source>Spread</source>
+      <translation>Spreizen</translation>
+    </message>
+    <message>
+      <source>Differences…</source>
+      <translation>Unterschiede…</translation>
+    </message>
+    <message>
+      <source>Show Results</source>
+      <translation>Ergebnisse anzeigen</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>Fenster abdocken</translation>
+    </message>
+    <message>
+      <source>Snap to Grid</source>
+      <translation>Am Raster ausrichten</translation>
+    </message>
+    <message>
+      <source>Lock Positions</source>
+      <translation>Positionen sperren</translation>
+    </message>
+    <message>
+      <source>Focus Event</source>
+      <translation>Ereignis verfolgen</translation>
+    </message>
+    <message>
+      <source>Data Tables</source>
+      <translation>Datentabellen</translation>
+    </message>
+    <message>
+      <source>Undo History</source>
+      <translation>Rückgängig-Verlauf</translation>
+    </message>
+    <message>
+      <source>Dark Theme</source>
+      <translation>Dunkles Design</translation>
+    </message>
+    <message>
+      <source>Preferences…</source>
+      <translation>Einstellungen…</translation>
+    </message>
+    <message>
+      <source>Model Explorer</source>
+      <translation>Modell-Explorer</translation>
+    </message>
+    <message>
+      <source>Inspector</source>
+      <translation>Inspektor</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>Teilebibliothek</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>Ergebnisse</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>Haltepunkte</translation>
+    </message>
+    <message>
+      <source>Live Log</source>
+      <translation>Live-Protokoll</translation>
+    </message>
+    <message>
+      <source>Advisor</source>
+      <translation>Advisor</translation>
+    </message>
+    <message>
+      <source>Tags</source>
+      <translation>Tags</translation>
+    </message>
+    <message>
+      <source>Reset Panels</source>
+      <translation>Bereiche zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>Linkes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>Rechtes Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>Unteres Dock ein- oder ausklappen</translation>
+    </message>
+    <message>
+      <source>User Guide</source>
+      <translation>Benutzerhandbuch</translation>
+    </message>
+    <message>
+      <source>Reference Manual</source>
+      <translation>Referenzhandbuch</translation>
+    </message>
+    <message>
+      <source>AI Assistant</source>
+      <translation>KI-Assistent</translation>
+    </message>
+    <message>
+      <source>Formulas</source>
+      <translation>Formeln</translation>
+    </message>
+    <message>
+      <source>PDF Manual</source>
+      <translation>PDF-Handbuch</translation>
+    </message>
+    <message>
+      <source>Keyboard Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+      <source>About</source>
+      <translation>Info</translation>
+    </message>
+    <message>
+      <source>Report Issue</source>
+      <translation>Problem melden</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>Rückgängig</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>Wiederholen</translation>
+    </message>
+    <message>
       <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
       <translation>In RAPTOR Studio ist ein unerwarteter Fehler aufgetreten {details}. Ihr Modell ist möglicherweise nicht gespeichert. Die Einzelheiten stehen in {log}; speichern Sie am besten in einer neuen Datei.</translation>
     </message>
@@ -1709,10 +2373,6 @@
       <translation>Ignoriert, weil: {reason}</translation>
     </message>
     <message>
-      <source>Advisor</source>
-      <translation>Advisor</translation>
-    </message>
-    <message>
       <source>That finding is about a setting, not an element on the diagram</source>
       <translation>Dieser Befund betrifft eine Einstellung, kein Element im Diagramm</translation>
     </message>
@@ -1729,28 +2389,12 @@
       <translation>Dies läuft auf einer Kopie des Modells vom Zeitpunkt, als Sie auf „Ausführen“ geklickt haben. Sie können weiter bearbeiten; jetzige Änderungen sind in diesem Ergebnis nicht enthalten.</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>Ausführen</translation>
-    </message>
-    <message>
-      <source>Stop</source>
-      <translation>Stopp</translation>
-    </message>
-    <message>
       <source>Write the selected change into the model (one undo step)</source>
       <translation>Die ausgewählte Änderung in das Modell schreiben (ein Rückgängig-Schritt)</translation>
     </message>
     <message>
-      <source>Copy</source>
-      <translation>Kopieren</translation>
-    </message>
-    <message>
       <source>Copy the results as text</source>
       <translation>Die Ergebnisse als Text kopieren</translation>
-    </message>
-    <message>
-      <source>Close</source>
-      <translation>Schließen</translation>
     </message>
     <message>
       <source>Open a model first.</source>
@@ -1911,10 +2555,6 @@
     <message>
       <source>Leave out PM: no PM downtime and no age renewal.</source>
       <translation>PM weglassen: keine PM-Ausfallzeit und keine Altersrücksetzung.</translation>
-    </message>
-    <message>
-      <source>Spares</source>
-      <translation>Ersatzteile</translation>
     </message>
     <message>
       <source>Assume a replacement part is always available at once.</source>
@@ -2193,10 +2833,6 @@
       <translation>Wird angehalten — die abgeschlossenen Läufe bleiben erhalten…</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>Pause</translation>
-    </message>
-    <message>
       <source>Batch ended — its runs were not kept</source>
       <translation>Stapel beendet — seine Läufe wurden nicht behalten</translation>
     </message>
@@ -2317,10 +2953,6 @@
       <translation>Datei</translation>
     </message>
     <message>
-      <source>New</source>
-      <translation>Neu</translation>
-    </message>
-    <message>
       <source>Recent</source>
       <translation>Zuletzt verwendet</translation>
     </message>
@@ -2417,10 +3049,6 @@
       <translation>Zuletzt verwendete Dateien</translation>
     </message>
     <message>
-      <source>Open</source>
-      <translation>Öffnen</translation>
-    </message>
-    <message>
       <source>Copy file path</source>
       <translation>Dateipfad kopieren</translation>
     </message>
@@ -2475,10 +3103,6 @@
     <message>
       <source>What to change: type part of a name to find it</source>
       <translation>Was geändert werden soll: Geben Sie einen Teil des Namens ein, um es zu finden</translation>
-    </message>
-    <message>
-      <source>Export…</source>
-      <translation>Exportieren…</translation>
     </message>
     <message>
       <source>Write the table as shown, as CSV or XLSX</source>
@@ -2887,10 +3511,6 @@ Am Ende jedes Zeitpunkts: Es wird gewartet, bis alles abgeschlossen ist, was zur
     <message>
       <source>Current phase is:</source>
       <translation>Aktuelle Phase ist:</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>Hierarchie</translation>
     </message>
     <message>
       <source>Hierarchy failed count:</source>
@@ -3457,10 +4077,6 @@ Am Ende jedes Zeitpunkts: Es wird gewartet, bis alles abgeschlossen ist, was zur
       <translation>Verbindung ausgefallen</translation>
     </message>
     <message>
-      <source>Breakpoints</source>
-      <translation>Haltepunkte</translation>
-    </message>
-    <message>
       <source>Breakpoint rules need attention</source>
       <translation>Haltepunktregeln müssen geprüft werden</translation>
     </message>
@@ -3631,10 +4247,6 @@ Am Ende jedes Zeitpunkts: Es wird gewartet, bis alles abgeschlossen ist, was zur
     <message>
       <source>New group…</source>
       <translation>Neue Gruppe…</translation>
-    </message>
-    <message>
-      <source>Duplicate</source>
-      <translation>Duplizieren</translation>
     </message>
     <message>
       <source>Export breakpoints…</source>
@@ -4113,10 +4725,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Die Lauf-für-Lauf-Animation abspielen oder anhalten</translation>
     </message>
     <message>
-      <source>Step</source>
-      <translation>Schritt</translation>
-    </message>
-    <message>
       <source>Show the next run</source>
       <translation>Den nächsten Lauf zeigen</translation>
     </message>
@@ -4163,10 +4771,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>Gather the tail into one "N others" row or cell: keep the top 10 or 20, keep a quartile, or take the smallest items until they are the last 5 % of the total. On screen and in what you save; the caption names the folded items</source>
       <translation>Den Rest in einer Zeile oder Zelle „N weitere“ sammeln: die oberen 10 oder 20 behalten, ein Quartil behalten oder die kleinsten Elemente nehmen, bis sie die letzten 5 % der Summe ausmachen. Gilt für Bildschirm und gespeicherte Dateien; die Bildunterschrift nennt die zusammengefassten Elemente</translation>
-    </message>
-    <message>
-      <source>Animate</source>
-      <translation>Animieren</translation>
     </message>
     <message>
       <source>Animate this chart</source>
@@ -4403,10 +5007,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>Save the currently visible table (the model's own INPUT data — Blocks/Costs/Nodes/Events/Spare Pools/Resources/Triggers/Phases) as a .csv — this grid had no export path before</source>
       <translation>Die gerade sichtbare Tabelle (die EINGABEDATEN des Modells — Blöcke/Kosten/Knoten/Ereignisse/Ersatzteilpools/Ressourcen/Auslöser/Phasen) als .csv speichern</translation>
-    </message>
-    <message>
-      <source>Export Tables…</source>
-      <translation>Tabellen exportieren…</translation>
     </message>
     <message>
       <source>Write all the model's tables (and a run's results) as CSV, text or one spreadsheet with a tab per table</source>
@@ -4913,14 +5513,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Behält die Daten des Elements; nur Läufe und Studien sehen die Änderung, und jedes Ergebnis weist darauf hin.</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>Parallel duplizieren</translation>
-    </message>
-    <message>
-      <source>Collapse Selection</source>
-      <translation>Auswahl zusammenfassen</translation>
-    </message>
-    <message>
       <source>Help</source>
       <translation>Hilfe</translation>
     </message>
@@ -4957,16 +5549,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Mit Ctrl- oder Shift-Klick mehrere auswählen; Ctrl+A wählt alle aus.</translation>
     </message>
     <message>
-      <source>Select All</source>
-      <translation>Alles auswählen</translation>
-    </message>
-    <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
       <translation>Alle Vorlagen auswählen, um sämtliche Blöcke zu aktualisieren, die den Namen einer Vorlage tragen.</translation>
-    </message>
-    <message>
-      <source>Add Block</source>
-      <translation>Block hinzufügen</translation>
     </message>
     <message>
       <source>Add each selected template as a new block, side by side in the middle of the view.</source>
@@ -5405,10 +5989,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>OK</translation>
     </message>
     <message>
-      <source>Project Settings</source>
-      <translation>Projekteinstellungen</translation>
-    </message>
-    <message>
       <source>Run settings</source>
       <translation>Laufeinstellungen</translation>
     </message>
@@ -5617,16 +6197,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Nur ANGEKREUZTE Felder ändern sich, bei jedem ausgewählten Element (das Bearbeiten eines Felds kreuzt es an). Kann in dieser Sitzung rückgängig gemacht werden.</translation>
     </message>
     <message>
-      <source>Export Library</source>
-      <translation>Bibliothek exportieren</translation>
-    </message>
-    <message>
       <source>There are no blocks to export.</source>
       <translation>Es gibt keine Blöcke zum Exportieren.</translation>
-    </message>
-    <message>
-      <source>Import Library</source>
-      <translation>Bibliothek importieren</translation>
     </message>
     <message>
       <source>That library has no templates.</source>
@@ -5725,10 +6297,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Es wurde nichts hinzugefügt.</translation>
     </message>
     <message>
-      <source>Single-Point Failures</source>
-      <translation>Einzelausfallstellen</translation>
-    </message>
-    <message>
       <source>Preferences saved — restart RAPTOR Studio to change language</source>
       <translation>Einstellungen gespeichert — starten Sie RAPTOR Studio neu, um die Sprache zu ändern</translation>
     </message>
@@ -5825,16 +6393,8 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Wieder andocken</translation>
     </message>
     <message>
-      <source>Reset Panels</source>
-      <translation>Bereiche zurücksetzen</translation>
-    </message>
-    <message>
       <source>it is already there</source>
       <translation>es ist bereits dort</translation>
-    </message>
-    <message>
-      <source>Float Window</source>
-      <translation>Fenster abdocken</translation>
     </message>
     <message>
       <source>Panels reset</source>
@@ -5887,10 +6447,6 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>Year</source>
       <translation>Jahr</translation>
-    </message>
-    <message>
-      <source>Lost capacity</source>
-      <translation>Entgangene Kapazität</translation>
     </message>
     <message>
       <source>Downtime against lost capacity</source>
@@ -6473,12 +7029,24 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Diese Beschreibung verweist auf:</translation>
     </message>
     <message>
+      <source>Caused By</source>
+      <translation>Verursacht durch</translation>
+    </message>
+    <message>
+      <source>use the filter of the Failure Effects panel</source>
+      <translation>verwenden Sie den Filter im Bereich „Ausfallwirkungen“</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>Gesamtstatus des Systems</translation>
     </message>
     <message>
       <source>Open Failure Effects View to see the live state.</source>
       <translation>Öffnen Sie die Ausfallwirkungsansicht, um den aktuellen Zustand zu sehen.</translation>
+    </message>
+    <message>
+      <source>The phase shown. Choose another to go to it.</source>
+      <translation>Die angezeigte Phase. Wählen Sie eine andere, um zu ihr zu wechseln.</translation>
     </message>
     <message>
       <source>Filter…</source>
@@ -6509,36 +7077,28 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Nach Hierarchie: jede Hierarchie mit ihrem Zustand, darunter was in ihr ausgefallen ist. Nach Ereignis: alle Ausfälle, dann alle Wirkungen</translation>
     </message>
     <message>
-      <source>Copy selected</source>
-      <translation>Ausgewählte kopieren</translation>
+      <source>Collapse All</source>
+      <translation>Alle einklappen</translation>
     </message>
     <message>
-      <source>Copy the selected row(s) to the clipboard as tab-separated text</source>
-      <translation>Die ausgewählten Zeilen als tabulatorgetrennten Text in die Zwischenablage kopieren</translation>
+      <source>Expand All</source>
+      <translation>Alle ausklappen</translation>
     </message>
     <message>
-      <source>Copy all</source>
+      <source>Copy the selected rows, for a spreadsheet</source>
+      <translation>Die ausgewählten Zeilen für eine Tabellenkalkulation kopieren</translation>
+    </message>
+    <message>
+      <source>Copy All</source>
       <translation>Alles kopieren</translation>
     </message>
     <message>
-      <source>Copy every row shown as tab-separated text</source>
-      <translation>Kopiert alle angezeigten Zeilen als tabulatorgetrennten Text</translation>
-    </message>
-    <message>
-      <source>Copy summary</source>
-      <translation>Übersicht kopieren</translation>
-    </message>
-    <message>
-      <source>Copy the complete System Status Summary text, as written to the interactive log</source>
-      <translation>Den vollständigen Text der Systemstatusübersicht kopieren, wie er in das interaktive Protokoll geschrieben wird</translation>
+      <source>Copy every row shown, for a spreadsheet</source>
+      <translation>Alle angezeigten Zeilen für eine Tabellenkalkulation kopieren</translation>
     </message>
     <message>
       <source>SYSTEM</source>
       <translation>SYSTEM</translation>
-    </message>
-    <message>
-      <source>CAPACITY</source>
-      <translation>KAPAZITÄT</translation>
     </message>
     <message>
       <source>FAILURES</source>
@@ -6581,18 +7141,6 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Alles in Betrieb, in jeder Phase</translation>
     </message>
     <message>
-      <source>Status…</source>
-      <translation>Status…</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>In Protokoll schreiben</translation>
-    </message>
-    <message>
-      <source>open a log first, with Log on the Debug tab</source>
-      <translation>öffnen Sie zuerst ein Protokoll mit „Protokoll“ auf der Registerkarte „Debuggen“</translation>
-    </message>
-    <message>
       <source>Zoom to Selection</source>
       <translation>Auf Auswahl zoomen</translation>
     </message>
@@ -6601,12 +7149,12 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>wählen Sie zuerst ein Element aus</translation>
     </message>
     <message>
-      <source>Open Interactive Log</source>
-      <translation>Interaktives Protokoll öffnen</translation>
+      <source>Copied the report</source>
+      <translation>Bericht kopiert</translation>
     </message>
     <message>
-      <source>Interactive Log closed</source>
-      <translation>Interaktives Protokoll geschlossen</translation>
+      <source>Save Failure Effects Report</source>
+      <translation>Bericht zu Ausfallwirkungen speichern</translation>
     </message>
     <message>
       <source>Failure Effects View</source>
@@ -6629,20 +7177,8 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Ausfallwirkungen: Öffnen Sie zuerst die Ausfallwirkungsansicht</translation>
     </message>
     <message>
-      <source>System Status Summary</source>
-      <translation>Systemstatusübersicht</translation>
-    </message>
-    <message>
-      <source>Interactive Log: open Failure Effects View first</source>
-      <translation>Interaktives Protokoll: Öffnen Sie zuerst die Ausfallwirkungsansicht</translation>
-    </message>
-    <message>
-      <source>Failure Effects</source>
-      <translation>Ausfallwirkungen</translation>
-    </message>
-    <message>
-      <source>Interactive Log</source>
-      <translation>Interaktives Protokoll</translation>
+      <source>Failure Effects Report</source>
+      <translation>Bericht zu Ausfallwirkungen</translation>
     </message>
     <message>
       <source>Model closed</source>
@@ -7181,10 +7717,6 @@ Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder install
       <translation>Suche löschen</translation>
     </message>
     <message>
-      <source>Tags</source>
-      <translation>Tags</translation>
-    </message>
-    <message>
       <source>No match</source>
       <translation>Kein Treffer</translation>
     </message>
@@ -7223,10 +7755,6 @@ Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder install
     <message>
       <source>Write or change this version's description (Markdown)</source>
       <translation>Die Beschreibung dieser Version schreiben oder ändern (Markdown)</translation>
-    </message>
-    <message>
-      <source>Save</source>
-      <translation>Speichern</translation>
     </message>
     <message>
       <source>Save the description (Ctrl+Enter)</source>
@@ -7387,10 +7915,6 @@ Laden Sie die aktuelle Ausgabe von der Dokumentationsseite herunter oder install
     <message>
       <source>Label…</source>
       <translation>Beschriftung…</translation>
-    </message>
-    <message>
-      <source>Save Version Now…</source>
-      <translation>Version jetzt speichern…</translation>
     </message>
     <message>
       <source>Delete Version…</source>
@@ -8511,10 +9035,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Welche Teile die Liste zeigt. Mit „dieses Modell“ markierte Einträge werden mit dem Modell gespeichert; Bibliotheksdateien werden mit jedem Modell geteilt, das sie einbindet.</translation>
     </message>
     <message>
-      <source>Part Library</source>
-      <translation>Teilebibliothek</translation>
-    </message>
-    <message>
       <source>Insert</source>
       <translation>Einfügen</translation>
     </message>
@@ -8735,26 +9255,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Ergebnisse gelöscht: Das Modell kann bearbeitet werden</translation>
     </message>
     <message>
-      <source>Model Explorer</source>
-      <translation>Modell-Explorer</translation>
-    </message>
-    <message>
-      <source>Inspector</source>
-      <translation>Inspektor</translation>
-    </message>
-    <message>
-      <source>Live Log</source>
-      <translation>Live-Protokoll</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>Ergebnisse</translation>
-    </message>
-    <message>
-      <source>Data Tables</source>
-      <translation>Datentabellen</translation>
-    </message>
-    <message>
       <source>System settings updated</source>
       <translation>Systemeinstellungen aktualisiert</translation>
     </message>
@@ -8829,10 +9329,6 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
     <message>
       <source>Processing results…</source>
       <translation>Ergebnisse werden verarbeitet…</translation>
-    </message>
-    <message>
-      <source>Clear Results</source>
-      <translation>Ergebnisse löschen</translation>
     </message>
     <message>
       <source>Copy an element, then select the elements to paste onto</source>
@@ -8975,10 +9471,6 @@ Fortfahren?</translation>
       <translation>Esc — angehalten (erneut Esc zum Stoppen, oder Pause/Fortsetzen zum Weiterlaufen)</translation>
     </message>
     <message>
-      <source>Home</source>
-      <translation>Oberste Ebene</translation>
-    </message>
-    <message>
       <source>Not available for the results on screen.</source>
       <translation>Für die angezeigten Ergebnisse nicht verfügbar.</translation>
     </message>
@@ -9009,10 +9501,6 @@ Fortfahren?</translation>
     <message>
       <source>Most stock levels to simulate</source>
       <translation>Höchstzahl der zu simulierenden Bestände</translation>
-    </message>
-    <message>
-      <source>Cost</source>
-      <translation>Kosten</translation>
     </message>
     <message>
       <source>How many sizes above the offered load to try</source>
@@ -9113,10 +9601,6 @@ Fortfahren?</translation>
     <message>
       <source>Separate Random Streams</source>
       <translation>Zufallsströme trennen</translation>
-    </message>
-    <message>
-      <source>Paste</source>
-      <translation>Einfügen</translation>
     </message>
     <message>
       <source>Add to existing tags</source>
@@ -9337,10 +9821,6 @@ Fortfahren?</translation>
     <message>
       <source>Pages across:</source>
       <translation>Seiten nebeneinander:</translation>
-    </message>
-    <message>
-      <source>Project Health</source>
-      <translation>Projektzustand</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -9627,10 +10107,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
       <translation>Nur Ergebnisse von Elementen mit diesem Tag zeigen (bei einer Hierarchie mit Tag zählt ihr ganzer Inhalt). Explorer und Zeichenfläche zeigen dasselbe Tag.</translation>
     </message>
     <message>
-      <source>Capacity</source>
-      <translation>Kapazität</translation>
-    </message>
-    <message>
       <source>Weak Link</source>
       <translation>Schwachstelle</translation>
     </message>
@@ -9657,10 +10133,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
     <message>
       <source>min {low} · max {high}</source>
       <translation>min. {low} · max. {high}</translation>
-    </message>
-    <message>
-      <source>Importance</source>
-      <translation>Importanz</translation>
     </message>
     <message>
       <source>Failed runs only</source>
@@ -10211,10 +10683,6 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Min.</translation>
     </message>
     <message>
-      <source>Max</source>
-      <translation>Max.</translation>
-    </message>
-    <message>
       <source>StdDev</source>
       <translation>StdAbw</translation>
     </message>
@@ -10365,18 +10833,6 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
     <message>
       <source>Animation speed</source>
       <translation>Animationsgeschwindigkeit</translation>
-    </message>
-    <message>
-      <source>Open Interactive Log…</source>
-      <translation>Interaktives Protokoll öffnen…</translation>
-    </message>
-    <message>
-      <source>Close Interactive Log</source>
-      <translation>Interaktives Protokoll schließen</translation>
-    </message>
-    <message>
-      <source>Interactive Log: write this session's system status summary to a text file</source>
-      <translation>Interaktives Protokoll: die Übersicht über den Systemzustand dieser Sitzung in eine Textdatei schreiben</translation>
     </message>
     <message>
       <source>Link style</source>
@@ -11055,10 +11511,6 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Ungültiger Zufallsstrom — unabhängig 1..110, System A..J (antithetische werden negativ gespeichert)</translation>
     </message>
     <message>
-      <source>Keyboard Shortcuts</source>
-      <translation>Tastenkürzel</translation>
-    </message>
-    <message>
       <source>Good (hierarchy)</source>
       <translation>Gut (Hierarchie)</translation>
     </message>
@@ -11183,10 +11635,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>Paused at t = {time:.3f} ({run})</source>
       <translation>Bei t = {time:.3f} angehalten ({run})</translation>
-    </message>
-    <message>
-      <source>Next Time</source>
-      <translation>Nächster Zeitpunkt</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
@@ -11717,10 +12165,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Die Wirkung jeder Eingabe erscheint hier, die größte zuerst</translation>
     </message>
     <message>
-      <source>Undo History</source>
-      <translation>Rückgängig-Verlauf</translation>
-    </message>
-    <message>
       <source>Model history steps</source>
       <translation>Schritte des Modellverlaufs</translation>
     </message>
@@ -11729,16 +12173,8 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Wählen Sie einen Schritt und drücken Sie „Zu Schritt gehen“, um das Modell dorthin zu versetzen</translation>
     </message>
     <message>
-      <source>Undo</source>
-      <translation>Rückgängig</translation>
-    </message>
-    <message>
       <source>Move the model back one step (Ctrl+Z)</source>
       <translation>Das Modell einen Schritt zurücksetzen (Ctrl+Z)</translation>
-    </message>
-    <message>
-      <source>Redo</source>
-      <translation>Wiederholen</translation>
     </message>
     <message>
       <source>Move the model forward one step (Ctrl+Y)</source>
@@ -12099,10 +12535,6 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>General</source>
       <translation>Allgemein</translation>
-    </message>
-    <message>
-      <source>Repair</source>
-      <translation>Reparatur</translation>
     </message>
     <message>
       <source>PM</source>
@@ -12761,10 +13193,6 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>Füllung</translation>
     </message>
     <message>
-      <source>Text</source>
-      <translation>Text</translation>
-    </message>
-    <message>
       <source>Font</source>
       <translation>Schrift</translation>
     </message>
@@ -12799,22 +13227,6 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
     <message>
       <source>Start Failed — Repair at start</source>
       <translation>Beginnt ausgefallen — Reparatur ab Beginn</translation>
-    </message>
-    <message>
-      <source>Rectangle</source>
-      <translation>Rechteck</translation>
-    </message>
-    <message>
-      <source>Ellipse</source>
-      <translation>Ellipse</translation>
-    </message>
-    <message>
-      <source>Arrow</source>
-      <translation>Pfeil</translation>
-    </message>
-    <message>
-      <source>Image</source>
-      <translation>Bild</translation>
     </message>
     <message>
       <source>Right</source>
@@ -13277,16 +13689,8 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>Keine Überlagerung</translation>
     </message>
     <message>
-      <source>Share of downtime</source>
-      <translation>Anteil an der Ausfallzeit</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>Schwachstelle (eigene Kennzahl)</translation>
-    </message>
-    <message>
-      <source>Advisor findings</source>
-      <translation>Advisor-Befunde</translation>
     </message>
     <message>
       <source>Spare Pools…</source>
@@ -14381,6 +14785,42 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>%1 component failures</source>
       <translation>%1 Komponentenausfälle</translation>
+    </message>
+    <message>
+      <source>%1 failed block</source>
+      <translation>%1 ausgefallener Block</translation>
+    </message>
+    <message>
+      <source>%1 failed blocks</source>
+      <translation>%1 ausgefallene Blöcke</translation>
+    </message>
+    <message>
+      <source>%1 induced failure</source>
+      <translation>%1 induzierter Ausfall</translation>
+    </message>
+    <message>
+      <source>%1 induced failures</source>
+      <translation>%1 induzierte Ausfälle</translation>
+    </message>
+    <message>
+      <source>%1 failed event</source>
+      <translation>%1 fehlgeschlagenes Ereignis</translation>
+    </message>
+    <message>
+      <source>%1 failed events</source>
+      <translation>%1 fehlgeschlagene Ereignisse</translation>
+    </message>
+    <message>
+      <source>%1 down node</source>
+      <translation>%1 ausgefallener Knoten</translation>
+    </message>
+    <message>
+      <source>%1 down nodes</source>
+      <translation>%1 ausgefallene Knoten</translation>
+    </message>
+    <message>
+      <source>%1 lost</source>
+      <translation>%1 verloren</translation>
     </message>
     <message>
       <source>The year charts need a model that counts time; this model counts %1.</source>
@@ -18797,32 +19237,16 @@ Phase</translation>
       <translation>Speichern (Ctrl+S)</translation>
     </message>
     <message>
-      <source>Save As</source>
-      <translation>Speichern unter</translation>
-    </message>
-    <message>
       <source>Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)</source>
       <translation>In einer neuen .rbds-, .rbdz- (Modell + gespeicherte Ergebnisse) oder .rbd-Datei speichern (Ctrl+Shift+S)</translation>
-    </message>
-    <message>
-      <source>Copy File Path</source>
-      <translation>Dateipfad kopieren</translation>
     </message>
     <message>
       <source>Copy this model's full file path to the clipboard</source>
       <translation>Den vollständigen Dateipfad dieses Modells in die Zwischenablage kopieren</translation>
     </message>
     <message>
-      <source>Copy Folder Path</source>
-      <translation>Ordnerpfad kopieren</translation>
-    </message>
-    <message>
       <source>Copy the folder this model is saved in to the clipboard</source>
       <translation>Den Ordner, in dem dieses Modell gespeichert ist, in die Zwischenablage kopieren</translation>
-    </message>
-    <message>
-      <source>Import Availability Workbench…</source>
-      <translation>Availability Workbench importieren…</translation>
     </message>
     <message>
       <source>Open an Isograph Availability Workbench 5.0 .awb project as a new RAPTOR model; the summary lists what AWB features RAPTOR cannot represent</source>
@@ -18833,16 +19257,8 @@ Phase</translation>
       <translation>Ein neues leeres Modell erstellen (Ctrl+N)</translation>
     </message>
     <message>
-      <source>Version History…</source>
-      <translation>Versionsverlauf…</translation>
-    </message>
-    <message>
       <source>Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file</source>
       <translation>Die mit „Version jetzt speichern“ gespeicherten Versionen durchsehen; eine als Kopie öffnen oder in der Datei wiederherstellen</translation>
-    </message>
-    <message>
-      <source>Remove Results from File…</source>
-      <translation>Ergebnisse aus Datei entfernen…</translation>
     </message>
     <message>
       <source>Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</source>
@@ -18857,10 +19273,6 @@ Phase</translation>
       <translation>Das aktuelle Modell schließen (mit Speicherabfrage); sind weitere Modelle geöffnet, wird dieses Fenster geschlossen und zu einem anderen gewechselt</translation>
     </message>
     <message>
-      <source>Quit</source>
-      <translation>Beenden</translation>
-    </message>
-    <message>
       <source>Quit RAPTOR Studio (Ctrl+Q)</source>
       <translation>RAPTOR Studio beenden (Ctrl+Q)</translation>
     </message>
@@ -18873,40 +19285,20 @@ Phase</translation>
       <translation>Den Bericht, die Tabellen oder das Diagramm speichern: ein Fenster, Dateityp wählen (PDF, Excel, OpenDocument, SVG oder PNG)</translation>
     </message>
     <message>
-      <source>Export PDF…</source>
-      <translation>PDF exportieren…</translation>
-    </message>
-    <message>
       <source>Save the printable report (diagram + results + weak link) as a PDF file</source>
       <translation>Den druckbaren Bericht (Diagramm + Ergebnisse + Schwachstellen) als PDF-Datei speichern</translation>
-    </message>
-    <message>
-      <source>Share-safe Copy…</source>
-      <translation>Kopie zur Weitergabe…</translation>
     </message>
     <message>
       <source>Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept</source>
       <translation>Eine Kopie ohne Elementnamen, Kommentare und ausgewählte Anmerkungen schreiben; IDs, Verbindungen und Daten bleiben erhalten</translation>
     </message>
     <message>
-      <source>Export to Availability Workbench…</source>
-      <translation>Nach Availability Workbench exportieren…</translation>
-    </message>
-    <message>
       <source>Save this model as an Isograph Availability Workbench 5.0 .awb project; the summary lists what RAPTOR features AWB cannot represent</source>
       <translation>Dieses Modell als .awb-Projekt für Isograph Availability Workbench 5.0 speichern; die Übersicht führt auf, welche RAPTOR-Merkmale AWB nicht abbilden kann</translation>
     </message>
     <message>
-      <source>Check Availability Workbench Export…</source>
-      <translation>Availability-Workbench-Export prüfen…</translation>
-    </message>
-    <message>
       <source>Report what an Availability Workbench export would substitute, partially map or drop, without writing a file</source>
       <translation>Melden, was ein Availability-Workbench-Export ersetzen, teilweise abbilden oder weglassen würde, ohne eine Datei zu schreiben</translation>
-    </message>
-    <message>
-      <source>Export Reduced AWB Model…</source>
-      <translation>Reduziertes AWB-Modell exportieren…</translation>
     </message>
     <message>
       <source>Save a matched pair: a reduced RAPTOR model and the .awb it represents, for a fair engine-to-engine comparison</source>
@@ -18917,40 +19309,20 @@ Phase</translation>
       <translation>Auswählen, welche Tabellen (des Modells und der Ergebnisse eines Laufs) geschrieben werden: als CSV-Dateien, Text oder eine Tabellenkalkulation mit einem Blatt je Tabelle</translation>
     </message>
     <message>
-      <source>Export Excel Workbook…</source>
-      <translation>Excel-Arbeitsmappe exportieren…</translation>
-    </message>
-    <message>
       <source>Save the model's tables and the latest run's results as one Excel workbook (.xlsx), set up to read, filter and print</source>
       <translation>Die Tabellen des Modells und die Ergebnisse des letzten Laufs als eine Excel-Arbeitsmappe (.xlsx) speichern, fertig zum Lesen, Filtern und Drucken</translation>
-    </message>
-    <message>
-      <source>Export OpenDocument Spreadsheet…</source>
-      <translation>OpenDocument-Tabelle exportieren…</translation>
     </message>
     <message>
       <source>Save the model's tables and the latest run's results as one OpenDocument spreadsheet (.ods) for LibreOffice and other OpenDocument applications</source>
       <translation>Die Tabellen des Modells und die Ergebnisse des letzten Laufs als eine OpenDocument-Tabelle (.ods) für LibreOffice und andere OpenDocument-Anwendungen speichern</translation>
     </message>
     <message>
-      <source>Export Diagram SVG…</source>
-      <translation>Diagramm als SVG exportieren…</translation>
-    </message>
-    <message>
       <source>Save the currently displayed hierarchy level as a scalable vector (.svg) file, for editing or embedding elsewhere at any resolution</source>
       <translation>Die aktuell angezeigte Hierarchieebene als skalierbare Vektordatei (.svg) speichern, zum Bearbeiten oder Einbetten in beliebiger Auflösung</translation>
     </message>
     <message>
-      <source>Save Bitmap</source>
-      <translation>Bitmap speichern</translation>
-    </message>
-    <message>
       <source>Save the diagram view as a PNG image</source>
       <translation>Die Diagrammansicht als PNG-Bild speichern</translation>
-    </message>
-    <message>
-      <source>Copy View</source>
-      <translation>Ansicht kopieren</translation>
     </message>
     <message>
       <source>Copy the current view to the clipboard as a high-resolution PNG</source>
@@ -18973,64 +19345,32 @@ Phase</translation>
       <translation>Zuvor kopierte Elemente mit neuen IDs einfügen</translation>
     </message>
     <message>
-      <source>Focus</source>
-      <translation>Fokus</translation>
-    </message>
-    <message>
       <source>Dim everything except the selection (topology stays)</source>
       <translation>Alles außer der Auswahl abblenden (die Topologie bleibt)</translation>
-    </message>
-    <message>
-      <source>Tag Colours</source>
-      <translation>Tag-Farben</translation>
     </message>
     <message>
       <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
       <translation>Nach Tag einfärben: ein Streifen über jedem Element mit Tag, eine Farbe je Tag (bis zu drei). Nur Anzeige; erscheint neben jeder Ergebnisüberlagerung. Die Farben legt der Bereich „Tags“ fest</translation>
     </message>
     <message>
-      <source>State Legend</source>
-      <translation>Zustandslegende</translation>
-    </message>
-    <message>
       <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>Die Legende der Zustandsfarben am unteren Rand der Zeichenfläche (links beginnend) ein- oder ausblenden, während eine Debugsitzung, ein animierter Lauf oder die Ausfallwirkungsansicht die Elemente einfärbt. Würde die Legende die Übersichtskarte erreichen, rückt diese nach oben.</translation>
-    </message>
-    <message>
-      <source>Annotations</source>
-      <translation>Anmerkungen</translation>
     </message>
     <message>
       <source>Show or hide every annotation (text, shapes, arrows) on the canvas. Hidden annotations stay in the model and are saved.</source>
       <translation>Alle Anmerkungen (Text, Formen, Pfeile) auf der Zeichenfläche ein- oder ausblenden. Ausgeblendete Anmerkungen bleiben im Modell und werden gespeichert.</translation>
     </message>
     <message>
-      <source>Comments</source>
-      <translation>Kommentare</translation>
-    </message>
-    <message>
       <source>Show or hide only the canvas notes that show an element's comment; other annotations stay.</source>
       <translation>Nur die Notizen ein- oder ausblenden, die den Kommentar eines Elements zeigen; andere Anmerkungen bleiben.</translation>
-    </message>
-    <message>
-      <source>Quick Add</source>
-      <translation>Schnell hinzufügen</translation>
     </message>
     <message>
       <source>Repeat the selected block in series or parallel, or add a copy or a part type (Space or / on the canvas)</source>
       <translation>Den ausgewählten Block in Reihe oder parallel wiederholen, oder eine Kopie oder einen Teiletyp hinzufügen (Leertaste oder / auf der Zeichenfläche)</translation>
     </message>
     <message>
-      <source>Run a Command…</source>
-      <translation>Befehl ausführen…</translation>
-    </message>
-    <message>
       <source>Search every command by name (Ctrl+Shift+P)</source>
       <translation>Alle Befehle nach Namen durchsuchen (Ctrl+Shift+P)</translation>
-    </message>
-    <message>
-      <source>Find and Replace…</source>
-      <translation>Suchen und Ersetzen…</translation>
     </message>
     <message>
       <source>Find and replace in the Data Tables grid (Ctrl+H there)</source>
@@ -19049,10 +19389,6 @@ Phase</translation>
       <translation>Die Auswahl in einer Zeile oder Spalte vervielfältigen</translation>
     </message>
     <message>
-      <source>Paste Special…</source>
-      <translation>Inhalte einfügen…</translation>
-    </message>
-    <message>
       <source>Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)</source>
       <translation>Ausgewählte Teile des kopierten Elements (Ausfall, Reparatur, Ersatzteile, PM, Kosten, Tags, Kommentar...) auf die ausgewählten Elemente übertragen (Ctrl+Shift+V)</translation>
     </message>
@@ -19065,48 +19401,24 @@ Phase</translation>
       <translation>Projektstatistik und Aufräumhinweise: unbenannte Elemente, doppelte Namen, unbenutzte Pools und Prüfbefunde</translation>
     </message>
     <message>
-      <source>Issues</source>
-      <translation>Probleme</translation>
-    </message>
-    <message>
       <source>What stops the model running, and warnings that do not: a tick when it can run, a red cross when it cannot (F7)</source>
       <translation>Was das Modell am Ausführen hindert, und Warnungen, die es nicht hindern: ein Häkchen, wenn es ausgeführt werden kann, ein rotes Kreuz, wenn nicht (F7)</translation>
-    </message>
-    <message>
-      <source>Separate Streams</source>
-      <translation>Zufallsströme trennen</translation>
     </message>
     <message>
       <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
       <translation>Jedem Block, der einen Zufallsstrom teilt, einen eigenen Ausfall- und Reparaturstrom geben (im Modell gespeichert), damit die Änderung eines Blocks nicht die Ziehungen der anderen verschiebt. Kreuzen Sie bei einem Modell mit Hierarchien „In allen Hierarchien“ an, um alle Ebenen auf einmal zu bearbeiten. Blöcke nach dem 49. verwenden den gemeinsamen Strom. Die Ergebnisse ändern sich; Raptor 7 liefert mit dem gespeicherten Modell dieselben neuen Ergebnisse. Um es ohne Änderung des Modells zu testen, verwenden Sie die Option „Ströme“ im Ausführungsbereich. Kann rückgängig gemacht werden</translation>
     </message>
     <message>
-      <source>Import RBD</source>
-      <translation>RBD importieren</translation>
-    </message>
-    <message>
       <source>Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out</source>
       <translation>Eine vorhandene Modelldatei als eine Hierarchie einbinden: Ihre Start-/Endmarkierungen werden zum Ein-/Ausgang der neuen Ebene</translation>
-    </message>
-    <message>
-      <source>Select</source>
-      <translation>Auswählen</translation>
     </message>
     <message>
       <source>Select tool (Q, Ctrl+1)</source>
       <translation>Auswahlwerkzeug (Q, Ctrl+1)</translation>
     </message>
     <message>
-      <source>Auto Layout</source>
-      <translation>Automatisches Layout</translation>
-    </message>
-    <message>
       <source>Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)</source>
       <translation>Die aktuelle Hierarchie nach dem Graphenfluss neu anordnen. Richtung und Spaltenumbruch stehen in der Gruppe Layout. (Ctrl+L)</translation>
-    </message>
-    <message>
-      <source>Up</source>
-      <translation>Nach oben</translation>
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
@@ -19121,10 +19433,6 @@ Phase</translation>
       <translation>Die ausgewählten Elemente in eine NEUE Hierarchie verschieben; Verbindungen an der Grenze werden an das Hierarchieoval angeschlossen</translation>
     </message>
     <message>
-      <source>Delete Selected</source>
-      <translation>Auswahl löschen</translation>
-    </message>
-    <message>
       <source>Delete selected blocks/nodes (Del)</source>
       <translation>Ausgewählte Blöcke/Knoten löschen (Del)</translation>
     </message>
@@ -19133,80 +19441,40 @@ Phase</translation>
       <translation>Auf die Zeichenfläche klicken, um einen neuen Block zu platzieren. Klicken Sie auf eine Verbindung, um ihn in Reihe einzufügen, oder auf einen Block, ein Ereignis oder eine Hierarchie, um ihn parallel hinzuzufügen</translation>
     </message>
     <message>
-      <source>Add Node</source>
-      <translation>Knoten hinzufügen</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new Regular node, or click a link to insert it in series</source>
       <translation>Auf die Zeichenfläche klicken, um einen neuen normalen Knoten zu platzieren, oder auf eine Verbindung, um ihn in Reihe einzufügen</translation>
-    </message>
-    <message>
-      <source>Add Event</source>
-      <translation>Ereignis hinzufügen</translation>
     </message>
     <message>
       <source>Click the canvas to place a new Bernoulli event (P=0.5 — edit it in the Inspector or Data Tables). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>Auf die Zeichenfläche klicken, um ein neues Bernoulli-Ereignis zu platzieren (P=0.5 — im Inspektor oder in den Datentabellen bearbeiten). Klicken Sie auf eine Verbindung, um es in Reihe einzufügen, oder auf einen Block, ein Ereignis oder eine Hierarchie, um es parallel hinzuzufügen</translation>
     </message>
     <message>
-      <source>Add Hierarchy</source>
-      <translation>Hierarchie hinzufügen</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>Auf die Zeichenfläche klicken, um eine neue Hierarchie (mit Ein-/Ausgangsmarkierungen) zu platzieren. Klicken Sie auf eine Verbindung, um sie in Reihe einzufügen, oder auf einen Block, ein Ereignis oder eine Hierarchie, um sie parallel hinzuzufügen</translation>
-    </message>
-    <message>
-      <source>Connect</source>
-      <translation>Verbinden</translation>
     </message>
     <message>
       <source>Click the source element, then the target</source>
       <translation>Auf das Quellelement klicken, dann auf das Ziel</translation>
     </message>
     <message>
-      <source>Fit</source>
-      <translation>Einpassen</translation>
-    </message>
-    <message>
       <source>Fit all: fit the whole diagram to the window (Ctrl+0)</source>
       <translation>Alles einpassen: das ganze Diagramm in das Fenster einpassen (Ctrl+0)</translation>
-    </message>
-    <message>
-      <source>Zoom %</source>
-      <translation>Zoom %</translation>
     </message>
     <message>
       <source>Zoom percent: set an exact zoom percentage</source>
       <translation>Zoomfaktor: einen genauen Zoomprozentsatz festlegen</translation>
     </message>
     <message>
-      <source>Actual Size (100%)</source>
-      <translation>Originalgröße (100%)</translation>
-    </message>
-    <message>
       <source>Actual size: draw the model at 100% zoom</source>
       <translation>Originalgröße: das Modell mit 100% Zoom zeichnen</translation>
-    </message>
-    <message>
-      <source>Zoom In</source>
-      <translation>Vergrößern</translation>
     </message>
     <message>
       <source>Zoom into the diagram (Ctrl+= or Ctrl+wheel)</source>
       <translation>Diagramm vergrößern (Ctrl+= oder Ctrl+Mausrad)</translation>
     </message>
     <message>
-      <source>Zoom Out</source>
-      <translation>Verkleinern</translation>
-    </message>
-    <message>
       <source>Zoom out of the diagram (Ctrl+- or Ctrl+wheel)</source>
       <translation>Diagramm verkleinern (Ctrl+- oder Ctrl+Mausrad)</translation>
-    </message>
-    <message>
-      <source>Selection</source>
-      <translation>Auswahl</translation>
     </message>
     <message>
       <source>Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)</source>
@@ -19217,16 +19485,8 @@ Phase</translation>
       <translation>Auf Hierarchie zoomen: das ausgewählte Hierarchieoval betreten (wie Doppelklick)</translation>
     </message>
     <message>
-      <source>Flip Horizontal</source>
-      <translation>Horizontal spiegeln</translation>
-    </message>
-    <message>
       <source>Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
       <translation>Die ausgewählten Objekte um die Mitte ihrer Ausdehnung von links nach rechts spiegeln (2+ auswählen). Formen behalten ihre Größe; nur die Positionen werden gespiegelt.</translation>
-    </message>
-    <message>
-      <source>Flip Vertical</source>
-      <translation>Vertikal spiegeln</translation>
     </message>
     <message>
       <source>Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
@@ -19253,32 +19513,16 @@ Phase</translation>
       <translation>Ein Bild hinzufügen (PNG, JPEG, SVG, GIF, WebP, BMP oder TIFF). Sie können auch eine Datei auf der Zeichenfläche ablegen oder ein Bild einfügen</translation>
     </message>
     <message>
-      <source>Bring to Front</source>
-      <translation>In den Vordergrund</translation>
-    </message>
-    <message>
       <source>Place the selected annotations in front of every diagram element (Ctrl+Shift+])</source>
       <translation>Die ausgewählten Anmerkungen vor alle Diagrammelemente stellen (Ctrl+Shift+])</translation>
-    </message>
-    <message>
-      <source>Bring Forward</source>
-      <translation>Eine Ebene nach vorn</translation>
     </message>
     <message>
       <source>Move the selected annotations one step up the stack (Ctrl+])</source>
       <translation>Die ausgewählten Anmerkungen im Stapel eine Stufe nach oben verschieben (Ctrl+])</translation>
     </message>
     <message>
-      <source>Send Backward</source>
-      <translation>Eine Ebene nach hinten</translation>
-    </message>
-    <message>
       <source>Move the selected annotations one step down the stack (Ctrl+[)</source>
       <translation>Die ausgewählten Anmerkungen im Stapel eine Stufe nach unten verschieben (Ctrl+[)</translation>
-    </message>
-    <message>
-      <source>Send to Back</source>
-      <translation>In den Hintergrund</translation>
     </message>
     <message>
       <source>Place the selected annotations behind every diagram element (links and hierarchy ovals included) (Ctrl+Shift+[)</source>
@@ -19293,16 +19537,8 @@ Phase</translation>
       <translation>Eine Blockvorlage aus einer Bibliotheksdatei hinzufügen oder die Ausfall-/Reparaturdaten gleichnamiger Blöcke aktualisieren</translation>
     </message>
     <message>
-      <source>Block Defaults…</source>
-      <translation>Blockvorgaben…</translation>
-    </message>
-    <message>
       <source>Set the failure and repair distributions and sparing a NEW block starts with</source>
       <translation>Die Ausfall- und Reparaturverteilungen und die Ersatzteilversorgung festlegen, mit denen ein NEUER Block beginnt</translation>
-    </message>
-    <message>
-      <source>Mass Edit…</source>
-      <translation>Massenbearbeitung…</translation>
     </message>
     <message>
       <source>Apply a failure/repair distribution to all selected elements at once (select 2+ elements)</source>
@@ -19313,16 +19549,8 @@ Phase</translation>
       <translation>Komponenten-Tags — farbige Kennzeichnungen für Elemente, auch über Hierarchien hinweg. Öffnet den Tags-Bereich neben der Zeichenfläche; Explorer oder Diagramme lassen sich danach filtern. Sie ändern die Simulation nie</translation>
     </message>
     <message>
-      <source>Import Table…</source>
-      <translation>Tabelle importieren…</translation>
-    </message>
-    <message>
       <source>Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value</source>
       <translation>Ausfall-/Reparaturparameter, PM-Einstellungen oder Bestand aus einem Excel- (.xlsx) oder OpenDocument-Blatt (.ods) importieren. Die Werte werden zuerst geprüft und als ein Rückgängig-Schritt angewendet; Formelzellen verwenden den berechneten Wert der Arbeitsmappe</translation>
-    </message>
-    <message>
-      <source>Data Table Template…</source>
-      <translation>Datentabellenvorlage…</translation>
     </message>
     <message>
       <source>Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back</source>
@@ -19341,20 +19569,12 @@ Phase</translation>
       <translation>Einen Planereintrag weitergehen (F6) — eine Gruppe gleichzeitiger Ereignisse; beobachten Sie die Zustandsänderungen</translation>
     </message>
     <message>
-      <source>Continue</source>
-      <translation>Fortsetzen</translation>
-    </message>
-    <message>
       <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
       <translation>Fortsetzen, bis ein aktivierter Haltepunkt auslöst (oder der Lauf endet). Ist „Animieren“ eingeschaltet, mit der unter Simulieren ▸ Geschwindigkeit eingestellten Geschwindigkeit; sonst mit voller Geschwindigkeit</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
       <translation>Zum nächsten Simulationszeitpunkt gehen und mit einem Klick alles abarbeiten, was dann fällig ist (Shift+F6)</translation>
-    </message>
-    <message>
-      <source>Continue Runs</source>
-      <translation>Läufe fortsetzen</translation>
     </message>
     <message>
       <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
@@ -19365,48 +19585,24 @@ Phase</translation>
       <translation>Ein laufendes „Fortsetzen“ oder einen animierten Lauf nach dem aktuellen Ereignis anhalten (Esc)</translation>
     </message>
     <message>
-      <source>Finish</source>
-      <translation>Abschließen</translation>
-    </message>
-    <message>
       <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
       <translation>Den schrittweisen Lauf und alle übrigen Läufe des Stapels mit voller Geschwindigkeit abschließen und die Ergebnisse wie nach einem normalen Lauf zeigen (F8). Haltepunkte und Protokollpunkte sind ab hier ausgeschaltet: Nichts hält die Läufe mehr an</translation>
-    </message>
-    <message>
-      <source>Run to time…</source>
-      <translation>Bis Zeitpunkt ausführen…</translation>
     </message>
     <message>
       <source>Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)</source>
       <translation>Weitergehen, bis die in den Schritteinstellungen (Register Debuggen) festgelegte Simulationszeit erreicht ist (oder der Lauf endet)</translation>
     </message>
     <message>
-      <source>Terminate</source>
-      <translation>Beenden</translation>
-    </message>
-    <message>
       <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
       <translation>Vorzeitig beenden: den schrittweisen Lauf zur AKTUELLEN Simulationszeit abschließen — Teilergebnisse bleiben erhalten (Shift+F5). Während „Fortsetzen“ wird zuerst angehalten; während „Abschließen“ bleiben die bereits erledigten Läufe erhalten</translation>
-    </message>
-    <message>
-      <source>Restart</source>
-      <translation>Neu starten</translation>
     </message>
     <message>
       <source>Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5)</source>
       <translation>Neu starten: diesen schrittweisen Lauf verwerfen und einen neuen beginnen — alle Zustände auf die Startwerte zurückgesetzt (Ctrl+Shift+F5)</translation>
     </message>
     <message>
-      <source>Run Settings…</source>
-      <translation>Laufeinstellungen…</translation>
-    </message>
-    <message>
       <source>Open the Run panel — the single editor for trials, termination, analyses and recording</source>
       <translation>Den Ausführungsbereich öffnen — die zentrale Stelle für Versuche, Abbruchbedingung, Analysen und Aufzeichnung</translation>
-    </message>
-    <message>
-      <source>Trials to Precision…</source>
-      <translation>Versuche nach Genauigkeit…</translation>
     </message>
     <message>
       <source>How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run.</source>
@@ -19423,10 +19619,6 @@ Phase</translation>
     <message>
       <source>Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.</source>
       <translation>Die Blöcke finden, die die meiste Ausfallzeit verursachen, für jeden eine Änderung vorschlagen (schnellere Reparatur, ein Ersatzteil mehr, ein Team mehr, ...) und jede Änderung mit gepaarten Läufen gegen dieses Modell prüfen: die Änderung, der messbare Gewinn und ihre Kosten. Arbeitet mit Kopien; „Anwenden“ schreibt eine Änderung als einen Rückgängig-Schritt.</translation>
-    </message>
-    <message>
-      <source>What If…</source>
-      <translation>Was wäre wenn…</translation>
     </message>
     <message>
       <source>Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.</source>
@@ -19449,10 +19641,6 @@ Phase</translation>
       <translation>Wie viele Einheiten jedes Reparaturteams oder Werkzeugs nötig sind, um ein Verfügbarkeitsziel mit 95 % Konfidenz zu erreichen, mit gepaarten Läufen ermittelt. Arbeitet mit Kopien; „Anwenden“ schreibt die Anzahl.</translation>
     </message>
     <message>
-      <source>Extract Hierarchy…</source>
-      <translation>Hierarchie extrahieren…</translation>
-    </message>
-    <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
       <translation>Die ausgewählte Hierarchie als eigenständiges Modell speichern (ihr Eingang ist immer verfügbar) und öffnen, um sie einzeln auszuführen. Zeigt, was die Hierarchiegrenze überschreitet und wie jede Überschreitung behandelt wird.</translation>
     </message>
@@ -19465,16 +19653,8 @@ Phase</translation>
       <translation>Den aktuellen Lauf stoppen. Während Debuggen ▸ Fortsetzen: die Schrittsitzung nach dem aktuellen Ereignis anhalten</translation>
     </message>
     <message>
-      <source>End Now</source>
-      <translation>Sofort beenden</translation>
-    </message>
-    <message>
       <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
       <translation>Den Stapel sofort beenden und seine Läufe verwerfen. „Stopp“ behält die bereits fertigen Läufe, wartet aber auf die noch laufenden und deren Ergebnisse</translation>
-    </message>
-    <message>
-      <source>Skip to Next Run</source>
-      <translation>Zum nächsten Lauf</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -19485,20 +19665,12 @@ Phase</translation>
       <translation>Animieren: ein sauberer Lauf zum Zusehen -- auf einem Kern, wobei das Diagramm bei jedem Ereignis neu eingefärbt und das Ereignisprotokoll fortlaufend im Ergebnisbereich gezeigt wird. Auch Debuggen ▸ Fortsetzen wird animiert. Aus: volle Geschwindigkeit, bei einem Lauf auf mehreren Kernen (Feld „Kerne“). Wird zwischen Sitzungen gemerkt; gehört nicht zum Modell.</translation>
     </message>
     <message>
-      <source>Slower</source>
-      <translation>Langsamer</translation>
-    </message>
-    <message>
       <source>Decrease animation speed ×10</source>
       <translation>Animationsgeschwindigkeit auf ein Zehntel verringern</translation>
     </message>
     <message>
       <source>Reset to 1 event per second (1 ev/s)</source>
       <translation>Auf 1 Ereignis pro Sekunde zurücksetzen (1 Ereign./s)</translation>
-    </message>
-    <message>
-      <source>Faster</source>
-      <translation>Schneller</translation>
     </message>
     <message>
       <source>Increase animation speed ×10</source>
@@ -19513,10 +19685,6 @@ Phase</translation>
       <translation>Ausfallwirkungsansicht: Blöcke per Klick ausfallen lassen und reparieren und sehen, was mit dem System geschieht, ohne etwas zu simulieren. Erneut klicken zum Verlassen.</translation>
     </message>
     <message>
-      <source>Fail</source>
-      <translation>Ausfallen lassen</translation>
-    </message>
-    <message>
       <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
       <translation>Einen Block (oder ein Ereignis) JETZT ausfallen lassen. Wählen Sie zuerst einen aus, oder klicken Sie auf „Ausfallen lassen“ und dann auf ihn. In der Ausfallwirkungsansicht verfügbar.</translation>
     </message>
@@ -19525,56 +19693,32 @@ Phase</translation>
       <translation>Einen ausgefallenen Block (oder ein Ereignis) JETZT wieder in Betrieb setzen. Wählen Sie zuerst einen aus, oder klicken Sie auf „Reparieren“ und dann auf ihn. In der Ausfallwirkungsansicht verfügbar.</translation>
     </message>
     <message>
-      <source>Prev Phase</source>
-      <translation>Vorherige Phase</translation>
-    </message>
-    <message>
       <source>Failure Effects View: go to the previous phase (wraps to the last).</source>
       <translation>Ausfallwirkungsansicht: zur vorherigen Phase gehen (von der ersten zur letzten).</translation>
-    </message>
-    <message>
-      <source>Next Phase</source>
-      <translation>Nächste Phase</translation>
     </message>
     <message>
       <source>Failure Effects View: go to the next phase (wraps to the first).</source>
       <translation>Ausfallwirkungsansicht: zur nächsten Phase gehen (von der letzten zur ersten).</translation>
     </message>
     <message>
-      <source>Go To Phase…</source>
-      <translation>Gehe zu Phase…</translation>
-    </message>
-    <message>
       <source>Failure Effects View: choose a phase from the list and go straight to it.</source>
       <translation>Ausfallwirkungsansicht: eine Phase aus der Liste wählen und direkt dorthin gehen.</translation>
-    </message>
-    <message>
-      <source>Clear Failures</source>
-      <translation>Ausfälle löschen</translation>
     </message>
     <message>
       <source>Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle.</source>
       <translation>Kleiner Radiergummi: alle ausgefallenen oder in PM befindlichen Blöcke und alle ausgefallenen Ereignisse reparieren und in dieser Phase bleiben. Ein Block im Leerlauf bleibt im Leerlauf.</translation>
     </message>
     <message>
-      <source>Reset All</source>
-      <translation>Alles zurücksetzen</translation>
-    </message>
-    <message>
       <source>Large eraser: everything operating again, back to phase 1.</source>
       <translation>Großer Radiergummi: alles wieder in Betrieb, zurück zu Phase 1.</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>Ausfallwirkungen anzeigen: die ausgefallenen Komponenten, die induzierten Ausfälle, die ausgefallenen und beeinträchtigten Knoten und den Systemstatus</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>Die Ausfälle, ihre Auswirkungen und der Systemzustand als Text zum Lesen, Kopieren oder Speichern. Das Fenster folgt jeder Änderung.</translation>
     </message>
     <message>
       <source>Empty every results tab and return to the placeholder</source>
       <translation>Alle Ergebnisregister leeren und zum Platzhalter zurückkehren</translation>
-    </message>
-    <message>
-      <source>Save Results in File</source>
-      <translation>Ergebnisse in Datei speichern</translation>
     </message>
     <message>
       <source>Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</source>
@@ -19591,10 +19735,6 @@ Phase</translation>
     <message>
       <source>Exact reliability or steady-state availability for the static subset of this model — series, parallel, k-of-n and hierarchies. No sampling, no model changes.</source>
       <translation>Exakte Zuverlässigkeit oder stationäre Verfügbarkeit für den statischen Teil dieses Modells — Reihe, Parallel, k-aus-n und Hierarchien. Keine Stichproben, keine Modelländerungen.</translation>
-    </message>
-    <message>
-      <source>Weak Links</source>
-      <translation>Schwachstellen</translation>
     </message>
     <message>
       <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
@@ -19629,20 +19769,12 @@ Phase</translation>
       <translation>Jedes Element markieren, zu dem der Advisor etwas zu sagen hat: gefüllt nach dem schwersten Grad (Rot Fehler, Gelb Warnung, Blau Rat oder Hinweis), beschriftet mit der Zahl der betreffenden Befunde, die der Tooltip auflistet. Benötigt keinen Lauf.</translation>
     </message>
     <message>
-      <source>Spread</source>
-      <translation>Spreizen</translation>
-    </message>
-    <message>
       <source>Band the ACTIVE colouring by this result set's values: the best quarter Green, the worst quarter Red, the middle half Yellow. Applies to Weak Links or Cost; Capacity and Spares use fixed or flag bands. For Weak Links it sets the two thresholds.</source>
       <translation>Die AKTIVE Einfärbung nach den Werten dieses Ergebnissatzes einteilen: das beste Viertel Grün, das schlechteste Viertel Rot, die mittlere Hälfte Gelb. Gilt für Schwachstellen oder Kosten; Kapazität und Ersatzteile verwenden feste Bänder. Bei Schwachstellen werden die beiden Schwellen gesetzt.</translation>
     </message>
     <message>
       <source>What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run.</source>
       <translation>Worin sich dieses Modell von einem anderen unterscheidet: von seiner gespeicherten Datei (Ihre Änderungen), einem beliebigen oder einem zuletzt verwendeten Modell -- Parameter und Verbindungen. Es wird nichts ausgeführt.</translation>
-    </message>
-    <message>
-      <source>Show Results</source>
-      <translation>Ergebnisse anzeigen</translation>
     </message>
     <message>
       <source>Bring the Results panel to the front, full height (Ctrl+Shift+R)</source>
@@ -19653,24 +19785,12 @@ Phase</translation>
       <translation>Den Ergebnisbereich als eigenes, in der Größe veränderbares Fenster öffnen</translation>
     </message>
     <message>
-      <source>Snap to Grid</source>
-      <translation>Am Raster ausrichten</translation>
-    </message>
-    <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
       <translation>Verschobene/platzierte Objekte am Raster ausrichten (nur Neues — geöffnete Dateien werden nie umgeordnet)</translation>
     </message>
     <message>
-      <source>Lock Positions</source>
-      <translation>Positionen sperren</translation>
-    </message>
-    <message>
       <source>Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model.</source>
       <translation>Alles an seinem Platz festhalten: kein Ziehen von Elementen, Anmerkungen oder Verbindungsknicken, kein Verschieben, Ausrichten, Spiegeln oder automatisches Layout, bis Sie entsperren. Auswählen und Bearbeiten bleiben möglich. Wird mit dem Modell gespeichert.</translation>
-    </message>
-    <message>
-      <source>Focus Event</source>
-      <translation>Ereignis verfolgen</translation>
     </message>
     <message>
       <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
@@ -19683,10 +19803,6 @@ Phase</translation>
     <message>
       <source>Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences</source>
       <translation>Die gespeicherten Rückgängig-Schritte des Modells durchsehen und zu einem springen (Ctrl+Shift+H); die Höchstzahl wird in den Einstellungen festgelegt</translation>
-    </message>
-    <message>
-      <source>Dark Theme</source>
-      <translation>Dunkles Design</translation>
     </message>
     <message>
       <source>Toggle light/dark theme</source>
@@ -19741,64 +19857,32 @@ Phase</translation>
       <translation>Alle Bereiche in den Anfangszustand versetzen: angedockt, geöffnet und in voller Größe. Auch das gespeicherte Layout wird verworfen</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Left Dock</source>
-      <translation>Linkes Dock ein- oder ausklappen</translation>
-    </message>
-    <message>
       <source>Collapse the left dock to a strip that names its panels, or open it again</source>
       <translation>Das linke Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
-    </message>
-    <message>
-      <source>Collapse or Expand the Right Dock</source>
-      <translation>Rechtes Dock ein- oder ausklappen</translation>
     </message>
     <message>
       <source>Collapse the right dock to a strip that names its panels, or open it again</source>
       <translation>Das rechte Dock zu einem Streifen mit den Namen seiner Bereiche einklappen oder wieder öffnen</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Bottom Dock</source>
-      <translation>Unteres Dock ein- oder ausklappen</translation>
-    </message>
-    <message>
       <source>Collapse the bottom dock to its tabs, or open it again</source>
       <translation>Das untere Dock bis auf seine Register einklappen oder wieder öffnen</translation>
-    </message>
-    <message>
-      <source>User Guide</source>
-      <translation>Benutzerhandbuch</translation>
     </message>
     <message>
       <source>Open the User Guide: reliability simulation from scratch, with companion models</source>
       <translation>Das Benutzerhandbuch öffnen: Zuverlässigkeitssimulation von Grund auf, mit Begleitmodellen</translation>
     </message>
     <message>
-      <source>Reference Manual</source>
-      <translation>Referenzhandbuch</translation>
-    </message>
-    <message>
       <source>Open the field-by-field reference: every ribbon control, dialog setting and workflow. Tip: F1 jumps straight to the section for the focused dock or dialog</source>
       <translation>Die Referenz Feld für Feld öffnen: jedes Menübandelement, jede Dialogeinstellung und jeder Arbeitsablauf. Tipp: F1 springt direkt zum Abschnitt des aktiven Bereichs oder Dialogs</translation>
-    </message>
-    <message>
-      <source>AI Assistant</source>
-      <translation>KI-Assistent</translation>
     </message>
     <message>
       <source>Set up an AI assistant over MCP (Claude Code, Claude Desktop, OpenCode, ...): opens the documentation</source>
       <translation>Einen KI-Assistenten über MCP einrichten (Claude Code, Claude Desktop, OpenCode, ...): öffnet die Dokumentation</translation>
     </message>
     <message>
-      <source>Formulas</source>
-      <translation>Formeln</translation>
-    </message>
-    <message>
       <source>Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page</source>
       <translation>Kurzreferenz der Zuverlässigkeitsformeln — alle Kennzahlen der Simulation (Verfügbarkeit, MTBDE, MDT, Zuverlässigkeit, SEM), die Verteilungstabelle und die Grenzen eines RBD-Modells, alles auf einer Seite</translation>
-    </message>
-    <message>
-      <source>PDF Manual</source>
-      <translation>PDF-Handbuch</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
@@ -19809,16 +19893,8 @@ Phase</translation>
       <translation>Alle Tastenkürzel auf einer Seite</translation>
     </message>
     <message>
-      <source>About</source>
-      <translation>Info</translation>
-    </message>
-    <message>
       <source>About RAPTOR Studio — version, credits and licence</source>
       <translation>Über RAPTOR Studio — Version, Mitwirkende und Lizenz</translation>
-    </message>
-    <message>
-      <source>Report Issue</source>
-      <translation>Problem melden</translation>
     </message>
     <message>
       <source>Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue</source>
@@ -22521,28 +22597,24 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Wirkungen</translation>
     </message>
     <message>
-      <source>Copied the table</source>
-      <translation>Tabelle kopiert</translation>
-    </message>
-    <message>
-      <source>Copied the summary</source>
-      <translation>Zusammenfassung kopiert</translation>
+      <source>Copied every row shown</source>
+      <translation>Alle angezeigten Zeilen kopiert</translation>
     </message>
     <message>
       <source>Nothing has failed</source>
       <translation>Nichts ist ausgefallen</translation>
     </message>
     <message>
+      <source>it is not working now</source>
+      <translation>es ist derzeit nicht in Betrieb</translation>
+    </message>
+    <message>
+      <source>it has not failed</source>
+      <translation>es ist nicht ausgefallen</translation>
+    </message>
+    <message>
       <source>Only shown when the developer option is enabled</source>
       <translation>Wird nur angezeigt, wenn die Entwickleroption aktiviert ist</translation>
-    </message>
-    <message>
-      <source>Not analysed</source>
-      <translation>Nicht analysiert</translation>
-    </message>
-    <message>
-      <source>Capacity analysis is off</source>
-      <translation>Die Kapazitätsanalyse ist ausgeschaltet</translation>
     </message>
     <message>
       <source>Go To Phase</source>
@@ -22555,6 +22627,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>Failure Effects View — click a block to fail or restore it</source>
       <translation>Ausfallwirkungsansicht — klicken Sie auf einen Block, um ihn ausfallen zu lassen oder wiederherzustellen</translation>
+    </message>
+    <message>
+      <source>Go to Phase</source>
+      <translation>Zu Phase wechseln</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -23715,10 +23791,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>More Steps</source>
       <translation>Weitere Schritte</translation>
-    </message>
-    <message>
-      <source>Log</source>
-      <translation>Protokoll</translation>
     </message>
     <message>
       <source>Go to hierarchy…</source>
@@ -26875,12 +26947,28 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>Zustand: %1 · zum Ändern klicken</translation>
     </message>
     <message>
+      <source>Due to %1 and %2 more</source>
+      <translation>Wegen %1 und %2 weiteren</translation>
+    </message>
+    <message>
+      <source>Due to %1</source>
+      <translation>Wegen %1</translation>
+    </message>
+    <message>
       <source>Copied %1</source>
       <translation>%1 kopiert</translation>
     </message>
     <message>
+      <source>flow %1 of %2</source>
+      <translation>Fluss %1 von %2</translation>
+    </message>
+    <message>
       <source>System %1</source>
       <translation>System %1</translation>
+    </message>
+    <message>
+      <source>Change %1</source>
+      <translation>%1 ändern</translation>
     </message>
     <message>
       <source> — Phase %1/%2 "%3"</source>
@@ -26899,12 +26987,8 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>%1 aktiviert — klicken Sie auf einen Block auf der Zeichenfläche (Esc zum Abbrechen)</translation>
     </message>
     <message>
-      <source>Interactive Log open: %1</source>
-      <translation>Interaktives Protokoll geöffnet: %1</translation>
-    </message>
-    <message>
-      <source>Wrote to %1</source>
-      <translation>In %1 geschrieben</translation>
+      <source>Fail %1</source>
+      <translation>%1 ausfallen lassen</translation>
     </message>
     <message>
       <source>Failure Effects View could not start:
@@ -26921,9 +27005,9 @@ Klicken, um es im Diagramm auszuwählen</translation>
       <translation>Ausfallwirkungen — %1 ist %2, daher löst ein Klick keinen Ausfall aus</translation>
     </message>
     <message>
-      <source>Could not create log:
+      <source>Could not save the report:
 %1</source>
-      <translation>Protokoll konnte nicht erstellt werden:
+      <translation>Der Bericht konnte nicht gespeichert werden:
 %1</translation>
     </message>
     <message>

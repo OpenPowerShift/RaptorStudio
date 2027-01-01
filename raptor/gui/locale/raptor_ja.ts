@@ -1146,12 +1146,12 @@
       <translation>大きい消しゴム：すべてを再び稼働状態にし、フェーズ 1 に戻します。</translation>
     </message>
     <message>
-      <source>Status</source>
-      <translation>状態</translation>
+      <source>Report…</source>
+      <translation>レポート…</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>故障影響を表示します。故障したコンポーネント、誘発故障、ダウンおよび劣化したノード、システム状態を表示します</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>故障、その影響、システムの状態をテキストで表示し、読む、コピーする、保存することができます。ウィンドウは変更のたびに更新されます。</translation>
     </message>
     <message>
       <source>Clear Results</source>
@@ -1525,6 +1525,670 @@
   <context>
     <name>Gui</name>
     <message>
+      <source>Open</source>
+      <translation>開く</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Save As</source>
+      <translation>名前を付けて保存</translation>
+    </message>
+    <message>
+      <source>Copy File Path</source>
+      <translation>ファイルパスをコピー</translation>
+    </message>
+    <message>
+      <source>Copy Folder Path</source>
+      <translation>フォルダパスをコピー</translation>
+    </message>
+    <message>
+      <source>Import Availability Workbench…</source>
+      <translation>Availability Workbench をインポート…</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>新規作成</translation>
+    </message>
+    <message>
+      <source>Version History…</source>
+      <translation>バージョン履歴…</translation>
+    </message>
+    <message>
+      <source>Remove Results from File…</source>
+      <translation>ファイルから結果を削除…</translation>
+    </message>
+    <message>
+      <source>Save Version Now…</source>
+      <translation>今すぐバージョンを保存…</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>終了</translation>
+    </message>
+    <message>
+      <source>Print…</source>
+      <translation>印刷…</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>エクスポート…</translation>
+    </message>
+    <message>
+      <source>Export PDF…</source>
+      <translation>PDF にエクスポート…</translation>
+    </message>
+    <message>
+      <source>Share-safe Copy…</source>
+      <translation>安全な共有用コピー…</translation>
+    </message>
+    <message>
+      <source>Export to Availability Workbench…</source>
+      <translation>Availability Workbench にエクスポート…</translation>
+    </message>
+    <message>
+      <source>Check Availability Workbench Export…</source>
+      <translation>Availability Workbench エクスポートを確認…</translation>
+    </message>
+    <message>
+      <source>Export Reduced AWB Model…</source>
+      <translation>縮小 AWB モデルをエクスポート…</translation>
+    </message>
+    <message>
+      <source>Export Tables…</source>
+      <translation>表をエクスポート…</translation>
+    </message>
+    <message>
+      <source>Export Excel Workbook…</source>
+      <translation>Excel ブックをエクスポート…</translation>
+    </message>
+    <message>
+      <source>Export OpenDocument Spreadsheet…</source>
+      <translation>OpenDocument スプレッドシートをエクスポート…</translation>
+    </message>
+    <message>
+      <source>Export Diagram SVG…</source>
+      <translation>図を SVG にエクスポート…</translation>
+    </message>
+    <message>
+      <source>Save Bitmap</source>
+      <translation>ビットマップを保存</translation>
+    </message>
+    <message>
+      <source>Copy View</source>
+      <translation>表示をコピー</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>すべて選択</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>コピー</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>貼り付け</translation>
+    </message>
+    <message>
+      <source>Focus</source>
+      <translation>フォーカス</translation>
+    </message>
+    <message>
+      <source>Tag Colours</source>
+      <translation>タグの色</translation>
+    </message>
+    <message>
+      <source>State Legend</source>
+      <translation>状態の凡例</translation>
+    </message>
+    <message>
+      <source>Annotations</source>
+      <translation>注釈</translation>
+    </message>
+    <message>
+      <source>Comments</source>
+      <translation>コメント</translation>
+    </message>
+    <message>
+      <source>Quick Add</source>
+      <translation>クイック追加</translation>
+    </message>
+    <message>
+      <source>Run a Command…</source>
+      <translation>コマンドを実行…</translation>
+    </message>
+    <message>
+      <source>Find and Replace…</source>
+      <translation>検索と置換…</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>複製</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>並列に複製</translation>
+    </message>
+    <message>
+      <source>Array…</source>
+      <translation>配列…</translation>
+    </message>
+    <message>
+      <source>Paste Special…</source>
+      <translation>形式を選択して貼り付け…</translation>
+    </message>
+    <message>
+      <source>Project Settings</source>
+      <translation>プロジェクト設定</translation>
+    </message>
+    <message>
+      <source>Project Health</source>
+      <translation>プロジェクト健全性</translation>
+    </message>
+    <message>
+      <source>Issues</source>
+      <translation>問題</translation>
+    </message>
+    <message>
+      <source>Separate Streams</source>
+      <translation>ストリームを分離</translation>
+    </message>
+    <message>
+      <source>Import RBD</source>
+      <translation>RBD をインポート</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>選択</translation>
+    </message>
+    <message>
+      <source>Auto Layout</source>
+      <translation>自動レイアウト</translation>
+    </message>
+    <message>
+      <source>Up</source>
+      <translation>上へ</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>最上位</translation>
+    </message>
+    <message>
+      <source>Collapse Selection</source>
+      <translation>選択範囲を折りたたむ</translation>
+    </message>
+    <message>
+      <source>Delete Selected</source>
+      <translation>選択範囲を削除</translation>
+    </message>
+    <message>
+      <source>Add Block</source>
+      <translation>ブロックを追加</translation>
+    </message>
+    <message>
+      <source>Add Node</source>
+      <translation>ノードを追加</translation>
+    </message>
+    <message>
+      <source>Add Event</source>
+      <translation>イベントを追加</translation>
+    </message>
+    <message>
+      <source>Add Hierarchy</source>
+      <translation>階層を追加</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>接続</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>合わせる</translation>
+    </message>
+    <message>
+      <source>Zoom %</source>
+      <translation>ズーム %</translation>
+    </message>
+    <message>
+      <source>Actual Size (100%)</source>
+      <translation>実際のサイズ (100%)</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>拡大</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>縮小</translation>
+    </message>
+    <message>
+      <source>Selection</source>
+      <translation>選択</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>階層</translation>
+    </message>
+    <message>
+      <source>Flip Horizontal</source>
+      <translation>水平反転</translation>
+    </message>
+    <message>
+      <source>Flip Vertical</source>
+      <translation>垂直反転</translation>
+    </message>
+    <message>
+      <source>Text</source>
+      <translation>テキスト</translation>
+    </message>
+    <message>
+      <source>Rectangle</source>
+      <translation>矩形</translation>
+    </message>
+    <message>
+      <source>Ellipse</source>
+      <translation>楕円</translation>
+    </message>
+    <message>
+      <source>Arrow</source>
+      <translation>矢印</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>Bring to Front</source>
+      <translation>最前面へ</translation>
+    </message>
+    <message>
+      <source>Bring Forward</source>
+      <translation>前面へ</translation>
+    </message>
+    <message>
+      <source>Send Backward</source>
+      <translation>背面へ</translation>
+    </message>
+    <message>
+      <source>Send to Back</source>
+      <translation>最背面へ</translation>
+    </message>
+    <message>
+      <source>Export Library</source>
+      <translation>ライブラリをエクスポート</translation>
+    </message>
+    <message>
+      <source>Import Library</source>
+      <translation>ライブラリをインポート</translation>
+    </message>
+    <message>
+      <source>Block Defaults…</source>
+      <translation>ブロックの既定値…</translation>
+    </message>
+    <message>
+      <source>Mass Edit…</source>
+      <translation>一括編集…</translation>
+    </message>
+    <message>
+      <source>Tags…</source>
+      <translation>タグ…</translation>
+    </message>
+    <message>
+      <source>Import Table…</source>
+      <translation>表をインポート…</translation>
+    </message>
+    <message>
+      <source>Data Table Template…</source>
+      <translation>データテーブルテンプレート…</translation>
+    </message>
+    <message>
+      <source>Phases…</source>
+      <translation>フェーズ…</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Step</source>
+      <translation>ステップ</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>続行</translation>
+    </message>
+    <message>
+      <source>Next Time</source>
+      <translation>次の時刻</translation>
+    </message>
+    <message>
+      <source>Continue Runs</source>
+      <translation>実行を続行</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>最後まで実行</translation>
+    </message>
+    <message>
+      <source>Run to time…</source>
+      <translation>指定時刻まで実行…</translation>
+    </message>
+    <message>
+      <source>Terminate</source>
+      <translation>終了</translation>
+    </message>
+    <message>
+      <source>Restart</source>
+      <translation>再開始</translation>
+    </message>
+    <message>
+      <source>Run Settings…</source>
+      <translation>実行設定…</translation>
+    </message>
+    <message>
+      <source>Trials to Precision…</source>
+      <translation>精度に基づく試行数…</translation>
+    </message>
+    <message>
+      <source>Sweep…</source>
+      <translation>スイープ…</translation>
+    </message>
+    <message>
+      <source>Compare…</source>
+      <translation>比較…</translation>
+    </message>
+    <message>
+      <source>Recommend…</source>
+      <translation>推奨…</translation>
+    </message>
+    <message>
+      <source>What If…</source>
+      <translation>What-If 分析…</translation>
+    </message>
+    <message>
+      <source>Sensitivity…</source>
+      <translation>感度…</translation>
+    </message>
+    <message>
+      <source>Spares…</source>
+      <translation>予備品…</translation>
+    </message>
+    <message>
+      <source>Maintenance…</source>
+      <translation>保全…</translation>
+    </message>
+    <message>
+      <source>Crews…</source>
+      <translation>修復班…</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy…</source>
+      <translation>階層を抽出…</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>End Now</source>
+      <translation>今すぐ終了</translation>
+    </message>
+    <message>
+      <source>Skip to Next Run</source>
+      <translation>次の実行へスキップ</translation>
+    </message>
+    <message>
+      <source>Animate</source>
+      <translation>アニメーション</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>遅く</translation>
+    </message>
+    <message>
+      <source>1x</source>
+      <translation>1x</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>速く</translation>
+    </message>
+    <message>
+      <source>Max</source>
+      <translation>最大</translation>
+    </message>
+    <message>
+      <source>Failure Effects</source>
+      <translation>故障影響</translation>
+    </message>
+    <message>
+      <source>Fail</source>
+      <translation>故障させる</translation>
+    </message>
+    <message>
+      <source>Repair</source>
+      <translation>修復</translation>
+    </message>
+    <message>
+      <source>Prev Phase</source>
+      <translation>前のフェーズ</translation>
+    </message>
+    <message>
+      <source>Next Phase</source>
+      <translation>次のフェーズ</translation>
+    </message>
+    <message>
+      <source>Go To Phase…</source>
+      <translation>フェーズへ移動…</translation>
+    </message>
+    <message>
+      <source>Clear Failures</source>
+      <translation>故障をクリア</translation>
+    </message>
+    <message>
+      <source>Reset All</source>
+      <translation>すべてリセット</translation>
+    </message>
+    <message>
+      <source>Report…</source>
+      <translation>レポート…</translation>
+    </message>
+    <message>
+      <source>Clear Results</source>
+      <translation>結果をクリア</translation>
+    </message>
+    <message>
+      <source>Save Results in File</source>
+      <translation>結果をファイルに保存</translation>
+    </message>
+    <message>
+      <source>Single-Point Failures</source>
+      <translation>単一故障点</translation>
+    </message>
+    <message>
+      <source>Domains…</source>
+      <translation>ドメイン…</translation>
+    </message>
+    <message>
+      <source>Analytical…</source>
+      <translation>解析…</translation>
+    </message>
+    <message>
+      <source>Weak Links</source>
+      <translation>弱点</translation>
+    </message>
+    <message>
+      <source>Capacity</source>
+      <translation>容量</translation>
+    </message>
+    <message>
+      <source>Cost</source>
+      <translation>コスト</translation>
+    </message>
+    <message>
+      <source>Spares</source>
+      <translation>予備品</translation>
+    </message>
+    <message>
+      <source>Importance</source>
+      <translation>重要度</translation>
+    </message>
+    <message>
+      <source>Share of downtime</source>
+      <translation>ダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>容量損失</translation>
+    </message>
+    <message>
+      <source>Advisor findings</source>
+      <translation>Advisor の指摘</translation>
+    </message>
+    <message>
+      <source>Spread</source>
+      <translation>バンド分け</translation>
+    </message>
+    <message>
+      <source>Differences…</source>
+      <translation>差分…</translation>
+    </message>
+    <message>
+      <source>Show Results</source>
+      <translation>結果を表示</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>ウィンドウをフロート</translation>
+    </message>
+    <message>
+      <source>Snap to Grid</source>
+      <translation>グリッドにスナップ</translation>
+    </message>
+    <message>
+      <source>Lock Positions</source>
+      <translation>位置をロック</translation>
+    </message>
+    <message>
+      <source>Focus Event</source>
+      <translation>イベントにフォーカス</translation>
+    </message>
+    <message>
+      <source>Data Tables</source>
+      <translation>データテーブル</translation>
+    </message>
+    <message>
+      <source>Undo History</source>
+      <translation>元に戻す履歴</translation>
+    </message>
+    <message>
+      <source>Dark Theme</source>
+      <translation>ダークテーマ</translation>
+    </message>
+    <message>
+      <source>Preferences…</source>
+      <translation>環境設定…</translation>
+    </message>
+    <message>
+      <source>Model Explorer</source>
+      <translation>モデルエクスプローラ</translation>
+    </message>
+    <message>
+      <source>Inspector</source>
+      <translation>インスペクタ</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>部品ライブラリ</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Live Log</source>
+      <translation>ライブログ</translation>
+    </message>
+    <message>
+      <source>Advisor</source>
+      <translation>Advisor</translation>
+    </message>
+    <message>
+      <source>Tags</source>
+      <translation>タグ</translation>
+    </message>
+    <message>
+      <source>Reset Panels</source>
+      <translation>パネルをリセット</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>左のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>右のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>下のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>User Guide</source>
+      <translation>ユーザーガイド</translation>
+    </message>
+    <message>
+      <source>Reference Manual</source>
+      <translation>リファレンスマニュアル</translation>
+    </message>
+    <message>
+      <source>AI Assistant</source>
+      <translation>AI アシスタント</translation>
+    </message>
+    <message>
+      <source>Formulas</source>
+      <translation>計算式</translation>
+    </message>
+    <message>
+      <source>PDF Manual</source>
+      <translation>PDF マニュアル</translation>
+    </message>
+    <message>
+      <source>Keyboard Shortcuts</source>
+      <translation>キーボードショートカット</translation>
+    </message>
+    <message>
+      <source>About</source>
+      <translation>バージョン情報</translation>
+    </message>
+    <message>
+      <source>Report Issue</source>
+      <translation>問題を報告</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>元に戻す</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>やり直し</translation>
+    </message>
+    <message>
       <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
       <translation>RAPTOR Studio で予期しないエラーが発生しました {details}。モデルが保存されていない可能性があります。詳細は {log} に書き出されました。新しいファイルへの保存を検討してください。</translation>
     </message>
@@ -1709,10 +2373,6 @@
       <translation>無視した理由：{reason}</translation>
     </message>
     <message>
-      <source>Advisor</source>
-      <translation>Advisor</translation>
-    </message>
-    <message>
       <source>That finding is about a setting, not an element on the diagram</source>
       <translation>この指摘は設定に関するもので、図上の要素ではありません</translation>
     </message>
@@ -1729,28 +2389,12 @@
       <translation>これは、「実行」を押した時点のモデルのコピーで動作します。編集は続けられますが、ここで行った変更はこの結果には含まれません。</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>実行</translation>
-    </message>
-    <message>
-      <source>Stop</source>
-      <translation>停止</translation>
-    </message>
-    <message>
       <source>Write the selected change into the model (one undo step)</source>
       <translation>選択した変更をモデルに書き込みます（元に戻す 1 ステップ）</translation>
     </message>
     <message>
-      <source>Copy</source>
-      <translation>コピー</translation>
-    </message>
-    <message>
       <source>Copy the results as text</source>
       <translation>結果をテキストとしてコピー</translation>
-    </message>
-    <message>
-      <source>Close</source>
-      <translation>閉じる</translation>
     </message>
     <message>
       <source>Open a model first.</source>
@@ -1911,10 +2555,6 @@
     <message>
       <source>Leave out PM: no PM downtime and no age renewal.</source>
       <translation>PM を除外：PM によるダウンタイムと経年更新を考慮しません。</translation>
-    </message>
-    <message>
-      <source>Spares</source>
-      <translation>予備品</translation>
     </message>
     <message>
       <source>Assume a replacement part is always available at once.</source>
@@ -2193,10 +2833,6 @@
       <translation>停止中 — 完了した実行は保持されます…</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>一時停止</translation>
-    </message>
-    <message>
       <source>Batch ended — its runs were not kept</source>
       <translation>バッチを終了しました — 実行は保持されていません</translation>
     </message>
@@ -2317,10 +2953,6 @@
       <translation>ファイル</translation>
     </message>
     <message>
-      <source>New</source>
-      <translation>新規作成</translation>
-    </message>
-    <message>
       <source>Recent</source>
       <translation>最近使ったファイル</translation>
     </message>
@@ -2417,10 +3049,6 @@
       <translation>最近のファイル</translation>
     </message>
     <message>
-      <source>Open</source>
-      <translation>開く</translation>
-    </message>
-    <message>
       <source>Copy file path</source>
       <translation>ファイルパスをコピー</translation>
     </message>
@@ -2475,10 +3103,6 @@
     <message>
       <source>What to change: type part of a name to find it</source>
       <translation>変更する項目：名前の一部を入力して検索します</translation>
-    </message>
-    <message>
-      <source>Export…</source>
-      <translation>エクスポート…</translation>
     </message>
     <message>
       <source>Write the table as shown, as CSV or XLSX</source>
@@ -2887,10 +3511,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Current phase is:</source>
       <translation>現在のフェーズ：</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>階層</translation>
     </message>
     <message>
       <source>Hierarchy failed count:</source>
@@ -3457,10 +4077,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>リンク異常</translation>
     </message>
     <message>
-      <source>Breakpoints</source>
-      <translation>ブレークポイント</translation>
-    </message>
-    <message>
       <source>Breakpoint rules need attention</source>
       <translation>ブレークポイント規則の確認が必要です</translation>
     </message>
@@ -3631,10 +4247,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>New group…</source>
       <translation>新しいグループ…</translation>
-    </message>
-    <message>
-      <source>Duplicate</source>
-      <translation>複製</translation>
     </message>
     <message>
       <source>Export breakpoints…</source>
@@ -4113,10 +4725,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>実行ごとのアニメーションを再生または一時停止します</translation>
     </message>
     <message>
-      <source>Step</source>
-      <translation>ステップ</translation>
-    </message>
-    <message>
       <source>Show the next run</source>
       <translation>次の実行を表示</translation>
     </message>
@@ -4163,10 +4771,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Gather the tail into one "N others" row or cell: keep the top 10 or 20, keep a quartile, or take the smallest items until they are the last 5 % of the total. On screen and in what you save; the caption names the folded items</source>
       <translation>裾を「その他 N 件」の 1 行または 1 セルにまとめます。上位 10 件か 20 件を残す、四分位を残す、または小さい項目を合計の最後の 5% になるまでまとめます。画面にも保存内容にも適用され、キャプションにまとめた項目が示されます。</translation>
-    </message>
-    <message>
-      <source>Animate</source>
-      <translation>アニメーション</translation>
     </message>
     <message>
       <source>Animate this chart</source>
@@ -4403,10 +5007,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Save the currently visible table (the model's own INPUT data — Blocks/Costs/Nodes/Events/Spare Pools/Resources/Triggers/Phases) as a .csv — this grid had no export path before</source>
       <translation>現在表示されている表（モデル自体の入力データ — ブロック/コスト/ノード/イベント/予備品プール/リソース/トリガー/フェーズ）を .csv として保存します</translation>
-    </message>
-    <message>
-      <source>Export Tables…</source>
-      <translation>表をエクスポート…</translation>
     </message>
     <message>
       <source>Write all the model's tables (and a run's results) as CSV, text or one spreadsheet with a tab per table</source>
@@ -4913,14 +5513,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>要素のデータは保持されます。変更は実行とスタディにのみ反映され、すべての結果にその旨が示されます。</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>並列に複製</translation>
-    </message>
-    <message>
-      <source>Collapse Selection</source>
-      <translation>選択範囲を折りたたむ</translation>
-    </message>
-    <message>
       <source>Help</source>
       <translation>ヘルプ</translation>
     </message>
@@ -4957,16 +5549,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>Ctrl+クリックまたは Shift+クリックで複数選択できます。Ctrl+A ですべて選択します。</translation>
     </message>
     <message>
-      <source>Select All</source>
-      <translation>すべて選択</translation>
-    </message>
-    <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
       <translation>すべてのテンプレートを選択し、いずれかと名前を共有するすべてのブロックを更新します。</translation>
-    </message>
-    <message>
-      <source>Add Block</source>
-      <translation>ブロックを追加</translation>
     </message>
     <message>
       <source>Add each selected template as a new block, side by side in the middle of the view.</source>
@@ -5405,10 +5989,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>OK</translation>
     </message>
     <message>
-      <source>Project Settings</source>
-      <translation>プロジェクト設定</translation>
-    </message>
-    <message>
       <source>Run settings</source>
       <translation>実行設定</translation>
     </message>
@@ -5617,16 +6197,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>チェックを付けたフィールドのみが、選択したすべての要素で変更されます（フィールドを編集するとチェックが付きます）。このセッション内で元に戻せます。</translation>
     </message>
     <message>
-      <source>Export Library</source>
-      <translation>ライブラリをエクスポート</translation>
-    </message>
-    <message>
       <source>There are no blocks to export.</source>
       <translation>エクスポートするブロックがありません。</translation>
-    </message>
-    <message>
-      <source>Import Library</source>
-      <translation>ライブラリをインポート</translation>
     </message>
     <message>
       <source>That library has no templates.</source>
@@ -5725,10 +6297,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>何も追加されませんでした。</translation>
     </message>
     <message>
-      <source>Single-Point Failures</source>
-      <translation>単一故障点</translation>
-    </message>
-    <message>
       <source>Preferences saved — restart RAPTOR Studio to change language</source>
       <translation>環境設定を保存しました — 言語を変更するには RAPTOR Studio を再起動してください</translation>
     </message>
@@ -5825,16 +6393,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>再ドック</translation>
     </message>
     <message>
-      <source>Reset Panels</source>
-      <translation>パネルをリセット</translation>
-    </message>
-    <message>
       <source>it is already there</source>
       <translation>すでにそこにあります</translation>
-    </message>
-    <message>
-      <source>Float Window</source>
-      <translation>ウィンドウをフロート</translation>
     </message>
     <message>
       <source>Panels reset</source>
@@ -5887,10 +6447,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Year</source>
       <translation>年</translation>
-    </message>
-    <message>
-      <source>Lost capacity</source>
-      <translation>容量損失</translation>
     </message>
     <message>
       <source>Downtime against lost capacity</source>
@@ -6473,12 +7029,24 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>この説明のリンク先：</translation>
     </message>
     <message>
+      <source>Caused By</source>
+      <translation>原因</translation>
+    </message>
+    <message>
+      <source>use the filter of the Failure Effects panel</source>
+      <translation>故障影響パネルのフィルターを使用してください</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>システム全体の状態</translation>
     </message>
     <message>
       <source>Open Failure Effects View to see the live state.</source>
       <translation>ライブ状態を確認するには故障影響ビューを開いてください。</translation>
+    </message>
+    <message>
+      <source>The phase shown. Choose another to go to it.</source>
+      <translation>表示中のフェーズ。別のフェーズを選ぶと移動します。</translation>
     </message>
     <message>
       <source>Filter…</source>
@@ -6509,36 +7077,28 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>階層別：各階層の状態と、その中で故障したもの。発生内容別：すべての故障、次にすべての影響</translation>
     </message>
     <message>
-      <source>Copy selected</source>
-      <translation>選択項目をコピー</translation>
+      <source>Collapse All</source>
+      <translation>すべて折りたたむ</translation>
     </message>
     <message>
-      <source>Copy the selected row(s) to the clipboard as tab-separated text</source>
-      <translation>選択した行をタブ区切りテキストとしてクリップボードにコピーします</translation>
+      <source>Expand All</source>
+      <translation>すべて展開</translation>
     </message>
     <message>
-      <source>Copy all</source>
+      <source>Copy the selected rows, for a spreadsheet</source>
+      <translation>選択した行を表計算ソフト用にコピー</translation>
+    </message>
+    <message>
+      <source>Copy All</source>
       <translation>すべてコピー</translation>
     </message>
     <message>
-      <source>Copy every row shown as tab-separated text</source>
-      <translation>表示中のすべての行をタブ区切りテキストとしてコピーします</translation>
-    </message>
-    <message>
-      <source>Copy summary</source>
-      <translation>概要をコピー</translation>
-    </message>
-    <message>
-      <source>Copy the complete System Status Summary text, as written to the interactive log</source>
-      <translation>インタラクティブログに書き出されるのと同じ、システム状態概要の全文をコピーします</translation>
+      <source>Copy every row shown, for a spreadsheet</source>
+      <translation>表示中のすべての行を表計算ソフト用にコピー</translation>
     </message>
     <message>
       <source>SYSTEM</source>
       <translation>システム</translation>
-    </message>
-    <message>
-      <source>CAPACITY</source>
-      <translation>容量</translation>
     </message>
     <message>
       <source>FAILURES</source>
@@ -6581,18 +7141,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>すべてのフェーズで、すべて稼働中にします</translation>
     </message>
     <message>
-      <source>Status…</source>
-      <translation>状態…</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>ログに書き込む</translation>
-    </message>
-    <message>
-      <source>open a log first, with Log on the Debug tab</source>
-      <translation>先に「デバッグ」タブの「ログ」でログを開いてください</translation>
-    </message>
-    <message>
       <source>Zoom to Selection</source>
       <translation>選択範囲に合わせて拡大</translation>
     </message>
@@ -6601,12 +7149,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>先に要素を選択してください</translation>
     </message>
     <message>
-      <source>Open Interactive Log</source>
-      <translation>インタラクティブログを開く</translation>
+      <source>Copied the report</source>
+      <translation>レポートをコピーしました</translation>
     </message>
     <message>
-      <source>Interactive Log closed</source>
-      <translation>インタラクティブログを閉じました</translation>
+      <source>Save Failure Effects Report</source>
+      <translation>故障影響レポートの保存</translation>
     </message>
     <message>
       <source>Failure Effects View</source>
@@ -6629,20 +7177,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>故障影響：先に故障影響ビューを開いてください</translation>
     </message>
     <message>
-      <source>System Status Summary</source>
-      <translation>システム状態概要</translation>
-    </message>
-    <message>
-      <source>Interactive Log: open Failure Effects View first</source>
-      <translation>インタラクティブログ：先に故障影響ビューを開いてください</translation>
-    </message>
-    <message>
-      <source>Failure Effects</source>
-      <translation>故障影響</translation>
-    </message>
-    <message>
-      <source>Interactive Log</source>
-      <translation>インタラクティブログ</translation>
+      <source>Failure Effects Report</source>
+      <translation>故障影響レポート</translation>
     </message>
     <message>
       <source>Model closed</source>
@@ -7181,10 +7717,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
       <translation>検索をクリア</translation>
     </message>
     <message>
-      <source>Tags</source>
-      <translation>タグ</translation>
-    </message>
-    <message>
       <source>No match</source>
       <translation>一致なし</translation>
     </message>
@@ -7223,10 +7755,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
     <message>
       <source>Write or change this version's description (Markdown)</source>
       <translation>このバージョンの説明を記述または変更します (Markdown)</translation>
-    </message>
-    <message>
-      <source>Save</source>
-      <translation>保存</translation>
     </message>
     <message>
       <source>Save the description (Ctrl+Enter)</source>
@@ -7387,10 +7915,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
     <message>
       <source>Label…</source>
       <translation>ラベル…</translation>
-    </message>
-    <message>
-      <source>Save Version Now…</source>
-      <translation>今すぐバージョンを保存…</translation>
     </message>
     <message>
       <source>Delete Version…</source>
@@ -8511,10 +9035,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>一覧に表示する部品の範囲。「このモデル」と表示された項目はモデルと一緒に保存され、ライブラリファイルは関連付けたすべてのモデルで共有されます。</translation>
     </message>
     <message>
-      <source>Part Library</source>
-      <translation>部品ライブラリ</translation>
-    </message>
-    <message>
       <source>Insert</source>
       <translation>挿入</translation>
     </message>
@@ -8735,26 +9255,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>結果をクリアしました。モデルを編集できます</translation>
     </message>
     <message>
-      <source>Model Explorer</source>
-      <translation>モデルエクスプローラ</translation>
-    </message>
-    <message>
-      <source>Inspector</source>
-      <translation>インスペクタ</translation>
-    </message>
-    <message>
-      <source>Live Log</source>
-      <translation>ライブログ</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>結果</translation>
-    </message>
-    <message>
-      <source>Data Tables</source>
-      <translation>データテーブル</translation>
-    </message>
-    <message>
       <source>System settings updated</source>
       <translation>システム設定を更新しました</translation>
     </message>
@@ -8829,10 +9329,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Processing results…</source>
       <translation>結果を処理中…</translation>
-    </message>
-    <message>
-      <source>Clear Results</source>
-      <translation>結果をクリア</translation>
     </message>
     <message>
       <source>Copy an element, then select the elements to paste onto</source>
@@ -8975,10 +9471,6 @@ Continue?</source>
       <translation>Escape — 一時停止しました（再度 Esc で停止、または一時停止／再開で続行）</translation>
     </message>
     <message>
-      <source>Home</source>
-      <translation>最上位</translation>
-    </message>
-    <message>
       <source>Not available for the results on screen.</source>
       <translation>画面の結果では利用できません。</translation>
     </message>
@@ -9009,10 +9501,6 @@ Continue?</source>
     <message>
       <source>Most stock levels to simulate</source>
       <translation>シミュレーションする在庫水準の最大数</translation>
-    </message>
-    <message>
-      <source>Cost</source>
-      <translation>コスト</translation>
     </message>
     <message>
       <source>How many sizes above the offered load to try</source>
@@ -9113,10 +9601,6 @@ Continue?</source>
     <message>
       <source>Separate Random Streams</source>
       <translation>乱数ストリームを分離</translation>
-    </message>
-    <message>
-      <source>Paste</source>
-      <translation>貼り付け</translation>
     </message>
     <message>
       <source>Add to existing tags</source>
@@ -9337,10 +9821,6 @@ Continue?</source>
     <message>
       <source>Pages across:</source>
       <translation>横方向のページ数：</translation>
-    </message>
-    <message>
-      <source>Project Health</source>
-      <translation>プロジェクト健全性</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -9627,10 +10107,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>このタグを持つ要素の結果のみを表示します（タグ付きの階層は内側のすべてを対象とします）。エクスプローラとキャンバスでは同じタグが表示されます。</translation>
     </message>
     <message>
-      <source>Capacity</source>
-      <translation>容量</translation>
-    </message>
-    <message>
       <source>Weak Link</source>
       <translation>弱点</translation>
     </message>
@@ -9657,10 +10133,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>min {low} · max {high}</source>
       <translation>最小 {low} · 最大 {high}</translation>
-    </message>
-    <message>
-      <source>Importance</source>
-      <translation>重要度</translation>
     </message>
     <message>
       <source>Failed runs only</source>
@@ -10211,10 +10683,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>最小</translation>
     </message>
     <message>
-      <source>Max</source>
-      <translation>最大</translation>
-    </message>
-    <message>
       <source>StdDev</source>
       <translation>標準偏差</translation>
     </message>
@@ -10365,18 +10833,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>Animation speed</source>
       <translation>アニメーション速度</translation>
-    </message>
-    <message>
-      <source>Open Interactive Log…</source>
-      <translation>インタラクティブログを開く…</translation>
-    </message>
-    <message>
-      <source>Close Interactive Log</source>
-      <translation>インタラクティブログを閉じる</translation>
-    </message>
-    <message>
-      <source>Interactive Log: write this session's system status summary to a text file</source>
-      <translation>インタラクティブログ：このセッションのシステム状態の概要をテキストファイルに書き出します</translation>
     </message>
     <message>
       <source>Link style</source>
@@ -11055,10 +11511,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>無効なストリーム — 独立 1..110、システム A..J（対称変量は負の値で保存）</translation>
     </message>
     <message>
-      <source>Keyboard Shortcuts</source>
-      <translation>キーボードショートカット</translation>
-    </message>
-    <message>
       <source>Good (hierarchy)</source>
       <translation>正常（階層）</translation>
     </message>
@@ -11183,10 +11635,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Paused at t = {time:.3f} ({run})</source>
       <translation>t = {time:.3f} で一時停止（{run}）</translation>
-    </message>
-    <message>
-      <source>Next Time</source>
-      <translation>次の時刻</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
@@ -11717,10 +12165,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>各入力の効果が、幅の大きい順にここに表示されます</translation>
     </message>
     <message>
-      <source>Undo History</source>
-      <translation>元に戻す履歴</translation>
-    </message>
-    <message>
       <source>Model history steps</source>
       <translation>モデル履歴のステップ</translation>
     </message>
@@ -11729,16 +12173,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>ステップを選択し、「ステップへ移動」を押すと、モデルがその位置に移動します</translation>
     </message>
     <message>
-      <source>Undo</source>
-      <translation>元に戻す</translation>
-    </message>
-    <message>
       <source>Move the model back one step (Ctrl+Z)</source>
       <translation>モデルを 1 ステップ戻します (Ctrl+Z)</translation>
-    </message>
-    <message>
-      <source>Redo</source>
-      <translation>やり直し</translation>
     </message>
     <message>
       <source>Move the model forward one step (Ctrl+Y)</source>
@@ -12099,10 +12535,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>General</source>
       <translation>一般</translation>
-    </message>
-    <message>
-      <source>Repair</source>
-      <translation>修復</translation>
     </message>
     <message>
       <source>PM</source>
@@ -12761,10 +13193,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>塗りつぶし</translation>
     </message>
     <message>
-      <source>Text</source>
-      <translation>テキスト</translation>
-    </message>
-    <message>
       <source>Font</source>
       <translation>フォント</translation>
     </message>
@@ -12799,22 +13227,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Start Failed — Repair at start</source>
       <translation>開始時故障 — 開始時点から修復</translation>
-    </message>
-    <message>
-      <source>Rectangle</source>
-      <translation>矩形</translation>
-    </message>
-    <message>
-      <source>Ellipse</source>
-      <translation>楕円</translation>
-    </message>
-    <message>
-      <source>Arrow</source>
-      <translation>矢印</translation>
-    </message>
-    <message>
-      <source>Image</source>
-      <translation>画像</translation>
     </message>
     <message>
       <source>Right</source>
@@ -13277,16 +13689,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>キャンバスにオーバーレイなし</translation>
     </message>
     <message>
-      <source>Share of downtime</source>
-      <translation>ダウンタイム占有率</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>弱点（独自指標）</translation>
-    </message>
-    <message>
-      <source>Advisor findings</source>
-      <translation>Advisor の指摘</translation>
     </message>
     <message>
       <source>Spare Pools…</source>
@@ -14381,6 +14785,42 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 component failures</source>
       <translation>%1 回のコンポーネント故障</translation>
+    </message>
+    <message>
+      <source>%1 failed block</source>
+      <translation>故障ブロック %1 個</translation>
+    </message>
+    <message>
+      <source>%1 failed blocks</source>
+      <translation>故障ブロック %1 個</translation>
+    </message>
+    <message>
+      <source>%1 induced failure</source>
+      <translation>誘発故障 %1 件</translation>
+    </message>
+    <message>
+      <source>%1 induced failures</source>
+      <translation>誘発故障 %1 件</translation>
+    </message>
+    <message>
+      <source>%1 failed event</source>
+      <translation>失敗イベント %1 個</translation>
+    </message>
+    <message>
+      <source>%1 failed events</source>
+      <translation>失敗イベント %1 個</translation>
+    </message>
+    <message>
+      <source>%1 down node</source>
+      <translation>停止ノード %1 個</translation>
+    </message>
+    <message>
+      <source>%1 down nodes</source>
+      <translation>停止ノード %1 個</translation>
+    </message>
+    <message>
+      <source>%1 lost</source>
+      <translation>損失 %1</translation>
     </message>
     <message>
       <source>The year charts need a model that counts time; this model counts %1.</source>
@@ -18797,32 +19237,16 @@ phase</source>
       <translation>保存 (Ctrl+S)</translation>
     </message>
     <message>
-      <source>Save As</source>
-      <translation>名前を付けて保存</translation>
-    </message>
-    <message>
       <source>Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)</source>
       <translation>新しい .rbds、.rbdz（モデル + 保存済み結果）、または .rbd ファイルに保存します (Ctrl+Shift+S)</translation>
-    </message>
-    <message>
-      <source>Copy File Path</source>
-      <translation>ファイルパスをコピー</translation>
     </message>
     <message>
       <source>Copy this model's full file path to the clipboard</source>
       <translation>このモデルの完全なファイルパスをクリップボードにコピーします</translation>
     </message>
     <message>
-      <source>Copy Folder Path</source>
-      <translation>フォルダパスをコピー</translation>
-    </message>
-    <message>
       <source>Copy the folder this model is saved in to the clipboard</source>
       <translation>このモデルが保存されているフォルダをクリップボードにコピーします</translation>
-    </message>
-    <message>
-      <source>Import Availability Workbench…</source>
-      <translation>Availability Workbench をインポート…</translation>
     </message>
     <message>
       <source>Open an Isograph Availability Workbench 5.0 .awb project as a new RAPTOR model; the summary lists what AWB features RAPTOR cannot represent</source>
@@ -18833,16 +19257,8 @@ phase</source>
       <translation>新しい空のモデルを作成します (Ctrl+N)</translation>
     </message>
     <message>
-      <source>Version History…</source>
-      <translation>バージョン履歴…</translation>
-    </message>
-    <message>
       <source>Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file</source>
       <translation>「今すぐバージョンを保存」で保存したバージョンを参照します。コピーとして開くか、ファイルに復元します</translation>
-    </message>
-    <message>
-      <source>Remove Results from File…</source>
-      <translation>ファイルから結果を削除…</translation>
     </message>
     <message>
       <source>Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</source>
@@ -18857,10 +19273,6 @@ phase</source>
       <translation>現在のモデルを閉じます（保存を確認します）。他のモデルが開いている場合は、このウィンドウを閉じて別のモデルに切り替えます</translation>
     </message>
     <message>
-      <source>Quit</source>
-      <translation>終了</translation>
-    </message>
-    <message>
       <source>Quit RAPTOR Studio (Ctrl+Q)</source>
       <translation>RAPTOR Studio を終了します (Ctrl+Q)</translation>
     </message>
@@ -18873,40 +19285,20 @@ phase</source>
       <translation>レポート、表、図を保存します。1 つのウィンドウでファイルの種類（PDF、Excel、OpenDocument、SVG、PNG）を選択します</translation>
     </message>
     <message>
-      <source>Export PDF…</source>
-      <translation>PDF にエクスポート…</translation>
-    </message>
-    <message>
       <source>Save the printable report (diagram + results + weak link) as a PDF file</source>
       <translation>印刷可能なレポート（図 + 結果 + 弱点）を PDF ファイルとして保存します</translation>
-    </message>
-    <message>
-      <source>Share-safe Copy…</source>
-      <translation>安全な共有用コピー…</translation>
     </message>
     <message>
       <source>Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept</source>
       <translation>要素名、コメント、選択した注釈を削除したコピーを書き出します。ID、リンク、データは保持されます</translation>
     </message>
     <message>
-      <source>Export to Availability Workbench…</source>
-      <translation>Availability Workbench にエクスポート…</translation>
-    </message>
-    <message>
       <source>Save this model as an Isograph Availability Workbench 5.0 .awb project; the summary lists what RAPTOR features AWB cannot represent</source>
       <translation>このモデルを Isograph Availability Workbench 5.0 の .awb プロジェクトとして保存します。概要に、AWB が表現できない RAPTOR 機能が表示されます</translation>
     </message>
     <message>
-      <source>Check Availability Workbench Export…</source>
-      <translation>Availability Workbench エクスポートを確認…</translation>
-    </message>
-    <message>
       <source>Report what an Availability Workbench export would substitute, partially map or drop, without writing a file</source>
       <translation>ファイルを書き出さずに、Availability Workbench エクスポートが置き換える内容、部分的にマップする内容、破棄する内容を報告します</translation>
-    </message>
-    <message>
-      <source>Export Reduced AWB Model…</source>
-      <translation>縮小 AWB モデルをエクスポート…</translation>
     </message>
     <message>
       <source>Save a matched pair: a reduced RAPTOR model and the .awb it represents, for a fair engine-to-engine comparison</source>
@@ -18917,40 +19309,20 @@ phase</source>
       <translation>書き出す表（モデルの表と実行結果）を選択し、CSV ファイル、テキスト、または表ごとに 1 つのタブを持つスプレッドシートとして保存します</translation>
     </message>
     <message>
-      <source>Export Excel Workbook…</source>
-      <translation>Excel ブックをエクスポート…</translation>
-    </message>
-    <message>
       <source>Save the model's tables and the latest run's results as one Excel workbook (.xlsx), set up to read, filter and print</source>
       <translation>モデルの表と最新の実行結果を 1 つの Excel ブック (.xlsx) として保存し、閲覧、フィルタ、印刷に適した形式にします</translation>
-    </message>
-    <message>
-      <source>Export OpenDocument Spreadsheet…</source>
-      <translation>OpenDocument スプレッドシートをエクスポート…</translation>
     </message>
     <message>
       <source>Save the model's tables and the latest run's results as one OpenDocument spreadsheet (.ods) for LibreOffice and other OpenDocument applications</source>
       <translation>モデルの表と最新の実行結果を 1 つの OpenDocument スプレッドシート (.ods) として保存し、LibreOffice などの OpenDocument アプリケーションで使用します</translation>
     </message>
     <message>
-      <source>Export Diagram SVG…</source>
-      <translation>図を SVG にエクスポート…</translation>
-    </message>
-    <message>
       <source>Save the currently displayed hierarchy level as a scalable vector (.svg) file, for editing or embedding elsewhere at any resolution</source>
       <translation>現在表示している階層レベルをスケーラブルベクター (.svg) ファイルとして保存し、編集や任意の解像度での埋め込みに使用します</translation>
     </message>
     <message>
-      <source>Save Bitmap</source>
-      <translation>ビットマップを保存</translation>
-    </message>
-    <message>
       <source>Save the diagram view as a PNG image</source>
       <translation>図の表示を PNG 画像として保存します</translation>
-    </message>
-    <message>
-      <source>Copy View</source>
-      <translation>表示をコピー</translation>
     </message>
     <message>
       <source>Copy the current view to the clipboard as a high-resolution PNG</source>
@@ -18973,64 +19345,32 @@ phase</source>
       <translation>以前コピーした要素を新しい ID で貼り付けます</translation>
     </message>
     <message>
-      <source>Focus</source>
-      <translation>フォーカス</translation>
-    </message>
-    <message>
       <source>Dim everything except the selection (topology stays)</source>
       <translation>選択範囲以外を薄く表示します（トポロジは維持されます）</translation>
-    </message>
-    <message>
-      <source>Tag Colours</source>
-      <translation>タグの色</translation>
     </message>
     <message>
       <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
       <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます。色はタグパネルで設定します</translation>
     </message>
     <message>
-      <source>State Legend</source>
-      <translation>状態の凡例</translation>
-    </message>
-    <message>
       <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。</translation>
-    </message>
-    <message>
-      <source>Annotations</source>
-      <translation>注釈</translation>
     </message>
     <message>
       <source>Show or hide every annotation (text, shapes, arrows) on the canvas. Hidden annotations stay in the model and are saved.</source>
       <translation>キャンバス上のすべての注釈（テキスト、図形、矢印）を表示または非表示にします。非表示の注釈もモデルに残り、保存されます。</translation>
     </message>
     <message>
-      <source>Comments</source>
-      <translation>コメント</translation>
-    </message>
-    <message>
       <source>Show or hide only the canvas notes that show an element's comment; other annotations stay.</source>
       <translation>要素のコメントを表示するキャンバス上のノートだけを表示または非表示にします。他の注釈は残ります。</translation>
-    </message>
-    <message>
-      <source>Quick Add</source>
-      <translation>クイック追加</translation>
     </message>
     <message>
       <source>Repeat the selected block in series or parallel, or add a copy or a part type (Space or / on the canvas)</source>
       <translation>選択したブロックを直列または並列に繰り返すか、コピーまたは部品タイプを追加します（キャンバス上で Space または /）</translation>
     </message>
     <message>
-      <source>Run a Command…</source>
-      <translation>コマンドを実行…</translation>
-    </message>
-    <message>
       <source>Search every command by name (Ctrl+Shift+P)</source>
       <translation>すべてのコマンドを名前で検索します (Ctrl+Shift+P)</translation>
-    </message>
-    <message>
-      <source>Find and Replace…</source>
-      <translation>検索と置換…</translation>
     </message>
     <message>
       <source>Find and replace in the Data Tables grid (Ctrl+H there)</source>
@@ -19049,10 +19389,6 @@ phase</source>
       <translation>選択範囲を行または列に複製します</translation>
     </message>
     <message>
-      <source>Paste Special…</source>
-      <translation>形式を選択して貼り付け…</translation>
-    </message>
-    <message>
       <source>Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)</source>
       <translation>コピーした要素の選択した部分（故障、修復、予備品、PM、コスト、タグ、コメントなど）を、選択した要素にコピーします (Ctrl+Shift+V)</translation>
     </message>
@@ -19065,48 +19401,24 @@ phase</source>
       <translation>プロジェクトの統計と整理上の問題：名前のない要素、重複した名前、未使用のプール、検証の指摘</translation>
     </message>
     <message>
-      <source>Issues</source>
-      <translation>問題</translation>
-    </message>
-    <message>
       <source>What stops the model running, and warnings that do not: a tick when it can run, a red cross when it cannot (F7)</source>
       <translation>モデルの実行を妨げる問題と、妨げない警告：実行可能なときはチェック、実行できないときは赤い× (F7)</translation>
-    </message>
-    <message>
-      <source>Separate Streams</source>
-      <translation>ストリームを分離</translation>
     </message>
     <message>
       <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
       <translation>乱数ストリームを共有する各ブロックに、故障用と修復用の独立したストリームを割り当ててモデルに保存します。これにより、1 つのブロックを変更しても他のブロックの抽出結果がずれません。階層のあるモデルでは、「すべての階層」をチェックするとすべてのレベルを一度に処理します。50 個目以降のブロックは共通のストリームを使用します。結果は変わりますが、保存したモデルを使えば Raptor 7 でも同じ新しい結果になります。モデルを編集せずに試すには、実行パネルの「ストリーム」オプションを使用します。元に戻せます</translation>
     </message>
     <message>
-      <source>Import RBD</source>
-      <translation>RBD をインポート</translation>
-    </message>
-    <message>
       <source>Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out</source>
       <translation>既存のモデルファイルを 1 つの階層としてマージします。その Start/End マーカーが新しいレベルの入口/出口マーカーになります</translation>
-    </message>
-    <message>
-      <source>Select</source>
-      <translation>選択</translation>
     </message>
     <message>
       <source>Select tool (Q, Ctrl+1)</source>
       <translation>選択ツール (Q, Ctrl+1)</translation>
     </message>
     <message>
-      <source>Auto Layout</source>
-      <translation>自動レイアウト</translation>
-    </message>
-    <message>
       <source>Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)</source>
       <translation>現在の階層をグラフの流れに沿って再配置します。方向と列の折り返しは「レイアウト」グループにあります。(Ctrl+L)</translation>
-    </message>
-    <message>
-      <source>Up</source>
-      <translation>上へ</translation>
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
@@ -19121,10 +19433,6 @@ phase</source>
       <translation>選択した要素を新しい階層に移動します。境界リンクは階層の楕円に再接続されます</translation>
     </message>
     <message>
-      <source>Delete Selected</source>
-      <translation>選択範囲を削除</translation>
-    </message>
-    <message>
       <source>Delete selected blocks/nodes (Del)</source>
       <translation>選択したブロック/ノードを削除します (Del)</translation>
     </message>
@@ -19133,80 +19441,40 @@ phase</source>
       <translation>キャンバスをクリックして新しいブロックを配置します。リンクをクリックすると直列に挿入し、ブロック、イベント、階層をクリックすると並列に追加します</translation>
     </message>
     <message>
-      <source>Add Node</source>
-      <translation>ノードを追加</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new Regular node, or click a link to insert it in series</source>
       <translation>キャンバスをクリックして新しい通常ノードを配置するか、リンクをクリックして直列に挿入します</translation>
-    </message>
-    <message>
-      <source>Add Event</source>
-      <translation>イベントを追加</translation>
     </message>
     <message>
       <source>Click the canvas to place a new Bernoulli event (P=0.5 — edit it in the Inspector or Data Tables). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>キャンバスをクリックして新しいベルヌーイイベントを配置します（P=0.5 — インスペクタまたはデータテーブルで編集）。リンクをクリックすると直列に挿入し、ブロック、イベント、階層をクリックすると並列に追加します</translation>
     </message>
     <message>
-      <source>Add Hierarchy</source>
-      <translation>階層を追加</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>キャンバスをクリックして新しい階層（入口/出口マーカー付き）を配置します。リンクをクリックすると直列に挿入し、ブロック、イベント、階層をクリックすると並列に追加します</translation>
-    </message>
-    <message>
-      <source>Connect</source>
-      <translation>接続</translation>
     </message>
     <message>
       <source>Click the source element, then the target</source>
       <translation>始点の要素をクリックし、次に終点をクリックします</translation>
     </message>
     <message>
-      <source>Fit</source>
-      <translation>合わせる</translation>
-    </message>
-    <message>
       <source>Fit all: fit the whole diagram to the window (Ctrl+0)</source>
       <translation>全体を合わせる：図全体をウィンドウに合わせます (Ctrl+0)</translation>
-    </message>
-    <message>
-      <source>Zoom %</source>
-      <translation>ズーム %</translation>
     </message>
     <message>
       <source>Zoom percent: set an exact zoom percentage</source>
       <translation>ズーム率：正確なズーム率を設定します</translation>
     </message>
     <message>
-      <source>Actual Size (100%)</source>
-      <translation>実際のサイズ (100%)</translation>
-    </message>
-    <message>
       <source>Actual size: draw the model at 100% zoom</source>
       <translation>実際のサイズ：モデルを 100% ズームで表示します</translation>
-    </message>
-    <message>
-      <source>Zoom In</source>
-      <translation>拡大</translation>
     </message>
     <message>
       <source>Zoom into the diagram (Ctrl+= or Ctrl+wheel)</source>
       <translation>図を拡大します (Ctrl+= または Ctrl+ホイール)</translation>
     </message>
     <message>
-      <source>Zoom Out</source>
-      <translation>縮小</translation>
-    </message>
-    <message>
       <source>Zoom out of the diagram (Ctrl+- or Ctrl+wheel)</source>
       <translation>図を縮小します (Ctrl+- または Ctrl+ホイール)</translation>
-    </message>
-    <message>
-      <source>Selection</source>
-      <translation>選択</translation>
     </message>
     <message>
       <source>Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)</source>
@@ -19217,16 +19485,8 @@ phase</source>
       <translation>階層にズーム：選択した階層の楕円に入ります（ダブルクリックと同じ）</translation>
     </message>
     <message>
-      <source>Flip Horizontal</source>
-      <translation>水平反転</translation>
-    </message>
-    <message>
       <source>Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
       <translation>選択した項目を、範囲の中央を軸に左右反転します（2 つ以上を選択）。図形のサイズは変わらず、位置だけが反転します。</translation>
-    </message>
-    <message>
-      <source>Flip Vertical</source>
-      <translation>垂直反転</translation>
     </message>
     <message>
       <source>Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
@@ -19253,32 +19513,16 @@ phase</source>
       <translation>画像を追加します (PNG、JPEG、SVG、GIF、WebP、BMP、TIFF)。ファイルをキャンバスにドロップするか、画像を貼り付けることもできます</translation>
     </message>
     <message>
-      <source>Bring to Front</source>
-      <translation>最前面へ</translation>
-    </message>
-    <message>
       <source>Place the selected annotations in front of every diagram element (Ctrl+Shift+])</source>
       <translation>選択した注釈をすべての図要素の前面に配置します (Ctrl+Shift+])</translation>
-    </message>
-    <message>
-      <source>Bring Forward</source>
-      <translation>前面へ</translation>
     </message>
     <message>
       <source>Move the selected annotations one step up the stack (Ctrl+])</source>
       <translation>選択した注釈をスタック内で 1 段上に移動します (Ctrl+])</translation>
     </message>
     <message>
-      <source>Send Backward</source>
-      <translation>背面へ</translation>
-    </message>
-    <message>
       <source>Move the selected annotations one step down the stack (Ctrl+[)</source>
       <translation>選択した注釈をスタック内で 1 段下に移動します (Ctrl+[)</translation>
-    </message>
-    <message>
-      <source>Send to Back</source>
-      <translation>最背面へ</translation>
     </message>
     <message>
       <source>Place the selected annotations behind every diagram element (links and hierarchy ovals included) (Ctrl+Shift+[)</source>
@@ -19293,16 +19537,8 @@ phase</source>
       <translation>ライブラリファイルからブロックテンプレートを追加するか、同名ブロックの故障/修復データを更新します</translation>
     </message>
     <message>
-      <source>Block Defaults…</source>
-      <translation>ブロックの既定値…</translation>
-    </message>
-    <message>
       <source>Set the failure and repair distributions and sparing a NEW block starts with</source>
       <translation>新しいブロックが最初に使用する故障分布、修復分布、予備品供給を設定します</translation>
-    </message>
-    <message>
-      <source>Mass Edit…</source>
-      <translation>一括編集…</translation>
     </message>
     <message>
       <source>Apply a failure/repair distribution to all selected elements at once (select 2+ elements)</source>
@@ -19313,16 +19549,8 @@ phase</source>
       <translation>コンポーネントタグ — 階層をまたいで要素に付けられる色付きラベルです。キャンバス横のタグパネルを開きます。エクスプローラやグラフをタグでフィルタできます。シミュレーションは一切変更しません</translation>
     </message>
     <message>
-      <source>Import Table…</source>
-      <translation>表をインポート…</translation>
-    </message>
-    <message>
       <source>Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value</source>
       <translation>Excel (.xlsx) または OpenDocument (.ods) シートから、故障/修復パラメータ、PM 設定、在庫をインポートします。値は最初に検証され、1 つの元に戻すステップとして適用されます。数式セルはブックの計算値を使用します</translation>
-    </message>
-    <message>
-      <source>Data Table Template…</source>
-      <translation>データテーブルテンプレート…</translation>
     </message>
     <message>
       <source>Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back</source>
@@ -19341,20 +19569,12 @@ phase</source>
       <translation>スケジューラエントリを1つ進めます（F6）— 同時イベントのバッチです。状態の変化を確認できます</translation>
     </message>
     <message>
-      <source>Continue</source>
-      <translation>続行</translation>
-    </message>
-    <message>
       <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
       <translation>有効なブレークポイントが発生するまで（または実行終了まで）続行します。アニメーションがオンのときは「シミュレーション ▸ 速度」で設定した速度、オフのときはフルスピードです</translation>
     </message>
     <message>
       <source>Go to the next moment of simulation time and finish everything due then, in one click (Shift+F6)</source>
       <translation>次のシミュレーション時刻に進み、その時刻に予定されているすべてを 1 回のクリックで処理します (Shift+F6)</translation>
-    </message>
-    <message>
-      <source>Continue Runs</source>
-      <translation>実行を続行</translation>
     </message>
     <message>
       <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
@@ -19365,48 +19585,24 @@ phase</source>
       <translation>実行中の「続行」またはアニメーション実行を、現在のイベントの後で一時停止します (Esc)</translation>
     </message>
     <message>
-      <source>Finish</source>
-      <translation>最後まで実行</translation>
-    </message>
-    <message>
       <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
       <translation>ステップ実行とバッチの残りのすべての実行をフルスピードで完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
-    </message>
-    <message>
-      <source>Run to time…</source>
-      <translation>指定時刻まで実行…</translation>
     </message>
     <message>
       <source>Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)</source>
       <translation>ステップ設定（デバッグタブ）で設定したシミュレーション時刻に達するまで進めます（または実行が終了するまで）</translation>
     </message>
     <message>
-      <source>Terminate</source>
-      <translation>終了</translation>
-    </message>
-    <message>
       <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
       <translation>早期終了：現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「最後まで実行」中は既に終わった実行を保持します</translation>
-    </message>
-    <message>
-      <source>Restart</source>
-      <translation>再開始</translation>
     </message>
     <message>
       <source>Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5)</source>
       <translation>再開始：このステップ実行を破棄して新しく開始します。すべての状態が初期値にリセットされます (Ctrl+Shift+F5)</translation>
     </message>
     <message>
-      <source>Run Settings…</source>
-      <translation>実行設定…</translation>
-    </message>
-    <message>
       <source>Open the Run panel — the single editor for trials, termination, analyses and recording</source>
       <translation>実行パネルを開きます。試行、終了条件、分析、記録を編集する唯一の場所です</translation>
-    </message>
-    <message>
-      <source>Trials to Precision…</source>
-      <translation>精度に基づく試行数…</translation>
     </message>
     <message>
       <source>How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run.</source>
@@ -19423,10 +19619,6 @@ phase</source>
     <message>
       <source>Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.</source>
       <translation>ダウンタイムを最も多く引き起こすブロックを見つけ、それぞれに 1 つの変更（修復の高速化、予備品の追加、修復班の追加など）を提案し、ペア実行でこのモデルに対して各変更をテストします。変更内容、測定可能な効果、コストを表示します。コピー上で実行し、「適用」で変更を 1 つの元に戻すステップとして書き込みます。</translation>
-    </message>
-    <message>
-      <source>What If…</source>
-      <translation>What-If 分析…</translation>
     </message>
     <message>
       <source>Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.</source>
@@ -19449,10 +19641,6 @@ phase</source>
       <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールが何単位必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
     </message>
     <message>
-      <source>Extract Hierarchy…</source>
-      <translation>階層を抽出…</translation>
-    </message>
-    <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
       <translation>選択した階層をスタンドアロンモデルとして保存し（入力は常に利用可能）、単独で実行できるように開きます。階層の境界を越えるものと、各越え方の扱いを表示します。</translation>
     </message>
@@ -19465,16 +19653,8 @@ phase</source>
       <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
-      <source>End Now</source>
-      <translation>今すぐ終了</translation>
-    </message>
-    <message>
       <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
       <translation>バッチを直ちに終了し、その実行を破棄します。「停止」は完了済みの実行を保持しますが、進行中の実行とその結果を待ちます</translation>
-    </message>
-    <message>
-      <source>Skip to Next Run</source>
-      <translation>次の実行へスキップ</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -19485,20 +19665,12 @@ phase</source>
       <translation>アニメーション：観察できるクリーンな実行です。1 コアで、各イベントが発生するたびに図を再色分けし、イベントログを結果パネルにストリーミングします。「デバッグ ▸ 続行」もアニメーション表示されます。オフ：フルスピードで、実行には複数のコア（コアボックス）を使います。セッション間で記憶され、モデルの一部ではありません。</translation>
     </message>
     <message>
-      <source>Slower</source>
-      <translation>遅く</translation>
-    </message>
-    <message>
       <source>Decrease animation speed ×10</source>
       <translation>アニメーション速度を 1/10 に下げます</translation>
     </message>
     <message>
       <source>Reset to 1 event per second (1 ev/s)</source>
       <translation>1 秒あたり 1 イベント (1 ev/s) にリセット</translation>
-    </message>
-    <message>
-      <source>Faster</source>
-      <translation>速く</translation>
     </message>
     <message>
       <source>Increase animation speed ×10</source>
@@ -19513,10 +19685,6 @@ phase</source>
       <translation>故障影響ビュー：ブロックをクリックして故障または修復させ、システムに何が起こるかをシミュレーションなしで確認します。もう一度クリックすると終了します。</translation>
     </message>
     <message>
-      <source>Fail</source>
-      <translation>故障させる</translation>
-    </message>
-    <message>
       <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
       <translation>ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障させる」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
@@ -19525,56 +19693,32 @@ phase</source>
       <translation>故障したブロック（またはイベント）を今すぐ稼働中に戻します。先に選択するか、「修復」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
     <message>
-      <source>Prev Phase</source>
-      <translation>前のフェーズ</translation>
-    </message>
-    <message>
       <source>Failure Effects View: go to the previous phase (wraps to the last).</source>
       <translation>故障影響ビュー：前のフェーズに移動します（最初のフェーズから最後のフェーズに戻ります）。</translation>
-    </message>
-    <message>
-      <source>Next Phase</source>
-      <translation>次のフェーズ</translation>
     </message>
     <message>
       <source>Failure Effects View: go to the next phase (wraps to the first).</source>
       <translation>故障影響ビュー：次のフェーズに移動します（最後のフェーズから最初のフェーズに進みます）。</translation>
     </message>
     <message>
-      <source>Go To Phase…</source>
-      <translation>フェーズへ移動…</translation>
-    </message>
-    <message>
       <source>Failure Effects View: choose a phase from the list and go straight to it.</source>
       <translation>故障影響ビュー：リストからフェーズを選択して、直接移動します。</translation>
-    </message>
-    <message>
-      <source>Clear Failures</source>
-      <translation>故障をクリア</translation>
     </message>
     <message>
       <source>Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle.</source>
       <translation>小さい消しゴム：故障中または PM 中のすべてのブロックと、故障したすべてのイベントを修復し、現在のフェーズに留まります。アイドル状態のブロックはアイドルのままです。</translation>
     </message>
     <message>
-      <source>Reset All</source>
-      <translation>すべてリセット</translation>
-    </message>
-    <message>
       <source>Large eraser: everything operating again, back to phase 1.</source>
       <translation>大きい消しゴム：すべてを再び稼働状態にし、フェーズ 1 に戻します。</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>故障影響を表示します。故障したコンポーネント、誘発故障、ダウンおよび劣化したノード、システム状態を表示します</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>故障、その影響、システムの状態をテキストで表示し、読む、コピーする、保存することができます。ウィンドウは変更のたびに更新されます。</translation>
     </message>
     <message>
       <source>Empty every results tab and return to the placeholder</source>
       <translation>すべての結果タブを空にし、プレースホルダに戻します</translation>
-    </message>
-    <message>
-      <source>Save Results in File</source>
-      <translation>結果をファイルに保存</translation>
     </message>
     <message>
       <source>Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</source>
@@ -19591,10 +19735,6 @@ phase</source>
     <message>
       <source>Exact reliability or steady-state availability for the static subset of this model — series, parallel, k-of-n and hierarchies. No sampling, no model changes.</source>
       <translation>このモデルの静的サブセット（直列、並列、k-of-n、階層）の厳密な信頼性または定常状態の可用性を計算します。サンプリングなし、モデル変更なし。</translation>
-    </message>
-    <message>
-      <source>Weak Links</source>
-      <translation>弱点</translation>
     </message>
     <message>
       <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
@@ -19629,20 +19769,12 @@ phase</source>
       <translation>Advisor が指摘する要素をマークします。最も重大な重要度で塗りつぶし（赤 = エラー、黄 = 警告、青 = アドバイスまたは注記）、関連する指摘の数をラベル表示し、ツールチップに一覧を表示します。実行は不要です。</translation>
     </message>
     <message>
-      <source>Spread</source>
-      <translation>バンド分け</translation>
-    </message>
-    <message>
       <source>Band the ACTIVE colouring by this result set's values: the best quarter Green, the worst quarter Red, the middle half Yellow. Applies to Weak Links or Cost; Capacity and Spares use fixed or flag bands. For Weak Links it sets the two thresholds.</source>
       <translation>現在の色分けを、この結果セットの値でバンド分けします。最良の四分位を緑、最悪の四分位を赤、中央の半分を黄にします。弱点またはコストに適用されます。容量と予備品は固定またはフラグのバンドを使用します。弱点の場合は 2 つのしきい値を設定します。</translation>
     </message>
     <message>
       <source>What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run.</source>
       <translation>このモデルと別のモデルの違い（保存済みファイルとの違い、任意のモデル、最近のモデル）を、パラメータと接続について表示します。何も実行しません。</translation>
-    </message>
-    <message>
-      <source>Show Results</source>
-      <translation>結果を表示</translation>
     </message>
     <message>
       <source>Bring the Results panel to the front, full height (Ctrl+Shift+R)</source>
@@ -19653,24 +19785,12 @@ phase</source>
       <translation>結果パネルを、サイズ変更可能な独立したウィンドウとして開きます</translation>
     </message>
     <message>
-      <source>Snap to Grid</source>
-      <translation>グリッドにスナップ</translation>
-    </message>
-    <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
       <translation>ドラッグまたは配置した項目をグリッドに合わせます（新しい作業のみ。開いたファイルは再配置されません）</translation>
     </message>
     <message>
-      <source>Lock Positions</source>
-      <translation>位置をロック</translation>
-    </message>
-    <message>
       <source>Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model.</source>
       <translation>すべての位置を固定します。ロックを解除するまで、要素、注釈、リンクの曲がり点のドラッグ、微調整、整列、反転、自動レイアウトはできません。選択と編集は引き続き可能です。モデルとともに保存されます。</translation>
-    </message>
-    <message>
-      <source>Focus Event</source>
-      <translation>イベントにフォーカス</translation>
     </message>
     <message>
       <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
@@ -19683,10 +19803,6 @@ phase</source>
     <message>
       <source>Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences</source>
       <translation>モデルに保持されている元に戻すステップを参照し、いずれかにジャンプします (Ctrl+Shift+H)。保持する最大数は環境設定で設定します</translation>
-    </message>
-    <message>
-      <source>Dark Theme</source>
-      <translation>ダークテーマ</translation>
     </message>
     <message>
       <source>Toggle light/dark theme</source>
@@ -19741,64 +19857,32 @@ phase</source>
       <translation>すべてのパネルを初期位置（ドック、開いた状態、フルサイズ）に戻します。保存されたレイアウトも破棄されます</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Left Dock</source>
-      <translation>左のドックの折りたたみ / 展開</translation>
-    </message>
-    <message>
       <source>Collapse the left dock to a strip that names its panels, or open it again</source>
       <translation>左のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
-    </message>
-    <message>
-      <source>Collapse or Expand the Right Dock</source>
-      <translation>右のドックの折りたたみ / 展開</translation>
     </message>
     <message>
       <source>Collapse the right dock to a strip that names its panels, or open it again</source>
       <translation>右のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Bottom Dock</source>
-      <translation>下のドックの折りたたみ / 展開</translation>
-    </message>
-    <message>
       <source>Collapse the bottom dock to its tabs, or open it again</source>
       <translation>下のドックをタブだけに折りたたむか、もう一度開きます</translation>
-    </message>
-    <message>
-      <source>User Guide</source>
-      <translation>ユーザーガイド</translation>
     </message>
     <message>
       <source>Open the User Guide: reliability simulation from scratch, with companion models</source>
       <translation>ユーザーガイドを開きます。信頼性シミュレーションを基礎から学べる、付属モデル付きのガイドです</translation>
     </message>
     <message>
-      <source>Reference Manual</source>
-      <translation>リファレンスマニュアル</translation>
-    </message>
-    <message>
       <source>Open the field-by-field reference: every ribbon control, dialog setting and workflow. Tip: F1 jumps straight to the section for the focused dock or dialog</source>
       <translation>項目ごとのリファレンスを開きます。すべてのリボンコントロール、ダイアログ設定、ワークフローを収録しています。ヒント：F1 を押すと、フォーカス中のドックまたはダイアログのセクションに直接ジャンプします</translation>
-    </message>
-    <message>
-      <source>AI Assistant</source>
-      <translation>AI アシスタント</translation>
     </message>
     <message>
       <source>Set up an AI assistant over MCP (Claude Code, Claude Desktop, OpenCode, ...): opens the documentation</source>
       <translation>MCP 経由で AI アシスタントを設定します（Claude Code、Claude Desktop、OpenCode など）。ドキュメントを開きます</translation>
     </message>
     <message>
-      <source>Formulas</source>
-      <translation>計算式</translation>
-    </message>
-    <message>
       <source>Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page</source>
       <translation>信頼性計算式のクイックリファレンス — エンジンが報告するすべての指標（可用性、MTBDE、MDT、信頼性、SEM）、分布表、RBD モデルの限界を 1 ページにまとめています</translation>
-    </message>
-    <message>
-      <source>PDF Manual</source>
-      <translation>PDF マニュアル</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
@@ -19809,16 +19893,8 @@ phase</source>
       <translation>すべてのショートカットキーを 1 ページに</translation>
     </message>
     <message>
-      <source>About</source>
-      <translation>バージョン情報</translation>
-    </message>
-    <message>
       <source>About RAPTOR Studio — version, credits and licence</source>
       <translation>RAPTOR Studio のバージョン情報 — バージョン、クレジット、ライセンス</translation>
-    </message>
-    <message>
-      <source>Report Issue</source>
-      <translation>問題を報告</translation>
     </message>
     <message>
       <source>Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue</source>
@@ -22521,28 +22597,24 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>影響</translation>
     </message>
     <message>
-      <source>Copied the table</source>
-      <translation>表をコピーしました</translation>
-    </message>
-    <message>
-      <source>Copied the summary</source>
-      <translation>概要をコピーしました</translation>
+      <source>Copied every row shown</source>
+      <translation>表示中のすべての行をコピーしました</translation>
     </message>
     <message>
       <source>Nothing has failed</source>
       <translation>故障はありません</translation>
     </message>
     <message>
+      <source>it is not working now</source>
+      <translation>現在は動作していません</translation>
+    </message>
+    <message>
+      <source>it has not failed</source>
+      <translation>故障していません</translation>
+    </message>
+    <message>
       <source>Only shown when the developer option is enabled</source>
       <translation>開発者オプションが有効な場合のみ表示されます</translation>
-    </message>
-    <message>
-      <source>Not analysed</source>
-      <translation>未分析</translation>
-    </message>
-    <message>
-      <source>Capacity analysis is off</source>
-      <translation>容量分析がオフです</translation>
     </message>
     <message>
       <source>Go To Phase</source>
@@ -22555,6 +22627,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Failure Effects View — click a block to fail or restore it</source>
       <translation>故障影響ビュー — ブロックをクリックすると故障または復旧させます</translation>
+    </message>
+    <message>
+      <source>Go to Phase</source>
+      <translation>フェーズへ移動</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -23715,10 +23791,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>More Steps</source>
       <translation>その他のステップ</translation>
-    </message>
-    <message>
-      <source>Log</source>
-      <translation>ログ</translation>
     </message>
     <message>
       <source>Go to hierarchy…</source>
@@ -26875,12 +26947,28 @@ Click to select it on the diagram</source>
       <translation>状態：%1 · クリックして変更</translation>
     </message>
     <message>
+      <source>Due to %1 and %2 more</source>
+      <translation>原因: %1 他 %2 件</translation>
+    </message>
+    <message>
+      <source>Due to %1</source>
+      <translation>原因: %1</translation>
+    </message>
+    <message>
       <source>Copied %1</source>
       <translation>%1 をコピーしました</translation>
     </message>
     <message>
+      <source>flow %1 of %2</source>
+      <translation>フロー %1 / %2</translation>
+    </message>
+    <message>
       <source>System %1</source>
       <translation>システム %1</translation>
+    </message>
+    <message>
+      <source>Change %1</source>
+      <translation>%1 を変更</translation>
     </message>
     <message>
       <source> — Phase %1/%2 "%3"</source>
@@ -26899,12 +26987,8 @@ Click to select it on the diagram</source>
       <translation>%1を選択中 — キャンバスのブロックをクリックしてください（Esc でキャンセル）</translation>
     </message>
     <message>
-      <source>Interactive Log open: %1</source>
-      <translation>インタラクティブログを開いています：%1</translation>
-    </message>
-    <message>
-      <source>Wrote to %1</source>
-      <translation>%1 に書き込みました</translation>
+      <source>Fail %1</source>
+      <translation>%1 を故障させる</translation>
     </message>
     <message>
       <source>Failure Effects View could not start:
@@ -26921,9 +27005,9 @@ Click to select it on the diagram</source>
       <translation>故障影響 — %1 は%2のため、クリックしても故障しません</translation>
     </message>
     <message>
-      <source>Could not create log:
+      <source>Could not save the report:
 %1</source>
-      <translation>ログを作成できませんでした：
+      <translation>レポートを保存できませんでした:
 %1</translation>
     </message>
     <message>

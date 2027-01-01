@@ -79,7 +79,9 @@ Capacity: real FEV draws the flow on the diagram (`Flow=1850` under the start no
 
 * No random number is drawn and no process is scheduled, over every golden model (`test_fev_invariants.py`).
 * A click followed by "Reset All" returns exactly to the starting snapshot; so does a walk through every phase.
-* The text of three real sessions is reproduced byte for byte (`test_fev_spacestation.py`, `test_fev_phasing.py`), also through the command line (`test_cli.py`) and the window's Interactive Log (`test_gui_fev.py`).
+* `fev_causes.py` walks back from an affected element to its failures. Repairing exactly those brings the element up in every model without dependencies that the test tries (`test_fev_causes.py`).
+* `fev_history.py` undoes by starting again and repeating all but the last action, which the lack of random draws makes exact: every earlier `snapshot()` comes back (`test_fev_causes.py`).
+* The text of three real sessions is reproduced byte for byte (`test_fev_spacestation.py`, `test_fev_phasing.py`), also through the command line (`test_cli.py`).
 
 == Tests and fixtures
 

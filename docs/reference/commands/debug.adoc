@@ -226,7 +226,7 @@ If a stepped run is open, RAPTOR Studio asks before it discards it. Editing the 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Failure Effects*
 Available:: While Failure Effects View is open.
-Undo:: *Repair* reverses it.
+Undo:: One undo step, while the view is open. *Repair* also reverses it.
 Terminal:: `raptor fev MODEL --fail NAME`
 
 Fails the selected block or event element (a hexagon). With nothing selected, it waits for you to click one; *Esc* cancels. Anything that depends on it reacts at once, and an element forced down by a dependency is drawn hatched.
@@ -239,7 +239,7 @@ Fails the selected block or event element (a hexagon). With nothing selected, it
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Failure Effects*
 Available:: While Failure Effects View is open.
-Undo:: *Fail* reverses it.
+Undo:: One undo step, while the view is open. *Fail* also reverses it.
 Terminal:: `raptor fev MODEL --fail NAME --repair NAME`
 
 Puts the selected failed block or event back to working. With nothing selected, it waits for you to click one.
@@ -247,16 +247,18 @@ Puts the selected failed block or event back to working. With nothing selected, 
 *See also:* <<cmd-analyse-fev-fail>>.
 
 [[cmd-analyse-fev-status]]
-=== Status
+=== Report…
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Failure Effects*
 Available:: While Failure Effects View is open.
 Terminal:: `raptor fev MODEL --fail NAME` prints the same text.
 
-Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour. The window stays open and follows each change.
+Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour. The window stays open and follows each change. *Copy* copies the text. *Save As…* saves it in a text file, as evidence for a failure modes and effects analysis.
 
-*See also:* <<panel-failure-effects>>, <<ctl-fev-log>>.
+To write Raptor 7's own log format, or to record several states in one file, use `raptor fev MODEL --script FILE --log LOGFILE` (see <<cli-fev>>).
+
+*See also:* <<panel-failure-effects>>.
 
 [[cmd-analyse-fev-erase-phase]]
 === Clear Failures
@@ -264,7 +266,7 @@ Opens a window with the state of the system as text: what has failed, what faile
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Failure Effects*
 Available:: While Failure Effects View is open on a model with phases.
-Undo:: Not undoable: fail the elements again.
+Undo:: One undo step, while the view is open.
 
 Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase. A block held idle stays idle. For a model with no phases, use *Reset All*.
 
@@ -276,33 +278,11 @@ Repairs every failed block and event, and every block that a dependency has put 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Debug ▸ Failure Effects*
 Available:: While Failure Effects View is open.
-Undo:: Not undoable: fail the elements again.
+Undo:: One undo step, while the view is open.
 
 Puts everything back to working order and, in a model with phases, returns to the first phase.
 
 *See also:* <<cmd-analyse-fev-erase-phase>>.
-
-[[ctl-fev-log]]
-=== Log
-
-[horizontal,labelwidth=18,itemwidth=82]
-Where:: *Debug ▸ Failure Effects*
-Available:: When Failure Effects View is open.
-Terminal:: `raptor fev MODEL --script FILE --log LOGFILE`
-
-A menu that records the system's state in a text file as you work.
-
-[cols="2,4",options="header"]
-|===
-|Menu item |What it does
-|*Open Interactive Log…* |Asks for a file and creates it. An existing file is replaced.
-|*Write to Log* |Adds the current state to the file. Use it after each failure you want on record.
-|*Close Interactive Log* |Closes the file. Leaving Failure Effects View closes it too.
-|===
-
-The file is plain text, in the layout of Raptor 7's Failure Effects log. It is a quick way to collect evidence for a failure modes and effects analysis.
-
-*See also:* <<cmd-analyse-fev-status>>.
 
 [[group-debug-phase]]
 == Phase

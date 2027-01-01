@@ -623,6 +623,9 @@ def catalogue(locale: str = "pt_BR",  # noqa: C901, PLR0912
             entries["Command"].append(spec.text)
         if spec.tooltip:
             entries["Command"].append(spec.tooltip)
+    # A right-click menu shows them too, where the shared context is read.
+    entries["Gui"] = [spec.text for spec in COMMANDS
+                      if spec.text and spec.id != "home.cut"]
 
     gui, contexts = scanned_strings()
     entries.setdefault("Gui", []).extend(gui)

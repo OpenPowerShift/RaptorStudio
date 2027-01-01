@@ -138,7 +138,6 @@ def test_idle_valid_model(win):
     assert not any(_enabled(win, "_fev_fail_action", "_fev_repair_action",
                             "_fev_status_action", "_fev_erase_all_action",
                             "_fev_phase_next_action").values())
-    assert not win._fev_log_btn.isEnabled()
 
 
 def test_continue_follows_the_breakpoint_definitions(win):
@@ -220,7 +219,6 @@ def test_an_invalid_model_disables_the_simulate_family_and_says_why(win):
                             *STEP_FAMILY).values())
     assert "model has errors" in win._run_action.toolTip()
     assert not win._fev_view_action.isEnabled()
-    assert not win._fev_log_btn.isEnabled()
     assert not win._step_continue_action.isEnabled()
 
 

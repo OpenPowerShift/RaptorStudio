@@ -108,7 +108,6 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-link-style,Links>> |*View ▸ Appearance* |How links are drawn.
 |<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-live-log,Live Log>>: the events of the stepped or animated run.
 |<<cmd-arrange-lock-positions,Lock Positions>> |*Arrange ▸ Layout* |Stops everything on the canvas from moving: dragging, nudging with the arrow keys, *Align*, *Flip* and *Auto Layout*.
-|<<ctl-fev-log,Log>> |*Debug ▸ Failure Effects* |A menu that records the system's state in a text file as you work.
 |<<cmd-results-lost-capacity-overlay,Lost capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each element by its share of the flow that was lost, and draws each link into a capacity node as wide as the flow through that node.
 |<<cmd-analyse-optimise-pm,Maintenance…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-maintenance,Optimise maintenance>>, which asks, for each block, whether planned maintenance is worth doing and how often.
 |<<cmd-data-mass-edit,Mass Edit…>> |*Data ▸ Bulk Edit* |Opens <<dialog-mass-edit,Mass Edit>>, which changes chosen fields on every selected element in one go: failure and repair data, sparing and streams for blocks, the success probability for events, *k* and dependency for nodes, and phases and names.
@@ -143,6 +142,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-file-remove-results,Remove Results from File…>> |*Results ▸ Keep* and *File ▸ File* |Deletes the results saved in this file and switches *Save Results in File* off.
 |<<cmd-analyse-fev-repair,Repair>> |*Debug ▸ Failure Effects* |Puts the selected failed block or event back to working.
 |<<cmd-help-report-issue,Report Issue>> |*Help ▸ Support* |Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in.
+|<<cmd-analyse-fev-status,Report…>> |*Debug ▸ Failure Effects* |Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour.
 |<<cmd-analyse-fev-erase-all,Reset All>> |*Debug ▸ Failure Effects* |Puts everything back to working order and, in a model with phases, returns to the first phase.
 |<<cmd-view-reset-layout,Reset Panels>> |*View ▸ Panels* |Puts the panels back where they were when RAPTOR Studio first started: docked, open and at full size.
 |<<ctl-resource-pools,Resources…>> |*Data ▸ Reliability Data* |Opens the <<dialog-resource-pools,Resource Pools>> dialog.
@@ -182,7 +182,6 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<ctl-speed,Speed>> |*Simulate ▸ Animation* |A menu that sets how fast an animated run, or <<cmd-sim-step-continue>> on the *Debug* tab, goes.
 |<<cmd-results-weak-spread,Spread>> |*Results ▸ Bands* |Sets the bands from the results themselves: the best quarter green, the worst quarter red, the rest yellow.
 |<<cmd-view-state-legend,State Legend>> |*View ▸ Zoom and Show* |Shows or hides the key to the element colours along the bottom of the canvas.
-|<<cmd-analyse-fev-status,Status>> |*Debug ▸ Failure Effects* |Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour.
 |<<cmd-sim-step,Step>> |*Debug ▸ Step* |Starts a stepped run and advances to its first event.
 |<<cmd-sim-stop-run,Stop>> |*Simulate ▸ Control* |Stops the run and keeps the trials that have finished.
 |<<cmd-sim-sweep,Sweep…>> |*Analyse ▸ Sensitivity* |Opens <<dialog-sweep,Sweep>>, which runs the model at a range of values of one number and draws the result against it.

@@ -139,6 +139,8 @@ Undo:: *Redo* brings the edit back.
 
 Takes back the last edit to the model. Some edits, such as a paste or an import, contain many changes and are taken back together. View settings, saves and exports are not edits, so *Undo* skips them.
 
+While Failure Effects View is open, *Undo* and *Redo* go through the failures and repairs made there instead.
+
 The history keeps 200 steps unless you change *History steps* in Preferences. Saving does not clear it; closing the model does.
 
 *See also:* <<cmd-home-redo>>, <<cmd-view-undo-history>>.

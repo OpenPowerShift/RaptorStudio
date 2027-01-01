@@ -130,3 +130,22 @@ Right-click a bend and choose *Delete Routing Point* to remove it.
 This menu replaces the element menu when two or more items are selected. It has the top row, *Tags…*, *Out of Service* (for the blocks, events and hierarchies selected), *Align* with the distribute commands (see <<ctl-align>>), *Move to*, *Remove Links*, *Duplicate Special*, *Paste Special* and *Breakpoints*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
 
 *Convert Comment to Annotation* acts only on the element under the pointer. *Order* appears when an annotation is selected.
+
+[[menu-failure-effects]]
+== In Failure Effects View
+
+While the view is open, a right-click on the canvas opens this menu. The rows of the <<panel-failure-effects,Failure Effects panel>> have the same commands for their element.
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Fail*, *Repair* |Fails or repairs the block or event under the pointer. The one that does not apply to its state is grey.
+|*Caused By* |Lists the failures that bring a down or degraded element down. Choose one to go to it, on another level if necessary.
+|*Clear Failures*, *Reset All*, *Report…* |As on the *Debug* tab. Canvas only.
+|*Home*, *Up*, *Zoom to Selection* |As on the ribbon. Canvas only.
+|*Breakpoints* |As for a block. Canvas only.
+|*Go to element* |Opens the element's level, selects it and makes it glow. *Esc* ends the glow. Panel only.
+|*Collapse All*, *Expand All* |Closes or opens every group. Panel only.
+|*Copy*, *Copy All* |Copies the selected rows, or all the rows shown, for a spreadsheet. Panel only.
+|===

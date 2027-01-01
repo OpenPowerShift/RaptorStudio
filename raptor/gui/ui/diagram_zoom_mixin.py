@@ -116,9 +116,10 @@ class ZoomMixin(_Base):
                  down: int) -> tuple[int, int]:
         """The room the scroll bars take at a zoom: the width of the
         vertical one and the height of the horizontal one, 0 when the scene
-        needs no bar that way."""
+        needs no bar that way. Qt rounds each end of the scene to a pixel, so
+        a scene a fraction narrower than the canvas can still get one."""
         scene = self.sceneRect()
-        wide, high = scene.width() * scale, scene.height() * scale
+        wide, high = scene.width() * scale + 1, scene.height() * scale + 1
         horizontal = wide > full.width()
         vertical = high > full.height() - (down if horizontal else 0)
         horizontal = wide > full.width() - (across if vertical else 0)

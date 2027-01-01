@@ -87,6 +87,7 @@ def test_hidden_when_the_model_closes(win):
 def test_shown_for_failure_effects_view(win):
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     assert _shown(view)
     view.update_live_states(view.blocks)
     assert _shown(view)
@@ -171,6 +172,15 @@ def test_positioned_along_the_bottom_left_after_resize(qapp, win):
 # -- clear of the navigation minimap -------------------------------------
 
 
+@pytest.fixture
+def every_entry(monkeypatch):
+    """A legend as wide as a run's: in Failure Effects View it lists only
+    what the level shows, and a short one never meets the minimap."""
+    from raptor.gui.ui import state_legend
+    monkeypatch.setattr(state_legend, "_on_canvas",
+                        lambda view, entries: entries)
+
+
 def _overflow_the_canvas(view, qapp) -> None:
     """Zoom in until the diagram spills out of the canvas, so the minimap
     comes on screen (it hides while everything fits)."""
@@ -193,18 +203,21 @@ def _assert_clear_of_the_minimap(view) -> None:
     assert vp.contains(minimap)
 
 
-def test_the_legend_and_minimap_do_not_meet_in_failure_effects_view(qapp, win):
+def test_the_legend_and_minimap_do_not_meet_in_failure_effects_view(
+        qapp, win, every_entry):
     """FEV colours the blocks, so it shows the legend along the bottom
     edge, where the minimap used to be drawn over it."""
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     _overflow_the_canvas(view, qapp)
     qapp.processEvents()
     assert _shown(view)
     _assert_clear_of_the_minimap(view)
 
 
-def test_showing_the_legend_lifts_an_already_visible_minimap(qapp, win):
+def test_showing_the_legend_lifts_an_already_visible_minimap(
+        qapp, win, every_entry):
     """Opening FEV (View > State colour legend takes the same path) on a
     zoomed canvas shows the legend beside a minimap that is already up:
     the lift must happen at once, not on the minimap's next poll."""
@@ -214,6 +227,7 @@ def test_showing_the_legend_lifts_an_already_visible_minimap(qapp, win):
     assert not _shown(view)
     corner_bottom = view._minimap.geometry().bottom()
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     qapp.processEvents()
     assert _shown(view)
     _assert_clear_of_the_minimap(view)
@@ -230,11 +244,13 @@ def test_the_legend_and_minimap_do_not_meet_during_a_run(qapp, win):
     _assert_clear_of_the_minimap(view)
 
 
-def test_a_minimap_that_appears_later_lifts_above_the_legend(qapp, win):
+def test_a_minimap_that_appears_later_lifts_above_the_legend(
+        qapp, win, every_entry):
     """The minimap shows and hides on its own poll while the legend stays
     up, so it must step above the legend when it takes the corner."""
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     qapp.processEvents()
     assert _shown(view)
     assert not view._minimap.isVisible()
@@ -243,9 +259,11 @@ def test_a_minimap_that_appears_later_lifts_above_the_legend(qapp, win):
     _assert_clear_of_the_minimap(view)
 
 
-def test_the_minimap_returns_to_its_corner_when_the_legend_leaves(qapp, win):
+def test_the_minimap_returns_to_its_corner_when_the_legend_leaves(
+        qapp, win, every_entry):
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     _overflow_the_canvas(view, qapp)
     qapp.processEvents()
     assert view._minimap.isVisible()
@@ -291,11 +309,13 @@ def test_a_wide_canvas_leaves_the_minimap_on_the_bottom_edge(qapp):
     dock.close()
 
 
-def test_the_stack_is_right_after_a_hidden_window_frame(qapp, win):
+def test_the_stack_is_right_after_a_hidden_window_frame(
+        qapp, win, every_entry):
     """A live frame while the window is not on screen still places the
     overlays for the window that comes back."""
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     _overflow_the_canvas(view, qapp)
     qapp.processEvents()
     win.hide()
@@ -311,6 +331,7 @@ def test_the_legend_keeps_the_bottom_edge_on_a_crowded_canvas(qapp, win):
     minimap is pushed to the top edge rather than the legend moving."""
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     qapp.processEvents()
     legend, minimap = view._state_legend, view._minimap
     vp = view.viewport().geometry()
@@ -358,7 +379,8 @@ def test_transparent_to_mouse_and_not_in_the_scene(win):
                           if hasattr(i, "widget") and i.widget() is legend]
 
 
-def test_legend_paints_stress_entries_and_the_striped_phased_swatch(qapp):
+def test_legend_paints_stress_entries_and_the_striped_phased_swatch(
+        qapp, every_entry):
     from raptor.gui.ui.state_legend import StateLegend, legend_entries
     from raptor.gui.ui.diagram import DiagramView
     v = DiagramView()
@@ -381,12 +403,14 @@ def test_legend_paints_stress_entries_and_the_striped_phased_swatch(qapp):
         label for _k, label, _c in legend_entries(v)]
 
 
-def test_the_legend_stays_in_the_viewport_with_every_entry(qapp, win):
+def test_the_legend_stays_in_the_viewport_with_every_entry(
+        qapp, win, every_entry):
     """All live colours plus the hatches fit on the narrowest canvas the
     app allows: wrapping grows upwards, never past the viewport."""
     view = win._diagram_dock.view
     view.update_live_states(view.blocks)
     view.set_fev_view_open(True)
+    view.update_live_states(view.blocks)     # as opening the view does
     qapp.processEvents()
     for size in ((1600, 1000), (1000, 700), (700, 500)):
         win.resize(*size)
@@ -448,7 +472,7 @@ def _under_the_legend(view) -> list[str]:
             .intersects(legend)]
 
 
-def test_a_fitted_diagram_makes_room_for_the_legend(qapp, arms):
+def test_a_fitted_diagram_makes_room_for_the_legend(qapp, arms, every_entry):
     """#783: Failure Effects View drew its legend over Arm_6."""
     fitted = arms.zoom_percent()
     arms.set_fev_view_open(True)

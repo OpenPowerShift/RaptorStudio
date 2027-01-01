@@ -191,34 +191,42 @@ state as a table that updates on every click.
 
 |Status badge and headline |The system colour, and the counts, for example
 *1 failed block*.
+|Phase list |The phase shown, on a model with phases. Choose another to go to it.
 |*Filter* |Shows only the rows with every word you type, in the name, state,
 hierarchy or detail, and says how many that is. *station_07 repairing* finds
-what is being repaired in that station.
+what is being repaired in that station. It looks inside closed groups too.
 |*By hierarchy*, *By what happened* |What the rows are grouped by. The choice is
 remembered. A model with no hierarchies does not offer it.
-|*System* group |System status and the phase on a phased model.
+|*System* group |The system status and, when capacity analysis is on, the flow
+delivered and lost.
 |A hierarchy |Grouped by hierarchy: its name and its own state, then the failures
 and the affected nodes directly inside it. Hierarchies with nothing wrong are
 not listed.
 |*Failures* group |Grouped by what happened: failed, induced, idle, preventive-maintenance, cut and
 linked elements, and failed events, each with its state.
 |*Effects* group |Grouped by what happened: down and degraded nodes and subsystems.
-|*Capacity* group |System capacity, delivered and lost flow, and each node's
-flow, when capacity analysis is on.
-|*Copy selected*, *Copy all* |Copy the selected rows, or all the rows shown, as
-tab-separated text. A Category column holds Raptor 7's list name.
-|*Copy summary* |Copies the full status text that *Log* writes.
+|*Detail* |For an affected node or hierarchy, the failures that bring it down or
+degrade it: *Due to Comb_07_01, Comb_07_02*. A node that carries less flow than
+with everything working also shows both figures. Point at the text to read it
+in full.
+|Arrow before a group's name |Click it, or double-click the heading, to close or
+open the group. *Left* and *Right* do it from the keyboard. A closed group says
+how many rows it has, and stays closed as you work.
 |Rows |Click a row, or move to it with the arrow keys, to highlight its
 element on the canvas (see <<rows-on-canvas>>).
-|Context menu |*Go to element* opens the element's hierarchy, selects it and
-makes it glow. *Esc* ends the glow.
+|Context menu |See <<menu-failure-effects>>.
+|*Ctrl+C* |Copies the selected rows as tab-separated text, for a spreadsheet. A
+Category column holds Raptor 7's list name.
 |===
 
 When Failure Effects View is closed, the panel says *Open Failure Effects View
-to see the live state.* and its table is empty; the copy buttons are disabled.
+to see the live state.* and its table is empty.
 An empty group shows a *None* row rather than disappearing.
 
-*Status* on the Debug tab opens the system-status summary in a separate
-window; *Log* appends the same text to a file. *Run* leaves Failure Effects
+Each click, phase change and reset is one step of *Undo* (*Ctrl+Z*). These steps
+are separate from the model's, and end when the view closes.
+
+*Report…* on the Debug tab opens the same state as text, to read, copy or save
+(see <<cmd-analyse-fev-status>>). *Run* leaves Failure Effects
 View and starts the run, with the status message *Left Failure Effects View to
 start the run*. Any step command leaves it too and starts a stepped run.

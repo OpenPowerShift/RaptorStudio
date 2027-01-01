@@ -301,10 +301,9 @@ current value).
 |Failure Effects |Failure Effects View: fail and repair blocks by clicking them and see what happens to the system, with nothing simulated. Click again to leave. |
 |Fail |Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View. |
 |Repair |Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View. |
-|Status |Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status |
+|Report… |The failures, their effects and the system status as text, to read, copy or save. The window follows each change. |
 |Clear Failures |Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle. |
 |Reset All |Large eraser: everything operating again, back to phase 1. |
-|Log |Interactive Log: write this session's system status summary to a text file |
 |===
 
 [[ui-debug-phase]]

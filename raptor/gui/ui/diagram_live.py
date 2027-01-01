@@ -518,11 +518,14 @@ class LiveOverlayMixin:
         if legend is None:
             return
         if want:
-            appears = legend.isHidden()
+            height = 0 if legend.isHidden() else legend.height()
             legend.refresh()
+            if not legend.entries:       # nothing is coloured yet
+                legend.hide()
+                return
             legend.show()
             legend.raise_()
-            if appears:
+            if legend.height() > height:     # it has appeared, or wrapped
                 self.make_room_for_legend()
         else:
             legend.hide()
