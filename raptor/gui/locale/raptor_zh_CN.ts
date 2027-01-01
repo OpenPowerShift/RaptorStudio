@@ -4701,22 +4701,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>可靠性框图：模型浏览器和数据表以文本形式列出其元素、连接和值</translation>
     </message>
     <message>
-      <source>Paste Here (at pointer)</source>
-      <translation>粘贴到此处（指针位置）</translation>
-    </message>
-    <message>
-      <source>Select All</source>
-      <translation>全选</translation>
-    </message>
-    <message>
-      <source>Snap to Grid</source>
-      <translation>吸附到网格</translation>
-    </message>
-    <message>
-      <source>Fit All</source>
-      <translation>全部适应</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>未打开模型。</translation>
     </message>
@@ -4743,10 +4727,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>units: %1</source>
       <translation>单位：%1</translation>
-    </message>
-    <message>
-      <source>New hierarchy…</source>
-      <translation>新建层级…</translation>
     </message>
     <message>
       <source>Add Image</source>
@@ -4801,96 +4781,124 @@ A logpoint shows Logged/Matched.</source>
       <translation>拖动可调整此连接的路径</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel…</source>
-      <translation>并联创建副本…</translation>
+      <source>Order</source>
+      <translation>顺序</translation>
     </message>
     <message>
-      <source>Array…</source>
-      <translation>阵列…</translation>
-    </message>
-    <message>
-      <source>Paste Special…</source>
-      <translation>选择性粘贴…</translation>
-    </message>
-    <message>
-      <source>Paste Tags (add)</source>
-      <translation>粘贴标签（添加）</translation>
-    </message>
-    <message>
-      <source>Paste Comment</source>
-      <translation>粘贴注释</translation>
-    </message>
-    <message>
-      <source>Paste Failure and Repair</source>
-      <translation>粘贴故障和修复</translation>
-    </message>
-    <message>
-      <source>Delete routing point</source>
-      <translation>删除路由点</translation>
-    </message>
-    <message>
-      <source>Horizontally</source>
-      <translation>水平</translation>
-    </message>
-    <message>
-      <source>Vertically</source>
-      <translation>垂直</translation>
+      <source>Move to</source>
+      <translation>移动到</translation>
     </message>
     <message>
       <source>Remove Links</source>
       <translation>移除连接</translation>
     </message>
     <message>
-      <source>Tags…</source>
-      <translation>标签…</translation>
+      <source>it has no links</source>
+      <translation>没有连接</translation>
+    </message>
+    <message>
+      <source>Delete the links and keep the elements</source>
+      <translation>删除连接并保留元素</translation>
+    </message>
+    <message>
+      <source>Duplicate Special</source>
+      <translation>选择性复制</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel…</source>
+      <translation>并联创建副本…</translation>
+    </message>
+    <message>
+      <source>select one block</source>
+      <translation>请选择一个模块</translation>
+    </message>
+    <message>
+      <source>Paste Special</source>
+      <translation>选择性粘贴</translation>
+    </message>
+    <message>
+      <source>copy an element first</source>
+      <translation>请先复制一个元素</translation>
+    </message>
+    <message>
+      <source>Convert Comment to Annotation</source>
+      <translation>将备注转换为注释</translation>
+    </message>
+    <message>
+      <source>this element has no comment</source>
+      <translation>此元素没有备注</translation>
     </message>
     <message>
       <source>Tag the selected elements</source>
       <translation>为所选元素添加标签</translation>
     </message>
     <message>
-      <source>Move to parent level</source>
-      <translation>移到父级</translation>
-    </message>
-    <message>
-      <source>Tag this element</source>
-      <translation>为此元素添加标签</translation>
-    </message>
-    <message>
-      <source>Properties</source>
-      <translation>属性</translation>
-    </message>
-    <message>
-      <source>Focus on Dependency</source>
-      <translation>聚焦依赖关系</translation>
-    </message>
-    <message>
-      <source>Convert comment to annotation</source>
-      <translation>将注释转换为标注</translation>
-    </message>
-    <message>
-      <source>Cut hierarchy</source>
-      <translation>剪切层级</translation>
-    </message>
-    <message>
-      <source>Copy hierarchy</source>
-      <translation>复制层级</translation>
-    </message>
-    <message>
-      <source>Dissolve hierarchy (keep contents)</source>
-      <translation>解散层级（保留内容）</translation>
-    </message>
-    <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>删除层级及其内容</translation>
+      <source>Align</source>
+      <translation>对齐</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
       <translation>颜色 &amp;&amp; 字体…</translation>
     </message>
     <message>
-      <source>Add routing point here…</source>
-      <translation>在此处添加路由点…</translation>
+      <source>Show its style in the Inspector</source>
+      <translation>在检查器中显示其样式</translation>
+    </message>
+    <message>
+      <source>copy an element or an annotation first</source>
+      <translation>请先复制一个元素或注释</translation>
+    </message>
+    <message>
+      <source>Paste at the pointer</source>
+      <translation>在指针处粘贴</translation>
+    </message>
+    <message>
+      <source>Fit All</source>
+      <translation>全部适应</translation>
+    </message>
+    <message>
+      <source>New Hierarchy…</source>
+      <translation>新建层次…</translation>
+    </message>
+    <message>
+      <source>Delete Routing Point</source>
+      <translation>删除路径点</translation>
+    </message>
+    <message>
+      <source>Parent Level</source>
+      <translation>上一级</translation>
+    </message>
+    <message>
+      <source>Open Hierarchy</source>
+      <translation>打开层次</translation>
+    </message>
+    <message>
+      <source>Properties</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <source>Show it in the Inspector</source>
+      <translation>在检查器中显示</translation>
+    </message>
+    <message>
+      <source>Focus on Dependency</source>
+      <translation>聚焦依赖关系</translation>
+    </message>
+    <message>
+      <source>Dissolve Hierarchy (keep contents)</source>
+      <translation>解散层次（保留内容）</translation>
+    </message>
+    <message>
+      <source>select three or more items</source>
+      <translation>请选择三个或更多项</translation>
+    </message>
+    <message>
+      <source>Add Routing Point</source>
+      <translation>添加路径点</translation>
+    </message>
+    <message>
+      <source>Add a bend that you can drag</source>
+      <translation>添加一个可拖动的折点</translation>
     </message>
     <message>
       <source>Edit Text…</source>
@@ -4951,6 +4959,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Ctrl-click or Shift-click to pick several; Ctrl+A selects all.</source>
       <translation>按住 Ctrl 单击或按住 Shift 单击可选择多个；Ctrl+A 全选。</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>全选</translation>
     </message>
     <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
@@ -5821,6 +5833,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>重置面板</translation>
     </message>
     <message>
+      <source>it is already there</source>
+      <translation>已在该处</translation>
+    </message>
+    <message>
       <source>Float Window</source>
       <translation>浮动窗口</translation>
     </message>
@@ -6473,6 +6489,34 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>打开故障影响视图以查看实时状态。</translation>
     </message>
     <message>
+      <source>Filter…</source>
+      <translation>筛选…</translation>
+    </message>
+    <message>
+      <source>Filter the failure effects</source>
+      <translation>筛选故障影响</translation>
+    </message>
+    <message>
+      <source>Show only the rows with this text in the name, state, hierarchy or detail</source>
+      <translation>仅显示名称、状态、层次或详细信息中含有此文本的行</translation>
+    </message>
+    <message>
+      <source>By hierarchy</source>
+      <translation>按层级</translation>
+    </message>
+    <message>
+      <source>By what happened</source>
+      <translation>按发生情况</translation>
+    </message>
+    <message>
+      <source>Group the rows by</source>
+      <translation>行分组依据</translation>
+    </message>
+    <message>
+      <source>By hierarchy: each hierarchy with its own state, then what has failed inside it. By what happened: all failures, then all effects</source>
+      <translation>按层次：每个层次及其状态，随后是其中的故障。按发生情况：先列出所有故障，再列出所有影响</translation>
+    </message>
+    <message>
       <source>Copy selected</source>
       <translation>复制所选</translation>
     </message>
@@ -6485,8 +6529,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>全部复制</translation>
     </message>
     <message>
-      <source>Copy the whole Failure Effects table as tab-separated text</source>
-      <translation>将整个故障影响表作为制表符分隔的文本复制</translation>
+      <source>Copy every row shown as tab-separated text</source>
+      <translation>将显示的所有行复制为制表符分隔的文本</translation>
     </message>
     <message>
       <source>Copy summary</source>
@@ -6501,6 +6545,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>系统</translation>
     </message>
     <message>
+      <source>CAPACITY</source>
+      <translation>容量</translation>
+    </message>
+    <message>
       <source>FAILURES</source>
       <translation>故障</translation>
     </message>
@@ -6509,8 +6557,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>影响</translation>
     </message>
     <message>
-      <source>CAPACITY</source>
-      <translation>容量</translation>
+      <source>FAILURES AND EFFECTS</source>
+      <translation>故障与影响</translation>
+    </message>
+    <message>
+      <source>Top level</source>
+      <translation>顶层</translation>
     </message>
     <message>
       <source>Category</source>
@@ -6523,6 +6575,38 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Left Failure Effects View</source>
       <translation>已离开故障影响视图</translation>
+    </message>
+    <message>
+      <source>this model has no phases</source>
+      <translation>此模型没有阶段</translation>
+    </message>
+    <message>
+      <source>Clear the failures of this phase</source>
+      <translation>清除此阶段的故障</translation>
+    </message>
+    <message>
+      <source>Everything operating, in every phase</source>
+      <translation>所有阶段中全部正常运行</translation>
+    </message>
+    <message>
+      <source>Status…</source>
+      <translation>状态…</translation>
+    </message>
+    <message>
+      <source>Write to Log</source>
+      <translation>写入日志</translation>
+    </message>
+    <message>
+      <source>open a log first, with Log on the Debug tab</source>
+      <translation>请先用“调试”选项卡上的“日志”打开日志</translation>
+    </message>
+    <message>
+      <source>Zoom to Selection</source>
+      <translation>缩放到所选内容</translation>
+    </message>
+    <message>
+      <source>select an element first</source>
+      <translation>请先选择一个元素</translation>
     </message>
     <message>
       <source>Open Interactive Log</source>
@@ -6545,16 +6629,16 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>故障影响：请先停止运行</translation>
     </message>
     <message>
+      <source>this is the top level</source>
+      <translation>这是顶层</translation>
+    </message>
+    <message>
       <source>Failure Effects: open Failure Effects View first</source>
       <translation>故障影响：请先打开故障影响视图</translation>
     </message>
     <message>
       <source>System Status Summary</source>
       <translation>系统状态摘要</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>写入日志</translation>
     </message>
     <message>
       <source>Interactive Log: open Failure Effects View first</source>
@@ -8223,6 +8307,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>随模型保存的自由文本注释（零件号、数据来源等）。支持 Markdown，当注释作为画布标注显示时会渲染。在暂停或离开输入框时提交。</translation>
     </message>
     <message>
+      <source>Convert comment to annotation</source>
+      <translation>将注释转换为标注</translation>
+    </message>
+    <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
       <translation>根据此注释在画布上元素旁创建 Markdown 文本标注</translation>
     </message>
@@ -8811,10 +8899,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>标签颜色已关闭</translation>
     </message>
     <message>
-      <source>That element could not be found on the canvas</source>
-      <translation>无法在画布上找到该元素</translation>
-    </message>
-    <message>
       <source>Select an annotation first — the z-order commands only apply to canvas annotations</source>
       <translation>请先选择一个标注——Z 顺序命令仅适用于画布标注</translation>
     </message>
@@ -9037,10 +9121,6 @@ Continue?</source>
     <message>
       <source>Separate Random Streams</source>
       <translation>分离随机流</translation>
-    </message>
-    <message>
-      <source>Paste Special</source>
-      <translation>选择性粘贴</translation>
     </message>
     <message>
       <source>Paste</source>
@@ -10453,6 +10533,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>This run started on one core and keeps to it.</source>
       <translation>本次运行以单核启动，并保持单核。</translation>
+    </message>
+    <message>
+      <source>this row names no element</source>
+      <translation>此行未指明元素</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -14465,10 +14549,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>The answer</source>
       <translation>结论</translation>
-    </message>
-    <message>
-      <source>By hierarchy</source>
-      <translation>按层级</translation>
     </message>
     <message>
       <source>Over time</source>
@@ -18977,6 +19057,10 @@ k</translation>
       <translation>按行或列创建所选内容的副本</translation>
     </message>
     <message>
+      <source>Paste Special…</source>
+      <translation>选择性粘贴…</translation>
+    </message>
+    <message>
       <source>Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)</source>
       <translation>将已复制元素中选定的部分（故障、修复、备件、PM、成本、标签、注释等）复制到选中的元素上 (Ctrl+Shift+V)</translation>
     </message>
@@ -19577,6 +19661,10 @@ k</translation>
       <translation>将结果面板作为独立可调整大小的窗口打开</translation>
     </message>
     <message>
+      <source>Snap to Grid</source>
+      <translation>吸附到网格</translation>
+    </message>
+    <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
       <translation>将拖动/放置的项目对齐到网格（仅适用于新的拖放操作 — 打开的文件绝不会被重新排列）</translation>
     </message>
@@ -19767,14 +19855,6 @@ k</translation>
     <message>
       <source>Annotate</source>
       <translation>标注</translation>
-    </message>
-    <message>
-      <source>Order</source>
-      <translation>顺序</translation>
-    </message>
-    <message>
-      <source>Align</source>
-      <translation>对齐</translation>
     </message>
     <message>
       <source>Reliability Data</source>
@@ -20531,6 +20611,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>备件购买成本</translation>
     </message>
     <message>
+      <source>Sweeps and comparisons</source>
+      <translation>扫描与比较</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>请选择要扫描的数值。</translation>
     </message>
@@ -20871,10 +20955,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>1 level down</source>
       <translation>向下 1 级</translation>
-    </message>
-    <message>
-      <source>Top level</source>
-      <translation>顶层</translation>
     </message>
     <message>
       <source>Probability band</source>
@@ -21409,12 +21489,28 @@ Saved in the model; the simulation does not change.</source>
       <translation>编辑标注</translation>
     </message>
     <message>
+      <source>Edit comment</source>
+      <translation>编辑备注</translation>
+    </message>
+    <message>
+      <source>Add annotation</source>
+      <translation>添加注释</translation>
+    </message>
+    <message>
+      <source>Delete annotation</source>
+      <translation>删除标注</translation>
+    </message>
+    <message>
       <source>Duplicate elements</source>
       <translation>创建元素副本</translation>
     </message>
     <message>
       <source>Paste special</source>
       <translation>选择性粘贴</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>删除层级及其内容</translation>
     </message>
     <message>
       <source>Paste elements</source>
@@ -21461,12 +21557,96 @@ Saved in the model; the simulation does not change.</source>
       <translation>将副本链接到速率</translation>
     </message>
     <message>
+      <source>Edit block cost</source>
+      <translation>编辑模块成本</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>从库更新</translation>
     </message>
     <message>
+      <source>Change random stream</source>
+      <translation>更改随机数流</translation>
+    </message>
+    <message>
+      <source>Move elements</source>
+      <translation>移动元素</translation>
+    </message>
+    <message>
+      <source>Insert element on link</source>
+      <translation>在连接上插入元素</translation>
+    </message>
+    <message>
       <source>Reset dependent elements to independent</source>
       <translation>将依赖元素重置为独立</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy</source>
+      <translation>解散层次</translation>
+    </message>
+    <message>
+      <source>Move into hierarchy</source>
+      <translation>移入层级</translation>
+    </message>
+    <message>
+      <source>Display settings</source>
+      <translation>显示设置</translation>
+    </message>
+    <message>
+      <source>Move out of hierarchy</source>
+      <translation>移出层次</translation>
+    </message>
+    <message>
+      <source>Collapse into hierarchy</source>
+      <translation>折叠为层次</translation>
+    </message>
+    <message>
+      <source>Add routing point</source>
+      <translation>添加路径点</translation>
+    </message>
+    <message>
+      <source>Remove routing point</source>
+      <translation>移除路径点</translation>
+    </message>
+    <message>
+      <source>Add row</source>
+      <translation>添加行</translation>
+    </message>
+    <message>
+      <source>Delete row</source>
+      <translation>删除行</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>左对齐</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>右对齐</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>顶端对齐</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>底端对齐</translation>
+    </message>
+    <message>
+      <source>Centre Horizontally</source>
+      <translation>水平居中</translation>
+    </message>
+    <message>
+      <source>Centre Vertically</source>
+      <translation>垂直居中</translation>
+    </message>
+    <message>
+      <source>Distribute Horizontally</source>
+      <translation>水平均匀分布</translation>
+    </message>
+    <message>
+      <source>Distribute Vertically</source>
+      <translation>垂直均匀分布</translation>
     </message>
     <message>
       <source>Growth/decay type</source>
@@ -21541,10 +21721,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>此层级的输出已切断（故障影响）</translation>
     </message>
     <message>
-      <source>Move to hierarchy</source>
-      <translation>移动到层级</translation>
-    </message>
-    <message>
       <source>New hierarchy</source>
       <translation>新建层级</translation>
     </message>
@@ -21567,10 +21743,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Delete mode: click elements to remove them; right-click or Esc to exit</source>
       <translation>删除模式：单击元素将其移除；右键单击或按 Esc 退出</translation>
-    </message>
-    <message>
-      <source>Move into hierarchy</source>
-      <translation>移入层级</translation>
     </message>
     <message>
       <source>Failure Effects only targets blocks — click a block</source>
@@ -21765,60 +21937,56 @@ Saved in the model; the simulation does not change.</source>
       <translation>未记录此连接下游对象的流量：流量在容量节点处记录。</translation>
     </message>
     <message>
-      <source>Distribute</source>
-      <translation>均匀分布</translation>
+      <source>the Start and End nodes cannot be copied or deleted</source>
+      <translation>起始节点和结束节点不能复制或删除</translation>
     </message>
     <message>
-      <source>Remove Links from selected</source>
-      <translation>移除所选元素的连接</translation>
-    </message>
-    <message>
-      <source>Delete annotation</source>
-      <translation>删除标注</translation>
-    </message>
-    <message>
-      <source>Top</source>
-      <translation>顶部</translation>
-    </message>
-    <message>
-      <source>Bottom</source>
-      <translation>底部</translation>
-    </message>
-    <message>
-      <source>Centre horizontally</source>
-      <translation>水平居中</translation>
-    </message>
-    <message>
-      <source>Centre vertically</source>
-      <translation>垂直居中</translation>
-    </message>
-    <message>
-      <source>Cannot add a routing point on that link</source>
-      <translation>无法在该连接上添加路由点</translation>
-    </message>
-    <message>
-      <source>Routing point added</source>
-      <translation>已添加路由点</translation>
-    </message>
-    <message>
-      <source>Hierarchy copied — Paste here on the canvas to duplicate</source>
-      <translation>已复制层级 — 在此画布上粘贴即可创建副本</translation>
-    </message>
-    <message>
-      <source>Hierarchy cut — Paste to recreate it</source>
-      <translation>已剪切层级 — 粘贴即可重新创建</translation>
+      <source>Delete the selection, and everything inside its hierarchies</source>
+      <translation>删除所选内容及其层次中的所有内容</translation>
     </message>
     <message>
       <source>Opening Colours &amp; Font for this annotation in the Inspector</source>
       <translation>正在检查器中打开此标注的“颜色和字体”</translation>
     </message>
     <message>
+      <source>Paste Tags (add)</source>
+      <translation>粘贴标签（添加）</translation>
+    </message>
+    <message>
+      <source>Paste Comment</source>
+      <translation>粘贴注释</translation>
+    </message>
+    <message>
+      <source>Paste Failure and Repair</source>
+      <translation>粘贴故障和修复</translation>
+    </message>
+    <message>
+      <source>Routing point added</source>
+      <translation>已添加路由点</translation>
+    </message>
+    <message>
+      <source>Cannot add a routing point on that link</source>
+      <translation>无法在该连接上添加路由点</translation>
+    </message>
+    <message>
       <source>Comment</source>
       <translation>注释</translation>
     </message>
     <message>
+      <source>it is already in front of the others</source>
+      <translation>它已在其他注释的前面</translation>
+    </message>
+    <message>
+      <source>it is already behind the others</source>
+      <translation>它已在其他注释的后面</translation>
+    </message>
+    <message>
       <source>Dependency pick cancelled — level changed</source>
       <translation>已取消选择依赖关系 — 级别已更改</translation>
+    </message>
+    <message>
+      <source>Distribute</source>
+      <translation>均匀分布</translation>
     </message>
     <message>
       <source>Nudge</source>
@@ -22353,6 +22521,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>降级节点</translation>
     </message>
     <message>
+      <source>Failures</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Effects</source>
+      <translation>影响</translation>
+    </message>
+    <message>
       <source>Copied the table</source>
       <translation>已复制表格</translation>
     </message>
@@ -22361,16 +22537,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>已复制摘要</translation>
     </message>
     <message>
+      <source>Nothing has failed</source>
+      <translation>没有任何故障</translation>
+    </message>
+    <message>
       <source>Only shown when the developer option is enabled</source>
       <translation>仅在启用开发者选项时显示</translation>
-    </message>
-    <message>
-      <source>Failures</source>
-      <translation>故障</translation>
-    </message>
-    <message>
-      <source>Effects</source>
-      <translation>影响</translation>
     </message>
     <message>
       <source>Not analysed</source>
@@ -22391,18 +22563,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Failure Effects View — click a block to fail or restore it</source>
       <translation>故障影响视图 — 单击块可使其故障或恢复</translation>
-    </message>
-    <message>
-      <source>Display Failure Effects…</source>
-      <translation>显示故障影响…</translation>
-    </message>
-    <message>
-      <source>Refresh Phase</source>
-      <translation>刷新阶段</translation>
-    </message>
-    <message>
-      <source>Refresh All</source>
-      <translation>全部刷新</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -22491,6 +22651,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Hierarchies to compare</source>
       <translation>要比较的层级</translation>
+    </message>
+    <message>
+      <source>Top</source>
+      <translation>顶部</translation>
+    </message>
+    <message>
+      <source>Bottom</source>
+      <translation>底部</translation>
     </message>
     <message>
       <source>Import data tables</source>
@@ -23273,6 +23441,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>零件类型</translation>
     </message>
     <message>
+      <source>Edit rates</source>
+      <translation>编辑速率</translation>
+    </message>
+    <message>
       <source>Rates — Use a Saved Rate</source>
       <translation>速率 — 使用已保存的速率</translation>
     </message>
@@ -23287,6 +23459,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Replace links with their current values</source>
       <translation>用当前值替换关联</translation>
+    </message>
+    <message>
+      <source>File path</source>
+      <translation>文件路径</translation>
     </message>
     <message>
       <source>Folder path</source>
@@ -23567,38 +23743,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Triggers — schedules Preventive Maintenance (PM)</source>
       <translation>触发器 — 安排预防性维修 (PM)</translation>
-    </message>
-    <message>
-      <source>Align Left</source>
-      <translation>左对齐</translation>
-    </message>
-    <message>
-      <source>Align Right</source>
-      <translation>右对齐</translation>
-    </message>
-    <message>
-      <source>Align Top</source>
-      <translation>顶端对齐</translation>
-    </message>
-    <message>
-      <source>Align Bottom</source>
-      <translation>底端对齐</translation>
-    </message>
-    <message>
-      <source>Centre Horizontally</source>
-      <translation>水平居中</translation>
-    </message>
-    <message>
-      <source>Centre Vertically</source>
-      <translation>垂直居中</translation>
-    </message>
-    <message>
-      <source>Distribute Horizontally</source>
-      <translation>水平均匀分布</translation>
-    </message>
-    <message>
-      <source>Distribute Vertically</source>
-      <translation>垂直均匀分布</translation>
     </message>
     <message>
       <source>Choose which panels the left dock shows, or collapse it to a strip</source>
@@ -25537,8 +25681,16 @@ Saved in the model; the simulation does not change.</source>
       <translation>比较：前 %1 项</translation>
     </message>
     <message>
+      <source>Axis from: %1 %</source>
+      <translation>坐标轴起点：%1 %</translation>
+    </message>
+    <message>
       <source>Target: %1 %</source>
       <translation>目标：%1 %</translation>
+    </message>
+    <message>
+      <source>Capacity target: %1 %</source>
+      <translation>容量目标：%1 %</translation>
     </message>
     <message>
       <source>%1 levels down</source>
@@ -25853,6 +26005,34 @@ Delete anyway?</source>
       <translation>已删除 %1 个标注</translation>
     </message>
     <message>
+      <source>Rename %1</source>
+      <translation>重命名 %1</translation>
+    </message>
+    <message>
+      <source>Edit %1</source>
+      <translation>编辑%1</translation>
+    </message>
+    <message>
+      <source>Change %1 distribution</source>
+      <translation>更改 %1 分布</translation>
+    </message>
+    <message>
+      <source>Add %1</source>
+      <translation>添加 %1</translation>
+    </message>
+    <message>
+      <source>Edit %1.%2</source>
+      <translation>编辑 %1.%2</translation>
+    </message>
+    <message>
+      <source>Edit system %1</source>
+      <translation>编辑系统 %1</translation>
+    </message>
+    <message>
+      <source>Set phasing (%1)</source>
+      <translation>设置阶段 (%1)</translation>
+    </message>
+    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT 分布</translation>
     </message>
@@ -25887,10 +26067,6 @@ Delete anyway?</source>
     <message>
       <source>Moved %1 element(s) into %2</source>
       <translation>已将 %1 个元素移入 %2</translation>
-    </message>
-    <message>
-      <source>Hierarchies can nest %1 deep</source>
-      <translation>层级最多可嵌套 %1 层</translation>
     </message>
     <message>
       <source>Pictures (%1);;All files (*)</source>
@@ -26103,24 +26279,20 @@ Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>流量=%1</translation>
     </message>
     <message>
-      <source>Delete %1 selected</source>
-      <translation>删除所选的 %1 个</translation>
-    </message>
-    <message>
-      <source>Delete %1</source>
-      <translation>删除 %1</translation>
-    </message>
-    <message>
       <source>Set as Default for New %1</source>
       <translation>设为新%1的默认样式</translation>
     </message>
     <message>
-      <source>Reset %1 Default to Factory</source>
-      <translation>将%1的默认样式恢复为出厂设置</translation>
+      <source>Hierarchies can nest %1 deep</source>
+      <translation>层级最多可嵌套 %1 层</translation>
     </message>
     <message>
-      <source>Delete %1 annotations</source>
-      <translation>删除 %1 个标注</translation>
+      <source>Delete the %1 selected items</source>
+      <translation>删除所选的 %1 项</translation>
+    </message>
+    <message>
+      <source>Reset %1 Default to Factory</source>
+      <translation>将%1的默认样式恢复为出厂设置</translation>
     </message>
     <message>
       <source>Opening %1…</source>
@@ -26927,6 +27099,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>已打开 %1</translation>
     </message>
     <message>
+      <source>%1 — RAPTOR Studio Help</source>
+      <translation>%1 — RAPTOR Studio 帮助</translation>
+    </message>
+    <message>
       <source>Import Data Table — %1</source>
       <translation>导入数据表 — %1</translation>
     </message>
@@ -27335,10 +27511,6 @@ Residual risk:
       <translation>模型中找不到%1“%2”</translation>
     </message>
     <message>
-      <source>Couldn't find %1 id %2 on the canvas</source>
-      <translation>画布上找不到 ID 为 %2 的%1</translation>
-    </message>
-    <message>
       <source>Run is unavailable: %1</source>
       <translation>无法运行：%1</translation>
     </message>
@@ -27641,10 +27813,6 @@ Fix it (double-click the cell) and Apply again.</source>
     <message>
       <source>%1 — Details</source>
       <translation>%1 — 详细信息</translation>
-    </message>
-    <message>
-      <source>Edit %1</source>
-      <translation>编辑%1</translation>
     </message>
     <message>
       <source>%1 fires after a random wait (%2).</source>
@@ -28247,6 +28415,10 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 matches across %2 levels; the first is shown. Data ▸ Tags applies to all of them.</source>
       <translation>%2 个级别中有 %1 个匹配项；显示第一个。“数据 ▸ 标签”应用于全部匹配项。</translation>
+    </message>
+    <message>
+      <source>Couldn't find %1 id %2 on the canvas</source>
+      <translation>画布上找不到 ID 为 %2 的%1</translation>
     </message>
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>

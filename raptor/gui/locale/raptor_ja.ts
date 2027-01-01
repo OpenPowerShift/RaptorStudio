@@ -4701,22 +4701,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>信頼性ブロック図：モデルエクスプローラとデータテーブルで、その要素、リンク、値がテキストとして一覧表示されます</translation>
     </message>
     <message>
-      <source>Paste Here (at pointer)</source>
-      <translation>ここに貼り付け（ポインター位置）</translation>
-    </message>
-    <message>
-      <source>Select All</source>
-      <translation>すべて選択</translation>
-    </message>
-    <message>
-      <source>Snap to Grid</source>
-      <translation>グリッドにスナップ</translation>
-    </message>
-    <message>
-      <source>Fit All</source>
-      <translation>全体を合わせる</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>モデルが開かれていません。</translation>
     </message>
@@ -4743,10 +4727,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>units: %1</source>
       <translation>単位：%1</translation>
-    </message>
-    <message>
-      <source>New hierarchy…</source>
-      <translation>新しい階層…</translation>
     </message>
     <message>
       <source>Add Image</source>
@@ -4801,96 +4781,124 @@ A logpoint shows Logged/Matched.</source>
       <translation>ドラッグしてこのリンクを経路設定します</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel…</source>
-      <translation>並列で複製…</translation>
+      <source>Order</source>
+      <translation>順序</translation>
     </message>
     <message>
-      <source>Array…</source>
-      <translation>配列…</translation>
-    </message>
-    <message>
-      <source>Paste Special…</source>
-      <translation>形式を選択して貼り付け…</translation>
-    </message>
-    <message>
-      <source>Paste Tags (add)</source>
-      <translation>タグを貼り付け（追加）</translation>
-    </message>
-    <message>
-      <source>Paste Comment</source>
-      <translation>コメントを貼り付け</translation>
-    </message>
-    <message>
-      <source>Paste Failure and Repair</source>
-      <translation>故障と修復を貼り付け</translation>
-    </message>
-    <message>
-      <source>Delete routing point</source>
-      <translation>経由点を削除</translation>
-    </message>
-    <message>
-      <source>Horizontally</source>
-      <translation>水平方向</translation>
-    </message>
-    <message>
-      <source>Vertically</source>
-      <translation>垂直方向</translation>
+      <source>Move to</source>
+      <translation>移動先</translation>
     </message>
     <message>
       <source>Remove Links</source>
       <translation>リンクを削除</translation>
     </message>
     <message>
-      <source>Tags…</source>
-      <translation>タグ…</translation>
+      <source>it has no links</source>
+      <translation>リンクがありません</translation>
+    </message>
+    <message>
+      <source>Delete the links and keep the elements</source>
+      <translation>リンクを削除し、要素は残します</translation>
+    </message>
+    <message>
+      <source>Duplicate Special</source>
+      <translation>形式を選択して複製</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel…</source>
+      <translation>並列で複製…</translation>
+    </message>
+    <message>
+      <source>select one block</source>
+      <translation>ブロックを 1 つ選択してください</translation>
+    </message>
+    <message>
+      <source>Paste Special</source>
+      <translation>形式を選択して貼り付け</translation>
+    </message>
+    <message>
+      <source>copy an element first</source>
+      <translation>先に要素をコピーしてください</translation>
+    </message>
+    <message>
+      <source>Convert Comment to Annotation</source>
+      <translation>コメントを注釈に変換</translation>
+    </message>
+    <message>
+      <source>this element has no comment</source>
+      <translation>この要素にはコメントがありません</translation>
     </message>
     <message>
       <source>Tag the selected elements</source>
       <translation>選択した要素にタグを付ける</translation>
     </message>
     <message>
-      <source>Move to parent level</source>
-      <translation>親レベルに移動</translation>
-    </message>
-    <message>
-      <source>Tag this element</source>
-      <translation>この要素にタグを付ける</translation>
-    </message>
-    <message>
-      <source>Properties</source>
-      <translation>プロパティ</translation>
-    </message>
-    <message>
-      <source>Focus on Dependency</source>
-      <translation>依存関係にフォーカス</translation>
-    </message>
-    <message>
-      <source>Convert comment to annotation</source>
-      <translation>コメントを注釈に変換</translation>
-    </message>
-    <message>
-      <source>Cut hierarchy</source>
-      <translation>階層を切り取り</translation>
-    </message>
-    <message>
-      <source>Copy hierarchy</source>
-      <translation>階層をコピー</translation>
-    </message>
-    <message>
-      <source>Dissolve hierarchy (keep contents)</source>
-      <translation>階層を解除（内容を保持）</translation>
-    </message>
-    <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>階層とその内容を削除</translation>
+      <source>Align</source>
+      <translation>整列</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
       <translation>色 &amp;&amp; フォント…</translation>
     </message>
     <message>
-      <source>Add routing point here…</source>
-      <translation>ここに経由点を追加…</translation>
+      <source>Show its style in the Inspector</source>
+      <translation>スタイルをインスペクターに表示します</translation>
+    </message>
+    <message>
+      <source>copy an element or an annotation first</source>
+      <translation>先に要素または注釈をコピーしてください</translation>
+    </message>
+    <message>
+      <source>Paste at the pointer</source>
+      <translation>ポインターの位置に貼り付けます</translation>
+    </message>
+    <message>
+      <source>Fit All</source>
+      <translation>全体を合わせる</translation>
+    </message>
+    <message>
+      <source>New Hierarchy…</source>
+      <translation>新しい階層…</translation>
+    </message>
+    <message>
+      <source>Delete Routing Point</source>
+      <translation>経路点を削除</translation>
+    </message>
+    <message>
+      <source>Parent Level</source>
+      <translation>親レベル</translation>
+    </message>
+    <message>
+      <source>Open Hierarchy</source>
+      <translation>階層を開く</translation>
+    </message>
+    <message>
+      <source>Properties</source>
+      <translation>プロパティ</translation>
+    </message>
+    <message>
+      <source>Show it in the Inspector</source>
+      <translation>インスペクターに表示します</translation>
+    </message>
+    <message>
+      <source>Focus on Dependency</source>
+      <translation>依存関係にフォーカス</translation>
+    </message>
+    <message>
+      <source>Dissolve Hierarchy (keep contents)</source>
+      <translation>階層を解除（内容は保持）</translation>
+    </message>
+    <message>
+      <source>select three or more items</source>
+      <translation>3 つ以上の項目を選択してください</translation>
+    </message>
+    <message>
+      <source>Add Routing Point</source>
+      <translation>経路点を追加</translation>
+    </message>
+    <message>
+      <source>Add a bend that you can drag</source>
+      <translation>ドラッグできる折れ点を追加します</translation>
     </message>
     <message>
       <source>Edit Text…</source>
@@ -4951,6 +4959,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Ctrl-click or Shift-click to pick several; Ctrl+A selects all.</source>
       <translation>Ctrl+クリックまたは Shift+クリックで複数選択できます。Ctrl+A ですべて選択します。</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>すべて選択</translation>
     </message>
     <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
@@ -5821,6 +5833,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>パネルをリセット</translation>
     </message>
     <message>
+      <source>it is already there</source>
+      <translation>すでにそこにあります</translation>
+    </message>
+    <message>
       <source>Float Window</source>
       <translation>ウィンドウをフロート</translation>
     </message>
@@ -6473,6 +6489,34 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>ライブ状態を確認するには故障影響ビューを開いてください。</translation>
     </message>
     <message>
+      <source>Filter…</source>
+      <translation>フィルター…</translation>
+    </message>
+    <message>
+      <source>Filter the failure effects</source>
+      <translation>故障の影響をフィルター</translation>
+    </message>
+    <message>
+      <source>Show only the rows with this text in the name, state, hierarchy or detail</source>
+      <translation>名前、状態、階層、詳細にこのテキストを含む行だけを表示します</translation>
+    </message>
+    <message>
+      <source>By hierarchy</source>
+      <translation>階層別</translation>
+    </message>
+    <message>
+      <source>By what happened</source>
+      <translation>発生内容別</translation>
+    </message>
+    <message>
+      <source>Group the rows by</source>
+      <translation>行のグループ化</translation>
+    </message>
+    <message>
+      <source>By hierarchy: each hierarchy with its own state, then what has failed inside it. By what happened: all failures, then all effects</source>
+      <translation>階層別：各階層の状態と、その中で故障したもの。発生内容別：すべての故障、次にすべての影響</translation>
+    </message>
+    <message>
       <source>Copy selected</source>
       <translation>選択項目をコピー</translation>
     </message>
@@ -6485,8 +6529,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>すべてコピー</translation>
     </message>
     <message>
-      <source>Copy the whole Failure Effects table as tab-separated text</source>
-      <translation>故障影響の表全体をタブ区切りテキストとしてコピーします</translation>
+      <source>Copy every row shown as tab-separated text</source>
+      <translation>表示中のすべての行をタブ区切りテキストとしてコピーします</translation>
     </message>
     <message>
       <source>Copy summary</source>
@@ -6501,6 +6545,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>システム</translation>
     </message>
     <message>
+      <source>CAPACITY</source>
+      <translation>容量</translation>
+    </message>
+    <message>
       <source>FAILURES</source>
       <translation>故障</translation>
     </message>
@@ -6509,8 +6557,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>影響</translation>
     </message>
     <message>
-      <source>CAPACITY</source>
-      <translation>容量</translation>
+      <source>FAILURES AND EFFECTS</source>
+      <translation>故障と影響</translation>
+    </message>
+    <message>
+      <source>Top level</source>
+      <translation>最上位レベル</translation>
     </message>
     <message>
       <source>Category</source>
@@ -6523,6 +6575,38 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Left Failure Effects View</source>
       <translation>故障影響ビューを閉じました</translation>
+    </message>
+    <message>
+      <source>this model has no phases</source>
+      <translation>このモデルにはフェーズがありません</translation>
+    </message>
+    <message>
+      <source>Clear the failures of this phase</source>
+      <translation>このフェーズの故障を消去します</translation>
+    </message>
+    <message>
+      <source>Everything operating, in every phase</source>
+      <translation>すべてのフェーズで、すべて稼働中にします</translation>
+    </message>
+    <message>
+      <source>Status…</source>
+      <translation>状態…</translation>
+    </message>
+    <message>
+      <source>Write to Log</source>
+      <translation>ログに書き込む</translation>
+    </message>
+    <message>
+      <source>open a log first, with Log on the Debug tab</source>
+      <translation>先に「デバッグ」タブの「ログ」でログを開いてください</translation>
+    </message>
+    <message>
+      <source>Zoom to Selection</source>
+      <translation>選択範囲に合わせて拡大</translation>
+    </message>
+    <message>
+      <source>select an element first</source>
+      <translation>先に要素を選択してください</translation>
     </message>
     <message>
       <source>Open Interactive Log</source>
@@ -6545,16 +6629,16 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>故障影響：先に実行を停止してください</translation>
     </message>
     <message>
+      <source>this is the top level</source>
+      <translation>ここは最上位レベルです</translation>
+    </message>
+    <message>
       <source>Failure Effects: open Failure Effects View first</source>
       <translation>故障影響：先に故障影響ビューを開いてください</translation>
     </message>
     <message>
       <source>System Status Summary</source>
       <translation>システム状態概要</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>ログに書き込む</translation>
     </message>
     <message>
       <source>Interactive Log: open Failure Effects View first</source>
@@ -8223,6 +8307,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>モデルとともに保存される自由記述のコメント（部品番号、データソースなど）。Markdown に対応しており、コメントをキャンバスの注釈として表示するときにレンダリングされます。入力を止めるか入力欄から離れると確定します。</translation>
     </message>
     <message>
+      <source>Convert comment to annotation</source>
+      <translation>コメントを注釈に変換</translation>
+    </message>
+    <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
       <translation>このコメントから、キャンバス上の要素の隣に Markdown テキスト注釈を作成します</translation>
     </message>
@@ -8811,10 +8899,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>タグの色 オフ</translation>
     </message>
     <message>
-      <source>That element could not be found on the canvas</source>
-      <translation>その要素はキャンバス上で見つかりませんでした</translation>
-    </message>
-    <message>
       <source>Select an annotation first — the z-order commands only apply to canvas annotations</source>
       <translation>先に注釈を選択してください — Z オーダーのコマンドはキャンバスの注釈にのみ適用されます</translation>
     </message>
@@ -9037,10 +9121,6 @@ Continue?</source>
     <message>
       <source>Separate Random Streams</source>
       <translation>乱数ストリームを分離</translation>
-    </message>
-    <message>
-      <source>Paste Special</source>
-      <translation>形式を選択して貼り付け</translation>
     </message>
     <message>
       <source>Paste</source>
@@ -10453,6 +10533,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>This run started on one core and keeps to it.</source>
       <translation>この実行は 1 コアで開始され、そのまま続きます。</translation>
+    </message>
+    <message>
+      <source>this row names no element</source>
+      <translation>この行は要素を示していません</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -14465,10 +14549,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>The answer</source>
       <translation>結論</translation>
-    </message>
-    <message>
-      <source>By hierarchy</source>
-      <translation>階層別</translation>
     </message>
     <message>
       <source>Over time</source>
@@ -18977,6 +19057,10 @@ phase</source>
       <translation>選択範囲を行または列に複製します</translation>
     </message>
     <message>
+      <source>Paste Special…</source>
+      <translation>形式を選択して貼り付け…</translation>
+    </message>
+    <message>
       <source>Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)</source>
       <translation>コピーした要素の選択した部分（故障、修復、予備品、PM、コスト、タグ、コメントなど）を、選択した要素にコピーします (Ctrl+Shift+V)</translation>
     </message>
@@ -19577,6 +19661,10 @@ phase</source>
       <translation>結果パネルを、サイズ変更可能な独立したウィンドウとして開きます</translation>
     </message>
     <message>
+      <source>Snap to Grid</source>
+      <translation>グリッドにスナップ</translation>
+    </message>
+    <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
       <translation>ドラッグまたは配置した項目をグリッドに合わせます（新しい作業のみ。開いたファイルは再配置されません）</translation>
     </message>
@@ -19767,14 +19855,6 @@ phase</source>
     <message>
       <source>Annotate</source>
       <translation>注釈</translation>
-    </message>
-    <message>
-      <source>Order</source>
-      <translation>順序</translation>
-    </message>
-    <message>
-      <source>Align</source>
-      <translation>整列</translation>
     </message>
     <message>
       <source>Reliability Data</source>
@@ -20531,6 +20611,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>予備品の購入コスト</translation>
     </message>
     <message>
+      <source>Sweeps and comparisons</source>
+      <translation>スイープと比較</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>スイープする数値を選択してください。</translation>
     </message>
@@ -20871,10 +20955,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>1 level down</source>
       <translation>1 レベル下</translation>
-    </message>
-    <message>
-      <source>Top level</source>
-      <translation>最上位レベル</translation>
     </message>
     <message>
       <source>Probability band</source>
@@ -21409,12 +21489,28 @@ Saved in the model; the simulation does not change.</source>
       <translation>注釈を編集</translation>
     </message>
     <message>
+      <source>Edit comment</source>
+      <translation>コメントを編集</translation>
+    </message>
+    <message>
+      <source>Add annotation</source>
+      <translation>注釈を追加</translation>
+    </message>
+    <message>
+      <source>Delete annotation</source>
+      <translation>注釈を削除</translation>
+    </message>
+    <message>
       <source>Duplicate elements</source>
       <translation>要素を複製</translation>
     </message>
     <message>
       <source>Paste special</source>
       <translation>形式を選択して貼り付け</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>階層とその内容を削除</translation>
     </message>
     <message>
       <source>Paste elements</source>
@@ -21461,12 +21557,96 @@ Saved in the model; the simulation does not change.</source>
       <translation>コピーを率にリンク</translation>
     </message>
     <message>
+      <source>Edit block cost</source>
+      <translation>ブロックのコストを編集</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>ライブラリから更新</translation>
     </message>
     <message>
+      <source>Change random stream</source>
+      <translation>乱数ストリームを変更</translation>
+    </message>
+    <message>
+      <source>Move elements</source>
+      <translation>要素を移動</translation>
+    </message>
+    <message>
+      <source>Insert element on link</source>
+      <translation>リンク上に要素を挿入</translation>
+    </message>
+    <message>
       <source>Reset dependent elements to independent</source>
       <translation>依存要素を独立にリセット</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy</source>
+      <translation>階層を解除</translation>
+    </message>
+    <message>
+      <source>Move into hierarchy</source>
+      <translation>階層の中へ移動</translation>
+    </message>
+    <message>
+      <source>Display settings</source>
+      <translation>表示設定</translation>
+    </message>
+    <message>
+      <source>Move out of hierarchy</source>
+      <translation>階層の外へ移動</translation>
+    </message>
+    <message>
+      <source>Collapse into hierarchy</source>
+      <translation>階層にまとめる</translation>
+    </message>
+    <message>
+      <source>Add routing point</source>
+      <translation>経路点を追加</translation>
+    </message>
+    <message>
+      <source>Remove routing point</source>
+      <translation>経路点を削除</translation>
+    </message>
+    <message>
+      <source>Add row</source>
+      <translation>行を追加</translation>
+    </message>
+    <message>
+      <source>Delete row</source>
+      <translation>行を削除</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>左揃え</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>右揃え</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>上揃え</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>下揃え</translation>
+    </message>
+    <message>
+      <source>Centre Horizontally</source>
+      <translation>左右中央揃え</translation>
+    </message>
+    <message>
+      <source>Centre Vertically</source>
+      <translation>上下中央揃え</translation>
+    </message>
+    <message>
+      <source>Distribute Horizontally</source>
+      <translation>左右に等間隔で配置</translation>
+    </message>
+    <message>
+      <source>Distribute Vertically</source>
+      <translation>上下に等間隔で配置</translation>
     </message>
     <message>
       <source>Growth/decay type</source>
@@ -21541,10 +21721,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>この階層の出力はカットされています（故障影響）</translation>
     </message>
     <message>
-      <source>Move to hierarchy</source>
-      <translation>階層へ移動</translation>
-    </message>
-    <message>
       <source>New hierarchy</source>
       <translation>新しい階層</translation>
     </message>
@@ -21567,10 +21743,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Delete mode: click elements to remove them; right-click or Esc to exit</source>
       <translation>削除モード：要素をクリックすると削除します。右クリックまたは Esc で終了します</translation>
-    </message>
-    <message>
-      <source>Move into hierarchy</source>
-      <translation>階層の中へ移動</translation>
     </message>
     <message>
       <source>Failure Effects only targets blocks — click a block</source>
@@ -21765,60 +21937,56 @@ Saved in the model; the simulation does not change.</source>
       <translation>このリンクの供給先のフローは記録されていません：フローは容量ノードで記録されます。</translation>
     </message>
     <message>
-      <source>Distribute</source>
-      <translation>等間隔に配置</translation>
+      <source>the Start and End nodes cannot be copied or deleted</source>
+      <translation>開始ノードと終了ノードはコピーも削除もできません</translation>
     </message>
     <message>
-      <source>Remove Links from selected</source>
-      <translation>選択要素のリンクを削除</translation>
-    </message>
-    <message>
-      <source>Delete annotation</source>
-      <translation>注釈を削除</translation>
-    </message>
-    <message>
-      <source>Top</source>
-      <translation>上</translation>
-    </message>
-    <message>
-      <source>Bottom</source>
-      <translation>下</translation>
-    </message>
-    <message>
-      <source>Centre horizontally</source>
-      <translation>左右中央揃え</translation>
-    </message>
-    <message>
-      <source>Centre vertically</source>
-      <translation>上下中央揃え</translation>
-    </message>
-    <message>
-      <source>Cannot add a routing point on that link</source>
-      <translation>そのリンクには経由点を追加できません</translation>
-    </message>
-    <message>
-      <source>Routing point added</source>
-      <translation>経由点を追加しました</translation>
-    </message>
-    <message>
-      <source>Hierarchy copied — Paste here on the canvas to duplicate</source>
-      <translation>階層をコピーしました — 複製するにはこのキャンバスに貼り付けてください</translation>
-    </message>
-    <message>
-      <source>Hierarchy cut — Paste to recreate it</source>
-      <translation>階層を切り取りました — 貼り付けると再作成されます</translation>
+      <source>Delete the selection, and everything inside its hierarchies</source>
+      <translation>選択範囲と、その階層内のすべてを削除します</translation>
     </message>
     <message>
       <source>Opening Colours &amp; Font for this annotation in the Inspector</source>
       <translation>この注釈の「色とフォント」をインスペクタで開いています</translation>
     </message>
     <message>
+      <source>Paste Tags (add)</source>
+      <translation>タグを貼り付け（追加）</translation>
+    </message>
+    <message>
+      <source>Paste Comment</source>
+      <translation>コメントを貼り付け</translation>
+    </message>
+    <message>
+      <source>Paste Failure and Repair</source>
+      <translation>故障と修復を貼り付け</translation>
+    </message>
+    <message>
+      <source>Routing point added</source>
+      <translation>経由点を追加しました</translation>
+    </message>
+    <message>
+      <source>Cannot add a routing point on that link</source>
+      <translation>そのリンクには経由点を追加できません</translation>
+    </message>
+    <message>
       <source>Comment</source>
       <translation>コメント</translation>
     </message>
     <message>
+      <source>it is already in front of the others</source>
+      <translation>すでにほかの注釈の前面にあります</translation>
+    </message>
+    <message>
+      <source>it is already behind the others</source>
+      <translation>すでにほかの注釈の背面にあります</translation>
+    </message>
+    <message>
       <source>Dependency pick cancelled — level changed</source>
       <translation>依存先の選択をキャンセルしました — レベルが変わりました</translation>
+    </message>
+    <message>
+      <source>Distribute</source>
+      <translation>等間隔に配置</translation>
     </message>
     <message>
       <source>Nudge</source>
@@ -22353,6 +22521,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>劣化したノード</translation>
     </message>
     <message>
+      <source>Failures</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Effects</source>
+      <translation>影響</translation>
+    </message>
+    <message>
       <source>Copied the table</source>
       <translation>表をコピーしました</translation>
     </message>
@@ -22361,16 +22537,12 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>概要をコピーしました</translation>
     </message>
     <message>
+      <source>Nothing has failed</source>
+      <translation>故障はありません</translation>
+    </message>
+    <message>
       <source>Only shown when the developer option is enabled</source>
       <translation>開発者オプションが有効な場合のみ表示されます</translation>
-    </message>
-    <message>
-      <source>Failures</source>
-      <translation>故障</translation>
-    </message>
-    <message>
-      <source>Effects</source>
-      <translation>影響</translation>
     </message>
     <message>
       <source>Not analysed</source>
@@ -22391,18 +22563,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Failure Effects View — click a block to fail or restore it</source>
       <translation>故障影響ビュー — ブロックをクリックすると故障または復旧させます</translation>
-    </message>
-    <message>
-      <source>Display Failure Effects…</source>
-      <translation>故障影響を表示…</translation>
-    </message>
-    <message>
-      <source>Refresh Phase</source>
-      <translation>フェーズを更新</translation>
-    </message>
-    <message>
-      <source>Refresh All</source>
-      <translation>すべて更新</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -22491,6 +22651,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Hierarchies to compare</source>
       <translation>比較する階層</translation>
+    </message>
+    <message>
+      <source>Top</source>
+      <translation>上</translation>
+    </message>
+    <message>
+      <source>Bottom</source>
+      <translation>下</translation>
     </message>
     <message>
       <source>Import data tables</source>
@@ -23273,6 +23441,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>部品タイプ</translation>
     </message>
     <message>
+      <source>Edit rates</source>
+      <translation>レートを編集</translation>
+    </message>
+    <message>
       <source>Rates — Use a Saved Rate</source>
       <translation>率 — 保存済みの率を使用</translation>
     </message>
@@ -23287,6 +23459,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Replace links with their current values</source>
       <translation>リンクを現在の値に置き換える</translation>
+    </message>
+    <message>
+      <source>File path</source>
+      <translation>ファイルパス</translation>
     </message>
     <message>
       <source>Folder path</source>
@@ -23567,38 +23743,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Triggers — schedules Preventive Maintenance (PM)</source>
       <translation>トリガー — 予防保全 (PM) のスケジュール</translation>
-    </message>
-    <message>
-      <source>Align Left</source>
-      <translation>左揃え</translation>
-    </message>
-    <message>
-      <source>Align Right</source>
-      <translation>右揃え</translation>
-    </message>
-    <message>
-      <source>Align Top</source>
-      <translation>上揃え</translation>
-    </message>
-    <message>
-      <source>Align Bottom</source>
-      <translation>下揃え</translation>
-    </message>
-    <message>
-      <source>Centre Horizontally</source>
-      <translation>左右中央揃え</translation>
-    </message>
-    <message>
-      <source>Centre Vertically</source>
-      <translation>上下中央揃え</translation>
-    </message>
-    <message>
-      <source>Distribute Horizontally</source>
-      <translation>左右に等間隔で配置</translation>
-    </message>
-    <message>
-      <source>Distribute Vertically</source>
-      <translation>上下に等間隔で配置</translation>
     </message>
     <message>
       <source>Choose which panels the left dock shows, or collapse it to a strip</source>
@@ -25537,8 +25681,16 @@ Saved in the model; the simulation does not change.</source>
       <translation>比較：上位 %1 件</translation>
     </message>
     <message>
+      <source>Axis from: %1 %</source>
+      <translation>軸の開始: %1 %</translation>
+    </message>
+    <message>
       <source>Target: %1 %</source>
       <translation>目標：%1 %</translation>
+    </message>
+    <message>
+      <source>Capacity target: %1 %</source>
+      <translation>容量目標: %1 %</translation>
     </message>
     <message>
       <source>%1 levels down</source>
@@ -25853,6 +26005,34 @@ Delete anyway?</source>
       <translation>%1 個の注釈を削除しました</translation>
     </message>
     <message>
+      <source>Rename %1</source>
+      <translation>%1 の名前を変更</translation>
+    </message>
+    <message>
+      <source>Edit %1</source>
+      <translation>%1を編集</translation>
+    </message>
+    <message>
+      <source>Change %1 distribution</source>
+      <translation>%1 の分布を変更</translation>
+    </message>
+    <message>
+      <source>Add %1</source>
+      <translation>%1 を追加</translation>
+    </message>
+    <message>
+      <source>Edit %1.%2</source>
+      <translation>%1.%2 を編集</translation>
+    </message>
+    <message>
+      <source>Edit system %1</source>
+      <translation>システムの %1 を編集</translation>
+    </message>
+    <message>
+      <source>Set phasing (%1)</source>
+      <translation>フェーズ設定 (%1)</translation>
+    </message>
+    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT 分布</translation>
     </message>
@@ -25887,10 +26067,6 @@ Delete anyway?</source>
     <message>
       <source>Moved %1 element(s) into %2</source>
       <translation>%1 個の要素を %2 に移動しました</translation>
-    </message>
-    <message>
-      <source>Hierarchies can nest %1 deep</source>
-      <translation>階層は %1 レベルまで入れ子にできます</translation>
     </message>
     <message>
       <source>Pictures (%1);;All files (*)</source>
@@ -26103,24 +26279,20 @@ Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>フロー=%1</translation>
     </message>
     <message>
-      <source>Delete %1 selected</source>
-      <translation>選択した %1 個を削除</translation>
-    </message>
-    <message>
-      <source>Delete %1</source>
-      <translation>%1を削除</translation>
-    </message>
-    <message>
       <source>Set as Default for New %1</source>
       <translation>新しい%1の既定に設定</translation>
     </message>
     <message>
-      <source>Reset %1 Default to Factory</source>
-      <translation>%1の既定を初期設定に戻す</translation>
+      <source>Hierarchies can nest %1 deep</source>
+      <translation>階層は %1 レベルまで入れ子にできます</translation>
     </message>
     <message>
-      <source>Delete %1 annotations</source>
-      <translation>%1 個の注釈を削除</translation>
+      <source>Delete the %1 selected items</source>
+      <translation>選択した %1 項目を削除します</translation>
+    </message>
+    <message>
+      <source>Reset %1 Default to Factory</source>
+      <translation>%1の既定を初期設定に戻す</translation>
     </message>
     <message>
       <source>Opening %1…</source>
@@ -26927,6 +27099,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1 を開きました</translation>
     </message>
     <message>
+      <source>%1 — RAPTOR Studio Help</source>
+      <translation>%1 — RAPTOR Studio ヘルプ</translation>
+    </message>
+    <message>
       <source>Import Data Table — %1</source>
       <translation>データテーブルをインポート — %1</translation>
     </message>
@@ -27335,10 +27511,6 @@ Residual risk:
       <translation>モデル内に%1「%2」が見つかりませんでした</translation>
     </message>
     <message>
-      <source>Couldn't find %1 id %2 on the canvas</source>
-      <translation>キャンバス上に ID %2 の%1が見つかりませんでした</translation>
-    </message>
-    <message>
       <source>Run is unavailable: %1</source>
       <translation>実行できません：%1</translation>
     </message>
@@ -27641,10 +27813,6 @@ Fix it (double-click the cell) and Apply again.</source>
     <message>
       <source>%1 — Details</source>
       <translation>%1 — 詳細</translation>
-    </message>
-    <message>
-      <source>Edit %1</source>
-      <translation>%1を編集</translation>
     </message>
     <message>
       <source>%1 fires after a random wait (%2).</source>
@@ -28247,6 +28415,10 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 matches across %2 levels; the first is shown. Data ▸ Tags applies to all of them.</source>
       <translation>%2 レベルで %1 件一致。最初のものを表示しています。「データ ▸ タグ」はすべてに適用されます。</translation>
+    </message>
+    <message>
+      <source>Couldn't find %1 id %2 on the canvas</source>
+      <translation>キャンバス上に ID %2 の%1が見つかりませんでした</translation>
     </message>
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>

@@ -45,22 +45,21 @@ def _inspector_rows(win):
     return win._fev_inspector._rows
 
 
+def _by_what_happened(win):
+    win._fev_inspector._group.setCurrentIndex(1)
+
+
 def test_the_fev_inspector_shows_the_structured_state(win):
     win._fev_view_action.setChecked(True)
+    _by_what_happened(win)
     assert win._fev_inspector_dock.isVisible()
     rows = _inspector_rows(win)
-    assert rows[0] == ("SYSTEM", "", "", "")
-    assert any(category == "System" and element == "Phase"
-               and state == "1 of 5"
-               for category, element, state, _detail in rows)
+    titles = [row.element for row in rows if row.heading]
+    assert titles == ["SYSTEM", "FAILURES", "EFFECTS", "CAPACITY"]
+    assert any(row[:3] == ("System", "Phase", "1 of 5") for row in rows)
     win._on_fev_phase_next()
     rows = _inspector_rows(win)
-    assert any(category == "System" and element == "Phase"
-               and state == "2 of 5"
-               for category, element, state, _detail in rows)
-    assert ("FAILURES", "", "", "") in rows
-    assert ("EFFECTS", "", "", "") in rows
-    assert ("CAPACITY", "", "", "") in rows
+    assert any(row[:3] == ("System", "Phase", "2 of 5") for row in rows)
     # Category is in the copied text only: the section rows say it, and
     # its column cut every Detail short in a 340 px panel.
     table = win._fev_inspector._table
@@ -73,22 +72,21 @@ def test_the_fev_inspector_shows_the_structured_state(win):
     # effects/capacity sections follow the new state.
     win._on_fev_target_clicked(_id(win, "Thermal"), "click")
     rows = _inspector_rows(win)
-    assert any(category == "Failed components" and element == "Thermal"
-               and state == "Repairing"
-               for category, element, state, _detail in rows)
-    assert any(category.endswith(("components", "failures"))
-               and element == "Attitude"
-               for category, element, _state, _detail in rows)
+    assert any(row[:3] == ("Failed components", "Thermal", "Repairing")
+               for row in rows)
+    assert any(row.category.endswith(("components", "failures"))
+               and row.element == "Attitude" for row in rows)
 
 
 def test_the_fev_inspector_copy_buttons_copy_tsv_and_the_summary(win):
     from PySide6.QtWidgets import QApplication
 
     win._fev_view_action.setChecked(True)
+    _by_what_happened(win)
     inspector = win._fev_inspector
     inspector.copy_all()
     copied = QApplication.clipboard().text()
-    assert copied.startswith("Category\tElement\tState\tDetail")
+    assert copied.startswith("Category\tElement\tState\tHierarchy\tDetail")
     assert "SYSTEM" in copied and "FAILURES" in copied
 
     row = next(i for i, values in enumerate(_inspector_rows(win))
@@ -96,7 +94,7 @@ def test_the_fev_inspector_copy_buttons_copy_tsv_and_the_summary(win):
     inspector._table.selectRow(row)
     inspector.copy_selected()
     selected = QApplication.clipboard().text()
-    assert selected.startswith("Category\tElement\tState\tDetail")
+    assert selected.startswith("Category\tElement\tState\tHierarchy\tDetail")
     assert "System\tStatus\t" in selected
     assert "FAILURES" not in selected
 
@@ -144,6 +142,85 @@ def test_go_to_element_enters_the_hierarchy_and_selects_the_block(win):
     assert block.id in view._block_items
     assert any(getattr(item, "_block_id", None) == block.id
                for item in view._scene.selectedItems())
+
+
+def test_go_to_element_from_the_panel_makes_the_element_glow(win):
+    win._fev_view_action.setChecked(True)
+    block = win._fev.block_by_name("SolarP_500W")
+    win._fev_inspector._go_to(("block", block.id))
+    assert win._diagram_dock.view.highlight == ("block", block.id, None)
+
+
+def _solar_farm(win, *failed):
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("new_docs/models/SolarFarm1.rbds"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    for name in failed:
+        win._on_fev_target_clicked(_id(win, name), "click")
+    return win._fev_inspector
+
+
+def test_the_rows_are_grouped_by_hierarchy_in_natural_order(win):
+    """#891: each hierarchy with its own state, then what is wrong in it."""
+    panel = _solar_farm(win, "Inverter_10", "Comb_07_02", "Comb_07_01")
+    headings = [(r.element, r.state, r.locator and r.locator[0])
+                for r in panel._rows if r.heading]
+    assert headings[0] == ("SYSTEM", "", None)
+    assert headings[-1] == ("CAPACITY", "", None)
+    assert ("Station_07", "Degraded", "hier") in headings
+    assert headings.index(("Station_07", "Degraded", "hier")) < \
+        headings.index(("Station_10", "Down", "hier"))
+    at = next(i for i, r in enumerate(panel._rows) if r.element == "Station_07")
+    assert [r.element for r in panel._rows[at + 1:at + 3]] == \
+        ["Comb_07_01", "Comb_07_02"]
+    assert panel._rows[at + 1].where == "Station_07"
+    assert panel._table.isColumnHidden(3)        # the headings say it
+
+    panel._group.setCurrentIndex(1)
+    assert not panel._table.isColumnHidden(3)
+    failed = [(r.element, r.where) for r in panel._rows
+              if r.category == "Failed components"]
+    assert failed == [("Comb_07_01", "Station_07"), ("Comb_07_02", "Station_07"),
+                      ("Inverter_10", "Station_10")]
+
+
+def test_the_choice_of_groups_is_remembered(win):
+    from raptor.gui.ui.fev_inspector import FevInspectorDock
+    win._fev_inspector._group.setCurrentIndex(1)
+    assert FevInspectorDock()._group.currentData() is False
+    win._fev_inspector._group.setCurrentIndex(0)
+    assert FevInspectorDock()._group.currentData() is True
+
+
+def test_the_filter_keeps_the_headings_of_what_it_shows(win):
+    from PySide6.QtWidgets import QApplication
+    panel = _solar_farm(win, "Comb_07_01", "Inverter_10")
+    panel._filter.setText("station_07 repairing")
+    shown = [r.element for i, r in enumerate(panel._rows)
+             if not panel._table.isRowHidden(i)]
+    assert shown == ["Station_07", "Comb_07_01"]
+    assert panel._filter_note.text().startswith("1 of ")
+    panel.copy_all()                 # the rows shown, as the button says
+    copied = QApplication.clipboard().text()
+    assert "Comb_07_01" in copied and "Inverter_10" not in copied
+    # a click on the canvas fills the table again: the filter still holds
+    win._on_fev_target_clicked(_id(win, "Comb_07_02"), "click")
+    shown = [r.element for i, r in enumerate(panel._rows)
+             if not panel._table.isRowHidden(i)]
+    assert shown == ["Station_07", "Comb_07_01", "Comb_07_02"]
+    panel._filter.clear()
+    assert not any(panel._table.isRowHidden(i) for i in range(len(panel._rows)))
+
+
+def test_a_model_with_no_hierarchy_offers_no_grouping_by_it(win):
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("tests/golden/TwoBlockRedundancy/input.rbd"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    panel = win._fev_inspector
+    assert panel._group.isHidden() and panel._table.isColumnHidden(3)
+    assert "FAILURES" in [r.element for r in panel._rows]
 
 
 def test_the_view_panels_toggle_controls_the_fev_inspector(win):
@@ -346,16 +423,16 @@ def test_right_click_in_failure_effects_view_shows_the_originals_menu(win, monke
     view.fev_menu_requested.emit(None)
     assert len(shown) == 1
     menu = shown[0]
-    items = {a.text(): a.isEnabled() for a in menu.actions()}
-    assert list(items) == ["Write to Log", "Display Failure Effects…", "Refresh Phase", "Refresh All", "Home", "Up",
-                           "Center-zoom", "Breakpoints"]
+    items = {a.text(): a.isEnabled() for a in menu.actions() if a.text()}
+    assert list(items) == ["Clear Failures", "Reset All", "Status…", "Write to Log", "Home", "Up",
+                           "Zoom to Selection", "Breakpoints"]
     # no log open, a phased model, at the top level
-    assert items["Write to Log"] is False and items["Refresh Phase"] is True
+    assert items["Write to Log"] is False and items["Clear Failures"] is True
     assert items["Home"] is False and items["Up"] is False
     # an entry does what the ribbon's does
     win._on_fev_phase_next()
     assert win._fev.phase_number == 2
-    next(a for a in menu.actions() if a.text() == "Refresh All").trigger()
+    menu.run(next(a for a in menu.actions() if a.text() == "Reset All"))
     assert win._fev.phase_number == 1
 
 

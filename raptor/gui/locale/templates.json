@@ -430,6 +430,9 @@
 "%1 · no clear change": [],
 "%1 — %2 · click to change": [],
 "%1 — Details": [],
+"%1 — RAPTOR Studio Help": [
+201
+],
 "%1 — inside hierarchy %2": [],
 "%1 — phase %2: k %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
 "%1 — phase %2: value %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
@@ -541,6 +544,9 @@
 "AWB project saved: %1": [],
 "About %1 runs would give ± %2.": [],
 "Active phase: %1 (phase %2 of %3)": [],
+"Add %1": [
+201
+],
 "Add %1 blocks": [],
 "Add %1 in parallel": [],
 "Add %1 in parallel with %2 %3 — %4": [
@@ -624,6 +630,7 @@
 "Availability is %1 but only %2 of the capacity is delivered.": [],
 "Availability is %1 but only %2 of the capacity is delivered; %3 loses the most.": [],
 "Availability is %1 ± %2 points (95 %), so the downtime is known only to within ± %3 of itself.": [],
+"Axis from: %1 %": [],
 "Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.": [],
 "Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)": [],
 "Bigger than the run-to-run spread (± %1 at 95 %): the change between the runs, not chance.": [],
@@ -666,7 +673,9 @@
 -1,
 -2
 ],
+"Capacity target: %1 %": [],
 "Capacity — %1: usage %2%%3 → %4\n(bands: Green < 70%, Yellow < 90%, Red ≥ 90%)": [],
+"Change %1 distribution": [],
 "Change %1 rows": [],
 "Check %1 (%2) failed: %3: %4": [
 202
@@ -752,12 +761,8 @@
 "Current system status (live): %1 — %2\nGreen = fully working · Yellow = degraded · Red = fully down · Done = life exhausted": [
 201
 ],
-"Delete %1": [
-201
-],
 "Delete %1 annotation(s)": [],
-"Delete %1 annotations": [],
-"Delete %1 selected": [],
+"Delete the %1 selected items": [],
 "Deleted %1 annotation(s)": [],
 "Deleted %1 annotation(s) and the selected elements": [],
 "Deleted rate %1: %2 link replaced with its current value.": [],
@@ -793,13 +798,17 @@
 201
 ],
 "Early terminate failed:\n\n%1": [],
-"Edit %1": [],
+"Edit %1": [
+201
+],
 "Edit %1 %2s": [
 202
 ],
 "Edit %1 blocks": [],
+"Edit %1.%2": [],
 "Edit flow %1": [],
 "Edit switchover %1": [],
+"Edit system %1": [],
 "End_Of_Run Report for %1  %2": [],
 "Enter data… (%1)": [
 201
@@ -1121,6 +1130,9 @@
 "Reloaded %1 library file(s).": [],
 "Remove %1 from the library": [],
 "Removed %1 link(s)": [],
+"Rename %1": [
+201
+],
 "Rename mode for %1": [
 201
 ],
@@ -1205,6 +1217,9 @@
 201
 ],
 "Set as Default for New %1": [
+201
+],
+"Set phasing (%1)": [
 201
 ],
 "Set runs to %1": [],

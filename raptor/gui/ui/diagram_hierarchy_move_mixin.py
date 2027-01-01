@@ -203,37 +203,6 @@ class HierarchyMoveMixin(_Base):
                 moves.append(("event", eid, None, None))
         return moves
 
-    def _hier_move_submenu(self, menu):
-        """'Move to hierarchy' submenu: one action per hierarchy oval on
-        the current level -- Raptor 7's drag-into-oval transport
-        (`_reparent_into`) driven from a menu, so a selected group can be
-        moved into a hierarchy without a drag.
-
-        "New hierarchy…" comes first: wrapping a group in a fresh
-        hierarchy is the common case, and it used to mean Collapse
-        Selection (a different command, with its own boundary rules) or
-        Add Hierarchy, then move the selection in. None when this level
-        has no hierarchies to move into AND a new one cannot be made."""
-        moves = self._selected_moves()
-        if not moves:
-            return None
-        sub = menu.addMenu("Move to hierarchy")
-        from raptor.core.input_rules import MAX_HIERARCHY_DEPTH
-        at_limit = self._current_depth() >= MAX_HIERARCHY_DEPTH
-        new_act = sub.addAction("New hierarchy…",
-                                self._new_hierarchy_for_selection)
-        new_act.setEnabled(not at_limit)
-        if at_limit:
-            new_act.setToolTip(
-                f"Hierarchies can nest {MAX_HIERARCHY_DEPTH} deep")
-        if getattr(self, "hiers", None):
-            sub.addSeparator()
-        for hid in sorted(self.hiers):
-            h = self.hiers[hid]
-            sub.addAction(h.name,
-                          lambda hid2=hid: self._reparent_selection_into(hid2))
-        return sub
-
     def _new_hierarchy_for_selection(self) -> int:
         """Create a hierarchy at the selection's centre and move the
         selection into it, as one undo step."""

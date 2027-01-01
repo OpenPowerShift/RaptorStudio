@@ -87,7 +87,7 @@ SETTERS: dict[str, tuple[int, ...]] = {
     "insertTab": (2,),
     "addItem": (0,),
     "addItems": (0,),
-    "addAction": (0,),
+    "addAction": (0, 1),         # (text) or (icon, text)
     "addRow": (0,),              # QFormLayout.addRow("Label:", widget)
     "addSection": (0,),
     "showMessage": (0,),
@@ -114,6 +114,12 @@ HELPERS: dict[str, tuple[int, ...]] = {
     "redundancy_form": (1,),
     "_make_file_dialog": (0,),
     "_add_table_header": (1,),
+    # context_menu: the entries of a right-click menu.
+    "item": (0,),
+    "submenu": (0,),
+    "explain": (2, 3),
+    "Common": (3, 4),
+    "command": (1,),             # only its keywords: the name is an id
 }
 
 #: MessageBox entry points: (title position, text position).
@@ -249,7 +255,7 @@ def _from_call(node: ast.Call,  # noqa: C901, PLR0912 - a literal whitelist
             sink.append((value, context))
     for keyword in node.keywords:
         if keyword.arg in ("text", "title", "label", "tooltip", "message",
-                           "placeholder", "caption", "filter"):
+                           "placeholder", "caption", "filter", "why", "tip"):
             if (value := _literal(keyword.value)):
                 sink.append((value, context))
 

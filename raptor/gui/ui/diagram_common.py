@@ -35,6 +35,21 @@ def _dep_focus_offered(n_sel: int, has_badge: bool) -> bool:
     for the same testability reason as `_properties_offered`."""
     return n_sel == 1 and has_badge
 
+#: Align and Distribute, on the ribbon and in the right-click menu:
+#: (icon, label, how).
+ALIGN_COMMANDS = (
+    ("align_left_icon", "Align Left", "left"),
+    ("align_right_icon", "Align Right", "right"),
+    ("align_top_icon", "Align Top", "top"),
+    ("align_bottom_icon", "Align Bottom", "bottom"),
+    ("align_hcenter_icon", "Centre Horizontally", "hcenter"),
+    ("align_vcenter_icon", "Centre Vertically", "vcenter"),
+)
+DISTRIBUTE_COMMANDS = (
+    ("distribute_h_icon", "Distribute Horizontally", "h"),
+    ("distribute_v_icon", "Distribute Vertically", "v"),
+)
+
 BLOCK_W = view_transform.BLOCK_W
 
 BLOCK_H = view_transform.BLOCK_H

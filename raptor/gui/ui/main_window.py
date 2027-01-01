@@ -1484,6 +1484,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._data_tables.export_tables_requested.connect(self._export_tables)
         self._data_tables.element_locate_id_requested.connect(
             self._go_to_element)
+        self._data_tables.row_selected.connect(self._select_element)
         self._data_tables.row_shown.connect(self._show_on_canvas)
         self._data_tables.status_message.connect(
             lambda text: self._statusbar.showMessage(text, 8000))
@@ -1957,16 +1958,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         if kind not in ("block", "node", "event", "hier"):
             return
-        if found is None or not v.locate_id(*found):
+        if found is None:
             name = name.removeprefix(" > ")
             self._statusbar.showMessage(
                 f"Couldn't find {kind} '{name}' in the model", 6000)
+            return
+        self._go_to_element(*found)
 
     def _on_fev_element_locate(self, kind: str, element_id: int) -> None:
         """The Failure Effects table's "Go to element" action."""
-        if not self._diagram_dock.view.locate_id(kind, element_id):
-            self._statusbar.showMessage(
-                f"Couldn't find {kind} id {element_id} on the canvas", 6000)
+        self._go_to_element(kind, element_id)
 
     def keyPressEvent(self, event):
         # Esc is handled by the `_esc_shortcut` above (WindowShortcut --
@@ -4213,9 +4214,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._push_tags(after, text)
 
     def _on_tags_panel_locate(self, kind: str, oid: int) -> None:
-        if not self._diagram_dock.view.locate_id(kind, oid):
-            self._statusbar.showMessage(
-                "That element could not be found on the canvas", 4000)
+        self._go_to_element(kind, oid)
 
     def _show_tags_dock(self):
         """Data > Tags: open the tag manager (or bring it to the front)."""

@@ -2880,6 +2880,7 @@ class ChartWidget(QWidget):
         """The right-click menu at `position`, built (not run)."""
         if self._spec is None:
             return None
+        from raptor.gui.ui.context_menu import icon
         menu = QMenu(self)
         point = QPointF(position)
         details = next((row for rect, row in self._detail_hits
@@ -2892,15 +2893,16 @@ class ChartWidget(QWidget):
                 lambda row=details: self.show_details(row))
             menu.addSeparator()
         if self._spec.kind in ("ribbon", "timeline") and self._zoom is not None:
-            menu.addAction("Show the whole run", lambda: self.zoom_to(None))
-        menu.addAction("Copy image", self.copy_image)
-        menu.addAction("Save PNG…", self._ask_png)
-        menu.addAction("Save SVG…", self._ask_svg)
-        menu.addAction("Save PDF…", self._ask_pdf)
-        menu.addAction("Save CSV…", self._ask_csv)
+            menu.addAction(icon("fit_frame_icon:text"), "Show the whole run", lambda: self.zoom_to(None))
+        menu.addAction(icon("copy_icon:text"), "Copy image", self.copy_image)
+        menu.addAction(icon("image_icon:text"), "Save PNG…", self._ask_png)
+        menu.addAction(icon("svg_icon:text"), "Save SVG…", self._ask_svg)
+        menu.addAction(icon("pdf_icon:text"), "Save PDF…", self._ask_pdf)
+        menu.addAction(icon("csv_icon:text"), "Save CSV…", self._ask_csv)
         if ranking.is_ranked(self._spec):
             menu.addSeparator()
-            menu.addAction("All items…", self.show_all_items)
+            menu.addAction(icon("list_view_icon:text"), "All items…",
+                           self.show_all_items)
             menu.addAction("Export all items (CSV)…", self._ask_all_items_csv)
         return menu
 

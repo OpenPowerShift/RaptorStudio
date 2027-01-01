@@ -55,6 +55,7 @@
         "raptor/gui/ui/diagram_commands.py",
         "raptor/gui/ui/diagram_annotations.py",
         "raptor/gui/ui/diagram_common.py",
+        "raptor/gui/ui/context_menu.py",
         "raptor/gui/ui/diagram_items.py",
         "raptor/gui/ui/diagram_element_items.py",
         "raptor/gui/ui/diagram_link_items.py",

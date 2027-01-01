@@ -409,10 +409,10 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
 
     def _dock_context_menu(self, dock: QDockWidget):
         """Build the title-bar context menu with explicit edge moves."""
-        from PySide6.QtWidgets import QMenu
+        from raptor.gui.ui.context_menu import ContextMenu, explain, icon
         # The panel's own, not the main window's: Wayland places a menu
         # relative to the window that it belongs to (#884).
-        menu = QMenu(dock)
+        menu = ContextMenu(dock)
         edge = self._current_dock_edge(dock)
         floating = dock.isFloating()
         targets: tuple[tuple[str, str], ...]
@@ -423,18 +423,20 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             targets = (("Move to Left Dock", "left"),
                        ("Move to Right Dock", "right"))
         for label, target in targets:
-            action = menu.addAction(label)
-            action.setEnabled(edge != target or floating)
+            action = menu.addAction(icon(f"{target}_dock_icon:text"), label)
+            explain(action, edge != target or floating, "it is already there")
             action.triggered.connect(
                 lambda _checked=False, d=dock, e=target:
                 self._move_dock_to_edge(d, e))
         if not floating and dock.features() \
                 & QDockWidget.DockWidgetFeature.DockWidgetFloatable:
-            action = menu.addAction("Float Window")
+            action = menu.addAction(icon("float_window_icon:text"),
+                                    "Float Window")
             action.triggered.connect(
                 lambda _checked=False, d=dock: self._toggle_dock_floating(d))
         menu.addSeparator()
-        action = menu.addAction("Reset Panels")
+        action = menu.addAction(icon("reset_layout_icon:text"),
+                                "Reset Panels")
         action.triggered.connect(lambda _checked=False: self.reset_layout())
         return menu
 

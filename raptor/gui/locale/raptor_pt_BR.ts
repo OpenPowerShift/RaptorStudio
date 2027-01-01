@@ -4701,22 +4701,6 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Diagrama de blocos de confiabilidade: o Explorador de modelo e as Tabelas de dados listam seus elementos, ligações e valores como texto</translation>
     </message>
     <message>
-      <source>Paste Here (at pointer)</source>
-      <translation>Colar aqui (na posição do ponteiro)</translation>
-    </message>
-    <message>
-      <source>Select All</source>
-      <translation>Selecionar tudo</translation>
-    </message>
-    <message>
-      <source>Snap to Grid</source>
-      <translation>Ajustar à grade</translation>
-    </message>
-    <message>
-      <source>Fit All</source>
-      <translation>Ajustar tudo</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>Nenhum modelo aberto.</translation>
     </message>
@@ -4743,10 +4727,6 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
     <message>
       <source>units: %1</source>
       <translation>unidades: %1</translation>
-    </message>
-    <message>
-      <source>New hierarchy…</source>
-      <translation>Nova hierarquia…</translation>
     </message>
     <message>
       <source>Add Image</source>
@@ -4801,96 +4781,124 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Arraste para rotear esta ligação</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel…</source>
-      <translation>Duplicar em paralelo…</translation>
+      <source>Order</source>
+      <translation>Ordem</translation>
     </message>
     <message>
-      <source>Array…</source>
-      <translation>Matriz…</translation>
-    </message>
-    <message>
-      <source>Paste Special…</source>
-      <translation>Colar especial…</translation>
-    </message>
-    <message>
-      <source>Paste Tags (add)</source>
-      <translation>Colar etiquetas (adicionar)</translation>
-    </message>
-    <message>
-      <source>Paste Comment</source>
-      <translation>Colar comentário</translation>
-    </message>
-    <message>
-      <source>Paste Failure and Repair</source>
-      <translation>Colar falha e reparo</translation>
-    </message>
-    <message>
-      <source>Delete routing point</source>
-      <translation>Excluir ponto de roteamento</translation>
-    </message>
-    <message>
-      <source>Horizontally</source>
-      <translation>Horizontalmente</translation>
-    </message>
-    <message>
-      <source>Vertically</source>
-      <translation>Verticalmente</translation>
+      <source>Move to</source>
+      <translation>Mover para</translation>
     </message>
     <message>
       <source>Remove Links</source>
       <translation>Remover ligações</translation>
     </message>
     <message>
-      <source>Tags…</source>
-      <translation>Etiquetas…</translation>
+      <source>it has no links</source>
+      <translation>não tem ligações</translation>
+    </message>
+    <message>
+      <source>Delete the links and keep the elements</source>
+      <translation>Exclui as ligações e mantém os elementos</translation>
+    </message>
+    <message>
+      <source>Duplicate Special</source>
+      <translation>Duplicar especial</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel…</source>
+      <translation>Duplicar em paralelo…</translation>
+    </message>
+    <message>
+      <source>select one block</source>
+      <translation>selecione um único bloco</translation>
+    </message>
+    <message>
+      <source>Paste Special</source>
+      <translation>Colar especial</translation>
+    </message>
+    <message>
+      <source>copy an element first</source>
+      <translation>copie primeiro um elemento</translation>
+    </message>
+    <message>
+      <source>Convert Comment to Annotation</source>
+      <translation>Converter comentário em anotação</translation>
+    </message>
+    <message>
+      <source>this element has no comment</source>
+      <translation>este elemento não tem comentário</translation>
     </message>
     <message>
       <source>Tag the selected elements</source>
       <translation>Etiquetar os elementos selecionados</translation>
     </message>
     <message>
-      <source>Move to parent level</source>
-      <translation>Mover para o nível pai</translation>
-    </message>
-    <message>
-      <source>Tag this element</source>
-      <translation>Etiquetar este elemento</translation>
-    </message>
-    <message>
-      <source>Properties</source>
-      <translation>Propriedades</translation>
-    </message>
-    <message>
-      <source>Focus on Dependency</source>
-      <translation>Focar na dependência</translation>
-    </message>
-    <message>
-      <source>Convert comment to annotation</source>
-      <translation>Converter comentário em anotação</translation>
-    </message>
-    <message>
-      <source>Cut hierarchy</source>
-      <translation>Recortar hierarquia</translation>
-    </message>
-    <message>
-      <source>Copy hierarchy</source>
-      <translation>Copiar hierarquia</translation>
-    </message>
-    <message>
-      <source>Dissolve hierarchy (keep contents)</source>
-      <translation>Dissolver hierarquia (manter conteúdo)</translation>
-    </message>
-    <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>Excluir hierarquia e conteúdo</translation>
+      <source>Align</source>
+      <translation>Alinhar</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
       <translation>Cores &amp;&amp; Fonte…</translation>
     </message>
     <message>
-      <source>Add routing point here…</source>
-      <translation>Adicionar ponto de roteamento aqui…</translation>
+      <source>Show its style in the Inspector</source>
+      <translation>Mostrar o estilo no Inspetor</translation>
+    </message>
+    <message>
+      <source>copy an element or an annotation first</source>
+      <translation>copie primeiro um elemento ou uma anotação</translation>
+    </message>
+    <message>
+      <source>Paste at the pointer</source>
+      <translation>Colar na posição do ponteiro</translation>
+    </message>
+    <message>
+      <source>Fit All</source>
+      <translation>Ajustar tudo</translation>
+    </message>
+    <message>
+      <source>New Hierarchy…</source>
+      <translation>Nova hierarquia…</translation>
+    </message>
+    <message>
+      <source>Delete Routing Point</source>
+      <translation>Excluir ponto de rota</translation>
+    </message>
+    <message>
+      <source>Parent Level</source>
+      <translation>Nível superior</translation>
+    </message>
+    <message>
+      <source>Open Hierarchy</source>
+      <translation>Abrir hierarquia</translation>
+    </message>
+    <message>
+      <source>Properties</source>
+      <translation>Propriedades</translation>
+    </message>
+    <message>
+      <source>Show it in the Inspector</source>
+      <translation>Mostrar no Inspetor</translation>
+    </message>
+    <message>
+      <source>Focus on Dependency</source>
+      <translation>Focar na dependência</translation>
+    </message>
+    <message>
+      <source>Dissolve Hierarchy (keep contents)</source>
+      <translation>Dissolver hierarquia (manter conteúdo)</translation>
+    </message>
+    <message>
+      <source>select three or more items</source>
+      <translation>selecione três ou mais itens</translation>
+    </message>
+    <message>
+      <source>Add Routing Point</source>
+      <translation>Adicionar ponto de rota</translation>
+    </message>
+    <message>
+      <source>Add a bend that you can drag</source>
+      <translation>Adiciona uma dobra que você pode arrastar</translation>
     </message>
     <message>
       <source>Edit Text…</source>
@@ -4951,6 +4959,10 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
     <message>
       <source>Ctrl-click or Shift-click to pick several; Ctrl+A selects all.</source>
       <translation>Use Ctrl+clique ou Shift+clique para escolher vários; Ctrl+A seleciona todos.</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Selecionar tudo</translation>
     </message>
     <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
@@ -5821,6 +5833,10 @@ Um ponto de registro mostra Registrados/Correspondências.</translation>
       <translation>Redefinir painéis</translation>
     </message>
     <message>
+      <source>it is already there</source>
+      <translation>já está lá</translation>
+    </message>
+    <message>
       <source>Float Window</source>
       <translation>Janela flutuante</translation>
     </message>
@@ -6473,6 +6489,34 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Abra a Visualização de efeitos de falha para ver o estado ao vivo.</translation>
     </message>
     <message>
+      <source>Filter…</source>
+      <translation>Filtrar…</translation>
+    </message>
+    <message>
+      <source>Filter the failure effects</source>
+      <translation>Filtrar os efeitos de falha</translation>
+    </message>
+    <message>
+      <source>Show only the rows with this text in the name, state, hierarchy or detail</source>
+      <translation>Mostra somente as linhas com este texto no nome, no estado, na hierarquia ou no detalhe</translation>
+    </message>
+    <message>
+      <source>By hierarchy</source>
+      <translation>Por hierarquia</translation>
+    </message>
+    <message>
+      <source>By what happened</source>
+      <translation>Pelo que ocorreu</translation>
+    </message>
+    <message>
+      <source>Group the rows by</source>
+      <translation>Agrupar as linhas por</translation>
+    </message>
+    <message>
+      <source>By hierarchy: each hierarchy with its own state, then what has failed inside it. By what happened: all failures, then all effects</source>
+      <translation>Por hierarquia: cada hierarquia com seu estado e, abaixo, o que falhou dentro dela. Pelo que ocorreu: todas as falhas e depois todos os efeitos</translation>
+    </message>
+    <message>
       <source>Copy selected</source>
       <translation>Copiar selecionados</translation>
     </message>
@@ -6485,8 +6529,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Copiar tudo</translation>
     </message>
     <message>
-      <source>Copy the whole Failure Effects table as tab-separated text</source>
-      <translation>Copiar toda a tabela de Efeitos de falha como texto separado por tabulações</translation>
+      <source>Copy every row shown as tab-separated text</source>
+      <translation>Copia todas as linhas exibidas como texto separado por tabulações</translation>
     </message>
     <message>
       <source>Copy summary</source>
@@ -6501,6 +6545,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>SISTEMA</translation>
     </message>
     <message>
+      <source>CAPACITY</source>
+      <translation>CAPACIDADE</translation>
+    </message>
+    <message>
       <source>FAILURES</source>
       <translation>FALHAS</translation>
     </message>
@@ -6509,8 +6557,12 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>EFEITOS</translation>
     </message>
     <message>
-      <source>CAPACITY</source>
-      <translation>CAPACIDADE</translation>
+      <source>FAILURES AND EFFECTS</source>
+      <translation>FALHAS E EFEITOS</translation>
+    </message>
+    <message>
+      <source>Top level</source>
+      <translation>Nível superior</translation>
     </message>
     <message>
       <source>Category</source>
@@ -6523,6 +6575,38 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Left Failure Effects View</source>
       <translation>Visualização de efeitos de falha encerrada</translation>
+    </message>
+    <message>
+      <source>this model has no phases</source>
+      <translation>este modelo não tem fases</translation>
+    </message>
+    <message>
+      <source>Clear the failures of this phase</source>
+      <translation>Limpa as falhas desta fase</translation>
+    </message>
+    <message>
+      <source>Everything operating, in every phase</source>
+      <translation>Tudo em operação, em todas as fases</translation>
+    </message>
+    <message>
+      <source>Status…</source>
+      <translation>Status…</translation>
+    </message>
+    <message>
+      <source>Write to Log</source>
+      <translation>Gravar no registro</translation>
+    </message>
+    <message>
+      <source>open a log first, with Log on the Debug tab</source>
+      <translation>abra primeiro um registro, com Registro na guia Depurar</translation>
+    </message>
+    <message>
+      <source>Zoom to Selection</source>
+      <translation>Ampliar a seleção</translation>
+    </message>
+    <message>
+      <source>select an element first</source>
+      <translation>selecione primeiro um elemento</translation>
     </message>
     <message>
       <source>Open Interactive Log</source>
@@ -6545,16 +6629,16 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Efeitos de falha: pare a execução primeiro</translation>
     </message>
     <message>
+      <source>this is the top level</source>
+      <translation>este é o nível superior</translation>
+    </message>
+    <message>
       <source>Failure Effects: open Failure Effects View first</source>
       <translation>Efeitos de falha: abra primeiro a Visualização de efeitos de falha</translation>
     </message>
     <message>
       <source>System Status Summary</source>
       <translation>Resumo do status do sistema</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>Gravar no registro</translation>
     </message>
     <message>
       <source>Interactive Log: open Failure Effects View first</source>
@@ -8223,6 +8307,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Comentário de texto livre armazenado com o modelo (número da peça, fonte de dados etc.). Markdown é compatível e é renderizado quando o comentário é mostrado como anotação no diagrama. Confirmado quando você pausa ou sai da caixa.</translation>
     </message>
     <message>
+      <source>Convert comment to annotation</source>
+      <translation>Converter comentário em anotação</translation>
+    </message>
+    <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
       <translation>Criar uma anotação de texto Markdown no diagrama a partir deste comentário, ao lado do elemento</translation>
     </message>
@@ -8811,10 +8899,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Cores das etiquetas desativadas</translation>
     </message>
     <message>
-      <source>That element could not be found on the canvas</source>
-      <translation>Esse elemento não foi encontrado no diagrama</translation>
-    </message>
-    <message>
       <source>Select an annotation first — the z-order commands only apply to canvas annotations</source>
       <translation>Selecione primeiro uma anotação — os comandos de ordem Z se aplicam somente a anotações do diagrama</translation>
     </message>
@@ -9037,10 +9121,6 @@ Continuar?</translation>
     <message>
       <source>Separate Random Streams</source>
       <translation>Separar fluxos aleatórios</translation>
-    </message>
-    <message>
-      <source>Paste Special</source>
-      <translation>Colar especial</translation>
     </message>
     <message>
       <source>Paste</source>
@@ -10453,6 +10533,10 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
     <message>
       <source>This run started on one core and keeps to it.</source>
       <translation>Esta execução começou em um núcleo e continua nele.</translation>
+    </message>
+    <message>
+      <source>this row names no element</source>
+      <translation>esta linha não indica nenhum elemento</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -14465,10 +14549,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>The answer</source>
       <translation>A resposta</translation>
-    </message>
-    <message>
-      <source>By hierarchy</source>
-      <translation>Por hierarquia</translation>
     </message>
     <message>
       <source>Over time</source>
@@ -18977,6 +19057,10 @@ fase</translation>
       <translation>Duplicar a seleção em uma linha ou coluna</translation>
     </message>
     <message>
+      <source>Paste Special…</source>
+      <translation>Colar especial…</translation>
+    </message>
+    <message>
       <source>Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)</source>
       <translation>Copia partes escolhidas do elemento copiado (falha, reparo, sobressalentes, MP, custos, etiquetas, comentário...) para os elementos selecionados (Ctrl+Shift+V)</translation>
     </message>
@@ -19577,6 +19661,10 @@ fase</translation>
       <translation>Abrir o Painel de resultados como uma janela própria redimensionável</translation>
     </message>
     <message>
+      <source>Snap to Grid</source>
+      <translation>Ajustar à grade</translation>
+    </message>
+    <message>
       <source>Align dragged/placed items to the grid (new work only — opened files are never reshuffled)</source>
       <translation>Alinhar itens arrastados/posicionados à grade (somente trabalho novo — arquivos abertos nunca são reorganizados)</translation>
     </message>
@@ -19767,14 +19855,6 @@ fase</translation>
     <message>
       <source>Annotate</source>
       <translation>Anotar</translation>
-    </message>
-    <message>
-      <source>Order</source>
-      <translation>Ordem</translation>
-    </message>
-    <message>
-      <source>Align</source>
-      <translation>Alinhar</translation>
     </message>
     <message>
       <source>Reliability Data</source>
@@ -20531,6 +20611,10 @@ Espaço = E, | ou , = OU.   Exemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Custo de compra do sobressalente</translation>
     </message>
     <message>
+      <source>Sweeps and comparisons</source>
+      <translation>Varreduras e comparações</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>Escolha um número para a varredura.</translation>
     </message>
@@ -20871,10 +20955,6 @@ Salva no modelo; a simulação não muda.</translation>
     <message>
       <source>1 level down</source>
       <translation>1 nível abaixo</translation>
-    </message>
-    <message>
-      <source>Top level</source>
-      <translation>Nível superior</translation>
     </message>
     <message>
       <source>Probability band</source>
@@ -21409,12 +21489,28 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Editar anotação</translation>
     </message>
     <message>
+      <source>Edit comment</source>
+      <translation>Editar comentário</translation>
+    </message>
+    <message>
+      <source>Add annotation</source>
+      <translation>Adicionar anotação</translation>
+    </message>
+    <message>
+      <source>Delete annotation</source>
+      <translation>Excluir anotação</translation>
+    </message>
+    <message>
       <source>Duplicate elements</source>
       <translation>Duplicar elementos</translation>
     </message>
     <message>
       <source>Paste special</source>
       <translation>Colar especial</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>Excluir hierarquia e conteúdo</translation>
     </message>
     <message>
       <source>Paste elements</source>
@@ -21461,12 +21557,96 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Vincular as cópias às taxas</translation>
     </message>
     <message>
+      <source>Edit block cost</source>
+      <translation>Editar custo do bloco</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>Atualizar da biblioteca</translation>
     </message>
     <message>
+      <source>Change random stream</source>
+      <translation>Alterar fluxo aleatório</translation>
+    </message>
+    <message>
+      <source>Move elements</source>
+      <translation>Mover elementos</translation>
+    </message>
+    <message>
+      <source>Insert element on link</source>
+      <translation>Inserir elemento na ligação</translation>
+    </message>
+    <message>
       <source>Reset dependent elements to independent</source>
       <translation>Redefinir elementos dependentes como independentes</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy</source>
+      <translation>Dissolver hierarquia</translation>
+    </message>
+    <message>
+      <source>Move into hierarchy</source>
+      <translation>Mover para dentro da hierarquia</translation>
+    </message>
+    <message>
+      <source>Display settings</source>
+      <translation>Configurações de exibição</translation>
+    </message>
+    <message>
+      <source>Move out of hierarchy</source>
+      <translation>Mover para fora da hierarquia</translation>
+    </message>
+    <message>
+      <source>Collapse into hierarchy</source>
+      <translation>Agrupar em hierarquia</translation>
+    </message>
+    <message>
+      <source>Add routing point</source>
+      <translation>Adicionar ponto de rota</translation>
+    </message>
+    <message>
+      <source>Remove routing point</source>
+      <translation>Remover ponto de rota</translation>
+    </message>
+    <message>
+      <source>Add row</source>
+      <translation>Adicionar linha</translation>
+    </message>
+    <message>
+      <source>Delete row</source>
+      <translation>Excluir linha</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>Alinhar à esquerda</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>Alinhar à direita</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>Alinhar acima</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>Alinhar abaixo</translation>
+    </message>
+    <message>
+      <source>Centre Horizontally</source>
+      <translation>Centralizar horizontalmente</translation>
+    </message>
+    <message>
+      <source>Centre Vertically</source>
+      <translation>Centralizar verticalmente</translation>
+    </message>
+    <message>
+      <source>Distribute Horizontally</source>
+      <translation>Distribuir horizontalmente</translation>
+    </message>
+    <message>
+      <source>Distribute Vertically</source>
+      <translation>Distribuir verticalmente</translation>
     </message>
     <message>
       <source>Growth/decay type</source>
@@ -21541,10 +21721,6 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>a saída desta hierarquia está cortada (Efeitos de falha)</translation>
     </message>
     <message>
-      <source>Move to hierarchy</source>
-      <translation>Mover para hierarquia</translation>
-    </message>
-    <message>
       <source>New hierarchy</source>
       <translation>Nova hierarquia</translation>
     </message>
@@ -21567,10 +21743,6 @@ Salva no modelo; a simulação não muda.</translation>
     <message>
       <source>Delete mode: click elements to remove them; right-click or Esc to exit</source>
       <translation>Modo de exclusão: clique nos elementos para removê-los; botão direito ou Esc para sair</translation>
-    </message>
-    <message>
-      <source>Move into hierarchy</source>
-      <translation>Mover para dentro da hierarquia</translation>
     </message>
     <message>
       <source>Failure Effects only targets blocks — click a block</source>
@@ -21765,60 +21937,56 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Nenhum fluxo registrado para o que esta ligação alimenta: o fluxo é registrado nos nós de capacidade.</translation>
     </message>
     <message>
-      <source>Distribute</source>
-      <translation>Distribuir</translation>
+      <source>the Start and End nodes cannot be copied or deleted</source>
+      <translation>os nós Início e Fim não podem ser copiados nem excluídos</translation>
     </message>
     <message>
-      <source>Remove Links from selected</source>
-      <translation>Remover ligações dos selecionados</translation>
-    </message>
-    <message>
-      <source>Delete annotation</source>
-      <translation>Excluir anotação</translation>
-    </message>
-    <message>
-      <source>Top</source>
-      <translation>Acima</translation>
-    </message>
-    <message>
-      <source>Bottom</source>
-      <translation>Abaixo</translation>
-    </message>
-    <message>
-      <source>Centre horizontally</source>
-      <translation>Centralizar horizontalmente</translation>
-    </message>
-    <message>
-      <source>Centre vertically</source>
-      <translation>Centralizar verticalmente</translation>
-    </message>
-    <message>
-      <source>Cannot add a routing point on that link</source>
-      <translation>Não é possível adicionar um ponto de roteamento nessa ligação</translation>
-    </message>
-    <message>
-      <source>Routing point added</source>
-      <translation>Ponto de roteamento adicionado</translation>
-    </message>
-    <message>
-      <source>Hierarchy copied — Paste here on the canvas to duplicate</source>
-      <translation>Hierarquia copiada — cole aqui no diagrama para duplicar</translation>
-    </message>
-    <message>
-      <source>Hierarchy cut — Paste to recreate it</source>
-      <translation>Hierarquia recortada — cole para recriá-la</translation>
+      <source>Delete the selection, and everything inside its hierarchies</source>
+      <translation>Exclui a seleção e tudo o que há dentro de suas hierarquias</translation>
     </message>
     <message>
       <source>Opening Colours &amp; Font for this annotation in the Inspector</source>
       <translation>Abrindo Cores e fonte desta anotação no Inspetor</translation>
     </message>
     <message>
+      <source>Paste Tags (add)</source>
+      <translation>Colar etiquetas (adicionar)</translation>
+    </message>
+    <message>
+      <source>Paste Comment</source>
+      <translation>Colar comentário</translation>
+    </message>
+    <message>
+      <source>Paste Failure and Repair</source>
+      <translation>Colar falha e reparo</translation>
+    </message>
+    <message>
+      <source>Routing point added</source>
+      <translation>Ponto de roteamento adicionado</translation>
+    </message>
+    <message>
+      <source>Cannot add a routing point on that link</source>
+      <translation>Não é possível adicionar um ponto de roteamento nessa ligação</translation>
+    </message>
+    <message>
       <source>Comment</source>
       <translation>Comentário</translation>
     </message>
     <message>
+      <source>it is already in front of the others</source>
+      <translation>já está à frente dos outros</translation>
+    </message>
+    <message>
+      <source>it is already behind the others</source>
+      <translation>já está atrás dos outros</translation>
+    </message>
+    <message>
       <source>Dependency pick cancelled — level changed</source>
       <translation>Escolha de dependência cancelada — o nível mudou</translation>
+    </message>
+    <message>
+      <source>Distribute</source>
+      <translation>Distribuir</translation>
     </message>
     <message>
       <source>Nudge</source>
@@ -22353,6 +22521,14 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Nós degradados</translation>
     </message>
     <message>
+      <source>Failures</source>
+      <translation>Falhas</translation>
+    </message>
+    <message>
+      <source>Effects</source>
+      <translation>Efeitos</translation>
+    </message>
+    <message>
       <source>Copied the table</source>
       <translation>Tabela copiada</translation>
     </message>
@@ -22361,16 +22537,12 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Resumo copiado</translation>
     </message>
     <message>
+      <source>Nothing has failed</source>
+      <translation>Nada falhou</translation>
+    </message>
+    <message>
       <source>Only shown when the developer option is enabled</source>
       <translation>Mostrado somente quando a opção de desenvolvedor está ativada</translation>
-    </message>
-    <message>
-      <source>Failures</source>
-      <translation>Falhas</translation>
-    </message>
-    <message>
-      <source>Effects</source>
-      <translation>Efeitos</translation>
     </message>
     <message>
       <source>Not analysed</source>
@@ -22391,18 +22563,6 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     <message>
       <source>Failure Effects View — click a block to fail or restore it</source>
       <translation>Visualização de efeitos de falha — clique em um bloco para fazê-lo falhar ou restaurá-lo</translation>
-    </message>
-    <message>
-      <source>Display Failure Effects…</source>
-      <translation>Exibir efeitos de falha…</translation>
-    </message>
-    <message>
-      <source>Refresh Phase</source>
-      <translation>Atualizar fase</translation>
-    </message>
-    <message>
-      <source>Refresh All</source>
-      <translation>Atualizar tudo</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -22491,6 +22651,14 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     <message>
       <source>Hierarchies to compare</source>
       <translation>Hierarquias a comparar</translation>
+    </message>
+    <message>
+      <source>Top</source>
+      <translation>Acima</translation>
+    </message>
+    <message>
+      <source>Bottom</source>
+      <translation>Abaixo</translation>
     </message>
     <message>
       <source>Import data tables</source>
@@ -23273,6 +23441,10 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Tipo de peça</translation>
     </message>
     <message>
+      <source>Edit rates</source>
+      <translation>Editar taxas</translation>
+    </message>
+    <message>
       <source>Rates — Use a Saved Rate</source>
       <translation>Taxas — usar uma taxa salva</translation>
     </message>
@@ -23287,6 +23459,10 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     <message>
       <source>Replace links with their current values</source>
       <translation>Substituir os vínculos por seus valores atuais</translation>
+    </message>
+    <message>
+      <source>File path</source>
+      <translation>Caminho do arquivo</translation>
     </message>
     <message>
       <source>Folder path</source>
@@ -23567,38 +23743,6 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
     <message>
       <source>Triggers — schedules Preventive Maintenance (PM)</source>
       <translation>Gatilhos — programam a manutenção preventiva (MP)</translation>
-    </message>
-    <message>
-      <source>Align Left</source>
-      <translation>Alinhar à esquerda</translation>
-    </message>
-    <message>
-      <source>Align Right</source>
-      <translation>Alinhar à direita</translation>
-    </message>
-    <message>
-      <source>Align Top</source>
-      <translation>Alinhar acima</translation>
-    </message>
-    <message>
-      <source>Align Bottom</source>
-      <translation>Alinhar abaixo</translation>
-    </message>
-    <message>
-      <source>Centre Horizontally</source>
-      <translation>Centralizar horizontalmente</translation>
-    </message>
-    <message>
-      <source>Centre Vertically</source>
-      <translation>Centralizar verticalmente</translation>
-    </message>
-    <message>
-      <source>Distribute Horizontally</source>
-      <translation>Distribuir horizontalmente</translation>
-    </message>
-    <message>
-      <source>Distribute Vertically</source>
-      <translation>Distribuir verticalmente</translation>
     </message>
     <message>
       <source>Choose which panels the left dock shows, or collapse it to a strip</source>
@@ -25537,8 +25681,16 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Comparar: os %1 primeiros</translation>
     </message>
     <message>
+      <source>Axis from: %1 %</source>
+      <translation>Eixo a partir de: %1 %</translation>
+    </message>
+    <message>
       <source>Target: %1 %</source>
       <translation>Meta: %1 %</translation>
+    </message>
+    <message>
+      <source>Capacity target: %1 %</source>
+      <translation>Meta de capacidade: %1 %</translation>
     </message>
     <message>
       <source>%1 levels down</source>
@@ -25853,6 +26005,34 @@ Excluir mesmo assim?</translation>
       <translation>%1 anotação(ões) excluída(s)</translation>
     </message>
     <message>
+      <source>Rename %1</source>
+      <translation>Renomear %1</translation>
+    </message>
+    <message>
+      <source>Edit %1</source>
+      <translation>Editar %1</translation>
+    </message>
+    <message>
+      <source>Change %1 distribution</source>
+      <translation>Alterar distribuição: %1</translation>
+    </message>
+    <message>
+      <source>Add %1</source>
+      <translation>Adicionar %1</translation>
+    </message>
+    <message>
+      <source>Edit %1.%2</source>
+      <translation>Editar %1.%2</translation>
+    </message>
+    <message>
+      <source>Edit system %1</source>
+      <translation>Editar sistema: %1</translation>
+    </message>
+    <message>
+      <source>Set phasing (%1)</source>
+      <translation>Definir fases (%1)</translation>
+    </message>
+    <message>
       <source>%1 LDT dist</source>
       <translation>Distr. LDT de %1</translation>
     </message>
@@ -25887,10 +26067,6 @@ Excluir mesmo assim?</translation>
     <message>
       <source>Moved %1 element(s) into %2</source>
       <translation>%1 elemento(s) movido(s) para %2</translation>
-    </message>
-    <message>
-      <source>Hierarchies can nest %1 deep</source>
-      <translation>As hierarquias podem ser aninhadas em até %1 níveis</translation>
     </message>
     <message>
       <source>Pictures (%1);;All files (*)</source>
@@ -26103,24 +26279,20 @@ Abra o Advisor (Exibir ▸ Painéis ▸ Direita) para ver os motivos e as corre�
       <translation>Fluxo=%1</translation>
     </message>
     <message>
-      <source>Delete %1 selected</source>
-      <translation>Excluir %1 selecionados</translation>
-    </message>
-    <message>
-      <source>Delete %1</source>
-      <translation>Excluir %1</translation>
-    </message>
-    <message>
       <source>Set as Default for New %1</source>
       <translation>Definir como padrão para os novos (%1)</translation>
     </message>
     <message>
-      <source>Reset %1 Default to Factory</source>
-      <translation>Restaurar o padrão de fábrica (%1)</translation>
+      <source>Hierarchies can nest %1 deep</source>
+      <translation>As hierarquias podem ser aninhadas em até %1 níveis</translation>
     </message>
     <message>
-      <source>Delete %1 annotations</source>
-      <translation>Excluir %1 anotações</translation>
+      <source>Delete the %1 selected items</source>
+      <translation>Exclui os %1 itens selecionados</translation>
+    </message>
+    <message>
+      <source>Reset %1 Default to Factory</source>
+      <translation>Restaurar o padrão de fábrica (%1)</translation>
     </message>
     <message>
       <source>Opening %1…</source>
@@ -26927,6 +27099,10 @@ Em uma cópia do código-fonte, execute `python tools/setup_help.py` (ou `npm ru
       <translation>%1 aberto</translation>
     </message>
     <message>
+      <source>%1 — RAPTOR Studio Help</source>
+      <translation>%1 — Ajuda do RAPTOR Studio</translation>
+    </message>
+    <message>
       <source>Import Data Table — %1</source>
       <translation>Importar tabela de dados — %1</translation>
     </message>
@@ -27335,10 +27511,6 @@ Risco residual:
       <translation>%1 '%2' não encontrado no modelo</translation>
     </message>
     <message>
-      <source>Couldn't find %1 id %2 on the canvas</source>
-      <translation>%1 com id %2 não encontrado no diagrama</translation>
-    </message>
-    <message>
       <source>Run is unavailable: %1</source>
       <translation>Executar não está disponível: %1</translation>
     </message>
@@ -27641,10 +27813,6 @@ Corrija (clique duplo na célula) e pressione Aplicar novamente.</translation>
     <message>
       <source>%1 — Details</source>
       <translation>%1 — Detalhes</translation>
-    </message>
-    <message>
-      <source>Edit %1</source>
-      <translation>Editar %1</translation>
     </message>
     <message>
       <source>%1 fires after a random wait (%2).</source>
@@ -28247,6 +28415,10 @@ As medidas de importância estão ativadas: %1, %2 lote(s) adicional(is), %3 no 
     <message>
       <source>%1 matches across %2 levels; the first is shown. Data ▸ Tags applies to all of them.</source>
       <translation>%1 correspondências em %2 níveis; a primeira é mostrada. Dados ▸ Etiquetas se aplica a todas.</translation>
+    </message>
+    <message>
+      <source>Couldn't find %1 id %2 on the canvas</source>
+      <translation>%1 com id %2 não encontrado no diagrama</translation>
     </message>
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>

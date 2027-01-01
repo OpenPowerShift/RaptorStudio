@@ -76,7 +76,7 @@ def _right_click_menu(v, scene_pos, chosen_prefix=None):
     captured = []
 
     def fake_exec(menu, _event):
-        captured.extend((a.text(), a) for a in menu.actions())
+        captured.extend((a.text(), a) for a in menu.commands())
         if chosen_prefix is None:
             return None
         return next((a for text, a in captured
@@ -97,7 +97,7 @@ def test_context_menu_adds_a_grip_without_touching_the_model(qapp):
     v.status_message_sink = status.append
 
     _right_click_menu(v, link.line().center(),
-                      chosen_prefix="Add routing point")
+                      chosen_prefix="Add Routing Point")
     assert status == ["Routing point added"]
     assert _link_rows(v) == links_before
     assert _node_rows(v) == nodes_before
@@ -260,8 +260,8 @@ def test_right_click_grip_offers_delete_and_keeps_the_link(qapp):
     status = []
     v.status_message_sink = status.append
     texts = [text for text, _ in _right_click_menu(
-        v, grip.scenePos(), chosen_prefix="Delete routing point")]
-    assert "Delete routing point" in texts
+        v, grip.scenePos(), chosen_prefix="Delete Routing Point")]
+    assert "Delete Routing Point" in texts
     assert link.grip_items() == []
     assert link in v._links
     assert _link_rows(v) == links_before

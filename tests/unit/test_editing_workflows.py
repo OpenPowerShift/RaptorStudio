@@ -1626,8 +1626,7 @@ def test_context_menu_items_are_disabled_when_inapplicable(qapp):
     seen: list = []
 
     def capture(menu, event):
-        seen.append({a.text(): a.isEnabled() for a in menu.actions()
-                     if not a.isSeparator()})
+        seen.append({a.text(): a.isEnabled() for a in menu.commands()})
         return None
     v._exec_menu = capture
 
@@ -1649,7 +1648,7 @@ def test_context_menu_items_are_disabled_when_inapplicable(qapp):
     assert at_back["Bring to Front"] and at_back["Bring Forward"]
     assert not at_back["Send Backward"] and not at_back["Send to Back"]
     # nothing in the buffer yet
-    assert not at_back["Paste Here (at pointer)"]
+    assert not at_back["Paste"]
 
     # in the middle both directions are available
     v.set_annotation_order("forward")
@@ -1688,7 +1687,7 @@ def test_context_menu_items_are_disabled_when_inapplicable(qapp):
     bg = seen.pop()
     assert "Select All" in bg and "Snap to Grid" in bg
     assert "Fit All" in bg
-    assert not bg["Paste Here (at pointer)"]
+    assert not bg["Paste"]
 
 
 def test_context_menu_delete_label_counts_annotations(qapp):
@@ -1704,8 +1703,7 @@ def test_context_menu_delete_label_counts_annotations(qapp):
     seen: list = []
 
     def capture(menu, event):
-        seen.append([a.text() for a in menu.actions()
-                     if not a.isSeparator()])
+        seen.append([a.toolTip() for a in menu.commands()])
         return None
     v._exec_menu = capture
 
@@ -1723,7 +1721,7 @@ def test_context_menu_delete_label_counts_annotations(qapp):
                      _Qt.KeyboardModifier.NoModifier)
     v._show_context_menu(ev)
     labels = seen.pop()
-    assert "Delete 3 selected" in labels, \
+    assert any(t.startswith("Delete the 3 selected") for t in labels), \
         "2 notes + 1 block is three things Delete will remove"
 
 
@@ -2057,8 +2055,7 @@ def test_colours_and_font_menu_label_has_no_mnemonic_underline(qapp):
     seen: list = []
 
     def capture(menu, event):
-        seen.append({a.text(): a for a in menu.actions()
-                     if not a.isSeparator()})
+        seen.append({a.text(): a for a in menu.commands()})
         return None
     v._exec_menu = capture
     _place_shape(v, 300, 200)

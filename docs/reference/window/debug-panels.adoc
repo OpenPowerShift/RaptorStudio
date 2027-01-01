@@ -13,6 +13,7 @@ run, and during a run with *Animate* on. Open it or close it with *View ▸ Pane
 An animated run opens it once, at its first event. It then follows the run on
 the diagram, and keeps the last run's log when the batch ends. If recording of
 the *Event Log* is off, it lists only the run in progress, and says so.
+*Clear Results* empties it and closes it.
 
 [cols="2,5",options="header"]
 |===
@@ -188,20 +189,29 @@ state as a table that updates on every click.
 |===
 |Control |What it does
 
-|Status badge and headline |The system colour and counts, for example *Red ·
-1 failed block*.
+|Status badge and headline |The system colour, and the counts, for example
+*1 failed block*.
+|*Filter* |Shows only the rows with every word you type, in the name, state,
+hierarchy or detail, and says how many that is. *station_07 repairing* finds
+what is being repaired in that station.
+|*By hierarchy*, *By what happened* |What the rows are grouped by. The choice is
+remembered. A model with no hierarchies does not offer it.
 |*System* group |System status and the phase on a phased model.
-|*Failures* group |Failed, induced, idle, preventive-maintenance, cut and
+|A hierarchy |Grouped by hierarchy: its name and its own state, then the failures
+and the affected nodes directly inside it. Hierarchies with nothing wrong are
+not listed.
+|*Failures* group |Grouped by what happened: failed, induced, idle, preventive-maintenance, cut and
 linked elements, and failed events, each with its state.
-|*Effects* group |Down and degraded nodes and subsystems.
+|*Effects* group |Grouped by what happened: down and degraded nodes and subsystems.
 |*Capacity* group |System capacity, delivered and lost flow, and each node's
 flow, when capacity analysis is on.
-|*Copy selected*, *Copy all* |Copy rows as tab-separated text, with a
-Category column that holds Raptor 7's list name.
+|*Copy selected*, *Copy all* |Copy the selected rows, or all the rows shown, as
+tab-separated text. A Category column holds Raptor 7's list name.
 |*Copy summary* |Copies the full status text that *Log* writes.
 |Rows |Click a row, or move to it with the arrow keys, to highlight its
 element on the canvas (see <<rows-on-canvas>>).
-|Context menu |*Go to element* opens the element's hierarchy and selects it.
+|Context menu |*Go to element* opens the element's hierarchy, selects it and
+makes it glow. *Esc* ends the glow.
 |===
 
 When Failure Effects View is closed, the panel says *Open Failure Effects View

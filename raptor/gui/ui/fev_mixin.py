@@ -387,26 +387,34 @@ class FevMixin:
             self._fev_refresh()
 
     def _build_fev_menu(self):
-        """Raptor 7's Failure Effects right-click menu: Write to Log, Display Failure
-        Effects, Refresh Phase, Refresh All, Home, Up, Center-zoom. Entries are disabled as there: no log open, no
-        phases, at the top level."""
-        from PySide6.QtWidgets import QMenu
-        menu = QMenu(cast(QWidget, self))
+        """Raptor 7's Failure Effects right-click menu, with the ribbon's
+        names and icons. As there, an entry is disabled with no log open, with
+        no phases, or at the top level."""
+        from raptor.gui.ui.context_menu import ContextMenu
+        menu = ContextMenu(cast(QWidget, self))
         view = self._diagram_dock.view
-        at_top = view._current_parent == 0
-        entries = [
-            ("Write to Log", self._on_fev_log_write, self._fev_log is not None),
-            ("Display Failure Effects…", self._on_fev_show_status, True),
-            ("Refresh Phase", self._on_fev_erase_phase, bool(self._fev and self._fev.phased)),
-            ("Refresh All", self._on_fev_erase_all, True),
-            ("Home", view.go_home, not at_top),
-            ("Up", view.go_up, not at_top),
-            ("Center-zoom", self._zoom_to_selection, True),
-        ]
-        for label, fn, enabled in entries:
-            act = menu.addAction(label)
-            act.setEnabled(enabled)
-            act.triggered.connect(lambda _c=False, f=fn: f())
+        below = view._current_parent != 0
+        phased = bool(self._fev and self._fev.phased)
+        menu.command("analyse.fev_erase_phase", self._on_fev_erase_phase,
+                     enabled=phased, why="this model has no phases",
+                     tip="Clear the failures of this phase")
+        menu.command("analyse.fev_erase_all", self._on_fev_erase_all,
+                     tip="Everything operating, in every phase")
+        menu.group()
+        menu.command("analyse.fev_status", self._on_fev_show_status,
+                     text="Status…")
+        menu.item("Write to Log", self._on_fev_log_write,
+                  icon_name="log_icon:text",
+                  enabled=self._fev_log is not None,
+                  why="open a log first, with Log on the Debug tab")
+        menu.group()
+        for command, run in (("model.hier_home", view.go_home),
+                             ("model.hier_up", view.go_up)):
+            menu.command(command, run, enabled=below,
+                         why="this is the top level")
+        menu.command("arrange.zoom_selection", self._zoom_to_selection,
+                     text="Zoom to Selection")
+        menu.group()
         # Same Breakpoints submenu as the normal canvas (creation-only in FEV:
         # FEV is a what-if view and never evaluates breakpoints).
         selected = []
@@ -416,8 +424,9 @@ class FevMixin:
                 selected = getter()
             except Exception:
                 selected = []
-        bp_menu = menu.addMenu("Breakpoints")
-        bp_menu.menuAction().setEnabled(bool(selected))
+        bp_menu = menu.submenu("Breakpoints", "breakpoint_icon:text",
+                               enabled=bool(selected),
+                               why="select an element first")
         if selected:
             builder = getattr(self, "_build_breakpoint_submenu", None)
             if callable(builder):
@@ -444,7 +453,7 @@ class FevMixin:
 
     def _exec_fev_menu(self, menu, global_pos) -> None:
         """A seam: `QMenu.exec` cannot be stubbed, so tests replace this."""
-        menu.exec(global_pos)
+        menu.run(menu.ask(global_pos))
 
     def _on_fev_menu(self, global_pos) -> None:
         if self._fev is not None:

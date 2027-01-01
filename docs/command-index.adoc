@@ -35,7 +35,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-results-capacity-overlay,Capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %.
 |<<cmd-file-preview-awb,Check Availability Workbench Export…>> |*File ▸ Print and Export* |Shows the same summary as *Export to Availability Workbench…*, and writes nothing.
 |<<cmd-analyse-fev-erase-phase,Clear Failures>> |*Debug ▸ Failure Effects* |Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase.
-|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel, removes any result colouring and gives the canvas back the height that the panel took when the run finished.
+|<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel and the Live Log, closes the Live Log, removes any result colouring and gives the canvas back the height that the panel took when the run finished.
 |<<cmd-file-close-file,Close>> |*File ▸ File* |Closes the model, after asking what to do with unsaved changes.
 |<<cmd-view-bottom-dock,Collapse or Expand the Bottom Dock>> |<<cmd-view-command-search,Run a Command>> |Collapses the bottom dock to its tabs, or opens it again at the size it had.
 |<<cmd-view-left-dock,Collapse or Expand the Left Dock>> |<<cmd-view-command-search,Run a Command>> |Collapses the left dock to a strip that names its panels, or opens it again at the size it had.

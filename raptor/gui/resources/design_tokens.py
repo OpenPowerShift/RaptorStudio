@@ -784,6 +784,12 @@ def _build_stylesheet(c: dict) -> str:
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
+    #FevTable::item {{
+        padding: 0 {px(8)}px;
+    }}
+    #FevTable QHeaderView::section {{
+        padding: {px(5)}px {px(8)}px;
+    }}
     /* Values that have no effect now: still there to read (#875). */
     QTableWidget[unused="true"], QTableWidget[unused="true"]::item {{
         color: {c['muted']};
@@ -904,23 +910,55 @@ def _build_stylesheet(c: dict) -> str:
     QMenu {{
         /* A menu taller than the screen scrolls instead of being cut off. */
         menu-scrollable: 1;
+        padding: {px(4)}px;
         font-family: {TYPE['family']};
         font-size: {TYPE['body']}px;
         background: {c['surface']};
         color: {c['text']};
         border: 1px solid {c['border']};
     }}
+    QMenu::item {{
+        padding: {px(5)}px {px(28)}px {px(5)}px {px(10)}px;
+    }}
+    QMenu::icon {{
+        padding-left: {px(8)}px;
+    }}
+    QMenu::separator {{
+        height: 1px;
+        margin: {px(3)}px 0;
+        background: {c['border']};
+    }}
     QMenu::item:selected {{
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
-    /* A dock's checklist (View > Panels): room for a square tick box, and
-       panels that cannot be opened now read as unavailable. */
+    /* Without this a command that is not available looks like the others. */
+    QMenu::item:disabled, QMenu::item:disabled:selected {{
+        color: {c['muted']};
+        background: transparent;
+    }}
+    /* The common commands at the top of a right-click menu. */
+    #ContextMenuRow QToolButton {{
+        font-family: {TYPE['family']};
+        font-size: {TYPE['caption']}px;
+        color: {c['text']};
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: {px(4)}px {px(6)}px;
+    }}
+    #ContextMenuRow QToolButton:hover, #ContextMenuRow QToolButton:focus {{
+        background: {c['canvas']};
+        border-color: {c['accent']};
+    }}
+    #ContextMenuRow QToolButton:disabled {{
+        color: {c['muted']};
+        background: transparent;
+        border-color: transparent;
+    }}
+    /* A dock's checklist (View > Panels): room for a square tick box. */
     #DockMenu::item {{
         padding: {px(5)}px {px(36)}px {px(5)}px {px(32)}px;
-    }}
-    #DockMenu::item:disabled {{
-        color: {c['muted']};
     }}
     #DockMenu::separator {{
         height: 1px;

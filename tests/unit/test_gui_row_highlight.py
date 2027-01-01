@@ -157,7 +157,7 @@ def test_go_to_element_selects_it(win, view):
     assert [a.text() for a in menu.actions()] == ["Go to element"]
     menu.actions()[0].trigger()
     assert view._block_items[TRACKER].isSelected()
-    assert view.highlight is None
+    assert view.highlight == ("block", TRACKER, None)      # and it glows
 
 
 def test_a_double_click_still_edits_and_the_edit_is_not_interrupted(win, view):
@@ -833,9 +833,12 @@ def test_a_tags_row_shows_and_a_double_click_selects(win, view):
 
 
 def test_a_failure_effects_row_shows_its_element(win, view):
+    from raptor.gui.ui.fev_inspector import Row
     panel = win._fev_inspector
-    panel._row_locators = [None, ("block", TRACKER)]
     table = next(t for t in panel.findChildren(QTableWidget))
+    panel._rows = [Row("SYSTEM", "SYSTEM", heading=True),
+                   Row("Failed components", "Tracker_06", "Repairing",
+                       locator=("block", TRACKER))]
     table.cellClicked.emit(0, 0)                         # a heading
     assert view.highlight is None
     table.cellClicked.emit(1, 0)

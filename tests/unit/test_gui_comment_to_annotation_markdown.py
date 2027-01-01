@@ -61,11 +61,10 @@ def _right_click(v, scene_pos, choose=None):
     seen: list[tuple[str, bool]] = []
 
     def fake_exec(menu, _event):
-        seen.extend((a.text(), a.isEnabled()) for a in menu.actions()
-                    if not a.isSeparator())
+        seen.extend((a.text(), a.isEnabled()) for a in menu.commands())
         if choose is None:
             return None
-        return next((a for a in menu.actions() if a.text() == choose), None)
+        return next((a for a in menu.commands() if a.text() == choose), None)
 
     v._exec_menu = fake_exec
     v._show_context_menu(_Event())
@@ -207,12 +206,12 @@ def test_block_context_menu_converts_only_a_non_empty_comment(view):
     centre = block.sceneBoundingRect().center()
 
     seen = _right_click(view, centre)
-    assert ("Convert comment to annotation", False) in seen
+    assert ("Convert Comment to Annotation", False) in seen
     assert len(view.annotations) == 0
 
     view.set_element_comment("block", 5, "from the menu")
-    seen = _right_click(view, centre, choose="Convert comment to annotation")
-    assert ("Convert comment to annotation", True) in seen
+    seen = _right_click(view, centre, choose="Convert Comment to Annotation")
+    assert ("Convert Comment to Annotation", True) in seen
     assert len(view.annotations) == 1
     note = next(iter(view._anno_items.values()))
     assert note.text_source() == "from the menu"
@@ -230,8 +229,8 @@ def test_multi_selection_context_menu_still_offers_conversion(view):
     if event is not None:
         event.setSelected(True)
     seen = _right_click(view, block.sceneBoundingRect().center(),
-                        choose="Convert comment to annotation")
-    assert ("Convert comment to annotation", True) in seen
+                        choose="Convert Comment to Annotation")
+    assert ("Convert Comment to Annotation", True) in seen
     note = next(iter(view._anno_items.values()))
     assert note.text_source() == "multi note"
 
@@ -240,7 +239,7 @@ def test_newline_only_comment_does_not_offer_or_create_an_annotation(view):
     view.set_element_comment("block", 5, "~~")
     block = _item(view, "block", 5)
     seen = _right_click(view, block.sceneBoundingRect().center())
-    assert ("Convert comment to annotation", False) in seen
+    assert ("Convert Comment to Annotation", False) in seen
     assert view.comment_to_annotation("block", 5) is None
     assert not view.annotations
 
@@ -249,8 +248,8 @@ def test_hierarchy_context_menu_also_converts(view):
     view.set_element_comment("hier", 23, "hierarchy note")
     oval = _item(view, "hier", 23)
     seen = _right_click(view, oval.sceneBoundingRect().center(),
-                        choose="Convert comment to annotation")
-    assert ("Convert comment to annotation", True) in seen
+                        choose="Convert Comment to Annotation")
+    assert ("Convert Comment to Annotation", True) in seen
     note = next(iter(view._anno_items.values()))
     assert note.text_source() == "hierarchy note"
 

@@ -46,10 +46,8 @@ or add a copy or a part type.
 |Pan |Drag with the middle mouse button.
 |Zoom |*Ctrl*+wheel, the zoom control in *View*, or the minimap.
 |Context menu |Right-click an element or the canvas for the actions that
-apply there: *Copy*, *Cut*, *Paste Here (at pointer)*, *Duplicate*,
-*Duplicate in Parallel…*, *Array…*, *Paste Special*, *Move to parent level*,
-*Out of Service*, *Remove Links*, *Delete*, *Tags…*, *Properties* and *Focus
-on Dependency*.
+apply there. *Cut*, *Copy*, *Paste*, *Duplicate* and *Delete* are in a row at
+the top. A grey command says why in its tooltip. See <<menu-element>>.
 |Minimap |A small overview in the corner of the canvas. Drag its viewport to
 move around a large diagram; click to jump.
 |===

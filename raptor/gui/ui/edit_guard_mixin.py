@@ -59,6 +59,14 @@ class EditGuardMixin(_Base):
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
         def _stop_bg_run(self) -> Any: ...
+        _step_session: Any
+        _run_in_progress: bool
+        _live_log_dock: PySide6.QtWidgets.QDockWidget
+        _live_log_session_shown: bool
+        def _reset_live_log(self) -> Any: ...
+        def _show_live_log_dock(self, show: bool, *, tabify: bool = ..., raise_: bool = ...) -> Any: ...
+        def _refresh_commands(self, state: Any = ..., only: Any = ...) -> Any: ...
+        def _command_state(self, *args: Any, **kwargs: Any) -> Any: ...
         def _sync_overlay_actions(self, report_data: Any) -> None: ...
         def _sync_run_settings_lock(self, *, announce: bool = ...) -> None: ...
         def _update_system_swatch(self, colour: Any, force: bool = ...) -> None: ...
@@ -189,6 +197,21 @@ class EditGuardMixin(_Base):
         self._diagram_dock.view.clear_live_states(keep_result_visuals=False)
         self._diagram_dock.view._weak_colors_on = False
         self._sync_overlay_actions([])
+        self._put_live_log_away()
+
+    def _put_live_log_away(self) -> None:
+        """Empty the Live Log and close its panel: with no results and no
+        run it has nothing to show. A stepped run that is open keeps it."""
+        if self._step_session is not None or self._run_in_progress:
+            return
+        shown = not self._live_log_dock.isHidden()
+        self._reset_live_log()
+        self._live_log_session_shown = False
+        if shown:
+            self._show_live_log_dock(False)
+        else:
+            self._refresh_commands(self._command_state(reuse_validity=True),
+                                   only={"live_session"})
 
     def _run_basis_fingerprint(self, *, write_back: bool = False):
         """What the active run was built from: result-affecting model data,

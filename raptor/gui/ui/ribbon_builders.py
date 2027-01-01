@@ -229,6 +229,8 @@ class RibbonBuilders(_Base):
         self._align_action.setToolTip(
             "Align or evenly distribute the selected elements and "
             "annotations (select 2+ to align, 3+ to distribute)")
+        from raptor.gui.ui.diagram_common import (
+            ALIGN_COMMANDS, DISTRIBUTE_COMMANDS)
         amenu = QMenu(self)
 
         def v_align(mode):
@@ -240,19 +242,11 @@ class RibbonBuilders(_Base):
         # can repaint every icon on a theme switch, same as every other
         # ribbon glyph.
         self._align_menu_actions = []
-        for icon_fn, lbl, mode in (
-                ("align_left_icon", "Align Left", "left"),
-                ("align_right_icon", "Align Right", "right"),
-                ("align_top_icon", "Align Top", "top"),
-                ("align_bottom_icon", "Align Bottom", "bottom"),
-                ("align_hcenter_icon", "Centre Horizontally", "hcenter"),
-                ("align_vcenter_icon", "Centre Vertically", "vcenter")):
+        for icon_fn, lbl, mode in ALIGN_COMMANDS:
             act = amenu.addAction(lbl, lambda m=mode: v_align(m))
             self._align_menu_actions.append((icon_fn, act))
         amenu.addSeparator()
-        for icon_fn, lbl, axis in (
-                ("distribute_h_icon", "Distribute Horizontally", "h"),
-                ("distribute_v_icon", "Distribute Vertically", "v")):
+        for icon_fn, lbl, axis in DISTRIBUTE_COMMANDS:
             act = amenu.addAction(lbl, lambda a=axis: v_distribute(a))
             self._align_menu_actions.append((icon_fn, act))
         self._align_action.setMenu(amenu)

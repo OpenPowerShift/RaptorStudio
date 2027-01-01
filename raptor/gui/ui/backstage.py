@@ -769,16 +769,18 @@ class Backstage(QWidget):
         """The recent-file menu, shared by the Recent page and the Home
         rows. "Show in File Manager" is the one action that helps when the
         file moved or its folder is what you need."""
+        from raptor.gui.ui.context_menu import icon
         menu = QMenu(self)
-        menu.addAction("Open", lambda: self._open_item(item) if item is not None
+        menu.addAction(icon("folder_open_icon:text"), "Open", lambda: self._open_item(item) if item is not None
                        else self._open_path(path))
-        menu.addAction("Copy file path",
+        menu.addAction(icon("copy_path_icon:text"), "Copy file path",
                        lambda: self._win._copy_recent_file_path(path))
-        menu.addAction("Copy folder path",
+        menu.addAction(icon("copy_folder_icon:text"), "Copy folder path",
                        lambda: self._win._copy_recent_folder_path(path))
         menu.addAction("Show in File Manager",
                        lambda: reveal_in_file_manager(path))
-        menu.addAction("Remove from list", lambda: self._forget(path))
+        menu.addAction(icon("close_x_icon:text"), "Remove from list",
+                       lambda: self._forget(path))
         menu.addSeparator()
         menu.addAction("Clear the whole list", self._clear_all)
         menu.popup(global_pos)

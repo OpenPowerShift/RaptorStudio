@@ -178,7 +178,10 @@ def _skipped(tree: ast.AST) -> set[int]:
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef,
                              ast.AsyncFunctionDef)):
-            if node.body and isinstance(node.body[0], ast.Expr):
+            first = node.body[0] if node.body else None
+            # Only a docstring: a call there can hold a message.
+            if isinstance(first, ast.Expr) and isinstance(first.value,
+                                                          ast.Constant):
                 drop(node.body[0])
         elif isinstance(node, ast.Expr) and isinstance(node.value,
                                                        ast.Constant):
