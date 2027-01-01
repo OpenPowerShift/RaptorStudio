@@ -130,12 +130,12 @@ def printed(table: Table) -> tuple[list[str], list[list[str]], set[int], bool]:
             elif head == "Name" and table.key == "model.levels":
                 cells.append(level_link(str(row[0]), str(value)))
             elif head in _REFS:
-                cells.append(link_tokens(exact(value)))
+                cells.append(link_tokens(_words(exact(value))))
             elif head in _RESULT_HEADERS and value != "":
                 cells.append(e(share(value) if head.startswith("Share")
                                else fmt(value, kind_of(head))))
             else:
-                cells.append(e(_words(exact(value))))
+                cells.append(e(exact(value)))
         rows.append(cells)
     left = {n for n, i in enumerate(keep)
             if i in table.text_cols or heads[i] == "Value"}
