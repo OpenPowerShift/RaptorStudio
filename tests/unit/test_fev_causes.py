@@ -134,7 +134,8 @@ def test_what_works_or_is_unknown_has_no_causes():
 @pytest.mark.parametrize(("model", "dependent", "kind", "failed"), [
     ("MotorDemo", "Armature", "block", "PowerSupply"),
     ("LadL4Block", "S2B1", "block", "S1B4"),
-    ("EventDepProbe", 4, "event", "GateEvt")   # two are called "unnamed"])
+    ("EventDepProbe", 4, "event", "GateEvt"),    # two are called "unnamed"
+])
 def test_an_induced_state_is_due_to_what_it_depends_on(
         model, dependent, kind, failed):
     session = _session(ROOT / "tests" / "golden" / model / "input.rbd")
