@@ -188,7 +188,9 @@ Now look at the phases.
 . Select the *Data* tab of the ribbon.
 . Click *Phases…*. The *Phases* window opens.
 . On the right, select the *Nodes* tab (widen the window, or scroll
-  right, to see *Taxi_In*).
+  right, to see *Taxi_In*). In a large model, *Hide not phased* leaves
+  only the elements that change with the phase. A tinted cell differs
+  from the phase before it.
 
 [[fig-airliner1-phases]]
 .The phase list of Airliner1, and the need of each phase

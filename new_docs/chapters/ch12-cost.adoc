@@ -108,7 +108,7 @@ as a contract penalty, or when the model has no capacity analysis.
 ====
 A new block has *1* in each of its 14 cost fields, as in Raptor 7, so
 with *Cost* on each block costs $1 an hour. Before you trust a cost run,
-look at the *Costs* tab of the *Data Tables* (*View → Data Tables*) with
+look at the *Costs* tab of the *Data Tables* (*View → Bottom → Data Tables*) with
 *Whole model* ticked.
 ====
 

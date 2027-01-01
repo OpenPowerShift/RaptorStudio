@@ -45,3 +45,12 @@ def test_the_real_script_keeps_the_data_tables_with_turbine1():
     _, _, blocks = cb.parse(lines)
     names = ["+".join(b.name for b in g) for g in cb.groups(lines, blocks)]
     assert "6+7" in names
+
+
+def test_every_group_is_found_by_the_name_the_ci_matrix_gives_it():
+    """"30-32" must not pick "28-31", whose range holds 30: then the CI run
+    captures one chapter twice and another not at all."""
+    lines = (REPO / "new_docs" / "tools" / "capture_screens.py").read_text().splitlines(keepends=True)
+    groups = cb.groups(lines, cb.parse(lines)[2])
+    for group in groups:
+        assert cb.select(groups, [cb._label(group).split("+")[0]]) == [group]

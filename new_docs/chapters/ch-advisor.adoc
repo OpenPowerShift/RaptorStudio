@@ -61,8 +61,8 @@ Write down three guesses.
 . Select *File → Open* and open `models/Hospital3.rbds`.
 . Select *File → Save As* and save a copy as `MyHospital3.rbds`. You
   change the copy.
-. If the Advisor is not open, select the *View* tab, then click
-  *Advisor*.
+. If the Advisor is not open, select *View → Right → Advisor* (or
+  press kbd:[Ctrl+Shift+A]).
 
 [[fig-hospital3-advisor]]
 .The colleague's model, before any run (the Advisor panel widened)
@@ -394,7 +394,7 @@ tab, in the *Bulk Edit* group, click *Project Health*.
 
 [[fig-hospital3-health]]
 .Project Health for the corrected model
-image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: Share-safe copy…, Locate, Close and Help"]
+image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: ? (help), Share-safe copy…, Locate and Close"]
 
 It lists what stops a run (your colleague's file showed the Advisor's
 dependency error), elements with no name, shared block names, and pools

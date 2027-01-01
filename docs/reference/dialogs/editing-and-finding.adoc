@@ -333,8 +333,8 @@ NOTE: When the selection is not a single block, the part-type radio button and t
 [[dialog-zoom]]
 == Zoom Percent
 
-*View ▸ Zoom and Show ▸ Zoom %* opens the *Zoom Percent* dialog, which sets
-an exact zoom for the canvas. The dialog is modal.
+*Zoom %*, in the menu of the zoom box on the canvas, opens the *Zoom
+Percent* dialog, which sets an exact zoom for the canvas. The dialog is modal.
 
 [cols="2,1,5",options="header"]
 |===

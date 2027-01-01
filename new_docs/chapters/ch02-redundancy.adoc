@@ -409,7 +409,7 @@ that is saved in the model but is not part of the system.
 
 ==== Export the diagram for a report
 
-Select *File → Export…* (kbd:[Ctrl+E]) and select the file type *Diagram
+Select *File → Print and Export → Export* (kbd:[Ctrl+E]) and select the file type *Diagram
 as SVG* or *Diagram as PNG*. The export shows the level of the diagram
 that is on the canvas, with its annotations.
 

@@ -3,8 +3,9 @@
     python tools/gen_advisor_docs.py          # rewrite the generated block
     python tools/gen_advisor_docs.py --check  # exit 1 if it is stale
 
-The prose above and below the block is hand-written; only the table is
-generated, so a rule cannot be added without appearing in the docs.
+The whole page is written from here: the table from the registry, so a rule
+cannot be added without appearing in the docs, and the prose from INTRO and
+FOOTER. Edit the prose in this file, not in the page.
 """
 from __future__ import annotations
 
@@ -42,8 +43,8 @@ FOOTER = """
 
 == Running the checks
 
-From the application: **Analyse ▸ Advisor**, or the canvas badge on a
-model. From a terminal:
+From the application: **View ▸ Panels ▸ Right ▸ Advisor** (Ctrl+Shift+A),
+or the canvas badge on a model. From a terminal:
 
 [source,bash]
 ----

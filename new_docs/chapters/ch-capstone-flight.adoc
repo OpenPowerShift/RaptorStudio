@@ -289,7 +289,7 @@ APU, with the lowest priority, goes back to standby.
 
 [[fig-airliner2-phases]]
 .The needs of Power_Need, phase by phase
-image::airliner2-phases.png["The Phases window for Airliner2. On the left, the table Phases (duration & mission) lists nine phases with Mission, Dist and Params (the duration in hours): 1 Turnaround, No, Fixed, 0.7; 2 Pushback, Yes, Fixed, 0.05; 3 Taxi_Out, 0.2; 4 Take_Off, 0.05; 5 Climb, 0.3; 6 Cruise, 0.7; 7 Descent, 0.3; 8 Landing, 0.1; 9 Taxi_In, 0.1. On the right, the Nodes tab is selected. The row Power_Need has Phased ticked and the cells k=1, k=3, k=2, k=2, k=2, k=2, k=2, k=2 and k=1. The other rows are the other nodes"]
+image::airliner2-phases.png["The Phases window for Airliner2. On the left, the table Phases (duration & mission) lists nine phases with Mission, Dist and Params (the duration in hours): 1 Turnaround, No, Fixed, 0.7; 2 Pushback, Yes, Fixed, 0.05; 3 Taxi_Out, 0.2; 4 Take_Off, 0.05; 5 Climb, 0.3; 6 Cruise, 0.7; 7 Descent, 0.3; 8 Landing, 0.1; 9 Taxi_In, 0.1. On the right, the Nodes tab is selected. The row Power_Need has Phased ticked and the cells k=1, k=3, k=2, k=2, k=2, k=2, k=2, k=2 and k=1. The other rows are the other nodes. A cell that differs from the phase before it is tinted"]
 
 . Close the window with *Cancel*.
 
