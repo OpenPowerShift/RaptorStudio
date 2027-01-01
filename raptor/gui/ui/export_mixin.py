@@ -81,7 +81,7 @@ class ExportMixin(_Base):
         # The report (`report_pdf`, laid out by `raptor.api.report_html`);
         # Print sends the same report to the printer. Same section picker.
         from raptor.gui.ui.report_pdf import export_pdf
-        opts = _prompt_export_options(self, "Export PDF")
+        opts = _prompt_export_options(self, "Export PDF", can_attach=True)
         if opts is None:
             return
         default = self._default_save_path(".pdf")

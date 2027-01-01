@@ -172,7 +172,7 @@ def with_results(elements: Table, results: Sequence[Table]) -> Table:
     column for each measure that the run has. The rows are joined by the
     element's number where the result table has it, else by its name."""
     found: list[tuple[str, dict[str, Any]]] = []
-    for header, key, column in _BESIDE:
+    for heading, key, column in _BESIDE:
         values: dict[str, Any] = {}
         for table in results:
             if key not in table.key or column not in table.headers:
@@ -182,11 +182,11 @@ def with_results(elements: Table, results: Sequence[Table]) -> Table:
             at = table.headers.index(column)
             number = table.headers.index("ID") if "ID" in table.headers else -1
             for row in table.rows:
-                name = f"{letter}{row[number]}" if number >= 0 and letter \
+                who = f"{letter}{row[number]}" if number >= 0 and letter \
                     else f"{letter}:{row[0]}"
-                values.setdefault(name, row[at])
+                values.setdefault(who, row[at])
         if values:
-            found.append((header, values))
+            found.append((heading, values))
     if not found:
         return elements
     ref, name = elements.headers.index("Ref"), elements.headers.index("Name")
@@ -221,3 +221,23 @@ def model_tables(record: Any, results: Sequence[Table] = ()) -> list[Table]:
     beside = ("model.elements", "model.levels")
     return [with_results(t, results) if t.key in beside else t
             for t in record.tables]
+
+
+def with_refs(table: Table, record: Any) -> Table:
+    """A result table with a row for each element, and each element's
+    reference in a last column, as the model's tables have it."""
+    from raptor.api.report_links import names_to_refs
+    head = table.headers[0] if table.headers else ""
+    if head not in _ELEMENT_HEADERS:
+        return table
+    letter = {"Block": "B", "Node": "N", "Event": "E",
+              "Hierarchy": "H"}.get(head, "")
+    refs = names_to_refs(record)
+    found = [refs.get(f"{letter}:{row[0]}", "") for row in table.rows]
+    if not any(found):
+        return table
+    return Table(table.key, table.title, table.group, [*table.headers, "Ref"],
+                 [[*row, ref] for row, ref in zip(table.rows, found)],
+                 notes=list(table.notes),
+                 text_cols={*table.text_cols, len(table.headers)},
+                 section=table.section)

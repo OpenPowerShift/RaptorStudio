@@ -99,6 +99,13 @@ def _manifest(workspace: Any, run_id: str, summary: dict) -> dict[str, Any]:
     if isinstance(stored, dict):
         out = {**stored, **out}
     out["analyses"] = summary.get("analyses") or []
+    if "seed" in summary:
+        seed = int(summary["seed"] or 0)
+        out.setdefault("seed_strategy",
+                       f"seed {seed}; choose Seed ▸ Number {seed} to repeat "
+                       "this run" if seed else
+                       "Raptor 7 seed table, fixed: the same file gives the "
+                       "same run again")
     return out
 
 
@@ -129,9 +136,8 @@ def _legibility_note(meta: dict[str, Any]) -> str:
     if effective_label_px >= 7.0:
         return ""
     points = effective_label_px * 72 / 96
-    return (f"This level is too large to print legibly on one page: its labels "
-            f"come out at about {points:.1f} pt. Zoom in on part of it in the "
-            "application, or with render_diagram's zoom_to.")
+    return (f"The labels of this level print at about {points:.1f} pt. Zoom in "
+            "to read them: the drawing stays sharp.")
 
 
 def _diagrams(rbd: Any, record: Any, image_dir: Path | None,

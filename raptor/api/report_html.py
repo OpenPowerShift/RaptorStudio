@@ -190,18 +190,20 @@ def _model_table_html(table: Table) -> str:
 
 def _table_html(table: Table, *, caption: str | None = None,
                 max_rows: int | None = None,
-                refs: dict[str, str] | None = None) -> str:
+                refs: dict[str, str] | None = None, rest: str = "") -> str:
+    """*rest* says where the rows past *max_rows* are."""
     groups = _column_groups(table)
     if len(groups) == 1:
         return _one_table_html(table, caption=caption, max_rows=max_rows,
-                               refs=refs)
+                               refs=refs, rest=rest)
     title = table.title if caption is None else caption
     out = []
     for n, g in enumerate(groups, 1):
         label = f"{title} ({n} of {len(groups)})" if title else \
             f"Part {n} of {len(groups)}"
         out.append(_one_table_html(g, caption=label, max_rows=max_rows,
-                                   notes=n == len(groups), refs=refs))
+                                   notes=n == len(groups), refs=refs,
+                                   rest=rest))
     return "".join(out)
 
 
@@ -211,7 +213,7 @@ def is_wide(table: Table) -> bool:
 
 def _one_table_html(table: Table, *, caption: str | None = None,
                     max_rows: int | None = None, notes: bool = True,
-                    refs: dict[str, str] | None = None) -> str:
+                    refs: dict[str, str] | None = None, rest: str = "") -> str:
     rows = result_rows(table, refs or {})
     shown = rows if max_rows is None else rows[:max_rows]
     numeric = [i > 0 and i not in table.text_cols for i in
@@ -230,13 +232,12 @@ def _one_table_html(table: Table, *, caption: str | None = None,
     title = table.title if caption is None else caption
     parts = ['<div class="table-block">',
              f"<h4>{_e(title)}</h4>" if title else "",
-             f'<table><thead><tr>{head}</tr></thead>'
+             f'<table{" class=dense" if len(table.headers) > 9 else ""}>'
+             f'<thead><tr>{head}</tr></thead>'
              f'<tbody>{"".join(body)}</tbody></table>']
     if max_rows is not None and len(rows) > max_rows:
-        where = (" All of them are in Results for each element, and in the "
-                 "spreadsheets." if table.key in TOP_ONLY else "")
         parts.append(f'<p class="note">The first {max_rows:,} of '
-                     f'{len(rows):,} rows.{where}</p>')
+                     f'{len(rows):,} rows.{_e(rest)}</p>')
     if notes:
         parts += [f'<p class="note">{_e(n)}</p>' for n in table.notes]
     parts.append("</div>")
@@ -429,6 +430,10 @@ def _results_html(content: ReportContent, tables: Sequence[Table],
     about = dict(RESULT_SECTIONS)
     order = [*(n for n in about if n in by_section),
              *(n for n in by_section if n not in about)]
+    rest = (" All of them are in the chapter Results for each element."
+            if "element_results" in content.sections else
+            " The section Results for each element has all of them: this "
+            "report was made without it.")
     out = []
     for name in order:
         out.append(f"<h3>{_e(name)}</h3>")
@@ -439,7 +444,7 @@ def _results_html(content: ReportContent, tables: Sequence[Table],
             caption = "" if len(group) == 1 and t.title == name else None
             most = TOP_ROWS if t.key in TOP_ONLY and top else None
             out.append(_table_html(t, caption=caption, refs=refs,
-                                   max_rows=most))
+                                   max_rows=most, rest=rest if most else ""))
         if name == "Summary" and content.notes:
             out += [f'<p class="note">{_e(n)}</p>'
                     for n in dict.fromkeys(content.notes)]
@@ -764,11 +769,13 @@ h3.depth3 { bookmark-level: 5; } h3.depth4 { bookmark-level: 6; }
 .level h4, .set h4 { bookmark-level: none; }
 a { color: #1d4f91; text-decoration: none; }
 .level { margin-bottom: 6mm; }
-.level .path { color: #6f7c8a; font-size: 8pt; margin: 0 0 2mm 0; }
+.level .path { break-after: avoid; color: #6f7c8a; font-size: 8pt; margin: 0 0 2mm 0; }
 .level figure { break-after: avoid; margin-bottom: 2mm; }
 .level figure + figure { break-before: auto; }
 table.model-links, table.model-elements { font-size: 7pt; }
 .model-links td, .model-elements td { padding: 0.5mm 2mm; }
+table.dense { font-size: 6.5pt; } .dense th, .dense td { padding: 0.8mm 1.2mm; }
+.dense th.n { white-space: normal; }
 .two { columns: 2; column-gap: 8mm; }
 .sets { columns: 2; column-gap: 8mm; }
 .set { break-inside: avoid; margin-bottom: 4mm; }

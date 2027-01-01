@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from raptor.api.model_record import model_record
 from raptor.api.presentation import RunInfo
 from raptor.api.report_html import (
-    EVENT_LOG_ROWS, Figure, LANDSCAPE_MAX_COLS, RAW_LINES, ReportContent, TextBlock,
+    EVENT_LOG_ROWS, Figure, LANDSCAPE_MAX_COLS, RAW_LINES, ReportContent, TOP_ROWS, TextBlock,
     build_html, write_pdf)
+from raptor.api.report_plan import use_case
 from raptor.api.tables import RESULTS, ResultsBundle, Table, result_tables
+from raptor.core.fileio.rbd import load_rbd
 
 GOLD = Path(__file__).resolve().parents[1] / "golden"
 
@@ -67,9 +70,9 @@ def test_colophon_names_only_this_year_and_no_port_or_licence_history():
 
 
 def test_contents_lists_each_section_with_a_page_number():
-    html = build_html(_content(want_weak_link=True))
-    assert '<a href="#results">Results</a>' in html
-    assert '<a href="#weak">Weak link analysis</a>' in html
+    html = build_html(_content())
+    assert '<a href="#results">System results</a>' in html
+    assert '<a href="#element_results">Results for each element</a>' in html
     assert "target-counter(attr(href), page)" in html
 
 
@@ -81,20 +84,20 @@ def test_results_are_grouped_as_on_screen_with_readable_names():
     assert "MTBDE (hours)" in html and "Total_Cost" not in html
 
 
-def test_weak_link_has_its_own_section_or_says_why_not():
-    with_weak = build_html(_content(want_weak_link=True))
+def test_weak_link_results_are_by_element_or_the_report_says_why_not():
+    with_weak = build_html(_content())
     assert "<h4>Block availability</h4>" in with_weak
     without = build_html(_content(
-        want_weak_link=True, weak_link_note="It was off.",
+        weak_link_note="It was off.",
         results=[t for t in _results() if t.section != "Weak link"]))
     assert "<p>It was off.</p>" in without
 
 
 def test_a_section_with_a_wide_table_is_landscape():
-    """Operating cost has ten columns: the Results section turns landscape
-    as a whole, rather than one page at a time."""
+    """Operating cost has ten columns: its section turns landscape as a
+    whole, rather than one page at a time."""
     html = build_html(_content())
-    assert '<section class="landscape"><h2 id="results">' in html
+    assert '<section class="landscape"><h2 id="element_results">' in html
     narrow = [t for t in _results() if t.section == "Summary"]
     assert '<section><h2 id="results">' in build_html(_content(
         results=narrow))
@@ -104,10 +107,10 @@ def test_a_very_wide_table_is_split_into_column_groups():
     headers = ["Run"] + [f"M{i}" for i in range(25)]
     t = Table("results.per_run", "Each run", RESULTS, headers,
               [[1] + [0.5] * 25])
-    html = build_html(_content(results=[], per_run=t))
+    html = build_html(_content(results=[t]))
     groups = -(-25 // LANDSCAPE_MAX_COLS)
     assert html.count("<th class=\"l\">Run</th>") == groups
-    assert f"Part 1 of {groups}" in html
+    assert f"Each run (1 of {groups})" in html
 
 
 def test_long_text_and_logs_are_capped_and_say_so():
@@ -127,12 +130,29 @@ def test_long_text_and_logs_are_capped_and_say_so():
 
 
 def test_a_diagram_cut_into_strips_stays_under_one_caption():
-    strips = [Figure("Home", f"d{i}.png", part=i, of=3) for i in (1, 2, 3)]
-    html = build_html(_content(diagrams=strips + [Figure("Other", "o.png")]))
-    assert html.count("<figcaption>Home</figcaption>") == 1
+    record = model_record(load_rbd(str(GOLD / "HierarchyExample" / "input.rbd")))
+    home, other = record.level_to_draw()[:2]
+    strips = [Figure("Home", f"d{i}.png", part=i, of=3, level=home.id)
+              for i in (1, 2, 3)]
+    html = build_html(_content(record=record, diagrams=[
+        *strips, Figure(other.name, "o.png", level=other.id)]))
+    assert html.count('class="strips"') == 1
     assert 'class="strips"' in html and "shown in 3 strips" in html
     assert html.count('<div class="strip">') == 3
-    assert "<figcaption>Other</figcaption>" in html
+    assert html.index('src="d3.png"') < html.index('src="o.png"')
+
+
+def test_a_cut_table_says_where_the_rest_is():
+    """The whole table is in another section: the note may only send the
+    reader there when this report has it."""
+    t = Table("results.downtime_drivers", "Downtime drivers", RESULTS,
+              ["Element", "Share of downtime"],
+              [[f"Pump{i}", 0.01] for i in range(TOP_ROWS + 5)])
+    study = build_html(_content(results=[t], sections=use_case("study").sections))
+    assert f"The first {TOP_ROWS} of {TOP_ROWS + 5} rows." in study
+    assert "made without it" in study and f"Pump{TOP_ROWS}<" not in study
+    full = build_html(_content(results=[t], sections=use_case("record").sections))
+    assert "All of them are in the chapter" in full and f"Pump{TOP_ROWS}<" in full
 
 
 def test_censored_estimates_are_marked():
@@ -175,7 +195,7 @@ def test_the_report_opens_with_the_story_figures_and_measure_guide():
     assert "Shelf likely empty" in html and "stock is 0" in html
     assert "planned for next outage" in html
     # Story and charts come before the results; checks close the report.
-    assert html.index("id=\"story\"") < html.index("id=\"results\"")
+    assert html.index("id=\"summary\"") < html.index("id=\"results\"")
     assert html.index("id=\"checks\"") > html.index("id=\"results\"")
 
 
@@ -321,4 +341,4 @@ def test_a_chart_with_nothing_to_plot_is_one_line():
     html = _charts_html(SimpleNamespace(charts=[empty, full]))
     assert ('<p class="chart-empty"><strong>Who causes the downtime</strong>: '
             "The system never went down in these runs.</p>") in html
-    assert html.count('<div class="chart">') == 1
+    assert html.count('<div class="chart" data-title="Full">') == 1

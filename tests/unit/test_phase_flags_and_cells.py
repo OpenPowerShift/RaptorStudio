@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from raptor.api import tables
+from raptor.api.model_record import model_record
 from raptor.api.build import build_from_spec, configure_phases, series
 from raptor.api.insight import charts, story
 from raptor.api.insight.attribution import model_phases
@@ -57,8 +57,9 @@ def test_every_reader_agrees_with_the_engine_on_an_older_file(off, on):
     engine = [phase_from_row(r).mission for r in rbd.sections["PHASES"].rows]
     assert engine == [False, True]
     assert [p["mission"] for p in model_phases(rbd) or []] == engine
-    report = next(t for t in tables.report_input_tables(rbd) if t.key == "inputs.phases")
-    assert [row[2] for row in report.rows] == ["No", "Yes"]
+    report = model_record(rbd).table("model.phases")
+    mission = next(i for i, h in enumerate(report.headers) if "ission" in h)
+    assert [row[mission] for row in report.rows] == ["No", "Yes"]
     # the same model with the flags as 1/0 is not a different model
     assert not diff_models(_with_flags("0", "1"), rbd).get("phases", {}).get("changed")
 

@@ -7,6 +7,7 @@ the diagram's "pages across"."""
 from __future__ import annotations
 
 import os
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -17,6 +18,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
 
+from raptor.api.report_plan import SECTION_KEYS, SECTIONS, use_case
 from raptor.core.fileio.rbd import load_rbd
 from raptor.gui.ui.main_window import MainWindow
 from raptor.gui.ui import printing
@@ -53,17 +55,18 @@ def test_open_print_dialog_exists_and_completes_without_crashing(
                         lambda win, printer, opts: captured.update(opts=opts))
     printing.open_print_dialog(w)
     assert "opts" in captured, "print_report was never reached"
-    assert captured["opts"]["diagram"] is True
+    assert captured["opts"]["model"] is True
 
 
 def test_prompt_export_options_covers_every_result_surface(w, monkeypatch):
-    """The shared picker offers the full section set; after a run every
-    section is ticked except the two long ones (event log, raw reports)."""
+    """The picker offers every section of a report. After a run it starts
+    with the use case "Explain the study": no long tables, no logs."""
     monkeypatch.setattr(QDialog, "exec", lambda self: QDialog.Accepted)
     opts = printing._prompt_export_options(w, "Test")
-    for key in ("diagram", "story", "results", "weak", "graphs"):
-        assert opts[key] is True, key
-    assert opts["event_log"] is False and opts["raw"] is False
+    study = use_case("study").sections
+    assert {k: opts[k] for k in SECTION_KEYS} == {
+        k: k in study for k in SECTION_KEYS}
+    assert opts["attach_model"] is False
     assert opts["orientation"] == "portrait"
 
 
@@ -84,16 +87,12 @@ def test_prompt_export_options_disables_run_dependent_sections_when_empty(
         return QDialog.Accepted
     monkeypatch.setattr(QDialog, "exec", fake_exec)
     opts = printing._prompt_export_options(empty_w, "Test")
-    assert opts["diagram"] is True       # never gated on a run
-    assert opts["results"] is False      # gated, and unchecked when disabled
-    assert opts["graphs"] is False
+    # the model needs no run; the rest is off, and cannot be ticked
+    assert [k for k in SECTION_KEYS if opts[k]] == ["basis", "model", "inputs"]
 
 
 def test_export_pdf_renders_every_section(w, tmp_path):
-    opts = {"diagram": True, "data_tables": True, "story": True,
-            "results": True, "weak": True, "graphs": True,
-            "event_log": True, "raw": True,
-            "name": "Test", "revision": "1", "date": "2026-08-30"}
+    opts = {**dict.fromkeys(SECTION_KEYS, True), "name": "Test", "revision": "1", "date": "2026-08-30"}
     path = tmp_path / "report.pdf"
     report_pdf.export_pdf(w, str(path), opts)
     assert path.read_bytes()[:5] == b"%PDF-"
@@ -102,9 +101,8 @@ def test_export_pdf_renders_every_section(w, tmp_path):
     from raptor.api.report_html import build_html
     with tempfile.TemporaryDirectory() as td:
         html = build_html(report_pdf.gather(w, opts, Path(td)))
-    for heading in ("Story", "Charts", "Diagram", "Model data", "Results",
-                    "Weak link analysis", "Event log", "Raw reports"):
-        assert f">{heading}</h2>" in html, heading
+    titles = re.findall(r"<h2[^>]*>([^<]+)</h2>", html)
+    assert titles == ["Contents", *(s.title for s in SECTIONS)]
     assert "Availability" in html and "Run on" in html
 
 
@@ -115,9 +113,7 @@ def test_export_pdf_handles_no_results_gracefully(qapp, tmp_path):
     empty_w = MainWindow()
     empty_w._load_into_app(load_rbd(os.path.join(
         GOLD, "TwoBlockRedundancy", "input.rbd")), "x")
-    opts = {"diagram": True, "results": True, "weak": True,
-           "graphs": True, "event_log": True, "raw": True,
-           "name": "", "revision": "", "date": ""}
+    opts = {**dict.fromkeys(SECTION_KEYS, True), "name": "", "revision": "", "date": ""}
     path = str(tmp_path / "empty_report.pdf")
     report_pdf.export_pdf(empty_w, path, opts)
     assert os.path.exists(path)
@@ -128,11 +124,9 @@ def test_main_window_export_pdf_uses_shared_options_dialog(w, monkeypatch, tmp_p
     """`_export_pdf` goes through the same options picker as Print."""
     called = {"prompted": False}
 
-    def fake_prompt(win, title):
+    def fake_prompt(win, title, **_kw):
         called["prompted"] = True
-        return {"diagram": True, "results": False, "weak": False,
-               "graphs": False, "event_log": False, "raw": False,
-               "name": "", "revision": "", "date": ""}
+        return {"model": True, "name": "", "revision": "", "date": ""}
     monkeypatch.setattr(printing, "_prompt_export_options", fake_prompt)
     path = str(tmp_path / "via_ribbon.pdf")
     monkeypatch.setattr(_fdg, "getSaveFileName",
@@ -159,7 +153,7 @@ class _CountingPrinter(QPrinter):
 
 
 def test_print_puts_each_report_page_on_its_own_sheet(w, tmp_path):
-    opts = {"diagram": True, "data_tables": True, "diagram_tiles": 1,
+    opts = {"model": True, "inputs": True, "diagram_tiles": 1,
             "name": "x", "revision": "1", "date": "2026"}
     pdf = tmp_path / "report.pdf"
     report_pdf.export_pdf(w, str(pdf), opts)
@@ -298,7 +292,7 @@ def test_the_story_section_keeps_its_charts_when_none_were_drawn(w, tmp_path):
     report read that empty set as "the caller chose no charts" and printed
     the Story without one."""
     w._results._charts_page._specs = {}
-    content = report_pdf.gather(w, {"diagram": True, "story": True,
+    content = report_pdf.gather(w, {"model": True, "charts": True,
                                     "name": "T"}, tmp_path)
     assert content.insight is not None
     assert content.insight.charts, "the Story section lost its charts"
@@ -310,7 +304,7 @@ def test_the_story_section_has_its_own_charts_and_the_ones_opened(w, tmp_path):
     does, and adds an opened chart that the set lacks."""
     import copy
     w._results._charts_page._specs = {}
-    base = report_pdf.gather(w, {"story": True, "name": "T"}, tmp_path)
+    base = report_pdf.gather(w, {"charts": True, "name": "T"}, tmp_path)
     titles = [c.title for c in base.insight.charts]
     assert len(titles) >= 3
     opened = base.insight.charts[0]
@@ -318,7 +312,7 @@ def test_the_story_section_has_its_own_charts_and_the_ones_opened(w, tmp_path):
     extra.title = "A chart the reader opened"
     extra.provenance = dict(opened.provenance)
     w._results._charts_page._specs = {opened.title: opened, extra.title: extra}
-    content = report_pdf.gather(w, {"story": True, "name": "T"}, tmp_path)
+    content = report_pdf.gather(w, {"charts": True, "name": "T"}, tmp_path)
     got = [c.title for c in content.insight.charts]
     assert got[:len(titles)] == titles
     assert got.count(opened.title) == 1

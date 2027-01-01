@@ -9,6 +9,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QPushButton, QSpinBox, QVBoxLayout)
+
+from raptor.api.report_plan import SECTIONS, USE_CASES, use_case, use_case_of
+from raptor.gui.i18n import tr
 from raptor.gui.ui.modality import exec_dialog
 
 
@@ -88,30 +95,105 @@ def collect_raw_report_sections(win) -> list[tuple[str, list[str], int]]:
 
 
 
-#: (opts key, checkbox label, requires a completed run, ticked by default)
-EXPORT_SECTIONS = [
-    ("diagram", "Diagram (every hierarchy level)", False, True),
-    ("data_tables", "Model data (blocks, nodes, pools, ...)", False, True),
-    ("story", "Story, charts and model checks", True, True),
-    ("results", "Results (summary, logistics, sparing, cost, ...)", True,
-     True),
-    ("weak", "Weak link analysis", True, True),
-    ("graphs", "Chart over time (the one shown on the Charts tab)", True, True),
-    ("event_log", "Event log (the current run and filter; long)", True,
-     False),
-    ("raw", "Raw reports (End of Run, Final Results, Interim Cost; long)",
-     True, False),
-]
+class SectionPicker(QGroupBox):
+    """What the report is for, and the sections that it has. A use case ticks
+    its sections; ticking others makes it a choice of one's own."""
+
+    def __init__(self, has_results: bool) -> None:
+        super().__init__("Include")
+        self._has_results = has_results
+        layout = QVBoxLayout(self)
+        self.use_case = QComboBox()
+        self.use_case.setAccessibleName("What the report is for")
+        for case in USE_CASES:
+            self.use_case.addItem(tr(case.title), case.key)
+        self.use_case.addItem(tr("My own choice"), "")
+        row = QHBoxLayout()
+        label = QLabel("Use:")
+        label.setBuddy(self.use_case)
+        row.addWidget(label)
+        row.addWidget(self.use_case, 1)
+        layout.addLayout(row)
+        self.purpose = QLabel()
+        self.purpose.setObjectName("SectionNote")
+        self.purpose.setWordWrap(True)
+        self.purpose.setMinimumWidth(400)
+        layout.addWidget(self.purpose)
+        self.checks: dict[str, QCheckBox] = {}
+        self.tiles = QSpinBox()
+        columns = QHBoxLayout()
+        layout.addLayout(columns)
+        half = (len(SECTIONS) + 1) // 2
+        for i, section in enumerate(SECTIONS):
+            if i % half == 0:
+                column = QVBoxLayout()
+                column.setAlignment(Qt.AlignmentFlag.AlignTop)
+                columns.addLayout(column, 1)
+            box = QCheckBox(tr(section.title))
+            box.setEnabled(has_results or not section.needs_run)
+            what = tr(section.holds)
+            box.setToolTip(what[:1].upper() + what[1:] + "." if box.isEnabled()
+                           else tr("Run a simulation first"))
+            box.toggled.connect(self._ticked)
+            column.addWidget(box)
+            self.checks[section.key] = box
+            if section.key == "model":
+                column.addLayout(self._tiles_row(box))
+        self.use_case.currentIndexChanged.connect(self._chosen)
+        self.use_case.setCurrentIndex(
+            0 if has_results else self.use_case.findData("describe"))
+        self._chosen()
+
+    def _tiles_row(self, box: QCheckBox) -> QHBoxLayout:
+        # Raptor 7's Print Window dialog: "specify the number of pages to
+        # print the window across". 1 shrinks to fit; more cuts a large
+        # diagram into strips at one readable scale.
+        row = QHBoxLayout()
+        row.setContentsMargins(20, 0, 0, 0)
+        row.addWidget(QLabel("Pages across:"))
+        self.tiles.setRange(1, 20)
+        self.tiles.setToolTip(
+            "Tile a large diagram across this many pages, each "
+            "printed at the same legible scale, instead of "
+            "shrinking the whole thing onto one page")
+        self.tiles.setEnabled(False)
+        row.addWidget(self.tiles)
+        row.addStretch(1)
+        box.toggled.connect(self.tiles.setEnabled)
+        return row
+
+    def sections(self) -> list[str]:
+        return [k for k, box in self.checks.items() if box.isChecked()]
+
+    def _chosen(self) -> None:
+        """A use case was picked: tick what it holds."""
+        key = self.use_case.currentData()
+        if key:
+            case = use_case(key)
+            for name, box in self.checks.items():
+                box.blockSignals(True)
+                box.setChecked(box.isEnabled() and name in case.sections)
+                box.blockSignals(False)
+            self.tiles.setEnabled(self.checks["model"].isChecked())
+            self.purpose.setText(tr(case.purpose))
+        else:
+            self.purpose.setText(tr("The sections ticked below."))
+
+    def _ticked(self) -> None:
+        """A section was ticked: name the use case that it makes, if any."""
+        key = use_case_of(self.sections(), self._has_results)
+        self.use_case.blockSignals(True)
+        self.use_case.setCurrentIndex(self.use_case.findData(key))
+        self.use_case.blockSignals(False)
+        self.purpose.setText(tr(use_case(key).purpose if key else
+                                "The sections ticked below."))
 
 
-def _prompt_export_options(win, title: str) -> dict | None:
+def _prompt_export_options(win, title: str, *,
+                           can_attach: bool = False) -> dict | None:
     """Shared section picker for Print and Export PDF -- one place so
     both cover the same full set of result surfaces instead of drifting
     apart. Returns None on Cancel."""
-    from PySide6.QtWidgets import (
-        QDialog, QVBoxLayout, QFormLayout, QCheckBox, QLineEdit,
-        QPushButton, QHBoxLayout, QGroupBox, QSpinBox, QLabel,
-    )
     import time as _time
 
     has_results = bool(getattr(win._results, "_report_data", None))
@@ -119,41 +201,8 @@ def _prompt_export_options(win, title: str) -> dict | None:
     dlg.setWindowTitle(title)
     outer = QVBoxLayout(dlg)
 
-    sections = QGroupBox("Include")
-    sform = QVBoxLayout(sections)
-    checks: dict[str, QCheckBox] = {}
-    tiles_spin = None
-    for key, label, needs_run, default in EXPORT_SECTIONS:
-        cb = QCheckBox(label)
-        enabled = has_results if needs_run else True
-        cb.setChecked(enabled and default)
-        cb.setEnabled(enabled)
-        if needs_run and not enabled:
-            cb.setToolTip("Run a simulation first")
-        sform.addWidget(cb)
-        checks[key] = cb
-        if key == "diagram":
-            # Raptor 7's Print Window dialog: "specify the number
-            # of pages to print the window across" -- 1 (default)
-            # keeps the shrink-to-fit behaviour; >1 tiles a large
-            # diagram across that many pages at one consistent,
-            # legible scale instead.
-            tile_row = QHBoxLayout()
-            tile_row.setContentsMargins(20, 0, 0, 0)
-            tile_row.addWidget(QLabel("Pages across:"))
-            tiles_spin = QSpinBox()
-            tiles_spin.setRange(1, 20)
-            tiles_spin.setValue(1)
-            tiles_spin.setToolTip(
-                "Tile a large diagram across this many pages, each "
-                "printed at the same legible scale, instead of "
-                "shrinking the whole thing onto one page")
-            tile_row.addWidget(tiles_spin)
-            tile_row.addStretch(1)
-            tiles_spin.setEnabled(cb.isChecked())
-            cb.toggled.connect(tiles_spin.setEnabled)
-            sform.addLayout(tile_row)
-    outer.addWidget(sections)
+    picker = SectionPicker(has_results)
+    outer.addWidget(picker)
 
     meta_box = QGroupBox("Title block")
     mform = QFormLayout(meta_box)
@@ -177,19 +226,25 @@ def _prompt_export_options(win, title: str) -> dict | None:
     # The default page orientation.
     orient_box = QGroupBox("Page")
     oform = QFormLayout(orient_box)
-    from PySide6.QtWidgets import QComboBox as _QComboBox
-    orient = _QComboBox()
+    orient = QComboBox()
     # Portrait by default: a wide table, a diagram or report text gets a
     # landscape page of its own whichever is chosen.
     orient.addItem("Portrait", "portrait")
     orient.addItem("Landscape", "landscape")
     oform.addRow("Orientation:", orient)
     outer.addWidget(orient_box)
+    attach = QCheckBox("Include the model file in the PDF")
+    attach.setToolTip(
+        "Whoever gets the PDF can then open the model and run it. Leave this "
+        "off for a reader who may not have the model.")
+    attach.setVisible(can_attach)       # paper cannot carry a file
+    outer.addWidget(attach)
 
     buttons = QHBoxLayout()
     from raptor.gui.ui.dialog_help import add_help_button
     add_help_button(dlg, buttons)
     ok = QPushButton("OK")
+    ok.setDefault(True)
     cancel = QPushButton("Cancel")
     ok.clicked.connect(dlg.accept)
     cancel.clicked.connect(dlg.reject)
@@ -200,11 +255,13 @@ def _prompt_export_options(win, title: str) -> dict | None:
 
     if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
         return None
-    opts: dict[str, Any] = {key: cb.isChecked() for key, cb in checks.items()}
+    opts: dict[str, Any] = {key: cb.isChecked()
+                            for key, cb in picker.checks.items()}
+    opts["attach_model"] = can_attach and attach.isChecked()
     opts["name"] = name_edit.text()
     opts["revision"] = rev_edit.text()
     opts["date"] = date_edit.text()
-    opts["diagram_tiles"] = tiles_spin.value() if tiles_spin else 1
+    opts["diagram_tiles"] = picker.tiles.value()
     opts["orientation"] = orient.currentData() or "portrait"
     # Write the title block back onto the model so it sticks (it was
     # read-only-from-a-key-nobody-wrote before, so it never did).

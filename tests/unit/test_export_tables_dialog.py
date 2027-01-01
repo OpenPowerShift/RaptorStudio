@@ -74,17 +74,17 @@ def test_the_command_is_in_the_export_group_and_needs_a_model(qapp):
 def test_before_a_run_only_inputs_can_be_chosen(win):
     dlg = _dialog(win)
     keys = dlg.selected_keys()
-    assert keys and all(k.startswith("inputs.") for k in keys)
+    assert keys and all(k.startswith("model.") for k in keys)
     res = _item(dlg, "results.summary")
     assert not (res.flags() & Qt.ItemIsUserCheckable)
     assert "run a simulation" in res.toolTip(0).lower()
-    assert "inputs.blocks_all" not in keys           # long: off by default
+    assert "model.drawing" not in keys and "model.elements" in keys
 
 
 def test_after_a_run_results_are_offered_and_long_ones_are_off(ran):
     dlg = _dialog(ran)
     keys = set(dlg.selected_keys())
-    assert {"results.summary", "results.per_run", "inputs.blocks"} <= keys
+    assert {"results.summary", "results.per_run", "model.elements"} <= keys
     assert not keys & {"results.event_log", "results.end_of_run",
                        "results.interim_cost"}
     assert _item(dlg, "results.event_log").flags() & Qt.ItemIsUserCheckable
@@ -104,12 +104,12 @@ def test_select_all_none_defaults(ran):
 
 def test_group_rows_show_all_some_or_none(ran):
     dlg = _dialog(ran)
-    inputs = dlg.tree.topLevelItem(0)
+    inputs = _item(dlg, "model.elements").parent()
     dlg.select_none()
     assert inputs.checkState(0) == Qt.Unchecked
     dlg.select_all()
     assert inputs.checkState(0) == Qt.Checked
-    _item(dlg, "inputs.blocks").setCheckState(0, Qt.Unchecked)
+    _item(dlg, "model.elements").setCheckState(0, Qt.Unchecked)
     assert inputs.checkState(0) == Qt.PartiallyChecked
 
 
@@ -133,7 +133,7 @@ def test_the_preview_counts_files_and_warns_about_overwriting(win, tmp_path):
     n = len(dlg.selected_keys())
     assert f"{n} table(s) → {n} file(s)" in dlg.preview.text()
     assert "replaced" not in dlg.preview.text()
-    (tmp_path / "input_inputs_blocks.csv").write_text("x")
+    (tmp_path / "input_model_elements.csv").write_text("x")
     dlg._update_preview()
     assert "1 existing file(s) will be replaced" in dlg.preview.text()
 
@@ -173,7 +173,7 @@ def test_export_includes_the_current_unsaved_edits(win, tmp_path):
     for key, cb in dlg.format_boxes.items():
         cb.setChecked(key == "csv")
     result = perform_export(win, dlg)
-    blocks = next(f for f in result.files if f.name.endswith("inputs_blocks.csv"))
+    blocks = next(f for f in result.files if f.name.endswith("model_elements.csv"))
     assert "Renamed_By_User" in blocks.read_text(encoding="utf-8-sig")
 
 

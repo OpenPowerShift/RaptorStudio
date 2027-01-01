@@ -154,7 +154,10 @@ def result_rows(table: Table, refs: dict[str, str]) -> list[list[str]]:
     """A result table's rows as HTML, each element's name linked to where
     the model's tables describe it."""
     rows = [[e(c) for c in row] for row in display_rows(table)]
+    last = ""
     for i, name in enumerate(table.headers):
+        # an uncertainty is in the units of the column before it
+        name, last = (last if name == "±" else name), name
         if name == "Share" or name.startswith(_SHARES):
             for shown, row in zip(rows, table.rows):
                 shown[i] = e("" if row[i] is None else share(row[i]))

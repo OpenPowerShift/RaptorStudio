@@ -1033,12 +1033,15 @@ def all_tables(rbd: Any, bundle: ResultsBundle | None = None) -> list[Table]:
     rows), so a caller that asks more than once -- the Export Tables
     dialog, on every click -- builds them once and passes them in."""
     from raptor.api.model_record import model_record
-    from raptor.api.report_plan import SECTION_KEYS, in_sections, model_tables
+    from raptor.api.report_plan import (
+        SECTION_KEYS, in_sections, model_tables, with_refs)
+    record = model_record(rbd)
     results = []
     if _has_results(bundle):
         assert bundle is not None
         results = result_tables(bundle)
-    return [*in_sections([*model_tables(model_record(rbd), results), *results],
+    return [*in_sections([*model_tables(record, results),
+                          *(with_refs(t, record) for t in results)],
                          SECTION_KEYS), *input_tables(rbd)]
 
 
@@ -1084,6 +1087,23 @@ def collect(rbd: Any, bundle: ResultsBundle | None = None,
             f"unknown or unavailable table(s) {missing}; available: "
             f"{sorted(by_key)}")
     return [by_key[k] for k in by_key if k in set(wanted)]
+
+
+def collect_sections(rbd: Any, bundle: ResultsBundle | None,
+                     names: Iterable[str]) -> list[Table]:
+    """The tables of a report's sections or use cases
+    (`raptor.api.report_plan`), so that a workbook holds what the report of
+    the same name does. ValueError for an unknown name, or when the run that
+    they need is missing."""
+    from raptor.api.report_plan import chosen_sections, in_sections
+    chosen = chosen_sections(n.strip() for n in names if n.strip())
+    found = [t for t in in_sections(all_tables(rbd, bundle), chosen)
+             if t.key != "model.drawing"]
+    if not found:
+        raise ValueError(f"no tables in {', '.join(chosen) or 'an empty list'}"
+                         + ("" if _has_results(bundle) else
+                            ": run a simulation first"))
+    return found
 
 
 # -- find and replace over model tables (WP-1.7) ---------------------------

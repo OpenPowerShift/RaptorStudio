@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from raptor.api.model_record import (
-    _PARAM_WORDS, CHOICES, DISTRIBUTIONS, HOME, KINDS, NODE_TYPES, label_of, model_record)
+    _PARAM_WORDS, CHOICES, DISTRIBUTIONS, HOME, KINDS, NODE_TYPES,
+    PHASE_STATES, label_of, model_record)
 from raptor.core.distributions import PARAM_INFO, dist_name
 from raptor.core.fileio import rbds
 from raptor.core.fileio.model_file import load_model_file
@@ -42,6 +43,12 @@ def put(obj: dict, field: str, value) -> None:
     if listed:
         values = obj.setdefault(listed[1], [0, 0, 0])
         values[int(listed[2])] = value
+    elif re.fullmatch(r"legacy\.P ?\d+", field):
+        words, _, factor = str(value).partition(" (stress ")
+        state = {v: k for k, v in PHASE_STATES.items()}.get(words, words)
+        obj.setdefault("legacy", {})[field[7:]] = (
+            f"{state}: {float(factor[:-1].replace(',', '')):.3f}" if factor
+            else state)
     elif field.startswith("legacy."):
         obj.setdefault("legacy", {})[field[7:]] = str(value)
     elif field.startswith("extra."):

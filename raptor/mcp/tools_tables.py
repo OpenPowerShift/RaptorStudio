@@ -57,9 +57,10 @@ def _isolation(run_id: str | None) -> dict | None:
 def list_tables(model_id: str, run_id: str | None = None) -> CallToolResult:
     """List the tables that can be read or exported.
 
-    Two groups: **Inputs** (the model's data: blocks, nodes, events,
-    hierarchies, links, spare pools, resources, triggers, phases, system
-    settings) and **Results** (a run's report sections, per-run figures and
+    Two groups: **Inputs** (`model.*`: the whole model as a report shows it,
+    with a reference such as B12 for each element, and the main results beside
+    the elements; `inputs.*`: the same rows with the model file's own columns)
+    and **Results** (a run's report sections, per-run figures and
     capacity samples). Pass `run_id` (from `simulate`) to include a run's
     result tables; without it only the inputs are listed and the result
     tables are shown as unavailable.
@@ -67,7 +68,7 @@ def list_tables(model_id: str, run_id: str | None = None) -> CallToolResult:
     Returns {tables: [{key, title, group, rows, available, reason,
     default}]}. `key` is what `get_table` and `export_tables` take, e.g.
     'inputs.blocks' or 'results.summary'. `default` is false for the long
-    ones (event log, end-of-run report, interim cost, all block columns).
+    ones (event log, end-of-run report, interim cost) and for `inputs.*`.
     """
     from raptor.api.tables import catalogue
     handle = context.workspace().get(model_id)
@@ -130,13 +131,15 @@ def get_table(model_id: str, table: str, run_id: str | None = None,
 def export_tables(model_id: str, run_id: str | None = None,
                   tables: list[str] | None = None,
                   formats: list[Format] | None = None,
-                  folder: str | None = None) -> CallToolResult:
+                  folder: str | None = None,
+                  sections: list[str] | None = None) -> CallToolResult:
     """Write tables to files: CSV, text, or one spreadsheet.  Files of the
     same name in the folder are replaced.
 
-    `tables`: keys from `list_tables`; omit for the default set (all input
-    tables except the all-columns block table, plus every result table
-    except the long ones). Result tables need `run_id`.
+    `tables`: keys from `list_tables`; omit for the default set (the `model.*`
+    tables and every result table except the long ones). Result tables need
+    `run_id`. Or `sections`: the tables of these sections or use cases of
+    `export_report`, so that the workbook matches the report.
 
     `formats` (default ['xlsx']): 'csv' one .csv per table; 'txt' one
     fixed-width .txt per table; 'txt_report' ONE combined text report;
@@ -155,13 +158,16 @@ def export_tables(model_id: str, run_id: str | None = None,
     context.require_write()
     from raptor.api.table_export import (
         TABLES_DIRNAME, ExportOptions, export_tables as _export, safe_stem)
-    from raptor.api.tables import collect
+    from raptor.api.tables import collect, collect_sections
     from raptor.api.presentation import run_info
     ws = context.workspace()
     handle = ws.get(model_id)
     bundle = _bundle(model_id, run_id)
     run_rbd = _rbd_for(handle, run_id)
-    selected = collect(run_rbd, bundle, tables)
+    if sections and tables:
+        raise ValueError("give tables or sections, not both")
+    selected = (collect_sections(run_rbd, bundle, sections) if sections
+                else collect(run_rbd, bundle, tables))
     if formats is not None and not formats:
         raise ValueError("formats cannot be empty; use csv, txt, "
                          "txt_report, xlsx or ods")
@@ -213,18 +219,23 @@ def export_tables(model_id: str, run_id: str | None = None,
 @mcp.tool(annotations=DESTRUCTIVE("Export report"))
 @guarded
 def export_report(run_id: str, path: str | None = None,
-                  sections: list[Literal["diagram", "story", "results",
-                                         "data_tables"]] | None = None,
-                  title: str | None = None) -> CallToolResult:
+                  sections: list[str] | None = None,
+                  title: str | None = None,
+                  attach_model: bool = False) -> CallToolResult:
     """Write a run's report as one PDF or one self-contained HTML file: the
-    same document as the GUI's File > Export PDF, for a reader who wants the
-    answer, not the tables.
+    same document as the GUI's File > Export PDF.
 
-    `sections` (default ['diagram', 'story']): 'story' is the headline, what
-    drives the downtime, the findings, the charts and how to read each
-    measure; 'results' adds every result table (dozens of pages on a large
-    model); 'data_tables' the model's input tables.  The run needs
-    `attribution=True` for the drivers part of the story.
+    `sections` (default ['study']) takes use cases, sections, or both. Use
+    cases: 'study' (the answer, why, and every input; for a reviewer),
+    'decision' (summary and charts), 'data' (the numbers alone), 'describe'
+    (the model, no results), 'record' (everything but the logs). Sections:
+    'summary', 'charts', 'basis', 'results', 'model' (a diagram of each level
+    with its elements), 'inputs', 'element_results' (long), 'per_run',
+    'checks', 'reproduce', 'event_log', 'raw'. The run needs
+    `attribution=True` for what drives the downtime.
+
+    `attach_model` puts the model file inside the PDF; ask before you set it,
+    since whoever gets the PDF then has the model.
 
     `path` is inside the workspace and ends in .pdf or .html; default
     `Reports/<model>_<run_id>.pdf`; a file already there is replaced.
@@ -239,7 +250,7 @@ def export_report(run_id: str, path: str | None = None,
     from raptor.api.table_export import safe_stem
     ws = context.workspace()
     summary = read_summary(run_dir(ws, run_id), run_id, required=True)
-    chosen = tuple(sections or ("diagram", "story"))
+    chosen = tuple(sections or ("study",))
     if path is not None:
         path = context.require_relative_path(path, "path")
     stem = safe_stem(str(summary.get("model_name") or "model"))
@@ -251,7 +262,8 @@ def export_report(run_id: str, path: str | None = None,
                              "choose a path under Reports/")
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        written = write_report(ws, run_id, dest, title=title, sections=chosen)
+        written = write_report(ws, run_id, dest, title=title, sections=chosen,
+                               attach_model=attach_model)
     except ReportError as exc:
         raise ValueError(str(exc)) from exc
     size = written.stat().st_size

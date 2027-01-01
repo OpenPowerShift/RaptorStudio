@@ -27,7 +27,7 @@ from raptor.gui.ui.report_job import ReportCancelled, ReportJob
 
 MODEL = (Path(__file__).resolve().parents[2] / "new_docs" / "models"
          / "SolarFarm1.rbds")
-OPTS = {"diagram": True, "name": "x", "revision": "1", "date": "2026"}
+OPTS = {"model": True, "inputs": True, "name": "x", "revision": "1", "date": "2026"}
 
 
 @pytest.fixture()
@@ -151,7 +151,7 @@ def test_cancel_stops_the_process_that_writes_the_pdf(
 def test_a_cancelled_export_is_reported_in_the_status_bar(
         win, tmp_path, monkeypatch):
     monkeypatch.setattr(printing, "_prompt_export_options",
-                        lambda *_a: dict(OPTS))
+                        lambda *_a, **_k: dict(OPTS))
     _cancel_at(monkeypatch, "Drawing the diagrams")
     win._export_pdf(path=str(tmp_path / "r.pdf"))
     assert win._statusbar.currentMessage() == "PDF export cancelled"
@@ -164,7 +164,7 @@ def test_a_cancelled_export_is_reported_in_the_status_bar(
 def _print_to(win, monkeypatch, target: Path, ranges: str = "",
               paper=QPageSize.PageSizeId.A4) -> None:
     monkeypatch.setattr(printing, "_prompt_export_options",
-                        lambda *_a: dict(OPTS))
+                        lambda *_a, **_k: dict(OPTS))
 
     def accept(dialog):
         dialog.printer().setOutputFileName(str(target))

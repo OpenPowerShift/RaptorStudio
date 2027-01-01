@@ -156,6 +156,9 @@ _BERNOULLI, _EMPIRICAL = 17, 16
 _OPEN = re.compile(r"placeholder|\btb[cd]\b|to be (confirmed|determined)", re.I)
 
 
+#: What a block or event does in a phase; the number with it is its stress. A node has the paths that it needs, or one of these.
+PHASE_STATES = {"A": "Active", "C": "Cut", "L": "Linked"}
+
 #: Codes in the file, and what they mean.
 CHOICES: dict[str, dict[int, str]] = {
     "sim_start": {
@@ -300,6 +303,8 @@ def _shown(key: str, value: Any, values: dict[str, Any]) -> Any:
     if isinstance(value, bool):
         return "Yes" if value else "No"
     if key in CHOICES:
+        if str(value).lower() in ("true", "false"):     # an older file's flag
+            value = int(str(value).lower() == "true")
         return CHOICES[key].get(value, value)
     if key == "dep_num" and isinstance(value, int) and value > 0:
         kind = str(values.get("dep_type", "")).replace("RBD", "", 1)
@@ -436,6 +441,8 @@ def _elements(rbd: Any, starts: dict[str, dict], formulas: _Formulas,
     from raptor.core.fileio.out_of_service import states
     from raptor.core.tags import clean_tags
     down, tags = states(rbd), clean_tags(getattr(rbd, "tags", None))
+    phases = {int(_number(r.get("Num") or i)): str(r.get("PhaseName", ""))
+              for i, r in enumerate(_rows(rbd, "PHASES"), 1)}
     out = []
     for kind, (letter, section) in KINDS.items():
         start = _values(starts[kind], section)
@@ -450,6 +457,7 @@ def _elements(rbd: Any, starts: dict[str, dict], formulas: _Formulas,
             shown = _settings(values, start,
                               formulas.take(file_kind, number, section),
                               units, currency, always)
+            _name_phases(shown, phases)
             ref = f"{file_kind}:{number}"
             if ref in down:
                 shown.append(Setting("out_of_service", LABELS["out_of_service"],
@@ -466,6 +474,25 @@ def _elements(rbd: Any, starts: dict[str, dict], formulas: _Formulas,
                                str(values.get("name", "")),
                                int(values.get("parent") or 0), values, shown))
     return out
+
+
+_PHASE_COLUMN = re.compile(r"legacy\.P ?(\d+)$")
+
+
+def _name_phases(settings: list[Setting], phases: dict[int, str]) -> None:
+    """What an element does in each phase, by the phase's name, in words."""
+    for item in settings:
+        found = _PHASE_COLUMN.match(item.field)
+        if not found:
+            continue
+        number = int(found[1])
+        item.label = f"In phase {phases.get(number, number)}"
+        state, _, factor = str(item.value).partition(":")
+        words = PHASE_STATES.get(state.strip())
+        if words and factor:
+            item.value = f"{words} (stress {exact(_number(factor))})"
+        elif words:
+            item.value = words
 
 
 def _signature(element: Element) -> tuple:
@@ -669,7 +696,8 @@ def brief(element: Element) -> str:
     others = [s for s in element.settings if s.field.partition("[")[0] not in (
         "fail_dist", "fail_params", "repair_dist", "repair_params", "k", "prob")]
     if others:
-        parts.append(f"{len(others)} more")
+        parts.append(f"{len(others)} other setting"
+                     + ("s" if len(others) != 1 else ""))
     return "; ".join(parts)
 
 

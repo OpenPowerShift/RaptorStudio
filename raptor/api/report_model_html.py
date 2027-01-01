@@ -64,8 +64,15 @@ def _sets(record: ModelRecord, table: Table, names: dict[str, str]) -> str:
     for name, items in rows.items():
         who = users.get(name, [])
         kind = str(items[0][at["Kind"]])
+        free = [r for r in items if r[at["Value"]] == 0 and not
+                r[at["Calculated from"]] and "cost" in r[at["Setting"]].lower()]
         body = [_pair(r[at["Setting"]], r[at["Value"]], r[at["Unit"]],
-                      r[at["Calculated from"]]) for r in items]
+                      r[at["Calculated from"]]) for r in items
+                if r not in free or len(free) < 3]
+        if len(free) > 2:       # a dozen rows of 0 hide the costs there are
+            body.append(f'<tr><th>Costs that are 0</th><td>'
+                        f'{e(", ".join(r[at["Setting"]] for r in free))}'
+                        "</td></tr>")
         count = f"{len(who):,} {kind.lower()}{'s' if len(who) != 1 else ''}"
         if kind == "Hierarchy" and len(who) != 1:
             count = f"{len(who):,} hierarchies"
@@ -145,11 +152,12 @@ def levels(record: ModelRecord, tables: dict[str, Table],
     for level in record.level_to_draw():
         depth = min(level.depth, 4)
         out.append(
-            f'<div class="level"><h3 class="depth{depth}" '
-            f'id="level-{level.ref.lower()}">{e(level.name)}</h3>'
+            '<div class="level">'
             # the levels like it lead here too
             + "".join(f'<span id="level-{lv.ref.lower()}"></span>'
-                      for lv in record.like(level)) +
+                      for lv in record.like(level))
+            + f'<h3 class="depth{depth}" '
+            f'id="level-{level.ref.lower()}">{e(level.name)}</h3>'
             f'<p class="path">{e(_path(record, level))}</p>'
             + figures.get(level.id, ""))
         found = [rows[el.ref] for el in level.elements if el.ref in rows
