@@ -190,7 +190,10 @@ def select(all_groups: list[list[Block]], names: list[str]) -> list[list[Block]]
     chosen: list[list[Block]] = []
     for name in names:
         first = int(name.split("-")[0])
-        group = next((g for g in all_groups if any(b.holds(first) for b in g)), None)
+        # The exact name first: ranges can overlap ("28-31" and "30-32"), and
+        # the CI matrix names every group by its first block.
+        group = (next((g for g in all_groups if any(b.name == name for b in g)), None)
+                 or next((g for g in all_groups if any(b.holds(first) for b in g)), None))
         if group is None:
             raise SystemExit(f"capture_blocks.py: no block {name}; see --list")
         if group not in chosen:
