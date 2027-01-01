@@ -3,7 +3,7 @@ from __future__ import annotations
 from raptor.api.insight.axes import pct
 
 from raptor.gui.ui.diagram_item_core import (
-    _draw_linked_frame, _phased_hatch, _snap_of, _snapped_x, _snapped_y,
+    _draw_linked_frame, _phased_hatch, draw_selection_ring, _snap_of, _snapped_x, _snapped_y,
 )
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QGraphicsItem,
     QGraphicsEllipseItem, QGraphicsTextItem,
     QGraphicsPathItem,
-    QGraphicsPolygonItem,
+    QGraphicsPolygonItem, QStyle, QStyleOptionGraphicsItem,
 )
 from PySide6.QtGui import QPainterPath
 from raptor.gui.resources.design_tokens import (
@@ -200,9 +200,13 @@ class _EventItem(QGraphicsPolygonItem):
         return rect
 
     def paint(self, painter: QPainter, option, widget=None):
+        option = QStyleOptionGraphicsItem(option)
+        option.state &= ~QStyle.StateFlag.State_Selected
         super().paint(painter, option, widget)
         if self._phased:
             _phased_hatch(painter, "polygon", self.polygon())
+        if self.isSelected():
+            draw_selection_ring(painter, "polygon", self.polygon())
         if self._link_cut == "linked":
             _draw_linked_frame(painter, "rect",
                                self.polygon().boundingRect())
@@ -210,7 +214,7 @@ class _EventItem(QGraphicsPolygonItem):
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
             self.setZValue(10 if value else 0)
-            pen = QPen(QColor(COLOUR["accent"] if value else COLOUR["relationship"]),
+            pen = QPen(QColor(COLOUR["highlight" if value else "relationship"]),
                        3 if value else 2)
             self.setPen(pen)
         elif change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
@@ -524,11 +528,11 @@ class _HierItem(QGraphicsEllipseItem):
         # when the same colour came back (Weak Link off and on again).
         self._live_colour = None
         self._live_help = ""
-        self.setPen(QPen(QColor(c["accent"] if selected else c["relationship"]),
+        self.setPen(QPen(QColor(c["highlight" if selected else "relationship"]),
                          3 if selected else 2))
         self.setBrush(QBrush(QColor(c["group_header"])))
         self._label.setDefaultTextColor(QColor(
-            c["accent"] if selected else c["relationship"]))
+            c["highlight" if selected else "relationship"]))
         self._relayout_labels()
         # the DSI's colour encodes state via theme tokens -- re-derive
         # from the palette being applied so a theme switch can't leave a
@@ -600,9 +604,13 @@ class _HierItem(QGraphicsEllipseItem):
         return rect.adjusted(-m, -m, m, m) if m else rect
 
     def paint(self, painter: QPainter, option, widget=None):
+        option = QStyleOptionGraphicsItem(option)
+        option.state &= ~QStyle.StateFlag.State_Selected
         super().paint(painter, option, widget)
         if self._phased:
             _phased_hatch(painter, "ellipse", self.rect())
+        if self.isSelected():
+            draw_selection_ring(painter, "ellipse", self.rect(), 4.0)
         if self._link_cut == "linked":
             _draw_linked_frame(painter, "ellipse", self.rect())
         ring = getattr(self, "_compare_ring", None)

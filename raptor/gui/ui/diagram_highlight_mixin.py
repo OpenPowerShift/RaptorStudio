@@ -34,6 +34,9 @@ _MIN_FRAME = 26.0     # the smallest frame, round an element too small to see
 _LINK_WIDTH = 12.0    # the narrowest outline round a link
 _LINE = 2.0
 _BRACKET_LINE = 4.0
+#: The glow outside an element's frame, as (reach in pixels, opacity): only
+#: a row of a table gives one, a selected element never has it.
+_GLOW = ((12.0, 0.18), (9.0, 0.24), (6.0, 0.32), (3.0, 0.45))
 _CASING = 1.5         # canvas colour each side of a line, to part it from fills
 _MARGIN = 24          # kept clear round the highlight when the view moves
 
@@ -283,8 +286,33 @@ class HighlightMixin(_Base):
             if rect is not None:
                 self.viewport().update(
                     self.mapFromScene(rect).boundingRect()
-                    .adjusted(-8, -8, 8, 8))
+                    .adjusted(-16, -16, 16, 16))
         self._highlight_area = area
+
+    def _draw_glow(self, painter: QPainter) -> None:
+        """A soft shadow round the element's frame, outside it only, so the
+        element keeps its own colours. Strokes, not a graphics effect: an
+        effect would redraw the item through a pixmap on every frame."""
+        element, _link = self._live_highlight_items()
+        if element is None:
+            return
+        frame = self._highlight_frame(element)
+        px = 1.0 / (abs(self.transform().m11()) or 1.0)
+        reach = (_GLOW[0][0] + 2) * px
+        around = QPainterPath()
+        around.addRect(frame.adjusted(-reach, -reach, reach, reach))
+        around.addRect(frame)
+        painter.save()
+        painter.setClipPath(around, Qt.ClipOperation.IntersectClip)
+        for width, opacity in _GLOW:
+            colour = QColor(COLOUR["highlight"])
+            colour.setAlphaF(opacity)
+            pen = QPen(colour, 2 * width)
+            pen.setCosmetic(True)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.setPen(pen)
+            painter.drawRect(frame)
+        painter.restore()
 
     def drawForeground(self, painter: QPainter, rect: Any) -> None:  # noqa: N802 - Qt name
         super().drawForeground(painter, rect)
@@ -294,6 +322,7 @@ class HighlightMixin(_Base):
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        self._draw_glow(painter)
         for colour, extra in (("canvas", 2 * _CASING), ("highlight", 0.0)):
             for path, width in ((outline, _LINE), (corners, _BRACKET_LINE)):
                 pen = QPen(QColor(COLOUR[colour]), width + extra)

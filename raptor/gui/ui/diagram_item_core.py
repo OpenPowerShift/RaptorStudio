@@ -121,6 +121,31 @@ def _draw_stress_marker(painter: QPainter, rect: QRectF, state: str | None) -> N
     painter.restore()
 
 
+def draw_selection_ring(painter: QPainter, shape: str,
+                        outline: QRectF | QPolygonF,
+                        inset: float = 2.0) -> None:
+    """The dashed ring of a selected element, just inside its outline: a
+    border, never a change of state colour. Magenta, like the frame a table
+    row puts round an element, because the blues of the canvas are states
+    (#876). The line under it keeps it readable on a red or blue fill."""
+    painter.save()
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    for colour, width, style in (
+            ("surface", 4, Qt.PenStyle.SolidLine),
+            ("highlight", 2, Qt.PenStyle.DashLine)):
+        painter.setPen(QPen(QColor(COLOUR[colour]), width, style))
+        if isinstance(outline, QPolygonF):
+            centre = outline.boundingRect().center()
+            painter.drawPolygon(QPolygonF(
+                [centre + (outline.at(i) - centre) * 0.84
+                 for i in range(outline.count())]))
+        elif shape == "ellipse":
+            painter.drawEllipse(outline.adjusted(inset, inset, -inset, -inset))
+        else:
+            painter.drawRect(outline.adjusted(inset, inset, -inset, -inset))
+    painter.restore()
+
+
 def _phased_hatch(painter: QPainter, shape: str, geometry) -> None:
     """The phased marker: a faint, widely-spaced diagonal hatch over
     `geom` ("rect" / "ellipse" / "polygon").
@@ -372,7 +397,8 @@ class _BlockItem(QGraphicsRectItem):
 
     def retheme(self, c: Mapping[str, Any]):
         """Re-apply every theme-derived colour."""
-        pen = QPen(QColor(c["accent"]), 3 if self._selected else 2)
+        pen = QPen(QColor(c["highlight" if self._selected else "accent"]),
+                   3 if self._selected else 2)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
         self.setPen(pen)
 
@@ -634,13 +660,8 @@ class _BlockItem(QGraphicsRectItem):
                              self._dep_badge["glyph"])
             painter.restore()
         if self.isSelected():
-            # Themed selection ring (replaces Qt's black dashed
-            # border, suppressed above).
-            painter.save()
-            painter.setPen(QPen(QColor(COLOUR["accent"]), 2, Qt.PenStyle.DashLine))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRect(self.rect().adjusted(2, 2, -2, -2))
-            painter.restore()
+            # replaces Qt's black dashed border, suppressed above
+            draw_selection_ring(painter, "rect", self.rect())
 
     def _fit_name(self):
         """Width to fit the name AND the at-a-glance label lines, BLOCK_W
@@ -991,14 +1012,8 @@ class _NodeItem(QGraphicsEllipseItem):
                 self._live_cap_text)
             painter.restore()
         if self.isSelected():
-            # Themed selection ring (replaces Qt's black dashed border,
-            # suppressed above) — reads as a border, never as a state
-            # colour change.
-            painter.save()
-            painter.setPen(QPen(QColor(COLOUR["accent"]), 2, Qt.PenStyle.DashLine))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawEllipse(self.rect().adjusted(2, 2, -2, -2))
-            painter.restore()
+            # replaces Qt's black dashed border, suppressed above
+            draw_selection_ring(painter, "ellipse", self.rect())
 
     def _adjust_label(self):
         ltm = self._name_label.boundingRect()

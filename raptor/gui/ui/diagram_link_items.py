@@ -1232,7 +1232,7 @@ class _LinkItem(QGraphicsPathItem):
         self._live_z = -1.0
         if not self.isSelected():
             self.setZValue(-1.0)
-        self.setPen(QPen(QColor(c["accent"] if self.isSelected()
+        self.setPen(QPen(QColor(c["highlight"] if self.isSelected()
                                 else c["muted"]), self._stroke_width()))
 
     def set_flow_width(self, width: float | None, tooltip: str = "") -> None:
@@ -1285,7 +1285,7 @@ class _LinkItem(QGraphicsPathItem):
                       QGraphicsItem.GraphicsItemChange.ItemSceneHasChanged):
             _LINK_GEN[0] += 1          # the scene's link index is stale
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
-            # Repaint with the accent pen while selected. NB: geometry
+            # Repaint with the selection pen while selected. NB: geometry
             # must not change here -- only the pen. During the live
             # Simulation View the pen is the running state colour, so
             # don't snap it back to the themed one (same guard as

@@ -1817,11 +1817,11 @@ def test_selection_ring_is_themed_not_qt_default(qapp):
 
     unselected = ring_pixels(False)
     selected = ring_pixels(True)
-    accent = COLOUR["accent"].lower()
+    accent = COLOUR["highlight"].lower()
     assert unselected == {COLOUR["canvas"].lower()}, \
         "nothing is drawn for an unselected annotation"
     assert accent in {c.lower() for c in selected}, \
-        f"the ring must use the accent token ({accent}), drew {selected}"
+        f"the ring must use the selection token ({accent}), drew {selected}"
 
 
 def test_refresh_inspector_repopulates_for_an_annotation(qapp):

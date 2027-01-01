@@ -250,7 +250,7 @@ class _AnnoHandle(_HandleHitAreaMixin, QGraphicsRectItem):
     def __init__(self, owner):
         super().__init__(-5, -5, 10, 10)
         self._owner = owner
-        self.setBrush(QBrush(QColor(COLOUR["accent"])))
+        self.setBrush(QBrush(QColor(COLOUR["highlight"])))
         self.setPen(Qt.PenStyle.NoPen)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -276,7 +276,7 @@ class _AnnoEndHandle(_HandleHitAreaMixin, QGraphicsRectItem):
         super().__init__(-5, -5, 10, 10)
         self._owner = owner
         self._is_head = is_head
-        self.setBrush(QBrush(QColor(COLOUR["accent"])))
+        self.setBrush(QBrush(QColor(COLOUR["highlight"])))
         self.setPen(Qt.PenStyle.NoPen)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -298,7 +298,7 @@ class _CursorHook:
     """Hover cursor follows the armed tool (cross for Connect)."""
 
 def _anno_selection_ring(painter, item, rect: QRectF):
-    """Themed accent dashed selection ring, matching what
+    """Dashed selection ring, matching what
     `_BlockItem.paint`/`_NodeItem.paint` draw for elements.
 
     Without it the rect/ellipse/text annotation classes fall back to Qt's
@@ -309,7 +309,7 @@ def _anno_selection_ring(painter, item, rect: QRectF):
     if not item.isSelected():
         return
     painter.save()
-    painter.setPen(QPen(QColor(COLOUR["accent"]), 2, Qt.PenStyle.DashLine))
+    painter.setPen(QPen(QColor(COLOUR["highlight"]), 2, Qt.PenStyle.DashLine))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawRect(rect)
     painter.restore()

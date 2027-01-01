@@ -18,7 +18,8 @@ from PySide6.QtCore import (
     Qt, Signal, QRectF, QPointF, QLineF, QTimer,
 )
 from PySide6.QtGui import (
-    QPen, QBrush, QColor, QFont, QPainter, QPixmap, QUndoStack, QKeySequence,
+    QPen, QBrush, QColor, QFont, QPainter, QPalette, QPixmap, QUndoStack,
+    QKeySequence,
 )
 from PySide6.QtWidgets import (
     QGraphicsView, QGraphicsScene, QGraphicsItem,
@@ -306,6 +307,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # Panning stays on the scrollbars and Ctrl+wheel; elements get a
         # pointing-hand cursor on hover.
         self.setDragMode(QGraphicsView.DragMode.RubberBandDrag)
+        self._colour_rubber_band()
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.SmartViewportUpdate)
         self.setBackgroundBrush(QBrush(QColor(COLOUR["canvas"])))
@@ -577,9 +579,17 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     def _remove_link(self, num: int):
         self._remove_ids(set(), set(), set(), {num})
 
+    def _colour_rubber_band(self) -> None:
+        """The rubber band that selects has the colour of a selection."""
+        palette = self.viewport().palette()
+        palette.setColor(QPalette.ColorRole.Highlight,
+                         QColor(COLOUR["highlight"]))
+        self.viewport().setPalette(palette)
+
     def retheme(self):
         c = COLOUR
         self.setBackgroundBrush(QBrush(QColor(c["canvas"])))
+        self._colour_rubber_band()
         for item in self._scene.items():
             if isinstance(item, (_BlockItem, _NodeItem, _EventItem,
                                  _HierItem, _LinkItem)):
