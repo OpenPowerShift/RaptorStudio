@@ -1,4 +1,4 @@
-"""Dock layout: saved with its chrome, restored without trusting the blob, and Reset Layout puts it all back."""
+"""Dock layout: saved with its chrome, restored without trusting the blob, and Reset Panels puts it all back."""
 from __future__ import annotations
 
 import json
@@ -47,15 +47,16 @@ def _arrangement(w):
 
 def test_blob_round_trips_the_chrome(qapp):
     w = _shown(qapp)
-    w._dock_chrome["Model Explorer"]["set_closed"](True)
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._hide_panel(w._explorer_dock)
+    w._set_dock_collapsed("right", True)
     blob = json.loads(json.dumps(w._layout_blob()))
-    assert blob["chrome"]["Model Explorer"]["closed"] is True
+    assert blob["collapsed"] == ["right"]
+    # as releases up to 0.13.0 read it
     assert blob["chrome"]["Inspector"]["minimized"] is True
     w2 = _shown(qapp)
     assert w2._apply_layout_blob(blob) is True
-    assert w2._dock_chrome["Model Explorer"]["get"]()["closed"] is True
-    assert w2._dock_chrome["Inspector"]["get"]()["minimized"] is True
+    assert w2._explorer_dock.isHidden() is True
+    assert w2._dock_chrome_entries[w2._inspector_dock]["collapsed"] is True
     for x in (w, w2):
         x.close()
 
@@ -74,7 +75,7 @@ def test_a_corrupt_blob_is_refused_and_changes_nothing(qapp, bad):
 def test_saved_on_close_and_restored_on_start(qapp):
     w = _shown(qapp)
     w.enable_layout_persistence()
-    w._dock_chrome["Model Explorer"]["set_closed"](True)
+    w._hide_panel(w._explorer_dock)
     w.close()
     assert settings.get("layout/docks")
     w2 = MainWindow()
@@ -86,7 +87,7 @@ def test_saved_on_close_and_restored_on_start(qapp):
     import time
     time.sleep(0.05)
     qapp.processEvents()
-    assert w2._dock_chrome["Model Explorer"]["get"]()["closed"] is True
+    assert w2._explorer_dock.isHidden() is True
     w2.close()
 
 
@@ -95,13 +96,13 @@ def test_show_results_restores_a_minimized_floating_results(qapp):
     empty 36px shell; it must expand the content first."""
     w = _shown(qapp)
     d = w._results_dock
-    w._dock_chrome["Results"]["set_minimized"](True)
-    w._float_results_properly(d, True)
+    w._set_dock_collapsed("bottom", True)
+    w._float_panel(d, True)
     w._show_results_full()
     for _ in range(4):
         qapp.processEvents()
     assert d.widget().isHidden() is False
-    assert w._dock_chrome["Results"]["get"]()["minimized"] is False
+    assert w._dock_chrome_entries[w._results_dock]["collapsed"] is False
     w._dirty = False
     w.close()
 
@@ -109,12 +110,12 @@ def test_show_results_restores_a_minimized_floating_results(qapp):
 def test_floating_never_carries_a_titlebar_collapse(qapp):
     w = _shown(qapp)
     d = w._results_dock
-    w._dock_chrome["Results"]["set_minimized"](True)
-    w._float_results_properly(d, True)
+    w._set_dock_collapsed("bottom", True)
+    w._float_panel(d, True)
     for _ in range(4):
         qapp.processEvents()
     assert d.widget().isHidden() is False
-    assert w._dock_chrome["Results"]["get"]()["minimized"] is False
+    assert w._dock_chrome_entries[w._results_dock]["collapsed"] is False
     w._dirty = False
     w.close()
 
@@ -123,7 +124,7 @@ def test_old_blobs_with_minimized_floating_results_restore_content(qapp):
     """A layout blob written by a build that allowed this combination
     used to reopen as an empty floating window. Repair it on load."""
     w = _shown(qapp)
-    w._float_results_properly(w._results_dock, True)
+    w._float_panel(w._results_dock, True)
     for _ in range(4):
         qapp.processEvents()
     blob = json.loads(json.dumps(w._layout_blob()))
@@ -134,7 +135,7 @@ def test_old_blobs_with_minimized_floating_results_restore_content(qapp):
         qapp.processEvents()
     assert w2._results_dock.isFloating()
     assert w2._results_dock.widget().isHidden() is False
-    assert w2._dock_chrome["Results"]["get"]()["minimized"] is False
+    assert w2._dock_chrome_entries[w2._results_dock]["collapsed"] is False
     for x in (w, w2):
         x._dirty = False
         x.close()
@@ -146,7 +147,7 @@ def test_bottom_dock_tab_labels_are_never_elided(qapp):
     from PySide6.QtWidgets import QTabBar
     w = _shown(qapp)
     for floating in (True, False, True, False):
-        w._float_results_properly(w._results_dock, floating)
+        w._float_panel(w._results_dock, floating)
         for _ in range(6):
             qapp.processEvents()
         for bar in w.findChildren(QTabBar):
@@ -162,7 +163,7 @@ def test_reset_layout_restores_the_results_tab_title(qapp):
     ('Results — model') on the tab."""
     w = _shown(qapp)
     w.setWindowTitle("RAPTOR Studio — input.rbd")
-    w._float_results_properly(w._results_dock, True)
+    w._float_panel(w._results_dock, True)
     for _ in range(4):
         qapp.processEvents()
     assert w._results_dock.windowTitle() != "Results"
@@ -192,8 +193,8 @@ def test_reset_layout_restores_areas_chrome_and_forgets_the_saved_layout(qapp):
     w = _shown(qapp)
     first = {d: w.dockWidgetArea(d) for d in (w._explorer_dock, w._inspector_dock, w._results_dock,
                                                w._data_tables_dock, w._run_dock)}
-    w._dock_chrome["Model Explorer"]["set_closed"](True)
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._hide_panel(w._explorer_dock)
+    w._set_dock_collapsed("bottom", True)
     w._inspector_dock.setFloating(True)
     settings.set_value("layout/docks", "stale")
     w.reset_layout()
@@ -201,7 +202,8 @@ def test_reset_layout_restores_areas_chrome_and_forgets_the_saved_layout(qapp):
         qapp.processEvents()
     assert {d: w.dockWidgetArea(d) for d in first} == first
     assert not w._inspector_dock.isFloating()
-    assert all(not c["get"]()["closed"] and not c["get"]()["minimized"] for c in w._dock_chrome.values())
+    assert not w._collapsed_docks
+    assert not any(e["collapsed"] for e in w._dock_chrome_entries.values())
     assert w._explorer_dock.isVisible() and w._inspector_dock.isVisible()
     assert settings.get("layout/docks") is None
     # the three bottom docks share one tabbed slot again, Results in front
@@ -270,6 +272,21 @@ def _pump(qapp, turns: int = 6) -> None:
         qapp.processEvents()
 
 
+def _drag_bottom_divider(qapp, w, by: int) -> None:
+    """Drag the divider above the bottom dock, as the mouse does."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    x, top = w.width() // 2, w._front_panel("bottom").geometry().top()
+    ys = [y for y in range(top - 12, top + 2) if w.isSeparator(QPoint(x, y))]
+    start = QPoint(x, ys[len(ys) // 2])
+    end = QPoint(x, start.y() + by)
+    QTest.mousePress(w, Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(w, end)
+    _pump(qapp)
+    QTest.mouseRelease(w, Qt.MouseButton.LeftButton, pos=end)
+    _pump(qapp)
+
+
 def test_a_restored_layout_cannot_show_the_live_log_without_a_session(qapp):
     """A layout saved during a stepped run used to reopen the Live Log
     over the Inspector on the next, unrun launch."""
@@ -325,7 +342,7 @@ def test_float_and_redock_keep_a_taller_bottom_dock(qapp):
     before = dock.height()
     assert before > 250
 
-    w._float_results_properly(dock, True)
+    w._float_panel(dock, True)
     _pump(qapp)
     assert dock.isFloating()
 
@@ -477,27 +494,26 @@ def test_a_model_edit_keeps_a_closed_inspector_closed(qapp):
     w = _shown(qapp)
     w._load_into_app(load_rbd(str(gold)), None)
     _pump(qapp, 8)
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
     view = w._diagram_dock.view
     bid = next(iter(view.blocks))
     view.rename_block(bid, "Edited_block")
     _pump(qapp)
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is True
-    assert w._inspector_dock.widget().isHidden()
+    assert w._inspector_dock.isHidden() is True
     w._dirty = False
     w.close()
 
 
 def test_a_restored_minimized_inspector_stays_minimized_and_hidden(qapp):
     w = _shown(qapp)
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     blob = json.loads(json.dumps(w._layout_blob()))
     w2 = _shown(qapp)
     assert w2._apply_layout_blob(blob) is True
     _pump(qapp)
-    assert w2._dock_chrome["Inspector"]["get"]()["minimized"] is True
+    assert w2._dock_chrome_entries[w2._inspector_dock]["collapsed"] is True
     assert w2._inspector_dock.widget().isHidden()
     assert w2._inspector_dock.minimumWidth() == \
         w2._inspector_dock.maximumWidth()
@@ -524,18 +540,17 @@ def test_a_floating_live_log_from_a_restored_layout_is_docked_before_hiding(qapp
 
 
 def test_side_dock_minimize_and_restore_keeps_the_user_width(qapp):
-    from PySide6.QtWidgets import QToolButton
-
     w = _shown(qapp)
     dock = w._inspector_dock
     w.resizeDocks([dock], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
     before = dock.width()
     assert before > 450
-    buttons = dock.titleBarWidget().findChildren(QToolButton)
-    buttons[0].click()          # minimize
+    button = w._dock_chrome_entries[dock]["min_btn"]
+    button.click()          # collapse
     _pump(qapp)
-    buttons[0].click()          # restore
+    assert dock.width() < 40
+    button.click()          # expand
     _pump(qapp)
     assert dock.width() >= before - 20, (dock.width(), before)
     w._dirty = False
@@ -548,10 +563,9 @@ def test_side_dock_close_restore_keeps_the_user_width(qapp):
     w.resizeDocks([dock], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
     before = dock.width()
-    chrome = w._dock_chrome["Inspector"]
-    chrome["set_closed"](True)
+    w._hide_panel(dock)
     _pump(qapp)
-    chrome["set_closed"](False)
+    w._show_panel(dock)
     _pump(qapp)
     assert dock.width() >= before - 20, (dock.width(), before)
     w._dirty = False
@@ -560,14 +574,13 @@ def test_side_dock_close_restore_keeps_the_user_width(qapp):
 
 def test_floating_a_minimized_dock_restores_its_content(qapp):
     w = _shown(qapp)
-    chrome = w._dock_chrome["Inspector"]
-    chrome["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     dock = w._inspector_dock
     dock.setFloating(True)
     _pump(qapp)
     assert dock.widget().isHidden() is False
-    assert chrome["get"]()["minimized"] is False
+    assert w._dock_chrome_entries[dock]["collapsed"] is False
     w._dirty = False
     w.close()
 
@@ -619,7 +632,7 @@ def test_a_minimized_side_dock_does_not_block_the_bottom_first_load_clamp(qapp):
 
     gold = Path(__file__).resolve().parents[1] / "golden" / "Phasing3" / "input.rbd"
     w = _shown(qapp)
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     w._load_into_app(load_rbd(str(gold)), None)
     _pump(qapp, 10)
@@ -651,32 +664,32 @@ def test_compact_layout_preserves_closed_and_manual_minimized_docks(qapp):
     w.resizeDocks([inspector], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
     before = inspector.width()
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
-    saved_width = w._dock_chrome_entries[inspector]["docked_width"]
+    saved_width = w._side_width_memory()["right"]
     assert saved_width >= before - 20
 
     w.resize(900, 900)
     _pump(qapp, 8)
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is True
-    assert w._dock_chrome_entries[inspector]["docked_width"] == saved_width
+    assert w._inspector_dock.isHidden() is True
+    assert w._side_width_memory()["right"] == saved_width
     w.resize(1500, 900)
     _pump(qapp, 8)
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is True
-    assert w._dock_chrome_entries[inspector]["docked_width"] == saved_width
+    assert w._inspector_dock.isHidden() is True
+    assert w._side_width_memory()["right"] == saved_width
 
     # A dock the user minimized before compact must stay minimized when
     # the window widens again.
     w2 = _shown(qapp)
-    w2._dock_chrome["Inspector"]["set_minimized"](True)
+    w2._set_dock_collapsed("right", True)
     _pump(qapp)
     w2.resize(900, 900)
     _pump(qapp, 8)
-    assert w2._dock_chrome["Inspector"]["get"]()["minimized"] is True
-    assert "Inspector" not in w2._compact_minimized
+    assert w2._dock_chrome_entries[w2._inspector_dock]["collapsed"] is True
+    assert "right" not in w2._compact_collapsed
     w2.resize(1500, 900)
     _pump(qapp, 8)
-    assert w2._dock_chrome["Inspector"]["get"]()["minimized"] is True
+    assert w2._dock_chrome_entries[w2._inspector_dock]["collapsed"] is True
     assert w2._inspector_dock.widget().isHidden()
     for x in (w, w2):
         x._dirty = False
@@ -687,11 +700,11 @@ def test_floating_a_compact_minimized_dock_clears_compact_ownership(qapp):
     w = _shown(qapp)
     w.resize(900, 900)
     _pump(qapp, 8)
-    assert "Inspector" in w._compact_minimized
+    assert "right" in w._compact_collapsed
     dock = w._inspector_dock
     dock.setFloating(True)
     _pump(qapp)
-    assert "Inspector" not in w._compact_minimized
+    assert "right" not in w._compact_collapsed
     assert dock.widget().isHidden() is False
     w.resize(1500, 900)
     _pump(qapp, 8)
@@ -710,25 +723,25 @@ def test_reset_layout_and_stub_restore_clear_compact_ownership(qapp):
     w = _shown(qapp)
     w.resize(900, 900)
     _pump(qapp, 8)
-    assert "Inspector" in w._compact_minimized
+    assert "right" in w._compact_collapsed
     w.reset_layout()
     _pump(qapp, 8)
-    assert not w._compact_minimized
+    assert not w._compact_collapsed
 
     # A stub/Properties restore also takes the dock back from compact.
-    w._compact_minimized.add("Inspector")
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._compact_collapsed.add("right")
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
-    w._dock_chrome["Inspector"]["set_closed"](False)
+    w._show_panel(w._inspector_dock)
     _pump(qapp)
-    assert "Inspector" not in w._compact_minimized
+    assert "right" not in w._compact_collapsed
 
-    w._compact_minimized.add("Inspector")
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._compact_collapsed.add("right")
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
-    w._show_inspector_dock(expand_minimized=True)
+    w._show_inspector_dock()
     _pump(qapp)
-    assert "Inspector" not in w._compact_minimized
+    assert "right" not in w._compact_collapsed
     w._dirty = False
     w.close()
 
@@ -742,9 +755,9 @@ def test_compact_layout_does_not_minimize_a_floating_side_dock(qapp):
     _pump(qapp, 8)
     assert w._compact_forced
     assert dock.isFloating()
-    assert w._dock_chrome["Inspector"]["get"]()["minimized"] is False
+    assert w._dock_chrome_entries[w._inspector_dock]["collapsed"] is False
     assert dock.widget().isHidden() is False
-    assert "Inspector" not in w._compact_minimized
+    assert "right" not in w._compact_collapsed
     w._dirty = False
     w.close()
 
@@ -752,12 +765,13 @@ def test_compact_layout_does_not_minimize_a_floating_side_dock(qapp):
 def test_ribbon_action_expands_a_minimized_side_dock(qapp):
     w = _shown(qapp)
     action, dock = w._inspector_toggle_action, w._inspector_dock
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
-    assert action.isEnabled()
-    action.setChecked(True)
+    assert action.isEnabled() and action.isChecked()
+    action.trigger()
     _pump(qapp)
-    assert w._dock_chrome["Inspector"]["get"]()["minimized"] is False
+    assert action.isChecked()
+    assert w._dock_chrome_entries[w._inspector_dock]["collapsed"] is False
     assert dock.widget().isHidden() is False
     w._dirty = False
     w.close()
@@ -765,14 +779,13 @@ def test_ribbon_action_expands_a_minimized_side_dock(qapp):
 
 def test_a_closed_inspector_round_trips_through_the_layout_blob(qapp):
     w = _shown(qapp)
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
     blob = json.loads(json.dumps(w._layout_blob()))
     w2 = _shown(qapp)
     assert w2._apply_layout_blob(blob) is True
     _pump(qapp)
-    assert w2._dock_chrome["Inspector"]["get"]()["closed"] is True
-    assert w2._inspector_dock.widget().isHidden()
+    assert w2._inspector_dock.isHidden() is True
     for x in (w, w2):
         x._dirty = False
         x.close()
@@ -785,18 +798,18 @@ def test_collapsed_side_width_and_bottom_height_survive_a_blob(qapp):
     w.resizeDocks([results], [330], Qt.Orientation.Vertical)
     _pump(qapp)
     side_width, bottom_height = inspector.width(), results.height()
-    w._dock_chrome["Inspector"]["set_minimized"](True)
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
+    w._set_dock_collapsed("bottom", True)
     _pump(qapp)
     blob = json.loads(json.dumps(w._layout_blob()))
-    assert blob["chrome"]["Inspector"]["docked_width"] > 400
+    assert blob["side_widths"]["right"] > 400
     assert blob["chrome"]["Results"]["docked_height"] > 250
 
     w2 = _shown(qapp)
     assert w2._apply_layout_blob(blob) is True
     _pump(qapp)
-    w2._dock_chrome["Inspector"]["set_minimized"](False)
-    w2._dock_chrome["Results"]["set_minimized"](False)
+    w2._set_dock_collapsed("right", False)
+    w2._set_dock_collapsed("bottom", False)
     _pump(qapp, 8)
     assert w2._inspector_dock.width() >= side_width - 20, \
         (w2._inspector_dock.width(), side_width)
@@ -813,7 +826,7 @@ def test_floating_a_minimized_dock_then_redocking_keeps_its_extent(qapp):
     w.resizeDocks([inspector], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
     before = inspector.width()
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     inspector.setFloating(True)
     _pump(qapp)
@@ -832,9 +845,9 @@ def test_floating_a_minimized_bottom_dock_then_redocking_keeps_its_height(qapp):
     w.resizeDocks([results], [330], Qt.Orientation.Vertical)
     _pump(qapp)
     before = results.height()
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._set_dock_collapsed("bottom", True)
     _pump(qapp)
-    w._float_results_properly(results, True)
+    w._float_panel(results, True)
     _pump(qapp)
     w._redock(results)
     _pump(qapp, 8)
@@ -872,7 +885,7 @@ def test_double_click_floating_minimized_results_redocks_at_its_height(qapp):
     w.resizeDocks([results], [330], Qt.Orientation.Vertical)
     _pump(qapp)
     before = results.height()
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._set_dock_collapsed("bottom", True)
     _pump(qapp)
     w._toggle_dock_floating(results)
     _pump(qapp)
@@ -892,7 +905,7 @@ def test_titlebar_drag_of_minimized_results_redocks_at_its_height(qapp):
     w.resizeDocks([results], [330], Qt.Orientation.Vertical)
     _pump(qapp)
     before = results.height()
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._set_dock_collapsed("bottom", True)
     _pump(qapp)
     press = w.mapToGlobal(w.rect().center())
     w._begin_dock_titlebar_drag(results, press)
@@ -913,14 +926,14 @@ def test_a_closed_side_dock_floated_keeps_its_docked_width(qapp):
     w.resizeDocks([inspector], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
     before = inspector.width()
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
-    inspector.setFloating(True)
+    w._float_panel(inspector, True)
     _pump(qapp)
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is False
+    assert w._inspector_dock.isHidden() is False
     assert inspector.widget().isHidden() is False
     assert inspector.width() >= before - 20, (inspector.width(), before)
-    assert w._dock_chrome_entries[inspector]["docked_width"] >= before - 20
+    assert w._side_width_memory()["right"] >= before - 20
     w._redock(inspector)
     _pump(qapp, 8)
     assert not inspector.isFloating()
@@ -935,9 +948,9 @@ def test_floating_minimized_results_does_not_persist_its_floating_height(qapp):
     w.resizeDocks([results], [330], Qt.Orientation.Vertical)
     _pump(qapp)
     before = results.height()
-    w._dock_chrome["Results"]["set_minimized"](True)
+    w._set_dock_collapsed("bottom", True)
     _pump(qapp)
-    w._float_results_properly(results, True)
+    w._float_panel(results, True)
     _pump(qapp)
     blob = json.loads(json.dumps(w._layout_blob()))
     assert blob["chrome"]["Results"]["docked_height"] >= before - 20, \
@@ -952,11 +965,11 @@ def test_floating_minimized_results_does_not_persist_its_floating_height(qapp):
 def test_a_closed_side_dock_floated_is_recoverable(qapp):
     w = _shown(qapp)
     dock, action = w._inspector_dock, w._inspector_toggle_action
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
-    dock.setFloating(True)
+    w._float_panel(dock, True)
     _pump(qapp)
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is False
+    assert w._inspector_dock.isHidden() is False
     assert dock.widget().isHidden() is False
     dock.close()
     _pump(qapp)
@@ -975,7 +988,7 @@ def test_set_closed_on_a_floating_side_dock_never_uses_the_stub(qapp):
     dock, action = w._inspector_dock, w._inspector_toggle_action
     dock.setFloating(True)
     _pump(qapp)
-    w._dock_chrome["Inspector"]["set_closed"](True)
+    w._hide_panel(w._inspector_dock)
     _pump(qapp)
     assert isinstance(dock.titleBarWidget(), _DockTitleBar)
     assert dock.widget().isHidden() is False
@@ -998,10 +1011,10 @@ def test_reset_layout_wins_over_a_restored_side_width(qapp):
     inspector = w._inspector_dock
     w.resizeDocks([inspector], [520], Qt.Orientation.Horizontal)
     _pump(qapp)
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     blob = json.loads(json.dumps(w._layout_blob()))
-    assert blob["chrome"]["Inspector"]["docked_width"] > 400
+    assert blob["side_widths"]["right"] > 400
 
     w2 = _shown(qapp)
     assert w2._apply_layout_blob(blob) is True
@@ -1022,12 +1035,11 @@ def test_a_splitter_drag_before_a_resize_survives_into_the_first_load(qapp):
 
     gold = Path(__file__).resolve().parents[1] / "golden" / "Phasing3" / "input.rbd"
     w = _shown(qapp)
-    w._results_dock.resize(w._results_dock.width(), 260)
-    _pump(qapp, 6)
+    _drag_bottom_divider(qapp, w, -60)
     assert w._dock_sizes_changed_since_startup()
     w.resize(1500, 620)
     _pump(qapp, 8)
-    assert w._dock_splitter_moved
+    assert w._dock_user_sized
     calls = []
     original = w._resize_docks
 
@@ -1132,7 +1144,7 @@ def test_a_titlebar_drop_at_the_top_does_not_join_the_bottom_strip(qapp):
 def test_closed_explorer_action_stays_enabled_and_reopens(qapp):
     w = _shown(qapp)
     dock, action = w._explorer_dock, w._explorer_toggle_action
-    w._dock_chrome["Model Explorer"]["set_closed"](True)
+    w._hide_panel(w._explorer_dock)
     _pump(qapp)
     assert action.isEnabled(), "closed side dock must stay recoverable"
     action.setChecked(True)
@@ -1142,21 +1154,31 @@ def test_closed_explorer_action_stays_enabled_and_reopens(qapp):
     w.close()
 
 
-def test_floating_dock_keeps_minimize_control(qapp):
+def test_a_detached_panel_is_an_ordinary_window(qapp):
+    """The system draws its minimise, maximise and close; the panel's own
+    bar keeps only Redock (and Maximise for the wide panels)."""
     w = _shown(qapp)
-    dock = w._inspector_dock
-    dock.setFloating(True)
-    _pump(qapp)
-    entry = w._dock_chrome_entries[dock]
-    assert entry["min_btn"].isVisible()
-    entry["min_btn"].click()
-    _pump(qapp)
-    assert entry["minimized"] is True
-    assert dock.widget().isHidden()
-    entry["min_btn"].click()
-    _pump(qapp)
-    assert entry["minimized"] is False
-    assert not dock.widget().isHidden()
+    for dock in w._panels():
+        # A raw setFloating (a restored layout, a title-bar drag) counts too.
+        dock.setFloating(True)
+        dock.show()
+        _pump(qapp, 3)
+        name = dock.windowTitle()
+        assert dock.windowType() == Qt.WindowType.Window, name
+        assert dock.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint, name
+        assert dock.maximumWidth() > 10000 and dock.maximumHeight() > 10000
+        entry = w._dock_chrome_entries[dock]
+        for key in ("min_btn", "float_btn", "close_btn"):
+            assert entry[key].isHidden(), (name, key)
+        assert entry["dock_btn"].isVisible(), name
+        dock.showMaximized()
+        _pump(qapp, 3)
+        assert dock.isMaximized(), name
+        w._redock(dock)
+        _pump(qapp, 3)
+        assert not dock.isFloating() and not dock.isMaximized(), name
+        assert dock.windowType() != Qt.WindowType.Window, name
+        assert not entry["min_btn"].isHidden(), name
     w._dirty = False
     w.close()
 
@@ -1248,7 +1270,7 @@ def test_a_collapsed_side_group_hides_its_tab_bar(qapp):
     """Collapsing Model Explorer | Part Library leaves a strip one title
     bar wide; their tab bar must not stick out over the canvas (it showed
     as a clipped "art Library < >" strip), and must come back on restore."""
-    from PySide6.QtWidgets import QTabBar, QToolButton
+    from PySide6.QtWidgets import QTabBar
     w = _shown(qapp)
 
     def bar():
@@ -1256,16 +1278,16 @@ def test_a_collapsed_side_group_hides_its_tab_bar(qapp):
                     and "Part Library" in [b.tabText(i) for i in range(b.count())])
 
     def toggle(prefix):
-        title = w._explorer_dock.titleBarWidget()
-        next(b for b in title.findChildren(QToolButton)
-             if b.accessibleName().startswith(prefix)).click()
+        button = w._dock_chrome_entries[w._explorer_dock]["min_btn"]
+        assert button.accessibleName().startswith(prefix)
+        button.click()
         for _ in range(4):
             qapp.processEvents()
 
     assert bar().geometry().height() > 0
-    toggle("Minimise")
+    toggle("Collapse")
     assert bar().geometry().height() == 0
-    toggle("Restore")
+    toggle("Expand")
     assert bar().geometry().height() > 0
     w._dirty = False
     w.close()
@@ -1303,7 +1325,6 @@ def test_side_slots_stay_one_tab_group_when_panels_move_between_sides(qapp):
     assert _active_tab(w, "Inspector") == "Inspector"
     entry = w._dock_chrome_entries[inspector]
     assert entry["edge"] == "left"
-    assert entry["stub"]._angle == -90.0
     assert entry["min_btn"].text() == "◂"
 
     w._show_advisor()
@@ -1315,7 +1336,6 @@ def test_side_slots_stay_one_tab_group_when_panels_move_between_sides(qapp):
     assert _active_tab(w, "Inspector") == "Inspector"
     entry = w._dock_chrome_entries[inspector]
     assert entry["edge"] == "right"
-    assert entry["stub"]._angle == 90.0
     assert entry["min_btn"].text() == "▸"
 
     # Dragging Explorer from left to right joins that side's one slot too.
@@ -1344,9 +1364,6 @@ def test_moving_between_sides_remembers_per_edge_widths(qapp):
     _pump(qapp, 10)
     assert abs(w._side_slot_width("left") - left_width) <= 16
     assert w._side_width_memory()["right"] >= right_width - 16
-    entry = w._dock_chrome_entries[inspector]
-    assert entry["edge_widths"]["right"] >= right_width - 16
-    assert entry["edge_widths"]["left"] > 200
 
     w._dock_to_area(inspector, Qt.DockWidgetArea.RightDockWidgetArea)
     _pump(qapp, 10)
@@ -1425,7 +1442,6 @@ def test_moved_side_dock_layout_round_trips_and_reset_restores_sides(qapp):
     assert w2.dockWidgetArea(l2) == Qt.DockWidgetArea.RightDockWidgetArea
     assert i2 in w2.tabifiedDockWidgets(e2)
     assert w2._dock_chrome_entries[i2]["edge"] == "left"
-    assert w2._dock_chrome_entries[i2]["stub"]._angle == -90.0
     assert w2._dock_chrome_entries[l2]["edge"] == "right"
 
     w2.reset_layout()
@@ -1434,7 +1450,6 @@ def test_moved_side_dock_layout_round_trips_and_reset_restores_sides(qapp):
     assert w2.dockWidgetArea(l2) == Qt.DockWidgetArea.LeftDockWidgetArea
     assert l2 in w2.tabifiedDockWidgets(e2)
     assert w2._dock_chrome_entries[i2]["edge"] == "right"
-    assert w2._dock_chrome_entries[i2]["stub"]._angle == 90.0
     assert w2._dock_chrome_entries[e2]["edge"] == "left"
     for x in (w, w2):
         x._dirty = False
@@ -1449,16 +1464,17 @@ def test_narrow_window_compact_policy_collapses_moved_side_slots(qapp):
     w.resize(900, 900)
     _pump(qapp, 10)
     assert w._compact_forced
-    assert w._dock_chrome_entries[inspector]["minimized"] is True
-    assert w._dock_chrome_entries[explorer]["minimized"] is True
+    assert w._dock_chrome_entries[inspector]["collapsed"] is True
+    assert w._dock_chrome_entries[explorer]["collapsed"] is True
     assert inspector.widget().isHidden()
     assert explorer.widget().isHidden()
-    assert "Inspector" in w._compact_minimized
+    # nothing is left on the right to collapse
+    assert w._compact_collapsed == {"left"}
     w.resize(1500, 900)
     _pump(qapp, 10)
     assert not w._compact_forced
-    assert w._dock_chrome_entries[inspector]["minimized"] is False
-    assert w._dock_chrome_entries[explorer]["minimized"] is False
+    assert w._dock_chrome_entries[inspector]["collapsed"] is False
+    assert w._dock_chrome_entries[explorer]["collapsed"] is False
     assert not inspector.widget().isHidden()
     assert not explorer.widget().isHidden()
     w._dirty = False
@@ -1490,7 +1506,6 @@ def test_titlebar_drag_between_sides_tabifies_and_raises(qapp):
     assert inspector in w.tabifiedDockWidgets(explorer)
     assert _active_tab(w, "Inspector") == "Inspector"
     assert w._dock_chrome_entries[inspector]["edge"] == "left"
-    assert w._dock_chrome_entries[inspector]["stub"]._angle == -90.0
     w._dirty = False
     w.close()
 
@@ -1654,12 +1669,12 @@ def test_a_narrow_window_leaves_a_closed_panel_alone(qapp):
 def test_moving_a_minimised_panel_restores_it_on_its_new_side(qapp):
     w = _shown(qapp)
     dock = w._inspector_dock
-    w._dock_chrome["Inspector"]["set_minimized"](True)
+    w._set_dock_collapsed("right", True)
     _pump(qapp)
     w._move_dock_to_edge(dock, "left")
     _pump(qapp, 6)
     assert w.dockWidgetArea(dock) == Qt.DockWidgetArea.LeftDockWidgetArea
-    assert w._dock_chrome["Inspector"]["get"]()["minimized"] is False
+    assert w._dock_chrome_entries[w._inspector_dock]["collapsed"] is False
     assert dock.widget().isVisible()
     assert dock.width() > 100
     w._dirty = False
@@ -1671,7 +1686,7 @@ def test_every_panel_title_bar_menu_has_actions(qapp):
     for dock in (w._explorer_dock, w._inspector_dock, w._results_dock,
                  w._data_tables_dock, w._run_dock):
         texts = [a.text() for a in w._dock_context_menu(dock).actions()]
-        assert "Reset Layout" in texts
+        assert "Reset Panels" in texts
     assert "Float Window" in [
         a.text() for a in w._dock_context_menu(w._results_dock).actions()]
     w._dirty = False

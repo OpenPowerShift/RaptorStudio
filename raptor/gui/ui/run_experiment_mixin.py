@@ -104,6 +104,7 @@ class RunExperimentMixin:
         _statusbar: PySide6.QtWidgets.QStatusBar
         _run_panel: raptor.gui.ui.run_panel.RunPanel
         _run_dock: raptor.gui.ui.run_panel.RunPanelDock
+        def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
         _run_count_spin: QSpinBox
         _analysis_actions: dict[str, QAction]
         _report_stream_actions: dict[str, QAction]
@@ -466,16 +467,7 @@ class RunExperimentMixin:
         dock = getattr(self, "_run_dock", None)
         if dock is None:
             return
-        # The bottom slot's chrome is keyed by its first dock ("Results"),
-        # not by whichever tab happens to be in front.
-        chrome = (getattr(self, "_dock_chrome", None) or {}).get("Results")
-        if chrome is not None and chrome["get"]()["minimized"]:
-            chrome["set_minimized"](False)
-        dock.show()
-        dock.raise_()
-        sync = (getattr(self, "_dock_state_sync", None) or {}).get(dock)
-        if sync is not None:
-            sync(True)
+        self._show_panel(dock)
         if self._ribbon.tab_bar.currentIndex() != \
                 getattr(self, "_simulate_page_index", -1):
             self._ribbon.select_page_index(self._simulate_page_index)

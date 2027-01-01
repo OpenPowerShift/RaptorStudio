@@ -161,10 +161,11 @@ Makes the canvas follow each step: it opens the hierarchy level where the change
 == Breakpoints
 
 [[cmd-view-breakpoints-toggle]]
-=== Breakpoints…
+=== Breakpoints
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *Debug ▸ Breakpoints*
+Where:: *Debug ▸ Breakpoints*, *View ▸ Panels ▸ Left*
+Shortcut:: *Ctrl+Shift+B*
 Available:: When a model is open.
 Terminal:: `raptor step MODEL --break CONDITION`
 

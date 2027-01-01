@@ -1959,6 +1959,9 @@ class RunPanelDock(QDockWidget):
         # not be dragged taller than the Run panel while Results was on show.
         active = getattr(win, "_bottom_active_dock", None)
         behind = active is not self if active is not None else self._behind_a_tab(win)
+        entry = (getattr(win, "_dock_chrome_entries", None) or {}).get(self) or {}
+        if entry.get("collapsed"):
+            return                     # its title bar's height, not its content's
         if self.isFloating() or hidden or behind:
             self.setMaximumHeight(16777215)
             return
@@ -1972,7 +1975,8 @@ class RunPanelDock(QDockWidget):
         # open the panel was clipped to 132 px of 295 and scrolled -- the
         # inverse fault, and what "not the right height yet" was seeing.
         # Grow the strip to the content when it is shorter, never shrink it:
-        # a user who has dragged it taller keeps their size.
+        # a user who has dragged it keeps their size.
+        want = min(want, entry.get("docked_height") or want)
         if not getattr(self, "_growing", False) and self.height() < want:
             self._grow_to(want)
 
@@ -2017,10 +2021,10 @@ class RunPanelDock(QDockWidget):
             # ribbon, status bar and canvas minimum: an oversized Run
             # strip pushes the status bar off-screen and stops the window
             # shrinking (#231).
-            limit = getattr(win, "_max_bottom_dock_height", None)
+            limit = getattr(win, "_comfortable_bottom_height", None)
             request = want + strip
             if callable(limit):
-                request = min(request, max(120, int(limit())))
+                request = min(request, max(120, int(limit())) + strip)
             resize = getattr(win, "_resize_docks", win.resizeDocks)
             resize([self], [request], Qt.Orientation.Vertical)
         except Exception:                                  # noqa: BLE001

@@ -108,7 +108,7 @@ class FindingCard(QFrame):
         self.title.setWordWrap(True)
         head.addWidget(self.title, 1)
         tag = BASIS_TAG.get(finding.basis, "")
-        self.tag = QLabel(tag)
+        self.tag = QLabel(tag, self)
         self.tag.setVisible(bool(tag))
         self.tag.setToolTip(BASIS_TIP.get(finding.basis, ""))
         self.tag.setStyleSheet(
@@ -150,13 +150,15 @@ class FindingCard(QFrame):
             button.clicked.connect(lambda _=False, fx=fix: self.fix_requested.emit(self.finding, fx))
             actions.addWidget(button)
             self.fix_buttons.append(button)
-        self.why_button = QToolButton()
+        # Given a parent first: a widget shown without one is a window for a
+        # moment, which takes the focus and closes any open menu.
+        self.why_button = QToolButton(host)
         self.why_button.setText("Why?")
         self.why_button.setCheckable(True)
         self.why_button.setAutoRaise(True)
         self.why_button.toggled.connect(self.why.setVisible)
         actions.addWidget(self.why_button)
-        self.show_button = QToolButton()
+        self.show_button = QToolButton(host)
         self.show_button.setText("Show")
         self.show_button.setAutoRaise(True)
         self.show_button.setToolTip("Select what this is about on the diagram")
@@ -166,7 +168,7 @@ class FindingCard(QFrame):
         actions.addWidget(self.show_button)
         # Dismiss: a menu, not a button, so one click cannot lose a finding.
         # The actions are reachable without exec() (tests trigger them).
-        self.ignore_button = QToolButton()
+        self.ignore_button = QToolButton(host)
         self.ignore_button.setText("Ignore")
         self.ignore_button.setAutoRaise(True)
         self.ignore_button.setToolTip("Dismiss this finding in this model, with a reason "

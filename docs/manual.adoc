@@ -50,7 +50,7 @@ does, when to use it, and what to watch for. The manual uses these
 conventions:
 
 * On-screen labels are in *bold*: *Run*, *Apply*, *Whole model*.
-* Menu paths use ▸: *View ▸ Panels ▸ Results*.
+* Menu paths use ▸: *View ▸ Panels ▸ Bottom ▸ Results*.
 * File names, paths, commands and values are in `monospace`. In a command,
   replace the words in capitals: `MODEL` stands for the name of your file.
 * "Select" means highlight an element or row, or choose a command. "Press"

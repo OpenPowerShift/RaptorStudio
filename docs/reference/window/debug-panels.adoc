@@ -7,7 +7,7 @@ stop, and what a failure does to the system.
 == Live Log
 
 The Live Log is a tab beside the Inspector. It fills while you step through a
-run, and it can be opened from *View ▸ Panels ▸ Live Log* when a stepped
+run, and it can be opened from *View ▸ Panels ▸ Right ▸ Live Log* when a stepped
 session is active.
 
 [cols="2,5",options="header"]
@@ -121,7 +121,7 @@ breakpoints…* and *Show canvas chips*. Groups combine member conditions with
 AND or OR, own triggering/hit policy/timing, and members become condition-only.
 |===
 
-Open the panel from *Debug ▸ Breakpoints…*, the dock's *Show* action or by
+Open the panel from *Debug ▸ Breakpoints* or *View ▸ Panels ▸ Left ▸ Breakpoints* (*Ctrl+Shift+B*) or by
 right-clicking an element on the canvas and choosing *Breakpoints ▸
 Breakpoint…*.
 
@@ -193,6 +193,8 @@ flow, when capacity analysis is on.
 |*Copy selected*, *Copy all* |Copy rows as tab-separated text, with a
 Category column that holds Raptor 7's list name.
 |*Copy summary* |Copies the full status text that *Log* writes.
+|Rows |Click a row, or move to it with the arrow keys, to highlight its
+element on the canvas (see <<rows-on-canvas>>).
 |Context menu |*Go to element* opens the element's hierarchy and selects it.
 |===
 

@@ -49,7 +49,7 @@ def _first_block(rbd):
 def test_the_library_dock_is_tabbed_with_the_explorer(win):
     assert win._library_dock_widget is not None
     assert win._library_dock_widget is not None
-    assert win._library_dock.widget() is win._library_dock_widget
+    assert win._library_dock.widget().widget() is win._library_dock_widget
 
 
 def _entries(dock):

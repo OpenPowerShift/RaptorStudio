@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from raptor.core.engine.fmeca import fmeca_entries
 from raptor.core.engine.system_status import SystemColor
 from raptor.gui import i18n
+from raptor.gui.ui.row_highlight import RowShows, add_go_action
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui.contrast import readable_text_colour
 
@@ -81,6 +82,8 @@ class FevInspectorDock(QWidget):
     #: "Go to element": the owning window navigates its canvas to this exact
     #: element id (names are not unique, so a name lookup is not enough).
     locate_requested = Signal(str, int)
+    #: (kind, id) of a row clicked or moved to: show it on the canvas.
+    row_shown = Signal(str, int)
 
     def __init__(self, parent: QWidget | None = None, *,
                  summary_provider: Callable[[], str] | None = None) -> None:
@@ -150,6 +153,8 @@ class FevInspectorDock(QWidget):
         table.itemSelectionChanged.connect(self._sync_copy_buttons)
         table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         table.customContextMenuRequested.connect(self._show_context_menu)
+        RowShows(table, self._locator_at,
+                 lambda target: self.row_shown.emit(*target))
         return table
 
     def _build_buttons(self) -> QHBoxLayout:
@@ -369,20 +374,21 @@ class FevInspectorDock(QWidget):
             return
         row = index.row()
         self._table.selectRow(row)
-        locator = (self._row_locators[row]
-                   if 0 <= row < len(self._row_locators) else None)
+        locator = self._locator_at(row)
         menu = QMenu(self)
-        goto = menu.addAction("Go to element")
-        goto.setToolTip("Select this element on the canvas, entering its "
-                        "hierarchy level if necessary")
-        goto.setEnabled(locator is not None)
-        goto.triggered.connect(
-            lambda _checked=False, target=locator: self._go_to(target))
+        add_go_action(menu, self._go_to, locator).setEnabled(
+            locator is not None)
         menu.addSeparator()
         menu.addAction("Copy selected", self.copy_selected)
         menu.addAction("Copy all", self.copy_all)
         menu.addAction("Copy summary", self.copy_summary)
         self._exec_menu(menu, self._table.viewport().mapToGlobal(pos))
+
+    def _locator_at(self, row: int) -> tuple[str, int] | None:
+        """(kind, id) of the element in `row`; None for a heading or a
+        system row."""
+        return (self._row_locators[row]
+                if 0 <= row < len(self._row_locators) else None)
 
     def _exec_menu(self, menu: QMenu, global_pos) -> None:
         """A seam: `QMenu.exec` cannot be stubbed, so tests replace this."""

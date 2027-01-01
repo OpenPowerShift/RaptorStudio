@@ -84,9 +84,11 @@
    "context": 1,
    "has_icon": true,
    "has_menu": false,
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+Shift+A"
+   ],
    "text": "Advisor",
-   "tooltip": "Show the Advisor \u2014 what looks wrong or unwise in the model, why, and what to do about it"
+   "tooltip": "Show the Advisor \u2014 what looks wrong or unwise in the model, why, and what to do about it (Ctrl+Shift+A)"
   },
   "_align_action": {
    "checkable": false,
@@ -316,15 +318,27 @@
    "text": "Block Defaults\u2026",
    "tooltip": "Set the failure and repair distributions and sparing a NEW block starts with.\n\nUnavailable: open or create a model first."
   },
+  "_bottom_dock_toggle_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Collapse or Expand the Bottom Dock",
+   "tooltip": "Collapse the bottom dock to its tabs, or open it again"
+  },
   "_breakpoints_action": {
    "checkable": true,
    "checked": false,
    "context": 1,
    "has_icon": true,
    "has_menu": false,
-   "shortcuts": [],
-   "text": "Breakpoints\u2026",
-   "tooltip": "Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model.\n\nUnavailable: open or create a model first."
+   "shortcuts": [
+    "Ctrl+Shift+B"
+   ],
+   "text": "Breakpoints",
+   "tooltip": "Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model (Ctrl+Shift+B)\n\nUnavailable: open or create a model first."
   },
   "_capacity_overlay_action": {
    "checkable": true,
@@ -562,8 +576,8 @@
    "shortcuts": [
     "Ctrl+Shift+E"
    ],
-   "text": "Explorer",
-   "tooltip": "Explorer (Ctrl+Shift+E)"
+   "text": "Model Explorer",
+   "tooltip": "Show the Model Explorer \u2014 every element of the model as a tree, by hierarchy (Ctrl+Shift+E)"
   },
   "_export_action": {
    "checkable": false,
@@ -1021,7 +1035,7 @@
     "Ctrl+Shift+I"
    ],
    "text": "Inspector",
-   "tooltip": "Inspector (Ctrl+Shift+I)"
+   "tooltip": "Show the Inspector \u2014 the values of the selected element, or of the model when nothing is selected (Ctrl+Shift+I)"
   },
   "_jump_action": {
    "checkable": false,
@@ -1033,15 +1047,27 @@
    "text": "Skip to Next Run",
    "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Skip to Next Run goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
+  "_left_dock_toggle_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Collapse or Expand the Left Dock",
+   "tooltip": "Collapse the left dock to a strip that names its panels, or open it again"
+  },
   "_library_toggle_action": {
    "checkable": true,
    "checked": true,
    "context": 1,
    "has_icon": true,
    "has_menu": false,
-   "shortcuts": [],
-   "text": "Library",
-   "tooltip": "Show the Part Library \u2014 reusable assemblies and part types, tabbed beside the Model Explorer"
+   "shortcuts": [
+    "Ctrl+Shift+L"
+   ],
+   "text": "Part Library",
+   "tooltip": "Show the Part Library \u2014 reusable assemblies and part types, tabbed beside the Model Explorer (Ctrl+Shift+L)"
   },
   "_live_log_toggle_action": {
    "checkable": true,
@@ -1429,7 +1455,7 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Reset Layout",
+   "text": "Reset Panels",
    "tooltip": "Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too"
   },
   "_restart_step_action": {
@@ -1474,7 +1500,17 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Results",
-   "tooltip": "Results"
+   "tooltip": "Show the Results panel \u2014 what the last run found"
+  },
+  "_right_dock_toggle_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Collapse or Expand the Right Dock",
+   "tooltip": "Collapse the right dock to a strip that names its panels, or open it again"
   },
   "_run_action": {
    "checkable": false,
@@ -1515,7 +1551,7 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Run Panel",
+   "text": "Run",
    "tooltip": "Show the Run panel \u2014 trials, termination, analyses and recording for the next run"
   },
   "_save_action": {
@@ -1873,7 +1909,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Tag Colours",
-   "tooltip": "Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay.\n\nUnavailable: open or create a model first."
+   "tooltip": "Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours.\n\nUnavailable: open or create a model first."
   },
   "_tags_action": {
    "checkable": false,
@@ -1891,9 +1927,11 @@
    "context": 1,
    "has_icon": true,
    "has_menu": false,
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+Shift+T"
+   ],
    "text": "Tags",
-   "tooltip": "Show the Tags panel \u2014 name, colour and apply component tags while you select on the canvas"
+   "tooltip": "Show the Tags panel \u2014 name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas (Ctrl+Shift+T)"
   },
   "_terminate_action": {
    "checkable": false,
@@ -2073,6 +2111,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_bottom_dock_toggle_action": true,
    "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
@@ -2142,6 +2181,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_left_dock_toggle_action": true,
    "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
@@ -2184,6 +2224,7 @@
    "_results_float_action": false,
    "_results_show_action": false,
    "_results_toggle_action": true,
+   "_right_dock_toggle_action": true,
    "_run_action": false,
    "_run_settings_action": false,
    "_run_to_action": false,
@@ -2268,6 +2309,7 @@
    "_array_action": false,
    "_auto_layout_action": true,
    "_block_defaults_action": true,
+   "_bottom_dock_toggle_action": true,
    "_breakpoints_action": true,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
@@ -2337,6 +2379,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_left_dock_toggle_action": true,
    "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
@@ -2379,6 +2422,7 @@
    "_results_float_action": false,
    "_results_show_action": false,
    "_results_toggle_action": true,
+   "_right_dock_toggle_action": true,
    "_run_action": true,
    "_run_settings_action": true,
    "_run_to_action": true,
@@ -2463,6 +2507,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_bottom_dock_toggle_action": true,
    "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
@@ -2532,6 +2577,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_left_dock_toggle_action": true,
    "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
@@ -2574,6 +2620,7 @@
    "_results_float_action": false,
    "_results_show_action": false,
    "_results_toggle_action": true,
+   "_right_dock_toggle_action": true,
    "_run_action": false,
    "_run_settings_action": false,
    "_run_to_action": false,
@@ -2860,11 +2907,6 @@
        "kind": "action",
        "large": false,
        "text": "Lock Positions"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Reset Layout"
       }
      ],
      "title": "Layout"
@@ -3223,7 +3265,7 @@
       {
        "kind": "action",
        "large": true,
-       "text": "Breakpoints\u2026"
+       "text": "Breakpoints"
       }
      ],
      "title": "Breakpoints"
@@ -3456,11 +3498,6 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Zoom %"
-      },
-      {
-       "kind": "action",
-       "large": false,
        "text": "Hierarchy"
       },
       {
@@ -3472,6 +3509,11 @@
        "kind": "action",
        "large": false,
        "text": "Comments"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "State Legend"
       }
      ],
      "title": "Zoom and Show"
@@ -3480,48 +3522,23 @@
      "items": [
       {
        "kind": "action",
-       "large": false,
-       "text": "Explorer"
+       "large": true,
+       "text": "Left"
       },
       {
        "kind": "action",
-       "large": false,
-       "text": "Inspector"
+       "large": true,
+       "text": "Right"
       },
       {
        "kind": "action",
-       "large": false,
-       "text": "Library"
+       "large": true,
+       "text": "Bottom"
       },
       {
        "kind": "action",
-       "large": false,
-       "text": "Failure Effects"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Results"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Run Panel"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Live Log"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Advisor"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Data Tables"
+       "large": true,
+       "text": "Reset Panels"
       }
      ],
      "title": "Panels"

@@ -17,6 +17,7 @@ availability:
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -366,8 +367,17 @@ def glossary_line(measure_id: str) -> str:
     return f"{m.long}: {m.answers.rstrip('?')} ({m.formula})."
 
 
-def explainer_text(measure_id: str, *, values: dict[str, Any] | None = None) -> str:
-    """The explainer panel's plain text, with this run's numbers when given."""
+#: The whole run's time in a measure's text. A mission's own total is not it.
+_WHOLE_TIME = re.compile(r"(?<!mission )\b(?:total simulated|simulated|total) time\b")
+
+
+def explainer_text(measure_id: str, *, values: dict[str, Any] | None = None,
+                   scope: str = "all") -> str:
+    """The explainer panel's plain text, with this run's numbers when given.
+    `scope` "mission" or "non-mission" defines it over those phases."""
+    if scope != "all":
+        return _WHOLE_TIME.sub(f"time in the {scope} phases",
+                               explainer_text(measure_id, values=values))
     m = get(measure_id)
     lines = [f"{m.name} ({m.short})", "", m.long + ".", "", f"Answers: {m.answers}"]
     if values:

@@ -85,6 +85,8 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
         ("raptor explain plant.rbds --yearly --below 0.97",
          "Also availability year by year with percentiles, and how often a "
          "year falls below 97 %."),
+        ("raptor explain solar.rbds --scope mission",
+         "What causes the downtime in the mission phases alone."),
         ("raptor explain plant.rbds -f json", "The full attribution, machine-readable."),
     ],
     "validate": [

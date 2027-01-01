@@ -561,6 +561,7 @@ class _MetricCard(QFrame):
         super().__init__(parent)
         self.setObjectName("MetricCard")
         self._acronym = acronym
+        self._own_caption = caption
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(GLOSSARY.get(acronym, acronym))
         lay = QVBoxLayout(self)
@@ -654,6 +655,10 @@ class _MetricCard(QFrame):
 
     def change_text(self) -> str:
         return "" if self._change.isHidden() else self._change.text()
+
+    def set_caption(self, caption: str | None = None) -> None:
+        """What stands under the figure; None for the card's own words."""
+        self._caption.setText(_caption_text(caption or self._own_caption))
 
     def set_title(self, acronym: str, caption: str | None = None) -> None:
         """Retitle the card (and its tooltip/glossary lookup) -- the

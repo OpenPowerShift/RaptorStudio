@@ -426,8 +426,8 @@
       <translation>Colores de etiquetas</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>Colorear por etiqueta: una franja sobre cada elemento etiquetado, un color por etiqueta (hasta tres). Solo visualización; se muestra junto a cualquier capa de resultados</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>Colorear por etiqueta: una franja sobre cada elemento etiquetado, un color por etiqueta (hasta tres). Solo visualización; se muestra junto a cualquier capa de resultados. El panel Etiquetas define los colores</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -1346,16 +1346,24 @@
       <translation>Preferencias: valores predeterminados de los modelos nuevos, hábitos de trabajo, opciones avanzadas y de desarrollador</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>Explorador</translation>
+      <source>Model Explorer</source>
+      <translation>Explorador del modelo</translation>
+    </message>
+    <message>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>Mostrar el Explorador del modelo: todos los elementos del modelo en un árbol, por jerarquía</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>Inspector</translation>
     </message>
     <message>
-      <source>Library</source>
-      <translation>Biblioteca</translation>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>Mostrar el Inspector: los valores del elemento seleccionado, o del modelo cuando no hay nada seleccionado</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>Biblioteca de piezas</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -1370,20 +1378,20 @@
       <translation>Resultados</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>Panel Ejecutar</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>Mostrar el panel Resultados: lo que encontró la última ejecución</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>Mostrar el panel Ejecutar: ensayos, terminación, análisis y grabación para la próxima ejecución</translation>
     </message>
     <message>
-      <source>Breakpoints…</source>
-      <translation>Puntos de interrupción…</translation>
+      <source>Breakpoints</source>
+      <translation>Puntos de interrupción</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>Abrir el panel Puntos de interrupción: varias condiciones, estado activado/desactivado y el conjunto guardado con este modelo</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Mostrar el panel Puntos de interrupción: varias condiciones, estado activado/desactivado y el conjunto guardado con este modelo</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1406,16 +1414,40 @@
       <translation>Etiquetas</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>Mostrar el panel Etiquetas: nombre, coloree y aplique etiquetas de componentes mientras selecciona en el lienzo</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>Mostrar el panel Etiquetas: nombre, coloree y aplique etiquetas de componentes mientras selecciona en el lienzo. Colores de etiquetas las muestra en el lienzo</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>Restablecer disposición</translation>
+      <source>Reset Panels</source>
+      <translation>Restablecer paneles</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>Devolver todos los paneles a su estado inicial: acoplados, abiertos y a tamaño completo. También se olvida la disposición guardada</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>Contraer o expandir el área acoplada izquierda</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>Contraer el área acoplada izquierda a una franja con los nombres de sus paneles, o volver a abrirla</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>Contraer o expandir el área acoplada derecha</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>Contraer el área acoplada derecha a una franja con los nombres de sus paneles, o volver a abrirla</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>Contraer o expandir el área acoplada inferior</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>Contraer el área acoplada inferior a sus pestañas, o volver a abrirla</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1685,8 +1717,8 @@
       <translation>Ese hallazgo se refiere a un ajuste, no a un elemento del diagrama</translation>
     </message>
     <message>
-      <source>The Advisor lists what this run found; View &gt; Advisor shows or hides it</source>
-      <translation>El Advisor enumera lo que encontró esta ejecución; Ver &gt; Advisor lo muestra u oculta</translation>
+      <source>The Advisor lists what this run found; View ▸ Panels shows or hides it</source>
+      <translation>El Advisor enumera lo que encontró esta ejecución; Ver ▸ Paneles lo muestra u oculta</translation>
     </message>
     <message>
       <source>That tool is not available right now</source>
@@ -3985,18 +4017,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Si está activado, entrar en una jerarquía en el lienzo cambia también el ámbito de los gráficos</translation>
     </message>
     <message>
-      <source>Phases</source>
-      <translation>Fases</translation>
-    </message>
-    <message>
-      <source>Phases: All</source>
-      <translation>Fases: Todas</translation>
-    </message>
-    <message>
-      <source>Phases: Mission only</source>
-      <translation>Fases: Solo misión</translation>
-    </message>
-    <message>
       <source>Hierarchy depth</source>
       <translation>Profundidad de jerarquía</translation>
     </message>
@@ -4197,20 +4217,12 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Una disponibilidad objetivo dibujada como línea discontinua en estos gráficos y evaluada en el Relato de la Vista general (cumplida o no, y por cuántas ejecuciones). Se guarda en el archivo del modelo; no cambia la simulación.</translation>
     </message>
     <message>
-      <source>Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was</source>
-      <translation>Fases: Todas cuenta todas las fases; Solo misión excluye el tiempo en fases ajenas a la misión, y la leyenda indica cuánto fue</translation>
-    </message>
-    <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>Los gráficos de todos los grupos en una página, con un encabezado por grupo</translation>
     </message>
     <message>
       <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
       <translation>Las medidas de importancia se calculan cuando termina el lote; este gráfico aparece entonces.</translation>
-    </message>
-    <message>
-      <source>Mission only covers the whole system: set Scope to System to use it.</source>
-      <translation>Solo misión abarca todo el sistema: ponga Ámbito en Sistema para usarla.</translation>
     </message>
     <message>
       <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
@@ -4341,6 +4353,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Activadores</translation>
     </message>
     <message>
+      <source>Phases</source>
+      <translation>Fases</translation>
+    </message>
+    <message>
       <source>Sparing</source>
       <translation>Suministro de repuestos</translation>
     </message>
@@ -4369,8 +4385,8 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Todo el modelo</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>Mostrar los bloques, nodos y eventos de todos los niveles de jerarquía, con una columna Nivel. Las filas del nivel abierto se pueden editar; las de otros niveles son de solo lectura salvo que se marque Editar todos los niveles (o clic derecho ▸ Ir al nivel).</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>Mostrar los bloques, nodos y eventos de todos los niveles de jerarquía, con una columna Nivel. Las filas del nivel abierto se pueden editar; las de otros niveles son de solo lectura salvo que se marque Editar todos los niveles (o clic derecho ▸ Ir al nivel). Un clic en una fila del nivel abierto selecciona su elemento; una fila de otro nivel solo muestra dónde está su elemento.</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -5797,56 +5813,56 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Tipo:</translation>
     </message>
     <message>
-      <source>Maximise</source>
-      <translation>Maximizar</translation>
-    </message>
-    <message>
-      <source>Show the Results full screen in their own window</source>
-      <translation>Mostrar los resultados a pantalla completa en su propia ventana</translation>
-    </message>
-    <message>
-      <source>Maximise the Results</source>
-      <translation>Maximizar los resultados</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>Resultados</translation>
-    </message>
-    <message>
       <source>Redock</source>
       <translation>Volver a acoplar</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>Restablecer disposición</translation>
+      <source>Reset Panels</source>
+      <translation>Restablecer paneles</translation>
     </message>
     <message>
       <source>Float Window</source>
       <translation>Ventana flotante</translation>
     </message>
     <message>
-      <source>Layout reset</source>
-      <translation>Disposición restablecida</translation>
+      <source>Panels reset</source>
+      <translation>Paneles restablecidos</translation>
+    </message>
+    <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>Área acoplada izquierda, contraída: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>Área acoplada derecha, contraída: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>Mostrar {panel}</translation>
+    </message>
+    <message>
+      <source>Expand the left dock</source>
+      <translation>Expandir el área acoplada izquierda</translation>
+    </message>
+    <message>
+      <source>Expand the right dock</source>
+      <translation>Expandir el área acoplada derecha</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
       <translation>En la línea discontinua las dos partes son iguales. Por encima, un elemento cuesta más flujo de lo que sugiere su inactividad; por debajo, menos.</translation>
     </message>
     <message>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>De izquierda a derecha: qué inició una parada y luego qué mantuvo inactivo el sistema. La altura es la parte de la inactividad.</translation>
+    </message>
+    <message>
       <source>Where the downtime goes</source>
       <translation>Dónde se produce la inactividad</translation>
     </message>
     <message>
-      <source>All the system's downtime, by what the time went on.</source>
-      <translation>Toda la inactividad del sistema, según en qué se fue el tiempo.</translation>
-    </message>
-    <message>
       <source>What starts the outages</source>
       <translation>Qué inicia las paradas</translation>
-    </message>
-    <message>
-      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
-      <translation>Parte de la inactividad del sistema en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
     </message>
     <message>
       <source>Downtime year by year</source>
@@ -5879,10 +5895,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>How the outages unfold</source>
       <translation>Cómo se desarrollan las paradas</translation>
-    </message>
-    <message>
-      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
-      <translation>De izquierda a derecha: qué inició una parada y luego qué mantuvo inactivo el sistema. La altura es la parte de la inactividad.</translation>
     </message>
     <message>
       <source>Drivers</source>
@@ -5967,10 +5979,6 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>Loss is {how}.</source>
       <translation>Reparto de la pérdida: {how}.</translation>
-    </message>
-    <message>
-      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
-      <translation>{runs} ejecuciones · sistema inactivo {time} {unit} por ejecución en {outages} paradas · las barras de error son ± 2 errores estándar</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -6487,14 +6495,6 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
     <message>
       <source>Copy the complete System Status Summary text, as written to the interactive log</source>
       <translation>Copiar el texto completo del Resumen del estado del sistema, tal como se escribe en el registro interactivo</translation>
-    </message>
-    <message>
-      <source>Go to element</source>
-      <translation>Ir al elemento</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>Seleccionar este elemento en el lienzo, entrando en su nivel de jerarquía si hace falta</translation>
     </message>
     <message>
       <source>SYSTEM</source>
@@ -8655,6 +8655,10 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Registro en vivo</translation>
     </message>
     <message>
+      <source>Results</source>
+      <translation>Resultados</translation>
+    </message>
+    <message>
       <source>Data Tables</source>
       <translation>Tablas de datos</translation>
     </message>
@@ -9039,6 +9043,10 @@ Continue?</source>
       <translation>Reemplazar etiquetas</translation>
     </message>
     <message>
+      <source>Phases:</source>
+      <translation>Fases:</translation>
+    </message>
+    <message>
       <source>Mission</source>
       <translation>Misión</translation>
     </message>
@@ -9311,6 +9319,10 @@ Continue?</source>
       <translation>%1 elementos en «%2». Haga clic en un encabezado para ordenar.</translation>
     </message>
     <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>Haga clic en una fila para verla en el lienzo; botón derecho ▸ Ir al elemento lo selecciona.</translation>
+    </message>
+    <message>
       <source>All items: %1</source>
       <translation>Todos los elementos: %1</translation>
     </message>
@@ -9491,18 +9503,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
     </message>
     <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>Fallos del sistema</translation>
-    </message>
-    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>Mostrar solo los resultados de los elementos de la jerarquía elegida</translation>
     </message>
@@ -9563,6 +9563,10 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>Filtro:</translation>
     </message>
     <message>
+      <source>This run was made before results were split by phase: run it again to choose.</source>
+      <translation>Esta ejecución se hizo antes de que los resultados se separaran por fase: vuelva a ejecutar para elegir.</translation>
+    </message>
+    <message>
       <source>Working out what caused the downtime…</source>
       <translation>Determinando qué causó la inactividad…</translation>
     </message>
@@ -9591,10 +9595,6 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>Totalmente inactivo</translation>
     </message>
     <message>
-      <source> (mission time)</source>
-      <translation> (tiempo de misión)</translation>
-    </message>
-    <message>
       <source>Complete</source>
       <translation>Completo</translation>
     </message>
@@ -9613,6 +9613,10 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>El archivo contiene el modelo y los ajustes de ejecución con los que se creó.</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation> (tiempo de misión)</translation>
     </message>
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
@@ -9643,20 +9647,12 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>modelo: {name}</translation>
     </message>
     <message>
-      <source>Each run simulated {time}{unit}.</source>
-      <translation>Cada ejecución simuló {time}{unit}.</translation>
-    </message>
-    <message>
       <source>{count} run</source>
       <translation>{count} ejecución</translation>
     </message>
     <message>
       <source>{count} runs</source>
       <translation>{count} ejecuciones</translation>
-    </message>
-    <message>
-      <source>It never went fully down in any run.</source>
-      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
     </message>
     <message>
       <source>Run {count} of {total} complete</source>
@@ -9703,20 +9699,8 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>semillas: {strategy}</translation>
     </message>
     <message>
-      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
-      <translation>En {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
-    </message>
-    <message>
-      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
-      <translation>En {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
-    </message>
-    <message>
-      <source> — roughly once every {every}{unit} of working time</source>
-      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo</translation>
-    </message>
-    <message>
-      <source>It went fully down {how}{between}.</source>
-      <translation>Quedó totalmente inactivo {how}{between}.</translation>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>Cada ejecución simuló {time}{unit}.</translation>
     </message>
     <message>
       <source>{state}{suffix}: {percent}% of the time</source>
@@ -9757,6 +9741,26 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
     <message>
       <source>recorded: {what}</source>
       <translation>registrado: {what}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>Quedó totalmente inactivo {how}{between}.</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>El sistema nunca quedó totalmente inactivo en ninguna ejecución.</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -9953,10 +9957,6 @@ Los nodos frontera de flujo completo muestran N/A en uso/grado de capacidad.</tr
     <message>
       <source>Capacity by node</source>
       <translation>Capacidad por nodo</translation>
-    </message>
-    <message>
-      <source>Go to selected element</source>
-      <translation>Ir al elemento seleccionado</translation>
     </message>
     <message>
       <source>Selected elements only</source>
@@ -11493,8 +11493,8 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Elementos con esta etiqueta</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>Haga clic en un encabezado para ordenar. Haga doble clic en un elemento para encontrarlo en el lienzo.</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>Haga clic en un encabezado para ordenar. Haga clic en un elemento para mostrarlo en el lienzo; haga doble clic para seleccionarlo.</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12505,6 +12505,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>Conmutación de los enlaces de entrada</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>Desde</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>Informes</translation>
     </message>
@@ -12539,6 +12543,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
     <message>
       <source>Outgoing link priorities</source>
       <translation>Prioridades de los enlaces de salida</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>Hasta</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -13385,6 +13393,10 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>fallos completos por ejecución</translation>
     </message>
     <message>
+      <source>System Failures</source>
+      <translation>Fallos del sistema</translation>
+    </message>
+    <message>
       <source>of the unavailability</source>
       <translation>de la indisponibilidad</translation>
     </message>
@@ -13607,32 +13619,32 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Los porcentajes de dependencia deben sumar 100 (suman %1)</translation>
     </message>
     <message>
-      <source>Minimise %1</source>
-      <translation>Minimizar %1</translation>
-    </message>
-    <message>
-      <source>Restore %1</source>
-      <translation>Restaurar %1</translation>
+      <source>Hide %1</source>
+      <translation>Ocultar %1</translation>
     </message>
     <message>
       <source>Restore the default (%1)</source>
       <translation>Restaurar el valor predeterminado (%1)</translation>
     </message>
     <message>
-      <source>Close %1</source>
-      <translation>Cerrar %1</translation>
-    </message>
-    <message>
-      <source>Redock %1</source>
-      <translation>Volver a acoplar %1</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>Separar %1 en su propia ventana</translation>
     </message>
     <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>Volver a acoplar %1. Cerrar su ventana hace lo mismo.</translation>
+    </message>
+    <message>
       <source>Return %1 to the dock</source>
       <translation>Devolver %1 al área acoplada</translation>
+    </message>
+    <message>
+      <source>Show %1 full screen in its own window</source>
+      <translation>Mostrar %1 a pantalla completa en su propia ventana</translation>
+    </message>
+    <message>
+      <source>Put %1 back in the main window</source>
+      <translation>Devolver %1 a la ventana principal</translation>
     </message>
     <message>
       <source>Loaded: %1 — %2 blocks, %3 nodes, %4 events, %5 links</source>
@@ -13757,6 +13769,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>%1 elements cause %2 of mission-phase downtime: %3.</source>
       <translation>%1 elementos causan %2 del tiempo de inactividad en fases de misión: %3.</translation>
+    </message>
+    <message>
+      <source>%1 element causes %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 elemento causa %2 del tiempo de inactividad en fases fuera de misión: %3.</translation>
+    </message>
+    <message>
+      <source>%1 elements cause %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 elementos causan %2 del tiempo de inactividad en fases fuera de misión: %3.</translation>
     </message>
     <message>
       <source>All of %1's downtime is %2.</source>
@@ -14099,6 +14119,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 (ajeno a la misión)</translation>
     </message>
     <message>
+      <source>each run's share of mission-phase downtime at %1</source>
+      <translation>parte de la inactividad en fases de misión de cada ejecución en %1</translation>
+    </message>
+    <message>
+      <source>each run's share of non-mission-phase downtime at %1</source>
+      <translation>parte de la inactividad en fases fuera de misión de cada ejecución en %1</translation>
+    </message>
+    <message>
       <source>%1 run</source>
       <translation>%1 ejecución</translation>
     </message>
@@ -14263,8 +14291,12 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>%1 dentro de ± %2 % con un %3 % de confianza</translation>
     </message>
     <message>
-      <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
-      <translation>Solo misión funciona únicamente en Quién causa la inactividad, Dónde se pierde la disponibilidad, ¿Paradas frecuentes o largas? y el Mapa de árbol de la inactividad: este gráfico lee datos que no están separados por fase.</translation>
+      <source>This chart runs along the clock through every phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>Este gráfico sigue el reloj a través de todas las fases, así que no tiene vista de Misión ni de Fuera de misión. Elija Todas las fases en Fases para verlo.</translation>
+    </message>
+    <message>
+      <source>This chart reads data that is not split by phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>Este gráfico usa datos que no están separados por fase, así que no tiene vista de Misión ni de Fuera de misión. Elija Todas las fases en Fases para verlo.</translation>
     </message>
     <message>
       <source>Baseline: none</source>
@@ -14639,22 +14671,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>parte de la inactividad del sistema</translation>
     </message>
     <message>
-      <source>share of mission-phase downtime</source>
-      <translation>parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
-      <source>mission-phase outages started per run</source>
-      <translation>paradas en fases de misión iniciadas por ejecución</translation>
-    </message>
-    <message>
-      <source>mission-phase downtime</source>
-      <translation>inactividad en fases de misión</translation>
-    </message>
-    <message>
-      <source>area = share of mission-phase downtime</source>
-      <translation>área = parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
       <source>one dot per quantile slice of the runs</source>
       <translation>un punto por cada tramo de cuantiles de las ejecuciones</translation>
     </message>
@@ -14711,16 +14727,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>x = paradas del sistema que inicia por ejecución, y = cuánto duran, área = parte de la inactividad</translation>
     </message>
     <message>
-      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
-      <translation>x = paradas en fases de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases de misión</translation>
-    </message>
-    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = parte de las paradas iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad</translation>
-    </message>
-    <message>
-      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
-      <translation>x = parte de las paradas en fases de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases de misión</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -15491,6 +15499,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>No hay un único elemento detrás de la inactividad.</translation>
     </message>
     <message>
+      <source>No single element is behind the lost capacity: it comes from changes no one element started.</source>
+      <translation>Ningún elemento concreto causa la capacidad perdida: procede de cambios que no inició ningún elemento.</translation>
+    </message>
+    <message>
+      <source>No capacity was lost in these runs, so there is nothing to show.</source>
+      <translation>No se perdió capacidad en estas ejecuciones, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
       <source>No element inside %1 caused downtime.</source>
       <translation>Ningún elemento dentro de %1 causó inactividad.</translation>
     </message>
@@ -15919,6 +15935,286 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Entregó %1 del flujo generado: no alcanzó el objetivo de capacidad %2 por %3 puntos (pérdida admitida %4, perdido %5).</translation>
     </message>
     <message>
+      <source>share of mission-phase downtime</source>
+      <translation>parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = paradas en fases de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = parte de las paradas en fases de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>una ficha por jerarquía: parte de la inactividad en fases de misión, ±2 errores estándar, miembros e iniciadores</translation>
+    </message>
+    <message>
+      <source>share of mission-phase downtime, stacked by main cause</source>
+      <translation>parte de la inactividad en fases de misión, apilada por causa principal</translation>
+    </message>
+    <message>
+      <source>area = share of mission-phase downtime</source>
+      <translation>área = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>cumulative mission-phase downtime caused by each hierarchy</source>
+      <translation>inactividad acumulada en fases de misión causada por cada jerarquía</translation>
+    </message>
+    <message>
+      <source>share of all mission-phase downtime in each phase, in phase order</source>
+      <translation>parte de toda la inactividad en fases de misión en cada fase, en el orden de las fases</translation>
+    </message>
+    <message>
+      <source>width = share of mission-phase downtime</source>
+      <translation>ancho = parte de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>mission-phase outages started per run</source>
+      <translation>paradas en fases de misión iniciadas por ejecución</translation>
+    </message>
+    <message>
+      <source>mission-phase downtime</source>
+      <translation>inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime</source>
+      <translation>parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>x = non-mission-phase outages it starts a run, y = how long they last, area = share of non-mission-phase downtime</source>
+      <translation>x = paradas en fases fuera de misión que inicia por ejecución, y = cuánto duran, área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>x = share of non-mission-phase outages started, y = outage length relative to the average (1 = average), area = share of non-mission-phase downtime</source>
+      <translation>x = parte de las paradas en fases fuera de misión iniciadas, y = duración respecto al promedio (1 = promedio), área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of non-mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>una ficha por jerarquía: parte de la inactividad en fases fuera de misión, ±2 errores estándar, miembros e iniciadores</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime, stacked by main cause</source>
+      <translation>parte de la inactividad en fases fuera de misión, apilada por causa principal</translation>
+    </message>
+    <message>
+      <source>area = share of non-mission-phase downtime</source>
+      <translation>área = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>cumulative non-mission-phase downtime caused by each hierarchy</source>
+      <translation>inactividad acumulada en fases fuera de misión causada por cada jerarquía</translation>
+    </message>
+    <message>
+      <source>share of all non-mission-phase downtime in each phase, in phase order</source>
+      <translation>parte de toda la inactividad en fases fuera de misión en cada fase, en el orden de las fases</translation>
+    </message>
+    <message>
+      <source>width = share of non-mission-phase downtime</source>
+      <translation>ancho = parte de la inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>non-mission-phase outages started per run</source>
+      <translation>paradas en fases fuera de misión iniciadas por ejecución</translation>
+    </message>
+    <message>
+      <source>non-mission-phase downtime</source>
+      <translation>inactividad en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>mission phases only</source>
+      <translation>solo fases de misión</translation>
+    </message>
+    <message>
+      <source>non-mission phases only</source>
+      <translation>solo fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of mission-phase downtime (%2).</source>
+      <translation>%1 tiene la mayor parte de la inactividad en fases de misión (%2).</translation>
+    </message>
+    <message>
+      <source>%1 of mission-phase downtime is not inside a hierarchy.</source>
+      <translation>El %1 de la inactividad en fases de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 causa la mayor parte (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>Most mission-phase downtime is not inside a hierarchy.</source>
+      <translation>La mayor parte de la inactividad en fases de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of mission-phase downtime).</source>
+      <translation>%1 es la mayor jerarquía (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of mission-phase downtime.</source>
+      <translation>%1; cada punto es la parte de la inactividad en fases de misión de una ejecución.</translation>
+    </message>
+    <message>
+      <source>%1: mean share of mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1: parte media de la inactividad en fases de misión, %2 en %3 ejecuciones.</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 inicia la mayor parte (%2 de la inactividad en fases de misión).</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of mission-phase downtime.</source>
+      <translation>El inicio más habitual es %1, %2: las paradas que empezaron así suman %3 de la inactividad en fases de misión.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases in %1, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases de misión en %1, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of non-mission-phase downtime (%2).</source>
+      <translation>%1 tiene la mayor parte de la inactividad en fases fuera de misión (%2).</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>El %1 de la inactividad en fases fuera de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 causa la mayor parte (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>Most non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>La mayor parte de la inactividad en fases fuera de misión no está dentro de una jerarquía.</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of non-mission-phase downtime).</source>
+      <translation>%1 es la mayor jerarquía (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of non-mission-phase downtime.</source>
+      <translation>%1; cada punto es la parte de la inactividad en fases fuera de misión de una ejecución.</translation>
+    </message>
+    <message>
+      <source>%1: mean share of non-mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1: parte media de la inactividad en fases fuera de misión, %2 en %3 ejecuciones.</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 inicia la mayor parte (%2 de la inactividad en fases fuera de misión).</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of non-mission-phase downtime.</source>
+      <translation>El inicio más habitual es %1, %2: las paradas que empezaron así suman %3 de la inactividad en fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases in %1, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases fuera de misión en %1, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases, so there is nothing to show.</source>
+      <translation>El sistema nunca se detuvo en las fases fuera de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
+      <translation>Solo fases de misión: excluye %1, una fase fuera de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
+      <translation>Solo fases de misión: excluye %1, fases fuera de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes the non-mission phases holding %1 of all downtime.</source>
+      <translation>Solo fases de misión: excluye las fases fuera de misión con %1 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, a mission phase holding %2 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye %1, una fase de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, mission phases holding %2 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye %1, fases de misión con %2 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes the mission phases holding %1 of all downtime.</source>
+      <translation>Solo fases fuera de misión: excluye las fases de misión con %1 de toda la inactividad.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión: se omiten.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: sus recorridos empiezan donde empiezan estas fases y aquí no se cuentan como paradas.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión: se omiten.</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
+      <translation>%1 de esta inactividad está en paradas que empezaron en una fase fuera de misión, así que aquí una duración es el tiempo inactivo por parada iniciada.</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase: their paths end where these phases end.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase de misión: sus recorridos terminan donde terminan estas fases.</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase, so a length is only the part in these phases.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase de misión, así que una duración es solo la parte en estas fases.</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase: their paths end where these phases end.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase fuera de misión: sus recorridos terminan donde terminan estas fases.</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase, so a length is only the part in these phases.</source>
+      <translation>%1 del tiempo de las paradas que empezaron aquí se prolongó hasta una fase fuera de misión, así que una duración es solo la parte en estas fases.</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases in %1: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en las fases de misión en %1: la inactividad de esas fases está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en las fases de misión: la inactividad de esas fases está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so there is nothing to show.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases in %1: the downtime there is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en las fases fuera de misión en %1: la inactividad de esas fases está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases: the downtime there is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en las fases fuera de misión: la inactividad de esas fases está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so there is nothing to show.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión, así que no hay nada que mostrar.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión.</translation>
+    </message>
+    <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
       <translation>Un punto por ejecución. Si están muy juntos, el resultado es de fiar; si están dispersos, la suerte cuenta.</translation>
     </message>
@@ -16219,10 +16515,6 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>No se conservó la cronología de paradas de esta ejecución.</translation>
     </message>
     <message>
-      <source>No capacity was lost in these runs, so there is nothing to show.</source>
-      <translation>No se perdió capacidad en estas ejecuciones, así que no hay nada que mostrar.</translation>
-    </message>
-    <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>No se registró ninguna parada, así que todos los años estuvieron totalmente disponibles: no hay nada que dibujar año a año.</translation>
     </message>
@@ -16301,6 +16593,222 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>Turn on Importance measures and run</source>
       <translation>Activar Medidas de importancia y ejecutar</translation>
+    </message>
+    <message>
+      <source>fraction of mission-phase time working (full precision)</source>
+      <translation>fracción del tiempo en fases de misión operativo (precisión completa)</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the mission phases that was delivered</source>
+      <translation>parte del flujo generado en las fases de misión que se entregó</translation>
+    </message>
+    <message>
+      <source>average of each run's mission-phase working time per outage started there</source>
+      <translation>promedio del tiempo operativo en fases de misión por parada iniciada en ellas, de cada ejecución</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase time fully down per outage started there</source>
+      <translation>tiempo medio totalmente inactivo en fases de misión por parada iniciada en ellas</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase working time between maintenance</source>
+      <translation>tiempo operativo medio en fases de misión entre mantenimientos</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the mission phases</source>
+      <translation>duración media del mantenimiento iniciado en las fases de misión</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the mission phases</source>
+      <translation>fallos completos por ejecución, en las fases de misión</translation>
+    </message>
+    <message>
+      <source>How the time in the mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>Cómo se repartió el tiempo en las fases de misión entre los estados del sistema (promedio de las ejecuciones):
+Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
+    </message>
+    <message>
+      <source>{name} (mission)</source>
+      <translation>{name} (misión)</translation>
+    </message>
+    <message>
+      <source>{name}, mission phases</source>
+      <translation>{name}, fases de misión</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En las fases de misión de {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En las fases de misión de {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>It went fully down in these phases {how}{between}.</source>
+      <translation>En estas fases quedó totalmente inactivo {how}{between}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of mission-phase working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo en fases de misión</translation>
+    </message>
+    <message>
+      <source>It never went fully down in these phases in any run.</source>
+      <translation>El sistema nunca quedó totalmente inactivo en estas fases en ninguna ejecución.</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a non-mission phase.</source>
+      <translation>Ninguna parada empezó en estas fases en ninguna ejecución: la inactividad de aquí está en paradas que empezaron en una fase fuera de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so they have no figures.</source>
+      <translation>Ninguna ejecución llegó a las fases de misión, así que no tienen cifras.</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the mission phases.</source>
+      <translation>Cada ejecución pasó {time}{unit} en las fases de misión.</translation>
+    </message>
+    <message>
+      <source>fraction of non-mission-phase time working (full precision)</source>
+      <translation>fracción del tiempo en fases fuera de misión operativo (precisión completa)</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the non-mission phases that was delivered</source>
+      <translation>parte del flujo generado en las fases fuera de misión que se entregó</translation>
+    </message>
+    <message>
+      <source>average of each run's non-mission-phase working time per outage started there</source>
+      <translation>promedio del tiempo operativo en fases fuera de misión por parada iniciada en ellas, de cada ejecución</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase time fully down per outage started there</source>
+      <translation>tiempo medio totalmente inactivo en fases fuera de misión por parada iniciada en ellas</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase working time between maintenance</source>
+      <translation>tiempo operativo medio en fases fuera de misión entre mantenimientos</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the non-mission phases</source>
+      <translation>duración media del mantenimiento iniciado en las fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the non-mission phases</source>
+      <translation>fallos completos por ejecución, en las fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>Non-mission health</source>
+      <translation>Salud fuera de misión</translation>
+    </message>
+    <message>
+      <source>How the time in the non-mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>Cómo se repartió el tiempo en las fases fuera de misión entre los estados del sistema (promedio de las ejecuciones):
+Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo = totalmente inactivo.</translation>
+    </message>
+    <message>
+      <source> (non-mission time)</source>
+      <translation> (tiempo fuera de misión)</translation>
+    </message>
+    <message>
+      <source>{name} (non-mission)</source>
+      <translation>{name} (fuera de misión)</translation>
+    </message>
+    <message>
+      <source>{name}, non-mission phases</source>
+      <translation>{name}, fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>En las fases fuera de misión de {runs}, el sistema estuvo totalmente operativo el {green} del tiempo, funcionando en parte pero degradado el {yellow} y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>En las fases fuera de misión de {runs}, el sistema estuvo operativo el {green} del tiempo y totalmente inactivo el {red}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of non-mission-phase working time</source>
+      <translation> — más o menos una vez cada {every}{unit} de tiempo operativo en fases fuera de misión</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a mission phase.</source>
+      <translation>Ninguna parada empezó en estas fases en ninguna ejecución: la inactividad de aquí está en paradas que empezaron en una fase de misión.</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so they have no figures.</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión, así que no tienen cifras.</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the non-mission phases.</source>
+      <translation>Cada ejecución pasó {time}{unit} en las fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases de misión, en {runs:,} ejecuciones, así que no hay inactividad que explicar.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases de misión, en {runs:,} ejecuciones, pero parte de la demanda no se entregó: la pérdida de capacidad está abajo.</translation>
+    </message>
+    <message>
+      <source>All the downtime in the mission phases, by what the time went on.</source>
+      <translation>Toda la inactividad en las fases de misión, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad en las fases de misión en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} ejecuciones · {time} {unit} inactivo por ejecución en las fases de misión · paradas iniciadas en ellas: {outages} · las barras de error son ± 2 errores estándar</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases fuera de misión, en {runs:,} ejecuciones, así que no hay inactividad que explicar.</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>El sistema nunca estuvo inactivo en las fases fuera de misión, en {runs:,} ejecuciones, pero parte de la demanda no se entregó: la pérdida de capacidad está abajo.</translation>
+    </message>
+    <message>
+      <source>All the downtime in the non-mission phases, by what the time went on.</source>
+      <translation>Toda la inactividad en las fases fuera de misión, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the non-mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad en las fases fuera de misión en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the non-mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} ejecuciones · {time} {unit} inactivo por ejecución en las fases fuera de misión · paradas iniciadas en ellas: {outages} · las barras de error son ± 2 errores estándar</translation>
+    </message>
+    <message>
+      <source>Downtime year by year covers all phases: choose All phases to see it.</source>
+      <translation>La inactividad año a año abarca todas las fases: elija Todas las fases para verla.</translation>
+    </message>
+    <message>
+      <source>Overview, Drivers and Charts follow this choice.</source>
+      <translation>Vista general, Causas y Gráficos siguen esta elección.</translation>
+    </message>
+    <message>
+      <source>This page always covers all phases.</source>
+      <translation>Esta página siempre abarca todas las fases.</translation>
+    </message>
+    <message>
+      <source>The target verdict, the main cause of downtime and the Advisor's findings cover all phases: choose All phases to see them.</source>
+      <translation>El veredicto del objetivo, la causa principal de la inactividad y las conclusiones del Asesor abarcan todas las fases: elija Todas las fases para verlos.</translation>
+    </message>
+    <message>
+      <source>Over all phases:</source>
+      <translation>En todas las fases:</translation>
+    </message>
+    <message>
+      <source>All phases:</source>
+      <translation>Todas las fases:</translation>
+    </message>
+    <message>
+      <source>The status bar always covers all phases. The Results panel shows the phases chosen there.</source>
+      <translation>La barra de estado siempre abarca todas las fases. El panel de resultados muestra las fases elegidas en él.</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -17761,6 +18269,18 @@ fase</translation>
       <translation>misiones completadas sin paradas, de todas las misiones intentadas</translation>
     </message>
     <message>
+      <source>Reliability counts missions completed without a failure, so it has no value for the non-mission phases.</source>
+      <translation>La fiabilidad cuenta las misiones completadas sin fallos, así que no tiene valor en las fases fuera de misión.</translation>
+    </message>
+    <message>
+      <source>All phases</source>
+      <translation>Todas las fases</translation>
+    </message>
+    <message>
+      <source>Non-mission</source>
+      <translation>Fuera de misión</translation>
+    </message>
+    <message>
       <source>Failure params:</source>
       <translation>Parámetros de fallo:</translation>
     </message>
@@ -18043,6 +18563,14 @@ fase</translation>
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -18341,8 +18869,8 @@ fase</translation>
       <translation>Colores de etiquetas</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>Colorear por etiqueta: una franja sobre cada elemento etiquetado, un color por etiqueta (hasta tres). Solo visualización; se muestra junto a cualquier capa de resultados</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>Colorear por etiqueta: una franja sobre cada elemento etiquetado, un color por etiqueta (hasta tres). Solo visualización; se muestra junto a cualquier capa de resultados. El panel Etiquetas define los colores</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -19045,8 +19573,12 @@ fase</translation>
       <translation>Preferencias: valores predeterminados de los modelos nuevos, hábitos de trabajo, opciones avanzadas y de desarrollador</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>Explorador</translation>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>Mostrar el Explorador del modelo: todos los elementos del modelo en un árbol, por jerarquía</translation>
+    </message>
+    <message>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>Mostrar el Inspector: los valores del elemento seleccionado, o del modelo cuando no hay nada seleccionado</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -19057,16 +19589,16 @@ fase</translation>
       <translation>Mostrar el panel Efectos de fallo: el estado del sistema en vivo, los fallos, los efectos y la capacidad mientras la vista de efectos de fallo está abierta</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>Panel Ejecutar</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>Mostrar el panel Resultados: lo que encontró la última ejecución</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>Mostrar el panel Ejecutar: ensayos, terminación, análisis y grabación para la próxima ejecución</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>Abrir el panel Puntos de interrupción: varias condiciones, estado activado/desactivado y el conjunto guardado con este modelo</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Mostrar el panel Puntos de interrupción: varias condiciones, estado activado/desactivado y el conjunto guardado con este modelo</translation>
     </message>
     <message>
       <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
@@ -19077,12 +19609,36 @@ fase</translation>
       <translation>Mostrar el Advisor: lo que parece incorrecto o poco aconsejable en el modelo, por qué y qué hacer</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>Mostrar el panel Etiquetas: nombre, coloree y aplique etiquetas de componentes mientras selecciona en el lienzo</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>Mostrar el panel Etiquetas: nombre, coloree y aplique etiquetas de componentes mientras selecciona en el lienzo. Colores de etiquetas las muestra en el lienzo</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>Devolver todos los paneles a su estado inicial: acoplados, abiertos y a tamaño completo. También se olvida la disposición guardada</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>Contraer o expandir el área acoplada izquierda</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>Contraer el área acoplada izquierda a una franja con los nombres de sus paneles, o volver a abrirla</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>Contraer o expandir el área acoplada derecha</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>Contraer el área acoplada derecha a una franja con los nombres de sus paneles, o volver a abrirla</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>Contraer o expandir el área acoplada inferior</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>Contraer el área acoplada inferior a sus pestañas, o volver a abrirla</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -19361,8 +19917,8 @@ fase</translation>
       <translation>seleccione antes un óvalo de jerarquía</translation>
     </message>
     <message>
-      <source>add a breakpoint in Debug ▸ Breakpoints… first</source>
-      <translation>añada antes un punto de interrupción en Depurar ▸ Puntos de interrupción…</translation>
+      <source>add a breakpoint in Debug ▸ Breakpoints first</source>
+      <translation>añada antes un punto de interrupción en Depurar ▸ Puntos de interrupción</translation>
     </message>
     <message>
       <source>select one hierarchy oval first</source>
@@ -20179,6 +20735,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
       <translation>Reemplazar</translation>
     </message>
     <message>
+      <source>Show all phases</source>
+      <translation>Mostrar todas las fases</translation>
+    </message>
+    <message>
       <source>Page size</source>
       <translation>Tamaño de página</translation>
     </message>
@@ -20723,14 +21283,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>An element cannot be linked to itself — click a different target</source>
       <translation>Un elemento no se puede enlazar consigo mismo; haga clic en otro destino</translation>
-    </message>
-    <message>
-      <source>From</source>
-      <translation>Desde</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>Hasta</translation>
     </message>
     <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
@@ -21381,8 +21933,24 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Haga doble clic para localizarlo</translation>
     </message>
     <message>
-      <source>Put the Results back in the main window</source>
-      <translation>Devolver los resultados a la ventana principal</translation>
+      <source>Collapse the left dock</source>
+      <translation>Contraer el área acoplada izquierda</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock</source>
+      <translation>Contraer el área acoplada derecha</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock</source>
+      <translation>Contraer el área acoplada inferior</translation>
+    </message>
+    <message>
+      <source>Expand the bottom dock</source>
+      <translation>Expandir el área acoplada inferior</translation>
+    </message>
+    <message>
+      <source>Maximise</source>
+      <translation>Maximizar</translation>
     </message>
     <message>
       <source>Move to Left Dock</source>
@@ -21395,6 +21963,26 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>Dock at Bottom</source>
       <translation>Acoplar abajo</translation>
+    </message>
+    <message>
+      <source>needs an open model</source>
+      <translation>requiere un modelo abierto</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>requiere la Vista de efectos de fallo</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>No hay paneles aquí: arrastre uno por su barra de título</translation>
+    </message>
+    <message>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>Toda la inactividad del sistema, según en qué se fue el tiempo.</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>Parte de la inactividad del sistema en las paradas que inició cada elemento. La línea es de ± 2 errores estándar.</translation>
     </message>
     <message>
       <source>Discard results &amp;&amp; edit</source>
@@ -22253,6 +22841,18 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Marque lo que desea pegar.</translation>
     </message>
     <message>
+      <source>Every figure counts the whole run</source>
+      <translation>Cada cifra cuenta la ejecución completa</translation>
+    </message>
+    <message>
+      <source>Count only the time in the mission phases, and the outages that start in them</source>
+      <translation>Contar solo el tiempo en las fases de misión y las paradas que empiezan en ellas</translation>
+    </message>
+    <message>
+      <source>Count only the time in the non-mission phases, and the outages that start in them</source>
+      <translation>Contar solo el tiempo en las fases fuera de misión y las paradas que empiezan en ellas</translation>
+    </message>
+    <message>
       <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)</source>
       <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su fila (este elemento, todas las fases)</translation>
     </message>
@@ -22261,8 +22861,8 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Estampar el modo+valor activo de la PALETA (o, si no hay ninguno, el de la celda seleccionada) en toda su columna (esta fase, todos los elementos)</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>Elija un modo y HAGA CLIC en las celdas para estamparlo, o use el BOTÓN DERECHO en una celda para cambiar su tipo y el DOBLE CLIC para introducir su estrés/probabilidad/k (todos los valores se validan). Después pulse Aceptar.</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>Elija un modo y HAGA CLIC en las celdas para estamparlo, o use el BOTÓN DERECHO en una celda para cambiar su tipo y el DOBLE CLIC para introducir su estrés/probabilidad/k (todos los valores se validan). Después pulse Aceptar. Un clic también muestra en el lienzo el elemento de la fila.</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -22929,6 +23529,18 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Distribuir verticalmente</translation>
     </message>
     <message>
+      <source>Choose which panels the left dock shows, or collapse it to a strip</source>
+      <translation>Elegir qué paneles muestra el área acoplada izquierda, o contraerla a una franja</translation>
+    </message>
+    <message>
+      <source>Choose which panels the right dock shows, or collapse it to a strip</source>
+      <translation>Elegir qué paneles muestra el área acoplada derecha, o contraerla a una franja</translation>
+    </message>
+    <message>
+      <source>Choose which panels the bottom dock shows, or collapse it to its tabs</source>
+      <translation>Elegir qué paneles muestra el área acoplada inferior, o contraerla a sus pestañas</translation>
+    </message>
+    <message>
       <source>Left → right</source>
       <translation>Izquierda → derecha</translation>
     </message>
@@ -22979,6 +23591,14 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>A run is using these cores. Change the number when it has finished; it applies to the next run.</source>
       <translation>Una ejecución está usando estos núcleos. Cambie el número cuando haya terminado; se aplica a la siguiente ejecución.</translation>
+    </message>
+    <message>
+      <source>Go to element</source>
+      <translation>Ir al elemento</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>Seleccionar este elemento en el lienzo, entrando en su nivel de jerarquía si hace falta</translation>
     </message>
     <message>
       <source>Refused edit</source>
@@ -23835,10 +24455,6 @@ The command line's `raptor set` takes the same text.</source>
       <translation>Inactividad por fase:</translation>
     </message>
     <message>
-      <source>this run was attributed before the mission-only view existed: run it again to get it</source>
-      <translation>esta ejecución se analizó antes de que existiera la vista de solo misión: vuelva a ejecutarla para obtenerla</translation>
-    </message>
-    <message>
       <source>What the outages look like (share of downtime; each arrow is the next thing that kept the system down):</source>
       <translation>Cómo son las paradas (parte de la inactividad; cada flecha es lo siguiente que mantuvo inactivo el sistema):</translation>
     </message>
@@ -23849,10 +24465,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
       <translation>Fracción de capacidad entregada (energía entregada / flujo generado), mismos periodos:</translation>
-    </message>
-    <message>
-      <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>
-      <translation>scope='mission' necesita un modelo con fases que incluya una fuera de misión: todas las fases de esta ejecución ya cuentan para la misión</translation>
     </message>
     <message>
       <source>Time between outages (average of each run's)</source>
@@ -24131,6 +24743,10 @@ El motivo se guarda con el modelo, para quien lo revise.</translation>
     <message>
       <source>Ignored %1. 'Show ignored' in the Advisor or Edit &gt; Undo brings it back</source>
       <translation>%1 ignorado. «Mostrar ignorados» en el Advisor o Editar &gt; Deshacer lo recupera</translation>
+    </message>
+    <message>
+      <source>Restore %1</source>
+      <translation>Restaurar %1</translation>
     </message>
     <message>
       <source>Advisor (%1)</source>
@@ -24791,10 +25407,6 @@ Fuera del alcance de parada actual</translation>
       <translation>, 90 % entre %1 y %2</translation>
     </message>
     <message>
-      <source>%1: %2 of system downtime</source>
-      <translation>%1: %2 de la inactividad del sistema</translation>
-    </message>
-    <message>
       <source>Show %1 item in “%2”…</source>
       <translation>Mostrar %1 elemento de «%2»…</translation>
     </message>
@@ -24955,10 +25567,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>Go to level: %1 ▸ %2</source>
       <translation>Ir al nivel: %1 ▸ %2</translation>
-    </message>
-    <message>
-      <source>Go to %1 on canvas</source>
-      <translation>Ir a %1 en el lienzo</translation>
     </message>
     <message>
       <source>; %1 read-only rows on other levels skipped</source>
@@ -25361,10 +25969,10 @@ Una importancia alta significa que el sistema sigue a este bloque; no indica un 
     <message>
       <source>%1: %2 Advisor finding(s)
 %3
-Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
+Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>%1: %2 hallazgo(s) del Advisor
 %3
-Abra el Advisor (Ver ▸ Advisor) para ver los motivos y las soluciones.</translation>
+Abra el Advisor (Ver ▸ Paneles ▸ Derecha) para ver los motivos y las soluciones.</translation>
     </message>
     <message>
       <source>%1 Advisor finding(s), worst: %2</source>
@@ -25705,10 +26313,6 @@ Incluya el nodo donde se separan los caminos y el nodo donde se unen para poder 
       <translation>%1. No se aplica hasta que se corrija.</translation>
     </message>
     <message>
-      <source>%1 — click to restore this panel</source>
-      <translation>%1: haga clic para restaurar este panel</translation>
-    </message>
-    <message>
       <source>See what causes the downtime: which elements start the outages, and whether the time goes on repair, waiting for spares, waiting for a crew or planned maintenance. These are worked out from the event log. %1</source>
       <translation>Vea qué causa la inactividad: qué elementos inician las paradas y si el tiempo se va en reparar, esperar repuestos, esperar un equipo de reparación o mantenimiento planificado. Se obtiene del registro de eventos. %1</translation>
     </message>
@@ -25727,10 +26331,44 @@ Sus paradas: %5
 Haga clic para seleccionarlo en el diagrama</translation>
     </message>
     <message>
-      <source>%1: %2
-%3 of downtime passes through this step (%4 outages)</source>
-      <translation>%1: %2
-%3 de la inactividad pasa por este paso (%4 paradas)</translation>
+      <source>%1
+Share of mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+Parte de la inactividad en fases de misión: %2
+Parte de las paradas iniciadas: %3
+Parte de los fallos que hicieron caer el sistema: %4
+Sus paradas: %5
+Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1
+Share of non-mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+Parte de la inactividad en fases fuera de misión: %2
+Parte de las paradas iniciadas: %3
+Parte de los fallos que hicieron caer el sistema: %4
+Sus paradas: %5
+Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1: %2 of system downtime</source>
+      <translation>%1: %2 de la inactividad del sistema</translation>
+    </message>
+    <message>
+      <source>%1: %2 of mission-phase downtime</source>
+      <translation>%1: %2 de la inactividad en fases de misión</translation>
+    </message>
+    <message>
+      <source>%1: %2 of non-mission-phase downtime</source>
+      <translation>%1: %2 de la inactividad en fases fuera de misión</translation>
     </message>
     <message>
       <source>%1
@@ -25757,6 +26395,24 @@ Parte de la capacidad perdida: %2
 Energía perdida: %3 (flujo x tiempo)
 Parte de la inactividad: %4
 Haga clic para seleccionarlo en el diagrama</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (%4 outages)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (%4 paradas)</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a non-mission phase)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (empezó en una fase fuera de misión)</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a mission phase)</source>
+      <translation>%1: %2
+%3 de la inactividad pasa por este paso (empezó en una fase de misión)</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
@@ -26251,6 +26907,10 @@ Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm
       <translation>%1 debe estar entre %2</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1 (ID %2), enlace %3. Haga clic para mostrar ambos en el lienzo. Botón derecho ▸ Ir al elemento selecciona el elemento.</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>Aún no aplicado: %1. %2. Se aplica cuando los demás campos lo hagan válido.</translation>
     </message>
@@ -26683,12 +27343,12 @@ Espere a que termine la exportación.</translation>
       <translation>La disposición automática organizó %1 %2</translation>
     </message>
     <message>
-      <source>%1 is not available right now</source>
-      <translation>%1 no está disponible en este momento</translation>
-    </message>
-    <message>
       <source>%1 (not saved)</source>
       <translation>%1 (no guardado)</translation>
+    </message>
+    <message>
+      <source>%1 is not available right now</source>
+      <translation>%1 no está disponible en este momento</translation>
     </message>
     <message>
       <source>spare stock %1</source>
@@ -27513,6 +28173,22 @@ Las medidas de importancia están activadas: %1, %2 lote(s) adicional(es), %3 en
       <translation>%1 elementos (%2) se llaman ahora «%3». Está permitido, pero los selectores, búsquedas e informes que usen el nombre los incluirán a todos.</translation>
     </message>
     <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 está dentro de la jerarquía resaltada. Haga clic derecho en su fila para ir allí.</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 está en otro nivel. Haga clic derecho en su fila para ir allí.</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>Se muestra %1. Botón derecho ▸ Ir al elemento lo selecciona.</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>Se muestra %1. Esc quita el resaltado; botón derecho ▸ Ir al elemento lo selecciona.</translation>
+    </message>
+    <message>
       <source>Phase 99/99 · %1</source>
       <translation>Fase 99/99 · %1</translation>
     </message>
@@ -28131,16 +28807,16 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>Tamaños de muestra: %1.</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
-      <translation>Solo fases de misión: excluye %1, fases fuera de misión con %2 de toda la inactividad.</translation>
-    </message>
-    <message>
       <source>%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).</source>
       <translation>%1 de la inactividad del sistema no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
-      <translation>Solo fases de misión: excluye %1, una fase fuera de misión con %2 de toda la inactividad.</translation>
+      <source>%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 de la inactividad en fases de misión no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 de la inactividad en fases fuera de misión no la inicia ningún elemento concreto (un cambio de fase o un nodo, no un fallo de bloque).</translation>
     </message>
     <message>
       <source>%1 and %2 in turn, about %3 hand-overs</source>
@@ -28163,12 +28839,20 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation>%1 de la inactividad del sistema es tiempo en una fase fuera de misión (%2), contado como inactivo por diseño, no un fallo.</translation>
     </message>
     <message>
+      <source>%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.</source>
+      <translation>%1 de la inactividad en fases fuera de misión es tiempo en una fase fuera de misión (%2), contado como inactivo por diseño, no un fallo.</translation>
+    </message>
+    <message>
       <source> All of %1's downtime is %2.</source>
       <translation> Toda la inactividad de %1 es %2.</translation>
     </message>
     <message>
       <source>No system downtime in the mission phases in %1 runs. %2</source>
       <translation>Ninguna inactividad del sistema en las fases de misión en %1 ejecuciones. %2</translation>
+    </message>
+    <message>
+      <source>No system downtime in the non-mission phases in %1 runs. %2</source>
+      <translation>Ninguna inactividad del sistema en las fases fuera de misión en %1 ejecuciones. %2</translation>
     </message>
     <message>
       <source>No system outage occurred in %1 runs.</source>
@@ -28207,8 +28891,24 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
       <translation> Las paradas de %1 son sobre todo %2 (%3 de su propia inactividad).</translation>
     </message>
     <message>
+      <source>No run reached the mission phases. %1</source>
+      <translation>Ninguna ejecución llegó a las fases de misión. %1</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases. %1</source>
+      <translation>Ninguna ejecución llegó a las fases fuera de misión. %1</translation>
+    </message>
+    <message>
       <source>No down time was recorded in %1 runs (the model has no run length, so a failure takes no time).</source>
       <translation>No se registró inactividad en %1 ejecuciones (el modelo no tiene duración de ejecución, así que un fallo no ocupa tiempo).</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
+      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecuciones)</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
+      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecución)</translation>
     </message>
     <message>
       <source>By cause: %1</source>
@@ -28221,14 +28921,6 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>the model's unit is %1, which has no years: give the period length in that unit</source>
       <translation>la unidad del modelo es %1, que no tiene años: indique la duración del periodo en esa unidad</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
-      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecuciones)</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
-      <translation>Sistema inactivo %1 %2 por ejecución en %3 paradas (%4 ejecución)</translation>
     </message>
     <message>
       <source>on the line: %1 above the target, but these runs only resolve ± %2</source>
@@ -28518,6 +29210,37 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>unavailable</source>
       <translation>no disponible</translation>
+    </message>
+    <message>
+      <source>{panel} (panel)</source>
+      <translation>{panel} (panel)</translation>
+    </message>
+  </context>
+  <context>
+    <name>Panels</name>
+    <message>
+      <source>needs an open model</source>
+      <translation>requiere un modelo abierto</translation>
+    </message>
+    <message>
+      <source>needs a stepped run</source>
+      <translation>requiere una ejecución paso a paso</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>requiere la Vista de efectos de fallo</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>No hay paneles aquí: arrastre uno por su barra de título</translation>
+    </message>
+    <message>
+      <source>in its own window</source>
+      <translation>en su propia ventana</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>al frente</translation>
     </message>
   </context>
   <context>

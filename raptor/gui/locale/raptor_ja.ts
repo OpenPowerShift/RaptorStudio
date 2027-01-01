@@ -426,8 +426,8 @@
       <translation>タグの色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます。色はタグパネルで設定します</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -1346,16 +1346,24 @@
       <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>エクスプローラ</translation>
+      <source>Model Explorer</source>
+      <translation>モデルエクスプローラ</translation>
+    </message>
+    <message>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>モデルエクスプローラを表示します。モデルの全要素を階層ごとのツリーで表示します</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>インスペクタ</translation>
     </message>
     <message>
-      <source>Library</source>
-      <translation>ライブラリ</translation>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>インスペクタを表示します。選択した要素の値を、何も選択していないときはモデルの値を表示します</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -1370,20 +1378,20 @@
       <translation>結果</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>実行パネル</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>結果パネルを表示します。前回の実行で得られた内容です</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
     </message>
     <message>
-      <source>Breakpoints…</source>
-      <translation>ブレークポイント…</translation>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントパネルを表示します。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1406,16 +1414,40 @@
       <translation>タグ</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます。「タグの色」でキャンバスに表示されます</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>レイアウトをリセット</translation>
+      <source>Reset Panels</source>
+      <translation>パネルをリセット</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>すべてのパネルを初期位置（ドック、開いた状態、フルサイズ）に戻します。保存されたレイアウトも破棄されます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>左のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>左のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>右のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>右のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>下のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>下のドックをタブだけに折りたたむか、もう一度開きます</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -1685,8 +1717,8 @@
       <translation>この指摘は設定に関するもので、図上の要素ではありません</translation>
     </message>
     <message>
-      <source>The Advisor lists what this run found; View &gt; Advisor shows or hides it</source>
-      <translation>Advisor にはこの実行で見つかった内容が一覧表示されます。表示 &gt; Advisor で表示 / 非表示を切り替えられます</translation>
+      <source>The Advisor lists what this run found; View ▸ Panels shows or hides it</source>
+      <translation>Advisor にはこの実行で見つかった内容が一覧表示されます。表示 ▸ パネル で表示 / 非表示を切り替えられます</translation>
     </message>
     <message>
       <source>That tool is not available right now</source>
@@ -3985,18 +4017,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>オンの場合、キャンバスで階層にドリルインするとグラフ範囲も変わります。</translation>
     </message>
     <message>
-      <source>Phases</source>
-      <translation>フェーズ</translation>
-    </message>
-    <message>
-      <source>Phases: All</source>
-      <translation>フェーズ：すべて</translation>
-    </message>
-    <message>
-      <source>Phases: Mission only</source>
-      <translation>フェーズ：ミッションのみ</translation>
-    </message>
-    <message>
       <source>Hierarchy depth</source>
       <translation>階層の深さ</translation>
     </message>
@@ -4197,20 +4217,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>目標可用性。これらのグラフに破線で描画され、概要のストーリーで達成 / 未達と該当する実行数が判定されます。モデルファイルに保存され、シミュレーションは変わりません。</translation>
     </message>
     <message>
-      <source>Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was</source>
-      <translation>「フェーズ：すべて」はすべてのフェーズを集計します。「ミッションのみ」はミッション以外のフェーズの時間を除外し、その量がキャプションに表示されます。</translation>
-    </message>
-    <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>すべてのグループのグラフを 1 ページにまとめ、グループごとに見出しを付けます</translation>
     </message>
     <message>
       <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
       <translation>重要度指標はバッチ完了後に計算されます。このグラフはその時点で表示されます。</translation>
-    </message>
-    <message>
-      <source>Mission only covers the whole system: set Scope to System to use it.</source>
-      <translation>「ミッションのみ」はシステム全体のみを対象とします。使用するには範囲をシステムに設定してください。</translation>
     </message>
     <message>
       <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
@@ -4341,6 +4353,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>トリガー</translation>
     </message>
     <message>
+      <source>Phases</source>
+      <translation>フェーズ</translation>
+    </message>
+    <message>
       <source>Sparing</source>
       <translation>予備品供給</translation>
     </message>
@@ -4369,8 +4385,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>モデル全体</translation>
     </message>
     <message>
-      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level).</source>
-      <translation>すべての階層レベルのブロック、ノード、イベントをレベル列付きで表示します。開いているレベルの行は編集可能のままです。他のレベルの行は、「すべてのレベルを編集」がチェックされていない限り読み取り専用です（または右クリック ▸ レベルへ移動）。</translation>
+      <source>Show the blocks, nodes and events of every hierarchy level, with a Level column. Rows on the open level stay editable; rows of other levels are read-only unless Edit all levels is ticked (or right-click ▸ Go to level). A click on a row of the open level selects its element; a row of another level only shows where its element is.</source>
+      <translation>すべての階層レベルのブロック、ノード、イベントをレベル列付きで表示します。開いているレベルの行は編集可能のままです。他のレベルの行は、「すべてのレベルを編集」がチェックされていない限り読み取り専用です（または右クリック ▸ レベルへ移動）。開いているレベルの行をクリックすると、その要素が選択されます。別のレベルの行では、要素の場所が表示されるだけです。</translation>
     </message>
     <message>
       <source>Edit all levels</source>
@@ -5797,56 +5813,56 @@ A logpoint shows Logged/Matched.</source>
       <translation>種類：</translation>
     </message>
     <message>
-      <source>Maximise</source>
-      <translation>最大化</translation>
-    </message>
-    <message>
-      <source>Show the Results full screen in their own window</source>
-      <translation>結果を専用ウィンドウで全画面表示します</translation>
-    </message>
-    <message>
-      <source>Maximise the Results</source>
-      <translation>結果を最大化</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>結果</translation>
-    </message>
-    <message>
       <source>Redock</source>
       <translation>再ドック</translation>
     </message>
     <message>
-      <source>Reset Layout</source>
-      <translation>レイアウトをリセット</translation>
+      <source>Reset Panels</source>
+      <translation>パネルをリセット</translation>
     </message>
     <message>
       <source>Float Window</source>
       <translation>ウィンドウをフロート</translation>
     </message>
     <message>
-      <source>Layout reset</source>
-      <translation>レイアウトをリセットしました</translation>
+      <source>Panels reset</source>
+      <translation>パネルをリセットしました</translation>
+    </message>
+    <message>
+      <source>Left dock, collapsed: {panels}</source>
+      <translation>左のドック（折りたたみ中）: {panels}</translation>
+    </message>
+    <message>
+      <source>Right dock, collapsed: {panels}</source>
+      <translation>右のドック（折りたたみ中）: {panels}</translation>
+    </message>
+    <message>
+      <source>Show {panel}</source>
+      <translation>{panel} を表示</translation>
+    </message>
+    <message>
+      <source>Expand the left dock</source>
+      <translation>左のドックを展開</translation>
+    </message>
+    <message>
+      <source>Expand the right dock</source>
+      <translation>右のドックを展開</translation>
     </message>
     <message>
       <source>On the dashed line the two shares are the same. Above it, an element costs more flow than its downtime suggests; below it, less.</source>
       <translation>破線上では 2 つの割合が等しくなります。線より上の要素は、ダウンタイムから想像される以上にフローを失わせ、下の要素はそれより少なくなります。</translation>
     </message>
     <message>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>左から右へ：停止事象を引き起こしたもの、次にシステムを停止させ続けたもの。高さはダウンタイムの割合です。</translation>
+    </message>
+    <message>
       <source>Where the downtime goes</source>
       <translation>ダウンタイムの内訳</translation>
     </message>
     <message>
-      <source>All the system's downtime, by what the time went on.</source>
-      <translation>システムの全ダウンタイムを、何に費やされたかで分けたものです。</translation>
-    </message>
-    <message>
       <source>What starts the outages</source>
       <translation>停止事象の発生源</translation>
-    </message>
-    <message>
-      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
-      <translation>各要素が引き起こした停止事象のダウンタイムが、システム全体に占める割合です。線は ± 2 標準誤差です。</translation>
     </message>
     <message>
       <source>Downtime year by year</source>
@@ -5879,10 +5895,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>How the outages unfold</source>
       <translation>停止事象の経過</translation>
-    </message>
-    <message>
-      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
-      <translation>左から右へ：停止事象を引き起こしたもの、次にシステムを停止させ続けたもの。高さはダウンタイムの割合です。</translation>
     </message>
     <message>
       <source>Drivers</source>
@@ -5967,10 +5979,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Loss is {how}.</source>
       <translation>損失の配分：{how}。</translation>
-    </message>
-    <message>
-      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
-      <translation>{runs} 回の実行・1 回あたり平均 {time} {unit} ダウン、1 回あたり停止 {outages} 回・誤差範囲は ± 2 標準誤差</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -6487,14 +6495,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Copy the complete System Status Summary text, as written to the interactive log</source>
       <translation>インタラクティブログに書き出されるのと同じ、システム状態概要の全文をコピーします</translation>
-    </message>
-    <message>
-      <source>Go to element</source>
-      <translation>要素へ移動</translation>
-    </message>
-    <message>
-      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
-      <translation>キャンバス上でこの要素を選択します。必要に応じてその階層レベルに入ります</translation>
     </message>
     <message>
       <source>SYSTEM</source>
@@ -8655,6 +8655,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ライブログ</translation>
     </message>
     <message>
+      <source>Results</source>
+      <translation>結果</translation>
+    </message>
+    <message>
       <source>Data Tables</source>
       <translation>データテーブル</translation>
     </message>
@@ -9039,6 +9043,10 @@ Continue?</source>
       <translation>タグを置換</translation>
     </message>
     <message>
+      <source>Phases:</source>
+      <translation>フェーズ：</translation>
+    </message>
+    <message>
       <source>Mission</source>
       <translation>ミッション</translation>
     </message>
@@ -9311,6 +9319,10 @@ Continue?</source>
       <translation>「%2」の %1 項目。見出しをクリックすると並べ替えます。</translation>
     </message>
     <message>
+      <source>Click a row to see it on the canvas; right-click ▸ Go to element selects it.</source>
+      <translation>行をクリックするとキャンバス上に表示し、右クリック ▸ 要素へ移動で選択します。</translation>
+    </message>
+    <message>
       <source>All items: %1</source>
       <translation>すべての項目：%1</translation>
     </message>
@@ -9491,18 +9503,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 緑 = 完全に稼働 · 黄 = 劣化しているが部分的に稼働 · 赤 = 完全にダウン。</translation>
     </message>
     <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>システム故障</translation>
-    </message>
-    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>選択した階層内の要素の結果のみを表示</translation>
     </message>
@@ -9563,6 +9563,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>フィルタ：</translation>
     </message>
     <message>
+      <source>This run was made before results were split by phase: run it again to choose.</source>
+      <translation>この実行は、結果をフェーズ別に分ける機能の導入前のものです。選択するには再実行してください。</translation>
+    </message>
+    <message>
       <source>Working out what caused the downtime…</source>
       <translation>ダウンタイムの原因を分析中…</translation>
     </message>
@@ -9591,10 +9595,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完全ダウン</translation>
     </message>
     <message>
-      <source> (mission time)</source>
-      <translation>（ミッション時間）</translation>
-    </message>
-    <message>
       <source>Complete</source>
       <translation>完了</translation>
     </message>
@@ -9613,6 +9613,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>アーカイブには、作成時のモデルと実行設定が含まれています。</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation>（ミッション時間）</translation>
     </message>
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
@@ -9643,20 +9647,12 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>モデル：{name}</translation>
     </message>
     <message>
-      <source>Each run simulated {time}{unit}.</source>
-      <translation>各実行のシミュレーション時間は {time}{unit}です。</translation>
-    </message>
-    <message>
       <source>{count} run</source>
       <translation>{count} 回の実行</translation>
     </message>
     <message>
       <source>{count} runs</source>
       <translation>{count} 回の実行</translation>
-    </message>
-    <message>
-      <source>It never went fully down in any run.</source>
-      <translation>どの実行でも完全ダウンは発生しませんでした。</translation>
     </message>
     <message>
       <source>Run {count} of {total} complete</source>
@@ -9703,20 +9699,8 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>シード：{strategy}</translation>
     </message>
     <message>
-      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
-      <translation>{runs}を通じて、システムが完全稼働だった時間は {green}、劣化して一部稼働していた時間は {yellow}、完全ダウンだった時間は {red} でした。</translation>
-    </message>
-    <message>
-      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
-      <translation>{runs}を通じて、システムが稼働していた時間は {green}、完全ダウンだった時間は {red} でした。</translation>
-    </message>
-    <message>
-      <source> — roughly once every {every}{unit} of working time</source>
-      <translation> — 稼働時間でおよそ {every}{unit}に 1 回</translation>
-    </message>
-    <message>
-      <source>It went fully down {how}{between}.</source>
-      <translation>完全ダウンは、{how}{between}発生しました。</translation>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>各実行のシミュレーション時間は {time}{unit}です。</translation>
     </message>
     <message>
       <source>{state}{suffix}: {percent}% of the time</source>
@@ -9757,6 +9741,26 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>recorded: {what}</source>
       <translation>記録：{what}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>{runs}を通じて、システムが完全稼働だった時間は {green}、劣化して一部稼働していた時間は {yellow}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>{runs}を通じて、システムが稼働していた時間は {green}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — 稼働時間でおよそ {every}{unit}に 1 回</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>完全ダウンは、{how}{between}発生しました。</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>どの実行でも完全ダウンは発生しませんでした。</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -9953,10 +9957,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     <message>
       <source>Capacity by node</source>
       <translation>ノード別の容量</translation>
-    </message>
-    <message>
-      <source>Go to selected element</source>
-      <translation>選択した要素へ移動</translation>
     </message>
     <message>
       <source>Selected elements only</source>
@@ -11493,8 +11493,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>このタグを持つ要素</translation>
     </message>
     <message>
-      <source>Click a heading to sort. Double-click an element to find it on the canvas.</source>
-      <translation>見出しをクリックすると並べ替えます。要素をダブルクリックすると、キャンバス上でその要素を表示します。</translation>
+      <source>Click a heading to sort. Click an element to show it on the canvas; double-click to select it.</source>
+      <translation>見出しをクリックすると並べ替えます。要素をクリックするとキャンバス上に表示し、ダブルクリックすると選択します。</translation>
     </message>
     <message>
       <source>Rename tag</source>
@@ -12505,6 +12505,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>入力リンクの切替</translation>
     </message>
     <message>
+      <source>From</source>
+      <translation>始点</translation>
+    </message>
+    <message>
       <source>Reporting</source>
       <translation>レポート</translation>
     </message>
@@ -12539,6 +12543,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Outgoing link priorities</source>
       <translation>出力リンクの優先度</translation>
+    </message>
+    <message>
+      <source>To</source>
+      <translation>終点</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -13385,6 +13393,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>1 回の実行あたりの完全故障数</translation>
     </message>
     <message>
+      <source>System Failures</source>
+      <translation>システム故障</translation>
+    </message>
+    <message>
       <source>of the unavailability</source>
       <translation>（不稼働率に対して）</translation>
     </message>
@@ -13607,32 +13619,32 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依存の割合の合計は 100 にする必要があります（現在 %1）</translation>
     </message>
     <message>
-      <source>Minimise %1</source>
-      <translation>%1 を最小化</translation>
-    </message>
-    <message>
-      <source>Restore %1</source>
-      <translation>%1 を元に戻す</translation>
+      <source>Hide %1</source>
+      <translation>%1 を非表示</translation>
     </message>
     <message>
       <source>Restore the default (%1)</source>
       <translation>既定値に戻す (%1)</translation>
     </message>
     <message>
-      <source>Close %1</source>
-      <translation>%1 を閉じる</translation>
-    </message>
-    <message>
-      <source>Redock %1</source>
-      <translation>%1 を再ドック</translation>
-    </message>
-    <message>
       <source>Float %1 in its own window</source>
       <translation>%1 を独立したウィンドウでフロート</translation>
     </message>
     <message>
+      <source>Redock %1. Closing its window does the same.</source>
+      <translation>%1 を再ドックします。ウィンドウを閉じても同じです。</translation>
+    </message>
+    <message>
       <source>Return %1 to the dock</source>
       <translation>%1 をドックに戻す</translation>
+    </message>
+    <message>
+      <source>Show %1 full screen in its own window</source>
+      <translation>%1 を独立したウィンドウで全画面表示</translation>
+    </message>
+    <message>
+      <source>Put %1 back in the main window</source>
+      <translation>%1 をメインウィンドウに戻す</translation>
     </message>
     <message>
       <source>Loaded: %1 — %2 blocks, %3 nodes, %4 events, %5 links</source>
@@ -13757,6 +13769,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 elements cause %2 of mission-phase downtime: %3.</source>
       <translation>%1 個の要素がミッションフェーズのダウンタイムの %2 を占めています：%3。</translation>
+    </message>
+    <message>
+      <source>%1 element causes %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 個の要素がミッション外のフェーズのダウンタイムの %2 を占めています：%3。</translation>
+    </message>
+    <message>
+      <source>%1 elements cause %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 個の要素がミッション外のフェーズのダウンタイムの %2 を占めています：%3。</translation>
     </message>
     <message>
       <source>All of %1's downtime is %2.</source>
@@ -14099,6 +14119,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（ミッション外）</translation>
     </message>
     <message>
+      <source>each run's share of mission-phase downtime at %1</source>
+      <translation>%1 でのミッションフェーズのダウンタイムに占める実行別の割合</translation>
+    </message>
+    <message>
+      <source>each run's share of non-mission-phase downtime at %1</source>
+      <translation>%1 でのミッション外のフェーズのダウンタイムに占める実行別の割合</translation>
+    </message>
+    <message>
       <source>%1 run</source>
       <translation>%1 回の実行</translation>
     </message>
@@ -14263,8 +14291,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1が信頼水準 %3 % で ± %2 % 以内</translation>
     </message>
     <message>
-      <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
-      <translation>「ミッションのみ」は「ダウンタイムを引き起こしているのはどれか」「どこで可用性が失われるか」「停止事象は頻繁か、長時間か？」、およびダウンタイムのツリーマップでのみ機能します。このグラフはフェーズ別に分割されていないデータを読み取ります。</translation>
+      <source>This chart runs along the clock through every phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>このグラフは時間軸に沿ってすべてのフェーズを通るため、「ミッション」と「ミッション外」の表示はありません。「フェーズ」を「全フェーズ」にすると表示されます。</translation>
+    </message>
+    <message>
+      <source>This chart reads data that is not split by phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>このグラフのデータはフェーズ別に分かれていないため、「ミッション」と「ミッション外」の表示はありません。「フェーズ」を「全フェーズ」にすると表示されます。</translation>
     </message>
     <message>
       <source>Baseline: none</source>
@@ -14639,22 +14671,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>システムのダウンタイム占有率</translation>
     </message>
     <message>
-      <source>share of mission-phase downtime</source>
-      <translation>ミッションフェーズのダウンタイム占有率</translation>
-    </message>
-    <message>
-      <source>mission-phase outages started per run</source>
-      <translation>1 回の実行あたりに開始されたミッションフェーズの停止事象数</translation>
-    </message>
-    <message>
-      <source>mission-phase downtime</source>
-      <translation>ミッションフェーズのダウンタイム</translation>
-    </message>
-    <message>
-      <source>area = share of mission-phase downtime</source>
-      <translation>面積 = ミッションフェーズのダウンタイム占有率</translation>
-    </message>
-    <message>
       <source>one dot per quantile slice of the runs</source>
       <translation>実行の分位スライスごとに 1 つの点</translation>
     </message>
@@ -14711,16 +14727,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 1 回の実行あたりに開始するシステム停止事象数、y = その継続時間、面積 = ダウンタイム占有率</translation>
     </message>
     <message>
-      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
-      <translation>x = 1 回の実行あたりに開始するミッションフェーズの停止事象数、y = その継続時間、面積 = ミッションフェーズのダウンタイム占有率</translation>
-    </message>
-    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 開始した停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ダウンタイム占有率</translation>
-    </message>
-    <message>
-      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
-      <translation>x = 開始したミッションフェーズの停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ミッションフェーズのダウンタイム占有率</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -15491,6 +15499,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>ダウンタイムの原因となった単一の要素はありません。</translation>
     </message>
     <message>
+      <source>No single element is behind the lost capacity: it comes from changes no one element started.</source>
+      <translation>失われた容量の原因となる特定の要素はありません。どの要素も引き起こしていない変化によるものです。</translation>
+    </message>
+    <message>
+      <source>No capacity was lost in these runs, so there is nothing to show.</source>
+      <translation>これらの実行では容量損失がなかったため、表示する内容はありません。</translation>
+    </message>
+    <message>
       <source>No element inside %1 caused downtime.</source>
       <translation>%1 内でダウンタイムを引き起こした要素はありません。</translation>
     </message>
@@ -15919,6 +15935,286 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>生成フローの %1 を供給しました。容量目標 %2 を %3 ポイント下回りました（許容損失 %4、損失 %5）。</translation>
     </message>
     <message>
+      <source>share of mission-phase downtime</source>
+      <translation>ミッションフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 1 回の実行あたりに開始するミッションフェーズの停止事象数、y = その継続時間、面積 = ミッションフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 開始したミッションフェーズの停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ミッションフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>階層ごとに 1 枚のカード：ミッションフェーズのダウンタイム占有率、±2 標準誤差、メンバーと開始元</translation>
+    </message>
+    <message>
+      <source>share of mission-phase downtime, stacked by main cause</source>
+      <translation>ミッションフェーズのダウンタイム占有率、主な原因別に積み上げ</translation>
+    </message>
+    <message>
+      <source>area = share of mission-phase downtime</source>
+      <translation>面積 = ミッションフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>cumulative mission-phase downtime caused by each hierarchy</source>
+      <translation>各階層が引き起こしたミッションフェーズの累積ダウンタイム</translation>
+    </message>
+    <message>
+      <source>share of all mission-phase downtime in each phase, in phase order</source>
+      <translation>各フェーズにおけるミッションフェーズの全ダウンタイムの割合、フェーズ順</translation>
+    </message>
+    <message>
+      <source>width = share of mission-phase downtime</source>
+      <translation>幅 = ミッションフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>mission-phase outages started per run</source>
+      <translation>1 回の実行あたりに開始されたミッションフェーズの停止事象数</translation>
+    </message>
+    <message>
+      <source>mission-phase downtime</source>
+      <translation>ミッションフェーズのダウンタイム</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime</source>
+      <translation>ミッション外のフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = non-mission-phase outages it starts a run, y = how long they last, area = share of non-mission-phase downtime</source>
+      <translation>x = 1 回の実行あたりに開始するミッション外のフェーズの停止事象数、y = その継続時間、面積 = ミッション外のフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = share of non-mission-phase outages started, y = outage length relative to the average (1 = average), area = share of non-mission-phase downtime</source>
+      <translation>x = 開始したミッション外のフェーズの停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ミッション外のフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of non-mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>階層ごとに 1 枚のカード：ミッション外のフェーズのダウンタイム占有率、±2 標準誤差、メンバーと開始元</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime, stacked by main cause</source>
+      <translation>ミッション外のフェーズのダウンタイム占有率、主な原因別に積み上げ</translation>
+    </message>
+    <message>
+      <source>area = share of non-mission-phase downtime</source>
+      <translation>面積 = ミッション外のフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>cumulative non-mission-phase downtime caused by each hierarchy</source>
+      <translation>各階層が引き起こしたミッション外のフェーズの累積ダウンタイム</translation>
+    </message>
+    <message>
+      <source>share of all non-mission-phase downtime in each phase, in phase order</source>
+      <translation>各フェーズにおけるミッション外のフェーズの全ダウンタイムの割合、フェーズ順</translation>
+    </message>
+    <message>
+      <source>width = share of non-mission-phase downtime</source>
+      <translation>幅 = ミッション外のフェーズのダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>non-mission-phase outages started per run</source>
+      <translation>1 回の実行あたりに開始されたミッション外のフェーズの停止事象数</translation>
+    </message>
+    <message>
+      <source>non-mission-phase downtime</source>
+      <translation>ミッション外のフェーズのダウンタイム</translation>
+    </message>
+    <message>
+      <source>mission phases only</source>
+      <translation>ミッションフェーズのみ</translation>
+    </message>
+    <message>
+      <source>non-mission phases only</source>
+      <translation>ミッション外のフェーズのみ</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of mission-phase downtime (%2).</source>
+      <translation>%1 がミッションフェーズのダウンタイムで最大の割合を占めています（%2）。</translation>
+    </message>
+    <message>
+      <source>%1 of mission-phase downtime is not inside a hierarchy.</source>
+      <translation>ミッションフェーズのダウンタイムの %1 は階層内にありません。</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 が最大の割合を占めています（ミッションフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>Most mission-phase downtime is not inside a hierarchy.</source>
+      <translation>ミッションフェーズのダウンタイムの大部分は階層内にありません。</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of mission-phase downtime).</source>
+      <translation>%1 が最大の階層です（ミッションフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of mission-phase downtime.</source>
+      <translation>%1；各点は 1 回の実行のミッションフェーズのダウンタイム占有率です。</translation>
+    </message>
+    <message>
+      <source>%1: mean share of mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1：%3 回の実行におけるミッションフェーズのダウンタイム占有率の平均は %2 です。</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 が開始した停止が最大の割合を占めています（ミッションフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of mission-phase downtime.</source>
+      <translation>最も多い開始は %1、%2 です。このように始まった停止事象がミッションフェーズのダウンタイムの %3 を占めています。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases in %1, so there is nothing to show.</source>
+      <translation>%1 ではミッションフェーズ中にシステムが一度もダウンしなかったため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases, so there is nothing to show.</source>
+      <translation>ミッションフェーズ中にシステムが一度もダウンしなかったため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of non-mission-phase downtime (%2).</source>
+      <translation>%1 がミッション外のフェーズのダウンタイムで最大の割合を占めています（%2）。</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>ミッション外のフェーズのダウンタイムの %1 は階層内にありません。</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 が最大の割合を占めています（ミッション外のフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>Most non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>ミッション外のフェーズのダウンタイムの大部分は階層内にありません。</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of non-mission-phase downtime).</source>
+      <translation>%1 が最大の階層です（ミッション外のフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of non-mission-phase downtime.</source>
+      <translation>%1；各点は 1 回の実行のミッション外のフェーズのダウンタイム占有率です。</translation>
+    </message>
+    <message>
+      <source>%1: mean share of non-mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1：%3 回の実行におけるミッション外のフェーズのダウンタイム占有率の平均は %2 です。</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 が開始した停止が最大の割合を占めています（ミッション外のフェーズのダウンタイムの %2）。</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of non-mission-phase downtime.</source>
+      <translation>最も多い開始は %1、%2 です。このように始まった停止事象がミッション外のフェーズのダウンタイムの %3 を占めています。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases in %1, so there is nothing to show.</source>
+      <translation>%1 ではミッション外のフェーズ中にシステムが一度もダウンしなかったため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases, so there is nothing to show.</source>
+      <translation>ミッション外のフェーズ中にシステムが一度もダウンしなかったため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
+      <translation>ミッションフェーズのみ：%1を除外しています。このミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
+      <translation>ミッションフェーズのみ：%1を除外しています。これらのミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes the non-mission phases holding %1 of all downtime.</source>
+      <translation>ミッションフェーズのみ：全ダウンタイムの %1 を占めるミッション外のフェーズを除外しています。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, a mission phase holding %2 of all downtime.</source>
+      <translation>ミッション外のフェーズのみ：%1を除外しています。このミッションフェーズが全ダウンタイムの %2 を占めます。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, mission phases holding %2 of all downtime.</source>
+      <translation>ミッション外のフェーズのみ：%1を除外しています。これらのミッションフェーズが全ダウンタイムの %2 を占めます。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes the mission phases holding %1 of all downtime.</source>
+      <translation>ミッション外のフェーズのみ：全ダウンタイムの %1 を占めるミッションフェーズを除外しています。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。その経路はこれらのフェーズの開始時点から始まり、ここでは停止事象として数えません。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるもので、除外しています。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>このダウンタイムの %1 は、ミッションフェーズで始まった停止事象によるものです。そのため、ここでの長さは、開始した停止事象 1 回あたりのダウンタイムです。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるものです。その経路はこれらのフェーズの開始時点から始まり、ここでは停止事象として数えません。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out.</source>
+      <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるもので、除外しています。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
+      <translation>このダウンタイムの %1 は、ミッション外のフェーズで始まった停止事象によるものです。そのため、ここでの長さは、開始した停止事象 1 回あたりのダウンタイムです。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase: their paths end where these phases end.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッションフェーズに及びました。その経路はこれらのフェーズの終わりで終わります。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase, so a length is only the part in these phases.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッションフェーズに及びました。そのため、長さはこれらのフェーズ内の部分だけです。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase: their paths end where these phases end.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッション外のフェーズに及びました。その経路はこれらのフェーズの終わりで終わります。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase, so a length is only the part in these phases.</source>
+      <translation>ここで始まった停止事象の時間の %1 は、ミッション外のフェーズに及びました。そのため、長さはこれらのフェーズ内の部分だけです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases in %1: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>%1 ではミッションフェーズで始まった停止事象はありません。そのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>ミッションフェーズで始まった停止事象はありません。そのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so there is nothing to show.</source>
+      <translation>ミッションフェーズに達した実行はありません。そのため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases.</source>
+      <translation>ミッションフェーズに達した実行はありません。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases in %1: the downtime there is in outages that began in a mission phase.</source>
+      <translation>%1 ではミッション外のフェーズで始まった停止事象はありません。そのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases: the downtime there is in outages that began in a mission phase.</source>
+      <translation>ミッション外のフェーズで始まった停止事象はありません。そのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so there is nothing to show.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。そのため、表示するものがありません。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。</translation>
+    </message>
+    <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
       <translation>1 回の実行につき 1 つの点です。密集しているほど結果が安定しており、広く散らばっているほど偶然の影響が大きくなります。</translation>
     </message>
@@ -16219,10 +16515,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>この実行の停止事象タイムラインは保存されていません。</translation>
     </message>
     <message>
-      <source>No capacity was lost in these runs, so there is nothing to show.</source>
-      <translation>これらの実行では容量損失がなかったため、表示する内容はありません。</translation>
-    </message>
-    <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>停止事象が記録されなかったため、すべての年で可用性 100% でした。年別に描画する内容はありません。</translation>
     </message>
@@ -16301,6 +16593,222 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Turn on Importance measures and run</source>
       <translation>重要度指標をオンにして実行</translation>
+    </message>
+    <message>
+      <source>fraction of mission-phase time working (full precision)</source>
+      <translation>ミッションフェーズの時間のうち稼働していた割合（完全精度）</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the mission phases that was delivered</source>
+      <translation>ミッションフェーズの生成フローのうち供給された割合</translation>
+    </message>
+    <message>
+      <source>average of each run's mission-phase working time per outage started there</source>
+      <translation>ミッションフェーズの稼働時間を、そこで始まった停止事象 1 回あたりにした各実行の値の平均</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase time fully down per outage started there</source>
+      <translation>ミッションフェーズで始まった停止事象 1 回あたりの、同フェーズの完全ダウン時間の平均</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase working time between maintenance</source>
+      <translation>保全間のミッションフェーズの稼働時間の平均</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the mission phases</source>
+      <translation>ミッションフェーズで始まった保全の平均時間</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the mission phases</source>
+      <translation>ミッションフェーズにおける 1 回の実行あたりの完全故障数</translation>
+    </message>
+    <message>
+      <source>How the time in the mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>ミッションフェーズの時間がシステム状態間でどのように配分されたか（実行間の平均）：
+緑 = 完全に稼働 · 黄 = 劣化しているが部分的に稼働 · 赤 = 完全にダウン。</translation>
+    </message>
+    <message>
+      <source>{name} (mission)</source>
+      <translation>{name}（ミッション）</translation>
+    </message>
+    <message>
+      <source>{name}, mission phases</source>
+      <translation>{name}、ミッションフェーズ</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>{runs}のミッションフェーズを通じて、システムが完全稼働だった時間は {green}、劣化して一部稼働していた時間は {yellow}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>{runs}のミッションフェーズを通じて、システムが稼働していた時間は {green}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source>It went fully down in these phases {how}{between}.</source>
+      <translation>これらのフェーズでの完全ダウンは、{how}{between}発生しました。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of mission-phase working time</source>
+      <translation> — ミッションフェーズの稼働時間でおよそ {every}{unit}に 1 回</translation>
+    </message>
+    <message>
+      <source>It never went fully down in these phases in any run.</source>
+      <translation>どの実行でも、これらのフェーズで完全ダウンは発生しませんでした。</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a non-mission phase.</source>
+      <translation>どの実行でも、これらのフェーズで始まった停止事象はありません。ここでのダウンタイムは、ミッション外のフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so they have no figures.</source>
+      <translation>ミッションフェーズに達した実行はありません。そのため、数値はありません。</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the mission phases.</source>
+      <translation>各実行のミッションフェーズの時間は {time}{unit}です。</translation>
+    </message>
+    <message>
+      <source>fraction of non-mission-phase time working (full precision)</source>
+      <translation>ミッション外のフェーズの時間のうち稼働していた割合（完全精度）</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the non-mission phases that was delivered</source>
+      <translation>ミッション外のフェーズの生成フローのうち供給された割合</translation>
+    </message>
+    <message>
+      <source>average of each run's non-mission-phase working time per outage started there</source>
+      <translation>ミッション外のフェーズの稼働時間を、そこで始まった停止事象 1 回あたりにした各実行の値の平均</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase time fully down per outage started there</source>
+      <translation>ミッション外のフェーズで始まった停止事象 1 回あたりの、同フェーズの完全ダウン時間の平均</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase working time between maintenance</source>
+      <translation>保全間のミッション外のフェーズの稼働時間の平均</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the non-mission phases</source>
+      <translation>ミッション外のフェーズで始まった保全の平均時間</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the non-mission phases</source>
+      <translation>ミッション外のフェーズにおける 1 回の実行あたりの完全故障数</translation>
+    </message>
+    <message>
+      <source>Non-mission health</source>
+      <translation>ミッション外の健全性</translation>
+    </message>
+    <message>
+      <source>How the time in the non-mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>ミッション外のフェーズの時間がシステム状態間でどのように配分されたか（実行間の平均）：
+緑 = 完全に稼働 · 黄 = 劣化しているが部分的に稼働 · 赤 = 完全にダウン。</translation>
+    </message>
+    <message>
+      <source> (non-mission time)</source>
+      <translation>（ミッション外の時間）</translation>
+    </message>
+    <message>
+      <source>{name} (non-mission)</source>
+      <translation>{name}（ミッション外）</translation>
+    </message>
+    <message>
+      <source>{name}, non-mission phases</source>
+      <translation>{name}、ミッション外のフェーズ</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>{runs}のミッション外のフェーズを通じて、システムが完全稼働だった時間は {green}、劣化して一部稼働していた時間は {yellow}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>{runs}のミッション外のフェーズを通じて、システムが稼働していた時間は {green}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of non-mission-phase working time</source>
+      <translation> — ミッション外のフェーズの稼働時間でおよそ {every}{unit}に 1 回</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a mission phase.</source>
+      <translation>どの実行でも、これらのフェーズで始まった停止事象はありません。ここでのダウンタイムは、ミッションフェーズで始まった停止事象によるものです。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so they have no figures.</source>
+      <translation>ミッション外のフェーズに達した実行はありません。そのため、数値はありません。</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the non-mission phases.</source>
+      <translation>各実行のミッション外のフェーズの時間は {time}{unit}です。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 回の実行で、ミッションフェーズ中にシステムがダウンしたことはなかったため、説明すべきダウンタイムはありません。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>{runs:,} 回の実行で、ミッションフェーズ中にシステムがダウンしたことはありませんが、一部の需要は満たされていません：容量損失は以下に示します。</translation>
+    </message>
+    <message>
+      <source>All the downtime in the mission phases, by what the time went on.</source>
+      <translation>ミッションフェーズの全ダウンタイムを、何に費やされたかで分けたものです。</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>各要素が引き起こした停止事象が、ミッションフェーズのダウンタイムに占める割合です。線は ± 2 標準誤差です。</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} 回の実行・ミッションフェーズで 1 回あたり平均 {time} {unit} ダウン・そこで始まった停止：{outages} 回・誤差範囲は ± 2 標準誤差</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 回の実行で、ミッション外のフェーズ中にシステムがダウンしたことはなかったため、説明すべきダウンタイムはありません。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>{runs:,} 回の実行で、ミッション外のフェーズ中にシステムがダウンしたことはありませんが、一部の需要は満たされていません：容量損失は以下に示します。</translation>
+    </message>
+    <message>
+      <source>All the downtime in the non-mission phases, by what the time went on.</source>
+      <translation>ミッション外のフェーズの全ダウンタイムを、何に費やされたかで分けたものです。</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the non-mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>各要素が引き起こした停止事象が、ミッション外のフェーズのダウンタイムに占める割合です。線は ± 2 標準誤差です。</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the non-mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} 回の実行・ミッション外のフェーズで 1 回あたり平均 {time} {unit} ダウン・そこで始まった停止：{outages} 回・誤差範囲は ± 2 標準誤差</translation>
+    </message>
+    <message>
+      <source>Downtime year by year covers all phases: choose All phases to see it.</source>
+      <translation>年ごとのダウンタイムはすべてのフェーズが対象です。表示するには「全フェーズ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Overview, Drivers and Charts follow this choice.</source>
+      <translation>「概要」「要因」「グラフ」にこの選択が反映されます。</translation>
+    </message>
+    <message>
+      <source>This page always covers all phases.</source>
+      <translation>このページは常にすべてのフェーズが対象です。</translation>
+    </message>
+    <message>
+      <source>The target verdict, the main cause of downtime and the Advisor's findings cover all phases: choose All phases to see them.</source>
+      <translation>目標の判定、ダウンタイムの主な原因、アドバイザーの指摘はすべてのフェーズが対象です。表示するには「全フェーズ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Over all phases:</source>
+      <translation>全フェーズ：</translation>
+    </message>
+    <message>
+      <source>All phases:</source>
+      <translation>全フェーズ：</translation>
+    </message>
+    <message>
+      <source>The status bar always covers all phases. The Results panel shows the phases chosen there.</source>
+      <translation>ステータスバーは常に全フェーズを対象とします。結果パネルには、そこで選択したフェーズが表示されます。</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -17761,6 +18269,18 @@ phase</source>
       <translation>試みた全ミッションのうち、停止なしで完了したミッション</translation>
     </message>
     <message>
+      <source>Reliability counts missions completed without a failure, so it has no value for the non-mission phases.</source>
+      <translation>信頼性は故障なしで完了したミッションを数えるため、ミッション外のフェーズには値がありません。</translation>
+    </message>
+    <message>
+      <source>All phases</source>
+      <translation>全フェーズ</translation>
+    </message>
+    <message>
+      <source>Non-mission</source>
+      <translation>ミッション外</translation>
+    </message>
+    <message>
       <source>Failure params:</source>
       <translation>故障パラメータ：</translation>
     </message>
@@ -18043,6 +18563,14 @@ phase</source>
     <message>
       <source>Green %</source>
       <translation>緑 %</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -18341,8 +18869,8 @@ phase</source>
       <translation>タグの色</translation>
     </message>
     <message>
-      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay</source>
-      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます</translation>
+      <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
+      <translation>タグで色分けします。タグ付き要素の上に帯を表示し、タグごとに 1 色（最大 3 色）にします。表示のみで、結果オーバーレイと併用できます。色はタグパネルで設定します</translation>
     </message>
     <message>
       <source>State Legend</source>
@@ -19045,8 +19573,12 @@ phase</source>
       <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
-      <source>Explorer</source>
-      <translation>エクスプローラ</translation>
+      <source>Show the Model Explorer — every element of the model as a tree, by hierarchy</source>
+      <translation>モデルエクスプローラを表示します。モデルの全要素を階層ごとのツリーで表示します</translation>
+    </message>
+    <message>
+      <source>Show the Inspector — the values of the selected element, or of the model when nothing is selected</source>
+      <translation>インスペクタを表示します。選択した要素の値を、何も選択していないときはモデルの値を表示します</translation>
     </message>
     <message>
       <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
@@ -19057,16 +19589,16 @@ phase</source>
       <translation>故障影響パネルを表示します。故障影響ビューが開いている間のライブシステム状態、故障、影響、容量を表示します</translation>
     </message>
     <message>
-      <source>Run Panel</source>
-      <translation>実行パネル</translation>
+      <source>Show the Results panel — what the last run found</source>
+      <translation>結果パネルを表示します。前回の実行で得られた内容です</translation>
     </message>
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
     </message>
     <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+      <source>Show the Breakpoints panel: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントパネルを表示します。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
       <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
@@ -19077,12 +19609,36 @@ phase</source>
       <translation>Advisor を表示します。モデル内で問題がある、または適切でないと思われる点、その理由、対処方法を表示します</translation>
     </message>
     <message>
-      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas</source>
-      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます</translation>
+      <source>Show the Tags panel — name, colour and apply component tags while you select on the canvas. Tag Colours shows them on the canvas</source>
+      <translation>タグパネルを表示します。キャンバスで選択しながら、コンポーネントタグの名前設定、色分け、適用を行えます。「タグの色」でキャンバスに表示されます</translation>
     </message>
     <message>
       <source>Put every panel back where it starts: docked, open and full size. The saved layout is forgotten too</source>
       <translation>すべてのパネルを初期位置（ドック、開いた状態、フルサイズ）に戻します。保存されたレイアウトも破棄されます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>左のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the left dock to a strip that names its panels, or open it again</source>
+      <translation>左のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>右のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock to a strip that names its panels, or open it again</source>
+      <translation>右のドックをパネル名の並ぶ帯に折りたたむか、もう一度開きます</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>下のドックの折りたたみ / 展開</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock to its tabs, or open it again</source>
+      <translation>下のドックをタブだけに折りたたむか、もう一度開きます</translation>
     </message>
     <message>
       <source>User Guide</source>
@@ -19361,8 +19917,8 @@ phase</source>
       <translation>先に階層の楕円を選択してください</translation>
     </message>
     <message>
-      <source>add a breakpoint in Debug ▸ Breakpoints… first</source>
-      <translation>先に「デバッグ ▸ ブレークポイント…」でブレークポイントを追加してください</translation>
+      <source>add a breakpoint in Debug ▸ Breakpoints first</source>
+      <translation>先に「デバッグ ▸ ブレークポイント」でブレークポイントを追加してください</translation>
     </message>
     <message>
       <source>select one hierarchy oval first</source>
@@ -20179,6 +20735,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>置換</translation>
     </message>
     <message>
+      <source>Show all phases</source>
+      <translation>全フェーズを表示</translation>
+    </message>
+    <message>
       <source>Page size</source>
       <translation>ページサイズ</translation>
     </message>
@@ -20723,14 +21283,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>An element cannot be linked to itself — click a different target</source>
       <translation>要素を自分自身にリンクすることはできません — 別の対象をクリックしてください</translation>
-    </message>
-    <message>
-      <source>From</source>
-      <translation>始点</translation>
-    </message>
-    <message>
-      <source>To</source>
-      <translation>終点</translation>
     </message>
     <message>
       <source>Node placed: one good path in is enough (k = 1). For k-out-of-n, connect its paths, then set Required good (k) in the Inspector.</source>
@@ -21381,8 +21933,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>ダブルクリックで検索します</translation>
     </message>
     <message>
-      <source>Put the Results back in the main window</source>
-      <translation>結果をメインウィンドウに戻します</translation>
+      <source>Collapse the left dock</source>
+      <translation>左のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Collapse the right dock</source>
+      <translation>右のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Collapse the bottom dock</source>
+      <translation>下のドックを折りたたむ</translation>
+    </message>
+    <message>
+      <source>Expand the bottom dock</source>
+      <translation>下のドックを展開</translation>
+    </message>
+    <message>
+      <source>Maximise</source>
+      <translation>最大化</translation>
     </message>
     <message>
       <source>Move to Left Dock</source>
@@ -21395,6 +21963,26 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Dock at Bottom</source>
       <translation>下部にドッキング</translation>
+    </message>
+    <message>
+      <source>needs an open model</source>
+      <translation>モデルを開く必要があります</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>故障影響ビューが必要です</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
+    </message>
+    <message>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>システムの全ダウンタイムを、何に費やされたかで分けたものです。</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>各要素が引き起こした停止事象のダウンタイムが、システム全体に占める割合です。線は ± 2 標準誤差です。</translation>
     </message>
     <message>
       <source>Discard results &amp;&amp; edit</source>
@@ -22253,6 +22841,18 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>貼り付ける内容をチェックしてください。</translation>
     </message>
     <message>
+      <source>Every figure counts the whole run</source>
+      <translation>すべての数値が実行全体を対象とします</translation>
+    </message>
+    <message>
+      <source>Count only the time in the mission phases, and the outages that start in them</source>
+      <translation>ミッションフェーズの時間と、そこで始まる停止事象だけを数えます</translation>
+    </message>
+    <message>
+      <source>Count only the time in the non-mission phases, and the outages that start in them</source>
+      <translation>ミッション外のフェーズの時間と、そこで始まる停止事象だけを数えます</translation>
+    </message>
+    <message>
       <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)</source>
       <translation>パレットで選択中のモードと値（未選択の場合は、選択セルのモードと値）を行全体に適用します（この要素、すべてのフェーズ）</translation>
     </message>
@@ -22261,8 +22861,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>パレットで選択中のモードと値（未選択の場合は、選択セルの値）を列全体に適用します（このフェーズ、すべての要素）</translation>
     </message>
     <message>
-      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK.</source>
-      <translation>モードを選び、セルをクリックして適用します — セルを右クリックすると種類を変更でき、ダブルクリックするとストレス・確率・k を入力できます（値はすべて検証されます）。最後に OK を押してください。</translation>
+      <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
+      <translation>モードを選び、セルをクリックして適用します — セルを右クリックすると種類を変更でき、ダブルクリックするとストレス・確率・k を入力できます（値はすべて検証されます）。最後に OK を押してください。クリックすると、その行の要素もキャンバス上に表示されます。</translation>
     </message>
     <message>
       <source>Insert phase</source>
@@ -22929,6 +23529,18 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>上下に等間隔で配置</translation>
     </message>
     <message>
+      <source>Choose which panels the left dock shows, or collapse it to a strip</source>
+      <translation>左のドックに表示するパネルを選択するか、細い帯に折りたたみます</translation>
+    </message>
+    <message>
+      <source>Choose which panels the right dock shows, or collapse it to a strip</source>
+      <translation>右のドックに表示するパネルを選択するか、細い帯に折りたたみます</translation>
+    </message>
+    <message>
+      <source>Choose which panels the bottom dock shows, or collapse it to its tabs</source>
+      <translation>下のドックに表示するパネルを選択するか、タブだけに折りたたみます</translation>
+    </message>
+    <message>
       <source>Left → right</source>
       <translation>左 → 右</translation>
     </message>
@@ -22979,6 +23591,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>A run is using these cores. Change the number when it has finished; it applies to the next run.</source>
       <translation>実行がこれらのコアを使用中です。完了してから数を変更してください。変更は次の実行に適用されます。</translation>
+    </message>
+    <message>
+      <source>Go to element</source>
+      <translation>要素へ移動</translation>
+    </message>
+    <message>
+      <source>Select this element on the canvas, entering its hierarchy level if necessary</source>
+      <translation>キャンバス上でこの要素を選択します。必要に応じてその階層レベルに入ります</translation>
     </message>
     <message>
       <source>Refused edit</source>
@@ -23835,10 +24455,6 @@ The command line's `raptor set` takes the same text.</source>
       <translation>フェーズ別のダウンタイム：</translation>
     </message>
     <message>
-      <source>this run was attributed before the mission-only view existed: run it again to get it</source>
-      <translation>この実行は、ミッションのみのビューができる前に集計されたものです：表示するには再度実行してください</translation>
-    </message>
-    <message>
       <source>What the outages look like (share of downtime; each arrow is the next thing that kept the system down):</source>
       <translation>停止事象の内訳（ダウンタイムに占める割合。各矢印は、次にシステムをダウンさせ続けた要因です）：</translation>
     </message>
@@ -23849,10 +24465,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
       <translation>供給容量割合（供給エネルギー / 生成フロー）、同じ期間：</translation>
-    </message>
-    <message>
-      <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>
-      <translation>scope='mission' には、ミッション外のフェーズを含むフェーズ付きモデルが必要です：この実行のすべてのフェーズは、すでにミッションに含まれています</translation>
     </message>
     <message>
       <source>Time between outages (average of each run's)</source>
@@ -24131,6 +24743,10 @@ The reason is saved with the model, for whoever reviews it.</source>
     <message>
       <source>Ignored %1. 'Show ignored' in the Advisor or Edit &gt; Undo brings it back</source>
       <translation>%1 を無視しました。Advisor の「無視したものを表示」または「編集 &gt; 元に戻す」で復元できます</translation>
+    </message>
+    <message>
+      <source>Restore %1</source>
+      <translation>%1 を元に戻す</translation>
     </message>
     <message>
       <source>Advisor (%1)</source>
@@ -24791,10 +25407,6 @@ Outside the current stop scope</source>
       <translation>、90 % が %1 から %2 の間</translation>
     </message>
     <message>
-      <source>%1: %2 of system downtime</source>
-      <translation>%1：システムダウンタイムの %2</translation>
-    </message>
-    <message>
       <source>Show %1 item in “%2”…</source>
       <translation>「%2」の項目 %1 件を表示…</translation>
     </message>
@@ -24955,10 +25567,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Go to level: %1 ▸ %2</source>
       <translation>レベルへ移動：%1 ▸ %2</translation>
-    </message>
-    <message>
-      <source>Go to %1 on canvas</source>
-      <translation>キャンバスで %1 へ移動</translation>
     </message>
     <message>
       <source>; %1 read-only rows on other levels skipped</source>
@@ -25361,10 +25969,10 @@ High importance means the system follows this block — it is not a fault readin
     <message>
       <source>%1: %2 Advisor finding(s)
 %3
-Open the Advisor (View ▸ Advisor) for the reasons and fixes.</source>
+Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>%1：Advisor の指摘 %2 件
 %3
-理由と対処方法は Advisor（表示 ▸ Advisor）を開いて確認してください。</translation>
+理由と対処方法は Advisor（表示 ▸ パネル ▸ 右）を開いて確認してください。</translation>
     </message>
     <message>
       <source>%1 Advisor finding(s), worst: %2</source>
@@ -25705,10 +26313,6 @@ Include the node where the paths split and the node where they join so the bound
       <translation>%1。修正されるまで適用されません。</translation>
     </message>
     <message>
-      <source>%1 — click to restore this panel</source>
-      <translation>%1 — クリックするとこのパネルが元に戻ります</translation>
-    </message>
-    <message>
       <source>See what causes the downtime: which elements start the outages, and whether the time goes on repair, waiting for spares, waiting for a crew or planned maintenance. These are worked out from the event log. %1</source>
       <translation>ダウンタイムの原因を確認できます：どの要素が停止事象を引き起こしたか、時間が修復、予備品待ち、修復班待ち、計画保全のどれに使われたか。イベントログから求めます。%1</translation>
     </message>
@@ -25727,10 +26331,44 @@ Click to select it on the diagram</source>
 クリックすると図で選択します</translation>
     </message>
     <message>
-      <source>%1: %2
-%3 of downtime passes through this step (%4 outages)</source>
-      <translation>%1：%2
-ダウンタイムの %3 がこのステップを通ります（停止事象 %4 回）</translation>
+      <source>%1
+Share of mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+ミッションフェーズのダウンタイムの割合：%2
+引き起こした停止事象の割合：%3
+システムを故障させた故障の割合：%4
+その停止事象：%5
+クリックすると図で選択します</translation>
+    </message>
+    <message>
+      <source>%1
+Share of non-mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+ミッション外のフェーズのダウンタイムの割合：%2
+引き起こした停止事象の割合：%3
+システムを故障させた故障の割合：%4
+その停止事象：%5
+クリックすると図で選択します</translation>
+    </message>
+    <message>
+      <source>%1: %2 of system downtime</source>
+      <translation>%1：システムダウンタイムの %2</translation>
+    </message>
+    <message>
+      <source>%1: %2 of mission-phase downtime</source>
+      <translation>%1：ミッションフェーズのダウンタイムの %2</translation>
+    </message>
+    <message>
+      <source>%1: %2 of non-mission-phase downtime</source>
+      <translation>%1：ミッション外のフェーズのダウンタイムの %2</translation>
     </message>
     <message>
       <source>%1
@@ -25757,6 +26395,24 @@ Click to select it on the diagram</source>
 損失エネルギー：%3（フロー x 時間）
 ダウンタイムの割合：%4
 クリックすると図で選択します</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (%4 outages)</source>
+      <translation>%1：%2
+ダウンタイムの %3 がこのステップを通ります（停止事象 %4 回）</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a non-mission phase)</source>
+      <translation>%1：%2
+ダウンタイムの %3 がこのステップを通ります（ミッション外のフェーズで開始）</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a mission phase)</source>
+      <translation>%1：%2
+ダウンタイムの %3 がこのステップを通ります（ミッションフェーズで開始）</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
@@ -26251,6 +26907,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>%1は %2 の間でなければなりません</translation>
     </message>
     <message>
+      <source>%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.</source>
+      <translation>%1（ID %2）、リンク %3。クリックすると両方をキャンバス上に表示します。右クリック ▸ 要素へ移動で要素を選択します。</translation>
+    </message>
+    <message>
       <source>Not applied yet: %1. %2. Applied once the other fields make it valid.</source>
       <translation>未適用: %1。%2。他のフィールドが有効になると適用されます。</translation>
     </message>
@@ -26683,12 +27343,12 @@ Wait for the export to finish.</source>
       <translation>自動レイアウトで %2 %1 個を配置しました</translation>
     </message>
     <message>
-      <source>%1 is not available right now</source>
-      <translation>%1は現在利用できません</translation>
-    </message>
-    <message>
       <source>%1 (not saved)</source>
       <translation>%1（未保存）</translation>
+    </message>
+    <message>
+      <source>%1 is not available right now</source>
+      <translation>%1は現在利用できません</translation>
     </message>
     <message>
       <source>spare stock %1</source>
@@ -27513,6 +28173,22 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
       <translation>%1 個の%2の名前が「%3」になりました。許容されますが、名前を使うセレクタ、検索、レポートはそのすべてに一致します。</translation>
     </message>
     <message>
+      <source>%1 is inside the highlighted hierarchy. Right-click its row to go there.</source>
+      <translation>%1 は強調表示された階層の中にあります。行を右クリックすると、そこへ移動できます。</translation>
+    </message>
+    <message>
+      <source>%1 is on another level. Right-click its row to go there.</source>
+      <translation>%1 は別のレベルにあります。行を右クリックすると、そこへ移動できます。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Right-click ▸ Go to element selects it.</source>
+      <translation>%1 を表示しています。右クリック ▸ 要素へ移動で選択します。</translation>
+    </message>
+    <message>
+      <source>Showing %1. Esc clears it; right-click ▸ Go to element selects it.</source>
+      <translation>%1 を表示しています。Esc で解除し、右クリック ▸ 要素へ移動で選択します。</translation>
+    </message>
+    <message>
       <source>Phase 99/99 · %1</source>
       <translation>フェーズ 99/99 · %1</translation>
     </message>
@@ -28131,16 +28807,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>標本数：%1。</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
-      <translation>ミッションフェーズのみ：%1を除外しています。これらのミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
-    </message>
-    <message>
       <source>%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).</source>
       <translation>システムダウンタイムの %1 は、特定の要素が引き起こしたものではありません（ブロックの故障ではなく、フェーズの切り替えまたはノードによるもの）。</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
-      <translation>ミッションフェーズのみ：%1を除外しています。このミッション外のフェーズが全ダウンタイムの %2 を占めます。</translation>
+      <source>%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>ミッションフェーズのダウンタイムの %1 は、特定の要素が引き起こしたものではありません（ブロックの故障ではなく、フェーズの切り替えまたはノードによるもの）。</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>ミッション外のフェーズのダウンタイムの %1 は、特定の要素が引き起こしたものではありません（ブロックの故障ではなく、フェーズの切り替えまたはノードによるもの）。</translation>
     </message>
     <message>
       <source>%1 and %2 in turn, about %3 hand-overs</source>
@@ -28163,12 +28839,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>システムダウンタイムの %1 はミッション外のフェーズ (%2) の時間です。故障ではなく、設計上ダウンとして数えています。</translation>
     </message>
     <message>
+      <source>%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.</source>
+      <translation>ミッション外のフェーズのダウンタイムの %1 はミッション外のフェーズ (%2) の時間です。故障ではなく、設計上ダウンとして数えています。</translation>
+    </message>
+    <message>
       <source> All of %1's downtime is %2.</source>
       <translation> %1 のダウンタイムはすべて%2です。</translation>
     </message>
     <message>
       <source>No system downtime in the mission phases in %1 runs. %2</source>
       <translation>%1 回の実行のミッションフェーズにシステムダウンタイムはありません。%2</translation>
+    </message>
+    <message>
+      <source>No system downtime in the non-mission phases in %1 runs. %2</source>
+      <translation>%1 回の実行のミッション外のフェーズにシステムダウンタイムはありません。%2</translation>
     </message>
     <message>
       <source>No system outage occurred in %1 runs.</source>
@@ -28207,8 +28891,24 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation> %1 の停止事象の大半は%2です（自身のダウンタイムの %3）。</translation>
     </message>
     <message>
+      <source>No run reached the mission phases. %1</source>
+      <translation>ミッションフェーズに達した実行はありません。%1</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases. %1</source>
+      <translation>ミッション外のフェーズに達した実行はありません。%1</translation>
+    </message>
+    <message>
       <source>No down time was recorded in %1 runs (the model has no run length, so a failure takes no time).</source>
       <translation>%1 回の実行でダウンタイムは記録されませんでした（モデルに実行時間がないため、故障に時間がかかりません）。</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
+      <translation>システムのダウンは 1 回の実行あたり %1 %2、停止事象 %3 回（%4 回の実行）</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
+      <translation>システムのダウンは 1 回の実行あたり %1 %2、停止事象 %3 回（%4 回の実行）</translation>
     </message>
     <message>
       <source>By cause: %1</source>
@@ -28221,14 +28921,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>the model's unit is %1, which has no years: give the period length in that unit</source>
       <translation>モデルの単位は%1で、年がありません：期間の長さをその単位で指定してください</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
-      <translation>システムのダウンは 1 回の実行あたり %1 %2、停止事象 %3 回（%4 回の実行）</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
-      <translation>システムのダウンは 1 回の実行あたり %1 %2、停止事象 %3 回（%4 回の実行）</translation>
     </message>
     <message>
       <source>on the line: %1 above the target, but these runs only resolve ± %2</source>
@@ -28518,6 +29210,37 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>unavailable</source>
       <translation>使用不可</translation>
+    </message>
+    <message>
+      <source>{panel} (panel)</source>
+      <translation>{panel}（パネル）</translation>
+    </message>
+  </context>
+  <context>
+    <name>Panels</name>
+    <message>
+      <source>needs an open model</source>
+      <translation>モデルを開く必要があります</translation>
+    </message>
+    <message>
+      <source>needs a stepped run</source>
+      <translation>ステップ実行が必要です</translation>
+    </message>
+    <message>
+      <source>needs Failure Effects View</source>
+      <translation>故障影響ビューが必要です</translation>
+    </message>
+    <message>
+      <source>No panels here: drag one in by its title bar</source>
+      <translation>パネルがありません：タイトルバーをドラッグして追加してください</translation>
+    </message>
+    <message>
+      <source>in its own window</source>
+      <translation>独立したウィンドウ</translation>
+    </message>
+    <message>
+      <source>in front</source>
+      <translation>最前面</translation>
     </message>
   </context>
   <context>

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from raptor.gui.ui import phase_scope_text
 from raptor.gui.ui.window_support import _NoMinimumWidth
 
 from raptor.gui.ui.qtcompat import req
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
 
 
 
+from raptor.api import phase_scope
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
     APPENDIX_D_STATE_COLOURS, active_colour,
@@ -181,6 +183,15 @@ class StatusSummaryMixin(_Base):
         # horizontally. `_freeze_status_label` recomputes on demand
         # (units change per model).
         self._summary_units_cache = None
+        # Shown while the Results panel counts some of the phases only
+        # (`_mark_status_phases`): these readouts are always of the whole run.
+        self._summary_phases = QLabel("")
+        self._summary_phases.setStyleSheet(
+            "QLabel { padding: 0 6px; font-weight: 600; }")
+        self._summary_phases.hide()
+        _ro.addWidget(self._summary_phases)
+        self._summary_some_phases = False
+        self._summary_tips: dict[str, str] = {}
         for key in ("Ao", "MTBDE", "MDT", "R", "G/Y/R"):
             lbl = QLabel("—")
             lbl.setToolTip(
@@ -198,6 +209,7 @@ class StatusSummaryMixin(_Base):
                     key, "Simulation statistic"))
             _ro.addWidget(lbl)
             self._summary_labels[key] = lbl
+            self._summary_tips[key] = lbl.toolTip()
             # The bold status stylesheet first (fixed width must be
             # measured with the font the label will actually render
             # -- freezing with the default weight and then bolding would
@@ -407,6 +419,7 @@ class StatusSummaryMixin(_Base):
         if stepping == bool(getattr(self, "_summary_hidden_for_step", False)):
             return
         self._summary_hidden_for_step = stepping
+        self._summary_phases.setVisible(self._summary_some_phases and not stepping)
         if stepping:
             self._summary_shown_before_step = {
                 key: not lbl.isHidden() for key, lbl in labels.items()}
@@ -416,6 +429,23 @@ class StatusSummaryMixin(_Base):
         shown = getattr(self, "_summary_shown_before_step", {})
         for key, lbl in labels.items():
             lbl.setVisible(shown.get(key, True))
+
+    def _mark_status_phases(self, scope: str) -> None:
+        """Say that the readouts cover all phases while the Results panel's
+        cards count only some of them."""
+        self._ensure_summary_labels()
+        some = self._summary_some_phases = scope != phase_scope.ALL
+        self._summary_phases.setText(i18n.tr(phase_scope_text.STATUS_ALL))
+        why = i18n.tr(phase_scope_text.STATUS_TIP)
+        self._summary_phases.setToolTip(why)
+        self._summary_phases.setVisible(some and not getattr(
+            self, "_summary_hidden_for_step", False))
+        for key, tip in self._summary_tips.items():
+            self._summary_labels[key].setToolTip(
+                f"{i18n.tr(tip)}\n{why}" if some else i18n.tr(tip))
+        fit = getattr(self, "_fit_status_readouts", None)
+        if fit is not None:
+            fit()           # they need more room, or less
 
     def _steady(self, key: str, value: float) -> str:
         """*value* to three places, padded with figure spaces to the most

@@ -365,16 +365,16 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "Stream %1": (),
     "%1 block - %2": (),
     "Dependency percentages must sum to 100 (got %1)": (),
-    # The title bar's buttons name their dock ("Minimise Inspector"); the
+    # The title bar's buttons name their dock ("Hide Inspector"); the
     # dock is the translated piece, so a window title that the code reads
     # back already translated is never mistaken for English.
-    "Minimise %1": (201,),
-    "Restore %1": (201,),
+    "Hide %1": (201,),
     "Restore the default (%1)": (201,),
-    "Close %1": (201,),
-    "Redock %1": (201,),
     "Float %1 in its own window": (201,),
+    "Redock %1. Closing its window does the same.": (201,),
     "Return %1 to the dock": (201,),
+    "Show %1 full screen in its own window": (201,),
+    "Put %1 back in the main window": (201,),
     # The status bar after a model opens.
     "Loaded: %1 \u2014 %2 blocks, %3 nodes, %4 events, %5 links": (),
     # The cores the Run panel and the status bar report.
@@ -422,6 +422,8 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "%1 elements cause %2 of system downtime: %3.": (),
     "%1 element causes %2 of mission-phase downtime: %3.": (),
     "%1 elements cause %2 of mission-phase downtime: %3.": (),
+    "%1 element causes %2 of non-mission-phase downtime: %3.": (),
+    "%1 elements cause %2 of non-mission-phase downtime: %3.": (),
     "All of %1's downtime is %2.": (202,),
     "%1's outages are mostly %2 (%3 of its own downtime).": (202,),
     "All of %1's downtime is %2": (202,),
@@ -462,6 +464,7 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
 }
 
 TEMPLATES.update(chart_strings.TEMPLATES)
+TEMPLATES.update(chart_strings.SCOPED_TEMPLATES)
 #: "3 runs", "1 suggestion": a count and what it counts, written into the
 #: sentences above. Both forms are spelt out for the translator.
 COUNTED: tuple[str, ...] = (
@@ -570,8 +573,11 @@ def dynamic_sources() -> list[str]:
     out = list(TEMPLATES)
     out += chart_strings.SOURCES
     out += chart_strings.CAPTIONS
-    from raptor.gui.ui import chart_descriptions
+    out += chart_strings.SCOPED_SOURCES
+    out += chart_strings.SCOPED_CAPTIONS
+    from raptor.gui.ui import chart_descriptions, phase_scope_text
     out += chart_descriptions.texts()
+    out += phase_scope_text.texts()
     out += UNIT_WORDS
     out += ["per %1", *OUTSIDE_WORDS]
     from raptor.api.insight.measures import MEASURES
@@ -602,6 +608,10 @@ def dynamic_sources() -> list[str]:
     from raptor.api.insight.charts import (
         MISSION_RELIABILITY_QUALIFIER, RELIABILITY_QUALIFIER)
     out += [RELIABILITY_QUALIFIER, MISSION_RELIABILITY_QUALIFIER]
+    # and so are why it has none for the non-mission phases, and the Phases
+    # control's own words.
+    from raptor.api import phase_scope
+    out += [phase_scope.RELIABILITY_REASON, *phase_scope.LABELS.values()]
     # The five laws a block carries, named in the sentences built around
     # them ("Enter data... (Failure)").  Spelt out, not composed: each
     # reads differently in other languages.
@@ -1285,9 +1295,15 @@ def translate_widgets(root: QWidget) -> None:  # noqa: C901, PLR0912 - one flat 
             _translate_property(action, "statusTip", action.statusTip,
                                 action.setStatusTip,
                                 context=WIDGET_CONTEXT)
+        done = set(actions)
         for menu in menus:
-            _translate_property(menu, "title", menu.title, menu.setTitle,
-                                context=WIDGET_CONTEXT)
+            # A menu's title is the text of the action that opens it, so it
+            # is translated once: a second time takes the German "Links"
+            # (left) for the English word "Links".
+            opener = menu.menuAction()
+            if opener not in done:
+                _translate_property(opener, "text", opener.text,
+                                    opener.setText, context=WIDGET_CONTEXT)
         _TRANSLATED_WINDOWS.add(root.window())
         if _CHANGES:
             _relayout(root)

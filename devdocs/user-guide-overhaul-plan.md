@@ -1005,8 +1005,8 @@ Phase 3 only).
   - `raptor step` prints "system up (Red)" at a stop between a change
     and the entry that sets the system colour.
   - After Finish, the Results panel keeps most of the window; Clear
-    Results does not give the room back (the chapter uses Arrange →
-    Reset Layout).
+    Results does not give the room back (the chapter uses View →
+    Reset Panels).
 - 2026-12-25: Capstone C2, ch-capstone "What Does a Theatre See?"
   (`ch-capstone-hospital.adoc`), drafted (before reviews), right after
   ch-debugger in Part III. It replaces ch14-capstone.adoc (the DC1/DC2

@@ -34,7 +34,7 @@ from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
     period_axis, place_labels, ribbon_coverage, tick_text,
 )
-from raptor.api.insight.charts import ChartSpec, bubble_tip
+from raptor.api.insight.charts import ChartSpec, bubble_tip, downtime_words
 from raptor.gui.i18n import translate_source
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui import chart_i18n
@@ -138,6 +138,8 @@ class ChartWidget(QWidget):
     """Paints one `ChartSpec`; click a named mark to locate the element."""
 
     locate_requested = Signal(str, str)
+    #: (kind, name) -- a row of the *All items* table was clicked or moved to.
+    row_shown = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -1899,7 +1901,8 @@ class ChartWidget(QWidget):
             if fmt != "percent" and _number(row.get("share")):
                 amount += f" ({pct(float(row['share']))})"
             self._cell_text(painter, cell, cause, [str(row["name"]), amount])
-            what = str(spec.provenance.get("measure") or "system downtime")
+            what = str(spec.provenance.get("measure")
+                       or downtime_words(spec))
             labels = {**CAUSE_LABELS, **(spec.provenance.get("group_labels") or {})}
             if str(row.get("name")) != "Not in a hierarchy":
                 # a hierarchy gathered by Depth locates as a hierarchy
@@ -2039,7 +2042,7 @@ class ChartWidget(QWidget):
                                  chart_i18n.cause_label(cause))
             self._hit(rect, "hierarchy", str(row.get("name") or ""),
                       f"{row.get('name')}: {format_value(value, 'percent', 3)} of "
-                      "system downtime")
+                      f"{downtime_words(spec)}")
 
     def _scorecard_footer(self, painter: QPainter, row: dict, rect: QRectF,
                           height: float) -> None:
@@ -2905,7 +2908,9 @@ class ChartWidget(QWidget):
         """The table of every item behind a ranked chart, the ones in an
         "N others" cell and past the chart's Show count included."""
         from raptor.gui.ui.ranked_items_dialog import show_ranked_items
-        return show_ranked_items(self._spec, self)
+        return show_ranked_items(
+            self._spec, self, show_row=self.row_shown.emit,
+            go_to=self.locate_requested.emit)
 
     def save_all_items_csv(self, path: str) -> None:
         """Every item behind a ranked chart as a CSV (see `ranking`)."""

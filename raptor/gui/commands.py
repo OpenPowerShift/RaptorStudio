@@ -285,7 +285,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "Continue is already running — select Pause to pause it"
         if s.continuing else
         _why_cannot_simulate(s) if not _can_simulate(s) else
-        "add a breakpoint in Debug ▸ Breakpoints… first"
+        "add a breakpoint in Debug ▸ Breakpoints first"
         if not s.breakpoints_defined else
         "breakpoints are switched off — tick Breakpoints active"
         if not s.breakpoints_active else
@@ -440,6 +440,10 @@ class CommandSpec:
     #: "window" (default) or "application" (works whichever widget has
     #: focus; used where the shortcut must not depend on focus).
     context: str = "window"
+    #: The command works on what is selected on the canvas, or picks a
+    #: canvas tool. Its shortcut stays out of the windows of detached
+    #: panels: there the user is not looking at that selection.
+    on_canvas: bool = False
     checkable: bool = False
     checked: bool = False
     #: "<name in resources.icons>:<colour token>", e.g.
@@ -546,6 +550,7 @@ class CommandRegistry:
         if spec.tooltip:
             action.setToolTip(tr(spec.tooltip, "Command"))
         self._apply_shortcuts(action, spec)
+        action.setProperty("onCanvas", spec.on_canvas)
         self._show_shortcut_in_tooltip(action, spec)
         if spec.checkable:
             action.setCheckable(True)

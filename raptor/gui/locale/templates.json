@@ -68,6 +68,12 @@
 "%1\nOutside the current stop scope": [],
 "%1\nShare of lost capacity: %2\nLost energy: %3 (flow x time)\nOf which through dependants: %4\nShare of downtime: %5\nClick to select it on the diagram": [],
 "%1\nShare of lost capacity: %2\nLost energy: %3 (flow x time)\nShare of downtime: %4\nClick to select it on the diagram": [],
+"%1\nShare of mission-phase downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
+205
+],
+"%1\nShare of non-mission-phase downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
+205
+],
 "%1\nShare of system downtime: %2\nShare of outages started: %3\nShare of failures that failed the system: %4\nIts outages: %5\nClick to select it on the diagram": [
 205
 ],
@@ -99,6 +105,7 @@
 202
 ],
 "%1 (%2 ± %3) and %4 (%5 ± %6) cannot be ranked at this run count.": [],
+"%1 (ID %2), link %3. Click to show both on the canvas. Right-click ▸ Go to element selects the element.": [],
 "%1 (from %2 outage: a rough figure)": [
 -1
 ],
@@ -247,6 +254,7 @@
 ],
 "%1 is defined but no block uses it.": [],
 "%1 is different on disk from the newest version in History: another program, or an earlier session, changed it.\n\nRestoring replaces those changes. A copy of the file as it is now is recorded in History first, so you can recover them from this list.\n\nContinue?": [],
+"%1 is inside the highlighted hierarchy. Right-click its row to go there.": [],
 "%1 is maintained every %2 but has standby stress 0: while it waits as a path into %3, its maintenance clock does not advance.": [
 -2
 ],
@@ -260,6 +268,7 @@
 201
 ],
 "%1 is not available; save to this model or a new library file instead.": [],
+"%1 is on another level. Right-click its row to go there.": [],
 "%1 is open in another RAPTOR Studio window. Close that window or save to a different file.": [],
 "%1 is open in this window": [],
 "%1 is outside 0 to 999,999,999.999999; nothing was loaded.": [],
@@ -295,6 +304,9 @@
 "%1 of %2 — running %3": [],
 "%1 of %2 — running %3 · %4": [],
 "%1 of all downtime came from the worst %2 of %3 runs: rare long outages drive the average. %4": [],
+"%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).": [],
+"%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).": [],
+"%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.": [],
 "%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).": [],
 "%1 of system downtime is time in a non-mission phase (%2), counted as down by design, not a failure.": [],
 "%1 of the %2 runs had no downtime at all.": [],
@@ -418,7 +430,6 @@
 "%1 · no clear change": [],
 "%1 — %2 · click to change": [],
 "%1 — Details": [],
-"%1 — click to restore this panel": [],
 "%1 — inside hierarchy %2": [],
 "%1 — phase %2: k %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
 "%1 — phase %2: value %3 must be within %4..%5.\nFix it (double-click the cell) and Apply again.": [],
@@ -437,7 +448,9 @@
 202
 ],
 "%1: %2\n%3 of downtime passes through this step (%4 outages)": [],
-"%1: %2 Advisor finding(s)\n%3\nOpen the Advisor (View ▸ Advisor) for the reasons and fixes.": [],
+"%1: %2\n%3 of downtime passes through this step (it began in a mission phase)": [],
+"%1: %2\n%3 of downtime passes through this step (it began in a non-mission phase)": [],
+"%1: %2 Advisor finding(s)\n%3\nOpen the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.": [],
 "%1: %2 Advisor finding(s) about %3 element(s) inside it: %4": [],
 "%1: %2 block(s) change%3.": [
 201
@@ -452,6 +465,8 @@
 "%1: %2 of downtime, %3 of lost capacity": [],
 "%1: %2 of its parent": [],
 "%1: %2 of lost capacity, %3 of downtime": [],
+"%1: %2 of mission-phase downtime": [],
+"%1: %2 of non-mission-phase downtime": [],
 "%1: %2 of system downtime": [],
 "%1: %2 of this hierarchy's total": [],
 "%1: %2 — Ctrl+Z to undo": [],
@@ -849,7 +864,6 @@
 "Go to %1": [
 201
 ],
-"Go to %1 on canvas": [],
 "Go to level: %1 ▸ %2": [],
 "Group %1. disabled; %2 paused, %3 matched": [
 201
@@ -951,8 +965,6 @@
 "Mass Edit — %1, %2, %3, %4": [],
 "Mass edit applied to %1": [],
 "Mean%1:": [],
-"Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.": [],
-"Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.": [],
 "Model checked — %1 warning": [],
 "Model checked — %1 warnings": [],
 "More stock at pool %1, or faster delivery, helps most.": [],
@@ -1003,8 +1015,11 @@
 "No problems stop a run, %1. Click for the list (F7)": [],
 "No recent file matches “%1”.": [],
 "No rows match the selected filter/search for this run (%1 total events). Clear the search or choose All rows to see them.": [],
+"No run reached the mission phases. %1": [],
+"No run reached the non-mission phases. %1": [],
 "No stream pairs left: %1": [],
 "No system downtime in the mission phases in %1 runs. %2": [],
+"No system downtime in the non-mission phases in %1 runs. %2": [],
 "No system failure occurred in %1 runs. With 95 % confidence the chance of a failure in one run is below %2.": [],
 "No system outage occurred in %1 runs.": [],
 "Node  %1": [],
@@ -1125,6 +1140,7 @@
 "Reset %1 Default to Factory": [
 201
 ],
+"Restore %1": [],
 "Rule %1": [],
 "Run is unavailable: %1": [],
 "Run length unit: %1": [
@@ -1204,6 +1220,8 @@
 201
 ],
 "Showing %1 of %2": [],
+"Showing %1. Esc clears it; right-click ▸ Go to element selects it.": [],
+"Showing %1. Right-click ▸ Go to element selects it.": [],
 "Sim speed: ~%1 events/sec": [],
 "SimStart type %1 is not a Raptor start type (valid: 1 to 6)": [],
 "Size limits: %1 elements and %2 BDD nodes (the BDD is the solver's internal map of which failures bring the system down). Higher limits can make a solve slow.": [],

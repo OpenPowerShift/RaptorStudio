@@ -25,18 +25,19 @@ from types import SimpleNamespace
 from typing import Any
 from collections.abc import Iterable
 
-from PySide6.QtCore import QEvent, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QIcon, QKeyEvent, QPainter, QPixmap, QUndoCommand,
 )
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QFormLayout, QHBoxLayout, QHeaderView,
+    QAbstractItemView, QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.core import tags as T
 from raptor.gui import i18n
+from raptor.gui.ui.row_highlight import RowShows
 
 _COLOUR_NAMES = {
     "#2F80ED": "Blue", "#27AE60": "Green", "#9B51E0": "Purple",
@@ -91,13 +92,69 @@ def _kind_word(kind: str) -> str:
     return i18n.tr("Hierarchy")
 
 
+class _WrappedLabel(QLabel):
+    """A wrapped label that asks for the height of its text at the width it
+    has. A splitter above it reads only minimum sizes, so a second line
+    (German) was taken from the parts around it."""
+
+    def minimumSizeHint(self) -> QSize:             # noqa: N802
+        hint = super().minimumSizeHint()
+        return QSize(hint.width(), max(
+            hint.height(), self.heightForWidth(self.width())))
+
+    def resizeEvent(self, event) -> None:           # noqa: N802
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
+
+
+class _ButtonPair(QWidget):
+    """Two buttons side by side, or one above the other where the panel is
+    too narrow for both labels (a large interface scale, a long language)."""
+
+    def __init__(self, first: QPushButton, second: QPushButton) -> None:
+        super().__init__()
+        self._row = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._row.setContentsMargins(0, 0, 0, 0)
+        self._pair = (first, second)
+        for button in self._pair:
+            self._row.addWidget(button, 1)
+
+    def _arrange(self) -> None:
+        need = 2 * max(b.sizeHint().width() for b in self._pair) \
+            + self._row.spacing()
+        wanted = (QBoxLayout.Direction.LeftToRight if self.width() >= need
+                  else QBoxLayout.Direction.TopToBottom)
+        if self._row.direction() != wanted:
+            self._row.setDirection(wanted)
+            self.updateGeometry()
+
+    def minimumSizeHint(self) -> QSize:             # noqa: N802
+        # Not the width of both side by side: the panel may be narrower.
+        return QSize(max(b.minimumSizeHint().width() for b in self._pair),
+                     self._row.minimumSize().height())
+
+    def resizeEvent(self, event) -> None:           # noqa: N802
+        super().resizeEvent(event)
+        self._arrange()
+
+    def event(self, event) -> bool:
+        done = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._arrange()         # a new language, font or scale
+        return done
+
+
 class TagsPanel(QWidget):
     """Edit the model's tags and the tags on the canvas selection."""
 
     #: `((tags, tag_info), undo text)`: one whole new state, one undo step.
     edit_requested = Signal(object, str)
-    #: `(kind, id)` of a table row that was double-clicked.
+    #: `(kind, id)` of a table row that was double-clicked, or whose menu's
+    #: *Go to element* was chosen.
     locate_requested = Signal(str, int)
+    #: `(kind, id)` of a row clicked or moved to: show it on the canvas.
+    row_shown = Signal(str, int)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -185,7 +242,7 @@ class TagsPanel(QWidget):
         form.addRow("Description", self._description)
         outer.addLayout(form)
 
-        self._selection_label = QLabel()
+        self._selection_label = _WrappedLabel()
         self._selection_label.setWordWrap(True)
         outer.addWidget(self._selection_label)
         self._add_sel = QPushButton("Add to selection")
@@ -196,10 +253,7 @@ class TagsPanel(QWidget):
         self._remove_sel.setToolTip(
             "Take this tag off the elements selected on the canvas")
         self._remove_sel.clicked.connect(self._remove_selection)
-        buttons = QHBoxLayout()
-        buttons.addWidget(self._add_sel)
-        buttons.addWidget(self._remove_sel)
-        outer.addLayout(buttons)
+        outer.addWidget(_ButtonPair(self._add_sel, self._remove_sel))
 
         bottom = QWidget()
         outer = QVBoxLayout(bottom)
@@ -222,8 +276,8 @@ class TagsPanel(QWidget):
             ["Name", "Kind", "ID", "Level"])
         self._table.setAccessibleName("Elements with this tag")
         self._table.setToolTip(
-            "Click a heading to sort. Double-click an element to find it "
-            "on the canvas.")
+            "Click a heading to sort. Click an element to show it on the "
+            "canvas; double-click to select it.")
         self._table.setEditTriggers(
             QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(
@@ -243,6 +297,9 @@ class TagsPanel(QWidget):
         self._table.setColumnWidth(1, 70)
         self._table.setColumnWidth(2, 40)
         self._table.cellDoubleClicked.connect(self._locate_row)
+        RowShows(self._table, self._row_ref,
+                 lambda ref: self.row_shown.emit(*ref),
+                 lambda ref: self.locate_requested.emit(*ref))
         # Enter finds the current row: a key handled in the table, not an
         # application shortcut (those are all listed in the shortcuts help)
         self._table.installEventFilter(self)
@@ -486,11 +543,16 @@ class TagsPanel(QWidget):
         self._more_label.setText(note)
         self._more_label.setVisible(bool(note))
 
-    def _locate_row(self, row: int, _column: int = 0) -> None:
+    def _row_ref(self, row: int) -> tuple[str, int] | None:
+        """(kind, id) of the element in `row`, or None."""
         item = self._table.item(row, 0) if row >= 0 else None
         parsed = T.parse_ref(item.data(_ROLE)) if item is not None else None
-        if parsed is not None:
-            self.locate_requested.emit(parsed[0], parsed[1])
+        return (parsed[0], parsed[1]) if parsed is not None else None
+
+    def _locate_row(self, row: int, _column: int = 0) -> None:
+        ref = self._row_ref(row)
+        if ref is not None:
+            self.locate_requested.emit(*ref)
 
     # -- edits ------------------------------------------------------------
     def _rename_current(self) -> None:

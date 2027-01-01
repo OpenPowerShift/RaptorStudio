@@ -19,6 +19,7 @@
         "raptor/gui/out_of_service_text.py",
         "raptor/gui/ui/export_files.py",
         "raptor/gui/ui/ribbon_builders.py",
+        "raptor/gui/ui/dock_menu.py",
         "raptor/gui/ui/zoom_chip.py",
         "raptor/gui/ui/enter_key.py",
         "raptor/gui/ui/context_help*.py",
@@ -72,7 +73,8 @@
         "raptor/gui/ui/inspector.py",
         "raptor/gui/ui/inspector_*_mixin.py",
         "raptor/gui/ui/inspector_common.py",
-        "raptor/gui/ui/inspector_image.py"
+        "raptor/gui/ui/inspector_image.py",
+        "raptor/gui/ui/row_highlight.py"
       ],
       "line": 84.5,
       "branch": 67.5
@@ -91,6 +93,8 @@
         "raptor/gui/ui/results.py",
         "raptor/gui/ui/results_*_mixin.py",
         "raptor/gui/ui/results_common.py",
+        "raptor/gui/ui/phase_scope_bar.py",
+        "raptor/gui/ui/phase_scope_text.py",
         "raptor/gui/ui/prepared_results.py",
         "raptor/gui/ui/preview_note.py",
         "raptor/gui/widgets/number_columns.py",

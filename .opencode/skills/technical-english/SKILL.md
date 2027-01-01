@@ -40,6 +40,7 @@ structure.
 | press | hit, punch | Keys and keyboard shortcuts |
 | dialog | window, box, popup, form | One word for one thing |
 | panel | pane, dock, view | A docked or floating panel in the main window |
+| dock | side, edge, slot | The left, right or bottom edge that holds panels as tabs |
 | tab | page, sheet | A tab inside a panel or dialog |
 | enter | type, input | Putting text into a field |
 | choose | pick, select (for a value) | Choosing from a list |
@@ -53,7 +54,7 @@ structure.
 | the model | your model, the system (when the model is meant) | Precise |
 
 Use **bold** for on-screen labels and menu paths (`*Run*`, *View ▸ Panels ▸
-Data Tables*). Use `monospace` for file names, paths, commands, field values
+Bottom ▸ Data Tables*). Use `monospace` for file names, paths, commands, field values
 and code. Use *italics* sparingly for emphasis, not for UI labels.
 
 ## Words to avoid

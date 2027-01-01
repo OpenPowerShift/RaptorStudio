@@ -5,7 +5,7 @@ The Inspector shows and edits the data of the selected element.
 [[panel-inspector]]
 == The Inspector panel
 
-*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
+*View ▸ Panels ▸ Right ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
 tabs depend on what is selected:
 
 [cols="2,4",options="header"]
@@ -78,6 +78,13 @@ the input rules refuse is put back, and the status bar says why. Selecting
 several elements shows only the fields they share; a field whose values
 differ is empty and marked *Mixed*, and leaving it empty changes nothing.
 *Apply* writes the shared change to every selected element as one undo step.
+
+A node's link tables (*Flow In* and *Flow Out* on the *Capacity* tab, and the
+switchover table on the *Standby* tab) have one link in each row. Click a row,
+or move to it with the arrow keys, to highlight that link and the element at
+its other end on the canvas. The node stays selected. Double-click a value
+cell to edit it. Right-click a row and choose *Go to element* to select the
+element instead. See <<rows-on-canvas>>.
 
 While results are on screen the Inspector starts with a line saying so and a
 *Clear results* button. A change that could alter a simulated number asks

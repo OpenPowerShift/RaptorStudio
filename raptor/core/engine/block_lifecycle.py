@@ -3255,7 +3255,7 @@ class BlockProcess:
         # (`LMONITORED` into `CompPMMon`) --
         # feeds `MTBMs`/`MMTs` (`reports.py`).
         if system_state is not None:
-            record_component_pm(system_state, maint_time)
+            record_component_pm(system_state, maint_time, sim_time)
 
         # Port of Raptor 7's `IF pmRefresh:
         # FailTimeLeft:=0.0` -- ELSE leaves `FailTimeLeft` untouched,
@@ -4067,7 +4067,7 @@ class BlockProcess:
         # Port of Raptor 7's `CompTimeToRepair:=TimeToRepair` --
         # fed right before the "Repaired" line.
         if system_state is not None:
-            record_component_repair(system_state, repair_time)
+            record_component_repair(system_state, repair_time, sim_time)
 
         if events_file:
             logs.append(format_event_log_line(sim_time, "Block", block.name, "Repaired", f"MaintTime={repair_time:.6f}", element_id=block.id))

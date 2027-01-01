@@ -275,6 +275,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # ---- Home --------------------------------------------------------
     CommandSpec(
         id="home.select_all",
+        on_canvas=True,
         attr="_select_all_action",
         text="Select All",
         icon="select_all_icon:accent",
@@ -322,7 +323,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="tag_colours_icon:text",
         tooltip=("Colour by tag: a stripe above each tagged element, one "
                  "colour per tag (up to three). View only; shows beside any "
-                 "result overlay"),
+                 "result overlay. The Tags panel sets the colours"),
         handler="_set_tag_colours",
         on="toggled",
         enabled_when="model_open",
@@ -391,6 +392,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_data_tables_find_replace"),
     CommandSpec(
         id="home.duplicate",
+        on_canvas=True,
         attr="_duplicate_action",
         text="Duplicate",
         icon="duplicate_icon:accent",
@@ -400,6 +402,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_duplicate"),
     CommandSpec(
         id="home.duplicate_parallel",
+        on_canvas=True,
         attr="_duplicate_parallel_action",
         text="Duplicate in Parallel",
         icon="duplicate_parallel_icon:text",
@@ -418,6 +421,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_duplicate"),
     CommandSpec(
         id="home.paste_data",
+        on_canvas=True,
         attr="_paste_data_action",
         text="Paste Special…",
         icon="paste_data_icon:text",
@@ -485,6 +489,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.select",
+        on_canvas=True,
         attr="_select_action",
         text="Select",
         icon="mouse_arrow_icon:accent",
@@ -498,6 +503,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         checked=True,),
     CommandSpec(
         id="model.auto_layout",
+        on_canvas=True,
         attr="_auto_layout_action",
         text="Auto Layout",
         icon="autolayout_icon:accent",
@@ -525,6 +531,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="model.collapse",
+        on_canvas=True,
         shortcut="Ctrl+G",
         attr="_collapse_action",
         text="Collapse Selection",
@@ -536,6 +543,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_collapse"),
     CommandSpec(
         id="model.delete",
+        on_canvas=True,
         attr="_delete_tool",
         text="Delete Selected",
         icon="delete_icon:text",
@@ -545,6 +553,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="has_deletable"),
     CommandSpec(
         id="model.add_block",
+        on_canvas=True,
         shortcut="Ctrl+2",
         attr="_add_block_tool",
         text="Add Block",
@@ -559,6 +568,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_node",
+        on_canvas=True,
         shortcut="Ctrl+3",
         attr="_add_node_tool",
         text="Add Node",
@@ -572,6 +582,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_event",
+        on_canvas=True,
         shortcut="Ctrl+4",
         attr="_add_event_tool",
         text="Add Event",
@@ -587,6 +598,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="model.add_hier",
+        on_canvas=True,
         shortcut="Ctrl+5",
         attr="_add_hier_tool",
         text="Add Hierarchy",
@@ -601,6 +613,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="can_add_hierarchy"),
     CommandSpec(
         id="model.connect",
+        on_canvas=True,
         shortcut="Ctrl+6",
         attr="_connect_tool",
         text="Connect",
@@ -658,6 +671,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Ctrl+-",),
     CommandSpec(
         id="arrange.zoom_selection",
+        on_canvas=True,
         attr="_zoom_selection_action",
         text="Selection",
         icon="zoom_selection_icon:accent",
@@ -755,6 +769,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="model_open"),
     CommandSpec(
         id="arrange.order_front",
+        on_canvas=True,
         attr="_anno_order_front_action",
         text="Bring to Front",
         icon="bring_to_front_icon:accent",
@@ -766,6 +781,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_forward",
+        on_canvas=True,
         attr="_anno_order_forward_action",
         text="Bring Forward",
         icon="bring_forward_icon:accent",
@@ -777,6 +793,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_backward",
+        on_canvas=True,
         attr="_anno_order_backward_action",
         text="Send Backward",
         icon="send_backward_icon:accent",
@@ -788,6 +805,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled=False),
     CommandSpec(
         id="arrange.order_back",
+        on_canvas=True,
         attr="_anno_order_back_action",
         text="Send to Back",
         icon="send_to_back_icon:accent",
@@ -1581,8 +1599,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         id="view.explorer_toggle",
         shortcut="Ctrl+Shift+E",
         attr="_explorer_toggle_action",
-        text="Explorer",
+        text="Model Explorer",
         icon="explorer_dock_icon:text",
+        tooltip=("Show the Model Explorer — every element of the model as a "
+                 "tree, by hierarchy"),
         checkable=True),
     CommandSpec(
         id="view.inspector_toggle",
@@ -1590,11 +1610,14 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_inspector_toggle_action",
         text="Inspector",
         icon="inspector_dock_icon:text",
+        tooltip=("Show the Inspector — the values of the selected element, "
+                 "or of the model when nothing is selected"),
         checkable=True),
     CommandSpec(
         id="view.library_toggle",
+        shortcut="Ctrl+Shift+L",
         attr="_library_toggle_action",
-        text="Library",
+        text="Part Library",
         icon="library_dock_icon:text",
         tooltip=(
             "Show the Part Library — reusable assemblies and part types, "
@@ -1616,11 +1639,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_results_toggle_action",
         text="Results",
         icon="results_dock_icon:text",
+        tooltip="Show the Results panel — what the last run found",
         checkable=True),
     CommandSpec(
         id="view.run_toggle",
         attr="_run_toggle_action",
-        text="Run Panel",
+        text="Run",
         icon="run_panel_icon:text",
         tooltip=(
             "Show the Run panel — trials, termination, analyses and recording for"
@@ -1628,10 +1652,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
         checkable=True),
     CommandSpec(
         id="view.breakpoints_toggle",
+        shortcut="Ctrl+Shift+B",
         attr="_breakpoints_action",
-        text="Breakpoints…",
+        text="Breakpoints",
         icon="breakpoint_icon:text",
-        tooltip=("Open the Breakpoints dock: multiple conditions, enabled/"
+        tooltip=("Show the Breakpoints panel: multiple conditions, enabled/"
                  "disabled state and the set saved with this model"),
         checkable=True,
         enabled_when="model_open"),
@@ -1648,6 +1673,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         enabled_when="live_session"),
     CommandSpec(
         id="view.advisor_toggle",
+        shortcut="Ctrl+Shift+A",
         attr="_advisor_toggle_action",
         text="Advisor",
         icon="advisor_icon:text",
@@ -1657,21 +1683,47 @@ COMMANDS: tuple[CommandSpec, ...] = (
         checkable=True),
     CommandSpec(
         id="view.tags_toggle",
+        shortcut="Ctrl+Shift+T",
         attr="_tags_toggle_action",
         text="Tags",
         icon="tags_dock_icon:text",
         tooltip=(
             "Show the Tags panel — name, colour and apply component tags "
-            "while you select on the canvas"),
+            "while you select on the canvas. Tag Colours shows them on the "
+            "canvas"),
         checkable=True),
     CommandSpec(
         id="view.reset_layout",
         attr="_reset_layout_action",
-        text="Reset Layout",
+        text="Reset Panels",
         icon="reset_layout_icon:text",
         tooltip=("Put every panel back where it starts: docked, open and full size. The saved layout is "
                  "forgotten too"),
         handler="reset_layout"),
+    CommandSpec(
+        id="view.left_dock",
+        attr="_left_dock_toggle_action",
+        text="Collapse or Expand the Left Dock",
+        icon="left_dock_icon:text",
+        tooltip=("Collapse the left dock to a strip that names its panels, or open it again"),
+        handler="_toggle_dock",
+        args=("left",)),
+    CommandSpec(
+        id="view.right_dock",
+        attr="_right_dock_toggle_action",
+        text="Collapse or Expand the Right Dock",
+        icon="right_dock_icon:text",
+        tooltip=("Collapse the right dock to a strip that names its panels, or open it again"),
+        handler="_toggle_dock",
+        args=("right",)),
+    CommandSpec(
+        id="view.bottom_dock",
+        attr="_bottom_dock_toggle_action",
+        text="Collapse or Expand the Bottom Dock",
+        icon="bottom_dock_icon:text",
+        tooltip=("Collapse the bottom dock to its tabs, or open it again"),
+        handler="_toggle_dock",
+        args=("bottom",)),
     # ---- Help --------------------------------------------------------
     CommandSpec(
         id="help.guide",
@@ -1847,11 +1899,7 @@ LAYOUT: tuple[Page, ...] = (
     _p("Arrange", "_arrange_page_index",
        Group("Layout", (Btn("model.auto_layout", True),
                         Custom("_build_layout_settings"),
-                        Btn("view.snap"), Btn("arrange.lock_positions"),
-                        # Reset Layout lives with the layout tools; keeping
-                        # it off View leaves that tab at full size on the
-                        # 1280 px ribbon without dropping another control.
-                        Btn("view.reset_layout"))),
+                        Btn("view.snap"), Btn("arrange.lock_positions"))),
        Group("Order", (Btn("arrange.order_front"),
                        Btn("arrange.order_forward"),
                        Btn("arrange.order_backward"),
@@ -1946,26 +1994,16 @@ LAYOUT: tuple[Page, ...] = (
        Group("Zoom and Show", (Btn("arrange.fit", True),
                       Btn("arrange.zoom_selection", True),
                       Btn("arrange.zoom_in"), Btn("arrange.zoom_out"),
-                      Btn("arrange.zoom_percent"),
-                      # the notes toggles fill the column under Hierarchy:
-                      # in a group of their own, or under Focus, the tab
-                      # no longer fitted 1280 px
+                      # Zoom Percent is in the menu of the zoom box on the
+                      # canvas; without it these are two full columns.
                       Btn("arrange.zoom_hierarchy"),
                       Btn("view.show_annotations"),
-                      # State Legend has no button: a fourth toggle in
-                      # this column added one and shrank View ▸ Appearance
-                      # at 1280 px on CI fonts. Preferences and
-                      # command search turn it on and off.
-                      Btn("view.show_comment_notes")), priority=4),
-       Group("Panels", (Btn("view.explorer_toggle"),
-                        Btn("view.inspector_toggle"),
-                        Btn("view.library_toggle"),
-                        Btn("view.fev_inspector_toggle"),
-                        Btn("view.results_toggle"), Btn("view.run_toggle"),
-                        Btn("view.live_log_toggle"),
-                        Btn("view.advisor_toggle"),
-                        # Tags has no button here: Data ▸ Tags opens Tags.
-                        Btn("view.data_tables")),
+                      Btn("view.show_comment_notes"),
+                      Btn("view.state_legend")), priority=4),
+       # Three docks, each with a list of its panels to tick (`DockMenu`),
+       # instead of a button per panel: two of the eleven never had one.
+       Group("Panels", (Custom("_build_dock_buttons"),
+                        Btn("view.reset_layout", True)),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with
        # Preferences large the tab did not fit 1280 px on CI fonts
@@ -1985,6 +2023,15 @@ LAYOUT: tuple[Page, ...] = (
        Group("Support", (Btn("help.about", True),
                          Btn("help.report_issue", True)), priority=2)),
 )
+
+
+#: The commands that show and hide a panel. Run a Command marks them, as
+#: "Run" and "Results" are also what other commands are called.
+PANEL_COMMANDS: frozenset[str] = frozenset({
+    "view.explorer_toggle", "view.library_toggle", "view.breakpoints_toggle",
+    "view.inspector_toggle", "view.advisor_toggle", "view.tags_toggle",
+    "view.fev_inspector_toggle", "view.live_log_toggle",
+    "view.results_toggle", "view.data_tables", "view.run_toggle"})
 
 
 #: The headings of Run a command's empty list, in ribbon order. "File" is
@@ -2009,8 +2056,6 @@ _PALETTE_PREFIX: dict[str, str] = {
 }
 _PALETTE_EXCEPTIONS: dict[str, str] = {
     "arrange.actual_size": "View",
-    # Data ▸ Tags opens the Tags panel; the command's id grew up on View.
-    "view.tags_toggle": "Data",
     # Run to time is in Debug ▸ Step ▸ More Steps, under a Custom control.
     "sim.run_to": "Debug",
 }

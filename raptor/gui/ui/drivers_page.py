@@ -21,14 +21,16 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout,
                                QWidget)
 
-from raptor.api import run_needs
+from raptor.api import phase_scope, run_needs
 from raptor.api.insight.anatomy import Cell, icicle
 from raptor.api.insight.attribution import CAUSE_LABELS, CAUSES
-from raptor.api.insight.drivers import caption, top
+from raptor.api.insight.drivers import (
+    NoAttribution, caption, carried_parts, not_reached, scope_note, scope_of, scoped, top)
 from raptor.api.insight.periods import singular
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import TYPE, active_colour, px
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern, is_dark
+from raptor.gui.ui import phase_scope_text
 from raptor.gui.ui.preview_note import PreviewNote
 from raptor.gui.widgets.side_nav import NavItem, SideNav
 
@@ -135,6 +137,11 @@ class DriversChart(QWidget):
             self._capacity = None
         self._measure()
 
+    def _words(self, key: str, whole: str) -> str:
+        """The text for the phases on the page, translated."""
+        words = phase_scope_text.DRIVERS.get(scope_of(self._attribution))
+        return i18n.tr(words[key] if words else whole)
+
     def set_highlight(self, kind: str, element_id: int) -> None:
         """Mark one element row as selected on the canvas."""
         self._highlight = (kind, int(element_id))
@@ -155,6 +162,15 @@ class DriversChart(QWidget):
         self._target = target
         self._count_missed()
         self._measure()
+
+    #: the period-by-period section is on the page
+    _years_on = True
+
+    def show_years(self, on: bool) -> None:
+        """Leave the period-by-period section out, or put it back."""
+        if on != self._years_on:
+            self._years_on = on
+            self._measure()
 
     def periods(self) -> dict[str, Any] | None:
         """The summary this page draws (two whole years a run or more)."""
@@ -239,7 +255,7 @@ class DriversChart(QWidget):
         y = self._paint_rows(p, y)
         if self._cells:
             y = self._paint_anatomy(p, y)
-        if self._periods:
+        if self._periods and self._years_on:
             y = self._paint_years(p, y)
         if self._capacity:
             y = self._paint_capacity(p, y)
@@ -272,8 +288,8 @@ class DriversChart(QWidget):
         """One bar: all downtime split by cause, with its legend."""
         x0, w = self._x0, self._w
         y = self._heading(p, y, "causes", i18n.tr("Where the downtime goes"),
-                          i18n.tr("All the system's downtime, by what the time "
-                                  "went on."))
+                          self._words("causes", "All the system's downtime, "
+                                      "by what the time went on."))
         causes = (self._attribution or {}).get("causes") or {}
         shown = [c for c in CAUSES if causes.get(c, 0.0) > 0]
         x = x0
@@ -301,8 +317,8 @@ class DriversChart(QWidget):
         x0, w, fm = self._x0, self._w, self._fm
         y = self._heading(
             p, y, "starters", i18n.tr("What starts the outages"),
-            i18n.tr("Share of the system's downtime in outages each one "
-                    "started. The line is ± 2 standard errors."))
+            self._words("starters", "Share of the system's downtime in outages "
+                        "each one started. The line is ± 2 standard errors."))
         name_w = min(170.0, max((fm.horizontalAdvance(r["name"]) for r in self._rows),
                                 default=60) + 10)
         texts = [_pct(r["dtci"]["mean"] or 0.0)
@@ -650,10 +666,13 @@ class DriversChart(QWidget):
     def _paint_anatomy(self, p: QPainter, y: float) -> float:
         """Every outage as a path: started by, then, then."""
         x0, w, fm = self._x0, self._w, self._fm
-        y = self._heading(
-            p, y, "anatomy", i18n.tr("How the outages unfold"),
-            i18n.tr("Left to right: what started an outage, then what kept "
-                    "the system down. Height is the share of downtime."))
+        says = i18n.tr("Left to right: what started an outage, then what kept "
+                       "the system down. Height is the share of downtime.")
+        found = (self._attribution or {}).get("phase_scope")
+        for text, share in carried_parts(found) if found else ():
+            says += i18n.sentence_gap() + i18n.tr(text).replace("%1", share)
+        y = self._heading(p, y, "anatomy", i18n.tr("How the outages unfold"),
+                          says)
         # As tall as its paths need: two of them filled a third of a page.
         paths = Counter(c.depth for c in self._cells)
         tall = min(ANATOMY_H, ANATOMY_ROW_H * max(paths.values()))
@@ -679,29 +698,40 @@ class DriversChart(QWidget):
     # ---- interaction -----------------------------------------------------
     def mouseMoveEvent(self, event) -> None:  # noqa: N802, C901 - Qt name
         pos = event.position()
+        scope = scope_of(self._attribution)
+        whole, inside = scope == phase_scope.ALL, scope == phase_scope.MISSION
         for rect, row in self._hit:
             if rect.contains(pos):
                 parts = ", ".join(f"{_cause(c)} {_pct(v, 2)}"
                                   for c, v in sorted(row["causes"].items(), key=lambda kv: -kv[1]))
                 self.setToolTip(
-                    f"{row['name']}\nShare of system downtime: {_pct(row['dtci']['mean'])}\n"
+                    f"{row['name']}\nShare of "
+                    f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'} downtime: "
+                    f"{_pct(row['dtci']['mean'])}\n"
                     f"Share of outages started: {_pct(row['deci']['mean'])}\n"
                     f"Share of failures that failed the system: {_pct(row['fci']['mean'])}\n"
                     f"Its outages: {parts}\nClick to select it on the diagram")
                 return
         for rect, cell in self._cell_hit:
             if rect.contains(pos):
+                # one under way when these phases began is not counted in them
+                here = bool(cell.outages) or whole
                 self.setToolTip(
                     f"{cell.element}: {_cause(cell.cause)}\n"
                     f"{_pct(cell.height)} of downtime passes through this step "
-                    f"({cell.outages:,} outages)")
+                    f"({cell.outages:,} outages)" if here else
+                    f"{cell.element}: {_cause(cell.cause)}\n"
+                    f"{_pct(cell.height)} of downtime passes through this step "
+                    f"(it began in a {'non-mission' if inside else 'mission'} phase)")
                 return
         for rect, cause in self._cause_hit:
             if rect.contains(pos):
                 share = ((self._attribution or {}).get("causes") or {}).get(
                     cause, 0.0)
                 self.setToolTip(f"{CAUSE_LABELS[cause]}: "
-                                f"{_pct(share, 2)} of system downtime")
+                                f"{_pct(share, 2)} of "
+                                f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'}"
+                                " downtime")
                 return
         for rect, row in self._year_hit:
             if rect.contains(pos):
@@ -779,6 +809,9 @@ class DriversPage(QWidget):
         lay.addWidget(self.footer)
         self._running = False
         self._attribution_on = False
+        self._phase_scope = phase_scope.ALL
+        #: the year-by-year sentence, hidden while some phases are left out
+        self._years_text = ""
         self.set_attribution(None)
 
     def _list_sections(self) -> None:
@@ -813,8 +846,36 @@ class DriversPage(QWidget):
         self._attribution_on = bool(attribution_on)
         self.set_attribution(self._attribution)
 
+    def set_phase_scope(self, scope: str) -> None:
+        """Explain the downtime of all phases, or of the mission or the
+        non-mission phases alone (the Results dock's Phases control)."""
+        if scope == self._phase_scope:
+            return
+        self._phase_scope = scope
+        unavailable = (self.caption.text() if self._attribution is None else "")
+        offered = self.turn_on.isVisibleTo(self)
+        self.set_attribution(self._attribution)
+        if unavailable:                 # why there is nothing has not changed
+            self.caption.setText(unavailable)
+            self.turn_on.setVisible(offered)
+        self._show_years()
+
     def set_attribution(self, attribution: dict[str, Any] | None) -> None:
         self._attribution = attribution
+        reason = ""
+        if attribution is not None:
+            try:
+                attribution = scoped(attribution, self._phase_scope)
+            except (ValueError, NoAttribution) as exc:
+                attribution, reason = None, str(exc)
+        self._show_attribution(attribution)
+        if reason:
+            self.turn_on.hide()
+            self.caption.setText(i18n.translate_source(
+                f"{reason[:1].upper()}{reason[1:]}."))
+
+    def _show_attribution(self, attribution: dict[str, Any] | None) -> None:
+        words = phase_scope_text.DRIVERS.get(scope_of(attribution), {})
         has_outages = bool(attribution and top(attribution, 1))
         has_capacity = bool(attribution and (attribution.get("capacity") or {}).get("elements"))
         # A run in progress with the log on is not a reason to offer to
@@ -830,22 +891,26 @@ class DriversPage(QWidget):
                         "are worked out as each run finishes and fill in "
                         "here during the run.")
                 if waiting else EMPTY_TEXT)
+        elif not_reached(attribution):
+            self.caption.setText(words["not_reached"])
         elif not has_outages and not has_capacity:
             self.caption.setText(i18n.translate_source(
-                NO_OUTAGE_TEXT).format(runs=attribution["runs"]))
+                words.get("none", NO_OUTAGE_TEXT)).format(runs=attribution["runs"]))
         elif not has_outages:
             self.caption.setText(i18n.translate_source(
-                NO_OUTAGE_CAPACITY_TEXT).format(runs=attribution["runs"]))
+                words.get("none_capacity", NO_OUTAGE_CAPACITY_TEXT)).format(runs=attribution["runs"]))
         else:
-            self.caption.setText(caption(attribution))
+            # what the phases leave out stands beside the control, just above
+            self.caption.setText(caption(attribution).removesuffix(
+                scope_note(attribution)).rstrip())
         self.chart.set_attribution(attribution if (has_outages or has_capacity) else None)
         self.chart.setVisible(has_outages or has_capacity)
         if has_outages and attribution is not None:
             units = attribution.get("units") or ""
             system = attribution["system"]
-            self.footer.setText(i18n.tr(
-                "{runs} runs · system down {time} {unit} a run in {outages} "
-                "outages · error bars are ± 2 standard errors").format(
+            self.footer.setText(i18n.tr(words.get(
+                "footer", "{runs} runs · system down {time} {unit} a run in {outages} "
+                "outages · error bars are ± 2 standard errors")).format(
                     runs=f"{attribution['runs']:,}",
                     time=f"{system['red_time']['mean']:,.4g}",
                     unit=i18n.translate_unit(units),
@@ -878,13 +943,22 @@ class DriversPage(QWidget):
         """Show the period-by-period (yearly) results under the drivers."""
         self.chart.set_periods(summary)
         shown = self.chart.periods() is not None
-        self.years.setVisible(shown)
-        self.years.setText(summary.get("sentence", "") if shown and summary else "")
+        self._years_text = summary.get("sentence", "") if shown and summary else ""
+        self._show_years()
+
+    def _show_years(self) -> None:
+        """The years are cut on the clock, so they cover all phases."""
+        whole = self._phase_scope == phase_scope.ALL
+        self.chart.show_years(whole)
+        self.years.setVisible(bool(self._years_text))
+        self.years.setText(self._years_text if whole or not self._years_text
+                           else i18n.tr(phase_scope_text.YEARS))
 
     def set_target(self, target: float | None) -> None:
         self.chart.set_target(target)
 
     def attribution(self) -> dict[str, Any] | None:
+        """The run's whole attribution, whatever phases are on the page."""
         return self._attribution
 
     def periods(self) -> dict[str, Any] | None:

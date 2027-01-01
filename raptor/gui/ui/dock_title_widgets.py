@@ -1,17 +1,18 @@
 """The two custom widgets the dock chrome swaps in for Qt's own title bar.
 
 `_DockTitleBar` is the live title bar (it also carries the drag-to-float gesture);
-`_DockStub` is the rotated strip a closed side dock collapses to. Both are plain
-widgets that call back into the main window, so they live apart from the mixin that
-decides when to use them (`dock_chrome.DockSlotChrome`).
+`_DockStrip` is the narrow strip a side dock collapses to. Both are plain
+widgets that call back into the main window, so they live apart from the class that
+decides when to use them (`dock_chrome.PanelChrome`).
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import QApplication, QDockWidget, QWidget
+from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, QSize, Qt, QTimer
+from PySide6.QtGui import QColor, QFontMetrics, QPainter
+from PySide6.QtWidgets import QApplication, QDockWidget, QToolTip, QWidget
 
-from raptor.gui.resources.design_tokens import active_colour
+from raptor.gui.i18n import tr
+from raptor.gui.resources.design_tokens import active_colour, px
 
 
 class _DockTitleBar(QWidget):
@@ -165,43 +166,192 @@ class _DockTitleBar(QWidget):
         return super().event(event)
 
 
-class _DockStub(QWidget):
-    """Vertical 'closed dock' stub: a ~24px strip in the dock's old slot
-    showing the dock's name rotated to read facing the user. Clicking
-    it restores the dock."""
+class _DockStrip(QWidget):
+    """A collapsed side dock: one narrow strip naming the panels in it.
 
-    clicked = Signal()
+    Every panel in the dock carries a strip and Qt shows the front one, so
+    each draws the same list. A click on a name opens the dock with that
+    panel in front; a click anywhere else opens it as it was. From the
+    keyboard: Tab to the strip, the arrow keys to a name, Enter to open."""
 
-    def __init__(self, text: str, angle: float, parent=None):
-        super().__init__(parent)
-        self._text = text
-        self._angle = angle
-        self.setToolTip(f"{text} — click to restore this panel")
+    #: Strip width and the space around each name, unscaled px.
+    THICKNESS, PAD, ICON = 26, 12, 16
+
+    def __init__(self, dock: QDockWidget, window):
+        super().__init__()
+        self._dock = dock
+        self._window = window
+        self._hover: QDockWidget | None = None
+        #: The name the keyboard is on, while the strip has the focus.
+        self._current: QDockWidget | None = None
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setFixedWidth(self.thickness())
+        self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-    def set_edge(self, edge: str) -> None:
-        """Re-orient the stub when its dock moves between left and right."""
-        self._angle = -90.0 if edge == "left" else 90.0
-        self.update()
+    @classmethod
+    def thickness(cls) -> int:
+        return int(px(cls.THICKNESS))
+
+    def edge(self) -> str:
+        return self._window._panel_edge(self._dock)
+
+    def segments(self) -> list[tuple[QDockWidget, QRect]]:
+        """Each shown panel and the part of the strip that opens it, top
+        down. Too many for the height share what there is."""
+        panels = self._window._dock_panels(self.edge(), shown=True)
+        fm = self._bold_metrics()
+        top = self.thickness()                  # the arrow's square
+        pad, icon = int(px(self.PAD)), int(px(self.ICON))
+        want = [fm.horizontalAdvance(d.windowTitle()) + icon + 2 * pad
+                for d in panels]
+        room = self.height() - top
+        if want and sum(want) > room:
+            want = [max(0, room // len(want))] * len(want)
+        out = []
+        for dock, length in zip(panels, want):
+            out.append((dock, QRect(0, top, self.width(), length)))
+            top += length
+        return out
+
+    def panel_at(self, pos: QPoint) -> QDockWidget | None:
+        return next((d for d, r in self.segments() if r.contains(pos)), None)
+
+    def _bold_metrics(self) -> QFontMetrics:
+        # The application font's size: it carries the interface scale.
+        font = self.font()
+        font.setBold(True)
+        return QFontMetrics(font)
 
     def mousePressEvent(self, event) -> None:
-        self.clicked.emit()
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+        event.accept()
+        self._open(self.panel_at(event.position().toPoint()))
+
+    def _open(self, panel: QDockWidget | None) -> None:
+        """Open the dock, with `panel` in front if one is named."""
+        edge = self.edge()
+        # Later: opening the dock takes this strip out of it.
+        QTimer.singleShot(0, self._window, lambda: (
+            self._window._show_panel(panel) if panel is not None
+            else self._window._set_dock_collapsed(edge, False)))
+
+    def describe(self) -> None:
+        """Tell a screen reader what the strip is and what is on it."""
+        names = [d.windowTitle() for d, _r in self.segments()]
+        self.setAccessibleName(
+            tr("Left dock, collapsed: {panels}").format(
+                panels=", ".join(names)) if self.edge() == "left" else
+            tr("Right dock, collapsed: {panels}").format(
+                panels=", ".join(names)))
+        if self._current is not None:
+            self.setAccessibleDescription(
+                tr("Show {panel}").format(panel=self._current.windowTitle()))
+
+    def focusInEvent(self, event) -> None:
+        self._current = self._dock          # the one that was in front
+        self.describe()
+        self.update()
+        super().focusInEvent(event)
+
+    def focusOutEvent(self, event) -> None:
+        self._current = None
+        self.update()
+        super().focusOutEvent(event)
+
+    def keyPressEvent(self, event) -> None:
+        panels = [d for d, _r in self.segments()]
+        step = {Qt.Key.Key_Down: 1, Qt.Key.Key_Up: -1}.get(event.key())
+        if step is not None and panels:
+            at = panels.index(self._current) if self._current in panels else 0
+            self._current = panels[(at + step) % len(panels)]
+            self.describe()
+            self.update()
+        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter,
+                             Qt.Key.Key_Space):
+            self._open(self._current)
+        else:
+            super().keyPressEvent(event)
+            return
+        event.accept()
+
+    def mouseMoveEvent(self, event) -> None:
+        hover = self.panel_at(event.position().toPoint())
+        if hover is not self._hover:
+            self._hover = hover
+            self.update()
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._hover = None
+        self.update()
+        super().leaveEvent(event)
+
+    def event(self, event) -> bool:
+        if event.type() == QEvent.Type.ToolTip:
+            panel = self.panel_at(event.pos())
+            QToolTip.showText(
+                event.globalPos(),
+                tr("Show {panel}").format(panel=panel.windowTitle())
+                if panel is not None else
+                tr("Expand the left dock") if self.edge() == "left" else
+                tr("Expand the right dock"), self)
+            return True
+        return super().event(event)
 
     def paintEvent(self, event) -> None:
         c = active_colour()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor(c["group_header"]))
+        left = self.edge() == "left"
+        p.setPen(QColor(c["border"]))
+        x = self.width() - 1 if left else 0
+        p.drawLine(x, 0, x, self.height())
         p.setPen(QColor(c["text"]))
-        f = self.font()
-        f.setBold(True)
-        # Keep the application font's size: it carries the interface scale
-        # and the OS font, unlike a hard-coded point size.
-        p.setFont(f)
-        p.translate(self.width() / 2, self.height() / 2)
-        p.rotate(self._angle)
-        fm = p.fontMetrics()
-        p.drawText(QRectF(-fm.horizontalAdvance(self._text) / 2, -fm.height() / 2,
-                          fm.horizontalAdvance(self._text), fm.height()),
-                   Qt.AlignmentFlag.AlignCenter, self._text)
+        side = self.thickness()
+        p.drawText(QRectF(0, 0, side, side), Qt.AlignmentFlag.AlignCenter,
+                   "▸" if left else "◂")
+        font = self.font()
+        font.setBold(True)
+        p.setFont(font)
+        pad, icon = int(px(self.PAD)), int(px(self.ICON))
+        for dock, rect in self.segments():
+            if dock is self._hover:
+                p.fillRect(rect.adjusted(1, 0, -1, 0), QColor(c["border"]))
+            p.setPen(QColor(c["border"]))
+            p.drawLine(rect.left() + 4, rect.top(), rect.right() - 4, rect.top())
+            if dock is self._dock:
+                # The panel that was in front, marked as the front tab is.
+                width = 3
+                p.fillRect(rect.right() - width if left else rect.left() + 1,
+                           rect.top() + 1, width, rect.height() - 1,
+                           QColor(c["accent"]))
+            if dock is self._current:
+                p.setPen(QColor(c["accent"]))
+                p.drawRect(rect.adjusted(2, 2, -3, -2))
+            p.save()
+            # Read upwards on the left, downwards on the right, so the tops
+            # of the letters face the canvas's outside edge on both.
+            if left:
+                p.translate(rect.left(), rect.bottom() + 1)
+                p.rotate(-90)
+            else:
+                p.translate(rect.right() + 1, rect.top())
+                p.rotate(90)
+            length, depth = rect.height(), rect.width()
+            size = min(icon, depth - 4)
+            dock.windowIcon().paint(
+                p, QRect(pad // 2, (depth - size) // 2, size, size))
+            p.setPen(QColor(c["text"]))
+            text = QRect(pad // 2 + size + 6, 0,
+                         length - size - 6 - pad, depth)
+            p.drawText(text, Qt.AlignmentFlag.AlignVCenter
+                       | Qt.AlignmentFlag.AlignLeft,
+                       p.fontMetrics().elidedText(
+                           dock.windowTitle(), Qt.TextElideMode.ElideRight,
+                           text.width()))
+            p.restore()
         p.end()

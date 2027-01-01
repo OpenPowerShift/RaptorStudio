@@ -120,6 +120,10 @@ LIGHT_COLOUR = {
     "maintenance": APPENDIX_D_STATE_COLOURS["maintenance"],
     "idle": APPENDIX_D_STATE_COLOURS["idle"],
     "relationship": "#7454A6",
+    # The outline round the element a table row names. To a colour-blind
+    # reader it can look like a state colour: the frame's heavy corners
+    # tell it apart.
+    "highlight": "#B0127B",
     "failed": APPENDIX_D_STATE_COLOURS["repairing"],
     # Traffic-light colours for the RESULTS health bar specifically --
     # deliberate exception to the Appendix D rule: Green/Yellow/Red
@@ -168,6 +172,7 @@ DARK_COLOUR = {
     # tests/unit/test_theme_audit.py holds every coloured token used as
     # text to 4.5:1 on each panel background.
     "relationship": "#9F83CD",
+    "highlight": "#FF7AD1",
     "failed": APPENDIX_D_STATE_COLOURS["repairing"],
     # Same traffic-light exception in dark.
     "result_green": "#34A873",
@@ -214,6 +219,7 @@ HIGH_CONTRAST_LIGHT = {
     "maintenance": "#8A4B00",
     "idle": "#5B2F1A",
     "relationship": "#5B3B8C",
+    "highlight": "#99005F",
     "failed": "#8B0000",
     "result_green": "#166B4A",
     "result_yellow": "#8A5E00",
@@ -248,6 +254,7 @@ HIGH_CONTRAST_DARK = {
     "idle": "#D9A066",
     # The normal dark relationship purple is only 3.3:1 on black.
     "relationship": "#C4A9F0",
+    "highlight": "#FF8FDA",
     "failed": "#FF7777",
     "result_green": "#34A873",
     "result_yellow": "#E6A91A",
@@ -893,6 +900,24 @@ def _build_stylesheet(c: dict) -> str:
     QMenu::item:selected {{
         background: {c['selection_bg']};
         color: {c['selection_text']};
+    }}
+    /* A dock's checklist (View > Panels): room for a square tick box, and
+       panels that cannot be opened now read as unavailable. */
+    #DockMenu::item {{
+        padding: {px(5)}px {px(20)}px {px(5)}px {px(32)}px;
+    }}
+    #DockMenu::item:disabled {{
+        color: {c['muted']};
+    }}
+    #DockMenu::separator {{
+        height: 1px;
+        margin: {px(3)}px 0;
+        background: {c['border']};
+    }}
+    #DockMenu::indicator {{
+        width: {px(16)}px;
+        height: {px(16)}px;
+        left: {px(9)}px;
     }}
     /* Groups are divided by a hairline, not boxed: a full frame round
        every group made the ribbon read as a form. */
