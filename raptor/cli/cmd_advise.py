@@ -161,6 +161,12 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
     e.add_argument("--y-floor", metavar="F", type=float, default=None,
                    help="lower limit of an availability chart over time, "
                         "0 to 1 (default: fitted to the data)")
+    e.add_argument("--scope", choices=("all", "mission", "non-mission"), default="all",
+                   help="count all phases, or the mission or non-mission "
+                        "phases alone, in the drivers and the chart (a phased "
+                        "model with both kinds; default all). The Story, the "
+                        "report, the yearly figures and the target always cover "
+                        "all phases")
     e.add_argument("--hierarchy", metavar="NAME|ID", default=None,
                    help="scope an element chart to one hierarchy (name, id or "
                         "path like 'Intake > Pump house')")
@@ -373,6 +379,7 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
                        "holds the run", X.USAGE)
     with workspace_for(args.workspace) as ws:
         mid = open_model(ws, args.model)
+        _check_scope(ws.get(mid).rbd, args.scope, chart_name)
         from raptor.cli.runopts import apply_run_options
         apply_run_options(ws, mid, args)
         if not targets:
@@ -409,9 +416,9 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
             # the batch stopped before the replay: the Story of the runs that
             # finished still says what it can, and that it stopped early
             if args.story or args.target:
-                from raptor.api.insight.story import from_run, text_lines
-                print("\n".join(text_lines(from_run(ws, result.run_id,
-                                                      requirements=targets))))
+                from raptor.api.insight.story import from_run
+                _print_story(from_run(ws, result.run_id, requirements=targets),
+                             args.scope)
                 print(f"raptor: {exc}", file=sys.stderr)
                 return X.TIMEOUT
             raise CliError(str(exc), X.RUNTIME) from exc
@@ -431,7 +438,8 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
                            hierarchy=args.hierarchy,
                            hierarchies=(_split_csv(args.hierarchies)
                                         if args.hierarchies else None),
-                           compare_to=args.compare_to, depth=args.depth)
+                           compare_to=args.compare_to, depth=args.depth,
+                           phase_scope=args.scope)
         yearly = None
         if args.yearly or args.year_length is not None or args.below is not None:
             try:
@@ -440,8 +448,22 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
             except ValueError as exc:
                 raise CliError(str(exc), X.USAGE) from exc
         _write_pages(ws, mid, result.run_id, targets, args)
-    _explain_output(attribution, story, yearly, chart, args)
+    _explain_output(drivers.scoped(attribution, args.scope), story, yearly,
+                    chart, args)
     return X.OK
+
+
+def _check_scope(rbd: Any, scope: str, chart_name: str | None) -> None:
+    """Refuse a `--scope` the model or the chart cannot give, before the run."""
+    if scope == "all":
+        return
+    from raptor.api.insight.attribution import model_phases
+    from raptor.api.insight.charts import CHARTS, phase_scope_refusal
+    from raptor.api.phase_scope import NOT_SPLIT
+    if len({bool(phase["mission"]) for phase in model_phases(rbd) or ()}) < 2:
+        raise CliError(f"--scope {scope} {NOT_SPLIT}", X.USAGE)
+    if chart_name in CHARTS and (refusal := phase_scope_refusal(chart_name, scope)):
+        raise CliError(refusal, X.USAGE)
 
 
 def _write_pages(ws: Any, mid: str, run_id: str, targets: list[dict],
@@ -480,21 +502,41 @@ def _write_report(ws: Any, run_id: str, args: Any) -> None:
     print(f"report: {args.report}", file=sys.stderr)
 
 
+def _print_story(story: Any, scope: str) -> None:
+    from raptor.api.insight.story import text_lines
+    if scope != "all":
+        print("The Story, over all phases:\n")
+    print("\n".join(text_lines(story)))
+
+
+def _explain_json(attribution: dict, story: Any, yearly: Any,
+                  chart: Any, args: Any) -> dict:
+    attribution = {**attribution}
+    # the other views are asked for with --scope
+    attribution.pop("scopes", None)
+    attribution["elements"] = attribution["elements"][:max(0, args.top)]
+    if yearly is not None:
+        attribution["periods"] = yearly
+    if story is not None:
+        attribution["story"] = story.to_dict()
+    if args.scope != "all":
+        # neither follows --scope
+        for key in ("story", "periods"):
+            if key in attribution:
+                attribution[key] = {**attribution[key],
+                                    "phase_scope": {"scope": "all"}}
+    if chart is not None:
+        attribution["chart"] = chart.to_dict()
+    return attribution
+
+
 def _explain_output(attribution: dict, story: Any, yearly: Any,
                     chart: Any, args: Any) -> None:
     if args.format == "json":
-        attribution["elements"] = attribution["elements"][:max(0, args.top)]
-        if yearly is not None:
-            attribution["periods"] = yearly
-        if story is not None:
-            attribution["story"] = story.to_dict()
-        if chart is not None:
-            attribution["chart"] = chart.to_dict()
-        emit_json(attribution, None)
+        emit_json(_explain_json(attribution, story, yearly, chart, args), None)
         return
     if story is not None:
-        from raptor.api.insight.story import text_lines as story_lines
-        print("\n".join(story_lines(story)))
+        _print_story(story, args.scope)
         print()
     from raptor.api.insight import drivers
     if chart is None or yearly is not None:
@@ -502,6 +544,8 @@ def _explain_output(attribution: dict, story: Any, yearly: Any,
         # the drivers report
         print("\n".join(drivers.text_lines(attribution, args.top)))
     if yearly is not None:
+        if args.scope != "all":
+            print("\nPeriod by period, over all phases:")
         print("\n" + "\n".join(drivers.period_lines(yearly)))
     if chart is not None:
         _print_chart(chart, args)
@@ -576,7 +620,8 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
                depth: int | None = None,
                fold: str | None = None,
                by_hierarchy: bool = True,
-               show_delivered: bool = True) -> Any:
+               show_delivered: bool = True,
+               phase_scope: str = "all") -> Any:
     """Build the requested chart from a finished run, or None; with
     `min_share` or `fold`, its small items folded into one
     (`charts.fold_small`).  Without `target` or `capacity_target`, the
@@ -613,7 +658,8 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
     baseline = None
     if compare_to:
         try:
-            baseline = drivers.read(ws, compare_to).get("hierarchies")
+            # the whole of it, for a chart over one kind of phase to cut
+            baseline = drivers.read(ws, compare_to)
         except Exception as exc:  # noqa: BLE001 - a CLI error, not a traceback
             raise CliError(f"cannot read baseline run {compare_to}: {exc}",
                            X.USAGE) from exc
@@ -643,6 +689,7 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
                                                if compare_to else None),
                                depth=depth, by_hierarchy=by_hierarchy,
                                show_delivered=show_delivered,
+                               phase_scope=phase_scope,
                                **over_time), **folding)
     except ValueError as exc:
         raise CliError(str(exc), X.USAGE) from exc

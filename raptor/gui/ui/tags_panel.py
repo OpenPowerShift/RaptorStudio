@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 
 from raptor.core import tags as T
 from raptor.gui import i18n
+from raptor.gui.ui.row_highlight import RowShows
 
 _COLOUR_NAMES = {
     "#2F80ED": "Blue", "#27AE60": "Green", "#9B51E0": "Purple",
@@ -149,8 +150,11 @@ class TagsPanel(QWidget):
 
     #: `((tags, tag_info), undo text)`: one whole new state, one undo step.
     edit_requested = Signal(object, str)
-    #: `(kind, id)` of a table row that was double-clicked.
+    #: `(kind, id)` of a table row that was double-clicked, or whose menu's
+    #: *Go to element* was chosen.
     locate_requested = Signal(str, int)
+    #: `(kind, id)` of a row clicked or moved to: show it on the canvas.
+    row_shown = Signal(str, int)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -272,8 +276,8 @@ class TagsPanel(QWidget):
             ["Name", "Kind", "ID", "Level"])
         self._table.setAccessibleName("Elements with this tag")
         self._table.setToolTip(
-            "Click a heading to sort. Double-click an element to find it "
-            "on the canvas.")
+            "Click a heading to sort. Click an element to show it on the "
+            "canvas; double-click to select it.")
         self._table.setEditTriggers(
             QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(
@@ -293,6 +297,9 @@ class TagsPanel(QWidget):
         self._table.setColumnWidth(1, 70)
         self._table.setColumnWidth(2, 40)
         self._table.cellDoubleClicked.connect(self._locate_row)
+        RowShows(self._table, self._row_ref,
+                 lambda ref: self.row_shown.emit(*ref),
+                 lambda ref: self.locate_requested.emit(*ref))
         # Enter finds the current row: a key handled in the table, not an
         # application shortcut (those are all listed in the shortcuts help)
         self._table.installEventFilter(self)
@@ -536,11 +543,16 @@ class TagsPanel(QWidget):
         self._more_label.setText(note)
         self._more_label.setVisible(bool(note))
 
-    def _locate_row(self, row: int, _column: int = 0) -> None:
+    def _row_ref(self, row: int) -> tuple[str, int] | None:
+        """(kind, id) of the element in `row`, or None."""
         item = self._table.item(row, 0) if row >= 0 else None
         parsed = T.parse_ref(item.data(_ROLE)) if item is not None else None
-        if parsed is not None:
-            self.locate_requested.emit(parsed[0], parsed[1])
+        return (parsed[0], parsed[1]) if parsed is not None else None
+
+    def _locate_row(self, row: int, _column: int = 0) -> None:
+        ref = self._row_ref(row)
+        if ref is not None:
+            self.locate_requested.emit(*ref)
 
     # -- edits ------------------------------------------------------------
     def _rename_current(self) -> None:

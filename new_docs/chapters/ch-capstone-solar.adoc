@@ -5,7 +5,8 @@
 you open `models/SolarFarm1.rbds`. A run takes about a minute on 2
 cores; a sweep 3 to 6 minutes.*
 *New ideas: none, but the PM tab has one new box, "Defer PM until a
-non-mission phase occurs". The chapter uses phases, flow, PM, costs, a
+non-mission phase occurs", and the results have one new control,
+"Phases". The chapter uses phases, flow, PM, costs, a
 spare pool, rates, Sweep and What If together.*
 
 === You will learn
@@ -239,23 +240,29 @@ below it, by hand (Step 4).
 
 The card shows about *0.4935*. That is not the answer. *Export* is
 Cut at night, so every kW of the night counts as lost: *Availability*
-is about 0.4997, and *System failures* counts every night. The nights
-are exactly half of the flow-hours, so:
+is about 0.4997, and *System failures* is about 366, one for every
+night. The board asked about the sun's energy, so leave the nights out:
 
-****
-Share of the daylight energy = 2 × 0.4935 = about *0.987*; from *Mean
-flow*, 24,673 kW ÷ 25,000 kW = 98.69 %
+. Above the tabs, set *Phases* to *Mission*. Day is the only *Mission*
+  phase, so every card now counts the daylight alone.
 
-SE = 2 × the SEM of *Mean flow* ÷ 50,000 kW = 2 × 9.6 ÷ 50,000 = 0.0004
-(*Tables → Summary*)
-****
+*Delivered capacity fraction* now shows about *0.987*: the plant
+delivers 98.69 % of the daylight energy. The card's ± 0.0008 is the
+95 % interval, about 2 SE, so the SE is 0.0004. *Availability* is about
+0.9994, and *System failures* about 1 a year: mostly the grid connection,
+not the sunsets.
+
+*Check it by hand.* The nights are exactly half of the hours and
+deliver nothing, so the daylight share is twice the first card:
+2 × 0.4935 = 0.987. *Tables* always covers all phases, and agrees: *Mean
+flow*, 24,673 kW ÷ 25,000 kW = 98.69 %.
 
 Why phases? Faults come day and night alike, but the cleanings all
-fall at night, when they cost nothing. Without the Cut the card reads
-about 0.9865: the run charges the night cleanings as lost energy that
+fall at night, when they cost nothing. Without the Cut the first card
+reads about 0.9865: the run charges the night cleanings as lost energy that
 the sun never gave.
 
-*Check it by hand.* For each part: the share of its time down, MTTR ÷
+*Check the loss by hand.* For each part: the share of its time down, MTTR ÷
 (MTTF + MTTR), times the share of the plant that it carries.
 
 [cols="5,4,2",options="header"]
@@ -287,7 +294,7 @@ dust below the alarm, 1.4 % at 14 days, the plant delivers about
 *97.3 %* of the sun's energy.
 
 *How sure?* The SE is 0.04 %. The *St. dev.* of *Mean flow* is about
-96 kW, 0.0019 of 50,000; doubled, a single year is about ± 0.4 % from
+96 kW, 0.0019 of 50,000; doubled for the daylight, a single year is about ± 0.4 % from
 the mean. That leaves out rare large events: a station transformer
 costs 0.8 % of a year, the main transformer 75 % (Step 5). The data are
 less sure still: a 72-hour technician would lose 0.3 % more.
@@ -307,7 +314,8 @@ First, the maker's faster service.
 .The maker's response time against the delivered fraction
 image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots the delivered capacity fraction with its shaded band: it falls steadily from left to right, through the current value at 48 hours"]
 
-Double each delivered fraction:
+A sweep covers all phases, nights included, so double each delivered
+fraction:
 
 [cols="4,3,3,3",options="header"]
 |===
@@ -325,9 +333,9 @@ By hand each hour costs 10 faults × 10 % ÷ 8,760 h = 0.0113 % (sweep
 Now the string plant.
 
 . Select *File → Open* and open `models/SolarFarmString.rbds`.
-. Press kbd:[F5].
+. Press kbd:[F5], and set *Phases* to *Mission* again.
 
-The delivered fraction is about 0.4970: *99.40 %* of the daylight
+The delivered fraction is about 0.9940: *99.40 %* of the daylight
 energy (SE 0.03 %). That is 0.71 % more than central inverters with the
 standard service, about *$37,100 a year*, 14 times the SE of the
 difference (0.05 %): not noise.
@@ -433,9 +441,11 @@ and it removes the event that could break the project.
 
 ==== Step 6: if your numbers differ
 
-* *About 0.4935 on the card:* your model agrees.
+With *Phases* on *All phases*, the card shows:
+
+* *About 0.4935 (0.987 on Mission):* your model agrees.
 * *About 0.9865:* *Export* is not Cut at night.
-* *About 0.4932 (98.65 %):* *Defer PM until a non-mission phase
+* *About 0.4932 (0.9865 on Mission):* *Defer PM until a non-mission phase
   occurs* is not ticked.
 * *A Grand total in the millions:* a cost field other than the Soil
   block's two is not 0, or *System red cost* or *Cost of lost flow* is
@@ -483,8 +493,8 @@ ____
 
 === Check your understanding
 
-. Why is the delivered fraction on the card about half of the answer?
-  Why is the doubling exact here?
+. With *Phases* on *All phases*, why is the delivered fraction about
+  half of the answer? Why is the doubling exact here?
 . The dust block is a Weibull with shape 2.5. What would a cleaning PM
   do if it were exponential with the same mean?
 . *By hand, then in the tool:* if the crews cleaned at any hour, how
@@ -500,7 +510,8 @@ ____
 ====
 . *The night is Cut.* The nights are exactly half of the hours of the
   run, and they lose all the flow whatever fails, so daylight = 2 × the
-  card.
+  card. Where the phases are not equal, only *Phases* on *Mission* gives
+  the answer.
 . *Nothing useful.* An exponential dust block has no build-up: the
   cleanings would only add their cost; they would prevent no alarms
   (<<ch-pm>>).
@@ -534,15 +545,16 @@ raptor whatif models/SolarFarm1.rbds -j 2 --name "Weekly cleaning" \
     --change rate:Clean_interval=168
 ----
 
-The first line gives a *Capacity_Weighted_Availability* of 0.493465.
+The first line gives a *Capacity_Weighted_Availability* of 0.493465,
+over all phases.
 ====
 
 === What you learned
 
 * A description becomes a model one sentence at a time: a share of
   flow, a phase cell, a PM, a rate.
-* A Cut phase says when a fault costs nothing; here the card doubles
-  to the daylight answer.
+* A Cut phase says when a fault costs nothing; *Phases* on *Mission*
+  then reads the results of the hours that count.
 * A two-state block stands for a gradual loss only past a threshold;
   the rest comes from measurements, by hand.
 
@@ -559,13 +571,17 @@ when you need them.
 Hand checks and sources (registry rows "ch-capstone-solar: ..." in
 new_docs/tools/check_numbers.py; the file's 100 trials on 2 cores, -j 2;
 any count above 1 gives the same numbers). Daylight = 2 x CWA =
-Mean_Flow / 25,000; $52,560 per 1 %.
+Mean_Flow / 25,000 = the card with Phases on Mission (registry metric
+Mission_capacity_weighted_availability); $52,560 per 1 %.
 
 SolarFarm1 (feeders rated 25,000 kW, Unrestricted flow off on their
 buses; 5 combiner boxes of 1,000 kW a station):
   today        Mean_Flow 24673.3 (SEM 9.64, SD 96.4), CWA 0.493465,
                98.69 %, SE 2 x 9.64 / 50,000 = 0.039 %; SD x 2 / 50,000
                = 0.39 %; Availability 0.499692; Grand_Total 259,385;
+               Mission: CWA 0.986930 (SE 0.000386, x 1.984 = 0.00076),
+               Availability 0.999385, 0.97 system failures a run
+               (all phases 365.74);
                Component_PMs 188.41 (CLI, not gated) -> washes (259,385 -
                150,728) / 1,500 = 72.4
   response     12 h 24764.2 (0.495284, 99.06 %, +0.364 %, SE 0.051 % =

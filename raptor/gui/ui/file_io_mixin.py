@@ -15,11 +15,12 @@ import re
 from pathlib import Path
 from PySide6.QtCore import (Qt, QTimer)
 from PySide6.QtWidgets import (
-    QApplication, QFileDialog,
+    QAbstractSpinBox, QApplication, QFileDialog, QLineEdit,
 )
 
 from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.ui import settings
+from raptor.gui.ui.row_highlight import edited_table
 from raptor.core import run_experiment
 from raptor.core.fileio.rbd import save_rbd, RbdFile
 from raptor.core.fileio import rbds as rbds_io
@@ -91,6 +92,7 @@ class FileIoMixin(_Base):
         def _bump_model_revision(self) -> None: ...
         _busy_dialog: Any  # really PySide6.QtWidgets.QProgressDialog | None
         def _cancel_pending_block_selection(self) -> None: ...
+        def _settle_edit_questions(self) -> None: ...
         def _confirm_discard_unsaved(self, *, closing: bool = ...,
                                      on_close: bool = ...) -> bool: ...
         def _screen_results_size(self, suffix: str | None = ...
@@ -211,6 +213,39 @@ class FileIoMixin(_Base):
                 dlg.selectNameFilter("Classic RAPTOR (*.rbd)")
         return dlg
 
+    def _commit_open_edits(self) -> bool:
+        """Take in what is still being typed, before the model is saved or
+        asked about unsaved changes: neither takes the focus away, which is
+        what commits a table cell or a field.
+
+        False when the value was refused, so that a close can stop and let
+        the user correct it."""
+        stack = self._diagram_dock.view._stack
+        refusals = getattr(stack, "refusals", 0)
+        invalid: list[str] = []
+        signals = (self._inspector.validation_failed,
+                   self._data_tables.validation_failed)
+        for signal in signals:
+            signal.connect(invalid.append)
+        try:
+            self._commit_typed_value()
+        finally:
+            for signal in signals:
+                signal.disconnect(invalid.append)
+        return not invalid and getattr(stack, "refusals", 0) == refusals
+
+    def _commit_typed_value(self) -> None:
+        focus = QApplication.focusWidget()
+        table = edited_table(focus)
+        if table is not None:
+            table.setFocus()                 # commits and closes the editor
+        elif isinstance(focus, (QLineEdit, QAbstractSpinBox)):
+            focus.clearFocus()
+            focus.setFocus()
+        # Before the comment, which would be a step on top of the edit.
+        self._settle_edit_questions()
+        self._inspector.flush_pending_comment()
+
     def _close_current_file(self):
         """File ▸ Close (save prompt). With another model window open,
         this window closes and the most recently used other one comes
@@ -218,10 +253,10 @@ class FileIoMixin(_Base):
         (the start page)."""
         if self._refuse_during_run("close the model"):
             return
-        # The discard prompt must see the comment draft as part of the
+        # The discard prompt must see what is being typed as part of the
         # model; otherwise Cancel/Don't Save loses/writes it too late.
-        self._inspector.flush_pending_comment()
-        if not self._confirm_discard_unsaved(closing=True, on_close=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True, on_close=True):
             return
         from raptor.gui import open_models
         target = open_models.most_recent_other(self)
@@ -338,8 +373,8 @@ class FileIoMixin(_Base):
             return
         if self._refuse_during_run("create a new model"):
             return
-        self._inspector.flush_pending_comment()
-        if not self._confirm_discard_unsaved(closing=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True):
             return
         # A new model is seeded from the Preferences dialog's "Advanced"
         # section -- the time unit AND the starting experiment profile -- so
@@ -682,8 +717,8 @@ class FileIoMixin(_Base):
             "Availability Workbench projects (*.awb);;All files (*)")
         if not path:
             return
-        self._inspector.flush_pending_comment()
-        if not self._confirm_discard_unsaved(closing=True):
+        if not self._commit_open_edits() \
+                or not self._confirm_discard_unsaved(closing=True):
             return
         from raptor.core.fileio.awb import import_awb
         try:
@@ -768,9 +803,9 @@ class FileIoMixin(_Base):
                 "saved. Copy "
                 "the file outside the app if you need an editable copy.")
             return False
-        # A comment draft typed within the debounce window is part of
+        # A value or comment still being typed is part of
         # what the user is saving; commit it before the write-back.
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         self._diagram_dock.view.write_back_to_rbd(self._rbd)
         # Resync annotation geometry/text/props (and deletions --
         # delete_selected_annotations reassigns view.annotations to a
@@ -1338,7 +1373,7 @@ class FileIoMixin(_Base):
         """The working state for the history dialog's Current row: the open
         model as Save would write it, and the run its archive would carry."""
         from raptor.gui.ui.history_dialog import CurrentState
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         self._diagram_dock.view.write_back_to_rbd(self._rbd)
         self._diagram_dock.view.write_back_annotations()
         results = self._results
@@ -1819,6 +1854,7 @@ class FileIoMixin(_Base):
             # New, never-saved model: Save means "choose a location".
             return bool(self._save_file_as())
         try:
+            self._commit_open_edits()        # before the stamp: it is an edit
             stamp = self._content_stamp()
             if not self._write_model(self._current_file):
                 if getattr(self, "_save_redirected", False):
@@ -1883,6 +1919,7 @@ class FileIoMixin(_Base):
         file's own archive format, else .rbds."""
         if self._rbd is None or getattr(self, "_save_in_progress", False):
             return False
+        self._commit_open_edits()
         dlg = self._make_file_dialog("Save Model As", QFileDialog.AcceptMode.AcceptSave)
         # Save As suggests the open file's own format: docs/RBDS_FORMAT.md
         # says a legacy .rbd "is re-saved as .rbd unless you explicitly

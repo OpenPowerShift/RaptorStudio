@@ -135,6 +135,16 @@ SAMPLES = {
         "Pump causes the largest share (30 %).",
         "12 % da inatividade não foi iniciada por um único elemento. "
         "Pump causa a maior parcela (30 %)."),
+    "No single element is behind the lost capacity: it comes from "
+    "changes no one element started.": (
+        "No single element is behind the lost capacity: it comes from "
+        "changes no one element started.",
+        "Nenhum elemento isolado causa a capacidade perdida: ela vem de "
+        "mudanças que nenhum elemento iniciou."),
+    "No capacity was lost in these runs, so there is nothing to show.": (
+        "No capacity was lost in these runs, so there is nothing to show.",
+        "Nenhuma capacidade foi perdida nestas execuções, então não há o "
+        "que mostrar."),
     "No single element is behind the downtime.": (
         "No single element is behind the downtime.",
         "Nenhum elemento isolado é responsável pela inatividade."),

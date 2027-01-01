@@ -133,6 +133,7 @@ complete -c raptor -n '__fish_seen_subcommand_from explain' -l report
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l report-include
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l runs
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l sankey
+complete -c raptor -n '__fish_seen_subcommand_from explain' -l scope
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l seed
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l story
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l target

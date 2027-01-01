@@ -123,6 +123,10 @@ class TimedStat:
     def observed_maximum(self) -> float:
         return self.value if self.maximum == -math.inf else self.maximum
 
+    def area_at(self, sim_time: float) -> float:
+        """The held value times time, from the reset up to `sim_time`."""
+        return self._area + self.value * max(sim_time - self._epoch, 0.0)
+
     def mean_at(self, end_time: float) -> float:
         span = max(end_time - self.start_time, 0.0)
         if span <= 0.0:

@@ -3443,12 +3443,16 @@ fractions). A phased model also gets `phases`, in phase order: time spent, syste
 time, interval availability, share of all downtime, the top starting
 elements and the cause split of that phase's time.
 
-`scope="mission"` (a phased model with a non-mission phase) counts the
-mission phases only: `elements`, `causes`, `system` and the caption
-leave out the time in non-mission phases, `phase_scope` names the
-phases left out and their share of all downtime (`excluded_share`), and
-`sequences`, `outage_durations`, `hierarchies` and `capacity` are
-dropped (they are not split by phase). Default `all`.
+`scope` (a phased model with mission and non-mission phases) is `all`
+(default), `mission` or `non-mission`: every figure then counts those
+phases only. An outage is counted in the phase it starts in and its time
+in the phases it lasts through, so the two scopes add up to `all`.
+`phase_scope` gives `phases` and `excluded` (the phase names),
+`excluded_share` (the share of all downtime left out), `availability`
+in these phases, `ran_on_share` (the part of the length of the outages
+that began here spent in the other kind of phase) and `carried_share`
+(the share of this scope's downtime in outages that began in the other
+kind of phase).
 
 When the top driver was mostly still down when its runs ended, the
 caption says why when the run's model is open (its spare pool ran out,
@@ -3470,13 +3474,14 @@ replays the event log.
 | --- | --- | --- | --- | --- |
 | `detail` | string | no | `summary` | `summary`, `full` |
 | `run_id` | string | yes | — | — |
-| `scope` | string | no | `all` | `all`, `mission` |
+| `scope` | string | no | `all` | `all`, `mission`, `non-mission` |
 | `top` | integer | no | `10` | — |
 
 Parameter notes:
 
 - `detail` — `detail` is `summary` by default: each statistic is {mean, sem, n}, numbers have six significant figures, and `sequences` and the capacity `elements` stop at `top` like the elements do.
 - `run_id` — Id of a finished run in the workspace, from simulate, start_run/run_status or get_run_results.
+- `scope` — `scope` (a phased model with mission and non-mission phases) is `all` (default), `mission` or `non-mission`: every figure then counts those phases only.
 - `top` — `detail` is `summary` by default: each statistic is {mean, sem, n}, numbers have six significant figures, and `sequences` and the capacity `elements` stop at `top` like the elements do.
 
 **Returns**
@@ -3813,11 +3818,11 @@ straight from the lost flow to its causes (no hierarchy roll-up
 needed), and `show_delivered=False` leaves out the delivered branch so
 a small loss fills the figure.
 
-`scope="mission"` draws `downtime-pareto`, `downtime-waterfall`,
-`frequency-duration` or `downtime-treemap` over the mission phases only
-(a phased model with a non-mission phase); the caption names the phases
-left out and their share of all downtime. Other charts refuse it
-(outage paths and the hierarchy roll-up are not split by phase).
+`scope="mission"` or `"non-mission"` draws a chart over those phases only
+(a phased model with both kinds); the caption names the phases left out
+and their share of all downtime. It works on the run-to-run charts, the
+downtime, outage, lost-capacity and hierarchy charts. Charts along the
+clock or by year, component failures, cost and importance refuse it.
 
 When the run's model has been edited since the run, the result says so
 (`stale: true` and a `stale_warning`).
@@ -3839,7 +3844,7 @@ When the run's model has been edited since the run, the result says so
 | `render_svg` | boolean | no | `false` | — |
 | `run` | integer | no | `1` | — |
 | `run_id` | string | yes | — | — |
-| `scope` | string | no | `all` | `all`, `mission` |
+| `scope` | string | no | `all` | `all`, `mission`, `non-mission` |
 | `show_delivered` | boolean | no | `true` | — |
 | `target` | number \| null | no | `null` | — |
 | `y_floor` | number \| null | no | `null` | — |

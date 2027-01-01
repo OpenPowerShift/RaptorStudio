@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from collections.abc import Callable
+from functools import partial
 from typing import Any, cast
 
 from raptor.gui.widgets.number_columns import SortHeader, align_editor, align_number_columns
@@ -61,6 +62,7 @@ from raptor.gui.ui.data_tables_common import (  # noqa: F401  (names tests and c
     _WholeModel,
 )
 from raptor.gui.ui.data_tables_keyed_mixin import DataTablesKeyedMixin
+from raptor.gui.ui.row_highlight import RowShows, add_go_action
 from raptor.gui.ui.data_tables_costs_mixin import DataTablesCostsMixin
 from raptor.gui.ui.data_tables_sparing_mixin import DataTablesSparingMixin
 from raptor.gui.ui.data_tables_edit_mixin import DataTablesEditMixin
@@ -95,14 +97,14 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
                      DataTablesCostsMixin, DataTablesKeyedMixin, QWidget):
     #: Emitted after ANY committed edit so MainWindow can mark dirty.
     model_edited = Signal()
-    #: Right-click "Go to element" on a Blocks/Costs/Nodes row -- (kind,
-    #: name).
-    #: Same shape as results.py's element_clicked; MainWindow wires both
-    #: to the one DiagramView.locate_element-backed handler.
-    element_locate_requested = Signal(str, str)
-    #: The same, by id and kind: used in Whole model, where two levels can
-    #: hold elements of one name.
+    #: (kind, id) -- select this row's element on the canvas: a click on a
+    #: row of the open level, moving to it with the keyboard, or *Go to
+    #: element* in any row's menu. By id, because two elements can have one
+    #: name.
     element_locate_id_requested = Signal(str, int)
+    #: (kind, id) -- show this row's element on the canvas without selecting
+    #: it: the row, in Whole model, is of a level that is not open.
+    row_shown = Signal(str, int)
     #: A line for the window's status bar ("Set ... on 12 rows").
     status_message = Signal(str)
     #: A committed cell failed distribution-parameter validation and was
@@ -499,14 +501,14 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         self._attach_filters()
         self._tabs.currentChanged.connect(self._on_tab_changed)
 
-        # Click a row -> jump to it on the canvas (entering its hierarchy
-        # level first if needed). Left-click covers the common case; a
-        # right-click menu is also available for users who expect a click
-        # to only select a cell for editing.
+        # A click on a row, or moving to it with the keyboard, selects its
+        # element, so the Inspector follows the row. In Whole model a row
+        # of a level that is not open is only shown (`row_highlight`): the
+        # tables never change the level by themselves.
         from PySide6.QtCore import Qt as _Qt
-        for table, kind in ((self._blocks_table, "block"),
-                            (self._costs_table, "block"),
-                            (self._nodes_table, "node")):
+        for table, kind in self._level_tables():
+            RowShows(table, partial(self._row_ref, table, kind),
+                     lambda ref: self._follow_row(*ref), clicks=False)
             table.setContextMenuPolicy(_Qt.ContextMenuPolicy.CustomContextMenu)
             table.customContextMenuRequested.connect(
                 lambda pos, t=table, k=kind: self._show_row_context_menu(t, k, pos))
@@ -541,7 +543,9 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "Show the blocks, nodes and events of every hierarchy level, "
             "with a Level column. Rows on the open level stay editable; "
             "rows of other levels are read-only unless Edit all levels is "
-            "ticked (or right-click \u25b8 Go to level).")
+            "ticked (or right-click \u25b8 Go to level). A click on a row of "
+            "the open level selects its element; a row of another level only "
+            "shows where its element is.")
         self._whole_box.toggled.connect(self._on_whole_toggled)
         bar.addSpacing(SPACING["md"])
         bar.addWidget(self._whole_box)
@@ -2018,12 +2022,23 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         t.setUpdatesEnabled(True)
 
     def _goto_clicked_row(self, item: QTableWidgetItem, kind: str) -> None:
-        table = item.tableWidget()
-        name_item = table.item(item.row(), 0)
-        if self._whole:
-            return          # a click selects a cell; Go to level is explicit
-        if name_item is not None and name_item.text():
-            self.element_locate_requested.emit(kind, name_item.text())
+        ref = self._row_ref(item.tableWidget(), kind, item.row())
+        if ref is not None:
+            self._follow_row(*ref)
+
+    def _follow_row(self, kind: str, oid: int) -> None:
+        """Select a row's element, or only show it when that would change
+        the level: *Go to level* is explicit."""
+        if self._is_foreign(kind, oid):
+            self.row_shown.emit(kind, oid)
+        else:
+            self.element_locate_id_requested.emit(kind, oid)
+
+    def _row_ref(self, table: QTableWidget, kind: str,
+                 row: int) -> tuple[str, int] | None:
+        """(kind, id) of the element in `row`, or None."""
+        oid = self._row_key(table, row)
+        return (kind, oid) if oid is not None else None
 
     def _show_row_context_menu(self, table: QTableWidget, kind: str, pos) -> None:
         menu = self._row_menu(table, kind, pos)
@@ -2040,19 +2055,18 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         if name_item is None:
             return None
         menu = QMenu(table)
-        oid = self._row_key(table, row)
-        if self._whole and oid is not None:
+        ref = self._row_ref(table, kind, row)
+        if ref is None:
+            return None
+
+        def go(target: tuple[str, int]) -> None:
+            self.element_locate_id_requested.emit(*target)
+
+        action = add_go_action(menu, go, ref)
+        if self._whole:
             level = table.item(row, table.columnCount() - 1)
             where = level.text() if level is not None else "its level"
-            act = menu.addAction(
-                f"Go to level: {where} \u25b8 {name_item.text()}")
-            act.triggered.connect(
-                lambda: self.element_locate_id_requested.emit(kind, oid))
-        else:
-            act = menu.addAction(f"Go to {name_item.text()} on canvas")
-            act.triggered.connect(
-                lambda: self.element_locate_requested.emit(
-                    kind, name_item.text()))
+            action.setText(f"Go to level: {where} \u25b8 {name_item.text()}")
         return menu
 
     @staticmethod

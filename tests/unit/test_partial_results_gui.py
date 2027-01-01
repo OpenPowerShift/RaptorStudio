@@ -440,7 +440,7 @@ def test_partial_year_windows_draw_before_the_batch_ends(qapp):
 def test_the_phases_control_works_on_partials_and_carries_to_the_final(
         qapp, no_throttle, gate):
     """Phasing3 has a non-mission phase: the Phases control shows on the
-    partial charts, Mission only redraws them, and the choice holds when the
+    partial charts, Mission redraws them, and the choice holds when the
     run's final result replaces the partial one (#436)."""
     from raptor.core.fileio.rbd import load_rbd
     from tests.unit.test_driver_pass import REPO
@@ -453,11 +453,12 @@ def test_the_phases_control_works_on_partials_and_carries_to_the_final(
         win._results_dock.show()
         win._start_background_run(RUNS)
         _partial_at(qapp, page, reached, 2)
-        assert page._inputs["attribution"].get("mission") is not None
+        assert page._inputs["attribution"]["scopes"]["mission"]
         assert page.select("downtime-pareto")
         qapp.processEvents()
-        assert not page.phases_box.isHidden() and page.phases_box.isEnabled()
-        page.phases_box.setCurrentIndex(page.phases_box.findData("mission"))
+        bar = win._results._phase_bar
+        assert not bar.isHidden() and bar.buttons["mission"].isEnabled()
+        bar.buttons["mission"].click()
         qapp.processEvents()
         spec = page.selected_spec()
         assert "Mission phases only" in spec.caption
@@ -466,7 +467,7 @@ def test_the_phases_control_works_on_partials_and_carries_to_the_final(
         _finish(win, qapp)
         assert page.partial is None
         assert page._inputs["attribution"]["runs"] == RUNS
-        assert page.phases_box.currentData() == "mission"
+        assert bar.scope() == page.phase_scope() == "mission"
         final = page.selected_spec()
         assert "Mission phases only" in final.caption
         assert "Partial" not in (final.subtitle or "")

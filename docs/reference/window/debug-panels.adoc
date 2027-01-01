@@ -193,6 +193,8 @@ flow, when capacity analysis is on.
 |*Copy selected*, *Copy all* |Copy rows as tab-separated text, with a
 Category column that holds Raptor 7's list name.
 |*Copy summary* |Copies the full status text that *Log* writes.
+|Rows |Click a row, or move to it with the arrow keys, to highlight its
+element on the canvas (see <<rows-on-canvas>>).
 |Context menu |*Go to element* opens the element's hierarchy and selects it.
 |===
 

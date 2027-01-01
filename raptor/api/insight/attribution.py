@@ -51,6 +51,7 @@ from raptor.api.insight.capacity_attribution import (
     CapacityRun, CapacityTracker, aggregate_capacity,
 )
 from raptor.api.insight.outage_holder import SystemPaths, waits_after_delay
+from raptor.core.engine.phase_split import MISSION, NON_MISSION
 
 log = logging.getLogger(__name__)
 
@@ -164,9 +165,10 @@ class TrialAttribution:
     kept: list[Outage] = field(default_factory=list)
     #: Every outage's duration, even past MAX_OUTAGES_KEPT.
     durations: list[float] = field(default_factory=list)
-    #: Every outage's steps, even past MAX_OUTAGES_KEPT.
-    sequence_steps: list[tuple[tuple[tuple[Key, str], ...], int, float]] = field(
-        default_factory=list)
+    #: Every outage's steps, even past MAX_OUTAGES_KEPT: (steps, steps not
+    #: listed, time). A scope's entries also say whether the outage started
+    #: in it (1) or was already going when its phase began (0).
+    sequence_steps: list[tuple[Any, ...]] = field(default_factory=list)
     #: Every outage's [start, end] by the element that started it.
     initiator_intervals: dict[Key, list[float]] = field(default_factory=dict)
     #: Outages still open when the run ended, counted without `kept`.
@@ -185,13 +187,14 @@ class TrialAttribution:
     phase_initiated: dict[str, dict[Key, float]] = field(default_factory=dict)
     #: system red time in each phase, by the cause holding it down then
     phase_cause: dict[str, dict[str, float]] = field(default_factory=dict)
-    #: the same time by initiator and cause, and the outages (and
-    #: failure-started outages) each initiator started in each phase: what
-    #: the mission-only view (`mission_scope`) is built from
-    phase_initiator_cause: dict[str, dict[Key, dict[str, float]]] = field(
-        default_factory=dict)
-    phase_started: dict[str, dict[Key, int]] = field(default_factory=dict)
-    phase_failures: dict[str, dict[Key, int]] = field(default_factory=dict)
+    #: A model with mission and non-mission phases: the same figures counted
+    #: over each kind of phase alone, ``{"mission": ..., "non-mission": ...}``.
+    #: An outage counts, with its place in `durations`, where it started; its
+    #: time counts where it was spent. The intervals (`kept`, `red`,
+    #: `initiator_intervals`) are kept for the whole run only.
+    scopes: dict[str, TrialAttribution] = field(default_factory=dict)
+    #: of a scope's `red_time`, the part in outages that started outside it
+    carried_red: float = 0.0
 
     def take_extras(self) -> TrialExtras:
         """The outage-level lists, moved off this trial (see `TrialExtras`)."""
@@ -199,7 +202,9 @@ class TrialAttribution:
             kept=self.kept, durations=self.durations,
             sequence_steps=self.sequence_steps,
             initiator_intervals=self.initiator_intervals,
-            open_outages=self.open_outages, red=self.red)
+            open_outages=self.open_outages, red=self.red,
+            scopes={name: part.take_extras()
+                    for name, part in self.scopes.items()})
         self.kept = []
         self.durations = []
         self.sequence_steps = []
@@ -219,8 +224,7 @@ class TrialAttribution:
                      "initiator_cause", "own_time", "alongside",
                      "outlasted_by", "names",
                      "phase_time", "phase_red", "phase_initiated",
-                     "phase_cause", "phase_initiator_cause",
-                     "phase_started", "phase_failures"):
+                     "phase_cause", "scopes"):
             if name not in keep:
                 setattr(self, name, {})
         self.capacity = None
@@ -241,6 +245,7 @@ class TrialExtras:
     initiator_intervals: dict = field(default_factory=dict)
     open_outages: int = 0
     red: list[float] = field(default_factory=list)
+    scopes: dict[str, TrialExtras] = field(default_factory=dict)
 
 
 class TrialSpool:
@@ -324,14 +329,67 @@ class TrialSpool:
             self._finalizer()
 
 
+class _Steps:
+    """Who held the system down, in order, over (part of) one outage."""
+
+    __slots__ = ("more", "steps", "time")
+
+    def __init__(self) -> None:
+        self.steps: list[tuple[Key, str]] = []
+        #: steps past MAX_STEPS, not listed
+        self.more = 0
+        self.time = 0.0
+
+    def note(self, step: tuple[Key, str]) -> None:
+        if step[0] == SYSTEM_KEY and self.steps:
+            return            # the last element just came back; the outage is about to end
+        if self.steps and self.steps[-1] == step:
+            return
+        if len(self.steps) < MAX_STEPS:
+            self.steps.append(step)
+        else:
+            self.more += 1
+
+
+class _PhaseCycle:
+    """Which kind of phase the run is in. Two phases can share a name, so
+    their place in the model's order decides where that says."""
+
+    def __init__(self, phases: list[dict[str, Any]] | None) -> None:
+        self.names = [str(p.get("name")) for p in phases or []]
+        self.kinds = [NON_MISSION if p.get("mission") is False else MISSION
+                      for p in phases or []]
+        self.at = 0
+        self.split = len(set(self.kinds)) == 2
+
+    @property
+    def kind(self) -> str:
+        return self.kinds[self.at]
+
+    def enter(self, name: str) -> None:
+        for step in range(1, len(self.names) + 1):
+            at = (self.at + step) % len(self.names)
+            if self.names[at] == name:
+                self.at = at
+                return
+
+
 class _Replay:
     """The state kept while one run's lines are replayed."""
 
     def __init__(self, start_stats: float,
                  capacity: CapacityRun | None = None,
                  first_phase: str | None = None,
-                 paths: SystemPaths | None = None) -> None:
+                 paths: SystemPaths | None = None,
+                 phases: list[dict[str, Any]] | None = None) -> None:
         self.out = TrialAttribution()
+        self.cycle = _PhaseCycle(phases)
+        if self.cycle.split:
+            self.out.scopes = {kind: TrialAttribution(names=self.out.names)
+                               for kind in (MISSION, NON_MISSION)}
+        #: where time and events are booked now: the run, and the kind of
+        #: phase it is in
+        self.outs: tuple[TrialAttribution, ...] = (self.out,)
         self.paths = paths
         #: `self.clock` when the current outage started
         self.outage_clock = 0
@@ -351,6 +409,8 @@ class _Replay:
             self.capacity.enter_phase(first_phase)
         self.state: dict[Key, str] = {}
         self.since: dict[Key, float] = {}    # when each element entered its current state
+        #: ... and how much of each kind of phase had passed by then
+        self.since_scope: dict[Key, dict[str, float]] = {}
         self.down: dict[Key, int] = {}       # elements down now -> when they went down (a counter)
         self.clock = 0
         self.now = 0.0
@@ -359,9 +419,18 @@ class _Replay:
         self.group_time = -math.inf
         self.group_down: list[tuple[Key, str]] = []
         self.current: Outage | None = None
-        self.steps: list[tuple[Key, str]] = []
-        #: steps past MAX_STEPS in the outage being read
-        self.more_steps = 0
+        self.steps = _Steps()
+        #: the outage being read, by the kind of phase its time was spent in
+        self.scope_steps: dict[str, _Steps] = {}
+        #: the kind of phase it started in
+        self.started_in: str | None = None
+        self.enter_scope()
+
+    def enter_scope(self) -> None:
+        if self.cycle.split:
+            self.outs = (self.out, self.out.scopes[self.cycle.kind])
+            if self.capacity is not None:
+                self.capacity.enter_scope(self.cycle.kind)
 
     def holder(self) -> tuple[Key, str]:
         """The element holding the system down now, and its state."""
@@ -399,51 +468,61 @@ class _Replay:
             self.held_firmly = False
 
     def advance(self, to: float) -> None:
-        out = self.out
         if self.capacity is not None:
             self.capacity.advance(to, self.down, self.state)
         dt = max(to, self.start_stats) - max(self.now, self.start_stats)
+        down = self.red and self.current is not None
         if dt > 0:
-            out.span += dt
-            phase = self.phase
-            if phase is not None:
-                out.phase_time[phase] = out.phase_time.get(phase, 0.0) + dt
-            if self.red and self.current is not None:
-                key, cause = self.holder()
-                cause = cause if cause in CAUSES else "other"
-                initiator = self.current.initiator
-                out.red_time += dt
-                out.initiated.setdefault(initiator, Initiated()).red_time += dt
-                out.holding[key] = out.holding.get(key, 0.0) + dt
-                out.cause_time[cause] = out.cause_time.get(cause, 0.0) + dt
-                per = out.initiator_cause.setdefault(initiator, {})
-                per[cause] = per.get(cause, 0.0) + dt
-                self.note_alongside(initiator, dt)
-                if phase is not None:
-                    out.phase_red[phase] = out.phase_red.get(phase, 0.0) + dt
-                    by = out.phase_initiated.setdefault(phase, {})
-                    by[initiator] = by.get(initiator, 0.0) + dt
-                    by_cause = out.phase_cause.setdefault(phase, {})
-                    by_cause[cause] = by_cause.get(cause, 0.0) + dt
-                    mine = out.phase_initiator_cause.setdefault(
-                        phase, {}).setdefault(initiator, {})
-                    mine[cause] = mine.get(cause, 0.0) + dt
-        if self.red and self.current is not None and to > self.now:
+            for out in self.outs:
+                self.book_time(out, dt)
+            if down and self.cycle.split:
+                kind = self.cycle.kind
+                part = self.scope_steps.setdefault(kind, _Steps())
+                part.time += dt
+                if kind != self.started_in:
+                    self.outs[1].carried_red += dt
+        if down and to > self.now:
             self.note_step()
         self.now = max(self.now, to)
 
-    def note_alongside(self, initiator: Key, dt: float) -> None:
+    def book_time(self, out: TrialAttribution, dt: float) -> None:
+        """`dt` in the state the run is in now, on one set of figures."""
+        out.span += dt
+        phase = self.phase
+        if phase is not None:
+            out.phase_time[phase] = out.phase_time.get(phase, 0.0) + dt
+        if not self.red or self.current is None:
+            return
+        key, cause = self.holder()
+        cause = cause if cause in CAUSES else "other"
+        initiator = self.current.initiator
+        out.red_time += dt
+        out.initiated.setdefault(initiator, Initiated()).red_time += dt
+        out.holding[key] = out.holding.get(key, 0.0) + dt
+        out.cause_time[cause] = out.cause_time.get(cause, 0.0) + dt
+        per = out.initiator_cause.setdefault(initiator, {})
+        per[cause] = per.get(cause, 0.0) + dt
+        self.note_alongside(out, initiator, dt)
+        if phase is not None:
+            out.phase_red[phase] = out.phase_red.get(phase, 0.0) + dt
+            by = out.phase_initiated.setdefault(phase, {})
+            by[initiator] = by.get(initiator, 0.0) + dt
+            by_cause = out.phase_cause.setdefault(phase, {})
+            by_cause[cause] = by_cause.get(cause, 0.0) + dt
+
+    def note_alongside(self, out: TrialAttribution, initiator: Key,
+                       dt: float) -> None:
         """Another element out at the same time because it is held or
         waiting: a backup that cannot cover (`ALONGSIDE`)."""
         if self.paths is not None and initiator in self.paths.limited:
-            covered = self.out.outlasted_by.setdefault(initiator, {})
+            covered = out.outlasted_by.setdefault(initiator, {})
             for key in self.down:
                 if key != initiator:
                     covered[key] = covered.get(key, 0.0) + dt
         for key in self.down:
             cause = self.state.get(key, "")
             if key != initiator and cause in ALONGSIDE:
-                by = self.out.alongside.setdefault(initiator, {})
+                by = out.alongside.setdefault(initiator, {})
                 by[(key, cause)] = by.get((key, cause), 0.0) + dt
 
     def book_own_time(self, key: Key, until: float) -> None:
@@ -452,19 +531,31 @@ class _Replay:
         costs one step per log line whatever the size of the model."""
         start = max(self.since.get(key, 0.0), self.start_stats)
         dt = until - start
+        state = self.state[key]
         if dt > 0:
             bucket = self.out.own_time.setdefault(key, {})
-            state = self.state[key]
             bucket[state] = bucket.get(state, 0.0) + dt
         self.since[key] = until
+        if self.cycle.split:
+            before = self.since_scope.get(key) or {}
+            for kind, part in self.out.scopes.items():
+                dt = part.span - before.get(kind, 0.0)
+                if dt > 0:
+                    bucket = part.own_time.setdefault(key, {})
+                    bucket[state] = bucket.get(state, 0.0) + dt
+            self.since_scope[key] = {kind: part.span for kind, part
+                                     in self.out.scopes.items()}
 
     def finish(self) -> None:
         self.close(self.now)
         if self.capacity is not None:
             self.capacity.finish(self.now, self.down, self.state)
             self.out.capacity = self.capacity.out
-        self.out.start = min(self.start_stats, self.now)
-        self.out.end = self.now
+            for kind, part in self.out.scopes.items():
+                part.capacity = self.capacity.scopes[kind]
+        for out in (self.out, *self.out.scopes.values()):
+            out.start = min(self.start_stats, self.now)
+            out.end = self.now
         for key in self.state:
             self.book_own_time(key, self.now)
 
@@ -474,22 +565,17 @@ class _Replay:
         before its "Repairing" line is not a step ("Junk (other)")."""
         key, cause = self.holder()
         step = (key, cause if cause in CAUSES else "other")
-        if step[0] == SYSTEM_KEY and self.steps:
-            return            # the last element just came back; the outage is about to end
-        if self.steps and self.steps[-1] == step:
-            return
-        if len(self.steps) < MAX_STEPS:
-            self.steps.append(step)
-        else:
-            self.more_steps += 1
+        self.steps.note(step)
+        if self.cycle.split:
+            self.scope_steps.setdefault(self.cycle.kind, _Steps()).note(step)
 
     def close(self, at: float) -> None:
         current = self.current
         if current is None:
             return
         current.end = at
-        current.steps = tuple(self.steps)
-        current.more_steps = self.more_steps
+        current.steps = tuple(self.steps.steps)
+        current.more_steps = self.steps.more
         lo = max(current.start, self.start_stats)
         if at > lo:
             self.out.red += [lo, at]
@@ -500,11 +586,28 @@ class _Replay:
                 (current.steps, current.more_steps, at - lo))
             if current.open_at_end:
                 self.out.open_outages += 1
+            for kind, part in self.scope_steps.items():
+                self.close_scope(self.out.scopes[kind], part, current,
+                                 kind == self.started_in)
         if (current.end > max(current.start, self.start_stats)
                 and len(self.out.kept) < MAX_OUTAGES_KEPT):
             self.out.kept.append(current)
-        self.current, self.red, self.steps = None, False, []
-        self.more_steps = 0
+        self.current, self.red, self.steps = None, False, _Steps()
+        self.scope_steps = {}
+
+    @staticmethod
+    def close_scope(out: TrialAttribution, part: _Steps, outage: Outage,
+                    started: bool) -> None:
+        """One kind of phase's part of a finished outage."""
+        if part.time <= 0:
+            return
+        steps = tuple(part.steps)
+        if steps == outage.steps:
+            steps = outage.steps            # one object to store, not two
+        out.sequence_steps.append((steps, part.more, part.time, int(started)))
+        if started:
+            out.durations.append(part.time)
+            out.open_outages += outage.open_at_end
 
     def element_line(self, line: Any, is_block: bool,
                      wait: str | None = None) -> None:
@@ -554,6 +657,10 @@ class _Replay:
                 self.phase = comment[len(PHASE_PREFIX):]
                 if self.capacity is not None:
                     self.capacity.enter_phase(self.phase)
+                if self.cycle.split:
+                    self.cycle.enter(self.phase)
+                    self.enter_scope()
+                    self.started_with_phase(t)
         elif line.name != "State_change":
             return
         elif line.action == "Red" and not self.red:
@@ -570,21 +677,34 @@ class _Replay:
         self.outage_clock = self.clock
         self.let_go()
         self.current = Outage(t, t, initiator, bool(failed), ())
-        self.steps = []
-        self.more_steps = 0
+        self.steps = _Steps()
+        self.scope_steps = {}
+        self.started_in = self.cycle.kind if self.cycle.split else None
         if t >= self.start_stats:
-            out = self.out
-            out.outages += 1
-            out.failure_outages += bool(failed)
-            rec = out.initiated.setdefault(initiator, Initiated())
-            rec.outages += 1
-            rec.failures += bool(failed)
-            if self.phase is not None:
-                started = out.phase_started.setdefault(self.phase, {})
-                started[initiator] = started.get(initiator, 0) + 1
-                if failed:
-                    fails = out.phase_failures.setdefault(self.phase, {})
-                    fails[initiator] = fails.get(initiator, 0) + 1
+            for out in self.outs:
+                self.count_outage(out, self.current)
+
+    @staticmethod
+    def count_outage(out: TrialAttribution, outage: Outage, by: int = 1) -> None:
+        out.outages += by
+        out.failure_outages += by * outage.by_failure
+        rec = out.initiated.setdefault(outage.initiator, Initiated())
+        rec.outages += by
+        rec.failures += by * outage.by_failure
+        if rec == Initiated():
+            del out.initiated[outage.initiator]
+
+    def started_with_phase(self, t: float) -> None:
+        """An outage logged just before the change of phase, at the same
+        instant, belongs to the phase that begins."""
+        outage, before = self.current, self.started_in
+        if (outage is None or before is None or outage.start != t
+                or before == self.cycle.kind):
+            return
+        self.started_in = self.cycle.kind
+        if t >= self.start_stats:
+            self.count_outage(self.out.scopes[before], outage, -1)
+            self.count_outage(self.out.scopes[self.cycle.kind], outage)
 
 
 #: The comment of the event-log line that starts a phase: `Begin_phase_<name>`.
@@ -986,7 +1106,7 @@ def attribute_trial(lines: Iterable[Any], start_stats: float = 0.0,
         FIRST_PHASE if any(getattr(line, "name", None) == "Phase_change"
                            and str(getattr(line, "comment", "")).startswith(PHASE_PREFIX)
                            for line in lines) else None)
-    replay = _Replay(start_stats, capacity, first, paths)
+    replay = _Replay(start_stats, capacity, first, paths, phases)
     waits = waits_after_delay(lines)
     for i, line in enumerate(lines):
         kind = getattr(line, "type", None)
@@ -1155,19 +1275,21 @@ def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
             steps_list = (trial.sequence_steps if trial.sequence_steps else
                           [(o.steps, o.more_steps, o.duration)
                            for o in trial.kept])
-        for steps, more, duration in steps_list:
+        for steps, more, duration, *started in steps_list:
             path = (tuple((_label(k, names), cause,
                            hier_names.get(hier_of.get(k, 0), ""),
                            int(hier_of.get(k, 0) or 0),
                            " > ".join(hier_paths.get(hier_of.get(k, 0), [])))
                           for k, cause in steps)
                     + ((("", "more", "", 0, ""),) if more else ()))
-            entry = found.setdefault(path, [0.0, 0.0, 0.0])
+            entry = found.setdefault(path, [0.0, 0.0, 0.0, 0.0])
             entry[0] += duration
-            entry[1] += 1
+            entry[1] += started[0] if started else 1
             entry[2] += more
+            entry[3] += 1
     total = sum(v[0] for v in found.values())
     out = []
+    # v: time, outages started, steps not listed, entries
     for path, v in sorted(found.items(), key=lambda kv: -kv[1][0])[:50]:
         more = bool(path) and path[-1][0] == "" and path[-1][1] == "more"
         row: dict[str, Any] = {
@@ -1177,7 +1299,7 @@ def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
             "share": v[0] / total if total else 0.0, "outages": int(v[1]), "time": v[0]}
         if more:
             # the chain went on: the average count of steps not listed
-            row["more_steps"] = v[2] / v[1]
+            row["more_steps"] = v[2] / v[3]
         out.append(row)
     return out
 
@@ -1283,9 +1405,6 @@ def aggregate(trials: list[TrialAttribution],
     phase_rows = _phase_rows(trials, names, phases)
     if phase_rows:
         result["phases"] = phase_rows
-        mission = mission_scope(trials, names, phases)
-        if mission is not None:
-            result["mission"] = mission
     if hierarchies:
         result["hierarchies"] = _hierarchy_rows(trials, hierarchies, phases)
     if tags:
@@ -1293,7 +1412,31 @@ def aggregate(trials: list[TrialAttribution],
         result["tags"], result["tag_within"] = _tag_rows(
             trials, tags, hierarchies, phases)
         result["tag_signature"] = tags.get("signature", "")
+    if any(trial.scopes for trial in trials):
+        result["scopes"] = {
+            kind: _aggregate_scope(kind, trials, phases, hierarchies, tags,
+                                   extras)
+            for kind in (MISSION, NON_MISSION)}
     return result
+
+
+def _aggregate_scope(kind: str, trials: list[TrialAttribution],
+                     phases: list[dict[str, Any]] | None,
+                     hierarchies: dict[str, Any] | None,
+                     tags: dict[str, Any] | None,
+                     extras: Any) -> dict[str, Any]:
+    """`aggregate` over one kind of phase, with what it leaves out."""
+    parts = [t.scopes.get(kind) or TrialAttribution() for t in trials]
+    part = aggregate(parts, _of_kind(phases, kind), hierarchies, tags,
+                     extras=None if extras is None else _ScopeExtras(extras, kind))
+    part["phase_scope"] = _scope_facts(
+        kind, phases, red=sum(p.red_time for p in parts),
+        span=sum(p.span for p in parts),
+        all_red=sum(t.red_time for t in trials),
+        carried=sum(p.carried_red for p in parts),
+        ran_on=sum(t.scopes[_other(kind)].carried_red for t in trials
+                   if _other(kind) in t.scopes))
+    return part
 
 
 #: Elements listed per phase.
@@ -1351,80 +1494,54 @@ def _phase_rows(trials: list[TrialAttribution], names: dict[Key, str],
     return rows
 
 
-def mission_scope(trials: list[TrialAttribution], names: dict[Key, str],
-                  phases: list[dict[str, Any]] | None) -> dict[str, Any] | None:
-    """The attribution restricted to the mission phases (C4): the elements,
-    causes and system totals counted over mission-phase time only, and what
-    was left out. None when no phase is flagged non-mission.
+def _of_kind(phases: list[dict[str, Any]] | None,
+             kind: str) -> list[dict[str, Any]]:
+    """The phases of one kind: a phase not flagged is a mission phase."""
+    return [p for p in phases or []
+            if (NON_MISSION if p.get("mission") is False else MISSION) == kind]
 
-    An outage is charged to the element that started it, as everywhere; its
-    time in a non-mission phase is left out, and an outage is counted in
-    the phase it started in. Outage sequences and durations are not split
-    by phase, so they have no mission-only form."""
-    excluded = [str(p["name"]) for p in phases or [] if p.get("mission") is False]
-    if not excluded:
-        return None
-    mission = {str(p["name"]) for p in phases or [] if p.get("mission") is not False}
-    n = len(trials)
 
-    def total(table: dict[str, dict[Key, Any]], key: Key) -> float:
-        return float(sum(table.get(name, {}).get(key, 0) for name in mission))
+def _other(kind: str) -> str:
+    return NON_MISSION if kind == MISSION else MISSION
 
-    red = [sum(t.phase_red.get(name, 0.0) for name in mission) for t in trials]
-    time = [sum(t.phase_time.get(name, 0.0) for name in mission) for t in trials]
-    outages = [float(sum(sum(t.phase_started.get(name, {}).values())
-                         for name in mission)) for t in trials]
-    failures = [float(sum(sum(t.phase_failures.get(name, {}).values())
-                          for name in mission)) for t in trials]
-    keys = sorted({key for t in trials for name in mission
-                   for key in t.phase_initiated.get(name, {})}
-                  | {key for t in trials for name in mission
-                     for key in t.phase_started.get(name, {})})
-    elements: list[dict[str, Any]] = []
-    for key in keys:
-        mine = [total(t.phase_initiated, key) for t in trials]
-        started = [total(t.phase_started, key) for t in trials]
-        failed = [total(t.phase_failures, key) for t in trials]
-        causes: dict[str, float] = {}
-        for t in trials:
-            for name in mission:
-                for cause, value in (t.phase_initiator_cause.get(name, {})
-                                     .get(key, {}).items()):
-                    causes[cause] = causes.get(cause, 0.0) + value
-        whole = sum(causes.values())
-        shares = prune_causes({c: v / whole for c, v in causes.items()
-                               if v > 0}) if whole else {}
-        elements.append({
-            "kind": key[0], "id": key[1], "name": _label(key, names),
-            "dtci": _ratio_stat(mine, red),
-            "deci": _ratio_stat(started, outages),
-            "fci": _ratio_stat(failed, failures),
-            "red_time": _stat(mine), "outages": _stat(started),
-            "causes": shares,
-            "main_cause": max(shares, key=lambda c: shares[c]) if shares else None,
-        })
-    elements.sort(key=lambda e: (-(e["red_time"]["mean"] or 0.0), e["name"]))
-    cause_time: dict[str, float] = {}
-    for t in trials:
-        for name in mission:
-            for cause, value in t.phase_cause.get(name, {}).items():
-                cause_time[cause] = cause_time.get(cause, 0.0) + value
-    cause_total = sum(cause_time.values())
-    all_red = sum(t.red_time for t in trials)
-    mission_red, mission_time = sum(red), sum(time)
+
+def _scope_facts(kind: str, phases: list[dict[str, Any]] | None, *,
+                 red: float, span: float, all_red: float,
+                 carried: float, ran_on: float) -> dict[str, Any]:
+    """What a scope covers and what it leaves out, beside its figures.
+    `carried` is its downtime in outages from the other kind of phase, and
+    `ran_on` the downtime there of the outages that began in this one."""
+    own = red - carried + ran_on
     return {
-        "phases": sorted(mission), "excluded": excluded,
-        # the share of ALL downtime the mission view leaves out
-        "excluded_share": (1.0 - mission_red / all_red) if all_red > 0 else 0.0,
-        "availability": (1.0 - mission_red / mission_time) if mission_time > 0 else None,
-        "runs_with_outage": sum(1 for value in outages if value),
-        "system": {"red_time": _stat(red), "outages": _stat(outages),
-                   "failure_outages": _stat(failures), "span": _stat(time)},
-        "elements": elements,
-        "causes": ({c: v / cause_total for c, v in cause_time.items() if v > 0}
-                   if cause_total else {}),
-        "runs": n,
+        "scope": kind,
+        "phases": sorted({str(p["name"]) for p in _of_kind(phases, kind)}),
+        "excluded": [str(p["name"]) for p in _of_kind(phases, _other(kind))],
+        # the share of ALL downtime this scope leaves out
+        "excluded_share": (1.0 - red / all_red) if all_red > 0 else 0.0,
+        "availability": (1.0 - red / span) if span > 0 else None,
+        # ... and of its own downtime, the part in outages that began in the
+        # other kind of phase, which this scope does not count as outages
+        "carried_share": carried / red if red > 0 else 0.0,
+        # of the whole length of the outages that began here, the part spent
+        # in the other kind of phase, which their lengths here leave out
+        "ran_on_share": ran_on / own if own > 0 else 0.0,
     }
+
+
+class _ScopeExtras:
+    """One kind of phase's part of every run's spooled record."""
+
+    def __init__(self, extras: Any, kind: str) -> None:
+        self.extras, self.kind = extras, kind
+
+    def __len__(self) -> int:
+        return len(self.extras)
+
+    def __getitem__(self, index: int) -> TrialExtras:
+        return self.extras[index].scopes.get(self.kind) or TrialExtras()
+
+    def __iter__(self) -> Iterator[TrialExtras]:
+        return (self[i] for i in range(len(self)))
 
 
 #: More system-down intervals than this in one batch are not stored.
@@ -1767,144 +1884,6 @@ class _PhaseFold:
             self.causes[cause] = self.causes.get(cause, 0.0) + value
 
 
-@dataclass
-class _MissionElement:
-    red: _RunningStat = field(default_factory=_RunningStat)
-    started: _RunningStat = field(default_factory=_RunningStat)
-    failed: _RunningStat = field(default_factory=_RunningStat)
-    dtci: _RatioStatFold = field(default_factory=_RatioStatFold)
-    deci: _RatioStatFold = field(default_factory=_RatioStatFold)
-    fci: _RatioStatFold = field(default_factory=_RatioStatFold)
-    causes: dict[str, float] = field(default_factory=dict)
-
-
-class _MissionFold:
-    """The mission-only attribution (`mission_scope`), folded per run."""
-
-    def __init__(self, phases: list[dict[str, Any]]) -> None:
-        self.excluded = [str(p["name"]) for p in phases
-                         if p.get("mission") is False]
-        self.names = [str(p["name"]) for p in phases
-                      if p.get("mission") is not False]
-        self.red: array = array("d")
-        self.time: array = array("d")
-        self.outages: array = array("d")
-        self.failures: array = array("d")
-        self.elements: dict[Key, _MissionElement] = {}
-        self.cause_sums: dict[str, float] = {}
-        self.runs_with_outage = 0
-
-    @property
-    def enabled(self) -> bool:
-        return bool(self.excluded)
-
-    def add(self, trial: TrialAttribution) -> None:  # noqa: C901
-        mission = self.names
-        red = sum(trial.phase_red.get(name, 0.0) for name in mission)
-        time = sum(trial.phase_time.get(name, 0.0) for name in mission)
-        outages = float(sum(sum(trial.phase_started.get(name, {}).values())
-                            for name in mission))
-        failures = float(sum(sum(trial.phase_failures.get(name, {}).values())
-                             for name in mission))
-        self.red.append(red)
-        self.time.append(time)
-        self.outages.append(outages)
-        self.failures.append(failures)
-        if outages:
-            self.runs_with_outage += 1
-        for name in mission:
-            for cause, value in trial.phase_cause.get(name, {}).items():
-                self.cause_sums[cause] = self.cause_sums.get(cause, 0.0) + value
-
-        present: set[Key] = set()
-        for name in mission:
-            present |= set(trial.phase_initiated.get(name, {}))
-            present |= set(trial.phase_started.get(name, {}))
-        previous = len(self.red) - 1
-        for key in present:
-            data = self.elements.get(key)
-            if data is None:
-                data = self.elements[key] = _MissionElement()
-                data.red.add_zeroes(previous)
-                data.started.add_zeroes(previous)
-                data.failed.add_zeroes(previous)
-                data.dtci.add_zeroes(self.red[:previous])
-                data.deci.add_zeroes(self.outages[:previous])
-                data.fci.add_zeroes(self.failures[:previous])
-            mine = float(sum(trial.phase_initiated.get(name, {}).get(key, 0.0)
-                             for name in mission))
-            started = float(sum(trial.phase_started.get(name, {}).get(key, 0.0)
-                                for name in mission))
-            failed = float(sum(trial.phase_failures.get(name, {}).get(key, 0.0)
-                               for name in mission))
-            data.red.add(mine)
-            data.started.add(started)
-            data.failed.add(failed)
-            data.dtci.add(mine, red)
-            data.deci.add(started, outages)
-            data.fci.add(failed, failures)
-            for name in mission:
-                for cause, value in (trial.phase_initiator_cause
-                                     .get(name, {}).get(key, {}).items()):
-                    data.causes[cause] = data.causes.get(cause, 0.0) + value
-        for key, data in self.elements.items():
-            if key in present:
-                continue
-            data.red.add(0.0)
-            data.started.add(0.0)
-            data.failed.add(0.0)
-            data.dtci.add(0.0, red)
-            data.deci.add(0.0, outages)
-            data.fci.add(0.0, failures)
-
-    def result(self, names: dict[Key, str], all_red: float,
-               runs: int) -> dict[str, Any] | None:
-        if not self.enabled:
-            return None
-        elements: list[dict[str, Any]] = []
-        for key in sorted(self.elements):
-            data = self.elements[key]
-            causes = {cause: value for cause, value in data.causes.items()
-                      if value > 0}
-            whole = sum(causes.values())
-            shares = (prune_causes({cause: value / whole
-                                    for cause, value in causes.items()})
-                      if whole else {})
-            elements.append({
-                "kind": key[0], "id": key[1], "name": _label(key, names),
-                "dtci": data.dtci.stat(),
-                "deci": data.deci.stat(),
-                "fci": data.fci.stat(),
-                "red_time": data.red.stat(), "outages": data.started.stat(),
-                "causes": shares,
-                "main_cause": (max(shares, key=lambda cause: shares[cause])
-                               if shares else None),
-            })
-        elements.sort(key=lambda e: (-(e["red_time"]["mean"] or 0.0),
-                                     e["name"]))
-        cause_total = sum(self.cause_sums.values())
-        mission_red = sum(self.red)
-        mission_time = sum(self.time)
-        return {
-            "phases": sorted(self.names), "excluded": self.excluded,
-            # the share of ALL downtime the mission view leaves out
-            "excluded_share": (1.0 - mission_red / all_red
-                               if all_red > 0 else 0.0),
-            "availability": (1.0 - mission_red / mission_time
-                             if mission_time > 0 else None),
-            "runs_with_outage": self.runs_with_outage,
-            "system": {"red_time": _stat(self.red),
-                       "outages": _stat(self.outages),
-                       "failure_outages": _stat(self.failures),
-                       "span": _stat(self.time)},
-            "elements": elements,
-            "causes": ({cause: value / cause_total
-                        for cause, value in self.cause_sums.items()
-                        if value > 0} if cause_total else {}),
-            "runs": runs,
-        }
-
-
 class AttributionFold:
     """Fold `TrialAttribution`s as they arrive, for `aggregate`'s output.
 
@@ -1958,8 +1937,11 @@ class AttributionFold:
         self.all_phase_red = 0.0
         self.rollup_phase_order: list[str] = list(self.phase_row_order)
         self._rollup_phases = set(self.rollup_phase_order)
-        self.mission = (_MissionFold(self.phase_model)
-                        if self.phase_model else None)
+        #: the same fold over each kind of phase, for a model with both
+        self.scopes = self._scope_folds(
+            phases, capacity_mode=capacity_mode, hierarchies=hierarchies,
+            tags=tags)
+        self.carried_red = 0.0
 
         self.hierarchies = hierarchies
         self.hierarchy_rollups: dict[int, _RollupFold] = {}
@@ -1983,6 +1965,15 @@ class AttributionFold:
             self._build_tags(tags)
 
     # -- set-up ---------------------------------------------------------
+    @staticmethod
+    def _scope_folds(phases: list[dict[str, Any]] | None,
+                     **options: Any) -> dict[str, AttributionFold]:
+        kinds = {kind: _of_kind(phases, kind) for kind in (MISSION, NON_MISSION)}
+        if not all(kinds.values()):
+            return {}
+        return {kind: AttributionFold(phases=own, **options)
+                for kind, own in kinds.items()}
+
     def _build_hierarchies(self, hierarchies: dict[str, Any]) -> None:  # noqa: C901
         names = hierarchies.get("names") or {}
         parent = hierarchies.get("parent") or {}
@@ -2067,9 +2058,10 @@ class AttributionFold:
             self._ensure_capacity_elements(trial)
             self._add_capacity(trial.capacity)
         self._add_phases(trial)
-        if self.mission is not None and self.mission.enabled:
-            self.mission.add(trial)
         self._add_rollups(trial)
+        self.carried_red += trial.carried_red
+        for kind, fold in self.scopes.items():
+            fold.add(trial.scopes.get(kind) or TrialAttribution())
 
     def _add_run_scalars(self, trial: TrialAttribution) -> None:
         self.names.update(trial.names)
@@ -2487,11 +2479,6 @@ class AttributionFold:
         phases = self._phase_result(names) if self.phase_rows else []
         if phases:
             result["phases"] = phases
-            if self.mission is not None:
-                mission = self.mission.result(names, sum(self.system_red),
-                                              self.runs)
-                if mission is not None:
-                    result["mission"] = mission
         if self.hierarchy_rollups:
             result["hierarchies"] = self._hierarchy_result(
                 names, any_system_red)
@@ -2501,6 +2488,14 @@ class AttributionFold:
             result["tag_signature"] = (self.tags or {}).get("signature", "")
         if capacity is not None:
             result["capacity"] = capacity
+        if self.scopes:
+            result["scopes"] = {
+                kind: {**fold.result(), "phase_scope": _scope_facts(
+                    kind, self.phase_model, red=sum(fold.system_red),
+                    span=sum(fold.system_span), all_red=sum(self.system_red),
+                    carried=fold.carried_red,
+                    ran_on=self.scopes[_other(kind)].carried_red)}
+                for kind, fold in self.scopes.items()}
         return result
 
 
@@ -2709,25 +2704,33 @@ class BatchAttribution:
         # a copy of the list: the fold appends to its own as runs land
         return self._summary(list(self.trials), units)
 
+    def _add_outage_figures(self, result: dict[str, Any],
+                            trials: list[TrialAttribution],
+                            extras: Any) -> None:
+        """The durations and sequences, from the spooled outages."""
+        durations, open_at_end = _outage_durations(trials, extras)
+        result["outage_durations"] = {
+            "count": len(durations), "open_at_end": open_at_end,
+            "p50": _percentile(durations, 0.5),
+            "p90": _percentile(durations, 0.9),
+            "max": durations[-1] if durations else None,
+            "hist": _duration_hist(durations),
+        }
+        result["sequences"] = _sequences(
+            trials, distinct_names(self._fold.names), self.hierarchies,
+            extras=extras)
+
     def _summary(self, trials: list[TrialAttribution],
                  units: str | None, extras: Any = None,
                  with_outages: bool | None = None) -> dict[str, Any]:
         """The reduction across `trials`, for `result()` and `partial()`."""
         if self._fold is not None:
             result = self._fold.result()
-            durations, open_at_end = _outage_durations(
-                trials, self.extras if extras is None else extras)
-            result["outage_durations"] = {
-                "count": len(durations), "open_at_end": open_at_end,
-                "p50": _percentile(durations, 0.5),
-                "p90": _percentile(durations, 0.9),
-                "max": durations[-1] if durations else None,
-                "hist": _duration_hist(durations),
-            }
-            names = distinct_names(self._fold.names)
-            result["sequences"] = _sequences(
-                trials, names, self.hierarchies,
-                extras=self.extras if extras is None else extras)
+            spool = self.extras if extras is None else extras
+            self._add_outage_figures(result, trials, spool)
+            for kind, part in result.get("scopes", {}).items():
+                self._add_outage_figures(part, trials,
+                                         _ScopeExtras(spool, kind))
         else:
             result = aggregate(trials, self.phases, self.hierarchies,
                                self.tags,

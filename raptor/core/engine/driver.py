@@ -524,6 +524,9 @@ class SingleRunDriver:
                     capacity_state, model.cap_node_group, effective_end,
                     model.flow_generated, model.stats_start_time,
                 )
+            phase_split = cascade.system_state.phase_split
+            if phase_split is not None:
+                phase_split.close(cascade.system_state, effective_end)
             cost_report = None
             if model.cost_analysis:
                 cost_report = build_cost_run_report(

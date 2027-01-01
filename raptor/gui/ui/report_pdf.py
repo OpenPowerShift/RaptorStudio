@@ -135,10 +135,10 @@ def _render_graph(win, folder: Path) -> list[Figure]:
         return []
     from raptor.api.insight.timecharts import TIME_CHARTS
     key = page.selected_key() or ""
-    if key not in TIME_CHARTS or page.missing_reason(key):
+    if key not in TIME_CHARTS or page.missing_reason(key, whole_run=True):
         key = next((k for k in ("availability-band", "availability-through-run",
                                 "capacity-band", "capacity-through-run")
-                    if not page.missing_reason(k)), "")
+                    if not page.missing_reason(k, whole_run=True)), "")
     if not key:
         return []
     spec = page._time_spec(key)

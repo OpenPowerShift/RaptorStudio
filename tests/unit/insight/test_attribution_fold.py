@@ -78,9 +78,7 @@ def test_optional_rollups_do_not_keep_every_trial_map():
         for trial in fold.trials:
             for attr in ("initiated", "holding", "initiator_cause",
                          "own_time", "phase_time", "phase_red",
-                         "phase_initiated", "phase_cause",
-                         "phase_initiator_cause", "phase_started",
-                         "phase_failures"):
+                         "phase_initiated", "phase_cause", "scopes"):
                 assert getattr(trial, attr) == {}
         result = attribute_batch(rbd, None, folded=fold, units="h")
         assert result is not None
@@ -270,8 +268,9 @@ def test_partial_after_k_runs_is_the_result_of_a_fold_of_those_k(name):
         untouched.add(done)
     assert fold.result(units="h") == untouched.result(units="h")
     if name == "phasing3":
-        # the mission-only block (#422/#436) rides on the partial too
-        assert partials[0]["mission"]["excluded"] == ["D301-360_Orbit"]
+        # the two kinds of phase (#422, #858) ride on the partial too
+        assert (partials[0]["scopes"]["mission"]["phase_scope"]["excluded"]
+                == ["D301-360_Orbit"])
 
 
 def test_partial_is_none_once_the_fold_failed_or_was_stopped(monkeypatch):
