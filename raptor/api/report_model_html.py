@@ -196,7 +196,8 @@ def levels(record: ModelRecord, tables: dict[str, Table],
                       for lv in record.like(level))
             + f'<h3 class="depth{depth}" '
             f'id="level-{level.ref.lower()}">{e(level.name)}</h3>'
-            f'<p class="path">{e(_path(record, level))}</p>'
+            + (f'<p class="path">{e(_path(record, level))}</p>'
+               if level.id else "")
             + figures.get(level.id, ""))
         found = [rows[el.ref] for el in level.elements if el.ref in rows
                  and (el.kind not in ("In", "Out", "Start", "End"))]

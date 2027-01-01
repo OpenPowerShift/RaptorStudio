@@ -139,3 +139,12 @@ def test_a_comment_reads_as_it_does_in_the_inspector():
     from raptor.api.report_model_html import comment_html
     assert comment_html("**Pump** <A>~- **Source:** OEM,~  table 4.~- Rate") == (
         "<b>Pump</b> &lt;A&gt;<br>• <b>Source:</b> OEM, table 4.<br>• Rate")
+
+
+def test_a_list_of_analyses_prints_as_words(run):
+    from raptor.api.report import report_content
+    from raptor.api.report_html import build_html
+    ws, _mid, rid = run
+    html = build_html(report_content(ws, rid, sections=("basis",),
+                                     inline_images=True))
+    assert "cost, capacity" in html and "&quot;capacity&quot;" not in html

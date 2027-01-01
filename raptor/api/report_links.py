@@ -95,6 +95,13 @@ def _uniform(table: Table, header: str) -> bool:
     return len({str(r[at]) for r in table.rows if r[at] != ""}) < 2
 
 
+def _words(text: str) -> str:
+    """A list of names without its brackets and quotes."""
+    if re.fullmatch(r'\["\w+"(, "\w+")*\]', text):
+        return re.sub(r'[\["\]]', "", text).replace("_", " ")
+    return text
+
+
 def printed(table: Table) -> tuple[list[str], list[list[str]], set[int], bool]:
     """``(headers, rows of HTML, left-aligned columns, has targets)`` of a
     model table. Every digit of an input is shown."""
@@ -128,7 +135,7 @@ def printed(table: Table) -> tuple[list[str], list[list[str]], set[int], bool]:
                 cells.append(e(share(value) if head.startswith("Share")
                                else fmt(value, kind_of(head))))
             else:
-                cells.append(e(exact(value)))
+                cells.append(e(_words(exact(value))))
         rows.append(cells)
     left = {n for n, i in enumerate(keep)
             if i in table.text_cols or heads[i] == "Value"}
