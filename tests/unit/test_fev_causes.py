@@ -134,7 +134,7 @@ def test_what_works_or_is_unknown_has_no_causes():
 @pytest.mark.parametrize(("model", "dependent", "kind", "failed"), [
     ("MotorDemo", "Armature", "block", "PowerSupply"),
     ("LadL4Block", "S2B1", "block", "S1B4"),
-    ("EventDepProbe", "unnamed", "event", "GateEvt")])
+    ("EventDepProbe", 4, "event", "GateEvt")   # two are called "unnamed"])
 def test_an_induced_state_is_due_to_what_it_depends_on(
         model, dependent, kind, failed):
     session = _session(ROOT / "tests" / "golden" / model / "input.rbd")
@@ -142,7 +142,8 @@ def test_an_induced_state_is_due_to_what_it_depends_on(
                 else session.model.events_by_id)
     cause = next(e for e in elements.values() if e.name == failed)
     (session.click_block if kind == "block" else session.click_event)(cause.id)
-    block = session.block_by_name(dependent)
+    block = (session.block_by_name(dependent) if isinstance(dependent, str)
+             else session.model.blocks_by_id[dependent])
     assert block.run_state.fev_induced_by_dependency
     node = session.model.links_by_id[block.downstream_link_id].landing_node_id
     causes = FevCauses(session)
