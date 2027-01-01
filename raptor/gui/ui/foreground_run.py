@@ -299,7 +299,7 @@ class ForegroundRun:
         self._show_progress(last=True)
         return self._result
 
-    def _after_the_loop(self, thread: threading.Thread) -> None:
+    def _after_the_loop(self, thread: WorkerThread) -> None:
         if not self._ended.is_set():
             # The application is quitting, which ends every event loop.
             self.request_stop()

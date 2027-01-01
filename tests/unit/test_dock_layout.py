@@ -1751,3 +1751,13 @@ def test_a_width_stuck_at_the_floor_recovers_unless_it_was_chosen(
     again = _app_window()
     assert abs(_side_widths(again)[1] - (stuck if dragged else 400)) <= 4
     _close(again)
+
+
+def test_a_window_closed_before_its_first_layout_pass_is_left_alone(qapp):
+    import shiboken6
+    w = MainWindow()
+    w.show()
+    docks = [w._explorer_dock, w._inspector_dock, w._library_dock]
+    for dock in docks:
+        shiboken6.delete(dock)
+    w._give_side_docks_room()       # used to raise RuntimeError

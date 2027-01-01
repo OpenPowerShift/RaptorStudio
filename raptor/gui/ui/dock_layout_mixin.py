@@ -1232,14 +1232,17 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
         if self._rbd is not None or self._canvas_room_defaults_done \
                 or self._dock_user_sized:
             return
-        for edge, width in self.SIDE_DEFAULT_WIDTHS.items():
-            front = self._front_panel(edge)
-            if front is not None and edge not in self._collapsed_docks:
-                self._resize_docks([front], [width],
-                                   Qt.Orientation.Horizontal)
-        layout = self.layout()
-        if layout is not None:
-            layout.activate()           # before the snapshot that follows
+        try:
+            for edge, width in self.SIDE_DEFAULT_WIDTHS.items():
+                front = self._front_panel(edge)
+                if front is not None and edge not in self._collapsed_docks:
+                    self._resize_docks([front], [width],
+                                       Qt.Orientation.Horizontal)
+            layout = self.layout()
+            if layout is not None:
+                layout.activate()       # before the snapshot that follows
+        except RuntimeError:            # closed before this turn
+            return
 
     def _give_canvas_room(self, *, force: bool = False):
         """Apply the designed first-load dock sizes exactly once.

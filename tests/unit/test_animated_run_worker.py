@@ -521,7 +521,9 @@ def _continue_time(win, qapp, target: float) -> float:
 @pytest.mark.parametrize("animate", [True, False])
 def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     win._live_sim_action.setChecked(animate)
-    win._set_speed(0.05)
+    # Not animated, one delay alone would be longer than the whole Continue.
+    speed = 0.05 if animate else LONG
+    win._set_speed(speed)
     started = time.monotonic()
     win._on_step_continue(max_entries=40)
     words = win.step_status_text()
@@ -529,9 +531,9 @@ def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     took = time.monotonic() - started
     assert ("Animating at 20 ev/s — Esc pauses" in words) is animate
     if animate:
-        assert took >= 10 * 0.05
+        assert took >= 10 * speed
     else:
-        assert took < 10 * 0.05
+        assert took < speed
 
 
 def test_continue_repaints_as_often_as_an_animated_run(win, qapp,
