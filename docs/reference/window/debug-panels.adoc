@@ -7,8 +7,12 @@ stop, and what a failure does to the system.
 == Live Log
 
 The Live Log is a tab beside the Inspector. It fills while you step through a
-run, and it can be opened from *View ▸ Panels ▸ Right ▸ Live Log* when a stepped
-session is active.
+run, and during a run with *Animate* on. Open it or close it with *View ▸ Panels
+▸ Right ▸ Live Log*.
+
+An animated run opens it once, at its first event. It then follows the run on
+the diagram, and keeps the last run's log when the batch ends. If recording of
+the *Event Log* is off, it lists only the run in progress, and says so.
 
 [cols="2,5",options="header"]
 |===
@@ -28,7 +32,7 @@ The newest step's rows are tinted and bold, and the newest row is kept in
 view. The list holds the newest 5,000 rows of a run and says when it is
 dropping older rows; the full log is in the Results Event Log when the run ends.
 
-With no stepped run, the panel is empty. It does not show a finished run
+With no stepped or animated run, the panel is empty. It does not show a finished run
 unless you choose that run in the selector.
 
 [[panel-breakpoints]]

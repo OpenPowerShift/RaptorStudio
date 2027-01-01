@@ -114,6 +114,23 @@ it is available while paused, during Continue (it pauses first) and during
 Finish (it keeps the runs already done). **Finish** completes the run and
 produces full reports.
 
+[[debug-animated-run]]
+=== Debug an animated run from where it is
+
+When something happens in a run with **Animate** on, press **Pause** (*F9* or
+*Esc*). The run stops after the event in hand. The **Debug** tab's *Step*,
+*Next Time*, *Run to time* and *Continue* then work on that run, from that
+event, and stop at your breakpoints.
+
+**Resume** (*F9*) goes on with the rest of the batch, and does not stop at
+breakpoints. *Continue* stops at the end of the run, as it does in a stepped
+run. After the last run, the results are those of the whole batch. Pausing and
+stepping do not change them.
+
+*Finish*, *Terminate* and *Restart* are for stepped runs, so they are greyed.
+**Stop** ends the batch at once and keeps the finished runs. You cannot edit the
+model or open another one until the batch has ended.
+
 === The Live Log while stepping
 
 While you step, the **Live Log** tab lists the
@@ -166,7 +183,7 @@ With *Animate* off, a run goes at full speed on several cores (see <<cores>>). T
 speed dial is then greyed, because there is no animation to slow down.
 
 With *Animate* on, you can pan, zoom, open a hierarchy and use the menus while the
-run goes on. *Stop* and a new speed take effect at once, also at one event every
+run goes on. *Pause*, *Stop* and a new speed take effect at once, also at one event every
 two seconds.
 
 The speed counts only the events that you can see: those that move the clock or
