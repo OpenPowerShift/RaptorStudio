@@ -31,18 +31,21 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
 from raptor.gui.ui.row_highlight import RowShows, add_go_action
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
+from typing import Any
+
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView,
     QLabel, QPushButton, QSpinBox, QDoubleSpinBox, QSplitter,
-    QTableWidget, QTableWidgetItem, QTabWidget, QToolButton,
-    QVBoxLayout, QWidget,
+    QStyledItemDelegate, QTableWidget, QTableWidgetItem, QTabWidget,
+    QToolButton, QToolTip, QVBoxLayout, QWidget,
 )
 
 from raptor.gui.i18n import tr
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import active_colour, SPACING
+from raptor.gui.widgets.frozen_columns import FrozenColumnsTable
 from raptor.core.fileio.typed import row_int
 
 # Cell roles: mode letter lives in Qt.UserRole, value in UserRole+1.
@@ -156,6 +159,59 @@ def _current_state(view, kind: str):
     return ids, names, flags, entries
 
 
+def _carries_value(kind: str, mode: str) -> bool:
+    """Whether a cell's number means something in its mode."""
+    if kind == "hier" or mode == "F":
+        return False
+    if kind == "node":
+        return mode not in ("C", "L")
+    return mode != "C" or kind == "block"
+
+
+class _ChangeMarks(QStyledItemDelegate):
+    """Tints a phase cell that differs from the phase to its left, and says
+    in its tooltip what it was there."""
+
+    def __init__(self, kind: str, table: QTableWidget) -> None:
+        super().__init__(table)
+        self._kind = kind
+
+    def changed_from(self, index: Any) -> Any:
+        """The cell to the left if this one differs from it, else None."""
+        if index.column() < 3:          # the names, and the first phase
+            return None
+        before = index.siblingAtColumn(index.column() - 1)
+        mode = index.data(_MODE_ROLE)
+        if mode != before.data(_MODE_ROLE):
+            return before
+        if _carries_value(self._kind, mode) \
+                and index.data(_VALUE_ROLE) != before.data(_VALUE_ROLE):
+            return before
+        return None
+
+    def paint(self, painter: Any, option: Any, index: Any) -> None:
+        if self.changed_from(index) is not None:
+            tint = QColor(active_colour()["highlight"])
+            tint.setAlphaF(0.20)
+            painter.fillRect(option.rect, tint)
+        super().paint(painter, option, index)
+
+    def helpEvent(self, event: Any, view: Any, option: Any,  # noqa: N802
+                  index: Any) -> bool:
+        before = self.changed_from(index)
+        if event.type() != QEvent.Type.ToolTip or before is None:
+            return super().helpEvent(event, view, option, index)
+        QToolTip.showText(event.globalPos(), self.change_text(index), view)
+        return True
+
+    def change_text(self, index: Any) -> str:
+        before = self.changed_from(index)
+        phase = index.model().headerData(
+            before.column(), Qt.Orientation.Horizontal)
+        return tr("Changed here. In {phase}: {value}").format(
+            phase=phase, value=before.data())
+
+
 class _StampPage(QWidget):
     """The stamp palette's page: carries the armed mode and value its buttons share."""
     _stamp_state: dict
@@ -220,6 +276,8 @@ class PhasingDialog(QDialog):
         self._tabs = QTabWidget()
         self._tables: dict[str, QTableWidget] = {}
         self._kinds = []
+        #: The kinds whose elements that are not phased are hidden.
+        self._phased_only: set[str] = set()
         for kind, label in (("block", "Blocks"), ("node", "Nodes"),
                             ("event", "Events"), ("hier", "Hierarchies")):
             ids, names, flags, entries = _current_state(v, kind)
@@ -232,11 +290,21 @@ class PhasingDialog(QDialog):
             self._kinds.append(kind)
         if not self._kinds:
             self._tabs.addTab(QLabel("No elements to phase."), "Assign")
+        self._hide_button = QPushButton()
+        self._hide_button.setObjectName("HideNotPhased")
+        self._hide_button.setAutoDefault(False)
+        self._hide_button.clicked.connect(self._toggle_not_phased)
+        self._tabs.currentChanged.connect(self._sync_hide_button)
+        self._sync_hide_button()
         # The Fill/Reset buttons act on the table on the right, so they sit under THAT table (not under the phase
         # list on the left, where they looked like they belonged to it).
         assign_side = QWidget()
         assign_col = QVBoxLayout(assign_side)
         assign_col.setContentsMargins(0, 0, 0, 0)
+        above = QHBoxLayout()
+        above.addStretch(1)
+        above.addWidget(self._hide_button)
+        assign_col.addLayout(above)
         assign_col.addWidget(self._tabs, 1)
         self._split.addWidget(assign_side)
         self._split.setSizes([360, 640])
@@ -255,7 +323,7 @@ class PhasingDialog(QDialog):
         row_btn.clicked.connect(self._fill_row_with_stamp)
         col_tip = ("Stamp the PALETTE's armed mode+value (or, if none "
                    "is armed, the selected cell's own) down its whole "
-                   "column (this phase, every element)")
+                   "column (this phase, every element shown)")
         col_btn = QToolButton()
         col_btn.setText("Fill Column")
         col_btn.setIcon(self._mode_icon(self._selected_mode()))
@@ -501,8 +569,11 @@ class PhasingDialog(QDialog):
         headers = ["Element", "Phased"] + [
             (p.get("PhaseName") or f"P{i + 1:03d}")
             for i, p in enumerate(self._phases)] or ["P001"]
-        t = QTableWidget(len(ids), len(headers))
+        t = FrozenColumnsTable(len(ids), len(headers), frozen=2)
         t.setHorizontalHeaderLabels(headers)
+        t.setItemDelegate(_ChangeMarks(kind, t))
+        # a cell's mark depends on the cell to its left
+        t.model().dataChanged.connect(t.viewport().update)
         t.verticalHeader().setVisible(False)
         t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         t.blockSignals(True)   # populate without per-cell parse echoes
@@ -534,6 +605,7 @@ class PhasingDialog(QDialog):
         t.customContextMenuRequested.connect(
             lambda pos, t=t, kind=kind: self._on_cell_menu(t, kind, pos))
         t.cellDoubleClicked.connect(self._on_cell_value_edit)
+        t.itemChanged.connect(self._on_assign_item_changed)
         RowShows(t, lambda r: self._row_ref(t, kind, r),
                  lambda ref: self._win._show_on_canvas(*ref))
         return t
@@ -859,7 +931,7 @@ class PhasingDialog(QDialog):
         kind = self._current_kind()
         t.blockSignals(True)
         try:
-            for ri in range(t.rowCount()):
+            for ri in self._rows_shown(t):
                 t.setItem(ri, c, self._make_cell(
                     kind, stamp["mode"], stamp["value"]))
         finally:
@@ -876,7 +948,7 @@ class PhasingDialog(QDialog):
         src = None if default else (t.item(r, c).data(_MODE_ROLE), t.item(r, c).data(_VALUE_ROLE))
         t.blockSignals(True)
         try:
-            for ri in range(t.rowCount()):
+            for ri in self._rows_shown(t):
                 # per element for a reset: a node keeps its own k
                 if src is None:
                     mode, val = self._reset_cell(kind, self._row_oid(t, ri))
@@ -885,6 +957,69 @@ class PhasingDialog(QDialog):
                 t.setItem(ri, c, self._make_cell(kind, mode, val))
         finally:
             t.blockSignals(False)
+
+    # ---- hiding the elements that are not phased (#877) ------------
+
+    @staticmethod
+    def _rows_shown(t: QTableWidget) -> list[int]:
+        """The rows a Fill or Reset Column changes: never one out of sight."""
+        return [r for r in range(t.rowCount()) if not t.isRowHidden(r)]
+
+    @staticmethod
+    def _row_is_phased(t: QTableWidget, row: int) -> bool:
+        return req(t.item(row, 1)).checkState() == Qt.CheckState.Checked
+
+    def _hide_not_phased(self, kind: str, hide: bool) -> None:
+        """Hide or show a table's elements that are not phased now. Ticks
+        changed later do not move a row until the button is used again."""
+        t = self._tables.get(kind)
+        phased = [] if t is None else [
+            self._row_is_phased(t, r) for r in range(t.rowCount())]
+        hide = hide and any(phased)
+        (self._phased_only.add if hide else self._phased_only.discard)(kind)
+        if t is None:
+            return
+        for r, on in enumerate(phased):
+            t.setRowHidden(r, hide and not on)
+        if t.currentRow() >= 0 and t.isRowHidden(t.currentRow()):
+            t.setCurrentCell(-1, -1)       # Fill Row would change it unseen
+
+    def _toggle_not_phased(self) -> None:
+        kind = self._current_kind()
+        self._hide_not_phased(kind, kind not in self._phased_only)
+        self._sync_hide_button()
+
+    def _on_assign_item_changed(self, item: QTableWidgetItem) -> None:
+        if item.column() == 1:
+            self._sync_hide_button()
+
+    def _sync_hide_button(self, *_args: object) -> None:
+        button = self._hide_button
+        kind = self._current_kind()
+        t = self._tables.get(kind) if self._kinds else None
+        button.setVisible(t is not None)
+        if t is None:
+            return
+        if kind in self._phased_only:
+            hidden = t.rowCount() - len(self._rows_shown(t))
+            button.setText(tr("Show not phased ({count} hidden)").format(
+                count=f"{hidden:,}"))
+            button.setToolTip(tr(
+                "Show every element again. Fill Column and Reset Column "
+                "change only the elements shown."))
+            button.setEnabled(True)
+            return
+        phased = [self._row_is_phased(t, r) for r in range(t.rowCount())]
+        button.setText(tr("Hide not phased"))
+        button.setEnabled(any(phased) and not all(phased))
+        if button.isEnabled():
+            tip = tr("Hide the elements whose Phased box is not ticked")
+        elif phased and all(phased):
+            tip = tr("Every element here is phased")
+        else:
+            tip = tr("Nothing here is phased yet: tick Phased for an element "
+                     "first")
+        button.setToolTip(tip)
 
     # ---- stamp palette -------------------------------------------
     #
@@ -1027,6 +1162,9 @@ class PhasingDialog(QDialog):
         if not self._kinds:
             self._tabs.addTab(QLabel("No elements to phase."), "Assign")
         self._tabs.setCurrentIndex(min(cur, max(self._tabs.count() - 1, 0)))
+        for kind in list(self._phased_only):
+            self._hide_not_phased(kind, kind in self._tables)
+        self._sync_hide_button()
 
     # ---- Apply ----------------------------------------------------
 
@@ -1045,6 +1183,9 @@ class PhasingDialog(QDialog):
                     val = float(req(it).data(_VALUE_ROLE) or 0.0)
                     lo, hi = _value_domain(kind, mode)
                     if not (lo <= val <= hi):
+                        if t.isRowHidden(r):         # it has to be fixed
+                            self._hide_not_phased(kind, False)
+                            self._sync_hide_button()
                         msgbox.warning(
                             self, "Invalid phase value",
                             f"{req(t.item(r, 0)).text()} — phase {c - 1}: "

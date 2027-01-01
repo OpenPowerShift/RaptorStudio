@@ -104,6 +104,7 @@
         "raptor/gui/ui/early_stop.py",
         "raptor/gui/widgets/change_flash.py",
         "raptor/gui/widgets/sticky_headers.py",
+        "raptor/gui/widgets/frozen_columns.py",
         "raptor/gui/widgets/stop_when.py"
       ],
       "line": 91.5,
