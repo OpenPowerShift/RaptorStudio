@@ -284,8 +284,10 @@ def _sort_for(table: Table) -> tuple[int, bool] | None:
 
 
 def _description(table: Table) -> str:
-    where = table.section or ("Model input" if table.group == INPUTS
-                              else table.group)
+    from raptor.api.report_plan import SECTIONS, section_of
+    section = section_of(table)
+    where = next((x.title for x in SECTIONS if x.key == section),
+                 "The model file's own columns")
     return f"{where}: {table.title}" if where != table.title else where
 
 

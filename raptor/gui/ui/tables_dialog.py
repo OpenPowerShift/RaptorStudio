@@ -13,6 +13,7 @@ from raptor.gui.ui.modality import exec_dialog
 
 from raptor.gui.ui import msgbox
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QGroupBox,
@@ -40,8 +42,6 @@ from raptor.api.table_export import (
     safe_stem,
 )
 from raptor.api.tables import (
-    INPUTS,
-    RESULTS,
     ResultsBundle,
     Table,
     TableInfo,
@@ -49,9 +49,12 @@ from raptor.api.tables import (
     catalogue,
     collect,
 )
+from raptor.api.report_plan import SECTIONS, USE_CASES, section_of, use_case
 from raptor.gui.i18n import tr
 from raptor.gui.ui import settings
 
+#: The group of tables that no report has.
+FILE_COLUMNS = "The model file's own columns"
 _KEY_ROLE = Qt.ItemDataRole.UserRole
 
 #: (settings key, label, tooltip) for the format checkboxes, in order.
@@ -85,11 +88,13 @@ class ExportTablesDialog(QDialog):
         # (the whole event log on a large run), twice, to count file names.
         self._tables = all_tables(rbd, bundle)
         self._infos = catalogue(rbd, bundle, tables=self._tables)
+        self._sections = {t.key: section_of(t) for t in self._tables}
 
         outer = QVBoxLayout(self)
         outer.addWidget(QLabel(
-            "Choose the tables to write. Inputs are the model's data; "
-            "Results are what the last run produced."))
+            "Choose the tables to write. They have the sections and the "
+            "references of the PDF report."))
+        outer.addLayout(self._use_case_row())
 
         # -- the tables ------------------------------------------------
         self.tree = QTreeWidget()
@@ -138,6 +143,41 @@ class ExportTablesDialog(QDialog):
         self.select_defaults()
         self._update_preview()
 
+    def _use_case_row(self) -> QHBoxLayout:
+        """What the tables are for: ticks the tables of a report's use
+        case."""
+        row = QHBoxLayout()
+        label = QLabel("Use:")
+        self.use_case = QComboBox()
+        self.use_case.setAccessibleName("What the tables are for")
+        self.use_case.addItem(tr("My own choice"), "")
+        for case in USE_CASES:
+            # the answer alone is words and charts: it has no tables
+            if any(self._in(case.sections, i.key) for i in self._infos):
+                self.use_case.addItem(tr(case.title), case.key)
+        self.use_case.activated.connect(self._use_case_chosen)
+        label.setBuddy(self.use_case)
+        row.addWidget(label)
+        row.addWidget(self.use_case, 1)
+        return row
+
+    def _in(self, sections: Iterable[str], key: str) -> bool:
+        return self._sections.get(key, "") in sections and key != "model.drawing"
+
+    def _use_case_chosen(self) -> None:
+        key = self.use_case.currentData()
+        if key:
+            sections = use_case(key).sections
+            self._set_checked(lambda k: self._in(sections, k))
+
+    def _sync_use_case(self) -> None:
+        """Name the use case whose tables are ticked, if there is one."""
+        chosen = set(self.selected_keys())
+        found = next((c.key for c in USE_CASES if chosen and chosen == {
+            k for k in self._sections if self._in(c.sections, k)}), "")
+        at = self.use_case.findData(found)
+        self.use_case.setCurrentIndex(max(at, 0))
+
     def _build_formats(self) -> QGroupBox:
         box = QGroupBox("File format")
         layout = QVBoxLayout(box)
@@ -170,13 +210,13 @@ class ExportTablesDialog(QDialog):
 
     def _fill_tree(self) -> None:
         self.tree.blockSignals(True)
-        for group in (INPUTS, RESULTS):
-            top = QTreeWidgetItem([tr(group), ""])
+        for title, infos in self._by_section():
+            top = QTreeWidgetItem([tr(title), ""])
             top.setFlags(top.flags() | Qt.ItemFlag.ItemIsUserCheckable
                          | Qt.ItemFlag.ItemIsAutoTristate)
             top.setCheckState(0, Qt.CheckState.Unchecked)
             self.tree.addTopLevelItem(top)
-            for info in (i for i in self._infos if i.group == group):
+            for info in infos:
                 child = QTreeWidgetItem(
                     [tr(info.title), str(info.rows) if info.available else ""])
                 child.setData(0, _KEY_ROLE, info.key)
@@ -192,8 +232,19 @@ class ExportTablesDialog(QDialog):
                     child.setText(0, f"{tr(info.title)} — {tr(info.reason)}")
                     child.setToolTip(0, tr(info.reason.capitalize()))
                 top.addChild(child)
-            top.setExpanded(True)
+            top.setExpanded(title != FILE_COLUMNS)
         self.tree.blockSignals(False)
+
+    def _by_section(self) -> list[tuple[str, list[TableInfo]]]:
+        """The tables under the report's sections, in its order."""
+        out = []
+        for section in SECTIONS:
+            infos = [i for i in self._infos
+                     if self._sections.get(i.key, "results") == section.key]
+            if infos:
+                out.append((section.title, infos))
+        rest = [i for i in self._infos if self._sections.get(i.key) == ""]
+        return [*out, (FILE_COLUMNS, rest)] if rest else out
 
     def _groups(self) -> list[QTreeWidgetItem]:
         items = (self.tree.topLevelItem(i)
@@ -276,6 +327,7 @@ class ExportTablesDialog(QDialog):
 
     def _update_preview(self, *_args) -> None:
         self._refresh_group_boxes()
+        self._sync_use_case()
         keys, opts = self.selected_keys(), self.options()
         if not keys:
             text, ok = "Choose at least one table.", False

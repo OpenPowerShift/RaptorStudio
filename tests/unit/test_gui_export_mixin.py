@@ -177,7 +177,7 @@ def test_workbook_export_does_nothing_without_a_model(window, monkeypatch):
 
 def test_pdf_export_cancelled_at_the_options_dialog(window, monkeypatch):
     monkeypatch.setattr("raptor.gui.ui.printing._prompt_export_options",
-                        lambda parent, title: None)
+                        lambda parent, title, **_k: None)
     monkeypatch.setattr(fdg, "getSaveFileName",
                         lambda *a, **k: pytest.fail("must not ask for a path"))
     window._export_pdf()
@@ -186,7 +186,7 @@ def test_pdf_export_cancelled_at_the_options_dialog(window, monkeypatch):
 def test_pdf_export_failure_shows_a_dialog_and_resets_state(window, monkeypatch,
                                                             errors, tmp_path):
     monkeypatch.setattr("raptor.gui.ui.printing._prompt_export_options",
-                        lambda parent, title: object())
+                        lambda parent, title, **_k: object())
 
     def boom(win, path, opts):
         raise RuntimeError("renderer exploded")
@@ -201,7 +201,7 @@ def test_pdf_export_failure_shows_a_dialog_and_resets_state(window, monkeypatch,
 
 def test_pdf_export_success_reports_the_file(window, monkeypatch, tmp_path):
     monkeypatch.setattr("raptor.gui.ui.printing._prompt_export_options",
-                        lambda parent, title: object())
+                        lambda parent, title, **_k: object())
     calls = []
     monkeypatch.setattr("raptor.gui.ui.report_pdf.export_pdf",
                         lambda win, path, opts: calls.append(path))

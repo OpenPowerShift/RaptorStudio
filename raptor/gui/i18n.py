@@ -586,6 +586,12 @@ def dynamic_sources() -> list[str]:
     out += phase_scope_text.texts()
     out += UNIT_WORDS
     out += ["per %1", *OUTSIDE_WORDS]
+    # what a report can hold, in Print, Export PDF and Export Tables
+    from raptor.api.report_plan import SECTIONS, USE_CASES
+    from raptor.api.model_record import TABLE_TITLES
+    out += [text for s in SECTIONS for text in (s.title, s.holds)]
+    out += [text for c in USE_CASES for text in (c.title, c.purpose)]
+    out += TABLE_TITLES
     from raptor.api.insight.measures import MEASURES
     for m in MEASURES:
         out += [m.name, m.long, m.answers, m.formula, m.clock, *m.counts,

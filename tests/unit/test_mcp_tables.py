@@ -162,7 +162,8 @@ class TestExportTables:
         assert run_id in d["folder"]
         names = [Path(f).name for f in d["files"]]
         assert any(n.endswith("_results_summary.csv") for n in names)
-        assert any(n.endswith("_inputs_blocks.csv") for n in names)
+        assert any(n.endswith("_model_elements.csv") for n in names)
+        assert not any("_inputs_blocks" in n for n in names)
         assert any(n.endswith("_tables.txt") for n in names)
 
     def test_chosen_tables_only(self, session):

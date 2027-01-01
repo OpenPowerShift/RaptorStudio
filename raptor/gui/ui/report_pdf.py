@@ -22,8 +22,10 @@ from PySide6.QtGui import QPainter
 
 from raptor.api.report_html import (
     PAPERS, Figure, ReportContent, TextBlock, build_html, chosen_pages)
-from raptor.api.tables import (
-    RESULTS, Table, report_input_tables, result_tables)
+from raptor.api.model_record import ModelRecord, model_record
+from raptor.api.report import WEAK_LINK_NOTE, attach
+from raptor.api.report_plan import SECTIONS
+from raptor.api.tables import RESULTS, Table, result_tables
 from raptor.gui.ui.diagram_svg import draw_svg, for_pdf, level_drawer
 from raptor.gui.ui.export_files import replacing
 from raptor.gui.ui.report_job import ReportJob
@@ -111,20 +113,24 @@ def _tiles_for(v, asked: int) -> int:
 
 
 def render_diagrams(win, folder: Path, tiles: int = 1,
-                    job: ReportJob | _Inline | None = None) -> list[Figure]:
-    """Every hierarchy level's diagram, Home first. They are drawn on a view
-    of their own: the window stays on its level."""
+                    job: ReportJob | _Inline | None = None,
+                    record: ModelRecord | None = None) -> list[Figure]:
+    """Every hierarchy level's diagram, Home first; with the model's *record*,
+    one of each kind of level. They are drawn on a view of their own: the
+    window stays on its level."""
     job = job or _Inline()
     figs: list[Figure] = []
     tiles = max(1, int(tiles or 1))
-    levels = hierarchy_levels(win)
+    levels = (hierarchy_levels(win) if record is None else
+              [(lv.id, lv.name) for lv in record.level_to_draw()])
     with level_drawer(win._diagram_dock.view) as show:
         for n, (hid, name) in enumerate(levels):
             job.step("Drawing the diagrams", n + 1, len(levels))
             view = show(hid)
             files = _render_level(view, folder, hid, _tiles_for(view, tiles))
             for i, f in enumerate(files):
-                figs.append(Figure(name, f, part=i + 1, of=len(files)))
+                figs.append(Figure(name, f, part=i + 1, of=len(files),
+                                   level=hid))
     return figs
 
 
@@ -211,7 +217,7 @@ def _insight(win) -> Any:
         return None
 
 
-def _add_results(content: ReportContent, win, opts: dict, folder: Path,
+def _add_results(content: ReportContent, win, folder: Path,
                  job: ReportJob | _Inline | None = None) -> None:
     """The parts of the report that need a run."""
     job = job or _Inline()
@@ -222,34 +228,26 @@ def _add_results(content: ReportContent, win, opts: dict, folder: Path,
                                 long_reports=False)
     tables = (job.in_thread(lambda: result_tables(bundle))
               if bundle is not None else [])
-    content.results = [
-        t for t in tables if t.section and (
-            opts.get("weak") if t.section == "Weak link"
-            else opts.get("results"))]
+    content.results = tables
     # The cover's key figures, whether or not the result tables are printed.
     content.summary = next((t for t in tables if t.key == "results.summary"), None)
     from raptor.api.presentation import pooled_outages
     content.outage_rate = pooled_outages(getattr(res, "_report_data", None))
     content.notes = list(getattr(res, "_notes", []) or [])
     job.step("Drawing the charts")
-    if opts.get("story", True):
+    if {"summary", "charts", "checks"} & set(content.sections):
         content.insight = _insight(win)
-    if opts.get("results"):
-        content.per_run = next((t for t in tables
-                                if t.key == "results.per_run"), None)
-    if opts.get("weak"):
-        content.want_weak_link = True
-        content.weak_link_note = (
-            "Weak link analysis was off for these results. Turn it on in "
-            "the Run panel's Results to calculate group and run again to see each "
-            "element's own measures.")
-    if opts.get("graphs"):
+    content.weak_link_note = WEAK_LINK_NOTE
+    if "charts" in content.sections:
         content.graphs = _render_graph(win, folder)
     job.step("Reading the results")
-    if opts.get("event_log"):
+    if "event_log" in content.sections:
         content.event_log = _event_log(win)
-    if opts.get("raw"):
+    if "raw" in content.sections:
         content.raw = _raw_blocks(win)
+    if win._results_are_stale():
+        from raptor.api.run import STALE_WARNING
+        content.warnings.append(STALE_WARNING)
 
 
 def gather(win, opts: dict, folder: Path,
@@ -258,7 +256,8 @@ def gather(win, opts: dict, folder: Path,
     job = job or _Inline()
     name = opts.get("name") or "RAPTOR Studio report"
     content = ReportContent(
-        title=name, revision=opts.get("revision", ""),
+        title=name, sections=[s.key for s in SECTIONS if opts.get(s.key)],
+        revision=opts.get("revision", ""),
         date=opts.get("date", ""),
         orientation=opts.get("orientation", "portrait"),
         paper=opts.get("paper", "A4"),
@@ -267,13 +266,15 @@ def gather(win, opts: dict, folder: Path,
     if win._results.has_results():
         content.info = win._results.run_info(
             win._rbd, model=Path(file).stem or name, file=file)
-        _add_results(content, win, opts, folder, job)
-    if opts.get("diagram"):
-        content.diagrams = render_diagrams(
-            win, folder, opts.get("diagram_tiles", 1), job)
-    if opts.get("data_tables") and win._rbd is not None:
+        _add_results(content, win, folder, job)
+    if win._rbd is not None:
         job.step("Reading the model")
-        content.inputs = job.in_thread(lambda: report_input_tables(win._rbd))
+        content.record = job.in_thread(lambda: model_record(win._rbd))
+        if opts.get("model"):
+            content.diagrams = render_diagrams(
+                win, folder, opts.get("diagram_tiles", 1), job, content.record)
+        if opts.get("attach_model"):
+            content.attachment = attach(win._rbd, file or name, folder)
     return content
 
 

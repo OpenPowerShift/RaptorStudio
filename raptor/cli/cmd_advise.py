@@ -118,10 +118,15 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="also write the report for a reader who wants the "
                         "answer: PATH.pdf or one self-contained PATH.html "
                         "(the GUI's File > Export PDF)")
-    e.add_argument("--report-include", metavar="LIST", default="diagram,story",
-                   help="report sections, comma separated, from diagram, "
-                        "story, results (every result table) and data_tables "
-                        "(default diagram,story)")
+    e.add_argument("--report-include", metavar="LIST", default="study",
+                   help="what the report holds, comma separated: a use case "
+                        "(study, decision, data, describe, record) or "
+                        "sections (summary, charts, basis, results, model, "
+                        "inputs, element_results, per_run, checks, reproduce, "
+                        "event_log, raw); default study")
+    e.add_argument("--report-attach-model", action="store_true",
+                   help="put the model file inside the PDF, so that its "
+                        "reader can open and run the model")
     e.add_argument("--play", metavar="PATH.html",
                    help="also write the results as a story that plays itself: one "
                         "self-contained web page, the charts drawn one at a time "
@@ -496,7 +501,8 @@ def _write_report(ws: Any, run_id: str, args: Any) -> None:
     sections = tuple(s.strip() for s in args.report_include.split(",") if s.strip())
     try:
         with staged_output(args.report) as staged:
-            write_report(ws, run_id, staged, sections=sections)
+            write_report(ws, run_id, staged, sections=sections,
+                         attach_model=args.report_attach_model)
     except ReportError as exc:
         raise CliError(str(exc), X.USAGE) from exc
     print(f"report: {args.report}", file=sys.stderr)

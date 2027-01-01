@@ -1079,10 +1079,11 @@ field was never applied, not that the model is insensitive.
   Excel workbook or an ODS workbook. With no `tables`, it exports the default
   set; with no `formats`, it writes one `.xlsx`.
 - `export_report` writes a run's report as one PDF or one self-contained
-  HTML file: the Story (headline, what drives the downtime, findings,
-  charts, how to read each measure) and the diagram by default; add
-  `results` or `data_tables` to `sections` for the tables. Run with
-  `attribution=True` for the drivers part.
+  HTML file. `sections` takes a use case (`study` by default, `decision`,
+  `data`, `describe`, `record`) or sections by name. `attach_model=true` puts
+  the model inside the PDF: ask the user first. `export_tables` takes the same
+  `sections`, so a workbook can match the report, with the same references.
+  Run with `attribution=True` for what drives the downtime.
 - `export_analytical` solves exactly and writes a spreadsheet with Summary,
   Elements, Curve, Equation and Assumptions sheets. `phase="all"` solves
   every phase.

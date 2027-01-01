@@ -15,23 +15,51 @@ palette. Both produce the same report.
 |===
 |Control |Kind |What it does
 
-|*Diagram (every hierarchy level)* |tick box |Includes each hierarchy level's diagram. Ticked by default and never disabled.
-|*Pages across:* |number |1 to 20, default 1. Tiles a large diagram across that many pages at one legible scale instead of shrinking it onto one page. Enabled only while the diagram is ticked.
-|*Model data (blocks, nodes, pools, ...)* |tick box |Includes the model's data tables. Ticked by default.
-|*Story, charts and model checks* |tick box |Includes the story, charts and model checks. Ticked by default. Needs a completed run.
-|*Results (summary, logistics, sparing, cost, ...)* |tick box |Includes the result tables. Ticked by default. Needs a completed run.
-|*Weak link analysis* |tick box |Includes the Weak Link analysis. Ticked by default. Needs a completed run.
-|*Chart over time (the one shown on the Charts tab)* |tick box |Includes the chart shown on the Charts tab. Ticked by default. Needs a completed run.
-|*Event log (the current run and filter; long)* |tick box |Includes the event log. Unticked by default. Needs a completed run.
-|*Raw reports (End of Run, Final Results, Interim Cost; long)* |tick box |Includes the raw reports. Unticked by default. Needs a completed run.
+|*Use:* |choice |What the report is for. Each choice ticks the sections that suit it, listed below. Tick other sections, and it reads *My own choice*.
+|*Summary* |tick box |The answer, what drives it, and how to read the measures. Needs a completed run.
+|*Charts* |tick box |The charts of the results, with the ones you opened on the Charts tab. Needs a completed run.
+|*Basis of the study* |tick box |The run settings, the named rates with their formulas and sources, and the values to confirm.
+|*System results* |tick box |The system's measures, costs and flows, and what caused the downtime. Needs a completed run.
+|*Model by level* |tick box |A diagram of each level, with a table of its elements and their main results. Levels that are built alike are drawn once.
+|*Pages across:* |number |1 to 20, default 1. Tiles a large diagram across that many pages at one legible scale instead of shrinking it onto one page. Enabled only while *Model by level* is ticked.
+|*Model inputs* |tick box |Every input of every element, link, pool, resource, trigger and phase.
+|*Results for each element* |tick box |Long tables with a row for each element. Needs a completed run.
+|*Results for each run* |tick box |A row for each run. Needs a completed run.
+|*Model checks* |tick box |What the model checks found, and the findings set aside. Needs a completed run.
+|*How to repeat the run* |tick box |The version, the seed and the settings, and the figures that a second run should give. Needs a completed run.
+|*Event log* |tick box |The run and the filter shown; long. Needs a completed run.
+|*Raw reports* |tick box |End of Run, Final Results and Interim Cost; long. Needs a completed run.
 |*Project:* |text |The title block's project name. Defaults to the model file's name, the name stored in the model, or `NewModel` when neither exists.
 |*Revision:* |text |The title block's revision. Empty by default.
 |*Date:* |text |The title block's date, defaulting to today in `YYYY-MM-DD` form or to the saved title block's value.
 |*Orientation:* |choice |*Portrait* (the default) or *Landscape*. Wide tables, diagrams and report text still get a landscape page of their own.
+|*Include the model file in the PDF* |tick box |Export PDF only. Puts the model inside the PDF as an `.rbds` file, without its saved versions or results. Unticked every time: whoever gets the PDF then has the model.
 |*OK* |button |Accepts the options and continues to the printer or the save dialog.
 |*Cancel* |button |Stops the command. Nothing is printed, saved or changed.
 |*?* |button |Opens this section.
 |===
+
+The choices of *Use:* are these. Before a run, it starts at *Describe the
+model*; after one, at *Explain the study*.
+
+[cols="2,5",options="header"]
+|===
+|Use |What it ticks
+
+|*Explain the study* |For a reviewer: summary, charts, basis, system results, model by level, model inputs, model checks and how to repeat the run.
+|*Give the answer* |For a manager or a client: summary and charts.
+|*Hand over the results* |For someone who does their own analysis: basis, system results, results for each element and for each run, and how to repeat the run.
+|*Describe the model* |To check the inputs: basis, model by level and model inputs. No results.
+|*Keep a full record* |Everything but the event log and the raw reports.
+|===
+
+Every element has a reference, such as *B12* for a block, *N7* for a node or
+*H3* for a hierarchy: a letter and its number in the model. Elements with the same
+inputs share an input set, such as *I4*. In the PDF, a name in a result
+table links to the element in *Model by level*, which links to its input
+set, and the input set links back. The bookmarks of the PDF list each section,
+chart, level and table. The spreadsheets of <<dialog-export-tables>> have the
+same sections and references.
 
 *OK* stores the title block in the open model. If the title block changed, the
 model is marked as having unsaved changes, so a later print of the same file
@@ -57,8 +85,8 @@ another paper a printer fits the A4 pages to the sheet. The diagrams are drawn a
 and text, so they stay sharp when you zoom in.
 
 Sections that need a run are disabled and unticked before the first run,
-with the tooltip `Run a simulation first`. The diagram and model data
-sections stay available. If no model is open, both commands are disabled.
+with the tooltip `Run a simulation first`. *Basis of the study*, *Model by
+level* and *Model inputs* stay available. If no model is open, both commands are disabled.
 The report is read-only output, so Undo does not apply; the title block is
 the one model change *OK* makes.
 
@@ -85,10 +113,11 @@ the model as it is on screen, including unsaved edits.
 |===
 |Control |Kind |What it does
 
-|Table list (columns *Table* and *Rows*) |table |Two groups, *Inputs* and *Results*. Tick a table to export it. The group tick box shows whether all, some, or none of its tables are ticked. An unavailable table is disabled: its name is followed by the reason after an em dash, and its tooltip repeats the reason.
+|*Use:* |choice |What the tables are for, as in <<dialog-print>>: ticks the tables of that report. It reads *My own choice* when other tables are ticked.
+|Table list (columns *Table* and *Rows*) |table |The sections of the report, in its order, then *The model file's own columns*. Tick a table to export it. The group tick box shows whether all, some, or none of its tables are ticked. An unavailable table is disabled: its name is followed by the reason after an em dash, and its tooltip repeats the reason.
 |*Select All* |button |Ticks every available table, including the long reports.
 |*Select None* |button |Clears every tick.
-|*Defaults* |button |Ticks the tables that the export recommends: the model's summary tables and the result tables, but not *Blocks (file columns)* and not the long reports.
+|*Defaults* |button |Ticks the tables that the export recommends: the model's tables and the result tables, but not the model file's own columns and not the long reports.
 |*Excel workbook (.xlsx) — one tab per table* |tick box |One workbook with a tab per table, number formats, filters, frozen headers, a glossary and print setup. On by default for a new installation; the last choice is remembered.
 |*OpenDocument spreadsheet (.ods) — one tab per table* |tick box |The same workbook for LibreOffice and other OpenDocument applications. Off by default. RAPTOR Studio remembers the choice.
 |*CSV — one file per table* |tick box |One comma-separated file per table, in UTF-8. Off by default. RAPTOR Studio remembers the choice.
@@ -118,7 +147,11 @@ The dialog changes no model content, so Undo
 does not apply. Your format choices and the *Open the folder when done*
 setting are remembered for the next export.
 
-Before any run, the *Results* group holds one disabled row, `Summary and
+Result tables with a row for each element have the element's reference in the
+last column, *Ref*. Look it up in *Elements* for the element's inputs, and its
+input set in *Input sets*. The PDF report uses the same references.
+
+Before any run, *System results* holds one disabled row, `Summary and
 other result tables — run a simulation first`. After a run, the result
 tables are listed; the event log, End-of-Run report and interim cost report
 are long, so they are offered but not ticked by default. If the export

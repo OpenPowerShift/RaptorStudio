@@ -401,14 +401,14 @@ def _clean_number(text: str) -> str:
 #: (section, key, title, id column or None, name column or None)
 _INPUT_SECTIONS: tuple[tuple[str, str, str, str | None, str | None], ...] = (
     ("BLOCK_DATA", "blocks_all", "Blocks (file columns)", "ID", "blockName"),
-    ("NODE_DATA", "nodes", "Nodes", "ID", "Name"),
-    ("EVENT_DATA", "events", "Events", "ID", "eventName"),
-    ("HIERARCHY_DATA", "hierarchies", "Hierarchies", "ID", "hierarchyName"),
-    ("SPARE_POOL_DATA", "spare_pools", "Spare Pools", None, "PoolName"),
-    ("RESOURCE_DATA", "resources", "Resources", None, "PoolName"),
-    ("TRIGGERS", "triggers", "Triggers", None, "TriggerName"),
-    ("PHASES", "phases", "Phases", None, "PhaseName"),
-    ("COMMENTS", "comments", "Comments", None, "Name"),
+    ("NODE_DATA", "nodes", "Nodes (file columns)", "ID", "Name"),
+    ("EVENT_DATA", "events", "Events (file columns)", "ID", "eventName"),
+    ("HIERARCHY_DATA", "hierarchies", "Hierarchies (file columns)", "ID", "hierarchyName"),
+    ("SPARE_POOL_DATA", "spare_pools", "Spare Pools (file columns)", None, "PoolName"),
+    ("RESOURCE_DATA", "resources", "Resources (file columns)", None, "PoolName"),
+    ("TRIGGERS", "triggers", "Triggers (file columns)", None, "TriggerName"),
+    ("PHASES", "phases", "Phases (file columns)", None, "PhaseName"),
+    ("COMMENTS", "comments", "Comments (file columns)", None, "Name"),
 )
 
 
@@ -521,7 +521,7 @@ def _links_table(rbd: Any) -> Table | None:
              who(r.get("ToType", ""), r.get("ToID", "")),
              r.get("ToType", ""), r.get("ToID", ""), r.get("pID", "")]
             for r in rows]
-    return Table("inputs.links", "Links", INPUTS, headers, body,
+    return Table("inputs.links", "Links (file columns)", INPUTS, headers, body,
                  text_cols={1, 4})
 
 
@@ -586,103 +586,11 @@ def _system_table(rbd: Any) -> Table | None:
     row = sec.rows[0]
     from raptor.api.presentation import humanise
     skip = {"imageString", "NotUsed"}
-    return Table("inputs.system", "System Settings", INPUTS,
+    return Table("inputs.system", "System Settings (file columns)", INPUTS,
                  ["Setting", "Value"],
                  [[humanise(c), row.get(c, "")] for c in sec.columns
                   if c not in skip],
                  text_cols={0})
-
-
-_NODE_TYPES = {"1": "Start", "2": "Node", "3": "End", "4": "In", "5": "Out"}
-
-
-def _dist_text(code: Any) -> str:
-    from raptor.api.distributions import dist_name
-    try:
-        return dist_name(int(float(code)))
-    except (TypeError, ValueError):
-        return str(code)
-
-
-def _readable(table: Table | None, keep: Sequence[str],
-              dist_cols: Sequence[str] = (),
-              flag_cols: Sequence[str] = ()) -> Table | None:
-    """*table* cut to the columns in *keep* (in that order), with readable
-    headers, distribution names, and Yes/No for 1/0 switches."""
-    if table is None:
-        return None
-    from raptor.api.presentation import humanise
-    from raptor.core.fileio.typed import cell_truthy
-
-    def cell(header: str, value: Any) -> Any:
-        if header in dist_cols:
-            return _dist_text(value)
-        if header in flag_cols:
-            # any spelling the engine reads: an older file can hold "True"
-            return "Yes" if cell_truthy(value) else "No"
-        return value
-
-    idx = [table.headers.index(c) for c in keep if c in table.headers]
-    rows = [[cell(table.headers[i], r[i]) for i in idx] for r in table.rows]
-    named = [dict(zip(table.headers, r)) for r in table.rows]
-    return Table(table.key, table.title, table.group,
-                 [humanise(table.headers[i]) for i in idx], rows,
-                 notes=param_notes(_dist_codes(named, dist_cols)),
-                 text_cols={0} | {n for n, i in enumerate(idx)
-                                  if table.headers[i] in (*dist_cols,
-                                                          *flag_cols)})
-
-
-def _readable_nodes(rbd: Any) -> Table | None:
-    rows = _real_rows(rbd, "NODE_DATA", "ID")
-    if not rows:
-        return None
-    body = []
-    for r in rows:
-        kind = _NODE_TYPES.get(str(r.get("Type", "")).strip(), "")
-        k, n = str(r.get("k", "")).strip(), str(r.get("n", "")).strip()
-        need = f"{k} of {n}" if kind == "Node" and k not in ("", "-1") \
-            else ""
-        body.append([r.get("Name", ""), kind, need])
-    return Table("inputs.nodes", "Nodes", INPUTS,
-                 ["Name", "Type", "Needs good"], body, text_cols={0, 1, 2})
-
-
-def report_input_tables(rbd: Any) -> list[Table]:
-    """The model's data as a printed report shows it: the readable block
-    summary, and the other elements cut to the columns a reader needs,
-    with words for the headers (the file's own columns are in the
-    spreadsheet export)."""
-    raw = {t.key: t for t in input_tables(rbd)}
-    blocks = raw.get("inputs.blocks")
-    if blocks is not None:
-        blocks = _readable(blocks, [h for h in blocks.headers
-                                    if h not in ("ID", "Parent")])
-    if blocks is not None and "PM" in blocks.headers:
-        pm, freq = blocks.headers.index("PM"), blocks.headers.index(
-            "PM frequency")
-        for r in blocks.rows:           # a frequency without PM is unused
-            if r[pm] == "No":
-                r[freq] = ""
-    out = [
-        blocks, _readable_nodes(rbd),
-        _readable(raw.get("inputs.spare_pools"),
-                  ["PoolName", "Stock", "RSO", "NewSp", "ArriveEvery",
-                   "ESO", "EmerTime", "SLO", "Level", "Quan", "SpCost"],
-                  flag_cols=("RSO", "ESO", "SLO")),
-        _readable(raw.get("inputs.resources"),
-                  ["PoolName", "NumIn", "SpareCost", "FixedPerUse",
-                   "PerTimeUnit"]),
-        _readable(raw.get("inputs.triggers"),
-                  ["TriggerName", "Repeats", "InitUsed", "Dist", "Param1",
-                   "Param2", "Param3"], dist_cols=("Dist",),
-                  flag_cols=("Repeats",)),
-        _readable(raw.get("inputs.phases"),
-                  ["PhaseName", "Num", "Mission", "Dist", "Param1",
-                   "Param2", "Param3"], dist_cols=("Dist",),
-                  flag_cols=("Mission",)),
-    ]
-    return [x for x in out if x is not None and x.rows]
 
 
 def input_tables(rbd: Any) -> list[Table]:
@@ -745,7 +653,8 @@ def _scalar(value: object) -> bool:
     return value is None or isinstance(value, (int, float, str, bool))
 
 #: Result tables that are long and rarely wanted: off by default.
-_LONG = {"results.event_log", "results.end_of_run", "results.interim_cost"}
+_LONG = {"results.event_log", "results.end_of_run", "results.interim_cost",
+         "model.drawing"}
 
 
 def _section_table(title: str, columns: list[str],
@@ -1118,15 +1027,27 @@ def _has_results(bundle: ResultsBundle | None) -> bool:
 
 
 def all_tables(rbd: Any, bundle: ResultsBundle | None = None) -> list[Table]:
-    """Every table there is, inputs then results. Building them parses the
+    """Every table there is: the report's, in the report's order, then the
+    model's rows as the file has them. Building them parses the
     whole result set (on a large run the event log alone is millions of
     rows), so a caller that asks more than once -- the Export Tables
     dialog, on every click -- builds them once and passes them in."""
-    tables = input_tables(rbd)
+    from raptor.api.model_record import model_record
+    from raptor.api.report_plan import (
+        SECTION_KEYS, in_sections, model_tables, with_refs)
+    record = model_record(rbd)
+    results = []
     if _has_results(bundle):
         assert bundle is not None
-        tables += result_tables(bundle)
-    return tables
+        results = result_tables(bundle)
+    return [*in_sections([*model_tables(record, results),
+                          *(with_refs(t, record) for t in results)],
+                         SECTION_KEYS), *input_tables(rbd)]
+
+
+def _by_default(table: Table) -> bool:
+    """The file's own columns repeat what the report's tables say."""
+    return table.key not in _LONG and not table.key.startswith("inputs.")
 
 
 def catalogue(rbd: Any, bundle: ResultsBundle | None = None, *,
@@ -1138,8 +1059,7 @@ def catalogue(rbd: Any, bundle: ResultsBundle | None = None, *,
     if tables is None:
         tables = all_tables(rbd, bundle)
     infos = [TableInfo(t.key, t.title, t.group, len(t.rows),
-                       default=(t.key != "inputs.blocks_all"
-                                and t.key not in _LONG))
+                       default=_by_default(t))
              for t in tables]
     if not _has_results(bundle):
         infos.append(TableInfo(
@@ -1159,8 +1079,7 @@ def collect(rbd: Any, bundle: ResultsBundle | None = None,
     tables = list(tables) if tables is not None else all_tables(rbd, bundle)
     by_key = {t.key: t for t in tables}
     if keys is None:
-        return [t for t in tables
-                if t.key not in _LONG and t.key != "inputs.blocks_all"]
+        return [t for t in tables if _by_default(t)]
     wanted = list(dict.fromkeys(keys))
     missing = [k for k in wanted if k not in by_key]
     if missing:
@@ -1168,6 +1087,23 @@ def collect(rbd: Any, bundle: ResultsBundle | None = None,
             f"unknown or unavailable table(s) {missing}; available: "
             f"{sorted(by_key)}")
     return [by_key[k] for k in by_key if k in set(wanted)]
+
+
+def collect_sections(rbd: Any, bundle: ResultsBundle | None,
+                     names: Iterable[str]) -> list[Table]:
+    """The tables of a report's sections or use cases
+    (`raptor.api.report_plan`), so that a workbook holds what the report of
+    the same name does. ValueError for an unknown name, or when the run that
+    they need is missing."""
+    from raptor.api.report_plan import chosen_sections, in_sections
+    chosen = chosen_sections(n.strip() for n in names if n.strip())
+    found = [t for t in in_sections(all_tables(rbd, bundle), chosen)
+             if t.key != "model.drawing"]
+    if not found:
+        raise ValueError(f"no tables in {', '.join(chosen) or 'an empty list'}"
+                         + ("" if _has_results(bundle) else
+                            ": run a simulation first"))
+    return found
 
 
 # -- find and replace over model tables (WP-1.7) ---------------------------

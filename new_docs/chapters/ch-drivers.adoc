@@ -282,16 +282,15 @@ The board does not have RAPTOR Studio. Send it a report.
 . Select *File → Print and Export → Export* (kbd:[Ctrl+E]).
 . Choose *PDF report*, type the name `Hillside-drivers.pdf` and save.
   The *Export PDF* window opens.
-. Keep *Diagram (every hierarchy level)* and *Story, charts and model
-  checks* ticked.
-. Clear *Model data*, *Results*, *Weak link analysis* and *Chart over
-  time*. They are ticked at first.
+. At *Use*, choose *Give the answer*. It ticks *Summary* and *Charts*.
+. Tick *Model by level* too, so that the board sees the diagram. *Use*
+  then shows *My own choice*.
 . *Project* shows "WindFarm8". Type **Hillside**.
 . Type a *Revision*, and check the *Date*.
 . Select *OK*.
 
-The report has a cover of key figures, then the Story with its charts
-and captions, then the diagram. The model has a capacity target, so the
+The report has a cover of key figures, then the Summary, then the Charts
+with their captions, then the diagram of each level with its elements. The model has a capacity target, so the
 cover leads with the energy and its verdict against the 97 %. The
 cover's *Reliability* is 0 % because the grid trips about twice a year,
 so no ten-year trial is free of outages. Its total cost, about $20.3

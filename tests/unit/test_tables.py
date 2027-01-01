@@ -702,7 +702,7 @@ class TestCatalogue:
         rbd, bundle = run_bundle
         got = [t.key for t in collect(rbd, bundle,
                                       ["results.summary", "inputs.system"])]
-        assert got == ["inputs.system", "results.summary"]
+        assert got == ["results.summary", "inputs.system"]
 
     def test_an_unknown_key_names_the_valid_ones(self):
         with pytest.raises(UnknownTable) as e:

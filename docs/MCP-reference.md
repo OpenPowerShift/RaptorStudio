@@ -6297,14 +6297,19 @@ Parameter notes:
 - **Group:** [Results and tables](#tools-results)
 
 Write a run's report as one PDF or one self-contained HTML file: the
-same document as the GUI's File > Export PDF, for a reader who wants the
-answer, not the tables.
+same document as the GUI's File > Export PDF.
 
-`sections` (default ['diagram', 'story']): 'story' is the headline, what
-drives the downtime, the findings, the charts and how to read each
-measure; 'results' adds every result table (dozens of pages on a large
-model); 'data_tables' the model's input tables.  The run needs
-`attribution=True` for the drivers part of the story.
+`sections` (default ['study']) takes use cases, sections, or both. Use
+cases: 'study' (the answer, why, and every input; for a reviewer),
+'decision' (summary and charts), 'data' (the numbers alone), 'describe'
+(the model, no results), 'record' (everything but the logs). Sections:
+'summary', 'charts', 'basis', 'results', 'model' (a diagram of each level
+with its elements), 'inputs', 'element_results' (long), 'per_run',
+'checks', 'reproduce', 'event_log', 'raw'. The run needs
+`attribution=True` for what drives the downtime.
+
+`attach_model` puts the model file inside the PDF; ask before you set it,
+since whoever gets the PDF then has the model.
 
 `path` is inside the workspace and ends in .pdf or .html; default
 `Reports/<model>_<run_id>.pdf`; a file already there is replaced.
@@ -6316,16 +6321,18 @@ report's cover then says so too).
 
 | Parameter | Type | Required | Schema default | Enum / allowed values |
 | --- | --- | --- | --- | --- |
+| `attach_model` | boolean | no | `false` | — |
 | `path` | string \| null | no | `null` | — |
 | `run_id` | string | yes | — | — |
-| `sections` | array<string> \| null | no | `null` | `diagram`, `story`, `results`, `data_tables` |
+| `sections` | array<string> \| null | no | `null` | — |
 | `title` | string \| null | no | `null` | — |
 
 Parameter notes:
 
+- `attach_model` — `attach_model` puts the model file inside the PDF; ask before you set it, since whoever gets the PDF then has the model.
 - `path` — `path` is inside the workspace and ends in .pdf or .html; default `Reports/<model>_<run_id>.pdf`; a file already there is replaced.
 - `run_id` — Id of a finished run in the workspace, from simulate, start_run/run_status or get_run_results.
-- `sections` — `sections` (default ['diagram', 'story']): 'story' is the headline, what drives the downtime, the findings, the charts and how to read each measure; 'results' adds every result table (dozens of pages on a large model); 'data_tables' the model's input tables.
+- `sections` — `sections` (default ['study']) takes use cases, sections, or both.
 
 **Returns**
 
@@ -6357,9 +6364,10 @@ Parameter notes:
 Write tables to files: CSV, text, or one spreadsheet.  Files of the
 same name in the folder are replaced.
 
-`tables`: keys from `list_tables`; omit for the default set (all input
-tables except the all-columns block table, plus every result table
-except the long ones). Result tables need `run_id`.
+`tables`: keys from `list_tables`; omit for the default set (the `model.*`
+tables and every result table except the long ones). Result tables need
+`run_id`. Or `sections`: the tables of these sections or use cases of
+`export_report`, so that the workbook matches the report.
 
 `formats` (default ['xlsx']): 'csv' one .csv per table; 'txt' one
 fixed-width .txt per table; 'txt_report' ONE combined text report;
@@ -6383,6 +6391,7 @@ Returns {folder, tables, files: [path], resource_links}.
 | `formats` | array<string> \| null | no | `null` | `csv`, `txt`, `txt_report`, `xlsx`, `ods` |
 | `model_id` | string | yes | — | — |
 | `run_id` | string \| null | no | `null` | — |
+| `sections` | array<string> \| null | no | `null` | — |
 | `tables` | array<string> \| null | no | `null` | — |
 
 Parameter notes:
@@ -6393,7 +6402,8 @@ Parameter notes:
 - `formats` — Defaults to `["xlsx"]` when omitted.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `run_id` — Result tables need `run_id`.
-- `tables` — `tables`: keys from `list_tables`; omit for the default set (all input tables except the all-columns block table, plus every result table except the long ones).
+- `sections` — Or `sections`: the tables of these sections or use cases of `export_report`, so that the workbook matches the report.
+- `tables` — `tables`: keys from `list_tables`; omit for the default set (the `model.*` tables and every result table except the long ones).
 - `tables` — Defaults to all input tables except the all-columns block table, plus every result table except the long ones.
 
 **Returns**
@@ -6657,9 +6667,10 @@ Parameter notes:
 
 List the tables that can be read or exported.
 
-Two groups: **Inputs** (the model's data: blocks, nodes, events,
-hierarchies, links, spare pools, resources, triggers, phases, system
-settings) and **Results** (a run's report sections, per-run figures and
+Two groups: **Inputs** (`model.*`: the whole model as a report shows it,
+with a reference such as B12 for each element, and the main results beside
+the elements; `inputs.*`: the same rows with the model file's own columns)
+and **Results** (a run's report sections, per-run figures and
 capacity samples). Pass `run_id` (from `simulate`) to include a run's
 result tables; without it only the inputs are listed and the result
 tables are shown as unavailable.
@@ -6667,7 +6678,7 @@ tables are shown as unavailable.
 Returns {tables: [{key, title, group, rows, available, reason,
 default}]}. `key` is what `get_table` and `export_tables` take, e.g.
 'inputs.blocks' or 'results.summary'. `default` is false for the long
-ones (event log, end-of-run report, interim cost, all block columns).
+ones (event log, end-of-run report, interim cost) and for `inputs.*`.
 
 **Parameters**
 

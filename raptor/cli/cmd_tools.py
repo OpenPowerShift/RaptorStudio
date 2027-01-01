@@ -142,6 +142,11 @@ def add_parser(sub: Any) -> None:
                         "sums to the engine's own lost flow)")
     r.add_argument("--table", action="append", metavar="KEY",
                    help="a table key (see --list); repeatable")
+    r.add_argument("--include", metavar="LIST",
+                   help="the tables of a report's sections, comma separated: "
+                        "a use case (study, decision, data, describe, record) "
+                        "or sections (basis, results, inputs, "
+                        "element_results, per_run, event_log, raw)")
     r.add_argument("--list", action="store_true", dest="list_tables",
                    help="list the available tables and exit")
     r.add_argument("--format", action="append",
@@ -687,8 +692,11 @@ def tables_command(args: Any) -> int:
                       + ("" if info.available else f"\t({info.reason})"))
             return X.TIMEOUT if partial else X.OK
         try:
-            chosen = tables.collect(rbd, bundle, args.table)
-        except tables.UnknownTable as exc:
+            chosen = (tables.collect_sections(rbd, bundle,
+                                              args.include.split(","))
+                      if args.include else
+                      tables.collect(rbd, bundle, args.table))
+        except (tables.UnknownTable, ValueError) as exc:
             raise CliError(str(exc), X.USAGE) from exc
         fmts = set(args.fmts or ["csv"])
         opts = table_export.ExportOptions(

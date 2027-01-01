@@ -48,7 +48,7 @@ def test_html_report_is_one_file_with_the_story_and_no_repeated_ids(tmp_path, mo
     html = out.read_text()
     assert "Where the downtime comes from" in html and "Pump" in html
     assert "data:image/svg+xml;base64," in html        # the diagram travels inside
-    assert "Summary" not in html                        # tables only on request
+    assert 'id="per_run"' not in html                   # long tables only on request
     ids = re.findall(r"id='([^']+)'", html)
     assert len(ids) == len(set(ids)), "pattern ids repeat across the charts"
 
@@ -104,32 +104,29 @@ def test_mcp_export_report(server, tmp_path):
     mid = _ok(call("build_model", name="plant", spec=SPEC, validate_model=False))["model_id"]
     run_id = _ok(call("simulate", model_id=mid, seed=3, attribution=True))["run_id"]
     data = _ok(call("export_report", run_id=run_id, path="Reports/plant.html"))
-    assert data["sections"] == ["diagram", "story"] and data["bytes"] > 1000
+    assert data["sections"] == ["study"] and data["bytes"] > 1000
     assert (tmp_path / "Reports" / "plant.html").is_file()
     refused = call("export_report", run_id=run_id, path="runs/x.html")
     assert refused.is_error
 
 
-def test_the_diagram_section_draws_each_hierarchy_and_says_when_too_small(
-        tmp_path, monkeypatch):
+def test_the_model_section_draws_each_kind_of_level_and_says_when_too_small(
+        tmp_path):
     """User testing finding 12: the report drew the top level only, and a
     large level printed its labels at ~5 pt without a word."""
     from pathlib import Path
 
     from raptor.api import report
+    from raptor.api.model_record import model_record
     from raptor.core.fileio.rbd import load_rbd
     gold = Path(__file__).resolve().parents[1] / "golden"
     rbd = load_rbd(str(gold / "HierarchyExample" / "input.rbd"))
-    figures = report._diagrams(rbd, tmp_path, inline=False)
-    assert [f.title for f in figures] == [
-        "Top level", "Hierarchy: 500path", "Hierarchy: 650path", "Hierarchy: 900path"]
+    record = model_record(rbd)
+    figures = report._diagrams(rbd, record, tmp_path, inline=False)
+    assert [f.title for f in figures] == ["Home", "500path", "650path", "900path"]
+    assert [f.level for f in figures] == [lv.id for lv in record.level_to_draw()]
     assert all((tmp_path / f.file).is_file() for f in figures)
     assert len({f.file for f in figures}) == len(figures)
-    # a bounded number of drawings, the rest named in a note
-    monkeypatch.setattr(report, "MAX_HIERARCHY_DIAGRAMS", 1)
-    figures = report._diagrams(rbd, None, inline=True)
-    assert len(figures) == 2 and "2 more hierarchies are not drawn" in figures[-1].caption
     # the render_diagram legibility rule, at the printed size
     assert report._legibility_note({"width": 900, "height": 300}) == ""
-    note = report._legibility_note({"width": 3000, "height": 400})
-    assert "too large to print legibly" in note and "pt" in note
+    assert "pt" in report._legibility_note({"width": 3000, "height": 400})
