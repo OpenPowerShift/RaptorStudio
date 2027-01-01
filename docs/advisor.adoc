@@ -69,8 +69,8 @@ one exists, a fix. This page is the catalogue; the tutorial chapter
 
 == Running the checks
 
-From the application: **View ▸ Panels ▸ Right ▸ Advisor** (Ctrl+Shift+A), or the canvas badge on a
-model. From a terminal:
+From the application: **View ▸ Panels ▸ Right ▸ Advisor** (Ctrl+Shift+A),
+or the canvas badge on a model. From a terminal:
 
 [source,bash]
 ----
