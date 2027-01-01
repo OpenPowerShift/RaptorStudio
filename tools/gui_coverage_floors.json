@@ -91,6 +91,8 @@
         "raptor/gui/ui/results.py",
         "raptor/gui/ui/results_*_mixin.py",
         "raptor/gui/ui/results_common.py",
+        "raptor/gui/ui/phase_scope_bar.py",
+        "raptor/gui/ui/phase_scope_text.py",
         "raptor/gui/ui/prepared_results.py",
         "raptor/gui/ui/preview_note.py",
         "raptor/gui/widgets/number_columns.py",

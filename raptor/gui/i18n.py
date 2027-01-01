@@ -422,6 +422,8 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "%1 elements cause %2 of system downtime: %3.": (),
     "%1 element causes %2 of mission-phase downtime: %3.": (),
     "%1 elements cause %2 of mission-phase downtime: %3.": (),
+    "%1 element causes %2 of non-mission-phase downtime: %3.": (),
+    "%1 elements cause %2 of non-mission-phase downtime: %3.": (),
     "All of %1's downtime is %2.": (202,),
     "%1's outages are mostly %2 (%3 of its own downtime).": (202,),
     "All of %1's downtime is %2": (202,),
@@ -462,6 +464,7 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
 }
 
 TEMPLATES.update(chart_strings.TEMPLATES)
+TEMPLATES.update(chart_strings.SCOPED_TEMPLATES)
 #: "3 runs", "1 suggestion": a count and what it counts, written into the
 #: sentences above. Both forms are spelt out for the translator.
 COUNTED: tuple[str, ...] = (
@@ -570,8 +573,11 @@ def dynamic_sources() -> list[str]:
     out = list(TEMPLATES)
     out += chart_strings.SOURCES
     out += chart_strings.CAPTIONS
-    from raptor.gui.ui import chart_descriptions
+    out += chart_strings.SCOPED_SOURCES
+    out += chart_strings.SCOPED_CAPTIONS
+    from raptor.gui.ui import chart_descriptions, phase_scope_text
     out += chart_descriptions.texts()
+    out += phase_scope_text.texts()
     out += UNIT_WORDS
     out += ["per %1", *OUTSIDE_WORDS]
     from raptor.api.insight.measures import MEASURES
@@ -602,6 +608,10 @@ def dynamic_sources() -> list[str]:
     from raptor.api.insight.charts import (
         MISSION_RELIABILITY_QUALIFIER, RELIABILITY_QUALIFIER)
     out += [RELIABILITY_QUALIFIER, MISSION_RELIABILITY_QUALIFIER]
+    # and so are why it has none for the non-mission phases, and the Phases
+    # control's own words.
+    from raptor.api import phase_scope
+    out += [phase_scope.RELIABILITY_REASON, *phase_scope.LABELS.values()]
     # The five laws a block carries, named in the sentences built around
     # them ("Enter data... (Failure)").  Spelt out, not composed: each
     # reads differently in other languages.

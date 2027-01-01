@@ -23,6 +23,7 @@ from typing import Any
 from collections.abc import Callable, Iterable, Sequence
 
 from raptor.api.limits import DEFAULT_RUN_TIMEOUT_S
+from raptor.api.phase_scope import split_dict
 from raptor.api.results import (aggregate_metrics, analysis_flags,
                                 capacity_values, cost_values,
                                 metrics_to_dict, Metric)
@@ -401,6 +402,9 @@ def _rd_to_dict(rd: RunReportData) -> dict[str, object]:
     costs = cost_values(rd)
     if costs is not None:
         row.update(costs)
+    split = split_dict(rd)
+    if split is not None:
+        row["phase_split"] = split
     row["criticality"] = rd.criticality
     row["color_timeline"] = [[float(t), color] for t, color in rd.color_timeline]
     # where the run stopped: the capacity plot records changes only, so a

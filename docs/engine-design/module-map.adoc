@@ -77,6 +77,7 @@ flowchart TD
 | `raptor/core/engine/negative_draws.py` | The negative-time warning (`DrawNumber`).
 | `raptor/core/engine/nodes.py` | Port of `RBDNodeObj.ReconfigureNode` (both halves) and `ChangeNodeState`.
 | `raptor/core/engine/orchestrator.py` | The cascade: how one object's state change reaches everything else.
+| `raptor/core/engine/phase_split.py` | One run's figures split between its mission and non-mission phases.
 | `raptor/core/engine/phasing.py` | Port of `ControlPhaseChanges`/`ConductPhaseChange` — the phase-change scheduling loop and its per-object dispatcher.
 | `raptor/core/engine/pool.py` | A FIFO give/take-back resource queue -- standard Modsim/SIMSCRIPT `RESOURCE` semantics (`WAIT FOR res TO Give(who, amount)` / `ASK res TO TakeBack(who, amount)`), which Raptor's own `PoolObj` (`PoolObj = OBJECT(ResourceObj)`) is built on. There is no Modsim source to port for the queueing mechanics themselves -- `ResourceObj` is a language-level built-in, not user Raptor code -- so this reproduces the standard semantics of that primitive instead: strict FIFO, head-of-line blocking (a later waiter whose smaller request could be satisfied right now still waits behind an earlier waiter whose larger request cannot -- no reordering, no skipping ahead).
 | `raptor/core/engine/report_format.py` | Number-formatting helpers for the `End_Of_Run`/`Final_Results_Report` text output, ported line-for-line from Raptor 7. Pure string formatting, no engine state -- independently testable against hand-computed examples.

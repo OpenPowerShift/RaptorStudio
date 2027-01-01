@@ -3977,18 +3977,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>开启后，在画布上深入某个层级时，图表范围也会随之改变</translation>
     </message>
     <message>
-      <source>Phases</source>
-      <translation>阶段</translation>
-    </message>
-    <message>
-      <source>Phases: All</source>
-      <translation>阶段：全部</translation>
-    </message>
-    <message>
-      <source>Phases: Mission only</source>
-      <translation>阶段：仅任务阶段</translation>
-    </message>
-    <message>
       <source>Hierarchy depth</source>
       <translation>层级深度</translation>
     </message>
@@ -4189,20 +4177,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>目标可用性，在这些图表上以虚线绘制，并在概览的“叙述”中判定（是否达成，以及有多少次运行达成）。保存在模型文件中；不会改变仿真。</translation>
     </message>
     <message>
-      <source>Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was</source>
-      <translation>阶段：“全部”会计入每个阶段；“仅任务阶段”会排除非任务阶段中的时间，且标题会说明排除了多少</translation>
-    </message>
-    <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>将所有组的图表放在一页上，每组一个标题</translation>
     </message>
     <message>
       <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
       <translation>重要度度量在批次完成后计算；届时会出现此图表。</translation>
-    </message>
-    <message>
-      <source>Mission only covers the whole system: set Scope to System to use it.</source>
-      <translation>仅任务阶段只适用于整个系统：请将范围设为系统后再使用。</translation>
     </message>
     <message>
       <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
@@ -4331,6 +4311,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Triggers</source>
       <translation>触发器</translation>
+    </message>
+    <message>
+      <source>Phases</source>
+      <translation>阶段</translation>
     </message>
     <message>
       <source>Sparing</source>
@@ -5825,20 +5809,16 @@ A logpoint shows Logged/Matched.</source>
       <translation>虚线上两个占比相等。位于虚线上方的元素损失的流量比其停机时间所显示的更多，下方的则更少。</translation>
     </message>
     <message>
+      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
+      <translation>从左到右：先是引发停运的原因，然后是使系统持续停机的原因。高度为停机时间占比。</translation>
+    </message>
+    <message>
       <source>Where the downtime goes</source>
       <translation>停机时间去向</translation>
     </message>
     <message>
-      <source>All the system's downtime, by what the time went on.</source>
-      <translation>系统的全部停机时间，按时间花在什么上划分。</translation>
-    </message>
-    <message>
       <source>What starts the outages</source>
       <translation>停运的起因</translation>
-    </message>
-    <message>
-      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
-      <translation>由各元素引发的停运占系统停机时间的比例。线条表示 ± 2 个标准误差。</translation>
     </message>
     <message>
       <source>Downtime year by year</source>
@@ -5871,10 +5851,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>How the outages unfold</source>
       <translation>停运的发展过程</translation>
-    </message>
-    <message>
-      <source>Left to right: what started an outage, then what kept the system down. Height is the share of downtime.</source>
-      <translation>从左到右：先是引发停运的原因，然后是使系统持续停机的原因。高度为停机时间占比。</translation>
     </message>
     <message>
       <source>Drivers</source>
@@ -5959,10 +5935,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Loss is {how}.</source>
       <translation>损失的分摊方式：{how}。</translation>
-    </message>
-    <message>
-      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
-      <translation>{runs} 次运行 · 每次运行平均停机 {time} {unit}，停运 {outages} 次 · 误差条为 ± 2 个标准误</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -9015,6 +8987,10 @@ Continue?</source>
       <translation>替换标签</translation>
     </message>
     <message>
+      <source>Phases:</source>
+      <translation>阶段：</translation>
+    </message>
+    <message>
       <source>Mission</source>
       <translation>任务</translation>
     </message>
@@ -9471,18 +9447,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 绿色 = 完全正常 · 黄色 = 降级，仍部分正常 · 红色 = 完全停机。</translation>
     </message>
     <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>系统故障</translation>
-    </message>
-    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>仅显示所选层级内元素的结果</translation>
     </message>
@@ -9543,6 +9507,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>筛选：</translation>
     </message>
     <message>
+      <source>This run was made before results were split by phase: run it again to choose.</source>
+      <translation>此次运行早于按阶段拆分结果的功能：请重新运行后再选择。</translation>
+    </message>
+    <message>
       <source>Working out what caused the downtime…</source>
       <translation>正在分析停机原因…</translation>
     </message>
@@ -9571,10 +9539,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完全停机</translation>
     </message>
     <message>
-      <source> (mission time)</source>
-      <translation>（任务时间）</translation>
-    </message>
-    <message>
       <source>Complete</source>
       <translation>完成</translation>
     </message>
@@ -9593,6 +9557,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>归档文件包含其生成时所用的模型和运行设置。</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation>（任务时间）</translation>
     </message>
     <message>
       <source>No run's log is ready yet. The logs come in run order, a few runs at a time, starting with run 1.</source>
@@ -9623,20 +9591,12 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>模型：{name}</translation>
     </message>
     <message>
-      <source>Each run simulated {time}{unit}.</source>
-      <translation>每次运行仿真了 {time}{unit}。</translation>
-    </message>
-    <message>
       <source>{count} run</source>
       <translation>{count} 次运行</translation>
     </message>
     <message>
       <source>{count} runs</source>
       <translation>{count} 次运行</translation>
-    </message>
-    <message>
-      <source>It never went fully down in any run.</source>
-      <translation>任何运行中系统都未完全停机。</translation>
     </message>
     <message>
       <source>Run {count} of {total} complete</source>
@@ -9683,20 +9643,8 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>种子：{strategy}</translation>
     </message>
     <message>
-      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
-      <translation>在 {runs}中，系统在 {green} 的时间里完全运行，在 {yellow} 的时间里仍部分工作但已降级，在 {red} 的时间里完全停机。</translation>
-    </message>
-    <message>
-      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
-      <translation>在 {runs}中，系统在 {green} 的时间里在运行，在 {red} 的时间里完全停机。</translation>
-    </message>
-    <message>
-      <source> — roughly once every {every}{unit} of working time</source>
-      <translation> — 大约每 {every}{unit} 的运行时间发生一次</translation>
-    </message>
-    <message>
-      <source>It went fully down {how}{between}.</source>
-      <translation>系统完全停机的频率为{how}{between}。</translation>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>每次运行仿真了 {time}{unit}。</translation>
     </message>
     <message>
       <source>{state}{suffix}: {percent}% of the time</source>
@@ -9737,6 +9685,26 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>recorded: {what}</source>
       <translation>记录：{what}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>在 {runs}中，系统在 {green} 的时间里完全运行，在 {yellow} 的时间里仍部分工作但已降级，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>在 {runs}中，系统在 {green} 的时间里在运行，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — 大约每 {every}{unit} 的运行时间发生一次</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>系统完全停机的频率为{how}{between}。</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>任何运行中系统都未完全停机。</translation>
     </message>
     <message>
       <source>Missions completed with no system failure, of those attempted (reliability): {percent}%.</source>
@@ -13361,6 +13329,10 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>每次运行的完全故障数</translation>
     </message>
     <message>
+      <source>System Failures</source>
+      <translation>系统故障</translation>
+    </message>
+    <message>
       <source>of the unavailability</source>
       <translation>（占不可用度）</translation>
     </message>
@@ -13735,6 +13707,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1 个元素造成任务阶段停机时间的 %2：%3。</translation>
     </message>
     <message>
+      <source>%1 element causes %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 个元素造成非任务阶段停机时间的 %2：%3。</translation>
+    </message>
+    <message>
+      <source>%1 elements cause %2 of non-mission-phase downtime: %3.</source>
+      <translation>%1 个元素造成非任务阶段停机时间的 %2：%3。</translation>
+    </message>
+    <message>
       <source>All of %1's downtime is %2.</source>
       <translation>%1 的全部停机时间都是 %2。</translation>
     </message>
@@ -14075,6 +14055,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（非任务）</translation>
     </message>
     <message>
+      <source>each run's share of mission-phase downtime at %1</source>
+      <translation>每次运行的任务阶段停机时间占比（%1）</translation>
+    </message>
+    <message>
+      <source>each run's share of non-mission-phase downtime at %1</source>
+      <translation>每次运行的非任务阶段停机时间占比（%1）</translation>
+    </message>
+    <message>
       <source>%1 run</source>
       <translation>%1 次运行</translation>
     </message>
@@ -14239,8 +14227,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1的误差在 ± %2 % 以内（置信度 %3 %）</translation>
     </message>
     <message>
-      <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
-      <translation>“仅任务”仅适用于“谁导致了停机”“可用性在哪里损失”“停运频繁还是持续时间长？”和“停机时间矩形树图”：此图表读取的数据未按阶段拆分。</translation>
+      <source>This chart runs along the clock through every phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>此图表沿时间轴贯穿所有阶段，因此没有“任务”或“非任务”视图。请将“阶段”设为“所有阶段”以查看。</translation>
+    </message>
+    <message>
+      <source>This chart reads data that is not split by phase, so it has no Mission or Non-mission view. Set Phases to All phases to see it.</source>
+      <translation>此图表使用的数据未按阶段拆分，因此没有“任务”或“非任务”视图。请将“阶段”设为“所有阶段”以查看。</translation>
     </message>
     <message>
       <source>Baseline: none</source>
@@ -14615,22 +14607,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>系统停机时间占比</translation>
     </message>
     <message>
-      <source>share of mission-phase downtime</source>
-      <translation>任务阶段停机时间占比</translation>
-    </message>
-    <message>
-      <source>mission-phase outages started per run</source>
-      <translation>每次运行引发的任务阶段停运次数</translation>
-    </message>
-    <message>
-      <source>mission-phase downtime</source>
-      <translation>任务阶段停机时间</translation>
-    </message>
-    <message>
-      <source>area = share of mission-phase downtime</source>
-      <translation>面积 = 任务阶段停机时间占比</translation>
-    </message>
-    <message>
       <source>one dot per quantile slice of the runs</source>
       <translation>运行的每个分位切片对应一个点</translation>
     </message>
@@ -14687,16 +14663,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 每次运行由其引发的系统停运次数，y = 停运持续时间，面积 = 停机时间占比</translation>
     </message>
     <message>
-      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
-      <translation>x = 每次运行引发的任务阶段停运次数，y = 停运持续时间，面积 = 任务阶段停机时间占比</translation>
-    </message>
-    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 引发的停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 停机时间占比</translation>
-    </message>
-    <message>
-      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
-      <translation>x = 引发的任务阶段停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 任务阶段停机时间占比</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -15467,6 +15435,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>停机时间并非由单个元素造成。</translation>
     </message>
     <message>
+      <source>No single element is behind the lost capacity: it comes from changes no one element started.</source>
+      <translation>容量损失并非由任何单一元素造成：它来自并非由某个元素引发的变化。</translation>
+    </message>
+    <message>
+      <source>No capacity was lost in these runs, so there is nothing to show.</source>
+      <translation>这些运行中没有容量损失，因此没有可显示的内容。</translation>
+    </message>
+    <message>
       <source>No element inside %1 caused downtime.</source>
       <translation>%1 内没有元素造成停机。</translation>
     </message>
@@ -15895,6 +15871,286 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>交付了生成流量的 %1：未达到容量目标 %2，差 %3 个百分点（允许损失 %4，实际损失 %5）。</translation>
     </message>
     <message>
+      <source>share of mission-phase downtime</source>
+      <translation>任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 每次运行引发的任务阶段停运次数，y = 停运持续时间，面积 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 引发的任务阶段停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>每个层级一张卡片：任务阶段停机时间占比、±2 个标准误、成员和引发者</translation>
+    </message>
+    <message>
+      <source>share of mission-phase downtime, stacked by main cause</source>
+      <translation>任务阶段停机时间占比，按主要原因堆叠</translation>
+    </message>
+    <message>
+      <source>area = share of mission-phase downtime</source>
+      <translation>面积 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>cumulative mission-phase downtime caused by each hierarchy</source>
+      <translation>各层级导致的累计任务阶段停机时间</translation>
+    </message>
+    <message>
+      <source>share of all mission-phase downtime in each phase, in phase order</source>
+      <translation>各阶段占全部任务阶段停机时间的比例，按阶段顺序</translation>
+    </message>
+    <message>
+      <source>width = share of mission-phase downtime</source>
+      <translation>宽度 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>mission-phase outages started per run</source>
+      <translation>每次运行引发的任务阶段停运次数</translation>
+    </message>
+    <message>
+      <source>mission-phase downtime</source>
+      <translation>任务阶段停机时间</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime</source>
+      <translation>非任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = non-mission-phase outages it starts a run, y = how long they last, area = share of non-mission-phase downtime</source>
+      <translation>x = 每次运行引发的非任务阶段停运次数，y = 停运持续时间，面积 = 非任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = share of non-mission-phase outages started, y = outage length relative to the average (1 = average), area = share of non-mission-phase downtime</source>
+      <translation>x = 引发的非任务阶段停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 非任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>one card per hierarchy: share of non-mission-phase downtime, ±2 standard errors, members and starters</source>
+      <translation>每个层级一张卡片：非任务阶段停机时间占比、±2 个标准误、成员和引发者</translation>
+    </message>
+    <message>
+      <source>share of non-mission-phase downtime, stacked by main cause</source>
+      <translation>非任务阶段停机时间占比，按主要原因堆叠</translation>
+    </message>
+    <message>
+      <source>area = share of non-mission-phase downtime</source>
+      <translation>面积 = 非任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>cumulative non-mission-phase downtime caused by each hierarchy</source>
+      <translation>各层级导致的累计非任务阶段停机时间</translation>
+    </message>
+    <message>
+      <source>share of all non-mission-phase downtime in each phase, in phase order</source>
+      <translation>各阶段占全部非任务阶段停机时间的比例，按阶段顺序</translation>
+    </message>
+    <message>
+      <source>width = share of non-mission-phase downtime</source>
+      <translation>宽度 = 非任务阶段停机时间占比</translation>
+    </message>
+    <message>
+      <source>non-mission-phase outages started per run</source>
+      <translation>每次运行引发的非任务阶段停运次数</translation>
+    </message>
+    <message>
+      <source>non-mission-phase downtime</source>
+      <translation>非任务阶段停机时间</translation>
+    </message>
+    <message>
+      <source>mission phases only</source>
+      <translation>仅任务阶段</translation>
+    </message>
+    <message>
+      <source>non-mission phases only</source>
+      <translation>仅非任务阶段</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of mission-phase downtime (%2).</source>
+      <translation>%1 占任务阶段停机时间的最大份额（%2）。</translation>
+    </message>
+    <message>
+      <source>%1 of mission-phase downtime is not inside a hierarchy.</source>
+      <translation>有 %1 的任务阶段停机时间不属于任何层级。</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 占比最大（占任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>Most mission-phase downtime is not inside a hierarchy.</source>
+      <translation>任务阶段停机时间大多不在层级内。</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of mission-phase downtime).</source>
+      <translation>%1 是最大的层级（占任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of mission-phase downtime.</source>
+      <translation>%1；每个点代表一次运行在任务阶段停机时间中的占比。</translation>
+    </message>
+    <message>
+      <source>%1: mean share of mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1：%3 次运行中任务阶段停机时间的平均占比为 %2。</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of mission-phase downtime).</source>
+      <translation>%1 引发的占比最大（占任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of mission-phase downtime.</source>
+      <translation>最常见的起点是 %1，%2：以此方式开始的停运占任务阶段停机时间的 %3。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases in %1, so there is nothing to show.</source>
+      <translation>系统在 %1 的任务阶段中从未停机，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the mission phases, so there is nothing to show.</source>
+      <translation>系统在任务阶段中从未停机，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>%1 holds the largest share of non-mission-phase downtime (%2).</source>
+      <translation>%1 占非任务阶段停机时间的最大份额（%2）。</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>有 %1 的非任务阶段停机时间不属于任何层级。</translation>
+    </message>
+    <message>
+      <source>%1 causes the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 占比最大（占非任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>Most non-mission-phase downtime is not inside a hierarchy.</source>
+      <translation>非任务阶段停机时间大多不在层级内。</translation>
+    </message>
+    <message>
+      <source>%1 is the largest hierarchy (%2 of non-mission-phase downtime).</source>
+      <translation>%1 是最大的层级（占非任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>%1; each dot is one run's share of non-mission-phase downtime.</source>
+      <translation>%1；每个点代表一次运行在非任务阶段停机时间中的占比。</translation>
+    </message>
+    <message>
+      <source>%1: mean share of non-mission-phase downtime %2 over %3 runs.</source>
+      <translation>%1：%3 次运行中非任务阶段停机时间的平均占比为 %2。</translation>
+    </message>
+    <message>
+      <source>%1 starts the largest share (%2 of non-mission-phase downtime).</source>
+      <translation>%1 引发的占比最大（占非任务阶段停机时间的 %2）。</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of non-mission-phase downtime.</source>
+      <translation>最常见的起点是 %1，%2：以此方式开始的停运占非任务阶段停机时间的 %3。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases in %1, so there is nothing to show.</source>
+      <translation>系统在 %1 的非任务阶段中从未停机，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>The system never went down in the non-mission phases, so there is nothing to show.</source>
+      <translation>系统在非任务阶段中从未停机，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
+      <translation>仅任务阶段：不包括%1，该非任务阶段占全部停机时间的 %2。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
+      <translation>仅任务阶段：不包括%1，这些非任务阶段占全部停机时间的 %2。</translation>
+    </message>
+    <message>
+      <source>Mission phases only: excludes the non-mission phases holding %1 of all downtime.</source>
+      <translation>仅任务阶段：不包括占全部停机时间 %1 的非任务阶段。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, a mission phase holding %2 of all downtime.</source>
+      <translation>仅非任务阶段：不包括%1，该任务阶段占全部停机时间的 %2。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes %1, mission phases holding %2 of all downtime.</source>
+      <translation>仅非任务阶段：不包括%1，这些任务阶段占全部停机时间的 %2。</translation>
+    </message>
+    <message>
+      <source>Non-mission phases only: excludes the mission phases holding %1 of all downtime.</source>
+      <translation>仅非任务阶段：不包括占全部停机时间 %1 的任务阶段。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>此停机时间的 %1 属于在任务阶段开始的停运：其路径从这些阶段开始处算起，且在此不计为停运次数。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase: they are left out.</source>
+      <translation>此停机时间的 %1 属于在任务阶段开始的停运：这些停运不计入。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a mission phase, so a length here is the time down per outage started.</source>
+      <translation>此停机时间的 %1 属于在任务阶段开始的停运，因此这里的时长是每次所引发停运的停机时间。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: their paths start where these phases begin, and they are not counted as outages here.</source>
+      <translation>此停机时间的 %1 属于在非任务阶段开始的停运：其路径从这些阶段开始处算起，且在此不计为停运次数。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase: they are left out.</source>
+      <translation>此停机时间的 %1 属于在非任务阶段开始的停运：这些停运不计入。</translation>
+    </message>
+    <message>
+      <source>%1 of this downtime is in outages that began in a non-mission phase, so a length here is the time down per outage started.</source>
+      <translation>此停机时间的 %1 属于在非任务阶段开始的停运，因此这里的时长是每次所引发停运的停机时间。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase: their paths end where these phases end.</source>
+      <translation>在此开始的停运中，有 %1 的时间延续到了任务阶段：其路径在这些阶段结束处终止。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a mission phase, so a length is only the part in these phases.</source>
+      <translation>在此开始的停运中，有 %1 的时间延续到了任务阶段，因此时长只包括在这些阶段内的部分。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase: their paths end where these phases end.</source>
+      <translation>在此开始的停运中，有 %1 的时间延续到了非任务阶段：其路径在这些阶段结束处终止。</translation>
+    </message>
+    <message>
+      <source>%1 of the time in the outages that began here ran on into a non-mission phase, so a length is only the part in these phases.</source>
+      <translation>在此开始的停运中，有 %1 的时间延续到了非任务阶段，因此时长只包括在这些阶段内的部分。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases in %1: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>在 %1 中，没有停运在任务阶段开始：其中的停机时间属于在非任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No outage started in the mission phases: the downtime there is in outages that began in a non-mission phase.</source>
+      <translation>没有停运在任务阶段开始：其中的停机时间属于在非任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so there is nothing to show.</source>
+      <translation>没有运行到达任务阶段，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases.</source>
+      <translation>没有运行到达任务阶段。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases in %1: the downtime there is in outages that began in a mission phase.</source>
+      <translation>在 %1 中，没有停运在非任务阶段开始：其中的停机时间属于在任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No outage started in the non-mission phases: the downtime there is in outages that began in a mission phase.</source>
+      <translation>没有停运在非任务阶段开始：其中的停机时间属于在任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so there is nothing to show.</source>
+      <translation>没有运行到达非任务阶段，因此没有可显示的内容。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases.</source>
+      <translation>没有运行到达非任务阶段。</translation>
+    </message>
+    <message>
       <source>One dot per run. A tight cluster means a dependable result; a wide spread means luck matters.</source>
       <translation>每次运行一个点。点紧密聚集表示结果可信；分布很宽表示运气成分较大。</translation>
     </message>
@@ -16195,10 +16451,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>此运行未保留停运时间线。</translation>
     </message>
     <message>
-      <source>No capacity was lost in these runs, so there is nothing to show.</source>
-      <translation>这些运行中没有容量损失，因此没有可显示的内容。</translation>
-    </message>
-    <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>未记录到停运，因此每年都完全可用：没有可逐年绘制的内容。</translation>
     </message>
@@ -16277,6 +16529,222 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Turn on Importance measures and run</source>
       <translation>开启重要度度量并运行</translation>
+    </message>
+    <message>
+      <source>fraction of mission-phase time working (full precision)</source>
+      <translation>任务阶段时间中的工作时间占比（完整精度）</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the mission phases that was delivered</source>
+      <translation>任务阶段生成流量中已交付的份额</translation>
+    </message>
+    <message>
+      <source>average of each run's mission-phase working time per outage started there</source>
+      <translation>各次运行中，任务阶段内每次在该处开始的停运所对应工作时间的平均值</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase time fully down per outage started there</source>
+      <translation>任务阶段内每次在该处开始的停运的平均完全停机时间</translation>
+    </message>
+    <message>
+      <source>avg. mission-phase working time between maintenance</source>
+      <translation>任务阶段内两次维修之间的平均工作时间</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the mission phases</source>
+      <translation>在任务阶段开始的维修的平均持续时间</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the mission phases</source>
+      <translation>每次运行在任务阶段的完全故障数</translation>
+    </message>
+    <message>
+      <source>How the time in the mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>任务阶段的时间如何在系统状态之间分配（对所有运行取平均）：
+绿色 = 完全正常 · 黄色 = 降级，仍部分正常 · 红色 = 完全停机。</translation>
+    </message>
+    <message>
+      <source>{name} (mission)</source>
+      <translation>{name}（任务）</translation>
+    </message>
+    <message>
+      <source>{name}, mission phases</source>
+      <translation>{name}，任务阶段</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>在 {runs}的任务阶段中，系统在 {green} 的时间里完全运行，在 {yellow} 的时间里仍部分工作但已降级，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source>In the mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>在 {runs}的任务阶段中，系统在 {green} 的时间里在运行，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source>It went fully down in these phases {how}{between}.</source>
+      <translation>系统在这些阶段完全停机的频率为{how}{between}。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of mission-phase working time</source>
+      <translation> — 大约每 {every}{unit} 的任务阶段运行时间发生一次</translation>
+    </message>
+    <message>
+      <source>It never went fully down in these phases in any run.</source>
+      <translation>任何运行中系统在这些阶段都未完全停机。</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a non-mission phase.</source>
+      <translation>所有运行中都没有停运在这些阶段开始：此处的停机时间属于在非任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No run reached the mission phases, so they have no figures.</source>
+      <translation>没有运行到达任务阶段，因此这些阶段没有数值。</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the mission phases.</source>
+      <translation>每次运行在任务阶段度过 {time}{unit}。</translation>
+    </message>
+    <message>
+      <source>fraction of non-mission-phase time working (full precision)</source>
+      <translation>非任务阶段时间中的工作时间占比（完整精度）</translation>
+    </message>
+    <message>
+      <source>share of the flow generated in the non-mission phases that was delivered</source>
+      <translation>非任务阶段生成流量中已交付的份额</translation>
+    </message>
+    <message>
+      <source>average of each run's non-mission-phase working time per outage started there</source>
+      <translation>各次运行中，非任务阶段内每次在该处开始的停运所对应工作时间的平均值</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase time fully down per outage started there</source>
+      <translation>非任务阶段内每次在该处开始的停运的平均完全停机时间</translation>
+    </message>
+    <message>
+      <source>avg. non-mission-phase working time between maintenance</source>
+      <translation>非任务阶段内两次维修之间的平均工作时间</translation>
+    </message>
+    <message>
+      <source>avg. duration of maintenance started in the non-mission phases</source>
+      <translation>在非任务阶段开始的维修的平均持续时间</translation>
+    </message>
+    <message>
+      <source>full failures per run, in the non-mission phases</source>
+      <translation>每次运行在非任务阶段的完全故障数</translation>
+    </message>
+    <message>
+      <source>Non-mission health</source>
+      <translation>非任务健康状况</translation>
+    </message>
+    <message>
+      <source>How the time in the non-mission phases was split between the system states (averaged across runs):
+Green = fully working · Yellow = degraded, still partially working · Red = fully down.</source>
+      <translation>非任务阶段的时间如何在系统状态之间分配（对所有运行取平均）：
+绿色 = 完全正常 · 黄色 = 降级，仍部分正常 · 红色 = 完全停机。</translation>
+    </message>
+    <message>
+      <source> (non-mission time)</source>
+      <translation>（非任务时间）</translation>
+    </message>
+    <message>
+      <source>{name} (non-mission)</source>
+      <translation>{name}（非任务）</translation>
+    </message>
+    <message>
+      <source>{name}, non-mission phases</source>
+      <translation>{name}，非任务阶段</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>在 {runs}的非任务阶段中，系统在 {green} 的时间里完全运行，在 {yellow} 的时间里仍部分工作但已降级，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source>In the non-mission phases of {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>在 {runs}的非任务阶段中，系统在 {green} 的时间里在运行，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of non-mission-phase working time</source>
+      <translation> — 大约每 {every}{unit} 的非任务阶段运行时间发生一次</translation>
+    </message>
+    <message>
+      <source>No outage started in these phases in any run: the downtime here is in outages that began in a mission phase.</source>
+      <translation>所有运行中都没有停运在这些阶段开始：此处的停机时间属于在任务阶段开始的停运。</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases, so they have no figures.</source>
+      <translation>没有运行到达非任务阶段，因此这些阶段没有数值。</translation>
+    </message>
+    <message>
+      <source>Each run spent {time}{unit} in the non-mission phases.</source>
+      <translation>每次运行在非任务阶段度过 {time}{unit}。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 次运行中，系统在任务阶段从未停机，因此没有可解释的停机时间。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>{runs:,} 次运行中，系统在任务阶段从未停机，但仍有部分需求未得到满足：容量损失如下。</translation>
+    </message>
+    <message>
+      <source>All the downtime in the mission phases, by what the time went on.</source>
+      <translation>任务阶段的全部停机时间，按时间花在什么上划分。</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>由各元素引发的停运占任务阶段停机时间的比例。线条表示 ± 2 个标准误差。</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} 次运行 · 每次运行在任务阶段平均停机 {time} {unit} · 在该处开始的停运：{outages} 次 · 误差条为 ± 2 个标准误</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 次运行中，系统在非任务阶段从未停机，因此没有可解释的停机时间。</translation>
+    </message>
+    <message>
+      <source>The system was never down in the non-mission phases, in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>{runs:,} 次运行中，系统在非任务阶段从未停机，但仍有部分需求未得到满足：容量损失如下。</translation>
+    </message>
+    <message>
+      <source>All the downtime in the non-mission phases, by what the time went on.</source>
+      <translation>非任务阶段的全部停机时间，按时间花在什么上划分。</translation>
+    </message>
+    <message>
+      <source>Share of the downtime in the non-mission phases, in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>由各元素引发的停运占非任务阶段停机时间的比例。线条表示 ± 2 个标准误差。</translation>
+    </message>
+    <message>
+      <source>{runs} runs · down {time} {unit} a run in the non-mission phases · outages started there: {outages} · error bars are ± 2 standard errors</source>
+      <translation>{runs} 次运行 · 每次运行在非任务阶段平均停机 {time} {unit} · 在该处开始的停运：{outages} 次 · 误差条为 ± 2 个标准误</translation>
+    </message>
+    <message>
+      <source>Downtime year by year covers all phases: choose All phases to see it.</source>
+      <translation>逐年停机时间涵盖所有阶段：请选择“所有阶段”以查看。</translation>
+    </message>
+    <message>
+      <source>Overview, Drivers and Charts follow this choice.</source>
+      <translation>“概览”“停机主因”和“图表”遵循此选择。</translation>
+    </message>
+    <message>
+      <source>This page always covers all phases.</source>
+      <translation>此页始终涵盖所有阶段。</translation>
+    </message>
+    <message>
+      <source>The target verdict, the main cause of downtime and the Advisor's findings cover all phases: choose All phases to see them.</source>
+      <translation>目标判定、停机主因和顾问的发现涵盖所有阶段：请选择“所有阶段”以查看。</translation>
+    </message>
+    <message>
+      <source>Over all phases:</source>
+      <translation>所有阶段：</translation>
+    </message>
+    <message>
+      <source>All phases:</source>
+      <translation>所有阶段：</translation>
+    </message>
+    <message>
+      <source>The status bar always covers all phases. The Results panel shows the phases chosen there.</source>
+      <translation>状态栏始终涵盖所有阶段。结果面板显示在其中选择的阶段。</translation>
     </message>
     <message>
       <source>seconds</source>
@@ -17737,6 +18205,18 @@ k</translation>
       <translation>在所有尝试的任务中，无停运完成的任务</translation>
     </message>
     <message>
+      <source>Reliability counts missions completed without a failure, so it has no value for the non-mission phases.</source>
+      <translation>可靠性统计的是无故障完成的任务，因此在非任务阶段没有数值。</translation>
+    </message>
+    <message>
+      <source>All phases</source>
+      <translation>所有阶段</translation>
+    </message>
+    <message>
+      <source>Non-mission</source>
+      <translation>非任务</translation>
+    </message>
+    <message>
       <source>Failure params:</source>
       <translation>故障参数：</translation>
     </message>
@@ -18019,6 +18499,14 @@ k</translation>
     <message>
       <source>Green %</source>
       <translation>绿色 %</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max capacity</source>
@@ -20151,6 +20639,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>替换</translation>
     </message>
     <message>
+      <source>Show all phases</source>
+      <translation>显示所有阶段</translation>
+    </message>
+    <message>
       <source>Page size</source>
       <translation>页面大小</translation>
     </message>
@@ -21361,6 +21853,14 @@ Saved in the model; the simulation does not change.</source>
       <translation>停靠到底部</translation>
     </message>
     <message>
+      <source>All the system's downtime, by what the time went on.</source>
+      <translation>系统的全部停机时间，按时间花在什么上划分。</translation>
+    </message>
+    <message>
+      <source>Share of the system's downtime in outages each one started. The line is ± 2 standard errors.</source>
+      <translation>由各元素引发的停运占系统停机时间的比例。线条表示 ± 2 个标准误差。</translation>
+    </message>
+    <message>
       <source>Discard results &amp;&amp; edit</source>
       <translation>丢弃结果并编辑</translation>
     </message>
@@ -22215,6 +22715,18 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Tick what to paste.</source>
       <translation>勾选要粘贴的内容。</translation>
+    </message>
+    <message>
+      <source>Every figure counts the whole run</source>
+      <translation>每个数值都统计整个运行</translation>
+    </message>
+    <message>
+      <source>Count only the time in the mission phases, and the outages that start in them</source>
+      <translation>仅统计任务阶段的时间以及在其中开始的停运</translation>
+    </message>
+    <message>
+      <source>Count only the time in the non-mission phases, and the outages that start in them</source>
+      <translation>仅统计非任务阶段的时间以及在其中开始的停运</translation>
     </message>
     <message>
       <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own mode+value) across its whole row (this element, every phase)</source>
@@ -23807,10 +24319,6 @@ The command line's `raptor set` takes the same text.</source>
       <translation>按阶段的停机时间：</translation>
     </message>
     <message>
-      <source>this run was attributed before the mission-only view existed: run it again to get it</source>
-      <translation>此次运行的归因早于“仅任务”视图的出现：请重新运行以获得该视图</translation>
-    </message>
-    <message>
       <source>What the outages look like (share of downtime; each arrow is the next thing that kept the system down):</source>
       <translation>停运的构成（停机时间占比；每个箭头表示接下来使系统保持停机的原因）：</translation>
     </message>
@@ -23821,10 +24329,6 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>Delivered capacity fraction (energy delivered / flow generated), same periods:</source>
       <translation>交付容量比例（交付能量 / 产生的流量），相同周期：</translation>
-    </message>
-    <message>
-      <source>scope='mission' needs a phased model with a non-mission phase: every phase of this run counts toward the mission already</source>
-      <translation>scope='mission' 需要包含非任务阶段的分阶段模型：此次运行的每个阶段都已计入任务</translation>
     </message>
     <message>
       <source>Time between outages (average of each run's)</source>
@@ -24763,10 +25267,6 @@ Outside the current stop scope</source>
       <translation>，90 % 介于 %1 与 %2 之间</translation>
     </message>
     <message>
-      <source>%1: %2 of system downtime</source>
-      <translation>%1：占系统停机时间的 %2</translation>
-    </message>
-    <message>
       <source>Show %1 item in “%2”…</source>
       <translation>显示“%2”中的 %1 个项目…</translation>
     </message>
@@ -25695,10 +26195,44 @@ Click to select it on the diagram</source>
 单击可在图上选择</translation>
     </message>
     <message>
-      <source>%1: %2
-%3 of downtime passes through this step (%4 outages)</source>
-      <translation>%1：%2
-停机时间的 %3 经过此步骤（%4 次停运）</translation>
+      <source>%1
+Share of mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+占任务阶段停机时间：%2
+占所引发的停运：%3
+使系统故障的故障占比：%4
+其停运：%5
+单击可在图上选择</translation>
+    </message>
+    <message>
+      <source>%1
+Share of non-mission-phase downtime: %2
+Share of outages started: %3
+Share of failures that failed the system: %4
+Its outages: %5
+Click to select it on the diagram</source>
+      <translation>%1
+占非任务阶段停机时间：%2
+占所引发的停运：%3
+使系统故障的故障占比：%4
+其停运：%5
+单击可在图上选择</translation>
+    </message>
+    <message>
+      <source>%1: %2 of system downtime</source>
+      <translation>%1：占系统停机时间的 %2</translation>
+    </message>
+    <message>
+      <source>%1: %2 of mission-phase downtime</source>
+      <translation>%1：占任务阶段停机时间的 %2</translation>
+    </message>
+    <message>
+      <source>%1: %2 of non-mission-phase downtime</source>
+      <translation>%1：占非任务阶段停机时间的 %2</translation>
     </message>
     <message>
       <source>%1
@@ -25725,6 +26259,24 @@ Click to select it on the diagram</source>
 损失能量：%3（流量 x 时间）
 占停机时间：%4
 单击可在图上选择</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (%4 outages)</source>
+      <translation>%1：%2
+停机时间的 %3 经过此步骤（%4 次停运）</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a non-mission phase)</source>
+      <translation>%1：%2
+停机时间的 %3 经过此步骤（在非任务阶段开始）</translation>
+    </message>
+    <message>
+      <source>%1: %2
+%3 of downtime passes through this step (it began in a mission phase)</source>
+      <translation>%1：%2
+停机时间的 %3 经过此步骤（在任务阶段开始）</translation>
     </message>
     <message>
       <source>Note: all %1 trials ran before %2.</source>
@@ -28119,16 +28671,16 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>样本数：%1。</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, non-mission phases holding %2 of all downtime.</source>
-      <translation>仅任务阶段：不包括%1，这些非任务阶段占全部停机时间的 %2。</translation>
-    </message>
-    <message>
       <source>%1 of system downtime is not started by any one element (a phase change or a node, not a block failure).</source>
       <translation>%1 的系统停机时间并非由任何单一元素引发（而是阶段切换或节点，不是块故障）。</translation>
     </message>
     <message>
-      <source>Mission phases only: excludes %1, a non-mission phase holding %2 of all downtime.</source>
-      <translation>仅任务阶段：不包括%1，该非任务阶段占全部停机时间的 %2。</translation>
+      <source>%1 of mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 的任务阶段停机时间并非由任何单一元素引发（而是阶段切换或节点，不是块故障）。</translation>
+    </message>
+    <message>
+      <source>%1 of non-mission-phase downtime is not started by any one element (a phase change or a node, not a block failure).</source>
+      <translation>%1 的非任务阶段停机时间并非由任何单一元素引发（而是阶段切换或节点，不是块故障）。</translation>
     </message>
     <message>
       <source>%1 and %2 in turn, about %3 hand-overs</source>
@@ -28151,12 +28703,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>%1 的系统停机时间是处于非任务阶段 (%2) 的时间，按设计计为停机，并非故障。</translation>
     </message>
     <message>
+      <source>%1 of non-mission-phase downtime is time in a non-mission phase (%2), counted as down by design, not a failure.</source>
+      <translation>%1 的系统停机时间是处于非任务阶段 (%2) 的时间，按设计计为停机，并非故障。</translation>
+    </message>
+    <message>
       <source> All of %1's downtime is %2.</source>
       <translation> %1 的全部停机时间都是%2。</translation>
     </message>
     <message>
       <source>No system downtime in the mission phases in %1 runs. %2</source>
       <translation>%1 次运行的任务阶段中没有系统停机时间。%2</translation>
+    </message>
+    <message>
+      <source>No system downtime in the non-mission phases in %1 runs. %2</source>
+      <translation>%1 次运行的非任务阶段中没有系统停机时间。%2</translation>
     </message>
     <message>
       <source>No system outage occurred in %1 runs.</source>
@@ -28195,8 +28755,24 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation> %1 的停运主要是%2（占其自身停机时间的 %3）。</translation>
     </message>
     <message>
+      <source>No run reached the mission phases. %1</source>
+      <translation>没有运行到达任务阶段。%1</translation>
+    </message>
+    <message>
+      <source>No run reached the non-mission phases. %1</source>
+      <translation>没有运行到达非任务阶段。%1</translation>
+    </message>
+    <message>
       <source>No down time was recorded in %1 runs (the model has no run length, so a failure takes no time).</source>
       <translation>%1 次运行中未记录到停机时间（模型没有运行长度，因此故障不占用时间）。</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
+      <translation>系统每次运行停机 %1 %2，共 %3 次停运（%4 次运行）</translation>
+    </message>
+    <message>
+      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
+      <translation>系统每次运行停机 %1 %2，共 %3 次停运（%4 次运行）</translation>
     </message>
     <message>
       <source>By cause: %1</source>
@@ -28209,14 +28785,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>the model's unit is %1, which has no years: give the period length in that unit</source>
       <translation>模型的单位是%1，没有年的概念：请以该单位给出周期长度</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 runs)</source>
-      <translation>系统每次运行停机 %1 %2，共 %3 次停运（%4 次运行）</translation>
-    </message>
-    <message>
-      <source>System down %1 %2 a run in %3 outages (%4 run)</source>
-      <translation>系统每次运行停机 %1 %2，共 %3 次停运（%4 次运行）</translation>
     </message>
     <message>
       <source>on the line: %1 above the target, but these runs only resolve ± %2</source>

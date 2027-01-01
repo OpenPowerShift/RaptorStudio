@@ -325,7 +325,8 @@ def _drivers(rbd: Any, attribution: dict[str, Any]
     if counts_missions(rbd):
         # The view of the mission phases alone; there is none when every
         # phase is a mission phase, and then all the downtime counts.
-        rows = (attribution.get("mission") or attribution).get("elements") or []
+        scopes = attribution.get("scopes") or attribution
+        rows = (scopes.get("mission") or attribution).get("elements") or []
         return rows, ("deci", "dtci"), "downtime in the mission phases"
     return attribution.get("elements") or [], ("dtci",), "outage time"
 

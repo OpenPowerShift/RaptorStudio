@@ -481,6 +481,9 @@ REGISTRY = [
     # daylight share = 2 x CWA = Mean_Flow / 25,000.
     ("SolarFarm1.rbds", "Mean_Flow", 24673.3, 0.5, None, "ch-capstone-solar: today (response 48 h, cleaning every 336 h), 100 trials 2 cores 24673.3 kW (SEM 9.64, SD 96.4; CWA 0.493465, card about 0.4935, daylight 2 x = 98.69 %, SE 0.039 %, one year +/- 0.39 %); hand 1.305 % lost (98.70 %)", {"jobs": 2}),
     ("SolarFarm1.rbds", "Availability", 0.499692, 0.00001, None, "ch-capstone-solar: today, Availability about 0.4997 (the nights Cut)", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Mission_capacity_weighted_availability", 0.986930, 0.00002, None, "ch-capstone-solar: today, the Delivered capacity fraction with Phases on Mission, about 0.987, 98.69 % (SE 0.000386, card +/- 0.0008 at 95 %)", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Mission_availability", 0.999385, 0.00001, None, "ch-capstone-solar: today, Availability with Phases on Mission, about 0.9994", {"jobs": 2}),
+    ("SolarFarm1.rbds", "Mission_num_system_failures", 0.97, 0.005, None, "ch-capstone-solar: today, System failures with Phases on Mission, about 1 a year; all phases 365.74 (quoted about 366)", {"jobs": 2}),
     ("SolarFarm1.rbds", "Grand_Total", 259385, 1, None, "ch-capstone-solar: today, the Grand total about $259,400 = 188 cleanings x $800 + 72 washes x $1,500 (Component PMs 188.41 from raptor run -j 2, not gated: the gate's summary has no Component PMs row)", {"jobs": 2}),
     ("SolarFarm1.rbds", "Mean_Flow", 24764.2, 0.5, None, "ch-capstone-solar: response 12 h (resident technician), 0.495284, 99.06 %, +0.36 % (SE 0.05 %) = $19,100 for $45,000", {"jobs": 2, "rate": {"Inverter_response": 12}}),
     ("SolarFarm1.rbds", "Mean_Flow", 24727.8, 0.5, None, "ch-capstone-solar: response 24 h, 0.494557, 98.91 %, +0.22 % (SE 0.06 %) = $11,500 for $20,000, about 3 SE short", {"jobs": 2, "rate": {"Inverter_response": 24}}),
@@ -493,7 +496,11 @@ REGISTRY = [
     ("SolarFarm1.rbds", "Grand_Total", 238753, 1, None, "ch-capstone-solar: 28 days, about $238,800", {"jobs": 2, "rate": {"Clean_interval": 672}}),
     ("SolarFarm1.rbds", "Mean_Flow", 49325.9, 0.5, None, "ch-capstone-solar Step 2 and if-your-number: Export k=1 at night too (no Cut), card about 0.9865 (0.98652), 0.04 % below 2 x 0.493465 (the same draws: the same Grand_Total)", {"jobs": 2, "node": {"Export": {"P002": "1"}}}),
     ("SolarFarm1.rbds", "Mean_Flow", 24661.8, 0.5, None, "ch-capstone-solar if-your-number and Q3: Defer (non-mission) off on the ten Soil blocks, 0.493237, about 0.4932, 98.65 %, 0.046 % below today (hand 0.058 %); What If paired -0.0228 points +/- 0.0206 (not gated)", {"jobs": 2, "block": {"Soil_01": {"PMMisDefer": "0"}, "Soil_02": {"PMMisDefer": "0"}, "Soil_03": {"PMMisDefer": "0"}, "Soil_04": {"PMMisDefer": "0"}, "Soil_05": {"PMMisDefer": "0"}, "Soil_06": {"PMMisDefer": "0"}, "Soil_07": {"PMMisDefer": "0"}, "Soil_08": {"PMMisDefer": "0"}, "Soil_09": {"PMMisDefer": "0"}, "Soil_10": {"PMMisDefer": "0"}}}),
+    ("SolarFarm1.rbds", "Mission_capacity_weighted_availability", 0.986474, 0.00002, None, "ch-capstone-solar: Defer (non-mission) off, the card with Phases on Mission, about 0.9865", {"jobs": 2, "block": {"Soil_01": {"PMMisDefer": "0"}, "Soil_02": {"PMMisDefer": "0"}, "Soil_03": {"PMMisDefer": "0"}, "Soil_04": {"PMMisDefer": "0"}, "Soil_05": {"PMMisDefer": "0"}, "Soil_06": {"PMMisDefer": "0"}, "Soil_07": {"PMMisDefer": "0"}, "Soil_08": {"PMMisDefer": "0"}, "Soil_09": {"PMMisDefer": "0"}, "Soil_10": {"PMMisDefer": "0"}}}),
+    ("SolarFarm1.rbds", "Mission_availability", 0.999174, 0.00001, None, "ch-capstone-solar: Defer (non-mission) off, the card with Phases on Mission, about 0.9992", {"jobs": 2, "block": {"Soil_01": {"PMMisDefer": "0"}, "Soil_02": {"PMMisDefer": "0"}, "Soil_03": {"PMMisDefer": "0"}, "Soil_04": {"PMMisDefer": "0"}, "Soil_05": {"PMMisDefer": "0"}, "Soil_06": {"PMMisDefer": "0"}, "Soil_07": {"PMMisDefer": "0"}, "Soil_08": {"PMMisDefer": "0"}, "Soil_09": {"PMMisDefer": "0"}, "Soil_10": {"PMMisDefer": "0"}}}),
+    ("SolarFarm1.rbds", "Mission_num_system_failures", 1.17, 0.005, None, "ch-capstone-solar: Defer (non-mission) off, the card with Phases on Mission, 1.17 a run", {"jobs": 2, "block": {"Soil_01": {"PMMisDefer": "0"}, "Soil_02": {"PMMisDefer": "0"}, "Soil_03": {"PMMisDefer": "0"}, "Soil_04": {"PMMisDefer": "0"}, "Soil_05": {"PMMisDefer": "0"}, "Soil_06": {"PMMisDefer": "0"}, "Soil_07": {"PMMisDefer": "0"}, "Soil_08": {"PMMisDefer": "0"}, "Soil_09": {"PMMisDefer": "0"}, "Soil_10": {"PMMisDefer": "0"}}}),
     ("SolarFarmString.rbds", "Mean_Flow", 24849.8, 0.5, None, "ch-capstone-solar: string inverters (pool Stock 2, SLO level 1, ESO 1,008 h), 100 trials 2 cores 24849.8 kW (SEM 8.34; CWA 0.496996, about 0.4970, 99.40 %, SE 0.033 %); +0.71 % on central = $37,100 a year, 14 x the SE of the difference 0.051 %; net of 2 spares $33,000 x 11.654 = $384,000", {"jobs": 2}),
+    ("SolarFarmString.rbds", "Mission_capacity_weighted_availability", 0.993992, 0.00002, None, "ch-capstone-solar: string inverters, the card with Phases on Mission, about 0.9940", {"jobs": 2}),
     ("SolarFarmString.rbds", "Mean_Flow", 24744.9, 0.5, None, "ch-capstone-solar: no spares (Stock 0, Stock-level ordering off: each failure waits for the 1,008 h emergency order), 0.494898, 98.98 %", {"jobs": 2, "pool": {"String_spares": {"Stock": "0", "SLO": "0"}}}),
     # ch-cli: Hillside = WindFarm9 with the funded call-out
     # (rate:Crew_response=9, made with raptor set), and the 2027 Q1 data
@@ -764,8 +771,9 @@ def _run_summary(path, runs_override=None, overrides=None):
     cap = os.environ.get("RAPTOR_DOCS_MAX_JOBS")
     if cap and jobs > 1:
         jobs = max(2, min(jobs, int(cap)))
+    rows = [] if _has_both_kinds_of_phase(f) else None
     _logs, _eor, final = run_simulation_with_reports(
-        f, runs, collect_logs=False, num_workers=jobs)
+        f, runs, collect_logs=False, num_workers=jobs, report_sink=rows)
 
     header_idx = next(i for i, ln in enumerate(final) if ln.strip().startswith("Minimum"))
     cols = final[header_idx].split()  # ["Minimum", "Mean", "Maximum", "St.Dev", "SEM"]
@@ -787,6 +795,7 @@ def _run_summary(path, runs_override=None, overrides=None):
             summary[name] = float(parts[mean_col].lstrip(">"))
         except (IndexError, ValueError):
             continue
+    _mission_rows(rows or (), summary)
     _logistics(final, summary)
     _spares_used(final, summary)
     _cost_rows(final, summary)
@@ -806,6 +815,24 @@ def _run_summary(path, runs_override=None, overrides=None):
         except ValueError:
             continue
     return summary
+
+
+def _has_both_kinds_of_phase(f):
+    from raptor.api.insight.attribution import model_phases
+    return len({phase["mission"] for phase in model_phases(f) or ()}) > 1
+
+
+def _mission_rows(rows, summary):
+    """The Overview's cards with Phases set to Mission, as "Mission_" and the
+    figure's name (ch-capstone-solar)."""
+    from raptor.api.phase_scope import MISSION, scoped_report
+    scoped = [scoped_report(row, MISSION) for row in rows]
+    for name in ("availability", "capacity_weighted_availability",
+                 "num_system_failures"):
+        values = [getattr(row, name, None) for row in scoped]
+        values = [value for value in values if value is not None]
+        if values:
+            summary[f"Mission_{name}"] = sum(values) / len(values)
 
 
 def _logistics(final, summary):

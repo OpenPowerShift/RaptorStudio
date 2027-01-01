@@ -34,6 +34,7 @@
   "raptor/core/engine/negative_draws.py": 100.0,
   "raptor/core/engine/nodes.py": 92.9,
   "raptor/core/engine/orchestrator.py": 95.3,
+  "raptor/core/engine/phase_split.py": 91.6,
   "raptor/core/engine/phasing.py": 93.7,
   "raptor/core/engine/pool.py": 79.1,
   "raptor/core/engine/report_format.py": 85.2,

@@ -172,7 +172,9 @@ def ranked_table(spec: Any) -> RankedTable | None:  # noqa: C901, PLR0912, PLR09
     if ranking:
         rows = [dict(row) for row in ranking]
         shown = sum(1 for row in rows if row.get("shown"))
-        value_title = "share of system downtime"
+        # charts imports this module
+        from raptor.api.insight.charts import downtime_words
+        value_title = f"share of {downtime_words(spec)}"
         fmt = "percent"
         for row in rows:
             row["share"] = float(row.get("value") or 0.0)

@@ -6,6 +6,7 @@ import json
 import math
 from typing import Any
 
+from raptor.api import phase_scope
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.workspace import RunArtefactsError
 from raptor.api.run_needs import how
@@ -92,60 +93,110 @@ def periods(workspace: Any, run_id: str, length: float | None = None, *,
     return summary
 
 
-#: The values `scope` takes: every phase (the default), or the mission
-#: phases alone.
-SCOPES = ("all", "mission")
+def scope_note(attribution: dict[str, Any]) -> str:
+    """What a mission or non-mission view leaves out, as a sentence (C4,
+    `phase_scope.note`). Empty for an attribution that is not scoped."""
+    return phase_scope.note(attribution.get("phase_scope"))
 
 
-def mission_note(attribution: dict[str, Any]) -> str:
-    """What a mission-only view leaves out, as a sentence (C4): "Mission
-    phases only: excludes Winter, a non-mission phase holding 66.5 % of all
-    downtime." Empty for an attribution that is not scoped."""
-    scope = attribution.get("phase_scope") or {}
-    excluded = list(scope.get("excluded") or [])
-    if not excluded:
-        return ""
-    share = _pct(float(scope.get("excluded_share") or 0.0))
-    if len(excluded) == 1:
-        return (f"Mission phases only: excludes {excluded[0]}, a non-mission "
-                f"phase holding {share} of all downtime.")
-    return (f"Mission phases only: excludes {', '.join(excluded)}, non-mission "
-            f"phases holding {share} of all downtime.")
+#: The parts of a stored attribution that are not figures: the only ones a
+#: scope takes from the whole run.
+_NOT_FIGURES = ("schema", "runs", "units", "tag_signature")
 
 
 def scoped(attribution: dict[str, Any], scope: str | None) -> dict[str, Any]:
     """`attribution` for `scope`: unchanged for ``"all"`` (or None), the
-    mission phases alone for ``"mission"`` (C4): elements, causes and the
-    system totals then count mission-phase time only, and ``phase_scope``
-    says what was left out. What has no per-phase form (outage sequences
-    and durations, the hierarchy roll-up, lost capacity, the outage record)
-    is left out, so no chart can mix the two scopes. Raises ValueError for
-    a model with no non-mission phase and `NoAttribution` for a run stored
-    before the mission view existed."""
-    if scope in (None, "", "all"):
+    ``"mission"`` or the ``"non-mission"`` phases alone otherwise. Every
+    figure then counts that time only, and ``phase_scope`` says what was
+    left out: an outage is counted where it started, its time where it was
+    spent. The per-run outage record (`outages`) covers all phases, so it is
+    left out. Raises ValueError for a model whose phases are all of one kind
+    and `NoAttribution` for a run stored without the split."""
+    scope = phase_scope.normalise(scope)
+    if scope == phase_scope.ALL:
         return attribution
-    if scope != "mission":
-        raise ValueError(f"scope must be one of {', '.join(SCOPES)}; got {scope!r}")
-    mission = attribution.get("mission")
-    if not mission:
-        if not any(row.get("mission") is False
-                   for row in attribution.get("phases") or []):
-            raise ValueError(
-                "scope='mission' needs a phased model with a non-mission phase: "
-                "every phase of this run counts toward the mission already")
-        raise NoAttribution(
-            "this run was attributed before the mission-only view existed: "
-            "run it again to get it")
-    keep = {key: value for key, value in attribution.items()
-            if key not in ("sequences", "outage_durations", "hierarchies",
-                           "tags", "tag_within", "capacity", "outages")}
-    return {**keep, "elements": mission["elements"], "system": mission["system"],
-            "causes": mission["causes"],
-            "runs_with_outage": mission["runs_with_outage"],
-            "phase_scope": {"scope": "mission", "phases": mission["phases"],
-                            "excluded": mission["excluded"],
-                            "excluded_share": mission["excluded_share"],
-                            "availability": mission["availability"]}}
+    found = (attribution.get("scopes") or {}).get(scope)
+    if not found:
+        kinds = {row.get("mission") is not False
+                 for row in attribution.get("phases") or []}
+        if len(kinds) < 2:
+            raise ValueError(f"scope={scope!r} {phase_scope.NOT_SPLIT}")
+        raise NoAttribution(phase_scope.RUN_AGAIN)
+    keep = {key: attribution[key] for key in _NOT_FIGURES if key in attribution}
+    return {**found, **keep}
+
+
+#: A carried share under this is rounding, not worth a sentence.
+CARRIED_FLOOR = 0.0005
+#: What the downtime carried in from the other kind of phase means where
+#: single outages are shown: "%1" is its share. By (what is shown, the other
+#: kind of phase).
+CARRIED_NOTES = {
+    ("paths", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase: "
+        "their paths start where these phases begin, and they are not counted "
+        "as outages here.",
+    ("lengths", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase: "
+        "they are left out.",
+    ("means", "mission"):
+        "%1 of this downtime is in outages that began in a mission phase, so "
+        "a length here is the time down per outage started.",
+    ("paths", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase: "
+        "their paths start where these phases begin, and they are not counted "
+        "as outages here.",
+    ("lengths", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase: "
+        "they are left out.",
+    ("means", "non-mission"):
+        "%1 of this downtime is in outages that began in a non-mission phase, so "
+        "a length here is the time down per outage started.",
+}
+
+
+#: ... and the outages that began here and ran on into the other kind: "%1"
+#: is the share of their whole length spent there.
+RAN_ON_NOTES = {
+    ("paths", "mission"):
+        "%1 of the time in the outages that began here ran on into a mission "
+        "phase: their paths end where these phases end.",
+    ("lengths", "mission"):
+        "%1 of the time in the outages that began here ran on into a mission "
+        "phase, so a length is only the part in these phases.",
+    ("paths", "non-mission"):
+        "%1 of the time in the outages that began here ran on into a "
+        "non-mission phase: their paths end where these phases end.",
+    ("lengths", "non-mission"):
+        "%1 of the time in the outages that began here ran on into a "
+        "non-mission phase, so a length is only the part in these phases.",
+}
+RAN_ON_NOTES.update({("means", other): RAN_ON_NOTES["lengths", other]
+                     for other in ("mission", "non-mission")})
+
+
+def carried_parts(found: dict[str, Any] | None,
+                  about: str = "paths") -> list[tuple[str, str]]:
+    """How a scope (its ``phase_scope`` facts) treats the outages that cross
+    into or out of it, for what shows single outages: each sentence that
+    applies (`CARRIED_NOTES`, `RAN_ON_NOTES`) with its share."""
+    found = found or {}
+    other = (phase_scope.NON_MISSION
+             if found.get("scope") == phase_scope.MISSION
+             else phase_scope.MISSION)
+    out = []
+    for key, notes in (("carried_share", CARRIED_NOTES),
+                       ("ran_on_share", RAN_ON_NOTES)):
+        share = float(found.get(key) or 0.0)
+        if share >= CARRIED_FLOOR:
+            out.append((notes[about, other], phase_scope.part_text(share)))
+    return out
+
+
+def carried_note(found: dict[str, Any] | None, about: str = "paths") -> str:
+    """`carried_parts` as text, "" when no outage to speak of crosses."""
+    return " ".join(text.replace("%1", share)
+                    for text, share in carried_parts(found, about))
 
 
 def _pct(x: float | None) -> str:
@@ -185,9 +236,27 @@ def chain_text(seq: dict[str, Any]) -> str:
     return text
 
 
+def scope_of(attribution: dict[str, Any] | None) -> str:
+    """The phase scope an attribution covers."""
+    found = (attribution or {}).get("phase_scope")
+    return (found.get("scope") or phase_scope.MISSION) if found else phase_scope.ALL
+
+
+def not_reached(attribution: dict[str, Any]) -> bool:
+    """A scope no run spent any time in: every run ended before it."""
+    span = (attribution.get("system") or {}).get("span") or {}
+    return bool(attribution.get("phase_scope")) and span.get("mean") == 0
+
+
+def downtime_of(attribution: dict[str, Any]) -> str:
+    """What a driver's share is a share of: the system's downtime, or its
+    downtime in the mission or non-mission phases (C4, C11)."""
+    return phase_scope.reword("system downtime", scope_of(attribution))
+
+
 def system_label(attribution: dict[str, Any]) -> str:
     """The "(no single element)" row's name in a short list."""
-    if not attribution.get("phase_scope") and any(
+    if scope_of(attribution) != phase_scope.MISSION and any(
             row.get("mission") is False and row.get("share_of_downtime")
             for row in attribution.get("phases") or []):
         return "(non-mission phase)"
@@ -200,11 +269,18 @@ def system_sentence(attribution: dict[str, Any], share: float) -> str:
     counted "(no single element)" as an element whose outages were "other"."""
     idle = [row["name"] for row in attribution.get("phases") or []
             if row.get("mission") is False and (row.get("down") or row.get("share_of_downtime"))
-            and not attribution.get("phase_scope")]     # left out of a mission view
+            and scope_of(attribution) != phase_scope.MISSION]
+    # each wording spelt out, for the window's translations
+    scope = scope_of(attribution)
     if idle:
-        return (f"{_pct(share)} of system downtime is time in a non-mission phase "
+        return (f"{_pct(share)} of "
+                f"{'system' if scope == phase_scope.ALL else 'non-mission-phase'} "
+                "downtime is time in a non-mission phase "
                 f"({', '.join(idle)}), counted as down by design, not a failure.")
-    return (f"{_pct(share)} of system downtime is not started by any one element "
+    whole, inside = scope == phase_scope.ALL, scope == phase_scope.MISSION
+    return (f"{_pct(share)} of "
+            f"{'system' if whole else 'mission-phase' if inside else 'non-mission-phase'} "
+            "downtime is not started by any one element "
             "(a phase change or a node, not a block failure).")
 
 
@@ -279,8 +355,12 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
     top driver when it was still down at the end of its runs (C5)."""
     drivers = top(attribution, 3)
     if not drivers and attribution.get("phase_scope"):
-        return (f"No system downtime in the mission phases in "
-                f"{attribution['runs']:,} runs. {mission_note(attribution)}")
+        inside = scope_of(attribution) == phase_scope.MISSION
+        if not_reached(attribution):
+            return (f"No run reached the {'mission' if inside else 'non-mission'} "
+                    f"phases. {scope_note(attribution)}")
+        return (f"No system downtime in the {'mission' if inside else 'non-mission'} phases in "
+                f"{attribution['runs']:,} runs. {scope_note(attribution)}")
     if not drivers:
         if (attribution.get("system") or {}).get("outages", {}).get("mean"):
             # an event-only model: a failure with no down time (the Story
@@ -307,29 +387,36 @@ def caption(attribution: dict[str, Any], why: str | None = None) -> str:
             names += f"; others {_pct(others)}"
             whole = _short_of_all(share)
         tail = _lead_tail(elements[0], why)
-        of = ("mission-phase downtime" if attribution.get("phase_scope")
-              else "system downtime")
+        of = downtime_of(attribution)
         parts.append(f"{_agree(len(elements))} {whole} of {of}: "
                      f"{names}.{tail}")
     if system > 0:
         parts.insert(0 if system >= 0.5 else len(parts),
                      system_sentence(attribution, system))
-    note = mission_note(attribution)
+    note = scope_note(attribution)
     if note:
         parts.append(note)
     return " ".join(parts)
+
+
+def _down_line(attribution: dict[str, Any], units: str) -> str:
+    """How long the system was down a run, and in how many outages."""
+    system, runs = attribution["system"], attribution["runs"]
+    red, outs = system["red_time"]["mean"], system["outages"]["mean"]
+    down = (f"System down {red:,.4g} {units} a run in {outs:,.3g} outages "
+            f"({runs:,} run{'s' if runs != 1 else ''})".replace("  ", " "))
+    if scope_of(attribution) != phase_scope.ALL:
+        down = down.replace(" a run in ", " a run in the "
+                            f"{scope_of(attribution)} phases in ", 1)
+    return down
 
 
 def text_lines(attribution: dict[str, Any], n: int = 10,
                why: str | None = None) -> list[str]:
     """The drivers as a plain-text table."""
     units = attribution.get("units") or ""
-    system = attribution["system"]
     lines = [caption(attribution, why), ""]
-    red, outs = system["red_time"]["mean"], system["outages"]["mean"]
-    runs = attribution["runs"]
-    lines.append(f"System down {red:,.4g} {units} a run in {outs:,.3g} outages "
-                 f"({runs:,} run{'s' if runs != 1 else ''})".replace("  ", " "))
+    lines.append(_down_line(attribution, units))
     by_cause = sorted(attribution["causes"].items(), key=lambda kv: -kv[1])
     if by_cause:
         lines.append("By cause: " + ", ".join(
@@ -352,6 +439,8 @@ def text_lines(attribution: dict[str, Any], n: int = 10,
                       "the next thing that kept the system down):"]
         for seq in sequences[:5]:
             lines.append(f"  {_pct(seq['share']):>7}  {chain_text(seq)}")
+        if carried := carried_note(attribution.get("phase_scope")):
+            lines.append(f"({carried})")
     if attribution.get("hierarchies"):
         lines += [""] + hierarchy_lines(attribution, n)
     if attribution.get("phases"):
