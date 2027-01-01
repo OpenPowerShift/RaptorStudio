@@ -2547,8 +2547,38 @@ def run_panel_icon(colour: str) -> QIcon:
     return _icon("runpanel", colour, draw)
 
 
+def _dock_edge_icon(name: str, colour: str, line: tuple, fill: QRectF) -> QIcon:
+    """A window with the dock on one edge filled in."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 3)
+        _panel(p, c)
+        p.drawLine(*line)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawRect(fill)
+    return _icon(name, colour, draw)
+
+
+def left_dock_icon(colour: str) -> QIcon:
+    """Left dock: the panels left of the canvas."""
+    return _dock_edge_icon("leftdock", colour, (18, 7, 18, 41),
+                           QRectF(6, 8, 11, 32))
+
+
+def right_dock_icon(colour: str) -> QIcon:
+    """Right dock: the panels right of the canvas."""
+    return _dock_edge_icon("rightdock", colour, (30, 7, 30, 41),
+                           QRectF(31, 8, 11, 32))
+
+
+def bottom_dock_icon(colour: str) -> QIcon:
+    """Bottom dock: the panels under the canvas."""
+    return _dock_edge_icon("bottomdock", colour, (5, 28, 43, 28),
+                           QRectF(6, 29, 36, 11))
+
+
 def reset_layout_icon(colour: str) -> QIcon:
-    """Reset Layout: a window split into panes, with a return arrow."""
+    """Reset Panels: a window split into panes, with a return arrow."""
     def draw(p: QPainter, c: QColor):
         _stroke(p, c, 3)
         p.drawRoundedRect(QRectF(4, 5, 36, 30), 3, 3)

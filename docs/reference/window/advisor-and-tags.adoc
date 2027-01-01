@@ -6,7 +6,7 @@ panel labels elements so you can find and group them.
 [[panel-advisor]]
 == The Advisor panel
 
-*View ▸ Panels ▸ Advisor* shows what the Advisor finds in the model and in
+*View ▸ Panels ▸ Right ▸ Advisor* (*Ctrl+Shift+A*) shows what the Advisor finds in the model and in
 the last run. It opens automatically once per installation, after the first run
 that produces findings.
 
@@ -44,7 +44,7 @@ The rule catalogue is xref:reference:advisor.adoc[The Advisor].
 [[panel-tags]]
 == The Tags panel
 
-*Data ▸ Tags…* opens the Tags panel. A tag is a name, a colour, and an
+*View ▸ Panels ▸ Right ▸ Tags* (*Ctrl+Shift+T*) or *Data ▸ Tags…* opens the Tags panel. A tag is a name, a colour, and an
 optional description. You can apply it to any element. Tags are model data:
 they travel with the model and are not a view filter.
 

@@ -5,7 +5,7 @@ The Inspector shows and edits the data of the selected element.
 [[panel-inspector]]
 == The Inspector panel
 
-*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
+*View ▸ Panels ▸ Right ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
 tabs depend on what is selected:
 
 [cols="2,4",options="header"]

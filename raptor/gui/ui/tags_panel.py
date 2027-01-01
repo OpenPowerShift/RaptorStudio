@@ -25,12 +25,12 @@ from types import SimpleNamespace
 from typing import Any
 from collections.abc import Iterable
 
-from PySide6.QtCore import QEvent, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QIcon, QKeyEvent, QPainter, QPixmap, QUndoCommand,
 )
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QFormLayout, QHBoxLayout, QHeaderView,
+    QAbstractItemView, QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -90,6 +90,59 @@ def _kind_word(kind: str) -> str:
     if kind == "event":
         return i18n.tr("Event")
     return i18n.tr("Hierarchy")
+
+
+class _WrappedLabel(QLabel):
+    """A wrapped label that asks for the height of its text at the width it
+    has. A splitter above it reads only minimum sizes, so a second line
+    (German) was taken from the parts around it."""
+
+    def minimumSizeHint(self) -> QSize:             # noqa: N802
+        hint = super().minimumSizeHint()
+        return QSize(hint.width(), max(
+            hint.height(), self.heightForWidth(self.width())))
+
+    def resizeEvent(self, event) -> None:           # noqa: N802
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
+
+
+class _ButtonPair(QWidget):
+    """Two buttons side by side, or one above the other where the panel is
+    too narrow for both labels (a large interface scale, a long language)."""
+
+    def __init__(self, first: QPushButton, second: QPushButton) -> None:
+        super().__init__()
+        self._row = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._row.setContentsMargins(0, 0, 0, 0)
+        self._pair = (first, second)
+        for button in self._pair:
+            self._row.addWidget(button, 1)
+
+    def _arrange(self) -> None:
+        need = 2 * max(b.sizeHint().width() for b in self._pair) \
+            + self._row.spacing()
+        wanted = (QBoxLayout.Direction.LeftToRight if self.width() >= need
+                  else QBoxLayout.Direction.TopToBottom)
+        if self._row.direction() != wanted:
+            self._row.setDirection(wanted)
+            self.updateGeometry()
+
+    def minimumSizeHint(self) -> QSize:             # noqa: N802
+        # Not the width of both side by side: the panel may be narrower.
+        return QSize(max(b.minimumSizeHint().width() for b in self._pair),
+                     self._row.minimumSize().height())
+
+    def resizeEvent(self, event) -> None:           # noqa: N802
+        super().resizeEvent(event)
+        self._arrange()
+
+    def event(self, event) -> bool:
+        done = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._arrange()         # a new language, font or scale
+        return done
 
 
 class TagsPanel(QWidget):
@@ -189,7 +242,7 @@ class TagsPanel(QWidget):
         form.addRow("Description", self._description)
         outer.addLayout(form)
 
-        self._selection_label = QLabel()
+        self._selection_label = _WrappedLabel()
         self._selection_label.setWordWrap(True)
         outer.addWidget(self._selection_label)
         self._add_sel = QPushButton("Add to selection")
@@ -200,10 +253,7 @@ class TagsPanel(QWidget):
         self._remove_sel.setToolTip(
             "Take this tag off the elements selected on the canvas")
         self._remove_sel.clicked.connect(self._remove_selection)
-        buttons = QHBoxLayout()
-        buttons.addWidget(self._add_sel)
-        buttons.addWidget(self._remove_sel)
-        outer.addLayout(buttons)
+        outer.addWidget(_ButtonPair(self._add_sel, self._remove_sel))
 
         bottom = QWidget()
         outer = QVBoxLayout(bottom)

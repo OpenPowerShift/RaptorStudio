@@ -42,6 +42,8 @@ from raptor.gui.ui.step_mixin import StepMixin
 from raptor.gui.ui.breakpoint_mixin import BreakpointMixin
 from raptor.gui.ui.breakpoint_labels import name_label
 from raptor.gui.i18n import tr
+from raptor.gui.ui.dock_chrome import PanelScroll
+from raptor.gui.ui.dock_float_mixin import _PanelWindows
 from raptor.gui.ui.dock_layout_mixin import DockLayoutMixin
 from raptor.gui.ui.validation_mixin import ValidationMixin
 from raptor.gui.ui import settings
@@ -117,24 +119,6 @@ _ANALYSIS_ICONS = {
 INSPECTOR_SELECT_DEBOUNCE_MS = 80
 #: A model refresh waits at most this long for the mouse button to come up.
 VIEW_REFRESH_MAX_WAIT_MS = 3000
-
-
-class _FloatedResultsCloser(QObject):
-    """Closing the floated Results window puts it back in the main
-    window rather than hiding the results: the window is a convenience
-    view, not somewhere the results can be lost."""
-
-    def __init__(self, window):
-        super().__init__(window)
-        self._win = window
-
-    def eventFilter(self, obj, event):
-        from PySide6.QtCore import QEvent
-        if event.type() == QEvent.Type.Close and obj.isFloating():
-            event.ignore()
-            self._win._float_results_properly(obj, False)
-            return True
-        return False
 
 
 class _TooltipKeeper(QObject):
@@ -358,7 +342,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._dock_resize_generation = 0
         self._dock_splitter_moved = False
         self._dock_rebase_pending = False
-        self._compact_minimized: set[str] = set()
         self._live_log_session_shown = False
         self._canvas_room_timer = QTimer(self)
         self._canvas_room_timer.setSingleShot(True)
@@ -427,6 +410,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # when there is nothing to move.
         self._fine_nudge_up_action = QAction("Fine Move Up", self)
         self._fine_nudge_up_action.setShortcut(QKeySequence("Alt+Up"))
+        self._fine_nudge_up_action.setProperty("onCanvas", True)
         self._fine_nudge_up_action.setShortcutContext(
             Qt.ShortcutContext.WindowShortcut)
         self._fine_nudge_up_action.setToolTip(
@@ -631,7 +615,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if btn.property("ribbonKeyTip") == text:
                 label = btn.property("ribbonActionText") or ""
                 self._dismiss_key_tips()
-                if btn.isEnabled():
+                if btn.isEnabled() and btn.popupMode() \
+                        == QToolButton.ToolButtonPopupMode.InstantPopup:
+                    # Later: the open menu runs its own event loop.
+                    QTimer.singleShot(0, btn, btn.showMenu)
+                elif btn.isEnabled():
                     btn.click()
                 else:
                     self._statusbar.showMessage(
@@ -695,6 +683,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._align_action.setIcon(icons.align_hcenter_icon(c["accent"]))
         for icon_fn, act in self._align_menu_actions:
             act.setIcon(getattr(icons, icon_fn)(c["accent"]))
+        for icon_fn, act in self._dock_button_actions:
+            act.setIcon(getattr(icons, icon_fn)(c["text"]))
         # The docks' own title-bar Float / Close buttons.
         for btn in self.findChildren(QToolButton):
             fn = btn.property("titleIcon")
@@ -1030,27 +1020,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     GITHUB_REPO_URL = "https://github.com/openpowershift/RaptorStudio"
 
 
-    #: Tracks every dock titlebar's own theme refresh -- the minimize
-    #: control lives in a custom titlebar styled from `active_colour()`
-    #: rather than the global stylesheet's `QDockWidget::title` rule, so
-    #: a theme toggle must repaint it explicitly. Appended to by
-    #: `_make_dock_minimizable`, called from `_on_theme_changed`.
-    _dock_titlebar_rethemers: list | None = None
-    #: dock -> set_closed(bool) for the left/right docks that collapse
-    #: to a rotated-label stub instead of disappearing when closed.
-    #: Filled in by `_make_dock_minimizable`; read by
-    #: `_setup_dock_toggle` and the docks' own close buttons.
-    _dock_stubs: dict = None  # type: ignore[assignment]
-    #: dock -> sync(bool), the ribbon-action state refresher registered
-    #: by `_setup_dock_toggle`. `_make_dock_minimizable` calls it from
-    #: `set_closed`/`set_minimized`, because those hide the dock's
-    #: *content* and never emit `visibilityChanged` -- without this the
-    #: Docks list and the actual panel state drift apart.
-    _dock_state_sync: dict = None  # type: ignore[assignment]
-    #: slot title -> {"get", "set_closed", "set_minimized"}, filled by `_make_dock_minimizable`; read by the layout
-    #: save/restore and Reset Layout.
-    _dock_chrome: dict = None  # type: ignore[assignment]
-
     def _link_cell_edit(self, setter, lid, col, old, new) -> None:
         """One undoable LINK_DATA cell edit, then re-parse the live link the canvas
         reads (a separate step: `resync_link` returns nothing, so it cannot sit in a
@@ -1115,7 +1084,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._diagram_dock.view.annotations_may_be_invisible.connect(
             self._on_annotations_may_be_invisible)
         self._diagram_dock.view.properties_requested.connect(
-            lambda: self._show_inspector_dock(expand_minimized=True))
+            self._show_inspector_dock)
         self._diagram_dock.view.tags_requested.connect(
             self._show_tags_dock)
         # Any selection change can enable/disable the z-order buttons and
@@ -1352,6 +1321,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                                      "has_deletable"})
 
     def _setup_docks(self):
+        self._init_dock_state()
         self._build_explorer_dock()
         self._build_inspector_dock()
         self._build_fev_inspector_dock()
@@ -1407,7 +1377,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dock_library = QDockWidget("Part Library", self)
         dock_library.setObjectName("LibraryDock")
         self._set_dock_icon(dock_library, "library_dock_icon")
-        dock_library.setWidget(self._library_dock_widget)
+        dock_library.setWidget(PanelScroll(self._library_dock_widget))
         dock_library.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_library)
         self.tabifyDockWidget(dock_left, dock_library)
@@ -1496,8 +1466,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             | QDockWidget.DockWidgetFeature.DockWidgetFloatable)
         self._results_dock = dock_bottom
         dock_bottom.topLevelChanged.connect(self._sync_results_float_action)
-        self._floated_results_closer = _FloatedResultsCloser(self)
-        dock_bottom.installEventFilter(self._floated_results_closer)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock_bottom)
 
     def _build_data_tables_dock(self):
@@ -1537,10 +1505,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._run_panel = self._run_dock.panel
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self._run_dock)
         self.tabifyDockWidget(self._data_tables_dock, self._run_dock)
-        # Results, Data Tables and Run share one physical strip, and the
-        # strip can only grow to the smallest maximumHeight() among the
-        # three. Tie that ceiling to whichever tab is on show: Run hugs
-        # its own content, Results/Data Tables may use the window.
+        # Results, Data Tables and Run share one physical strip, and each
+        # has a height of its own, given to the strip when its tab comes to
+        # the front.
         self._bottom_active_dock: QDockWidget | None = self._results_dock
         for _tab in (self._results_dock, self._data_tables_dock, self._run_dock):
             _tab.visibilityChanged.connect(
@@ -1550,7 +1517,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # on the Model tab. Results is the default front tab; Simulate
         # raises Run explicitly.
         self._results_dock.raise_()
-        self._setup_dock_toggle(self._run_toggle_action, self._run_dock)
         self._run_panel.experiment_changed.connect(self._on_panel_experiment)
         self._run_panel.stop_when_changed.connect(self._set_stop_when)
         self._results.stop_when_changed.connect(self._set_stop_when)
@@ -1570,59 +1536,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # let a user change Trials and lose it on the first Open.
         if self._rbd is None:
             self._run_panel.set_enabled(False)
-        # No maximum-height cap: `_show_results_full` and the minimizer
-        # reference `_results_dock_max`, so it holds Qt's own "no cap"
-        # value.
-        self._results_dock_max = 16777215
-        #: Last user-owned geometry of the floated Results window. A
-        #: re-float restores it instead of hard-coding 1080x760.
-        self._results_float_geom = None
-        self._results_dock_height_before_float = None
-
-        # Ribbon View > Docks toggles, kept in sync with the docks' own X
-        # buttons in both directions.
-        self._setup_dock_toggle(self._explorer_toggle_action, self._explorer_dock)
-        self._setup_tab_dock_toggle(self._library_toggle_action,
-                                    self._library_dock)
-        self._setup_dock_toggle(self._inspector_toggle_action, self._inspector_dock)
-        self._setup_dock_toggle(self._fev_inspector_toggle_action, self._fev_inspector_dock,
-                                manage_enabled=False)
-        self._setup_dock_toggle(self._results_toggle_action, self._results_dock)
-        self._setup_dock_toggle(self._data_tables_action, self._data_tables_dock)
-        self._setup_dock_toggle(
-            self._live_log_toggle_action, self._live_log_dock,
-            manage_enabled=False,
-            on_show=lambda: self._show_live_log_dock(True),
-            on_hide=self._show_inspector_dock)
-        self._setup_dock_toggle(self._advisor_toggle_action, self._advisor_dock,
-                                on_show=self._show_advisor)
-        self._setup_dock_toggle(self._tags_toggle_action, self._tags_dock,
-                                on_show=self._on_tags_dock_shown)
-        self._setup_dock_toggle(
-            self._breakpoints_action, self._breakpoints_dock,
-            manage_enabled=False, on_show=self._show_breakpoints_dock)
+        # Commands that show and hide a panel, kept in step with it however
+        # it came or went.
+        for dock, action in self._panel_commands().items():
+            self._setup_dock_toggle(action, dock)
+        self.setMenuWidget(self._ribbon)
         self._sync_dock_tab_bars()
-        # Floating/re-docking can create a fresh QTabBar whose default
-        # elide mode is ElideRight, so tabs show "Data Tab...". Re-apply
-        # the no-elide rule whenever the dock placement changes.
-        for d in (self._explorer_dock, self._inspector_dock,
-                  self._breakpoints_dock, self._fev_inspector_dock,
-                  self._live_log_dock, self._advisor_dock, self._tags_dock,
-                  self._results_dock, self._data_tables_dock,
-                  self._run_dock):
-            d.dockLocationChanged.connect(
-                lambda area, dock=d:
-                self._on_dock_location_changed(dock, area))
-            # Floating/re-docking can create a fresh QTabBar whose default
-            # elide mode is ElideRight, so tabs show "Data Tab...". Re-apply
-            # the no-elide rule whenever the dock placement changes. The
-            # same signal releases the constraints a DOCKED panel needs
-            # (reported: "when it's detached I should be able to expand it
-            # and resize it too").
-            def _on_floating(floating: bool, dock: Any = d) -> None:
-                QTimer.singleShot(0, self._sync_dock_tab_bars)
-                self._on_dock_top_level_changed(dock, floating)
-            d.topLevelChanged.connect(_on_floating)
         # Setup snapshots visibility before the window is shown, so
         # tabified panels looked unchecked although present. Re-sync once
         # the layout is live (also after reset).
@@ -1642,22 +1561,30 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # reading its text. Set before the custom titlebars are built.
         self._apply_dock_icons()
 
-        # Minimize-to-stub: Data Tables + Results collapse together as
-        # one bottom stub since they're tabified into one physical slot
-        # -- minimizing either one collapses both.
-        # The Part Library shares the Explorer's slot and the Advisor the
-        # Inspector's, so each gets the same title bar and they collapse
-        # together.
-        self._make_dock_minimizable(
-            [self._explorer_dock, self._library_dock,
-             self._breakpoints_dock], "left")
-        self._make_dock_minimizable([self._inspector_dock], "right")
-        self._make_dock_minimizable([self._advisor_dock], "right")
-        self._make_dock_minimizable([self._tags_dock], "right")
-        self._make_dock_minimizable(
-            [self._results_dock, self._data_tables_dock, self._run_dock], "bottom",
-            restore_max=lambda: self._max_bottom_dock_height())
-        # Snapshot the first-run arrangement. Reset Layout restores this
+        # Every panel gets the same title bar.
+        self._panel_windows = _PanelWindows(self)
+        bottom = (self._results_dock, self._data_tables_dock, self._run_dock)
+        for dock in self._panels():
+            self._build_panel_chrome(
+                dock, "bottom" if dock in bottom
+                else self._current_dock_edge(dock, "right"))
+            # Floating/re-docking can create a fresh QTabBar whose default
+            # elide mode is ElideRight, so tabs show "Data Tab...": re-apply
+            # the no-elide rule whenever the dock placement changes. The
+            # same signals fit the panel to where it now is.
+            dock.dockLocationChanged.connect(
+                lambda area, d=dock: self._on_dock_location_changed(d, area))
+            dock.topLevelChanged.connect(
+                lambda floating, d=dock:
+                self._on_dock_top_level_changed(d, floating))
+            dock.topLevelChanged.connect(
+                lambda _floating: QTimer.singleShot(
+                    0, self._sync_dock_tab_bars))
+            dock.installEventFilter(self._panel_windows)
+        # Wide panels: Maximise, docked or not.
+        for dock in (self._results_dock, self._data_tables_dock):
+            self._add_maximise_button(dock)
+        # Snapshot the first-run arrangement. Reset Panels restores this
         # instead of re-tabifying repeatedly (which created orphan tab
         # bars and could leave Data Tables in front).
         self._default_dock_state = self.saveState()
@@ -1668,37 +1595,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._apply_dock_home_rules()
         self._setup_docks_complete = True
 
-    def _setup_tab_dock_toggle(self, action, dock) -> None:
-        """A View ▸ Panels toggle for a dock tabbed beside another.
-
-        The generic `_setup_dock_toggle` collapses the whole left slot
-        (a rotated stub), which is right for the Explorer but wrong for
-        its Part Library tab: unchecking the library must hide that tab,
-        not the Explorer too. A tabified dock can just be hidden/shown.
-        """
-        def sync(_visible=None) -> None:
-            open_ = bool(dock.isVisible()
-                         and not dock.widget().isHidden())
-            action.blockSignals(True)
-            action.setChecked(open_)
-            action.blockSignals(False)
-
-        def toggle(checked: bool) -> None:
-            if checked:
-                self._ensure_dock_in_side_slot(dock)
-                dock.show()
-                dock.raise_()
-            else:
-                dock.hide()
-            sync()
-
-        action.toggled.connect(toggle)
-        dock.visibilityChanged.connect(sync)
-        if self._dock_state_sync is None:
-            self._dock_state_sync = {}
-        self._dock_state_sync[dock] = sync
-        sync()
-
     #: `(dock attribute, icons.py factory, colour token)` for every dock
     #: that appears in a tab strip or a title bar.
     _DOCK_ICONS = (
@@ -1707,8 +1603,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         ("_breakpoints_dock", "breakpoint_icon", "text"),
         ("_fev_inspector_dock", "fev_panel_icon", "accent"),
         ("_live_log_dock", "log_icon", "text"),
-        ("_advisor_dock", "check_badge_icon", "text"),
-        ("_tags_dock", "tag_icon", "text"),
+        ("_advisor_dock", "advisor_icon", "text"),
+        ("_tags_dock", "tags_dock_icon", "text"),
         ("_library_dock", "library_dock_icon", "text"),
         ("_results_dock", "results_dock_icon", "text"),
         ("_data_tables_dock", "table_grid_icon", "text"),
@@ -2680,7 +2576,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         except RuntimeError:
             return
         entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
-        if entry is not None and (entry.get("closed") or entry.get("minimized")):
+        if entry is not None and entry.get("collapsed"):
             return
         dock.setMinimumSize(self._side_dock_min_width(), 1)
 
@@ -2720,8 +2616,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._retheme_validation_badge()
         if getattr(self, "_results_chip", None) is not None:
             self._update_results_indicator()
-        for rethemer in (self._dock_titlebar_rethemers or []):
-            rethemer()
+        self._retheme_panel_chrome()
         fev_inspector = getattr(self, "_fev_inspector", None)
         if fev_inspector is not None:
             fev_inspector.refresh_theme()
@@ -3605,9 +3500,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 # The version the model on screen is (or is based on).
                 filename = f"{filename} — {basis}"
             self.setWindowTitle(f"RAPTOR Studio — {filename}{star}{level}")
-        results = getattr(self, "_results_dock", None)
-        if results is not None and results.isFloating():
-            results.setWindowTitle(self._results_window_title())
+        self._retitle_detached_panels()
         # Save's hover tooltip says what plain Save will do.
         if self._current_file:
             ext = Path(self._current_file).suffix.lstrip(".")
@@ -4262,23 +4155,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tags_panel.locate_requested.connect(self._on_tags_panel_locate)
         self._tags_panel.row_shown.connect(self._show_on_canvas)
         dock = QDockWidget("Tags", self)
-        dock.setWidget(self._tags_panel)
+        dock.setWidget(PanelScroll(self._tags_panel))
         dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-        self._tags_placed = False
         dock.hide()
         self._tags_dock = dock
         dock.visibilityChanged.connect(self._on_tags_dock_visible)
         self._diagram_dock.view.selection_changed.connect(
             self._sync_tags_panel_selection)
-
-    def _on_tags_dock_shown(self) -> None:
-        """Before the dock shows: join its current side's tab slot, and
-        give it the model and the selection."""
-        dock = self._tags_dock
-        self._ensure_dock_in_side_slot(dock)
-        self._tags_placed = True
-        self._sync_tags_panel()
 
     def _on_tags_dock_visible(self, visible: bool) -> None:
         if visible:
@@ -4315,11 +4199,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         """Data > Tags: open the tag manager (or bring it to the front)."""
         if self._rbd is None:
             return
-        if not self._tags_toggle_action.isChecked():
-            self._tags_toggle_action.setChecked(True)
-        self._on_tags_dock_shown()
-        self._tags_dock.show()
-        self._tags_dock.raise_()
+        self._show_panel(self._tags_dock)
         self._tags_panel.focus_search()
 
     def _on_element_tags_changed(self, ref: str, tags: list) -> None:
@@ -4704,6 +4584,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # offered as a "crash" on the next launch.
             self._clear_recovery()
             self._save_layout()
+            self._put_away_detached_panels()
             # The Analytical window is a window of its own too: left open,
             # it kept the application (and its solve) running after the
             # main window closed. Closing it cancels the solve.
@@ -4828,32 +4709,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if dock is not None and dock.isVisible():
                 dock.raise_()
         # The Run panel is the Simulate tab's settings home. Switching to
-        # Simulate must show it, exactly as View ▸ Panels ▸ Run Panel does:
-        # restore a minimised/closed slot and raise the Run tab. (It used
-        # to raise only an already-visible tab, so a minimised strip left
-        # the user looking at the ribbon with no settings.)
+        # Simulate must show it, opening a collapsed bottom dock: a
+        # collapsed one left the user looking at the ribbon with no settings.
         if index == getattr(self, "_simulate_page_index", -1):
             run = getattr(self, "_run_dock", None)
             if run is not None:
-                chrome = (getattr(self, "_dock_chrome", None) or {}).get(
-                    "Results")
-                if chrome is not None and chrome["get"]()["minimized"]:
-                    chrome["set_minimized"](False)
-                run.show()
-                run.raise_()
-                # `raise_()` does not fire a show event on a tab that was
-                # already visible, so the dock never re-measured itself and
-                # arrived clipped to the 150 px startup strip (reported:
-                # "ok when I click the Run panel, not when I open the
-                # Simulate ribbon"). Measure it here, the way the tab click
-                # does, as the tab on show (fit_height lifts its cap for a
-                # tab behind another).
-                self._bottom_active_dock = run
-                if hasattr(run, "fit_height"):
-                    run.fit_height()
-                sync = (getattr(self, "_dock_state_sync", None) or {}).get(run)
-                if sync is not None:
-                    sync(True)
+                self._show_panel(run)
             self._update_readiness()
         # Run Settings is redundant while its own page is showing the Run
         # panel; re-evaluate it after every ribbon switch.
@@ -4889,60 +4750,28 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if not state.valid:
             self._end_step_session()
 
-    def _restore_results_chrome(self) -> None:
-        """Expand Results if its titlebar collapsed it.
-
-        A collapsed *floating* Results is an empty 36px tool window (the
-        collapse pins the dock to its titlebar height). Every path that
-        means "show me the results" -- Show Results, a finishing run,
-        floating the dock -- has to clear that first.
-        """
-        chrome = (self._dock_chrome or {}).get("Results")
-        if chrome is not None and chrome["get"]()["minimized"]:
-            chrome["set_minimized"](False)
-
     def _show_results_full(self):
         """Show/raise Results once. Idempotent: never hides.
 
-        The command used to be a toggle, so pressing “Show Results” while
-        Results was already visible closed it (and on a minimised slot it
-        removed the tab). A floating Results is raised/maximised as its
-        own window instead of being re-docked. Use the dock’s Close/X or
-        View ▸ Panels to hide it.
+        A detached Results is maximised in its own window instead of being
+        docked again. Use the panel's ✕ or View ▸ Panels to hide it.
         """
         dock = self._results_dock
-        # Clear the collapsed chrome before the floating branch: a
-        # minimized floating Results is a 36px empty window, and Show
-        # Results must bring its content back, not maximise the empty
-        # shell.
-        self._restore_results_chrome()
+        self._show_panel(dock)
         if dock.isFloating():
-            dock.showNormal()
             dock.showMaximized()
             dock.raise_()
             dock.activateWindow()
             return
-        if not dock.isVisible():
-            dock.show()
-        # A minimised/closed tab can come back outside the group; put it
-        # back beside Data Tables and Run before raising it.
-        if dock not in self.tabifiedDockWidgets(self._data_tables_dock):
-            self.tabifyDockWidget(self._data_tables_dock, dock)
-        run = getattr(self, "_run_dock", None)
-        if run is not None and run not in self.tabifiedDockWidgets(
-                self._data_tables_dock):
-            self.tabifyDockWidget(self._data_tables_dock, run)
-        dock.raise_()
-        # Only stretch when there is content; never close an open panel.
+        # Only stretch when there is content.
         has_results = bool(getattr(self._results, "_report_data", None))
-        if has_results:
-            self._release_bottom_strip_ceiling()
-            self._resize_docks([dock], [self._results_full_target()],
-                             Qt.Orientation.Vertical)
-        else:
-            self._release_bottom_strip_ceiling()
-            self._resize_docks([dock], [260], Qt.Orientation.Vertical)
+        self._size_bottom_panel(
+            dock, self._results_full_target() if has_results else 260)
 
+    def _results_full_target(self) -> int:
+        """Height for the near-full Results stretch: all but the ribbon, the
+        status bar and the canvas's usual room."""
+        return self._clamp_dock_height(max(280, self.height()))
 
     #: Shortest the Data Tables tab may open at: header plus several rows
     #: (it used to open as one row and a scrollbar under the other docks).
@@ -4970,7 +4799,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             if d.height() >= 280:
                 return
             before = d.height()
-            self._resize_docks([d], [target], Qt.Orientation.Vertical)
+            self._size_bottom_panel(d, target)
 
             def note_growth() -> None:
                 self._results_growth = (before, d.height())
@@ -4992,10 +4821,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # The dock keeps the minimum the results needed after they have
             # gone; the empty page needs no more than at the start.
             d.setMinimumHeight(min(120, max(1, d.minimumHeight())))
-        if growth is None or d.isFloating() or not d.isVisible() \
-                or abs(d.height() - growth[1]) > 2:
+        if growth is None or d.isFloating() or not d.isVisible():
             return
-        self._resize_docks([d], [growth[0]], Qt.Orientation.Vertical)
+        entry = self._dock_chrome_entries[d]
+        height = (d.height() if self._panel_is_front(d)
+                  else entry["docked_height"] or 0)
+        if abs(height - growth[1]) <= 2:
+            self._size_bottom_panel(d, growth[0])
 
     #: How much of the results-population bar each stage represents. The
     #: stage counts are not equal work: detail tables and graphs dominate.
@@ -5208,18 +5040,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     != self._results_page_index:
                 self._ribbon.tab_bar.setCurrentIndex(
                     self._results_page_index)
-                self._results_dock.show()
-            self._restore_results_chrome()
-            if not d.isVisible():
-                # Re-surfacing after the user closed it: a previously
-                # floated dock re-shows as its old sliver/bar geometry,
-                # so re-float properly (sized+positioned) if it was
-                # floating, plain-show otherwise.
-                if d.isFloating():
-                    self._float_results_properly(d, True)
-                else:
-                    d.setVisible(True)
-            d.raise_()
+            self._show_panel(d)
             # Keep a user's larger height, but do not leave fresh results
             # in a 168 px strip where the overview cards are cut off. Only
             # grow a strip that is too small to show the first row.

@@ -300,7 +300,7 @@ runs.
 [[dialog-save-to-library]]
 == Save to Part Library
 
-*Save to Part Library* gives a new Part Library entry a name, a destination, and a kind: an assembly or a part type. Open it from *Save selection…* at the bottom of the Part Library panel (*View ▸ Panels ▸ Library*). Select one block to save a part type, or several elements to save an assembly.
+*Save to Part Library* gives a new Part Library entry a name, a destination, and a kind: an assembly or a part type. Open it from *Save selection…* at the bottom of the Part Library panel (*View ▸ Panels ▸ Left ▸ Part Library*). Select one block to save a part type, or several elements to save an assembly.
 
 [cols="2,1,5",options="header"]
 |===

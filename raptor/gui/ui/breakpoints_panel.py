@@ -4,7 +4,7 @@ from __future__ import annotations
 from html import escape
 from typing import Any
 
-from PySide6.QtCore import QMimeData, QModelIndex, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QMimeData, QModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import (
     QBrush, QColor, QFontMetrics, QIcon, QPainter, QPixmap, QPalette,
     QTextDocument,
@@ -145,6 +145,16 @@ class _BreakpointTree(QTreeWidget):
     delete_key = Signal(str)
     group_edit_key = Signal(str)
     group_delete_key = Signal(str)
+
+    def event(self, event) -> bool:  # noqa: N802
+        # Delete is the main window's shortcut for the canvas selection.
+        # With the focus in this list it is the list's own key.
+        if event.type() == QEvent.Type.ShortcutOverride \
+                and event.key() == Qt.Key.Key_Delete \
+                and event.modifiers() == Qt.KeyboardModifier.NoModifier:
+            event.accept()
+            return True
+        return super().event(event)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
         item = self.currentItem()

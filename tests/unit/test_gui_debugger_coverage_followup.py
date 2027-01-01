@@ -518,17 +518,11 @@ def test_mixin_helpers_rules_scope_import_export(win, monkeypatch, tmp_path):
         assert isinstance(w._block_state_policy(), dict)
     finally:
         section.rows.pop()
-    # Dock show handles closed/minimized chrome entries.
-    dock = w._breakpoints_dock
-    called = []
-    w._dock_chrome_entries[dock] = {"closed": True, "minimized": True}
-    w._dock_stubs[dock] = lambda state: called.append(state)
-    w._dock_chrome["Breakpoints"] = {"set_minimized":
-                                     lambda state: called.append(state)}
+    # Showing Breakpoints opens a collapsed left dock.
+    w._set_dock_collapsed("left", True)
     w._show_breakpoints_dock(focus=False)
-    w._dock_chrome_entries.pop(dock, None)
-    w._dock_stubs.pop(dock, None)
-    w._dock_chrome.pop("Breakpoints", None)
+    assert not w._breakpoints_dock.isHidden()
+    assert not w._breakpoints_dock.widget().isHidden()
     # Preflight invalid and impossible-state notes.
     bad = BreakpointSpec(name="Bad", issue="missing element: Gone")
     w._breakpoints_specs = [bad]

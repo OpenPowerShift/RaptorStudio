@@ -52,8 +52,8 @@ class AdvisorMixin:
     _rbd: Any
     _diagram_dock: Any
     _statusbar: Any
-    _compact_minimized: set[str]
-    _dock_chrome: dict
+    _panel_openers: dict
+    _show_panel: Any
     _show_inspector_dock: Any
 
     def _build_advisor_dock(self) -> None:
@@ -73,40 +73,12 @@ class AdvisorMixin:
         # a dock that is then hidden leaves QMainWindow an orphan
         # "Inspector | Failure Effects" tab bar that peeks out above the
         # status bar.
-        self._advisor_placed = False
         self._advisor_dock.hide()
+        self._panel_openers[self._advisor_dock] = self._refresh_advisor
 
     def _show_advisor(self) -> None:
-        """Show and refresh the Advisor.  The first time, it joins the
-        Inspector as a tab (both are about "this element")."""
-        dock = getattr(self, "_advisor_dock", None)
-        if dock is None:
-            return
-        # A closed Advisor is a rotated stub and a minimised one is only its
-        # titlebar: both keep the QDockWidget "visible" while hiding its
-        # content, so show() alone left an empty panel. Restore the chrome
-        # first, as View > Panels and `_show_inspector_dock` do.
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock)) or {}
-        if entry.get("closed"):
-            stub = (getattr(self, "_dock_stubs", None) or {}).get(dock)
-            if stub is not None:
-                stub(False)
-        elif entry.get("minimized"):
-            try:
-                self._compact_minimized.discard("Advisor")
-            except AttributeError:
-                pass
-            chrome = (self._dock_chrome or {}).get("Advisor")
-            if chrome is not None:
-                chrome["set_minimized"](False)
-        ensure = getattr(self, "_ensure_dock_in_side_slot", None)
-        if ensure is not None and not dock.isFloating():
-            ensure(dock)
-        self._advisor_placed = True
-        self._refresh_advisor()
-        dock.show()
-        dock.raise_()
+        """Show the Advisor, with its findings up to date."""
+        self._show_panel(self._advisor_dock)
 
     # ---- refresh ---------------------------------------------------------
     def _refresh_advisor(self) -> None:
@@ -166,22 +138,21 @@ class AdvisorMixin:
 
     def _introduce_advisor(self) -> None:
         """The first run with something to say opens the Advisor, once per
-        install: a user who has never opened View > Advisor would otherwise
+        install: a user who has never opened the panel would otherwise
         not know the findings exist. Closing it is remembered as usual."""
         from raptor.gui.ui import settings
         if settings.get_bool(ADVISOR_INTRODUCED):
             return
         settings.set_value(ADVISOR_INTRODUCED, True)
         dock = getattr(self, "_advisor_dock", None)
-        # A closed/minimised dock is still a visible QDockWidget, but its
-        # content is hidden. It counts as not open: the introduction must
-        # actually reveal the findings, not leave the user with a stub.
+        # In a collapsed dock its content is hidden, which counts as not
+        # open: the introduction must actually reveal the findings.
         if dock is not None and (not dock.isVisible()
                                  or dock.widget().isHidden()):
             self._show_advisor()
             self._statusbar.showMessage(
                 "The Advisor lists what this run found; "
-                "View > Advisor shows or hides it", 8000)
+                "View ▸ Panels shows or hides it", 8000)
 
     def _run_findings(self) -> list[Finding]:
         """What the results on screen say: precision, and what drives the

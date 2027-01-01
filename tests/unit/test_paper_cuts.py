@@ -172,12 +172,17 @@ def test_reveal_in_file_manager_uses_the_platform_opener(monkeypatch, tmp_path):
 def test_the_parts_library_has_a_view_toggle(qapp):
     w = _window(qapp)
     try:
-        assert w._library_toggle_action.text() == "Library"
+        assert w._library_toggle_action.text() == "Part Library"
         assert "Part Library" in w._library_toggle_action.toolTip()
-        w._library_toggle_action.setChecked(False)
+        # Behind the Model Explorer's tab: the first press brings it to the
+        # front, the next hides it.
+        w._library_toggle_action.trigger()
+        qapp.processEvents()
+        assert w._panel_is_front(w._library_dock)
+        w._library_toggle_action.trigger()
         qapp.processEvents()
         assert not w._library_dock.isVisible()
-        w._library_toggle_action.setChecked(True)
+        w._library_toggle_action.trigger()
         qapp.processEvents()
         assert w._library_dock.isVisible()
     finally:
@@ -193,8 +198,7 @@ def test_collapsing_the_advisor_does_not_leave_a_blank_strip(qapp):
             qapp.processEvents()
         central_before = w.centralWidget().width()
         dock = w._advisor_dock
-        entry = w._dock_chrome_entries[dock]
-        entry["set_minimized"](True)
+        w._set_dock_collapsed("right", True)
         for _ in range(20):
             qapp.processEvents()
         # The collapsed titlebar reaches the window edge; no empty dock
@@ -202,7 +206,7 @@ def test_collapsing_the_advisor_does_not_leave_a_blank_strip(qapp):
         assert dock.geometry().right() + 1 == w.width()
         assert w.centralWidget().width() > central_before
 
-        entry["set_minimized"](False)
+        w._set_dock_collapsed("right", False)
         for _ in range(20):
             qapp.processEvents()
         assert w.centralWidget().width() == central_before

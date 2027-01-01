@@ -92,7 +92,7 @@ def load(name):
     # A run grows the Results dock (to ~450 px here) and the app keeps that
     # height for later opens, so every "-loaded" shot after the first run
     # was half "No results yet". Put the docks back to the app's designed
-    # first-load sizes -- the Reset Layout path -- before fitting; a later
+    # first-load sizes -- the Reset Panels path -- before fitting; a later
     # run() grows the dock again for the "-results" shots.
     w._give_canvas_room(force=True)
     app.processEvents()
@@ -1560,7 +1560,7 @@ for _ in range(60000):
 _cores.chosen = _chosen
 _settle(0.5)
 w._results._tabs.setCurrentIndex(0)
-w._reset_layout_action.trigger()              # Arrange > Reset Layout
+w._reset_layout_action.trigger()              # View > Reset Panels
 tab("_debug_page_index")
 w._fit_action.trigger()                       # Ctrl+0
 app.processEvents()

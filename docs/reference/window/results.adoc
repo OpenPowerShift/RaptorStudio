@@ -6,7 +6,7 @@ charts is in <<results>>.
 [[panel-results]]
 == The Results panel and its tabs
 
-*View ▸ Panels ▸ Results* (*Ctrl+Shift+R*), or *Results ▸ Show Results*, opens
+*View ▸ Panels ▸ Bottom ▸ Results*, or *Results ▸ Show Results* (*Ctrl+Shift+R*), opens
 the results of the last run. The Results panel is tabbed at the bottom of the window
 and can be floated with *Results ▸ Float Window*.
 

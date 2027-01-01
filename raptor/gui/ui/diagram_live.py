@@ -1133,7 +1133,7 @@ class LiveOverlayMixin:
             item.set_live_fill(
                 fills[row["severity"]],
                 f"{row['name']}: {row['count']} Advisor finding(s)\n{lines}\n"
-                "Open the Advisor (View ▸ Advisor) for the reasons and fixes.")
+                "Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.")
             self._layer_fractions[item] = 1.0      # focus keeps what is flagged
             sign = "⚠" if row["severity"] in ("error", "warning") else "ⓘ"
             item.set_anal_label(f"{sign} {row['count']}",

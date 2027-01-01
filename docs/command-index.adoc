@@ -18,7 +18,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-model-add-event,Add Event>> |*Model ▸ Build* |Places an event: something that is tried once in each trial and either works or does not, such as a transfer switch at one demand, or a rocket stage that must separate.
 |<<cmd-model-add-hier,Add Hierarchy>> |*Model ▸ Build* |Places an empty hierarchy: one oval that stands for a whole diagram of its own, with an In and an Out marker.
 |<<cmd-model-add-node,Add Node>> |*Model ▸ Build* |Places a node, the element that joins or splits paths.
-|<<cmd-view-advisor-toggle,Advisor>> |*View ▸ Panels* |Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it.
+|<<cmd-view-advisor-toggle,Advisor>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-advisor,Advisor>>, which lists what looks doubtful in the model and what to do about it.
 |<<cmd-results-advisor-overlay,Advisor findings>> |*Results ▸ Show on Canvas ▸ Show* |Marks each element the Advisor has something to say about, coloured by the worst finding (red for an error, yellow for a warning, blue for advice or a note) with the number of findings.
 |<<cmd-help-mcp,AI Assistant>> |*Help ▸ Documentation* and *File* view |Opens the guide to connecting an AI assistant through the Model Context Protocol (MCP).
 |<<ctl-align,Align>> |*Arrange ▸ Align* |A menu that lines up the selected elements and annotations.
@@ -29,7 +29,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-arrange-anno-arrow,Arrow>> |*Model ▸ Annotate* |Draws an arrow: click where the tail goes, then where the head goes.
 |<<cmd-model-auto-layout,Auto Layout>> |*Arrange ▸ Layout* |Arranges the current hierarchy level by its flow, from Start to End, using the settings beside the button.
 |<<cmd-data-block-defaults,Block Defaults…>> |*Data ▸ Bulk Edit* |Opens <<dialog-new-block,New block>>, which sets the failure law, repair law and sparing that every *new* block starts with.
-|<<cmd-view-breakpoints-toggle,Breakpoints…>> |*Debug ▸ Breakpoints* |Opens or closes the <<panel-breakpoints,Breakpoints>> panel, which lists the conditions that stop a stepped run, such as "Pump_A enters repair" or "the system goes red".
+|<<cmd-view-breakpoints-toggle,Breakpoints>> |*Debug ▸ Breakpoints*, *View ▸ Panels ▸ Left* |Opens or closes the <<panel-breakpoints,Breakpoints>> panel, which lists the conditions that stop a stepped run, such as "Pump_A enters repair" or "the system goes red".
 |<<cmd-arrange-order-forward,Bring Forward>> |*Arrange ▸ Order* |Moves the selected annotations one step towards the front.
 |<<cmd-arrange-order-front,Bring to Front>> |*Arrange ▸ Order* |Puts the selected annotations in front of everything, including the diagram's elements.
 |<<cmd-results-capacity-overlay,Capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each capacity node by its average utilisation: green below 70 %, yellow below 90 %, red from 90 %.
@@ -37,6 +37,9 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-analyse-fev-erase-phase,Clear Failures>> |*Debug ▸ Failure Effects* |Repairs every failed block and event, and every block that a dependency has put into preventive maintenance, and stays in the current phase.
 |<<cmd-results-clear-results,Clear Results>> |*Results ▸ Keep* |Empties the Results panel, removes any result colouring and gives the canvas back the height that the panel took when the run finished.
 |<<cmd-file-close-file,Close>> |*File ▸ File* |Closes the model, after asking what to do with unsaved changes.
+|<<cmd-view-bottom-dock,Collapse or Expand the Bottom Dock>> |<<cmd-view-command-search,Run a Command>> |Collapses the bottom dock to its tabs, or opens it again at the size it had.
+|<<cmd-view-left-dock,Collapse or Expand the Left Dock>> |<<cmd-view-command-search,Run a Command>> |Collapses the left dock to a strip that names its panels, or opens it again at the size it had.
+|<<cmd-view-right-dock,Collapse or Expand the Right Dock>> |<<cmd-view-command-search,Run a Command>> |Collapses the right dock to a strip that names its panels, or opens it again at the size it had.
 |<<cmd-model-collapse,Collapse Selection>> |*Model ▸ Build* |Moves the selected elements into a new hierarchy and joins the oval to whatever they were connected to.
 |<<ctl-colour-by,Colour by>> |*Results ▸ Show on Canvas* |The figure that *Weak Links* colours by: *Availability*, *Dependability* (which leaves out time spent on standby, in planned maintenance or held by a dependency) or *Reliability*.
 |<<cmd-view-show-comment-notes,Comments>> |*View ▸ Zoom and Show* |Shows or hides only the notes that display an element's comment.
@@ -54,7 +57,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-home-cut,Cut>> |*Model ▸ Clipboard* |Copies the selection to the clipboard, then deletes it.
 |<<cmd-view-theme,Dark Theme>> |*View ▸ Appearance* |Switches between light and dark colours.
 |<<cmd-data-import-template,Data Table Template…>> |*File ▸ Import* |Writes this model's block data to an `.xlsx` or `.ods` sheet with exactly the columns that *Import Table…* reads.
-|<<cmd-view-data-tables,Data Tables>> |*View ▸ Panels* |Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
+|<<cmd-view-data-tables,Data Tables>> |*View ▸ Panels ▸ Bottom* |Shows or hides the <<panel-data-tables,Data Tables>>: the model as rows and columns you can edit.
 |<<cmd-model-delete,Delete Selected>> |*Model ▸ Build* |Deletes the selected elements, links and annotations.
 |<<cmd-home-diff,Differences…>> |*File ▸ File* |Opens <<dialog-differences,Differences>>, which lists what is different between this model and its saved file, another file, or a model open in another window: elements added, removed, renamed or changed, connections, tags and targets.
 |<<cmd-results-domains,Domains…>> |*Results ▸ Show* |Shows the *domain* of each node: every element whose failure can affect that node.
@@ -62,7 +65,6 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-home-duplicate-parallel,Duplicate in Parallel>> |The canvas right-click menu, *Duplicate* |Adds copies of one selected block side by side with it, between the same neighbours.
 |<<cmd-arrange-anno-ellipse,Ellipse>> |*Model ▸ Annotate* |Draws an ellipse in the same way as a rectangle: click one corner of the box around it, then the opposite one.
 |<<cmd-sim-end-now,End Now>> |*Simulate ▸ Control ▸ Stop*, in the drop-down |Ends the run at once and discards every trial, finished or not.
-|<<cmd-view-explorer-toggle,Explorer>> |*View ▸ Panels* |Shows or hides the <<panel-model-explorer,Model Explorer>>: the tree of hierarchies and elements, with the *Find* box.
 |<<cmd-file-export-svg,Export Diagram SVG…>> |<<cmd-view-command-search,Run a Command>> |Writes the hierarchy level on screen, all of it, to a vector file.
 |<<cmd-file-export-xlsx,Export Excel Workbook…>> |<<cmd-view-command-search,Run a Command>> |Writes the model's tables and the last run's results to one Excel workbook, a tab per table, set up to read, filter and print.
 |<<cmd-data-export-library,Export Library>> |*Data ▸ Library* |Saves the name, failure data, repair data and logistics delays of every block in this model to a block library file (`.rbl`), so that another model can use it.
@@ -75,7 +77,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-sim-extract-hierarchy,Extract Hierarchy…>> |*Model ▸ Hierarchy* |Saves one hierarchy as a model of its own, so you can run, check or share that part alone.
 |<<cmd-analyse-fev-fail,Fail>> |*Debug ▸ Failure Effects* |Fails the selected block or event element (a hexagon).
 |<<cmd-analyse-fev-view,Failure Effects>> |*Debug ▸ Failure Effects* |Opens Failure Effects View.
-|<<cmd-view-fev-inspector-toggle,Failure Effects>> |*View ▸ Panels* |Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system.
+|<<cmd-view-fev-inspector-toggle,Failure Effects>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists what has failed and what it did to the system.
 |<<cmd-sim-speed-faster,Faster>> |*Simulate ▸ Animation ▸ Speed* |Goes to the next faster speed, up to 1000 events a second.
 |<<cmd-data-find-replace,Find and Replace…>> |<<cmd-view-command-search,Run a Command>> and the shortcut |Finds text or a value in the table that is showing and replaces it.
 |<<cmd-sim-step-finish,Finish>> |*Debug ▸ Step* |Completes this run and every remaining run at full speed, then shows the results as a normal run would.
@@ -97,15 +99,14 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-model-import-rbd,Import RBD>> |*Model ▸ Hierarchy* |Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file.
 |<<cmd-data-import-table,Import Table…>> |*Data ▸ Bulk Edit* and *File ▸ Import* |Reads failure and repair parameters, preventive maintenance settings or stock from an `.xlsx` or `.ods` sheet and writes them to the blocks that the sheet names.
 |<<cmd-results-importance-overlay,Importance>> |*Results ▸ Show on Canvas ▸ Show* |Colours each block by its importance: how much the system would gain if that block never failed.
-|<<cmd-view-inspector-toggle,Inspector>> |*View ▸ Panels* |Shows or hides the <<panel-inspector,Inspector>>: every setting of the selected element.
+|<<cmd-view-inspector-toggle,Inspector>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-inspector,Inspector>>: every setting of the selected element.
 |<<cmd-home-validate,Issues>> |*Model ▸ Model* |Checks the model as a run would and opens the list of problems.
 |<<cmd-help-shortcuts,Keyboard Shortcuts>> |*Help ▸ Documentation* |Opens the list of every keyboard shortcut in a window you can keep beside your work.
 |<<ctl-layout-label-side,Label side>> |*Arrange ▸ Layout* |Where *Auto Layout* puts notes that are attached above or below an element, when the diagram flows vertically: *Auto* (right for top to bottom, left for bottom to top), *Left* or *Right*.
 |<<ctl-block-labels,Labels>> |*View ▸ Appearance* |What the small lines under each block's name show: the mean of its failure and repair times (the default), the mean and standard deviation, the failure and repair rates, or nothing.
 |<<ctl-layout-direction,Layout>> |*Arrange ▸ Layout* |The box beside *Auto Layout*: the direction it makes the diagram flow: *Left → right* (the default), *Right → left*, *Top → bottom* or *Bottom → top*.
-|<<cmd-view-library-toggle,Library>> |*View ▸ Panels* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
 |<<ctl-link-style,Links>> |*View ▸ Appearance* |How links are drawn.
-|<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels* |Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+|<<cmd-view-live-log-toggle,Live Log>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
 |<<cmd-arrange-lock-positions,Lock Positions>> |*Arrange ▸ Layout* |Stops everything on the canvas from moving: dragging, nudging with the arrow keys, *Align*, *Flip* and *Auto Layout*.
 |<<ctl-fev-log,Log>> |*Debug ▸ Failure Effects* |A menu that records the system's state in a text file as you work.
 |<<cmd-results-lost-capacity-overlay,Lost capacity>> |*Results ▸ Show on Canvas ▸ Show* |Colours each element by its share of the flow that was lost, and draws each link into a capacity node as wide as the flow through that node.
@@ -113,12 +114,14 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-data-mass-edit,Mass Edit…>> |*Data ▸ Bulk Edit* |Opens <<dialog-mass-edit,Mass Edit>>, which changes chosen fields on every selected element in one go: failure and repair data, sparing and streams for blocks, the success probability for events, *k* and dependency for nodes, and phases and names.
 |<<cmd-sim-speed-reset-max,Max>> |*Simulate ▸ Animation ▸ Speed* |Draws the animation as fast as the computer can.
 |<<ctl-layout-max-band,Max band>> |*Arrange ▸ Layout* |*Auto Layout* folds a long chain, as a paragraph folds into lines.
+|<<cmd-view-explorer-toggle,Model Explorer>> |*View ▸ Panels ▸ Left* |Shows or hides the <<panel-model-explorer,Model Explorer>>: the tree of hierarchies and elements, with the *Find* box.
 |<<ctl-more-steps,More Steps>> |*Debug ▸ Step* |A menu with the other ways to advance.
 |<<ctl-multi-step-events,Multi-step events>> |*Debug ▸ Step Settings* |How many calendar entries *More Steps ▸ Multi* advances at once, from 1 to 100,000.
 |<<cmd-file-new,New>> |*File ▸ File* |Creates a model with a Start node, one block and an End node, already linked.
 |<<cmd-analyse-fev-phase-next,Next Phase>> |*Debug ▸ Phase* |Goes to the phase after the current one, or from the last to the first.
 |<<cmd-sim-step-next-time,Next Time>> |*Debug ▸ Step* |Goes to the next moment of simulation time, finishes everything due then, and pauses.
 |<<cmd-file-open,Open>> |*File ▸ File* |Opens a model file: `.rbds` (the native format), `.rbdz` (a model with its results) or `.rbd` (Raptor 7).
+|<<cmd-view-library-toggle,Part Library>> |*View ▸ Panels ▸ Left* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
 |<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
 |<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
 |<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses a background run after the event in hand, and frees the processor.
@@ -141,13 +144,13 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-analyse-fev-repair,Repair>> |*Debug ▸ Failure Effects* |Puts the selected failed block or event back to working.
 |<<cmd-help-report-issue,Report Issue>> |*Help ▸ Support* |Opens a new report on the project's GitHub page in your browser, with the RAPTOR Studio version, the operating system and the Python version filled in.
 |<<cmd-analyse-fev-erase-all,Reset All>> |*Debug ▸ Failure Effects* |Puts everything back to working order and, in a model with phases, returns to the first phase.
-|<<cmd-view-reset-layout,Reset Layout>> |*Arrange ▸ Layout* |Puts the *panels* back where they were when RAPTOR Studio first started: docked, open and at full size.
+|<<cmd-view-reset-layout,Reset Panels>> |*View ▸ Panels* |Puts the panels back where they were when RAPTOR Studio first started: docked, open and at full size.
 |<<ctl-resource-pools,Resources…>> |*Data ▸ Reliability Data* |Opens the <<dialog-resource-pools,Resource Pools>> dialog.
 |<<cmd-sim-restart-step,Restart>> |*Debug ▸ Step* |Throws the stepped run away and starts it again at time 0.
-|<<cmd-view-results-toggle,Results>> |*View ▸ Panels* |Shows or hides the <<panel-results,Results>> panel.
+|<<cmd-view-results-toggle,Results>> |*View ▸ Panels ▸ Bottom* |Shows or hides the <<panel-results,Results>> panel.
 |<<cmd-sim-run,Run>> |*Simulate ▸ Run* |Runs the model for the number of trials in the Run panel and shows the results.
+|<<cmd-view-run-toggle,Run>> |*View ▸ Panels ▸ Bottom* |Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
 |<<cmd-view-command-search,Run a Command…>> |No button: use the shortcut |Opens a search box that finds any command by name and runs it, including the few that have no button.
-|<<cmd-view-run-toggle,Run Panel>> |*View ▸ Panels* |Shows or hides the <<panel-run,Run panel>>, which holds the settings for the next run.
 |<<cmd-sim-run-settings,Run Settings…>> |*Simulate ▸ Run* |Brings the <<panel-run,Run panel>> to the front.
 |<<ctl-run-to-time,Run to>> |*Debug ▸ Step Settings* |The simulated time that *More Steps ▸ Run to* advances to.
 |<<cmd-sim-run-to,Run to time…>> |*Debug ▸ Step ▸ More Steps* |Advances to the time in <<ctl-run-to-time,Run to>>, in the model's display unit.
@@ -178,13 +181,13 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-analyse-optimise-spares,Spares…>> |*Analyse ▸ Optimise* |Opens <<dialog-optimise-spares,Optimise spares>>, which looks for the cheapest stock of spares that meets an availability target, among the stock levels it simulates, or shows the whole trade-off between cost and availability.
 |<<ctl-speed,Speed>> |*Simulate ▸ Animation* |A menu that sets how fast an animated run is drawn.
 |<<cmd-results-weak-spread,Spread>> |*Results ▸ Bands* |Sets the bands from the results themselves: the best quarter green, the worst quarter red, the rest yellow.
-|<<cmd-view-state-legend,State Legend>> |<<cmd-view-command-search,Run a Command>> |Shows or hides the key to the element colours along the bottom of the canvas.
+|<<cmd-view-state-legend,State Legend>> |*View ▸ Zoom and Show* |Shows or hides the key to the element colours along the bottom of the canvas.
 |<<cmd-analyse-fev-status,Status>> |*Debug ▸ Failure Effects* |Opens a window with the state of the system as text: what has failed, what failed because of it, which nodes are down or degraded, and the system's colour.
 |<<cmd-sim-step,Step>> |*Debug ▸ Step* |Starts a stepped run and advances to its first event.
 |<<cmd-sim-stop-run,Stop>> |*Simulate ▸ Control* |Stops the run and keeps the trials that have finished.
 |<<cmd-sim-sweep,Sweep…>> |*Analyse ▸ Sensitivity* |Opens <<dialog-sweep,Sweep>>, which runs the model at a range of values of one number and draws the result against it.
 |<<cmd-view-tag-colours,Tag Colours>> |*View ▸ Appearance* |Draws a stripe above each tagged element in the colour of its tag, for up to three tags, and shows a key.
-|<<cmd-view-tags-toggle,Tags>> |<<cmd-view-command-search,Run a Command>> |Shows or hides the <<panel-tags,Tags>> panel.
+|<<cmd-view-tags-toggle,Tags>> |*View ▸ Panels ▸ Right* |Shows or hides the <<panel-tags,Tags>> panel, where you name, colour and apply tags.
 |<<cmd-data-tags,Tags…>> |*Data ▸ Bulk Edit* |Opens the <<panel-tags,Tags>> panel, where you create coloured labels and put them on elements.
 |<<cmd-sim-terminate,Terminate>> |*Debug ▸ Step* |Ends the stepped run at the current time and shows results for what has happened so far.
 |<<cmd-arrange-anno-text,Text>> |*Model ▸ Annotate* |Places a text note: click where it should go and type.
@@ -198,7 +201,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-file-history,Version History…>> |*File ▸ File* |Opens <<dialog-version-history,Version History>>: the versions saved in this file, with their labels, sizes and what changed since each one.
 |<<cmd-results-weak-color,Weak Links>> |*Results ▸ Show on Canvas ▸ Show* |In the list this is *Weak link (own metric)*.
 |<<cmd-analyse-whatif,What If…>> |*Analyse ▸ What If* |Opens <<dialog-what-if,What If>>, which measures changes you name, such as one more spare or half the repair time, against the model as it is.
-|<<cmd-arrange-zoom-percent,Zoom %>> |*View ▸ Zoom and Show* |Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %.
+|<<cmd-arrange-zoom-percent,Zoom %>> |The menu of the zoom box (on the canvas, or in the status bar of a wide window), or <<cmd-view-command-search,Run a Command>> |Opens <<dialog-zoom,Zoom Percent>>, where you type an exact zoom from 1 % to 500 %.
 |<<cmd-arrange-zoom-in,Zoom In>> |*View ▸ Zoom and Show* |Makes the diagram larger, one step at a time.
 |<<cmd-arrange-zoom-out,Zoom Out>> |*View ▸ Zoom and Show* |Makes the diagram smaller, one step at a time.
 |===

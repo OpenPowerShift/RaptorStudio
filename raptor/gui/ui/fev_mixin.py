@@ -49,6 +49,8 @@ class FevMixin:
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
+        def _hide_panel(self, dock: Any) -> None: ...
+        def _show_panel(self, dock: Any, *, raise_: bool = ...) -> None: ...
         _fev_log_close_action: PySide6.QtGui.QAction
         _fev_log_write_action: PySide6.QtGui.QAction
         _fev_status_write_btn: PySide6.QtWidgets.QPushButton
@@ -147,11 +149,7 @@ class FevMixin:
             fev_inspector.set_summary_provider(self._fev_text)
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
-            ensure = getattr(self, "_ensure_dock_in_side_slot", None)
-            if ensure is not None:
-                ensure(fev_inspector_dock)
-            fev_inspector_dock.show()
-            fev_inspector_dock.raise_()
+            self._show_panel(fev_inspector_dock)
         # Applying a new colour to every visible item is a bulk paint,
         # not an animation. Freeze the canvas while it happens so the
         # progress dialog's event pumps do not repaint the whole scene
@@ -203,7 +201,7 @@ class FevMixin:
         self._hide_phase_labels()
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
-            fev_inspector_dock.hide()
+            self._hide_panel(fev_inspector_dock)
         inspector_dock = getattr(self, "_inspector_dock", None)
         if inspector_dock is not None and inspector_dock.isVisible():
             # The Failure Effects tab shared the Inspector's slot; put the
