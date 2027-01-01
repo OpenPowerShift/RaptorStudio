@@ -671,6 +671,7 @@ def run_simulation(
     keep_partial_logs: bool = False,
     setup_progress=None,
     _on_run=None,
+    _on_run_start=None,
     logs_store=None,
     early_factory: Callable[[Any], Any] | None = None,
     on_early: Callable[[Any], None] | None = None,
@@ -712,6 +713,9 @@ def run_simulation(
     run order, as soon as it is kept (sequential: right after the run; a
     parallel batch: as each chunk is merged). A run Stop abandoned part-way
     whose log `keep_partial_logs` kept is handed over too, as `interrupted`.
+
+    `_on_run_start`: private hook, called with each run's `SingleRunDriver`
+    once it is kicked off, before its clock moves (sequential batches only).
 
     `early_factory`, `on_early`: a live view's feed from a parallel batch
     (see `_EarlyRuns`): each run's summary as its worker finishes it, on the
@@ -1111,6 +1115,7 @@ def run_simulation(
         cost_plot_interval=cost_plot_interval,
         report_sink=_report_sink, runs_total=runs,
     )
+    ctx.on_run_start = _on_run_start
     if mission_path is not None:
         ctx.mission_lines = []
     if cumulative_time_path is not None and cumulative_time_mesh > 0.0:
@@ -1287,6 +1292,7 @@ def run_simulation_with_reports(
     end_of_run_sink=None,
     report_progress=None,
     on_run=None,
+    on_run_start=None,
     logs_store=None,
     early_factory=None,
     on_early=None,
@@ -1323,6 +1329,8 @@ def run_simulation_with_reports(
 
     `on_run(RunDone)`: optional hook called on the caller's thread for every
     run kept, in run order, as it lands (see `run_simulation`'s `_on_run`).
+
+    `on_run_start(driver)`: see `run_simulation`'s `_on_run_start`.
 
     `logs_store`: where the event logs go (see `run_simulation`); returned in
     place of the in-memory list.
@@ -1380,7 +1388,7 @@ def run_simulation_with_reports(
                               cumulative_time_path=cumulative_time_path,
                               cumulative_time_mesh=cumulative_time_mesh,
                               keep_partial_logs=keep_partial_logs,
-                              _on_run=_run_done,
+                              _on_run=_run_done, _on_run_start=on_run_start,
                               early_factory=early_factory, on_early=on_early)
 
     # The End-of-Run blocks were written as each run finished; only the

@@ -126,6 +126,11 @@ class StepSession:
                 terminate_at=driver.scheduler.time)
         return driver.logs, getattr(self, "_last_report", None)
 
+    @property
+    def finished_logs(self):
+        """The event logs of the runs finished so far, in run order."""
+        return [logs for logs, _report in self.completed]
+
     # Live-view accessors ---------------------------------------------------
     @property
     def scheduler(self) -> Scheduler:
