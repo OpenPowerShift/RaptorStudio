@@ -163,6 +163,15 @@ class LinkTable(QTableWidget):
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers
                              if locked else self._unlocked)
 
+    def set_unused(self) -> None:
+        """The values have no effect now: show them greyed and never open
+        one for editing. The rows still show their elements."""
+        self._unlocked = QAbstractItemView.EditTrigger.NoEditTriggers
+        self.setEditTriggers(self._unlocked)
+        # By the style sheet, so that it follows a change of theme. Not by
+        # the cells' own colour: setting that counts as an edit of the cell.
+        self.setProperty("unused", True)
+
     def mark_link(self, link: int | None) -> None:
         """Show `link`'s row as the active one, or no row."""
         if link in self.link_ids:

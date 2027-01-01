@@ -530,9 +530,12 @@ class InspectorNodeMixin(_Base):
         # Lower bound = k (original rule: k* >= k), upper = n when the
         # file stores one.
         min_k = max(0, int(node.good_paths))
-        self._int_row(fl, "k*", node.k_star,
-                      lambda v: self.node_k_star_changed.emit(node_id, v),
-                      minimum=min_k, maximum=n_max)
+        k_star = self._int_row(
+            fl, "k*", node.k_star,
+            lambda v: self.node_k_star_changed.emit(node_id, v),
+            minimum=min_k, maximum=n_max)
+        # Only the standby logic reads it (`engine/cold_standby.py`).
+        k_star.setEnabled(bool(node.cold_standby))
 
         # Per-incoming-link switchover table:
         # Priority / Auto Prob / Auto Time / Man Time. The columns exist
@@ -543,9 +546,9 @@ class InspectorNodeMixin(_Base):
             "automatic switchover probability and time, and the manual "
             "switchover time.")
         into, _out = self._link_rows_for_node(node.id)
-        self._standby_table(fl, into)
+        self._standby_table(fl, into, used=bool(node.cold_standby))
 
-    def _standby_table(self, form, rows: list[dict]):
+    def _standby_table(self, form, rows: list[dict], *, used: bool):
         headers = ["Link From", "Priority", "Auto Prob", "Auto Time",
                    "Manual Time"]
         t = LinkTable(len(rows), len(headers))
@@ -581,6 +584,12 @@ class InspectorNodeMixin(_Base):
                 t.setColumnWidth(c, min_w)
         header.setStretchLastSection(True)
         t.setMaximumHeight(max(64, 28 * (len(rows) + 1) + 4))
+        if not used:
+            t.set_unused()
+            note = QLabel("Used when standby logic is engaged for this node.")
+            note.setObjectName("SectionNote")
+            note.setWordWrap(True)
+            form.addRow(note)
         # The table belongs INSIDE the "Incoming link switchover" group,
         # not after it on the tab: `form` is that group's QFormLayout
         # (QFormLayout has no insertWidget; a widget row spans both
