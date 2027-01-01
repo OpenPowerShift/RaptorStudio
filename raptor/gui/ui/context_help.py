@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from raptor.gui import i18n
 from raptor.gui.ui import help_targets
 
 Target = tuple[str, str | None]
@@ -198,6 +199,13 @@ def _title(title: str) -> str:
     return (title or "").strip()
 
 
+def _source_title(widget: Any) -> str:
+    """The widget's title in English, which the tables above use, whatever
+    language it is shown in."""
+    title = widget.windowTitle() or ""
+    return i18n.source_text(widget, "windowTitle", title) if title else ""
+
+
 def resolve_title(title: str) -> Target | None:
     """Target for a dialog or dock title, exact or before a " — " detail."""
     title = _title(title)
@@ -231,7 +239,7 @@ def resolve_widget(widget: Any) -> Target | None:
     while current is not None and id(current) not in seen:
         seen.add(id(current))
         try:
-            title = current.windowTitle() or ""
+            title = _source_title(current)
         except (AttributeError, RuntimeError):
             title = ""
         target = resolve_title(title) or resolve_class(type(current))
@@ -247,7 +255,7 @@ def resolve_widget(widget: Any) -> Target | None:
 def resolve_dialog(dialog: Any) -> Target | None:
     """Target for a dialog, by title then by its class."""
     try:
-        target = resolve_title(dialog.windowTitle())
+        target = resolve_title(_source_title(dialog))
     except (AttributeError, RuntimeError):
         target = None
     return target or resolve_class(type(dialog))

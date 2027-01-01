@@ -26903,16 +26903,24 @@ Continue?</source>
       <translation>選択した %1 個の要素にズームしました</translation>
     </message>
     <message>
+      <source>%1 not found</source>
+      <translation>%1 が見つかりません</translation>
+    </message>
+    <message>
+      <source>The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.
+
+From a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.</source>
+      <translation>インストールされているヘルプにはページ %1 がありません。以前のバージョンの RAPTOR Studio 用に作成されたものと思われます。
+
+ソースのチェックアウトからの場合は、`python tools/setup_help.py` を実行して再構築してください。それ以外の場合は、RAPTOR Studio を再インストールしてください。</translation>
+    </message>
+    <message>
       <source>The Help page %1 is missing from this installation.
 
 From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
       <translation>このインストールにはヘルプページ %1 がありません。
 
 ソースのチェックアウトからの場合は、`python tools/setup_help.py`（または docs-site/ で `npm run build:app`）を実行して、オフラインヘルプを再構築してください。それ以外の場合は、help-site.zip を含むパッケージから RAPTOR Studio を再インストールしてください。</translation>
-    </message>
-    <message>
-      <source>%1 not found</source>
-      <translation>%1 が見つかりません</translation>
     </message>
     <message>
       <source>Opened %1</source>

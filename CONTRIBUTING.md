@@ -10,7 +10,8 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -n 4
 
 `tools/setup_help.py` needs Node.js 20+, npm and Pandoc; it runs `npm ci` and
 `npm run build:app` and writes `new_docs/site` plus `new_docs/help-site.zip`.
-`python tools/setup_help.py --check` verifies the bundle without building, and
+`python tools/setup_help.py --check` verifies, without building, that the bundle
+is there and has every page the application opens, and
 `--force` reinstalls and rebuilds it. The app has no legacy Help fallback, so
 run this once after cloning and after changing any documentation source.
 

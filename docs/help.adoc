@@ -160,9 +160,10 @@ The Help window reads the documentation bundle that ships with RAPTOR Studio.
 It works without a network connection.
 
 If the bundle is missing, Help shows no pages and RAPTOR Studio shows a
-message that names `help-site.zip`. If one page is missing, a *Help page not
-found* message names it and says to rebuild the bundle or reinstall; the
-status bar says `<page> not found`. From a source checkout, build the bundle
+message that names `help-site.zip`. If the bundle is there but lacks one page,
+it was built for an earlier version: a *Help page not found* message names the
+page and says to rebuild the bundle or reinstall, and the status bar says
+`<page> not found`. From a source checkout, build the bundle
 with:
 
 [source,bash]

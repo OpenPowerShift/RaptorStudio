@@ -26903,16 +26903,24 @@ La restauración reemplaza esos cambios. Antes se registra en el Historial una c
       <translation>Zoom sobre %1 elemento(s) seleccionado(s)</translation>
     </message>
     <message>
+      <source>%1 not found</source>
+      <translation>%1 no encontrado</translation>
+    </message>
+    <message>
+      <source>The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.
+
+From a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.</source>
+      <translation>La ayuda instalada no tiene la página %1. Probablemente se creó para una versión anterior de RAPTOR Studio.
+
+Desde una copia del código fuente, ejecute `python tools/setup_help.py` para reconstruirla. En otro caso, reinstale RAPTOR Studio.</translation>
+    </message>
+    <message>
       <source>The Help page %1 is missing from this installation.
 
 From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
       <translation>Falta la página de ayuda %1 en esta instalación.
 
 Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm run build:app` en docs-site/) para reconstruir la ayuda sin conexión. En otro caso, reinstale RAPTOR Studio desde un paquete que incluya help-site.zip.</translation>
-    </message>
-    <message>
-      <source>%1 not found</source>
-      <translation>%1 no encontrado</translation>
     </message>
     <message>
       <source>Opened %1</source>

@@ -26903,16 +26903,24 @@ Fortfahren?</translation>
       <translation>Auf %1 ausgewählte(s) Element(e) gezoomt</translation>
     </message>
     <message>
+      <source>%1 not found</source>
+      <translation>%1 nicht gefunden</translation>
+    </message>
+    <message>
+      <source>The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.
+
+From a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.</source>
+      <translation>Die installierte Hilfe enthält die Seite %1 nicht. Sie wurde vermutlich für eine frühere Version von RAPTOR Studio erstellt.
+
+Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus, um sie neu zu erstellen. Installieren Sie RAPTOR Studio andernfalls neu.</translation>
+    </message>
+    <message>
       <source>The Help page %1 is missing from this installation.
 
 From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
       <translation>Die Hilfeseite %1 fehlt in dieser Installation.
 
 Führen Sie in einem Quellcode-Checkout `python tools/setup_help.py` aus (oder `npm run build:app` in docs-site/), um die Offline-Hilfe neu zu erstellen. Installieren Sie RAPTOR Studio andernfalls aus einem Paket neu, das help-site.zip enthält.</translation>
-    </message>
-    <message>
-      <source>%1 not found</source>
-      <translation>%1 nicht gefunden</translation>
     </message>
     <message>
       <source>Opened %1</source>

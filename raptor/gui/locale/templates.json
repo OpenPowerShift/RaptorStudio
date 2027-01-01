@@ -1299,6 +1299,7 @@
 "The difference is within the run-to-run spread (± %1 at 95 %), so it could be chance alone. More trials narrow the spread.": [],
 "The example %1 is not installed.": [],
 "The full event log was kept for the first %1 runs; %2 later runs were not stored. Every run still drove the downtime analysis. Raise Run ▸ Recording ▸ Keep full log for first to keep more.": [],
+"The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.\n\nFrom a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.": [],
 "The isolated hierarchy failed validation; fix these before running:\n\n%1": [],
 "The jump could not be executed:\n\n%1": [],
 "The jump failed: %1": [],

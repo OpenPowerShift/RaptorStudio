@@ -10,7 +10,7 @@ Requirements: Node.js 20 or newer, npm and Pandoc on PATH. The script does
 not install them; it names what is missing.
 
     python tools/setup_help.py           # npm ci (if needed) + build:app
-    python tools/setup_help.py --check   # verify the bundle exists
+    python tools/setup_help.py --check   # verify the bundle is there and current
     python tools/setup_help.py --force   # reinstall node_modules and rebuild
 """
 from __future__ import annotations
@@ -64,11 +64,36 @@ def _missing_tools() -> list[str]:
     return missing
 
 
+def missing_targets(site: Path) -> list[str]:
+    """The pages and sections that the application's Help buttons, F1 and
+    menu open and *site* does not have: a bundle built before they were
+    written. Read from the source, so it needs no Qt."""
+    ui = REPO / "raptor" / "gui" / "ui"
+    pages = dict(re.findall(r'^(\w+) = "site/([^"]+)"$',
+                            (ui / "help_targets.py").read_text("utf-8"), re.M))
+    targets = {(page, "") for page in pages.values()}
+    targets |= {(pages[name], anchor) for name, anchor in re.findall(
+        r'\(help_targets\.(\w+),\s*"([^"]+)"\)',
+        (ui / "context_help.py").read_text("utf-8"))}
+    missing = []
+    for page, anchor in sorted(targets):
+        path = site / page
+        if not path.is_file():
+            if not anchor:
+                missing.append(page)
+        elif anchor and f'id="{anchor}"' not in path.read_text("utf-8"):
+            missing.append(f"{page}#{anchor}")
+    return missing
+
+
 def _bundle() -> tuple[bool, list[str]]:
     present = [str(path.relative_to(REPO)) for path in (INDEX, ARCHIVE)
                if path.is_file()]
     missing = [str(path.relative_to(REPO)) for path in (INDEX, ARCHIVE)
                if not path.is_file()]
+    if INDEX.is_file():
+        missing += [f"{name} (the bundle is older than this checkout; "
+                    "rebuild it)" for name in missing_targets(SITE)]
     return not missing, present + [f"missing: {name}" for name in missing]
 
 
@@ -77,7 +102,8 @@ def main() -> int:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true",
-                        help="verify the bundle exists; do not build")
+                        help="verify the bundle is there and has every page "
+                             "the application opens; do not build")
     parser.add_argument("--force", action="store_true",
                         help="reinstall node_modules as well as rebuilding")
     args = parser.parse_args()

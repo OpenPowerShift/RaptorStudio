@@ -5402,6 +5402,7 @@
   "The Advisor: find what is wrong with a model": "Advisor：モデルの誤りを見つける",
   "The Animate toggle's state on a new launch": "新規起動時のアニメーション切り替えの状態",
   "The Continue worker could not start:\n\n%1": "「続行」の処理を開始できませんでした：\n\n%1",
+  "The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.\n\nFrom a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.": "インストールされているヘルプにはページ %1 がありません。以前のバージョンの RAPTOR Studio 用に作成されたものと思われます。\n\nソースのチェックアウトからの場合は、`python tools/setup_help.py` を実行して再構築してください。それ以外の場合は、RAPTOR Studio を再インストールしてください。",
   "The Help page %1 is missing from this installation.\n\nFrom a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.": "このインストールにはヘルプページ %1 がありません。\n\nソースのチェックアウトからの場合は、`python tools/setup_help.py`（または docs-site/ で `npm run build:app`）を実行して、オフラインヘルプを再構築してください。それ以外の場合は、help-site.zip を含むパッケージから RAPTOR Studio を再インストールしてください。",
   "The Okabe–Ito set; repair is vermillion rather than pure red.": "Okabe–Ito 配色。修復は純粋な赤ではなく朱色です。",
   "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。\n\nドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。",

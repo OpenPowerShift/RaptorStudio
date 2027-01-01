@@ -26903,16 +26903,24 @@ Continue?</source>
       <translation>已缩放到所选的 %1 个元素</translation>
     </message>
     <message>
+      <source>%1 not found</source>
+      <translation>未找到 %1</translation>
+    </message>
+    <message>
+      <source>The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.
+
+From a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.</source>
+      <translation>已安装的帮助中没有页面 %1。它可能是为早期版本的 RAPTOR Studio 构建的。
+
+如果使用源代码检出，请运行 `python tools/setup_help.py` 重新构建。否则，请重新安装 RAPTOR Studio。</translation>
+    </message>
+    <message>
       <source>The Help page %1 is missing from this installation.
 
 From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
       <translation>此安装中缺少帮助页面 %1。
 
 如果使用源代码检出，请运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）以重建离线帮助。否则，请使用包含 help-site.zip 的安装包重新安装 RAPTOR Studio。</translation>
-    </message>
-    <message>
-      <source>%1 not found</source>
-      <translation>未找到 %1</translation>
     </message>
     <message>
       <source>Opened %1</source>
