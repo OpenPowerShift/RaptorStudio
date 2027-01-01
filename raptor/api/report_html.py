@@ -65,6 +65,11 @@ _KEY_FIGURES = (("Availability", "Availability"),
                 ("Total cost", "Total cost"))
 
 
+#: Papers the report can be laid out for (their CSS names). On another one
+#: the A4 pages are scaled to fit when they are printed.
+PAPERS = ("A4", "A3", "Letter", "Legal")
+
+
 @dataclass
 class Figure:
     """An image the caller has written into the report's folder."""
@@ -91,6 +96,7 @@ class ReportContent:
     revision: str = ""
     date: str = ""
     orientation: str = "portrait"            # the default page
+    paper: str = "A4"                        # a name of `PAPERS`
     info: RunInfo | None = None
     diagrams: list[Figure] = field(default_factory=list)
     inputs: list[Table] = field(default_factory=list)
@@ -611,7 +617,7 @@ def _chapters(content: ReportContent
 
 _CSS = """
 @page {
-  size: A4 %(orientation)s;
+  size: %(paper)s %(orientation)s;
   margin: 20mm 16mm 18mm 16mm;
   @top-left { content: string(doctitle); }
   @top-right { content: string(chapter); }
@@ -619,7 +625,7 @@ _CSS = """
   @bottom-right { content: "Page " counter(page) " of " counter(pages); }
 }
 @page :first { @top-left { content: none; } @top-right { content: none; } }
-@page wide { size: A4 landscape; }
+@page wide { size: %(paper)s landscape; }
 @page :left, :right { }
 @page {
   @top-left { font-size: 7.5pt; color: #6f7c8a; }
@@ -737,6 +743,7 @@ def build_html(content: ReportContent) -> str:
     """The whole report as one HTML document."""
     orientation = ("landscape" if content.orientation == "landscape"
                    else "portrait")
+    paper = content.paper if content.paper in PAPERS else "A4"
     chapters = _chapters(content)
     body = [_cover(content)]
     if len(chapters) > 1:
@@ -748,13 +755,19 @@ def build_html(content: ReportContent) -> str:
     body.append(f'<p class="colophon">{_copyright_notice()}</p>')
     return ("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{_e(content.title)}</title>"
-            f"<style>{_CSS % {'orientation': orientation}}</style>"
+            f"<style>{_CSS % {'orientation': orientation, 'paper': paper}}</style>"
             "</head><body>" + "".join(body) + "</body></html>")
 
 
-def write_pdf(document: str, path: str | Path, base_dir: str | Path) -> None:
+class NoSuchPages(ValueError):
+    """The page range asked for holds no page of the report."""
+
+
+def write_pdf(document: str, path: str | Path, base_dir: str | Path,
+              pages: Sequence[tuple[int, int]] | None = None) -> None:
     """Render *document* to a PDF at *path*; images resolve against
-    *base_dir*."""
+    *base_dir*. *pages* keeps only those ranges of pages (first and last,
+    counted from 1)."""
     import logging
 
     import weasyprint
@@ -765,7 +778,41 @@ def write_pdf(document: str, path: str | Path, base_dir: str | Path) -> None:
     level = css_log.level
     css_log.setLevel(logging.ERROR)
     try:
-        weasyprint.HTML(string=document, base_url=str(base_dir)).write_pdf(
-            str(path))
+        report = weasyprint.HTML(
+            string=document, base_url=str(base_dir)).render()
+        if pages:
+            chosen = [report.pages[i]
+                      for i in chosen_pages(pages, len(report.pages))]
+            report = report.copy(chosen)
+        report.write_pdf(str(path))
     finally:
         css_log.setLevel(level)
+
+
+def chosen_pages(pages: Sequence[tuple[int, int]] | None,
+                 count: int) -> list[int]:
+    """The page indexes (from 0) of a report of *count* pages that the
+    ranges name, in order; every page when there is no range."""
+    if not pages:
+        return list(range(count))
+    wanted = [i for i in range(count)
+              if any(first <= i + 1 <= last for first, last in pages)]
+    if not wanted:
+        raise NoSuchPages(
+            f"the report has {count} pages, and none is in the page range")
+    return wanted
+
+
+def write_pdf_process(source: str, path: str, base_dir: str,
+                      pages: Sequence[tuple[int, int]] | None,
+                      result: Any) -> None:
+    """`write_pdf` of the HTML file *source*, as the body of a process of
+    its own. Sends what went wrong over the pipe *result*, or an empty text."""
+    try:
+        write_pdf(Path(source).read_text(encoding="utf-8"), path, base_dir,
+                  pages)
+        result.send("")
+    except Exception as exc:  # noqa: BLE001 - reported by the caller
+        result.send(str(exc) or type(exc).__name__)
+    finally:
+        result.close()

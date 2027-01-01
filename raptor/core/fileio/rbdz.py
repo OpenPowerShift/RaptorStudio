@@ -737,8 +737,9 @@ class ArchivedLines:
             return []
         return out
 
-    def __iter__(self):
-        return iter(self.read_all_lines())
+    def __iter__(self) -> Iterator[str]:
+        from raptor.core.result_streams import iter_file_lines
+        return iter_file_lines(self.path)
 
     def __len__(self) -> int:
         if self._count is None:

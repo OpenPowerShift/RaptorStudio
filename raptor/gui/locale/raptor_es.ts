@@ -6701,6 +6701,10 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Imágenes PNG (*.png)</translation>
     </message>
     <message>
+      <source>PDF export cancelled</source>
+      <translation>Exportación a PDF cancelada</translation>
+    </message>
+    <message>
       <source>Export PDF Failed</source>
       <translation>La exportación a PDF falló</translation>
     </message>
@@ -9807,16 +9811,16 @@ Continue?</source>
       <translation>Imprimir</translation>
     </message>
     <message>
-      <source>Sent to printer</source>
-      <translation>Enviado a la impresora</translation>
-    </message>
-    <message>
       <source>Run a simulation first</source>
       <translation>Ejecute primero una simulación</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>Repartir un diagrama grande en este número de páginas, cada una a la misma escala legible, en lugar de reducirlo todo a una página</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>Impresión cancelada</translation>
     </message>
     <message>
       <source>Pages across:</source>
@@ -17435,6 +17439,30 @@ Verde = totalmente operativo · Amarillo = degradado, funciona en parte · Rojo 
       <translation>por %1</translation>
     </message>
     <message>
+      <source>Reading the results</source>
+      <translation>Leyendo los resultados</translation>
+    </message>
+    <message>
+      <source>Drawing the charts</source>
+      <translation>Dibujando los gráficos</translation>
+    </message>
+    <message>
+      <source>Drawing the diagrams</source>
+      <translation>Dibujando los diagramas</translation>
+    </message>
+    <message>
+      <source>Reading the model</source>
+      <translation>Leyendo el modelo</translation>
+    </message>
+    <message>
+      <source>Writing the PDF</source>
+      <translation>Escribiendo el PDF</translation>
+    </message>
+    <message>
+      <source>Printing the pages</source>
+      <translation>Imprimiendo las páginas</translation>
+    </message>
+    <message>
       <source>weeks</source>
       <translation>semanas</translation>
     </message>
@@ -22453,6 +22481,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Diagrama como PNG (*.png)</translation>
     </message>
     <message>
+      <source>RAPTOR Studio diagram</source>
+      <translation>Diagrama de RAPTOR Studio</translation>
+    </message>
+    <message>
       <source>Availability Workbench export</source>
       <translation>Exportación a Availability Workbench</translation>
     </message>
@@ -22463,10 +22495,6 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>Reduced AWB model export</source>
       <translation>Exportación reducida del modelo a AWB</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>Diagrama de RAPTOR Studio</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -23459,6 +23487,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
       <translation>Informes sin procesar (Fin de ejecución, Resultados finales, Coste intermedio; largo)</translation>
+    </message>
+    <message>
+      <source>Sent to printer</source>
+      <translation>Enviado a la impresora</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -28049,6 +28081,10 @@ Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conser
     <message>
       <source>Testing %1 of %2: %3</source>
       <translation>Probando %1 de %2: %3</translation>
+    </message>
+    <message>
+      <source>the PDF writer stopped (code %1)</source>
+      <translation>el generador de PDF se detuvo (código %1)</translation>
     </message>
     <message>
       <source>%1 plot not collected — turn on Analyses ▸ %2 to record it</source>

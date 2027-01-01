@@ -6701,6 +6701,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>PNG 图像 (*.png)</translation>
     </message>
     <message>
+      <source>PDF export cancelled</source>
+      <translation>已取消导出 PDF</translation>
+    </message>
+    <message>
       <source>Export PDF Failed</source>
       <translation>导出 PDF 失败</translation>
     </message>
@@ -9807,16 +9811,16 @@ Continue?</source>
       <translation>打印</translation>
     </message>
     <message>
-      <source>Sent to printer</source>
-      <translation>已发送到打印机</translation>
-    </message>
-    <message>
       <source>Run a simulation first</source>
       <translation>请先运行仿真</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>将大型图分块打印到这么多页上，每页都以相同的清晰比例打印，而不是将整个图缩小到一页</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>已取消打印</translation>
     </message>
     <message>
       <source>Pages across:</source>
@@ -17435,6 +17439,30 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>每%1</translation>
     </message>
     <message>
+      <source>Reading the results</source>
+      <translation>正在读取结果</translation>
+    </message>
+    <message>
+      <source>Drawing the charts</source>
+      <translation>正在绘制图表</translation>
+    </message>
+    <message>
+      <source>Drawing the diagrams</source>
+      <translation>正在绘制框图</translation>
+    </message>
+    <message>
+      <source>Reading the model</source>
+      <translation>正在读取模型</translation>
+    </message>
+    <message>
+      <source>Writing the PDF</source>
+      <translation>正在写入 PDF</translation>
+    </message>
+    <message>
+      <source>Printing the pages</source>
+      <translation>正在打印页面</translation>
+    </message>
+    <message>
       <source>weeks</source>
       <translation>周</translation>
     </message>
@@ -22453,6 +22481,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>图另存为 PNG (*.png)</translation>
     </message>
     <message>
+      <source>RAPTOR Studio diagram</source>
+      <translation>RAPTOR Studio 图</translation>
+    </message>
+    <message>
       <source>Availability Workbench export</source>
       <translation>Availability Workbench 导出</translation>
     </message>
@@ -22463,10 +22495,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Reduced AWB model export</source>
       <translation>精简 AWB 模型导出</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR Studio 图</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -23459,6 +23487,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
       <translation>原始报告（运行结束、最终结果、中间成本；较长）</translation>
+    </message>
+    <message>
+      <source>Sent to printer</source>
+      <translation>已发送到打印机</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -28049,6 +28081,10 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>Testing %1 of %2: %3</source>
       <translation>正在测试 %1 / %2：%3</translation>
+    </message>
+    <message>
+      <source>the PDF writer stopped (code %1)</source>
+      <translation>PDF 写入进程已停止(代码 %1)</translation>
     </message>
     <message>
       <source>%1 plot not collected — turn on Analyses ▸ %2 to record it</source>

@@ -9,8 +9,8 @@ from raptor.gui.ui.qtcompat import req
 import os
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
-from PySide6.QtCore import (QSize, Qt)
-from PySide6.QtGui import (QPainter, QPixmap)
+from PySide6.QtCore import (Qt)
+from PySide6.QtGui import (QPixmap)
 from PySide6.QtCore import QRectF
 from PySide6.QtWidgets import (
     QApplication, QFileDialog,
@@ -90,11 +90,14 @@ class ExportMixin(_Base):
                 self, "Export PDF", default, "PDF files (*.pdf)")
         if not path:
             return
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        from raptor.gui.ui.report_job import ReportCancelled
         self._export_in_progress = True
         try:
             self._diagram_dock.view.write_back_to_rbd(self._rbd)
             export_pdf(self, path, opts)
+        except ReportCancelled:
+            self._statusbar.showMessage("PDF export cancelled", 8000)
+            return
         except Exception as e:
             # Export drives weasyprint + file I/O; without this
             # handler a failure produced no dialog and, crossing the Qt
@@ -107,7 +110,6 @@ class ExportMixin(_Base):
             return
         finally:
             self._export_in_progress = False
-            QApplication.restoreOverrideCursor()
         self._statusbar.showMessage(f"PDF saved: {Path(path).name}",
                                     6000)
 
@@ -246,16 +248,14 @@ class ExportMixin(_Base):
 
     def _export_diagram_svg(self, path: str | None = None):
         """Export the CURRENTLY DISPLAYED hierarchy level as a scalable
-        vector file -- reuses the exact same content-rect measurement
-        and QPainter render call the PDF report uses for its diagram
-        pages (`report_pdf.py`), just targeting a `QSvgGenerator` paint
-        device instead of an image. No
+        vector file -- drawn by the same `diagram_svg.draw_svg` as the
+        diagram pages of the PDF report (`report_pdf.py`). No
         options dialog (unlike Print/Export PDF): a diagram export has
         exactly one sensible output, the view as it stands, no
         section-picker/title-block choices to make."""
         if self._rbd is None:
             return
-        from PySide6.QtSvg import QSvgGenerator
+        from raptor.gui.ui.diagram_svg import draw_svg
         default = self._default_save_path(".svg")
         if path is None:
             path, _ = fdg.getSaveFileName(
@@ -269,30 +269,11 @@ class ExportMixin(_Base):
         # would render exported elements off-centre inside the viewBox
         # and could crop links.
         src = v.export_rect()
-        w = max(int(src.width()), 1)
-        h = max(int(src.height()), 1)
-        gen = QSvgGenerator()
-        gen.setSize(QSize(w, h))
-        gen.setViewBox(QRectF(0, 0, w, h))
-        gen.setTitle(Path(self._current_file).stem
-                    if self._current_file else "RAPTOR Studio diagram")
-        painter = QPainter()
+        title = (Path(self._current_file).stem if self._current_file
+                 else "RAPTOR Studio diagram")
         try:
             with qt_file(path) as device:
-                gen.setOutputDevice(device)
-                if not painter.begin(gen):
-                    raise OSError(device.errorString())
-                try:
-                    # No grid: `QGraphicsScene.render` paints everything in
-                    # the scene and has no item filter, so the world-sized
-                    # `_GridBackground` -- an on-screen editing aid -- was
-                    # baked into every exported SVG.
-                    with v.labels_forced(), v.grid_hidden():
-                        v.scene().render(
-                            painter, QRectF(0, 0, w, h), QRectF(src),
-                            Qt.AspectRatioMode.IgnoreAspectRatio)
-                finally:
-                    painter.end()
+                draw_svg(v, src, device, title)
         except OSError:
             # Report the failure instead of silently producing no file.
             msgbox.critical(

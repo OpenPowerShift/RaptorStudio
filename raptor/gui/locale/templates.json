@@ -1497,6 +1497,7 @@
 "spare pool '%1'": [],
 "spare stock %1": [],
 "step %1: %2 (%3), %4 of downtime": [],
+"the PDF writer stopped (code %1)": [],
 "the model's unit is %1, which has no years: give the period length in that unit": [
 -1
 ],

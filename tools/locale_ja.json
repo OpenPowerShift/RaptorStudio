@@ -7111,5 +7111,14 @@
   "%1 down node": "停止ノード %1 個",
   "%1 down nodes": "停止ノード %1 個",
   "%1 lost": "損失 %1",
-  "The phase shown. Choose another to go to it.": "表示中のフェーズ。別のフェーズを選ぶと移動します。"
+  "The phase shown. Choose another to go to it.": "表示中のフェーズ。別のフェーズを選ぶと移動します。",
+  "Reading the results": "結果を読み込んでいます",
+  "Drawing the charts": "グラフを描画しています",
+  "Drawing the diagrams": "ダイアグラムを描画しています",
+  "Reading the model": "モデルを読み込んでいます",
+  "Writing the PDF": "PDF を書き込んでいます",
+  "Printing the pages": "ページを印刷しています",
+  "Printing cancelled": "印刷をキャンセルしました",
+  "PDF export cancelled": "PDF の書き出しをキャンセルしました",
+  "the PDF writer stopped (code %1)": "PDF の書き込みプロセスが停止しました (コード %1)"
 }

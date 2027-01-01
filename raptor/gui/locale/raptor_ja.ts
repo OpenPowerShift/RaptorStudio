@@ -6701,6 +6701,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>PNG 画像 (*.png)</translation>
     </message>
     <message>
+      <source>PDF export cancelled</source>
+      <translation>PDF の書き出しをキャンセルしました</translation>
+    </message>
+    <message>
       <source>Export PDF Failed</source>
       <translation>PDF のエクスポートに失敗</translation>
     </message>
@@ -9807,16 +9811,16 @@ Continue?</source>
       <translation>印刷</translation>
     </message>
     <message>
-      <source>Sent to printer</source>
-      <translation>プリンタに送信しました</translation>
-    </message>
-    <message>
       <source>Run a simulation first</source>
       <translation>先にシミュレーションを実行してください</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>大きな図をこのページ数に分割し、全体を 1 ページに縮小する代わりに、各ページを同じ読みやすい縮尺で印刷します</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>印刷をキャンセルしました</translation>
     </message>
     <message>
       <source>Pages across:</source>
@@ -17435,6 +17439,30 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>%1あたり</translation>
     </message>
     <message>
+      <source>Reading the results</source>
+      <translation>結果を読み込んでいます</translation>
+    </message>
+    <message>
+      <source>Drawing the charts</source>
+      <translation>グラフを描画しています</translation>
+    </message>
+    <message>
+      <source>Drawing the diagrams</source>
+      <translation>ダイアグラムを描画しています</translation>
+    </message>
+    <message>
+      <source>Reading the model</source>
+      <translation>モデルを読み込んでいます</translation>
+    </message>
+    <message>
+      <source>Writing the PDF</source>
+      <translation>PDF を書き込んでいます</translation>
+    </message>
+    <message>
+      <source>Printing the pages</source>
+      <translation>ページを印刷しています</translation>
+    </message>
+    <message>
       <source>weeks</source>
       <translation>週</translation>
     </message>
@@ -22453,6 +22481,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>図を PNG で保存 (*.png)</translation>
     </message>
     <message>
+      <source>RAPTOR Studio diagram</source>
+      <translation>RAPTOR Studio の図</translation>
+    </message>
+    <message>
       <source>Availability Workbench export</source>
       <translation>Availability Workbench へのエクスポート</translation>
     </message>
@@ -22463,10 +22495,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Reduced AWB model export</source>
       <translation>縮小 AWB モデルのエクスポート</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR Studio の図</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -23459,6 +23487,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
       <translation>生レポート（実行終了、最終結果、中間コスト。長くなります）</translation>
+    </message>
+    <message>
+      <source>Sent to printer</source>
+      <translation>プリンタに送信しました</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -28049,6 +28081,10 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>Testing %1 of %2: %3</source>
       <translation>%2 件中 %1 件目をテスト中：%3</translation>
+    </message>
+    <message>
+      <source>the PDF writer stopped (code %1)</source>
+      <translation>PDF の書き込みプロセスが停止しました (コード %1)</translation>
     </message>
     <message>
       <source>%1 plot not collected — turn on Analyses ▸ %2 to record it</source>

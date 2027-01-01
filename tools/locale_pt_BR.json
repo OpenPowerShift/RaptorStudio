@@ -7393,5 +7393,14 @@
   "%1 down node": "%1 nó inoperante",
   "%1 down nodes": "%1 nós inoperantes",
   "%1 lost": "%1 perdidos",
-  "The phase shown. Choose another to go to it.": "A fase exibida. Escolha outra para ir até ela."
+  "The phase shown. Choose another to go to it.": "A fase exibida. Escolha outra para ir até ela.",
+  "Reading the results": "Lendo os resultados",
+  "Drawing the charts": "Desenhando os gráficos",
+  "Drawing the diagrams": "Desenhando os diagramas",
+  "Reading the model": "Lendo o modelo",
+  "Writing the PDF": "Gravando o PDF",
+  "Printing the pages": "Imprimindo as páginas",
+  "Printing cancelled": "Impressão cancelada",
+  "PDF export cancelled": "Exportação de PDF cancelada",
+  "the PDF writer stopped (code %1)": "o gerador de PDF parou (código %1)"
 }

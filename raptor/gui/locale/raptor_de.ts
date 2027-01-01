@@ -6701,6 +6701,10 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>PNG-Bilder (*.png)</translation>
     </message>
     <message>
+      <source>PDF export cancelled</source>
+      <translation>PDF-Export abgebrochen</translation>
+    </message>
+    <message>
       <source>Export PDF Failed</source>
       <translation>PDF-Export fehlgeschlagen</translation>
     </message>
@@ -9807,16 +9811,16 @@ Fortfahren?</translation>
       <translation>Drucken</translation>
     </message>
     <message>
-      <source>Sent to printer</source>
-      <translation>An den Drucker gesendet</translation>
-    </message>
-    <message>
       <source>Run a simulation first</source>
       <translation>Führen Sie zuerst eine Simulation aus</translation>
     </message>
     <message>
       <source>Tile a large diagram across this many pages, each printed at the same legible scale, instead of shrinking the whole thing onto one page</source>
       <translation>Ein großes Diagramm auf so viele Seiten verteilen, jede im gleichen lesbaren Maßstab, statt alles auf eine Seite zu verkleinern</translation>
+    </message>
+    <message>
+      <source>Printing cancelled</source>
+      <translation>Drucken abgebrochen</translation>
     </message>
     <message>
       <source>Pages across:</source>
@@ -17435,6 +17439,30 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt, noch teilweise in Funkti
       <translation>pro %1</translation>
     </message>
     <message>
+      <source>Reading the results</source>
+      <translation>Ergebnisse werden gelesen</translation>
+    </message>
+    <message>
+      <source>Drawing the charts</source>
+      <translation>Diagramme der Ergebnisse werden gezeichnet</translation>
+    </message>
+    <message>
+      <source>Drawing the diagrams</source>
+      <translation>Blockdiagramme werden gezeichnet</translation>
+    </message>
+    <message>
+      <source>Reading the model</source>
+      <translation>Modell wird gelesen</translation>
+    </message>
+    <message>
+      <source>Writing the PDF</source>
+      <translation>PDF wird geschrieben</translation>
+    </message>
+    <message>
+      <source>Printing the pages</source>
+      <translation>Seiten werden gedruckt</translation>
+    </message>
+    <message>
       <source>weeks</source>
       <translation>Wochen</translation>
     </message>
@@ -22453,6 +22481,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
       <translation>Diagramm als PNG (*.png)</translation>
     </message>
     <message>
+      <source>RAPTOR Studio diagram</source>
+      <translation>RAPTOR-Studio-Diagramm</translation>
+    </message>
+    <message>
       <source>Availability Workbench export</source>
       <translation>Export nach Availability Workbench</translation>
     </message>
@@ -22463,10 +22495,6 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>Reduced AWB model export</source>
       <translation>Reduzierter AWB-Modellexport</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR-Studio-Diagramm</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -23459,6 +23487,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>Raw reports (End of Run, Final Results, Interim Cost; long)</source>
       <translation>Rohberichte (Laufende, Endergebnisse, Zwischenkosten; lang)</translation>
+    </message>
+    <message>
+      <source>Sent to printer</source>
+      <translation>An den Drucker gesendet</translation>
     </message>
     <message>
       <source>2 in parallel, 1 needed</source>
@@ -28049,6 +28081,10 @@ Beim Löschen wird jede Verknüpfung durch ihren aktuellen Wert ersetzt; die Fel
     <message>
       <source>Testing %1 of %2: %3</source>
       <translation>%1 von %2 wird geprüft: %3</translation>
+    </message>
+    <message>
+      <source>the PDF writer stopped (code %1)</source>
+      <translation>der PDF-Schreiber wurde beendet (Code %1)</translation>
     </message>
     <message>
       <source>%1 plot not collected — turn on Analyses ▸ %2 to record it</source>

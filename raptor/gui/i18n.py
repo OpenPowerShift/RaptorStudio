@@ -548,6 +548,9 @@ def run_panel_sources() -> list[str]:
 
 #: Words and sentences written outside ``raptor/gui`` that no scan reaches.
 OUTSIDE_WORDS: tuple[str, ...] = (
+    # the progress window of Print and Export PDF (`report_job.step`)
+    "Reading the results", "Drawing the charts", "Drawing the diagrams",
+    "Reading the model", "Writing the PDF", "Printing the pages",
     "The event log figure is rough: it assumes every block runs all the time.",
     "Recordings are written to disk as the run goes, not held in memory.",
     "weeks", "k paths", "Spare Pool", "Weak Link analysis", "Cost analysis",

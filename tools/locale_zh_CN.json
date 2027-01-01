@@ -7111,5 +7111,14 @@
   "%1 down node": "%1 个停机节点",
   "%1 down nodes": "%1 个停机节点",
   "%1 lost": "损失 %1",
-  "The phase shown. Choose another to go to it.": "当前显示的阶段。选择其他阶段即可转到该阶段。"
+  "The phase shown. Choose another to go to it.": "当前显示的阶段。选择其他阶段即可转到该阶段。",
+  "Reading the results": "正在读取结果",
+  "Drawing the charts": "正在绘制图表",
+  "Drawing the diagrams": "正在绘制框图",
+  "Reading the model": "正在读取模型",
+  "Writing the PDF": "正在写入 PDF",
+  "Printing the pages": "正在打印页面",
+  "Printing cancelled": "已取消打印",
+  "PDF export cancelled": "已取消导出 PDF",
+  "the PDF writer stopped (code %1)": "PDF 写入进程已停止(代码 %1)"
 }

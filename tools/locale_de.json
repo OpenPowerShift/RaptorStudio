@@ -7012,5 +7012,14 @@
   "%1 down node": "%1 ausgefallener Knoten",
   "%1 down nodes": "%1 ausgefallene Knoten",
   "%1 lost": "%1 verloren",
-  "The phase shown. Choose another to go to it.": "Die angezeigte Phase. Wählen Sie eine andere, um zu ihr zu wechseln."
+  "The phase shown. Choose another to go to it.": "Die angezeigte Phase. Wählen Sie eine andere, um zu ihr zu wechseln.",
+  "Reading the results": "Ergebnisse werden gelesen",
+  "Drawing the charts": "Diagramme der Ergebnisse werden gezeichnet",
+  "Drawing the diagrams": "Blockdiagramme werden gezeichnet",
+  "Reading the model": "Modell wird gelesen",
+  "Writing the PDF": "PDF wird geschrieben",
+  "Printing the pages": "Seiten werden gedruckt",
+  "Printing cancelled": "Drucken abgebrochen",
+  "PDF export cancelled": "PDF-Export abgebrochen",
+  "the PDF writer stopped (code %1)": "der PDF-Schreiber wurde beendet (Code %1)"
 }

@@ -37,9 +37,24 @@ palette. Both produce the same report.
 model is marked as having unsaved changes, so a later print of the same file
 carries the same attribution. Print then opens the system dialog titled
 *Print*; Export PDF opens the *Export PDF* save dialog. A cancel at either step stops the
-command. The status bar reads `Sent to printer` after a print and `PDF
+command.
+
+A progress window then names each step: `Reading the results`, `Drawing the
+charts`, `Drawing the diagrams`, `Reading the model`, `Writing the PDF` and, for
+a printer, `Printing the pages`. The canvas stays on its level. The model cannot be
+edited until the report is made. *Cancel* stops the work: no file is
+written, and a file that was there before is kept. The printer is told to drop
+the pages it has.
+
+The status bar reads `Sent to printer` after a print and `PDF
 saved: <name>` after an export. A PDF that cannot be written shows *Export
 PDF Failed* with `Could not export the PDF:` followed by the error.
+
+In the system dialog, *Print to file* saves the report's own PDF, with text that can
+be searched. The page range is followed for a file and for a printer. The
+report is laid out for the paper chosen there if it is A4, A3, Letter or Legal; on
+another paper a printer fits the A4 pages to the sheet. The diagrams are drawn as lines
+and text, so they stay sharp when you zoom in.
 
 Sections that need a run are disabled and unticked before the first run,
 with the tooltip `Run a simulation first`. The diagram and model data

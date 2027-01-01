@@ -18,6 +18,8 @@
         "raptor/gui/recovery.py",
         "raptor/gui/out_of_service_text.py",
         "raptor/gui/ui/export_files.py",
+        "raptor/gui/ui/diagram_svg.py",
+        "raptor/gui/ui/report_job.py",
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/dock_menu.py",
         "raptor/gui/ui/zoom_chip.py",
