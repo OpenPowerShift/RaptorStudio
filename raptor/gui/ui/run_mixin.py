@@ -16,7 +16,7 @@ import os
 import time
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
-from PySide6.QtCore import (Qt, QEventLoop)
+from PySide6.QtCore import QEventLoop
 from PySide6.QtWidgets import (
     QApplication, QMessageBox,
 )
@@ -102,7 +102,7 @@ class RunMixin(_Base):
         def _invalidate_step_session(self) -> Any: ...
         _last_run_model: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _leave_fev(self) -> None: ...
-        _live_sig: Any  # really None
+        _foreground_run: ForegroundRun | None
         _live_sim_action: PySide6.QtGui.QAction
         def _mark_dirty(self) -> Any: ...
         def _maybe_save_before_run(self) -> bool: ...
@@ -333,8 +333,8 @@ class RunMixin(_Base):
         return dlg
 
     def _on_run(self):
-        """Run (F5). Animate on: the one-core run you watch, here on the
-        GUI thread with every event drawn. Animate off: full speed, in the
+        """Run (F5). Animate on: the one-core run you watch, drawn as it
+        goes; this returns when it has ended. Animate off: full speed, in the
         background on the cores in the Cores box (Pause, Stop and Jump all
         work). There is no separate "Run in Background" switch any more:
         whether a run is in the background follows from how it runs."""
@@ -584,9 +584,9 @@ class RunMixin(_Base):
         return True
 
     def _run_simulation(self):
-        # Synchronous/blocking: the engine runs on the GUI thread, and
-        # the progress/event callbacks pump the event loop so the
-        # window stays responsive and Stop can land mid-run.
+        # Returns when the batch has ended. The engine runs on a worker
+        # thread meanwhile, and `ForegroundRun.run` keeps the window's
+        # events going, so Stop, panning and a speed change land mid-run.
         if not self._run_may_start():
             return
         # A spin box commits on editingFinished, which F5 does not cause.
@@ -602,7 +602,10 @@ class RunMixin(_Base):
         if not self._maybe_save_before_run():
             self._statusbar.showMessage("Run cancelled")
             return
-        run_model, isolation = self._prepare_run_model()
+        # The engine gets its own copy, for the worker thread. A full-speed
+        # run takes one of its own (`_start_background_run`).
+        run_model, isolation = self._prepare_run_model(
+            copy=not getattr(self, "_run_full_speed", False))
         if run_model is None:
             return
         self._last_run_model = run_model
@@ -632,7 +635,6 @@ class RunMixin(_Base):
         if not self._confirm_long_batch(num_runs):
             return
         self._statusbar.showMessage(f"Running {plural(num_runs, 'run')}...")
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         # Units are needed by the per-run status refresh, so parse them
         # before the batch starts.
         units = _system_units(self._rbd)
@@ -685,18 +687,25 @@ class RunMixin(_Base):
             ao_lines=ao_lines, cap_lines=cap_lines,
             cost_lines=streams.get("cost"))
         # The runs finished so far, for the Charts and Drivers pages: built
-        # here on the GUI thread as each run lands (at most every
-        # `PARTIAL_REFRESH` seconds), drawn by the progress hook.
+        # on the worker as each run lands (at most every `PARTIAL_REFRESH`
+        # seconds), drawn with the batch's progress.
         from raptor.gui.ui.partial_results import PartialPublisher
         publisher = PartialPublisher(
             hooks.publish, total=num_runs, fold=fold, units=units,
             rbd=run_model, run_options=run_options, batch=report_data,
-            stop_check=lambda: bool(getattr(self, "_sync_stop", False)))
+            stop_check=hooks.stopping)
         from raptor.gui.ui.early_stop import EarlyStop
         early_stop = self._early_stop = EarlyStop(
             self._current_experiment()["stop_when"], num_runs, report_data)
-        try:
-            event_logs, end_of_run_lines, final_results_lines = run_simulation_with_reports(
+        # Read here: the worker must not touch the window or its settings.
+        dev = self._dev_options()
+        ao_interval = self._effective_run_interval("ao_interval")
+        cost_interval = self._effective_run_interval("cost_interval")
+        sim_details_path = self._sim_details_path()
+        collect_logs = self._report_stream_actions["event_log"].isChecked()
+
+        def engine():
+            return run_simulation_with_reports(
                 run_model, num_runs=num_runs, report_sink=report_data,
                 progress=hooks.progress, notes_sink=report_notes,
                 on_event=hooks.on_event,
@@ -707,22 +716,20 @@ class RunMixin(_Base):
                 capacity_sink=streams.get("capacity"),
                 cost_sink=streams.get("cost"),
                 end_of_run_sink=streams.get("end_of_run"),
-                report_progress=self._report_stage_progress,
-                collect_logs=self._report_stream_actions[
-                    "event_log"].isChecked(),
+                report_progress=hooks.report_stage,
+                collect_logs=collect_logs,
                 metadata_sink=run_metadata,
-                ao_plot_interval=self._effective_run_interval("ao_interval"),
-                cost_plot_interval=self._effective_run_interval(
-                    "cost_interval"),
-                count_draws=self._dev_options().random_draw_count,
-                sim_details_path=self._sim_details_path(),
+                ao_plot_interval=ao_interval,
+                cost_plot_interval=cost_interval,
+                count_draws=dev.random_draw_count,
+                sim_details_path=sim_details_path,
                 sim_details_append=True,
                 mission_path=mission_path,
-                defer_trigger=self._dev_options().defer_trigger,
+                defer_trigger=dev.defer_trigger,
                 cumulative_trial_path=cumulative_trial_path,
-                cumulative_trial_interval=self._dev_options().cumulative_by_trial,
+                cumulative_trial_interval=dev.cumulative_by_trial,
                 cumulative_time_path=cumulative_time_path,
-                cumulative_time_mesh=self._dev_options().cumulative_by_time,
+                cumulative_time_mesh=dev.cumulative_by_time,
                 seed=run_seed or None,
                 keep_partial_logs=True,
                 enough_check=early_stop.check,
@@ -730,8 +737,12 @@ class RunMixin(_Base):
                 on_run=publisher.on_run,
                 logs_store=streams.get("event_log"),
             )
+
+        self._foreground_run = hooks
+        try:
+            event_logs, end_of_run_lines, final_results_lines = hooks.run(engine)
         except RunAborted:
-            # Stop pressed (between runs via progress, or now mid-run via the
+            # Stop pressed (between runs via progress, or mid-run via the
             # event hook): keep completed results and fall through to the normal
             # results path (flag already set).
             pass
@@ -754,7 +765,8 @@ class RunMixin(_Base):
             msgbox.critical(self, "Simulation Failed", f"The run failed:\n\n{e}")
             self._statusbar.showMessage("Run failed")
             return
-        QApplication.restoreOverrideCursor()
+        finally:
+            self._foreground_run = None
         attribution = self._compute_drivers_now(
             run_model, event_logs, run_metadata, units,
             streams.get("capacity"), report_notes, folded=fold)
@@ -838,9 +850,6 @@ class RunMixin(_Base):
         self._refresh_commands()
         self._disable_run_panel_for_run()
         self._results.clear(keep_chart_state=True)
-        # The live-frame fingerprint belongs to the previous run (a
-        # stopped run left its last state in it).
-        self._live_sig = None
         # A new run invalidates the old Weak Link labels, including on a
         # Start/End node where they would collide with the live capacity
         # readout.
@@ -849,8 +858,7 @@ class RunMixin(_Base):
         self._start_run_eta()
         # ...and the stepping Live Log dock.
         self._reset_live_log()
-        # Sync runs pump the event loop between runs, so a Stop press
-        # can land: flag checked in the progress hook, engine aborts cleanly.
+        # Stop sets this and tells the running `ForegroundRun`.
         self._sync_stop = False
 
     def _unlock_after_run(self) -> None:
@@ -863,7 +871,6 @@ class RunMixin(_Base):
 
     def _abandon_foreground_run(self, streams) -> None:
         """A failed run is over too: restore the window and drop its report streams."""
-        QApplication.restoreOverrideCursor()
         # Its partial charts are not results: drop the "Partial" mark and
         # the "Running" placeholder.
         self._results.end_partial()
@@ -1163,7 +1170,7 @@ class RunMixin(_Base):
         box.setWindowTitle(neg.DIALOG_TITLE)
         box.setText(neg.DIALOG_BODY)
         from PySide6.QtWidgets import QCheckBox
-        again = QCheckBox(neg.DIALOG_DONT_SHOW)
+        again = QCheckBox(neg.DIALOG_DONT_SHOW, box)    # on the box: see ask_again.add_box
         box.setCheckBox(again)
         box.addButton(QMessageBox.StandardButton.Ok)
         i18n.exec_translated(box)

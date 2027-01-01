@@ -361,12 +361,15 @@ class RibbonBuilders(_Base):
                           and int(state.get("workers", 1)) > 1)
         chip = getattr(self, "_cores_chip", None)
         if chip is not None:
-            n = 1 if animate else cores.chosen()
+            one = not animate and self._runs_on_one_core()
+            n = 1 if animate or one else cores.chosen()
             chip.setText(i18n.translate_source(
                 f"{n}/{cores.available()} cores"
                 + (" (Animate)" if animate else "")))
-            chip.setToolTip(i18n.translate_source(
-                cores.describe(animate) + ". Change it in the Run panel."))
+            chip.setToolTip(
+                i18n.tr("This run started on one core and keeps to it.")
+                if one else i18n.translate_source(
+                    cores.describe(animate) + ". Change it in the Run panel."))
         started_with = int(state.get("workers", 1)) if state else 1
         why = (i18n.tr("Animate is on: an animated run uses one core.")
                if animate
@@ -455,13 +458,21 @@ class RibbonBuilders(_Base):
             self._step_menu.addAction(jump)
         self._step_menu.addSeparator()
         self._step_menu.addAction(self._step_continue_limits_action)
+        # Continue follows Animate and its speed, so they are at hand here
+        # too, also while it runs.
+        self._step_menu.addSeparator()
+        for action in (self._live_sim_action, self._speed_slower,
+                       self._speed_reset_1, self._speed_faster,
+                       self._speed_reset_max):
+            self._step_menu.addAction(action)
         self._step_menu_action = QAction(
             icons.step_multi_icon(active_colour()["accent"]), "More Steps",
             self)
         self._step_menu_action.setToolTip(
             "Other ways to advance: to the next change, several events at "
             "once, to a target time, to the next run (Skip to Next Run), or "
-            "Continue with limits")
+            "Continue with limits. Also Animate and its speed, which "
+            "Continue follows")
         self._step_menu_action.setMenu(self._step_menu)
         self._step_menu_btn = group.add_action(self._step_menu_action)
         self._step_menu_btn.setAccessibleName(
@@ -556,8 +567,9 @@ class RibbonBuilders(_Base):
         self._speed_action = QAction(
             icons.stopwatch_icon(active_colour()["text"]), "Speed", self)
         self._speed_action.setToolTip(
-            "How fast an animated run is drawn. Applies only while "
-            "Animate is on")
+            "How many events a second an animated run or Debug ▸ Continue "
+            "shows. Events that change nothing on screen take no time. "
+            "Applies only while Animate is on")
         self._speed_action.setMenu(_speed_menu)
         self._speed_btn = group.add_action(self._speed_action)
         self._speed_btn.setAccessibleName("Animation speed")

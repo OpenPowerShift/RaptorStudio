@@ -927,8 +927,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Continue",
         icon="continue_icon:go",
         tooltip=(
-            "Continue at full speed until an enabled breakpoint fires (or "
-            "the run ends)"),
+            "Continue until an enabled breakpoint fires (or the run ends). "
+            "With Animate on, at the speed set in Simulate ▸ Speed; with it "
+            "off, at full speed"),
         handler="_on_step_continue",
         enabled_when="can_continue_step"),
     CommandSpec(
@@ -949,8 +950,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="continue_runs_icon:go",
         tooltip=(
             "Continue across this run and every later run until an enabled "
-            "breakpoint fires (or the last run ends). Continue stops at the "
-            "end of this run"),
+            "breakpoint fires (or the last run ends), at the same speed as "
+            "Continue. Continue stops at the end of this run"),
         handler="_on_step_continue_all",
         enabled_when="can_continue_step"),
     CommandSpec(
@@ -1183,7 +1184,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip=(
             "Animate: a clean run you can watch -- on one core, the diagram "
             "re-coloured as each event happens and the event log streamed "
-            "into the Results panel. Off: full speed on several cores (the "
+            "into the Results panel. Debug ▸ Continue is animated too. Off: "
+            "full speed, for a run on several cores (the "
             "Cores box). Remembered between sessions; not part of the model."),
         handler="_set_animate",
         on="toggled",

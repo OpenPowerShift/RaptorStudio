@@ -152,6 +152,55 @@ def test_the_tree_is_capped_and_says_so(window, qapp, monkeypatch):
     assert "newest 6" in panel.status.text()
 
 
+@pytest.mark.parametrize("cap", [51, 5])
+def test_trimming_old_rows_selects_nothing(window, qapp, monkeypatch, cap):
+    """Each old row taken made the next one current, and a current row is
+    located on the canvas: a long Continue froze the window for a minute."""
+    from raptor.gui.ui import live_log_panel
+    from tests.unit.test_gui_step_continue import _wait_for_continue
+    monkeypatch.setattr(live_log_panel, "ROW_CAP", cap)
+    window._on_step()
+    panel = window._live_log_panel
+    first = len(_rows(panel))
+    panel.tree.setCurrentItem(panel.tree.topLevelItem(0))
+    window._focus_event_action.setChecked(False)
+    window._live_sim_action.setChecked(False)
+    chosen = []
+    panel.tree.itemSelectionChanged.connect(lambda: chosen.append(1))
+    window._on_step_continue(max_entries=20)
+    _wait_for_continue(window, qapp)
+    logs = window._step_session.logs
+    # Fewer new rows than the cap (old ones are trimmed), and more.
+    assert len(logs) > cap and (len(logs) - first < cap) is (cap == 51)
+    assert [r.text(4) for r in _rows(panel)] == [
+        live_log_panel.spaced_detail(
+            live_log_panel.parse_event_log_line(line)[4])
+        for line in logs[-cap:]]
+    assert not chosen and not panel.tree.selectedItems()
+
+
+def test_a_filtered_log_keeps_the_chosen_row_over_a_long_continue(
+        window, qapp, monkeypatch):
+    """Only the new rows that match count towards the cap: a log with room
+    for them was rebuilt, and lost the row the user was reading."""
+    from raptor.gui.ui import live_log_panel
+    from tests.unit.test_gui_step_continue import _wait_for_continue
+    monkeypatch.setattr(live_log_panel, "ROW_CAP", 40)
+    window._focus_event_action.setChecked(False)
+    window._live_sim_action.setChecked(False)
+    window._on_step()
+    panel = window._live_log_panel
+    before = len(window._step_session.logs)
+    panel.search_edit.setText("InitializeStress")
+    row = panel.tree.topLevelItem(0)
+    panel.tree.setCurrentItem(row)
+    window._on_step_continue(max_entries=20)
+    _wait_for_continue(window, qapp)
+    assert len(window._step_session.logs) - before >= 40
+    assert 0 < len(_rows(panel)) < 40
+    assert panel.tree.selectedItems() == [row]
+
+
 def test_the_results_event_log_lists_every_run_so_far(window, qapp):
     window._results.show()
     window._on_step()

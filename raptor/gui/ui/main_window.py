@@ -232,6 +232,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: cross-thread Qt calls), plus the thread itself.
     _step_finalize_state: Any = None
     _step_finalize_thread: Any = None
+    #: The animated run in progress (`ForegroundRun`), None when there is none.
+    _foreground_run: Any = None
     #: A Continue running on a worker thread: plain state dict plus the
     #: thread, polled by `_step_continue_timer` (no cross-thread Qt calls).
     _step_continue_state: Any = None
@@ -1032,7 +1034,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._sync_link_routing()
         self._diagram_dock.view.status_message_sink = \
             lambda msg, mw=self: mw.statusBar().showMessage(msg, 6000)
-        # A level change parks a running Continue worker (see StepGate).
+        # A level change parks the worker of a running Continue or animated
+        # run (see StepGate).
         self._diagram_dock.view.busy_hold = self._hold_step_worker
         self._diagram_dock.view.set_undo_stack(self._undo_stack)
         self._refresh_dev_hooks()
@@ -2092,6 +2095,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     self._statusbar.showMessage(
                         "Escape — paused (Esc again to stop, or "
                         "Pause/Resume to continue)")
+            elif getattr(self, "_step_continue_state", None) is not None:
+                self._stop_bg_run()         # says that Continue pauses
             else:
                 self._stop_bg_run()
                 self._statusbar.showMessage("Escape — stop requested", 6000)
@@ -2780,7 +2785,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._validity_dirty_since_check = True
         self._dirty = True
         self._update_title()
-        # Edit-during-run guard: a sync run pumps the event loop and a
+        # Edit-during-run guard: an animated run handles events and a
         # step session sits idle between clicks, so the UI stays fully
         # clickable mid-simulation -- the user could edit the model with
         # no indication that the run holds live engine objects built from
@@ -3056,9 +3061,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         refused because a simulation is running OR a print/PDF export is
         in progress.
 
-        Both run paths pump the event loop (`QApplication.processEvents`
-        in the synchronous callbacks; a free main thread for the
-        background path), and the PDF export (`report_pdf.py`) pumps it too
+        Both run paths keep the window handling events (the animated run
+        in the event loop of `ForegroundRun.run`; the background run leaves
+        this thread free), and the PDF export (`report_pdf.py`) pumps it too
         -- so a File-menu action can fire in either while `self._rbd` is
         being read/reassigned. The model-edit case is guarded by
         `_mark_dirty`; this covers the file/lifecycle cases."""
@@ -4612,9 +4617,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _stop_run_for_close(self) -> bool:
         """Closing during a run. A background run works on its own copy of
         the model in a worker thread: ask, stop it, wait for the worker,
-        then let the close go on. An animated run is on this thread (its
-        frame holds live canvas objects), so it has to be stopped first;
-        say so plainly. Closing used to be refused with only a status-bar
+        then let the close go on. An animated run works in a worker too, but
+        `_run_simulation` is still on this thread's stack, waiting to show
+        its results in this window, so it has to be stopped first; say so
+        plainly. Closing used to be refused with only a status-bar
         note, which read as the window ignoring the click (and in Qt 6 it
         also cancels Quit)."""
         from raptor.gui.ui.dialogs import question_box
@@ -4953,10 +4959,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _report_stage_progress(self, done: int, total: int, label: str) -> None:
         """Worker/poll-facing report-stage callback (no Qt widgets).
 
-        Runs on whichever thread built the reports -- on the GUI thread in
-        the synchronous path, where it also paints (throttled). The
-        background path passes a plain-data recorder instead, and the poll
-        renders it.
+        Runs on the GUI thread, where it also paints (throttled). A
+        batch's worker thread passes a plain-data recorder instead, and the
+        window's look at the worker renders it.
         """
         total = max(int(total), 1)
         done = int(done)

@@ -13,9 +13,11 @@ the live tests then drive real runs and read the real actions.
 """
 from __future__ import annotations
 
+import threading
 import time
 
 import pytest
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from raptor.gui.commands import PREDICATES, AppState, unmet_reason
@@ -241,15 +243,28 @@ def test_fixing_the_model_brings_them_back(win):
 
 
 def _during_sync_run(win, monkeypatch, probe):
-    """Run a real synchronous batch and call `probe()` from inside it."""
+    """Run a real animated batch and call `probe()` on the window's thread
+    while the engine is in it."""
     from raptor.gui.ui import run_mixin as mw
     real = mw.run_simulation_with_reports
     seen = {}
+    started, probed = threading.Event(), threading.Event()
+
+    def on_the_window():
+        if started.is_set() and not probed.is_set():
+            try:
+                seen["value"] = probe()
+            finally:
+                probed.set()
 
     def wrapped(*a, **k):
-        seen["value"] = probe()
+        started.set()
+        assert probed.wait(10), "the window did not handle events"
         return real(*a, **k)
     monkeypatch.setattr(mw, "run_simulation_with_reports", wrapped)
+    timer = QTimer()
+    timer.timeout.connect(on_the_window)
+    timer.start(2)
     win._run_simulation()
     return seen["value"]
 

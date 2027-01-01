@@ -24,6 +24,9 @@ class AdvancePolicy:
     max_entries: int | None = None
     max_time: float | None = None
     stop_event: Any = None
+    #: Called between two entries of a run, before the stop check: the
+    #: animation delay (`StepGate.pace`).
+    pace: Callable[[], None] | None = None
     wall_clock_seconds: float | None = None
     stop_on_time_change: bool = False
     stop_on_visible_change: bool = False
@@ -116,6 +119,8 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
                        breakpoints_off, logs=logs, errors=errors)
     crossed = 0
     while True:
+        if policy.pace is not None and entries:
+            policy.pace()
         if policy.stop_event is not None and policy.stop_event.is_set():
             return _result("cancelled", session, runtime, entries, log_from,
                            breakpoints_off, logs=logs, last_change=last_change,

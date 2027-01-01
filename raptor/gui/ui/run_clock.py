@@ -165,6 +165,7 @@ class RunClock(QWidget):
         row.addWidget(self._eta)
         row.addStretch(1)
         self._time_room, self._total = 0, -1
+        self._eta_natural = 0
         self._timed = self._complete = False
         #: The captions ("Run", "t =") are dropped to make room (`fit`).
         self._compact = False
@@ -188,9 +189,9 @@ class RunClock(QWidget):
         # Sized for the longest short form ("≈ 9 h 54 min left"), so the
         # estimate is never cut short; the full sentence is its tooltip.
         from raptor.gui.ui.run_eta import short_samples
-        self._eta.setFixedWidth(max(
+        self._eta_natural = max(
             widest_width(self._eta.fontMetrics(), sample)
-            for sample in short_samples()) + 2)
+            for sample in short_samples()) + 2
         self._mode_natural = widest_width(self._mode.fontMetrics(),
                                           "Running (88 cores)")
         self._mode_want = max(
@@ -269,19 +270,23 @@ class RunClock(QWidget):
     def show_run(self, mode: str, current: int, total: int, *,
                  complete: bool = False, t: float | None = None,
                  horizon: float | None = None, eta: str = "",
-                 eta_short: str | None = None) -> None:
+                 eta_short: str | None = None, estimates: bool = True,
+                 mode_tip: str = "") -> None:
         """Update the fields.
 
         *current* of *total*: the run in progress ("Run 3 of 10"), or with
         *complete* the runs finished ("3 of 10 runs complete"). *t* is the
         simulated time (None hides the time field); *horizon* the run
-        length, which sizes the time field before the run gets there.
+        length, which sizes the time field before the run gets there. A run
+        that never *estimates* its time left keeps no room for it.
+        *mode_tip* follows the mode's words in its tooltip.
         """
         self._size_cells()
         total = max(int(total), 0)
         if total != self._total:
             self._total = total
-            sample = f"{total:,} of {total:,}"
+            sample = i18n.tr("{current} of {total}").format(
+                current=f"{total:,}", total=f"{total:,}")
             self._run.setFixedWidth(
                 widest_width(self._run.fontMetrics(), sample) + 2)
         # The noun, not the ribbon verb: the Results context has it.
@@ -309,7 +314,8 @@ class RunClock(QWidget):
                 self._time_room = room
                 self._time.setFixedWidth(room + 2)
             self._time.setText(value)
-        self._mode.set_full_text(mode)
+        self._mode.set_full_text(
+            mode, tip=f"{mode}\n{mode_tip}" if mode_tip else None)
         # The reserved cell covers the common sample; the current words
         # may need more, and get it whenever `fit` has the room.
         self._mode_want = max(
@@ -317,6 +323,7 @@ class RunClock(QWidget):
             widest_width(self._mode.fontMetrics(), mode))
         # The cell shows the short form; the sentence is its tooltip and
         # accessible description.
+        self._eta.setFixedWidth(self._eta_natural if estimates else 0)
         self._eta.set_full_text(eta_short or eta or "", tip=eta or "")
         self.show()
 
