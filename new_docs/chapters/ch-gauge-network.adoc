@@ -164,8 +164,8 @@ copy of a selection: here, the Upper hierarchy with everything inside it.
 The assembly is saved in the model file. You can insert it as many times
 as you need.
 
-. Select *View → Library*. The *Part Library* opens as a tab beside the
-  Model Explorer.
+. Select *View → Left → Part Library* (kbd:[Ctrl+Shift+L]). It opens as
+  a tab beside the Model Explorer.
 . Go to the home level, and select the Upper oval.
 . In the Part Library, select *Save selection…*.
 . In the *Save to Part Library* window, change *Name* to **River_Gauge**.

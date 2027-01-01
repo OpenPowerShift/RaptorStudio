@@ -132,7 +132,7 @@ The model the board approved: priority call-out, mean crew wait 9 h. 200 trials:
 
 [[fig-hillside-save-version]]
 .Save the board's model as a version, with its results
-image::hillside-save-version.png["The Save Version window. It says: The version is saved inside Hillside.rbdz. Label: Board approval: 9 h call-out. Description: The model the board approved: priority call-out, mean crew wait 9 h. 200 trials: delivered capacity fraction 0.97745. The box Include the results on screen (200 runs, about 9.1 MB) is ticked. Buttons: Save Version, Cancel and Help"]
+image::hillside-save-version.png["The Save Version window. It says: The version is saved inside Hillside.rbdz. Label: Board approval: 9 h call-out. Description: The model the board approved: priority call-out, mean crew wait 9 h. 200 trials: delivered capacity fraction 0.97745. The box Include the results on screen (200 runs, about 9.1 MB) is ticked. Buttons: ? (help), Save Version and Cancel"]
 
 The *Save Version* window closes. The *Version History* window shows the
 new version. Click *Close*.
@@ -141,7 +141,7 @@ new version. Click *Close*.
 
 Now make the change of <<ch-cli>>: a pitch mean life of 3,500 h.
 
-. Select *View → Data Tables*, and select the *Blocks* tab.
+. Select *View → Bottom → Data Tables*, and select the *Blocks* tab.
 . Tick *Whole model* and *Edit all levels*.
 . Filter the *Name* column with `Pitch*`. The note says *Showing 12 of
   88*.
@@ -213,7 +213,7 @@ secret.
 +
 [[fig-hillside-share-safe]]
 .The Share-safe Copy window, with the names kept
-image::hillside-share-safe.png["The Share-safe Copy window. It says: A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed. Replace element and hierarchy names is not ticked. Ticked: Remove element comments, Clear project metadata and preferences, Clear Advisor notes, and Remove rate names, descriptions and formulas. Annotations: Remove all annotations. Residual risk: the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing. Buttons: Choose file…, Cancel and Help"]
+image::hillside-share-safe.png["The Share-safe Copy window. It says: A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed. Replace element and hierarchy names is not ticked. Ticked: Remove element comments, Clear project metadata and preferences, Clear Advisor notes, and Remove rate names, descriptions and formulas. Annotations: Remove all annotations. Residual risk: the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing. Buttons: ? (help), Choose file… and Cancel"]
 . Click *Choose file…* and save the copy as `shared-model.rbds`.
 . Read the message: *2 tag(s) renamed, without descriptions; project
   metadata cleared; 99 rate/formula record(s) removed*.

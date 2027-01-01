@@ -17,7 +17,7 @@ Undo:: One undo step.
 Inserts what was last copied: elements, the links between them, and annotations. On the canvas:
 
 * Pasted elements get new ids. An element keeps its name when the name is free in the model, for example after *Cut*. Otherwise it gets the next free one: `Feeder` becomes `Feeder_2`, `Pump_A` becomes `Pump_B`. A last letter counts up only after `_`, `-` or a space, so `Relay_24V` becomes `Relay_24V_2`. Tags and comments come with them.
-* *Ctrl+V* pastes at the mouse pointer when it is over the canvas; otherwise the copy goes below and to the right of the original, or to the middle of the view when it comes from another model. If the copy would lie on or between other elements, it moves down until it is clear of them. *Paste Here (at pointer)* on the right-click menu places it exactly at the pointer.
+* *Ctrl+V* pastes at the mouse pointer when it is over the canvas; otherwise the copy goes below and to the right of the original, or to the middle of the view when it comes from another model. If the copy would lie on or between other elements, it moves down until it is clear of them. *Paste Here* on the right-click menu places it exactly at the pointer.
 * You can paste into another model or another RAPTOR Studio window. A spare pool, resource or trigger that the target model does not have is dropped, and the status bar names it.
 * In the same model, a dependency on an element that was not copied is kept, so the copy depends on the same element as the original. In another model it is dropped.
 
@@ -281,7 +281,7 @@ Moves the selected elements into a new hierarchy and joins the oval to whatever 
 
 The selection must have one way in and one way out. Two parallel blocks, for example, need the nodes on both sides of them. RAPTOR Studio adds a neighbouring split or join node, or both, when that is enough, and the status bar names them. Otherwise it refuses, says why, and changes nothing.
 
-To reverse it later, right-click the oval and choose *Dissolve hierarchy (keep contents)*.
+To reverse it later, right-click the oval and choose *Dissolve Hierarchy (keep contents)*.
 
 *See also:* <<nesting>>, <<menu-hierarchy>>, <<cmd-sim-extract-hierarchy>>.
 

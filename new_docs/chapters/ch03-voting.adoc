@@ -275,12 +275,12 @@ Use Failure Effects View to see this in the model:
 .Failure Effects View on Hexa1
 image::hexa1-fev.png[Failure Effects View on Hexa1: Arm_3 failed, the node Enough_Arms Degraded, and the system Yellow]
 
-The *Failure Effects* panel says *Yellow · 1 failed block*, and
+The *Failure Effects* panel shows *YELLOW* and *1 failed block*, and
 Enough_Arms is *Degraded*. RAPTOR Studio shows the system state in three
 colours: *Green* (everything works), *Yellow* (degraded) and *Red* (down).
 
 [start=4]
-. Click *Arm_5*. The panel says *Red*, and Enough_Arms is *Down*.
+. Click *Arm_5*. The panel shows *RED*, and Enough_Arms is *Down*.
 . Click Arm_5 again.
 . Click Arm_3 again.
 . Select *Failure Effects* again to leave the view.
@@ -441,7 +441,8 @@ Build it with *Duplicate in Parallel*, which copies a block with its data
 and connects the copy between the same nodes.
 
 . Open your copy of Hexa1 and save it under a new name.
-. Right-click *Arm_6* and select *Duplicate → Duplicate in Parallel…*.
+. Right-click *Arm_6* and select *Duplicate Special → Duplicate in
+  Parallel…*.
   (The key is kbd:[Ctrl+Alt+D]; if the key does nothing, use the menu.)
 . Set *Copies to add* to **2**.
 . Select *OK*.

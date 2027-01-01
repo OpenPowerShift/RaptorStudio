@@ -30,8 +30,8 @@ Runs) and with `raptor step models/Hospital3Fixed.rbds` (`--until`,
 - Finish: Availability 0.999995277 (= the check_numbers row for
   Hospital3Fixed, 1 core, 200 runs), about a minute.
 - Failure Effects: a click on Gen_A in Standby changes nothing; Mains,
-  Gen_A, Mains, Mains: "Yellow · 2 failed blocks", Gen_B Running;
-  Gen_B, Gen_C: Red, 4 failed; Reset All, ATS: "Red · 1 failed block".
+  Gen_A, Mains, Mains: YELLOW, 2 failed blocks, Gen_B Running;
+  Gen_B, Gen_C: RED, 4 failed; Reset All, ATS: RED, 1 failed block.
 - Single-Point Failures and `raptor spf`: ATS (Block #5) only.
 - Step (F6) passes over calendar entries that write no log line
   (step_mixin._on_step loops until the log grows); `raptor step --fine`
@@ -236,6 +236,9 @@ becomes true. It goes at full speed when *Animate*, on the *Simulate*
 tab, is off. With *Animate* on, it goes at the animation speed, so that
 you can watch. If that is too slow, turn off *Animate* in *More Steps*.
 
+You can also start from an animated run: press *Pause* (kbd:[F9]) when
+you see something odd, then step on from that event.
+
 . On the canvas, right-click *Gen_B*. Select *Breakpoints →
   Breakpoint…*.
 . In *Name*, type **Gen_B takes the load**.
@@ -245,7 +248,7 @@ you can watch. If that is too slow, turn off *Animate* in *More Steps*.
 
 [[fig-hospital3-breakpoint]]
 .A breakpoint: pause when Gen_B starts to run
-image::hospital3-breakpoint.png["The New breakpoint window. Name: Gen_B takes the load. Enabled is ticked. Condition: Simple. Preset: Element condition. Element: Block — Gen_B. When: one element enters a state. Under States, only Running is ticked; the other states are clear. When matched: Pause the run. Trigger: When it becomes true (rising edge). Runs: All runs. Buttons OK, Cancel and Help"]
+image::hospital3-breakpoint.png["The New breakpoint window. Name: Gen_B takes the load. Enabled is ticked. Condition: Simple. Preset: Element condition. Element: Block — Gen_B. When: one element enters a state. Under States, only Running is ticked; the other states are clear. When matched: Pause the run. Trigger: When it becomes true (rising edge). Runs: All runs. Buttons ? (help), OK and Cancel"]
 
 [start=5]
 . Click *OK*. The breakpoint is in the *Breakpoints* panel, and a small
@@ -254,7 +257,7 @@ image::hospital3-breakpoint.png["The New breakpoint window. Name: Gen_B takes th
 
 [[fig-hospital3-skipped]]
 .Gen_B takes the load at hour 2,444.274, and Gen_A waits in standby
-image::hospital3-skipped.png["The Debug tab, paused. On the canvas, Mains is red, Gen_B is green and has a breakpoint mark, Gen_A and Gen_C are blue (Standby); Source_Select is yellow and the end node is green. The Breakpoints panel at the left has one row, Gen_B takes the load, entered(block(Gen_B), Running), tinted, with Paused/Matched 1/1. The Live Log at the right starts with 2190.500000 Block Gen_A Standby and ends with the rows at 2444.271543 (Mains Failed and Repairing, Source_Select Bad, end Bad, System Red) and 2444.274321 (Gen_B Good, Source_Select Degraded, end Good). The status bar reads Run 1 of 200, t = 2444.274, Paused — Gen_B takes the load: entered(block(Gen_B), Running)"]
+image::hospital3-skipped.png["The Debug tab, paused. On the canvas, Mains is red, Gen_B is green and has a breakpoint mark, Gen_A and Gen_C are blue (Standby); Source_Select is yellow and the end node is green. The Breakpoints panel at the left has one row, Gen_B takes the load, entered(block(Gen_B), Running), tinted, with Paused/Matched 1/1. The Live Log at the right starts at 2190.500000 and ends with the rows at 2444.271543 (Mains Failed and Repairing, Source_Select Bad, end Bad, System Red) and 2444.274321 (Gen_B Good, Source_Select Degraded, end Good). The status bar reads Run 1 of 200, t = 2444.274, Paused — Gen_B takes the load: entered(block(Gen_B), Running)"]
 
 At hour 2,444.27 the mains failed again, and Gen_B started. But Gen_A
 is blue, in *Standby*: it has not failed and is not in its test. It was
@@ -355,17 +358,21 @@ puts the plant in the state you choose. No time passes.
 . Click *Mains* to repair it. Gen_B goes back to standby. Gen_A is still
   red: it is out for repair.
 . Click *Mains* again. The grid fails while Gen_A is out.
+. In the *Failure Effects* panel, find *Source_Select*. *Detail* says *Due
+  to Gen_A, Mains*. In a large model, right-click the row and use
+  *Caused By* to go to a cause.
 
 [[fig-hospital3-fev]]
 .Failure Effects View: the grid fails while Gen_A is out for repair
-image::hospital3-fev.png["Failure Effects View on the Debug tab. On the canvas, Mains and Gen_A are red, Gen_B is green and carries the load, Gen_C is blue (Standby); Source_Select is yellow and the ATS and the end node are green. Gen_B and Gen_C have breakpoint marks. The Failure Effects panel at the right has the badge YELLOW and the headline Yellow · 2 failed blocks. Under System: Status Yellow, The system is degraded. Under Failures: Mains Repairing, Failed block; Gen_A Repairing, Failed block. Under Effects: Source_Select Degraded, Node. Under Capacity: Not analysed, Capacity analysis is off. The status bar reads Mains — System Yellow"]
+image::hospital3-fev.png["Failure Effects View on the Debug tab. On the canvas, Mains and Gen_A are red, Gen_B is green and carries the load, Gen_C is blue (Standby); Source_Select is yellow and the ATS and the end node are green. Gen_B and Gen_C have breakpoint marks. The Failure Effects panel at the right has the badge YELLOW and the words 2 failed blocks, with a filter box under them. Under System: Status Yellow, The system is degraded. Under Failures: Mains Repairing, Failed block; Gen_A Repairing, Failed block. Under Effects: Source_Select Degraded, Due to Gen_A, Mains. The status bar reads Mains — System Yellow"]
 
-[start=7]
+[start=8]
 . Click *Gen_B*. Gen_C carries the load.
 . Click *Gen_C*. The panel turns red: through its sources, the bus
   needs four failures to go dark.
 . Click *Reset All*.
-. Click *ATS*. The *Failure Effects* panel says *Red · 1 failed block*.
+. Click *ATS*. The *Failure Effects* panel shows *RED* and *1 failed
+  block*.
 . Click *Failure Effects* again to leave the view.
 
 === One part that blacks out the bus: single-point failures
@@ -378,7 +385,7 @@ block in turn:
 
 [[fig-hospital3-spf]]
 .The single-point failures of the hospital
-image::hospital3-spf.png["The Single Point Failure File window. It says: 1 failure takes the system down on its own (found by failing each component in Failure Effects View, so dependencies and standby count). The list has one row, ATS (Block #5). Buttons: Help, Export… and Close"]
+image::hospital3-spf.png["The Single Point Failure File window. It says: 1 failure takes the system down on its own (found by failing each component in Failure Effects View, so dependencies and standby count). The list has one row, ATS (Block #5). Buttons: ? (help), Export… and Close"]
 
 The *Single Point Failure File* window has one row, *ATS*. It says
 nothing about how often: the ATS fails about once in 17 years, and the

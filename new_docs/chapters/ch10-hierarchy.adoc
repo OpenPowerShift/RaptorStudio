@@ -88,7 +88,7 @@ this:
 
 A filter row shows only the rows that match. When you select several
 rows and edit one cell, that cell changes in all of them, as one undo
-step.
+step. Click a row to see its element on the canvas.
 
 ==== Change the 12 converters
 

@@ -286,7 +286,14 @@ panels around the canvas:
   next run.
 * *Advisor*: what looks wrong or unwise in the model. The first time a run
   has something to report, it opens by itself. After that, *View →
-  Advisor* shows or hides it.
+  Right → Advisor* shows or hides it.
+
+Each edge of the window is a dock: *Left*, *Right* or *Bottom*. On the
+*View* tab, each has a list of its panels. Click a panel there to show
+it, and on the *Left* and *Right* lists click the ⇄ beside it to move it to
+the other side. The arrow in a
+panel's title bar folds the whole dock away to make room for the canvas.
+*View → Reset Panels* puts everything back.
 
 The ribbon has a tab for each kind of work:
 

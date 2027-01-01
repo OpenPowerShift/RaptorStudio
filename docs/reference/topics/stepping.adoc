@@ -245,15 +245,18 @@ block means that the phase stresses it less or more than usual.
 
 While the view is open, the *Failure Effects* panel gives the same state as a
 table, which follows every click. It is a tab beside the Inspector. *View ▸ Panels
-▸ Right ▸ Failure Effects* hides or shows it. A headline gives the system's colour and the
-number of failures ("Red · 1 failed block"), and the rows are in groups:
+▸ Right ▸ Failure Effects* hides or shows it. A badge gives the system's colour and a
+headline the number of failures (*RED*, *1 failed block*). In a model with
+hierarchies, *By hierarchy* groups the rows by where they are. *By what happened*
+uses these groups:
 
 *System*:: The status, and the flow delivered and lost when capacity analysis is on.
 *Failures*:: Elements that are failed, induced, idle, in maintenance, cut or linked.
 *Effects*:: Nodes and subsystems that are down or degraded.
 
 Click a row, or move to it with the arrow keys, to highlight its element on the
-canvas. Right-click a row to go to its element, to fail or repair it, or to copy
+canvas. Right-click a row to go to its element or to a failure that
+caused its state (*Caused By*), to fail or repair it, or to copy
 rows for a spreadsheet. The copy has a Category column with Raptor 7's name for the
 list, such as "Induced failures".
 

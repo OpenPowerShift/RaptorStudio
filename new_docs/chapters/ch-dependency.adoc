@@ -85,12 +85,13 @@ system does. Nothing is simulated.
 .Failure Effects View on Gauge3Wrong
 image::gauge3wrong-fev.png[Failure Effects View on Gauge3Wrong: DC_DC_Converter failed, Either_Radio degraded, the system Yellow]
 
-The *Failure Effects* panel says *Yellow · 1 failed block*, and the node
-Either_Radio is *Degraded*. The model says that the gauge still reports
+The *Failure Effects* panel shows *YELLOW* and *1 failed block*. The node
+Either_Radio is *Degraded*, and *Detail* says why: *Due to
+DC_DC_Converter*. The model says that the gauge still reports
 through the satellite modem. The technician saw the opposite. *The model
 and the hardware disagree, so the model is wrong.*
 
-Click DC_DC_Converter again to put it back. Then select *Failure Effects*
+Press kbd:[Ctrl+Z], or click DC_DC_Converter again, to put it back. Then select *Failure Effects*
 again to leave the view. <<ch-debugger>> uses this view to explore a
 whole outage.
 
@@ -136,7 +137,7 @@ image::shared-converter.svg[Two drawings of Gauge3. Top, wrong: the converter on
 +
 opsmodel:Gauge3[]
 . Select *File → Save As*, and save a copy for *Going further*.
-. Do the Failure Effects test again. Now the panel says *Red*.
+. Do the Failure Effects test again. Now the panel shows *RED*.
 . Leave Failure Effects View.
 . Press kbd:[F5].
 
@@ -402,7 +403,8 @@ question 4 on purpose:
   list under *Dependent on:* still selects a block on another level.)
 . If the *Results on screen* window opens, select *Discard results &
   edit*.
-. If the Advisor is not open, select *Advisor* on the *View* tab.
+. If the Advisor is not open, select *View → Right →
+  Advisor* (kbd:[Ctrl+Shift+A]).
 
 [[fig-gauge3-advisor-warning]]
 .Advisor finding for a circular dependency
