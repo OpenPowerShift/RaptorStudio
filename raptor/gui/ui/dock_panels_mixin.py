@@ -51,6 +51,7 @@ class DockPanelsMixin(_Base):
         def _ensure_dock_in_side_slot(self, dock: Any) -> None: ...
         def _ensure_status_bar_visible(self) -> Any: ...
         def _max_bottom_dock_height(self) -> int: ...
+        def _move_dock_to_edge(self, dock: Any, edge: str, *, show: bool = ...) -> None: ...
         def _resize_docks(self, docks: Any, sizes: Any, orientation: Any) -> None: ...
         def _side_dock_min_width(self) -> int: ...
         def _side_width_memory(self) -> dict[str, int | None]: ...
@@ -194,6 +195,54 @@ class DockPanelsMixin(_Base):
         if opener is not None:
             opener()
         self._after_panel_change(dock)
+
+    def _move_panel_across(self, dock: QDockWidget) -> None:
+        """Move a side panel to the other side. Shown or hidden, it stays
+        so; shown, it comes to the front there."""
+        edge = self._panel_edge(dock)
+        if dock.isFloating() or edge not in _SIDES:
+            return
+        hidden = dock.isHidden()
+        target = "left" if edge == "right" else "right"
+        self._move_dock_to_edge(dock, target, show=not hidden)
+        self._after_panel_change(dock)
+
+    def _swap_sides(self) -> None:
+        """Exchange the left and right docks: their panels, the one in front
+        of each, their widths, and whether they are collapsed."""
+        memory = self._side_width_memory()
+        for edge in _SIDES:
+            self._remember_dock_size(edge)
+        before = {edge: (self._dock_panels(edge), self._front_panel(edge),
+                         memory[edge] or self.SIDE_DEFAULT_WIDTHS[edge],
+                         edge in self._collapsed_docks,
+                         edge in self._compact_collapsed)
+                  for edge in _SIDES}
+        other = {"left": "right", "right": "left"}
+        self._collapsed_docks.difference_update(_SIDES)
+        self._compact_collapsed.difference_update(_SIDES)
+        self._sync_dock_chrome()
+        for edge, (panels, *_rest) in before.items():
+            for dock in panels:
+                self._move_dock_to_edge(dock, other[edge], show=False)
+        for edge, (_panels, front, width, shut, compact) in before.items():
+            target = other[edge]
+            memory[target] = width
+            if front is None:
+                continue
+            front.raise_()
+            self._settle_side_width(target, width)
+            if shut:
+                self._apply_dock_collapsed(target, True)
+                if compact:
+                    self._compact_collapsed.add(target)
+        self._sync_dock_chrome()
+        for dock in self._panels():
+            sync = self._dock_state_sync.get(dock)
+            if sync is not None:
+                sync()
+        QTimer.singleShot(0, self._sync_dock_tab_bars)
+        QTimer.singleShot(0, self._ensure_status_bar_visible)
 
     def _hide_panel(self, dock: QDockWidget) -> None:
         """Take a panel off the screen: its tab, or its window."""
