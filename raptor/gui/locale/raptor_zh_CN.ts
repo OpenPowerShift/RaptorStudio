@@ -890,8 +890,8 @@
       <translation>暂停</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>在当前事件之后暂停正在进行的“继续”；“继续”从该处恢复（Esc）</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>在当前事件之后暂停正在进行的“继续”或动画运行 (Esc)</translation>
     </message>
     <message>
       <source>Finish</source>
@@ -1146,12 +1146,12 @@
       <translation>大橡皮擦：所有内容恢复运行，回到阶段 1。</translation>
     </message>
     <message>
-      <source>Status</source>
-      <translation>状态</translation>
+      <source>Report…</source>
+      <translation>报告…</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>显示故障影响：故障部件、诱发故障、停机和降级节点以及系统状态</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>以文本形式显示故障、其影响和系统状态，可供阅读、复制或保存。窗口会随每次更改更新。</translation>
     </message>
     <message>
       <source>Clear Results</source>
@@ -1398,8 +1398,8 @@
       <translation>实时日志</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>显示实时日志 — 单步仿真的事件列表，以选项卡形式位于检查器旁</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>显示实时日志——单步或动画运行的事件列表，位于检查器旁的选项卡</translation>
     </message>
     <message>
       <source>Advisor</source>
@@ -1524,6 +1524,670 @@
   </context>
   <context>
     <name>Gui</name>
+    <message>
+      <source>Open</source>
+      <translation>打开</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Save As</source>
+      <translation>另存为</translation>
+    </message>
+    <message>
+      <source>Copy File Path</source>
+      <translation>复制文件路径</translation>
+    </message>
+    <message>
+      <source>Copy Folder Path</source>
+      <translation>复制文件夹路径</translation>
+    </message>
+    <message>
+      <source>Import Availability Workbench…</source>
+      <translation>导入 Availability Workbench…</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>新建</translation>
+    </message>
+    <message>
+      <source>Version History…</source>
+      <translation>版本历史…</translation>
+    </message>
+    <message>
+      <source>Remove Results from File…</source>
+      <translation>从文件中移除结果…</translation>
+    </message>
+    <message>
+      <source>Save Version Now…</source>
+      <translation>立即保存版本…</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>退出</translation>
+    </message>
+    <message>
+      <source>Print…</source>
+      <translation>打印…</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>导出…</translation>
+    </message>
+    <message>
+      <source>Export PDF…</source>
+      <translation>导出 PDF…</translation>
+    </message>
+    <message>
+      <source>Share-safe Copy…</source>
+      <translation>安全共享副本…</translation>
+    </message>
+    <message>
+      <source>Export to Availability Workbench…</source>
+      <translation>导出到 Availability Workbench…</translation>
+    </message>
+    <message>
+      <source>Check Availability Workbench Export…</source>
+      <translation>检查 Availability Workbench 导出…</translation>
+    </message>
+    <message>
+      <source>Export Reduced AWB Model…</source>
+      <translation>导出简化 AWB 模型…</translation>
+    </message>
+    <message>
+      <source>Export Tables…</source>
+      <translation>导出表格…</translation>
+    </message>
+    <message>
+      <source>Export Excel Workbook…</source>
+      <translation>导出 Excel 工作簿…</translation>
+    </message>
+    <message>
+      <source>Export OpenDocument Spreadsheet…</source>
+      <translation>导出 OpenDocument 电子表格…</translation>
+    </message>
+    <message>
+      <source>Export Diagram SVG…</source>
+      <translation>导出图为 SVG…</translation>
+    </message>
+    <message>
+      <source>Save Bitmap</source>
+      <translation>保存位图</translation>
+    </message>
+    <message>
+      <source>Copy View</source>
+      <translation>复制视图</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>全选</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>复制</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>粘贴</translation>
+    </message>
+    <message>
+      <source>Focus</source>
+      <translation>聚焦</translation>
+    </message>
+    <message>
+      <source>Tag Colours</source>
+      <translation>标签颜色</translation>
+    </message>
+    <message>
+      <source>State Legend</source>
+      <translation>状态图例</translation>
+    </message>
+    <message>
+      <source>Annotations</source>
+      <translation>标注</translation>
+    </message>
+    <message>
+      <source>Comments</source>
+      <translation>注释</translation>
+    </message>
+    <message>
+      <source>Quick Add</source>
+      <translation>快速添加</translation>
+    </message>
+    <message>
+      <source>Run a Command…</source>
+      <translation>运行命令…</translation>
+    </message>
+    <message>
+      <source>Find and Replace…</source>
+      <translation>查找和替换…</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>创建副本</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>并联创建副本</translation>
+    </message>
+    <message>
+      <source>Array…</source>
+      <translation>阵列…</translation>
+    </message>
+    <message>
+      <source>Paste Special…</source>
+      <translation>选择性粘贴…</translation>
+    </message>
+    <message>
+      <source>Project Settings</source>
+      <translation>项目设置</translation>
+    </message>
+    <message>
+      <source>Project Health</source>
+      <translation>项目健康状况</translation>
+    </message>
+    <message>
+      <source>Issues</source>
+      <translation>问题</translation>
+    </message>
+    <message>
+      <source>Separate Streams</source>
+      <translation>分离流</translation>
+    </message>
+    <message>
+      <source>Import RBD</source>
+      <translation>导入 RBD</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <source>Auto Layout</source>
+      <translation>自动布局</translation>
+    </message>
+    <message>
+      <source>Up</source>
+      <translation>向上</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>主层级</translation>
+    </message>
+    <message>
+      <source>Collapse Selection</source>
+      <translation>折叠所选</translation>
+    </message>
+    <message>
+      <source>Delete Selected</source>
+      <translation>删除所选</translation>
+    </message>
+    <message>
+      <source>Add Block</source>
+      <translation>添加块</translation>
+    </message>
+    <message>
+      <source>Add Node</source>
+      <translation>添加节点</translation>
+    </message>
+    <message>
+      <source>Add Event</source>
+      <translation>添加事件</translation>
+    </message>
+    <message>
+      <source>Add Hierarchy</source>
+      <translation>添加层级</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>连接</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Zoom %</source>
+      <translation>缩放 %</translation>
+    </message>
+    <message>
+      <source>Actual Size (100%)</source>
+      <translation>实际大小 (100%)</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
+    </message>
+    <message>
+      <source>Selection</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>层级</translation>
+    </message>
+    <message>
+      <source>Flip Horizontal</source>
+      <translation>水平翻转</translation>
+    </message>
+    <message>
+      <source>Flip Vertical</source>
+      <translation>垂直翻转</translation>
+    </message>
+    <message>
+      <source>Text</source>
+      <translation>文本</translation>
+    </message>
+    <message>
+      <source>Rectangle</source>
+      <translation>矩形</translation>
+    </message>
+    <message>
+      <source>Ellipse</source>
+      <translation>椭圆</translation>
+    </message>
+    <message>
+      <source>Arrow</source>
+      <translation>箭头</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>图片</translation>
+    </message>
+    <message>
+      <source>Bring to Front</source>
+      <translation>置于顶层</translation>
+    </message>
+    <message>
+      <source>Bring Forward</source>
+      <translation>上移一层</translation>
+    </message>
+    <message>
+      <source>Send Backward</source>
+      <translation>下移一层</translation>
+    </message>
+    <message>
+      <source>Send to Back</source>
+      <translation>置于底层</translation>
+    </message>
+    <message>
+      <source>Export Library</source>
+      <translation>导出库</translation>
+    </message>
+    <message>
+      <source>Import Library</source>
+      <translation>导入库</translation>
+    </message>
+    <message>
+      <source>Block Defaults…</source>
+      <translation>块默认值…</translation>
+    </message>
+    <message>
+      <source>Mass Edit…</source>
+      <translation>批量编辑…</translation>
+    </message>
+    <message>
+      <source>Tags…</source>
+      <translation>标签…</translation>
+    </message>
+    <message>
+      <source>Import Table…</source>
+      <translation>导入表…</translation>
+    </message>
+    <message>
+      <source>Data Table Template…</source>
+      <translation>数据表模板…</translation>
+    </message>
+    <message>
+      <source>Phases…</source>
+      <translation>阶段…</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>运行</translation>
+    </message>
+    <message>
+      <source>Step</source>
+      <translation>单步</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>继续</translation>
+    </message>
+    <message>
+      <source>Next Time</source>
+      <translation>下一时刻</translation>
+    </message>
+    <message>
+      <source>Continue Runs</source>
+      <translation>继续后续运行</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>暂停</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>完成</translation>
+    </message>
+    <message>
+      <source>Run to time…</source>
+      <translation>运行到指定时刻…</translation>
+    </message>
+    <message>
+      <source>Terminate</source>
+      <translation>终止</translation>
+    </message>
+    <message>
+      <source>Restart</source>
+      <translation>重新开始</translation>
+    </message>
+    <message>
+      <source>Run Settings…</source>
+      <translation>运行设置…</translation>
+    </message>
+    <message>
+      <source>Trials to Precision…</source>
+      <translation>达到精度所需试验数…</translation>
+    </message>
+    <message>
+      <source>Sweep…</source>
+      <translation>扫描…</translation>
+    </message>
+    <message>
+      <source>Compare…</source>
+      <translation>比较…</translation>
+    </message>
+    <message>
+      <source>Recommend…</source>
+      <translation>推荐…</translation>
+    </message>
+    <message>
+      <source>What If…</source>
+      <translation>假设分析…</translation>
+    </message>
+    <message>
+      <source>Sensitivity…</source>
+      <translation>敏感性分析…</translation>
+    </message>
+    <message>
+      <source>Spares…</source>
+      <translation>备件…</translation>
+    </message>
+    <message>
+      <source>Maintenance…</source>
+      <translation>维修…</translation>
+    </message>
+    <message>
+      <source>Crews…</source>
+      <translation>班组…</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy…</source>
+      <translation>提取层级…</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>End Now</source>
+      <translation>立即结束</translation>
+    </message>
+    <message>
+      <source>Skip to Next Run</source>
+      <translation>跳到下一次运行</translation>
+    </message>
+    <message>
+      <source>Animate</source>
+      <translation>动画</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>更慢</translation>
+    </message>
+    <message>
+      <source>1x</source>
+      <translation>1x</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>更快</translation>
+    </message>
+    <message>
+      <source>Max</source>
+      <translation>最大</translation>
+    </message>
+    <message>
+      <source>Failure Effects</source>
+      <translation>故障影响</translation>
+    </message>
+    <message>
+      <source>Fail</source>
+      <translation>设为故障</translation>
+    </message>
+    <message>
+      <source>Repair</source>
+      <translation>修复</translation>
+    </message>
+    <message>
+      <source>Prev Phase</source>
+      <translation>上一阶段</translation>
+    </message>
+    <message>
+      <source>Next Phase</source>
+      <translation>下一阶段</translation>
+    </message>
+    <message>
+      <source>Go To Phase…</source>
+      <translation>转到阶段…</translation>
+    </message>
+    <message>
+      <source>Clear Failures</source>
+      <translation>清除故障</translation>
+    </message>
+    <message>
+      <source>Reset All</source>
+      <translation>全部重置</translation>
+    </message>
+    <message>
+      <source>Report…</source>
+      <translation>报告…</translation>
+    </message>
+    <message>
+      <source>Clear Results</source>
+      <translation>清除结果</translation>
+    </message>
+    <message>
+      <source>Save Results in File</source>
+      <translation>将结果保存到文件</translation>
+    </message>
+    <message>
+      <source>Single-Point Failures</source>
+      <translation>单点故障</translation>
+    </message>
+    <message>
+      <source>Domains…</source>
+      <translation>域…</translation>
+    </message>
+    <message>
+      <source>Analytical…</source>
+      <translation>解析…</translation>
+    </message>
+    <message>
+      <source>Weak Links</source>
+      <translation>薄弱环节</translation>
+    </message>
+    <message>
+      <source>Capacity</source>
+      <translation>容量</translation>
+    </message>
+    <message>
+      <source>Cost</source>
+      <translation>成本</translation>
+    </message>
+    <message>
+      <source>Spares</source>
+      <translation>备件</translation>
+    </message>
+    <message>
+      <source>Importance</source>
+      <translation>重要度</translation>
+    </message>
+    <message>
+      <source>Share of downtime</source>
+      <translation>停机时间占比</translation>
+    </message>
+    <message>
+      <source>Lost capacity</source>
+      <translation>容量损失</translation>
+    </message>
+    <message>
+      <source>Advisor findings</source>
+      <translation>Advisor 发现</translation>
+    </message>
+    <message>
+      <source>Spread</source>
+      <translation>分散</translation>
+    </message>
+    <message>
+      <source>Differences…</source>
+      <translation>差异…</translation>
+    </message>
+    <message>
+      <source>Show Results</source>
+      <translation>显示结果</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>浮动窗口</translation>
+    </message>
+    <message>
+      <source>Snap to Grid</source>
+      <translation>吸附到网格</translation>
+    </message>
+    <message>
+      <source>Lock Positions</source>
+      <translation>锁定位置</translation>
+    </message>
+    <message>
+      <source>Focus Event</source>
+      <translation>聚焦事件</translation>
+    </message>
+    <message>
+      <source>Data Tables</source>
+      <translation>数据表</translation>
+    </message>
+    <message>
+      <source>Undo History</source>
+      <translation>撤销历史</translation>
+    </message>
+    <message>
+      <source>Dark Theme</source>
+      <translation>深色主题</translation>
+    </message>
+    <message>
+      <source>Preferences…</source>
+      <translation>首选项…</translation>
+    </message>
+    <message>
+      <source>Model Explorer</source>
+      <translation>模型浏览器</translation>
+    </message>
+    <message>
+      <source>Inspector</source>
+      <translation>检查器</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>零件库</translation>
+    </message>
+    <message>
+      <source>Results</source>
+      <translation>结果</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>断点</translation>
+    </message>
+    <message>
+      <source>Live Log</source>
+      <translation>实时日志</translation>
+    </message>
+    <message>
+      <source>Advisor</source>
+      <translation>Advisor</translation>
+    </message>
+    <message>
+      <source>Tags</source>
+      <translation>标签</translation>
+    </message>
+    <message>
+      <source>Reset Panels</source>
+      <translation>重置面板</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Left Dock</source>
+      <translation>折叠或展开左侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Right Dock</source>
+      <translation>折叠或展开右侧停靠区</translation>
+    </message>
+    <message>
+      <source>Collapse or Expand the Bottom Dock</source>
+      <translation>折叠或展开底部停靠区</translation>
+    </message>
+    <message>
+      <source>User Guide</source>
+      <translation>用户指南</translation>
+    </message>
+    <message>
+      <source>Reference Manual</source>
+      <translation>参考手册</translation>
+    </message>
+    <message>
+      <source>AI Assistant</source>
+      <translation>AI 助手</translation>
+    </message>
+    <message>
+      <source>Formulas</source>
+      <translation>公式</translation>
+    </message>
+    <message>
+      <source>PDF Manual</source>
+      <translation>PDF 手册</translation>
+    </message>
+    <message>
+      <source>Keyboard Shortcuts</source>
+      <translation>键盘快捷键</translation>
+    </message>
+    <message>
+      <source>About</source>
+      <translation>关于</translation>
+    </message>
+    <message>
+      <source>Report Issue</source>
+      <translation>报告问题</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>撤销</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>重做</translation>
+    </message>
     <message>
       <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
       <translation>RAPTOR Studio 遇到意外错误 {details}。模型可能未保存。详细信息已写入 {log}；请考虑另存为新文件。</translation>
@@ -1709,10 +2373,6 @@
       <translation>忽略原因：{reason}</translation>
     </message>
     <message>
-      <source>Advisor</source>
-      <translation>Advisor</translation>
-    </message>
-    <message>
       <source>That finding is about a setting, not an element on the diagram</source>
       <translation>该发现项针对的是某项设置，而不是图上的元素</translation>
     </message>
@@ -1729,28 +2389,12 @@
       <translation>此结果基于按下“运行”时取得的模型副本。可以继续编辑；现在所做的更改不在此结果中。</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>运行</translation>
-    </message>
-    <message>
-      <source>Stop</source>
-      <translation>停止</translation>
-    </message>
-    <message>
       <source>Write the selected change into the model (one undo step)</source>
       <translation>将选定的更改写入模型（一步撤销）</translation>
     </message>
     <message>
-      <source>Copy</source>
-      <translation>复制</translation>
-    </message>
-    <message>
       <source>Copy the results as text</source>
       <translation>以文本形式复制结果</translation>
-    </message>
-    <message>
-      <source>Close</source>
-      <translation>关闭</translation>
     </message>
     <message>
       <source>Open a model first.</source>
@@ -1911,10 +2555,6 @@
     <message>
       <source>Leave out PM: no PM downtime and no age renewal.</source>
       <translation>不计 PM：不考虑 PM 停机时间，也不重置役龄。</translation>
-    </message>
-    <message>
-      <source>Spares</source>
-      <translation>备件</translation>
     </message>
     <message>
       <source>Assume a replacement part is always available at once.</source>
@@ -2193,10 +2833,6 @@
       <translation>正在停止 — 已完成的运行将保留…</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>暂停</translation>
-    </message>
-    <message>
       <source>Batch ended — its runs were not kept</source>
       <translation>批次已结束 — 其运行未保留</translation>
     </message>
@@ -2317,10 +2953,6 @@
       <translation>文件</translation>
     </message>
     <message>
-      <source>New</source>
-      <translation>新建</translation>
-    </message>
-    <message>
       <source>Recent</source>
       <translation>最近</translation>
     </message>
@@ -2417,10 +3049,6 @@
       <translation>最近文件</translation>
     </message>
     <message>
-      <source>Open</source>
-      <translation>打开</translation>
-    </message>
-    <message>
       <source>Copy file path</source>
       <translation>复制文件路径</translation>
     </message>
@@ -2475,10 +3103,6 @@
     <message>
       <source>What to change: type part of a name to find it</source>
       <translation>要更改的内容：输入名称的一部分即可查找</translation>
-    </message>
-    <message>
-      <source>Export…</source>
-      <translation>导出…</translation>
     </message>
     <message>
       <source>Write the table as shown, as CSV or XLSX</source>
@@ -2655,10 +3279,6 @@
     <message>
       <source>Preview this condition at the current paused position</source>
       <translation>在当前暂停位置预览此条件</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1 does the same)</source>
-      <translation>打开表达式帮助（F1 同样有效）</translation>
     </message>
     <message>
       <source>Pause the run</source>
@@ -2891,10 +3511,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Current phase is:</source>
       <translation>当前阶段为：</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>层级</translation>
     </message>
     <message>
       <source>Hierarchy failed count:</source>
@@ -3461,10 +4077,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>连接故障</translation>
     </message>
     <message>
-      <source>Breakpoints</source>
-      <translation>断点</translation>
-    </message>
-    <message>
       <source>Breakpoint rules need attention</source>
       <translation>断点规则需要处理</translation>
     </message>
@@ -3635,10 +4247,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>New group…</source>
       <translation>新建组…</translation>
-    </message>
-    <message>
-      <source>Duplicate</source>
-      <translation>创建副本</translation>
     </message>
     <message>
       <source>Export breakpoints…</source>
@@ -4117,10 +4725,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>播放或暂停逐次运行动画</translation>
     </message>
     <message>
-      <source>Step</source>
-      <translation>单步</translation>
-    </message>
-    <message>
       <source>Show the next run</source>
       <translation>显示下一次运行</translation>
     </message>
@@ -4167,10 +4771,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Gather the tail into one "N others" row or cell: keep the top 10 or 20, keep a quartile, or take the smallest items until they are the last 5 % of the total. On screen and in what you save; the caption names the folded items</source>
       <translation>将尾部合并为一个“N 个其他项”行或单元格：保留前 10 或 20 项、保留一个四分位，或取最小的项，直到它们仅占总量的最后 5%。屏幕显示和保存内容均如此；标题会注明被合并的项</translation>
-    </message>
-    <message>
-      <source>Animate</source>
-      <translation>动画</translation>
     </message>
     <message>
       <source>Animate this chart</source>
@@ -4407,10 +5007,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Save the currently visible table (the model's own INPUT data — Blocks/Costs/Nodes/Events/Spare Pools/Resources/Triggers/Phases) as a .csv — this grid had no export path before</source>
       <translation>将当前可见的表（模型自身的输入数据 — 块/成本/节点/事件/备件池/资源/触发器/阶段）保存为 .csv</translation>
-    </message>
-    <message>
-      <source>Export Tables…</source>
-      <translation>导出表格…</translation>
     </message>
     <message>
       <source>Write all the model's tables (and a run's results) as CSV, text or one spreadsheet with a tab per table</source>
@@ -4701,22 +5297,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>可靠性框图：模型浏览器和数据表以文本形式列出其元素、连接和值</translation>
     </message>
     <message>
-      <source>Paste Here (at pointer)</source>
-      <translation>粘贴到此处（指针位置）</translation>
-    </message>
-    <message>
-      <source>Select All</source>
-      <translation>全选</translation>
-    </message>
-    <message>
-      <source>Snap to Grid</source>
-      <translation>吸附到网格</translation>
-    </message>
-    <message>
-      <source>Fit All</source>
-      <translation>全部适应</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>未打开模型。</translation>
     </message>
@@ -4743,10 +5323,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>units: %1</source>
       <translation>单位：%1</translation>
-    </message>
-    <message>
-      <source>New hierarchy…</source>
-      <translation>新建层级…</translation>
     </message>
     <message>
       <source>Add Image</source>
@@ -4801,96 +5377,124 @@ A logpoint shows Logged/Matched.</source>
       <translation>拖动可调整此连接的路径</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel…</source>
-      <translation>并联创建副本…</translation>
+      <source>Order</source>
+      <translation>顺序</translation>
     </message>
     <message>
-      <source>Array…</source>
-      <translation>阵列…</translation>
-    </message>
-    <message>
-      <source>Paste Special…</source>
-      <translation>选择性粘贴…</translation>
-    </message>
-    <message>
-      <source>Paste Tags (add)</source>
-      <translation>粘贴标签（添加）</translation>
-    </message>
-    <message>
-      <source>Paste Comment</source>
-      <translation>粘贴注释</translation>
-    </message>
-    <message>
-      <source>Paste Failure and Repair</source>
-      <translation>粘贴故障和修复</translation>
-    </message>
-    <message>
-      <source>Delete routing point</source>
-      <translation>删除路由点</translation>
-    </message>
-    <message>
-      <source>Horizontally</source>
-      <translation>水平</translation>
-    </message>
-    <message>
-      <source>Vertically</source>
-      <translation>垂直</translation>
+      <source>Move to</source>
+      <translation>移动到</translation>
     </message>
     <message>
       <source>Remove Links</source>
       <translation>移除连接</translation>
     </message>
     <message>
-      <source>Tags…</source>
-      <translation>标签…</translation>
+      <source>it has no links</source>
+      <translation>没有连接</translation>
+    </message>
+    <message>
+      <source>Delete the links and keep the elements</source>
+      <translation>删除连接并保留元素</translation>
+    </message>
+    <message>
+      <source>Duplicate Special</source>
+      <translation>选择性复制</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel…</source>
+      <translation>并联创建副本…</translation>
+    </message>
+    <message>
+      <source>select one block</source>
+      <translation>请选择一个模块</translation>
+    </message>
+    <message>
+      <source>Paste Special</source>
+      <translation>选择性粘贴</translation>
+    </message>
+    <message>
+      <source>copy an element first</source>
+      <translation>请先复制一个元素</translation>
+    </message>
+    <message>
+      <source>Convert Comment to Annotation</source>
+      <translation>将备注转换为注释</translation>
+    </message>
+    <message>
+      <source>this element has no comment</source>
+      <translation>此元素没有备注</translation>
     </message>
     <message>
       <source>Tag the selected elements</source>
       <translation>为所选元素添加标签</translation>
     </message>
     <message>
-      <source>Move to parent level</source>
-      <translation>移到父级</translation>
-    </message>
-    <message>
-      <source>Tag this element</source>
-      <translation>为此元素添加标签</translation>
-    </message>
-    <message>
-      <source>Properties</source>
-      <translation>属性</translation>
-    </message>
-    <message>
-      <source>Focus on Dependency</source>
-      <translation>聚焦依赖关系</translation>
-    </message>
-    <message>
-      <source>Convert comment to annotation</source>
-      <translation>将注释转换为标注</translation>
-    </message>
-    <message>
-      <source>Cut hierarchy</source>
-      <translation>剪切层级</translation>
-    </message>
-    <message>
-      <source>Copy hierarchy</source>
-      <translation>复制层级</translation>
-    </message>
-    <message>
-      <source>Dissolve hierarchy (keep contents)</source>
-      <translation>解散层级（保留内容）</translation>
-    </message>
-    <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>删除层级及其内容</translation>
+      <source>Align</source>
+      <translation>对齐</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
       <translation>颜色 &amp;&amp; 字体…</translation>
     </message>
     <message>
-      <source>Add routing point here…</source>
-      <translation>在此处添加路由点…</translation>
+      <source>Show its style in the Inspector</source>
+      <translation>在检查器中显示其样式</translation>
+    </message>
+    <message>
+      <source>copy an element or an annotation first</source>
+      <translation>请先复制一个元素或注释</translation>
+    </message>
+    <message>
+      <source>Paste at the pointer</source>
+      <translation>在指针处粘贴</translation>
+    </message>
+    <message>
+      <source>Fit All</source>
+      <translation>全部适应</translation>
+    </message>
+    <message>
+      <source>New Hierarchy…</source>
+      <translation>新建层次…</translation>
+    </message>
+    <message>
+      <source>Delete Routing Point</source>
+      <translation>删除路径点</translation>
+    </message>
+    <message>
+      <source>Parent Level</source>
+      <translation>上一级</translation>
+    </message>
+    <message>
+      <source>Open Hierarchy</source>
+      <translation>打开层次</translation>
+    </message>
+    <message>
+      <source>Properties</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <source>Show it in the Inspector</source>
+      <translation>在检查器中显示</translation>
+    </message>
+    <message>
+      <source>Focus on Dependency</source>
+      <translation>聚焦依赖关系</translation>
+    </message>
+    <message>
+      <source>Dissolve Hierarchy (keep contents)</source>
+      <translation>解散层次（保留内容）</translation>
+    </message>
+    <message>
+      <source>select three or more items</source>
+      <translation>请选择三个或更多项</translation>
+    </message>
+    <message>
+      <source>Add Routing Point</source>
+      <translation>添加路径点</translation>
+    </message>
+    <message>
+      <source>Add a bend that you can drag</source>
+      <translation>添加一个可拖动的折点</translation>
     </message>
     <message>
       <source>Edit Text…</source>
@@ -4909,20 +5513,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>保留元素的数据；只有运行和研究才会看到更改，且每个结果都会注明这一点。</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>并联创建副本</translation>
-    </message>
-    <message>
-      <source>Collapse Selection</source>
-      <translation>折叠所选</translation>
-    </message>
-    <message>
       <source>Help</source>
       <translation>帮助</translation>
     </message>
     <message>
-      <source>Open the help for this dialog (F1 does the same)</source>
-      <translation>打开此对话框的帮助（F1 相同）</translation>
+      <source>Help for this window (F1)</source>
+      <translation>此窗口的帮助 (F1)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -4955,10 +5551,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Select every template, to update all the blocks that share a name with one.</source>
       <translation>选择所有模板，以更新与其中某个模板同名的所有块。</translation>
-    </message>
-    <message>
-      <source>Add Block</source>
-      <translation>添加块</translation>
     </message>
     <message>
       <source>Add each selected template as a new block, side by side in the middle of the view.</source>
@@ -5397,10 +5989,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>确定</translation>
     </message>
     <message>
-      <source>Project Settings</source>
-      <translation>项目设置</translation>
-    </message>
-    <message>
       <source>Run settings</source>
       <translation>运行设置</translation>
     </message>
@@ -5609,16 +6197,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>只有勾选的字段才会更改，并应用于每个选定元素（编辑字段会勾选该字段）。可在本次会话中撤销。</translation>
     </message>
     <message>
-      <source>Export Library</source>
-      <translation>导出库</translation>
-    </message>
-    <message>
       <source>There are no blocks to export.</source>
       <translation>没有可导出的块。</translation>
-    </message>
-    <message>
-      <source>Import Library</source>
-      <translation>导入库</translation>
     </message>
     <message>
       <source>That library has no templates.</source>
@@ -5717,10 +6297,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>未添加任何内容。</translation>
     </message>
     <message>
-      <source>Single-Point Failures</source>
-      <translation>单点故障</translation>
-    </message>
-    <message>
       <source>Preferences saved — restart RAPTOR Studio to change language</source>
       <translation>首选项已保存——重启 RAPTOR Studio 以更改语言</translation>
     </message>
@@ -5817,12 +6393,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>重新停靠</translation>
     </message>
     <message>
-      <source>Reset Panels</source>
-      <translation>重置面板</translation>
-    </message>
-    <message>
-      <source>Float Window</source>
-      <translation>浮动窗口</translation>
+      <source>it is already there</source>
+      <translation>已在该处</translation>
     </message>
     <message>
       <source>Panels reset</source>
@@ -5875,10 +6447,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Year</source>
       <translation>年</translation>
-    </message>
-    <message>
-      <source>Lost capacity</source>
-      <translation>容量损失</translation>
     </message>
     <message>
       <source>Downtime against lost capacity</source>
@@ -6133,6 +6701,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>PNG 图像 (*.png)</translation>
     </message>
     <message>
+      <source>PDF export cancelled</source>
+      <translation>已取消导出 PDF</translation>
+    </message>
+    <message>
       <source>Export PDF Failed</source>
       <translation>导出 PDF 失败</translation>
     </message>
@@ -6175,10 +6747,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>OR</source>
       <translation>或</translation>
-    </message>
-    <message>
-      <source>Open Expression help (F1)</source>
-      <translation>打开表达式帮助（F1）</translation>
     </message>
     <message>
       <source>Builder subject</source>
@@ -6465,6 +7033,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>此描述链接到：</translation>
     </message>
     <message>
+      <source>Caused By</source>
+      <translation>起因</translation>
+    </message>
+    <message>
+      <source>use the filter of the Failure Effects panel</source>
+      <translation>请使用故障影响面板的筛选器</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>系统总体状态</translation>
     </message>
@@ -6473,28 +7049,56 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>打开故障影响视图以查看实时状态。</translation>
     </message>
     <message>
-      <source>Copy selected</source>
-      <translation>复制所选</translation>
+      <source>The phase shown. Choose another to go to it.</source>
+      <translation>当前显示的阶段。选择其他阶段即可转到该阶段。</translation>
     </message>
     <message>
-      <source>Copy the selected row(s) to the clipboard as tab-separated text</source>
-      <translation>将所选行作为制表符分隔的文本复制到剪贴板</translation>
+      <source>Filter…</source>
+      <translation>筛选…</translation>
     </message>
     <message>
-      <source>Copy all</source>
+      <source>Filter the failure effects</source>
+      <translation>筛选故障影响</translation>
+    </message>
+    <message>
+      <source>Show only the rows with this text in the name, state, hierarchy or detail</source>
+      <translation>仅显示名称、状态、层次或详细信息中含有此文本的行</translation>
+    </message>
+    <message>
+      <source>By hierarchy</source>
+      <translation>按层级</translation>
+    </message>
+    <message>
+      <source>By what happened</source>
+      <translation>按发生情况</translation>
+    </message>
+    <message>
+      <source>Group the rows by</source>
+      <translation>行分组依据</translation>
+    </message>
+    <message>
+      <source>By hierarchy: each hierarchy with its own state, then what has failed inside it. By what happened: all failures, then all effects</source>
+      <translation>按层次：每个层次及其状态，随后是其中的故障。按发生情况：先列出所有故障，再列出所有影响</translation>
+    </message>
+    <message>
+      <source>Collapse All</source>
+      <translation>全部折叠</translation>
+    </message>
+    <message>
+      <source>Expand All</source>
+      <translation>全部展开</translation>
+    </message>
+    <message>
+      <source>Copy the selected rows, for a spreadsheet</source>
+      <translation>复制所选行，用于电子表格</translation>
+    </message>
+    <message>
+      <source>Copy All</source>
       <translation>全部复制</translation>
     </message>
     <message>
-      <source>Copy the whole Failure Effects table as tab-separated text</source>
-      <translation>将整个故障影响表作为制表符分隔的文本复制</translation>
-    </message>
-    <message>
-      <source>Copy summary</source>
-      <translation>复制摘要</translation>
-    </message>
-    <message>
-      <source>Copy the complete System Status Summary text, as written to the interactive log</source>
-      <translation>复制完整的系统状态摘要文本，与写入交互日志的内容相同</translation>
+      <source>Copy every row shown, for a spreadsheet</source>
+      <translation>复制所有显示的行，用于电子表格</translation>
     </message>
     <message>
       <source>SYSTEM</source>
@@ -6509,8 +7113,12 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>影响</translation>
     </message>
     <message>
-      <source>CAPACITY</source>
-      <translation>容量</translation>
+      <source>FAILURES AND EFFECTS</source>
+      <translation>故障与影响</translation>
+    </message>
+    <message>
+      <source>Top level</source>
+      <translation>顶层</translation>
     </message>
     <message>
       <source>Category</source>
@@ -6525,12 +7133,32 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>已离开故障影响视图</translation>
     </message>
     <message>
-      <source>Open Interactive Log</source>
-      <translation>打开交互日志</translation>
+      <source>this model has no phases</source>
+      <translation>此模型没有阶段</translation>
     </message>
     <message>
-      <source>Interactive Log closed</source>
-      <translation>交互日志已关闭</translation>
+      <source>Clear the failures of this phase</source>
+      <translation>清除此阶段的故障</translation>
+    </message>
+    <message>
+      <source>Everything operating, in every phase</source>
+      <translation>所有阶段中全部正常运行</translation>
+    </message>
+    <message>
+      <source>Zoom to Selection</source>
+      <translation>缩放到所选内容</translation>
+    </message>
+    <message>
+      <source>select an element first</source>
+      <translation>请先选择一个元素</translation>
+    </message>
+    <message>
+      <source>Copied the report</source>
+      <translation>已复制报告</translation>
+    </message>
+    <message>
+      <source>Save Failure Effects Report</source>
+      <translation>保存故障影响报告</translation>
     </message>
     <message>
       <source>Failure Effects View</source>
@@ -6545,28 +7173,16 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>故障影响：请先停止运行</translation>
     </message>
     <message>
+      <source>this is the top level</source>
+      <translation>这是顶层</translation>
+    </message>
+    <message>
       <source>Failure Effects: open Failure Effects View first</source>
       <translation>故障影响：请先打开故障影响视图</translation>
     </message>
     <message>
-      <source>System Status Summary</source>
-      <translation>系统状态摘要</translation>
-    </message>
-    <message>
-      <source>Write to Log</source>
-      <translation>写入日志</translation>
-    </message>
-    <message>
-      <source>Interactive Log: open Failure Effects View first</source>
-      <translation>交互日志：请先打开故障影响视图</translation>
-    </message>
-    <message>
-      <source>Failure Effects</source>
-      <translation>故障影响</translation>
-    </message>
-    <message>
-      <source>Interactive Log</source>
-      <translation>交互日志</translation>
+      <source>Failure Effects Report</source>
+      <translation>故障影响报告</translation>
     </message>
     <message>
       <source>Model closed</source>
@@ -6925,12 +7541,12 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
-      <source>Animating at Max — Esc stops</source>
-      <translation>最大速度动画显示 — Esc 停止</translation>
+      <source>Animating at Max — Esc pauses</source>
+      <translation>最大速度动画显示 — Esc 暂停</translation>
     </message>
     <message>
-      <source>Animating at {speed} ev/s — Esc stops</source>
-      <translation>以 {speed} 事件/秒动画显示 — Esc 停止</translation>
+      <source>Animating at {speed} ev/s — Esc pauses</source>
+      <translation>以 {speed} 事件/秒动画显示 — Esc 暂停</translation>
     </message>
     <message>
       <source>Group name</source>
@@ -7105,10 +7721,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
       <translation>清除搜索</translation>
     </message>
     <message>
-      <source>Tags</source>
-      <translation>标签</translation>
-    </message>
-    <message>
       <source>No match</source>
       <translation>无匹配</translation>
     </message>
@@ -7147,10 +7759,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
     <message>
       <source>Write or change this version's description (Markdown)</source>
       <translation>编写或更改此版本的描述 (Markdown)</translation>
-    </message>
-    <message>
-      <source>Save</source>
-      <translation>保存</translation>
     </message>
     <message>
       <source>Save the description (Ctrl+Enter)</source>
@@ -7311,10 +7919,6 @@ Download the latest edition from the documentation site, or reinstall from a pac
     <message>
       <source>Label…</source>
       <translation>标记…</translation>
-    </message>
-    <message>
-      <source>Save Version Now…</source>
-      <translation>立即保存版本…</translation>
     </message>
     <message>
       <source>Delete Version…</source>
@@ -8171,6 +8775,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
+      <source>Used when standby logic is engaged for this node.</source>
+      <translation>为此节点启用待机逻辑时使用。</translation>
+    </message>
+    <message>
       <source>Locally dependent: tied to this block's own downstream node. Each time that node goes down, the Effects (%) mix decides what happens to this block: nothing, Idle, PM or Failure. Idle pauses the block, and its failure clock stops, until the node is up again.</source>
       <translation>局部依赖：与此模块自身的下游节点关联。该节点每次停机时，由“影响 (%)”的比例决定此模块的反应：无影响、空闲、PM 或故障。空闲会暂停此模块并停止其故障时钟，直到该节点恢复正常。</translation>
     </message>
@@ -8217,6 +8825,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>随模型保存的自由文本注释（零件号、数据来源等）。支持 Markdown，当注释作为画布标注显示时会渲染。在暂停或离开输入框时提交。</translation>
+    </message>
+    <message>
+      <source>Convert comment to annotation</source>
+      <translation>将注释转换为标注</translation>
     </message>
     <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
@@ -8427,10 +9039,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>列表显示的零件范围。标记为“此模型”的条目随模型保存；库文件由所有关联它的模型共享。</translation>
     </message>
     <message>
-      <source>Part Library</source>
-      <translation>零件库</translation>
-    </message>
-    <message>
       <source>Insert</source>
       <translation>插入</translation>
     </message>
@@ -8603,16 +9211,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>显示：</translation>
     </message>
     <message>
-      <source> (finished)</source>
-      <translation>（已完成）</translation>
-    </message>
-    <message>
       <source> (stepping)</source>
       <translation>（单步执行中）</translation>
     </message>
     <message>
+      <source>Live event log. Recording of the Event Log is off, so only the run in progress is listed.</source>
+      <translation>实时事件日志。事件日志记录已关闭，因此只列出正在进行的运行。</translation>
+    </message>
+    <message>
       <source>Run {number} of {total}</source>
       <translation>第 {number} 次运行，共 {total} 次</translation>
+    </message>
+    <message>
+      <source> (finished)</source>
+      <translation>（已完成）</translation>
+    </message>
+    <message>
+      <source> (running)</source>
+      <translation>（运行中）</translation>
     </message>
     <message>
       <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
@@ -8641,26 +9257,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Results cleared: the model can be edited</source>
       <translation>结果已清除：模型可以编辑</translation>
-    </message>
-    <message>
-      <source>Model Explorer</source>
-      <translation>模型浏览器</translation>
-    </message>
-    <message>
-      <source>Inspector</source>
-      <translation>检查器</translation>
-    </message>
-    <message>
-      <source>Live Log</source>
-      <translation>实时日志</translation>
-    </message>
-    <message>
-      <source>Results</source>
-      <translation>结果</translation>
-    </message>
-    <message>
-      <source>Data Tables</source>
-      <translation>数据表</translation>
     </message>
     <message>
       <source>System settings updated</source>
@@ -8739,10 +9335,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>正在处理结果…</translation>
     </message>
     <message>
-      <source>Clear Results</source>
-      <translation>清除结果</translation>
-    </message>
-    <message>
       <source>Copy an element, then select the elements to paste onto</source>
       <translation>复制一个元素，然后选择要粘贴到的元素</translation>
     </message>
@@ -8799,10 +9391,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>标签颜色已关闭</translation>
     </message>
     <message>
-      <source>That element could not be found on the canvas</source>
-      <translation>无法在画布上找到该元素</translation>
-    </message>
-    <message>
       <source>Select an annotation first — the z-order commands only apply to canvas annotations</source>
       <translation>请先选择一个标注——Z 顺序命令仅适用于画布标注</translation>
     </message>
@@ -8811,16 +9399,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>关闭前请等待导出完成</translation>
     </message>
     <message>
-      <source>Stopping Continue — pausing before close…</source>
-      <translation>正在停止“继续” — 关闭前暂停…</translation>
-    </message>
-    <message>
       <source>Simulation running</source>
       <translation>仿真正在运行</translation>
     </message>
     <message>
-      <source>An animated run is in progress. Stop it (Simulate &gt; Stop, or Esc), then close.</source>
-      <translation>动画运行正在进行。请先停止（仿真 &gt; 停止，或按 Esc），然后关闭。</translation>
+      <source>A simulation is in progress. Stop it and close? Its results so far are not kept.</source>
+      <translation>仿真正在进行。是否停止并关闭？目前的结果不会保留。</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>正在停止“继续” — 关闭前暂停…</translation>
     </message>
     <message>
       <source>A simulation is running in the background. Stop it and close? Its results so far are not kept.</source>
@@ -8887,10 +9475,6 @@ Continue?</source>
       <translation>Escape——已暂停（再次按 Esc 停止，或按“暂停/继续”恢复）</translation>
     </message>
     <message>
-      <source>Home</source>
-      <translation>主层级</translation>
-    </message>
-    <message>
       <source>Not available for the results on screen.</source>
       <translation>屏幕上的结果不支持此操作。</translation>
     </message>
@@ -8921,10 +9505,6 @@ Continue?</source>
     <message>
       <source>Most stock levels to simulate</source>
       <translation>最多仿真多少个库存水平</translation>
-    </message>
-    <message>
-      <source>Cost</source>
-      <translation>成本</translation>
     </message>
     <message>
       <source>How many sizes above the offered load to try</source>
@@ -9027,14 +9607,6 @@ Continue?</source>
       <translation>分离随机流</translation>
     </message>
     <message>
-      <source>Paste Special</source>
-      <translation>选择性粘贴</translation>
-    </message>
-    <message>
-      <source>Paste</source>
-      <translation>粘贴</translation>
-    </message>
-    <message>
       <source>Add to existing tags</source>
       <translation>添加到现有标签</translation>
     </message>
@@ -9115,6 +9687,18 @@ Continue?</source>
       <translation>触发</translation>
     </message>
     <message>
+      <source>Hide not phased</source>
+      <translation>隐藏不分阶段的元素</translation>
+    </message>
+    <message>
+      <source>Hide the elements whose Phased box is not ticked</source>
+      <translation>隐藏未勾选“分阶段”的元素</translation>
+    </message>
+    <message>
+      <source>Changed here. In {phase}: {value}</source>
+      <translation>此处有变化。在 {phase} 中:{value}</translation>
+    </message>
+    <message>
       <source>No elements to phase.</source>
       <translation>没有可分阶段的元素。</translation>
     </message>
@@ -9123,12 +9707,28 @@ Continue?</source>
       <translation>直连</translation>
     </message>
     <message>
+      <source>Show every element again. Fill Column and Reset Column change only the elements shown.</source>
+      <translation>重新显示所有元素。“填充列”和“重置列”只更改显示的元素。</translation>
+    </message>
+    <message>
+      <source>Every element here is phased</source>
+      <translation>此处的所有元素都已分阶段</translation>
+    </message>
+    <message>
+      <source>Nothing here is phased yet: tick Phased for an element first</source>
+      <translation>此处尚无分阶段的元素:请先为某个元素勾选“分阶段”</translation>
+    </message>
+    <message>
       <source>Ticked: time in this phase is mission time (for dependability and mission failures)</source>
       <translation>勾选：此阶段的时间为任务时间（用于可信性和任务故障）</translation>
     </message>
     <message>
       <source>Prior</source>
       <translation>先验</translation>
+    </message>
+    <message>
+      <source>Show not phased ({count} hidden)</source>
+      <translation>显示不分阶段的元素(已隐藏 {count} 个)</translation>
     </message>
     <message>
       <source>Invalid phase value</source>
@@ -9211,10 +9811,6 @@ Continue?</source>
       <translation>打印</translation>
     </message>
     <message>
-      <source>Sent to printer</source>
-      <translation>已发送到打印机</translation>
-    </message>
-    <message>
       <source>Run a simulation first</source>
       <translation>请先运行仿真</translation>
     </message>
@@ -9223,12 +9819,12 @@ Continue?</source>
       <translation>将大型图分块打印到这么多页上，每页都以相同的清晰比例打印，而不是将整个图缩小到一页</translation>
     </message>
     <message>
-      <source>Pages across:</source>
-      <translation>横向页数：</translation>
+      <source>Printing cancelled</source>
+      <translation>已取消打印</translation>
     </message>
     <message>
-      <source>Project Health</source>
-      <translation>项目健康状况</translation>
+      <source>Pages across:</source>
+      <translation>横向页数：</translation>
     </message>
     <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
@@ -9515,10 +10111,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>仅显示带有此标签的元素的结果（带标签的层级会计入其中的所有内容）。模型浏览器和画布显示相同的标签。</translation>
     </message>
     <message>
-      <source>Capacity</source>
-      <translation>容量</translation>
-    </message>
-    <message>
       <source>Weak Link</source>
       <translation>薄弱环节</translation>
     </message>
@@ -9545,10 +10137,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>min {low} · max {high}</source>
       <translation>最小 {low} · 最大 {high}</translation>
-    </message>
-    <message>
-      <source>Importance</source>
-      <translation>重要度</translation>
     </message>
     <message>
       <source>Failed runs only</source>
@@ -10099,10 +10687,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>最小</translation>
     </message>
     <message>
-      <source>Max</source>
-      <translation>最大</translation>
-    </message>
-    <message>
       <source>StdDev</source>
       <translation>标准差</translation>
     </message>
@@ -10255,18 +10839,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>动画速度</translation>
     </message>
     <message>
-      <source>Open Interactive Log…</source>
-      <translation>打开交互日志…</translation>
-    </message>
-    <message>
-      <source>Close Interactive Log</source>
-      <translation>关闭交互日志</translation>
-    </message>
-    <message>
-      <source>Interactive Log: write this session's system status summary to a text file</source>
-      <translation>交互日志：将本次会话的系统状态摘要写入文本文件</translation>
-    </message>
-    <message>
       <source>Link style</source>
       <translation>连接样式</translation>
     </message>
@@ -10413,6 +10985,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>This run started on one core and keeps to it.</source>
       <translation>本次运行以单核启动，并保持单核。</translation>
+    </message>
+    <message>
+      <source>this row names no element</source>
+      <translation>此行未指明元素</translation>
     </message>
     <message>
       <source>Not allowed</source>
@@ -10939,10 +11515,6 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>无效的流 — 独立 1..110，系统 A..J（对偶流以负值存储）</translation>
     </message>
     <message>
-      <source>Keyboard Shortcuts</source>
-      <translation>键盘快捷键</translation>
-    </message>
-    <message>
       <source>Good (hierarchy)</source>
       <translation>良好（层级）</translation>
     </message>
@@ -11005,8 +11577,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>在已完成的运行中，完全正常 / 降级 / 完全停机的时间平均百分比</translation>
     </message>
     <message>
+      <source>Paused — F9 resumes, Esc stops</source>
+      <translation>已暂停 — F9 继续，Esc 停止</translation>
+    </message>
+    <message>
       <source>Continuing — select Pause to pause</source>
       <translation>正在继续——选择“暂停”可暂停</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run</source>
+      <translation>运行 {run} 已完成——正在单步执行下一次运行</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>第 {run} 次运行已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>run {run} of {runs}</source>
@@ -11027,10 +11611,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Continue Failed</source>
       <translation>“继续”失败</translation>
-    </message>
-    <message>
-      <source>Animating at {speed} ev/s — Esc pauses</source>
-      <translation>以 {speed} 事件/秒动画显示 — Esc 暂停</translation>
     </message>
     <message>
       <source>Continue discarded — the model changed</source>
@@ -11061,10 +11641,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>已在 t = {time:.3f} 暂停（{run}）</translation>
     </message>
     <message>
-      <source>Next Time</source>
-      <translation>下一时刻</translation>
-    </message>
-    <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
     </message>
@@ -11087,10 +11663,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Paused — select Continue to resume</source>
       <translation>已暂停——选择“继续”以恢复</translation>
-    </message>
-    <message>
-      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
-      <translation>第 {run} 次运行已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -11597,10 +12169,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>各输入的影响显示在这里，影响最大的在最前</translation>
     </message>
     <message>
-      <source>Undo History</source>
-      <translation>撤销历史</translation>
-    </message>
-    <message>
       <source>Model history steps</source>
       <translation>模型历史步骤</translation>
     </message>
@@ -11609,16 +12177,8 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>选择一个步骤，然后按“转到步骤”将模型移动到该位置</translation>
     </message>
     <message>
-      <source>Undo</source>
-      <translation>撤销</translation>
-    </message>
-    <message>
       <source>Move the model back one step (Ctrl+Z)</source>
       <translation>将模型后退一步 (Ctrl+Z)</translation>
-    </message>
-    <message>
-      <source>Redo</source>
-      <translation>重做</translation>
     </message>
     <message>
       <source>Move the model forward one step (Ctrl+Y)</source>
@@ -11979,10 +12539,6 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>General</source>
       <translation>常规</translation>
-    </message>
-    <message>
-      <source>Repair</source>
-      <translation>修复</translation>
     </message>
     <message>
       <source>PM</source>
@@ -12641,10 +13197,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>填充</translation>
     </message>
     <message>
-      <source>Text</source>
-      <translation>文本</translation>
-    </message>
-    <message>
       <source>Font</source>
       <translation>字体</translation>
     </message>
@@ -12679,22 +13231,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Start Failed — Repair at start</source>
       <translation>启动时故障 — 从开始即修复</translation>
-    </message>
-    <message>
-      <source>Rectangle</source>
-      <translation>矩形</translation>
-    </message>
-    <message>
-      <source>Ellipse</source>
-      <translation>椭圆</translation>
-    </message>
-    <message>
-      <source>Arrow</source>
-      <translation>箭头</translation>
-    </message>
-    <message>
-      <source>Image</source>
-      <translation>图片</translation>
     </message>
     <message>
       <source>Right</source>
@@ -13157,16 +13693,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>无画布叠加</translation>
     </message>
     <message>
-      <source>Share of downtime</source>
-      <translation>停机时间占比</translation>
-    </message>
-    <message>
       <source>Weak link (own metric)</source>
       <translation>薄弱环节（自身指标）</translation>
-    </message>
-    <message>
-      <source>Advisor findings</source>
-      <translation>Advisor 发现</translation>
     </message>
     <message>
       <source>Spare Pools…</source>
@@ -14263,6 +14791,42 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1 次部件故障</translation>
     </message>
     <message>
+      <source>%1 failed block</source>
+      <translation>%1 个故障模块</translation>
+    </message>
+    <message>
+      <source>%1 failed blocks</source>
+      <translation>%1 个故障模块</translation>
+    </message>
+    <message>
+      <source>%1 induced failure</source>
+      <translation>%1 个诱发故障</translation>
+    </message>
+    <message>
+      <source>%1 induced failures</source>
+      <translation>%1 个诱发故障</translation>
+    </message>
+    <message>
+      <source>%1 failed event</source>
+      <translation>%1 个失败事件</translation>
+    </message>
+    <message>
+      <source>%1 failed events</source>
+      <translation>%1 个失败事件</translation>
+    </message>
+    <message>
+      <source>%1 down node</source>
+      <translation>%1 个停机节点</translation>
+    </message>
+    <message>
+      <source>%1 down nodes</source>
+      <translation>%1 个停机节点</translation>
+    </message>
+    <message>
+      <source>%1 lost</source>
+      <translation>损失 %1</translation>
+    </message>
+    <message>
       <source>The year charts need a model that counts time; this model counts %1.</source>
       <translation>年度图表需要以时间计量的模型；此模型以 %1 计量。</translation>
     </message>
@@ -14421,10 +14985,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>The answer</source>
       <translation>结论</translation>
-    </message>
-    <message>
-      <source>By hierarchy</source>
-      <translation>按层级</translation>
     </message>
     <message>
       <source>Over time</source>
@@ -16879,6 +17439,30 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>每%1</translation>
     </message>
     <message>
+      <source>Reading the results</source>
+      <translation>正在读取结果</translation>
+    </message>
+    <message>
+      <source>Drawing the charts</source>
+      <translation>正在绘制图表</translation>
+    </message>
+    <message>
+      <source>Drawing the diagrams</source>
+      <translation>正在绘制框图</translation>
+    </message>
+    <message>
+      <source>Reading the model</source>
+      <translation>正在读取模型</translation>
+    </message>
+    <message>
+      <source>Writing the PDF</source>
+      <translation>正在写入 PDF</translation>
+    </message>
+    <message>
+      <source>Printing the pages</source>
+      <translation>正在打印页面</translation>
+    </message>
+    <message>
       <source>weeks</source>
       <translation>周</translation>
     </message>
@@ -18681,32 +19265,16 @@ k</translation>
       <translation>保存 (Ctrl+S)</translation>
     </message>
     <message>
-      <source>Save As</source>
-      <translation>另存为</translation>
-    </message>
-    <message>
       <source>Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)</source>
       <translation>另存为新的 .rbds、.rbdz（模型 + 已保存结果）或 .rbd 文件 (Ctrl+Shift+S)</translation>
-    </message>
-    <message>
-      <source>Copy File Path</source>
-      <translation>复制文件路径</translation>
     </message>
     <message>
       <source>Copy this model's full file path to the clipboard</source>
       <translation>将此模型的完整文件路径复制到剪贴板</translation>
     </message>
     <message>
-      <source>Copy Folder Path</source>
-      <translation>复制文件夹路径</translation>
-    </message>
-    <message>
       <source>Copy the folder this model is saved in to the clipboard</source>
       <translation>将此模型所在文件夹复制到剪贴板</translation>
-    </message>
-    <message>
-      <source>Import Availability Workbench…</source>
-      <translation>导入 Availability Workbench…</translation>
     </message>
     <message>
       <source>Open an Isograph Availability Workbench 5.0 .awb project as a new RAPTOR model; the summary lists what AWB features RAPTOR cannot represent</source>
@@ -18717,16 +19285,8 @@ k</translation>
       <translation>创建新的空白模型 (Ctrl+N)</translation>
     </message>
     <message>
-      <source>Version History…</source>
-      <translation>版本历史…</translation>
-    </message>
-    <message>
       <source>Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file</source>
       <translation>浏览通过“立即保存版本”保存的版本；将某个版本作为副本打开，或将其还原到文件</translation>
-    </message>
-    <message>
-      <source>Remove Results from File…</source>
-      <translation>从文件中移除结果…</translation>
     </message>
     <message>
       <source>Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</source>
@@ -18741,10 +19301,6 @@ k</translation>
       <translation>关闭当前模型（会提示保存）；如果打开了其他模型，则关闭此窗口并切换到另一个模型</translation>
     </message>
     <message>
-      <source>Quit</source>
-      <translation>退出</translation>
-    </message>
-    <message>
       <source>Quit RAPTOR Studio (Ctrl+Q)</source>
       <translation>退出 RAPTOR Studio (Ctrl+Q)</translation>
     </message>
@@ -18757,40 +19313,20 @@ k</translation>
       <translation>保存报告、表格或图：在同一窗口中选取文件类型（PDF、Excel、OpenDocument、SVG 或 PNG）</translation>
     </message>
     <message>
-      <source>Export PDF…</source>
-      <translation>导出 PDF…</translation>
-    </message>
-    <message>
       <source>Save the printable report (diagram + results + weak link) as a PDF file</source>
       <translation>将可打印报告（图 + 结果 + 薄弱环节）保存为 PDF 文件</translation>
-    </message>
-    <message>
-      <source>Share-safe Copy…</source>
-      <translation>安全共享副本…</translation>
     </message>
     <message>
       <source>Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept</source>
       <translation>写入副本时移除元素名称、注释和选定的标注；ID、连接和数据保留</translation>
     </message>
     <message>
-      <source>Export to Availability Workbench…</source>
-      <translation>导出到 Availability Workbench…</translation>
-    </message>
-    <message>
       <source>Save this model as an Isograph Availability Workbench 5.0 .awb project; the summary lists what RAPTOR features AWB cannot represent</source>
       <translation>将此模型保存为 Isograph Availability Workbench 5.0 .awb 项目；摘要会列出 AWB 无法表示的 RAPTOR 功能</translation>
     </message>
     <message>
-      <source>Check Availability Workbench Export…</source>
-      <translation>检查 Availability Workbench 导出…</translation>
-    </message>
-    <message>
       <source>Report what an Availability Workbench export would substitute, partially map or drop, without writing a file</source>
       <translation>报告 Availability Workbench 导出会替换、部分映射或丢弃的内容，不写入文件</translation>
-    </message>
-    <message>
-      <source>Export Reduced AWB Model…</source>
-      <translation>导出简化 AWB 模型…</translation>
     </message>
     <message>
       <source>Save a matched pair: a reduced RAPTOR model and the .awb it represents, for a fair engine-to-engine comparison</source>
@@ -18801,40 +19337,20 @@ k</translation>
       <translation>选择要写入哪些表（模型的表和一次运行的结果），可写成 CSV 文件、文本，或每张表一个工作表的电子表格</translation>
     </message>
     <message>
-      <source>Export Excel Workbook…</source>
-      <translation>导出 Excel 工作簿…</translation>
-    </message>
-    <message>
       <source>Save the model's tables and the latest run's results as one Excel workbook (.xlsx), set up to read, filter and print</source>
       <translation>将模型的表和最近一次运行的结果保存为一个 Excel 工作簿 (.xlsx)，便于阅读、筛选和打印</translation>
-    </message>
-    <message>
-      <source>Export OpenDocument Spreadsheet…</source>
-      <translation>导出 OpenDocument 电子表格…</translation>
     </message>
     <message>
       <source>Save the model's tables and the latest run's results as one OpenDocument spreadsheet (.ods) for LibreOffice and other OpenDocument applications</source>
       <translation>将模型的表和最近一次运行的结果保存为一个 OpenDocument 电子表格 (.ods)，供 LibreOffice 和其他 OpenDocument 应用使用</translation>
     </message>
     <message>
-      <source>Export Diagram SVG…</source>
-      <translation>导出图为 SVG…</translation>
-    </message>
-    <message>
       <source>Save the currently displayed hierarchy level as a scalable vector (.svg) file, for editing or embedding elsewhere at any resolution</source>
       <translation>将当前显示的层级保存为可缩放矢量文件 (.svg)，以便编辑或以任意分辨率嵌入其他文档</translation>
     </message>
     <message>
-      <source>Save Bitmap</source>
-      <translation>保存位图</translation>
-    </message>
-    <message>
       <source>Save the diagram view as a PNG image</source>
       <translation>将图视图保存为 PNG 图像</translation>
-    </message>
-    <message>
-      <source>Copy View</source>
-      <translation>复制视图</translation>
     </message>
     <message>
       <source>Copy the current view to the clipboard as a high-resolution PNG</source>
@@ -18857,64 +19373,32 @@ k</translation>
       <translation>粘贴之前复制的元素，并使用新的 ID</translation>
     </message>
     <message>
-      <source>Focus</source>
-      <translation>聚焦</translation>
-    </message>
-    <message>
       <source>Dim everything except the selection (topology stays)</source>
       <translation>淡化除选中项以外的所有内容（拓扑保持不变）</translation>
-    </message>
-    <message>
-      <source>Tag Colours</source>
-      <translation>标签颜色</translation>
     </message>
     <message>
       <source>Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay. The Tags panel sets the colours</source>
       <translation>按标签着色：每个带标签元素上方显示一条色带，每个标签一种颜色（最多三种）。仅用于查看；可与任何结果叠加层同时显示。颜色在标签面板中设置</translation>
     </message>
     <message>
-      <source>State Legend</source>
-      <translation>状态图例</translation>
-    </message>
-    <message>
       <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>在调试会话、动画运行或故障影响视图为元素着色时，显示或隐藏沿画布底边从左侧开始的状态颜色图例。当图例碰到小地图时，小地图上移以避开它。</translation>
-    </message>
-    <message>
-      <source>Annotations</source>
-      <translation>标注</translation>
     </message>
     <message>
       <source>Show or hide every annotation (text, shapes, arrows) on the canvas. Hidden annotations stay in the model and are saved.</source>
       <translation>显示或隐藏画布上的所有标注（文本、形状、箭头）。隐藏的标注仍保留在模型中，并会被保存。</translation>
     </message>
     <message>
-      <source>Comments</source>
-      <translation>注释</translation>
-    </message>
-    <message>
       <source>Show or hide only the canvas notes that show an element's comment; other annotations stay.</source>
       <translation>仅显示或隐藏画布上用于显示元素注释的便签；其他标注保持不变。</translation>
-    </message>
-    <message>
-      <source>Quick Add</source>
-      <translation>快速添加</translation>
     </message>
     <message>
       <source>Repeat the selected block in series or parallel, or add a copy or a part type (Space or / on the canvas)</source>
       <translation>将选中的块串联或并联重复，或添加副本或零件类型（在画布上按空格或 /）</translation>
     </message>
     <message>
-      <source>Run a Command…</source>
-      <translation>运行命令…</translation>
-    </message>
-    <message>
       <source>Search every command by name (Ctrl+Shift+P)</source>
       <translation>按名称搜索所有命令 (Ctrl+Shift+P)</translation>
-    </message>
-    <message>
-      <source>Find and Replace…</source>
-      <translation>查找和替换…</translation>
     </message>
     <message>
       <source>Find and replace in the Data Tables grid (Ctrl+H there)</source>
@@ -18945,48 +19429,24 @@ k</translation>
       <translation>项目统计信息和整理问题：未命名元素、重复名称、未使用的池以及验证发现</translation>
     </message>
     <message>
-      <source>Issues</source>
-      <translation>问题</translation>
-    </message>
-    <message>
       <source>What stops the model running, and warnings that do not: a tick when it can run, a red cross when it cannot (F7)</source>
       <translation>阻止模型运行的问题以及不妨碍运行的警告：可以运行时显示对勾，不能运行时显示红叉 (F7)</translation>
-    </message>
-    <message>
-      <source>Separate Streams</source>
-      <translation>分离流</translation>
     </message>
     <message>
       <source>Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. Blocks after the 49th use the common stream. Results change, and Raptor 7 gives the same new ones from the saved model. To try it without editing the model, use the Run panel's Streams option. Undoable</source>
       <translation>为每个共享随机流的块分配独立的故障流和修复流，并保存在模型中，这样更改一个块不会改变其他块的抽样。对于含层级的模型，勾选“在所有层级中”可一次处理所有层级。第 49 个之后的块使用公共流。结果会改变，而 Raptor 7 使用保存的模型会得到相同的新结果。若想在不修改模型的情况下试用，请使用运行面板的“流”选项。可撤销</translation>
     </message>
     <message>
-      <source>Import RBD</source>
-      <translation>导入 RBD</translation>
-    </message>
-    <message>
       <source>Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out</source>
       <translation>将现有模型文件合并为一个层级：其 Start/End 标记成为新层级的入口/出口标记</translation>
-    </message>
-    <message>
-      <source>Select</source>
-      <translation>选择</translation>
     </message>
     <message>
       <source>Select tool (Q, Ctrl+1)</source>
       <translation>选择工具 (Q, Ctrl+1)</translation>
     </message>
     <message>
-      <source>Auto Layout</source>
-      <translation>自动布局</translation>
-    </message>
-    <message>
       <source>Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)</source>
       <translation>按图的流向重新排列当前层级。方向和换列设置在“布局”组中。(Ctrl+L)</translation>
-    </message>
-    <message>
-      <source>Up</source>
-      <translation>向上</translation>
     </message>
     <message>
       <source>Ascend one hierarchy level (or double-click an Out marker)</source>
@@ -19001,10 +19461,6 @@ k</translation>
       <translation>将选中的元素移入一个新建层级；边界连接会重新接到层级椭圆上</translation>
     </message>
     <message>
-      <source>Delete Selected</source>
-      <translation>删除所选</translation>
-    </message>
-    <message>
       <source>Delete selected blocks/nodes (Del)</source>
       <translation>删除选中的块/节点 (Del)</translation>
     </message>
@@ -19013,80 +19469,40 @@ k</translation>
       <translation>单击画布放置新块。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
     </message>
     <message>
-      <source>Add Node</source>
-      <translation>添加节点</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new Regular node, or click a link to insert it in series</source>
       <translation>单击画布放置新的常规节点，或单击连接将其串联插入</translation>
-    </message>
-    <message>
-      <source>Add Event</source>
-      <translation>添加事件</translation>
     </message>
     <message>
       <source>Click the canvas to place a new Bernoulli event (P=0.5 — edit it in the Inspector or Data Tables). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>单击画布放置新的伯努利事件（P=0.5 — 可在检查器或数据表中编辑）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
     </message>
     <message>
-      <source>Add Hierarchy</source>
-      <translation>添加层级</translation>
-    </message>
-    <message>
       <source>Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel</source>
       <translation>单击画布放置新层级（含入口/出口标记）。单击连接可将其串联插入，或单击块、事件或层级将其并联添加</translation>
-    </message>
-    <message>
-      <source>Connect</source>
-      <translation>连接</translation>
     </message>
     <message>
       <source>Click the source element, then the target</source>
       <translation>单击源元素，然后单击目标</translation>
     </message>
     <message>
-      <source>Fit</source>
-      <translation>适应</translation>
-    </message>
-    <message>
       <source>Fit all: fit the whole diagram to the window (Ctrl+0)</source>
       <translation>全部适应：将整张图适应到窗口 (Ctrl+0)</translation>
-    </message>
-    <message>
-      <source>Zoom %</source>
-      <translation>缩放 %</translation>
     </message>
     <message>
       <source>Zoom percent: set an exact zoom percentage</source>
       <translation>缩放百分比：设置精确的缩放比例</translation>
     </message>
     <message>
-      <source>Actual Size (100%)</source>
-      <translation>实际大小 (100%)</translation>
-    </message>
-    <message>
       <source>Actual size: draw the model at 100% zoom</source>
       <translation>实际大小：以 100% 缩放显示模型</translation>
-    </message>
-    <message>
-      <source>Zoom In</source>
-      <translation>放大</translation>
     </message>
     <message>
       <source>Zoom into the diagram (Ctrl+= or Ctrl+wheel)</source>
       <translation>放大图 (Ctrl+= 或 Ctrl+滚轮)</translation>
     </message>
     <message>
-      <source>Zoom Out</source>
-      <translation>缩小</translation>
-    </message>
-    <message>
       <source>Zoom out of the diagram (Ctrl+- or Ctrl+wheel)</source>
       <translation>缩小图 (Ctrl+- 或 Ctrl+滚轮)</translation>
-    </message>
-    <message>
-      <source>Selection</source>
-      <translation>选择</translation>
     </message>
     <message>
       <source>Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)</source>
@@ -19097,16 +19513,8 @@ k</translation>
       <translation>缩放到层级：进入选中的层级椭圆（类似于双击它）</translation>
     </message>
     <message>
-      <source>Flip Horizontal</source>
-      <translation>水平翻转</translation>
-    </message>
-    <message>
       <source>Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
       <translation>以所选范围的中线为轴左右镜像选中的项目（选择 2 个以上）。形状大小不变，仅位置镜像。</translation>
-    </message>
-    <message>
-      <source>Flip Vertical</source>
-      <translation>垂直翻转</translation>
     </message>
     <message>
       <source>Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect.</source>
@@ -19133,32 +19541,16 @@ k</translation>
       <translation>添加图片（PNG、JPEG、SVG、GIF、WebP、BMP 或 TIFF）。也可以将文件拖放到画布上或粘贴图片</translation>
     </message>
     <message>
-      <source>Bring to Front</source>
-      <translation>置于顶层</translation>
-    </message>
-    <message>
       <source>Place the selected annotations in front of every diagram element (Ctrl+Shift+])</source>
       <translation>将选中的标注置于所有图元素之前 (Ctrl+Shift+])</translation>
-    </message>
-    <message>
-      <source>Bring Forward</source>
-      <translation>上移一层</translation>
     </message>
     <message>
       <source>Move the selected annotations one step up the stack (Ctrl+])</source>
       <translation>将选中的标注在堆叠中上移一层 (Ctrl+])</translation>
     </message>
     <message>
-      <source>Send Backward</source>
-      <translation>下移一层</translation>
-    </message>
-    <message>
       <source>Move the selected annotations one step down the stack (Ctrl+[)</source>
       <translation>将选中的标注在堆叠中下移一层 (Ctrl+[)</translation>
-    </message>
-    <message>
-      <source>Send to Back</source>
-      <translation>置于底层</translation>
     </message>
     <message>
       <source>Place the selected annotations behind every diagram element (links and hierarchy ovals included) (Ctrl+Shift+[)</source>
@@ -19173,16 +19565,8 @@ k</translation>
       <translation>从库文件添加块模板，或更新同名块的故障/修复数据</translation>
     </message>
     <message>
-      <source>Block Defaults…</source>
-      <translation>块默认值…</translation>
-    </message>
-    <message>
       <source>Set the failure and repair distributions and sparing a NEW block starts with</source>
       <translation>设置新建块默认使用的故障和修复分布以及备件配置</translation>
-    </message>
-    <message>
-      <source>Mass Edit…</source>
-      <translation>批量编辑…</translation>
     </message>
     <message>
       <source>Apply a failure/repair distribution to all selected elements at once (select 2+ elements)</source>
@@ -19193,16 +19577,8 @@ k</translation>
       <translation>部件标签 — 可跨层级显示在元素上的彩色标签。在画布旁打开“标签”面板；可用标签筛选模型浏览器或图表。标签绝不会改变仿真</translation>
     </message>
     <message>
-      <source>Import Table…</source>
-      <translation>导入表…</translation>
-    </message>
-    <message>
       <source>Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value</source>
       <translation>从 Excel (.xlsx) 或 OpenDocument (.ods) 工作表导入故障/修复参数、PM 设置或库存。先验证数值，再作为一个撤销步骤应用；公式单元格使用工作簿的计算值</translation>
-    </message>
-    <message>
-      <source>Data Table Template…</source>
-      <translation>数据表模板…</translation>
     </message>
     <message>
       <source>Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back</source>
@@ -19221,10 +19597,6 @@ k</translation>
       <translation>推进一个调度条目（F6）——一批同时发生的事件；观察状态变化</translation>
     </message>
     <message>
-      <source>Continue</source>
-      <translation>继续</translation>
-    </message>
-    <message>
       <source>Continue until an enabled breakpoint fires (or the run ends). With Animate on, at the speed set in Simulate ▸ Speed; with it off, at full speed</source>
       <translation>继续，直到启用的断点触发（或运行结束）。“动画”开启时，按“仿真 ▸ 速度”中设置的速度进行；关闭时全速进行</translation>
     </message>
@@ -19233,60 +19605,32 @@ k</translation>
       <translation>前进到下一个仿真时刻，并单击一次完成该时刻的所有事件 (Shift+F6)</translation>
     </message>
     <message>
-      <source>Continue Runs</source>
-      <translation>继续后续运行</translation>
-    </message>
-    <message>
       <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends), at the same speed as Continue. Continue stops at the end of this run</source>
       <translation>在本次运行及之后所有运行中以与“继续”相同的速度继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
     </message>
     <message>
-      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
-      <translation>在当前事件之后暂停正在进行的“继续”；“继续”从该处恢复（Esc）</translation>
-    </message>
-    <message>
-      <source>Finish</source>
-      <translation>完成</translation>
+      <source>Pause a running Continue, or an animated run, after the current event (Esc)</source>
+      <translation>在当前事件之后暂停正在进行的“继续”或动画运行 (Esc)</translation>
     </message>
     <message>
       <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
       <translation>以全速完成单步运行及批次中所有剩余运行，然后像普通运行后一样显示结果（F8）。从此刻起断点和日志点关闭：不会再停止运行</translation>
     </message>
     <message>
-      <source>Run to time…</source>
-      <translation>运行到指定时刻…</translation>
-    </message>
-    <message>
       <source>Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)</source>
       <translation>前进直到达到单步设置（调试选项卡）中设定的仿真时间（或运行结束）</translation>
-    </message>
-    <message>
-      <source>Terminate</source>
-      <translation>终止</translation>
     </message>
     <message>
       <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
       <translation>提前终止：在当前仿真时间结束单步运行——保留部分结果（Shift+F5）。在“继续”期间先暂停；在“完成”期间保留已完成的运行</translation>
     </message>
     <message>
-      <source>Restart</source>
-      <translation>重新开始</translation>
-    </message>
-    <message>
       <source>Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5)</source>
       <translation>重新开始：放弃此单步运行并开始新的运行 — 所有状态重置为初始值 (Ctrl+Shift+F5)</translation>
     </message>
     <message>
-      <source>Run Settings…</source>
-      <translation>运行设置…</translation>
-    </message>
-    <message>
       <source>Open the Run panel — the single editor for trials, termination, analyses and recording</source>
       <translation>打开运行面板 — 试验、终止、分析和记录的统一编辑器</translation>
-    </message>
-    <message>
-      <source>Trials to Precision…</source>
-      <translation>达到精度所需试验数…</translation>
     </message>
     <message>
       <source>How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run.</source>
@@ -19303,10 +19647,6 @@ k</translation>
     <message>
       <source>Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.</source>
       <translation>找出造成停机时间最多的块，为每个块提出一项更改建议（更快的修复、多一个备件、多一个班组等），并通过配对运行针对此模型测试每项更改：更改内容、可量化的收益及其成本。在副本上运行；“应用”会将更改作为一个撤销步骤写入。</translation>
-    </message>
-    <message>
-      <source>What If…</source>
-      <translation>假设分析…</translation>
     </message>
     <message>
       <source>Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.</source>
@@ -19329,10 +19669,6 @@ k</translation>
       <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
     </message>
     <message>
-      <source>Extract Hierarchy…</source>
-      <translation>提取层级…</translation>
-    </message>
-    <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
       <translation>将选中的层级保存为独立模型（其输入始终可用），并打开它以单独运行。显示跨越层级边界的内容以及每种跨越的处理方式。</translation>
     </message>
@@ -19345,16 +19681,8 @@ k</translation>
       <translation>停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话</translation>
     </message>
     <message>
-      <source>End Now</source>
-      <translation>立即结束</translation>
-    </message>
-    <message>
       <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
       <translation>立即结束该批次并丢弃其运行。“停止”会保留已完成的运行，但要等待正在进行的运行及其结果</translation>
-    </message>
-    <message>
-      <source>Skip to Next Run</source>
-      <translation>跳到下一次运行</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -19365,20 +19693,12 @@ k</translation>
       <translation>动画：一次可供观看的全新运行——在单核上，随着每个事件发生重新为图着色，并将事件日志流式传输到结果面板。“调试 ▸ 继续”也会以动画显示。关闭：全速，运行使用多个核心（“核心”框）。下次启动时仍会记住；不属于模型的一部分。</translation>
     </message>
     <message>
-      <source>Slower</source>
-      <translation>更慢</translation>
-    </message>
-    <message>
       <source>Decrease animation speed ×10</source>
       <translation>将动画速度降至十分之一</translation>
     </message>
     <message>
       <source>Reset to 1 event per second (1 ev/s)</source>
       <translation>重置为每秒 1 个事件 (1 ev/s)</translation>
-    </message>
-    <message>
-      <source>Faster</source>
-      <translation>更快</translation>
     </message>
     <message>
       <source>Increase animation speed ×10</source>
@@ -19393,10 +19713,6 @@ k</translation>
       <translation>故障影响视图：单击块使其故障或修复，观察系统发生的变化，不进行任何仿真。再次单击可退出。</translation>
     </message>
     <message>
-      <source>Fail</source>
-      <translation>设为故障</translation>
-    </message>
-    <message>
       <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
       <translation>立即使块（或事件）故障。先选择一个，或单击“设为故障”后再单击它。在故障影响视图中可用。</translation>
     </message>
@@ -19405,56 +19721,32 @@ k</translation>
       <translation>立即将故障的块（或事件）恢复为运行中。先选择一个，或单击“修复”后再单击它。在故障影响视图中可用。</translation>
     </message>
     <message>
-      <source>Prev Phase</source>
-      <translation>上一阶段</translation>
-    </message>
-    <message>
       <source>Failure Effects View: go to the previous phase (wraps to the last).</source>
       <translation>故障影响视图：转到上一阶段（从第一阶段回到最后一个阶段）。</translation>
-    </message>
-    <message>
-      <source>Next Phase</source>
-      <translation>下一阶段</translation>
     </message>
     <message>
       <source>Failure Effects View: go to the next phase (wraps to the first).</source>
       <translation>故障影响视图：转到下一阶段（从最后一个阶段回到第一阶段）。</translation>
     </message>
     <message>
-      <source>Go To Phase…</source>
-      <translation>转到阶段…</translation>
-    </message>
-    <message>
       <source>Failure Effects View: choose a phase from the list and go straight to it.</source>
       <translation>故障影响视图：从列表中选择一个阶段并直接转到该阶段。</translation>
-    </message>
-    <message>
-      <source>Clear Failures</source>
-      <translation>清除故障</translation>
     </message>
     <message>
       <source>Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle.</source>
       <translation>小橡皮擦：修复所有故障或处于 PM 的块以及所有故障事件，并停留在当前阶段。处于空闲状态的块保持空闲。</translation>
     </message>
     <message>
-      <source>Reset All</source>
-      <translation>全部重置</translation>
-    </message>
-    <message>
       <source>Large eraser: everything operating again, back to phase 1.</source>
       <translation>大橡皮擦：所有内容恢复运行，回到阶段 1。</translation>
     </message>
     <message>
-      <source>Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status</source>
-      <translation>显示故障影响：故障部件、诱发故障、停机和降级节点以及系统状态</translation>
+      <source>The failures, their effects and the system status as text, to read, copy or save. The window follows each change.</source>
+      <translation>以文本形式显示故障、其影响和系统状态，可供阅读、复制或保存。窗口会随每次更改更新。</translation>
     </message>
     <message>
       <source>Empty every results tab and return to the placeholder</source>
       <translation>清空所有结果选项卡并返回占位符</translation>
-    </message>
-    <message>
-      <source>Save Results in File</source>
-      <translation>将结果保存到文件</translation>
     </message>
     <message>
       <source>Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</source>
@@ -19471,10 +19763,6 @@ k</translation>
     <message>
       <source>Exact reliability or steady-state availability for the static subset of this model — series, parallel, k-of-n and hierarchies. No sampling, no model changes.</source>
       <translation>此模型静态子集的精确可靠性或稳态可用性 — 串联、并联、k-of-n 和层级。不采样，不更改模型。</translation>
-    </message>
-    <message>
-      <source>Weak Links</source>
-      <translation>薄弱环节</translation>
     </message>
     <message>
       <source>Colour every block, node, event and hierarchy by its post-simulation availability, dependability or reliability, against the model's G/Y and Y/R thresholds; the value is printed under each element (digits in Preferences ▸ Advanced). Enable Weak Link in the Run panel's Results to calculate group.</source>
@@ -19509,20 +19797,12 @@ k</translation>
       <translation>标记 Advisor 有话要说的每个元素：按最严重级别填充（红色错误、黄色警告、蓝色建议或备注），标注与其相关的发现数量，工具提示会列出这些发现。无需运行。</translation>
     </message>
     <message>
-      <source>Spread</source>
-      <translation>分散</translation>
-    </message>
-    <message>
       <source>Band the ACTIVE colouring by this result set's values: the best quarter Green, the worst quarter Red, the middle half Yellow. Applies to Weak Links or Cost; Capacity and Spares use fixed or flag bands. For Weak Links it sets the two thresholds.</source>
       <translation>按此结果集的值对当前着色进行分级：最好的四分之一为绿色，最差的四分之一为红色，中间一半为黄色。适用于薄弱环节或成本；容量和备件使用固定或标记分级。对于薄弱环节，会设置两个阈值。</translation>
     </message>
     <message>
       <source>What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run.</source>
       <translation>此模型与另一个模型之间的差异：与其保存的文件（你所做的更改）、任意模型或最近打开的模型——参数和接线。不运行任何内容。</translation>
-    </message>
-    <message>
-      <source>Show Results</source>
-      <translation>显示结果</translation>
     </message>
     <message>
       <source>Bring the Results panel to the front, full height (Ctrl+Shift+R)</source>
@@ -19537,16 +19817,8 @@ k</translation>
       <translation>将拖动/放置的项目对齐到网格（仅适用于新的拖放操作 — 打开的文件绝不会被重新排列）</translation>
     </message>
     <message>
-      <source>Lock Positions</source>
-      <translation>锁定位置</translation>
-    </message>
-    <message>
       <source>Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model.</source>
       <translation>固定所有内容的位置：在解锁之前，不能拖动元素、标注或连接弯折，也不能微移、对齐、翻转或自动布局。选择和编辑仍然可用。随模型保存。</translation>
-    </message>
-    <message>
-      <source>Focus Event</source>
-      <translation>聚焦事件</translation>
     </message>
     <message>
       <source>Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
@@ -19559,10 +19831,6 @@ k</translation>
     <message>
       <source>Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences</source>
       <translation>浏览模型保留的撤销步骤并跳转到其中一步 (Ctrl+Shift+H)；保留的最大数量在首选项中设置</translation>
-    </message>
-    <message>
-      <source>Dark Theme</source>
-      <translation>深色主题</translation>
     </message>
     <message>
       <source>Toggle light/dark theme</source>
@@ -19601,8 +19869,8 @@ k</translation>
       <translation>显示断点面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
     </message>
     <message>
-      <source>Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector</source>
-      <translation>显示实时日志 — 单步仿真的事件列表，以选项卡形式位于检查器旁</translation>
+      <source>Show the Live Log — the event list of a stepped or animated run, tabbed beside the Inspector</source>
+      <translation>显示实时日志——单步或动画运行的事件列表，位于检查器旁的选项卡</translation>
     </message>
     <message>
       <source>Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it</source>
@@ -19617,64 +19885,32 @@ k</translation>
       <translation>将每个面板恢复到初始位置：停靠、打开并全尺寸。已保存的布局也会被清除</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Left Dock</source>
-      <translation>折叠或展开左侧停靠区</translation>
-    </message>
-    <message>
       <source>Collapse the left dock to a strip that names its panels, or open it again</source>
       <translation>将左侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
-    </message>
-    <message>
-      <source>Collapse or Expand the Right Dock</source>
-      <translation>折叠或展开右侧停靠区</translation>
     </message>
     <message>
       <source>Collapse the right dock to a strip that names its panels, or open it again</source>
       <translation>将右侧停靠区折叠为列出其面板名称的窄条，或重新打开</translation>
     </message>
     <message>
-      <source>Collapse or Expand the Bottom Dock</source>
-      <translation>折叠或展开底部停靠区</translation>
-    </message>
-    <message>
       <source>Collapse the bottom dock to its tabs, or open it again</source>
       <translation>将底部停靠区折叠为选项卡，或重新打开</translation>
-    </message>
-    <message>
-      <source>User Guide</source>
-      <translation>用户指南</translation>
     </message>
     <message>
       <source>Open the User Guide: reliability simulation from scratch, with companion models</source>
       <translation>打开用户指南：从零开始学习可靠性仿真，并附配套模型</translation>
     </message>
     <message>
-      <source>Reference Manual</source>
-      <translation>参考手册</translation>
-    </message>
-    <message>
       <source>Open the field-by-field reference: every ribbon control, dialog setting and workflow. Tip: F1 jumps straight to the section for the focused dock or dialog</source>
       <translation>打开逐字段参考：每个功能区控件、对话框设置和工作流程。提示：按 F1 可直接跳转到当前聚焦的停靠面板或对话框对应章节</translation>
-    </message>
-    <message>
-      <source>AI Assistant</source>
-      <translation>AI 助手</translation>
     </message>
     <message>
       <source>Set up an AI assistant over MCP (Claude Code, Claude Desktop, OpenCode, ...): opens the documentation</source>
       <translation>通过 MCP 设置 AI 助手（Claude Code、Claude Desktop、OpenCode 等）：打开文档</translation>
     </message>
     <message>
-      <source>Formulas</source>
-      <translation>公式</translation>
-    </message>
-    <message>
       <source>Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page</source>
       <translation>可靠性公式快速参考 — 引擎报告的每个指标（可用性、MTBDE、MDT、可靠性、SEM）、分布表以及 RBD 模型的限制，全部集中在一页</translation>
-    </message>
-    <message>
-      <source>PDF Manual</source>
-      <translation>PDF 手册</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
@@ -19685,16 +19921,8 @@ k</translation>
       <translation>所有快捷键，一页</translation>
     </message>
     <message>
-      <source>About</source>
-      <translation>关于</translation>
-    </message>
-    <message>
       <source>About RAPTOR Studio — version, credits and licence</source>
       <translation>关于 RAPTOR Studio — 版本、致谢和许可证</translation>
-    </message>
-    <message>
-      <source>Report Issue</source>
-      <translation>报告问题</translation>
     </message>
     <message>
       <source>Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue</source>
@@ -19723,14 +19951,6 @@ k</translation>
     <message>
       <source>Annotate</source>
       <translation>标注</translation>
-    </message>
-    <message>
-      <source>Order</source>
-      <translation>顺序</translation>
-    </message>
-    <message>
-      <source>Align</source>
-      <translation>对齐</translation>
     </message>
     <message>
       <source>Reliability Data</source>
@@ -19801,6 +20021,10 @@ k</translation>
       <translation>支持</translation>
     </message>
     <message>
+      <source>this is an animated run — Resume (F9) goes on with it and Stop ends it</source>
+      <translation>这是动画运行——“继续”(F9) 使其继续，“停止”将其结束</translation>
+    </message>
+    <message>
       <source>this model has not been saved yet — use Save As</source>
       <translation>此模型尚未保存 — 请使用“另存为”</translation>
     </message>
@@ -19813,16 +20037,16 @@ k</translation>
       <translation>当前没有正在进行的运行</translation>
     </message>
     <message>
-      <source>start a stepped simulation (Debug ▸ Step) to use the Live Log</source>
-      <translation>请启动单步仿真（调试 ▸ 单步）以使用实时日志</translation>
-    </message>
-    <message>
-      <source>nothing is being stepped — press Step (Debug tab) first</source>
-      <translation>当前没有单步运行 — 请先按“单步”（“调试”选项卡）</translation>
+      <source>step a run (Debug ▸ Step), or run with Animate on, to use the Live Log</source>
+      <translation>要使用实时日志，请单步运行（调试 ▸ 单步），或打开动画后运行</translation>
     </message>
     <message>
       <source>Pause stops a Continue; nothing is continuing</source>
       <translation>“暂停”用于停止“继续”；当前没有正在继续的运行</translation>
+    </message>
+    <message>
+      <source>Nothing is continuing and no animated run is going</source>
+      <translation>当前没有正在进行的“继续”或动画运行</translation>
     </message>
     <message>
       <source>there are no results to clear — run the model first</source>
@@ -19833,12 +20057,12 @@ k</translation>
       <translation>“仿真”选项卡中的运行面板已打开</translation>
     </message>
     <message>
-      <source>Continue is already running — select Pause to pause it</source>
-      <translation>“继续”已在进行 — 选择“暂停”可将其暂停</translation>
+      <source>a run is in progress — pause it (F9) or stop it first</source>
+      <translation>运行正在进行——请先暂停 (F9) 或停止</translation>
     </message>
     <message>
-      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
-      <translation>有打开的单步会话 — 请先完成、终止或重新开始该会话</translation>
+      <source>Continue is already running — select Pause to pause it</source>
+      <translation>“继续”已在进行 — 选择“暂停”可将其暂停</translation>
     </message>
     <message>
       <source>the model has no phases</source>
@@ -19847,6 +20071,10 @@ k</translation>
     <message>
       <source>Continue is running — select Pause to pause it</source>
       <translation>“继续”正在进行 — 选择“暂停”可将其暂停</translation>
+    </message>
+    <message>
+      <source>nothing is being stepped — press Step (Debug tab) first</source>
+      <translation>当前没有单步运行 — 请先按“单步”（“调试”选项卡）</translation>
     </message>
     <message>
       <source>select at least one element first</source>
@@ -19889,12 +20117,20 @@ k</translation>
       <translation>.rbd 格式无法保存版本 — 请另存为 .rbds 或 .rbdz</translation>
     </message>
     <message>
-      <source>a run started with Animate on cannot be paused or ended at once — use Stop, which keeps the finished runs</source>
-      <translation>以“动画”开启方式启动的运行无法暂停或立即结束 — 请使用“停止”，已完成的运行会保留</translation>
+      <source>a stepped session is open — Finish, Terminate or Restart it first</source>
+      <translation>有打开的单步会话 — 请先完成、终止或重新开始该会话</translation>
     </message>
     <message>
-      <source>no run is in progress — press Run (with Animate off it runs in the background, where it can be paused)</source>
-      <translation>当前没有正在进行的运行 — 请按“运行”（关闭“动画”时在后台运行，可在后台暂停）</translation>
+      <source>a run started with Animate on cannot be ended at once — use Stop, which keeps the finished runs</source>
+      <translation>打开动画启动的运行不能立即结束——请使用“停止”，它会保留已完成的运行</translation>
+    </message>
+    <message>
+      <source>no run is in progress — press Run first</source>
+      <translation>没有正在进行的运行——请先按“运行”</translation>
+    </message>
+    <message>
+      <source>the run is ending</source>
+      <translation>运行正在结束</translation>
     </message>
     <message>
       <source>this run is on several cores, which run trials in batches, so one trial can't be skipped — use Stop, or set Cores to 1</source>
@@ -20471,6 +20707,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>备件购买成本</translation>
     </message>
     <message>
+      <source>Sweeps and comparisons</source>
+      <translation>扫描与比较</translation>
+    </message>
+    <message>
       <source>Choose a number to sweep.</source>
       <translation>请选择要扫描的数值。</translation>
     </message>
@@ -20811,10 +21051,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>1 level down</source>
       <translation>向下 1 级</translation>
-    </message>
-    <message>
-      <source>Top level</source>
-      <translation>顶层</translation>
     </message>
     <message>
       <source>Probability band</source>
@@ -21349,12 +21585,28 @@ Saved in the model; the simulation does not change.</source>
       <translation>编辑标注</translation>
     </message>
     <message>
+      <source>Edit comment</source>
+      <translation>编辑备注</translation>
+    </message>
+    <message>
+      <source>Add annotation</source>
+      <translation>添加注释</translation>
+    </message>
+    <message>
+      <source>Delete annotation</source>
+      <translation>删除标注</translation>
+    </message>
+    <message>
       <source>Duplicate elements</source>
       <translation>创建元素副本</translation>
     </message>
     <message>
       <source>Paste special</source>
       <translation>选择性粘贴</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>删除层级及其内容</translation>
     </message>
     <message>
       <source>Paste elements</source>
@@ -21401,12 +21653,96 @@ Saved in the model; the simulation does not change.</source>
       <translation>将副本链接到速率</translation>
     </message>
     <message>
+      <source>Edit block cost</source>
+      <translation>编辑模块成本</translation>
+    </message>
+    <message>
       <source>Update from library</source>
       <translation>从库更新</translation>
     </message>
     <message>
+      <source>Change random stream</source>
+      <translation>更改随机数流</translation>
+    </message>
+    <message>
+      <source>Move elements</source>
+      <translation>移动元素</translation>
+    </message>
+    <message>
+      <source>Insert element on link</source>
+      <translation>在连接上插入元素</translation>
+    </message>
+    <message>
       <source>Reset dependent elements to independent</source>
       <translation>将依赖元素重置为独立</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy</source>
+      <translation>解散层次</translation>
+    </message>
+    <message>
+      <source>Move into hierarchy</source>
+      <translation>移入层级</translation>
+    </message>
+    <message>
+      <source>Display settings</source>
+      <translation>显示设置</translation>
+    </message>
+    <message>
+      <source>Move out of hierarchy</source>
+      <translation>移出层次</translation>
+    </message>
+    <message>
+      <source>Collapse into hierarchy</source>
+      <translation>折叠为层次</translation>
+    </message>
+    <message>
+      <source>Add routing point</source>
+      <translation>添加路径点</translation>
+    </message>
+    <message>
+      <source>Remove routing point</source>
+      <translation>移除路径点</translation>
+    </message>
+    <message>
+      <source>Add row</source>
+      <translation>添加行</translation>
+    </message>
+    <message>
+      <source>Delete row</source>
+      <translation>删除行</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>左对齐</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>右对齐</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>顶端对齐</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>底端对齐</translation>
+    </message>
+    <message>
+      <source>Centre Horizontally</source>
+      <translation>水平居中</translation>
+    </message>
+    <message>
+      <source>Centre Vertically</source>
+      <translation>垂直居中</translation>
+    </message>
+    <message>
+      <source>Distribute Horizontally</source>
+      <translation>水平均匀分布</translation>
+    </message>
+    <message>
+      <source>Distribute Vertically</source>
+      <translation>垂直均匀分布</translation>
     </message>
     <message>
       <source>Growth/decay type</source>
@@ -21481,10 +21817,6 @@ Saved in the model; the simulation does not change.</source>
       <translation>此层级的输出已切断（故障影响）</translation>
     </message>
     <message>
-      <source>Move to hierarchy</source>
-      <translation>移动到层级</translation>
-    </message>
-    <message>
       <source>New hierarchy</source>
       <translation>新建层级</translation>
     </message>
@@ -21507,10 +21839,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>Delete mode: click elements to remove them; right-click or Esc to exit</source>
       <translation>删除模式：单击元素将其移除；右键单击或按 Esc 退出</translation>
-    </message>
-    <message>
-      <source>Move into hierarchy</source>
-      <translation>移入层级</translation>
     </message>
     <message>
       <source>Failure Effects only targets blocks — click a block</source>
@@ -21705,60 +22033,56 @@ Saved in the model; the simulation does not change.</source>
       <translation>未记录此连接下游对象的流量：流量在容量节点处记录。</translation>
     </message>
     <message>
-      <source>Distribute</source>
-      <translation>均匀分布</translation>
+      <source>the Start and End nodes cannot be copied or deleted</source>
+      <translation>起始节点和结束节点不能复制或删除</translation>
     </message>
     <message>
-      <source>Remove Links from selected</source>
-      <translation>移除所选元素的连接</translation>
-    </message>
-    <message>
-      <source>Delete annotation</source>
-      <translation>删除标注</translation>
-    </message>
-    <message>
-      <source>Top</source>
-      <translation>顶部</translation>
-    </message>
-    <message>
-      <source>Bottom</source>
-      <translation>底部</translation>
-    </message>
-    <message>
-      <source>Centre horizontally</source>
-      <translation>水平居中</translation>
-    </message>
-    <message>
-      <source>Centre vertically</source>
-      <translation>垂直居中</translation>
-    </message>
-    <message>
-      <source>Cannot add a routing point on that link</source>
-      <translation>无法在该连接上添加路由点</translation>
-    </message>
-    <message>
-      <source>Routing point added</source>
-      <translation>已添加路由点</translation>
-    </message>
-    <message>
-      <source>Hierarchy copied — Paste here on the canvas to duplicate</source>
-      <translation>已复制层级 — 在此画布上粘贴即可创建副本</translation>
-    </message>
-    <message>
-      <source>Hierarchy cut — Paste to recreate it</source>
-      <translation>已剪切层级 — 粘贴即可重新创建</translation>
+      <source>Delete the selection, and everything inside its hierarchies</source>
+      <translation>删除所选内容及其层次中的所有内容</translation>
     </message>
     <message>
       <source>Opening Colours &amp; Font for this annotation in the Inspector</source>
       <translation>正在检查器中打开此标注的“颜色和字体”</translation>
     </message>
     <message>
+      <source>Paste Tags (add)</source>
+      <translation>粘贴标签（添加）</translation>
+    </message>
+    <message>
+      <source>Paste Comment</source>
+      <translation>粘贴注释</translation>
+    </message>
+    <message>
+      <source>Paste Failure and Repair</source>
+      <translation>粘贴故障和修复</translation>
+    </message>
+    <message>
+      <source>Routing point added</source>
+      <translation>已添加路由点</translation>
+    </message>
+    <message>
+      <source>Cannot add a routing point on that link</source>
+      <translation>无法在该连接上添加路由点</translation>
+    </message>
+    <message>
       <source>Comment</source>
       <translation>注释</translation>
     </message>
     <message>
+      <source>it is already in front of the others</source>
+      <translation>它已在其他注释的前面</translation>
+    </message>
+    <message>
+      <source>it is already behind the others</source>
+      <translation>它已在其他注释的后面</translation>
+    </message>
+    <message>
       <source>Dependency pick cancelled — level changed</source>
       <translation>已取消选择依赖关系 — 级别已更改</translation>
+    </message>
+    <message>
+      <source>Distribute</source>
+      <translation>均匀分布</translation>
     </message>
     <message>
       <source>Nudge</source>
@@ -21969,12 +22293,24 @@ Saved in the model; the simulation does not change.</source>
       <translation>需要打开模型</translation>
     </message>
     <message>
+      <source>⇄ or the Left arrow key: move it to the left dock</source>
+      <translation>⇄ 或左箭头键:移到左侧停靠区</translation>
+    </message>
+    <message>
       <source>needs Failure Effects View</source>
       <translation>需要故障影响视图</translation>
     </message>
     <message>
+      <source>⇄ or the Right arrow key: move it to the right dock</source>
+      <translation>⇄ 或右箭头键:移到右侧停靠区</translation>
+    </message>
+    <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右互换</translation>
     </message>
     <message>
       <source>All the system's downtime, by what the time went on.</source>
@@ -22145,6 +22481,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>图另存为 PNG (*.png)</translation>
     </message>
     <message>
+      <source>RAPTOR Studio diagram</source>
+      <translation>RAPTOR Studio 图</translation>
+    </message>
+    <message>
       <source>Availability Workbench export</source>
       <translation>Availability Workbench 导出</translation>
     </message>
@@ -22155,10 +22495,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Reduced AWB model export</source>
       <translation>精简 AWB 模型导出</translation>
-    </message>
-    <message>
-      <source>RAPTOR Studio diagram</source>
-      <translation>RAPTOR Studio 图</translation>
     </message>
     <message>
       <source>Export Excel Workbook</source>
@@ -22281,18 +22617,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>降级节点</translation>
     </message>
     <message>
-      <source>Copied the table</source>
-      <translation>已复制表格</translation>
-    </message>
-    <message>
-      <source>Copied the summary</source>
-      <translation>已复制摘要</translation>
-    </message>
-    <message>
-      <source>Only shown when the developer option is enabled</source>
-      <translation>仅在启用开发者选项时显示</translation>
-    </message>
-    <message>
       <source>Failures</source>
       <translation>故障</translation>
     </message>
@@ -22301,12 +22625,24 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>影响</translation>
     </message>
     <message>
-      <source>Not analysed</source>
-      <translation>未分析</translation>
+      <source>Copied every row shown</source>
+      <translation>已复制所有显示的行</translation>
     </message>
     <message>
-      <source>Capacity analysis is off</source>
-      <translation>容量分析已关闭</translation>
+      <source>Nothing has failed</source>
+      <translation>没有任何故障</translation>
+    </message>
+    <message>
+      <source>it is not working now</source>
+      <translation>它当前未在工作</translation>
+    </message>
+    <message>
+      <source>it has not failed</source>
+      <translation>它没有发生故障</translation>
+    </message>
+    <message>
+      <source>Only shown when the developer option is enabled</source>
+      <translation>仅在启用开发者选项时显示</translation>
     </message>
     <message>
       <source>Go To Phase</source>
@@ -22321,16 +22657,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>故障影响视图 — 单击块可使其故障或恢复</translation>
     </message>
     <message>
-      <source>Display Failure Effects…</source>
-      <translation>显示故障影响…</translation>
-    </message>
-    <message>
-      <source>Refresh Phase</source>
-      <translation>刷新阶段</translation>
-    </message>
-    <message>
-      <source>Refresh All</source>
-      <translation>全部刷新</translation>
+      <source>Go to Phase</source>
+      <translation>转到阶段</translation>
     </message>
     <message>
       <source>Failures cleared</source>
@@ -22419,6 +22747,14 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Hierarchies to compare</source>
       <translation>要比较的层级</translation>
+    </message>
+    <message>
+      <source>Top</source>
+      <translation>顶部</translation>
+    </message>
+    <message>
+      <source>Bottom</source>
+      <translation>底部</translation>
     </message>
     <message>
       <source>Import data tables</source>
@@ -22857,8 +23193,8 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的模式+值）应用到整行（此元素，所有阶段）</translation>
     </message>
     <message>
-      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element)</source>
-      <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有元素）</translation>
+      <source>Stamp the PALETTE's armed mode+value (or, if none is armed, the selected cell's own) down its whole column (this phase, every element shown)</source>
+      <translation>将调色板中选定的模式+值（若未选定，则使用所选单元格自身的值）应用到整列（此阶段，所有显示的元素）</translation>
     </message>
     <message>
       <source>Pick a mode, then CLICK cells to stamp it — or RIGHT-CLICK a cell to change its type, and DOUBLE-CLICK to enter its stress/probability/k (all values are validated). Then press OK. A click also shows the row's element on the canvas.</source>
@@ -23153,6 +23489,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>原始报告（运行结束、最终结果、中间成本；较长）</translation>
     </message>
     <message>
+      <source>Sent to printer</source>
+      <translation>已发送到打印机</translation>
+    </message>
+    <message>
       <source>2 in parallel, 1 needed</source>
       <translation>2 个并联，需要 1 个</translation>
     </message>
@@ -23201,6 +23541,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>零件类型</translation>
     </message>
     <message>
+      <source>Edit rates</source>
+      <translation>编辑速率</translation>
+    </message>
+    <message>
       <source>Rates — Use a Saved Rate</source>
       <translation>速率 — 使用已保存的速率</translation>
     </message>
@@ -23215,6 +23559,10 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Replace links with their current values</source>
       <translation>用当前值替换关联</translation>
+    </message>
+    <message>
+      <source>File path</source>
+      <translation>文件路径</translation>
     </message>
     <message>
       <source>Folder path</source>
@@ -23477,10 +23825,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>更多单步</translation>
     </message>
     <message>
-      <source>Log</source>
-      <translation>日志</translation>
-    </message>
-    <message>
       <source>Go to hierarchy…</source>
       <translation>转到层级…</translation>
     </message>
@@ -23495,38 +23839,6 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
     <message>
       <source>Triggers — schedules Preventive Maintenance (PM)</source>
       <translation>触发器 — 安排预防性维修 (PM)</translation>
-    </message>
-    <message>
-      <source>Align Left</source>
-      <translation>左对齐</translation>
-    </message>
-    <message>
-      <source>Align Right</source>
-      <translation>右对齐</translation>
-    </message>
-    <message>
-      <source>Align Top</source>
-      <translation>顶端对齐</translation>
-    </message>
-    <message>
-      <source>Align Bottom</source>
-      <translation>底端对齐</translation>
-    </message>
-    <message>
-      <source>Centre Horizontally</source>
-      <translation>水平居中</translation>
-    </message>
-    <message>
-      <source>Centre Vertically</source>
-      <translation>垂直居中</translation>
-    </message>
-    <message>
-      <source>Distribute Horizontally</source>
-      <translation>水平均匀分布</translation>
-    </message>
-    <message>
-      <source>Distribute Vertically</source>
-      <translation>垂直均匀分布</translation>
     </message>
     <message>
       <source>Choose which panels the left dock shows, or collapse it to a strip</source>
@@ -25465,8 +25777,16 @@ Saved in the model; the simulation does not change.</source>
       <translation>比较：前 %1 项</translation>
     </message>
     <message>
+      <source>Axis from: %1 %</source>
+      <translation>坐标轴起点：%1 %</translation>
+    </message>
+    <message>
       <source>Target: %1 %</source>
       <translation>目标：%1 %</translation>
+    </message>
+    <message>
+      <source>Capacity target: %1 %</source>
+      <translation>容量目标：%1 %</translation>
     </message>
     <message>
       <source>%1 levels down</source>
@@ -25781,6 +26101,34 @@ Delete anyway?</source>
       <translation>已删除 %1 个标注</translation>
     </message>
     <message>
+      <source>Rename %1</source>
+      <translation>重命名 %1</translation>
+    </message>
+    <message>
+      <source>Edit %1</source>
+      <translation>编辑%1</translation>
+    </message>
+    <message>
+      <source>Change %1 distribution</source>
+      <translation>更改 %1 分布</translation>
+    </message>
+    <message>
+      <source>Add %1</source>
+      <translation>添加 %1</translation>
+    </message>
+    <message>
+      <source>Edit %1.%2</source>
+      <translation>编辑 %1.%2</translation>
+    </message>
+    <message>
+      <source>Edit system %1</source>
+      <translation>编辑系统 %1</translation>
+    </message>
+    <message>
+      <source>Set phasing (%1)</source>
+      <translation>设置阶段 (%1)</translation>
+    </message>
+    <message>
       <source>%1 LDT dist</source>
       <translation>%1 LDT 分布</translation>
     </message>
@@ -25815,10 +26163,6 @@ Delete anyway?</source>
     <message>
       <source>Moved %1 element(s) into %2</source>
       <translation>已将 %1 个元素移入 %2</translation>
-    </message>
-    <message>
-      <source>Hierarchies can nest %1 deep</source>
-      <translation>层级最多可嵌套 %1 层</translation>
     </message>
     <message>
       <source>Pictures (%1);;All files (*)</source>
@@ -26031,24 +26375,20 @@ Open the Advisor (View ▸ Panels ▸ Right) for the reasons and fixes.</source>
       <translation>流量=%1</translation>
     </message>
     <message>
-      <source>Delete %1 selected</source>
-      <translation>删除所选的 %1 个</translation>
-    </message>
-    <message>
-      <source>Delete %1</source>
-      <translation>删除 %1</translation>
-    </message>
-    <message>
       <source>Set as Default for New %1</source>
       <translation>设为新%1的默认样式</translation>
     </message>
     <message>
-      <source>Reset %1 Default to Factory</source>
-      <translation>将%1的默认样式恢复为出厂设置</translation>
+      <source>Hierarchies can nest %1 deep</source>
+      <translation>层级最多可嵌套 %1 层</translation>
     </message>
     <message>
-      <source>Delete %1 annotations</source>
-      <translation>删除 %1 个标注</translation>
+      <source>Delete the %1 selected items</source>
+      <translation>删除所选的 %1 项</translation>
+    </message>
+    <message>
+      <source>Reset %1 Default to Factory</source>
+      <translation>将%1的默认样式恢复为出厂设置</translation>
     </message>
     <message>
       <source>Opening %1…</source>
@@ -26639,12 +26979,28 @@ Click to select it on the diagram</source>
       <translation>状态：%1 · 单击可更改</translation>
     </message>
     <message>
+      <source>Due to %1 and %2 more</source>
+      <translation>由于 %1 以及另外 %2 个</translation>
+    </message>
+    <message>
+      <source>Due to %1</source>
+      <translation>由于 %1</translation>
+    </message>
+    <message>
       <source>Copied %1</source>
       <translation>已复制 %1</translation>
     </message>
     <message>
+      <source>flow %1 of %2</source>
+      <translation>流量 %1 / %2</translation>
+    </message>
+    <message>
       <source>System %1</source>
       <translation>系统 %1</translation>
+    </message>
+    <message>
+      <source>Change %1</source>
+      <translation>更改 %1</translation>
     </message>
     <message>
       <source> — Phase %1/%2 "%3"</source>
@@ -26663,12 +27019,8 @@ Click to select it on the diagram</source>
       <translation>%1已就绪 — 单击画布上的块（按 Esc 取消）</translation>
     </message>
     <message>
-      <source>Interactive Log open: %1</source>
-      <translation>交互式日志已打开：%1</translation>
-    </message>
-    <message>
-      <source>Wrote to %1</source>
-      <translation>已写入 %1</translation>
+      <source>Fail %1</source>
+      <translation>使 %1 发生故障</translation>
     </message>
     <message>
       <source>Failure Effects View could not start:
@@ -26685,9 +27037,9 @@ Click to select it on the diagram</source>
       <translation>故障影响 — %1 处于%2，因此单击不会使其失效</translation>
     </message>
     <message>
-      <source>Could not create log:
+      <source>Could not save the report:
 %1</source>
-      <translation>无法创建日志：
+      <translation>无法保存报告：
 %1</translation>
     </message>
     <message>
@@ -26831,6 +27183,18 @@ Continue?</source>
       <translation>已缩放到所选的 %1 个元素</translation>
     </message>
     <message>
+      <source>%1 not found</source>
+      <translation>未找到 %1</translation>
+    </message>
+    <message>
+      <source>The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.
+
+From a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.</source>
+      <translation>已安装的帮助中没有页面 %1。它可能是为早期版本的 RAPTOR Studio 构建的。
+
+如果使用源代码检出，请运行 `python tools/setup_help.py` 重新构建。否则，请重新安装 RAPTOR Studio。</translation>
+    </message>
+    <message>
       <source>The Help page %1 is missing from this installation.
 
 From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/) to rebuild the offline bundle. Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
@@ -26839,12 +27203,12 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
 如果使用源代码检出，请运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）以重建离线帮助。否则，请使用包含 help-site.zip 的安装包重新安装 RAPTOR Studio。</translation>
     </message>
     <message>
-      <source>%1 not found</source>
-      <translation>未找到 %1</translation>
-    </message>
-    <message>
       <source>Opened %1</source>
       <translation>已打开 %1</translation>
+    </message>
+    <message>
+      <source>%1 — RAPTOR Studio Help</source>
+      <translation>%1 — RAPTOR Studio 帮助</translation>
     </message>
     <message>
       <source>Import Data Table — %1</source>
@@ -27255,10 +27619,6 @@ Residual risk:
       <translation>模型中找不到%1“%2”</translation>
     </message>
     <message>
-      <source>Couldn't find %1 id %2 on the canvas</source>
-      <translation>画布上找不到 ID 为 %2 的%1</translation>
-    </message>
-    <message>
       <source>Run is unavailable: %1</source>
       <translation>无法运行：%1</translation>
     </message>
@@ -27563,10 +27923,6 @@ Fix it (double-click the cell) and Apply again.</source>
       <translation>%1 — 详细信息</translation>
     </message>
     <message>
-      <source>Edit %1</source>
-      <translation>编辑%1</translation>
-    </message>
-    <message>
       <source>%1 fires after a random wait (%2).</source>
       <translation>%1 在随机等待后触发 (%2)。</translation>
     </message>
@@ -27725,6 +28081,10 @@ Deleting it replaces each link with its current value; the fields keep their num
     <message>
       <source>Testing %1 of %2: %3</source>
       <translation>正在测试 %1 / %2：%3</translation>
+    </message>
+    <message>
+      <source>the PDF writer stopped (code %1)</source>
+      <translation>PDF 写入进程已停止(代码 %1)</translation>
     </message>
     <message>
       <source>%1 plot not collected — turn on Analyses ▸ %2 to record it</source>
@@ -28167,6 +28527,10 @@ Importance measures are on: %1, %2 extra batch(es), %3 total. The time until com
     <message>
       <source>%1 matches across %2 levels; the first is shown. Data ▸ Tags applies to all of them.</source>
       <translation>%2 个级别中有 %1 个匹配项；显示第一个。“数据 ▸ 标签”应用于全部匹配项。</translation>
+    </message>
+    <message>
+      <source>Couldn't find %1 id %2 on the canvas</source>
+      <translation>画布上找不到 ID 为 %2 的%1</translation>
     </message>
     <message>
       <source>%1 %2s are now named '%3'. That is allowed, but selectors, searches and reports that use the name will match all of them.</source>
@@ -29233,6 +29597,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>No panels here: drag one in by its title bar</source>
       <translation>此处没有面板：请拖动面板的标题栏到这里</translation>
+    </message>
+    <message>
+      <source>Swap left and right</source>
+      <translation>左右互换</translation>
     </message>
     <message>
       <source>in its own window</source>

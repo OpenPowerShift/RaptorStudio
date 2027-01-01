@@ -1,10 +1,20 @@
-"""The diagram canvas right-click menus (a mixin of `DiagramView`)."""
+"""The diagram canvas right-click menus (a mixin of `DiagramView`).
+
+Every menu is a `ContextMenu` with the same groups in the same order: the
+common commands, the thing itself, its place in the structure, and debugging.
+A command that could apply but does not now is greyed and says why; one that
+never could is left out. See `docs/design/ui-guidelines.md`.
+"""
 from __future__ import annotations
+from functools import partial
 from typing import TYPE_CHECKING, Any, cast
+from PySide6.QtCore import QPoint, QPointF
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import (
     QGraphicsItem,
+    QMenu,
 )
-from raptor.gui.i18n import tr
+from raptor.gui.ui.context_menu import Common, ContextMenu, icon
 from raptor.gui.ui.diagram_items import (
     _BlockItem,
     _EventItem,
@@ -20,6 +30,8 @@ from raptor.gui.ui.diagram_annotations import (
     _ANNO_TYPES,
 )
 from raptor.gui.ui.diagram_common import (
+    ALIGN_COMMANDS,
+    DISTRIBUTE_COMMANDS,
     _dep_focus_offered,
     _properties_offered,
 )
@@ -28,10 +40,42 @@ from raptor.gui.ui.diagram_common import (
 if TYPE_CHECKING:
     from raptor.gui.ui.diagram import DiagramView
 
+#: The kinds of an item, as the rest of the canvas names them, and the
+#: attribute that holds its id.
+_KINDS: tuple[tuple[Any, str, str], ...] = (
+    (_BlockItem, "block", "_block_id"),
+    (_NodeItem, "node", "_node_id"),
+    (_EventItem, "event", "_event_id"),
+    (_HierItem, "hier", "_hier_id"),
+    (_LinkItem, "link", "_link_num"),
+)
 
-def _add_breakpoints_submenu(view, menu, kind: str, element_id: int) -> None:
+def kind_and_id(item: Any) -> tuple[str, int]:
+    """(kind, id) of a canvas item, or ("", 0)."""
+    for cls, kind, attr in _KINDS:
+        if isinstance(item, cls):
+            return kind, int(getattr(item, attr, 0) or 0)
+    return "", 0
+
+
+class _At:
+    """A place on the canvas to open a menu at, when no mouse event gives
+    one: the Menu key and Shift+F10."""
+
+    def __init__(self, point: QPoint) -> None:
+        self._point = QPointF(point)
+
+    def position(self) -> QPointF:
+        return self._point
+
+    def accept(self) -> None:
+        """Nothing to accept."""
+
+
+def _add_breakpoints_submenu(view, menu: ContextMenu, kind: str,
+                             element_id: int) -> None:
     """Attach the Breakpoints ▸ submenu, falling back to a plain action."""
-    submenu = menu.addMenu("Breakpoints")
+    submenu = menu.submenu("Breakpoints", "breakpoint_icon:text")
     builder = getattr(view, "breakpoint_submenu_builder", None)
     if builder is not None:
         try:
@@ -51,488 +95,350 @@ class ContextMenuMixin:
         """Show `menu` at the pointer and return the chosen QAction (or
         None if dismissed).
 
-        Every context menu in `_show_context_menu` goes through this one
-        seam rather than calling `QMenu.exec` inline. `QMenu.exec` is an
-        overloaded, non-virtual PySide6 method that cannot be monkey-
-        patched from the outside (unlike `QDialog.exec`, which the UI
-        sweeps already stub), so a method is the only way to drive these
-        menus headlessly -- and being able to assert on the items and
-        their enabled state is the only way to keep the "disabled when
-        appropriate" contract honest.
-        """
-        from raptor.gui import i18n
-        i18n.translate_widgets(menu)
-        return menu.exec(self.viewport().mapToGlobal(
+        The one seam for every menu here: `QMenu.exec` is an overloaded,
+        non-virtual PySide6 method that cannot be monkeypatched from the
+        outside, so tests replace this, read `menu.commands()` and return
+        the action to choose."""
+        return menu.ask(self.viewport().mapToGlobal(
             event.position().toPoint()))
 
-    def _show_context_menu(self: DiagramView, event):  # type: ignore[misc]
-        from PySide6.QtWidgets import QMenu
+    def contextMenuEvent(self: DiagramView, event: QContextMenuEvent) -> None:  # type: ignore[misc]  # noqa: N802 - Qt name
+        """The Menu key or Shift+F10: the menu of the selection, or of the
+        canvas. A right-click has opened its menu on the press."""
+        if event.reason() != QContextMenuEvent.Reason.Keyboard:
+            super().contextMenuEvent(event)  # type: ignore[misc]
+            return
+        room = self.viewport().rect()
+        chosen = self._scene.selectedItems()
+        item = chosen[0] if chosen else None
+        point = (self.mapFromScene(item.sceneBoundingRect().center())
+                 if item is not None else room.center())
+        if not room.contains(point):
+            point = room.center()
+        self._show_context_menu(_At(point), item=item)
+        event.accept()
+
+    def _menu_item(self: DiagramView, scene_pos: QPointF) -> Any:  # type: ignore[misc]
+        """What a right-click at `scene_pos` is on. A hierarchy comes first,
+        then an annotation, unless it is a picture behind an element."""
+        items = self._scene.items(scene_pos)
+        elements = [it for it in items if isinstance(
+            it, (_BlockItem, _NodeItem, _EventItem, _LinkItem))]
+        oval = next((it for it in items if isinstance(it, _HierItem)), None)
+        if oval is not None:
+            return oval
+        in_front = False
+        for it in items:
+            in_front = in_front or it in elements
+            if isinstance(it, tuple(_ANNO_TYPES)) and not (
+                    in_front and getattr(it, "kind", None) == "image"):
+                return it
+        return elements[0] if elements else None
+
+    def _show_context_menu(self: DiagramView, event, *, item: Any = None) -> None:  # type: ignore[misc]
+        """The right-click menu for what is under the pointer, or `item`."""
         if getattr(self, "_fev_view_open", False):
             # Failure Effects View has its own menu on every right-click (menu 4).
             self.fev_menu_requested.emit(self.viewport().mapToGlobal(event.position().toPoint()))
             event.accept()
             return
         scene_pos = self.mapToScene(event.position().toPoint())
+        menu = ContextMenu(self)
         grip = next((it for it in self._scene.items(scene_pos)
                      if isinstance(it, _RouteGripItem)), None)
-        if grip is not None:
-            menu = QMenu(self)
-            delete_act = menu.addAction("Delete routing point")
-            chosen = self._exec_menu(menu, event)
-            if chosen is delete_act:
-                self.delete_route_grip(grip)
-            event.accept()
-            return
-        sel_count = len([it for it in self._scene.selectedItems()
-                         if it.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable])
-        align_menu = None
-        if sel_count >= 2:
-            menu = QMenu(self)
-            align_menu = menu.addMenu("Align")
-            for label, m in (("Left", "left"), ("Right", "right"),
-                             ("Top", "top"), ("Bottom", "bottom"),
-                             ("Centre horizontally", "hcenter"),
-                             ("Centre vertically", "vcenter")):
-                align_menu.addAction(label,
-                                     lambda m2=m: self.align_selected(m2))
-            dist_menu = menu.addMenu("Distribute")
-            dist_menu.addAction("Horizontally",
-                                lambda: self.distribute_selected("h"))
-            dist_menu.addAction("Vertically",
-                                lambda: self.distribute_selected("v"))
-            menu.addSeparator()
-            out_act = None
-            if self._current_parent != 0:
-                out_act = menu.addAction("Move to parent level")
-            self._hier_move_submenu(menu)
-            # Z-order only when the selection actually contains a note
-            # (see the single-element menu's own note).
-            order_acts = (self._add_order_actions(menu)
-                          if self._selected_annotation_ids() else {})
-            # The multi-selection menu short-circuits before the element
-            # menu below, so offer conversion for the element actually
-            # right-clicked here too (a multi-select must not lose it).
-            clicked_multi = None
-            for it in self._scene.items(scene_pos):
-                if isinstance(it, (_BlockItem, _NodeItem, _EventItem,
-                                   _HierItem)):
-                    clicked_multi = it
-                    break
-            comment_act0 = None
-            comment_target0 = None
-            if clicked_multi is not None:
-                if isinstance(clicked_multi, _BlockItem):
-                    kind0, oid0 = "block", int(clicked_multi._block_id)
-                elif isinstance(clicked_multi, _NodeItem):
-                    kind0, oid0 = "node", int(clicked_multi._node_id)
-                elif isinstance(clicked_multi, _EventItem):
-                    kind0, oid0 = "event", int(clicked_multi._event_id)
-                else:
-                    kind0, oid0 = "hier", int(clicked_multi._hier_id)
-                comment_target0 = (kind0, oid0)
-                comment_act0 = menu.addAction(
-                    "Convert comment to annotation")
-                comment_act0.setEnabled(self.has_convertible_comment(
-                    kind0, oid0))
-            from raptor.gui.ui.diagram_out_of_service import (
-                add_submenu, selected_targets)
-            add_submenu(self, menu, selected_targets(self))
-            _add_breakpoints_submenu(self, menu, "", 0)
-            remove_links_act0 = menu.addAction("Remove Links")
-            tags_act0 = menu.addAction("Tags…")
-            tags_act0.setToolTip(
-                "Tag the selected elements")
-            # The count includes the annotations -- the delete takes
-            # them along now, so the number has to (and `sel_count`
-            # alone misses arrows, which are not ItemIsMovable).
-            del_act = menu.addAction(
-                f"Delete {self._n_deletable_selected()} selected")
-            chosen0 = self._exec_menu(menu, event)
-            if comment_target0 is not None and comment_act0 is not None \
-                    and chosen0 is comment_act0:
-                kind0, oid0 = comment_target0
-                self.comment_to_annotation(kind0, oid0)
-            elif chosen0 is remove_links_act0:
-                self.remove_links_selected()
-            elif chosen0 is tags_act0:
-                self.tags_requested.emit()
-            elif chosen0 is del_act:
-                self.delete_selected()
-            elif chosen0 is out_act:
-                self._move_selection_to_parent()
-            else:
-                for key, act in order_acts.items():
-                    if chosen0 is act:
-                        self.set_annotation_order(key)
-                        break
-            event.accept()
-            return
+        if grip is not None and item is None:
+            menu.item("Delete Routing Point",
+                      lambda: self.delete_route_grip(grip),
+                      icon_name="delete_icon:text")
+        else:
+            self._fill_menu(menu, item or self._menu_item(scene_pos),
+                            scene_pos)
+        menu.run(self._exec_menu(menu, event))
+        event.accept()
 
-        # right-click on a hierarchy oval -> Cut/Copy subtree, Delete with
-        # contents, or dissolve the oval and keep its contents.
-        for it2 in self._scene.items(scene_pos):
-            if isinstance(it2, _HierItem):
-                hid_menu = QMenu(self)
-                cut_h = hid_menu.addAction("Cut hierarchy")
-                copy_h = hid_menu.addAction("Copy hierarchy")
-                comment_h = hid_menu.addAction(
-                    "Convert comment to annotation")
-                comment_h.setEnabled(self.has_convertible_comment(
-                    "hier", it2._hier_id))
-                hid_menu.addSeparator()
-                from raptor.gui.ui.diagram_out_of_service import add_submenu
-                add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
-                tags_h = hid_menu.addAction("Tags…")
-                _add_breakpoints_submenu(self, hid_menu, "hier",
-                                         int(it2._hier_id))
-                hid_menu.addSeparator()
-                dissolve_h = hid_menu.addAction(
-                    "Dissolve hierarchy (keep contents)")
-                hid_menu.addSeparator()
-                del_h = hid_menu.addAction("Delete hierarchy and contents")
-                chosen_h = self._exec_menu(hid_menu, event)
-                if chosen_h is copy_h:
-                    self._scene.clearSelection()
-                    it2.setSelected(True)
-                    self.copy_selection()
-                    _view_status(self, "Hierarchy copied — Paste here "
-                                 "on the canvas to duplicate")
-                elif chosen_h is cut_h:
-                    self._scene.clearSelection()
-                    it2.setSelected(True)
-                    self.copy_selection()
-                    # Cut copies the subtree, then removes it entirely.
-                    self.delete_selected()
-                    _view_status(self, "Hierarchy cut — Paste to "
-                                 "recreate it")
-                elif chosen_h is comment_h:
-                    self._scene.clearSelection()
-                    it2.setSelected(True)
-                    self.comment_to_annotation("hier", it2._hier_id)
-                elif chosen_h is tags_h:
-                    self._scene.clearSelection()
-                    it2.setSelected(True)
-                    self.tags_requested.emit()
-                elif chosen_h is del_h:
-                    self._scene.clearSelection()
-                    it2.setSelected(True)
-                    self.delete_selected()
-                elif chosen_h is dissolve_h:
-                    self._dissolve_hierarchies([it2._hier_id])
-                event.accept()
-                return
-
-        # right-click on an annotation -> the full command set for an
-        # overlay: edit, order, duplicate, delete. copy_selection()/
-        # paste() already handle annotations; this menu needs its own
-        # entries since annotations short-circuit past the block/node/
-        # event menu below.
-        #
-        # "Paste Here" is demoted BELOW Cut/Copy (and renamed to say it
-        # drops the copy on this exact spot, which is why it used to read
-        # as "paste on top of the thing I clicked"). Every item is
-        # enabled only when it would do something.
-        in_front = False        # an element in front of a (solid) picture
-        for it in self._scene.items(scene_pos):
-            in_front = in_front or isinstance(
-                it, (_BlockItem, _NodeItem, _EventItem, _LinkItem))
-            if isinstance(it, tuple(_ANNO_TYPES)) and not (
-                    in_front and getattr(it, "kind", None) == "image"):
-                anno: Any = it     # one of _ANNO_TYPES, all QGraphicsItems
-                if not anno.isSelected():
-                    self._scene.clearSelection()
-                    anno.setSelected(True)
-                mx, my = self.scene_to_model(scene_pos)
-                n_annos = len(self._selected_annotation_ids())
-                menu2 = QMenu(self)
-                # Edit the text in place rather than making the user
-                # hunt for the item's middle: this annotation is already
-                # the sole selection.
-                edit_act = None
-                if getattr(it, "kind", None) in _ANNO_TEXT_KINDS:
-                    edit_act = menu2.addAction("Edit Text…")
-                image_acts = (self.add_image_actions(menu2, anno._anno_id)
-                              if getattr(it, "kind", None) == "image" else {})
-                cut_act2 = menu2.addAction(tr("Cut", "Command"))
-                copy_act2 = menu2.addAction("Copy")
-                paste_act2 = menu2.addAction("Paste Here (at pointer)")
-                paste_act2.setEnabled(self.can_paste())
-                menu2.addSeparator()
-                # "&&" not "&": Qt reads a single ampersand in an action
-                # text as a mnemonic marker and underlines the NEXT
-                # character, so this item rendered as "Colours _Font…".
-                # Doubling it draws a literal ampersand, which is what
-                # the label says.
-                prop_act = menu2.addAction("Colours && Font…")
-                # Colours & Font really opens the panel: it emits
-                # `properties_requested` like the element menu's
-                # "Properties" does, so a closed Inspector dock is
-                # raised instead of the press doing nothing but writing
-                # a status-bar line. It no longer re-selects just `it`,
-                # which used to silently collapse a multi-selection.
-                order_acts = self._add_order_actions(menu2)
-                dup_act = menu2.addAction("Duplicate")
-                # "Style one, then place the rest": adopt THIS
-                # annotation's colours/line/font as the starting style
-                # for every future shape of its kind, so a diagram full
-                # of callouts does not need the Inspector reopened per
-                # shape. Offers the reset too, but only once a default
-                # has actually been saved for that kind.
-                kind = getattr(it, "kind", "text")
-                nouns = ANNO_KIND_NOUNS.get(kind, (kind, kind))
-                set_def_act = menu2.addAction(
-                    f"Set as Default for New {nouns[1]}")
-                clear_def_act = None
-                if self.has_annotation_style_default(kind):
-                    clear_def_act = menu2.addAction(
-                        f"Reset {nouns[1]} Default to Factory")
-                menu2.addSeparator()
-                del_act = menu2.addAction(
-                    f"Delete {n_annos} annotations" if n_annos > 1
-                    else "Delete annotation")
-                chosen2 = self._exec_menu(menu2, event)
-                if chosen2 is paste_act2:
-                    self.paste(at_model=(mx, my))
-                elif chosen2 is copy_act2:
-                    self.copy_selection()
-                elif chosen2 is cut_act2:
-                    self.cut_selection()
-                elif chosen2 in image_acts:
-                    image_acts[chosen2]()
-                elif chosen2 is edit_act:
-                    self._edit_annotation_text(it)
-                elif chosen2 is prop_act:
-                    # Raises the Inspector the same way the element
-                    # menu's "Properties" does; the status line says
-                    # where it went, so the press is never silent.
-                    _view_status(self, "Opening Colours & Font for this "
-                                 "annotation in the Inspector")
-                    self.properties_requested.emit()
-                elif chosen2 is dup_act:
-                    self._duplicate_selected_annotations()
-                elif chosen2 is set_def_act:
-                    self.set_annotation_style_default(kind, cast(Any, it).props)
-                elif chosen2 is clear_def_act:
-                    self.clear_annotation_style_default(kind)
-                elif chosen2 is del_act:
-                    self.delete_selected()
-                else:
-                    for key, act in order_acts.items():
-                        if chosen2 is act:
-                            self.set_annotation_order(key)
-                            break
-                event.accept()
-                return
-        """Right-click an element -> Delete (selection-aware: right-
-        clicking a selected item keeps the whole multi-selection)."""
-        clicked = None
-        for it in self._scene.items(scene_pos):
-            if isinstance(it, (_BlockItem, _NodeItem, _EventItem, _LinkItem)):
-                clicked = it
-                break
-        if clicked is None:
-            # Empty canvas: there was previously NO menu at all here, so
-            # right-click paste was impossible and there was nowhere to
-            # reach Select All or the Snap toggle from the mouse.
-            self._show_background_context_menu(event, scene_pos)
-            return
-        if not clicked.isSelected():
+    def _fill_menu(self: DiagramView, menu: ContextMenu, item: Any,  # type: ignore[misc]
+                   scene_pos: QPointF) -> None:
+        if item is not None and not item.isSelected():
+            # A menu acts on what it was opened on. One that is part of the
+            # selection keeps the rest of it.
             self._scene.clearSelection()
-            clicked.setSelected(True)
-        menu = QMenu(self)
-        kind = ("Link" if isinstance(clicked, _LinkItem)
-                else "Event" if isinstance(clicked, _EventItem)
-                else "Node" if isinstance(clicked, _NodeItem) else "Block")
-        n_sel = len(self._scene.selectedItems())
-        n_annos = len(self._selected_annotation_ids())
-        mx, my = self.scene_to_model(scene_pos)
-        routing_act = None
-        if isinstance(clicked, _LinkItem):
-            # Link items created by the loader always carry a real id, but
-            # a preview/partially built item may carry None; offering the
-            # action there would only fail after the user chose it.
-            if isinstance(getattr(clicked, "_link_num", None), int):
-                routing_act = menu.addAction("Add routing point here…")
-                menu.addSeparator()
-        # Cut/Copy/Paste in the conventional order, with "Paste Here"
-        # last of the three and renamed: it drops the copy on THIS exact
-        # spot, which is why the old first-positioned "Paste here" read
-        # as "paste on top of the thing I clicked".
-        copy_act = menu.addAction("Copy")
-        copy_act.setEnabled(n_sel > 0 or n_annos > 0)
-        cut_act = menu.addAction(tr("Cut", "Command"))
-        cut_act.setEnabled(n_sel > 0 or n_annos > 0)
-        paste_act = menu.addAction("Paste Here (at pointer)")
-        paste_act.setEnabled(self.can_paste())
-        dup_menu = menu.addMenu("Duplicate")
-        dup_act = dup_menu.addAction("Duplicate")
-        # Duplicate/Array only act on model elements; a selection of just
-        # annotations would otherwise leave an enabled item that does nothing.
-        can_dup = self.selected_element_count() > 0
-        dup_act.setEnabled(can_dup)
-        par_act = dup_menu.addAction("Duplicate in Parallel…")
-        par_act.setEnabled(kind == "Block" and can_dup and n_sel == 1)
-        arr_act = dup_menu.addAction("Array…")
-        arr_act.setEnabled(can_dup)
-        # Paste Special: the dialog, and the three quick ones that need
-        # no questions (tags, comment, failure and repair data).
-        special_menu = menu.addMenu("Paste Special")
-        has_special = n_sel > 0 and self.special_context() is not None
-        special_act = special_menu.addAction("Paste Special…")
-        tags_paste_act = special_menu.addAction("Paste Tags (add)")
-        comment_paste_act = special_menu.addAction("Paste Comment")
-        data_act = special_menu.addAction("Paste Failure and Repair")
-        for act in (special_act, tags_paste_act, comment_paste_act, data_act):
-            act.setEnabled(has_special)
-        # Comment -> annotation: offered for the element actually
-        # right-clicked (even in a multi-selection), enabled only when it
-        # has a comment to convert. Links have no Inspector comment box.
-        comment_act = None
-        comment_oid = None
-        if kind != "Link":
-            etype = kind.lower()
-            comment_oid = (getattr(clicked, "_block_id", None)
-                           if kind == "Block"
-                           else getattr(clicked, "_node_id", None)
-                           if kind == "Node"
-                           else getattr(clicked, "_event_id", None))
-            if comment_oid is not None:
-                comment_act = menu.addAction(
-                    "Convert comment to annotation")
-                comment_act.setEnabled(self.has_convertible_comment(
-                    etype, int(comment_oid)))
-        out_act = None
-        if self._current_parent != 0 and n_sel > 0:
-            menu.addSeparator()
-            out_act = menu.addAction("Move to parent level")
-        self._hier_move_submenu(menu)
-        if kind in ("Block", "Event"):
-            from raptor.gui.ui.diagram_out_of_service import add_submenu, selected_targets
-            add_submenu(self, menu, selected_targets(self))
-        menu.addSeparator()
-        remove_links_act = None
-        if kind != "Link":
-            label_rl = ("Remove Links from selected"
-                       if n_sel > 1 else "Remove Links")
-            remove_links_act = menu.addAction(label_rl)
-        # The z-order moves only exist when an annotation is in the
-        # selection -- a right-click on a lone block cannot send it
-        # anywhere, and four permanently dead items are worse than none.
-        order_acts = self._add_order_actions(menu) if n_annos else {}
-        # Selection-aware, and counting the ANNOTATIONS too: the delete
-        # now takes them along (see `delete_selected`), so a label that
-        # read "Delete 1 selected" for a block-plus-note selection was
-        # wrong twice over.
-        n_total = self._n_deletable_selected()
-        if n_total > 1:
-            label = f"Delete {n_total} selected"
-        elif n_annos:
-            label = "Delete annotation"
+            item.setSelected(True)
+        at = self.scene_to_model(scene_pos)
+        several = len([it for it in self._scene.selectedItems()
+                       if it.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable]) >= 2
+        if several:
+            self._fill_selection_menu(menu, item, at)
+        elif item is None:
+            self._fill_background_menu(menu, at)
+        elif isinstance(item, _LinkItem):
+            self._fill_link_menu(menu, item, at)
+        elif isinstance(item, tuple(_ANNO_TYPES)):
+            self._fill_annotation_menu(menu, item, at)
         else:
-            label = f"Delete {kind}"
-        del_action = menu.addAction(label)
-        # Properties -- only for a single Block/Node/Event: a Link has no
-        # Inspector view of its own, and "properties of N selected" is
-        # ambiguous. The item is already the sole selection by this point
-        # (`clicked.setSelected(True)` above), which already populated
-        # the Inspector's content -- `properties_requested` only needs to
-        # make MainWindow actually show/raise the dock itself.
-        props_action = None
-        tags_action = None
-        if kind != "Link":
-            menu.addSeparator()
-            tags_action = menu.addAction("Tags…")
-            tags_action.setToolTip(
-                "Tag this element")
+            self._fill_element_menu(menu, item, at)
+
+    # -- the groups -------------------------------------------------------
+
+    def _add_common(self: DiagramView, menu: ContextMenu,  # type: ignore[misc]
+                    at: tuple[float, float]) -> None:
+        """Cut, Copy, Paste, Duplicate and Delete."""
+        elements = self.selected_element_count()
+        annotations = len(self._selected_annotation_ids())
+        able = elements + annotations > 0
+        why = "the Start and End nodes cannot be copied or deleted"
+        count = self._n_deletable_selected()
+        inside = bool(self.selected_elements()[3])
+        if inside:
+            does = "Delete the selection, and everything inside its hierarchies"
+        elif count > 1:
+            does = f"Delete the {count} selected items"
         else:
-            menu.addSeparator()
-        bp_kind = {"Block": "block", "Node": "node",
-                   "Event": "event", "Link": "link"}.get(kind, "")
-        bp_id = int(
-            getattr(clicked, "_block_id", 0)
-            or getattr(clicked, "_node_id", 0)
-            or getattr(clicked, "_event_id", 0)
-            or getattr(clicked, "_link_num", 0) or 0)
-        _add_breakpoints_submenu(self, menu, bp_kind, bp_id)
-        if _properties_offered(kind, n_sel):
-            menu.addSeparator()
-            props_action = menu.addAction("Properties")
-        # "Focus on Dependency": the only way to jump to a dependency
-        # badge's target; only offered for a single Block/Node that
-        # carries a badge naming another element: a dependency on its own
-        # node or the whole system has nowhere to go.
-        dep_action = None
-        badge = getattr(clicked, "_dep_badge", None) or {}
-        if _dep_focus_offered(n_sel, bool(
-                badge.get("target_kind") and badge.get("target_name"))):
-            menu.addSeparator()
-            dep_action = menu.addAction("Focus on Dependency")
-        chosen = self._exec_menu(menu, event)
-        if chosen is None:
-            # Dismissed. Several optional actions below are None when not
-            # offered, so an unguarded `chosen is action` chain would run
-            # one of them (`None is None`) just because the user clicked
-            # away.
+            does = ""
+        menu.common(
+            Common("home.cut", self.cut_selection, able, why),
+            Common("home.copy", self.copy_selection, able, why),
+            Common("home.paste", lambda: self.paste(at_model=at),
+                   self.can_paste(),
+                   "copy an element or an annotation first",
+                   "Paste at the pointer"),
+            Common("home.duplicate",
+                   self.duplicate_selection if elements
+                   else self._duplicate_selected_annotations, able, why),
+            Common("model.delete", self.delete_selected, able, why, does))
+
+    def _add_order(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        """The order of overlapping annotations. Only for a selection that
+        has one: an element is always in front."""
+        if not self._selected_annotation_ids():
             return
-        if routing_act is not None and chosen is routing_act:
-            if self.insert_routing_node(
-                    int(cast(Any, getattr(clicked, "_link_num", 0))), mx, my) is None:
-                _view_status(self, "Cannot add a routing point on that link")
-            else:
-                _view_status(self, "Routing point added")
-        elif chosen is paste_act:
-            self.paste(at_model=(mx, my))
-        elif chosen is dup_act:
-            self.duplicate_selection()
-        elif chosen is par_act:
-            # the ribbon's form: k starts at a reused join's own k (or 1)
-            # and says what the choice means
-            self.duplicate_parallel_form(self)
-        elif chosen is arr_act:
-            from PySide6.QtWidgets import QInputDialog
-            copies, ok = QInputDialog.getInt(self, "Array", "Copies:", 3, 1,
-                                            200)
-            direction = "right"
-            if ok:
-                direction, ok = QInputDialog.getItem(
-                    self, "Array", "Direction:", ["right", "down"], 0, False)
-            spacing = 1
-            if ok:
-                spacing, ok = QInputDialog.getInt(
-                    self, "Array", "Spacing:", 1, 1, 20)
-            if ok:
-                self.array_selection(copies, direction, spacing)
-        elif chosen is data_act:
-            self.paste_data(("Failure", "Repair"))
-        elif chosen is tags_paste_act:
-            self.paste_data(("Tags",))
-        elif chosen is comment_paste_act:
-            self.paste_data(("Comment",))
-        elif chosen is special_act:
-            handler = getattr(self.window(), "_edit_paste_data", None)
-            if handler is not None:
-                handler()
-        elif comment_act is not None and comment_oid is not None \
-                and chosen is comment_act:
-            self.comment_to_annotation(kind.lower(), int(comment_oid))
-        elif chosen is out_act:
-            self._move_selection_to_parent()
-        elif chosen is copy_act:
-            self.copy_selection()
-        elif chosen is cut_act:
-            self.cut_selection()
-        elif chosen is remove_links_act:
-            self.remove_links_selected()
-        elif chosen is del_action:
-            self.delete_selected()
-        elif chosen is props_action:
-            self.properties_requested.emit()
-        elif tags_action is not None and chosen is tags_action:
-            self.tags_requested.emit()
-        elif chosen is dep_action:
-            self._on_dep_click(clicked)
-        else:
-            for key, act in order_acts.items():
-                if chosen is act:
-                    self.set_annotation_order(key)
-                    break
+        sub = menu.submenu("Order")
+        for command, key in (("arrange.order_front", "front"),
+                             ("arrange.order_forward", "forward"),
+                             ("arrange.order_backward", "backward"),
+                             ("arrange.order_back", "back")):
+            menu.command(
+                command,
+                partial(self.set_annotation_order, key),
+                enabled=self.annotation_order_target(key) is not None,
+                why=("it is already in front of the others"
+                     if key in ("front", "forward")
+                     else "it is already behind the others"),
+                into=sub)
+
+    def _add_move_to(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        """Move to ▸ the level above, or a hierarchy on this level."""
+        if not self._selected_moves():
+            return
+        sub = menu.submenu("Move to")
+        if self._current_parent != 0:
+            menu.item("Parent Level", self._move_selection_to_parent,
+                      icon_name="up_filled_icon:text", into=sub)
+        self._hier_move_entries(sub)
+
+    def _add_remove_links(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        menu.item("Remove Links", self.remove_links_selected,
+                  enabled=bool(self._links_of_selection()),
+                  why="it has no links",
+                  tip="Delete the links and keep the elements")
+
+    def _add_special(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        """Duplicate Special ▸ and Paste Special ▸."""
+        blocks, nodes, events, hiers = self.selected_elements()
+        count = len(blocks) + len(nodes) + len(events) + len(hiers)
+        if not count:
+            return
+        sub = menu.submenu("Duplicate Special")
+        menu.command("home.duplicate_parallel",
+                     lambda: self.duplicate_parallel_form(self),
+                     text="Duplicate in Parallel…",
+                     enabled=len(blocks) == count == 1,
+                     why="select one block", into=sub)
+        menu.command("home.array", self._array_from_menu, into=sub)
+        ready = self.special_context() is not None
+        sub = menu.submenu("Paste Special", enabled=ready,
+                           why="copy an element first")
+        menu.command("home.paste_data", self._paste_special_from_menu,
+                     enabled=ready, into=sub)
+        for label, parts in (("Paste Tags (add)", ("Tags",)),
+                             ("Paste Comment", ("Comment",)),
+                             ("Paste Failure and Repair",
+                              ("Failure", "Repair"))):
+            menu.item(label, partial(self.paste_data, parts),
+                      enabled=ready, into=sub)
+
+    def _array_from_menu(self: DiagramView) -> None:  # type: ignore[misc]
+        from raptor.gui.ui.count_form import ask_array
+        answer = ask_array(self)
+        if answer is not None:
+            self.array_selection(*answer)
+
+    def _paste_special_from_menu(self: DiagramView) -> None:  # type: ignore[misc]
+        handler = getattr(self.window(), "_edit_paste_data", None)
+        if handler is not None:
+            handler()
+
+    def _add_comment(self: DiagramView, menu: ContextMenu, kind: str,  # type: ignore[misc]
+                     oid: int) -> None:
+        menu.item("Convert Comment to Annotation",
+                  lambda: self.comment_to_annotation(kind, oid),
+                  icon_name="comment_notes_icon:text",
+                  enabled=self.has_convertible_comment(kind, oid),
+                  why="this element has no comment")
+
+    def _add_out_of_service(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        from raptor.gui.ui.diagram_out_of_service import (
+            add_submenu, selected_targets)
+        add_submenu(self, menu, selected_targets(self))
+
+    def _add_tags(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
+        menu.command("data.tags", self.tags_requested.emit,
+                     tip="Tag the selected elements")
+
+    # -- one menu for each kind of thing ----------------------------------
+
+    def _fill_element_menu(self: DiagramView, menu: ContextMenu, item: Any,  # type: ignore[misc]
+                           at: tuple[float, float]) -> None:
+        """A block, node, event or hierarchy."""
+        kind, oid = kind_and_id(item)
+        self._add_common(menu, at)
+        if kind == "hier":
+            menu.item("Open Hierarchy", lambda: self.enter_level(oid),
+                      icon_name="hierarchy_icon:text")
+        if kind == "hier" or _properties_offered(
+                kind.title(), len(self._scene.selectedItems())):
+            menu.item("Properties", self.properties_requested.emit,
+                      icon_name="sliders_icon:text",
+                      tip="Show it in the Inspector")
+        self._add_tags(menu)
+        self._add_out_of_service(menu)
+        # The only way to a dependency badge's target. A dependency on its
+        # own node or on the whole system has nowhere to go.
+        badge = getattr(item, "_dep_badge", None) or {}
+        if _dep_focus_offered(len(self._scene.selectedItems()), bool(
+                badge.get("target_kind") and badge.get("target_name"))):
+            menu.item("Focus on Dependency", lambda: self._on_dep_click(item),
+                      icon_name="chain_link_icon:text")
+        menu.group()
+        self._add_move_to(menu)
+        if kind == "hier":
+            menu.item("Dissolve Hierarchy (keep contents)",
+                      lambda: self._dissolve_hierarchies([oid]),
+                      icon_name="expand_all_icon:text")
+        self._add_remove_links(menu)
+        self._add_order(menu)
+        self._add_special(menu)
+        menu.group()
+        self._add_comment(menu, kind, oid)
+        _add_breakpoints_submenu(self, menu, kind, oid)
+
+    def _fill_selection_menu(self: DiagramView, menu: ContextMenu, item: Any,  # type: ignore[misc]
+                             at: tuple[float, float]) -> None:
+        """Two or more things that can be moved."""
+        self._add_common(menu, at)
+        if self.selected_element_count():
+            self._add_tags(menu)
+        self._add_out_of_service(menu)
+        menu.group()
+        align = menu.submenu("Align", "align_hcenter_icon:text")
+        for icon_name, label, mode in ALIGN_COMMANDS:
+            menu.item(label, partial(self.align_selected, mode),
+                      icon_name=f"{icon_name}:text", into=align)
+        align.addSeparator()
+        enough = self.selected_movable_count() >= 3
+        for icon_name, label, axis in DISTRIBUTE_COMMANDS:
+            menu.item(label, partial(self.distribute_selected, axis),
+                      icon_name=f"{icon_name}:text", enabled=enough,
+                      why="select three or more items", into=align)
+        self._add_order(menu)
+        self._add_move_to(menu)
+        if self.selected_element_count():
+            self._add_remove_links(menu)
+            self._add_special(menu)
+        menu.group()
+        kind, oid = kind_and_id(item)
+        if kind and kind != "link":
+            self._add_comment(menu, kind, oid)
+        _add_breakpoints_submenu(self, menu, "", 0)
+
+    def _fill_link_menu(self: DiagramView, menu: ContextMenu, item: Any,  # type: ignore[misc]
+                        at: tuple[float, float]) -> None:
+        """A link. It cannot be cut, copied or duplicated by itself."""
+        number = getattr(item, "_link_num", None)
+        # A link still being drawn has no number yet, and takes no point.
+        if isinstance(number, int):
+            menu.item("Add Routing Point",
+                      lambda: self._add_routing_point(number, at),
+                      tip="Add a bend that you can drag")
+        menu.command("model.delete", self.delete_selected, text="Delete")
+        menu.group()
+        _add_breakpoints_submenu(self, menu, "link", int(number or 0))
+
+    def _add_routing_point(self: DiagramView, number: int,  # type: ignore[misc]
+                           at: tuple[float, float]) -> None:
+        added = self.insert_routing_node(number, *at) is not None
+        _view_status(self, "Routing point added" if added
+                     else "Cannot add a routing point on that link")
+
+    def _fill_annotation_menu(self: DiagramView, menu: ContextMenu,  # type: ignore[misc]
+                              item: Any, at: tuple[float, float]) -> None:
+        kind = getattr(item, "kind", "text")
+        self._add_common(menu, at)
+        if kind in _ANNO_TEXT_KINDS:
+            menu.item("Edit Text…", lambda: self._edit_annotation_text(item),
+                      icon_name="text_annotation_icon:text")
+        if kind == "image":
+            menu.adopt(self.add_image_actions(menu, item._anno_id))
+        # "&&" draws one ampersand; a single "&" underlines the next letter.
+        menu.item("Colours && Font…", self._annotation_style_from_menu,
+                  icon_name="droplet_icon:text",
+                  tip="Show its style in the Inspector")
+        # "Style one, then place the rest": this annotation's look becomes
+        # the starting style of every later one of its kind.
+        nouns = ANNO_KIND_NOUNS.get(kind, (kind, kind))
+        menu.item(f"Set as Default for New {nouns[1]}",
+                  lambda: self.set_annotation_style_default(
+                      kind, cast(Any, item).props))
+        if self.has_annotation_style_default(kind):
+            menu.item(f"Reset {nouns[1]} Default to Factory",
+                      lambda: self.clear_annotation_style_default(kind))
+        menu.group()
+        self._add_order(menu)
+
+    def _annotation_style_from_menu(self: DiagramView) -> None:  # type: ignore[misc]
+        _view_status(self, "Opening Colours & Font for this "
+                     "annotation in the Inspector")
+        self.properties_requested.emit()
+
+    def _fill_background_menu(self: DiagramView, menu: ContextMenu,  # type: ignore[misc]
+                              at: tuple[float, float]) -> None:
+        """The empty canvas."""
+        menu.command("home.paste", lambda: self.paste(at_model=at),
+                     enabled=self.can_paste(),
+                     why="copy an element or an annotation first",
+                     tip="Paste at the pointer")
+        menu.command("home.select_all", self.select_all)
+        menu.group()
+        snap = menu.command("view.snap", lambda: self.set_snap_enabled(
+            snap.isChecked()))
+        # A tick and an icon would take the same place.
+        snap.setIcon(icon(""))
+        snap.setCheckable(True)
+        snap.setChecked(bool(self._snap_state["x"] or self._snap_state["y"]))
+        menu.command("arrange.fit", self.fit_all, text="Fit All")
+
+    def _hier_move_entries(self: DiagramView, sub: QMenu) -> None:  # type: ignore[misc]
+        """One entry for each hierarchy the selection can move into, after
+        *New Hierarchy…*: wrapping a group in a new one is the common case."""
+        from raptor.core.input_rules import MAX_HIERARCHY_DEPTH
+        from raptor.gui.ui.context_menu import explain
+        new = sub.addAction(icon("hierarchy_icon:text"), "New Hierarchy…",
+                            self._new_hierarchy_for_selection)
+        explain(new, self._current_depth() < MAX_HIERARCHY_DEPTH,
+                f"Hierarchies can nest {MAX_HIERARCHY_DEPTH} deep")
+        others = [hid for hid in sorted(self.hiers)
+                  if hid != self._current_parent]
+        if others:
+            sub.addSeparator()
+        for hid in others:
+            sub.addAction(self.hiers[hid].name,
+                          partial(self._reparent_selection_into, hid))

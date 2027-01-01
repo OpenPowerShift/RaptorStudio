@@ -784,6 +784,25 @@ def _build_stylesheet(c: dict) -> str:
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
+    #FevTable::item {{
+        padding: 0 {px(8)}px;
+    }}
+    #FevTable QHeaderView::section {{
+        padding: {px(5)}px {px(8)}px;
+    }}
+    /* Values that have no effect now: still there to read (#875). */
+    QTableWidget[unused="true"], QTableWidget[unused="true"]::item {{
+        color: {c['muted']};
+    }}
+    /* The fixed first columns, over the left edge of their own table. */
+    #FrozenColumns {{
+        font-family: {TYPE['family']};
+        font-size: {TYPE['caption']}px;
+        gridline-color: {c['border']};
+        background: {c['surface']};
+        border: none;
+        border-right: 2px solid {c['border']};
+    }}
     /* The header's own background shows wherever there is no section (past the last column, the empty part of a
        row-number strip, the corner): left unset it fell back to the dark platform palette in the light theme. */
     QHeaderView {{
@@ -849,6 +868,29 @@ def _build_stylesheet(c: dict) -> str:
     }}
     /* The narrow-window placement: a floating pill at the canvas's
        top-right, so the status bar keeps its result readouts. */
+    /* The "?" in the bottom left corner of a dialog: round, and lighter
+       than the buttons that answer the dialog. */
+    QToolButton#DialogHelpButton {{
+        min-width: 24px;  max-width: 24px;
+        min-height: 24px; max-height: 24px;
+        padding: 0;
+        font-weight: 600;
+        color: {c['muted']};
+        background: transparent;
+        border: 1px solid {c['border']};
+        border-radius: 13px;
+    }}
+    QToolButton#DialogHelpButton:hover {{
+        color: {c['text']};
+        background: {c['group_header']};
+    }}
+    QToolButton#DialogHelpButton:pressed {{
+        background: {_rgba(c['accent'], 0.20)};
+    }}
+    QToolButton#DialogHelpButton:focus {{
+        color: {c['text']};
+        border: 1px solid {c['accent']};
+    }}
     QToolButton#CanvasZoomChip {{
         padding: 2px 6px;
         font-weight: 600;
@@ -891,23 +933,55 @@ def _build_stylesheet(c: dict) -> str:
     QMenu {{
         /* A menu taller than the screen scrolls instead of being cut off. */
         menu-scrollable: 1;
+        padding: {px(4)}px;
         font-family: {TYPE['family']};
         font-size: {TYPE['body']}px;
         background: {c['surface']};
         color: {c['text']};
         border: 1px solid {c['border']};
     }}
+    QMenu::item {{
+        padding: {px(5)}px {px(28)}px {px(5)}px {px(10)}px;
+    }}
+    QMenu::icon {{
+        padding-left: {px(8)}px;
+    }}
+    QMenu::separator {{
+        height: 1px;
+        margin: {px(3)}px 0;
+        background: {c['border']};
+    }}
     QMenu::item:selected {{
         background: {c['selection_bg']};
         color: {c['selection_text']};
     }}
-    /* A dock's checklist (View > Panels): room for a square tick box, and
-       panels that cannot be opened now read as unavailable. */
-    #DockMenu::item {{
-        padding: {px(5)}px {px(20)}px {px(5)}px {px(32)}px;
-    }}
-    #DockMenu::item:disabled {{
+    /* Without this a command that is not available looks like the others. */
+    QMenu::item:disabled, QMenu::item:disabled:selected {{
         color: {c['muted']};
+        background: transparent;
+    }}
+    /* The common commands at the top of a right-click menu. */
+    #ContextMenuRow QToolButton {{
+        font-family: {TYPE['family']};
+        font-size: {TYPE['caption']}px;
+        color: {c['text']};
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: {px(4)}px {px(6)}px;
+    }}
+    #ContextMenuRow QToolButton:hover, #ContextMenuRow QToolButton:focus {{
+        background: {c['canvas']};
+        border-color: {c['accent']};
+    }}
+    #ContextMenuRow QToolButton:disabled {{
+        color: {c['muted']};
+        background: transparent;
+        border-color: transparent;
+    }}
+    /* A dock's checklist (View > Panels): room for a square tick box. */
+    #DockMenu::item {{
+        padding: {px(5)}px {px(36)}px {px(5)}px {px(32)}px;
     }}
     #DockMenu::separator {{
         height: 1px;

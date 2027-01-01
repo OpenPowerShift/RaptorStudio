@@ -390,20 +390,29 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             except RuntimeError:
                 pass
 
-    def _move_dock_to_edge(self, dock: QDockWidget, edge: str) -> None:
-        """Move a panel to a named edge (context/titlebar route)."""
+    def _move_dock_to_edge(self, dock: QDockWidget, edge: str, *,
+                           show: bool = True) -> None:
+        """Move a panel to a named edge. Without `show` it is only put
+        there: a hidden panel stays hidden, and the front tab stays."""
         if edge in ("left", "right"):
             area = self._side_area_for(edge)
-            if area is not None:
+            if area is not None and show:
                 self._dock_to_area(dock, area)
+            elif area is not None:
+                hidden = dock.isHidden()
+                self._place_side_dock(dock, area, raise_dock=False)
+                if hidden:
+                    dock.hide()
         elif edge == "bottom" and self._dock_home(dock) == "bottom":
             self._dock_to_area(
                 dock, Qt.DockWidgetArea.BottomDockWidgetArea)
 
     def _dock_context_menu(self, dock: QDockWidget):
         """Build the title-bar context menu with explicit edge moves."""
-        from PySide6.QtWidgets import QMenu
-        menu = QMenu(self)
+        from raptor.gui.ui.context_menu import ContextMenu, explain, icon
+        # The panel's own, not the main window's: Wayland places a menu
+        # relative to the window that it belongs to (#884).
+        menu = ContextMenu(dock)
         edge = self._current_dock_edge(dock)
         floating = dock.isFloating()
         targets: tuple[tuple[str, str], ...]
@@ -414,18 +423,20 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             targets = (("Move to Left Dock", "left"),
                        ("Move to Right Dock", "right"))
         for label, target in targets:
-            action = menu.addAction(label)
-            action.setEnabled(edge != target or floating)
+            action = menu.addAction(icon(f"{target}_dock_icon:text"), label)
+            explain(action, edge != target or floating, "it is already there")
             action.triggered.connect(
                 lambda _checked=False, d=dock, e=target:
                 self._move_dock_to_edge(d, e))
         if not floating and dock.features() \
                 & QDockWidget.DockWidgetFeature.DockWidgetFloatable:
-            action = menu.addAction("Float Window")
+            action = menu.addAction(icon("float_window_icon:text"),
+                                    "Float Window")
             action.triggered.connect(
                 lambda _checked=False, d=dock: self._toggle_dock_floating(d))
         menu.addSeparator()
-        action = menu.addAction("Reset Panels")
+        action = menu.addAction(icon("reset_layout_icon:text"),
+                                "Reset Panels")
         action.triggered.connect(lambda _checked=False: self.reset_layout())
         return menu
 
@@ -688,6 +699,7 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
                             explorer.raise_()
                         except RuntimeError:
                             pass
+                    self._give_side_docks_room()
                 # Snapshot after the policy's layout pass so it is not
                 # mistaken for a user resizing a side dock.
                 QTimer.singleShot(0, self._snapshot_startup_dock_sizes)
@@ -1215,6 +1227,24 @@ class DockLayoutMixin(DockPanelsMixin, DockFloatMixin, DockLayoutPersistenceMixi
             except RuntimeError:
                 continue
         return False
+
+    def _give_side_docks_room(self) -> None:
+        """The designed widths from the first show on, with no model open
+        yet: the start page had both docks at their 120 px floor (#874)."""
+        if self._rbd is not None or self._canvas_room_defaults_done \
+                or self._dock_user_sized:
+            return
+        try:
+            for edge, width in self.SIDE_DEFAULT_WIDTHS.items():
+                front = self._front_panel(edge)
+                if front is not None and edge not in self._collapsed_docks:
+                    self._resize_docks([front], [width],
+                                       Qt.Orientation.Horizontal)
+            layout = self.layout()
+            if layout is not None:
+                layout.activate()       # before the snapshot that follows
+        except RuntimeError:            # closed before this turn
+            return
 
     def _give_canvas_room(self, *, force: bool = False):
         """Apply the designed first-load dock sizes exactly once.

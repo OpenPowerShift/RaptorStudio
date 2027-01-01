@@ -399,6 +399,12 @@ class _Cascade:
         for hier in self.model.hiers_by_id.values():
             hier.num_currently_failed = 0
             hier.status = NodeStatus.ALL_UP
+            # Raised and lowered as the elements inside change, and those
+            # are all up again now. Left over from a run that ended with one
+            # down, a count kept the DSI triangles coloured ever after.
+            hier.dsi_blues = hier.dsi_yellows = hier.dsi_siennas = 0
+            hier.dsi_oranges = hier.dsi_reds = 0
+            hier.dsi_state = hier.dsi_signal = NodeStatus.ALL_UP
             # `hierDE[hier.seqNum]:=0` in the Out node's `SetToInitValues`
             # (gated on weakAnalysis).
             # `hiers_by_id` is shared across runs, so the down-event count

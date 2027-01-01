@@ -247,8 +247,8 @@ hides it on the canvas as a note. Copying a comment from one element to another 
 [[comment-to-annotation]]
 *Convert comment to annotation* turns an element's comment into a linked
 text annotation. The button is under the comment, in the Inspector's
-*General* tab, and the command is also on the canvas menu when you
-right-click a block, node, event or hierarchy. Edit the annotation and
+*General* tab, and the command is also on the menu of a block, node, event or
+hierarchy: right-click it. Edit the annotation and
 the element's comment changes; edit the comment and the annotation
 changes; one undo restores both. Point at the note to see that it is the
 element's comment. The note is anchored above its element, at the *Auto
@@ -310,8 +310,9 @@ canvas edit. *Snap to Grid*, *Lock Positions* and *Tag Colours* are not.
 == Find a table row on the canvas
 
 Many tables list elements by name. Click a row, or move to it with the arrow
-keys, to see its element on the canvas. A frame with heavy corners goes round
-the element. In a table of links, an outline goes round the link too, so you
+keys, to see its element on the canvas. A frame with heavy corners and a soft
+glow goes round the element. A selected element has a dashed ring in the same
+colour, without the glow. In a table of links, an outline goes round the link too, so you
 can tell a direct link from the paths beside it. Two links between the same
 two elements are drawn on one line and look the same; the row's tooltip gives
 the link's number.

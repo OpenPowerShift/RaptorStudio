@@ -2,6 +2,28 @@
 
 Right-click the canvas for the commands that act on the thing under the pointer. Many are also on the ribbon. This chapter describes the ones that are not, and lists the rest.
 
+Every menu has the same order: a row of common commands, then what concerns the element itself, its place in the structure, and debugging. A command has the same name and icon as on the ribbon.
+
+A grey command is not available now. Point at it to see why.
+
+[horizontal,labelwidth=22,itemwidth=78]
+Right-click an element:: Opens its menu and selects it. If it was already part of the selection, the whole selection stays.
+*Menu* key or *Shift+F10*:: Opens the menu of the selected element, or of the canvas. The arrow keys move through it, *Left* and *Right* along the top row. *Enter* runs the command.
+
+[[menu-common]]
+== The top row
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Cut*, *Copy*, *Duplicate* |As on the *Model* tab. They act on the whole selection.
+|*Paste* |Pastes with the top left corner where you right-clicked. See <<cmd-home-paste>>.
+|*Delete* |Deletes the selection, and everything inside a selected hierarchy, at every level below. See <<cmd-model-delete>>.
+|===
+
+The *Start* and *End* nodes cannot be copied or deleted.
+
 [[menu-background]]
 == On empty canvas
 
@@ -9,7 +31,7 @@ Right-click the canvas for the commands that act on the thing under the pointer.
 |===
 |Command |What it does
 
-|*Paste Here (at pointer)* |Pastes with the top left corner where you right-clicked. See <<cmd-home-paste>>.
+|*Paste* |As in the top row.
 |*Select All* |Selects everything on this level. See <<cmd-home-select-all>>.
 |*Snap to Grid* |Turns grid snapping on or off. See <<cmd-view-snap>>.
 |*Fit All* |Shows the whole level. See <<cmd-arrange-fit>>.
@@ -22,19 +44,17 @@ Right-click the canvas for the commands that act on the thing under the pointer.
 |===
 |Command |What it does
 
-|*Copy*, *Cut*, *Paste Here (at pointer)* |As on the *Model* tab.
-|*Duplicate* |A menu with *Duplicate*, *Duplicate in Parallel…* (one block only) and *Array…*. See <<cmd-home-duplicate>>.
-|*Paste Special* |A menu that copies parts of the last copied element onto the selection: *Paste Special…* asks which parts; *Paste Tags (add)*, *Paste Comment* and *Paste Failure and Repair* do one thing at once. Available after you copy an element.
-|*Convert comment to annotation* |Turns the element's comment into a note on the canvas beside it. Available when the element has a comment that is not already shown that way.
-|*Move to parent level* |Moves the selection out of this hierarchy, one level up. Links between the moved elements go with them. All their other links are deleted, so connect them again. Shown inside a hierarchy.
-|*Move to hierarchy* |Moves the selection into a hierarchy on this level, or into a new one. Links between the moved elements go with them. All their other links are deleted, and the model cannot run until you connect the elements inside the hierarchy. To keep the connections, use <<cmd-model-collapse>>.
-|*Out of Service* |Takes a block or event out of service, or puts it back. Not offered for a node. See <<menu-out-of-service>>.
-|*Remove Links* |Deletes every link to and from the element, and leaves the element.
-|*Delete* |Deletes the element, or the whole selection. See <<cmd-model-delete>>.
-|*Tags…* |Opens the Tags panel for the selection. See <<cmd-data-tags>>.
-|*Breakpoints* |Creates, edits, enables and removes breakpoints on this element. *Pause when this changes…* is the quickest way to stop a stepped run at it. See <<panel-breakpoints>>.
 |*Properties* |Shows the element in the Inspector.
+|*Tags…* |Opens the Tags panel for the selection. See <<cmd-data-tags>>.
+|*Out of Service* |Takes a block or event out of service, or puts it back. Not offered for a node. See <<menu-out-of-service>>.
 |*Focus on Dependency* |Goes to the element that this one depends on, and selects it, on another level if necessary. Offered for a single block or node that depends on another element, not on its own node or the whole system.
+|*Move to ▸ Parent Level* |Moves the selection out of this hierarchy, one level up. Links between the moved elements go with them. All their other links are deleted, so connect them again. Shown inside a hierarchy.
+|*Move to ▸ New Hierarchy…*, or a name |Moves the selection into a new hierarchy, or into that one. Links between the moved elements go with them. All their other links are deleted, and the model cannot run until you connect the elements inside the hierarchy. To keep the connections, use <<cmd-model-collapse>>.
+|*Remove Links* |Deletes every link to and from the element, and leaves the element.
+|*Duplicate Special* |*Duplicate in Parallel…* (one block only) and *Array…*. See <<cmd-home-duplicate>>.
+|*Paste Special* |A menu that copies parts of the last copied element onto the selection: *Paste Special…* asks which parts; *Paste Tags (add)*, *Paste Comment* and *Paste Failure and Repair* do one thing at once. Available after you copy an element.
+|*Convert Comment to Annotation* |Turns the element's comment into a note on the canvas beside it. Available when the element has a comment.
+|*Breakpoints* |Creates, edits, enables and removes breakpoints on this element. *Pause when this changes…* is the quickest way to stop a stepped run at it. See <<panel-breakpoints>>.
 |===
 
 Each command that edits the model is one undo step.
@@ -63,10 +83,10 @@ The state is saved with the model and shown on the canvas, so put the element ba
 |===
 |Command |What it does
 
-|*Cut hierarchy*, *Copy hierarchy* |Cuts or copies the oval with everything inside it.
-|*Convert comment to annotation*, *Tags…*, *Breakpoints*, *Out of Service* |As for a block.
-|*Dissolve hierarchy (keep contents)* |Removes the oval and puts its contents on this level, connected as before. It reverses <<cmd-model-collapse>>. If the hierarchy was cut or linked, that state passes to its contents, so the results stay the same.
-|*Delete hierarchy and contents* |Deletes the oval and everything inside it, at every level below.
+|The top row |Acts on the oval with everything inside it.
+|*Open Hierarchy* |Shows the level inside, as a double-click does.
+|*Dissolve Hierarchy (keep contents)* |Removes the oval and puts its contents on this level, connected as before. It reverses <<cmd-model-collapse>>. If the hierarchy was cut or linked, that state passes to its contents, so the results stay the same.
+|The others |As for a block.
 |===
 
 *Dissolve* and *Delete* are each one undo step.
@@ -78,14 +98,12 @@ The state is saved with the model and shown on the canvas, so put the element ba
 |===
 |Command |What it does
 
-|*Add routing point here…* |Adds a bend that you can drag, to lead the link round something. It changes the drawing only.
-|*Delete Link* |Deletes the link. A block, node or event left with no link in, or no link out, is an error: <<cmd-home-validate>> reports it, and the model cannot run until you connect or delete it.
+|*Add Routing Point* |Adds a bend that you can drag, to lead the link round something. It changes the drawing only.
+|*Delete* |Deletes the link. A block, node or event left with no link in, or no link out, is an error: <<cmd-home-validate>> reports it, and the model cannot run until you connect or delete it.
 |*Breakpoints* |As for a block.
 |===
 
-The menu also shows copy, paste and duplicate commands. They act on elements, not on the link.
-
-Right-click a bend and choose *Delete routing point* to remove it.
+Right-click a bend and choose *Delete Routing Point* to remove it.
 
 [[menu-annotation]]
 == On an annotation
@@ -99,17 +117,35 @@ Right-click a bend and choose *Delete routing point* to remove it.
 |*Replace Image…* |Puts another picture file in its place. The position, width, colours, rotation and anchor stay; the crop is removed. For images.
 |*Rotate and Flip* |Turns the image 90° to the right or left, or mirrors it. For images.
 |*Reset Image* |Removes the crop, colour changes, opacity, rotation and flips. For images.
-|*Cut*, *Copy*, *Paste Here (at pointer)*, *Duplicate* |As for an element.
+|The top row |As for an element.
 |*Colours & Font…* |Opens the annotation's style in the Inspector.
-|*Bring to Front* and the other order commands |See <<cmd-arrange-order-front>>.
+|*Order* |*Bring to Front* and the other order commands. See <<cmd-arrange-order-front>>.
 |*Set as Default for New …* |Makes every new annotation of this kind start with this one's style. The choice is remembered between sessions.
 |*Reset … Default to Factory* |Returns to the original style. Shown after you have set a default.
-|*Delete annotation* |Deletes it, or all the selected annotations.
 |===
 
 [[menu-selection]]
 == On several selected items
 
-This menu replaces the element menu when two or more items are selected. It has *Align* and *Distribute* (see <<ctl-align>>), *Move to parent level*, *Move to hierarchy*, *Out of Service* (for the blocks, events and hierarchies selected), *Breakpoints*, *Remove Links*, *Tags…* and *Delete _N_ selected*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
+This menu replaces the element menu when two or more items are selected. It has the top row, *Tags…*, *Out of Service* (for the blocks, events and hierarchies selected), *Align* with the distribute commands (see <<ctl-align>>), *Move to*, *Remove Links*, *Duplicate Special*, *Paste Special* and *Breakpoints*. Each acts on the whole selection. Moving to another level deletes links to elements that stay behind.
 
-*Convert comment to annotation* acts only on the element under the pointer. The order commands appear when an annotation is selected. To copy or duplicate the selection, use *Ctrl+C* or *Ctrl+D*.
+*Convert Comment to Annotation* acts only on the element under the pointer. *Order* appears when an annotation is selected.
+
+[[menu-failure-effects]]
+== In Failure Effects View
+
+While the view is open, a right-click on the canvas opens this menu. The rows of the <<panel-failure-effects,Failure Effects panel>> have the same commands for their element.
+
+[cols="2,5",options="header"]
+|===
+|Command |What it does
+
+|*Fail*, *Repair* |Fails or repairs the block or event under the pointer. The one that does not apply to its state is grey.
+|*Caused By* |Lists the failures that bring a down or degraded element down. Choose one to go to it, on another level if necessary.
+|*Clear Failures*, *Reset All*, *Report…* |As on the *Debug* tab. Canvas only.
+|*Home*, *Up*, *Zoom to Selection* |As on the ribbon. Canvas only.
+|*Breakpoints* |As for a block. Canvas only.
+|*Go to element* |Opens the element's level, selects it and makes it glow. *Esc* ends the glow. Panel only.
+|*Collapse All*, *Expand All* |Closes or opens every group. Panel only.
+|*Copy*, *Copy All* |Copies the selected rows, or all the rows shown, for a spreadsheet. Panel only.
+|===

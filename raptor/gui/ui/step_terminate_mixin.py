@@ -66,7 +66,6 @@ class StepTerminateMixin(_Base):
         def _end_step_session(self, *, clear_sink: bool = ...) -> bool: ...
         def _ensure_step_session(self, *, show_debug: bool = ...) -> Any: ...
         def _invalidate_step_session(self) -> Any: ...
-        def _on_fev_log_close(self) -> None: ...
         def _present_run_results(self, event_logs: Any, eor_lines: Any, final_lines: Any, report_data: Any, ao_lines: list[str] | None = ..., cap_lines: list[str] | None = ..., manifest: Any = ...) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
@@ -198,7 +197,6 @@ class StepTerminateMixin(_Base):
         """The shared start of Terminate and Finish: the worker owns
         `session` from here, the GUI-side session ends (keeping the report
         sink the worker fills) and the window locks as for a run."""
-        self._on_fev_log_close()
         state = {
             "kind": kind,
             "done": False,
@@ -311,6 +309,11 @@ class StepTerminateMixin(_Base):
         run in hand, as a batch Stop does; the finished runs are presented."""
         if self._step_session is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None:
+            return
+        batch = getattr(self, "_foreground_run", None)
+        if batch is not None:
+            # An animated run, stepped to its end: the batch finishes it.
+            batch.toggle_pause()
             return
         session = self._step_session
         # Read on the GUI thread before the worker owns the session. The

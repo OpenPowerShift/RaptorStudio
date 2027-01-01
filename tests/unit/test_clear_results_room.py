@@ -72,3 +72,37 @@ def test_clear_results_releases_the_height_the_results_needed(win):
     QTest.qWait(50)
     assert dock.minimumHeight() == floor
     assert abs(dock.height() - before) <= 2
+
+
+def _live_log_rows(win) -> int:
+    return win._live_log_panel.tree.topLevelItemCount()
+
+
+def test_clear_results_empties_and_closes_the_live_log(win):
+    """It has nothing to show without the results of the run it lists."""
+    win._on_step()
+    QTest.qWait(50)
+    assert _live_log_rows(win) and not win._live_log_dock.isHidden()
+    win._on_step_terminate()
+    for _ in range(100):
+        QTest.qWait(50)
+        if win._results_are_displayed() and win._step_session is None:
+            break
+    win._show_live_log_dock(True)
+    win._clear_results_clicked()
+    QTest.qWait(50)
+    assert _live_log_rows(win) == 0
+    assert win._live_log_dock.isHidden()
+    assert not win._live_log_toggle_action.isChecked()
+    assert not win._live_log_toggle_action.isEnabled()
+    assert not win._inspector_dock.isHidden()
+
+
+def test_clear_results_leaves_the_log_of_an_open_stepped_run(win):
+    win._on_step()
+    QTest.qWait(50)
+    rows = _live_log_rows(win)
+    win._discard_results()
+    assert _live_log_rows(win) == rows > 0
+    assert not win._live_log_dock.isHidden()
+    win._invalidate_step_session()

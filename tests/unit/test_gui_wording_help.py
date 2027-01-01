@@ -15,11 +15,12 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QLabel, QPushButton  # noqa: E402
+from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 from raptor.core.fileio.rbd import load_rbd  # noqa: E402
 from raptor.gui.ui.main_window import MainWindow  # noqa: E402
 from raptor.gui.ui import help_targets  # noqa: E402
+from raptor.gui.ui.dialog_help import HelpButton  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 GOLD = REPO / "tests" / "golden"
@@ -118,8 +119,7 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
                         lambda name, anchor=None: opened.append((name, anchor)))
     for title, dlg in _dialogs(win).items():
         assert dlg.windowTitle() == title
-        buttons = [b for b in dlg.findChildren(QPushButton)
-                   if b.text() == "Help"]
+        buttons = dlg.findChildren(HelpButton)
         assert len(buttons) == 1, title
         target = context_help.resolve_title(title)
         assert target is not None and (target[1] is None or target[1] in _ids(target[0])), title

@@ -61,7 +61,7 @@ def ensure_context_help_shortcut(widget: QWidget | None) -> QShortcut | None:
     """Give *widget*'s dialog/dock (or its main window) an F1 shortcut.
 
     Idempotent: a surface keeps the first shortcut it is given. Called from
-    the focus hook and from ``dialog_help.help_button`` so a dialog has F1
+    the focus hook and from ``dialog_help.add_help_button`` so a dialog has F1
     even before its first focus change.
     """
     if widget is None:

@@ -965,13 +965,8 @@ class ClipboardMixin(_Base):
                          + (" and the selected elements" if has_elements
                             else ""))
 
-    def remove_links_selected(self):
-        """Delete every link touching a selected block/node/event/
-        hierarchy without deleting the elements themselves -- unlike
-        delete_selected, which takes the elements (and their links) with
-        it."""
-        if self._rbd_ref is None:
-            return
+    def _links_of_selection(self) -> set[int]:
+        """The numbers of the links to and from the selected elements."""
         endpoints = set()
         for kind, items in (("Block", self._block_items),
                             ("Node", self._node_items),
@@ -981,7 +976,7 @@ class ClipboardMixin(_Base):
                 if it.isSelected():
                     endpoints.add((kind, oid))
         if not endpoints:
-            return
+            return set()
 
         def touches(link) -> bool:
             f = (link.connect_f_ref.replace("RBD", "", 1),
@@ -990,8 +985,16 @@ class ClipboardMixin(_Base):
                  link.connect_to_id)
             return f in endpoints or t in endpoints
 
-        dead_link_nums = {link.object_num for link in self.links
-                          if touches(link)}
+        return {link.object_num for link in self.links if touches(link)}
+
+    def remove_links_selected(self):
+        """Delete every link touching a selected block/node/event/
+        hierarchy without deleting the elements themselves -- unlike
+        delete_selected, which takes the elements (and their links) with
+        it."""
+        if self._rbd_ref is None:
+            return
+        dead_link_nums = self._links_of_selection()
         if not dead_link_nums:
             _view_status(self, "No links to remove")
             return

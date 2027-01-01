@@ -22,6 +22,18 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from collections.abc import Iterator
+
+
+def iter_file_lines(path: str | os.PathLike) -> Iterator[str]:
+    """The lines of a text file one at a time, without their line ends.
+    A file that is not there reads as empty, like `read_all_lines`."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                yield line.rstrip("\n")
+    except FileNotFoundError:
+        return
 
 
 class ResultStream:
@@ -99,8 +111,12 @@ class ResultStream:
     def __len__(self) -> int:
         return self.count
 
-    def __iter__(self):
-        return iter(self.read_all_lines())
+    def __iter__(self) -> Iterator[str]:
+        """The rows one at a time, read as they are asked for: an interim
+        cost report can hold millions, and a list of them takes gigabytes."""
+        if self._closed:
+            return
+        yield from iter_file_lines(self.path)
 
     def __bool__(self) -> bool:
         # Truthiness mirrors a list: an empty stream is falsy, so the

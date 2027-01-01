@@ -901,24 +901,11 @@ class AnnotationMixin(_Base):
         are its geometry), so a movable-flag count misses arrows, while
         adding the annotation count on top of a full `selectedItems()`
         count double-counts every other note. This is the one number the
-        context menus label "Delete N selected" with.
+        context menus give for Delete.
         """
         return len([it for it in self._scene.selectedItems()
                     if (it.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
                     or isinstance(it, tuple(_ANNO_TYPES))])
-
-    def _add_order_actions(self, menu) -> dict:
-        """Append the four z-order items to `menu` and return them keyed
-        by command. Each is enabled only when it would move something --
-        `annotation_order_target` is the single rule, shared with the
-        ribbon buttons, so a menu can never offer a move the buttons
-        would refuse."""
-        out = {}
-        for key, label in ANNO_ORDER_COMMANDS.items():
-            act = menu.addAction(label)
-            act.setEnabled(self.annotation_order_target(key) is not None)
-            out[key] = act
-        return out
 
     def _edit_annotation_text(self, item):
         """Put a text annotation or a shape caption into in-place editing,

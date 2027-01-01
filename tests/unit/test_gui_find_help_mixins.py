@@ -193,6 +193,23 @@ def test_open_doc_missing_says_not_found(window, monkeypatch):
     assert f"{help_targets.GUIDE} not found" in _status(window)
 
 
+@pytest.mark.parametrize("bundled", [True, False])
+def test_a_missing_page_says_whether_the_help_is_old_or_absent(
+        window, monkeypatch, tmp_path, bundled):
+    from PySide6.QtWidgets import QMessageBox
+    import raptor.bundled
+    from raptor.gui.ui import help_viewer
+    monkeypatch.setattr(help_viewer, "_resolve_doc", lambda name: None)
+    monkeypatch.setattr(raptor.bundled, "help_site_root",
+                        lambda: tmp_path if bundled else None)
+    said = []
+    monkeypatch.setattr(QMessageBox, "setText",
+                        lambda box, text: said.append(text))
+    window._open_doc(help_targets.DIALOG_SETTINGS, "dialog-mass-edit")
+    assert ("earlier version" in said[0]) is bundled
+    assert ("missing from this installation" in said[0]) is not bundled
+
+
 def test_open_model_from_help_opens_the_path(window, monkeypatch):
     opened = []
     monkeypatch.setattr(window, "_open_path", opened.append)

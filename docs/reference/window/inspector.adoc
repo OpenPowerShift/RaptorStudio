@@ -86,6 +86,10 @@ its other end on the canvas. The node stays selected. Double-click a value
 cell to edit it. Right-click a row and choose *Go to element* to select the
 element instead. See <<rows-on-canvas>>.
 
+On the *Standby* tab, the switchover values and *k** have an effect only when
+*Engage standby logic for this node* is ticked. Until then they are grey: you
+can read them but not change them.
+
 While results are on screen the Inspector starts with a line saying so and a
 *Clear results* button. A change that could alter a simulated number asks
 before discarding the results; moving elements, zooming and changing run

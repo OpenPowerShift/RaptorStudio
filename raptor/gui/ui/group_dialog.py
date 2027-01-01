@@ -165,8 +165,8 @@ class GroupDialog(QDialog):
         lay.addWidget(self.error)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                | QDialogButtonBox.StandardButton.Cancel)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(self, box)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, box)
         box.accepted.connect(self._accept)
         box.rejected.connect(self.reject)
         lay.addWidget(box)

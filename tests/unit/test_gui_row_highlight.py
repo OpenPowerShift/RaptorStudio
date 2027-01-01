@@ -157,7 +157,7 @@ def test_go_to_element_selects_it(win, view):
     assert [a.text() for a in menu.actions()] == ["Go to element"]
     menu.actions()[0].trigger()
     assert view._block_items[TRACKER].isSelected()
-    assert view.highlight is None
+    assert view.highlight == ("block", TRACKER, None)      # and it glows
 
 
 def test_a_double_click_still_edits_and_the_edit_is_not_interrupted(win, view):
@@ -833,9 +833,12 @@ def test_a_tags_row_shows_and_a_double_click_selects(win, view):
 
 
 def test_a_failure_effects_row_shows_its_element(win, view):
+    from raptor.gui.ui.fev_inspector import Row
     panel = win._fev_inspector
-    panel._row_locators = [None, ("block", TRACKER)]
     table = next(t for t in panel.findChildren(QTableWidget))
+    panel._rows = [Row("SYSTEM", "SYSTEM", heading=True),
+                   Row("Failed components", "Tracker_06", "Repairing",
+                       locator=("block", TRACKER))]
     table.cellClicked.emit(0, 0)                         # a heading
     assert view.highlight is None
     table.cellClicked.emit(1, 0)
@@ -995,3 +998,77 @@ def test_focus_on_dependency_goes_to_the_master_not_its_namesake(win, view):
     view._on_dep_click(view._block_items[TRACKER])
     assert view._current_parent == 0
     assert view._block_items[1].isSelected()
+
+
+# -- switchover values that are not used (#875) -----------------------------
+
+def _standby_state(win):
+    from PySide6.QtWidgets import QLabel
+    table = _table(win, "StandbyLinks")
+    k_star = next(e for e in win._inspector.findChildren(QLineEdit)
+                  if e.accessibleName() == "k*")
+    note = any(l.text().startswith("Used when standby")
+               for l in win._inspector.findChildren(QLabel))
+    open_ = table.editTriggers() != QAbstractItemView.EditTrigger.NoEditTriggers
+    return open_, k_star.isEnabled(), not note
+
+
+def test_switchover_follows_the_standby_tick(win, view):
+    undo = view._stack.count()
+    QTest.qWait(100)
+    assert view._stack.count() == undo       # greying a cell is not an edit
+    assert _standby_state(win) == (False, False, False)
+    table = _table(win, "StandbyLinks")
+    assert all(table.item(0, c).text() for c in range(table.columnCount()))
+    view.set_node_cold_standby(BUS, True)
+    QTest.qWait(100)
+    assert _standby_state(win) == (True, True, True)
+    view._stack.undo()
+    QTest.qWait(100)
+    assert _standby_state(win) == (False, False, False)
+
+
+def test_the_end_of_a_run_does_not_open_unused_values(win, view):
+    table = _table(win, "StandbyLinks")
+    table.set_locked(True)
+    table.set_locked(False)
+    assert table.editTriggers() == \
+        QAbstractItemView.EditTrigger.NoEditTriggers
+
+
+# -- selected, pointed at, or both (#876) ------------------------------------
+
+def _magenta(view, rect):
+    """How many pixels of the canvas in `rect` are some shade of magenta
+    (a thin line is never the exact colour)."""
+    from PySide6.QtGui import QColor
+    image = view.viewport().grab(rect).toImage()
+    pixels = (QColor(image.pixel(x, y)) for x in range(image.width())
+              for y in range(image.height()))
+    return sum(c.red() > c.green() + 25 and c.blue() > c.green() + 12
+               for c in pixels)
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_a_selection_is_magenta_and_only_a_row_glows(win, view, dark):
+    from raptor.gui.resources.design_tokens import ThemeManager
+    ThemeManager.instance().set_dark(dark)
+    try:
+        item = view._block_items[TRACKER]
+        view._scene.clearSelection()
+        view.centerOn(item)
+        QTest.qWait(50)
+        box = view.mapFromScene(item.sceneBoundingRect()).boundingRect() \
+            .adjusted(-18, -18, 18, 18)
+        assert _magenta(view, box) < 15         # the colour fringe of text
+        item.setSelected(True)
+        selected = _magenta(view, box)
+        assert selected > 50
+        # Both at once: the ring stays, and the frame and glow join it.
+        view.show_highlight("block", TRACKER)
+        assert item.isSelected()
+        assert _magenta(view, box) > 3 * selected
+        view.clear_highlight()
+        assert _magenta(view, box) == selected
+    finally:
+        ThemeManager.instance().set_dark(False)

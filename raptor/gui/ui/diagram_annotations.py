@@ -250,7 +250,7 @@ class _AnnoHandle(_HandleHitAreaMixin, QGraphicsRectItem):
     def __init__(self, owner):
         super().__init__(-5, -5, 10, 10)
         self._owner = owner
-        self.setBrush(QBrush(QColor(COLOUR["accent"])))
+        self.setBrush(QBrush(QColor(COLOUR["highlight"])))
         self.setPen(Qt.PenStyle.NoPen)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -276,7 +276,7 @@ class _AnnoEndHandle(_HandleHitAreaMixin, QGraphicsRectItem):
         super().__init__(-5, -5, 10, 10)
         self._owner = owner
         self._is_head = is_head
-        self.setBrush(QBrush(QColor(COLOUR["accent"])))
+        self.setBrush(QBrush(QColor(COLOUR["highlight"])))
         self.setPen(Qt.PenStyle.NoPen)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -298,7 +298,7 @@ class _CursorHook:
     """Hover cursor follows the armed tool (cross for Connect)."""
 
 def _anno_selection_ring(painter, item, rect: QRectF):
-    """Themed accent dashed selection ring, matching what
+    """Dashed selection ring, matching what
     `_BlockItem.paint`/`_NodeItem.paint` draw for elements.
 
     Without it the rect/ellipse/text annotation classes fall back to Qt's
@@ -309,7 +309,7 @@ def _anno_selection_ring(painter, item, rect: QRectF):
     if not item.isSelected():
         return
     painter.save()
-    painter.setPen(QPen(QColor(COLOUR["accent"]), 2, Qt.PenStyle.DashLine))
+    painter.setPen(QPen(QColor(COLOUR["highlight"]), 2, Qt.PenStyle.DashLine))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawRect(rect)
     painter.restore()
@@ -1055,6 +1055,24 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
             return False
         return document.size().height() > self._inner_box().height() + 0.5
 
+    def _whole_lines(self) -> QRectF:
+        """The part of the box down to the last line that fits it."""
+        box = self._inner_box()
+        layout = self.document().documentLayout()
+        bottom = box.top()
+        block = self.document().begin()
+        while block.isValid():
+            top = layout.blockBoundingRect(block).top()
+            lines = block.layout()
+            for i in range(lines.lineCount()):
+                line = lines.lineAt(i).rect().translated(0, top)
+                if line.bottom() > box.bottom() + 0.5:
+                    return QRectF(box.left(), box.top(), box.width(),
+                                  max(bottom - box.top() - 1, 0.0))
+                bottom = line.bottom()
+            block = block.next()
+        return box
+
     def boundingRect(self):
         # A clipped note owns only its frame: the hidden document must not
         # keep a huge click target or grow the export bounds (#461).
@@ -1096,7 +1114,12 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         painter.save()
         if not self._text_editing:
             painter.setClipRect(self._inner_box())
-        super().paint(painter, _anno_unselected_option(option), widget)
+        option = _anno_unselected_option(option)
+        if not self._text_editing and self._text_is_clipped():
+            # Only whole lines: an exported SVG has no clip to hide the rest
+            # of a line that is cut by the frame.
+            option.exposedRect = self._whole_lines()
+        super().paint(painter, option, widget)
         if not self._text_editing and self._text_is_clipped():
             # The SVG writer elides the last visible line; the canvas has
             # no way to reflow the document, so mark the cut instead of

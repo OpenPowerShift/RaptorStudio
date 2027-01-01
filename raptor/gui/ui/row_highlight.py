@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui import i18n
+from raptor.gui.ui.context_menu import GO_ICON, ContextMenu, explain, icon
 
 #: The keys that move through a table's rows.
 _MOVE_KEYS = frozenset({
@@ -112,7 +113,7 @@ class RowShows(QObject):
         target = self._target(row) if row >= 0 else None
         if target is None or self._go is None:
             return None
-        menu = QMenu(self._table)
+        menu = ContextMenu(self._table)
         add_go_action(menu, self._go, target)
         return menu
 
@@ -137,8 +138,8 @@ def edited_table(focus: QWidget | None) -> QAbstractItemView | None:
 
 def add_go_action(menu: QMenu, go: Callable[[Any], Any], target: Any) -> Any:
     """Add *Go to element* to a table's own right-click menu."""
-    action = menu.addAction(i18n.tr(GO_TEXT))
-    action.setToolTip(GO_TIP)
+    action = menu.addAction(icon(GO_ICON), i18n.tr(GO_TEXT))
+    explain(action, target is not None, "this row names no element", GO_TIP)
     action.triggered.connect(lambda _checked=False: go(target))
     return action
 
@@ -162,6 +163,15 @@ class LinkTable(QTableWidget):
             self.setFocus()              # commits and closes the editor
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers
                              if locked else self._unlocked)
+
+    def set_unused(self) -> None:
+        """The values have no effect now: show them greyed and never open
+        one for editing. The rows still show their elements."""
+        self._unlocked = QAbstractItemView.EditTrigger.NoEditTriggers
+        self.setEditTriggers(self._unlocked)
+        # By the style sheet, so that it follows a change of theme. Not by
+        # the cells' own colour: setting that counts as an edit of the cell.
+        self.setProperty("unused", True)
 
     def mark_link(self, link: int | None) -> None:
         """Show `link`'s row as the active one, or no row."""

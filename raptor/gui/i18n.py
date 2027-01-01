@@ -471,11 +471,14 @@ COUNTED: tuple[str, ...] = (
     "run", "trial", "block", "element", "change", "comment", "annotation",
     "formula", "rate", "resource", "spare", "system failure", "problem",
     "warning", "suggestion", "note", "step", "event",
-    "component failure",
+    "component failure", "failed block", "induced failure", "failed event",
+    "down node",
 )
 for _word in COUNTED:
     TEMPLATES[f"%1 {_word}"] = (100,)
     TEMPLATES[f"%1 {_word}s"] = (100,)
+TEMPLATES["%1 lost"] = (100,)
+TEMPLATES["%1 of %2"] = (100,)
 #: the Charts page's reasons that carry a figure
 TEMPLATES["The year charts need a model that counts time; this model counts "
           "%1."] = (-1,)
@@ -545,6 +548,9 @@ def run_panel_sources() -> list[str]:
 
 #: Words and sentences written outside ``raptor/gui`` that no scan reaches.
 OUTSIDE_WORDS: tuple[str, ...] = (
+    # the progress window of Print and Export PDF (`report_job.step`)
+    "Reading the results", "Drawing the charts", "Drawing the diagrams",
+    "Reading the model", "Writing the PDF", "Printing the pages",
     "The event log figure is rough: it assumes every block runs all the time.",
     "Recordings are written to disk as the run goes, not held in memory.",
     "weeks", "k paths", "Spare Pool", "Weak Link analysis", "Cost analysis",

@@ -126,6 +126,9 @@ class EngineCtx:
         self.cost_plot_interval = cost_plot_interval
         self.report_sink = report_sink
         self.runs_total = runs_total
+        #: Called with the `SingleRunDriver` as each run starts to advance (a
+        #: debugger's view of a batch). It may raise `StopRun`.
+        self.on_run_start = None
         #: The `/C130` mission file's rows, or None when off.
         self.mission_lines: list[str] | None = None
         #: The "Cumulative By Time" file's collector (`cumulative.CumulativeByTime`), or None.
@@ -339,6 +342,8 @@ class SingleRunDriver:
         self.pre_force_sim_time = _pre_force_sim_time = scheduler.time
         self.hit_safety_bound = False
         try:
+            if self.ctx.on_run_start is not None:
+                self.ctx.on_run_start(self)
             if model.termination_type in ("FailSim", "CycleSim"):
                 # termType=2/3: TermCondition is a count, not a time -- there
                 # is no scheduled end; the run ends

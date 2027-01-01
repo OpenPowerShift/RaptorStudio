@@ -1828,10 +1828,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         record = (self._manifest or {}).get("recording") or {}
         return "event_log" in record and not record["event_log"]
 
-    def results_bundle(self, model_name: str = "", units: str = ""):
+    def results_bundle(self, model_name: str = "", units: str = "", *,
+                       long_reports: bool = True):
         """The result set on screen, as the plain bundle the table export
         (and the MCP server) builds its result tables from. None when no
-        run has produced results."""
+        run has produced results.
+
+        `long_reports` False leaves out the text reports, the capacity
+        samples and the event log: the printed report takes none of them
+        from here, and building them took seconds and gigabytes."""
         if not self.has_results():
             return None
         from raptor.api.run import _rd_to_dict
@@ -1839,15 +1844,18 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         return ResultsBundle(
             model_name=model_name, num_runs=len(self._report_data),
             units=units, final_lines=list(self._final_lines),
-            end_of_run_lines=list(getattr(self, "_eor_lines", [])),
+            end_of_run_lines=(list(getattr(self, "_eor_lines", []))
+                              if long_reports else []),
             per_run=[_rd_to_dict(rd) for rd in self._report_data
                      if rd is not None],
-            capacity_lines=list(self._stream_lines(
-                getattr(self, "_cap_lines", None))),
-            cost_lines=list(self._stream_lines(
-                getattr(self, "_cost_lines", None))),
+            capacity_lines=(list(self._stream_lines(
+                getattr(self, "_cap_lines", None))) if long_reports else []),
+            # passed as held, like the event log below: never a second copy
+            cost_lines=((getattr(self, "_cost_lines", None) or [])
+                        if long_reports else []),
             # passed as held (an on-disk store is read a run at a time)
-            event_logs=(self._event_logs if hasattr(self._event_logs, "line_count")
+            event_logs=([] if not long_reports else self._event_logs
+                        if hasattr(self._event_logs, "line_count")
                         else [list(x) if isinstance(x, (list, tuple)) else [str(x)]
                               for x in self._event_logs]),
             attribution=(self._drivers_page.attribution()

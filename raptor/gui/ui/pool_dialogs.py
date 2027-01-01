@@ -336,10 +336,8 @@ class _EntityDialog(QDialog):
         del_b = QPushButton("Delete")
         apply_b = QPushButton("Apply")
         close_b = QPushButton("Close")
-        from raptor.gui.ui.dialog_help import help_button
-        self.help_b = help_button(self)
-        bottom.addWidget(self.help_b)
-        bottom.addSpacing(SPACING["md"])
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, bottom)
         bottom.addWidget(add_b)
         bottom.addWidget(del_b)
         bottom.addStretch(1)

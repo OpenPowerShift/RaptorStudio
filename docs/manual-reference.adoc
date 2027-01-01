@@ -268,7 +268,7 @@ current value).
 |Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again |F8
 |More Steps |Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits. Also Animate and its speed, which Continue follows |
 |Restart |Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5) |Ctrl+Shift+F5
-|Pause |Pause a running Continue after the current event; Continue resumes from there (Esc) |
+|Pause |Pause a running Continue, or an animated run, after the current event (Esc) |
 |Terminate |Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done |Shift+F5
 |Focus Event |Follow each step: open the level of the element that changed, centre it on the canvas if it is not in view, and keep the Live Log on the newest row. Off: the view and the log stay where you put them |
 |===
@@ -301,10 +301,9 @@ current value).
 |Failure Effects |Failure Effects View: fail and repair blocks by clicking them and see what happens to the system, with nothing simulated. Click again to leave. |
 |Fail |Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View. |
 |Repair |Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View. |
-|Status |Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status |
+|Report… |The failures, their effects and the system status as text, to read, copy or save. The window follows each change. |
 |Clear Failures |Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle. |
 |Reset All |Large eraser: everything operating again, back to phase 1. |
-|Log |Interactive Log: write this session's system status summary to a text file |
 |===
 
 [[ui-debug-phase]]

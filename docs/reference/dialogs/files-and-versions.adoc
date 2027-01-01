@@ -26,7 +26,7 @@ the file's current results setting.
 |Screen results note |read-only |`An .rbds keeps the model only: the results on screen are not saved in it.` Shown when the target is an `.rbds` and the source held results.
 |*Save* |button |Accepts the choices and continues the Save As. It is the default button.
 |*Cancel* |button |Abandons the Save As. Nothing is written.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Save* returns the answers to Save As, which then writes the new file. The
@@ -76,7 +76,7 @@ unless a model is open and saved as `.rbds` or `.rbdz`, because a legacy
 |Unsaved changes note |read-only |`This also saves your unsaved changes to <name>.` Shown when the model has unsaved edits.
 |*Save Version* |button |Accepts the dialog and records the version. It is the default button.
 |*Cancel* |button |Closes the dialog and records nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Save Version* writes the file with the model as it is on screen and adds
@@ -146,7 +146,7 @@ version or its results.
 |*Delete Version's Results…* |button |Removes only the selected `.rbdz` version's results. The version keeps its model. Shown only for a file whose versions can keep results. Disabled when the version has none.
 |*Delete Version…* |button |Removes the selected version after confirmation. A version kept in the file is removed from the file; a legacy version is removed from the history on this computer.
 |*Close* |button |Closes the dialog. It is the default button, so *Enter* closes.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Close* closes the dialog and changes nothing. *Open as Copy* closes
@@ -212,7 +212,7 @@ while you edit and follows the stack.
 |*Redo* |button |Moves the model forward one step. Equivalent to *Ctrl+Y*. Disabled when there is nothing to redo.
 |*Go to step* |button |Moves the model to just after the selected step. Equivalent to double-clicking the row or pressing *Enter*. Disabled when there are no steps.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Go to step*, *Undo* and *Redo* move the model at once; there is no OK or
@@ -272,7 +272,7 @@ descriptions.
 |*Export…* |button |Writes the comparison to a CSV file or a Markdown file. The default name is `differences.csv` beside the model. It does nothing until a comparison has run.
 |*Refresh* |button |Compares again, for edits made while the dialog was open.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 There is no OK or Apply. Each choice applies at once and is not an edit to
@@ -320,7 +320,7 @@ findings and housekeeping issues before a run or a hand-off.
 |*Share-safe copy…* |button |Opens the *Share-safe Copy* dialog. Disabled when sharing is unavailable.
 |*Locate* |button |Selects the finding's element on the canvas and closes the dialog. Disabled until a finding with a locatable element is selected.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The issue list includes every validation error and warning. It also lists
@@ -363,7 +363,7 @@ numerical data, so it still runs. Your own file is never changed.
 |Residual risk |read-only |`Residual risk:` followed by what the copy still discloses: structure, element ids, links, positions, costs and all numerical data.
 |*Choose file…* |button |Opens a save dialog and then writes the copy. The button is the dialog's OK button.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Choose file…* opens a save dialog titled *Share-safe Copy*, starting at

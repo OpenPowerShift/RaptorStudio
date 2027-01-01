@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     Qt, Signal, QRectF, QPointF, QLineF, QTimer,
 )
 from PySide6.QtGui import (
-    QPen, QBrush, QColor, QFont, QPainter, QPixmap, QUndoStack, QKeySequence,
+    QPen, QBrush, QColor, QFont, QPainter, QPalette, QPixmap, QUndoStack,
 )
 from PySide6.QtWidgets import (
     QGraphicsView, QGraphicsScene, QGraphicsItem,
@@ -306,6 +306,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # Panning stays on the scrollbars and Ctrl+wheel; elements get a
         # pointing-hand cursor on hover.
         self.setDragMode(QGraphicsView.DragMode.RubberBandDrag)
+        self._colour_rubber_band()
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.SmartViewportUpdate)
         self.setBackgroundBrush(QBrush(QColor(COLOUR["canvas"])))
@@ -577,9 +578,17 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     def _remove_link(self, num: int):
         self._remove_ids(set(), set(), set(), {num})
 
+    def _colour_rubber_band(self) -> None:
+        """The rubber band that selects has the colour of a selection."""
+        palette = self.viewport().palette()
+        palette.setColor(QPalette.ColorRole.Highlight,
+                         QColor(COLOUR["highlight"]))
+        self.viewport().setPalette(palette)
+
     def retheme(self):
         c = COLOUR
         self.setBackgroundBrush(QBrush(QColor(c["canvas"])))
+        self._colour_rubber_band()
         for item in self._scene.items():
             if isinstance(item, (_BlockItem, _NodeItem, _EventItem,
                                  _HierItem, _LinkItem)):
@@ -1568,33 +1577,6 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: (dependent kind, dependent id) while the Inspector's Dependency tab
     #: is waiting for a block to be clicked as the master, else None.
     _dependency_pick_for: tuple[str, int] | None = None
-
-    def _show_background_context_menu(self, event, scene_pos):
-        """Empty-canvas context menu. There was no menu here at all
-        before, which made right-click paste impossible and left Select
-        All and the Snap toggle reachable only from the ribbon."""
-        from PySide6.QtWidgets import QMenu
-        menu = QMenu(self)
-        mx, my = self.scene_to_model(scene_pos)
-        paste_act = menu.addAction("Paste Here (at pointer)")
-        paste_act.setEnabled(self.can_paste())
-        menu.addSeparator()
-        select_all_act = menu.addAction("Select All")
-        select_all_act.setShortcut(QKeySequence("Ctrl+A"))
-        menu.addSeparator()
-        snap_act = menu.addAction("Snap to Grid")
-        snap_act.setCheckable(True)
-        snap_act.setChecked(bool(self._snap_state["x"] or self._snap_state["y"]))
-        fit_act = menu.addAction("Fit All")
-        chosen = self._exec_menu(menu, event)
-        if chosen is paste_act:
-            self.paste(at_model=(mx, my))
-        elif chosen is select_all_act:
-            self.select_all()
-        elif chosen is snap_act:
-            self.set_snap_enabled(snap_act.isChecked())
-        elif chosen is fit_act:
-            self.fit_all()
 
     def select_all(self):
         """Select every movable item on the current level -- blocks,

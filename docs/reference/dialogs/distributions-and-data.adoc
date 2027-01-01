@@ -18,7 +18,7 @@ The distribution editor sets a distribution type and its parameters, and shows t
 |*Std Dev* |read-only |The standard deviation of the current set. It shows `—` while the set is invalid.
 |*OK* |button |Default button. Enabled only while the set is valid.
 |*Cancel* |button |Closes the dialog and returns nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The dialog opens with the row's current type and parameters. Changing the type keeps the old values where they still mean the same, and otherwise seeds valid parameters with the same mean. A type that the file holds but this list does not offer is kept and marked `(not offered here)`.
@@ -55,7 +55,7 @@ distribution.
 |Statistics line |read-only |`N points · Mean value · Std Dev value`, or `0 data points` when the list is empty.
 |*OK* |button |Returns the sorted values and closes the dialog. Disabled when the list is empty.
 |*Cancel* |button |Closes the dialog and returns no values.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Accept* refuses anything that is not a number with `'text' is not a number`.
@@ -101,7 +101,7 @@ hours, half by 300". The dialog is modeless and refits as you type.
 |Summary line |read-only |The parameters, mean and median with the shape note, or the reason the answers cannot be fitted.
 |*Use as block name's failure law* |button |Writes the law and its parameters into the block's failure distribution as one undo step. For a repair law the label names the repair law. Disabled until a fit exists.
 |*Close* |button |Closes the dialog. It does not undo a law you have written.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Use as ...* writes into the block immediately; there is no separate *Apply*.
@@ -151,7 +151,7 @@ dialog until you press *Apply*.
 |*Delete* |button |Removes the selected rate. When fields link to it, a confirmation offers *Replace links with their current values* or *Cancel*.
 |*Apply* |button |Writes the whole library to the model as one undo step named `Edit rates`.
 |*Close* |button |Closes the dialog and discards everything not applied.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Apply* refuses an invalid name and puts the cursor back in *Name*, with the
@@ -208,7 +208,7 @@ every row against the model, and opens the review dialog titled
 |Problems box |read-only |Every error and warning, errors first, each line prefixed `ERROR` or `warning`. The text is red when the import has errors.
 |*Apply import* |button |Writes the changes and closes the dialog. Disabled when there is nothing to change or when any error remains.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The whole import is one undo step, so *Ctrl+Z* restores every changed cell.
@@ -253,7 +253,7 @@ blocks that share their names.
 |*Add Block* |button |Adds the selected template as a new block in the middle of the view. With several selected, the label reads *Add Blocks (N)*. The blocks are laid out side by side as one undo step.
 |*Update Matching* |button |Overwrites the failure, repair, logistics delay time (LDT), and dependency data of every block whose name matches a selected template. A library cannot name a particular element, so a block that depended on one loses that dependency, and its results can change. With several selected, the label reads *Update Matching (N)*. One undo step.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 The header reads `N templates in file name`. *Add Block* and *Update

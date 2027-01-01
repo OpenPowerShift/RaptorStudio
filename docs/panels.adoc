@@ -47,7 +47,7 @@ start. The table gives the list that each panel starts in.
 |<<panel-tags,Tags>> |Named labels applied to elements
 |*View ▸ Panels ▸ Right* (*Ctrl+Shift+T*) or *Data ▸ Tags…*
 
-|<<panel-live-log,Live Log>> |The events of the run being stepped
+|<<panel-live-log,Live Log>> |The events of the stepped or animated run
 |*View ▸ Panels ▸ Right*
 
 |<<panel-breakpoints,Breakpoints>> |The conditions that pause a stepped run

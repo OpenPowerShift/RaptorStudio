@@ -1,6 +1,6 @@
 """Failure Effects View in the main window: entering it without a run, clicking
-elements, the phase arrows and erasers, hatching, and the Interactive Log
-(which must write the same bytes as a real session)."""
+elements, the phases and erasers, hatching, undo, the right-click menus and the
+report."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -45,22 +45,20 @@ def _inspector_rows(win):
     return win._fev_inspector._rows
 
 
+def _by_what_happened(win):
+    win._fev_inspector._group.setCurrentIndex(1)
+
+
 def test_the_fev_inspector_shows_the_structured_state(win):
     win._fev_view_action.setChecked(True)
+    _by_what_happened(win)
     assert win._fev_inspector_dock.isVisible()
     rows = _inspector_rows(win)
-    assert rows[0] == ("SYSTEM", "", "", "")
-    assert any(category == "System" and element == "Phase"
-               and state == "1 of 5"
-               for category, element, state, _detail in rows)
+    titles = [row.element for row in rows if row.heading]
+    assert titles == ["SYSTEM", "FAILURES", "EFFECTS"]
+    assert win._fev_inspector._phase.currentText().startswith("1 · ")
     win._on_fev_phase_next()
-    rows = _inspector_rows(win)
-    assert any(category == "System" and element == "Phase"
-               and state == "2 of 5"
-               for category, element, state, _detail in rows)
-    assert ("FAILURES", "", "", "") in rows
-    assert ("EFFECTS", "", "", "") in rows
-    assert ("CAPACITY", "", "", "") in rows
+    assert win._fev_inspector._phase.currentText().startswith("2 · ")
     # Category is in the copied text only: the section rows say it, and
     # its column cut every Detail short in a 340 px panel.
     table = win._fev_inspector._table
@@ -73,22 +71,21 @@ def test_the_fev_inspector_shows_the_structured_state(win):
     # effects/capacity sections follow the new state.
     win._on_fev_target_clicked(_id(win, "Thermal"), "click")
     rows = _inspector_rows(win)
-    assert any(category == "Failed components" and element == "Thermal"
-               and state == "Repairing"
-               for category, element, state, _detail in rows)
-    assert any(category.endswith(("components", "failures"))
-               and element == "Attitude"
-               for category, element, _state, _detail in rows)
+    assert any(row[:3] == ("Failed components", "Thermal", "Repairing")
+               for row in rows)
+    assert any(row.category.endswith(("components", "failures"))
+               and row.element == "Attitude" for row in rows)
 
 
-def test_the_fev_inspector_copy_buttons_copy_tsv_and_the_summary(win):
+def test_the_rows_copy_as_tsv(win):
     from PySide6.QtWidgets import QApplication
 
     win._fev_view_action.setChecked(True)
+    _by_what_happened(win)
     inspector = win._fev_inspector
     inspector.copy_all()
     copied = QApplication.clipboard().text()
-    assert copied.startswith("Category\tElement\tState\tDetail")
+    assert copied.startswith("Category\tElement\tState\tHierarchy\tDetail")
     assert "SYSTEM" in copied and "FAILURES" in copied
 
     row = next(i for i, values in enumerate(_inspector_rows(win))
@@ -96,12 +93,10 @@ def test_the_fev_inspector_copy_buttons_copy_tsv_and_the_summary(win):
     inspector._table.selectRow(row)
     inspector.copy_selected()
     selected = QApplication.clipboard().text()
-    assert selected.startswith("Category\tElement\tState\tDetail")
+    assert selected.startswith("Category\tElement\tState\tHierarchy\tDetail")
     assert "System\tStatus\t" in selected
     assert "FAILURES" not in selected
-
-    inspector.copy_summary()
-    assert "FAILURES" in QApplication.clipboard().text()
+    assert "Copied 1 row" in win._statusbar.currentMessage()
 
 
 def test_leaving_fev_hides_the_inspector_and_restores_the_inspector_dock(win):
@@ -144,6 +139,85 @@ def test_go_to_element_enters_the_hierarchy_and_selects_the_block(win):
     assert block.id in view._block_items
     assert any(getattr(item, "_block_id", None) == block.id
                for item in view._scene.selectedItems())
+
+
+def test_go_to_element_from_the_panel_makes_the_element_glow(win):
+    win._fev_view_action.setChecked(True)
+    block = win._fev.block_by_name("SolarP_500W")
+    win._fev_inspector._go_to(("block", block.id))
+    assert win._diagram_dock.view.highlight == ("block", block.id, None)
+
+
+def _solar_farm(win, *failed):
+    win._fev_inspector._group.setCurrentIndex(0)     # the choice is remembered
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("new_docs/models/SolarFarm1.rbds"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    for name in failed:
+        win._on_fev_target_clicked(_id(win, name), "click")
+    return win._fev_inspector
+
+
+def test_the_rows_are_grouped_by_hierarchy_in_natural_order(win):
+    """#891: each hierarchy with its own state, then what is wrong in it."""
+    panel = _solar_farm(win, "Inverter_10", "Comb_07_02", "Comb_07_01")
+    headings = [(r.element, r.state, r.locator and r.locator[0])
+                for r in panel._rows if r.heading]
+    assert headings[0] == ("SYSTEM", "", None)
+    assert ("Station_07", "Degraded", "hier") in headings
+    assert headings.index(("Station_07", "Degraded", "hier")) < \
+        headings.index(("Station_10", "Down", "hier"))
+    at = next(i for i, r in enumerate(panel._rows) if r.element == "Station_07")
+    assert [r.element for r in panel._rows[at + 1:at + 3]] == \
+        ["Comb_07_01", "Comb_07_02"]
+    assert panel._rows[at + 1].where == "Station_07"
+    assert panel._table.isColumnHidden(3)        # the headings say it
+
+    panel._group.setCurrentIndex(1)
+    assert not panel._table.isColumnHidden(3)
+    failed = [(r.element, r.where) for r in panel._rows
+              if r.category == "Failed components"]
+    assert failed == [("Comb_07_01", "Station_07"), ("Comb_07_02", "Station_07"),
+                      ("Inverter_10", "Station_10")]
+
+
+def test_the_choice_of_groups_is_remembered(win):
+    from raptor.gui.ui.fev_inspector import FevInspectorDock
+    win._fev_inspector._group.setCurrentIndex(1)
+    assert FevInspectorDock()._group.currentData() is False
+    win._fev_inspector._group.setCurrentIndex(0)
+    assert FevInspectorDock()._group.currentData() is True
+
+
+def test_the_filter_keeps_the_headings_of_what_it_shows(win):
+    from PySide6.QtWidgets import QApplication
+    panel = _solar_farm(win, "Comb_07_01", "Inverter_10")
+    panel._filter.setText("station_07 repairing")
+    shown = [r.element for i, r in enumerate(panel._rows)
+             if not panel._table.isRowHidden(i)]
+    assert shown == ["Station_07", "Comb_07_01"]
+    assert panel._filter_note.text().startswith("1 of ")
+    panel.copy_all()                 # the rows shown, as the button says
+    copied = QApplication.clipboard().text()
+    assert "Comb_07_01" in copied and "Inverter_10" not in copied
+    # a click on the canvas fills the table again: the filter still holds
+    win._on_fev_target_clicked(_id(win, "Comb_07_02"), "click")
+    shown = [r.element for i, r in enumerate(panel._rows)
+             if not panel._table.isRowHidden(i)]
+    assert shown == ["Station_07", "Comb_07_01", "Comb_07_02"]
+    panel._filter.clear()
+    assert not any(panel._table.isRowHidden(i) for i in range(len(panel._rows)))
+
+
+def test_a_model_with_no_hierarchy_offers_no_grouping_by_it(win):
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("tests/golden/TwoBlockRedundancy/input.rbd"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    panel = win._fev_inspector
+    assert panel._group.isHidden() and panel._table.isColumnHidden(3)
+    assert "FAILURES" in [r.element for r in panel._rows]
 
 
 def test_the_view_panels_toggle_controls_the_fev_inspector(win):
@@ -279,27 +353,6 @@ def test_editing_the_model_leaves_the_view(win):
     assert not win._fev_view_action.isChecked()
 
 
-def test_the_interactive_log_matches_the_real_one(win, tmp_path, monkeypatch):
-    from raptor.gui.ui import filedialogs as fdg
-    log = tmp_path / "log.txt"
-    monkeypatch.setattr(fdg, "getSaveFileName", lambda *a, **k: (str(log), ""))
-    win._fev_view_action.setChecked(True)
-    win._on_fev_log_open()
-    assert win._fev_log_write_action.isEnabled()
-    win._on_fev_log_write()                                   # W1
-    win._on_fev_phase_next(); win._on_fev_log_write()         # W2
-    win._on_fev_target_clicked(_id(win, "Thermal"), "click"); win._on_fev_log_write()   # W3
-    win._on_fev_erase_phase(); win._on_fev_log_write()        # W4
-    win._on_fev_phase_next(); win._on_fev_log_write()         # W5
-    win._on_fev_phase_next(); win._on_fev_log_write()         # W6
-    win._on_fev_phase_prev(); win._on_fev_log_write()         # W7
-    win._on_fev_erase_all(); win._on_fev_log_write()          # W8
-    win._on_fev_log_close()
-    real = PHASED / "legacy" / "fevlog_FevPhasing3.txt"
-    assert log.read_bytes() == real.read_bytes()
-    assert not win._fev_log_write_action.isEnabled()
-
-
 def test_a_model_fev_cannot_start_is_reported_not_crashed(win, monkeypatch):
     from raptor.core.engine.errors import UnrunnableModel
     from raptor.core.engine.model_checks import ModelProblem
@@ -346,16 +399,16 @@ def test_right_click_in_failure_effects_view_shows_the_originals_menu(win, monke
     view.fev_menu_requested.emit(None)
     assert len(shown) == 1
     menu = shown[0]
-    items = {a.text(): a.isEnabled() for a in menu.actions()}
-    assert list(items) == ["Write to Log", "Display Failure Effects…", "Refresh Phase", "Refresh All", "Home", "Up",
-                           "Center-zoom", "Breakpoints"]
-    # no log open, a phased model, at the top level
-    assert items["Write to Log"] is False and items["Refresh Phase"] is True
+    items = {a.text(): a.isEnabled() for a in menu.actions() if a.text()}
+    assert list(items) == ["Clear Failures", "Reset All", "Report…", "Home", "Up",
+                           "Zoom to Selection", "Breakpoints"]
+    # a phased model, at the top level
+    assert items["Clear Failures"] is True
     assert items["Home"] is False and items["Up"] is False
     # an entry does what the ribbon's does
     win._on_fev_phase_next()
     assert win._fev.phase_number == 2
-    next(a for a in menu.actions() if a.text() == "Refresh All").trigger()
+    menu.run(next(a for a in menu.actions() if a.text() == "Reset All"))
     assert win._fev.phase_number == 1
 
 
@@ -390,3 +443,172 @@ def test_a_click_on_a_cold_standby_block_says_why_nothing_happens(qapp, win):
     assert "Gen_A is Standby" in win._statusbar.currentMessage()
     win._on_fev_target_clicked(_id(win, "Mains"), "click")
     assert "System Yellow" in win._statusbar.currentMessage()
+
+
+# -- #891, second group -----------------------------------------------------
+
+
+def _shown(panel):
+    return [r.element for i, r in enumerate(panel._rows)
+            if not panel._table.isRowHidden(i)]
+
+
+def _row(panel, name):
+    return next(i for i, r in enumerate(panel._rows) if r.element == name)
+
+
+def _table_menu(panel, monkeypatch, name):
+    got = []
+    monkeypatch.setattr(panel, "_exec_menu", lambda menu, pos: got.append(menu))
+    item = panel._table.item(_row(panel, name), 1)
+    panel._show_context_menu(panel._table.visualItemRect(item).center())
+    return got[0]
+
+
+def _entry(menu, text):
+    return next(a for a in menu.commands() if a.text() == text)
+
+
+def test_a_phase_is_chosen_in_the_panel_and_can_be_undone(win):
+    win._fev_view_action.setChecked(True)
+    box = win._fev_inspector._phase
+    assert not box.isHidden() and box.count() == 5
+    box.activated.emit(3)
+    assert win._fev.phase_number == 4 and box.currentIndex() == 3
+    win._undo_action.trigger()
+    assert win._fev.phase_number == 1 and box.currentIndex() == 0
+
+
+def test_a_model_without_phases_offers_none(win):
+    from raptor.core.fileio.model_file import load_model_file
+    win._load_into_app(load_model_file("tests/golden/TwoBlockRedundancy/input.rbd"), None)
+    win._dirty = False
+    win._fev_view_action.setChecked(True)
+    assert win._fev_inspector._phase.isHidden()
+
+
+def test_an_affected_row_says_because_of_what(win, monkeypatch):
+    panel = _solar_farm(win, "Comb_07_02", "Comb_07_01", "Inverter_10")
+    detail = {r.element: r.detail for r in panel._rows}
+    assert detail["Station_07"] == "Due to Comb_07_01, Comb_07_02"
+    assert detail["Station_10"] == "Due to Inverter_10"
+    menu = _table_menu(panel, monkeypatch, "Station_07")
+    menu.run(_entry(menu, "Comb_07_02"))
+    block = _id(win, "Comb_07_02")
+    assert win._diagram_dock.view.highlight == ("block", block, None)
+
+
+def test_a_group_closes_from_its_arrow_and_stays_closed(win, qapp):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    panel = _solar_farm(win, "Comb_07_01", "Inverter_10")
+    table = panel._table
+    rect = table.visualItemRect(table.item(_row(panel, "Station_07"), 1))
+    click = lambda at: QTest.mouseClick(   # noqa: E731
+        table.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    click(QPoint(rect.left() + 8, rect.center().y()))
+    assert "Comb_07_01" not in _shown(panel) and "Inverter_10" in _shown(panel)
+    assert table.item(_row(panel, "Station_07"), 1).text() == "▸ Station_07 (2)"
+    # a click on the canvas fills the table again: the group stays closed
+    win._on_fev_target_clicked(_id(win, "Comb_07_02"), "click")
+    assert "Comb_07_02" not in _shown(panel)
+    # the filter looks inside it
+    panel._filter.setText("comb_07_02 repairing")
+    assert "Comb_07_02" in _shown(panel)
+    panel._filter.clear()
+    assert "Comb_07_02" not in _shown(panel)
+    # the name shows the hierarchy on the canvas, and leaves the group alone
+    click(QPoint(rect.right() - 4, rect.center().y()))
+    assert "Comb_07_02" not in _shown(panel)
+    table.setCurrentCell(_row(panel, "Station_07"), 1)
+    QTest.keyClick(table, Qt.Key.Key_Right)
+    assert "Comb_07_02" in _shown(panel)
+    QTest.keyClick(table, Qt.Key.Key_Left)
+    assert "Comb_07_02" not in _shown(panel)
+
+
+def test_all_groups_close_and_open_from_the_menu(win, monkeypatch):
+    panel = _solar_farm(win, "Comb_07_01", "Inverter_10")
+    menu = _table_menu(panel, monkeypatch, "Station_07")
+    menu.run(_entry(menu, "Collapse All"))
+    assert "Comb_07_01" not in _shown(panel) and "Inverter_10" not in _shown(panel)
+    assert "Station_07" in _shown(panel) and "Status" in _shown(panel)
+    menu.run(_entry(menu, "Expand All"))
+    assert "Comb_07_01" in _shown(panel)
+
+
+def test_a_block_is_repaired_from_its_row(win, monkeypatch):
+    panel = _solar_farm(win, "Comb_07_01")
+    menu = _table_menu(panel, monkeypatch, "Comb_07_01")
+    assert not _entry(menu, "Fail").isEnabled()
+    menu.run(_entry(menu, "Repair"))
+    assert win._fev.block_by_name("Comb_07_01").op_status.value == "Running"
+    assert "Comb_07_01" not in [r.element for r in panel._rows]
+
+
+def test_the_canvas_menu_fails_the_block_under_the_pointer(win, monkeypatch, qapp):
+    shown = []
+    monkeypatch.setattr(win, "_exec_fev_menu", lambda menu, pos: shown.append(menu))
+    _solar_farm(win)
+    view = win._diagram_dock.view
+    block = _id(win, "Grid_Connection")
+    item = view._block_items[block]
+    centre = item.mapToScene(item.boundingRect().center())
+    view.fev_menu_requested.emit(
+        view.viewport().mapToGlobal(view.mapFromScene(centre)))
+    menu = shown[0]
+    assert item.isSelected() and not _entry(menu, "Repair").isEnabled()
+    menu.run(_entry(menu, "Fail"))
+    assert win._fev.system_color.value == "Red"
+
+
+def test_undo_and_redo_step_through_the_view_and_leave_the_model_alone(win):
+    panel = _solar_farm(win)
+    empty = win._fev.snapshot()
+    model_steps = win._undo_stack.count()
+    win._on_fev_target_clicked(_id(win, "Comb_07_01"), "click")
+    win._on_fev_target_clicked(_id(win, "Inverter_10"), "click")
+    both = win._fev.snapshot()
+    assert win._undo_action.text() == "Undo Fail Inverter_10"
+    win._undo_action.trigger()
+    assert "Inverter_10" not in [r.element for r in panel._rows]
+    assert win._redo_action.text() == "Redo Fail Inverter_10"
+    win._undo_action.trigger()
+    assert win._fev.snapshot() == empty and not win._undo_action.isEnabled()
+    win._redo_action.trigger()
+    win._redo_action.trigger()
+    assert win._fev.snapshot() == both
+    win._on_fev_erase_all()
+    assert win._fev.snapshot() == empty
+    win._undo_action.trigger()                   # Reset All is a step too
+    assert win._fev.snapshot() == both
+    assert win._undo_stack.count() == model_steps
+    win._fev_view_action.setChecked(False)
+    assert win._undo_group.activeStack() is win._undo_stack
+    assert "Fail" not in win._undo_action.text()
+
+
+def test_the_report_is_saved_to_a_file(win, tmp_path, monkeypatch):
+    from raptor.gui.ui import filedialogs as fdg
+    out = tmp_path / "report.txt"
+    monkeypatch.setattr(fdg, "getSaveFileName", lambda *a, **k: (str(out), ""))
+    _solar_farm(win, "Inverter_10")
+    win._on_fev_show_status()
+    win._save_fev_report()
+    assert out.read_text(encoding="utf-8").strip() == win._fev_text().strip()
+    monkeypatch.setattr(fdg, "getSaveFileName",
+                        lambda *a, **k: (str(tmp_path / "no" / "x.txt"), ""))
+    told = []
+    from raptor.gui.ui import msgbox
+    monkeypatch.setattr(msgbox, "warning", lambda *a, **k: told.append(a[2]))
+    win._save_fev_report()
+    assert "Could not save the report" in told[0]
+
+
+def test_the_legend_lists_only_what_the_level_shows(win):
+    _solar_farm(win)
+    legend = win._diagram_dock.view._state_legend
+    assert [key for key, _label, _colour in legend.entries] == ["Running", "Phased"]
+    win._on_fev_target_clicked(_id(win, "Inverter_10"), "click")
+    keys = [key for key, _label, _colour in legend.entries]
+    assert "Degraded" in keys and "Repairing" in keys and "Standby" not in keys

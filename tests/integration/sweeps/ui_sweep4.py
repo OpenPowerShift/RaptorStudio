@@ -389,28 +389,24 @@ def u14_spof_analysis_and_export():
     assert "SeriesMate" in txt and "Components: 2" in txt
 run_check("U14.spof.series_pair_and_export", u14_spof_analysis_and_export)
 
-# ==================================== 15. FEV interactive log
-def u15_interactive_log():
+# ==================================== 15. FEV report
+def u15_fev_report():
     w._new_file(); pe()
-    # The log is the Failure Effects text, so it needs the view open.
-    assert not w._fev_log_btn.isEnabled()
     w._fev_view_action.setChecked(True); pe()
-    assert w._fev_log_btn.isEnabled()
-    path = os.path.join(TMPDIR, "ilog_sweep.txt")
+    path = os.path.join(TMPDIR, "fev_report_sweep.txt")
     from raptor.gui.ui import filedialogs as fdg
     orig = fdg.getSaveFileName
     fdg.getSaveFileName = staticmethod(lambda *a, **k: (path, ""))
     try:
-        w._on_fev_log_open()
-        w._on_fev_log_write()
+        w._on_fev_show_status(); pe()
+        w._save_fev_report()
     finally:
         fdg.getSaveFileName = orig
-    txt = open(path, newline="").read()
-    assert txt.startswith("\r\nFAILURES\r\n") and "System Status" in txt
-    w._fev_view_action.setChecked(False); pe()   # leaving must auto-close the log
-    assert w._fev_log is None
-    assert not w._fev_log_write_action.isEnabled()
-run_check("U15.fev.interactive_log", u15_interactive_log)
+    txt = open(path, encoding="utf-8").read()
+    assert txt.startswith("FAILURES") and "System Status" in txt
+    w._fev_view_action.setChecked(False); pe()   # leaving closes the window
+    assert not w._fev_status_dialog.isVisible()
+run_check("U15.fev.report", u15_fev_report)
 
 # ==================================== 16. block library roundtrip
 def u16_block_library():

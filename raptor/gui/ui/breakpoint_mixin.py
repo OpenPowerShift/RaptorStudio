@@ -1040,7 +1040,7 @@ class BreakpointMixin(_Base):
         if len(refs) == 1:
             self._show_ref_on_canvas(refs[0])
             return
-        menu = QMenu(self)
+        menu = QMenu(self._breakpoints_dock)     # it can be a window of its own
         for ref in refs:
             label = idx.label_for(ref)
             act = menu.addAction(label)
@@ -1769,6 +1769,7 @@ class BreakpointMixin(_Base):
     # -- element context-menu Breakpoints submenu ----------------------
     def _build_breakpoint_submenu(self, menu: QMenu,  # noqa: C901, PLR0912
                                   kind: str, element_id: int) -> None:
+        from raptor.gui.ui.context_menu import icon
         idx = self._debug_index()
         ref: ElementRef | None = None
         if kind and int(element_id):
@@ -1819,11 +1820,12 @@ class BreakpointMixin(_Base):
             edit = sub.addAction("Edit…")
             edit.triggered.connect(
                 lambda _c=False, b=spec.id: self._on_breakpoint_edit(b))
-            remove = sub.addAction("Remove…")
+            remove = sub.addAction(icon("delete_icon:text"), "Remove…")
             remove.triggered.connect(
                 lambda _c=False, b=spec.id: self._on_breakpoint_delete(b))
         menu.addSeparator()
-        remove_all = menu.addAction("Remove all on this element…")
+        remove_all = menu.addAction(icon("delete_icon:text"),
+                                    "Remove all on this element…")
         remove_all.triggered.connect(
             lambda _c=False, r=ref: self._remove_breakpoints_on_ref(r))
         _ = is_multi

@@ -18,6 +18,7 @@ import importlib
 import os
 import pkgutil
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,7 @@ from PySide6.QtWidgets import (  # noqa: E402
     QApplication,
     QDialog,
     QDockWidget,
+    QHBoxLayout,
     QMainWindow,
     QWidget,
 )
@@ -243,12 +245,59 @@ def test_a_dialog_help_button_opens_the_registry_target():
     host._open_doc = lambda doc, anchor=None: opened.append((doc, anchor))  # type: ignore[attr-defined]
     dlg = QDialog(host)
     dlg.setWindowTitle("Preferences")
-    button = dialog_help.help_button(dlg)
+    button = dialog_help.add_help_button(dlg, QHBoxLayout(dlg))
     button.click()
     app.processEvents()
     assert opened == [context_help.DIALOG_TITLES["Preferences"]]
     dlg.deleteLater()
     host.deleteLater()
+
+
+@pytest.mark.parametrize("locale", ["de", "ja"])
+def test_help_opens_the_same_section_in_another_language(locale):
+    from raptor.gui import i18n
+    app = QApplication.instance() or QApplication([])
+    i18n.install(app, locale)
+    try:
+        wrong, translated = [], 0
+        for title, target in context_help.DIALOG_TITLES.items():
+            dialog = QDialog()
+            dialog.setWindowTitle(title)
+            i18n.translate_widgets(dialog)
+            translated += dialog.windowTitle() != title
+            if context_help.resolve_dialog(dialog) != target \
+                    or context_help.resolve_widget(dialog) != target:
+                wrong.append(f"{title} ({dialog.windowTitle()})")
+        assert translated > 40
+        assert not wrong, wrong
+    finally:
+        i18n.install(app, "en")
+
+
+def test_the_bundle_check_names_pages_and_sections_it_lacks(tmp_path):
+    sys.path.insert(0, str(REPO / "tools"))
+    try:
+        import setup_help
+    finally:
+        sys.path.pop(0)
+    for page in DOC_SOURCES:
+        path = tmp_path / page.removeprefix("site/")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(f'<h2 id="{a}">' for _l, doc, a in
+                                _all_targets() if doc == page), "utf-8")
+    for page in vars(help_targets).values():
+        if isinstance(page, str) and page.startswith("site/"):
+            path = tmp_path / page.removeprefix("site/")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+    assert setup_help.missing_targets(tmp_path) == []
+    settings = tmp_path / help_targets.DIALOG_SETTINGS.removeprefix("site/")
+    settings.write_text(settings.read_text("utf-8").replace(
+        'id="dialog-mass-edit"', ""), "utf-8")
+    page = help_targets.DIALOG_SETTINGS.removeprefix("site/")
+    assert setup_help.missing_targets(tmp_path) == [f"{page}#dialog-mass-edit"]
+    settings.unlink()
+    assert setup_help.missing_targets(tmp_path) == [page]
 
 
 def test_prefix_titles_with_a_detail_still_resolve():

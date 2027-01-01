@@ -30,6 +30,14 @@ def _read_lines(path: Path | None) -> list[str]:
     return path.read_text().splitlines()
 
 
+def _file_lines(path: Path | None) -> Any:
+    """The lines of *path* left in the file (see `tables.LineRows`)."""
+    if path is None or not path.is_file():
+        return []
+    from raptor.core.fileio.rbdz import ArchivedLines
+    return ArchivedLines(path)
+
+
 def _split_events(lines: list[str]) -> list[list[str]]:
     """The stored event log is every run's lines back to back; split it at
     the run markers (one list if there are none)."""
@@ -152,7 +160,7 @@ def bundle_from_run(workspace: Workspace, run_id: str,
         end_of_run_lines=_read_lines(section_path(runs_dir, "end_of_run")),
         per_run=per_run,
         capacity_lines=_read_lines(section_path(runs_dir, "capacity")),
-        cost_lines=_read_lines(section_path(runs_dir, "cost")),
+        cost_lines=_file_lines(section_path(runs_dir, "cost")),
         event_logs=_split_events(
             _tagged(runs_dir, _read_lines(section_path(runs_dir, "events")),
                     "events_ids")),

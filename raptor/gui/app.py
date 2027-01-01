@@ -253,14 +253,6 @@ def _close_on_interrupt(window: MainWindow) -> None:
 RECOVERY_CHECK_MS = 300
 
 
-def _splash_delay(app, args, given: int | None) -> int | None:
-    """A file to open does not wait for the splash's usual time on screen."""
-    if given is None and (args.model or args.new
-                          or getattr(app, "_pending", None)):
-        return 0
-    return given
-
-
 def _store_theme_option(args) -> None:
     """`--theme`: kept as the setting, before the window is shown."""
     if args.theme:
@@ -542,9 +534,7 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     if splash is not None:
         # Delay the main window's first appearance until the splash has
         # fully faded and closed -- see splash.py's module docstring.
-        run_splash_then(splash, show_window,
-                        _splash_delay(app, args, splash_delay_ms),
-                        splash_fade_ms)
+        run_splash_then(splash, show_window, splash_delay_ms, splash_fade_ms)
     else:
         show_window()
 

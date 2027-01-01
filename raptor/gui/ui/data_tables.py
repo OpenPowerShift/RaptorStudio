@@ -102,6 +102,8 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
     #: element* in any row's menu. By id, because two elements can have one
     #: name.
     element_locate_id_requested = Signal(str, int)
+    #: (kind, id) of a row clicked or moved to on the open level: select it.
+    row_selected = Signal(str, int)
     #: (kind, id) -- show this row's element on the canvas without selecting
     #: it: the row, in Whole model, is of a level that is not open.
     row_shown = Signal(str, int)
@@ -695,8 +697,12 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         cancel.clicked.connect(dlg.reject)
         run.clicked.connect(dlg.accept)
         from raptor.gui.ui.dialog_help import add_help_button
-        add_help_button(dlg, form)
-        form.addRow(run, cancel)
+        buttons = QHBoxLayout()
+        add_help_button(dlg, buttons)
+        buttons.addStretch(1)
+        buttons.addWidget(cancel)
+        buttons.addWidget(run)
+        form.addRow(buttons)
 
         def update_count() -> None:
             n = len(self._matching_cells(
@@ -2032,7 +2038,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         if self._is_foreign(kind, oid):
             self.row_shown.emit(kind, oid)
         else:
-            self.element_locate_id_requested.emit(kind, oid)
+            self.row_selected.emit(kind, oid)
 
     def _row_ref(self, table: QTableWidget, kind: str,
                  row: int) -> tuple[str, int] | None:

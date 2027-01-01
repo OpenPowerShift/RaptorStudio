@@ -86,9 +86,8 @@ class ProjectHealthDialog(QDialog):
         lay.addLayout(row)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         box.rejected.connect(self.reject)
-        from raptor.gui.ui.dialog_help import help_button
-        self.help_b = help_button(self)
-        box.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, box)
         lay.addWidget(box)
         self._list.currentRowChanged.connect(self._sync_buttons)
         self._sync_buttons()
@@ -194,8 +193,8 @@ class ShareSafeDialog(QDialog):
         lay.addWidget(self._risk)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                | QDialogButtonBox.StandardButton.Cancel)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(self, box)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, box)
         box.button(QDialogButtonBox.StandardButton.Ok).setText("Choose file…")
         box.accepted.connect(self._choose)
         box.rejected.connect(self.reject)

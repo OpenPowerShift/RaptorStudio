@@ -46,8 +46,8 @@ def _open(w, edge):
 
 
 def _names(menu):
-    """The rows below the separator, without their shortcuts."""
-    return [a.text().split("\t")[0] for a in menu.actions()[2:]]
+    """The panel rows, without their shortcuts."""
+    return [row.text().split("\t")[0] for row in menu._rows.values()]
 
 
 def _row(menu, name):
@@ -194,7 +194,7 @@ def test_an_emptied_dock_says_how_to_fill_it(win):
             win._move_dock_to_edge(dock, "right")
     _pump()
     menu = _open(win, "left")
-    assert len(menu.actions()) == 3
+    assert not menu._rows
     assert not menu.actions()[0].isEnabled()
     assert not menu.actions()[2].isEnabled()
     menu.close()
@@ -256,3 +256,103 @@ def test_command_search_tells_the_run_panel_from_run(win):
     assert any("Left Dock" in search.results.item(i).text()
                for i in range(search.results.count()))
     search.deleteLater()
+
+
+# -- moving panels to the other side (#883) --------------------------------
+
+def _click_arrow(menu, name):
+    QTest.mouseClick(menu, Qt.MouseButton.LeftButton,
+                     pos=menu.move_rect(_row(menu, name)).center())
+    _pump()
+
+
+def test_the_arrow_moves_a_panel_and_the_list_stays_open(win):
+    menu = _open(win, "right")
+    assert win._inspector_dock.isVisible()
+    _click_arrow(menu, "Inspector")
+    assert menu.isVisible()
+    assert "Inspector" not in _names(menu)
+    assert win._panel_edge(win._inspector_dock) == "left"
+    assert not win._inspector_dock.isHidden()
+    menu.close()
+    assert "Inspector — in front" in _names(_open(win, "left"))
+
+
+def test_a_hidden_panel_moves_and_stays_hidden(win):
+    win._hide_panel(win._tags_dock)
+    edge = win._panel_edge(win._tags_dock)
+    menu = _open(win, edge)
+    _click_arrow(menu, "Tags")
+    assert win._panel_edge(win._tags_dock) != edge
+    assert win._tags_dock.isHidden()
+    menu.close()
+
+
+@pytest.mark.parametrize("edge, key", [
+    ("right", Qt.Key.Key_Left), ("left", Qt.Key.Key_Right)])
+def test_the_arrow_key_moves_the_row(win, edge, key):
+    menu = _open(win, edge)
+    dock, row = next(iter(menu._rows.items()))
+    menu.setActiveAction(row)
+    QTest.keyClick(menu, key)
+    _pump()
+    assert win._panel_edge(dock) == ("left" if edge == "right" else "right")
+    assert "arrow key" in row.toolTip() if row in menu._moves else True
+    menu.close()
+
+
+def test_the_bottom_list_has_no_arrows(win):
+    menu = _open(win, "bottom")
+    assert not menu._moves
+    assert not any("Swap" in a.text() for a in menu.actions())
+    menu.close()
+
+
+def test_swap_moves_both_docks_with_their_widths_and_back(win):
+    win._settle_side_width("left", 300)
+    win._settle_side_width("right", 420)
+    _pump()
+    def state():
+        return ({d.objectName(): (win._panel_edge(d), d.isHidden())
+                 for d in win._panels()},
+                {e: getattr(win._front_panel(e), "objectName", str)()
+                 for e in ("left", "right")},
+                {e: win._front_panel(e).width() for e in ("left", "right")})
+    panels, front, width = state()
+    _row(_open(win, "left"), "Swap").trigger()
+    _pump(40)
+    now, now_front, now_width = state()
+    other = {"left": "right", "right": "left", "bottom": "bottom"}
+    assert now == {n: (other[e], h) for n, (e, h) in panels.items()}
+    assert now_front == {other[e]: n for e, n in front.items()}
+    for e, w in width.items():
+        assert abs(now_width[other[e]] - w) <= 12
+    win._swap_sides()
+    _pump(40)
+    assert state()[:2] == (panels, front)
+
+
+def test_swap_takes_a_collapsed_dock_across(win):
+    win._set_dock_collapsed("left", True)
+    _pump()
+    win._swap_sides()
+    _pump()
+    assert win._dock_is_collapsed("right")
+    assert not win._dock_is_collapsed("left")
+
+
+def test_reset_panels_is_in_the_list(win):
+    win._swap_sides()
+    _pump()
+    _row(_open(win, "left"), "Reset Panels").trigger()
+    _pump()
+    assert win._panel_edge(win._inspector_dock) == "right"
+    assert win._panel_edge(win._explorer_dock) == "left"
+
+
+def test_a_detached_panels_menu_belongs_to_its_window(win, monkeypatch):
+    """Wayland puts a menu beside the window that it belongs to (#884)."""
+    dock = win._inspector_dock
+    win._float_panel(dock, True)
+    _pump()
+    assert win._dock_context_menu(dock).parent() is dock

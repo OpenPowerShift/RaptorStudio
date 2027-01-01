@@ -24,8 +24,9 @@ numeric-looking cells into real numbers, TXT/CSV keep the text as written.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
+from itertools import islice
 from typing import Any
 
 from raptor.core.engine.report_rows import ElementLine, element_of
@@ -49,7 +50,7 @@ class Table:
     title: str                     # what a person sees: "Blocks", "Summary"
     group: str                     # INPUTS | RESULTS
     headers: list[str]
-    rows: list[list[Cell]]
+    rows: Sequence[list[Cell]]
     notes: list[str] = field(default_factory=list)
     #: Column indexes that must stay text even when a cell looks numeric
     #: (names, comments): a block called "12" is not the number 12.
@@ -65,6 +66,38 @@ class Table:
         return {"key": self.key, "title": self.title, "group": self.group,
                 "headers": self.headers, "rows": rows,
                 "total_rows": len(self.rows), "notes": self.notes}
+
+
+class LineRows(Sequence):
+    """The rows of a text report that stays in its file: one `[line]` each,
+    read as they are asked for. An interim cost report can hold 16 million
+    lines; as a list of lists that took 4 GB, only to offer it for export."""
+
+    def __init__(self, lines: Any) -> None:
+        self._lines = lines
+
+    @property
+    def path(self) -> str:
+        """The report's own file."""
+        return str(self._lines.path)
+
+    def __len__(self) -> int:
+        return len(self._lines)
+
+    def __iter__(self) -> Iterator[list[Cell]]:
+        return ([line] for line in self._lines)
+
+    def __getitem__(self, at: Any) -> Any:
+        if isinstance(at, slice):
+            start, stop, step = at.indices(len(self))
+            if step < 0:
+                return list(self)[at]
+            return list(islice(iter(self), start, stop, step))
+        index = at + len(self) if at < 0 else at
+        for row in islice(iter(self), max(index, 0), None):
+            if index >= 0:
+                return row
+        raise IndexError(at)
 
 
 @dataclass
@@ -100,7 +133,9 @@ class ResultsBundle:
     #: One dict per run: the figures of `raptor.api.run._rd_to_dict`.
     per_run: Sequence[dict] = ()
     capacity_lines: Sequence[str] = ()
-    cost_lines: Sequence[str] = ()
+    #: A list, or the report's file as `ResultStream`/`ArchivedLines`: it can
+    #: hold millions of lines, so it is read as it is written out.
+    cost_lines: Any = ()
     #: One list of event lines per run.
     event_logs: Sequence[Sequence[str]] = ()
     #: `attribution.json`, when the run was made with downtime attribution.
@@ -794,16 +829,18 @@ def _capacity_table(lines: Sequence[str]) -> Table | None:
                  ["Run", "Time", "Flow", "Capacity"], body)
 
 
-def _text_table(key: str, title: str, lines: Sequence[str],
+def _text_table(key: str, title: str, lines: Any,
                 per_run_split: Sequence[Sequence[str]] | None = None
                 ) -> Table | None:
+    body: Any
     if per_run_split:
         body = [[n, line] for n, log in enumerate(per_run_split, 1)
                 for line in log]
         headers = ["Run", "Line"]
         text_cols = {1}
     else:
-        body = [[line] for line in lines]
+        body = (LineRows(lines) if hasattr(lines, "read_all_lines")
+                else [[line] for line in lines])
         headers = ["Line"]
         text_cols = {0}
     if not body:
@@ -886,7 +923,7 @@ def result_tables(bundle: ResultsBundle) -> list[Table]:
     extras = [_per_run_table(bundle.per_run),
               _capacity_table(bundle.capacity_lines),
               _text_table("interim_cost", "Interim Cost Report",
-                          list(bundle.cost_lines)),
+                          bundle.cost_lines),
               _text_table("end_of_run", "End-of-Run Report",
                           list(bundle.end_of_run_lines)),
               _event_log_table(bundle.event_logs)]

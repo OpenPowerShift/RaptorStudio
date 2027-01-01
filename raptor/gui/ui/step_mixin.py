@@ -106,6 +106,15 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
             return "budget", prev_statuses, prev_lines, []
 
 
+def _flow_shown(session: Any) -> tuple[dict, dict] | None:
+    """The flow and capacity of each node now, for the canvas; None when the
+    model has no capacity analysis. Copies: the engine writes to its own."""
+    state = getattr(session, "capacity_state", None)
+    if state is None:
+        return None
+    return dict(state.node_flow), dict(state.node_capacity)
+
+
 class StepMixin(_Base):
     """The stepping debugger: step, run-to, breakpoints, jump, finish and terminate."""
 
@@ -122,6 +131,13 @@ class StepMixin(_Base):
         _breakpoints_active: bool
         _breakpoint_runtime: dict
         _step_status_text: str
+        _foreground_run: Any
+        _pause_action: Any
+        def _stop_bg_run(self) -> Any: ...
+        _step_pause_action: Any
+        def _toggle_bg_pause(self) -> None: ...
+        def _track_paused_eta(self, paused: bool) -> None: ...
+        def _update_readiness(self) -> None: ...
         def _on_step_terminate(self) -> None: ...
         def _show_run_clock(self, mode: str, current: int, total: int, *,
                             done: int | None = ..., complete: bool = ...,
@@ -154,7 +170,6 @@ class StepMixin(_Base):
         _live_log_tree: PySide6.QtWidgets.QTreeWidget
         _live_sim_action: PySide6.QtGui.QAction
         def _leave_fev(self) -> None: ...
-        def _on_fev_log_close(self) -> None: ...
         def _begin_step_finish(self, *, announce: bool = ...) -> None: ...
         def _prepare_run_model(self, copy: bool = ...) -> Any: ...
         def _present_run_results(self, event_logs: Any, eor_lines: Any, final_lines: Any, report_data: Any, ao_lines: list[str] | None = ..., cap_lines: list[str] | None = ..., manifest: Any = ...) -> Any: ...
@@ -513,7 +528,8 @@ class StepMixin(_Base):
         # cache them for level traversal) even with Animate off. Finishing
         # and terminating clear them explicitly.
         self._diagram_dock.view.update_live_states(
-            session.blocks, model=session.model,
+            session.blocks, cap_data=_flow_shown(session),
+            model=session.model,
             phase=getattr(getattr(session.cascade, "system_state", None),
                           "current_phase", None))
         # Status-bar system square and active-phase chip track stepping
@@ -537,8 +553,7 @@ class StepMixin(_Base):
         self._live_log_panel.set_scope_note(
             getattr(iso, "hierarchy", None) if iso is not None else None)
         self._live_log_panel.update_session(
-            [lg for lg, _ in getattr(session, "completed", [])],
-            session.logs, getattr(session, "num_runs", 1), session.time)
+            session.finished_logs, session.logs, getattr(session, "num_runs", 1), session.time)
         logs = session.logs
         self._step_status(
             session,
@@ -548,7 +563,8 @@ class StepMixin(_Base):
         # bar both show.
         self._live_log_dock.setWindowTitle(
             f"Live Log — t = {session.time:.3f} ({len(logs)} events)")
-        if self._results_dock.isVisible() and live:
+        if self._results_dock.isVisible() and live \
+                and getattr(self, "_foreground_run", None) is None:
             self._results.show_live_logs(
                 [lg for lg, _ in session.completed] + [logs],
                 session.num_runs)
@@ -560,6 +576,79 @@ class StepMixin(_Base):
             # the presentation would deliver input while the result is
             # still being painted.
             QApplication.processEvents()
+
+    # -- an animated run ------------------------------------------------------
+    def _show_batch_live_log(self, run: Any, *, ended: bool = False) -> None:
+        """The Live Log of an animated run, with the worker parked. It opens
+        once; after that the user may close it or bring the Inspector back."""
+        first = not self._live_log_session_shown
+        if not (first or ended) \
+                and self._live_log_dock.visibleRegion().isEmpty():
+            return
+        session, panel = run.session, self._live_log_panel
+        logs = run.current_log()
+        if run.event_logs is not None:
+            panel.set_scope_note(getattr(run.isolation, "hierarchy", None))
+        panel.set_batch(ended=ended, recorded=run.event_logs is not None)
+        if ended and run.event_logs is None:
+            return          # the engine has let the last log go: keep the rows
+        panel.set_brief(not ended and not run.gate.delay)
+        panel.update_session(session.finished_logs, logs, session.num_runs,
+                             session.time)
+        self._live_log_dock.setWindowTitle(
+            f"Live Log — t = {session.time:.3f} ({len(logs)} events)")
+        if first:
+            self._show_live_log_dock(True)
+
+    def _show_paused_batch(self, run: Any) -> None:
+        """The animated run has paused: the debug controls take it over."""
+        session, shown = run.session, self._live_log_session_shown
+        self._run_in_progress = False
+        self._step_isolation = run.isolation
+        self._step_sink, self._step_ao = [], []
+        self._breakpoint_runtime = {}
+        self._step_continue_at_run_end = False
+        self._step_session = session
+        self._live_log_session_shown = shown
+        self._live_log_panel.set_brief(False)
+        self._refresh_live_step_view(session, pump=False)
+        self._step_status(session, tr("Paused — F9 resumes, Esc stops"))
+        self._track_paused_eta(True)
+        self._batch_pause_changed()
+
+    def _show_resumed_batch(self) -> None:
+        """The animated run goes on by itself, or is ending."""
+        self._step_session = None
+        self._run_in_progress = True
+        self._step_continue_at_run_end = False
+        self._step_status_text = ""
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.clear_stop()
+        self._track_paused_eta(False)
+        self._batch_pause_changed()
+
+    def _on_debug_pause(self) -> None:
+        """Pause on the Debug tab: a Continue, or the animated run."""
+        if self._foreground_run is not None:
+            self._toggle_bg_pause()
+        else:
+            self._stop_bg_run()
+
+    def _name_pause_buttons(self, *, over: bool = False) -> None:
+        """What the two Pause buttons do next to an animated run."""
+        run = self._foreground_run
+        if run is None:
+            return
+        held = (run.paused or run.pausing) and not over \
+            and self._step_continue_state is None
+        for action in (self._pause_action, self._step_pause_action):
+            action.setText("Resume" if held else "Pause")
+
+    def _batch_pause_changed(self) -> None:
+        self._sync_run_settings_lock(announce=False)
+        self._sync_breakpoints_panel()
+        self._update_readiness()
 
     def _sync_watch_after_pause(self) -> None:
         sync_panel = getattr(self, "_sync_breakpoints_panel", None)
@@ -1038,7 +1127,7 @@ class StepMixin(_Base):
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
                         max_entries=remaining, max_time=max_time,
-                        pace=pace)
+                        pace=pace, finish_instant=True)
                     result = advance(session, policy, on_step=on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
@@ -1174,8 +1263,8 @@ class StepMixin(_Base):
         loop (`InputHold`); a no-op otherwise."""
         run = getattr(self, "_foreground_run", None)
         state = self._step_continue_state
-        hold = (run.input_hold if run is not None
-                else state.get("input_hold") if state is not None else None)
+        hold = (state.get("input_hold") if state is not None
+                else run.input_hold if run is not None else None)
         return contextlib.nullcontext() if hold is None else hold.during()
 
     def _paint_continue_live_states(self, state: dict) -> None:
@@ -1190,7 +1279,8 @@ class StepMixin(_Base):
                 frames.draw(
                     session.blocks, model=session.model,
                     system_state=getattr(getattr(session, "cascade", None),
-                                         "system_state", None))
+                                         "system_state", None),
+                    cap_data=_flow_shown(session))
 
     def _show_continue_clock(self, state: dict, session: Any) -> None:
         """Where the run stands, as a background run shows it: the run and
@@ -1415,7 +1505,9 @@ class StepMixin(_Base):
                 live = getattr(self, "_live_log_panel", None)
                 if live is not None and hasattr(live, "offer_logpoint_filter"):
                     live.offer_logpoint_filter(logged)
-            if self._step_finalize_state is None:
+            run = getattr(self, "_foreground_run", None)
+            if self._step_finalize_state is None \
+                    and (run is None or run.paused):
                 self._run_in_progress = False
                 flush = getattr(self, "_flush_pending_breakpoint_changes",
                                 None)
@@ -1537,9 +1629,12 @@ class StepMixin(_Base):
             self._refresh_commands()
             return
         description = self._describe_and_focus_step(session, prev, prev_lines)
-        self._step_status(session, tr(
-            "Run {run} finished — now stepping the next run (Finish runs "
-            "the rest without stopping)").format(run=session.run_index)
+        finished = (
+            tr("Run {run} finished — now stepping the next run")
+            if getattr(self, "_foreground_run", None) is not None else
+            tr("Run {run} finished — now stepping the next run (Finish runs "
+               "the rest without stopping)"))
+        self._step_status(session, finished.format(run=session.run_index)
             + (f" · {description}" if description else ""))
         self._refresh_commands()
 

@@ -367,12 +367,20 @@ class SelectionMixin(_Base):
                 return candidate, oid
         return None
 
-    def _go_to_element(self, kind: str, oid: int) -> None:
-        """Select a table row's element, opening its level if necessary."""
-        if not self._diagram_dock.view.locate_id(kind, oid,
-                                                 always_centre=False):
+    def _select_element(self, kind: str, oid: int) -> bool:
+        """Select an element, opening its level if necessary."""
+        found = self._diagram_dock.view.locate_id(kind, oid,
+                                                  always_centre=False)
+        if not found:
             self._statusbar.showMessage(
                 f"Couldn't find {kind} id {oid} on the canvas", 6000)
+        return found
+
+    def _go_to_element(self, kind: str, oid: int) -> None:
+        """*Go to element*: select it, and make it glow as a click on a row
+        does. After a move to another level it is hard to see where it is."""
+        if self._select_element(kind, oid):
+            self._diagram_dock.view.show_highlight(kind, oid)
 
     def _on_highlight_changed(self, shown: Any) -> None:
         self._inspector.mark_shown_link(shown.link if shown else None)

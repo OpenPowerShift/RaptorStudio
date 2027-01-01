@@ -125,6 +125,8 @@ Shows or hides the key to the element colours along the bottom of the canvas. Th
 * A panel that is not available now is grey, and the list says what it needs.
 * When a dock has several panels open, the one that you see has the words _in front_.
 * A panel that you detached has the words _in its own window_.
+* On the left and right lists, click the ⇄ at the end of a line to move that panel to the other side. From the keyboard, press the arrow key that points to that side. The list stays open. A hidden panel moves too, and stays hidden.
+* *Swap left and right* exchanges the two docks, with their widths. *Reset Panels* puts every panel back where it starts.
 * A panel that you move to the other side moves to the other list. The entries below give the list that each panel starts in. <<cmd-view-breakpoints-toggle,*Breakpoints*>> starts in the left one.
 
 From the keyboard, press *Alt*, *W*, then *L*, *R* or *B*. The arrow keys move through the list and *Space* does the same as a click.
@@ -203,9 +205,9 @@ Shows or hides the <<panel-failure-effects,Failure Effects>> panel, which lists 
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *View ▸ Panels ▸ Right*
-Available:: While a stepped run is open.
+Available:: While a stepped run is open, and during and after a run with *Animate* on.
 
-Shows or hides the <<panel-live-log,Live Log>>: the events of the run you are stepping through.
+Shows or hides the <<panel-live-log,Live Log>>: the events of the stepped or animated run.
 
 *See also:* <<cmd-sim-step>>.
 

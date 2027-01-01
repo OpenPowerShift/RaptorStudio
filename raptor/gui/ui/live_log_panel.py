@@ -28,6 +28,9 @@ from raptor.gui.resources.design_tokens import active_colour
 
 #: Most rows the tree holds for one run (the newest are kept).
 ROW_CAP = 5000
+#: ...and while an animated run goes at Max, when thousands of events pass
+#: between two pictures: making a row for each held the window up.
+BRIEF_CAP = 200
 #: Opacity of the "this step" tint over the row (0-255), so the State
 #: colouring and the alternating rows underneath stay readable.
 _HIGHLIGHT_ALPHA = 80
@@ -162,12 +165,14 @@ class LiveLogPanel(QWidget):
         lay.addWidget(self.filter_empty)
 
         # Whole-run state, all reset by `clear()`.
-        self._runs: list[Sequence[str]] = []     # finished runs' lines
+        self._current_state = "stepping"
+        self._runs: Sequence[Sequence[str]] = []     # finished runs' lines
         self._current: Sequence[str] = []        # the run being stepped
         self._total = 0
         self._shown = 0                          # run index on screen
         self._fed = 0                            # lines of `_shown` in tree
         self._highlighted: list[QTreeWidgetItem] = []
+        self._brief = False
         self._cut = 0                            # rows dropped from the top
         self._filter_rows: list[int] = []        # raw indices shown when filtered
         self._t = 0.0
@@ -248,9 +253,11 @@ class LiveLogPanel(QWidget):
             self.logpoint_offer.setVisible(False)
         self._runs = []
         self._current = []
+        self._current_state = "stepping"
         self._total = 0
         self._shown = 0
         self._fed = 0
+        self._brief = False
         self._cut = 0
         self._highlighted = []
         self._focus_row = None
@@ -282,19 +289,51 @@ class LiveLogPanel(QWidget):
         else:
             self.caption.setText(self._CAPTION)
 
+    def set_batch(self, *, ended: bool, recorded: bool) -> None:
+        """The run listed is an animated batch's, not a stepped one."""
+        state = "ended" if ended else "running"
+        if state != self._current_state:
+            self._current_state = state
+            last = self.run_combo.count() - 1
+            if last >= 0:
+                self.run_combo.setItemText(last, self._run_label(last))
+        if not recorded:
+            self.caption.setText(i18n.tr(
+                "Live event log. Recording of the Event Log is off, so only "
+                "the run in progress is listed."))
+
+    def set_brief(self, brief: bool) -> None:
+        """List only the newest events of the run in progress, or all again."""
+        if brief == self._brief:
+            return
+        self._brief = brief
+        if not brief and self._cut and self.following:
+            self._show_run(self._shown)
+
+    def _cap(self) -> int:
+        # A filter needs few rows, and a rebuild would read every line again.
+        return (BRIEF_CAP if self._brief and self.following
+                and not self._is_filtered() else ROW_CAP)
+
+    @property
+    def has_rows(self) -> bool:
+        return self.run_combo.count() > 0
+
     def update_session(self, finished: Sequence[Sequence[str]],
                        current: Sequence[str], total_runs: int,
                        time: float) -> None:
         """Called after every step: `finished` are the runs already done,
         `current` is the live line list of the run being stepped."""
-        had_runs = len(self._runs)
+        had_runs, had_total = len(self._runs), self._total
         was_on_current = self.following or not self.run_combo.count()
-        self._runs = list(finished)
+        self._runs = finished
         self._current = current
         self._total = max(int(total_runs), len(self._runs) + 1)
         self._t = float(time)
         if len(self._runs) != had_runs or not self.run_combo.count():
-            self._rebuild_combo()
+            self._rebuild_combo(
+                had_runs if self._total == had_total
+                and had_runs <= len(self._runs) else 0)
         if self._shown == self.current_index:
             # Same run as before: append new rows (without scrolling when
             # Focus Event is off). A run restarted under the same index is
@@ -326,16 +365,25 @@ class LiveLogPanel(QWidget):
         self._reading = bool(self.tree.selectedItems())
 
     # -- run selection --------------------------------------------------
-    def _rebuild_combo(self) -> None:
+    def _run_label(self, i: int) -> str:
+        label = i18n.tr("Run {number} of {total}").format(
+            number=i + 1, total=self._total)
+        if i < self.current_index or self._current_state == "ended":
+            return label + i18n.tr(" (finished)")
+        if self._current_state == "running":
+            return label + i18n.tr(" (running)")
+        return label + i18n.tr(" (stepping)")
+
+    def _rebuild_combo(self, start: int) -> None:
+        """List the runs, from `start` on: the ones before it stand."""
         self._building = True
-        self.run_combo.clear()
-        n = self.current_index + 1
-        for i in range(n):
-            label = i18n.tr("Run {number} of {total}").format(
-                number=i + 1, total=self._total)
-            label += (i18n.tr(" (finished)") if i < n - 1
-                      else i18n.tr(" (stepping)"))
-            self.run_combo.addItem(label, i)
+        if not start:
+            self.run_combo.clear()
+        for i in range(start, self.current_index + 1):
+            if i < self.run_combo.count():
+                self.run_combo.setItemText(i, self._run_label(i))
+            else:
+                self.run_combo.addItem(self._run_label(i), i)
         self._building = False
         self._set_combo_index(self._shown)
 
@@ -447,7 +495,7 @@ class LiveLogPanel(QWidget):
             lines = self._lines_of(run)
             if not self._is_filtered():
                 self._filter_rows = []
-                start = max(0, len(lines) - ROW_CAP)
+                start = max(0, len(lines) - self._cap())
                 self._cut = start
                 self._fed = start
                 self._add_rows(lines[start:])
@@ -500,7 +548,7 @@ class LiveLogPanel(QWidget):
 
     def _trim(self, filtered: bool) -> None:
         """Keep the tree bounded: the session still holds every line."""
-        extra = self.tree.topLevelItemCount() - ROW_CAP
+        extra = self.tree.topLevelItemCount() - self._cap()
         if extra <= 0:
             return
         # Taking the current row makes the next one current. That is not the
@@ -533,7 +581,7 @@ class LiveLogPanel(QWidget):
         filtered = self._is_filtered()
         visible_new = (new if not filtered else
                        [ln for ln in new if self._line_matches(ln)])
-        if len(visible_new) >= ROW_CAP:
+        if len(visible_new) >= self._cap():
             # A long Continue: no row on screen now would stay.
             self._show_run(self.current_index)
             return

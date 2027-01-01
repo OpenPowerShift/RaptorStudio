@@ -434,6 +434,7 @@ class ResultsPagesMixin(_Base):
         only caller that shows it.
         """
         from PySide6.QtWidgets import QMenu
+        from raptor.gui.ui.context_menu import GO_ICON, icon
         index = table.indexAt(pos)
         if not index.isValid() or index.row() < 0:
             return None
@@ -443,7 +444,7 @@ class ResultsPagesMixin(_Base):
         table.setCurrentCell(row, max(index.column(), 0))
         table.selectRow(row)
         menu = QMenu(table)
-        action = menu.addAction(i18n.tr(GO_TEXT))
+        action = menu.addAction(icon(GO_ICON), i18n.tr(GO_TEXT))
         action.triggered.connect(
             lambda _checked=False, t=table, k=kind:
             self._goto_selected_row(t, k))

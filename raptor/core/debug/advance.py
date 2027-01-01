@@ -27,6 +27,9 @@ class AdvancePolicy:
     #: Called between two entries of a run, before the stop check: the
     #: animation delay (`StepGate.pace`).
     pace: Callable[[], None] | None = None
+    #: A stop waits for the last step of the instant in hand, so that the
+    #: model is not left half-way through a change.
+    finish_instant: bool = False
     wall_clock_seconds: float | None = None
     stop_on_time_change: bool = False
     stop_on_visible_change: bool = False
@@ -121,7 +124,8 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
     while True:
         if policy.pace is not None and entries:
             policy.pace()
-        if policy.stop_event is not None and policy.stop_event.is_set():
+        if policy.stop_event is not None and policy.stop_event.is_set() \
+                and (not policy.finish_instant or at_instant_end(session)):
             return _result("cancelled", session, runtime, entries, log_from,
                            breakpoints_off, logs=logs, last_change=last_change,
                            errors=errors)

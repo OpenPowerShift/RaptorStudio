@@ -29,7 +29,7 @@ The dialog is modeless: it stays open while you work.
 |*Change vs Base* |read-only |The scenario's value minus Base's value, ± 2 standard errors (about 95 %). A fraction changes in percentage points: `+0.40 pts ± 0.10` takes 99.35 % to 99.75 %.
 |*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors. If each trial can only pass or fail, an exact sign test sets an upper limit on this chance, because a few changed trials are not proof.
 |*Change in time down per outage* |read-only |The mean time down per outage minus Base's, ± 2 standard errors. The heading adds the model's time unit when it has one. A negative value is shorter outages. A trial without an outage has no such time; the standard error allows for these trials.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the whole comparison on the clipboard as text, with every measure of each scenario and the chosen one first. Each ± is 2 standard errors, as in the table. Disabled until a run finishes.
 |*Play before and after* |button |Plays the selected scenario as a story. See <<dialog-before-and-after,Before and After>>. Disabled for Base, for a scenario that did not run or made no difference, and for a stopped study.
 |*Run* |button |Runs Base and every scenario on a copy of the model.
@@ -112,7 +112,7 @@ dialog is modeless and its title reads `Recommend changes`.
 |*Run* |button |Runs the drivers and every change on a copy of the model.
 |*Stop* |button |Stops the study at its next progress check.
 |*Close* |button |Closes the dialog. A running study is stopped first.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 *Run* copies the model and measures Base with attribution first, then every
@@ -159,7 +159,7 @@ input, widest swing first. The dialog is modeless.
 |*low* and *high* |read-only |Each bar is tagged with the end it shows. The light bar is the input at its low value; the dark bar at its high value. The shade says which end, not whether it is good.
 |*swing* |read-only |The size of that input's effect, at the right of its row.
 |*◄ worse* and *better ►* |read-only |The two headings above the chart: which side of the base result is the worse outcome for the chosen metric.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the whole result on the clipboard as text. Disabled until a run finishes.
 |*Run* |button |Runs Base and every input's two ends on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
@@ -216,7 +216,7 @@ simulated with paired trials. The dialog is modeless.
 |*Holding cost* |read-only |The cost of that stock: each pool's stock times its *Spare purchase cost*, in the model's currency.
 |*Availability* |read-only |Mean availability at that level, as a percentage.
 |*Lower bound* |read-only |The bottom of that level's confidence interval. This is the value the target is tested against.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the table, the warnings and the caption on the clipboard as text.
 |*Run* |button |Runs the study on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check.
@@ -269,7 +269,7 @@ The dialog is modeless.
 |*Best simulated option* |read-only |The option the simulation measured best, for example `No PM` or an interval. `—` when nothing was simulated.
 |*Its availability* |read-only |Mean availability of that option. The heading becomes *Its mean cost* when *Best for* is *Cost*.
 |*Recommendation* |read-only |`change to <option>` when the change is worthwhile, `keep as is` when it is not, `keep as is (formula)` when the formula settled it without a simulation, and `not simulated`.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the table and the caption on the clipboard as text.
 |*Run* |button |Runs the screen and the simulation on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check.
@@ -329,7 +329,7 @@ with paired trials. The dialog is modeless.
 |*Lower bound* |read-only |The bottom of that size's confidence interval.
 |*Mean cost* |read-only |The mean run cost at that size, in the model's currency. `—` when the model has no cost analysis.
 |*Why* |read-only |`smallest size whose lower bound meets the target`, or `no size met the target; the best measured size is shown`.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the table and the caption on the clipboard as text.
 |*Run* |button |Runs the study on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check.

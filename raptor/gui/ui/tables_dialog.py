@@ -128,8 +128,8 @@ class ExportTablesDialog(QDialog):
             QDialogButtonBox.StandardButton.Cancel)
         self.export_button = self.buttons.addButton(
             "Export", QDialogButtonBox.ButtonRole.AcceptRole)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(self, self.buttons)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, self.buttons)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         outer.addWidget(self.buttons)

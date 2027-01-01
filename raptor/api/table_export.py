@@ -31,8 +31,8 @@ from typing import Any
 
 from raptor.api.glossary import TERMS
 from raptor.api.presentation import RunInfo, table_kinds
-from raptor.api.tables import INPUTS, RESULTS, Table
-from raptor.core.atomic_io import atomic_write_text
+from raptor.api.tables import INPUTS, RESULTS, LineRows, Table
+from raptor.core.atomic_io import atomic_write, atomic_write_text
 from raptor.core.fileio.workbook import Sheet, WorkbookInfo, write_workbook
 
 #: The folder tables are written to, beside the model file. Also the name of
@@ -417,7 +417,11 @@ def _write_workbooks(tables: Sequence[Table], folder: Path, stem: str,
             if x.key in TEXT_REPORTS:
                 tp = folder / f"{stem}_{_file_slug(x.key)}.txt"
                 tell(tp.name)
-                atomic_write_text(
-                    tp, "\n".join(str(r[-1]) for r in x.rows) + "\n")
+                if isinstance(x.rows, LineRows):
+                    # already a text file: no list of its lines is needed
+                    atomic_write(tp, Path(x.rows.path).read_bytes())
+                else:
+                    atomic_write_text(
+                        tp, "\n".join(str(r[-1]) for r in x.rows) + "\n")
                 written.append(tp)
     return written

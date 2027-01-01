@@ -20,7 +20,7 @@ Dialogs that copy, select, find, extract and zoom.
 |*No Transparent Colour* |button |Makes the whole picture visible again.
 |*OK* |button |Applies the changes as one undo step.
 |*Cancel* |button |Closes the dialog and changes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 What stays in view keeps its size and place on the canvas when you crop. An image attached to an element moves so that its gap to the element stays the same.
@@ -56,7 +56,7 @@ The dialog opens when the clipboard holds an element and at least one element is
 |Preview line |read-only |Says what the paste would change, for example `Will change 4 fields on 1 element; 0 already match.`
 |*Paste* |button |Default button. Enabled only when a group is ticked and the paste would change something.
 |*Cancel* |button |Closes the dialog and changes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Tags* and *Comment* apply to any element kind. The other groups apply only to blocks, so they are disabled for a node, an event, or a hierarchy. The tooltip on a disabled group starts `Not available:` and gives the reason. Common reasons are that the copied element is not a block, that no block is selected, that the phase count differs, or that phases came from another model.
@@ -90,7 +90,7 @@ The dialog needs exactly one selected block on the canvas. It adds copies of tha
 |Hint line |read-only |Says what k means, for example `2 of 3 must work: the group survives 1 failure at once.`
 |*OK* |button |Default button. Adds the copies.
 |*Cancel* |button |Closes the dialog and adds nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *OK* adds the copies as one undo step. *Cancel* changes nothing. If the block is already one branch of a parallel group and its join node is reused, leaving k at the join's own value keeps that k. Changing k rewrites the join in the same undo step.
@@ -113,7 +113,7 @@ NOTE: k covers the whole group, so the original block counts towards N. The hint
 |*Distance between copies (block widths):* |number |1 to 20. The default is 2. `1` puts the copies edge to edge; `2` leaves one block's width between them.
 |*OK* |button |Default button. Adds the copies.
 |*Cancel* |button |Closes the dialog and adds nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *OK* duplicates the selection the given number of times as one undo step named `Array N copies`. The status bar then reports `Added N elements`. *Cancel* adds nothing. A horizontal array steps by block widths; a vertical array steps by block heights.
@@ -143,7 +143,7 @@ NOTE: The gap is measured from the same edge of each block, not from the visible
 |Match list |table |Columns *Name* and *Kind*, with a tick box on each row. The tooltip gives the element reference and, inside a hierarchy, the parent.
 |*OK* |button |Default button. Disabled while no row is ticked.
 |*Cancel* |button |Closes the dialog and leaves the selection as it was.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The name pattern applies 150 ms after your last keystroke; the kind, tag, and level filters apply at once. New matches start ticked, and the count line and *OK* update with every tick. A row you clear stays cleared, even if you change the filters and bring it back.
@@ -173,7 +173,7 @@ NOTE: The default is still "select every match": leave the pattern empty and tic
 |Match count |read-only |`N match(es)`, updated as you type and when either box changes.
 |*Replace all* |button |Default button. Replaces in every matching editable cell of the visible rows and closes the dialog.
 |*Cancel* |button |Closes the dialog and changes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Replace all* writes the whole change as one undo step named `Replace in table`. The status bar then reports `Replaced in N cells.`, `Nothing to replace: no cell changed.` or `Nothing replaced: the change was refused.` The last message means an input rule rejected the new value, and the table was re-read from the model.
@@ -213,7 +213,7 @@ A command that cannot run stays in the list, disabled, with the same reason in i
 
 If nothing matches, the list is empty. *Enter* does nothing. *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
 
-Press *F1* in the dialog to open this section. The dialog has no *Help* button because it has no buttons.
+Press *F1* in the dialog to open this section. It has no *?* button because it has no row of buttons.
 
 NOTE: The query also matches the words in a command's identifier. For example, `export` finds *Save Bitmap* and `validate` finds *Issues*, although neither label contains the word you typed.
 
@@ -231,7 +231,7 @@ NOTE: The query also matches the words in a command's identifier. For example, `
 |Note line |read-only |`Click an issue to locate the element (when named).`
 |Issue list |list |One entry per problem, then one per warning. Warning entries start with "Warning — ". Long messages wrap instead of being cut off.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 Click an entry to locate the element it names. A message names the element, for example `Block 4 'Pump'` or `node 'split' (id=3)`, and the dialog finds it by ID on whichever hierarchy level contains it. A message about a link selects the link's source element and then the link. When the message names no element, the dialog stays open and the status bar says `This issue is about the model as a whole, not one element`.
@@ -265,7 +265,7 @@ each kind of crossing is treated.
 |*Open the extract in this window after saving* |tick box |Ticked by default. After a successful save, the extract replaces the model in this window. If the window has unsaved changes, RAPTOR Studio asks before it replaces the model.
 |*Save* |button |Accepts the choices and opens the `Save the extracted hierarchy as` file dialog. The suggested name is `<model>_<hierarchy>.rbds`, and the filters are `RBDS files (*.rbds)` and `RBD files (*.rbd)`. A name without an extension gets `.rbds`.
 |*Cancel* |button |Closes the dialog and saves nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The report is read-only and updates when you change a treatment. It is not
@@ -315,7 +315,7 @@ runs.
 |*Source* |text |Optional. The placeholder is `optional, e.g. OREDA 2015 table 4.2`. Enabled only for a part type.
 |*Save* |button |Default button. Writes the entry.
 |*Cancel* |button |Closes the dialog and saves nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The default name follows the destination and the kind until you edit it yourself. Two entries with the same name would replace each other, so the number keeps the new one distinct before you press *Save*.
@@ -343,7 +343,7 @@ an exact zoom for the canvas. The dialog is modal.
 |*Zoom:* |number |1.0 % to 500.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
 |*OK* |button |Keeps the zoom shown in the box and closes the dialog.
 |*Cancel* |button |Restores the zoom the canvas had before the dialog opened and closes it.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 The canvas previews the value while you change it, so you can see the result
@@ -385,7 +385,7 @@ There are no *OK*, *Apply* or *Cancel* buttons, and the window saves nothing. Cl
 
 If the shortcut file is not found beside RAPTOR Studio, no window opens. The status bar says `KEYBOARD_SHORTCUTS.md not found`.
 
-The window has no *Help* button. Press *F1* in it to open the Keyboard
+The window has no *?* button. Press *F1* in it to open the Keyboard
 shortcuts section of the Help page.
 
 *See also:* xref:reference:help.adoc#help-shortcuts[Keyboard shortcuts], <<dialog-command-search>>.

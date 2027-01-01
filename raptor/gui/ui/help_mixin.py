@@ -134,12 +134,21 @@ class HelpMixin(_Base):
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Warning)
         msg.setWindowTitle("Help page not found")
-        msg.setText(
-            f"The Help page {name} is missing from this installation.\n\n"
-            "From a checkout, run `python tools/setup_help.py` (or "
-            "`npm run build:app` in docs-site/) to rebuild the offline "
-            "bundle. Otherwise reinstall RAPTOR Studio from a package that "
-            "includes help-site.zip.")
+        from raptor.bundled import help_site_root
+        if help_site_root() is not None:
+            # The bundle is there, so it was built before the page was.
+            msg.setText(
+                f"The installed Help has no page {name}. It was probably "
+                "built for an earlier version of RAPTOR Studio.\n\n"
+                "From a checkout, run `python tools/setup_help.py` to "
+                "rebuild it. Otherwise reinstall RAPTOR Studio.")
+        else:
+            msg.setText(
+                f"The Help page {name} is missing from this installation.\n\n"
+                "From a checkout, run `python tools/setup_help.py` (or "
+                "`npm run build:app` in docs-site/) to rebuild the offline "
+                "bundle. Otherwise reinstall RAPTOR Studio from a package that "
+                "includes help-site.zip.")
         msg.setModal(False)
         msg.show()
         self._statusbar.showMessage(f"{name} not found", 6000)

@@ -234,17 +234,37 @@ def open_print_dialog(win) -> None:
     if pd.exec() != QPrintDialog.DialogCode.Accepted:
         return
     win._diagram_dock.view.write_back_to_rbd(win._rbd)
-    from raptor.gui.ui.export_files import replacing, try_export
-    from raptor.gui.ui.report_pdf import print_report
-    chosen = printer.outputFileName()       # "Print to file"
+    from raptor.gui.ui.export_files import try_export
+    from raptor.gui.ui.report_job import ReportCancelled
+    from raptor.gui.ui.report_pdf import (
+        export_pdf as save_pdf, page_ranges, paper_of, print_report)
+    chosen = _print_file(printer)
 
     def send() -> None:
-        if not chosen:
+        if chosen:
+            # The report is a PDF already. Sent through the printer, its
+            # pages became pictures: minutes of work, and hundreds of MB.
+            save_pdf(win, chosen, {**opts, "paper": paper_of(printer)},
+                     title="Print", pages=page_ranges(printer))
+        else:
             print_report(win, printer, opts)
+    try:
+        if not try_export(win, chosen or printer.printerName(), send):
             return
-        with replacing(chosen) as part:
-            printer.setOutputFileName(part)
-            print_report(win, printer, opts)
-    if not try_export(win, chosen or printer.printerName(), send):
+    except ReportCancelled:
+        win._statusbar.showMessage("Printing cancelled", 8000)
         return
-    win._statusbar.showMessage("Sent to printer")
+    win._statusbar.showMessage(
+        f"PDF saved: {Path(chosen).name}" if chosen else "Sent to printer",
+        8000)
+
+
+def _print_file(printer: Any) -> str:
+    """The PDF file that "Print to file" names, or "" for a printer. On
+    Windows that option writes the printer's own language, not a PDF, so
+    only a name that ends in .pdf is one there."""
+    import sys
+    name = printer.outputFileName()
+    if sys.platform == "win32" and not name.lower().endswith(".pdf"):
+        return ""
+    return name

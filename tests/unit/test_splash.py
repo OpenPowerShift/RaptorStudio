@@ -278,3 +278,26 @@ def test_a_startup_dialog_opens_over_the_window_not_behind_it(
     finally:
         for window in windows:
             window.close()
+
+
+@pytest.mark.parametrize("named", [[], ["x.rbds"]])
+def test_the_logo_stays_as_long_with_a_file_to_open(
+        qapp, monkeypatch, logo_path, named):
+    import raptor.gui.ui.splash as splash_mod
+    from raptor.gui import app as gui_app
+    monkeypatch.setattr(splash_mod, "LOGO_PATH", logo_path)
+    waits = []
+    fade = splash_mod.fade_out_and_close
+    monkeypatch.setattr(
+        splash_mod, "fade_out_and_close",
+        lambda splash, delay_ms, duration_ms, on_finished: (
+            waits.append(delay_ms),
+            fade(splash, 0, 10, on_finished))[1])
+    from raptor.gui.ui.main_window import MainWindow
+    monkeypatch.setattr(MainWindow, "show", lambda self: None)
+    monkeypatch.setattr(MainWindow, "_open_path", lambda self, _p: None)
+    monkeypatch.setattr(gui_app, "_run", lambda _app: 0)
+    # conftest shortens the wait; the real one is what matters here
+    monkeypatch.setattr(splash_mod, "DEFAULT_DELAY_MS", 2000)
+    assert gui_app.main(["raptor.gui.app", *named]) == 0
+    assert waits == [2000]

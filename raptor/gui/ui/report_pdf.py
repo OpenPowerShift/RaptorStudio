@@ -1,31 +1,37 @@
 """Export PDF and Print: gather the window's content for a report.
 
 The layout lives in `raptor.api.report_html` (Qt-free). This module does
-the parts that need the window: rendering each hierarchy level's diagram
-and the current graph to images, and reading the result set, the event
-log the user has filtered to, and the raw report text off the Results
-dock. Print renders the same PDF and sends its pages to the printer, so a
-printed report and an exported one are the same document.
+the parts that need the window: drawing each hierarchy level's diagram
+and the current graph, and reading the result set, the event log the user
+has filtered to, and the raw report text off the Results dock. Print makes
+the same PDF, then sends its pages to the printer or, for "print to file",
+saves it, so a printed report and an exported one are the same document.
+`report_job` shows how far it has got and keeps the window alive.
 """
 from __future__ import annotations
 
+import math
+import shutil
 import tempfile
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QImage, QPainter
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QBuffer, QIODevice, QRectF, Qt
+from PySide6.QtGui import QPainter
 
 from raptor.api.report_html import (
-    Figure, ReportContent, TextBlock, build_html, write_pdf)
+    PAPERS, Figure, ReportContent, TextBlock, build_html, chosen_pages)
 from raptor.api.tables import (
     RESULTS, Table, report_input_tables, result_tables)
+from raptor.gui.ui.diagram_svg import draw_svg, for_pdf, level_drawer
 from raptor.gui.ui.export_files import replacing
+from raptor.gui.ui.report_job import ReportJob
 
-#: Longest side of one rendered diagram image, in pixels: about 200 dpi
-#: across a landscape A4 page.
-DIAGRAM_PX = 2200
+#: Most dots per inch a page is drawn at for the printer. A printer that
+#: reports 1,200 would need over 500 MB for one A4 page, and a spool file of
+#: gigabytes, for text that reads the same.
+PRINT_DPI = 300
 #: Widest stretch of diagram (scene units) shown across one landscape page
 #: with its labels still readable (about 6 pt); a longer level is cut into
 #: strips that are stacked down the page.
@@ -60,33 +66,34 @@ def hierarchy_levels(win) -> list[tuple[int, str]]:
     return levels
 
 
+class _Inline:
+    """`ReportJob` without a window: each step is done where it is called."""
+
+    def step(self, text: str, done: int = 0, total: int = 0) -> None:
+        pass
+
+    def in_thread(self, work: Callable[[], Any]) -> Any:
+        return work()
+
+
 def _render_level(v, folder: Path, hid: int, tiles: int) -> list[str]:
-    """One level's diagram as image file(s): one, or *tiles* strips side
-    by side when it is to be printed across that many pages."""
+    """One level's diagram as file(s): one, or *tiles* strips side by side
+    when it is to be printed across that many pages."""
     src = v.export_rect()
-    w, h = max(src.width(), 1.0), max(src.height(), 1.0)
-    factor = min(3.0, DIAGRAM_PX * tiles / max(w, h))
-    image = QImage(max(int(w * factor), 1), max(int(h * factor), 1),
-                 QImage.Format.Format_ARGB32)
-    image.fill(Qt.GlobalColor.white)
-    painter = QPainter(image)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
-    painter.scale(factor, factor)
-    painter.translate(-src.left(), -src.top())
-    with v.labels_forced(), v.grid_hidden():
-        v.scene().render(painter, QRectF(src), QRectF(src))
-    painter.end()
+    step = src.width() / tiles
     names = []
-    step = image.width() / tiles
-    ov = int(STRIP_OVERLAP * factor) if tiles > 1 else 0
     for i in range(tiles):
-        left = max(int(i * step) - ov, 0)
-        right = min(int((i + 1) * step) + ov + 1, image.width())
-        part = image if tiles == 1 else image.copy(left, 0, right - left,
-                                               image.height())
-        name = f"diagram_{hid}_{i + 1}.png"
-        part.save(str(folder / name))
+        left, right = src.left() + i * step, src.left() + (i + 1) * step
+        if tiles > 1:
+            left = max(left - STRIP_OVERLAP, src.left())
+            right = min(right + STRIP_OVERLAP, src.right())
+        name = f"diagram_{hid}_{i + 1}.svg"
+        picture = QBuffer()
+        picture.open(QIODevice.OpenModeFlag.WriteOnly)
+        draw_svg(v, QRectF(left, src.top(), right - left, src.height()),
+                 picture)
+        (folder / name).write_text(
+            for_pdf(picture.data().toStdString()), encoding="utf-8")
         names.append(name)
     return names
 
@@ -95,7 +102,6 @@ def _tiles_for(v, asked: int) -> int:
     """Strips for one level: what was asked for ("Pages across" is the
     minimum), or more when the level is a long chain whose labels would be
     too small across one page."""
-    import math
     src = v.export_rect()
     aspect = src.width() / max(src.height(), 1.0)
     auto = 1
@@ -104,26 +110,21 @@ def _tiles_for(v, asked: int) -> int:
     return max(asked, min(auto, MAX_AUTO_TILES))
 
 
-def render_diagrams(win, folder: Path, tiles: int = 1) -> list[Figure]:
-    """Every hierarchy level's diagram, Home first. The view's own level
-    is restored afterwards."""
-    v = win._diagram_dock.view
-    original = v._current_parent
-    app = QApplication.instance()
+def render_diagrams(win, folder: Path, tiles: int = 1,
+                    job: ReportJob | _Inline | None = None) -> list[Figure]:
+    """Every hierarchy level's diagram, Home first. They are drawn on a view
+    of their own: the window stays on its level."""
+    job = job or _Inline()
     figs: list[Figure] = []
     tiles = max(1, int(tiles or 1))
-    try:
-        for hid, name in hierarchy_levels(win):
-            v._set_level(hid)
-            if app is not None:
-                app.processEvents()
-            files = _render_level(v, folder, hid, _tiles_for(v, tiles))
+    levels = hierarchy_levels(win)
+    with level_drawer(win._diagram_dock.view) as show:
+        for n, (hid, name) in enumerate(levels):
+            job.step("Drawing the diagrams", n + 1, len(levels))
+            view = show(hid)
+            files = _render_level(view, folder, hid, _tiles_for(view, tiles))
             for i, f in enumerate(files):
                 figs.append(Figure(name, f, part=i + 1, of=len(files)))
-    finally:
-        v._set_level(original)
-        if app is not None:
-            app.processEvents()
     return figs
 
 
@@ -210,13 +211,17 @@ def _insight(win) -> Any:
         return None
 
 
-def _add_results(content: ReportContent, win, opts: dict,
-                 folder: Path) -> None:
+def _add_results(content: ReportContent, win, opts: dict, folder: Path,
+                 job: ReportJob | _Inline | None = None) -> None:
     """The parts of the report that need a run."""
+    job = job or _Inline()
     res = win._results
+    job.step("Reading the results")
     bundle = res.results_bundle(model_name=content.title,
-                                units=getattr(res, "_units", ""))
-    tables = result_tables(bundle) if bundle is not None else []
+                                units=getattr(res, "_units", ""),
+                                long_reports=False)
+    tables = (job.in_thread(lambda: result_tables(bundle))
+              if bundle is not None else [])
     content.results = [
         t for t in tables if t.section and (
             opts.get("weak") if t.section == "Weak link"
@@ -226,6 +231,7 @@ def _add_results(content: ReportContent, win, opts: dict,
     from raptor.api.presentation import pooled_outages
     content.outage_rate = pooled_outages(getattr(res, "_report_data", None))
     content.notes = list(getattr(res, "_notes", []) or [])
+    job.step("Drawing the charts")
     if opts.get("story", True):
         content.insight = _insight(win)
     if opts.get("results"):
@@ -239,56 +245,87 @@ def _add_results(content: ReportContent, win, opts: dict,
             "element's own measures.")
     if opts.get("graphs"):
         content.graphs = _render_graph(win, folder)
+    job.step("Reading the results")
     if opts.get("event_log"):
         content.event_log = _event_log(win)
     if opts.get("raw"):
         content.raw = _raw_blocks(win)
 
 
-def gather(win, opts: dict, folder: Path) -> ReportContent:
+def gather(win, opts: dict, folder: Path,
+           job: ReportJob | _Inline | None = None) -> ReportContent:
     """The report the options ask for, with images written to *folder*."""
+    job = job or _Inline()
     name = opts.get("name") or "RAPTOR Studio report"
     content = ReportContent(
         title=name, revision=opts.get("revision", ""),
         date=opts.get("date", ""),
         orientation=opts.get("orientation", "portrait"),
+        paper=opts.get("paper", "A4"),
         currency=str(getattr(win._rbd, "currency", "") or ""))
     file = getattr(win, "_current_file", "") or ""
-    # The results first: drawing the diagram walks the hierarchy levels,
-    # and with Follow canvas on each level rebuilt the Charts page and
-    # dropped the charts the Story section takes, so the report lost them.
     if win._results.has_results():
         content.info = win._results.run_info(
             win._rbd, model=Path(file).stem or name, file=file)
-        _add_results(content, win, opts, folder)
+        _add_results(content, win, opts, folder, job)
     if opts.get("diagram"):
-        content.diagrams = render_diagrams(win, folder,
-                                           opts.get("diagram_tiles", 1))
+        content.diagrams = render_diagrams(
+            win, folder, opts.get("diagram_tiles", 1), job)
     if opts.get("data_tables") and win._rbd is not None:
-        content.inputs = report_input_tables(win._rbd)
+        job.step("Reading the model")
+        content.inputs = job.in_thread(lambda: report_input_tables(win._rbd))
     return content
 
 
-def export_pdf(win, path: str, opts: dict) -> None:
-    """File ▸ Export PDF."""
-    with tempfile.TemporaryDirectory(prefix="raptor_report_") as td:
-        folder = Path(td)
-        page = build_html(gather(win, opts, folder))
+def _make_pdf(win, job: ReportJob, folder: Path, opts: dict,
+              pages: Sequence[tuple[int, int]] | None = None) -> Path:
+    """The report as a PDF in *folder*, only its *pages* if given."""
+    content = gather(win, opts, folder, job)
+    job.step("Writing the PDF")
+    made = folder / "report.pdf"
+    job.write_pdf(job.in_thread(lambda: build_html(content)), made, folder,
+                  pages)
+    return made
+
+
+def export_pdf(win, path: str, opts: dict, *, title: str = "Export PDF",
+               pages: Sequence[tuple[int, int]] | None = None) -> None:
+    """File ▸ Export PDF. The file is made in a temporary folder, so one that
+    is cancelled leaves nothing beside *path*. Raises `ReportCancelled`."""
+    with tempfile.TemporaryDirectory(prefix="raptor_report_") as td, \
+            ReportJob(win, title) as job:
+        made = _make_pdf(win, job, Path(td), opts, pages)
         with replacing(path) as part:
-            write_pdf(page, part, folder)
+            shutil.copyfile(made, part)
+
+
+def page_ranges(printer) -> list[tuple[int, int]]:
+    """The pages chosen in the print window; none chosen means all."""
+    chosen = [(r.from_, r.to) for r in printer.pageRanges().toRangeList()]
+    if not chosen and printer.fromPage() > 0:
+        chosen = [(printer.fromPage(), printer.toPage() or printer.fromPage())]
+    return chosen
+
+
+def paper_of(printer) -> str:
+    """The paper chosen in the print window, if the report can be laid out
+    for it; else A4, which is scaled to the paper."""
+    name = printer.pageLayout().pageSize().id().name
+    return name if name in PAPERS else "A4"
 
 
 def print_report(win, printer, opts: dict) -> None:
     """Print: the same PDF, page by page, onto *printer*. Each sheet takes
-    its page's orientation (a wide table is printed landscape)."""
+    its page's orientation (a wide table is printed landscape). Raises
+    `ReportCancelled`; the printer is then told to drop the job."""
     from PySide6.QtCore import QSize
     from PySide6.QtGui import QPageLayout
     from PySide6.QtPdf import QPdfDocument
-    with tempfile.TemporaryDirectory(prefix="raptor_print_") as td:
-        path = Path(td) / "report.pdf"
-        export_pdf(win, str(path), opts)
+    opts = {**opts, "paper": paper_of(printer)}
+    with tempfile.TemporaryDirectory(prefix="raptor_print_") as td, \
+            ReportJob(win, "Print") as job:
         doc = QPdfDocument()
-        doc.load(str(path))
+        doc.load(str(_make_pdf(win, job, Path(td), opts)))
 
         def orient(page: int) -> None:
             points = doc.pagePointSize(page)
@@ -296,16 +333,17 @@ def print_report(win, printer, opts: dict) -> None:
                 QPageLayout.Orientation.Landscape if points.width() > points.height()
                 else QPageLayout.Orientation.Portrait)
 
-        if doc.pageCount():
-            orient(0)
         painter = QPainter()
-        if not painter.begin(printer):
-            doc.close()
-            raise OSError("the printer could not be opened")
         try:
-            dpi = printer.resolution()
-            for page in range(doc.pageCount()):
-                if page:
+            pages = chosen_pages(page_ranges(printer), doc.pageCount())
+            dpi = min(printer.resolution(), PRINT_DPI)
+            if pages:
+                orient(pages[0])
+            if not painter.begin(printer):
+                raise OSError("the printer could not be opened")
+            for n, page in enumerate(pages):
+                job.step("Printing the pages", n + 1, len(pages))
+                if n:
                     orient(page)
                     printer.newPage()
                 points = doc.pagePointSize(page)
@@ -317,6 +355,9 @@ def print_report(win, printer, opts: dict) -> None:
                     Qt.AspectRatioMode.KeepAspectRatio)
                 painter.drawImage(QRectF(0, 0, fit.width(), fit.height()),
                                   image)
+        except BaseException:
+            printer.abort()
+            raise
         finally:
             painter.end()
             doc.close()

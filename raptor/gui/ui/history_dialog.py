@@ -297,8 +297,8 @@ class HistoryDialog(QDialog):
         lay.addLayout(self._progress_slot)
 
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        from raptor.gui.ui.dialog_help import add_help_to_box
-        add_help_to_box(self, box)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, box)
         box.rejected.connect(self.reject)
         self._close_box = box
         lay.addWidget(box)

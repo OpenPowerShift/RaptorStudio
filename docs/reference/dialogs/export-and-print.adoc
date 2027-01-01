@@ -30,16 +30,31 @@ palette. Both produce the same report.
 |*Orientation:* |choice |*Portrait* (the default) or *Landscape*. Wide tables, diagrams and report text still get a landscape page of their own.
 |*OK* |button |Accepts the options and continues to the printer or the save dialog.
 |*Cancel* |button |Stops the command. Nothing is printed, saved or changed.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *OK* stores the title block in the open model. If the title block changed, the
 model is marked as having unsaved changes, so a later print of the same file
 carries the same attribution. Print then opens the system dialog titled
 *Print*; Export PDF opens the *Export PDF* save dialog. A cancel at either step stops the
-command. The status bar reads `Sent to printer` after a print and `PDF
+command.
+
+A progress window then names each step: `Reading the results`, `Drawing the
+charts`, `Drawing the diagrams`, `Reading the model`, `Writing the PDF` and, for
+a printer, `Printing the pages`. The canvas stays on its level. The model cannot be
+edited until the report is made. *Cancel* stops the work: no file is
+written, and a file that was there before is kept. The printer is told to drop
+the pages it has.
+
+The status bar reads `Sent to printer` after a print and `PDF
 saved: <name>` after an export. A PDF that cannot be written shows *Export
 PDF Failed* with `Could not export the PDF:` followed by the error.
+
+In the system dialog, *Print to file* saves the report's own PDF, with text that can
+be searched. The page range is followed for a file and for a printer. The
+report is laid out for the paper chosen there if it is A4, A3, Letter or Legal; on
+another paper a printer fits the A4 pages to the sheet. The diagrams are drawn as lines
+and text, so they stay sharp when you zoom in.
 
 Sections that need a run are disabled and unticked before the first run,
 with the tooltip `Run a simulation first`. The diagram and model data
@@ -85,7 +100,7 @@ the model as it is on screen, including unsaved edits.
 |Preview |read-only |States `N table(s) → M file(s) in <folder>`. When a file of the same name exists, a second line states how many files will be replaced.
 |*Export* |button |Accepts the dialog and writes the files. It is disabled while the selection is not valid.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 *Export* is enabled only when at least one table is ticked, at least one
@@ -140,7 +155,7 @@ folder is chosen after you press *Export…*.
 |*Availability Plot Data (time-truncated runs only)* |tick box |Writes `rpt_availability_plot.txt`. Ticked only when the run recorded availability plot rows. Otherwise it is disabled, with the tooltip `Not available for this run — Availability Plot Data only generates for time-truncated simulations`.
 |*Export…* |button |Accepts the dialog and opens the *Export Data Files To…* folder dialog. Nothing is written if you cancel the folder dialog.
 |*Cancel* |button |Closes the dialog and writes nothing.
-|*Help* |button |Opens this section. *F1* opens it too.
+|*?* |button |Opens this section. *F1* opens it too.
 |===
 
 The key parameters are availability (Ao), dependability (Do), reliability (R),
@@ -190,7 +205,7 @@ dependencies and standby count. On a large model this can take seconds.
 |Failure list |table |One row per component: `<phase>: <name>  (<kind> #<id>)`. The phase prefix appears only for a phased model.
 |*Export…* |button |Writes the list as a text file. The default name is `single_point_failures.txt` and the filter is `Text files (*.txt)`.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 There is no OK or Apply: the list is complete when the dialog opens, and
@@ -230,7 +245,7 @@ The dialog is modeless.
 |Intro |read-only |`For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.`
 |Domain tree |table |One top-level row per node: `<name> (<Regular or End>) — N source(s), path via: <paths>`. The children are the source elements, as `<name>  (<kind>)`.
 |*Close* |button |Closes the dialog.
-|*Help* |button |Opens this section.
+|*?* |button |Opens this section.
 |===
 
 There is no OK or Apply. *Close* closes the dialog. The tree is

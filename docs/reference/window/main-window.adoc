@@ -46,10 +46,8 @@ or add a copy or a part type.
 |Pan |Drag with the middle mouse button.
 |Zoom |*Ctrl*+wheel, the zoom control in *View*, or the minimap.
 |Context menu |Right-click an element or the canvas for the actions that
-apply there: *Copy*, *Cut*, *Paste Here (at pointer)*, *Duplicate*,
-*Duplicate in Parallel…*, *Array…*, *Paste Special*, *Move to parent level*,
-*Out of Service*, *Remove Links*, *Delete*, *Tags…*, *Properties* and *Focus
-on Dependency*.
+apply there. *Cut*, *Copy*, *Paste*, *Duplicate* and *Delete* are in a row at
+the top. A grey command says why in its tooltip. See <<menu-element>>.
 |Minimap |A small overview in the corner of the canvas. Drag its viewport to
 move around a large diagram; click to jump.
 |===
@@ -68,9 +66,11 @@ While a debug session, an animated run, or Failure Effects View colours the
 elements, the state colour legend runs along the bottom edge of the canvas,
 starting at the left. It keys every live state colour, including the
 under-stress and over-stress shades of Running and Standby, and shows a
-diagonal-hatch swatch for phased elements. In Failure Effects View it also
-adds a cross-hatch swatch for a state induced by a dependency. When the
-legend would reach the minimap, the minimap moves up to stay clear of it.
+diagonal-hatch swatch for phased elements. In Failure Effects View it
+lists only the states that the level shows now, with a cross-hatch swatch for a
+state induced by a dependency.
+
+When the legend would reach the minimap, the minimap moves up to stay clear of it.
 A diagram fitted to the canvas moves up, and gets a little smaller if it must,
 to stay clear of the legend. A view that you zoomed or panned stays where it is.
 
@@ -183,8 +183,10 @@ the window. Each dock is one unit with a tab for every panel in it.
 
 * The Model Explorer, Part Library and Breakpoints start on the left. The
 Inspector, Advisor, Tags, Failure Effects and Live Log start on the right.
-Drag a panel by its title bar, or right-click the title bar and choose *Move
-to Left Dock* or *Move to Right Dock*, to move it to the other side.
+To move a panel to the other side, click the ⇄ on its line in
+<<ctl-view-dock-lists,*View ▸ Panels*>>. You can also drag it by its title bar,
+or right-click the title bar and choose *Move to Left Dock* or *Move to Right
+Dock*.
 * Results, Data Tables and Run dock only along the bottom.
 * The arrow in a title bar (◂ or ▸ on a side, ▾ at the bottom) collapses the
 whole dock. A side becomes a narrow strip with the names of its panels: click

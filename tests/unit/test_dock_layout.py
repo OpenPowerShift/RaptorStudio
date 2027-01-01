@@ -10,6 +10,7 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from raptor.gui.ui import settings
@@ -1691,3 +1692,72 @@ def test_every_panel_title_bar_menu_has_actions(qapp):
         a.text() for a in w._dock_context_menu(w._results_dock).actions()]
     w._dirty = False
     w.close()
+
+
+# -- the side docks' first widths (#874) -------------------------------------
+
+def _app_window(size=(1600, 950)):
+    from raptor.gui.ui.main_window import MainWindow
+    w = MainWindow()
+    w._clamp_to_screens = lambda: None    # the test screen is 800 px wide
+    w.enable_layout_persistence()
+    w.resize(*size)
+    w.show()
+    QTest.qWait(150)
+    return w
+
+
+def _side_widths(w):
+    return tuple(w._front_panel(e).width() for e in ("left", "right"))
+
+
+def _close(w):
+    w._dirty = False
+    w.close()
+    QTest.qWait(20)
+
+
+def test_the_side_docks_open_at_their_width_with_no_model(qapp):
+    from raptor.gui.ui import settings
+    settings.remove("layout/docks")
+    settings.remove("layout/window_geometry")
+    w = _app_window()
+    assert w._rbd is None
+    assert all(abs(a - b) <= 4 for a, b in zip(_side_widths(w), (320, 400)))
+    _close(w)
+    again = _app_window()
+    assert all(abs(a - b) <= 4 for a, b in zip(_side_widths(again), (320, 400)))
+    _close(again)
+
+
+@pytest.mark.parametrize("dragged", [False, True])
+def test_a_width_stuck_at_the_floor_recovers_unless_it_was_chosen(
+        qapp, dragged):
+    import json
+    from raptor.gui.ui import settings
+    settings.remove("layout/docks")
+    settings.remove("layout/window_geometry")
+    w = _app_window()
+    w._resize_docks([w._inspector_dock], [120], Qt.Orientation.Horizontal)
+    QTest.qWait(50)
+    w._side_width_memory()["right"] = None
+    if dragged:
+        w._on_docks_resized_by_user(["right"])
+    stuck = _side_widths(w)[1]
+    assert stuck <= 125
+    _close(w)
+    saved = json.loads(settings.get("layout/docks"))["side_widths"]
+    assert ("right" in saved) == dragged
+    again = _app_window()
+    assert abs(_side_widths(again)[1] - (stuck if dragged else 400)) <= 4
+    _close(again)
+
+
+def test_a_window_closed_before_its_first_layout_pass_is_left_alone(qapp):
+    import shiboken6
+    w = MainWindow()
+    w.show()
+    docks = [w._explorer_dock, w._inspector_dock, w._library_dock]
+    for dock in docks:
+        shiboken6.delete(dock)
+    w._give_side_docks_room()       # used to raise RuntimeError

@@ -10,6 +10,10 @@ The hooks run on the worker. They only write plain attributes, and wait out
 the animation delay between two events. Everything that touches Qt is in the
 GUI-thread half, which a timer calls and which reads the engine with the
 worker parked (`StepGate`).
+
+Pause keeps the worker parked and gives the run in hand to the debugger
+(`BatchSession`). Step, Continue and the rest then take events from that same
+run, and Resume lets the worker go on from where they left it.
 """
 from __future__ import annotations
 
@@ -20,9 +24,11 @@ from typing import Any
 
 from PySide6.QtCore import QEventLoop, Qt, QTimer
 
+from raptor.core.debug.batch_session import BatchSession, SoFar
 from raptor.core.debug.step_gate import (
     StepGate, begin_fast_handoff, end_fast_handoff)
-from raptor.core.engine.errors import RunAborted
+from raptor.core.engine.block_env import observing
+from raptor.core.engine.errors import RunAborted, StopRun
 from raptor.gui import i18n
 from raptor.gui.ui.live_frames import InputHold, LiveFrames, VisibleSteps
 from raptor.gui.ui.window_support import WorkerThread
@@ -34,10 +40,14 @@ class ForegroundRun:
     #: Longest time between two looks at the worker (seconds): how soon a
     #: speed change, a question or the end of the batch is noticed.
     POLL_INTERVAL = 1 / 30
+    #: seconds between two updates of the Live Log when nothing slows the run
+    LOG_INTERVAL_AT_MAX = 0.25
 
     def __init__(self, window: Any, *, num_runs: int, units: Any, live_view: bool,
                  report_data: Any, run_metadata: dict, ao_lines: Any,
-                 cap_lines: Any, cost_lines: Any = None) -> None:
+                 cap_lines: Any, cost_lines: Any = None, rbd: Any = None,
+                 isolation: Any = None, event_logs: Any = None,
+                 end_of_run: Any = None) -> None:
         self.window = window
         self.num_runs = num_runs
         self.units = units
@@ -48,7 +58,26 @@ class ForegroundRun:
         self.ao_lines = ao_lines
         self.cap_lines = cap_lines
         self.cost_lines = cost_lines
+        #: the finished runs' event logs (None: not recorded) and reports
+        self.event_logs = event_logs
+        self.end_of_run = end_of_run
+        #: the hierarchy the batch runs on its own, or None
+        self.isolation = isolation
         self.gate = StepGate()
+        #: the run in hand, as the debugger sees it
+        self.session = BatchSession(
+            rbd, num_runs=num_runs, finished_logs=event_logs,
+            go_to_next_run=self._go_to_next_run)
+        #: Pause was asked for, and the worker has not stopped yet
+        self.pausing = False
+        #: paused: the window's stepped session is `session`
+        self.paused = False
+        #: pause again as soon as the next run starts
+        self._pause_at_next_run = False
+        #: the window is to close once the batch has ended
+        self.close_window = False
+        #: when the Live Log may be brought up to date again
+        self._log_due = 0.0
         self._steps = VisibleSteps()
         #: parks the worker for the window's own work, while `run` is going
         self.input_hold: InputHold | None = None
@@ -85,14 +114,35 @@ class ForegroundRun:
         """After every event: note the engine's state for the next picture,
         then wait out the animation delay if the event shows."""
         self._latest = (scheduler, system_state, blocks, cap_data, model)
+        if self.session.stepping:
+            return          # a debugger's step: the worker is parked below
+        self.session.count_entry()
+        following = scheduler.next_time()
+        settled = following is None or following > scheduler.time
         if self.gate.delay and self._steps.shows(
                 scheduler.time, blocks, model=model,
                 system_state=system_state, cap_data=cap_data):
-            self.gate.pace()
+            self.gate.pace(settled)
         else:
-            self.gate.checkpoint()
+            self.gate.checkpoint(settled)
+        self._go_on()
+
+    def on_run_start(self, driver: Any) -> None:
+        """A run is set up and its clock has not moved yet."""
+        self.session.begin_run(driver)
+        if self._pause_at_next_run:
+            self._pause_at_next_run = False
+            self.gate.pause()
+        self.gate.checkpoint()
+        self._go_on()
+
+    def _go_on(self) -> None:
+        """After a wait: stop if asked to, or end the run if the debugger
+        stepped to its end."""
         if self.stopping():
             raise RunAborted()
+        if self.session.run_was_ended:
+            raise StopRun()
 
     def progress(self, completed: int, total: int) -> None:
         """After every finished run. Raising ends the batch between two
@@ -124,19 +174,85 @@ class ForegroundRun:
     # -- the batch (GUI thread) -----------------------------------------------
     def request_stop(self) -> None:
         """End the batch after the event in hand. Ends a delay between two
-        events at once."""
-        self.gate.stop_event.set()
+        events, or a pause, at once."""
         self._answered.set()
+        if self.paused:
+            # A Continue must not step the run while the batch leaves it.
+            self._end_continue()
+        self.gate.stop_event.set()
+        if self.paused:
+            self._leave_pause()
+
+    def _end_continue(self) -> None:
+        w = self.window
+        state, thread = w._step_continue_state, w._step_continue_thread
+        if state is None or thread is None:
+            return
+        state["stop_ev"].set()
+        state["input_hold"].close()
+        thread.join(StepGate.PARK_TIMEOUT)
+        w._step_continue_state = w._step_continue_thread = None
+
+    # -- pause and debug (GUI thread) -----------------------------------------
+    def toggle_pause(self) -> None:
+        """Pause the batch, or let it go on."""
+        if self.paused:
+            self._leave_pause()
+            self.gate.resume()
+        elif self.pausing:
+            self.pausing = False
+            self.gate.resume()
+            self.window._name_pause_buttons()
+        elif not self.stopping():
+            self.pausing = True
+            self.gate.pause()
+            self.window._name_pause_buttons()
+            self._pause_if_parked()
+
+    def _pause_if_parked(self) -> None:
+        """Hand the run to the debugger once the worker waits in it. Between
+        two runs that takes until the next one has started."""
+        if self.pausing and not self._ended.is_set() \
+                and self.gate.wait_paused(0.0):
+            self.pausing, self.paused = False, True
+            self.window._show_paused_batch(self)
+
+    def _leave_pause(self) -> None:
+        self.paused = False
+        self.window._show_resumed_batch()
+
+    def _go_to_next_run(self) -> None:
+        """Let the worker finish the run in hand and wait until it has
+        started the next, or the batch has ended. Called by the debugger, on
+        the window's thread or on Continue's."""
+        on_window_thread = threading.current_thread() is threading.main_thread()
+        if on_window_thread and self.input_hold is not None:
+            self.input_hold.let_go()
+        self._pause_at_next_run = True
+        self.gate.set_delay(0.0)        # the rest of this run is not shown
+        self.gate.resume()
+        while not self.gate.wait_paused(self.POLL_INTERVAL):
+            if on_window_thread:
+                self._ask_the_question()
+
+    def _ask_the_question(self) -> None:
+        question, self._question = self._question, None
+        if question is not None and not self.stopping():
+            self._keep_going = bool(
+                self.window._ask_keep_going_after_runaway(*question))
+            self._answered.set()
 
     def run(self, engine: Callable[[], Any]) -> Any:
         """Call `engine` on a worker thread and return its result, or raise
         its exception. The window's events are handled until it has ended."""
         def work() -> None:
             try:
-                self._result = engine()
+                with observing(self.session.observer):
+                    self._result = engine()
             except BaseException as exc:  # noqa: BLE001 - raised again below
                 self._error = exc
             finally:
+                self.session.over = True
                 self._ended.set()
                 self.gate.finish()
                 end_fast_handoff()
@@ -178,17 +294,26 @@ class ForegroundRun:
         timer.stop()
         self.input_hold.close()
         self.input_hold = None
-        if not self._ended.is_set():
-            # The application is quitting, which ends every event loop.
-            self.request_stop()
-        thread.join()
-        self._latest = None
-        self._revert_a_last_edit()
+        self._after_the_loop(thread)
         error = self._window_error or self._error
         if error is not None:
             raise error
         self._show_progress(last=True)
         return self._result
+
+    def _after_the_loop(self, thread: WorkerThread) -> None:
+        if not self._ended.is_set():
+            # The application is quitting, which ends every event loop.
+            self.request_stop()
+        thread.join()
+        if self.paused:
+            self._leave_pause()     # it ended while the debugger had it
+        self.window._name_pause_buttons(over=True)
+        if self._latest is not None and self.live_view \
+                and not self.close_window:
+            self.window._show_batch_live_log(self, ended=True)
+        self._latest = None
+        self._revert_a_last_edit()
 
     def _revert_a_last_edit(self) -> None:
         """An edit handled with the batch's last events is still to be
@@ -199,6 +324,8 @@ class ForegroundRun:
 
     def _next_look(self, frames: LiveFrames) -> int:
         """Milliseconds until the worker is looked at again."""
+        if self.paused:
+            return int(1000 * self.POLL_INTERVAL)
         wait = min(self.POLL_INTERVAL, frames.wait(self._animating()))
         return max(1, int(1000 * wait))
 
@@ -215,20 +342,44 @@ class ForegroundRun:
             self.input_hold.watch_windows()
         animate = self._animating()
         self.live_view = self.live_view or animate
-        self.gate.set_delay(w._effective_event_delay())
-        question, self._question = self._question, None
-        if question is not None and not self.stopping():
-            self._keep_going = bool(w._ask_keep_going_after_runaway(*question))
-            self._answered.set()
+        if not self._pause_at_next_run:
+            self.gate.set_delay(w._effective_event_delay())
+        self._ask_the_question()
+        self._pause_if_parked()
         stage, self._stage = self._stage, None
         if stage is not None:
             w._report_stage_progress(*stage)
         if self._ended.is_set() or frames.wait(animate):
             return
+        if self.paused and self.runs_done == self._runs_shown:
+            self._show_log_page()
+            return              # the debugger draws the run
         with frames.moment() as parked:
             if parked:
-                self._show_picture(frames, animate)
+                if not self.paused:
+                    self._show_picture(frames, animate)
                 self._show_progress()
+                self._show_log_page()
+
+    def _show_log_page(self) -> None:
+        """The finished runs' logs and reports, in Results."""
+        self.window._results.show_live_text(self.event_logs, self.end_of_run,
+                                            self.num_runs)
+
+    def _show_live_log(self) -> None:
+        """Bring the Live Log up to date, in at most a tenth of the time. At
+        Max nobody can read it as it goes, and its repaint comes on top."""
+        started = time.monotonic()
+        if started < self._log_due:
+            return
+        self.window._show_batch_live_log(self)
+        self._log_due = started + max(
+            10 * (time.monotonic() - started),
+            0.0 if self.gate.delay else self.LOG_INTERVAL_AT_MAX)
+
+    def current_log(self) -> SoFar:
+        """The run in hand's event log as it is now."""
+        return SoFar(self.session.logs)
 
     def _show_picture(self, frames: LiveFrames, animate: bool) -> None:
         if not self.live_view or self._latest is None:
@@ -243,6 +394,7 @@ class ForegroundRun:
         # painted from it (the canvas's own objects are a stale separate parse).
         frames.draw(blocks, model=model, system_state=system_state,
                     cap_data=cap_data)
+        self._show_live_log()
         # While Animate is on this is the sole writer of the status text.
         if animate:
             self._show_clock(self.runs_done + 1, done=self.runs_done,
@@ -254,10 +406,10 @@ class ForegroundRun:
         w = self.window
         delay = w._effective_event_delay()
         if delay:
-            words = i18n.tr("Animating at {speed} ev/s — Esc stops").format(
+            words = i18n.tr("Animating at {speed} ev/s — Esc pauses").format(
                 speed=f"{1.0 / delay:g}")
         elif self._animating():
-            words = i18n.tr("Animating at Max — Esc stops")
+            words = i18n.tr("Animating at Max — Esc pauses")
         else:
             words = i18n.tr("Running ({threads})").format(
                 threads=i18n.translate_source(w._threads_label(1)))

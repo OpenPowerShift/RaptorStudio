@@ -210,7 +210,7 @@ def test_data_tables_left_click_locates_row(qapp, view):
               if dt._blocks_table.item(r, 0).text() == name)
 
     got = []
-    dt.element_locate_id_requested.connect(
+    dt.row_selected.connect(
         lambda k, oid: got.append((k, oid)))
     dt._blocks_table.itemClicked.emit(dt._blocks_table.item(row, 0))
     assert got == [("block", bid)]

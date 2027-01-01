@@ -151,7 +151,8 @@ def test_escape_stops_an_animated_run_whose_speed_was_set(win):
     """Setting a speed used to mark a background run as going, so Stop and
     Esc spoke to that one and the animated run went on."""
     win._set_speed(LONG)
-    during = _During(win, lambda run: win._handle_escape())
+    during = _During(win, lambda run: (win._handle_escape(),
+                                       win._handle_escape()))
     win._on_run()
     assert time.monotonic() - during.at < LONG
     assert not win._run_in_progress
@@ -245,8 +246,8 @@ def test_an_edit_during_an_animated_run_is_reverted_and_the_run_goes_on(
 
 def test_the_window_cannot_close_or_open_a_model_during_an_animated_run(
         win, monkeypatch):
-    from raptor.gui.ui import main_window
-    monkeypatch.setattr(main_window.msgbox, "information", lambda *a: None)
+    from raptor.gui.ui import dialogs, main_window
+    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: False)
     monkeypatch.setattr(main_window.QMessageBox, "exec", lambda self: 0)
     seen = []
 
@@ -520,7 +521,9 @@ def _continue_time(win, qapp, target: float) -> float:
 @pytest.mark.parametrize("animate", [True, False])
 def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     win._live_sim_action.setChecked(animate)
-    win._set_speed(0.05)
+    # Not animated, one delay alone would be longer than the whole Continue.
+    speed = 0.05 if animate else LONG
+    win._set_speed(speed)
     started = time.monotonic()
     win._on_step_continue(max_entries=40)
     words = win.step_status_text()
@@ -528,9 +531,9 @@ def test_continue_follows_animate_and_the_speed(win, qapp, animate):
     took = time.monotonic() - started
     assert ("Animating at 20 ev/s — Esc pauses" in words) is animate
     if animate:
-        assert took >= 10 * 0.05
+        assert took >= 10 * speed
     else:
-        assert took < 10 * 0.05
+        assert took < speed
 
 
 def test_continue_repaints_as_often_as_an_animated_run(win, qapp,
@@ -672,9 +675,9 @@ def test_an_animated_run_says_its_speed_and_how_to_go_faster(win):
             win._run_clock._mode.full_text().startswith(words))
         win._on_run()
     (slow, how), (fast, plain) = said
-    assert slow == "Animating at 10 ev/s — Esc stops"
+    assert slow == "Animating at 10 ev/s — Esc pauses"
     assert "raise the speed or turn off Animate" in how
-    assert fast == plain == "Animating at Max — Esc stops"
+    assert fast == plain == "Animating at Max — Esc pauses"
 
 
 def test_a_slow_continue_can_be_sped_up_from_more_steps(win, qapp):
@@ -699,6 +702,7 @@ def test_the_controls_explain_themselves_during_an_animated_run(win):
 
     def look(run):
         seen["pause"] = win._pause_action.toolTip()
+        seen["end"] = win._end_now_action.toolTip()
         win._live_sim_action.setChecked(False)
         seen["said"] = win._statusbar.currentMessage()
         seen["cores"] = win._cores_chip.text()
@@ -708,8 +712,8 @@ def test_the_controls_explain_themselves_during_an_animated_run(win):
     during = _During(win, look)
     win._on_run()
     assert during.at is not None
-    assert "no run is in progress" not in seen["pause"]
-    assert "use Stop" in seen["pause"]
+    assert "Unavailable" not in seen["pause"]
+    assert "Unavailable" in seen["end"] and "use Stop" in seen["end"]
     assert "on one core" in seen["said"]
     assert seen["cores"].startswith("1/")
     from raptor.gui import cores
@@ -790,8 +794,8 @@ def test_the_status_cells_fit_their_words_at_1280(win, monkeypatch, language):
         padding = 12
         assert (label.fontMetrics().horizontalAdvance(said(source)) + padding
                 <= label.width()), said(source)
-    for source in ("Animating at Max — Esc stops",
-                   "Animating at {speed} ev/s — Esc stops"):
+    for source in ("Animating at Max — Esc pauses",
+                   "Animating at {speed} ev/s — Esc pauses"):
         words = said(source).format(speed=10)
         assert language == "en" or words != source.format(speed=10)
         win._show_run_clock(words, 1, 100, t=8760.0,

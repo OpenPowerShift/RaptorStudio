@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QSize, QStringListModel, Qt
-from PySide6.QtGui import QAction, QFontMetrics, QUndoStack
+from PySide6.QtGui import QAction, QFontMetrics, QUndoGroup, QUndoStack
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
     QLineEdit, QMenu, QSizePolicy, QSpinBox, QWidget,
@@ -113,6 +113,13 @@ class RibbonBuilders(_Base):
         stack that the Undo / Redo actions wrap, and the run / step /
         export flags the other groups read."""
         self._undo_stack = QUndoStack(self)
+        # Undo and Redo act on the model's steps, or on those of Failure
+        # Effects View while it is open.
+        self._fev_undo_stack = QUndoStack(self)
+        self._undo_group = QUndoGroup(self)
+        for stack in (self._undo_stack, self._fev_undo_stack):
+            self._undo_group.addStack(stack)
+        self._undo_group.setActiveStack(self._undo_stack)
         self._apply_undo_limit()
         # Analyses live in the Run panel now; keep the dict present so
         # every sync path can treat the ribbon mirror as optional.
@@ -229,6 +236,8 @@ class RibbonBuilders(_Base):
         self._align_action.setToolTip(
             "Align or evenly distribute the selected elements and "
             "annotations (select 2+ to align, 3+ to distribute)")
+        from raptor.gui.ui.diagram_common import (
+            ALIGN_COMMANDS, DISTRIBUTE_COMMANDS)
         amenu = QMenu(self)
 
         def v_align(mode):
@@ -240,19 +249,11 @@ class RibbonBuilders(_Base):
         # can repaint every icon on a theme switch, same as every other
         # ribbon glyph.
         self._align_menu_actions = []
-        for icon_fn, lbl, mode in (
-                ("align_left_icon", "Align Left", "left"),
-                ("align_right_icon", "Align Right", "right"),
-                ("align_top_icon", "Align Top", "top"),
-                ("align_bottom_icon", "Align Bottom", "bottom"),
-                ("align_hcenter_icon", "Centre Horizontally", "hcenter"),
-                ("align_vcenter_icon", "Centre Vertically", "vcenter")):
+        for icon_fn, lbl, mode in ALIGN_COMMANDS:
             act = amenu.addAction(lbl, lambda m=mode: v_align(m))
             self._align_menu_actions.append((icon_fn, act))
         amenu.addSeparator()
-        for icon_fn, lbl, axis in (
-                ("distribute_h_icon", "Distribute Horizontally", "h"),
-                ("distribute_v_icon", "Distribute Vertically", "v")):
+        for icon_fn, lbl, axis in DISTRIBUTE_COMMANDS:
             act = amenu.addAction(lbl, lambda a=axis: v_distribute(a))
             self._align_menu_actions.append((icon_fn, act))
         self._align_action.setMenu(amenu)
@@ -353,7 +354,8 @@ class RibbonBuilders(_Base):
         from raptor.gui import cores
         animate = bool(getattr(self, "_live_sim_action", None)
                        and self._live_sim_action.isChecked())
-        running = bool(getattr(self, "_run_in_progress", False))
+        running = bool(getattr(self, "_run_in_progress", False)
+                       or getattr(self, "_foreground_run", None) is not None)
         state = getattr(self, "_bg_state", None)
         # A multi-core background batch can be told to use fewer cores (or
         # more again, up to what it started with) while it runs.
@@ -586,36 +588,6 @@ class RibbonBuilders(_Base):
         # when Animate is OFF, where speed is meaningless by the
         # original's own rule).
         self._speed_slower.setEnabled(True)
-
-    def _build_fev_log_button(self, group) -> None:
-        """Debug > Failure Effects: the Interactive Log menu."""
-        # Raptor 7 "Interactive Log": append the stepped session's system
-        # status summary to a text file as often as the user wants;
-        # closes automatically when the session ends.
-        self._fev_log_menu = QMenu(self)
-        self._fev_log_open_action = self._fev_log_menu.addAction(
-            "Open Interactive Log…")
-        self._fev_log_write_action = self._fev_log_menu.addAction(
-            "Write to Log")
-        self._fev_log_close_action = self._fev_log_menu.addAction(
-            "Close Interactive Log")
-        self._fev_log_write_action.setEnabled(False)
-        self._fev_log_close_action.setEnabled(False)
-        self._fev_log_open_action.triggered.connect(
-            self._on_fev_log_open)
-        self._fev_log_write_action.triggered.connect(
-            self._on_fev_log_write)
-        self._fev_log_close_action.triggered.connect(
-            self._on_fev_log_close)
-        self._fev_log_action = QAction(
-            icons.log_icon(active_colour()["text"]), "Log", self)
-        self._fev_log_action.setToolTip(
-            "Interactive Log: write this session's system "
-            "status summary to a text file")
-        self._fev_log_action.setMenu(self._fev_log_menu)
-        self._fev_log: dict | None = None
-        self._commands.track(self._fev_log_action, "fev_active")
-        self._fev_log_btn = group.add_action(self._fev_log_action)
 
     def _build_hidden_analysis_actions(self) -> None:
         """Create the analysis mirror actions without a ribbon group.

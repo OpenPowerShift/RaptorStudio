@@ -114,6 +114,23 @@ it is available while paused, during Continue (it pauses first) and during
 Finish (it keeps the runs already done). **Finish** completes the run and
 produces full reports.
 
+[[debug-animated-run]]
+=== Debug an animated run from where it is
+
+When something happens in a run with **Animate** on, press **Pause** (*F9* or
+*Esc*). The run stops after the event in hand. The **Debug** tab's *Step*,
+*Next Time*, *Run to time* and *Continue* then work on that run, from that
+event, and stop at your breakpoints.
+
+**Resume** (*F9*) goes on with the rest of the batch, and does not stop at
+breakpoints. *Continue* stops at the end of the run, as it does in a stepped
+run. After the last run, the results are those of the whole batch. Pausing and
+stepping do not change them.
+
+*Finish*, *Terminate* and *Restart* are for stepped runs, so they are greyed.
+**Stop** ends the batch at once and keeps the finished runs. You cannot edit the
+model or open another one until the batch has ended.
+
 === The Live Log while stepping
 
 While you step, the **Live Log** tab lists the
@@ -166,7 +183,7 @@ With *Animate* off, a run goes at full speed on several cores (see <<cores>>). T
 speed dial is then greyed, because there is no animation to slow down.
 
 With *Animate* on, you can pan, zoom, open a hierarchy and use the menus while the
-run goes on. *Stop* and a new speed take effect at once, also at one event every
+run goes on. *Pause*, *Stop* and a new speed take effect at once, also at one event every
 two seconds.
 
 The speed counts only the events that you can see: those that move the clock or
@@ -200,7 +217,8 @@ the next one you click.
 fail, idle or go into maintenance.
 
 |Move through the phases
-|Select *Prev Phase* or *Next Phase*. Each phase's cut, linked and stress changes
+|Choose the phase in the *Failure Effects* panel, or select *Prev Phase* or *Next
+Phase*. Each phase's cut, linked and stress changes
 are applied.
 
 |Repair everything and stay in the phase
@@ -209,13 +227,16 @@ are applied.
 |Return to phase 1 with everything operating
 |Select *Reset All*.
 
-|Read a summary
-|Select *Status*. It lists failed components, induced failures, nodes that are down
-or degraded, and the system colour.
+|Take back the last click
+|Press *Ctrl+Z*.
 
-|Keep the summary
-|Select *Log*. It adds the same text to a file, exactly as a Failure Effects log
-holds it.
+|See why something is down
+|Read *Due to* in its row of the *Failure Effects* panel. Or right-click it and
+open *Caused By*, which goes to the failure that you choose.
+
+|Read, copy or save a summary
+|Select *Report…*. It lists failed components, induced failures, nodes that are down
+or degraded, and the system colour.
 |===
 
 While you step and in this view, a linked element has a teal outer frame, and a cut
@@ -227,17 +248,14 @@ table, which follows every click. It is a tab beside the Inspector. *View ▸ Pa
 ▸ Right ▸ Failure Effects* hides or shows it. A headline gives the system's colour and the
 number of failures ("Red · 1 failed block"), and the rows are in groups:
 
-*System*:: The status, and the phase of a phased model.
+*System*:: The status, and the flow delivered and lost when capacity analysis is on.
 *Failures*:: Elements that are failed, induced, idle, in maintenance, cut or linked.
 *Effects*:: Nodes and subsystems that are down or degraded.
-*Capacity*:: The flow delivered and lost, and the flow at each node, when capacity
-analysis is on.
 
 Click a row, or move to it with the arrow keys, to highlight its element on the
-canvas. Right-click a row and select *Go to element* to select it. *Copy
-selected* and *Copy all* copy rows for a spreadsheet, with a Category column that
-has Raptor 7's name for the list, such as "Induced failures". *Copy summary* copies
-the text that *Log* writes.
+canvas. Right-click a row to go to its element, to fail or repair it, or to copy
+rows for a spreadsheet. The copy has a Category column with Raptor 7's name for the
+list, such as "Induced failures".
 
 Failure Effects View and a simulation are separate. *Run*, or any step command,
 leaves the view and starts the simulation, and editing the model closes the view.

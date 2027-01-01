@@ -1,4 +1,4 @@
-# UI guidelines: dialogs, buttons and selection
+# UI guidelines: dialogs, buttons, menus and selection
 
 Status: **implemented guidance.** These are the rules the GUI follows when
 there is a choice; they are written down so the next dialog does not have to
@@ -26,6 +26,13 @@ re-decide them.
    styling still says what it costs. The `Don't ask again` box, when
    present, belongs beside the consequence it remembers.
 
+5. **Help is a small "?" in the bottom left corner**, never a button among the
+   answers. Add it with `dialog_help.add_help_button(dialog, row)`, which
+   takes a button row or a `QDialogButtonBox` and puts it at the left end.
+   It opens the page F1 opens, so give the dialog an entry in `context_help`.
+   Message boxes, the command search and the help windows have none.
+   `test_dialog_help_button.py` fails for a dialog without one.
+
 The results-on-screen prompt (`edit_guard_mixin._confirm_edit_discarding_results`)
 is the reference implementation.
 
@@ -37,6 +44,33 @@ readouts such as Mean/Std Dev sat a few pixels left of every number above
 them. Read-only values use a 7 px left inset (`InspectorRowsMixin._readout_label`,
 `DistroEditor`, `dialogs._add_stats_rows`) so the values line up down the
 form.
+
+## Right-click menus
+
+Build them with `ContextMenu` (`raptor/gui/ui/context_menu.py`).
+
+1. **One command, one name, one icon.** An entry that is also on the ribbon is
+   added with `command(id, …)`, which takes its name, icon and shortcut from
+   the command table. Give `text=` only where the ribbon's group heading
+   completes the name (*Fit* in *Zoom* becomes *Fit All*).
+2. **The common commands are a row at the top**, always in the order Cut,
+   Copy, Paste, Duplicate, Delete, with the label under each icon. Only for
+   things that can be cut: a table row or a dock title has no row.
+3. **The same groups in the same order**: the row, the thing itself, its place
+   in the structure, debugging.
+4. **Grey it or leave it out?** If the command could apply to this kind of
+   thing but does not now, disable it and give the reason (`why=`, a short
+   clause with no capital or full stop). If it never could, leave it out.
+5. **Icons only where the meaning is plain.** The others keep the space, so
+   the labels line up. An icon never stands for two commands in one menu.
+6. **A menu acts on what it was opened on.** Opening it on something that is
+   not selected selects that first.
+7. **The keyboard reaches everything.** The Menu key and Shift+F10 open the
+   menu, and nothing has the focus until an arrow key moves: Enter on a menu
+   that has just opened must not run its first command.
+
+*Go to element*, in any table, selects the element and makes it glow
+(`MainWindow._go_to_element`).
 
 ## Selection
 

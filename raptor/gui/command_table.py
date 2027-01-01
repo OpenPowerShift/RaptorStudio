@@ -959,10 +959,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_step_pause_action",
         text="Pause",
         icon="step_pause_icon:text",
-        tooltip=("Pause a running Continue after the current event; "
-                 "Continue resumes from there (Esc)"),
-        handler="_stop_bg_run",
-        enabled_when="continuing"),
+        tooltip=("Pause a running Continue, or an animated run, after the "
+                 "current event (Esc)"),
+        handler="_on_debug_pause",
+        enabled_when="can_debug_pause"),
     CommandSpec(
         id="sim.step_finish",
         attr="_step_finish_action",
@@ -1147,7 +1147,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Pause or resume the run (F9; Esc also pauses, Esc again stops)",
         handler="_toggle_bg_pause",
         shortcut="F9",
-        enabled_when="background_run"),
+        enabled_when="can_pause"),
     CommandSpec(
         id="sim.stop_run",
         attr="_stop_run_action",
@@ -1302,11 +1302,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(
         id="analyse.fev_status",
         attr="_fev_status_action",
-        text="Status",
+        text="Report…",
         icon="status_summary_icon:text",
         tooltip=(
-            "Display Failure Effects: the failed components, the induced failures, "
-            "the down and degraded nodes and the system status"),
+            "The failures, their effects and the system status as text, to "
+            "read, copy or save. The window follows each change."),
         handler="_on_fev_show_status",
         enabled_when="fev_active"),
     # ---- Results -----------------------------------------------------
@@ -1666,8 +1666,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Live Log",
         icon="log_icon:text",
         tooltip=(
-            "Show the Live Log — the stepped simulation's event list, "
-            "tabbed beside the Inspector"),
+            "Show the Live Log — the event list of a stepped or animated "
+            "run, tabbed beside the Inspector"),
         checkable=True,
         enabled=False,
         enabled_when="live_session"),
@@ -1971,8 +1971,7 @@ LAYOUT: tuple[Page, ...] = (
                                  Btn("analyse.fev_repair"),
                                  Btn("analyse.fev_status"),
                                  Btn("analyse.fev_erase_phase"),
-                                 Btn("analyse.fev_erase_all"),
-                                 Custom("_build_fev_log_button")), priority=3),
+                                 Btn("analyse.fev_erase_all")), priority=3),
        Group("Phase", (Btn("analyse.fev_phase_prev"),
                        Btn("analyse.fev_phase_next"),
                        Btn("analyse.fev_goto_phase")), priority=2)),
