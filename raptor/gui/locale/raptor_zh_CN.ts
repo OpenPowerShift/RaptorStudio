@@ -17721,6 +17721,14 @@ k</translation>
       <translation>输入集</translation>
     </message>
     <message>
+      <source>Spare pools in the model</source>
+      <translation>模型中的备件池</translation>
+    </message>
+    <message>
+      <source>Resources in the model</source>
+      <translation>模型中的资源</translation>
+    </message>
+    <message>
       <source>Comments and notes</source>
       <translation>注释和备注</translation>
     </message>

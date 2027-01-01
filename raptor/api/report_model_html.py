@@ -3,6 +3,7 @@ diagram, elements and results, and every input (`raptor.api.model_record`).
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -22,9 +23,46 @@ def _members(refs: Sequence[str], names: dict[str, str]) -> str:
     return shown + (f" and {more:,} more" if more > 0 else "")
 
 
-def basis(tables: dict[str, Table], table_html: TableHtml) -> str:
-    return "".join(table_html(tables[k]) for k in (
-        "model.settings", "model.rates", "model.open_items") if k in tables)
+def basis(record: ModelRecord, tables: dict[str, Table],
+          table_html: TableHtml, *, has_inputs: bool) -> str:
+    out = [table_html(tables[k]) for k in ("model.settings", "model.rates")
+           if k in tables]
+    if "model.open_items" in tables:
+        out.append(_open_items(record, tables["model.open_items"],
+                               has_inputs))
+    return "".join(out)
+
+
+def _open_items(record: ModelRecord, table: Table, has_inputs: bool) -> str:
+    """What is not settled, as a list of links: each text is printed once,
+    with its rate or under Comments and notes."""
+    names = {el.ref: el.name for el in record.elements}
+    by_reason: dict[str, list[str]] = {}
+    for ref, why, _text in table.rows:
+        by_reason.setdefault(str(why), []).append(str(ref))
+    where = ("The text of each is with the rate, or in Comments and notes."
+             if has_inputs else "The text of each rate is in the table above.")
+    out = [f'<div class="table-block"><h3>{e(table.title)}</h3>',
+           *(f"<p>{e(n)}</p>" for n in table.notes), f"<p>{where}</p>"]
+    for why, refs in by_reason.items():
+        links = ", ".join(link(r, names.get(r, r))
+                          for r in dict.fromkeys(refs))
+        out.append(f"<h4>{e(why)} ({len(set(refs)):,})</h4><p>{links}</p>")
+    return "".join(out) + "</div>"
+
+
+def comment_html(text: str) -> str:
+    """A comment as the Inspector shows it: the file writes ~ for the end of
+    a line, and the text is Markdown with bold words and lists."""
+    lines: list[str] = []
+    for line in text.replace("~", "\n").splitlines():
+        words = line.strip()
+        if line.startswith("  ") and words and lines:
+            lines[-1] += " " + words        # a long line goes on
+        elif words:
+            lines.append(f"• {words[2:]}" if words.startswith("- ") else words)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>",
+                  "<br>".join(e(x) for x in lines))
 
 
 def inputs(record: ModelRecord, tables: dict[str, Table],
@@ -117,7 +155,7 @@ def _notes(table: Table) -> str:
         if len(who) > MEMBERS_SHOWN:
             shown += f" and {len(who) - MEMBERS_SHOWN:,} more"
         body.append(f'<tr><td class="l">{shown}</td><td class="l text">'
-                    f"{e(words)}</td></tr>")
+                    f"{comment_html(str(words))}</td></tr>")
     return (f'<div class="table-block"><h3>{e(table.title)}</h3><table '
             'class="notes"><thead><tr><th class="l">About</th><th class="l">'
             f'Text</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>')

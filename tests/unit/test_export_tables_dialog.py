@@ -353,3 +353,17 @@ def test_export_runs_off_the_main_thread_and_says_what_it_writes(
     assert result is not None and told
     assert threads and threads[0] is not threading.main_thread()
     assert ran._busy_dialog is None             # the indicator is gone
+
+
+def test_a_use_case_ticks_the_tables_of_its_report(ran):
+    dlg = _dialog(ran)
+    use = dlg.use_case
+    assert use.findData("decision") < 0         # words and charts: no tables
+    use.setCurrentIndex(use.findData("describe"))
+    use.activated.emit(use.currentIndex())
+    keys = dlg.selected_keys()
+    assert "model.inputs" in keys and not [k for k in keys
+                                           if k.startswith("results.")]
+    assert use.currentData() == "describe"
+    _item(dlg, "results.summary").setCheckState(0, Qt.Checked)
+    assert use.currentData() == ""

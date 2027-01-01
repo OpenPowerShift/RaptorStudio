@@ -17721,6 +17721,14 @@ fase</translation>
       <translation>Conjuntos de entradas</translation>
     </message>
     <message>
+      <source>Spare pools in the model</source>
+      <translation>Reservas de repuestos del modelo</translation>
+    </message>
+    <message>
+      <source>Resources in the model</source>
+      <translation>Recursos del modelo</translation>
+    </message>
+    <message>
       <source>Comments and notes</source>
       <translation>Comentarios y notas</translation>
     </message>

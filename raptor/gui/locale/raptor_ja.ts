@@ -17721,6 +17721,14 @@ phase</source>
       <translation>入力セット</translation>
     </message>
     <message>
+      <source>Spare pools in the model</source>
+      <translation>モデルの予備品プール</translation>
+    </message>
+    <message>
+      <source>Resources in the model</source>
+      <translation>モデルのリソース</translation>
+    </message>
+    <message>
       <source>Comments and notes</source>
       <translation>コメントとメモ</translation>
     </message>

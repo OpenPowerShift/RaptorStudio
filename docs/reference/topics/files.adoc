@@ -59,10 +59,11 @@ A progress bar
   commands (*Export PDF…*, *Export Diagram SVG…*, and *Save Bitmap*) remain in the
   command palette (Ctrl+Shift+P).
 * Print… / the PDF report — a report: a cover with the title block, the run
-  information and the key figures; a contents page; each hierarchy
-  level's diagram; the model data; the results, grouped as on screen;
-  Weak Link analysis; the graph; and, if ticked, the event log and the
-  raw reports.
+  information and the key figures; a contents page; then the sections that
+  suit its use, from a few pages for a client to a full record (see
+  <<dialog-print,Print and Export PDF>>). Each result leads to the element and
+  each element to its inputs, so the model can be built again from the
+  report.
 +
 Wide tables, diagrams and report text get landscape pages;
   a long chain of blocks is cut into strips that are stacked down the

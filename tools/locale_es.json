@@ -7065,5 +7065,7 @@
   "Input sets": "Conjuntos de entradas",
   "Comments and notes": "Comentarios y notas",
   "Not used by the simulation": "No usado por la simulación",
-  "The model file's own columns": "Las columnas propias del archivo del modelo"
+  "The model file's own columns": "Las columnas propias del archivo del modelo",
+  "Spare pools in the model": "Reservas de repuestos del modelo",
+  "Resources in the model": "Recursos del modelo"
 }

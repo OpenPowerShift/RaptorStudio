@@ -7132,7 +7132,7 @@
   "The answer, what drives it, and how to read the measures.": "答え、それを左右する要因、指標の読み方。",
   "The charts of the results.": "結果のグラフ。",
   "Basis of the study": "検討の前提",
-  "Run settings, rates with their sources, values to confirm.": "実行設定、レートとその出典、確認が必要な値。",
+  "Run settings, rates with their sources, values to confirm.": "実行設定、率とその出典、確認が必要な値。",
   "System results": "システムの結果",
   "The system's measures, costs and flows, and what caused them.": "システムの指標、コスト、フローとその原因。",
   "Model by level": "レベル別のモデル",
@@ -7164,5 +7164,7 @@
   "Input sets": "入力セット",
   "Comments and notes": "コメントとメモ",
   "Not used by the simulation": "シミュレーションでは未使用",
-  "The model file's own columns": "モデルファイル自体の列"
+  "The model file's own columns": "モデルファイル自体の列",
+  "Spare pools in the model": "モデルの予備品プール",
+  "Resources in the model": "モデルのリソース"
 }

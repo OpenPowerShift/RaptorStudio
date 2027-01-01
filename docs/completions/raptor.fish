@@ -130,6 +130,7 @@ complete -c raptor -n '__fish_seen_subcommand_from explain' -l no-delivered
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l play
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l progress
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l report
+complete -c raptor -n '__fish_seen_subcommand_from explain' -l report-attach-model
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l report-include
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l runs
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l sankey
@@ -390,6 +391,7 @@ complete -c raptor -n '__fish_seen_subcommand_from tables' -l format
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l help
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l importance
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l in-place
+complete -c raptor -n '__fish_seen_subcommand_from tables' -l include
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l jobs
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l length
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l list

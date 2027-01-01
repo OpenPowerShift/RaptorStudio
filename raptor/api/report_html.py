@@ -184,7 +184,8 @@ def _model_table_html(table: Table) -> str:
     return (f'<div class="table-block"><{level}>{_e(table.title)}</{level}>'
             + "".join(f"<p>{_e(n)}</p>" for n in table.notes)
             + ('<div class="two">' if two else "<div>") +
-            f'<table class="{table.key.replace(".", "-")}"><thead><tr>{head}'
+            f'<table class="{table.key.replace(".", "-")}'
+            f'{" dense" if len(heads) > 9 else ""}"><thead><tr>{head}'
             f'</tr></thead><tbody>{"".join(body)}</tbody></table></div></div>')
 
 
@@ -699,7 +700,9 @@ def _model_chapter(key: str, content: ReportContent) -> tuple[str, bool]:
         return "", False
     tables = {t.key: t for t in model_tables(record, content.results)}
     if key == "basis":
-        return report_model_html.basis(tables, _model_table_html), False
+        return report_model_html.basis(
+            record, tables, _model_table_html,
+            has_inputs="inputs" in content.sections), False
     if key == "inputs":
         return report_model_html.inputs(record, tables,
                                         _model_table_html), True
@@ -775,7 +778,8 @@ a { color: #1d4f91; text-decoration: none; }
 table.model-links, table.model-elements { font-size: 7pt; }
 .model-links td, .model-elements td { padding: 0.5mm 2mm; }
 table.dense { font-size: 6.5pt; } .dense th, .dense td { padding: 0.8mm 1.2mm; }
-.dense th.n { white-space: normal; }
+th.n { white-space: normal; }
+.model-rates th:nth-child(4) { width: 45%%; }
 .two { columns: 2; column-gap: 8mm; }
 .sets { columns: 2; column-gap: 8mm; }
 .set { break-inside: avoid; margin-bottom: 4mm; }
@@ -830,7 +834,8 @@ th { background: #edeef0; color: #394046; font-weight: 600;
 td { padding: 0.9mm 2.5mm; border-bottom: 1px solid #edeef0; }
 tr { break-inside: avoid; }
 tbody tr:nth-child(even) td { background: #fbfbfb; }
-.n { text-align: right; white-space: nowrap; }
+td.n { text-align: right; white-space: nowrap; }
+th.n { text-align: right; }
 .l { text-align: left; }
 td.censored { color: #b45309; }
 

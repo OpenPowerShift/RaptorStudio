@@ -17721,6 +17721,14 @@ Phase</translation>
       <translation>Eingabesätze</translation>
     </message>
     <message>
+      <source>Spare pools in the model</source>
+      <translation>Ersatzteilpools im Modell</translation>
+    </message>
+    <message>
+      <source>Resources in the model</source>
+      <translation>Ressourcen im Modell</translation>
+    </message>
+    <message>
       <source>Comments and notes</source>
       <translation>Kommentare und Notizen</translation>
     </message>

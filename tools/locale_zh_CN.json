@@ -7132,7 +7132,7 @@
   "The answer, what drives it, and how to read the measures.": "结论、影响因素以及如何解读各项指标。",
   "The charts of the results.": "结果图表。",
   "Basis of the study": "研究依据",
-  "Run settings, rates with their sources, values to confirm.": "运行设置、各比率及其来源、待确认的值。",
+  "Run settings, rates with their sources, values to confirm.": "运行设置、各速率及其来源、待确认的值。",
   "System results": "系统结果",
   "The system's measures, costs and flows, and what caused them.": "系统的指标、成本和流量及其成因。",
   "Model by level": "按层级显示的模型",
@@ -7164,5 +7164,7 @@
   "Input sets": "输入集",
   "Comments and notes": "注释和备注",
   "Not used by the simulation": "仿真不使用",
-  "The model file's own columns": "模型文件自身的列"
+  "The model file's own columns": "模型文件自身的列",
+  "Spare pools in the model": "模型中的备件池",
+  "Resources in the model": "模型中的资源"
 }

@@ -317,3 +317,42 @@ def test_the_story_section_has_its_own_charts_and_the_ones_opened(w, tmp_path):
     assert got[:len(titles)] == titles
     assert got.count(opened.title) == 1
     assert got[-1] == "A chart the reader opened"
+
+
+def test_a_use_case_ticks_its_sections_and_own_ticks_change_its_name(qapp):
+    picker = printing.SectionPicker(has_results=True)
+    use = picker.use_case
+    use.setCurrentIndex(use.findData("decision"))
+    assert picker.sections() == ["summary", "charts"]
+    picker.checks["model"].setChecked(True)
+    assert use.currentData() == ""
+    picker.checks["model"].setChecked(False)
+    assert use.currentData() == "decision"
+
+
+def test_only_a_pdf_can_be_asked_to_carry_the_model(w, monkeypatch):
+    from PySide6.QtWidgets import QCheckBox
+
+    def tick_all(self):
+        for box in self.findChildren(QCheckBox):
+            box.setChecked(True)
+        return QDialog.Accepted
+    monkeypatch.setattr(QDialog, "exec", tick_all)
+    assert printing._prompt_export_options(w, "Print")["attach_model"] is False
+    assert printing._prompt_export_options(
+        w, "Export PDF", can_attach=True)["attach_model"] is True
+
+
+def test_the_window_and_the_command_line_make_the_same_sections(w, tmp_path):
+    """One set of tables for Print, Export PDF and the spreadsheets."""
+    from raptor.api.report_plan import in_sections
+    from raptor.api.tables import collect_sections
+    from raptor.gui.ui.tables_dialog import gather
+    opts = dict.fromkeys(use_case("data").sections, True)
+    content = report_pdf.gather(w, {**opts, "name": "T"}, tmp_path)
+    rbd, bundle, _path, _name = gather(w)
+    sheets = {t.key for t in collect_sections(rbd, bundle, ["data"])}
+    printed = {t.key for t in in_sections(content.results, content.sections)}
+    assert printed and printed <= sheets
+    assert {k for k in sheets if k.startswith("model.")} == {
+        t.key for t in in_sections(content.record.tables, content.sections)}

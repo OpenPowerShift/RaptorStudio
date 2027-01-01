@@ -571,7 +571,8 @@ def _end(row: dict, side: str) -> str:
 #: The titles that the tables can have.
 TABLE_TITLES = (
     "Settings", "Rates", "Values to confirm", "Hierarchies", "Elements",
-    "Input sets", "Links", "Spare pools", "Resources", "Triggers", "Phases",
+    "Input sets", "Links", "Spare pools in the model", "Resources in the model",
+    "Triggers", "Phases",
     "Comments and notes", "Defaults", "Not used by the simulation")
 
 

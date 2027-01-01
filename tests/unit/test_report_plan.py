@@ -133,3 +133,9 @@ def test_charts_diagrams_and_tables_have_bookmarks(run):
     assert drawn and drawn <= marks
     assert {lv.name for lv in content.record.level_to_draw()} <= marks
     assert {"System results", "Downtime drivers"} <= marks
+
+
+def test_a_comment_reads_as_it_does_in_the_inspector():
+    from raptor.api.report_model_html import comment_html
+    assert comment_html("**Pump** <A>~- **Source:** OEM,~  table 4.~- Rate") == (
+        "<b>Pump</b> &lt;A&gt;<br>• <b>Source:</b> OEM, table 4.<br>• Rate")
