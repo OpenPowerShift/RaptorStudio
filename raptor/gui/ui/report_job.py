@@ -104,12 +104,10 @@ class ReportJob:
     def write_pdf(self, document: str, path: str | Path, folder: str | Path,
                   pages: Sequence[tuple[int, int]] | None = None) -> None:
         """`report_html.write_pdf` in its own process. Cancel stops it."""
-        import multiprocessing
-        from raptor.api.report_html import write_pdf_process
-        from raptor.core.engine.runner import MP_CONTEXT
+        from raptor.api.report_html import pdf_context, write_pdf_process
         source = Path(folder) / "report.html"
         source.write_text(document, encoding="utf-8")
-        context: Any = multiprocessing.get_context(MP_CONTEXT)
+        context = pdf_context()
         ours, theirs = context.Pipe(duplex=False)
         worker = context.Process(
             target=write_pdf_process, daemon=True, name="report-pdf",

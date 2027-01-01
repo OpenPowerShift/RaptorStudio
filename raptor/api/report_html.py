@@ -930,6 +930,15 @@ def chosen_pages(pages: Sequence[tuple[int, int]] | None,
     return wanted
 
 
+def pdf_context() -> Any:
+    """How to start `write_pdf_process`: as the engine starts its workers,
+    which is safe with a window's threads running."""
+    import multiprocessing
+
+    from raptor.core.engine.runner import MP_CONTEXT
+    return multiprocessing.get_context(MP_CONTEXT)
+
+
 def write_pdf_process(source: str, path: str, base_dir: str,
                       pages: Sequence[tuple[int, int]] | None,
                       result: Any) -> None:
